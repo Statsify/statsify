@@ -22,7 +22,7 @@ import { finished } from "node:stream/promises";
 import type { InteractionReply, InteractionResponder } from "./interaction.js";
 import type { RawFile } from "@discordjs/rest";
 
-export type InteractionRequestHandler = (
+type InteractionRequestHandler = (
   interaction: APIInteraction,
   respond: InteractionResponder,
 ) => Promise<void>;
