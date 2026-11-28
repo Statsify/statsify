@@ -25,7 +25,7 @@ import {
   getLeaderboardFields,
 } from "@statsify/schemas";
 import { Container } from "typedi";
-import { MAX_AUTOCOMPLETE_NAME_LENGTH } from "@statsify/api-client";
+import { MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { removeFormatting } from "@statsify/util";
 
 const apiClient = Container.get(ApiService);
@@ -100,7 +100,7 @@ class PlayerLeaderboardGuildArgument extends AbstractArgument {
     const query = context.option<string>(this.name);
     if (!query) return [];
 
-    return autocompleteNames(query, MAX_AUTOCOMPLETE_NAME_LENGTH, () =>
+    return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, () =>
       apiClient.getGuildAutocomplete(query)
     );
   }
