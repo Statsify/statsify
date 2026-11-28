@@ -15,6 +15,7 @@ import { ApiService } from "#services";
 import { CommandContext } from "#command";
 import { Container } from "typedi";
 import { LocalizationString } from "#messages";
+import { MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { autocompleteNames } from "./autocomplete.js";
 
 const apiClient = Container.get(ApiService);
@@ -33,6 +34,8 @@ export class PlayerArgument extends AbstractArgument {
     context: CommandContext
   ): Promise<APIApplicationCommandOptionChoice[]> {
     const query = context.option<string>(this.name).toLowerCase();
-    return autocompleteNames(query, 16, () => apiClient.getPlayerAutocomplete(query));
+    return autocompleteNames(query, MAX_PLAYER_NAME_LENGTH, () =>
+      apiClient.getPlayerAutocomplete(query)
+    );
   }
 }

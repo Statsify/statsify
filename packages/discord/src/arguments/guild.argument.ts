@@ -15,7 +15,7 @@ import { ApiService } from "#services";
 import { ChoiceArgument } from "./choice.argument.js";
 import { CommandContext } from "#command";
 import { Container } from "typedi";
-import { GuildQuery, MAX_AUTOCOMPLETE_NAME_LENGTH } from "@statsify/api-client";
+import { GuildQuery, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { LocalizationString } from "#messages";
 import { PlayerArgument } from "./player.argument.js";
 import { autocompleteNames } from "./autocomplete.js";
@@ -47,7 +47,7 @@ class GuildQueryArgument extends AbstractArgument {
     const query = context.option<string>(this.name);
     if (!query) return [];
 
-    return autocompleteNames(query, MAX_AUTOCOMPLETE_NAME_LENGTH, () =>
+    return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, () =>
       apiClient.getGuildAutocomplete(query)
     );
   }
