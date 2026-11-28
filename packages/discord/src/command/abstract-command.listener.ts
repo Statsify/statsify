@@ -291,7 +291,9 @@ export abstract class AbstractCommandListener {
       const parentCommand = this.commands.get(parentData.name);
 
       if (!parentCommand) {
-        interaction.editReply(new ErrorMessage("errors.unknown")).catch((err) => this.logger.error(err));
+        interaction
+          .editReply(new ErrorMessage("errors.unknown"))
+          .catch((err) => this.logger.error(err));
         return { type: InteractionResponseType.DeferredChannelMessageWithSource };
       }
 
@@ -301,7 +303,7 @@ export abstract class AbstractCommandListener {
         this.logger.error(err);
       });
 
-      // Discord sets the reply's visibility at the defer; a later edit can't make it ephemeral
+      // Discord only takes a reply's visibility from the defer
       return {
         type: InteractionResponseType.DeferredChannelMessageWithSource,
         data: command.ephemeral ? { flags: MessageFlags.Ephemeral } : undefined,
