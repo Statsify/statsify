@@ -93,8 +93,13 @@ function quaternion([x, y, z, w]: Quaternion): Mat3 {
   ];
 }
 
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const subtractVectors = (a: Vec3, b: Vec3): Vec3 => [
+  a[0] - b[0],
+  a[1] - b[1],
+  a[2] - b[2],
+];
+const dotProduct = (a: Vec3, b: Vec3) =>
+  a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 function cross(a: Vec3, b: Vec3): Vec3 {
   return [
@@ -222,7 +227,7 @@ export function elementQuads(
 
   // Elements turn about their origin and then stretch back out when rescaled
   const place = (corner: Vec3): Vec3 => {
-    const turned = apply(matrix, sub(corner, origin));
+    const turned = apply(matrix, subtractVectors(corner, origin));
     return [
       turned[0] * scale[0] + origin[0],
       turned[1] * scale[1] + origin[1],
@@ -314,13 +319,14 @@ const brightness = (normal: Vec3) =>
     1,
     0.4 +
       0.6 *
-        (Math.max(0, dot(normal, LIGHT_0)) + Math.max(0, dot(normal, LIGHT_1))),
+        (Math.max(0, dotProduct(normal, LIGHT_0)) +
+          Math.max(0, dotProduct(normal, LIGHT_1))),
   );
 
 const displayMatrix = (display?: Transform) =>
   eulerMatrix(display?.rotation ?? [0, 0, 0]);
 
-const degrees = (radians: number) => (radians * 180) / Math.PI;
+const toDegrees = (radians: number) => (radians * 180) / Math.PI;
 
 // The outer transform's scale must be uniform
 export function composeTransforms(
@@ -343,7 +349,7 @@ export function composeTransforms(
       : [Math.atan2(matrix[7], matrix[4]), 0];
 
   return {
-    rotation: [degrees(x), degrees(y), degrees(z)],
+    rotation: [toDegrees(x), toDegrees(y), toDegrees(z)],
     translation: [ox + tx, oy + ty, oz + tz],
     scale: [sx * scale, sy * scale, sz * scale],
   };
@@ -375,8 +381,8 @@ export function rasterize(
       });
 
       const normal = cross(
-        sub(points[1], points[0]),
-        sub(points[3], points[0]),
+        subtractVectors(points[1], points[0]),
+        subtractVectors(points[3], points[0]),
       );
       const length = Math.hypot(...normal);
 
