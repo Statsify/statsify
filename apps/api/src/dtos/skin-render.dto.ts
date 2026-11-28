@@ -27,7 +27,7 @@ export const SKULLS = [
   "creeper",
 ] as const;
 
-// Some older texture hashes are shorter than 64 hex digits
+// Older textures write this hash with fewer than 64 digits
 const TEXTURE_HASH = /^[\da-f]{1,64}$/;
 
 const armorPiece = z.object({
@@ -62,7 +62,7 @@ export type ArmorDto = z.infer<typeof armor>;
 
 export class SkinRenderDto extends createZodDto(
   UuidDto.schema.extend({
-    // z.coerce.number() would read an empty ?yaw= as 0 instead of the default
+    // z.coerce.number() would read an empty ?yaw= as 0, the front
     yaw: z
       .literal("")
       .transform(() => undefined)
