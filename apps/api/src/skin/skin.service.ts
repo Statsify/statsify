@@ -68,7 +68,11 @@ export class SkinService {
   }
 
   private async getSkinImage(uuid: string): Promise<{ skin: Image; slim: boolean }> {
-    const skin = await this.getSkin(uuid).catch(() => undefined);
+    const skin = await this.getSkin(uuid).catch((error) => {
+      if (error instanceof PlayerNotFoundException) return;
+      if (error instanceof InternalServerErrorException) return;
+      throw error;
+    });
 
     if (skin?.skinUrl) {
       const image = await loadImage(skin.skinUrl).catch(() => undefined);
