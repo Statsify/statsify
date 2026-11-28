@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json", ".swcrc", ".oxlintrc.jsonc"],
+  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json", ".swcrc"],
   "ui": "tui",
   "tasks": {
     "build": {
@@ -28,10 +28,12 @@
     },
     "lint": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.jsonc"],
       "dependsOn": ["transit"]
     },
     "lint:ci": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.jsonc"],
       "dependsOn": ["transit"]
     },
     "fmt": {
