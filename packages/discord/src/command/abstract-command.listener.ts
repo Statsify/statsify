@@ -353,12 +353,18 @@ export abstract class AbstractCommandListener {
 
         const acknowledged = (async () => {
           await acknowledge(await response);
-          setRequestAttributes({ "discord.interaction.ack_ms": Math.round(performance.now() - start) });
+          setRequestAttributes({
+            "discord.interaction.ack_ms": Math.round(performance.now() - start),
+          });
         })();
 
         await settleAll([acknowledged, work]);
       },
-      ({ "discord.interaction.type": type, "discord.command": command, "statsify.user.tier": tier }) => ({
+      ({
+        "discord.interaction.type": type,
+        "discord.command": command,
+        "statsify.user.tier": tier,
+      }) => ({
         message: [type, command].filter(Boolean).join(" "),
         slowMs: SLOW_INTERACTION_MS,
         alwaysKeep: tier !== undefined && ALWAYS_KEPT_TIERS.includes(tier),

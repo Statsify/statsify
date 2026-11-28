@@ -282,7 +282,10 @@ async function contentToMessage(
       files: [
         {
           name: "image.png",
-          data: await Sentry.startSpan({ op: "image.encode", name: "Encode PNG" }, () => content.toBuffer("png")),
+          data: await Sentry.startSpan(
+            { op: "image.encode", name: "Encode PNG" },
+            () => content.toBuffer("png")
+          ),
           type: "image/png",
         },
       ],

@@ -151,7 +151,12 @@ export class HypixelService {
     return this.httpService.get(url, { params }).pipe(
       tap({
         next: (res) => this.recordRequest(start, res.status, res.headers["ratelimit-remaining"]),
-        error: (err) => this.recordRequest(start, err.response?.status, err.response?.headers["ratelimit-remaining"]),
+        error: (err) =>
+          this.recordRequest(
+            start,
+            err.response?.status,
+            err.response?.headers["ratelimit-remaining"]
+          ),
       }),
       map((res) => res.data),
       catchError((err) =>

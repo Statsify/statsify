@@ -31,7 +31,7 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
 
-export interface PlayerLookup {
+interface PlayerLookup {
   player: Player | null;
   cached?: boolean;
 }

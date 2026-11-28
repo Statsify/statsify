@@ -10,9 +10,9 @@ import * as Sentry from "@sentry/node";
 import { Logger, captureError, isProduction } from "./logger.js";
 
 export type RequestOutcome = "success" | "message" | "error";
-export type SampleReason = "error" | "slow" | "unresolved" | "user" | "sampled";
+type SampleReason = "error" | "slow" | "unresolved" | "user" | "sampled";
 
-// Sentry doesn't scrub these, so no Discord usernames, API keys or message content
+// Sentry doesn't scrub these, so no usernames, API keys or message content
 export type RequestAttributes = {
   "discord.interaction.type"?: string;
   "discord.interaction.ack_ms"?: number;
@@ -52,7 +52,7 @@ export type RequestAttributes = {
   "statsify.leaderboard.member_limit"?: number;
 };
 
-export interface RequestEvent {
+interface RequestEvent {
   message: string;
   durationMs: number;
   slowMs?: number;
@@ -101,7 +101,7 @@ type StringAttribute = {
 
 const logger = new Logger("Event");
 
-// Outside a request this is the process-wide scope, and every later request's scope starts as a copy of it
+// Every request's scope starts as a copy of this process-wide one.
 const defaultScope = Sentry.getIsolationScope();
 
 export const setRequestAttributes = (attributes: RequestAttributes) => {

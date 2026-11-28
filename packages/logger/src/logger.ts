@@ -70,10 +70,6 @@ export const captureError = (error: unknown) => {
   Sentry.captureException(error);
 };
 
-/**
- * Prints `{icon} {context} {time} {message} {attributes}` and sends the message to Sentry Logs with its attributes.
- * Errors passed to `error` or `fatal` are also captured as Sentry issues.
- */
 export class Logger {
   private static lastTimeStampAt?: number;
 
@@ -103,9 +99,7 @@ export class Logger {
     this.write("fatal", message, attributes);
   }
 
-  /**
-   * Prints to stdout or stderr without sending to Sentry Logs.
-   */
+  // Unlike the level methods, print doesn't send to Sentry Logs.
   public print(
     level: LogLevel,
     message: unknown,

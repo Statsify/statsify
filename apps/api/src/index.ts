@@ -67,7 +67,9 @@ adapter
 // A Nest interceptor would miss requests the guards reject
 adapter.getInstance().addHook("onRequest", (request, reply, done) => {
   // Sentry's http integration gives each request its own scope, but only when a DSN is set
-  const scope = Sentry.isEnabled() ? Sentry.getIsolationScope() : Sentry.getIsolationScope().clone();
+  const scope = Sentry.isEnabled() ?
+    Sentry.getIsolationScope() :
+    Sentry.getIsolationScope().clone();
 
   Sentry.withIsolationScope(scope, () => {
     // reply.elapsedTime stays 0 unless something registers an onResponse hook
@@ -82,7 +84,7 @@ adapter.getInstance().addHook("onRequest", (request, reply, done) => {
       "statsify.cache.level": cache,
     });
 
-    // Unlike onResponse, close fires for aborted requests, but it can run in another request's async context
+    // close fires on aborts too but can run in another request's async context
     reply.raw.once("close", () =>
       Sentry.withIsolationScope(scope, () => {
         const status = reply.statusCode;
@@ -90,7 +92,10 @@ adapter.getInstance().addHook("onRequest", (request, reply, done) => {
 
         setRequestAttributes(
           reply.raw.writableFinished ?
-            { "http.response.status_code": status, "statsify.outcome": outcome ?? getOutcome(status) } :
+            {
+              "http.response.status_code": status,
+              "statsify.outcome": outcome ?? getOutcome(status),
+            } :
             { "statsify.outcome": "error", "error.type": "RequestAborted" }
         );
 

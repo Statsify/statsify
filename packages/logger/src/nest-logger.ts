@@ -11,10 +11,7 @@ import type { LoggerService } from "@nestjs/common";
 
 const STACK_PATTERN = /\n\s+at /;
 
-/**
- * Nest calls `error(message, stack?, context?)` and every other level with `(message, context?)`,
- * where the context is the last argument.
- */
+// Nest passes the context last, after the optional stack in error's case.
 export class NestLogger implements LoggerService {
   public log(message: unknown, ...parameters: unknown[]) {
     this.write("log", message, parameters);
