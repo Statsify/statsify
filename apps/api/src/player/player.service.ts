@@ -39,9 +39,8 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
 
-export interface PlayerLookup {
+interface PlayerLookup {
   player: Player | null;
-  /** Set when Hypixel failed and `player` is the cached copy */
   hypixelError?: HypixelUnavailableException;
 }
 
@@ -260,7 +259,6 @@ export class PlayerService {
     );
   }
 
-  /** Null when no Minecraft account has the name */
   private async resolveUuid(tag: string): Promise<string | null> {
     if (tag.length > 16) return tag;
 

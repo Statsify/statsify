@@ -345,9 +345,7 @@ export class ApiService extends StatsifyApiService {
     );
   }
 
-  /**
-   * @param cacheTimeMs The cache time behind expiresAt. Sessions leave it out, since their expiresAt is a difference
-   */
+  // Sessions leave cacheTimeMs out because their expiresAt is a difference
   public hypixelBusyNotice(
     { hypixelUnavailable, expiresAt }: { hypixelUnavailable?: boolean; expiresAt: number },
     cacheTimeMs?: number
