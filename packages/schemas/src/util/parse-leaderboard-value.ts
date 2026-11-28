@@ -39,7 +39,7 @@ function normalizeNumber(input: string) {
   const isOnlySeparatorKind = !number.includes(separator === "." ? "," : ".");
   const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
 
-  // A lone separator before exactly three digits groups thousands, since no leaderboard shows three decimals
+  // No leaderboard shows three decimals, so three digits means thousands
   const isThousands = /^\d{3}(?!\d)/.test(number.slice(lastSeparatorIndex + 1));
 
   if (isOnlySeparatorKind && (isRepeated || isThousands))
@@ -50,7 +50,7 @@ function normalizeNumber(input: string) {
 }
 
 /**
- * @returns The score a search like `10k`, `500✫` or `1:23.45` sorts at, or NaN if it can't be read
+ * @returns The score a search like `500✫` sorts at, or NaN if unreadable
  */
 export function parseLeaderboardValue(
   constructor: Constructor,

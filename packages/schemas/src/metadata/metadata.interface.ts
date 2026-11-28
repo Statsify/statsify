@@ -116,7 +116,7 @@ export interface LeaderboardEnabledMetadata extends BaseLeaderboardMetadata {
   parser?: (input: string) => number;
 
   /**
-   * Turns a score into what users search by, like exp into a level. It must never go down as the score goes up.
+   * Maps a score to what users search, like a level, and must never go down.
    */
   searchBy?: (score: number) => number;
 }
