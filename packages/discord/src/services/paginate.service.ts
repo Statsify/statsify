@@ -297,22 +297,30 @@ export async function scrollingPagination(
 async function contentToMessage(
   content: PaginateInteractionContent,
 ): Promise<Message> {
-  if (content instanceof Message) return content;
   if (content instanceof EmbedBuilder)
     return new Message({ embeds: [content] });
-  if (content instanceof Canvas)
-    return new Message({
-      files: [
-        {
-          name: "image.png",
-          data: await content.toBuffer("png"),
-          type: "image/png",
-        },
-      ],
-      attachments: [],
-    });
 
-  return new Message(content);
+  const message =
+    content instanceof Canvas
+      ? new Message({
+          files: [
+            {
+              name: "image.png",
+              data: await content.toBuffer("png"),
+              type: "image/png",
+            },
+          ],
+          attachments: [],
+        })
+      : new Message(content);
+
+  // An edit keeps every field it leaves out, such as an error's embed
+  if (message.files) {
+    message.content ??= "";
+    message.embeds ??= [];
+  }
+
+  return message;
 }
 
 class PageController {
