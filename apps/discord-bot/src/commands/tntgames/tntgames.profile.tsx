@@ -48,7 +48,10 @@ export const TNTGamesProfile = ({
                 [
                   [t("stats.wins"), t(tntgames.tntRun.wins)],
                   [t("stats.wlr"), t(tntgames.tntRun.wlr)],
-                  [t("stats.bestTime"), formatRecordTime(tntgames.tntRun.record, formatPreciseTime)],
+                  [
+                    t("stats.bestTime"),
+                    formatRecordTime(tntgames.tntRun.record, formatPreciseTime),
+                  ],
                 ] :
                 [
                   [t("stats.wins"), t(tntgames.tntRun.wins)],

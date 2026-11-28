@@ -182,7 +182,10 @@ export class Pit {
         getLevelFormatted(1, prestige + 1);
 
     const goldReq = getPrestigeGoldReq(prestige);
-    this.goldProgression = new Progression(Math.min(profile[`cash_during_prestige_${prestige}`] ?? 0, goldReq), goldReq);
+    this.goldProgression = new Progression(
+      Math.min(profile[`cash_during_prestige_${prestige}`] ?? 0, goldReq),
+      goldReq
+    );
 
     this.contractsCompleted = data.contracts_completed;
 
