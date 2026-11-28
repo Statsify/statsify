@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json", ".swcrc"],
+  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json", ".swcrc", ".oxlintrc.jsonc"],
   "ui": "tui",
   "tasks": {
     "build": {
@@ -23,13 +23,16 @@
       "outputs": ["coverage"],
       "dependsOn": ["build", "^test:coverage"]
     },
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "lint": {
       "outputs": [],
-      "dependsOn": []
+      "dependsOn": ["transit"]
     },
     "lint:ci": {
       "outputs": [],
-      "dependsOn": []
+      "dependsOn": ["transit"]
     },
     "fmt": {
       "outputs": [],
