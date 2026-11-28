@@ -73,7 +73,9 @@ export class GuildService {
         type.toLowerCase() as Lowercase<GuildQuery>
       );
     } catch (error) {
-      if (!cachedGuild || !listsPlayer || !(error instanceof HypixelUnavailableException)) throw error;
+      if (!cachedGuild || !listsPlayer || !(error instanceof HypixelUnavailableException)) {
+        throw error;
+      }
       return { guild: this.fromCache(cachedGuild), hypixelUnavailable: true };
     }
 
