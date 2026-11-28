@@ -110,7 +110,7 @@ export class AutocompleteService {
       now,
     );
 
-    // A new name can score below a full history's names, so it goes in ahead of the cut
+    // Sorting before the cut could drop the new name, so it goes in first
     const kept = [recorded, ...others.slice(0, MAX_AUTOCOMPLETE_CHOICES - 1)];
     await this.redis.set(
       historyKey(type, id),
