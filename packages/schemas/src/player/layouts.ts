@@ -13,7 +13,7 @@ import { Field } from "#metadata";
 // with `*N` for four or more empty slots and `+` between a slot's tokens
 type Slots = (string | undefined)[];
 
-export interface LayoutShape<T> {
+interface LayoutShape<T> {
   slots(layout: T): Slots;
   layout(slots: string[]): T;
 }
