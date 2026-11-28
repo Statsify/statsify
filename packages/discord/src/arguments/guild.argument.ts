@@ -6,14 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  APIApplicationCommandOptionChoice,
-  ApplicationCommandOptionType,
-} from "discord-api-types/v10";
+import type { APIApplicationCommandOptionChoice } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
 import { ApiService } from "#services";
+import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { ChoiceArgument } from "./choice.argument.js";
-import { CommandContext } from "#command";
+import type { CommandContext } from "#command";
 import { Container } from "typedi";
 import { GuildQuery, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { LocalizationString } from "#messages";
