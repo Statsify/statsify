@@ -12,7 +12,7 @@ import { add, deepAdd, ratio } from "@statsify/math";
 
 const countOptions = { leaderboard: { limit: 10_000 } } as const;
 
-export class BedWarsPracticeMode {
+class BedWarsPracticeMode {
   @Field(countOptions)
   public successes: number;
 
@@ -38,7 +38,7 @@ const recordOptions = {
   historical: { enabled: false },
 } as const;
 
-export class BedWarsPracticeBridgingRecords {
+class BedWarsPracticeBridgingRecords {
   @Field(recordOptions)
   public straightShort: number;
 

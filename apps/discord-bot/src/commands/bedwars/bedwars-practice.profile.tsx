@@ -31,7 +31,7 @@ const BRIDGING_RECORDS = [
   ["diagonalShort", "diagonalMedium", "diagonalLong"],
 ] as const;
 
-export interface BedWarsPracticeProfileProps extends BaseProfileProps {
+interface BedWarsPracticeProfileProps extends BaseProfileProps {
   mode: GameMode<BedWarsModes>;
 }
 
