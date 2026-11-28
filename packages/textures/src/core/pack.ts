@@ -10,12 +10,12 @@ import minecraftData from "../../data/minecraft-data.json" with { type: "json" }
 import { type Unzipped, unzip } from "fflate";
 import { pngSize } from "./canvas.js";
 
-export type PackSource = Blob | ArrayBuffer | Uint8Array | string;
+type PackSource = Blob | ArrayBuffer | Uint8Array | string;
 
 // legacy is 1.8.9, flattened 1.13 to 1.21.3, modern 1.21.4 and later
-export type PackLayout = "modern" | "flattened" | "legacy";
+type PackLayout = "modern" | "flattened" | "legacy";
 
-export interface Pack {
+interface Pack {
   name: string;
   hash: string;
   layout: PackLayout;

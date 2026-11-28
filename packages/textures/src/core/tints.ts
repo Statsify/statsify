@@ -8,7 +8,7 @@
 
 import type { ItemStack, PotionEffect } from "./item-stack.js";
 
-export type TintColor = number | [number, number, number];
+type TintColor = number | [number, number, number];
 
 export type TintSource =
   | { type: "minecraft:constant"; value: TintColor }
