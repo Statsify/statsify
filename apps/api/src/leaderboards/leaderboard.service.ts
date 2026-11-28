@@ -146,9 +146,11 @@ export abstract class LeaderboardService {
       ]
     );
 
-    const data = leaderboard.flatMap((doc) => {
+    const data = [];
+
+    for (const doc of leaderboard) {
       const stats = additionalStats.get(doc.id);
-      if (!stats) return [];
+      if (!stats) continue;
 
       if (extraDisplay) {
         const extraDisplayValue = stats[extraDisplay] ?? extraDisplayMetadata?.default;
@@ -172,14 +174,14 @@ export abstract class LeaderboardService {
       if (!hidden) fields.push(field);
       fields.push(...additionalValues);
 
-      return [{
+      data.push({
         id: doc.id,
         fields,
         name: stats.name,
         position: doc.index + 1,
         highlight: doc.index === highlight,
-      }];
-    });
+      });
+    }
 
     const missing = leaderboard.length - data.length;
 
