@@ -6,19 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { RenderOptions } from "@statsify/skin-renderer";
 import { UuidDto } from "./uuid.dto.js";
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
-const POSES = [
-  "standing",
-  "punch",
-  "sneak",
-  "jump",
-  "swim",
-  "fly",
-] as const satisfies readonly NonNullable<RenderOptions["pose"]>[];
+const POSES = ["standing", "punch", "sneak", "jump", "swim", "fly"] as const;
 
 const ARMOR_MATERIALS = [
   "leather",
@@ -35,7 +27,7 @@ export const SKULLS = [
   "creeper",
 ] as const;
 
-// The hex after textures.minecraft.net/texture/, which older textures write with fewer than 64 digits
+// Older textures write this hash with fewer than 64 digits
 const TEXTURE_HASH = /^[\da-f]{1,64}$/;
 
 const armorPiece = z.object({
