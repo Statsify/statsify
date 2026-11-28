@@ -9,7 +9,7 @@
 import {
   DUELS_TITLES,
   type Duels,
-  type DuelsTitle,
+  type DuelsTitleScore,
   compareTitleScores,
   getTitleAndProgression,
   getTitleStat,
@@ -25,15 +25,17 @@ interface TitlesTableProps {
   modeIcons: DuelsModeIcons;
 }
 
-interface ModeScore {
-  mode: DuelsTitle;
+interface ModeTitleProps {
+  icon: Image;
+  title: string;
   score: number;
+  t: LocalizeFunction;
 }
 
-const defaultColorTitle = ({ mode, score }: ModeScore) =>
+const defaultColorTitle = ({ mode, score }: DuelsTitleScore) =>
   getTitleAndProgression({ score, data: {}, ...DUELS_TITLES[mode] }).titleFormatted;
 
-function ModeTitle({ icon, title, score, t }: { icon: Image; title: string; score: number; t: LocalizeFunction }) {
+function ModeTitle({ icon, title, score, t }: ModeTitleProps) {
   return (
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
       <img image={icon} width={32} height={32} />
@@ -47,9 +49,9 @@ function ModeTitle({ icon, title, score, t }: { icon: Image; title: string; scor
 }
 
 export const TitlesTable = ({ duels, t, modeIcons }: TitlesTableProps) => {
-  const overall: ModeScore = { mode: "overall", score: duels.overall.wins };
+  const overall: DuelsTitleScore = { mode: "overall", score: duels.overall.wins };
 
-  const games: ModeScore[] = [
+  const games: DuelsTitleScore[] = [
     { mode: "arena", score: duels.arena[getTitleStat("arena")] },
     { mode: "bedwars", score: duels.bedwars.overall.wins },
     { mode: "blitzsg", score: duels.blitzsg.wins },

@@ -88,7 +88,7 @@ export const getTitleStat = (title: DuelsTitle): TitleStat => {
   return options.titleStat ?? "wins";
 };
 
-interface DuelsTitleScore {
+export interface DuelsTitleScore {
   mode: DuelsTitle;
   score: number;
 }

@@ -236,4 +236,10 @@ export class Duels {
 }
 
 export * from "./mode.js";
-export { DUELS_TITLES, type DuelsTitle, compareTitleScores, getTitleAndProgression, getTitleStat } from "./util.js";
+export {
+  DUELS_TITLES,
+  type DuelsTitleScore,
+  compareTitleScores,
+  getTitleAndProgression,
+  getTitleStat,
+} from "./util.js";
