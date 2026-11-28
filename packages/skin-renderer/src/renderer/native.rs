@@ -147,12 +147,15 @@ impl Backend for NativeBackend {
 
       let padded_buffer = buffer_slice.get_mapped_range();
 
-      let buffer = padded_buffer
+      let row_bytes = dimensions.unpadded_bytes_per_row as usize;
+      let mut buffer = Vec::with_capacity(row_bytes * dimensions.height as usize);
+
+      for row in padded_buffer
         .chunks(dimensions.padded_bytes_per_row as usize)
         .take(dimensions.height as usize)
-        .flat_map(|row| &row[..dimensions.unpadded_bytes_per_row as usize])
-        .copied()
-        .collect::<Vec<u8>>();
+      {
+        buffer.extend_from_slice(&row[..row_bytes]);
+      }
 
       let mut png = Vec::new();
 
