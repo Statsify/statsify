@@ -12,10 +12,11 @@ import {
 } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
 import { ApiService } from "#services";
-import { AutocompleteType, MAX_AUTOCOMPLETE_CHOICES } from "@statsify/api-client";
+import { AutocompleteType, MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { CommandContext } from "#command";
 import { Container } from "typedi";
 import { LocalizationString } from "#messages";
+import { autocompleteNames } from "./autocomplete.js";
 
 const apiClient = Container.get(ApiService);
 
@@ -33,7 +34,7 @@ export class PlayerArgument extends AbstractArgument {
     context: CommandContext
   ): Promise<APIApplicationCommandOptionChoice[]> {
     const query = context.option<string>(this.name).toLowerCase();
-    return autocompleteNames(query, 16, () =>
+    return autocompleteNames(query, MAX_PLAYER_NAME_LENGTH, () =>
       apiClient.getAutocomplete(AutocompleteType.PLAYER, context.getInteraction().getUserId(), query)
     );
   }
@@ -41,24 +42,4 @@ export class PlayerArgument extends AbstractArgument {
   public autocompleteType() {
     return AutocompleteType.PLAYER;
   }
-}
-
-/** Offers the typed query as the last choice when no result matches it exactly */
-export async function autocompleteNames(
-  query: string,
-  maxLength: number,
-  search: () => Promise<string[]>
-): Promise<APIApplicationCommandOptionChoice[]> {
-  const searched = { name: query, value: query };
-
-  // Discord rejects the whole list when a choice is over 100 characters
-  if (query.length > 100) return [];
-  if (query.length > maxLength) return [searched];
-
-  const names = await search();
-  const results = names.map((name) => ({ name, value: name }));
-
-  if (!query || names.some((name) => name.toLowerCase() === query.toLowerCase())) return results;
-
-  return [...results.slice(0, MAX_AUTOCOMPLETE_CHOICES - 1), searched];
 }
