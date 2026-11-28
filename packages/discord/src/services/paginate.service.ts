@@ -89,8 +89,7 @@ export async function paginate(
     return message;
   };
 
-  // A page that fails when picked shows its error in its place
-  const getPickedMessage = (index: number, subIndex: number) =>
+  const getMessageOrError = (index: number, subIndex: number) =>
     getMessage(index, subIndex).catch((error) => {
       if (!(error instanceof Message)) throw error;
       return new Message({
@@ -108,7 +107,7 @@ export async function paginate(
 
   let currentIndex = 0;
   let currentSubIndex = 0;
-  let closed = false;
+  let timedOut = false;
 
   const mainController =
     pages.length > 1
@@ -137,7 +136,7 @@ export async function paginate(
 
     // Send an ephemeral preview if the user is not the one who initiated the interaction
     if (interaction.getUserId() !== userId) {
-      const message = await getPickedMessage(index, subIndex);
+      const message = await getMessageOrError(index, subIndex);
       return interaction.sendFollowup({
         ...message,
         components: [],
@@ -168,13 +167,13 @@ export async function paginate(
       currentSubIndex = subIndex;
     }
 
-    const message = await getPickedMessage(index, subIndex);
+    const message = await getMessageOrError(index, subIndex);
 
     // A slower lookup for an earlier pick mustn't replace the newer pick's page
     if (index !== currentIndex || subIndex !== currentSubIndex) return;
 
-    // A pick that lands after the timeout has no hooks left, so it gets no pickers
-    message.components = closed
+    // Buttons sent after the timeout would no longer respond
+    message.components = timedOut
       ? []
       : [
           mainController?.getActionRow(),
@@ -185,7 +184,7 @@ export async function paginate(
   }
 
   function onTimeout() {
-    closed = true;
+    timedOut = true;
     mainController?.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
