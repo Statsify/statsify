@@ -229,8 +229,7 @@ export const FISHING_HOOK_TRAILS = [
 
 type FishingHookTrail = (typeof FISHING_HOOK_TRAILS)[number];
 
-// A field per id instead of an array, so Mongo stores only what a player has and a
-// reordered registry can't shift stored values onto other items
+// One field per id, so reordering a registry can't shift stored values
 const createRegistryStats = <
   Id extends string,
   Type extends NumberConstructor | BooleanConstructor,
@@ -586,7 +585,7 @@ export class Fishing {
         ? undefined
         : fishing.activeFishHookTrail;
 
-    // Hypixel only lists event rewards in packages, so the rest are inferred from their requirements
+    // Hypixel only lists event rewards in packages, so the rest are inferred
     const unlockedRods: Partial<Record<FishingRod, boolean>> = {
       inaugural_ice_fishing_rod: this.seasonal.some(
         (year) => year.year === "2022" && year.christmas.ice.total > 0,
