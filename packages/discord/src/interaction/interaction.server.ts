@@ -116,7 +116,7 @@ async function respond(
   res.writeHead(200, { "Content-Type": contentType });
 
   res.end(payload);
-  // end's callback never runs when Discord already closed the request; finished() settles either way
+  // end's callback never runs when Discord already closed the request
   await finished(res);
 }
 

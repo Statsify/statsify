@@ -16,7 +16,7 @@ export function createDiscordApi(
 ) {
   const rest = new REST({
     ...options,
-    // Below Discord's idle close, since a request sent on a socket it closed isn't retried
+    // Stay under Discord's idle close, or requests fail on closed sockets
     agent: new Agent({ keepAliveTimeout: 30_000 }),
   });
 
