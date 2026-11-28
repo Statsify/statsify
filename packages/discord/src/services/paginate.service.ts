@@ -50,16 +50,22 @@ interface PageInput {
 
 type PageId = `${number}|${number}`;
 
+interface PaginateOptions {
+  timeout?: number;
+  menu?: boolean;
+}
+
 /**
  *
  * @param context The context of the command
  * @param pages The array of pages to paginate against
- * @param timeout When to stop the pagination (ms), defaults to 300000
+ * @param options.timeout When to stop the pagination (ms), defaults to 300000
+ * @param options.menu Pick pages from a select menu even when there are five or fewer
  */
 export async function paginate(
   context: CommandContext,
   pages: Page[],
-  timeout = 300_000,
+  { timeout = 300_000, menu = false }: PaginateOptions = {},
 ) {
   const cache = new Map<PageId, Message>();
   const t = context.t();
@@ -106,7 +112,9 @@ export async function paginate(
   let lastEdit: Promise<unknown> = Promise.resolve();
 
   const mainController =
-    pages.length > 1 ? new PageController(pages, currentIndex) : undefined;
+    pages.length > 1
+      ? new PageController(pages, currentIndex, menu)
+      : undefined;
 
   const page = pages[currentIndex];
   let subController =
@@ -329,8 +337,8 @@ async function contentToMessage(
 class PageController {
   #menu: SelectMenuBuilder | ButtonBuilder[];
 
-  public constructor(pages: PageInput[], selected: number) {
-    if (pages.length > 5) {
+  public constructor(pages: PageInput[], selected: number, forceMenu = false) {
+    if (forceMenu || pages.length > 5) {
       const menu = new SelectMenuBuilder();
 
       for (const [index, page] of pages.entries()) {
