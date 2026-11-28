@@ -74,7 +74,10 @@ export class WoolGames {
   @Field()
   public nextLevelFormatted: string;
 
-  @Field({ leaderboard: { formatter: formatTime, parser: parseTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, parser: parseTime },
+    historical: { enabled: false },
+  })
   public playtime: number;
 
   @Field()

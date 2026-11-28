@@ -125,7 +125,10 @@ export class Pit {
   })
   public totalMysticsEnchanted: number;
 
-  @Field({ leaderboard: { formatter: formatTime, parser: parseTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, parser: parseTime },
+    historical: { enabled: false },
+  })
   public playtime: number;
 
   @Field({ historical: { enabled: false } })

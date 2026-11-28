@@ -35,7 +35,10 @@ export class SkyWarsMini implements SkyWarsMode {
   @Field()
   public assists: number;
 
-  @Field({ leaderboard: { formatter: formatTime, parser: parseTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, parser: parseTime },
+    historical: { enabled: false },
+  })
   public playtime: number;
 
   // Kit gets applied in the main class
@@ -89,7 +92,10 @@ export class SkyWarsMode {
   @Field()
   public assists: number;
 
-  @Field({ leaderboard: { formatter: formatTime, parser: parseTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, parser: parseTime },
+    historical: { enabled: false },
+  })
   public playtime: number;
 
   // Kit gets applied in the main class

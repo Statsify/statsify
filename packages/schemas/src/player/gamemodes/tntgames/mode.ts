@@ -95,7 +95,10 @@ export class PVPRun {
   @Field()
   public kdr: number;
 
-  @Field({ leaderboard: { formatter: formatTime, parser: parseTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, parser: parseTime },
+    historical: { enabled: false },
+  })
   public record: number;
 
   @Field()
@@ -149,7 +152,10 @@ export class TNTRun {
   @Field()
   public wlr: number;
 
-  @Field({ leaderboard: { formatter: formatTime, parser: parseTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, parser: parseTime },
+    historical: { enabled: false },
+  })
   public record: number;
 
   @Field()
