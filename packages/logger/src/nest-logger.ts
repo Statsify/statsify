@@ -11,7 +11,7 @@ import type { LoggerService } from "@nestjs/common";
 
 const STACK_PATTERN = /\n\s+at /;
 
-// Nest passes the context last, after the optional stack in error's case.
+// Nest passes the context last, after the optional stack in error's case
 export class NestLogger implements LoggerService {
   public log(message: unknown, ...parameters: unknown[]) {
     this.write("log", message, parameters);

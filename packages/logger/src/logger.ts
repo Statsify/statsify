@@ -99,7 +99,7 @@ export class Logger {
     this.write("fatal", message, attributes);
   }
 
-  // Unlike the level methods, print doesn't send to Sentry Logs.
+  // Unlike the level methods, print doesn't send to Sentry Logs
   public print(
     level: LogLevel,
     message: unknown,

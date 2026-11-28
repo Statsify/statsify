@@ -101,7 +101,7 @@ type StringAttribute = {
 
 const logger = new Logger("Event");
 
-// Every request's scope starts as a copy of this process-wide one.
+// Every request's scope starts as a copy of this process-wide one
 const defaultScope = Sentry.getIsolationScope();
 
 export const setRequestAttributes = (attributes: RequestAttributes) => {
