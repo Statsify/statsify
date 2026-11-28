@@ -130,7 +130,11 @@ export class Interaction {
 
   public async editReply(data: Message | IMessage) {
     await this.acknowledged.promise;
-    await this.api.interactions.editReply(this.applicationId, this.data.token, this.convertToApiData(data));
+    await this.api.interactions.editReply(
+      this.applicationId,
+      this.data.token,
+      this.convertToApiData(data)
+    );
   }
 
   public async deleteReply() {
@@ -140,7 +144,11 @@ export class Interaction {
 
   public async sendFollowup(data: Message | IMessage) {
     await this.acknowledged.promise;
-    await this.api.interactions.followUp(this.applicationId, this.data.token, this.convertToApiData(data));
+    await this.api.interactions.followUp(
+      this.applicationId,
+      this.data.token,
+      this.convertToApiData(data)
+    );
   }
 
   public async editFollowup(messageId: string, data: Message | IMessage) {
