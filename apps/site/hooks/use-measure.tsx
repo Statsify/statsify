@@ -14,7 +14,13 @@ export function useMeasure<T extends HTMLElement>(ref: RefObject<T | null>) {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   // ResizeObserver only exists in the browser, not during server render
-  const observer = useMemo(() => "ResizeObserver" in globalThis ? new ResizeObserver((entries) => { setSize(entries[0].contentRect); }) : undefined, []);
+  const observer = useMemo(
+    () =>
+      "ResizeObserver" in globalThis ?
+        new ResizeObserver((entries) => { setSize(entries[0].contentRect); }) :
+        undefined,
+    []
+  );
 
   useEffect(() => {
     if (!ref.current) return;
