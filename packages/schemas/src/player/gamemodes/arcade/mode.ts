@@ -1409,7 +1409,7 @@ export class ZombiesMapDifficulty {
   }
 }
 
-export class ZombiesOverall extends ZombiesMapDifficulty {
+class ZombiesOverall extends ZombiesMapDifficulty {
   @Field()
   public declare kills: number;
 
