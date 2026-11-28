@@ -34,12 +34,11 @@ export class CommandContext {
     return this.user;
   }
 
-  /** The name of the command or subcommand being run, without its parents */
   public getCommandName(): string {
     return this.data.name;
   }
 
-  /** A button re-runs its command, so a click reads the stats the command just cached */
+  // A button re-runs its command, so a click reads the stats it just cached
   public getCacheLevel() {
     return this.interaction.isCommandInteraction() ? undefined : CacheLevel.CACHE_ONLY;
   }

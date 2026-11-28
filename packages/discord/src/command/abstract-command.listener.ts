@@ -36,7 +36,7 @@ export type InteractionHook = (
   interaction: Interaction
 ) => InteractionServer.InteractionReply | undefined | Promise<any>;
 
-export class PendingReply {
+class PendingReply {
   public constructor(public readonly reply: Promise<InteractionServer.InteractionReply>) {}
 }
 
@@ -105,10 +105,10 @@ export abstract class AbstractCommandListener {
     this.routes.set(route, handler);
   }
 
-  /** A modal can't follow a defer, so the click's reply waits for the owner's language */
+  // A modal can't follow a defer, so the click waits for the owner's language
   public showModal(interaction: Interaction, ownerId: string, modal: ModalBuilder) {
     return new PendingReply(
-      // Discord drops a click unanswered after 3 seconds, so a slow API opens it in the click's language
+      // Discord drops a click that goes unanswered for 3 seconds
       Promise.race([this.getUser(ownerId), setTimeout(MODAL_LOCALE_TIMEOUT, null)]).then((user) => {
         if (user?.locale) interaction.setLocale(user.locale);
         return { type: InteractionResponseType.Modal, data: modal.build(interaction.t()) };
@@ -116,7 +116,6 @@ export abstract class AbstractCommandListener {
     );
   }
 
-  /** Re-runs the command as its owner: their message is edited, anyone else gets an ephemeral preview */
   public async rerunCommand(
     interaction: Interaction,
     ownerId: string,
@@ -377,7 +376,7 @@ export abstract class AbstractCommandListener {
     };
   }
 
-  /** Subcommand names are unique within a command, so groups stay out of the path */
+  // Subcommand names are unique within a command, so groups stay out of the path
   private findCommand([name, ...subcommands]: string[]) {
     let command = this.commands.get(name);
 

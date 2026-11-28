@@ -128,7 +128,8 @@ export class BaseLeaderboardCommand {
 
     const [action] = parseCustomId(interaction.getCustomId()).values;
 
-    if (!interaction.isModalInteraction()) return { input: Number(action), type: LeaderboardQuery.PAGE };
+    if (!interaction.isModalInteraction())
+      return { input: Number(action), type: LeaderboardQuery.PAGE };
 
     const input = interaction.getData().components[0].components[0].value;
 

@@ -50,7 +50,6 @@ export interface ProfileData<T extends GamesWithBackgrounds, K = never> {
 
 export type ModeEmoji = LocalizationString | false | undefined;
 
-/** Page buttons re-run the command: `p:<user id>:<command path joined by dots>:<player uuid>:<page>` */
 export const PROFILE_ROUTE = "p";
 
 export function profileRoute(listener: AbstractCommandListener): ComponentRoute {
@@ -58,7 +57,11 @@ export function profileRoute(listener: AbstractCommandListener): ComponentRoute 
     listener.rerunCommand(interaction, ownerId, command.split("."), { player: uuid });
 }
 
-export function getProfileCustomId(context: CommandContext, uuid: string, path = [context.getCommandName()]) {
+export function getProfileCustomId(
+  context: CommandContext,
+  uuid: string,
+  path = [context.getCommandName()]
+) {
   return (page: string) =>
     createCustomId(PROFILE_ROUTE, context.getInteraction().getUserId(), path.join("."), uuid, page);
 }
@@ -86,7 +89,11 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
   public async run(context: CommandContext) {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user, context.getCacheLevel());
+    const player = await this.apiService.getPlayer(
+      context.option("player"),
+      user,
+      context.getCacheLevel()
+    );
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),

@@ -310,7 +310,11 @@ export class RankingsCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user, context.getCacheLevel());
+    const player = await this.apiService.getPlayer(
+      context.option("player"),
+      user,
+      context.getCacheLevel()
+    );
 
     const isGameNotAll = game !== "all";
 

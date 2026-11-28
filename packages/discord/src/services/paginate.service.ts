@@ -302,7 +302,7 @@ export async function scrollingPagination(
   return message;
 }
 
-/** Ids hold the current page, since with two pages both buttons would target the same one */
+// Ids hold the current page, since with two pages both buttons would target the same one
 export function getScrollTargets(page: number) {
   return [`prev.${page}`, `next.${page}`] as const;
 }
@@ -353,7 +353,8 @@ class PageController {
     getCustomId?: (page: string) => string,
     parentIndex?: number
   ) {
-    const target = (index: number) => (parentIndex === undefined ? `${index}` : `${parentIndex}.${index}`);
+    const target = (index: number) =>
+      (parentIndex === undefined ? `${index}` : `${parentIndex}.${index}`);
 
     if (pages.length > 5) {
       const menu = new SelectMenuBuilder();

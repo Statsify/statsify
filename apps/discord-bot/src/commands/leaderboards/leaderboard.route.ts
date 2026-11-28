@@ -29,7 +29,7 @@ export function leaderboardRoute(
     interaction,
     { ownerId, values: [action, subcommand, leaderboard] },
   ) => {
-    // The modal takes the button's custom id, so submitting it comes back here to search
+    // The modal takes the button's custom id, so its submit comes back here
     if (
       interaction.isButtonInteraction() &&
       (action === LeaderboardQuery.INPUT ||

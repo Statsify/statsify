@@ -43,7 +43,7 @@ if (import.meta.vitest) {
   const { METADATA_KEY, PlayerStats, getLeaderboardFields } =
     await import("@statsify/schemas");
 
-  // Leaderboard buttons carry their field, so a new field that's too long would break its buttons
+  // A leaderboard field that's too long would break its buttons
   it("fits the longest leaderboard field and rejects ids over 100 characters", () => {
     const fields = Object.entries(
       Reflect.getMetadata(METADATA_KEY, PlayerStats.prototype),

@@ -30,7 +30,11 @@ export class EventsCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user, context.getCacheLevel());
+    const player = await this.apiService.getPlayer(
+      context.option("player"),
+      user,
+      context.getCacheLevel()
+    );
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),

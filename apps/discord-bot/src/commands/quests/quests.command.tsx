@@ -68,7 +68,11 @@ export class QuestsCommand {
   private async run(context: CommandContext, time: QuestTime) {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user, context.getCacheLevel());
+    const player = await this.apiService.getPlayer(
+      context.option("player"),
+      user,
+      context.getCacheLevel()
+    );
 
     const [logo, skin, badge, gameIcons, verifiedLogo, crossLogo] = await Promise.all([
       getLogo(user),
@@ -113,6 +117,10 @@ export class QuestsCommand {
         },
       }));
 
-    return paginate(context, pages, getProfileCustomId(context, player.uuid, ["quests", context.getCommandName()]));
+    return paginate(
+      context,
+      pages,
+      getProfileCustomId(context, player.uuid, ["quests", context.getCommandName()])
+    );
   }
 }
