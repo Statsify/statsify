@@ -11,7 +11,7 @@ import {
   Footer,
   Header,
   Multiline,
-  SidebarItem,
+  type SidebarItem,
   Table,
 } from "#components";
 import {

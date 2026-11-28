@@ -9,7 +9,7 @@
 import {
   ApiService,
   Command,
-  CommandContext,
+  type CommandContext,
   type LocalizeFunction,
   type Page,
   paginate,
