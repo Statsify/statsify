@@ -67,7 +67,12 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
           <Table.td title="Dive" value={t(stats.diveBestScore)} color="§a" size="inline" />
         </Table.tr>
         <Table.tr>
-          <Table.td title="High Ground" value={t(stats.highGroundBestScore)} color="§a" size="inline" />
+          <Table.td
+            title="High Ground"
+            value={t(stats.highGroundBestScore)}
+            color="§a"
+            size="inline"
+          />
           <Table.td title="Hoe Hoe Hoe" value={t(stats.hoeHoeHoeBestScore)} color="§a" size="inline" />
         </Table.tr>
         <Table.tr>
