@@ -63,7 +63,6 @@ export class LinkedRolesService {
     private readonly playerService: Circular<PlayerService>,
   ) {}
 
-  /** @returns null when the Discord user hasn't verified a Minecraft account */
   public async connect(tokens: DiscordTokens): Promise<RoleConnection | null> {
     const response = await discordRequest(
       "GET",
@@ -98,7 +97,6 @@ export class LinkedRolesService {
       .exec();
   }
 
-  /** @returns false when nothing was pushed, so the next save retries */
   public async pushLatest(connection: RoleConnection) {
     try {
       const player = await this.playerService.get(
@@ -112,6 +110,7 @@ export class LinkedRolesService {
       this.logger.error(error);
     }
 
+    // Clearing pushedAt lets the next player save retry the push
     await this.roleConnectionModel
       .updateOne({ id: connection.id }, { $set: { pushedAt: 0 } })
       .exec();
