@@ -37,7 +37,6 @@ export class PlayerArgument extends AbstractArgument {
   }
 }
 
-/** Offers the typed query as the last choice when no result matches it exactly */
 export async function autocompleteNames(
   query: string,
   maxLength: number,
