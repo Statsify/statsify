@@ -96,3 +96,39 @@ export class RoleConnection {
   @Field()
   public pushedBody: string;
 }
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  const player = (rank: string, networkLevel: number, networkExp: number) =>
+    ({
+      rank,
+      stats: { general: { networkLevel, networkExp }, bedwars: { exp: 0 } },
+    }) as Player;
+
+  suite("getRoleConnectionMetadata", () => {
+    it("should floor a network level that rounds up to 250", () => {
+      expect(
+        getRoleConnectionMetadata(player("MVP", 250, 79_676_975)).network_level,
+      ).toBe("249");
+    });
+
+    it("should keep a network level of exactly 250", () => {
+      expect(
+        getRoleConnectionMetadata(player("MVP", 250, 79_680_000)).network_level,
+      ).toBe("250");
+    });
+
+    it("should give bMVP++ the MVP++ tier", () => {
+      expect(
+        getRoleConnectionMetadata(player("bMVP++", 1, 0)).hypixel_rank,
+      ).toBe("5");
+    });
+
+    it("should leave out a one-off prefix", () => {
+      expect(
+        getRoleConnectionMetadata(player("PIG+++", 1, 0)),
+      ).not.toHaveProperty("hypixel_rank");
+    });
+  });
+}
