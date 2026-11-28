@@ -51,7 +51,7 @@ export class HypixelService {
     );
   }
 
-  // Other failures reject because null makes the caller drop the cached guild.
+  // Other failures reject because null makes the caller drop the cached guild
   public getGuild(tag: string, type: "name" | "id" | "player") {
     return lastValueFrom(
       this.request<APIData>("/guild", { [type]: tag }).pipe(
