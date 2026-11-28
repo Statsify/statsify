@@ -34,8 +34,9 @@ export class PlayerArgument extends AbstractArgument {
     context: CommandContext
   ): Promise<APIApplicationCommandOptionChoice[]> {
     const query = context.option<string>(this.name).toLowerCase();
+    const userId = context.getInteraction().getUserId();
     return autocompleteNames(query, MAX_PLAYER_NAME_LENGTH, () =>
-      apiClient.getAutocomplete(AutocompleteType.PLAYER, context.getInteraction().getUserId(), query)
+      apiClient.getAutocomplete(AutocompleteType.PLAYER, userId, query)
     );
   }
 
