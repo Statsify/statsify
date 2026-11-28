@@ -39,7 +39,7 @@ function normalizeNumber(input: string) {
   const isOnlySeparatorKind = !number.includes(separator === "." ? "," : ".");
   const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
 
-  // No leaderboard shows three decimals, so three digits means thousands
+  // Only times show three decimals, so here three digits means thousands
   const isThousands = /^\d{3}(?!\d)/.test(number.slice(lastSeparatorIndex + 1));
 
   if (isOnlySeparatorKind && (isRepeated || isThousands))
