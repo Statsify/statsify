@@ -14,7 +14,7 @@ type ArmorMaterial = "leather" | "chainmail" | "iron" | "gold" | "diamond";
 
 type Skull = "skeleton" | "wither_skeleton" | "zombie" | "creeper";
 
-export type ArmorPiece =
+type ArmorPiece =
   | { material: ArmorMaterial; color?: number; enchanted?: boolean }
   | { head: string; enchanted?: boolean }
   | { skull: Skull };
