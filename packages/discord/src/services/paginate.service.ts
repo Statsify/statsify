@@ -8,6 +8,7 @@
 
 import { ButtonStyle } from "discord-api-types/v10";
 import { Canvas } from "skia-canvas";
+import { noop } from "@statsify/util";
 
 import {
   ActionRowBuilder,
@@ -108,6 +109,7 @@ export async function paginate(
   let currentIndex = 0;
   let currentSubIndex = 0;
   let timedOut = false;
+  let lastEdit: Promise<unknown> = Promise.resolve();
 
   const mainController =
     pages.length > 1
@@ -169,18 +171,20 @@ export async function paginate(
 
     const message = await getMessageOrError(index, subIndex);
 
-    // A slower lookup for an earlier pick mustn't replace the newer pick's page
-    if (index !== currentIndex || subIndex !== currentSubIndex) return;
+    return queueEdit(() => {
+      // A late edit for an earlier pick mustn't replace the newer pick's page
+      if (index !== currentIndex || subIndex !== currentSubIndex) return;
 
-    // Buttons sent after the timeout would no longer respond
-    message.components = timedOut
-      ? []
-      : [
-          mainController?.getActionRow(),
-          subController?.getActionRow(),
-        ].filter((row) => row !== undefined);
+      // Buttons sent after the timeout would no longer respond
+      message.components = timedOut
+        ? []
+        : [
+            mainController?.getActionRow(),
+            subController?.getActionRow(),
+          ].filter((row) => row !== undefined);
 
-    return context.reply(message);
+      return context.reply(message);
+    });
   }
 
   function onTimeout() {
@@ -188,7 +192,14 @@ export async function paginate(
     mainController?.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
-    return context.reply({ components: [] });
+    return queueEdit(() => context.reply({ components: [] }));
+  }
+
+  // Discord keeps whichever edit lands last, even one that was sent first
+  function queueEdit(edit: () => Promise<void> | undefined) {
+    const sent = lastEdit.then(edit);
+    lastEdit = sent.catch(noop);
+    return sent;
   }
 
   setTimeout(onTimeout, timeout);
