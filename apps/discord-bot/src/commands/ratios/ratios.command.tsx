@@ -61,8 +61,6 @@ import { render } from "@statsify/rendering";
 
 const args = [PlayerArgument];
 
-const formatSubmode = (mode: GameMode<any>) => `${mode.formatted} ${mode.submode.formatted}`;
-
 @Command({ description: (t) => t("commands.ratios") })
 export class RatiosCommand {
   public constructor(private readonly apiService: ApiService) {}
@@ -190,7 +188,8 @@ export class RatiosCommand {
     context: CommandContext,
     modes: GameModes<T>,
     filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[],
-    formatMode: (mode: GameMode<any>) => string = formatSubmode
+    formatMode: (mode: GameMode<any>) => string = (mode) =>
+      `${mode.formatted} ${mode.submode.formatted}`
   ) {
     const user = context.getUser();
     const player = await this.apiService.getPlayer(context.option("player"), user);
@@ -218,7 +217,13 @@ export class RatiosCommand {
     ): SubPage => ({
       label: (submode ?? mode).formatted,
       generator: async (t) => {
-        const background = await getBackground(...mapBackground(modes, mode.api, submode?.api as ApiSubModeForMode<T, (typeof mode)["api"]>));
+        const background = await getBackground(
+          ...mapBackground(
+            modes,
+            mode.api,
+            submode?.api as ApiSubModeForMode<T, (typeof mode)["api"]>
+          )
+        );
 
         const props: RatiosProfileProps = {
           player,
@@ -243,24 +248,31 @@ export class RatiosCommand {
       },
     });
 
-    const pages = displayedModes.flatMap((mode): Page[] => {
+    const pages: Page[] = [];
+
+    for (const mode of displayedModes) {
       const modeClass = this.getModeClass(mode, gameClass);
       const modeStats = this.getModeStats(game, mode);
 
-      const subPages = mode.submodes.flatMap((submode) => {
+      const subPages: SubPage[] = [];
+
+      for (const submode of mode.submodes) {
         const ratios = this.getRatios(
           Reflect.getMetadata("design:type", modeClass.prototype, submode.api),
           modeStats[submode.api]
         );
 
-        return ratios.length > 0 ? [getPage(mode, ratios, submode)] : [];
-      });
+        if (ratios.length > 0) subPages.push(getPage(mode, ratios, submode));
+      }
 
-      if (subPages.length > 0) return [{ label: mode.formatted, subPages }];
+      if (subPages.length > 0) {
+        pages.push({ label: mode.formatted, subPages });
+        continue;
+      }
 
       const ratios = this.getRatios(modeClass, modeStats);
-      return ratios.length > 0 ? [getPage(mode, ratios)] : [];
-    });
+      if (ratios.length > 0) pages.push(getPage(mode, ratios));
+    }
 
     return paginate(context, pages);
   }
