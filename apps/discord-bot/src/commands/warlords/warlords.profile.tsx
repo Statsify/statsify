@@ -7,7 +7,7 @@
  */
 
 import { Container, Footer, Header, type SidebarItem, formatProgression } from "#components";
-import { FormattedGame, type GameMode, type WarlordsClass, WarlordsMage, WarlordsModes, WarlordsPaladin, WarlordsShaman, WarlordsWarrior } from "@statsify/schemas";
+import { FormattedGame, type GameMode, type WarlordsClass, WarlordsMage, type WarlordsModes, WarlordsPaladin, WarlordsShaman, WarlordsWarrior } from "@statsify/schemas";
 import { WarlordsCaptureTheFlagTable, WarlordsClassTable, WarlordsDeathmatchTable, WarlordsDominationTable, WarlordsOverallTable } from "./tables/index.js";
 import { prettify } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
