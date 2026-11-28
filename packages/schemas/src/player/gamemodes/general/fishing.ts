@@ -11,7 +11,6 @@ import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
 export const FISHING_ENVIRONMENTS = ["water", "lava", "ice"] as const;
-export type FishingEnvironment = (typeof FISHING_ENVIRONMENTS)[number];
 
 export const FISHING_EVENTS = [
   "halloween",
@@ -141,7 +140,7 @@ export const FISHING_MYTHICAL_FISH = [
   { id: "hades", name: "Wrath of Hades", rarity: "ultra_rare" },
 ] as const;
 
-export type FishingMythicalId = (typeof FISHING_MYTHICAL_FISH)[number]["id"];
+type FishingMythicalId = (typeof FISHING_MYTHICAL_FISH)[number]["id"];
 
 export const FISHING_SPECIAL_FISH = [
   { id: "puffer_emoji", source: "anytime", environment: "water" },
@@ -198,7 +197,7 @@ export const FISHING_SPECIAL_FISH = [
   { id: "burnt_plant", source: "denseVegetation", environment: "lava" },
 ] as const;
 
-export type FishingSpecialFishId = (typeof FISHING_SPECIAL_FISH)[number]["id"];
+type FishingSpecialFishId = (typeof FISHING_SPECIAL_FISH)[number]["id"];
 
 export const FISHING_RODS = [
   "fishing_rod_3000",
@@ -228,7 +227,7 @@ export const FISHING_HOOK_TRAILS = [
   "mainlobby_fishing_gold_particles",
 ] as const;
 
-export type FishingHookTrail = (typeof FISHING_HOOK_TRAILS)[number];
+type FishingHookTrail = (typeof FISHING_HOOK_TRAILS)[number];
 
 // A field per id instead of an array, so Mongo stores only what a player has and a
 // reordered registry can't shift stored values onto other items
