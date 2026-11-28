@@ -53,12 +53,16 @@ export class SkinService {
     extruded: boolean,
     { yaw, pose, cape, armor = {} }: Omit<SkinRenderDto, "uuid">
   ): Promise<Buffer> {
-    const enchanted = Object.values(armor).some((piece) => piece && "enchanted" in piece && piece.enchanted);
+    const enchanted = Object.values(armor).some(
+      (piece) => piece && "enchanted" in piece && piece.enchanted
+    );
 
     const [skin, resolvedArmor, glint] = await Promise.all([
       this.getSkin(uuid),
       this.resolveArmor(armor),
-      enchanted ? readFile(getMinecraftTexturePath("textures/misc/enchanted_item_glint.png")) : undefined,
+      enchanted
+        ? readFile(getMinecraftTexturePath("textures/misc/enchanted_item_glint.png"))
+        : undefined,
     ]);
 
     const [{ skin: image }, capeImage] = await Promise.all([
@@ -141,7 +145,9 @@ export class SkinService {
 
     // 1.8 draws no glint on a worn skull or player head
     if (helmet.skull !== undefined) {
-      const texture = await readFile(getMinecraftTexturePath(`textures/entity/${SKULL_TEXTURES[helmet.skull]}.png`));
+      const texture = await readFile(
+        getMinecraftTexturePath(`textures/entity/${SKULL_TEXTURES[helmet.skull]}.png`)
+      );
       return { texture, enchanted: false, skull: true };
     }
 
@@ -218,12 +224,18 @@ const SKULL_TEXTURES: Record<(typeof SKULLS)[number], string> = {
 
 const UNDYED_LEATHER = 0xA0_65_40;
 
-async function resolveArmorPiece({ material, color = UNDYED_LEATHER, enchanted = false }: ArmorPieceDto, layer: 1 | 2): Promise<ArmorPiece> {
+async function resolveArmorPiece(
+  { material, color = UNDYED_LEATHER, enchanted = false }: ArmorPieceDto,
+  layer: 1 | 2
+): Promise<ArmorPiece> {
   const path = getMinecraftTexturePath(`textures/models/armor/${material}_layer_${layer}`);
   if (material !== "leather") return { texture: await readFile(`${path}.png`), enchanted };
 
   // The dye tints the base, then the overlay adds the undyed details
-  const [base, overlay] = await Promise.all([loadImage(`${path}.png`), loadImage(`${path}_overlay.png`)]);
+  const [base, overlay] = await Promise.all([
+    loadImage(`${path}.png`),
+    loadImage(`${path}_overlay.png`),
+  ]);
   const canvas = createCanvas(base.width, base.height);
   const ctx = canvas.getContext("2d");
 
