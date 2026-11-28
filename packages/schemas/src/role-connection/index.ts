@@ -63,13 +63,16 @@ export const ROLE_CONNECTION_METADATA = [
   },
 ] as const;
 
-export const getRoleConnectionMetadata = (player: Player) =>
-  Object.fromEntries(
-    ROLE_CONNECTION_METADATA.flatMap(({ key, value }) => {
-      const result = value(player);
-      return result === undefined ? [] : [[key, `${result}`]];
-    }),
-  );
+export const getRoleConnectionMetadata = (player: Player) => {
+  const metadata: Record<string, string> = {};
+
+  for (const { key, value } of ROLE_CONNECTION_METADATA) {
+    const result = value(player);
+    if (result !== undefined) metadata[key] = `${result}`;
+  }
+
+  return metadata;
+};
 
 export class RoleConnection {
   @Field({ mongo: { index: true, unique: true } })
