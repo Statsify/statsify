@@ -276,7 +276,7 @@ function glyphWidth(
   return 0;
 }
 
-export interface DrawTextOptions {
+interface DrawTextOptions {
   scale: number;
   shadow?: boolean;
   color?: number;
