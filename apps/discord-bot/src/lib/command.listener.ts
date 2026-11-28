@@ -115,7 +115,9 @@ export class CommandListener extends AbstractCommandListener {
       const name = context.option<string>(arg.name);
       if (!type || !name || name.length > MAX_GUILD_NAME_LENGTH) continue;
 
-      this.apiService.addAutocompleteHistory(type, userId, name).catch((err) => this.logger.error(err));
+      this.apiService
+        .addAutocompleteHistory(type, userId, name)
+        .catch((err) => this.logger.error(err));
     }
   }
 
