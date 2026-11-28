@@ -89,8 +89,7 @@ export async function paginate(
     return message;
   };
 
-  // A page that fails when picked shows its error in its place
-  const getPickedMessage = (index: number, subIndex: number) =>
+  const getMessageOrError = (index: number, subIndex: number) =>
     getMessage(index, subIndex).catch((error) => {
       if (!(error instanceof Message)) throw error;
       return new Message({
@@ -108,7 +107,8 @@ export async function paginate(
 
   let currentIndex = 0;
   let currentSubIndex = 0;
-  let closed = false;
+  let timedOut = false;
+  let lastEdit: Promise<unknown> = Promise.resolve();
 
   const mainController =
     pages.length > 1
@@ -137,7 +137,7 @@ export async function paginate(
 
     // Send an ephemeral preview if the user is not the one who initiated the interaction
     if (interaction.getUserId() !== userId) {
-      const message = await getPickedMessage(index, subIndex);
+      const message = await getMessageOrError(index, subIndex);
       return interaction.sendFollowup({
         ...message,
         components: [],
@@ -168,28 +168,37 @@ export async function paginate(
       currentSubIndex = subIndex;
     }
 
-    const message = await getPickedMessage(index, subIndex);
+    const message = await getMessageOrError(index, subIndex);
 
-    // A slower lookup for an earlier pick mustn't replace the newer pick's page
-    if (index !== currentIndex || subIndex !== currentSubIndex) return;
+    return queueEdit(() => {
+      // A late edit for an earlier pick mustn't replace the newer pick's page
+      if (index !== currentIndex || subIndex !== currentSubIndex) return;
 
-    // A pick that lands after the timeout has no hooks left, so it gets no pickers
-    message.components = closed
-      ? []
-      : [
-          mainController?.getActionRow(),
-          subController?.getActionRow(),
-        ].filter((row) => row !== undefined);
+      // Buttons sent after the timeout would no longer respond
+      message.components = timedOut
+        ? []
+        : [
+            mainController?.getActionRow(),
+            subController?.getActionRow(),
+          ].filter((row) => row !== undefined);
 
-    return context.reply(message);
+      return context.reply(message);
+    });
   }
 
   function onTimeout() {
-    closed = true;
+    timedOut = true;
     mainController?.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
-    return context.reply({ components: [] });
+    return queueEdit(() => context.reply({ components: [] }));
+  }
+
+  // Discord keeps whichever edit lands last, even one that was sent first
+  function queueEdit(edit: () => Promise<void> | undefined) {
+    const sent = lastEdit.then(edit);
+    lastEdit = sent.catch(() => null);
+    return sent;
   }
 
   setTimeout(onTimeout, timeout);
@@ -298,22 +307,30 @@ export async function scrollingPagination(
 async function contentToMessage(
   content: PaginateInteractionContent,
 ): Promise<Message> {
-  if (content instanceof Message) return content;
   if (content instanceof EmbedBuilder)
     return new Message({ embeds: [content] });
-  if (content instanceof Canvas)
-    return new Message({
-      files: [
-        {
-          name: "image.png",
-          data: await content.toBuffer("png"),
-          type: "image/png",
-        },
-      ],
-      attachments: [],
-    });
 
-  return new Message(content);
+  const message =
+    content instanceof Canvas
+      ? new Message({
+          files: [
+            {
+              name: "image.png",
+              data: await content.toBuffer("png"),
+              type: "image/png",
+            },
+          ],
+          attachments: [],
+        })
+      : new Message(content);
+
+  // An edit keeps every field it leaves out, such as an error's embed
+  if (message.files) {
+    message.content ??= "";
+    message.embeds ??= [];
+  }
+
+  return message;
 }
 
 class PageController {
