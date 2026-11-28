@@ -60,8 +60,10 @@ export const DuelsProfile = <T extends ProfileTime>({
     sidebar.push([t("stats.kit"), prettify(stats.kit), "§e"]);
 
   if (mode.api === "parkour") {
-    if (time === "LIVE")
-      sidebar.push([t("stats.bestTime"), formatRecordTime(duels.parkour.bestTime, t("stats.notAvailable")), "§d"]);
+    if (time === "LIVE") {
+      const bestTime = formatRecordTime(duels.parkour.bestTime, t("stats.notAvailable"));
+      sidebar.push([t("stats.bestTime"), bestTime, "§d"]);
+    }
 
     sidebar.push([t("stats.checkpoints"), t(duels.parkour.checkpoints), "§5"]);
   }
