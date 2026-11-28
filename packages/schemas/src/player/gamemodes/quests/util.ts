@@ -250,7 +250,7 @@ export function createQuestsInstance<
 
 export const HYPIXEL_TIME_ZONE = tz("America/New_York");
 
-/** Weekly quests reset at midnight on Friday, New York time. */
+// Weekly quests reset at midnight on Friday, New York time
 export const getWeeklyQuestReset = (now = Date.now()) => {
   const friday = addDays(startOfISOWeek(now, { in: HYPIXEL_TIME_ZONE }), 4);
   return friday.getTime() < now ? friday : subDays(friday, 7);

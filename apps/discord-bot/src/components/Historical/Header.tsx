@@ -59,7 +59,7 @@ const RELATIVE_TIME_UNITS = [
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat();
 
-// Counted by hand: differenceInMonths makes Jan 29 6pm to Feb 28 noon a month, since Feb 28 ends its month
+// differenceInMonths counts Jan 29 6pm to Feb 28 noon as a whole month
 const formatRelativeTime = (date: Date) => {
   const now = new Date();
   const [earlier, later, sign] = date < now ? [date, now, -1] : [now, date, 1];
