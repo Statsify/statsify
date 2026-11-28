@@ -470,6 +470,10 @@
       "preview": "Below is a small preview of how the command functions",
       "title": "Staff Only"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
