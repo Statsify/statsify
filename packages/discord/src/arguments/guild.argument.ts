@@ -17,7 +17,8 @@ import { CommandContext } from "#command";
 import { Container } from "typedi";
 import { GuildQuery, MAX_AUTOCOMPLETE_NAME_LENGTH } from "@statsify/api-client";
 import { LocalizationString } from "#messages";
-import { PlayerArgument, autocompleteNames } from "./player.argument.js";
+import { PlayerArgument } from "./player.argument.js";
+import { autocompleteNames } from "./autocomplete.js";
 
 const apiClient = Container.get(ApiService);
 
