@@ -43,9 +43,12 @@ export class CapeCommand {
       this.getMojangCape(player),
     ]);
 
-    const pages = capes.flatMap(({ label, image }) =>
-      image ? [{ label, generator: () => this.renderCape(image) }] : []
-    );
+    const pages = capes
+      .filter((c) => !!c.image)
+      .map((c) => ({
+        label: c.label,
+        generator: () => this.renderCape(c.image as Image),
+      }));
 
     if (pages.length === 0)
       return new ErrorMessage(
