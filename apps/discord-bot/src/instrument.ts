@@ -8,6 +8,7 @@
 
 import * as Sentry from "@sentry/node";
 import { config } from "@statsify/util";
+import { nodeProfilingIntegration } from "@sentry/profiling-node";
 import {
   redactInteractionTokens,
   sentryOptions,
@@ -18,4 +19,7 @@ Sentry.init({
   ...(await sentryOptions("sentry.discordBotDsn")),
   ...redactInteractionTokens,
   tracePropagationTargets: [await config("apiClient.route")],
+  integrations: [nodeProfilingIntegration()],
+  // Only sampled traces get profiled, so tracesSampleRate still sets the volume
+  profileLifecycle: "trace",
 });
