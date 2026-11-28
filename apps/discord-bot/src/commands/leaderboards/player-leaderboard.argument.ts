@@ -64,7 +64,10 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     [this.fuse, this.list] = fields[prefix];
 
     if (modes) {
-      this.list = this.list.map((choice) => ({ ...choice, aliases: this.getAliases(choice.value, modes) }));
+      this.list = this.list.map((choice) => ({
+        ...choice,
+        aliases: this.getAliases(choice.value, modes),
+      }));
       this.fuse = new Fuse(this.list, FUSE_OPTIONS);
     }
   }
@@ -76,7 +79,9 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     let choices = this.list;
 
     while (words.length > 0) {
-      const aliased = choices.filter((choice) => choice.aliases?.some((alias) => alias.toLowerCase() === words[0]));
+      const aliased = choices.filter((choice) =>
+        choice.aliases?.some((alias) => alias.toLowerCase() === words[0])
+      );
       if (aliased.length === 0) break;
 
       choices = aliased;

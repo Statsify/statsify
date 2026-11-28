@@ -9,7 +9,7 @@
 import { prettify } from "@statsify/util";
 
 type ModeMetadata = {
-  aliases?: readonly string[];
+  aliases?: string[];
   description?: string;
   emoji?: string;
 };
@@ -52,7 +52,8 @@ export class GameModes<Modes extends Mode[]> {
     this.modes = modes.filter((m) => "api" in m).map((m) => ({
       ...m,
       formatted: m.formatted ?? prettify(m.api),
-      submodes: m.submodes?.map((sm) => ({ ...sm, formatted: sm.formatted ?? prettify(sm.api) })) ?? [],
+      submodes:
+        m.submodes?.map((sm) => ({ ...sm, formatted: sm.formatted ?? prettify(sm.api) })) ?? [],
     })) as GameModeWithSubModes<Modes>[];
 
     this.hypixelModes = Object.fromEntries(
