@@ -31,8 +31,8 @@ import { type Circular, config } from "@statsify/util";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
-const PUSH_INTERVAL = 3_600_000;
-const EXPIRY_MARGIN = 60_000;
+const PUSH_INTERVAL_MS = 3_600_000;
+const EXPIRY_MARGIN_MS = 60_000;
 
 const tokenKey = await config("linkedRoles.tokenKey", { required: false });
 const key = tokenKey ? Buffer.from(tokenKey, "base64") : undefined;
@@ -130,7 +130,7 @@ export class LinkedRolesService {
         .findOneAndUpdate(
           {
             uuid: player.uuid,
-            pushedAt: { $lte: now - PUSH_INTERVAL },
+            pushedAt: { $lte: now - PUSH_INTERVAL_MS },
             pushedBody: { $ne: body },
           },
           { $set: { pushedAt: now } },
@@ -227,7 +227,7 @@ export class LinkedRolesService {
   }
 
   private async getAccessToken(connection: RoleConnection) {
-    if (connection.expiresAt > Date.now() + EXPIRY_MARGIN)
+    if (connection.expiresAt > Date.now() + EXPIRY_MARGIN_MS)
       return decrypt(connection.accessToken);
 
     const tokens = await refreshTokens(decrypt(connection.refreshToken));
