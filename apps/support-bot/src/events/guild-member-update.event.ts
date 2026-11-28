@@ -124,7 +124,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
   public async forget(memberId: string) {
     // A load that's still running would add them back
-    await this.premiumLoad?.catch(() => {});
+    await this.premiumLoad?.catch(() => null);
 
     for (const tier of PREMIUM_TIERS) this.tiers[tier].delete(memberId);
     this.patreons.delete(memberId);
