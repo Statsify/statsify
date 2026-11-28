@@ -123,7 +123,7 @@ export const FISHING_ITEMS = {
     "magma_cube",
     "pig_zombie",
   ],
-} as const satisfies Record<FishingCatchType, readonly string[]>;
+} as const;
 
 export const FISHING_MYTHICAL_FISH = [
   { id: "helios", name: "Ember of Helios", rarity: "common", maxWeight: 15 },
@@ -236,7 +236,7 @@ const createRegistryStats = <
   Id extends string,
   Type extends NumberConstructor | BooleanConstructor,
 >(
-  ids: readonly Id[],
+  ids: Id[],
   type: Type,
 ) => {
   class RegistryStats {
@@ -269,21 +269,24 @@ const FishingSpecialFishUnlocks = createRegistryStats(
   FISHING_SPECIAL_FISH.map((fish) => fish.id),
   Boolean,
 );
-const FishingRodUnlocks = createRegistryStats(FISHING_RODS, Boolean);
+const FishingRodUnlocks = createRegistryStats([...FISHING_RODS], Boolean);
 const FishingHookTrailUnlocks = createRegistryStats(
-  FISHING_HOOK_TRAILS,
+  [...FISHING_HOOK_TRAILS],
   Boolean,
 );
 
-const FishingFishCatches = createRegistryStats(FISHING_ITEMS.fish, Number);
-const FishingJunkCatches = createRegistryStats(FISHING_ITEMS.junk, Number);
+const FishingFishCatches = createRegistryStats([...FISHING_ITEMS.fish], Number);
+const FishingJunkCatches = createRegistryStats([...FISHING_ITEMS.junk], Number);
 const FishingTreasureCatches = createRegistryStats(
-  FISHING_ITEMS.treasure,
+  [...FISHING_ITEMS.treasure],
   Number,
 );
-const FishingPlantCatches = createRegistryStats(FISHING_ITEMS.plant, Number);
+const FishingPlantCatches = createRegistryStats(
+  [...FISHING_ITEMS.plant],
+  Number,
+);
 const FishingCreatureCatches = createRegistryStats(
-  FISHING_ITEMS.creature,
+  [...FISHING_ITEMS.creature],
   Number,
 );
 

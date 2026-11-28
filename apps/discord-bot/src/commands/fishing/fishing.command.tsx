@@ -52,10 +52,9 @@ export class FishingCommand {
     ]);
 
     const yearGroups = arrayGroup(seasonal.toReversed(), 3);
-    const pages: readonly FishingPage[] =
-      yearGroups.length > 0
-        ? FISHING_PAGES
-        : FISHING_PAGES.filter((page) => page !== "yearly");
+    const pages = FISHING_PAGES.filter(
+      (page) => page !== "yearly" || yearGroups.length > 0,
+    );
 
     const renderPage = (
       t: LocalizeFunction,

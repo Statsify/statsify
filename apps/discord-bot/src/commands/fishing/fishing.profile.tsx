@@ -165,10 +165,7 @@ const CollectionTable = ({
   </Table.table>
 );
 
-const eventStats = (
-  years: FishingSeasonalYear[],
-  events: readonly FishingEvent[],
-) =>
+const eventStats = (years: FishingSeasonalYear[], events: FishingEvent[]) =>
   years.flatMap((year) =>
     events.flatMap((event) =>
       FISHING_ENVIRONMENTS.map((environment) => year[event][environment]),
@@ -405,7 +402,7 @@ const Environments = ({ t, fishing }: PageProps) => (
 interface CatchTypeRowProps {
   t: LocalizeFunction;
   stats: FishingEnvironmentStats[];
-  types: readonly (keyof typeof CATCH_TYPE_COLORS)[];
+  types: (keyof typeof CATCH_TYPE_COLORS)[];
 }
 
 const CatchTypeRow = ({ t, stats, types }: CatchTypeRowProps) => (
@@ -426,8 +423,8 @@ const Seasonal = ({ t, fishing }: PageProps) => (
       <Table.ts title={`§b${t("stats.fishing.seasonalCatchTypes")}`}>
         <CatchTypeRow
           t={t}
-          stats={eventStats(fishing.seasonal, FISHING_EVENTS)}
-          types={FISHING_CATCH_TYPES}
+          stats={eventStats(fishing.seasonal, [...FISHING_EVENTS])}
+          types={[...FISHING_CATCH_TYPES]}
         />
       </Table.ts>,
       ...arrayGroup([...FISHING_EVENTS], 2).map((events) => (
@@ -506,7 +503,7 @@ const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
                   title={t("stats.fishing.catchTypes.mythical")}
                   value={t(
                     add(
-                      ...eventStats([year], FISHING_EVENTS).map(
+                      ...eventStats([year], [...FISHING_EVENTS]).map(
                         (environment) => environment.mythical,
                       ),
                     ),
