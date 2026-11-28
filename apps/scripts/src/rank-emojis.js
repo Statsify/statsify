@@ -53,14 +53,6 @@ const logger = new Logger("rank-emojis");
 
 const token = await config("rankEmojis.botToken");
 
-if (!token) {
-  logger.error(
-    "Add a discord bot token to create the emoji servers in the RANK_EMOJI_DISCORD_BOT_TOKEN field in the .env"
-  );
-
-  process.exit(1);
-}
-
 const renderer = new FontRenderer();
 await renderer.loadImages(getMinecraftTexturePath("textures/font"));
 
