@@ -31,8 +31,9 @@ export async function loadCommands(dir: string) {
 
 async function importCommand(file: string) {
   const command = await import(file);
+  const commands: (CommandResolvable | undefined)[] = [];
 
-  return Object.keys(command)
+  const keys = Object.keys(command)
     .filter((key) => key !== "default")
     .filter((key) => {
       const value = command[key];
@@ -41,19 +42,21 @@ async function importCommand(file: string) {
         typeof value === "function" &&
         !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
       );
-    })
-    .flatMap((key) => {
-      try {
-        const constructor = command[key];
-        const instance = Container.get<object>(constructor);
-
-        return [scanCommands(instance, constructor), scanContextMenu(instance, constructor)];
-      } catch (err) {
-        logger.error(`Failed to load command in ${file} with import ${key}`);
-        logger.error(err);
-        return [];
-      }
     });
+
+  for (const key of keys) {
+    try {
+      const constructor = command[key];
+      const instance = Container.get<object>(constructor);
+
+      commands.push(scanCommands(instance, constructor), scanContextMenu(instance, constructor));
+    } catch (err) {
+      logger.error(`Failed to load command in ${file} with import ${key}`);
+      logger.error(err);
+    }
+  }
+
+  return commands;
 }
 
 async function getCommandFileUrls(dir: string): Promise<string[]> {
