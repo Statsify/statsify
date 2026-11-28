@@ -58,7 +58,7 @@ export const ROLE_CONNECTION_METADATA = [
     name: "Hypixel Rank",
     description: `Rank by number: ${RANK_TIERS.map(([name], tier) => `${tier} ${name}`).join(", ")}`,
     type: INTEGER_GREATER_THAN_OR_EQUAL,
-    // Other ranks are one-off prefixes like PIG+++, which don't place on the ladder
+    // Other ranks are one-off prefixes like PIG+++, which get no tier
     value: (player: Player) => RANK_TO_TIER.get(player.rank),
   },
 ] as const;

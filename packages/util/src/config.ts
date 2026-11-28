@@ -204,7 +204,7 @@ export interface Config {
      */
     clientSecret?: string;
     /**
-     * The API's linked roles callback, which must be listed as a redirect in the Discord Bot's OAuth2 settings
+     * The API's linked roles callback, listed as a redirect in the Discord Bot's OAuth2 settings
      * @example https://api.statsify.net/linked-roles/callback
      */
     redirectUri?: string;

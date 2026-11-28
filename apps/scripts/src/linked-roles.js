@@ -15,7 +15,7 @@ const token = await config("discordBot.token");
 
 const client = new RestClient({ token });
 
-// Replaces every record, so a removed one disappears from servers' role requirements
+// Replaces every record, so a removed one drops out of servers' roles
 const response = await client.put(
   `/applications/${applicationId}/role-connections/metadata`,
   ROLE_CONNECTION_METADATA.map(({ key, name, description, type }) => ({

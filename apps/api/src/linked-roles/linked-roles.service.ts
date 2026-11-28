@@ -125,7 +125,7 @@ export class LinkedRolesService {
       const now = Date.now();
       const body = getPushBody(player);
 
-      // Claiming the push in the same query keeps concurrent saves from pushing twice
+      // Claiming the push in this query stops concurrent saves pushing twice
       const connection = await this.roleConnectionModel
         .findOneAndUpdate(
           {

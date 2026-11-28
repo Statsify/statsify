@@ -32,7 +32,7 @@ const MESSAGES = {
   failed: "Linking didn't work. Go back to Discord and try connecting again.",
 };
 
-// The app's Linked Roles Verification URL in the Discord Developer Portal points here
+// The Developer Portal's Linked Roles Verification URL points here
 @Controller("/linked-roles")
 @ApiExcludeController()
 export class LinkedRolesController {

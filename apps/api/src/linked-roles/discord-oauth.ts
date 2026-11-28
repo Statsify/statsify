@@ -94,7 +94,7 @@ const requestTokens = async (
 ): Promise<DiscordTokens | undefined> => {
   const response = await oauthRequest("/oauth2/token", grant);
 
-  // Discord answers invalid_grant for a used or expired code and a revoked refresh token
+  // Discord answers invalid_grant for a spent code or a revoked token
   if (response.status === 400) return;
   if (!response.ok)
     throw new Error(`Discord token request failed with ${response.status}`);
