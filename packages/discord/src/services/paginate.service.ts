@@ -8,7 +8,6 @@
 
 import { ButtonStyle } from "discord-api-types/v10";
 import { Canvas } from "skia-canvas";
-import { noop } from "@statsify/util";
 
 import {
   ActionRowBuilder,
@@ -190,7 +189,7 @@ export async function paginate(
   // Discord keeps whichever edit lands last, even one that was sent first
   function queueEdit(edit: () => Promise<void> | undefined) {
     const sent = lastEdit.then(edit);
-    lastEdit = sent.catch(noop);
+    lastEdit = sent.catch(() => null);
     return sent;
   }
 
