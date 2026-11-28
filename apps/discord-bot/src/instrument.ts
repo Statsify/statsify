@@ -20,5 +20,4 @@ Sentry.init({
   integrations: [nodeProfilingIntegration()],
   // Only sampled traces get profiled, so tracesSampleRate still sets the volume
   profileLifecycle: "trace",
-  profileSessionSampleRate: 1,
 });

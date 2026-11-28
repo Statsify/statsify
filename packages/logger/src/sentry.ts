@@ -54,6 +54,9 @@ export const sentryOptions = async (dsnKey: SentryDsnKey) => {
     tracesSampleRate: await config("sentry.tracesSampleRate", {
       required: dsn !== undefined,
     }),
+    profileSessionSampleRate: await config("sentry.profileSessionSampleRate", {
+      default: 1,
+    }),
     environment: await config("environment"),
   } satisfies NodeOptions;
 };
