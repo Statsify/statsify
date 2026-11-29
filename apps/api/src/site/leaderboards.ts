@@ -45,7 +45,7 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
   const game = GAMES[group.key];
   const modes = new Map<string, LeaderboardGame["modes"][number]>([["", { key: "", name: null, leaderboards: [] }]]);
 
-  for (const api of listKeys(group.key)) {
+  for (const api of indexModeKeys(group.key)) {
     const name = api === EVENTS ? "Events" : removeFormatting(siteName(modeName(game, api)));
     modes.set(api, { key: api, name, leaderboards: [] });
   }
@@ -64,7 +64,7 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
 const EVENTS = "events";
 
 // General's seasonal events get a list of their own beside its modes.
-function listKeys(key: string): string[] {
+function indexModeKeys(key: string): string[] {
   const modes = GAMES[key]?.modes.getModes().map(({ api }) => api) ?? [];
   return key === "general" ? [...modes, EVENTS] : modes;
 }
@@ -85,7 +85,7 @@ function modeKey(field: string, isMode: (key: string) => boolean): string {
 export function leaderboardIndex(field: string): { key: string; mode: string } | undefined {
   const [root, key] = field.split(".");
   if (root !== "stats" || !key) return;
-  const modes = new Set(listKeys(key));
+  const modes = new Set(indexModeKeys(key));
   return { key, mode: modeKey(field, (mode) => modes.has(mode)) };
 }
 
