@@ -9,7 +9,8 @@
 import { definePlugin } from "nitro";
 import { shutdown } from "./shutdown.server";
 
-// Nitro waits on open connections, so keep-alive ones are closed after a signal.
+// Nitro waits on open connections, so keep-alive ones are closed after a
+// signal.
 export default definePlugin((nitroApp) => {
   let draining = false;
   for (const signal of ["SIGINT", "SIGTERM"] as const) {

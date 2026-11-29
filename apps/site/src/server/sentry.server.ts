@@ -25,6 +25,11 @@ export function captureServerError(error: unknown): void {
 async function init() {
   const { sentryDsn, environment, tracesSampleRate } = await siteConfig();
   if (!sentryDsn) return;
-  Sentry.init({ dsn: sentryDsn, environment, tracesSampleRate, release: import.meta.env.VITE_SENTRY_RELEASE });
+  Sentry.init({
+    dsn: sentryDsn,
+    environment,
+    tracesSampleRate,
+    release: import.meta.env.VITE_SENTRY_RELEASE,
+  });
   onShutdown(() => Sentry.close(1000));
 }

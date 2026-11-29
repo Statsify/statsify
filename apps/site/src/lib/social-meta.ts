@@ -77,12 +77,12 @@ export function socialMeta({
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:image", content: imageUrl },
-    ...(imageSize ?
-      [
-        { property: "og:image:width", content: String(imageSize.width) },
-        { property: "og:image:height", content: String(imageSize.height) },
-      ] :
-      []),
+    ...(imageSize
+      ? [
+          { property: "og:image:width", content: String(imageSize.width) },
+          { property: "og:image:height", content: String(imageSize.height) },
+        ]
+      : []),
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
