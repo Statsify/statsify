@@ -92,10 +92,21 @@
   }
 
   &:not(:focus-visible) {
-    /* The filter snaps the shadow offset to the screen's pixel grid. */
-    --submit-shadow: round(nearest, 1.5px, var(--mc-device-pixel, 1px));
+    position: relative;
+    isolation: isolate;
+    background-color: transparent;
     text-shadow: none;
-    box-shadow: var(--submit-shadow) var(--submit-shadow) color-mix(in srgb, var(--submit-background) 25%, #000);
+  }
+
+  /* Filter the fill separately to keep its shadow off the text and focus ring. */
+  &:not(:focus-visible)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--submit-background);
+    filter: var(--mc-crisp);
   }
 }
 
