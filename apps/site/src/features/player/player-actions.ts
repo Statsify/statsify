@@ -15,7 +15,12 @@ import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { rpcServerClient } from "~/server/rpc.server";
 import { verifyTurnstile } from "~/server/turnstile.server";
 import { z } from "zod";
-import type { BingoPlayer, GameStatsPage, PlayerIdentity, PlayerPage } from "@statsify/contract";
+import type {
+  BingoPlayer,
+  GameStatsPage,
+  PlayerIdentity,
+  PlayerPage,
+} from "@statsify/contract";
 
 export type ActionResult<T> =
   | { ok: true; data: T }
@@ -97,7 +102,10 @@ export const refreshBingo = createServerFn({ method: "POST" })
     }
   });
 
-/** Refreshes a known player like `refreshPlayer`, then hands back the page of the game they're on. */
+/**
+ * Refreshes a known player like `refreshPlayer`, then hands back the page of
+ * the game they're on.
+ */
 export const refreshGame = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -108,18 +116,25 @@ export const refreshGame = createServerFn({ method: "POST" })
       period: z.string().min(1).max(32).optional(),
       auto: z.enum(AUTO_UPDATES).optional(),
       token: z.string().max(4096).optional(),
-    })
+    }),
   )
   .handler(async ({ data }): Promise<ActionResult<GameStatsPage>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
 
-    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
+    if (!(await verifyTurnstile(data.token, ip)))
+      return { ok: false, code: "VERIFICATION" };
 
     try {
       await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip, auto: data.auto }, { signal });
       const { uuid, game, mode, submode, period } = data;
-      return { ok: true, data: await rpcServerClient.player.game({ uuid, game, mode, submode, period }, { signal }) };
+      return {
+        ok: true,
+        data: await rpcServerClient.player.game(
+          { uuid, game, mode, submode, period },
+          { signal },
+        ),
+      };
     } catch (error) {
       return failure(error, signal);
     }

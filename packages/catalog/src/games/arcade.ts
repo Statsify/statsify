@@ -6,11 +6,22 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ARCADE_MODES, type ArcadeModes, DropperMaps, scanMetadata } from "@statsify/schemas";
-import { type Game, type Shape, type StatEntry, selection } from "../catalog.js";
+import {
+  ARCADE_MODES,
+  type ArcadeModes,
+  DropperMaps,
+  scanMetadata,
+} from "@statsify/schemas";
+import {
+  type Game,
+  type Shape,
+  type StatEntry,
+  selection,
+} from "../catalog.js";
 import { prettify } from "@statsify/util";
 
-// The Disasters card's literals (`disasters.tsx`), in its order: names in their own colors, values in §f.
+// The Disasters card's literals (`disasters.tsx`), in its order: names in their
+// own colors, values in §f.
 const SURVIVALS: Record<string, string> = {
   overall: "§l§fOVERALL",
   acidRain: "§l§aACID RAIN",
@@ -70,9 +81,12 @@ const DEATHS: Record<string, string> = {
 };
 
 const named = (names: Record<string, string>): Record<string, StatEntry> =>
-  Object.fromEntries(Object.entries(names).map(([key, name]) => [key, { color: "§f", name }]));
+  Object.fromEntries(
+    Object.entries(names).map(([key, name]) => [key, { color: "§f", name }]),
+  );
 
-// The Party Games card's round names (`party-games.tsx`): every round's wins, then the best times and best scores it
+// The Party Games card's round names (`party-games.tsx`): every round's wins,
+// then the best times and best scores it
 // shows, each in the card's order.
 const ROUNDS = [
   "animalSlaughter",
@@ -103,7 +117,8 @@ const ROUNDS = [
   "workshop",
 ] as const;
 
-const roundName = (round: string) => (round === "rpg16" ? "RPG-16" : prettify(round));
+const roundName = (round: string) =>
+  round === "rpg16" ? "RPG-16" : prettify(round);
 
 const BEST_TIMES = [
   "anvilSpleef",
@@ -117,22 +132,48 @@ const BEST_TIMES = [
   "spiderMaze",
 ];
 
-const BEST_SCORES = ["animalSlaughter", "dive", "highGround", "hoeHoeHoe", "lawnMoower", "rpg16"];
+const BEST_SCORES = [
+  "animalSlaughter",
+  "dive",
+  "highGround",
+  "hoeHoeHoe",
+  "lawnMoower",
+  "rpg16",
+];
 
 const PARTY_GAMES: Record<string, StatEntry> = {
   wins: { color: "§a" },
   roundsWon: { color: "§e", label: "stats.roundWins" },
   starsEarned: { color: "§6" },
-  ...Object.fromEntries(ROUNDS.map((round) => [`${round}Wins`, { color: "§a", name: roundName(round) }])),
-  ...Object.fromEntries(BEST_TIMES.map((round) => [`${round}BestTime`, { color: "§a", name: roundName(round), unset: "§7N/A" }])),
-  ...Object.fromEntries(BEST_SCORES.map((round) => [`${round}BestScore`, { color: "§a", name: roundName(round) }])),
+  ...Object.fromEntries(
+    ROUNDS.map((round) => [
+      `${round}Wins`,
+      { color: "§a", name: roundName(round) },
+    ]),
+  ),
+  ...Object.fromEntries(
+    BEST_TIMES.map((round) => [
+      `${round}BestTime`,
+      { color: "§a", name: roundName(round), unset: "§7N/A" },
+    ]),
+  ),
+  ...Object.fromEntries(
+    BEST_SCORES.map((round) => [
+      `${round}BestScore`,
+      { color: "§a", name: roundName(round) },
+    ]),
+  ),
 };
 
 /**
- * Dropper's maps as the card lists them (`dropper.tsx`): under §cHard, §eMedium and §aEasy, each by key, under their
+ * Dropper's maps as the card lists them (`dropper.tsx`): under §cHard, §eMedium
+ * and §aEasy, each by key, under their
  * leaderboard names, which carry the difficulty's color.
  */
-export const DROPPER_DIFFICULTIES: { name: string; maps: [key: keyof DropperMaps, name: string][] }[] = (() => {
+export const DROPPER_DIFFICULTIES: {
+  name: string;
+  maps: [key: keyof DropperMaps, name: string][];
+}[] = (() => {
   const maps = scanMetadata(DropperMaps)
     .filter(([key]) => key.endsWith(".bestTime"))
     .map(([key, { leaderboard }]): [keyof DropperMaps, string] => [
@@ -151,7 +192,10 @@ const DROPPER_MAPS = DROPPER_DIFFICULTIES.flatMap(({ maps }) => maps);
 
 const DROPPER_MAP_SHAPES: Shape[] = DROPPER_MAPS.map(([key, name]) => ({
   modes: [`dropper.maps.${key}`],
-  stats: { completions: { color: "§f", name }, bestTime: { color: "§f", name, unset: "§7N/A" } },
+  stats: {
+    completions: { color: "§f", name },
+    bestTime: { color: "§f", name, unset: "§7N/A" },
+  },
 }));
 
 /** Zombies' maps and difficulties under the cards' titles for them. */
@@ -162,9 +206,15 @@ export const ZOMBIES_MAPS = {
   prison: "§#aaa5c2Prison",
 } as const;
 
-export const ZOMBIES_DIFFICULTIES = { overall: "§6Overall", normal: "§aNormal", hard: "§cHard", rip: "§4RIP" } as const;
+export const ZOMBIES_DIFFICULTIES = {
+  overall: "§6Overall",
+  normal: "§aNormal",
+  hard: "§cHard",
+  rip: "§4RIP",
+} as const;
 
-// A map's block on the Zombies cards (`zombies.tsx`); Zombies › Overall draws a map's Fastest Win and Best Round in §e.
+// A map's block on the Zombies cards (`zombies.tsx`); Zombies › Overall draws a
+// map's Fastest Win and Best Round in §e.
 const ZOMBIES: Record<string, StatEntry> = {
   wins: { color: "§a" },
   bestRound: { color: "§a" },
@@ -175,10 +225,19 @@ const ZOMBIES: Record<string, StatEntry> = {
   doorsOpened: { color: "§9" },
 };
 
-/** Zombies › Overall's own block: a map's, but with no Fastest Win, which only a map has. */
-const ZOMBIES_OVERALL: Record<string, StatEntry> = Object.fromEntries(Object.entries(ZOMBIES).filter(([key]) => key !== "fastestWin"));
+/**
+ * Zombies › Overall's own block: a map's, but with no Fastest Win, which only a
+ * map has.
+ */
+const ZOMBIES_OVERALL: Record<string, StatEntry> = Object.fromEntries(
+  Object.entries(ZOMBIES).filter(([key]) => key !== "fastestWin"),
+);
 
-const HIDE_AND_SEEK: Record<string, StatEntry> = { wins: { color: "§a" }, hiderWins: { color: "§e" }, seekerWins: { color: "§b" } };
+const HIDE_AND_SEEK: Record<string, StatEntry> = {
+  wins: { color: "§a" },
+  hiderWins: { color: "§e" },
+  seekerWins: { color: "§b" },
+};
 
 const HYPIXEL_SAYS: Record<string, StatEntry> = {
   wins: { color: "§a" },
@@ -194,7 +253,10 @@ const PIXEL_PARTY: Record<string, StatEntry> = {
   gamesPlayed: { color: "§b" },
 };
 
-/** A mode's Wins is in its own card's color here; Overall's card colors them by rank. */
+/**
+ * A mode's Wins is in its own card's color here; Overall's card colors them by
+ * rank.
+ */
 export const ARCADE: Game<ArcadeModes> = {
   key: "arcade",
   id: "ARCADE",
@@ -205,7 +267,14 @@ export const ARCADE: Game<ArcadeModes> = {
     wins: { color: "§b", label: "stats.arcadeWins" },
   },
   shapes: [
-    { modes: ["blockingDead"], stats: { wins: { color: "§e" }, kills: { color: "§a" }, headshots: { color: "§6" } } },
+    {
+      modes: ["blockingDead"],
+      stats: {
+        wins: { color: "§e" },
+        kills: { color: "§a" },
+        headshots: { color: "§6" },
+      },
+    },
     {
       modes: ["bountyHunters"],
       stats: {
@@ -233,7 +302,14 @@ export const ARCADE: Game<ArcadeModes> = {
     },
     { modes: ["disasters.survivals"], stats: named(SURVIVALS) },
     { modes: ["disasters.deaths"], stats: named(DEATHS) },
-    { modes: ["dragonWars"], stats: { wins: { color: "§e" }, kills: { color: "§a" }, mounts: { color: "§6" } } },
+    {
+      modes: ["dragonWars"],
+      stats: {
+        wins: { color: "§e" },
+        kills: { color: "§a" },
+        mounts: { color: "§6" },
+      },
+    },
     {
       modes: ["dropper"],
       stats: {
@@ -273,7 +349,12 @@ export const ARCADE: Game<ArcadeModes> = {
     },
     {
       modes: ["football"],
-      stats: { wins: { color: "§a" }, goals: { color: "§b" }, kicks: { color: "§e" }, powerKicks: { color: "§6" } },
+      stats: {
+        wins: { color: "§a" },
+        goals: { color: "§b" },
+        kicks: { color: "§e" },
+        powerKicks: { color: "§6" },
+      },
     },
     {
       modes: ["galaxyWars"],
@@ -286,8 +367,21 @@ export const ARCADE: Game<ArcadeModes> = {
         kdr: { color: "§6" },
       },
     },
-    { modes: ["hideAndSeek"], stats: { objectivesCompleted: { color: "§a", label: "stats.objectives" }, kills: { color: "§b" } } },
-    { modes: ["hideAndSeek.overall", "hideAndSeek.partyPooper", "hideAndSeek.propHunt"], stats: HIDE_AND_SEEK },
+    {
+      modes: ["hideAndSeek"],
+      stats: {
+        objectivesCompleted: { color: "§a", label: "stats.objectives" },
+        kills: { color: "§b" },
+      },
+    },
+    {
+      modes: [
+        "hideAndSeek.overall",
+        "hideAndSeek.partyPooper",
+        "hideAndSeek.propHunt",
+      ],
+      stats: HIDE_AND_SEEK,
+    },
     {
       modes: ["holeInTheWall"],
       stats: {
@@ -297,7 +391,10 @@ export const ARCADE: Game<ArcadeModes> = {
         highestScoreFinals: { color: "§6" },
       },
     },
-    { modes: ["hypixelSays", "hypixelSays.simonSays", "hypixelSays.santaSays"], stats: HYPIXEL_SAYS },
+    {
+      modes: ["hypixelSays", "hypixelSays.simonSays", "hypixelSays.santaSays"],
+      stats: HYPIXEL_SAYS,
+    },
     {
       modes: ["miniWalls"],
       stats: {
@@ -313,8 +410,17 @@ export const ARCADE: Game<ArcadeModes> = {
     },
     { modes: ["partyGames"], stats: PARTY_GAMES },
     { modes: ["pixelPainters"], stats: { wins: { color: "§a" } } },
-    { modes: ["pixelParty"], stats: { roundsCompleted: { color: "§e" }, powerupsCollected: { color: "§d" } } },
-    { modes: ["pixelParty.overall", "pixelParty.normal", "pixelParty.hyper"], stats: PIXEL_PARTY },
+    {
+      modes: ["pixelParty"],
+      stats: {
+        roundsCompleted: { color: "§e" },
+        powerupsCollected: { color: "§d" },
+      },
+    },
+    {
+      modes: ["pixelParty.overall", "pixelParty.normal", "pixelParty.hyper"],
+      stats: PIXEL_PARTY,
+    },
     // Only Overall's ranking shows the total, in its rank's color.
     { modes: ["seasonal"], stats: { totalWins: { color: "§a", glossary: "seasonalWins" } } },
     { modes: ["seasonal.easterSimulator"], stats: { wins: { color: "§d" }, eggsFound: { color: "§e" } } },
@@ -323,7 +429,12 @@ export const ARCADE: Game<ArcadeModes> = {
     { modes: ["seasonal.scubaSimulator"], stats: { wins: { color: "§e" }, points: { color: "§b" } } },
     {
       modes: ["throwOut"],
-      stats: { wins: { color: "§e" }, kills: { color: "§a" }, deaths: { color: "§c" }, kdr: { color: "§6" } },
+      stats: {
+        wins: { color: "§e" },
+        kills: { color: "§a" },
+        deaths: { color: "§c" },
+        kdr: { color: "§6" },
+      },
     },
     { modes: ["zombies.overall"], stats: ZOMBIES_OVERALL },
     {

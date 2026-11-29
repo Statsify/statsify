@@ -80,7 +80,11 @@ import {
   pagePeriods,
   pageSubmodes,
 } from "./game-pages/index.js";
-import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
+import {
+  PlayerLeaderboardService,
+  PlayerSearchService,
+  PlayerService,
+} from "#player";
 import { Redis } from "ioredis";
 import { SkinService } from "#skin";
 import {
@@ -135,8 +139,10 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
-// A game page's mode, submode or period in any case, as the game segment is (`?mode=SOLO`); the site redirects to the key.
-const pageKey = <K extends string>(keys: readonly K[], key: string) => keys.find((known) => known.toLowerCase() === key.toLowerCase());
+// A game page's mode, submode or period in any case, as the game segment is
+// (`?mode=SOLO`); the site redirects to the key.
+const pageKey = <K extends string>(keys: readonly K[], key: string) =>
+  keys.find((known) => known.toLowerCase() === key.toLowerCase());
 
 // Group IPv6 addresses by /64 so one connection cannot rotate addresses.
 export function rateLimitAddress(clientIp: string): string {
@@ -203,7 +209,7 @@ const GLOSSARY = buildGlossary(LEADERBOARD_LIST);
 const PRESTIGE_SHEET = buildPrestigeSheet();
 // oxlint-disable-next-line statsify-style/no-process-state -- a lookup built once from code, like the list above
 const GAME_CONTENT = new Map<string, GameContent>(
-  GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)])
+  GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)]),
 );
 
 @Injectable()
@@ -334,7 +340,11 @@ export class SiteService implements OnApplicationBootstrap {
     await this.fetchPlayerGuild(uuid);
     await this.redis.del(missKey(key));
 
-    return { uuid: player.uuid, username: player.username, updatedAt: freshness(player).updatedAt };
+    return {
+      uuid: player.uuid,
+      username: player.username,
+      updatedAt: freshness(player).updatedAt,
+    };
   }
 
   public async lookupGuild(name: string, clientIp: string): Promise<{ name: string }> {
@@ -465,7 +475,10 @@ export class SiteService implements OnApplicationBootstrap {
     const player = await this.playerService.getStored(input.uuid);
     if (!player) throw notFound();
 
-    return { ...buildStatsPage(player, layout, mode, submode, period), games: gameNav(player.stats) };
+    return {
+      ...buildStatsPage(player, layout, mode, submode, period),
+      games: gameNav(player.stats),
+    };
   }
 
   public async session(uuid: string): Promise<SessionPage> {
@@ -669,7 +682,13 @@ export class SiteService implements OnApplicationBootstrap {
         .lean()
         .exec();
 
-    return player && { uuid: player.uuid, username: player.username, updatedAt: freshness(player).updatedAt };
+    return (
+      player && {
+        uuid: player.uuid,
+        username: player.username,
+        updatedAt: freshness(player).updatedAt,
+      }
+    );
   }
 
   private async toPage(player: Player, playerGuild: Promise<PlayerGuild | null>): Promise<PlayerPage> {
