@@ -35,7 +35,7 @@ export interface StatEntry {
    * to `stats.<the field's name>`; set where the bot uses another key (`itemsCollected.diamond` is `stats.diamonds`).
    */
   label?: string;
-  /** The stat's `glossary.*` key where the label's doesn't fit it (Quests' Total counts quests). Defaults to the label's. */
+  // Set where the label's glossary entry doesn't fit, as Quests' Total counts quests.
   glossary?: string;
   /**
    * The card's own title where it doesn't translate one: a map, challenge or disaster name, Minecraft-formatted, taken
@@ -85,7 +85,6 @@ export interface Stat {
   /** The field in the player document, `stats.bedwars.solo.wins`, which is also its leaderboard's key. */
   path: string;
   label: string;
-  /** The key of the `glossary.*` entry that explains it. */
   glossary: string;
   name?: string;
   color: StatEntry["color"];
