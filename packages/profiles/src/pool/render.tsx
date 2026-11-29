@@ -216,10 +216,13 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
   }),
   quests: card({
     modes: QUEST_MODES,
-    data: async () => ({
-      gameIcons: await getGameIcons(),
-      logos: await getQuestLogos(),
-    }),
+    data: async () => {
+      const [gameIcons, logos] = await Promise.all([
+        getGameIcons(),
+        getQuestLogos(),
+      ]);
+      return { gameIcons, logos };
+    },
     draw: (base, { mode, data, period = "overall", window }) => (
       <QuestsProfile
         {...base}
