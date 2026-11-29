@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { DEFAULT_COLOR, SHADOW_OPACITY } from "@statsify/rendering/colors";
+import { BOX_BACKGROUND, BOX_SHADOW_OPACITY } from "@statsify/rendering/colors";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 
 const getColorHex = (code: string) => minecraftColors.find((color) => color.code === code)!.hex;
@@ -59,14 +59,14 @@ export const colors = {
 
 // Lengths are in px.
 export const panel = {
-  background: DEFAULT_COLOR,
+  background: BOX_BACKGROUND,
   overlay: {
     from: "rgba(255, 255, 255, 0.3)",
     to: "rgba(0, 0, 0, 0.3)",
   },
   bevel: 4,
   shadow: 4,
-  shadowOpacity: SHADOW_OPACITY,
+  shadowOpacity: BOX_SHADOW_OPACITY,
 } as const;
 
 export const type = {
