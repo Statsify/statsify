@@ -12,6 +12,12 @@ import type { GamePage } from "@statsify/contract";
 
 export type { GamePage };
 
+/** What every game page has, whether the API lays it out or the site does: the player, the game and the switchers. */
+export type GameFrame = Omit<GamePage, "heading" | "level" | "overview" | "sections">;
+
+/** The card's title after the game's name. */
+export type Heading = GamePage["heading"];
+
 /** How long a loaded game page stays fresh in the query cache; matches the page's edge TTL. */
 const PAGE_STALE_MS = 60_000;
 
