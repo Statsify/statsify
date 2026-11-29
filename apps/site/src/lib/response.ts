@@ -10,17 +10,13 @@ import { cacheHeaders } from "./cache";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 
-/** During SSR, lets the edge cache a 404 page briefly; a no-op in the browser. */
 export const cacheNotFoundResponse = createIsomorphicFn()
   .server((edge: string) => {
     setResponseHeaders(new Headers(cacheHeaders(edge)));
   })
   .client(() => undefined);
 
-/**
- * During SSR, keeps the 404 page for a player who isn't stored out of every cache; a no-op in the browser. A Hypixel
- * lookup can add the player a moment later, and a reload or a shared link must then open their page.
- */
+// A Hypixel lookup can add an unstored player before the next request.
 export const missingPlayerResponse = createIsomorphicFn()
   .server(() => {
     setResponseHeaders(new Headers({ "Cache-Control": "no-store", "CDN-Cache-Control": "no-store" }));

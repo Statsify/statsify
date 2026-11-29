@@ -10,11 +10,7 @@ import { siteConfig } from "./config.server";
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-/**
- * Checks a Turnstile token with Cloudflare. The check fails closed: without
- * `site.turnstile.secretKey` in `config.js` no lookup goes through, except in development
- * (`environment: "dev"`), where no widget is rendered. The per-address and global budgets still apply.
- */
+// Production lookups must fail closed if the secret is missing.
 export async function verifyTurnstile(token: string | undefined, clientIp: string): Promise<boolean> {
   const { turnstileSecretKey, environment } = await siteConfig();
 
@@ -29,7 +25,6 @@ export async function verifyTurnstile(token: string | undefined, clientIp: strin
   const body = new URLSearchParams({ secret: turnstileSecretKey, response: token });
   if (clientIp !== "unknown") body.set("remoteip", clientIp);
 
-  // A hung siteverify call would hold the lookup open; treat it as a failed check.
   const response = await fetch(VERIFY_URL, { method: "POST", body, signal: AbortSignal.timeout(5000) }).catch(() => null);
   if (!response) return false;
   if (!response.ok) return false;

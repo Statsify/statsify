@@ -46,7 +46,6 @@ const GAME_ICONS = new Set<string>([
   "WOOLGAMES",
 ]);
 
-/** Whether `public/games/` has an icon for the code. */
 export const hasGameIcon = (game: string): game is GameCode => GAME_ICONS.has(game);
 
 /** `alt` names the game where the icon stands alone; beside the game's printed name it stays empty. */

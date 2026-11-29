@@ -15,17 +15,12 @@ import { z } from "zod";
 const procedures = (router: AnyContractRouter): AnyContractProcedure[] =>
   isContractProcedure(router) ? [router] : Object.values(router).flatMap(procedures);
 
-/** The query parameters an input takes: its object's keys, or every option's for a union (`player/resolve`). */
 function inputKeys(schema: unknown): string[] {
   if (schema instanceof z.ZodObject) return Object.keys(schema.shape);
   if (schema instanceof z.ZodUnion) return [...new Set(schema.options.flatMap(inputKeys))];
   return [];
 }
 
-/**
- * Each GET procedure the browser may call through `/api/rpc/<procedure>`, those the contract gives an edge TTL in
- * seconds, with the query parameters it takes (`names` arrives as `names[0]`, `names[1]`, …).
- */
 const RPC_PROCEDURES = new Map(
   procedures(contract).flatMap(({ "~orpc": { route, meta, inputSchema } }) =>
     route.method === "GET" && route.path && typeof meta.edgeTtl === "number" ?
@@ -40,10 +35,7 @@ const RETRY_AFTER_SECONDS = 30;
 const json = (status: number, body: Record<string, unknown>, headers: Record<string, string> = {}) =>
   Response.json({ status, ...body }, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
-/**
- * The query string the API sees: only the procedure's own parameters, in a fixed order. `null` when the request
- * carries anything else, so a made-up parameter can't mint a new edge cache key that reaches the API.
- */
+// Extra parameters could bypass the edge cache for the same API request.
 function upstreamSearch(search: string, params: readonly string[]): string | null {
   const incoming = new URLSearchParams(search);
   const outgoing = new URLSearchParams();
@@ -69,11 +61,6 @@ function proxyCacheHeaders(status: number, ttl: number, byName: boolean): Record
   return { "Cache-Control": "no-store" };
 }
 
-/**
- * Forwards an allow-listed GET procedure to the API with the site key and stamps the edge TTL. The API refusing
- * (429), failing (5xx) or not answering at all becomes a 503 with `Retry-After`, so it's never cached and the
- * browser backs off.
- */
 export async function proxyRpc(procedure: string, search: string): Promise<Response> {
   const entry = RPC_PROCEDURES.get(procedure);
   if (!entry) return json(404, { code: "NOT_FOUND", message: "Unknown procedure" });

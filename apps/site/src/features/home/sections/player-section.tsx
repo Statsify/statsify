@@ -54,7 +54,6 @@ const games = [
 export function PlayerSection({ players }: { players: Players }) {
   const [gameIndex, setGameIndex] = useState<number>(0);
 
-  // Only the games whose sample player loaded get a tab; with none the section hides.
   const available = games.filter((game) => players[game.tab]);
 
   const current = available[gameIndex] ?? available[0];
