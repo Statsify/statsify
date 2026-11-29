@@ -7,7 +7,7 @@
  */
 
 import { Box } from "~/components/ui/box";
-import { CATEGORY_ICONS, FormattedCategories } from "./board-search";
+import { CATEGORIES, CATEGORY_ICONS, DIFFICULTIES, DIFFICULTY_COLORS, FormattedCategories } from "./board-search";
 import { type Category, type Difficulty, type Reward, type Task, boards } from "./boards";
 import { Divider } from "~/components/ui/divider";
 import { MinecraftText } from "~/components/ui/minecraft-text";
@@ -15,6 +15,7 @@ import { SkinHead } from "~/components/ui/skin";
 import { Tab, Tabs } from "~/components/ui/tabs";
 import { cn } from "~/lib/util";
 import { getRouteApi } from "@tanstack/react-router";
+import { prettify } from "@statsify/util/util";
 import type { BingoPlayer } from "./bingo-data";
 import type { ComponentProps } from "react";
 
@@ -41,37 +42,31 @@ export function Bingo({ player }: { player: BingoPlayer }) {
           <MinecraftText>{player.displayName}</MinecraftText>
         </Box>
         <Box className="content:grid content:grid-cols-1 content:lg:grid-cols-3 content:gap-4 content:lg:gap-8">
-          <CategoryOverview
-            player={player}
-            category="casual"
-            onSelect={(difficulty) => select({ category: "casual", difficulty })}
-          />
-          <CategoryOverview
-            player={player}
-            category="pvp"
-            onSelect={(difficulty) => select({ category: "pvp", difficulty })}
-          />
-          <CategoryOverview
-            player={player}
-            category="classic"
-            onSelect={(difficulty) => select({ category: "classic", difficulty })}
-          />
+          {CATEGORIES.map((category) => (
+            <CategoryOverview
+              key={category}
+              player={player}
+              category={category}
+              onSelect={(difficulty) => select({ category, difficulty })}
+            />
+          ))}
         </Box>
         <Divider variant="black" />
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4 **:text-mc-1.5 **:lg:text-mc-2">
           <Tabs tab={category} onTabChange={(category) => select({ category })}>
-            <Tab tab="casual">Casual</Tab>
-            <Tab tab="pvp">PvP</Tab>
-            <Tab tab="classic">Classic</Tab>
+            {CATEGORIES.map((category) => (
+              <Tab key={category} tab={category}>
+                {FormattedCategories[category]}
+              </Tab>
+            ))}
           </Tabs>
           <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
           <Tabs tab={difficulty} onTabChange={(difficulty) => select({ difficulty })}>
-            <Tab tab="easy" className="text-mc-green/50 aria-pressed:text-mc-green">
-              Easy
-            </Tab>
-            <Tab tab="hard" className="text-mc-red/50 aria-pressed:text-mc-red">
-              Hard
-            </Tab>
+            {DIFFICULTIES.map((difficulty) => (
+              <Tab key={difficulty} tab={difficulty} className={DIFFICULTY_COLORS[difficulty].tab}>
+                {prettify(difficulty)}
+              </Tab>
+            ))}
           </Tabs>
         </div>
       </div>
@@ -82,9 +77,9 @@ export function Bingo({ player }: { player: BingoPlayer }) {
   );
 }
 
-function getCompletionColor(completion: number) {
+function getCompletionColor(completion: number, total: number) {
   if (completion === 0) return "text-mc-red";
-  if (completion === 16) return "text-mc-green font-bold";
+  if (completion === total) return "text-mc-green font-bold";
   return "text-mc-yellow";
 }
 
@@ -101,12 +96,6 @@ interface CategoryOverviewProps {
 }
 
 function CategoryOverview({ player, category, onSelect }: CategoryOverviewProps) {
-  const easyBingo: BingoStats = player.bingo.easy[category];
-  const hardBingo: BingoStats = player.bingo.hard[category];
-
-  const easyCompletion = boards.easy[category].tasks.filter((task) => easyBingo[task.field] >= task.progress).length;
-  const hardCompletion = boards.hard[category].tasks.filter((task) => hardBingo[task.field] >= task.progress).length;
-
   return (
     <div className="flex flex-col justify-center gap-1 lg:gap-3 text-center text-mc-1.5 lg:text-mc-2">
       <div className="flex gap-2 items-center justify-center">
@@ -121,24 +110,24 @@ function CategoryOverview({ player, category, onSelect }: CategoryOverviewProps)
         <p className="font-bold text-mc-yellow">{FormattedCategories[category]} Bingo Cards</p>
       </div>
       <div className="flex flex-col justify-center items-center gap-1">
-        <button
-          type="button"
-          className="text-mc-gray cursor-pointer w-fit"
-          onClick={() => onSelect("easy")}
-        >
-          <span className="text-mc-green">Easy</span>:{" "}
-          <span className={getCompletionColor(easyCompletion)}>{easyCompletion}</span>
-          <span className="text-mc-gray">/16</span> completed
-        </button>
-        <button
-          type="button"
-          className="text-mc-gray cursor-pointer w-fit"
-          onClick={() => onSelect("hard")}
-        >
-          <span className="text-mc-red">Hard</span>:{" "}
-          <span className={getCompletionColor(hardCompletion)}>{hardCompletion}</span>
-          <span className="text-mc-gray">/16</span> completed
-        </button>
+        {DIFFICULTIES.map((difficulty) => {
+          const { tasks } = boards[difficulty][category];
+          const bingo: BingoStats = player.bingo[difficulty][category];
+          const completion = tasks.filter((task) => bingo[task.field] >= task.progress).length;
+
+          return (
+            <button
+              key={difficulty}
+              type="button"
+              className="text-mc-gray cursor-pointer w-fit"
+              onClick={() => onSelect(difficulty)}
+            >
+              <span className={DIFFICULTY_COLORS[difficulty].text}>{prettify(difficulty)}</span>:{" "}
+              <span className={getCompletionColor(completion, tasks.length)}>{completion}</span>
+              <span className="text-mc-gray">/{tasks.length}</span> completed
+            </button>
+          );
+        })}
       </div>
     </div>
   );

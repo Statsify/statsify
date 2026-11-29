@@ -7,21 +7,27 @@
  */
 
 import { z } from "zod";
+import type { Category, Difficulty } from "./boards";
 
-export const CategorySchema = z.enum(["casual", "pvp", "classic"]);
-export const DifficultySchema = z.enum(["easy", "hard"]);
+export const CATEGORIES = ["casual", "pvp", "classic"] as const;
+export const DIFFICULTIES = ["easy", "hard"] as const;
 
-// The route's eager chunk imports this file, so it must not import `boards.ts`.
-export const FormattedCategories: Record<z.infer<typeof CategorySchema>, string> = {
+// The route's eager chunk imports this file, so it only takes types from `boards.ts`.
+export const FormattedCategories: Record<Category, string> = {
   casual: "Casual",
   classic: "Classic",
   pvp: "PvP",
 };
 
-export const CATEGORY_ICONS: Record<z.infer<typeof CategorySchema>, string> = {
+export const CATEGORY_ICONS: Record<Category, string> = {
   casual: "/icons/slime-ball.png",
   pvp: "/icons/ender-eye.png",
   classic: "/icons/snowball.png",
+};
+
+export const DIFFICULTY_COLORS: Record<Difficulty, { text: string; tab: string }> = {
+  easy: { text: "text-mc-green", tab: "text-mc-green/50 aria-pressed:text-mc-green" },
+  hard: { text: "text-mc-red", tab: "text-mc-red/50 aria-pressed:text-mc-red" },
 };
 
 // eslint-disable-next-line unicorn/prefer-top-level-await -- zod's fallback value, not a promise
@@ -29,6 +35,6 @@ const knownOrUndefined = <T extends z.ZodType>(schema: T) => schema.optional().c
 
 // A bad value such as `?difficulty=1` falls back to the default board.
 export const BoardSearchSchema = z.object({
-  category: knownOrUndefined(CategorySchema),
-  difficulty: knownOrUndefined(DifficultySchema),
+  category: knownOrUndefined(z.enum(CATEGORIES)),
+  difficulty: knownOrUndefined(z.enum(DIFFICULTIES)),
 });

@@ -6,10 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CATEGORY_ICONS, FormattedCategories } from "./board-search";
+import { CATEGORIES, CATEGORY_ICONS, DIFFICULTIES, DIFFICULTY_COLORS, FormattedCategories } from "./board-search";
 import { Divider } from "~/components/ui/divider";
 import { SkeletonBox } from "~/components/ui/skeleton-box";
 import { SkeletonTab } from "~/components/ui/tabs";
+import { prettify } from "@statsify/util/util";
 import type { Category } from "./boards";
 
 const SKELETON_TABS = "grid auto-cols-[1fr] grid-flow-col gap-4 items-center justify-center text-center";
@@ -30,25 +31,24 @@ export function BingoSkeleton() {
           <div className="w-8 h-8" />
         </SkeletonBox>
         <SkeletonBox className="content:grid content:grid-cols-1 content:lg:grid-cols-3 content:gap-4 content:lg:gap-8">
-          <SkeletonCategoryOverview category="casual" />
-          <SkeletonCategoryOverview category="pvp" />
-          <SkeletonCategoryOverview category="classic" />
+          {CATEGORIES.map((category) => (
+            <SkeletonCategoryOverview key={category} category={category} />
+          ))}
         </SkeletonBox>
         <Divider variant="black" />
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4 **:text-mc-1.5 **:lg:text-mc-2">
           <div className={SKELETON_TABS}>
-            <SkeletonTab>Casual</SkeletonTab>
-            <SkeletonTab>PvP</SkeletonTab>
-            <SkeletonTab>Classic</SkeletonTab>
+            {CATEGORIES.map((category) => (
+              <SkeletonTab key={category}>{FormattedCategories[category]}</SkeletonTab>
+            ))}
           </div>
           <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
           <div className={SKELETON_TABS}>
-            <SkeletonTab className="text-mc-green/50 aria-pressed:text-mc-green">
-              Easy
-            </SkeletonTab>
-            <SkeletonTab className="text-mc-red/50 aria-pressed:text-mc-red">
-              Hard
-            </SkeletonTab>
+            {DIFFICULTIES.map((difficulty) => (
+              <SkeletonTab key={difficulty} className={DIFFICULTY_COLORS[difficulty].tab}>
+                {prettify(difficulty)}
+              </SkeletonTab>
+            ))}
           </div>
         </div>
       </div>
@@ -84,16 +84,13 @@ function SkeletonCategoryOverview({ category }: { category: Category }) {
         <p className="font-bold text-mc-yellow">{FormattedCategories[category]} Bingo Cards</p>
       </div>
       <div className="flex flex-col justify-center gap-1">
-        <p className="text-mc-gray">
-          <span className="text-mc-green">Easy</span>:{" "}
-          <span>0</span>
-          <span className="text-mc-gray">/16</span> completed
-        </p>
-        <p className="text-mc-gray">
-          <span className="text-mc-red">Hard</span>:{" "}
-          <span>0</span>
-          <span className="text-mc-gray">/16</span> completed
-        </p>
+        {DIFFICULTIES.map((difficulty) => (
+          <p key={difficulty} className="text-mc-gray">
+            <span className={DIFFICULTY_COLORS[difficulty].text}>{prettify(difficulty)}</span>:{" "}
+            <span>0</span>
+            <span className="text-mc-gray">/16</span> completed
+          </p>
+        ))}
       </div>
     </div>
   );
