@@ -23,7 +23,8 @@ const LEVEL_COLORS: ColorCode[] = [
   "§4",
 ];
 
-const readPrestige = (kit: Record<string, unknown>) => Number(kit.prestige ?? 0);
+const readPrestige = (kit: Record<string, unknown>) =>
+  Number(kit.prestige ?? 0);
 
 export const BLITZSG: Game<BlitzSGModes> = {
   key: "blitzsg",
@@ -61,7 +62,9 @@ export const BLITZSG: Game<BlitzSGModes> = {
         // A prestiged kit shows stars in place of its level numeral.
         level: {
           color: (level, kit) =>
-            readPrestige(kit) ? "§6" : (LEVEL_COLORS[Number(level) - 1] ?? "§a"),
+            readPrestige(kit)
+              ? "§6"
+              : (LEVEL_COLORS[Number(level) - 1] ?? "§a"),
           format: (level, kit) => {
             const prestige = readPrestige(kit);
             const shown = prestige
