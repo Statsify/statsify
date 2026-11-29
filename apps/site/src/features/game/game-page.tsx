@@ -141,15 +141,14 @@ export function GameView({ page }: { page: GamePage }) {
   );
 }
 
-/** The card's side-by-side boxes, in as many equal columns from `lg` up as there are. */
 export function BoxPanels({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).length;
   return <div className={cn("grid grid-cols-1 gap-2", BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)])}>{children}</div>;
 }
 
+// With no tables beside it, the headline spans the row from `lg` up.
 const HeadlineAlone = createContext(false);
 
-/** The headline table, and from `lg` up the mode's other tables (`aside`) beside it; alone, it spans the row. */
 export function HeadlinePanels({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
@@ -162,10 +161,7 @@ export function HeadlinePanels({ aside, children }: { aside?: ReactNode; childre
 // GameShell places the game-wide stats by whether the page has a level.
 const OverviewPlace = createContext<string | undefined>(undefined);
 
-/**
- * What every game page has around its stats, whoever lays them out: the nametag and title, the level and the game-wide
- * stats, the refresh bar, the switchers and the hints, then the page's own panels (`children`).
- */
+// What every game page has around its stats, whoever lays them out.
 export function GameShell({
   page,
   heading,
@@ -338,7 +334,7 @@ export function LevelPanel({ level, username, className }: { level: Level; usern
 type PanelHeading = Pick<StatSection, "title" | "name" | "color">;
 
 /** A section's heading: the site's or the card's word for it, or the card's own Minecraft-formatted heading. */
-export function SectionTitle({ section }: { section: PanelHeading }) {
+function SectionTitle({ section }: { section: PanelHeading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
   if (section.title === null) return null;
@@ -360,7 +356,6 @@ const ROW_HEADING =
 // Every row of a table takes the columns of its widest.
 const TableColumns = createContext("");
 
-/** A table of stats under its heading, where it has one, its rows (`StatGridRow`) in the columns of the widest. */
 export function StatGrid({
   heading,
   widest,
@@ -370,9 +365,7 @@ export function StatGrid({
 }: {
   heading?: PanelHeading;
   widest: number;
-  /** The page's first table, whose rows of three keep three columns on a phone, as on the card. */
   headline?: boolean;
-  /** The game-wide stats, which `GameShell` places. */
   overview?: boolean;
   children: ReactNode;
 }) {
@@ -392,7 +385,6 @@ export function StatGrid({
   );
 }
 
-/** One row of a table, under its heading (Final, Normal) where it has one; the card's selections (kit, class) as lines. */
 export function StatGridRow({ title, selections = false, children }: { title?: string | null; selections?: boolean; children: ReactNode }) {
   const { t } = useTranslation();
   const columns = use(TableColumns);
@@ -402,7 +394,7 @@ export function StatGridRow({ title, selections = false, children }: { title?: s
 
   if (!title) return cells;
 
-  // The row's cells drop the word its heading says; rules either side show the heading spans the row, not the middle cell.
+  // Rules either side show the heading spans the row, not its middle cell.
   return (
     <div className="flex flex-col gap-2">
       <h3 className={ROW_HEADING}>{t(title)}</h3>
@@ -411,12 +403,10 @@ export function StatGridRow({ title, selections = false, children }: { title?: s
   );
 }
 
-/** A list's name and value lines (`ListStat`). */
 export function ListLines({ children }: { children: ReactNode }) {
   return <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</dl>;
 }
 
-/** A list's lines under its heading, where it has one. */
 export function ListPanel({ heading, children }: { heading?: PanelHeading; children: ReactNode }) {
   return <Box title={hasHeading(heading) ? <PanelTitle section={heading} /> : undefined}>{children}</Box>;
 }
@@ -441,7 +431,6 @@ export function StatPanel({
   username: string;
   /** The page's first table, whose rows of three keep three columns on a phone, as on the card. */
   headline?: boolean;
-  /** The game-wide stats, which `GameShell` places. */
   overview?: boolean;
   /** The page's filter, for a list it searches. */
   filter?: string;

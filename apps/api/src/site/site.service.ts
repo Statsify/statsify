@@ -211,6 +211,7 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
 }
 
 const LEADERBOARD_LIST = buildLeaderboardGroups();
+// oxlint-disable-next-line statsify-style/no-process-state -- a lookup built once from code, like the list above
 const GAME_CONTENT = new Map<string, GameContent>(
   GAME_PAGES.filter((entry) => !isLayout(entry)).map((entry) => [entry.game.key, buildGameContent(entry)])
 );
@@ -417,10 +418,7 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  /**
-   * One mode (or submode) of a game's page, or for a game the site lays out itself, the player's stats for it; an
-   * unknown game, mode or submode is NOT_FOUND, like an unknown player.
-   */
+  /** One mode (or submode) of a game's page; an unknown game, mode or submode is NOT_FOUND, like an unknown player. */
   public async game(input: GameInput): Promise<GamePage | GameStatsPage> {
     const layout = findGamePage(input.game);
     if (!layout) throw notFound("Game not found");

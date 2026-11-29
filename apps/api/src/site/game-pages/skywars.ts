@@ -9,5 +9,5 @@
 import { SKYWARS, SKYWARS_CHALLENGES } from "@statsify/catalog";
 import type { PageEntry } from "./layout.js";
 
-/** The site lays the page out (`apps/site/src/features/game/stats/skywars.tsx`). */
+// The site lays this page out, in features/game/stats/skywars.tsx.
 export const SKYWARS_PAGE: PageEntry = { game: SKYWARS, mostPlayed: {}, lists: { challenges: SKYWARS_CHALLENGES } };

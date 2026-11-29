@@ -87,7 +87,7 @@ interface AnyStat extends AnyRead {
   shown?(stats: object): boolean;
 }
 
-export interface LevelText {
+interface LevelText {
   key: string;
   label?: string;
   current: string;

@@ -305,13 +305,9 @@ export const GamePageSchema = z.object({
   ...Freshness,
 });
 
-/** A game's stored stats as JSON: counts, formatted text and the groups (modes) they're under. */
 export type GameStats = { [key: string]: number | string | boolean | null | GameStats };
 
-/**
- * A game page the site lays out itself (BedWars, Duels, SkyWars): the page's player, game and switchers, and the
- * player's stats for the game.
- */
+// A game page the site lays out itself, from the player's stats for the game.
 export const GameStatsPageSchema = GamePageSchema.omit({
   heading: true,
   periods: true,
@@ -321,15 +317,14 @@ export const GameStatsPageSchema = GamePageSchema.omit({
   overview: true,
   sections: true,
 }).extend({
-  /** The stored stats for the game, `PlayerStats[game.key]`, every mode's. */
+  // `PlayerStats[game.key]`, every mode's.
   stats: z.custom<GameStats>(isDocument),
 });
 
-/** What every player's page of a game the site lays out shares, from `content.game`. */
-export const GameContentSchema = z.object({
-  /** The stats with a leaderboard, by path below the game (`solo.wins`): the page links them. */
+const GameContentSchema = z.object({
+  // Paths below the game (`solo.wins`) with a leaderboard, which a page links.
   ranked: z.array(z.string()),
-  /** The card's own names for stats it shows by name (a challenge's), by path below the game. */
+  // The card's own names (a challenge's), by path below the game.
   names: z.record(z.string(), z.string()),
   // Each list the pages draw (BedWars' challenges), in the card's order.
   lists: z.record(z.string(), z.array(z.string())),
@@ -460,7 +455,7 @@ const GameInputSchema = z.object({
   period: z.string().min(1).max(32).optional(),
 });
 const GameContentInputSchema = z.object({
-  /** A `PlayerStats` key the site lays out the page of itself, e.g. `bedwars`. */
+  // A `PlayerStats` key whose page the site lays out, e.g. `bedwars`.
   game: z.string().min(1).max(32),
 });
 const RefreshInputSchema = z.object({ uuid: UuidSchema, clientIp: ClientIpSchema });

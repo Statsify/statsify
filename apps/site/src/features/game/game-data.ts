@@ -13,13 +13,11 @@ import type { QueryClient } from "@tanstack/react-query";
 
 export type { GameContent, GamePage, GameStatsPage };
 
-/** What every game page has, whether the API lays it out or the site does: the player, the game and the switchers. */
+// What a game page has whether the API lays it out or the site does.
 export type GameFrame = Omit<GameStatsPage, "stats"> & Partial<Pick<GamePage, "periods" | "period" | "window">>;
 
-/** The card's title after the game's name. */
 export type Heading = GamePage["heading"];
 
-/** A page the site lays out itself from the player's stats (BedWars, Duels, SkyWars), not the API. */
 export const isStatsPage = (page: GamePage | GameStatsPage): page is GameStatsPage => "stats" in page;
 
 /** How long a loaded game page stays fresh in the query cache; matches the page's edge TTL. */
@@ -32,7 +30,7 @@ const PAGE_STALE_MS = 60_000;
 export const gamePageQuery = (uuid: string, game: string, mode?: string, submode?: string, period?: string) =>
   orpc.player.game.queryOptions({ input: { uuid, game, mode, submode, period }, staleTime: PAGE_STALE_MS });
 
-/** What every player's page of a game the site lays out shares. It changes only with a deploy, so it's kept for the visit. */
+// It changes only with a deploy, so it's kept for the visit.
 export const gameContentQuery = (game: string) => orpc.content.game.queryOptions({ input: { game }, staleTime: Infinity });
 
 // Loaders import ./stats only for these, keeping it out of the shared bundle.

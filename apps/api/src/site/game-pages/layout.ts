@@ -153,10 +153,7 @@ export interface ModeSpec {
 export const submodeOptions = (submodes: readonly { api: string; formatted: string }[]) =>
   submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
 
-/**
- * One game's page on the site: its game, name and modes. A page the site lays out itself (BedWars) is only this, and
- * gets the player's stats for the game; the others are a `GameLayout`.
- */
+// A page the site lays out itself (BedWars) is only an entry, not a layout.
 export interface PageEntry {
   game: Game;
   /** The page's name where it isn't a game's (Challenges), Minecraft-formatted. */
@@ -360,7 +357,6 @@ export function pageName(layout: PageEntry): string {
   return FormattedGame[layout.game.id];
 }
 
-/** What every page of a game has, whoever lays it out: the player, the game, and the mode and submode switchers. */
 function pageFrame(player: Player, entry: PageEntry, mode: string, submode: string | undefined) {
   const { game } = entry;
   const modes = pageModes(entry);
@@ -437,19 +433,14 @@ export function buildGamePage(
   };
 }
 
-/** One page of a game the site lays out itself: the frame, and the player's stats for the game to lay out. */
 export function buildStatsPage(player: Player, entry: PageEntry, mode: string, submode?: string): Omit<GameStatsPage, "games"> {
   const { game, unread = [] } = entry;
   const read = Object.entries(player.stats[game.key]).filter(([key]) => !unread.includes(key));
-  // The schema's classes declare no index signature, but every value in them is JSON.
+  // The schema's classes have no index signature, but their values are JSON.
   const stats = Object.fromEntries(read) as GameStats;
   return { ...pageFrame(player, entry, mode, submode), stats };
 }
 
-/**
- * What every player's page of a game the site lays out shares: the stats with a leaderboard, in the schema's order,
- * the card's own names (a challenge's) by path below the game, and its lists.
- */
 export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
   const prefix = `stats.${game.key}.`;
   const below = (path: string) => path.slice(prefix.length);

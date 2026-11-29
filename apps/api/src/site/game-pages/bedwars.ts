@@ -9,7 +9,7 @@
 import { BEDWARS, shapeKeys } from "@statsify/catalog";
 import type { PageEntry } from "./layout.js";
 
-/** The site lays the page out (`apps/site/src/features/game/stats/bedwars.tsx`). */
+// The site lays this page out, in features/game/stats/bedwars.tsx.
 export const BEDWARS_PAGE: PageEntry = {
   game: BEDWARS,
   // Core adds up Solo, Doubles, Threes and Fours, so it never counts as the mode played most.
