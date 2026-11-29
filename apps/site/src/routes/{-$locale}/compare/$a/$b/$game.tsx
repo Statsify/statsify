@@ -11,11 +11,22 @@ import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { NotFound } from "~/components/not-found";
 import { PlayerNotFoundView } from "~/features/player/player-not-found";
-import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statsDescription, valueText } from "~/lib/social-meta";
+import {
+  SEARCH_DESCRIPTION_MAX,
+  localeData,
+  socialMeta,
+  statsDescription,
+  valueText,
+} from "~/lib/social-meta";
 import { backgroundFor, preloadBackground } from "~/components/ui/background";
 import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse, missingPlayerResponse } from "~/lib/response";
-import { createFileRoute, isNotFound, notFound, redirect } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  isNotFound,
+  notFound,
+  redirect,
+} from "@tanstack/react-router";
 import { ensurePlayer } from "~/features/player/resolve";
 import {
   gameContentQuery,
@@ -34,19 +45,32 @@ type Missing = { player?: { name: string; side: "a" | "b" } };
 
 export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
   validateSearch: gameSearch,
-  loaderDeps: ({ search }) => ({ mode: search.mode, submode: search.submode, period: search.period }),
+  loaderDeps: ({ search }) => ({
+    mode: search.mode,
+    submode: search.submode,
+    period: search.period,
+  }),
   loader: async ({ params, deps, context }) => {
-    const [a, b] = await Promise.all([ensurePlayer(context.queryClient, params.a), ensurePlayer(context.queryClient, params.b)]);
+    const [a, b] = await Promise.all([
+      ensurePlayer(context.queryClient, params.a),
+      ensurePlayer(context.queryClient, params.b),
+    ]);
 
     if (!a || !b) {
       missingPlayerResponse();
       const side = a ? "b" : "a";
-      throw notFound({ data: { player: { name: params[side], side } } satisfies Missing });
+      throw notFound({
+        data: { player: { name: params[side], side } } satisfies Missing,
+      });
     }
 
     const game = params.game.toLowerCase();
 
-    if (a.username !== params.a || b.username !== params.b || game !== params.game) {
+    if (
+      a.username !== params.a ||
+      b.username !== params.b ||
+      game !== params.game
+    ) {
       throw redirect({
         to: "/{-$locale}/compare/$a/$b/$game",
         params: { a: a.username, b: b.username, game },
@@ -59,7 +83,12 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     preloadBackground(backgroundFor(game));
     prefetchStatsGame(context.queryClient, game);
     const load = (uuid: string) =>
-      orNull(context.queryClient.ensureQueryData(gamePageQuery(uuid, game, deps.mode, deps.submode, deps.period)), ["NOT_FOUND", "BAD_REQUEST"]);
+      orNull(
+        context.queryClient.ensureQueryData(
+          gamePageQuery(uuid, game, deps.mode, deps.submode, deps.period),
+        ),
+        ["NOT_FOUND", "BAD_REQUEST"],
+      );
     const [first, second] = await Promise.all([load(a.uuid), load(b.uuid)]);
 
     if (!first || !second) {
@@ -70,7 +99,11 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     const search = pageSearch(first);
     const { mode, submode, period } = search;
 
-    if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
+    if (
+      deps.mode !== mode ||
+      deps.submode !== submode ||
+      deps.period !== period
+    ) {
       throw redirect({
         to: "/{-$locale}/compare/$a/$b/$game",
         params: { a: a.username, b: b.username, game },
@@ -80,9 +113,16 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
       });
     }
 
-    const { heading, pairs: table } =
-      await (await import("~/features/game/stats")).statsHeadlinePairs(first, second, await context.queryClient.ensureQueryData(gameContentQuery(game)));
-    const pairs = table.filter(({ a, b }) => !a.hidden && !b.hidden).slice(0, 4);
+    const { heading, pairs: table } = await (
+      await import("~/features/game/stats")
+    ).statsHeadlinePairs(
+      first,
+      second,
+      await context.queryClient.ensureQueryData(gameContentQuery(game)),
+    );
+    const pairs = table
+      .filter(({ a, b }) => !a.hidden && !b.hidden)
+      .slice(0, 4);
 
     return {
       a,
@@ -91,9 +131,18 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
       mode,
       submode,
       period,
-      heading: { game: first.game, heading: mode || submode ? heading : { ...heading, mode: null } },
+      heading: {
+        game: first.game,
+        heading: mode || submode ? heading : { ...heading, mode: null },
+      },
       gameName: removeFormatting(first.game.name),
-      headline: pairs.map(({ a, b }) => ({ label: a.label, name: a.name, params: a.params, values: [a.value, b.value], suffix: a.suffix })),
+      headline: pairs.map(({ a, b }) => ({
+        label: a.label,
+        name: a.name,
+        params: a.params,
+        values: [a.value, b.value],
+        suffix: a.suffix,
+      })),
     };
   },
   staleTime: 60_000,
@@ -101,21 +150,53 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     const locale = localeData(matches);
     const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
     if (!loaderData) {
-      const missing = isNotFound(match.error) ? (match.error.data as Missing | undefined) : undefined;
-      return notFoundHead(words.t(missing?.player === undefined ? "meta.notFound.page" : "meta.notFound.player"));
+      const missing = isNotFound(match.error)
+        ? (match.error.data as Missing | undefined)
+        : undefined;
+      return notFoundHead(
+        words.t(
+          missing?.player === undefined
+            ? "meta.notFound.page"
+            : "meta.notFound.player",
+        ),
+      );
     }
 
-    const { a, b, game, mode, submode, period, heading, gameName, headline } = loaderData;
-    const card = removeFormatting(headingText(heading, (key) => words.t(key))).replaceAll(/\s+/g, " ").trim();
+    const { a, b, game, mode, submode, period, heading, gameName, headline } =
+      loaderData;
+    const card = removeFormatting(headingText(heading, (key) => words.t(key)))
+      .replaceAll(/\s+/g, " ")
+      .trim();
     const when = period ? `${words.t(`game.periodNames.${period}`)} ` : "";
-    const title = words.t("meta.compare.title", { a: a.username, b: b.username, page: `${when}${card}` });
-    const label = (key: string, params?: Record<string, string>) => words.t(key, { ns: LABEL_NAMESPACES, ...params });
-    const parts = headline.map(({ label: key, name, params, values, suffix = "" }) =>
-      `${name === undefined ? label(key, params) : removeFormatting(name)} ${values.map((value) => `${valueText(value)}${suffix}`).join(" / ")}`);
-    const lead = words.t("meta.compare.lead", { a: a.username, b: b.username, game: gameName });
-    const fallback = words.t("meta.compare.description", { a: a.username, b: b.username, game: gameName });
-    const description = statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) || fallback;
-    const query = new URLSearchParams({ ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }) });
+    const title = words.t("meta.compare.title", {
+      a: a.username,
+      b: b.username,
+      page: `${when}${card}`,
+    });
+    const label = (key: string, params?: Record<string, string>) =>
+      words.t(key, { ns: LABEL_NAMESPACES, ...params });
+    const parts = headline.map(
+      ({ label: key, name, params, values, suffix = "" }) =>
+        `${name === undefined ? label(key, params) : removeFormatting(name)} ${values.map((value) => `${valueText(value)}${suffix}`).join(" / ")}`,
+    );
+    const lead = words.t("meta.compare.lead", {
+      a: a.username,
+      b: b.username,
+      game: gameName,
+    });
+    const fallback = words.t("meta.compare.description", {
+      a: a.username,
+      b: b.username,
+      game: gameName,
+    });
+    const description =
+      statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) ||
+      fallback;
+    const query = new URLSearchParams({
+      ...(mode && { mode }),
+      ...(submode && { submode }),
+      ...(period && { period }),
+    });
     const origin = locale?.origin;
 
     return {
@@ -124,15 +205,15 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
         { name: "description", content: description },
         // Any two players make a page, so none is indexed.
         { name: "robots", content: "noindex" },
-        ...(origin ?
-          socialMeta({
-            origin,
-            path: `/compare/${a.username}/${b.username}/${game}${query.size > 0 ? `?${query}` : ""}`,
-            title,
-            description: statsDescription(parts) || fallback,
-            image: "/images/og-home.png",
-          }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `/compare/${a.username}/${b.username}/${game}${query.size > 0 ? `?${query}` : ""}`,
+              title,
+              description: statsDescription(parts) || fallback,
+              image: "/images/og-home.png",
+            })
+          : []),
       ],
     };
   },
@@ -149,11 +230,13 @@ function CompareNotFound({ data }: { data?: unknown }) {
   return (
     <PlayerNotFoundView
       name={player.name}
-      onFound={({ username }) => navigate({
-        to: ".",
-        params: (previous) => ({ ...previous, [player.side]: username }),
-        search: true,
-      })}
+      onFound={({ username }) =>
+        navigate({
+          to: ".",
+          params: (previous) => ({ ...previous, [player.side]: username }),
+          search: true,
+        })
+      }
     />
   );
 }
@@ -161,8 +244,12 @@ function CompareNotFound({ data }: { data?: unknown }) {
 function ComparePage() {
   const { a, b, game } = Route.useLoaderData();
   const { mode, submode, period } = Route.useSearch();
-  const { data: first } = useSuspenseQuery(gamePageQuery(a.uuid, game, mode, submode, period));
-  const { data: second } = useSuspenseQuery(gamePageQuery(b.uuid, game, mode, submode, period));
+  const { data: first } = useSuspenseQuery(
+    gamePageQuery(a.uuid, game, mode, submode, period),
+  );
+  const { data: second } = useSuspenseQuery(
+    gamePageQuery(b.uuid, game, mode, submode, period),
+  );
 
   return <StatsCompareView a={first} b={second} />;
 }

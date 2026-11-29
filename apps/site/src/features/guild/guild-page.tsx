@@ -57,17 +57,25 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>} className="content:leading-[24px]">
             {guild.master && (
               <p className="text-mc-aqua">
-                {t("default:stats.guild.guildMaster")}: <MinecraftText>{guild.master}</MinecraftText>
+                {t("default:stats.guild.guildMaster")}:{" "}
+                <MinecraftText>{guild.master}</MinecraftText>
               </p>
             )}
             <p className="text-mc-dark-aqua">
-              {t("default:stats.guild.createdOn")}: <span className="text-mc-gray">{date.format(guild.createdAt)}</span>
+              {t("default:stats.guild.createdOn")}:{" "}
+              <span className="text-mc-gray">
+                {date.format(guild.createdAt)}
+              </span>
             </p>
             <p className="text-mc-blue">
-              {t("default:stats.guild.members")}: <span className="text-mc-white">{t("guild.memberCount", { count: guild.memberCount })}</span>
+              {t("default:stats.guild.members")}:{" "}
+              <span className="text-mc-white">
+                {t("guild.memberCount", { count: guild.memberCount })}
+              </span>
             </p>
             <p className="text-mc-dark-green">
-              {t("default:stats.guild.gexp")}: <span className="text-mc-white">{n(guild.exp)}</span>
+              {t("default:stats.guild.gexp")}:{" "}
+              <span className="text-mc-white">{n(guild.exp)}</span>
             </p>
           </Box>
           <Progression
@@ -83,14 +91,35 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             plain
           />
           {guild.description && (
-            <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.description")}</h2>} className="lg:col-span-2 content:break-words">
+            <Box
+              title={
+                <h2 className="text-mc-1.5 text-mc-gray">
+                  {t("guild.description")}
+                </h2>
+              }
+              className="lg:col-span-2 content:break-words"
+            >
               {guild.description}
             </Box>
           )}
           {guild.preferredGames.some(({ id }) => hasGameIcon(id)) && (
-            <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.preferredGames")}</h2>} className="lg:col-span-2">
+            <Box
+              title={
+                <h2 className="text-mc-1.5 text-mc-gray">
+                  {t("guild.preferredGames")}
+                </h2>
+              }
+              className="lg:col-span-2"
+            >
               <div className="flex flex-wrap items-center justify-center gap-2">
-                {guild.preferredGames.map(({ id, name }) => hasGameIcon(id) && <Hint key={id} full={name}><GameIcon game={id} /></Hint>)}
+                {guild.preferredGames.map(
+                  ({ id, name }) =>
+                    hasGameIcon(id) && (
+                      <Hint key={id} full={name}>
+                        <GameIcon game={id} />
+                      </Hint>
+                    ),
+                )}
               </div>
             </Box>
           )}
@@ -110,17 +139,31 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             ))}
           </section>
         ))}
-        <div className={cn("grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2", BOX_GAP)}>
+        <div
+          className={cn(
+            "grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2",
+            BOX_GAP,
+          )}
+        >
           {guild.history.length > 0 && (
             <BarList
               title={t("guild.history")}
-              rows={guild.history.map(({ day, exp }) => ({ key: day, label: date.format(Date.parse(day)), value: exp }))}
+              rows={guild.history.map(({ day, exp }) => ({
+                key: day,
+                label: date.format(Date.parse(day)),
+                value: exp,
+              }))}
             />
           )}
           {guild.expByGame.length > 0 && (
             <BarList
               title={t("guild.byGame")}
-              rows={guild.expByGame.map(({ id, name, exp }) => ({ key: id, label: name, value: exp, icon: id }))}
+              rows={guild.expByGame.map(({ id, name, exp }) => ({
+                key: id,
+                label: name,
+                value: exp,
+                icon: id,
+              }))}
             />
           )}
         </div>
@@ -198,13 +241,19 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
     <Box title={<h2 className="text-mc-1.5 text-mc-gray">{title}</h2>}>
       <ul className="flex flex-col gap-1.5 text-mc-1.5">
         {rows.map(({ key, label, value, icon }) => (
-          <li key={key} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3">
+          <li
+            key={key}
+            className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3"
+          >
             <span className="flex min-w-0 items-center gap-2">
               {icon && hasGameIcon(icon) && <span className="shrink-0"><GameIcon game={icon} /></span>}
               <span className="mc-crisp min-w-0 wrap-anywhere">{label}</span>
             </span>
             <span className="h-2 bg-black/30" aria-hidden>
-              <span className="block h-full bg-mc-dark-green" style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }} />
+              <span
+                className="block h-full bg-mc-dark-green"
+                style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }}
+              />
             </span>
             <span className="mc-crisp text-end text-mc-dark-green">{n(value)}</span>
           </li>
@@ -215,54 +264,98 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
 }
 
 const SORTS = {
-  rank: (a: GuildMemberRow, b: GuildMemberRow) => b.rankPriority - a.rankPriority || a.joinTime - b.joinTime,
-  name: (a: GuildMemberRow, b: GuildMemberRow) => a.username.localeCompare(b.username),
+  rank: (a: GuildMemberRow, b: GuildMemberRow) =>
+    b.rankPriority - a.rankPriority || a.joinTime - b.joinTime,
+  name: (a: GuildMemberRow, b: GuildMemberRow) =>
+    a.username.localeCompare(b.username),
   joinTime: (a: GuildMemberRow, b: GuildMemberRow) => a.joinTime - b.joinTime,
 } as const;
 
 const NUMERIC_COLUMNS = [
-  { key: "questParticipation", label: "default:stats.guild.quests", color: "text-mc-aqua" },
-  { key: "daily", label: "default:stats.guild.daily", color: "text-mc-dark-green" },
-  { key: "weekly", label: "default:stats.guild.weekly", color: "text-mc-dark-green" },
-  { key: "monthly", label: "default:stats.guild.monthly", color: "text-mc-dark-green" },
+  {
+    key: "questParticipation",
+    label: "default:stats.guild.quests",
+    color: "text-mc-aqua",
+  },
+  {
+    key: "daily",
+    label: "default:stats.guild.daily",
+    color: "text-mc-dark-green",
+  },
+  {
+    key: "weekly",
+    label: "default:stats.guild.weekly",
+    color: "text-mc-dark-green",
+  },
+  {
+    key: "monthly",
+    label: "default:stats.guild.monthly",
+    color: "text-mc-dark-green",
+  },
 ] as const;
 
 type SortKey = keyof typeof SORTS | (typeof NUMERIC_COLUMNS)[number]["key"];
 
-function MemberTable({ members, total }: { members: GuildMemberRow[]; total: number }) {
+function MemberTable({
+  members,
+  total,
+}: {
+  members: GuildMemberRow[];
+  total: number;
+}) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
   const date = getUtcDateFormat(i18n.language);
   const unlisted = total - members.length;
-  const [sort, setSort] = useState<{ key: SortKey; reversed: boolean }>({ key: "rank", reversed: false });
+  const [sort, setSort] = useState<{ key: SortKey; reversed: boolean }>({
+    key: "rank",
+    reversed: false,
+  });
   const key = sort.key;
-  const compare = key === "rank" || key === "name" || key === "joinTime" ?
-    SORTS[key] :
-    (a: GuildMemberRow, b: GuildMemberRow) => b[key] - a[key];
+  const compare =
+    key === "rank" || key === "name" || key === "joinTime"
+      ? SORTS[key]
+      : (a: GuildMemberRow, b: GuildMemberRow) => b[key] - a[key];
   const sorted = members.toSorted(compare);
   if (sort.reversed) sorted.reverse();
 
-  const columns: { key: SortKey; label: string; numeric?: boolean; highestFirst?: boolean }[] = [
+  const columns: {
+    key: SortKey;
+    label: string;
+    numeric?: boolean;
+    highestFirst?: boolean;
+  }[] = [
     { key: "name", label: t("guild.member") },
     { key: "rank", label: t("default:stats.guild.rank"), highestFirst: true },
     { key: "joinTime", label: t("default:stats.guild.joinedAt") },
-    ...NUMERIC_COLUMNS.map(({ key, label }) => ({ key, label: t(label), numeric: true, highestFirst: true })),
+    ...NUMERIC_COLUMNS.map(({ key, label }) => ({
+      key,
+      label: t(label),
+      numeric: true,
+      highestFirst: true,
+    })),
   ];
 
   return (
     <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.members")} ({t("guild.memberCount", { count: total })})</h2>}>
       {members.length > 0 && <p className="mb-2 text-mc-1 text-mc-gray lg:hidden">{t("guild.scrollHint")}</p>}
       {members.length > 0 && (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Focus lets keyboard users scroll to columns off-screen.
-        <section aria-label={t("guild.members")} tabIndex={0} className="-mx-2 overflow-x-auto focus-visible:focus-ring-inset">
+        <section
+          aria-label={t("guild.members")}
+          /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex --
+           * Focus lets keyboard users scroll to columns off-screen. */
+          tabIndex={0}
+          className="-mx-2 overflow-x-auto focus-visible:focus-ring-inset"
+        >
           <table className="w-full text-mc-1.5">
             <caption className="sr-only">{t("guild.members")}</caption>
             <thead>
               <tr className="text-mc-gray">
-                {columns.map(({ key, label, numeric, highestFirst = false }) => {
-                  const active = sort.key === key;
-                  const ascending = highestFirst === sort.reversed;
-                  const direction = ascending ? "ascending" : "descending";
+                {columns.map(
+                  ({ key, label, numeric, highestFirst = false }) => {
+                    const active = sort.key === key;
+                    const ascending = highestFirst === sort.reversed;
+                    const direction = ascending ? "ascending" : "descending";
 
                   return (
                     <th
@@ -297,10 +390,16 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
                       <MinecraftText className="mc-crisp">{member.displayName}</MinecraftText>
                     </Link>
                   </th>
-                  <td className="px-2 py-1 whitespace-nowrap text-mc-yellow">{member.rank}</td>
-                  <td className="px-2 py-1 whitespace-nowrap text-mc-dark-aqua">{date.format(member.joinTime)}</td>
+                  <td className="px-2 py-1 whitespace-nowrap text-mc-yellow">
+                    {member.rank}
+                  </td>
+                  <td className="px-2 py-1 whitespace-nowrap text-mc-dark-aqua">
+                    {date.format(member.joinTime)}
+                  </td>
                   {NUMERIC_COLUMNS.map(({ key, color }) => (
-                    <td key={key} className={cn("px-2 py-1 text-end", color)}>{n(member[key])}</td>
+                    <td key={key} className={cn("px-2 py-1 text-end", color)}>
+                      {n(member[key])}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -309,8 +408,16 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
         </section>
       )}
       {unlisted > 0 && (
-        <p className={cn("text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>
-          {t(unlisted === 1 ? "guild.unlistedMember" : "guild.unlistedMembers", { count: unlisted })}
+        <p
+          className={cn(
+            "text-mc-1.5 text-mc-gray",
+            members.length > 0 && "mt-2",
+          )}
+        >
+          {t(
+            unlisted === 1 ? "guild.unlistedMember" : "guild.unlistedMembers",
+            { count: unlisted },
+          )}
         </p>
       )}
     </Box>

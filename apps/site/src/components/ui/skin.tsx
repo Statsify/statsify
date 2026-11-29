@@ -60,9 +60,9 @@ export function SkinHead({
       data-skin
       suppressHydrationWarning
       src={
-        "uuid" in player ?
-          `/api/skin/head?uuid=${player.uuid}` :
-          `/api/skin/head?name=${encodeURIComponent(player.name)}`
+        "uuid" in player
+          ? `/api/skin/head?uuid=${player.uuid}`
+          : `/api/skin/head?name=${encodeURIComponent(player.name)}`
       }
       style={{ imageRendering: "pixelated" }}
       className={className}

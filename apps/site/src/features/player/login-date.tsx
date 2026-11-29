@@ -23,7 +23,13 @@ function loginText(ms: number): string {
   return `${day}, ${twoDigits(hours % 12 || 12)}:${twoDigits(date.getUTCMinutes())} ${hours < 12 ? "AM" : "PM"}`;
 }
 
-export function LoginDate({ ms, linked = false }: { ms: number; linked?: boolean }) {
+export function LoginDate({
+  ms,
+  linked = false,
+}: {
+  ms: number;
+  linked?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const id = useId();
@@ -32,15 +38,28 @@ export function LoginDate({ ms, linked = false }: { ms: number; linked?: boolean
   const utc = `${loginText(ms)} UTC`;
   // ClockScript fills in the visitor's time zone before first paint.
   const text = now === undefined ? utc : shortDate(ms, i18n.language);
-  const ago = now === undefined ? undefined : relativeTime(ms, now, i18n.language);
+  const ago =
+    now === undefined ? undefined : relativeTime(ms, now, i18n.language);
 
-  const time = <time id={id} dateTime={new Date(ms).toISOString()} suppressHydrationWarning>{text}</time>;
+  const time = (
+    <time
+      id={id}
+      dateTime={new Date(ms).toISOString()}
+      suppressHydrationWarning
+    >
+      {text}
+    </time>
+  );
 
   return (
     <>
-      {linked ?
-        <Spoken full={ago && `${text}, ${ago}`}>{time}</Spoken> :
-        <Hint full={ago && `${ago} · ${utc}`} spoken={ago && `${text}, ${ago}`}>{time}</Hint>}
+      {linked ? (
+        <Spoken full={ago && `${text}, ${ago}`}>{time}</Spoken>
+      ) : (
+        <Hint full={ago && `${ago} · ${utc}`} spoken={ago && `${text}, ${ago}`}>
+          {time}
+        </Hint>
+      )}
       <ClockScript run="login" args={{ id, at: ms, locale: i18n.language }} />
     </>
   );
