@@ -8,7 +8,7 @@
 
 import { type ContractRouterClient, oc } from "@orpc/contract";
 // By its export, not `./refresh.js`: `scripts/minify-contract.ts` runs this file in Node, where that path doesn't exist.
-import { AUTO_UPDATES } from "@statsify/contract/refresh";
+import { AUTO_UPDATES, GUILD_NAME_MAX_LENGTH } from "@statsify/contract/refresh";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
 
@@ -526,7 +526,7 @@ const LookupInputSchema = z.object({
   name: z.union([UsernameSchema, UuidSchema]),
   clientIp: ClientIpSchema,
 });
-export const GuildInputSchema = z.object({ name: z.string().trim().min(1).max(32) });
+export const GuildInputSchema = z.object({ name: z.string().trim().min(1).max(GUILD_NAME_MAX_LENGTH) });
 const GuildLookupInputSchema = GuildInputSchema.extend({ clientIp: ClientIpSchema });
 const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
 const GuildSuggestInputSchema = z.object({ query: z.string().trim().max(32) });
