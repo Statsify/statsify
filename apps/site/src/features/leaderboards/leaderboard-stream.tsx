@@ -115,13 +115,22 @@ function PageControl({
   );
 }
 
-export function LeaderboardStream({ view }: { view: LeaderboardView }) {
+export function LeaderboardStream({
+  view,
+  visitKey,
+}: {
+  view: LeaderboardView;
+  visitKey: string;
+}) {
   const { t } = useTranslation();
   const hydrated = useHydrated();
-  const stream = useLeaderboardStream(view);
+  const stream = useLeaderboardStream(view, visitKey);
   const { chunks, first, last, pages, errors } = stream;
   const board = chunks[0].page;
-  const pageChunks = useMemo(() => chunks.map((chunk) => chunk.page), [chunks]);
+  const pageChunks = useMemo(
+    () => chunks.map(({ page, shownRows }) => ({ ...page, rows: shownRows })),
+    [chunks],
+  );
   const load = (direction: Direction) => void stream.load(direction);
 
   const browsing = stream.hasNext || stream.hasPrevious || chunks.length > 1;

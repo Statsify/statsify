@@ -22,8 +22,8 @@ import { loadGlossaryWords } from "~/features/content/content-data";
 import { READING_SIZE } from "~/features/content/text-page";
 import { hasGameIcon } from "~/components/ui/game-icon";
 import {
-  type EntryState,
   isGameKey,
+  leaderboardVisitKey,
   loadLeaderboardGame,
   loadLeaderboardPage,
   streamView,
@@ -106,9 +106,9 @@ async function loadBoard(
   field: string,
   deps: { page: number; around?: string; position?: number },
   words: Promise<GlossaryWords>,
-  state: EntryState,
+  visitKey: string | undefined,
 ): Promise<RouteData> {
-  const loaded = streamView(queryClient, field, state, deps);
+  const loaded = streamView(queryClient, field, visitKey, deps);
   const [view, glossary] = await Promise.all([
     loaded ?? loadLeaderboardPage(queryClient, field, deps),
     words,
@@ -131,11 +131,24 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     around: search.around,
     position: search.position,
   }),
+  context: ({ location, params, preload }) => ({
+    visitKey: preload
+      ? undefined
+      : leaderboardVisitKey(location.state, params.field),
+  }),
+  // The router rebuilds route context on hydration and reuses it on navigation.
+  beforeLoad: ({ location, params, preload }) =>
+    import.meta.env.SSR
+      ? undefined
+      : {
+          visitKey: preload
+            ? undefined
+            : leaderboardVisitKey(location.state, params.field),
+        },
   loader: async ({
     params,
     deps,
     context,
-    location,
     parentMatchPromise,
   }): Promise<RouteData> => {
     if (isGameKey(params.field)) {
@@ -154,7 +167,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
       params.field,
       deps,
       words,
-      location.state,
+      context.visitKey,
     );
   },
   staleTime: 60_000,
@@ -294,10 +307,11 @@ function BoardNotFound() {
 
 function LeaderboardRoute() {
   const data = Route.useLoaderData();
+  const { visitKey } = Route.useRouteContext();
   return data.kind === "game" ? (
     <GameIndexPage game={data.game} />
   ) : (
-    <LeaderboardPage view={data} />
+    <LeaderboardPage key={visitKey} view={data} visitKey={visitKey ?? ""} />
   );
 }
 
@@ -335,8 +349,10 @@ function GameIndexPage({ game }: { game: LeaderboardGame }) {
 
 function LeaderboardPage({
   view,
+  visitKey,
 }: {
   view: LeaderboardView & { explanation?: Explanation };
+  visitKey: string;
 }) {
   const { t } = useTranslation();
   const { page, explanation } = view;
@@ -373,7 +389,7 @@ function LeaderboardPage({
             </p>
           )}
         </div>
-        <LeaderboardStream view={view} />
+        <LeaderboardStream view={view} visitKey={visitKey} />
       </div>
     </div>
   );
