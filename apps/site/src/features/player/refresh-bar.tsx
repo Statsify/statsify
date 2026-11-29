@@ -13,7 +13,7 @@ import { Hint } from "~/components/ui/hint";
 import { Turnstile } from "~/components/turnstile";
 import { cn } from "~/lib/util";
 import { formatCountdown, fullDate, relativeTime } from "~/i18n/format";
-import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useCallback, useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
 import { type ActionResult, BROWSER_TIMEOUT_MS } from "./player-actions";
 import { getRouteApi, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -114,6 +114,7 @@ export function RefreshBar({
   const [autoVerifying, setAutoVerifying] = useState<AutoUpdate>();
   const [widgetFailed, setWidgetFailed] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
+  const clockId = useId();
   // The location once its page has rendered: during a navigation `location` is already the next page's.
   // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
   const view = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key });
@@ -195,7 +196,7 @@ export function RefreshBar({
     >
       <button
         type="button"
-        data-clock="refresh"
+        id={`${clockId}-button`}
         aria-disabled={disabled}
         suppressHydrationWarning
         onClick={() => {
@@ -218,13 +219,15 @@ export function RefreshBar({
           row && "flex-row items-center justify-between gap-4"
         )}
       >
-        <p data-clock="updated" className={cn(META, "min-w-0")} suppressHydrationWarning>
+        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
           {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
         {beside === undefined ? button : <div className="flex items-center justify-between gap-3">{beside}{button}</div>}
       </div>
       <ClockScript
+        run="refresh"
         args={{
+          id: clockId,
           updatedAt,
           lockedUntil,
           locale: i18n.language,

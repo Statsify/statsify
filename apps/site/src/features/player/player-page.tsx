@@ -462,6 +462,7 @@ function OnlineStatus({ uuid, updatedAt, expiresAt }: { uuid: string; updatedAt:
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const now = useNow();
+  const id = useId();
   const clock = now ?? queryClient.getQueryState(playerPageQuery(uuid).queryKey)?.dataUpdatedAt ?? updatedAt;
   const online = t("default:stats.online");
   const ago = clock < expiresAt ? undefined : relativeTime(updatedAt, clock, i18n.language, { style: "narrow" });
@@ -471,9 +472,9 @@ function OnlineStatus({ uuid, updatedAt, expiresAt }: { uuid: string; updatedAt:
     <>
       <Hint full={date} spoken={date && `${online} · ${ago}, ${date}`}>
         {online}
-        <span className="text-mc-gray" suppressHydrationWarning>{ago ? ` · ${ago}` : ""}</span>
+        <span id={id} className="text-mc-gray" suppressHydrationWarning>{ago ? ` · ${ago}` : ""}</span>
       </Hint>
-      <ClockScript args={{ updatedAt, expiresAt, locale: i18n.language }} />
+      <ClockScript run="status" args={{ id, updatedAt, expiresAt, locale: i18n.language }} />
     </>
   );
 }
@@ -504,6 +505,7 @@ function loginText(ms: number): string {
 function LoginDate({ ms }: { ms: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
+  const id = useId();
   if (ms <= 0) return t("player.na");
 
   const utc = `${loginText(ms)} UTC`;
@@ -514,9 +516,9 @@ function LoginDate({ ms }: { ms: number }) {
   return (
     <>
       <Hint full={ago && `${ago} · ${utc}`} spoken={ago && `${text}, ${ago}`}>
-        <time dateTime={new Date(ms).toISOString()} suppressHydrationWarning>{text}</time>
+        <time id={id} dateTime={new Date(ms).toISOString()} suppressHydrationWarning>{text}</time>
       </Hint>
-      <ClockScript args={{ at: ms, locale: i18n.language }} />
+      <ClockScript run="login" args={{ id, at: ms, locale: i18n.language }} />
     </>
   );
 }
