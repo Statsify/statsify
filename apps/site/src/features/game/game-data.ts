@@ -64,11 +64,18 @@ export const STATS_GAMES = [
   "woolgames",
 ] as const;
 
-export function prefetchStatsGame(queryClient: QueryClient, game: string) {
-  if (!STATS_GAMES.some((key) => key === game)) return;
-  void queryClient.prefetchQuery(gameContentQuery(game));
+const isStatsGame = (game: string) => STATS_GAMES.some((key) => key === game);
+
+export async function preloadStatsGame(game: string) {
+  if (!isStatsGame(game)) return;
   // The page imports the game again as it renders, and shows that failure.
-  void import("./stats").then(({ loadStatsGame }) => loadStatsGame(game)).catch(() => {});
+  await import("./stats").then(({ loadStatsGame }) => loadStatsGame(game)).catch(() => {});
+}
+
+export function prefetchStatsGame(queryClient: QueryClient, game: string) {
+  if (!isStatsGame(game)) return;
+  void queryClient.prefetchQuery(gameContentQuery(game));
+  void preloadStatsGame(game);
 }
 
 /** The `?mode=` of a page: none for the game's first mode. */
