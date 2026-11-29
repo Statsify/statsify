@@ -7,7 +7,6 @@
  */
 
 import { gameImageOf, playerImageResponse } from "~/server/images.server";
-import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/og/{$uuid}.png")({
@@ -15,11 +14,7 @@ export const Route = createFileRoute("/og/{$uuid}.png")({
     handlers: {
       GET: ({ params, request }) => {
         const game = gameImageOf(new URL(request.url).searchParams);
-        if (game === null)
-          return new Response(null, {
-            status: 404,
-            headers: cacheHeaders("max-age=300"),
-          });
+        if (game === null) return new Response(null, { status: 404 });
         return playerImageResponse(request, params.uuid, "og", game);
       },
     },
