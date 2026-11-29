@@ -107,7 +107,6 @@ export class SkyBlockService {
     return this.getProfilesFor(await this.getPlayer(tag), cache);
   }
 
-  // A caller that already has the player skips the player lookup.
   public async getProfilesFor(
     player: PlayerRef,
     cache: CacheLevel,

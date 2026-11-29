@@ -609,7 +609,6 @@ export interface SkyBlockLevelSection {
   }[];
 }
 
-// No uuid: its random bytes were a fifth of a gzipped inventories payload.
 export interface ItemView {
   // A vanilla item's id is "minecraft:<id>:<damage>".
   id: string;
