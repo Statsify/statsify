@@ -9,7 +9,7 @@
 import { siteConfig } from "./config.server";
 import type { Guild, Player } from "@statsify/schemas";
 import type { Json } from "~/lib/json";
-import type { PostLeaderboardResponse } from "@statsify/api-client";
+import type { GetPlayerSearchResponse, PostLeaderboardResponse } from "@statsify/api-client";
 
 class ApiError extends Error {
   public constructor(public readonly status: number, path: string) {
@@ -55,6 +55,6 @@ export function getLeaderboard(field: string): Promise<PostLeaderboardResponse> 
 }
 
 export async function searchPlayers(query: string): Promise<string[]> {
-  const { players } = await api<{ players?: string[] }>(`/player/search?query=${encodeURIComponent(query)}`);
-  return players ?? [];
+  const { players } = await api<GetPlayerSearchResponse>(`/player/search?query=${encodeURIComponent(query)}`);
+  return players;
 }
