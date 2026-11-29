@@ -10,17 +10,13 @@ import { PlayerNotFound } from "~/features/player/player-not-found";
 import { REDIRECT_HEADERS } from "~/lib/player-route";
 import { SANS_PRELOAD } from "~/lib/fonts";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { missingPlayerResponse } from "~/lib/response";
 import { resolvePlayer } from "~/features/player/resolve";
 
 export const Route = createFileRoute("/{-$locale}/player/$name")({
   beforeLoad: async ({ params }) => {
     const player = await resolvePlayer(params.name);
 
-    if (!player) {
-      missingPlayerResponse();
-      throw notFound();
-    }
+    if (!player) throw notFound();
 
     // UUIDs, old names and other casings all land on the current name, on the
     // same page. A game page's key is lowered

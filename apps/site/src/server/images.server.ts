@@ -160,8 +160,7 @@ export async function playerImageResponse(
   variant: ImageVariant,
   game?: GameImage,
 ): Promise<Response> {
-  if (!isUuid(uuidParam))
-    return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
+  if (!isUuid(uuidParam)) return new Response(null, { status: 404 });
   const uuid = normalizeUuid(uuidParam);
   const policy = POLICIES[variant];
 

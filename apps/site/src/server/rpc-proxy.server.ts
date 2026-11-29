@@ -72,22 +72,6 @@ function upstreamSearch(search: string, params: string[]): string | null {
   return query ? `?${query}` : "";
 }
 
-/**
- * Unknown players are cached at the edge for 5 minutes, but not a name
- * `player/resolve` didn't find: a Hypixel lookup
- * can add the player a moment later, and the page it opens then resolves the
- * same URL. Other failures are never cached.
- */
-function proxyCacheHeaders(
-  status: number,
-  ttl: number,
-  byName: boolean,
-): Record<string, string> {
-  if (status === 200) return cacheHeaders(`max-age=${ttl}`);
-  if (status === 404 && !byName) return cacheHeaders("max-age=300");
-  return { "Cache-Control": "no-store" };
-}
-
 export async function proxyRpc(
   procedure: string,
   search: string,
@@ -120,10 +104,10 @@ export async function proxyRpc(
     );
   }
 
-  const byName =
-    procedure === "player/resolve" && new URLSearchParams(query).has("name");
   const headers = new Headers(
-    proxyCacheHeaders(upstream.status, entry.ttl, byName),
+    upstream.status === 200
+      ? cacheHeaders(`max-age=${entry.ttl}`)
+      : { "Cache-Control": "no-store" },
   );
   headers.set(
     "content-type",
