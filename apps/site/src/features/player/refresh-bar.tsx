@@ -98,7 +98,7 @@ export function useNow(countdownUntil = 0): number | undefined {
   return useSyncExternalStore(subscribe, () => (clockNow ??= Date.now()), () => undefined);
 }
 
-export interface RefreshOptions {
+interface RefreshOptions {
   updatedAt: number;
   expiresAt: number;
   refresh: (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => Promise<ActionResult<unknown>>;
@@ -109,7 +109,7 @@ export interface RefreshOptions {
   auto?: boolean;
 }
 
-export type Refresh = ReturnType<typeof useRefresh>;
+type Refresh = ReturnType<typeof useRefresh>;
 
 // Each refresh spends the site's shared Hypixel budget, so a click asks Turnstile first.
 export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: RefreshOptions) {
@@ -213,29 +213,10 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
 }
 
 // Each component reads the clock itself, so its tick doesn't re-render the page.
-function useRefreshClock({ lockedUntil, state, busy, widgetFailed }: Refresh) {
-  const { t } = useTranslation();
+function useCountdown(lockedUntil: number) {
   const now = useNow(lockedUntil);
   const remaining = now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
-  const disabled = busy || remaining === undefined || remaining > 0;
-
-  let text = t("player.refresh");
-  let label = text;
-  if (state.status === "pending") {
-    text = t("player.refreshing");
-    label = text;
-  } else if (remaining) {
-    text = formatCountdown(remaining);
-    label = t("player.refreshIn", { time: text });
-  }
-
-  let message: string | undefined;
-  if (widgetFailed) message = t("player.notFound.verifyFailed");
-  else if (state.status === "limited" && !state.auto && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
-  else if (state.status === "error") message = t("player.refreshError");
-
-  return { now, disabled, text, label, message };
+  return { now, remaining };
 }
 
 // Its parent must wrap, since a failure and the widget each take a line of their own.
@@ -246,9 +227,15 @@ export function RefreshBar({ className, ...options }: RefreshOptions & { classNa
 
 export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; className?: string }) {
   const { t, i18n } = useTranslation();
-  const { updatedAt, lockedUntil, state, verification, autoVerification } = refresh;
-  const { now, message } = useRefreshClock(refresh);
+  const { updatedAt, lockedUntil, state, widgetFailed, verification, autoVerification } = refresh;
+  const { now, remaining } = useCountdown(lockedUntil);
   const button = useRef<HTMLButtonElement>(null);
+
+  let message: string | undefined;
+  if (widgetFailed) message = t("player.notFound.verifyFailed");
+  else if (state.status === "limited" && !state.auto && remaining) message = t("player.refreshLimited");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
+  else if (state.status === "error") message = t("player.refreshError");
 
   return (
     <>
@@ -281,8 +268,19 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
 
 // `aria-disabled`, not `disabled`, so the button keeps focus while it counts down.
 export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; className?: string; ref?: Ref<HTMLButtonElement> }) {
-  const { text, label, disabled } = useRefreshClock(refresh);
-  const { props: hint, tooltip } = useHint(text === label ? undefined : label);
+  const { t } = useTranslation();
+  const { remaining } = useCountdown(refresh.lockedUntil);
+  const disabled = refresh.busy || remaining === undefined || remaining > 0;
+
+  let label = t("player.refresh");
+  let countdown: string | undefined;
+  if (refresh.state.status === "pending") label = t("player.refreshing");
+  else if (remaining) {
+    countdown = formatCountdown(remaining);
+    label = t("player.refreshIn", { time: countdown });
+  }
+
+  const { props: hint, tooltip } = useHint(countdown === undefined ? undefined : label);
 
   return (
     <>
@@ -302,7 +300,7 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
         )}
       >
         <RefreshIcon className="size-4 shrink-0" />
-        <span data-clock="countdown" suppressHydrationWarning>{text}</span>
+        <span data-clock="countdown" suppressHydrationWarning>{countdown ?? label}</span>
       </button>
       {tooltip}
     </>
