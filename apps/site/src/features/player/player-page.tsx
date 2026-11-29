@@ -244,7 +244,10 @@ function NametagPanel({
 }
 
 function getLinkHandle(href: string): string {
-  const path = href.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  const path = href
+    .replace(/^https?:\/\//i, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
   const handle = path.slice(path.lastIndexOf("/") + 1);
   return handle.replace(/^@/, "") || href;
 }
@@ -278,15 +281,20 @@ function SocialLinks({ socials }: { socials: Socials }) {
 
         return (
           <li key={key} className="min-w-0">
-            {href ?
-              (
-                <a href={href} target="_blank" rel="noreferrer noopener" className="flex min-h-11 items-center gap-2 text-mc-1.5 hover:underline">
-                  {content}
-                </a>
-              ) :
-              (
-                <span className="flex min-h-11 items-center gap-2 text-mc-1.5">{content}</span>
-              )}
+            {href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="flex min-h-11 items-center gap-2 text-mc-1.5 hover:underline"
+              >
+                {content}
+              </a>
+            ) : (
+              <span className="flex min-h-11 items-center gap-2 text-mc-1.5">
+                {content}
+              </span>
+            )}
           </li>
         );
       })}
@@ -302,7 +310,12 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
   const bar = <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>;
 
   return (
-    <Box className={cn("content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3", className)}>
+    <Box
+      className={cn(
+        "content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3",
+        className,
+      )}
+    >
       <dl>
         <StatCell
           label={t("default:stats.networkLevel")}
@@ -379,9 +392,21 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   if (overview.guildMember) {
     const { questParticipation, daily, weekly } = overview.guildMember;
     cells.push(
-      [t("stats.guild.quests", { ns: "default" }), questParticipation, "text-mc-dark-green"],
-      [t("stats.guild.daily-gexp", { ns: "default" }), daily, "text-mc-dark-green"],
-      [t("stats.guild.weekly-gexp", { ns: "default" }), weekly, "text-mc-dark-green"],
+      [
+        t("stats.guild.quests", { ns: "default" }),
+        questParticipation,
+        "text-mc-dark-green",
+      ],
+      [
+        t("stats.guild.daily-gexp", { ns: "default" }),
+        daily,
+        "text-mc-dark-green",
+      ],
+      [
+        t("stats.guild.weekly-gexp", { ns: "default" }),
+        weekly,
+        "text-mc-dark-green",
+      ],
     );
   }
 
