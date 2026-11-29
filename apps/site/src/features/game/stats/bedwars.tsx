@@ -16,6 +16,7 @@ import {
   doneColor,
   partsFor,
   useMovedPaths,
+  usePage,
   useStatList,
 } from "./parts";
 import type {
@@ -100,6 +101,8 @@ function Aside({ mode }: { mode: TableMode }) {
 }
 
 function Headline({ mode }: { mode: TableMode }) {
+  const { session } = usePage();
+
   return (
     <MainTable aside={<Aside mode={mode} />}>
       <StatRow>
@@ -122,6 +125,12 @@ function Headline({ mode }: { mode: TableMode }) {
         <Stat path={`${mode}.bedsLost`} color="§c" />
         <Stat path={`${mode}.bblr`} color="§6" />
       </StatRow>
+      {session && (
+        <StatRow>
+          <Stat path="level" label="stats.levelsGained" color="§b" />
+          <Stat path="exp" label="stats.expGained" color="§b" />
+        </StatRow>
+      )}
     </MainTable>
   );
 }

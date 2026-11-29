@@ -17,6 +17,7 @@ import {
   doneColor,
   partsFor,
   useMovedPaths,
+  usePage,
   useStatList,
 } from "./parts";
 import { formatTime, prettify } from "@statsify/util/util";
@@ -55,6 +56,8 @@ function Games({ mode }: { mode: Mode }) {
 }
 
 function Headline({ mode }: { mode: Mode }) {
+  const { session } = usePage();
+
   return (
     <MainTable aside={<Games mode={mode} />}>
       <StatRow>
@@ -74,6 +77,12 @@ function Headline({ mode }: { mode: Mode }) {
       <Selections>
         <Selection path={`${mode}.kit`} color="§6" format={prettify} />
       </Selections>
+      {session && (
+        <StatRow>
+          <Stat path="level" label="stats.levelsGained" color="§b" />
+          <Stat path="exp" label="stats.expGained" color="§b" />
+        </StatRow>
+      )}
     </MainTable>
   );
 }
