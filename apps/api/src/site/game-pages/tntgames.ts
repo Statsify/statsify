@@ -11,7 +11,6 @@ import { TNT_GAMES, TNT_WIZARDS_CLASSES } from "@statsify/catalog";
 
 export const TNT_GAMES_PAGE: PageEntry = {
   game: TNT_GAMES,
-  // Wizards' classes are submodes, Overall first, the player's own marked.
   modes: TNT_GAMES.modes.getModes().map(({ api, submodes }) =>
     api === "wizards"
       ? {
@@ -26,6 +25,6 @@ export const TNT_GAMES_PAGE: PageEntry = {
         }
       : { key: api },
   ),
-  // By wins, which every mode stores; only TNT Run and Bow Spleef store losses.
+  // Only TNT Run and Bow Spleef store losses.
   mostPlayed: { by: "wins" },
 };

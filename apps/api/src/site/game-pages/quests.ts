@@ -29,7 +29,6 @@ const MONTHLY = [
   ...GAMES.filter((game) => listQuests("monthly", game).length > 0),
 ];
 
-// The bot's `/quests`, its four subcommands a period switcher on the page.
 export const QUESTS_PAGE: PageEntry = {
   game: QUESTS,
   name: "§eQuests",

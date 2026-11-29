@@ -10,10 +10,7 @@ import { DUELS, shapeAt } from "@statsify/catalog";
 import { DUELS_MODES } from "@statsify/schemas";
 import { type PageEntry, submodeOptions } from "./layout.js";
 
-/**
- * A mode's submodes as the registry names them. Overall's Titles are a section
- * of its page, not a submode.
- */
+// Titles are part of Duels Overall's page.
 const submodesOf = (mode: string) =>
   mode === "overall"
     ? []
@@ -23,15 +20,11 @@ const submodesOf = (mode: string) =>
 
 export const DUELS_PAGE: PageEntry = {
   game: DUELS,
-  // Each mode's title is already formatted with them.
   unread: ["scheme", "icon"],
   modes: DUELS_MODES.getApiModes().map((key) => {
     const submodes = submodesOf(key);
     return submodes.length > 0 ? { key, submodes } : { key };
   }),
-  // A mode with submodes is weighed at its Overall (Bridge at
-  // `bridge.overall`), or by its submodes added up where it has
-  // none (Spleef's two).
   mostPlayed: {
     place: (mode) => {
       if (shapeAt(DUELS, `${mode}.overall`)) return `${mode}.overall`;

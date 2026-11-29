@@ -23,12 +23,6 @@ import {
 import { freshness } from "../cooldown.js";
 import type { GameContent, GameStats, GameStatsPage } from "@statsify/contract";
 
-/**
- * The mode of the kit or class the schema stores as selected, in any case, with
- * underscores (`wild_specialist`) or
- * spaces (`Void Crawler`). `among` looks in a mode's submodes instead, where
- * they're its classes (TNT's Wizards).
- */
 export const selectedMode = (
   game: Game,
   stored: string,
@@ -38,42 +32,18 @@ export const selectedMode = (
   return among.find((mode) => mode.toLowerCase() === squashed);
 };
 
-/**
- * Which modes the switcher weighs for the one played most; Overall never
- * counts.
- */
 export interface MostPlayedSpec {
-  /** Modes besides Overall that add up others (BedWars' Core). */
   skip?: string[];
   among?: string[];
-  /**
-   * Where a mode stores its stats (Duels' Bridge at `bridge.overall`), or the
-   * places it adds up (Duels' Spleef).
-   */
+  // Spleef stores a separate total for each submode and none for Overall.
   place?: (mode: string) => string | string[];
-  /**
-   * The count to weigh by, where the usual order would pick one few modes store
-   * (Arcade counts wins).
-   */
   by?: Counted;
 }
 
-/**
- * A mode the site offers, and the second switcher it gets when its submodes
- * split its games.
- */
 export interface ModeSpec {
   key: string;
   submodes?: { key: string; name: string }[];
-  /**
-   * The submode of the class the player has selected, where the submodes are
-   * classes (TNT's Wizards).
-   */
   selected?: (stats: PlayerStats) => string | undefined;
-  /**
-   * Weighs the submodes as a game's modes are, each at `<mode>.<submode>` by
-   * default.
-   */
   mostPlayed?: MostPlayedSpec;
 }
 
@@ -81,58 +51,28 @@ export const submodeOptions = (
   submodes: readonly { api: string; formatted: string }[],
 ) => submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
 
-// One game's page on the site: its game, name and modes.
 export interface PageEntry {
   game: Game;
-  /**
-   * The page's name where it isn't a game's (Challenges), Minecraft-formatted.
-   */
   name?: string;
-  /** Every registry mode by default, without submodes. */
+  // Registry modes are used without submodes unless the page specifies them.
   modes?: ModeSpec[];
-  /** The mode of the kit or class the player has selected. */
   selected?: (stats: PlayerStats) => string | undefined;
-  /**
-   * The site's name for a mode whose registry name, shared with the bot, runs
-   * Hypixel's words together.
-   */
   modeNames?: Record<string, string>;
-  /**
-   * The periods a mode's stats are counted over (Quests'), the first the
-   * default.
-   */
   periods?: (mode: string) => readonly string[];
-  /**
-   * When a period's counts began, for counts taken at `at` (ms); none for all
-   * time.
-   */
+  // Count the period from the last fetch, which may be before the last reset.
   periodStart?: (period: string, at: number) => number | undefined;
   mostPlayed?: MostPlayedSpec;
-  /**
-   * Whether the player has played the game, for a page that isn't a game's; a
-   * game's comes from its overview panel.
-   */
   played?: (stats: PlayerStats) => boolean;
-  // The lists the page draws, each in the card's order.
   lists?: Record<string, string[]>;
-  // Stored values the page doesn't read, which the API leaves out.
   unread?: string[];
 }
 
-/**
- * The modes a game page offers, with any submodes; the first of each is its
- * default.
- */
 export function pageModes(layout: PageEntry): ModeSpec[] {
   return (
     layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }))
   );
 }
 
-/**
- * A value in a document by its dotted path (`stats.bedwars.overall.wins` in the
- * player).
- */
 export const read = (document: object, path: string): unknown =>
   path
     .split(".")
@@ -146,22 +86,14 @@ const numberOf = (player: Player, stat: Stat) =>
 
 type Counted = NonNullable<GameStatsPage["modes"][number]["mostPlayed"]>;
 
-/**
- * What each way of counting adds up, in the order a game's modes are weighed
- * by.
- */
+// Use the first count that any candidate mode stores.
 const COUNTS: [by: Counted, keys: string[]][] = [
   ["gamesPlayed", ["gamesPlayed"]],
   ["winsLosses", ["wins", "losses"]],
   ["wins", ["wins"]],
 ];
 
-/**
- * The mode (or submode) played most, every one weighed by the first count any
- * of them stores (a mode without it counts
- * 0) unless the game names one. A tie goes to the first, and nothing played
- * marks nothing.
- */
+// A tie goes to the first mode in the registry's order.
 function mostPlayed(
   player: Player,
   game: Game,
@@ -255,7 +187,6 @@ function pageFrame(
   };
 }
 
-// The period shown, the first by default, where the mode has periods.
 function pagePeriod(
   entry: PageEntry,
   mode: string,
@@ -286,7 +217,6 @@ export function buildStatsPage(
   const read = Object.entries(player.stats[game.key]).filter(
     ([key]) => !unread.includes(key),
   );
-  // The schema's classes have no index signature, but their values are JSON.
   const stats = Object.fromEntries(read) as GameStats;
   const frame = pageFrame(player, entry, mode, submode);
   return {

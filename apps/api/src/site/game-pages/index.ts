@@ -41,18 +41,10 @@ export {
   pageName,
 } from "./layout.js";
 
-/**
- * Where a game comes in the game registry; a page that isn't a game's comes
- * after every game.
- */
 const REGISTRY = [...new Set(Object.values(GameIdMapping))];
 const registryIndex = ({ game }: PageEntry) =>
   game.id ? REGISTRY.indexOf(game.id) : REGISTRY.length;
 
-/**
- * The site's game pages, each at `/player/<name>/<game key>`, in the registry's
- * order (the game nav's).
- */
 export const GAME_PAGES: PageEntry[] = [
   ARCADE_PAGE,
   ARENA_BRAWL_PAGE,
@@ -84,11 +76,9 @@ export const GAME_PAGES: PageEntry[] = [
 export const findGamePage = (segment: string): PageEntry | undefined =>
   GAME_PAGES.find((layout) => layout.game.key === segment);
 
-/** The URL segment of a game's page, when the site has one. */
 export const gamePageOf = (id: GameId): string | undefined =>
   GAME_PAGES.find((layout) => layout.game.id === id)?.game.key;
 
-/** The submodes a page's mode offers, or none; the first is the default. */
 export const pageSubmodes = (
   layout: PageEntry,
   mode: string,
@@ -97,10 +87,6 @@ export const pageSubmodes = (
     .find(({ key }) => key === mode)
     ?.submodes?.map(({ key }) => key);
 
-/**
- * Every period any of a page's modes covers, or none for a page without
- * periods.
- */
 export const pagePeriods = (layout: PageEntry): string[] => [
   ...new Set(
     pageModes(layout).flatMap(({ key }) => layout.periods?.(key) ?? []),
@@ -124,8 +110,6 @@ if (import.meta.vitest) {
       player.stats.duels.sumo.wins = 3;
       player.stats.duels.bow.losses = 3;
       expect(marked()).toMatchObject({ key: "bow", mostPlayed: "winsLosses" });
-      // Bridge is weighed at `bridge.overall`, and Spleef, which has no
-      // Overall, by its two submodes added up.
       player.stats.duels.bridge.overall.wins = 4;
       expect(marked()?.key).toBe("bridge");
       player.stats.duels.spleef.spleef.wins = 3;
