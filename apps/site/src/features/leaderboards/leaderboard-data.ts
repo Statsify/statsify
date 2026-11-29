@@ -21,13 +21,8 @@ import type { HistoryState } from "@tanstack/react-router";
 
 export const PAGE_SIZE = 25;
 
-/** The longest `?q=` on `/leaderboards`; anything past it is cut. */
 export const MAX_QUERY_LENGTH = 64;
 
-/**
- * What `/leaderboards` carries in its hydration data: the groups without their leaderboards (whose links are in the
- * server's HTML), the list's hash, and with `?q=` the groups that match.
- */
 export interface IndexData {
   groups: GroupSummary[];
   hash: string;
@@ -45,17 +40,14 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
     return { groups: summaries(list.groups), hash: list.hash, ...matches };
   });
 
-/**
- * The list for a client-side visit to `/leaderboards`, so its links and filter are ready at once; the server's render
- * has its own copy and leaves it out of the page's data. A failed fetch leaves it to the filter to try again.
- */
+// The server's render has its own copy, so it leaves the list out of the page's data.
 export const listForClient = (queryClient: QueryClient, hash: string): Promise<ListGroup[] | undefined> =>
   import.meta.env.SSR ? Promise.resolve(undefined) : queryClient.fetchQuery(leaderboardListQuery(hash)).catch(() => undefined);
 
-/** `/leaderboards/<key>` is a game's index rather than a leaderboard: every leaderboard's field has a dot. */
+// Every leaderboard's field has a dot, so a key without one is a game's index.
 export const isGameKey = (field: string): boolean => !field.includes(".");
 
-/** A game's index of leaderboards; an unknown game is a 404, cached like an unknown leaderboard. */
+// An unknown game is a 404, cached like an unknown leaderboard.
 export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame> {
   const game = key.length <= 32 ? await orNull(rpc.leaderboard.game({ key })) : null;
   if (game) return game;
@@ -77,7 +69,6 @@ interface PageQuery {
   around?: string;
 }
 
-/** Why `?around=` could not anchor the page. */
 export interface AroundMiss {
   kind: "unknown" | "unranked" | "moved";
   name: string;
@@ -163,7 +154,7 @@ export async function loadLeaderboardPage(
 
   const anchored = await fetchPage({ field, around: identity.uuid });
   if (anchored) {
-    // The API marks the rank it looked up, which can be someone else's by the time it reads the page.
+    // The API marks the rank it looked up, which may be someone else's by now.
     const rows = anchored.rows.map((row) => ({ ...row, highlight: row.uuid === identity.uuid }));
     const moved = !rows.some((row) => row.highlight);
     return { page: { ...anchored, rows }, ...(moved && { miss: { kind: "moved", name: identity.username } }), noindex: true };
@@ -199,7 +190,7 @@ async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
   return page;
 }
 
-/** `null` for no such leaderboard, a player not on it, or a page number the API refuses (past 2^53). */
+// The API answers BAD_REQUEST for a page number past 2^53.
 async function fetchPage(input: PageQuery): Promise<LeaderboardPage | null> {
   return orNull(rpc.leaderboard.page({ ...input, size: PAGE_SIZE }), ["NOT_FOUND", "BAD_REQUEST"]);
 }

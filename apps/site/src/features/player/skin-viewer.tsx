@@ -15,33 +15,26 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } fr
 import { useRevealOnOpen } from "./share-panel";
 import { useTranslation } from "react-i18next";
 
-/** Screen pixels per skin pixel. */
+// Screen pixels per skin pixel.
 const SCALE = 8;
-/** How far an arrow key turns the model, and how far a dragged pixel does. */
 const STEP = 15;
 const DRAG = 0.6;
 const MAX_PITCH = 60;
+const ARROW_TURNS: Record<string, number> = { ArrowRight: STEP, ArrowUp: STEP, ArrowLeft: -STEP, ArrowDown: -STEP };
 
 interface Texture {
   src: string;
-  /** Alex's 3-pixel arms. */
   slim: boolean;
-  /** A 64×32 skin from before 1.8: no outer layer but the hat, and the left limbs mirror the right ones. */
+  // A 64×32 skin from before 1.8, whose left limbs mirror the right ones.
   legacy: boolean;
 }
 
-/** A cuboid on the skin: where its faces start on the texture and its size, in skin pixels. */
 type Cuboid = [u: number, v: number, w: number, h: number, d: number];
 
-/**
- * One part of the model: a cuboid's six faces, each a window onto the texture, `at` skin pixels from the model's
- * center. `inflate` grows an outer layer past the part under it; `mirror` draws a legacy skin's left limb.
- */
 function Part({ cuboid, at, texture, inflate = 0, mirror = false }: { cuboid: Cuboid; at: [number, number, number]; texture: Texture; inflate?: number; mirror?: boolean }) {
   const [u, v, w, h, d] = cuboid;
   const [width, height, depth] = [w, h, d].map((size) => (size + 2 * inflate) * SCALE);
   const rows = texture.legacy ? 32 : 64;
-  // Each face: where it starts on the texture, its size there and on screen, and how it's turned into place.
   const faces: [x: number, y: number, tw: number, th: number, sw: number, sh: number, transform: string][] = [
     [u + d, v + d, w, h, width, height, `translateZ(${depth / 2}px)`],
     [u + 2 * d + w, v + d, w, h, width, height, `rotateY(180deg) translateZ(${depth / 2}px)`],
@@ -81,7 +74,6 @@ function Part({ cuboid, at, texture, inflate = 0, mirror = false }: { cuboid: Cu
   );
 }
 
-/** The player's skin in 3D: the inner layer, then the outer one (a legacy skin has only the hat). */
 function Model({ texture }: { texture: Texture }) {
   const arm = texture.slim ? 3 : 4;
   const side = 4 + arm / 2;
@@ -109,10 +101,6 @@ function Model({ texture }: { texture: Texture }) {
   );
 }
 
-/**
- * The skin in 3D, turned by dragging (only sideways on a touch screen, so a vertical swipe still scrolls) or with the
- * arrow keys, with its texture as uploaded and a download.
- */
 export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: string }) {
   const { t } = useTranslation();
   const src = `/api/skin/texture?uuid=${uuid}`;
@@ -127,19 +115,20 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
     const controller = new AbortController();
     let url = "";
 
-    fetch(src, { signal: controller.signal })
-      .then(async (response): Promise<Texture> => {
-        if (!response.ok) throw new Error(`The skin texture answered ${response.status}`);
-        url = URL.createObjectURL(await response.blob());
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        return { src: url, slim: response.headers.get("X-Skin-Model") === "slim", legacy: image.naturalHeight === 32 };
-      })
-      .then(setTexture)
-      .catch(() => {
-        if (!controller.signal.aborted) setTexture("error");
-      });
+    const load = async () => {
+      const response = await fetch(src, { signal: controller.signal });
+      if (!response.ok) throw new Error(`The skin texture answered ${response.status}`);
+      url = URL.createObjectURL(await response.blob());
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (controller.signal.aborted) return;
+      setTexture({ src: url, slim: response.headers.get("X-Skin-Model") === "slim", legacy: image.naturalHeight === 32 });
+    };
+
+    load().catch(() => {
+      if (!controller.signal.aborted) setTexture("error");
+    });
 
     return () => {
       controller.abort();
@@ -154,12 +143,12 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
     if (!drag.current) return;
     const [dx, dy] = [event.clientX - drag.current.x, event.clientY - drag.current.y];
     drag.current = { x: event.clientX, y: event.clientY };
+    // A touch drag turns only sideways, so a vertical swipe still scrolls.
     turn(dx * DRAG, event.pointerType === "mouse" ? -dy * DRAG : 0);
   };
 
-  const keys: Record<string, number> = { ArrowRight: STEP, ArrowUp: STEP, ArrowLeft: -STEP, ArrowDown: -STEP };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = keys[event.key];
+    const step = ARROW_TURNS[event.key];
     if (!step) return;
     event.preventDefault();
     turn(step, 0);
@@ -172,7 +161,7 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
         <p className="self-center text-mc-1 text-mc-red">{t("player.skin.error")}</p> :
         (
           <div className="flex flex-col items-center gap-6 self-center sm:flex-row sm:items-end">
-            {/* A slider for the side-to-side turn, the one a keyboard or screen reader gets; a mouse can tilt it too. */}
+            {/* The slider is the side-to-side turn, which a keyboard or screen reader gets. */}
             <div
               role="slider"
               aria-label={t("player.skin.label", { name })}

@@ -84,7 +84,7 @@ export const RankingsProfile = ({
           <text align="left">{formatStat(d, originGame?.formatted ?? game)}</text>
         </box>
         <box width="100%">
-          <text>{formatPosition(d.rank, t)}</text>
+          <text>{formatPosition(t, d.rank)}</text>
         </box>
         <box width="100%">
           <text>{typeof d.value === "string" ? d.value : t(d.value)}</text>

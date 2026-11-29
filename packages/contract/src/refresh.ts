@@ -6,10 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * How old a save is before its page updates it by itself once it opens. Its own entry point, so the browser reads it
- * without loading zod.
- */
+// The site imports this entry point so the browser doesn't load zod.
 export const AUTO_UPDATE_AGE_MS = 15 * 60_000;
 
 /**

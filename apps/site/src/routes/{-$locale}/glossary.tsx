@@ -12,7 +12,6 @@ import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { getGlossary } from "~/features/content/content-data";
 
-/** Schema metadata and locale files: it changes with a deploy, like the leaderboard list. */
 export const Route = createFileRoute("/{-$locale}/glossary")({
   loader: ({ context }) => getGlossary({ data: { locale: context.locale } }),
   staleTime: Infinity,

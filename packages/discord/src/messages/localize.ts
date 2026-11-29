@@ -6,9 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import i18next, { TFunctionResult } from "i18next";
-// The `localize` entry has no side effects: the package index registers font renderers when it's imported,
-// which would race the support bot's own (it imports this through `#lib` before its services).
+import i18next, { type TFunctionResult } from "i18next";
+// Not the package index, which registers font renderers that would race the support bot's own.
 import { type LocalizeFunction, createLocalizeFunction } from "@statsify/profiles/localize";
 
 export type { LocalizeFunction };

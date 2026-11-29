@@ -9,11 +9,10 @@
 import type { GamePage, GuildSuggestion, LeaderboardPage, PlayerPage, ResultCard, StatCell, StatSection, Suggestion } from "@statsify/contract";
 import type { RecentPlayer } from "~/features/player/recent";
 
-// The local run's two fixture players, so skins and the signature image resolve against a seeded API.
+// The local run seeds these two, so their skins and signatures resolve.
 export const ANRIE_UUID = "3abe2f6bd45a4e2282d4f9014569db25";
 export const OJAKEY_UUID = "41825ee5f46b406b9bb74aea7eb2742b";
 
-/** Every name the stress test asks for: the longest name, guild tag and nine-digit numbers. */
 const LONG_NAME = "WWWWWWWWWWWWWWWW";
 
 export const SUGGESTIONS: Suggestion[] = [
@@ -95,7 +94,7 @@ export const PLAYER_PAGE: PlayerPage = {
   expiresAt: NOW - 15 * 60_000,
 };
 
-// The fixtures and three of the home preview copies, so every row has its own head.
+// Real players, so every row has its own head.
 const rows = [
   [ANRIE_UUID, "§6[2,904✫] §b[MVP§c+§b] anrie", 28_419, 7.42],
   [OJAKEY_UUID, "§d[2,611✫] §6[MVP§2++§6] oJakey", 26_607, 6.9],
