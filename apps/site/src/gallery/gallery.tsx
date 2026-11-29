@@ -18,7 +18,6 @@ import {
   OJAKEY_UUID,
   PLAYER_PAGE,
   PROGRESSION,
-  RECENT_PLAYERS,
   RESULT_CARDS,
   SELECTION_SECTION,
   SUBMODE_PAGE,
@@ -84,7 +83,6 @@ import { TikTok } from "~/components/icons/tiktok";
 import { Twitch } from "~/components/icons/twitch";
 import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
-import { addRecentPlayer } from "~/features/player/recent";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 import { orpc } from "~/lib/orpc";
 import { useHydrated } from "@tanstack/react-router";
@@ -596,14 +594,7 @@ function SearchSection() {
         </Demo>
         <Demo label="Open: players, guilds, or recently viewed in an empty box" className="min-h-96 lg:col-span-2">
           <div className="flex flex-col gap-4">
-            <Tabs
-              tab={sheet}
-              onTabChange={(next) => {
-                // The recent sheet reads this browser's storage, so the fixtures go there first.
-                if (next === "recent") for (const player of RECENT_PLAYERS.toReversed()) addRecentPlayer(player);
-                setSheet(next);
-              }}
-            >
+            <Tabs tab={sheet} onTabChange={setSheet}>
               <Tab tab="players" className="min-w-0">Players</Tab>
               <Tab tab="guilds" className="min-w-0">Guilds</Tab>
               <Tab tab="recent" className="min-w-0">Recent</Tab>
