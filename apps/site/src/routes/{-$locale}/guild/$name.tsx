@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { Button } from "~/components/ui/button";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { Error, ErrorText } from "~/components/ui/error";
@@ -15,7 +16,7 @@ import { guildPageQuery } from "~/features/guild/guild-data";
 import { HypixelLookup } from "~/components/hypixel-lookup";
 import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statText, statsDescription } from "~/lib/social-meta";
 import { lookupGuild } from "~/features/player/player-actions";
@@ -92,13 +93,17 @@ function GuildNotFound() {
             {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
           </p>
         </ErrorText>
-        {valid && (
+        {valid ? (
           <HypixelLookup
             name={name}
             lookup={lookupGuild}
             onFound={(guild) => navigate({ to: ".", params: { name: guild.name }, search: true })}
             unknown={t("guild.notFound.unknown", { name })}
           />
+        ) : (
+          <Button asChild variant="primary" className="mt-2 min-w-48">
+            <Link to="/{-$locale}/guild">{t("guild.search.heading")}</Link>
+          </Button>
         )}
       </div>
     </Error>

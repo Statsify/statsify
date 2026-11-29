@@ -187,7 +187,7 @@
     },
     "notFound": {
       "title": "Guild Not Found",
-      "invalid": "Enter a guild name with 1 to 32 characters in the search box.",
+      "invalid": "Guild names must be 1 to 32 characters long.",
       "description": "We haven't seen a guild called {{name}} yet. Check the spelling, or ask Hypixel to look it up.",
       "unknown": "Hypixel doesn't know a guild called {{name}} either. Check the spelling."
     }
