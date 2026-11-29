@@ -90,14 +90,7 @@ export async function paginate(
   };
 
   const getMessageOrError = (index: number, subIndex: number) =>
-    getMessage(index, subIndex).catch((error) => {
-      if (!(error instanceof Message)) throw error;
-      return new Message({
-        ...error,
-        content: error.content ?? "",
-        attachments: [],
-      });
-    });
+    getMessage(index, subIndex).catch(errorToMessage);
 
   // If there is only one page with no sub pages, return the message immediately without pagination
   if (pages.length === 1 && "generator" in pages[0]) return getMessage(0, 0);
@@ -107,8 +100,7 @@ export async function paginate(
 
   let currentIndex = 0;
   let currentSubIndex = 0;
-  let timedOut = false;
-  let lastEdit: Promise<unknown> = Promise.resolve();
+  const editor = new ReplyEditor(context);
 
   const mainController =
     pages.length > 1
@@ -120,6 +112,11 @@ export async function paginate(
     "subPages" in page && page.subPages.length > 1
       ? new PageController(page.subPages, currentSubIndex)
       : undefined;
+
+  const getActionRows = () =>
+    [mainController?.getActionRow(), subController?.getActionRow()].filter(
+      (row) => row !== undefined,
+    );
 
   mainController?.register(listener, (interaction, index) =>
     handler(interaction, index, 0),
@@ -168,46 +165,20 @@ export async function paginate(
       currentSubIndex = subIndex;
     }
 
-    const message = await getMessageOrError(index, subIndex);
-
-    return queueEdit(() => {
-      // A late edit for an earlier pick mustn't replace the newer pick's page
-      if (index !== currentIndex || subIndex !== currentSubIndex) return;
-
-      // Buttons sent after the timeout would no longer respond
-      message.components = timedOut
-        ? []
-        : [
-            mainController?.getActionRow(),
-            subController?.getActionRow(),
-          ].filter((row) => row !== undefined);
-
-      return context.reply(message);
-    });
+    return editor.showPick(getMessageOrError(index, subIndex), getActionRows);
   }
 
   function onTimeout() {
-    timedOut = true;
     mainController?.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
-    return queueEdit(() => context.reply({ components: [] }));
-  }
-
-  // Discord keeps whichever edit lands last, even one that was sent first
-  function queueEdit(edit: () => Promise<void> | undefined) {
-    const sent = lastEdit.then(edit);
-    lastEdit = sent.catch(() => null);
-    return sent;
+    return editor.timeOut();
   }
 
   setTimeout(onTimeout, timeout);
 
   const message = await getMessage(currentIndex, currentSubIndex);
-  message.components = [
-    mainController?.getActionRow(),
-    subController?.getActionRow(),
-  ].filter((row) => row !== undefined);
+  message.components = getActionRows();
 
   return message;
 }
@@ -257,6 +228,7 @@ export async function scrollingPagination(
   if (invertButtons) controller.reverse();
 
   const listener = context.getListener();
+  const editor = new ReplyEditor(context);
 
   for (const [index, component] of controller.entries()) {
     listener.addHook(component.getCustomId(), async (interaction) => {
@@ -272,16 +244,17 @@ export async function scrollingPagination(
         page = currentIndex === pages.length - 1 ? 0 : currentIndex + 1;
       }
 
-      const message = await getMessage(page);
+      const message = getMessage(page).catch(errorToMessage);
 
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        message.components = [new ActionRowBuilder(controller)];
-        return context.reply(message);
+        return editor.showPick(message, () => [
+          new ActionRowBuilder(controller),
+        ]);
       }
 
       return interaction.sendFollowup({
-        ...message,
+        ...(await message),
         components: [],
         ephemeral: true,
       });
@@ -292,7 +265,7 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
-    context.reply({ components: [] });
+    editor.timeOut();
     cache.clear();
   }
 
@@ -331,6 +304,53 @@ async function contentToMessage(
   }
 
   return message;
+}
+
+function errorToMessage(error: unknown) {
+  if (!(error instanceof Message)) throw error;
+  return new Message({
+    ...error,
+    content: error.content ?? "",
+    attachments: [],
+  });
+}
+
+class ReplyEditor {
+  #picks = 0;
+  #timedOut = false;
+  #lastEdit: Promise<unknown> = Promise.resolve();
+
+  public constructor(private readonly context: CommandContext) {}
+
+  public async showPick(
+    message: Promise<Message>,
+    getActionRows: () => ActionRowBuilder[],
+  ) {
+    const pick = ++this.#picks;
+    const picked = await message;
+
+    return this.#queueEdit(() => {
+      // A late edit for an earlier pick mustn't replace the newer pick's page
+      if (pick !== this.#picks) return;
+
+      // Buttons sent after the timeout would no longer respond
+      picked.components = this.#timedOut ? [] : getActionRows();
+
+      return this.context.reply(picked);
+    });
+  }
+
+  public timeOut() {
+    this.#timedOut = true;
+    return this.#queueEdit(() => this.context.reply({ components: [] }));
+  }
+
+  // Discord keeps whichever edit lands last, even one that was sent first
+  #queueEdit(edit: () => Promise<void> | undefined) {
+    const sent = this.#lastEdit.then(edit);
+    this.#lastEdit = sent.catch(() => null);
+    return sent;
+  }
 }
 
 class PageController {
