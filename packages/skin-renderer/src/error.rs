@@ -41,6 +41,10 @@ pub enum Error {
   CanvasNotFound,
 
   #[cfg(target_arch = "wasm32")]
+  #[error(transparent)]
+  Surface(#[from] wgpu::SurfaceError),
+
+  #[cfg(target_arch = "wasm32")]
   #[error("Failed to create window")]
   WindowCreationFailed(#[from] winit::error::OsError),
 }

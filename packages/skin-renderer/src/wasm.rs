@@ -385,7 +385,10 @@ impl JsSkinRenderer {
                 renderers.get_mut(&window_id).zip(models.get(&window_id))
               {
                 renderer.update();
-                renderer.render(model);
+
+                if let Err(error) = renderer.render(model) {
+                  tracing::error!("The skin renderer can't draw: {error}");
+                }
               }
             }
             _ => {}

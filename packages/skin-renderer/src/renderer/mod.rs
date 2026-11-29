@@ -420,18 +420,22 @@ impl SkinRenderer<wasm::WasmBackend> {
     Self::create(backend).await
   }
 
-  // Browsers drop the canvas's frames on tab switches and resizes. Frames are only drawn on request, so a dropped
-  // one asks for the next.
-  pub fn render(&self, model: &Model) {
+  pub fn render(&self, model: &Model) -> Result<()> {
     let surface = &self.backend.surface;
 
     let output_texture = match surface.get_current_texture() {
       Ok(texture) => texture,
+      // Browsers drop the canvas's frames on tab switches and resizes
       Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
         surface.configure(self.backend.device(), &self.config);
-        return self.window().request_redraw();
+        self.window().request_redraw();
+        return Ok(());
       }
-      Err(_) => return self.window().request_redraw(),
+      Err(wgpu::SurfaceError::Timeout) => {
+        self.window().request_redraw();
+        return Ok(());
+      }
+      Err(error) => return Err(error.into()),
     };
 
     let (encoder, output_texture) = self.render_sync(
@@ -443,7 +447,9 @@ impl SkinRenderer<wasm::WasmBackend> {
 
     self
       .backend
-      .handle_encoder_after_render(encoder, output_texture)
+      .handle_encoder_after_render(encoder, output_texture);
+
+    Ok(())
   }
 
   pub fn frame(&mut self, model: &Model) {
