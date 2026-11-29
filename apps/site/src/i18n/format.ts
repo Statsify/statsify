@@ -18,7 +18,7 @@ function numberFormat(locale: string | undefined, maximumFractionDigits: number,
   return format;
 }
 
-// The bot formats numbers the same way, in `@statsify/discord` i18n-loader.service.ts.
+// The bot formats numbers the same way, in i18n-loader.service.ts.
 export function formatNumber(value: number, locale?: string): string {
   const hasDecimals = value >= 1_000_000 || !Number.isInteger(value);
   const digits = hasDecimals ? 2 : 0;
