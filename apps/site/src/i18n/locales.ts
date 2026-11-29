@@ -14,10 +14,9 @@ export const SUPPORTED_LOCALES = [DEFAULT_LOCALE] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export function isSupportedLocale(value: string | undefined): value is Locale {
-  return value !== undefined && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+  return SUPPORTED_LOCALES.some((locale) => locale === value);
 }
 
-/** The locale of a path, for the HTML `lang` attribute; unknown prefixes fall back to English. */
 export function localeFromPath(pathname: string): Locale {
   const [, first] = pathname.split("/");
   return isSupportedLocale(first) ? first : DEFAULT_LOCALE;

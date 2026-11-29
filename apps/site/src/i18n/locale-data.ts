@@ -15,7 +15,6 @@ import { z } from "zod";
 
 const Input = z.object({ locale: z.enum(SUPPORTED_LOCALES) });
 
-/** Everything the locale layout needs: translations plus the public bits of `config.js`. */
 export const getLocaleData = createServerFn({ method: "GET" })
   .validator(Input)
   .handler(async ({ data }) => {

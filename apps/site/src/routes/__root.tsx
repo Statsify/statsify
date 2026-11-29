@@ -33,7 +33,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       tabIcon(matches),
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      // Mona Sans is preloaded only by the routes that use it (`~/lib/fonts`); every page has Minecraft headings.
+      // Only the routes that use Mona Sans preload it.
       { rel: "preload", href: "/fonts/Minecraft.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
       { rel: "preload", href: "/fonts/Minecraft Bold.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
     ],

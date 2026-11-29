@@ -14,15 +14,14 @@ import { useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 
-// Default values keep the page readable when it renders above the locale layout (no translations yet).
+// The defaults show when this renders above the locale layout's translations.
 export function ErrorPage({ error, reset }: ErrorComponentProps) {
   const { t } = useTranslation();
   const router = useRouter();
 
-  // On the server the router renders this page for a loader that failed, and nothing is thrown that Sentry would see.
+  // Sentry never sees a loader that failed on the server thrown.
   if (router.isServer) reportRouteError(error);
 
-  // Reloads the failed loaders, then clears the boundary so the route renders again.
   const retry = () => {
     void router.invalidate();
     reset();
