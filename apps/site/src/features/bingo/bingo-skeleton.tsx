@@ -9,8 +9,10 @@
 import { CATEGORY_ICONS, FormattedCategories } from "./board-search";
 import { Divider } from "~/components/ui/divider";
 import { SkeletonBox } from "~/components/ui/skeleton-box";
-import { SkeletonTab, Tabs } from "~/components/ui/tabs";
+import { SkeletonTab } from "~/components/ui/tabs";
 import type { Category } from "./boards";
+
+const SKELETON_TABS = "grid auto-cols-[1fr] grid-flow-col gap-4 items-center justify-center text-center";
 
 const CELLS = [...Array.from({ length: 36 }).keys()].map((index) => {
   const [row, column] = [Math.floor(index / 6), index % 6];
@@ -34,20 +36,20 @@ export function BingoSkeleton() {
         </SkeletonBox>
         <Divider variant="black" />
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4 **:text-mc-1.5 **:lg:text-mc-2">
-          <Tabs defaultTab="casual">
-            <SkeletonTab tab="casual">Casual</SkeletonTab>
-            <SkeletonTab tab="pvp">PvP</SkeletonTab>
-            <SkeletonTab tab="classic">Classic</SkeletonTab>
-          </Tabs>
+          <div className={SKELETON_TABS}>
+            <SkeletonTab>Casual</SkeletonTab>
+            <SkeletonTab>PvP</SkeletonTab>
+            <SkeletonTab>Classic</SkeletonTab>
+          </div>
           <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
-          <Tabs defaultTab="easy">
-            <SkeletonTab tab="easy" className="text-mc-green/50 aria-pressed:text-mc-green">
+          <div className={SKELETON_TABS}>
+            <SkeletonTab className="text-mc-green/50 aria-pressed:text-mc-green">
               Easy
             </SkeletonTab>
-            <SkeletonTab tab="hard" className="text-mc-red/50 aria-pressed:text-mc-red">
+            <SkeletonTab className="text-mc-red/50 aria-pressed:text-mc-red">
               Hard
             </SkeletonTab>
-          </Tabs>
+          </div>
         </div>
       </div>
       <div className="flex flex-col justify-evenly w-full">
