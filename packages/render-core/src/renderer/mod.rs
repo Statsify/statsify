@@ -145,23 +145,15 @@ impl<T: Backend> Renderer<T> {
       &texture_bind_group_layout,
     ];
 
-    let create = |layouts: &[&wgpu::BindGroupLayout], fragment_entry_point, depth_write| {
-      Self::create_render_pipeline(
-        device,
-        &shader,
-        layouts,
-        &config,
-        fragment_entry_point,
-        depth_write,
-      )
+    let create = |layouts: &[&wgpu::BindGroupLayout], fragment_entry_point| {
+      Self::create_render_pipeline(device, &shader, layouts, &config, fragment_entry_point)
     };
 
     let pipelines = Pipelines {
-      cutout: create(&bind_group_layouts, "fs_cutout", true),
-      // Blended texels leave the depth alone, so nothing drawn behind them later is hidden
-      blended: create(&bind_group_layouts, "fs_blended", false),
-      enchanted_cutout: create(&enchanted_bind_group_layouts, "fs_enchanted_cutout", true),
-      enchanted_blended: create(&enchanted_bind_group_layouts, "fs_enchanted_blended", false),
+      cutout: create(&bind_group_layouts, "fs_cutout"),
+      blended: create(&bind_group_layouts, "fs_blended"),
+      enchanted_cutout: create(&enchanted_bind_group_layouts, "fs_enchanted_cutout"),
+      enchanted_blended: create(&enchanted_bind_group_layouts, "fs_enchanted_blended"),
     };
 
     let depth_texture = Texture::create_depth_texture(device, &config, "depth_texture");
@@ -193,7 +185,6 @@ impl<T: Backend> Renderer<T> {
     bind_group_layouts: &[&wgpu::BindGroupLayout],
     config: &wgpu::SurfaceConfiguration,
     fragment_entry_point: &str,
-    depth_write_enabled: bool,
   ) -> wgpu::RenderPipeline {
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
       label: Some("Render Pipeline Layout"),
@@ -231,7 +222,8 @@ impl<T: Backend> Renderer<T> {
       },
       depth_stencil: Some(wgpu::DepthStencilState {
         format: Texture::DEPTH_FORMAT,
-        depth_write_enabled,
+        // Blended faces write depth too, so a far face drawn later never covers a near one
+        depth_write_enabled: true,
         depth_compare: wgpu::CompareFunction::LessEqual,
         stencil: wgpu::StencilState::default(),
         bias: wgpu::DepthBiasState::default(),
