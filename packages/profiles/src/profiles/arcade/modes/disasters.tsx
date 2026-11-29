@@ -65,8 +65,7 @@ export const DisastersTable = ({ stats, t, submode }: DisastersTableProps) => {
         <Table.td
           title={t("stats.survivals")}
           value={t(stats.survivals.overall)}
-          // The catalog keeps the survivals table's white for this stat; the
-          // summary draws it in its own color.
+          // The summary uses its row color in place of the table's white.
           color="§d"
         />
       </Table.tr>

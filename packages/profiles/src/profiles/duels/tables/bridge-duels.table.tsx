@@ -13,7 +13,6 @@ import type { LocalizeFunction, ProfileTime } from "../../../types.js";
 
 export interface BridgeDuelsTableProps {
   stats: BridgeDuelsMode;
-  /** The Bridge submode the stats are in, as `bridge.solo`. */
   place: string;
   t: LocalizeFunction;
   time: ProfileTime;

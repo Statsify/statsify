@@ -15,11 +15,6 @@ import {
 import { type Game, type StatEntry, doneColor } from "../catalog.js";
 import { prettify } from "@statsify/util";
 
-/**
- * The challenges card (`bedwars-challenges.profile.tsx`): the two totals in its
- * sidebar, then every challenge under its
- * leaderboard name, green once completed and red before.
- */
 const CHALLENGES: Record<string, StatEntry> = {
   totalChallenges: { color: "§6", name: "Total Completions" },
   uniqueChallenges: { color: "§e", name: "Unique Completions" },
@@ -35,17 +30,12 @@ const CHALLENGES: Record<string, StatEntry> = {
   ),
 };
 
-/**
- * The colors and labels of the bot's BedWars card (`bedwars.profile.tsx`);
- * games played is the site's addition.
- */
 export const BEDWARS: Game<BedWarsModes> = {
   key: "bedwars",
   id: "BEDWARS",
   modes: BEDWARS_MODES,
   game: {
-    // The level's leaderboard ranks EXP; the session card shows EXP gained in
-    // §b.
+    // The level's leaderboard ranks EXP instead of the formatted level.
     exp: { color: "§b", glossary: "level" },
     tokens: { color: "§2" },
     "slumber.tickets": {
