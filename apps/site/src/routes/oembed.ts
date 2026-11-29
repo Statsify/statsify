@@ -11,10 +11,6 @@ import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { siteConfig } from "~/server/config.server";
 
-/**
- * oEmbed for the `<link rel="alternate" type="application/json+oembed">` every page carries; Discord
- * shows `provider_name` above the embed title. The answer is the same for every page, so a day at the edge.
- */
 export const Route = createFileRoute("/oembed")({
   server: {
     handlers: {

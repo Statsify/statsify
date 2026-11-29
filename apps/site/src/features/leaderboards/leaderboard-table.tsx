@@ -172,18 +172,28 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   );
 }
 
-/** Previous and next page links around the page count; the links drop `around`. */
 export function PageNav({ field, page, pages }: { field: string; page: number; pages: number }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
-  const pageLink = (target: number, label: string, disabled: boolean) => (
+  return (
+    // Phones put the page count above the two buttons, so nothing wraps or overflows.
+    <nav className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" aria-label={t("leaderboards.title")}>
+      <PageLink field={field} page={page - 1} label={t("leaderboards.previous")} disabled={page <= 0} />
+      <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">{t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}</p>
+      <PageLink field={field} page={page + 1} label={t("leaderboards.next")} disabled={page + 1 >= pages} />
+    </nav>
+  );
+}
+
+function PageLink({ field, page, label, disabled }: { field: string; page: number; label: string; disabled: boolean }) {
+  return (
     <Button asChild size="small" className="min-w-32 sm:min-w-40">
       <Link
         to="/{-$locale}/leaderboards/$field"
         params={{ field }}
-        // URLs count pages from 1, as the page count does; the first page has no `?page=`.
-        search={{ page: target > 0 ? target + 1 : undefined }}
+        // URLs count pages from 1, and the first page has no `?page=`.
+        search={{ page: page > 0 ? page + 1 : undefined }}
         preload={false}
         disabled={disabled}
         aria-disabled={disabled}
@@ -192,18 +202,8 @@ export function PageNav({ field, page, pages }: { field: string; page: number; p
       </Link>
     </Button>
   );
-
-  return (
-    // Phones put the page count above the two buttons, so nothing wraps or overflows.
-    <nav className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" aria-label={t("leaderboards.title")}>
-      {pageLink(page - 1, t("leaderboards.previous"), page <= 0)}
-      <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">{t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}</p>
-      {pageLink(page + 1, t("leaderboards.next"), page + 1 >= pages)}
-    </nav>
-  );
 }
 
-/** The `around=<name>` entry: the shared search box, submitting into this leaderboard's query string. */
 export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -214,7 +214,7 @@ export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }
         compact
         className="w-full"
         placeholder={t("leaderboards.find")}
-        onSelect={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
+        onSearch={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
       />
       {miss && <p className="text-mc-1 text-mc-yellow text-center">{t(`leaderboards.${miss.kind}`, { name: miss.name })}</p>}
     </div>

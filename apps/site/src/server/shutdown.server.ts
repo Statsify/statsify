@@ -15,7 +15,7 @@ interface ShutdownState {
 
 const KEY = Symbol.for("statsify.site.shutdown");
 
-/** Nitro bundles its plugins apart from the app's server code, so each gets its own copy of this module. */
+// Nitro bundles its plugins apart from the app, so each has its own copy of this.
 function state(): ShutdownState {
   const global = globalThis as typeof globalThis & { [KEY]?: ShutdownState };
   global[KEY] ??= { closing: false, closers: new Set() };
@@ -26,7 +26,7 @@ export function onShutdown(close: Close): void {
   state().closers.add(close);
 }
 
-/** Nothing that would keep the process running may be opened once this is true. */
+// Nothing that would keep the process running may open once this is true.
 export function shuttingDown(): boolean {
   return state().closing;
 }

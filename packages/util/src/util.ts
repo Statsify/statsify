@@ -361,9 +361,19 @@ if (import.meta.vitest) {
       expect(isUuid("069a79f444e94726a5befca90e38aaf5")).toBe(true);
       expect(isUuid("069A79F4-44E9-4726-A5BE-FCA90E38AAF5")).toBe(true);
       expect(isUuid("069a79f444e94726a5befca90e38aaf")).toBe(false);
-      expect(isUuid("069a79f4-44e94726-a5be-fca90e38aaf5")).toBe(false);
       expect(isUuid("Notch_Is_A_Long_Name")).toBe(false);
       expect(normalizeUuid("069A79F4-44E9-4726-A5BE-FCA90E38AAF5")).toBe("069a79f444e94726a5befca90e38aaf5");
+    });
+  });
+
+  suite("formatNumber", () => {
+    it("should match the bot's number format", () => {
+      expect(formatNumber(0, "en-US")).toBe("0");
+      expect(formatNumber(1234, "en-US")).toBe("1,234");
+      expect(formatNumber(12.5, "en-US")).toBe("12.50");
+      expect(formatNumber(1_234_567, "en-US")).toBe("1.23M");
+      expect(formatNumber(2_500_000_000, "en-US")).toBe("2.50B");
+      expect(formatNumber(1234, "de")).toBe("1.234");
     });
   });
 

@@ -55,9 +55,9 @@ export default defineConfig({
     }),
     viteReact(),
     nitro({
-      // Checks the config at startup, and closes the render pool, Redis and Sentry on shutdown, so SIGINT and SIGTERM end
-      // the process.
-      plugins: ["./src/server/config.plugin.ts", "./src/server/shutdown.plugin.ts"],
+      // Checks the config and starts the render pool at boot, and closes the pool, Redis and Sentry on shutdown, so
+      // SIGINT and SIGTERM end the process.
+      plugins: ["./src/server/startup.plugin.ts", "./src/server/shutdown.plugin.ts"],
       routeRules: {
         "/fonts/**": STATIC_ASSETS,
         "/backgrounds/**": STATIC_ASSETS,
