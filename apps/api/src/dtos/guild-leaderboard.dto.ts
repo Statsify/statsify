@@ -7,6 +7,7 @@
  */
 
 import { Guild } from "@statsify/schemas";
+import { MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { createZodDto } from "nestjs-zod";
 import { leaderboardField } from "./leaderboard-field.js";
 import { z } from "zod";
@@ -16,6 +17,6 @@ export class GuildLeaderboardDto extends createZodDto(
     field: leaderboardField(Guild),
     page: z.coerce.number().int().min(0).default(0),
     position: z.coerce.number().int().min(1).optional(),
-    guild: z.string().min(3).max(32).nullish(),
+    guild: z.string().min(3).max(MAX_GUILD_NAME_LENGTH).nullish(),
   })
 ) {}
