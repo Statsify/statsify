@@ -33,6 +33,8 @@ interface IconOptions {
   size?: number;
   // The glint is drawn at its first frame, as a still inventory shows it.
   glint?: boolean;
+  // A legacy icon draws 1.8's textures even while packs are loaded.
+  legacy?: boolean;
 }
 
 type HeadSource = (
@@ -447,6 +449,8 @@ export async function refreshResourcePacks() {
   packsId = loaded?.id;
 }
 
+export const hasResourcePacks = () => packs !== undefined;
+
 function toItemStack(texture: ItemTexture, glint: boolean) {
   const { model: itemModel, customData } = texture;
   if (texture.kind === "head") {
@@ -475,9 +479,9 @@ function toItemStack(texture: ItemTexture, glint: boolean) {
 
 export function getItemIcon(
   texture: ItemTexture,
-  { size = BASE_SIZE, glint = false }: IconOptions = {},
+  { size = BASE_SIZE, glint = false, legacy = false }: IconOptions = {},
 ): Promise<ItemIcon | undefined> {
-  const renderer = packs;
+  const renderer = legacy ? undefined : packs;
   const item = toItemStack(texture, glint);
   if (!renderer || !item) return getLegacyIcon(texture, size, glint);
 

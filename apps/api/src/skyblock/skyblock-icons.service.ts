@@ -8,10 +8,20 @@
 
 import { HttpService } from "@nestjs/axios";
 import { InjectRedis } from "#redis";
-import { Injectable, type OnModuleInit } from "@nestjs/common";
+import {
+  Injectable,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
-import { SKIN_URL, getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
+import {
+  SKIN_URL,
+  getItemIcon,
+  hasResourcePacks,
+  refreshResourcePacks,
+  setHeadSource,
+} from "@statsify/skyblock/icons";
 import { lastValueFrom } from "rxjs";
 import type { IconSize } from "@statsify/skyblock/icon-key";
 import type { Image } from "skia-canvas";
@@ -19,7 +29,11 @@ import type { ItemTexture } from "@statsify/skyblock";
 
 const HEAD_SECONDS = 30 * 24 * 60 * 60;
 // A head that didn't load draws Steve this long before its skin is retried.
-export const FAILED_HEAD_SECONDS = 60 * 60;
+const FAILED_HEAD_SECONDS = 60 * 60;
+const PACK_ICON_SECONDS = 10 * 60;
+
+// The bot updates the packs, so the API only watches for a new generation.
+const PACK_CHECK_MS = 60 * 1000;
 
 const headKey = (hash: string) => `skyblock:head:${hash}`;
 const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;
@@ -27,31 +41,54 @@ const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;
 export interface Icon {
   png: Buffer;
   standIn: boolean;
+  packs: boolean;
+}
+
+// A pack icon changes with the packs, and before they load it's 1.8's.
+export function iconCacheControl(icon: Icon, legacy: boolean) {
+  if (!legacy)
+    return icon.packs ? `public, max-age=${PACK_ICON_SECONDS}` : "no-store";
+  return icon.standIn
+    ? `public, max-age=${FAILED_HEAD_SECONDS}`
+    : "public, max-age=31536000, immutable";
 }
 
 @Injectable()
-export class SkyBlockIconsService implements OnModuleInit {
+export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger("SkyBlockIconsService");
+  private packCheck?: NodeJS.Timeout;
 
   public constructor(
     private readonly httpService: HttpService,
     @InjectRedis() private readonly redis: Redis,
   ) {}
 
-  public onModuleInit() {
+  public async onModuleInit() {
     setHeadSource((hash, decode) => this.getHead(hash, decode));
+    await this.refreshPacks();
+    this.packCheck = setInterval(() => void this.refreshPacks(), PACK_CHECK_MS);
+  }
+
+  public onModuleDestroy() {
+    clearInterval(this.packCheck);
   }
 
   public async getIcon(
     texture: ItemTexture,
     size: IconSize,
     glint: boolean,
+    legacy: boolean,
   ): Promise<Icon | undefined> {
-    const icon = await getItemIcon(texture, { size, glint });
+    const packs = !legacy && hasResourcePacks();
+    const icon = await getItemIcon(texture, { size, glint, legacy });
     if (!icon) return undefined;
 
     const png = await icon.canvas.toBuffer("png");
-    return { png, standIn: icon.standIn };
+    return { png, standIn: icon.standIn, packs };
+  }
+
+  private refreshPacks() {
+    return refreshResourcePacks().catch((error) => this.logger.error(error));
   }
 
   private async getHead(

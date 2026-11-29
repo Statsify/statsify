@@ -15,10 +15,8 @@ import {
   type ItemsResource,
   type Rarity,
 } from "#types";
+import { MODEL_STATE } from "./icon-key.js";
 import type { RawItem, RawItemAttributes } from "#raw";
-
-// Hypixel's pack picks a dagger's attunement and a capsule's state by these.
-const MODEL_STATE = ["td_attune_mode", "model", "failed", "active"] as const;
 
 type ItemModel = Pick<ItemTexture, "model" | "customData">;
 
