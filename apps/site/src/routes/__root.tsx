@@ -44,7 +44,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "preload", href: "/fonts/Minecraft Bold.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
     ],
     styles: [{ children: FONT_HOLD.style }],
-    scripts: [{ children: FONT_HOLD.script }, { children: CLOCK_SCRIPT }, { children: SEARCH_SCRIPT }, { children: SKIN_FADE_SCRIPT }],
+    scripts: [
+      { children: FONT_HOLD.script },
+      { children: CLOCK_SCRIPT },
+      { children: SEARCH_SCRIPT },
+      { children: SKIN_FADE_SCRIPT },
+    ],
   }),
   shellComponent: RootDocument,
   component: Outlet,
