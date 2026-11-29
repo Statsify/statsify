@@ -13,7 +13,7 @@ import { CompareForm } from "~/features/compare/compare-form";
 import { Error, ErrorText } from "~/components/ui/error";
 import { GUILD_GEXP_SECTIONS } from "./guild-data";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
-import { GuildInputSchema } from "@statsify/contract";
+import { GUILD_NAME_MAX_LENGTH } from "@statsify/contract/refresh";
 import { Hint } from "~/components/ui/hint";
 import { HypixelLookup } from "~/components/hypixel-lookup";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -80,6 +80,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             progression={guild.progression}
             xpBar={(percent) => guildXpBar(color, percent)}
             decorativeBar
+            plain
           />
           {guild.description && (
             <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.description")}</h2>} className="lg:col-span-2 content:break-words">
@@ -154,7 +155,8 @@ export function GuildNotFoundView({
   onFound: (guild: { name: string }) => Promise<void>;
 }) {
   const { t } = useTranslation();
-  const valid = GuildInputSchema.safeParse({ name }).success;
+  const trimmed = name.trim();
+  const valid = trimmed !== "" && trimmed.length <= GUILD_NAME_MAX_LENGTH;
 
   return (
     <Error>

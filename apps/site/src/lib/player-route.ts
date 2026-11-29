@@ -8,10 +8,9 @@
 
 import { notFoundMeta } from "./social-meta";
 
-/** A player's pages: fresh for a minute, stale for ten, and served stale for a day if the API is down. */
 export const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
 
-/** How long a loaded player or game page stays fresh in the query cache: the edge's `max-age`. */
+// The edge's `max-age`, so a loaded page goes stale when the edge's copy does.
 export const PAGE_STALE_MS = 60_000;
 
 // Player names can change hands, so keep redirects for only an hour.
@@ -19,5 +18,4 @@ export const REDIRECT_HEADERS = { "Cache-Control": "public, max-age=3600", "CDN-
 
 export const possessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
 
-/** The head of a player's page that isn't there. */
 export const notFoundHead = (title: string) => ({ meta: notFoundMeta(title) });

@@ -8,90 +8,96 @@
 
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/util";
-import { type Direction, useLeaderboardStream } from "./use-leaderboard-stream";
+import { type Direction, type StreamError, useLeaderboardStream } from "./use-leaderboard-stream";
 import { FindPlayer, PageNav } from "./leaderboard-table";
 import { LeaderboardBoxes } from "./leaderboard-boxes";
 import { Link, useHydrated } from "@tanstack/react-router";
-import { type MouseEvent, useMemo } from "react";
+import { useMemo } from "react";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { LeaderboardView } from "./leaderboard-data";
 
 const TEXT_BUTTON = "inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2";
 
-const plainClick = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+const pageLink = (field: string, page: number) => ({
+  to: "/{-$locale}/leaderboards/$field" as const,
+  params: { field },
+  search: { page: page > 0 ? page + 1 : undefined },
+});
+
+interface PageControlProps {
+  field: string;
+  direction: Direction;
+  page: number;
+  capped: boolean;
+  error?: StreamError;
+  loading?: Direction;
+  onLoad: (direction: Direction) => void;
+}
+
+function PageControl({ field, direction, page, capped, error, loading, onLoad }: PageControlProps) {
+  const { t } = useTranslation();
+  const n = useNumberFormat();
+
+  if (capped) {
+    return (
+      <Button asChild size="small" className="min-w-40">
+        <Link {...pageLink(field, page)}>{t("leaderboards.stream.continue", { page: n(page + 1) })}</Link>
+      </Button>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <p className="text-mc-1.5 text-mc-yellow text-center">{t(`leaderboards.stream.${error}`, { page: n(page + 1) })}</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          {error !== "gone" && (
+            <Button asChild size="small" className="min-w-40">
+              <button type="button" onClick={() => onLoad(direction)}>
+                {t("leaderboards.stream.retry")}
+              </button>
+            </Button>
+          )}
+          <Link {...pageLink(field, page)} className={TEXT_BUTTON}>{t("leaderboards.stream.open", { page: n(page + 1) })}</Link>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <Button asChild size="small" className="min-w-40">
+      <Link
+        {...pageLink(field, page)}
+        preload={false}
+        aria-disabled={loading !== undefined || undefined}
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onLoad(direction);
+        }}
+      >
+        {loading === direction ? t("leaderboards.loading") : t(direction === "next" ? "leaderboards.stream.more" : "leaderboards.stream.previous")}
+      </Link>
+    </Button>
+  );
+}
 
 export function LeaderboardStream({ view }: { view: LeaderboardView }) {
   const { t } = useTranslation();
-  const n = useNumberFormat();
   const hydrated = useHydrated();
   const stream = useLeaderboardStream(view);
   const { chunks, first, last, pages, errors } = stream;
   const board = chunks[0].page;
   const pageChunks = useMemo(() => chunks.map((chunk) => chunk.page), [chunks]);
-
-  const pageLink = (page: number) => ({
-    to: "/{-$locale}/leaderboards/$field" as const,
-    params: { field: board.field },
-    search: { page: page > 0 ? page + 1 : undefined },
-  });
-
-  const edge = (direction: Direction) => {
-    const target = direction === "next" ? last + 1 : first - 1;
-
-    if (stream.capped) {
-      return (
-        <Button asChild size="small" className="min-w-40">
-          <Link {...pageLink(target)}>{t("leaderboards.stream.continue", { page: n(target + 1) })}</Link>
-        </Button>
-      );
-    }
-
-    const error = errors[direction];
-    if (error) {
-      return (
-        <>
-          <p className="text-mc-1.5 text-mc-yellow text-center">{t(`leaderboards.stream.${error}`, { page: n(target + 1) })}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            {error !== "gone" && (
-              <Button asChild size="small" className="min-w-40">
-                <button type="button" onClick={() => void stream.load(direction)}>
-                  {t("leaderboards.stream.retry")}
-                </button>
-              </Button>
-            )}
-            <Link {...pageLink(target)} className={TEXT_BUTTON}>{t("leaderboards.stream.open", { page: n(target + 1) })}</Link>
-          </div>
-        </>
-      );
-    }
-
-    const loading = stream.loading === direction;
-    return (
-      <Button asChild size="small" className="min-w-40">
-        <Link
-          {...pageLink(target)}
-          preload={false}
-          aria-disabled={stream.loading !== undefined || undefined}
-          onClick={(event) => {
-            if (!plainClick(event)) return;
-            event.preventDefault();
-            void stream.load(direction);
-          }}
-        >
-          {loading ? t("leaderboards.loading") : t(direction === "next" ? "leaderboards.stream.more" : "leaderboards.stream.previous")}
-        </Link>
-      </Button>
-    );
-  };
+  const load = (direction: Direction) => void stream.load(direction);
 
   const browsing = stream.hasNext || stream.hasPrevious || chunks.length > 1;
 
   return (
     <>
-      <FindPlayer field={board.field} pages={pages} miss={stream.seed.miss} />
-      {/* A board of one or two stats fits the search row's width, so it takes it and its values sit near their names. A
-          wider board fitted to its columns would end just past the row's edges, so it keeps the page's width. */}
+      <FindPlayer field={board.field} pages={pages} miss={stream.openingPage.miss} />
+      {/* A wider board fitted to the search row would end just past its edges. */}
       <div
         ref={stream.rootRef}
         tabIndex={-1}
@@ -106,12 +112,34 @@ export function LeaderboardStream({ view }: { view: LeaderboardView }) {
             {t("leaderboards.stream.skip")}
           </button>
         )}
-        {stream.hasPrevious && <div data-stream-edge className="flex flex-col items-center gap-2">{edge("previous")}</div>}
+        {stream.hasPrevious && (
+          <div data-stream-edge className="flex flex-col items-center gap-2">
+            <PageControl
+              field={board.field}
+              direction="previous"
+              page={first - 1}
+              capped={stream.capped}
+              error={errors.previous}
+              loading={stream.loading}
+              onLoad={load}
+            />
+          </div>
+        )}
         <LeaderboardBoxes page={board} chunks={pageChunks} busy={stream.loading !== undefined} />
         <div ref={stream.bottomRef} data-stream-edge className="flex flex-col gap-4">
           {(stream.hasNext || (hydrated && browsing)) && (
             <div className="flex flex-col items-center gap-2">
-              {stream.hasNext && edge("next")}
+              {stream.hasNext && (
+                <PageControl
+                  field={board.field}
+                  direction="next"
+                  page={last + 1}
+                  capped={stream.capped}
+                  error={errors.next}
+                  loading={stream.loading}
+                  onLoad={load}
+                />
+              )}
               {hydrated && browsing && <p className="text-mc-1 text-mc-gray text-center">{t("leaderboards.stream.notice")}</p>}
             </div>
           )}

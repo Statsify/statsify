@@ -21,7 +21,6 @@ import { type AroundMiss, PAGE_SIZE } from "./leaderboard-data";
 import type { ReactNode } from "react";
 import type { LeaderboardColumn, LeaderboardPage } from "@statsify/contract";
 
-/** A row's name: a link to the player's page for the board's game and mode where there is one, else to the profile. */
 export function PlayerLink({ page, name, className, children }: { page: LeaderboardPage; name: string; className?: string; children: ReactNode }) {
   const target = page.gamePage;
   if (!target) return <Link to="/{-$locale}/player/$name" params={{ name }} className={className}>{children}</Link>;
@@ -73,10 +72,7 @@ export function Position({ position, className }: { position: number; className:
   );
 }
 
-/**
- * Previous and next page links around the page count; the links drop `around`. Under a stream of pages, `page` is its
- * first and `last` its last, and the links go past them.
- */
+// Under a stream of pages, the links go past its first and last page.
 export function PageNav({ field, page, last = page, pages }: { field: string; page: number; last?: number; pages: number }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -113,7 +109,6 @@ function PageLink({ field, page, label, disabled }: { field: string; page: numbe
   );
 }
 
-/** The `around=<name>` and `position=<n>` entries. */
 export function FindPlayer({ field, pages, miss }: { field: string; pages: number; miss?: AroundMiss }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -147,7 +142,7 @@ export function FindPlayer({ field, pages, miss }: { field: string; pages: numbe
   );
 }
 
-/** Opens the page holding a position, its row marked. A plain GET form (`?position=`), so it works without scripts. */
+// A plain GET form, so it works without scripts.
 function JumpTo({ field, pages }: { field: string; pages: number }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
