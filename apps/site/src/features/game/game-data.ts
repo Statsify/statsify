@@ -38,6 +38,7 @@ export const STATS_GAMES = [
   "bedwars",
   "duels",
   "parkour",
+  "pit",
   "quake",
   "skywars",
   "smashheroes",

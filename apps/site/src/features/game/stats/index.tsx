@@ -32,6 +32,7 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
     bedwars: () => import("./bedwars").then(({ BEDWARS_PAGE }) => BEDWARS_PAGE),
     duels: () => import("./duels").then(({ DUELS_PAGE }) => DUELS_PAGE),
     parkour: () => import("./parkour").then(({ PARKOUR_PAGE }) => PARKOUR_PAGE),
+    pit: () => import("./pit").then(({ PIT_PAGE }) => PIT_PAGE),
     quake: () => import("./quake").then(({ QUAKE_PAGE }) => QUAKE_PAGE),
     skywars: () => import("./skywars").then(({ SKYWARS_PAGE }) => SKYWARS_PAGE),
     smashheroes: () =>
