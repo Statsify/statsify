@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GameId, Player, getLeaderboardFields, getLeaderboardNames } from "@statsify/schemas";
+import { EVENT_TYPES, type GameId, Player, getLeaderboardFields, getLeaderboardNames } from "@statsify/schemas";
 import { GAMES, type Stat, allStats, modeName } from "@statsify/catalog";
 import { gameName, siteName } from "./names.js";
 import { prettify, removeFormatting } from "@statsify/util";
@@ -45,11 +45,10 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
   const game = GAMES[group.key];
   const modes = new Map<string, LeaderboardGame["modes"][number]>([["", { key: "", name: null, leaderboards: [] }]]);
 
-  for (const { api } of game?.modes.getModes() ?? []) {
-    modes.set(api, { key: api, name: removeFormatting(siteName(modeName(game, api))), leaderboards: [] });
+  for (const api of listKeys(group.key)) {
+    const name = api === EVENTS ? "Events" : removeFormatting(siteName(modeName(game, api)));
+    modes.set(api, { key: api, name, leaderboards: [] });
   }
-
-  for (const { api, name } of DATED_GROUPS[group.key] ?? []) modes.set(api, { key: api, name, leaderboards: [] });
 
   for (const { field } of leaderboards) {
     const mode = modes.get(modeKey(field, (key) => modes.has(key)))!;
@@ -57,18 +56,24 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
     mode.leaderboards.push({ field, name: nameBelow(field, level, mode.name) });
   }
 
-  for (const { api } of DATED_GROUPS[group.key] ?? []) modes.get(api)!.leaderboards.reverse();
+  modes.get(EVENTS)?.leaderboards.sort((a, b) => eventOrder(a.field) - eventOrder(b.field));
 
   return { ...group, modes: [...modes.values()].filter((mode) => mode.leaderboards.length > 0) };
 }
 
-/**
- * Groups a game's index lists beyond its mode registry, each of dated boards: General's seasonal events
- * (`stats.general.events.*`). They're listed newest first, as the schema adds each event after the last.
- */
-const DATED_GROUPS: Record<string, { api: string; name: string }[]> = {
-  general: [{ api: "events", name: "Events" }],
-};
+const EVENTS = "events";
+
+// General's seasonal events get a list of their own beside its modes.
+function listKeys(key: string): string[] {
+  const modes = GAMES[key]?.modes.getModes().map(({ api }) => api) ?? [];
+  return key === "general" ? [...modes, EVENTS] : modes;
+}
+
+// Newest first, as `EVENT_TYPES` lists them, then the undated Silver.
+function eventOrder(field: string): number {
+  const index = EVENT_TYPES.findIndex(({ key }) => field.startsWith(`stats.general.events.${key}.`));
+  return index === -1 ? EVENT_TYPES.length : index;
+}
 
 function modeKey(field: string, isMode: (key: string) => boolean): string {
   // Quests keep each game's boards below the period (`stats.quests.overall.ARCADE.total`).
@@ -80,7 +85,7 @@ function modeKey(field: string, isMode: (key: string) => boolean): string {
 export function leaderboardIndex(field: string): { key: string; mode: string } | undefined {
   const [root, key] = field.split(".");
   if (root !== "stats" || !key) return;
-  const modes = new Set([...(GAMES[key]?.modes.getModes() ?? []), ...(DATED_GROUPS[key] ?? [])].map(({ api }) => api));
+  const modes = new Set(listKeys(key));
   return { key, mode: modeKey(field, (mode) => modes.has(mode)) };
 }
 
