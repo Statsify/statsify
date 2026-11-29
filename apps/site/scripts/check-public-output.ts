@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * Fails the build if anything in the site's public output is byte-identical to a file in the
- * private assets submodule (the 380 blurred backgrounds, textures, …). Runs after `vite build`.
- * Private files are only hashed when their size matches an output file, so the check stays fast.
- */
+// Fails the build when the public output holds a file from the private assets.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
