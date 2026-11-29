@@ -62,8 +62,12 @@ export function TextPage({
           {listed && <Rail contents={contents} />}
           <div className="flex min-w-0 flex-col gap-6">
             <header className="flex flex-col items-center gap-2 text-center">
-              <h1 className="text-mc-2 lg:text-mc-3 font-bold">{title}</h1>
-              {meta && <p className="text-mc-1 text-mc-gray">{meta}</p>}
+              <h1 className="mc-crisp text-mc-2 lg:text-mc-3 font-bold">
+                {title}
+              </h1>
+              {meta && (
+                <p className="mc-crisp text-mc-1 text-mc-gray">{meta}</p>
+              )}
             </header>
             {listed && <FoldedContents contents={contents} />}
             {children}
@@ -86,7 +90,7 @@ function Rail({ contents }: { contents: ContentsItem[] }) {
       aria-label={t("content.contents")}
       className="sticky top-6 hidden lg:block content:max-h-[calc(100dvh-3rem)] content:overflow-y-auto content:py-3"
     >
-      <p className="mb-1 px-2 text-mc-1 text-mc-gray">
+      <p className="mc-crisp mb-1 px-2 text-mc-1 text-mc-gray">
         {t("content.contents")}
       </p>
       <ContentsList contents={contents} current={current} />
@@ -280,7 +284,7 @@ export function Section({
       <Box className={HEADING_BOX}>
         <h2
           id={id}
-          className="scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white"
+          className="mc-crisp scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white"
         >
           {title}
         </h2>
@@ -294,7 +298,9 @@ export function Section({
 
 export function Subheading({ children }: { children: ReactNode }) {
   return (
-    <h3 className={cn("mt-4 -mb-2 font-bold text-white", READING_SIZE)}>
+    <h3
+      className={cn("mc-crisp mt-4 -mb-2 font-bold text-white", READING_SIZE)}
+    >
       {children}
     </h3>
   );
@@ -379,7 +385,9 @@ export function Callout({
         rule,
       )}
     >
-      <span className={cn("text-mc-1 font-bold", labelColor)}>{label}</span>
+      <span className={cn("mc-crisp text-mc-1 font-bold", labelColor)}>
+        {label}
+      </span>
       {children}
     </div>
   );
@@ -413,7 +421,7 @@ export function KeyTable({
               key={index}
               className="max-sm:block not-first:border-t-2 border-black/20"
             >
-              <td className="px-4 py-3 align-top text-mc-1 lg:text-mc-1.5 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
+              <td className="mc-crisp px-4 py-3 align-top text-mc-1 lg:text-mc-1.5 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
                 {label}
               </td>
               <td className="mc-crisp px-4 py-3 align-top max-sm:block max-sm:pt-1 lg:text-mc-1.5">

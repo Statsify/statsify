@@ -369,7 +369,7 @@ function RewardCard({
   return (
     <Box
       {...props}
-      className={`min-w-0 grow content:flex content:flex-col content:gap-2 content:text-center content:text-mc-1.5 ${className}`}
+      className={`min-w-0 grow content:mc-crisp content:flex content:flex-col content:gap-2 content:text-center content:text-mc-1.5 ${className}`}
       variant={completed ? "pink" : "default"}
     >
       <p
@@ -406,7 +406,7 @@ function TaskCard({
 
   return (
     <Box
-      className="grow min-w-0 content:flex content:flex-col content:justify-between content:gap-2 content:text-center content:text-mc-1.5"
+      className="grow min-w-0 content:mc-crisp content:flex content:flex-col content:justify-between content:gap-2 content:text-center content:text-mc-1.5"
       variant={complete ? "green" : "red"}
     >
       <div className="flex flex-col gap-2">

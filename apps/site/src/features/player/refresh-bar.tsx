@@ -36,7 +36,7 @@ import { useTranslation } from "react-i18next";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-const META = "text-mc-1 text-mc-gray";
+const META = "mc-crisp text-mc-1 text-mc-gray";
 
 // Crawlers that run scripts would spend the Hypixel budget just by loading
 // pages.
@@ -349,7 +349,7 @@ export function SharedRefreshBar({
           updated: t("player.updated", { time: TIME_SLOT }),
         }}
       />
-      <output className="block basis-full text-mc-1 text-mc-red empty:hidden">
+      <output className="mc-crisp block basis-full text-mc-1 text-mc-red empty:hidden">
         {message}
       </output>
       <output className="sr-only">

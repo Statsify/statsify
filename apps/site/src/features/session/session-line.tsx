@@ -22,7 +22,7 @@ export function SessionLine({
   const now = useNow();
 
   return (
-    <p className="text-mc-1.5 text-mc-gray">
+    <p className="mc-crisp text-mc-1.5 text-mc-gray">
       {t("session.started")} <LoginDate ms={start} />
       {now !== undefined && (
         <span className="max-md:block">

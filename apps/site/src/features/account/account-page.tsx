@@ -50,7 +50,7 @@ export function AccountPage({
       <div className="w-container flex flex-col items-center px-4 py-8 text-mc-white md:px-8 md:py-12">
         <div className={cn("flex w-full max-w-200 flex-col", BOX_GAP)}>
           <Box className={HEADING_BOX}>
-            <h1 className="text-mc-2 lg:text-mc-3 font-bold">
+            <h1 className="mc-crisp text-mc-2 lg:text-mc-3 font-bold">
               {t("account.title")}
             </h1>
           </Box>
@@ -96,11 +96,11 @@ function LoggedOut({
         "content:flex-col content:gap-4 content:py-6 content:text-center",
       )}
     >
-      <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray">
+      <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray">
         {t("account.loggedOut.description")}
       </p>
       {failed && (
-        <p className="text-mc-1.5 text-mc-red">
+        <p className="mc-crisp text-mc-1.5 text-mc-red">
           {t("account.loggedOut.failed")}
         </p>
       )}
@@ -124,6 +124,7 @@ function LoggedOut({
           )}
           <Button
             variant="primary"
+            crispLabel={false}
             className="content:bg-discord-500 w-full sm:w-auto sm:min-w-64"
             asChild
           >
@@ -137,17 +138,17 @@ function LoggedOut({
               }}
             >
               <Discord className="drop-shadow-mc-1" />
-              {t("account.loggedOut.discord")}
+              <span className="mc-crisp">{t("account.loggedOut.discord")}</span>
             </button>
           </Button>
           {widgetFailed && (
-            <p className="text-mc-1.5 text-mc-red">
+            <p className="mc-crisp text-mc-1.5 text-mc-red">
               {t("account.loggedOut.verifyFailed")}
             </p>
           )}
         </form>
       ) : (
-        <p className="text-mc-1.5 text-mc-gray">
+        <p className="mc-crisp text-mc-1.5 text-mc-gray">
           {t("account.loggedOut.unavailable")}
         </p>
       )}
@@ -195,12 +196,12 @@ function LoggedIn({ initial }: { initial: AccountData }) {
       {account.moved.length > 0 && (
         <Box
           title={
-            <h2 className="text-mc-1.5 text-mc-gray">
+            <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
               {t("account.moved.title")}
             </h2>
           }
         >
-          <ul className="flex flex-col gap-1 text-mc-1.5">
+          <ul className="flex flex-col gap-1 text-mc-1.5 [&>li]:mc-crisp">
             {account.moved.map((move) => (
               <li key={`${move.uuid}-${move.movedAt}`}>
                 {t("account.moved.line", {
@@ -225,7 +226,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
       {selected ? (
         <Box
           title={
-            <h2 className="text-mc-1.5 text-mc-gray">
+            <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
               {t("account.profiles.title")}
             </h2>
           }
@@ -256,7 +257,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
             "content:flex-col content:gap-2 content:py-6 content:text-center",
           )}
         >
-          <p className="text-mc-1.5 sm:text-mc-2">
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2">
             {t("account.profiles.none")}
           </p>
         </Box>
@@ -268,7 +269,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
           "content:flex-col content:gap-3 content:py-4 content:text-center",
         )}
       >
-        <p className="text-mc-1.5 text-mc-gray">
+        <p className="mc-crisp text-mc-1.5 text-mc-gray">
           {t(selected ? "account.verify.another" : "account.verify.first")}
         </p>
         <Button size="small" className="w-full sm:w-48" asChild>
@@ -345,21 +346,26 @@ function ProfilePanel({
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
       <SkinBust uuid={profile.uuid} className="h-40 w-24 shrink-0" />
       <div className="flex min-w-0 grow flex-col gap-2 text-mc-1.5">
-        <p className="text-mc-2 wrap-anywhere">
+        <p className="mc-crisp text-mc-2 wrap-anywhere">
           {profile.displayName ? (
             <MinecraftText>{profile.displayName}</MinecraftText>
           ) : (
             dashedUuid(profile.uuid)
           )}
         </p>
-        <p className={profile.primary ? "text-mc-green" : "text-mc-gray"}>
+        <p
+          className={cn(
+            "mc-crisp",
+            profile.primary ? "text-mc-green" : "text-mc-gray",
+          )}
+        >
           {t(
             profile.primary
               ? "account.profiles.primary"
               : "account.profiles.secondary",
           )}
         </p>
-        <p className="text-mc-gray">
+        <p className="mc-crisp text-mc-gray">
           {t("account.profiles.linked", {
             date: getUtcDateFormat(i18n.language).format(profile.linkedAt),
           })}
@@ -410,7 +416,7 @@ function ProfilePanel({
           </Button>
         </div>
         {!canUnlink && (
-          <p className="text-mc-1 text-mc-gray">
+          <p className="mc-crisp text-mc-1 text-mc-gray">
             {t("account.profiles.primaryLocked")}
           </p>
         )}

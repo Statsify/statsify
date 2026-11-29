@@ -27,7 +27,11 @@ import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { GlossaryGroup, GlossaryItem } from "./content-data";
 
-const TEXT = cn("max-w-[68ch] text-mc-gray", READING_SIZE, READING_LEADING);
+const TEXT = cn(
+  "mc-crisp max-w-[68ch] text-mc-gray",
+  READING_SIZE,
+  READING_LEADING,
+);
 
 export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
   const { t } = useTranslation();
@@ -81,7 +85,7 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
         count={t("filter.count", { shown: n(count), total: n(total) })}
       />
       {count === 0 && (
-        <p className="text-mc-1.5 text-mc-gray text-center">
+        <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
           {t("glossary.noMatches", { query: filter.trim() })}
         </p>
       )}
@@ -95,7 +99,7 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
           <Box className={HEADING_BOX}>
             <h2
               id={`${group.key}-heading`}
-              className="text-mc-1.5 lg:text-mc-2 font-bold"
+              className="mc-crisp text-mc-1.5 lg:text-mc-2 font-bold"
             >
               {groupName(group)}{" "}
               <span className="font-normal text-mc-gray">
@@ -140,11 +144,13 @@ function Entry({
   return (
     <Box id={item.key} className="scroll-mt-6 content:py-4 lg:content:px-6">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h3 className="text-mc-1.5 lg:text-mc-2">
+        <h3 className="mc-crisp text-mc-1.5 lg:text-mc-2">
           <MinecraftText>{`${color}${label}`}</MinecraftText>
         </h3>
         {item.name && (
-          <span className={cn("text-white", READING_SIZE)}>{item.name}</span>
+          <span className={cn("mc-crisp text-white", READING_SIZE)}>
+            {item.name}
+          </span>
         )}
       </div>
       <p className={`${TEXT} mt-2`}>{item.text}</p>
@@ -153,7 +159,7 @@ function Entry({
       )}
       <div
         className={cn(
-          "mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 text-mc-gray empty:hidden",
+          "mc-crisp mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 text-mc-gray empty:hidden",
           READING_SIZE,
         )}
       >

@@ -46,7 +46,7 @@ export function AccountLink({ className }: { className?: string }) {
           (hint && hint !== NO_PROFILE ? (
             <SkinHead uuid={hint} size={24} className={CELL} />
           ) : (
-            <span aria-hidden className={CELL}>
+            <span aria-hidden className={cn(CELL, "mc-crisp")}>
               {label}
             </span>
           ))}

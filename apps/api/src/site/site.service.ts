@@ -132,6 +132,11 @@ const MISS_TTL_SECONDS = 15 * 60;
 const DEFAULT_HYPIXEL_BUDGET = 15;
 const BUDGET_WINDOW_SECONDS = 5 * 60;
 const BUDGET_KEY = "site:hypixel:budget";
+const REFUND_BUDGET = `
+  if redis.call("PEXPIRETIME", KEYS[1]) == tonumber(ARGV[1]) then
+    redis.call("DECRBY", KEYS[1], ARGV[2])
+  end
+`;
 
 // Multiple visitors can share an address at a school or on a mobile network.
 const IP_LIMIT = 10;
@@ -311,7 +316,10 @@ export class SiteService implements OnApplicationBootstrap {
         Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS);
     if (upToDate) return this.toPage(cached, this.findGuild(cached.guildId));
 
-    await this.consumeBudget(clientIp, { auto: auto !== undefined, calls: 2 });
+    const budgetExpiresAt = await this.consumeBudget(clientIp, {
+      auto: auto !== undefined,
+      calls: 2,
+    });
     const [player] = await Promise.all([
       this.playerService.get(tag, CacheLevel.CACHE),
       this.refreshSkin(tag),
@@ -319,11 +327,14 @@ export class SiteService implements OnApplicationBootstrap {
 
     // PlayerService can return the expired snapshot when Hypixel fails.
     if (!player || player.expiresAt <= Date.now()) {
-      await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+      await this.refundBudget(budgetExpiresAt);
       throw hypixelUnavailable();
     }
 
-    return this.toPage(player, this.fetchPlayerGuild(tag, player.guildId));
+    return this.toPage(
+      player,
+      this.fetchPlayerGuild(tag, budgetExpiresAt, player.guildId),
+    );
   }
 
   public async lookup(name: string, clientIp: string): Promise<PlayerIdentity> {
@@ -349,7 +360,7 @@ export class SiteService implements OnApplicationBootstrap {
       throw notFound();
     }
 
-    await this.consumeBudget(clientIp, { calls: 2 });
+    const budgetExpiresAt = await this.consumeBudget(clientIp, { calls: 2 });
 
     let player: Player | null;
 
@@ -362,7 +373,7 @@ export class SiteService implements OnApplicationBootstrap {
       ]);
     } catch (error) {
       if (error instanceof HypixelUnavailableError) {
-        await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+        await this.refundBudget(budgetExpiresAt);
         throw hypixelUnavailable();
       }
 
@@ -371,11 +382,11 @@ export class SiteService implements OnApplicationBootstrap {
 
     if (!player) {
       await this.rememberMiss(key);
-      await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+      await this.refundBudget(budgetExpiresAt);
       throw notFound();
     }
 
-    await this.fetchPlayerGuild(uuid);
+    await this.fetchPlayerGuild(uuid, budgetExpiresAt);
     await this.redis.del(missKey(key));
 
     return {
@@ -785,12 +796,12 @@ export class SiteService implements OnApplicationBootstrap {
   // The player save must finish before the guild can update its guild ID.
   private async fetchPlayerGuild(
     uuid: string,
+    budgetExpiresAt: number,
     storedGuildId?: string,
   ): Promise<PlayerGuild | null> {
     try {
       const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
-      if (guild?.cached)
-        await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+      if (guild?.cached) await this.refundBudget(budgetExpiresAt);
       return guild;
     } catch (error) {
       if (
@@ -865,7 +876,7 @@ export class SiteService implements OnApplicationBootstrap {
   private async consumeBudget(
     clientIp: string,
     { auto = false, calls = 1 } = {},
-  ): Promise<void> {
+  ): Promise<number> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
     const [attempts, ipTtl] = await hitWindow(
       this.redis,
@@ -877,17 +888,27 @@ export class SiteService implements OnApplicationBootstrap {
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
     // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
-    const [spent, budgetTtl] = await hitWindow(
+    const [spent, budgetTtl, budgetExpiresAt] = await hitWindow(
       this.redis,
       BUDGET_KEY,
       BUDGET_WINDOW_SECONDS,
       calls,
     );
 
+    if (budgetExpiresAt <= 0) throw new InternalServerErrorException();
     if (spent > limit) {
-      await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -calls);
+      await this.refundBudget(budgetExpiresAt, calls);
       throw tooManyRequests(budgetTtl);
     }
+
+    return budgetExpiresAt;
+  }
+
+  private async refundBudget(
+    budgetExpiresAt: number,
+    calls = 1,
+  ): Promise<void> {
+    await this.redis.eval(REFUND_BUDGET, 1, BUDGET_KEY, budgetExpiresAt, calls);
   }
 }
 
@@ -897,16 +918,17 @@ export async function hitWindow(
   key: string,
   windowSeconds: number,
   by = 1,
-): Promise<[count: number, ttl: number]> {
+): Promise<[count: number, ttl: number, expiresAt: number]> {
   const results = await redis
     .multi()
     .set(key, 0, "EX", windowSeconds, "NX")
     .incrby(key, by)
     .ttl(key)
+    .pexpiretime(key)
     .exec();
   if (!results || results.some(([error]) => error))
     throw new InternalServerErrorException();
-  return [Number(results[1][1]), Number(results[2][1])];
+  return [Number(results[1][1]), Number(results[2][1]), Number(results[3][1])];
 }
 
 if (import.meta.vitest) {

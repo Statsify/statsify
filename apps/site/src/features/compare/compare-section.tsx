@@ -58,7 +58,7 @@ export function CompareSides({
     <section className={cn("flex flex-col", BOX_GAP)}>
       {title && (
         <Box className={HEADING_BOX}>
-          <h2 className="text-mc-1.5 font-bold">{title}</h2>
+          <h2 className="mc-crisp text-mc-1.5 font-bold">{title}</h2>
         </Box>
       )}
       <div className={cn("grid grid-cols-2", BOX_GAP)}>
@@ -124,7 +124,7 @@ export function CompareStat({
       <div className="flex min-w-0 grow flex-col items-center justify-end gap-1 text-center">
         <dt
           className={cn(
-            "max-w-full text-mc-1.5 text-balance wrap-break-word",
+            "mc-crisp max-w-full text-mc-1.5 text-balance wrap-break-word",
             className,
           )}
           style={style}
@@ -132,7 +132,12 @@ export function CompareStat({
           <Hint full={label.full}>{label.node}</Hint>
         </dt>
         <dd className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 text-mc-1.5 lg:text-mc-2">
-          <span className="mc-crisp min-w-0 wrap-break-word">
+          <span
+            className={cn(
+              "min-w-0 wrap-break-word",
+              (cell.hidden || cell.of === undefined) && "mc-crisp",
+            )}
+          >
             <StatValue cell={cell} />
           </span>
           {difference > 0 && (

@@ -47,7 +47,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className={cn("grid grid-cols-1 lg:grid-cols-2", BOX_GAP)}>
           <Box className={cn(HEADING_BOX, "content:flex-col content:gap-1")}>
-            <h1 className="min-w-0 wrap-anywhere text-center text-mc-3 md:text-mc-4">
+            <h1 className="mc-crisp min-w-0 wrap-anywhere text-center text-mc-3 md:text-mc-4">
               <MinecraftText>{guild.nameFormatted}</MinecraftText>
             </h1>
             <PanelToggle
@@ -62,7 +62,9 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           {comparing && <GuildComparePanel id={compareId} name={guild.name} />}
           <Box
             title={
-              <h2 className="text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>
+              <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
+                {t("guild.info")}
+              </h2>
             }
             className="content:leading-[24px]"
           >
@@ -104,7 +106,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           {guild.description && (
             <Box
               title={
-                <h2 className="text-mc-1.5 text-mc-gray">
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
                   {t("guild.description")}
                 </h2>
               }
@@ -116,7 +118,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           {guild.preferredGames.some(({ id }) => hasGameIcon(id)) && (
             <Box
               title={
-                <h2 className="text-mc-1.5 text-mc-gray">
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
                   {t("guild.preferredGames")}
                 </h2>
               }
@@ -142,7 +144,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             className={cn("grid grid-cols-3", BOX_GAP)}
           >
             <Box className={cn(HEADING_BOX, "content:text-mc-gray")}>
-              <h2 id={id} className="text-mc-1.5">
+              <h2 id={id} className="mc-crisp text-mc-1.5">
                 {t(title)}
               </h2>
             </Box>
@@ -197,7 +199,9 @@ function GuildComparePanel({ id, name }: { id: string; name: string }) {
   return (
     <Box
       id={id}
-      title={<h2 className="text-mc-1.5">{t("compare.guildTitle")}</h2>}
+      title={
+        <h2 className="mc-crisp text-mc-1.5">{t("compare.guildTitle")}</h2>
+      }
       className="lg:col-span-2"
     >
       <div className="mx-auto max-w-160">
@@ -232,12 +236,12 @@ export function GuildNotFoundView({
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <ErrorText
           heading={
-            <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+            <h1 className="mc-crisp text-mc-3 lg:text-mc-4 text-mc-red font-bold">
               {t("guild.notFound.title")}
             </h1>
           }
         >
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
             {t(
               valid ? "guild.notFound.description" : "guild.notFound.invalid",
               { name },
@@ -264,7 +268,7 @@ export function GuildNotFoundView({
 function Updated({ updatedAt }: { updatedAt: number }) {
   const now = useNow();
   return (
-    <p className="min-h-lh text-mc-1 text-mc-gray">
+    <p className="mc-crisp min-h-lh text-mc-1 text-mc-gray">
       {now !== undefined && <UpdatedAt updatedAt={updatedAt} now={now} />}
     </p>
   );
@@ -277,7 +281,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
   const max = Math.max(...rows.map(({ value }) => value));
 
   return (
-    <Box title={<h2 className="text-mc-1.5 text-mc-gray">{title}</h2>}>
+    <Box title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{title}</h2>}>
       <ul className="flex flex-col gap-1.5 text-mc-1.5">
         {rows.map(({ key, label, value, icon }) => (
           <li
@@ -384,13 +388,13 @@ function MemberTable({
   return (
     <Box
       title={
-        <h2 className="text-mc-1.5 text-mc-gray">
+        <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
           {t("guild.members")} ({t("guild.memberCount", { count: total })})
         </h2>
       }
     >
       {members.length > 0 && (
-        <p className="mb-2 text-mc-1 text-mc-gray lg:hidden">
+        <p className="mc-crisp mb-2 text-mc-1 text-mc-gray lg:hidden">
           {t("guild.scrollHint")}
         </p>
       )}
@@ -490,7 +494,7 @@ function MemberTable({
       {unlisted > 0 && (
         <p
           className={cn(
-            "text-mc-1.5 text-mc-gray",
+            "mc-crisp text-mc-1.5 text-mc-gray",
             members.length > 0 && "mt-2",
           )}
         >

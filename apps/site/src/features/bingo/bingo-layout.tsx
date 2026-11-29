@@ -17,7 +17,7 @@ export function BingoHeading() {
 
   return (
     <div className="flex flex-col gap-2 items-center mb-4 lg:mb-8">
-      <h1 className="text-mc-yellow text-mc-4 lg:text-mc-7 font-bold">
+      <h1 className="mc-crisp text-mc-yellow text-mc-4 lg:text-mc-7 font-bold">
         <span className="text-[#FFFF55]">B</span>
         <span className="text-[#FFF349]">i</span>
         <span className="text-[#FFE73D]">n</span>
@@ -27,7 +27,7 @@ export function BingoHeading() {
         <span className="text-[#FFB60C]">f</span>
         <span className="text-[#FFAA00]">y</span>
       </h1>
-      <h2 className="text-center text-mc-gold text-mc-2 lg:text-mc-3">
+      <h2 className="mc-crisp text-center text-mc-gold text-mc-2 lg:text-mc-3">
         {t("bingo.subtitle")}
       </h2>
     </div>
