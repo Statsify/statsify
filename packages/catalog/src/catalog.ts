@@ -56,7 +56,7 @@ export interface StatEntry {
 /** A selection the card shows by name (a kit, a trail): Hypixel's id, prettified. */
 export const selection = (color: ColorCode): StatEntry => ({ color, format: (value) => prettify(String(value)) });
 
-/** Green once done, red before: a challenge on the bot's challenges cards, a quest on its Quests card. */
+/** Green once done, red before. */
 export const doneColor: ReadValue<ColorCode> = (value) => (Number(value) > 0 ? "§a" : "§c");
 
 /** Stats stored with the same fields at one or more places below the game. */
@@ -85,7 +85,7 @@ export interface Stat {
   /** The field in the player document, `stats.bedwars.solo.wins`, which is also its leaderboard's key. */
   path: string;
   label: string;
-  /** The key of the `glossary.*` entry that explains it; none for a stat shown under its card's name, a name to read. */
+  // None for a stat shown under its card's name.
   glossary?: string;
   name?: string;
   color: StatEntry["color"];
@@ -116,7 +116,6 @@ export const getChildClasses = (parent: Constructor): [string, Constructor][] =>
     .filter(([, { type }]) => !type.primitive && !type.array)
     .map(([key, { type }]) => [key, type.type as Constructor]);
 
-/** A field of the player document by path. */
 function field(path: string): FieldMetadata {
   const metadata = playerFields().get(path);
   if (!metadata) throw new Error(`${path} is not a field of the player document`);

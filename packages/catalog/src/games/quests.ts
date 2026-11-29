@@ -16,7 +16,7 @@ import {
   WeeklyQuests,
   scanMetadata,
 } from "@statsify/schemas";
-import { type Game, type Shape, type StatEntry, getChildClasses, doneColor } from "../catalog.js";
+import { type Game, type Shape, type StatEntry, doneColor, getChildClasses } from "../catalog.js";
 
 /** The periods the schema counts quests over, all time first, each stored at `stats.quests.<period>.<GAME>`. */
 export const QUEST_PERIODS = ["overall", "daily", "weekly", "monthly"] as const;
@@ -32,7 +32,6 @@ export const QUEST_TIMES: Record<string, QuestTime> = {
 
 const PERIOD_CLASSES = { overall: OverallQuests, daily: DailyQuests, weekly: WeeklyQuests, monthly: MonthlyQuests };
 
-/** A quest under the card's name for it. */
 const quest = (name: string): StatEntry => ({ color: doneColor, name });
 
 /** A period's total, out of the game's quests for the period: green when all are done, gold when some are, red when none. */
