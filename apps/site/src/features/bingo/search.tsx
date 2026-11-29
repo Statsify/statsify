@@ -21,20 +21,6 @@ const SEARCH_ITEM_HEIGHT = 51;
 const SEARCH_MAX_HEIGHT = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 
-function usePlayerSuggestions(input: string, focused: boolean) {
-  const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
-
-  const query = useQuery({
-    queryKey: ["players:autocomplete", debouncedInput],
-    queryFn: () => getPlayerSuggestions({ data: { query: debouncedInput } }),
-    enabled: focused,
-    retry: false,
-    gcTime: SEARCH_CACHE_TIME_MS,
-  });
-
-  return query;
-}
-
 export function Search({
   className,
   defaultValue = "",
@@ -47,7 +33,14 @@ export function Search({
   const [input, setInput] = useState(defaultValue);
   const [query, setQuery] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
-  const suggestions = usePlayerSuggestions(query, focused);
+  const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
+  const suggestions = useQuery({
+    queryKey: ["players:autocomplete", debouncedQuery],
+    queryFn: () => getPlayerSuggestions({ data: { query: debouncedQuery } }),
+    enabled: focused,
+    retry: false,
+    gcTime: SEARCH_CACHE_TIME_MS,
+  });
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -78,16 +71,12 @@ export function Search({
       className={cn("relative", className)}
       onSubmit={(event) => {
         event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        const query = formData.get("search");
-        if (!query || typeof query !== "string") return;
-        void navigate({ to: "/{-$locale}/player/$name/bingo", params: { name: query } });
+        if (input) void navigate({ to: "/{-$locale}/player/$name/bingo", params: { name: input } });
       }}
     >
       <div className="h-16 flex items-center px-4 gap-4 bg-gradient-to-r from-white/20 to-white/40 outline-white/0 outline-4 transition-all duration-150 focus-within:outline-white/50 -outline-offset-4 backdrop-blur-sm">
         <SearchIcon className="size-8 text-white drop-shadow-mc-2" />
         <input
-          name="search"
           placeholder="Search a player"
           className="text-mc-2 placeholder-mc-darkgray text-white outline-none h-full w-full selection:bg-white/50"
           value={input}
@@ -96,11 +85,7 @@ export function Search({
             setInput(event.target.value);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              ref.current?.requestSubmit();
-            }
-
-            if (suggestions.isPending || suggestions.isError) return;
+            if (!suggestions.data?.length) return;
 
             switch (event.key) {
               case "Escape":
