@@ -20,7 +20,6 @@ export const LABEL = "text-mc-1 text-mc-white";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/** A button in the nametag that opens and closes a panel under the page's header. */
 export function PanelToggle({
   open,
   controls,
