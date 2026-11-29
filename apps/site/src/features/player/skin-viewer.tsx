@@ -115,21 +115,20 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
     const controller = new AbortController();
     let url = "";
 
-    fetch(src, { signal: controller.signal })
-      .then(async (response): Promise<Texture> => {
-        if (!response.ok) throw new Error(`The skin texture answered ${response.status}`);
-        url = URL.createObjectURL(await response.blob());
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        return { src: url, slim: response.headers.get("X-Skin-Model") === "slim", legacy: image.naturalHeight === 32 };
-      })
-      .then((texture) => {
-        if (!controller.signal.aborted) setTexture(texture);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setTexture("error");
-      });
+    const load = async () => {
+      const response = await fetch(src, { signal: controller.signal });
+      if (!response.ok) throw new Error(`The skin texture answered ${response.status}`);
+      url = URL.createObjectURL(await response.blob());
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (controller.signal.aborted) return;
+      setTexture({ src: url, slim: response.headers.get("X-Skin-Model") === "slim", legacy: image.naturalHeight === 32 });
+    };
+
+    load().catch(() => {
+      if (!controller.signal.aborted) setTexture("error");
+    });
 
     return () => {
       controller.abort();
