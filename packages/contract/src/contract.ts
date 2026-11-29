@@ -10,23 +10,18 @@ import { type ContractRouterClient, oc } from "@orpc/contract";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
 
-/** A Minecraft UUID, dashed or not; the API normalizes it before querying. */
 export const UuidSchema = z.string().regex(UUID_PATTERN, "Expected a Minecraft UUID");
 
 export const UsernameSchema = z.string().trim().min(1).max(16);
 
-/** The visitor's real address, read by the site from `CF-Connecting-IP`. */
 const ClientIpSchema = z.string().trim().min(1).max(45);
 
 const Count = z.number();
 
-/** Whose page or card it is. */
 const PlayerName = { uuid: z.string(), username: z.string(), displayName: z.string() };
 
 const Freshness = {
-  /** When the API last fetched the player from Hypixel (ms). */
   updatedAt: z.number(),
-  /** When the API will fetch again on the next `refresh` (ms); the refresh button counts down to it. */
   expiresAt: z.number(),
 };
 
@@ -35,22 +30,17 @@ export const PlayerIdentitySchema = z.object({
   username: z.string(),
 });
 
-/** One label/value row of a game panel. */
 export const StatRowSchema = z.object({
   /** A `stats.*` key in `locales/<lng>/default.json`. */
   key: z.string(),
-  /** Numbers are formatted by the site; strings are Minecraft-formatted text (levels, prefixes). */
+  // String values use Minecraft formatting.
   value: z.union([z.number(), z.string()]),
-  /** Printed after a number, as on the card, e.g. `%`. */
   suffix: z.string().optional(),
 });
 
 export const GameSummarySchema = z.object({
-  /** The `GameId`, e.g. `BEDWARS`. */
   id: z.string(),
-  /** The Minecraft-formatted game name, e.g. `§cBed§fWars§f`. */
   name: z.string(),
-  /** Minecraft-formatted level or prefix string, when the game has one. */
   level: z.string().optional(),
   rows: z.array(StatRowSchema).max(4),
 });
@@ -76,17 +66,14 @@ export const PlayerPageSchema = z.object({
     ranksGifted: Count,
     currentRewardStreak: Count,
     highestRewardStreak: Count,
-    /** The general card's guild row: the player's own entry in the stored guild's member list, null when it doesn't list them. */
     guildMember: z.object({ questParticipation: Count, daily: Count, weekly: Count }).nullable(),
   }),
   level: z.object({
     level: z.number(),
     exp: Count,
-    /** EXP into the current level and the EXP the level spans. */
     current: Count,
     max: Count,
     percent: z.number().min(0).max(1),
-    /** Coin multiplier derived from the level (see the API's `LEVEL_MULTIPLIERS`). */
     multiplier: z.number(),
   }),
   status: z.object({
@@ -95,7 +82,6 @@ export const PlayerPageSchema = z.object({
     firstLogin: z.number(),
     lastLogin: z.number(),
     lastLogout: z.number(),
-    /** The last game played, when known: its `GameId` and Minecraft-formatted name. */
     lastGame: z.object({ id: z.string(), name: z.string() }).nullable(),
   }),
   socials: z
@@ -113,7 +99,7 @@ export const PlayerPageSchema = z.object({
   ...Freshness,
 });
 
-/** The stored player document as JSON, for the card renderer. Server-only, never proxied. */
+// The full player document is only for server-side card rendering.
 export type PlayerDocument = Record<string, unknown>;
 
 const PlayerDocumentSchema = z.custom<PlayerDocument>((value) => typeof value === "object" && value !== null);
@@ -121,7 +107,6 @@ const PlayerDocumentSchema = z.custom<PlayerDocument>((value) => typeof value ==
 export const ResultCardSchema = z.object({
   ...PlayerName,
   rank: z.string(),
-  /** The Minecraft-formatted guild tag, when the player is in a guild. */
   guildTag: z.string().nullable(),
   achievementPoints: Count,
   quests: Count,
@@ -129,7 +114,6 @@ export const ResultCardSchema = z.object({
 });
 
 export const LeaderboardGroupSchema = z.object({
-  /** The `GameId` for the icon, or `null` for groups without a game (quests, challenges). */
   game: z.string().nullable(),
   name: z.string(),
   leaderboards: z.array(z.object({ field: z.string(), name: z.string() })),
@@ -137,10 +121,9 @@ export const LeaderboardGroupSchema = z.object({
 
 export const LeaderboardRowSchema = z.object({
   uuid: z.string(),
-  /** The player's current name, so the row links to their page without the UUID's redirect. */
   username: z.string(),
   position: z.number(),
-  /** Minecraft-formatted display name, prefixed with the leaderboard's extra display (level, prefix). */
+  // The display name includes the leaderboard's level or rank prefix.
   name: z.string(),
   highlight: z.boolean(),
   values: z.array(z.union([z.string(), z.number()])),
@@ -156,11 +139,9 @@ export const LeaderboardPageSchema = z.object({
   rows: z.array(LeaderboardRowSchema),
 });
 
-/** One category's task counters, keyed by the board data's `field`. */
 const BingoCounters = z.record(z.string(), z.number());
 const BingoBoardsSchema = z.object({ casual: BingoCounters, pvp: BingoCounters, classic: BingoCounters });
 
-/** What the Bingo tracker needs: the boards, not the player document. */
 export const BingoPlayerSchema = z.object({
   ...PlayerName,
   bingo: z.object({ easy: BingoBoardsSchema, hard: BingoBoardsSchema }),
@@ -169,8 +150,6 @@ export const BingoPlayerSchema = z.object({
 
 const ProgressionSchema = z.object({ current: z.number(), max: z.number().optional(), percent: z.number() });
 
-// The home page's preview panels show fixed sample players, a guild and a leaderboard. Each view
-// model carries only the fields its panel reads, so the HTML never ships a whole player document.
 const PreviewPlayer = { uuid: z.string(), prefixName: z.string() };
 const WinLoss = { wins: Count, losses: Count, wlr: Count };
 
@@ -224,7 +203,6 @@ export const ArcadePreviewSchema = z.object({
   coins: Count,
   coinConversions: Count,
   wins: Count,
-  /** Wins per Arcade game, keyed like `PlayerStats["arcade"]` (`blockingDead`, `hideAndSeek`, …). */
   gameWins: z.record(z.string(), Count),
 });
 
@@ -243,7 +221,6 @@ export const GuildPreviewSchema = z.object({
   name: z.string(),
   nameFormatted: z.string(),
   tagFormatted: z.string(),
-  /** The tag's Minecraft color code, e.g. `§6`, which colors the level bar. */
   tagColor: z.string(),
   description: z.string(),
   createdAt: z.number(),
@@ -253,18 +230,14 @@ export const GuildPreviewSchema = z.object({
   daily: Count,
   weekly: Count,
   monthly: Count,
-  /** Each game's `GameId` and name; the site shows the ones it has icons for, the name as the icon's alt text. */
   preferredGames: z.array(z.object({ id: z.string(), name: z.string() })),
   memberCount: z.number(),
-  /** The six members with the most GEXP today, most first: the slide shows them, not the whole roster. */
   topDaily: z.array(GuildPreviewMemberSchema),
   /** The guild master's Minecraft-formatted name, or null when no member on record has the rank or a name. */
   master: z.string().nullable(),
-  /** The member the "Guild Member" slide features, when they are still in the guild. */
   member: GuildPreviewMemberSchema.nullable(),
 });
 
-/** Every preview is loaded on its own and is `null` when its data is missing, so the section hides. */
 export const HomePreviewsSchema = z.object({
   players: z.object({
     bedwars: BedWarsPreviewSchema.nullable(),
@@ -281,25 +254,23 @@ const ResolveInputSchema = z.union([z.object({ name: UsernameSchema }), z.object
 const PlayerInputSchema = z.object({ uuid: UuidSchema });
 const RefreshInputSchema = z.object({ uuid: UuidSchema, clientIp: ClientIpSchema });
 const LookupInputSchema = z.object({
-  /** A username, or the UUID of a player URL that isn't stored. */
   name: z.union([UsernameSchema, UuidSchema]),
   clientIp: ClientIpSchema,
 });
 const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
 const CardsInputSchema = z.object({ names: z.array(UsernameSchema).min(1).max(25) });
 
-/** Query-string numbers arrive as strings. */
+// Query-string numbers arrive as strings.
 const PageNumber = z.union([z.number(), z.string().regex(/^\d+$/).transform(Number)]).pipe(z.number().int());
 
 const LeaderboardPageInputSchema = z.object({
   field: z.string().min(1).max(120),
   page: PageNumber.pipe(z.number().min(0)).default(0),
   size: PageNumber.pipe(z.number().min(1).max(50)).default(25),
-  /** Show the page containing this player (UUID) and highlight them. */
   around: UuidSchema.optional(),
 });
 
-/** `edgeTtl`: the seconds the edge keeps a GET procedure's answer. Only procedures with one are open to browsers. */
+// Only GET procedures with an edge TTL are exposed to browsers.
 const site = oc.$meta<{ edgeTtl?: number }>({});
 
 const errors = site.errors({
@@ -309,7 +280,6 @@ const errors = site.errors({
   TOO_MANY_REQUESTS: {
     message: "Too many Hypixel lookups right now, try again shortly",
     data: z.object({
-      /** Seconds until the per-IP or global budget frees up. */
       retryAfter: z.number(),
     }),
   },
@@ -392,7 +362,6 @@ export type LeaderboardGroup = z.infer<typeof LeaderboardGroupSchema>;
 export type LeaderboardRow = z.infer<typeof LeaderboardRowSchema>;
 export type LeaderboardPage = z.infer<typeof LeaderboardPageSchema>;
 
-/** Validated (server-side) inputs. */
 export type ResolveInput = z.infer<typeof ResolveInputSchema>;
 export type LeaderboardPageInput = z.infer<typeof LeaderboardPageInputSchema>;
 

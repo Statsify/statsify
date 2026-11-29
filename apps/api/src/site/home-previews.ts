@@ -17,7 +17,6 @@ import type {
 import { FormattedGame, type GameId, type Guild, GuildMember, type Player, type Progression } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
-/** The fixed sample players, guild member and leaderboard the home page previews. */
 export const HOME_PREVIEWS = {
   bedwars: "618a96fec8b0493fa89427891049550b",
   skywars: "96f645ba026b4e45bc34dd8f0531334c",
@@ -130,7 +129,6 @@ export function arcadePreview(player: Player): ArcadePreview {
   };
 }
 
-/** The guild card's slides: info, leveling, today's top GEXP and the featured member (`memberUuid`). */
 export function guildPreview(guild: Guild, memberUuid: string): GuildPreview {
   const members = guild.members.map((member) => ({
     uuid: member.uuid,

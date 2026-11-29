@@ -22,7 +22,6 @@ import { Logger } from "@statsify/logger";
 import { Observable, catchError, lastValueFrom, map, of, tap, throwError } from "rxjs";
 import type { APIData } from "@statsify/util";
 
-/** Hypixel didn't answer (network, timeout, 4xx or 5xx), as opposed to answering that there is no such player. */
 export class HypixelUnavailableError extends Error {
   public constructor(cause: unknown) {
     super("Hypixel did not answer", { cause });

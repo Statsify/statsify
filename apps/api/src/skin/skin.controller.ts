@@ -35,7 +35,6 @@ export class SkinController {
     return new StreamableFile(head, { type: "image/png" });
   }
 
-  /** The site's heads, from the stored skin only: the site refreshes skins within its Hypixel budget instead. */
   @Get("/head/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
@@ -53,7 +52,6 @@ export class SkinController {
     return new StreamableFile(render, { type: "image/png" });
   }
 
-  /** The site's renders, from the stored skin only, like `/head/stored`. */
   @Get("/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()

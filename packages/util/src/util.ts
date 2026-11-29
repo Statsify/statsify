@@ -111,12 +111,10 @@ export const prettify = (s: string): string => {
 export const removeFormatting = (s: string): string =>
   s.replaceAll(/§#([A-Fa-f0-9]{6})|§./gm, "");
 
-/** A Minecraft UUID: 32 hex digits, with or without the four dashes, in any case. */
 export const UUID_PATTERN = /^[\da-f]{32}$|^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 export const isUuid = (tag: string): boolean => UUID_PATTERN.test(tag);
 
-/** A UUID as it's stored: 32 lowercase hex digits without dashes. */
 export const normalizeUuid = (uuid: string): string => uuid.replaceAll("-", "").toLowerCase();
 
 export interface FormatTimeOptions {
