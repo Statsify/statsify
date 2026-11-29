@@ -9,18 +9,20 @@
 import type { MiscSection } from "#types";
 import type { RawMember } from "#raw";
 
-export const AUCTION_STATS = [
-  "created",
-  "completed",
-  "won",
-  "bids",
-  "highestBid",
-  "goldSpent",
-  "goldEarned",
-  "fees",
-] as const;
+const AUCTION_KEYS = {
+  created: "created",
+  completed: "completed",
+  won: "won",
+  bids: "bids",
+  highestBid: "highest_bid",
+  goldSpent: "gold_spent",
+  goldEarned: "gold_earned",
+  fees: "fees",
+} as const;
 
-export type AuctionStat = (typeof AUCTION_STATS)[number];
+export type AuctionStat = keyof typeof AUCTION_KEYS;
+
+export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
 
 const TOP = 20;
 
@@ -42,16 +44,9 @@ export function getMisc(member: RawMember): MiscSection {
     topDeaths: getTopCounts(stats.deaths),
     highestDamage: stats.highest_damage,
     highestCriticalDamage: stats.highest_critical_damage,
-    auctions: {
-      created: auctions.created ?? 0,
-      completed: auctions.completed ?? 0,
-      won: auctions.won ?? 0,
-      bids: auctions.bids ?? 0,
-      highestBid: auctions.highest_bid ?? 0,
-      goldSpent: auctions.gold_spent ?? 0,
-      goldEarned: auctions.gold_earned ?? 0,
-      fees: auctions.fees ?? 0,
-    },
+    auctions: Object.fromEntries(
+      AUCTION_STATS.map((stat) => [stat, auctions[AUCTION_KEYS[stat]] ?? 0]),
+    ) as MiscSection["auctions"],
     gifts: {
       given: stats.gifts?.total_given ?? 0,
       received: stats.gifts?.total_received ?? 0,
