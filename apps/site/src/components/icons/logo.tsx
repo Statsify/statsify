@@ -29,7 +29,6 @@ function LogoBarShadow({
   );
 }
 
-// Icon
 export function Logo({ className }: { className?: string }) {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
@@ -60,7 +59,6 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-// Text
 export function Wordmark({ className }: { className?: string }) {
   return (
     <p className={cn("text-mc-5 font-bold", className)}>
@@ -76,7 +74,6 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
-// Icon + Text
 export function Brand({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-4", className)}>

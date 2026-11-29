@@ -10,13 +10,9 @@ import i18next, { type Resource, type i18n } from "i18next";
 import { DEFAULT_LOCALE } from "./locales";
 import { formatNumber } from "./format";
 
-/** The namespaces the site reads: its own strings and the bot's `stats.*` labels. */
 const NAMESPACES = ["site", "default"] as const;
 
-/**
- * One i18next instance per request on the server and one per page load in the browser,
- * initialized synchronously from the resources the route loader provides.
- */
+// The server makes one per request, so visitors never share a language.
 export function createI18n(locale: string, resources: Resource): i18n {
   const instance = i18next.createInstance();
 

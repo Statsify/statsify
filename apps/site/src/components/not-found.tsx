@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 
 const SHADES = ["text-redify-100", "text-redify-200", "text-redify-300", "text-redify-400", "text-redify-500"];
 
-// Default values keep the page readable when it renders above the locale layout (no translations yet).
+// The defaults show when this renders above the locale layout's translations.
 export function NotFound() {
   const { t } = useTranslation();
   const title = t("notFound.title", "OOPS!");

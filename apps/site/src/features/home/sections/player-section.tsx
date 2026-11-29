@@ -12,48 +12,50 @@ import { BedWarsPreview } from "../previews/bedwars";
 import { Command } from "~/components/ui/command";
 import { Divider } from "~/components/ui/divider";
 import { DuelsPreview } from "../previews/duels";
-import { PlayerProvider } from "~/components/player-context";
 import { SkyWarsPreview } from "../previews/skywars";
 import { Tab, Tabs } from "~/components/ui/tabs";
 import { cn } from "~/lib/util";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { HomePreviews } from "@statsify/contract";
+
+type Players = HomePreviews["players"];
 
 const games = [
   {
     tab: "bedwars",
     formatted: "BedWars",
-    component: BedWarsPreview,
+    preview: ({ bedwars }: Players, className: string) =>
+      bedwars && <BedWarsPreview player={bedwars} className={className} />,
     icon: "/icons/bed.png",
   },
   {
     tab: "skywars",
     formatted: "SkyWars",
-    component: SkyWarsPreview,
+    preview: ({ skywars }: Players, className: string) =>
+      skywars && <SkyWarsPreview player={skywars} className={className} />,
     icon: "/icons/ender-eye.png",
   },
   {
     tab: "duels",
     formatted: "Duels",
-    component: DuelsPreview,
+    preview: ({ duels }: Players, className: string) =>
+      duels && <DuelsPreview player={duels} className={className} />,
     icon: "/icons/fishing-rod.png",
   },
   {
     tab: "arcade",
     formatted: "Arcade",
-    component: ArcadePreview,
+    preview: ({ arcade }: Players, className: string) =>
+      arcade && <ArcadePreview player={arcade} className={className} />,
     icon: "/icons/slime-ball.png",
   },
 ] as const;
 
-export function PlayerSection({ players }: { players: HomePreviews["players"] }) {
+export function PlayerSection({ players }: { players: Players }) {
   const [gameIndex, setGameIndex] = useState<number>(0);
 
   // Only the games whose sample player loaded get a tab; with none the section hides.
-  const available = games.flatMap((game) => {
-    const player = players[game.tab];
-    return player ? [{ ...game, player }] : [];
-  });
+  const available = games.filter((game) => players[game.tab]);
 
   const current = available[gameIndex] ?? available[0];
   if (!current) return null;
@@ -68,12 +70,10 @@ export function PlayerSection({ players }: { players: HomePreviews["players"] })
           Players
         </h1>
         <p className="text-mc-1.75 lg:text-mc-2 leading-6">
-          Beautiful profiles and visuals are provided by Statsify for all of
-          Hypixel games. Enter the game name in the Discord command to view your
-          stats. For example, run the <Command command="/bedwars" /> command to
-          check your BedWars stats! Make sure to verify using{" "}
-          <Command command="/verify" /> to make running Statsify&apos;s commands
-          easier and faster, and explore the rest of the provided features.
+          Statsify has a profile for every Hypixel game. Run{" "}
+          <Command command="/bedwars" /> to see your BedWars stats. Use{" "}
+          <Command command="/verify" /> to link your Minecraft account, so
+          commands show your stats without typing your name.
         </p>
       </div>
       <div className="relative w-full lg:w-fit h-full flex flex-col justify-center items-center p-4 lg:p-8 before:absolute before:bg-gradient-to-b before:from-white/20 before:to-white/50 before:mix-blend-overlay before:w-full before:h-full before:-z-20 after:mix-blend-overlay after:w-full after:h-full after:content-[''] after:absolute after:shadow-[0_0_10px_white,0_0_30px_10px_white] after:shadow-white after:-z-20">
@@ -99,15 +99,13 @@ export function PlayerSection({ players }: { players: HomePreviews["players"] })
           </Tabs>
           <Divider variant="black" />
           <div className="grid grid-areas-stack">
-            {available.map(({ tab, component: GamePreview, player }, index) => (
-              <PlayerProvider key={tab} player={player}>
-                <GamePreview
-                  className={cn(
-                    "grid-area-stack invisible",
-                    index === gameIndex && "visible"
-                  )}
-                />
-              </PlayerProvider>
+            {available.map(({ tab, preview }, index) => (
+              <Fragment key={tab}>
+                {preview(
+                  players,
+                  cn("grid-area-stack invisible", index === gameIndex && "visible")
+                )}
+              </Fragment>
             ))}
           </div>
         </div>

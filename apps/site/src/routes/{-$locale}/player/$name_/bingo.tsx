@@ -17,7 +17,7 @@ import { SANS_PRELOAD } from "~/lib/fonts";
 import { REDIRECT_HEADERS, possessive } from "~/lib/player-route";
 import { cacheHeaders } from "~/lib/cache";
 import { missingPlayerResponse } from "~/lib/response";
-import { createFileRoute, notFound, redirect, useParams } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { refreshBingo } from "~/features/player/player-actions";
 import { useState } from "react";
 import type { BingoPlayer } from "@statsify/contract";
@@ -92,7 +92,7 @@ function BingoBoards({ initial }: { initial: BingoPlayer }) {
 }
 
 function BingoPending() {
-  const { name = "" } = useParams({ strict: false });
+  const { name } = Route.useParams();
 
   return (
     <BingoLayout name={name}>

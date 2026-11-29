@@ -6,9 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/** A box's color and shadow opacity unless it sets its own: the card panel, which the site's tokens read too. */
-export const DEFAULT_COLOR = "rgba(0, 10, 5, 0.5)";
-export const SHADOW_OPACITY = 0.84;
+export const BOX_BACKGROUND = "rgba(0, 10, 5, 0.5)";
+export const BOX_SHADOW_OPACITY = 0.84;
 
 export type RGB = [number, number, number];
 

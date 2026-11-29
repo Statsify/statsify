@@ -11,13 +11,15 @@ import { Button } from "~/components/ui/button";
 import { Error } from "~/components/ui/error";
 import { Search } from "~/components/search";
 import { Skin } from "~/components/ui/skin";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+
+const route = getRouteApi("/{-$locale}/player/$name_/bingo");
 
 /** Bingo reads stored players only, so an unknown name is sent to its player page, which can look it up on Hypixel. */
 export function PlayerNotFound() {
   const { t } = useTranslation();
-  const { name = "" } = useParams({ strict: false });
+  const { name } = route.useParams();
 
   return (
     <Error className="gap-8 flex-col-reverse md:flex-col px-8">

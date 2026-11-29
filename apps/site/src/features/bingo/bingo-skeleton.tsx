@@ -6,23 +6,23 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CATEGORY_ICONS, FormattedCategories } from "./board-search";
+import { CATEGORIES, CATEGORY_ICONS, DIFFICULTIES, DIFFICULTY_COLORS, FormattedCategories } from "./board-search";
 import { Divider } from "~/components/ui/divider";
 import { SkeletonBox } from "~/components/ui/skeleton-box";
-import { SkeletonTab, Tabs } from "~/components/ui/tabs";
+import { SkeletonTab } from "~/components/ui/tabs";
+import { prettify } from "@statsify/util/util";
 import type { Category } from "./boards";
 
-/** The 6×6 board: rewards along the top row and the right column, tasks in the 4×4 between. */
+const SKELETON_TABS = "grid auto-cols-[1fr] grid-flow-col gap-4 items-center justify-center text-center";
+
 const CELLS = [...Array.from({ length: 36 }).keys()].map((index) => {
   const [row, column] = [Math.floor(index / 6), index % 6];
-  return { index, filled: row === 0 || column === 5 || (row <= 4 && column >= 1) };
+  const isReward = row === 0 || column === 5;
+  const isTask = row <= 4 && column >= 1;
+  return { index, filled: isReward || isTask };
 });
 
-/**
- * Shown while a board page loads on a client-side navigation. It ships with the route (a split-out pending component
- * would have to download before it could show), so it draws plain boxes at the board\x27s sizes rather than the board
- * text, which would pull the six boards into the entry chunk.
- */
+// The board's text here would pull the six boards into the route's chunk.
 export function BingoSkeleton() {
   return (
     <>
@@ -31,26 +31,25 @@ export function BingoSkeleton() {
           <div className="w-8 h-8" />
         </SkeletonBox>
         <SkeletonBox className="content:grid content:grid-cols-1 content:lg:grid-cols-3 content:gap-4 content:lg:gap-8">
-          <SkeletonCategoryOverview category="casual" />
-          <SkeletonCategoryOverview category="pvp" />
-          <SkeletonCategoryOverview category="classic" />
+          {CATEGORIES.map((category) => (
+            <SkeletonCategoryOverview key={category} category={category} />
+          ))}
         </SkeletonBox>
         <Divider variant="black" />
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4 **:text-mc-1.5 **:lg:text-mc-2">
-          <Tabs defaultTab="casual">
-            <SkeletonTab tab="casual">Casual</SkeletonTab>
-            <SkeletonTab tab="pvp">PvP</SkeletonTab>
-            <SkeletonTab tab="classic">Classic</SkeletonTab>
-          </Tabs>
+          <div className={SKELETON_TABS}>
+            {CATEGORIES.map((category) => (
+              <SkeletonTab key={category}>{FormattedCategories[category]}</SkeletonTab>
+            ))}
+          </div>
           <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
-          <Tabs defaultTab="easy">
-            <SkeletonTab tab="easy" className="text-mc-green/50 aria-pressed:text-mc-green">
-              Easy
-            </SkeletonTab>
-            <SkeletonTab tab="hard" className="text-mc-red/50 aria-pressed:text-mc-red">
-              Hard
-            </SkeletonTab>
-          </Tabs>
+          <div className={SKELETON_TABS}>
+            {DIFFICULTIES.map((difficulty) => (
+              <SkeletonTab key={difficulty} className={DIFFICULTY_COLORS[difficulty].tab}>
+                {prettify(difficulty)}
+              </SkeletonTab>
+            ))}
+          </div>
         </div>
       </div>
       <div className="flex flex-col justify-evenly w-full">
@@ -85,16 +84,13 @@ function SkeletonCategoryOverview({ category }: { category: Category }) {
         <p className="font-bold text-mc-yellow">{FormattedCategories[category]} Bingo Cards</p>
       </div>
       <div className="flex flex-col justify-center gap-1">
-        <p className="text-mc-gray">
-          <span className="text-mc-green">Easy</span>:{" "}
-          <span>0</span>
-          <span className="text-mc-gray">/16</span> completed
-        </p>
-        <p className="text-mc-gray">
-          <span className="text-mc-red">Hard</span>:{" "}
-          <span>0</span>
-          <span className="text-mc-gray">/16</span> completed
-        </p>
+        {DIFFICULTIES.map((difficulty) => (
+          <p key={difficulty} className="text-mc-gray">
+            <span className={DIFFICULTY_COLORS[difficulty].text}>{prettify(difficulty)}</span>:{" "}
+            <span>0</span>
+            <span className="text-mc-gray">/16</span> completed
+          </p>
+        ))}
       </div>
     </div>
   );

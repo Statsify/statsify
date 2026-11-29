@@ -12,10 +12,10 @@ import { Divider } from "./divider";
 import { GitHub } from "~/components/icons/github";
 import { Link } from "@tanstack/react-router";
 import { Patreon } from "~/components/icons/patreon";
-import { ReactNode } from "react";
 import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
 import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
 
 export function Footer() {
   const { t, i18n } = useTranslation();
@@ -66,11 +66,11 @@ export function Footer() {
   );
 }
 
-// Vanity paths are answered by the server with a 301, so they are plain anchors, not router links.
+// The server redirects vanity paths, so these are plain anchors.
 function IconContainer({ children, label, href }: { children: ReactNode; label: string; href: string }) {
   return (
     <a href={href} aria-label={label} className="group">
-      <div className="bg-black/50 flex items-center justify-center p-0.5 group-hover:-translate-y-[4px] transition-all shadow-[4px_4px_0_rgb(0_0_0_/_0.2)]">
+      <div className="bg-black/50 flex items-center justify-center p-0.5 group-hover:-translate-y-[4px] transition-transform shadow-[4px_4px_0_rgb(0_0_0_/_0.2)]">
         {children}
       </div>
     </a>

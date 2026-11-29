@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/** For the `head()` links of routes with Mona Sans labels or body text; Minecraft-only pages skip it. */
 export const SANS_PRELOAD = {
   rel: "preload",
   href: "/fonts/StatsifySans-latin.woff2",
