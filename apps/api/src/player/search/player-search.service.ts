@@ -9,6 +9,7 @@
 import { InjectRedis } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
+import { MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { Redis } from "ioredis";
 
 const REDI_SEARCH_NOT_INSTALLED =
@@ -44,7 +45,7 @@ export class PlayerSearchService {
   }
 
   public async add(player: RedisPlayer) {
-    if (player.username.length < 3 || player.username.length > 16) return;
+    if (player.username.length < 3 || player.username.length > MAX_PLAYER_NAME_LENGTH) return;
 
     try {
       await this.redis.call(

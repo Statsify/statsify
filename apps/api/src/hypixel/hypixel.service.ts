@@ -7,7 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { CacheLevel } from "@statsify/api-client";
+import { CacheLevel, MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import {
   GameCounts,
   Guild,
@@ -37,8 +37,10 @@ export class HypixelService {
   }
 
   public getPlayer(tag: string) {
+    const type = tag.length > MAX_PLAYER_NAME_LENGTH ? "uuid" : "name";
+
     return lastValueFrom(
-      this.request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag }).pipe(
+      this.request<APIData>("/player", { [type]: tag }).pipe(
         map((data) => {
           if (data.player) return new Player(data.player);
           return null;

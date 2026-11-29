@@ -6,7 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CacheLevel, LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
+import {
+  CacheLevel,
+  LeaderboardQuery,
+  MAX_PLAYER_NAME_LENGTH,
+  PlayerNotFoundException,
+} from "@statsify/api-client";
 import { type Circular, flatten } from "@statsify/util";
 import { type Guild, Player, getLeaderboardField } from "@statsify/schemas";
 import { Inject, Injectable, forwardRef } from "@nestjs/common";
@@ -160,7 +165,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   }
 
   private async getPlayerId(input: string) {
-    if (input.length > 16) return input;
+    if (input.length > MAX_PLAYER_NAME_LENGTH) return input;
 
     const player = await this.playerService.get(input, CacheLevel.CACHE_ONLY, {
       uuid: true,
