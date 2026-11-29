@@ -710,11 +710,16 @@ function ZombiesTable({
   headline?: boolean;
 }) {
   const Table = headline ? MainTable : StatTable;
+  const { session } = usePage();
 
   return (
     <Table name={name}>
       <StatRow>
-        <Stat path={`${place}.wins`} color="§a" shown={zombiesWon(place)} />
+        <Stat
+          path={`${place}.wins`}
+          color="§a"
+          shown={session ? undefined : zombiesWon(place)}
+        />
         <Stat
           path={`${place}.bestRound`}
           color="§a"
@@ -733,7 +738,7 @@ function ZombiesTable({
           session={false}
         />
         <Stat path={`${place}.totalRounds`} color="§d" session={false} />
-        <Stat path={`${place}.doorsOpened`} color="§9" />
+        <Stat path={`${place}.doorsOpened`} color="§9" session={false} />
       </StatRow>
     </Table>
   );
