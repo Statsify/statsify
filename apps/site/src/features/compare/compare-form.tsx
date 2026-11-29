@@ -7,7 +7,11 @@
  */
 
 import { Box } from "~/components/ui/box";
-import { type GameFrame, gameLink, pageSearch } from "~/features/game/game-data";
+import {
+  type GameFrame,
+  gameLink,
+  pageSearch,
+} from "~/features/game/game-data";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { localePrefix } from "~/i18n/locales";
 import { useEffect, useId, useRef } from "react";
@@ -38,14 +42,27 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
         onSubmit={(event) => {
           event.preventDefault();
           const b = String(new FormData(event.currentTarget).get("b")).trim();
-          void navigate({ ...gameLink({ kind: "compare", a: page.username, b }, page.game.key), search });
+          void navigate({
+            ...gameLink(
+              { kind: "compare", a: page.username, b },
+              page.game.key,
+            ),
+            search,
+          });
         }}
         className="flex flex-wrap items-center gap-3"
       >
         <input type="hidden" name="a" value={page.username} />
         <input type="hidden" name="game" value={page.game.key} />
-        {Object.entries(search).map(([key, value]) => value !== undefined && <input key={key} type="hidden" name={key} value={value} />)}
-        <label htmlFor={inputId} className="shrink-0 text-mc-1 text-mc-gray">{t("compare.player")}</label>
+        {Object.entries(search).map(
+          ([key, value]) =>
+            value !== undefined && (
+              <input key={key} type="hidden" name={key} value={value} />
+            ),
+        )}
+        <label htmlFor={inputId} className="shrink-0 text-mc-1 text-mc-gray">
+          {t("compare.player")}
+        </label>
         <input
           ref={input}
           id={inputId}
@@ -55,7 +72,10 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
           spellCheck={false}
           className="h-11 min-w-0 grow basis-40 bg-blackify-800 px-3 text-mc-1.5 text-white focus-visible:focus-ring-inset"
         />
-        <button type="submit" className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset">
+        <button
+          type="submit"
+          className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset"
+        >
           {t("compare.submit")}
         </button>
       </form>

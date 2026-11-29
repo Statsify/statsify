@@ -633,7 +633,11 @@ function GameSection() {
       </div>
       <Demo label="Games: a button over the player's game pages in the registry's order, one never played dimmed">
         <div className="relative">
-          <GameNav games={GAME_PAGE.games} scope={scope} current={GAME_PAGE.game.key} />
+          <GameNav
+            games={GAME_PAGE.games}
+            scope={scope}
+            current={GAME_PAGE.game.key}
+          />
         </div>
       </Demo>
       <Demo label="The Games button open: a grid of the pages, the current one marked">
@@ -641,14 +645,24 @@ function GameSection() {
          */}
         <div className="min-h-56">
           <div className="relative">
-            <GameNav games={GAME_PAGE.games} scope={scope} current={GAME_PAGE.game.key} open />
+            <GameNav
+              games={GAME_PAGE.games}
+              scope={scope}
+              current={GAME_PAGE.game.key}
+              open
+            />
           </div>
         </div>
       </Demo>
       <Demo label="24 pages, open: the grid at every width">
         <div className="min-h-[41rem] sm:min-h-[29rem] lg:min-h-[23rem] xl:min-h-[20rem]">
           <div className="relative">
-            <GameNav games={GAME_NAV_ALL} scope={scope} current={GAME_PAGE.game.key} open />
+            <GameNav
+              games={GAME_NAV_ALL}
+              scope={scope}
+              current={GAME_PAGE.game.key}
+              open
+            />
           </div>
         </div>
       </Demo>
@@ -669,7 +683,10 @@ function GameSection() {
         </div>
       </Demo>
       <Demo label="45 modes: a select at every width, the player's kit marked">
-        <ModeSwitcher page={{ ...GAME_PAGE, modes: MANY_MODES }} scope={scope} />
+        <ModeSwitcher
+          page={{ ...GAME_PAGE, modes: MANY_MODES }}
+          scope={scope}
+        />
       </Demo>
       <Demo
         label="Headline table: Final and Normal over the kills rows, every stat opens its leaderboard at the player (the first hovered)"

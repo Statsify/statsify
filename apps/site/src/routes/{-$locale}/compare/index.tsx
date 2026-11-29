@@ -19,6 +19,10 @@ export const Route = createFileRoute("/{-$locale}/compare/")({
   loaderDeps: ({ search }) => search,
   loader: ({ deps: { a, b, game, mode, submode, period } }) => {
     if (!a || !b || !game) throw notFound();
-    throw redirect({ to: "/{-$locale}/compare/$a/$b/$game", params: { a, b: b.trim(), game }, search: { mode, submode, period } });
+    throw redirect({
+      to: "/{-$locale}/compare/$a/$b/$game",
+      params: { a, b: b.trim(), game },
+      search: { mode, submode, period },
+    });
   },
 });
