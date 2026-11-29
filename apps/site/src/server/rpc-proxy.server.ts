@@ -11,7 +11,7 @@ import {
   type AnyContractRouter,
   isContractProcedure,
 } from "@orpc/contract";
-import { NOT_FOUND_EDGE, NO_STORE, cacheHeaders } from "~/lib/cache";
+import { NO_STORE, cacheHeaders } from "~/lib/cache";
 import { fetchApi, rpcUrl, unavailable } from "./rpc.server";
 import { contract } from "@statsify/contract";
 import { z } from "zod";
@@ -67,17 +67,6 @@ function upstreamSearch(search: string, params: string[]): string | null {
   return query ? `?${query}` : "";
 }
 
-// A lookup can save a missing name before the next request for the same URL.
-function proxyCacheHeaders(
-  status: number,
-  ttl: number,
-  byName: boolean,
-): Record<string, string> {
-  if (status === 200) return cacheHeaders(`max-age=${ttl}`);
-  if (status === 404 && !byName) return cacheHeaders(NOT_FOUND_EDGE);
-  return NO_STORE;
-}
-
 export async function proxyRpc(
   procedure: string,
   search: string,
@@ -101,11 +90,8 @@ export async function proxyRpc(
       message: "Statsify is busy, try again shortly",
     });
 
-  const byName =
-    procedure === "guild/page" ||
-    (procedure === "player/resolve" && new URLSearchParams(query).has("name"));
   const headers = new Headers(
-    proxyCacheHeaders(upstream.status, entry.ttl, byName),
+    upstream.status === 200 ? cacheHeaders(`max-age=${entry.ttl}`) : NO_STORE,
   );
   headers.set(
     "content-type",
