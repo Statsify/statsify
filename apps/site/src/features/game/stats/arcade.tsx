@@ -21,7 +21,6 @@ import {
   modeName,
   partsFor,
   rankPaths,
-  useMovedPaths,
   usePage,
   useStatList,
   useStats,
@@ -186,7 +185,7 @@ function CreeperAttack() {
   return (
     <MainTable>
       <StatRow>
-        <Stat path="creeperAttack.maxWave" color="§a" session={false} />
+        <Stat path="creeperAttack.maxWave" color="§a" />
       </StatRow>
     </MainTable>
   );
@@ -200,7 +199,7 @@ function DisastersList({
   list: "disasters.survivals" | "disasters.deaths";
 }) {
   const arcade = useStats<Arcade>();
-  const paths = useMovedPaths(useStatList<Arcade>(list));
+  const paths = useStatList<Arcade>(list);
 
   return (
     <StatList title={title} collapsed>
@@ -259,7 +258,6 @@ function DropperMaps() {
     medium: useStatList<Arcade>("dropper.medium.completions"),
     easy: useStatList<Arcade>("dropper.easy.completions"),
   };
-  const moved = new Set(useMovedPaths(Object.values(completions).flat()));
 
   return (
     <StatSearch>
@@ -281,11 +279,9 @@ function DropperMaps() {
       <StatList title="game.sections.completions" pairs collapsed>
         {DROPPER_DIFFICULTIES.map(([difficulty, name]) => (
           <ListRow key={difficulty} name={name}>
-            {completions[difficulty]
-              .filter((path) => moved.has(path))
-              .map((path) => (
-                <StatLine key={path} path={path} color="§f" />
-              ))}
+            {completions[difficulty].map((path) => (
+              <StatLine key={path} path={path} color="§f" />
+            ))}
           </ListRow>
         ))}
       </StatList>
@@ -507,7 +503,6 @@ function SaysTable({
           path={`hypixelSays.${place}.maxScore`}
           label="stats.maxPoints"
           color="§6"
-          session={false}
         />
       </StatRow>
     </StatTable>
@@ -532,7 +527,6 @@ function HypixelSays() {
             path="hypixelSays.maxScore"
             label="stats.maxPoints"
             color="§6"
-            session={false}
           />
         </StatRow>
       </MainTable>
@@ -568,7 +562,7 @@ function MiniWalls() {
 function PartyGames() {
   const bestTimes = useStatList<Arcade>("partyGames.bestTimes");
   const bestScores = useStatList<Arcade>("partyGames.bestScores");
-  const roundWins = useMovedPaths(useStatList<Arcade>("partyGames.roundWins"));
+  const roundWins = useStatList<Arcade>("partyGames.roundWins");
 
   return (
     <>
@@ -710,11 +704,16 @@ function ZombiesTable({
   headline?: boolean;
 }) {
   const Table = headline ? MainTable : StatTable;
+  const { session } = usePage();
 
   return (
     <Table name={name}>
       <StatRow>
-        <Stat path={`${place}.wins`} color="§a" shown={zombiesWon(place)} />
+        <Stat
+          path={`${place}.wins`}
+          color="§a"
+          shown={session ? undefined : zombiesWon(place)}
+        />
         <Stat
           path={`${place}.bestRound`}
           color="§a"
@@ -733,7 +732,7 @@ function ZombiesTable({
           session={false}
         />
         <Stat path={`${place}.totalRounds`} color="§d" session={false} />
-        <Stat path={`${place}.doorsOpened`} color="§9" />
+        <Stat path={`${place}.doorsOpened`} color="§9" session={false} />
       </StatRow>
     </Table>
   );

@@ -156,6 +156,7 @@ function Page({ mode }: { mode: Mode }) {
 export const BEDWARS_PAGE: StatsGame<BedWars, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   heading: ({ mode }) =>
     mode === "challenges" ? { word: "game.challenges", mode: null } : {},
   level: (bedwars, mode) =>

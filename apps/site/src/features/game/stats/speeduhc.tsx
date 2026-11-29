@@ -6,7 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
+import {
+  MainTable,
+  Sidebar,
+  StatRow,
+  type StatsGame,
+  partsFor,
+  usePage,
+} from "./parts";
 import type {
   ApiModeFromGameModes,
   PlayerStats,
@@ -20,22 +27,25 @@ type Mode = ApiModeFromGameModes<SpeedUHCModes>;
 const { Stat, Selection } = partsFor<SpeedUHC>();
 
 function Overview() {
+  const { session } = usePage();
+  const Detail = session ? Stat : Selection;
+  const details = (
+    <>
+      <Detail path="title" color="§e" />
+      <Detail
+        path="activeMastery"
+        label="stats.mastery"
+        color="§a"
+        format={prettify}
+      />
+    </>
+  );
+
   return (
-    <Sidebar
-      selections={
-        <>
-          <Selection path="title" color="§e" />
-          <Selection
-            path="activeMastery"
-            label="stats.mastery"
-            color="§a"
-            format={prettify}
-          />
-        </>
-      }
-    >
+    <Sidebar selections={!session && details}>
       <Stat path="coins" color="§6" />
       <Stat path="score" color="§b" />
+      {session && details}
     </Sidebar>
   );
 }
