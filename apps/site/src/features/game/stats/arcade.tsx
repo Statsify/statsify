@@ -21,7 +21,6 @@ import {
   modeName,
   partsFor,
   rankPaths,
-  useMovedPaths,
   usePage,
   useStatList,
   useStats,
@@ -200,7 +199,7 @@ function DisastersList({
   list: "disasters.survivals" | "disasters.deaths";
 }) {
   const arcade = useStats<Arcade>();
-  const paths = useMovedPaths(useStatList<Arcade>(list));
+  const paths = useStatList<Arcade>(list);
 
   return (
     <StatList title={title} collapsed>
