@@ -64,3 +64,8 @@ export const AutocompleteType = {
 } as const;
 
 export type AutocompleteType = (typeof AutocompleteType)[keyof typeof AutocompleteType];
+
+export const MAX_AUTOCOMPLETE_NAME_LENGTH = {
+  [AutocompleteType.PLAYER]: MAX_PLAYER_NAME_LENGTH,
+  [AutocompleteType.GUILD]: MAX_GUILD_NAME_LENGTH,
+} satisfies Record<AutocompleteType, number>;

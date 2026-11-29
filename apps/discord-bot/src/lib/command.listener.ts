@@ -17,7 +17,7 @@ import {
   Interaction,
 } from "@statsify/discord";
 import { Container } from "typedi";
-import { MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
+import { MAX_AUTOCOMPLETE_NAME_LENGTH } from "@statsify/api-client";
 import { STATUS_COLORS } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
 import { config, formatTime } from "@statsify/util";
@@ -113,7 +113,7 @@ export class CommandListener extends AbstractCommandListener {
     for (const arg of command.args) {
       const type = arg.autocompleteType?.(context);
       const name = context.option<string>(arg.name);
-      if (!type || !name || name.length > MAX_GUILD_NAME_LENGTH) continue;
+      if (!type || !name || name.length > MAX_AUTOCOMPLETE_NAME_LENGTH[type]) continue;
 
       this.apiService
         .addAutocompleteHistory(type, userId, name)
