@@ -32,7 +32,6 @@ export function BingoHeading() {
   );
 }
 
-/** The board pages: Bingoify heading, the search box pre-filled with the player, then the boards. */
 export function BingoLayout({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="grow">

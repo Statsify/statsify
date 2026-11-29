@@ -15,7 +15,6 @@ import { useNumberFormat } from "~/i18n/use-number-format";
 import type { CSSProperties } from "react";
 import type { LeaderboardPage } from "@statsify/contract";
 
-// Everything is Minecraft, as on the live site; the column headers are bold.
 const HEADER = "content:font-bold";
 
 /** The top three rows of the sample leaderboard, straight from the contract's `leaderboard.page` shape. */
@@ -28,8 +27,7 @@ export function LeaderboardPreview({
 }) {
   const n = useNumberFormat();
 
-  // Position and head are `max-content`, the name column shrinks and truncates, the values are
-  // `max-content`, so a long name never widens the page at 375 px.
+  // Only the name column shrinks, so a long name never widens the page.
   return (
     <div
       className={cn(

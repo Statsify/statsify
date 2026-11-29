@@ -12,26 +12,21 @@ import { pathToFileURL } from "node:url";
 import { readFile } from "node:fs/promises";
 import { repoRoot } from "./repo-root.server";
 
-export interface SiteConfig {
-  /** `apiClient.route` */
+interface SiteConfig {
   apiRoute: string;
-  /** `database.redisUrl` */
   redisUrl: string;
-  /** `site.publicUrl`: absolute URLs are built from it, never from `Host` or forwarded headers. */
+  // Absolute URLs are built from this, never from `Host` or forwarded headers.
   publicUrl: string;
-  /** `site.indexable`, true when unset; false for a staging deploy. */
+  // A staging deploy sets this to false.
   indexable: boolean;
-  /** `site.apiKey`: the site's own Statsify API key, never the bot's. */
+  // The site's own Statsify API key, never the bot's.
   apiKey: string;
-  /** `sentry.siteDsn` */
   sentryDsn?: string;
-  /** `site.turnstile.siteKey`: rendered on the player-not-found page; empty disables the widget. */
+  // An empty site key disables the widget on the player-not-found page.
   turnstileSiteKey: string;
-  /** `site.turnstile.secretKey`: verifies lookup tokens; empty blocks lookups outside `dev`. */
+  // An empty secret key blocks lookups outside `dev`.
   turnstileSecretKey: string;
-  /** `sentry.tracesSampleRate`, 0.1 when unset */
   tracesSampleRate: number;
-  /** `environment`; only an explicit `"dev"` relaxes anything, so a missing value counts as production. */
   environment: string;
   /** `site.renderWorkers`, 2 when unset */
   renderWorkers: number;
@@ -66,10 +61,6 @@ const TEST_CONFIG: SiteConfig = {
 
 let loaded: Promise<SiteConfig> | undefined;
 
-/**
- * The few `config.js` keys the site needs. The file is read from the repo root, the same
- * `config.json` then `config.js` precedence as `@statsify/util`, and never logged.
- */
 export function siteConfig(): Promise<SiteConfig> {
   loaded ??= load();
   return loaded;

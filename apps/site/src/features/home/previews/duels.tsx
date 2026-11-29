@@ -15,11 +15,9 @@ import { TableData } from "~/components/ui/table";
 import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
-import { usePlayer } from "~/components/player-context";
 import type { DuelsPreview } from "@statsify/contract";
 
-export function DuelsPreview({ className }: { className?: string }) {
-  const duels = usePlayer<DuelsPreview>();
+export function DuelsPreview({ player: duels, className }: { player: DuelsPreview; className?: string }) {
   const n = useNumberFormat();
   const { t } = useTranslation();
   const stats = duels.overall;

@@ -91,10 +91,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
         </div>
         <div className="w-container px-4 md:px-8 pb-16 lg:w-[50%] lg:pb-32">
           <Box className="text-mc-white text-balance text-center content:flex content:flex-col content:gap-6 content:p-8">
-            <div className="flex flex-col gap-2">
-              <p className="text-mc-3 lg:text-mc-4 font-bold">What are you waiting for?</p>
-              <p className="text-mc-1.5 md:text-mc-2">Invite Statsify today to enhance your Hypixel experience!</p>
-            </div>
+            <p className="text-mc-3 lg:text-mc-4 font-bold">Add Statsify to your Discord server</p>
             <DiscordInvite />
           </Box>
         </div>
@@ -103,7 +100,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
   );
 }
 
-// `/invite` is answered by the server with a 301, so it is a plain anchor rather than a router link.
+// The server redirects `/invite`, so this is a plain anchor.
 function DiscordInvite({ className = "" }: { className?: string }) {
   return (
     <Button variant="primary" className={`content:bg-discord-500 ${className}`} asChild>

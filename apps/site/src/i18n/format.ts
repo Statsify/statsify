@@ -6,22 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * Number formatting identical to the bot's (`@statsify/discord` i18n-loader.service.ts), kept
- * here because `@statsify/util` pulls `config.ts` and `node:fs` into the browser bundle.
- */
-
-const ABBREVIATIONS = ["", "K", "M", "B", "T"];
-
-function abbreviationNumber(num: number, decimals = 2): [num: number, suffix: string] {
-  const base = Math.floor(num === 0 ? 0 : Math.log(num) / Math.log(1000));
-  const shift = 10 ** decimals;
-  return [+(Math.floor((num / 1000 ** base) * shift) / shift).toFixed(decimals), ABBREVIATIONS[base]];
-}
+import { abbreviationNumber } from "@statsify/util/util";
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
-/** Kept per locale and digits: making one costs far more than formatting with it, and a page formats hundreds. */
+// Making a format costs far more than using one, and a page formats hundreds.
 function numberFormat(locale: string | undefined, maximumFractionDigits: number, minimumFractionDigits?: number) {
   const key = `${locale}|${maximumFractionDigits}|${minimumFractionDigits}`;
   let format = numberFormats.get(key);
@@ -29,6 +18,7 @@ function numberFormat(locale: string | undefined, maximumFractionDigits: number,
   return format;
 }
 
+// The bot formats numbers the same way, in i18n-loader.service.ts.
 export function formatNumber(value: number, locale?: string): string {
   const hasDecimals = value >= 1_000_000 || !Number.isInteger(value);
   const digits = hasDecimals ? 2 : 0;
@@ -52,10 +42,10 @@ export function formatCountdown(seconds: number): string {
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
-  describe("formatNumber", () => {
-    it("matches the bot's number format", () => {
+  suite("formatNumber", () => {
+    it("should match the bot's number format", () => {
       expect(formatNumber(0, "en-US")).toBe("0");
       expect(formatNumber(1234, "en-US")).toBe("1,234");
       expect(formatNumber(12.5, "en-US")).toBe("12.50");
@@ -65,8 +55,8 @@ if (import.meta.vitest) {
     });
   });
 
-  describe("formatCountdown", () => {
-    it("shows m:ss, and hours once there are any", () => {
+  suite("formatCountdown", () => {
+    it("should show m:ss, and hours once there are any", () => {
       expect(formatCountdown(0)).toBe("0:00");
       expect(formatCountdown(59.2)).toBe("1:00");
       expect(formatCountdown(3599)).toBe("59:59");

@@ -7,45 +7,23 @@
  */
 
 import { Box } from "~/components/ui/box";
-import { type ComponentProps, createContext, use, useState, useMemo, useCallback } from "react";
+import { type ComponentProps, createContext, use, useMemo } from "react";
 import { cn } from "~/lib/util";
 
-const TabsContext = createContext<{ tab: string | number; onTabChange: (tab: string | number) => void }>({
-  tab: "",
-  onTabChange: () => {},
-});
+interface TabsContextValue {
+  tab: string | number;
+  onTabChange(tab: string | number): void;
+}
 
-type TabsProps<T extends string | number> = (
-  | {
-    tab: T;
-    onTabChange: (tab: T) => void;
-    defaultTab?: T;
-  } |
-  {
-    tab?: T;
-    onTabChange?: (tab: T) => void;
-    defaultTab: T;
-  }
-) &
-ComponentProps<"div">;
+const TabsContext = createContext<TabsContextValue>({ tab: "", onTabChange: () => {} });
 
-export function Tabs<T extends string | number>({
-  tab: externalTab,
-  onTabChange: externalOnTabChange,
-  defaultTab,
-  className,
-  ...props
-}: TabsProps<T>) {
-  const [internalTab, setInternalTab] = useState(defaultTab as T);
+interface TabsProps<T extends string | number> extends ComponentProps<"div"> {
+  tab: T;
+  onTabChange: (tab: T) => void;
+}
 
-  const onTabChange = useCallback((tab: T) => {
-    setInternalTab(tab);
-    externalOnTabChange?.(tab);
-  }, [externalOnTabChange]);
-
-  const tab = externalTab ?? internalTab;
-
-  const value = useMemo(() => ({ tab, onTabChange: onTabChange as (tab: string | number) => void }), [tab, onTabChange]);
+export function Tabs<T extends string | number>({ tab, onTabChange, className, ...props }: TabsProps<T>) {
+  const value = useMemo(() => ({ tab, onTabChange }), [tab, onTabChange]);
 
   return (
     <TabsContext value={value}>
@@ -57,9 +35,9 @@ export function Tabs<T extends string | number>({
   );
 }
 
-type TabProps = {
-  tab: string | number;
-} & Omit<ComponentProps<typeof Box<"button">>, "borderRadius">;
+type BoxButtonProps = Omit<ComponentProps<typeof Box<"button">>, "borderRadius">;
+
+type TabProps = { tab: string | number } & BoxButtonProps;
 
 export function Tab({ tab, onClick, className = "", ...props }: TabProps) {
   const { tab: activeTab, onTabChange } = use(TabsContext);

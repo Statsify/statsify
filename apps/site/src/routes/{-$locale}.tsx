@@ -19,10 +19,6 @@ import { createI18n } from "~/i18n/i18n";
 import { canonicalLink, oembedLink, socialMeta } from "~/lib/social-meta";
 import { startClientSentry } from "~/lib/sentry";
 
-/**
- * Every page lives under the optional locale prefix. English is served unprefixed, so
- * `/en-US/...` redirects to the bare path; unknown prefixes are 404s.
- */
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: async ({ params, location }): Promise<{ locale: Locale }> => {
     const { locale } = params;
