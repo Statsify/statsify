@@ -66,7 +66,7 @@ export function Footer() {
   );
 }
 
-// Vanity paths are answered by the server with a 301, so they are plain anchors, not router links.
+// The server redirects vanity paths, so these are plain anchors.
 function IconContainer({ children, label, href }: { children: ReactNode; label: string; href: string }) {
   return (
     <a href={href} aria-label={label} className="group">

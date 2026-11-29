@@ -30,7 +30,7 @@ export function BedWarsPreview({ className }: { className?: string }) {
         <Skin uuid={player.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
         <Nametag prefixName={player.prefixName} className="row-start-1 xl:col-start-2" />
         <Progression
-          // A smaller size on phones keeps "[281✫] [■■■■■■■■■■] [282✫]" on one line, the card's three lines in proportion.
+          // The smaller phone size keeps the level bar on one line.
           className="row-start-2 xl:col-start-2 max-sm:content:text-mc-1.5"
           label="Level"
           metric="EXP"

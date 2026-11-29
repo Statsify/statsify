@@ -96,7 +96,7 @@ export function Home({ players, sessionPlayer, guild, leaderboard }: HomeData) {
   );
 }
 
-// `/invite` is answered by the server with a 301, so it is a plain anchor rather than a router link.
+// The server redirects `/invite`, so this is a plain anchor.
 function DiscordInvite({ className = "" }: { className?: string }) {
   return (
     <Button className={`content:bg-discord-500 ${className}`} asChild>

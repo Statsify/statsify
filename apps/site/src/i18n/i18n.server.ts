@@ -46,10 +46,7 @@ async function parseNamespace(key: string): Promise<Namespace | undefined> {
   }
 }
 
-/**
- * What the browser needs for one locale: the `site` namespace and the `stats` subtree of the
- * bot's `default` namespace, plus the English fallback for anything untranslated.
- */
+// The browser only needs the bot's `stats` labels, not its whole namespace.
 export async function loadResources(locale: string): Promise<Resource> {
   const locales = locale === DEFAULT_LOCALE ? [locale] : [locale, DEFAULT_LOCALE];
 

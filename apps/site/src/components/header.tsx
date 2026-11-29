@@ -10,7 +10,7 @@ import { Link } from "@tanstack/react-router";
 import { Logo, Wordmark } from "~/components/icons/logo";
 import { useTranslation } from "react-i18next";
 
-// Vanity paths are answered by the server with a 301, so they are plain anchors, not router links.
+// The server redirects vanity paths, so these are plain anchors.
 const NAV = [
   { key: "premium", href: "/premium" },
   { key: "discord", href: "/discord" },
