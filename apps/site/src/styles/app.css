@@ -252,10 +252,7 @@
   );
 }
 
-/* The card Box (`box.tsx`), drawn here so a Box's markup carries no polygons: its shape from `box-shape`, and the fill
-   and shadow colors from `--box-fill` and `--box-shadow`, the card's (tokens.css) unless the Box sets them. The shadow
-   is the Box's `::before`; a square bottom-right corner (`data-square-corner`) has no notch. The fill's first layer is
-   blended onto the rest with `overlay`, inside the fill only. */
+/* The card Box (`box.tsx`), drawn here so a Box's markup carries no polygons. */
 @utility box {
   @apply box-shape;
   --box-fill: var(--panel-overlay), var(--panel-background);
