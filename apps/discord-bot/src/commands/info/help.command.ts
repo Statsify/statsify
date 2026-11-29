@@ -35,7 +35,8 @@ export class HelpCommand {
       new SeparatorBuilder(),
       new TextDisplayBuilder((t) =>
         TOPICS.map(
-          (topic) => `**${t(`embeds.help.${topic}.title`)}**\n${t(`embeds.help.${topic}.description`)}`
+          (topic) =>
+            `**${t(`embeds.help.${topic}.title`)}**\n${t(`embeds.help.${topic}.description`)}`
         ).join("\n\n")
       ),
       new ActionRowBuilder([linkButton("discord"), linkButton("invite"), linkButton("premium")]),

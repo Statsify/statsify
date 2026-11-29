@@ -71,7 +71,8 @@ export class SocialsCommand {
         continue;
       }
 
-      const text = (t: LocalizeFunction) => `${t(`emojis:socials.${key}`)} **${name}**\n-# \`${handle}\``;
+      const text = (t: LocalizeFunction) =>
+        `${t(`emojis:socials.${key}`)} **${name}**\n-# \`${handle}\``;
       const url = parseSocialLink(handle);
 
       if (url && url.length <= MAX_BUTTON_URL_LENGTH) {

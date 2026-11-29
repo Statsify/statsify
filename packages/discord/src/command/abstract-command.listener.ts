@@ -157,7 +157,10 @@ export abstract class AbstractCommandListener {
         tip !== undefined && isComponentsV2(response) ?
           {
             ...response,
-            components: [...response.components, new TextDisplayBuilder((t) => `-# ${translateField(t, tip)}`)],
+            components: [
+              ...response.components,
+              new TextDisplayBuilder((t) => `-# ${translateField(t, tip)}`),
+            ],
           } :
           { ...message, ...response }
       );
