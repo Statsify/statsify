@@ -44,6 +44,10 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
     duels: () => import("./duels").then(({ DUELS_PAGE }) => DUELS_PAGE),
     megawalls: () =>
       import("./megawalls").then(({ MEGAWALLS_PAGE }) => MEGAWALLS_PAGE),
+    murdermystery: () =>
+      import("./murdermystery").then(
+        ({ MURDER_MYSTERY_PAGE }) => MURDER_MYSTERY_PAGE,
+      ),
     paintball: () =>
       import("./paintball").then(({ PAINTBALL_PAGE }) => PAINTBALL_PAGE),
     parkour: () => import("./parkour").then(({ PARKOUR_PAGE }) => PARKOUR_PAGE),

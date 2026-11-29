@@ -42,6 +42,7 @@ export const STATS_GAMES = [
   "copsandcrims",
   "duels",
   "megawalls",
+  "murdermystery",
   "paintball",
   "parkour",
   "pit",
