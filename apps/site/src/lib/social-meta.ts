@@ -14,22 +14,17 @@ import type { LocaleData } from "~/i18n/locale-data";
 export const SITE_NAME = "Statsify";
 
 export interface SocialMetaOptions {
-  /** `https://statsify.net`; Open Graph URLs must be absolute. */
   origin: string;
-  /** The page path, for `og:url`. */
   path: string;
   title?: string;
   description: string;
-  /** Absolute, or a path on `origin`. */
   image: string;
-  /** The image's size in pixels, for `og:image:width` and `og:image:height`. */
   imageSize?: { width: number; height: number };
   type?: "website" | "profile";
 }
 
 type Meta = NonNullable<AnyRouteMatch["meta"]>;
 
-/** Open Graph and Twitter card tags, the way Discord, Twitter and Slack unfurl a link. */
 export function socialMeta({
   origin,
   path,
@@ -62,7 +57,7 @@ export function socialMeta({
   ];
 }
 
-/** oEmbed discovery, which gives Discord the "Statsify" provider line above the title. */
+// oEmbed discovery gives Discord the "Statsify" provider line above the title.
 export function oembedLink(origin: string, path: string) {
   const url = new URL(path, origin).href;
 
@@ -73,13 +68,11 @@ export function oembedLink(origin: string, path: string) {
   };
 }
 
-/** The page's one canonical URL, as `og:url` builds it, so a link with `?utm=` or `?ref=` names the same page. */
 export function canonicalLink(origin: string, path: string) {
   return { rel: "canonical", href: new URL(path, origin).href };
 }
 
-/** The locale layout's loader data from a `head()` context's `matches`, once the layout has loaded. */
-export function localeData(matches: ReadonlyArray<{ routeId: string; loaderData?: unknown }>): LocaleData | undefined {
+export function localeData(matches: { routeId: string; loaderData?: unknown }[]): LocaleData | undefined {
   const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
   return match?.loaderData as LocaleData | undefined;
 }

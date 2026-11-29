@@ -56,7 +56,7 @@ function SnappedLabel({ label }: { label: string }) {
   ));
 }
 
-/** A card table cell (`Table.td`): a title over its value, in the stat's color. Cells go inside a `<dl>`. */
+// Cells render `<dt>` and `<dd>`, so they go inside a `<dl>`.
 export function StatCell({
   label,
   value,
@@ -89,7 +89,6 @@ export function StatCell({
   );
 }
 
-/** An inline row like the card's `§7Label: §3value`: one size, a §7 label and the value in its color. */
 export function InlineStat({
   label,
   value,

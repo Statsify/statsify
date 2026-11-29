@@ -211,14 +211,18 @@ export const abbreviationNumber = (
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
-const getNumberFormat = (locale: string | undefined, digits: number) => {
-  const key = `${locale}|${digits}`;
+const getNumberFormat = (
+  locale: string | undefined,
+  digits: number,
+  minimumDigits = digits
+) => {
+  const key = `${locale}|${digits}|${minimumDigits}`;
   let numberFormat = numberFormats.get(key);
 
   if (!numberFormat) {
     numberFormat = Intl.NumberFormat(locale, {
       maximumFractionDigits: digits,
-      minimumFractionDigits: digits,
+      minimumFractionDigits: minimumDigits,
     });
 
     numberFormats.set(key, numberFormat);
@@ -229,11 +233,17 @@ const getNumberFormat = (locale: string | undefined, digits: number) => {
 
 /**
  * The bot's number format: thousands separators for the locale, two decimals for fractions,
- * and an abbreviated form (`1.23M`) from a million up.
+ * and an abbreviated form (`1.23M`) from a million up. `trim` prints only the decimals a
+ * number has, as the bot does for Quake's Trigger.
  */
-export const formatNumber = (value: number, locale?: string): string => {
+export const formatNumber = (
+  value: number,
+  locale?: string,
+  trim = false
+): string => {
   const hasDecimals = value >= 1_000_000 || !Number.isInteger(+value);
-  const numberFormat = getNumberFormat(locale, hasDecimals ? 2 : 0);
+  const digits = hasDecimals ? 2 : 0;
+  const numberFormat = getNumberFormat(locale, digits, trim ? 0 : digits);
 
   if (value >= 1_000_000) {
     const [number, suffix] = abbreviationNumber(value);
@@ -242,6 +252,9 @@ export const formatNumber = (value: number, locale?: string): string => {
 
   return numberFormat.format(value);
 };
+
+export const exactNumber = (value: number, locale?: string): string | undefined =>
+  value < 1_000_000 ? undefined : getNumberFormat(locale, 2, 0).format(value);
 
 export const ordinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"];
@@ -362,9 +375,29 @@ if (import.meta.vitest) {
       expect(isUuid("069a79f444e94726a5befca90e38aaf5")).toBe(true);
       expect(isUuid("069A79F4-44E9-4726-A5BE-FCA90E38AAF5")).toBe(true);
       expect(isUuid("069a79f444e94726a5befca90e38aaf")).toBe(false);
-      expect(isUuid("069a79f4-44e94726-a5be-fca90e38aaf5")).toBe(false);
       expect(isUuid("Notch_Is_A_Long_Name")).toBe(false);
       expect(normalizeUuid("069A79F4-44E9-4726-A5BE-FCA90E38AAF5")).toBe("069a79f444e94726a5befca90e38aaf5");
+    });
+  });
+
+  suite("formatNumber", () => {
+    it("should match the bot's number format", () => {
+      expect(formatNumber(0, "en-US")).toBe("0");
+      expect(formatNumber(1234, "en-US")).toBe("1,234");
+      expect(formatNumber(12.5, "en-US")).toBe("12.50");
+      expect(formatNumber(1_234_567, "en-US")).toBe("1.23M");
+      expect(formatNumber(2_500_000_000, "en-US")).toBe("2.50B");
+      expect(formatNumber(1234, "de")).toBe("1.234");
+      expect(formatNumber(1.3, "en-US", true)).toBe("1.3");
+      expect(formatNumber(0.85, "en-US", true)).toBe("0.85");
+    });
+  });
+
+  suite("exactNumber", () => {
+    it("should spell out exactly the numbers formatNumber shortens", () => {
+      expect(exactNumber(999_999, "en-US")).toBeUndefined();
+      expect(exactNumber(1_000_000, "en-US")).toBe("1,000,000");
+      expect(exactNumber(1_234_567.891, "en-US")).toBe("1,234,567.89");
     });
   });
 

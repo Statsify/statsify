@@ -201,7 +201,7 @@ function BoardLinks({ id, html }: { id: string; html?: string }) {
   return <ul id={id} className={LIST} dangerouslySetInnerHTML={{ __html: html ?? server }} />;
 }
 
-// A router Link's intent delay, so sweeping the pointer across the list doesn't preload every row.
+// A router Link's intent delay, so a sweep doesn't preload every row.
 const PRELOAD_DELAY_MS = 50;
 
 // A link's field is its last path segment, so the thousands of links carry no attribute for it.

@@ -13,6 +13,7 @@ import { LeaderboardIndex } from "~/features/leaderboards/leaderboard-index";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { NotFound } from "~/components/not-found";
 import { cacheHeaders } from "~/lib/cache";
+import { canonicalLink, localeData } from "~/lib/social-meta";
 import { loadGlossaryWords } from "~/features/content/content-data";
 import { isGameKey, loadLeaderboardGame, loadLeaderboardPage, type LeaderboardView } from "~/features/leaderboards/leaderboard-data";
 import { useTranslation } from "react-i18next";
@@ -71,8 +72,11 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     return loadBoard(context.queryClient, params.field, deps, words);
   },
   staleTime: 60_000,
-  head: ({ loaderData, match }) => {
+  head: ({ loaderData, match, matches }) => {
     if (!loaderData) return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
+
+    const origin = localeData(matches)?.origin;
+    const canonical = (path: string) => (origin ? [canonicalLink(origin, path)] : []);
 
     if (loaderData.kind === "game") {
       const { name } = loaderData.game;
@@ -82,15 +86,20 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
           { name: "description", content: `Every ${name} leaderboard on Statsify, by mode.` },
           ...(match.search.mode ? [{ name: "robots", content: "noindex" }] : []),
         ],
+        links: canonical(match.pathname),
       };
     }
 
+    const { name, page } = loaderData.page;
+
     return {
       meta: [
-        { title: `${loaderData.page.name} Leaderboard | Statsify` },
-        { name: "description", content: `The top Hypixel players by ${loaderData.page.name} on Statsify.` },
+        { title: `${name} Leaderboard | Statsify` },
+        { name: "description", content: `The top Hypixel players by ${name} on Statsify.` },
         ...(loaderData.noindex ? [{ name: "robots", content: "noindex" }] : []),
       ],
+      // A page past the first is its own `?page=`, however the URL picked it.
+      links: canonical(page > 0 ? `${match.pathname}?page=${page + 1}` : match.pathname),
     };
   },
   // A game's index is schema metadata, cached as long as `/leaderboards`.

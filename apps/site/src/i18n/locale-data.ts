@@ -23,7 +23,7 @@ export const getLocaleData = createServerFn({ method: "GET" })
     return {
       resources,
       glossaryHash: glossary.hash,
-      /** `site.publicUrl`; Open Graph URLs must be absolute and never come from request headers. */
+      // Open Graph URLs must be absolute and never come from request headers.
       origin: config.publicUrl,
       turnstileSiteKey: config.turnstileSiteKey,
       sentry: {

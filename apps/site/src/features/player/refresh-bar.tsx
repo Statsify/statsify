@@ -30,10 +30,9 @@ const autoViews = new Set<string>();
 type RefreshState =
   | { status: "idle" }
   | { status: "pending"; auto: boolean }
-  /** The last refresh worked: said once to screen readers, otherwise the same as idle. */
+  // The last refresh worked: said once to screen readers, otherwise the same as idle.
   | { status: "done" }
   | { status: "limited"; until: number; auto: boolean }
-  /** Hypixel didn't answer in time; the page still shows the stored stats. */
   | { status: "unavailable" }
   | { status: "error" };
 
@@ -168,7 +167,7 @@ export function RefreshBar({
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
   else if (state.status === "limited" && !state.auto && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshFailed");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
   // A minimum width, so the countdown's changing digits don't move the button.
@@ -191,7 +190,6 @@ export function RefreshBar({
     </Button>
   );
 
-  // Phones: the time over a full-width button, unless `row`; wider screens: one row.
   return (
     <div ref={bar} className={cn("flex flex-col gap-2", className)}>
       <div

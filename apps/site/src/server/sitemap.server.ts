@@ -12,29 +12,24 @@ import { siteConfig } from "./config.server";
 
 const NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
-/** The children of `/sitemap.xml`, each served at `/sitemap-<name>.xml`. */
 const SITEMAPS = ["static", "leaderboards"] as const;
 type SitemapName = (typeof SITEMAPS)[number];
 
-const isSitemapName = (name: string): name is SitemapName => (SITEMAPS as readonly string[]).includes(name);
-
-/** The parameterless indexable pages. Player pages are not listed yet. */
 const STATIC_PATHS = ["/", "/bingo", "/leaderboards", "/glossary", "/prestiges/bedwars", "/about", "/privacy", "/terms"] as const;
 
-/** Sitemaps only change with the schema or the site, so a day at the edge. */
 const EDGE_CACHE = "max-age=86400";
 
 const XML_ESCAPES: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" };
 const escapeXml = (text: string) => text.replaceAll(/[<>&'"]/g, (char) => XML_ESCAPES[char]);
 
-/** `/sitemap.xml` without a `name`, or one of its children. */
 export async function sitemapResponse(name?: string): Promise<Response> {
   const { publicUrl, indexable } = await siteConfig();
-  if (!indexable || (name !== undefined && !isSitemapName(name))) {
+  const child = SITEMAPS.find((sitemap) => sitemap === name);
+  if (!indexable || (name !== undefined && !child)) {
     return new Response(null, { status: 404, headers: cacheHeaders("max-age=300") });
   }
 
-  const body = name === undefined ? sitemapIndex(publicUrl) : await sitemap(name, publicUrl);
+  const body = child ? await sitemap(child, publicUrl) : sitemapIndex(publicUrl);
 
   return new Response(body, {
     headers: { "Content-Type": "application/xml; charset=utf-8", ...cacheHeaders(EDGE_CACHE) },
@@ -56,11 +51,11 @@ async function sitemap(name: SitemapName, origin: string): Promise<string> {
   );
 }
 
-/** The first page of every leaderboard; the paged and `around` variants are `noindex` and stay out. */
+// Paged and `around` pages are noindex, so only first pages are listed.
 async function leaderboardPaths(): Promise<string[]> {
   const groups = await rpcServerClient.leaderboard.list();
   return groups.flatMap((group) => group.leaderboards.map(({ field }) => `/leaderboards/${field}`));
 }
 
-const xmlDocument = (root: string, entries: readonly string[]) =>
+const xmlDocument = (root: string, entries: string[]) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<${root} xmlns="${NAMESPACE}">\n${entries.join("\n")}\n</${root}>\n`;

@@ -15,19 +15,17 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { PlayerPage } from "@statsify/contract";
 
-/** The help text is reading text, so it is Mona Sans. */
 const HELP = "text-mc-1 text-mc-gray";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const { width, height } = IMAGE_VARIANTS.sig;
 
-/** URLs are absolute from `site.publicUrl`, never from the request, so a pasted snippet works anywhere. */
 export function SignaturePanel({ page }: { page: PlayerPage }) {
   const { t } = useTranslation();
   const { origin } = localeRoute.useLoaderData();
 
-  // The undashed UUID, so every snippet names the same URL (and one edge cache entry).
+  // The undashed UUID, so every snippet names one URL and one cache entry.
   const uuid = normalizeUuid(page.uuid);
   const image = `${origin}/sig/${uuid}.png`;
   const profile = `${origin}/player/${page.username}`;

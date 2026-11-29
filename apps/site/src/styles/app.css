@@ -259,16 +259,13 @@
   }
 }
 
-/* The card's shape, for the `box` utility: each corner's bevel and the shadow's offset come from
-   `--box-tl`, `--box-tr`, `--box-bl`, `--box-br` and `--box-s` (the card's 4 px unless a Box sets them), giving the
-   panel's outline (`--box-path`) and the shadow's (`--box-shadow-path`): shaded in the bottom-right notch and along the
-   right and the foot, for a layer moved out by the offset. */
+/* A Box overrides a corner's bevel or the shadow offset inline. */
 @utility box-shape {
-  --box-tl: 4px;
-  --box-tr: 4px;
-  --box-bl: 4px;
-  --box-br: 4px;
-  --box-s: 4px;
+  --box-tl: var(--panel-bevel);
+  --box-tr: var(--panel-bevel);
+  --box-bl: var(--panel-bevel);
+  --box-br: var(--panel-bevel);
+  --box-s: var(--panel-shadow-offset);
   --box-path: polygon(
     var(--box-tl) 0, calc(100% - var(--box-tr)) 0, calc(100% - var(--box-tr)) var(--box-tr), 100% var(--box-tr),
     100% calc(100% - var(--box-br)), calc(100% - var(--box-br)) calc(100% - var(--box-br)),
@@ -290,10 +287,7 @@
   );
 }
 
-/* The card Box (`box.tsx`), drawn here so a Box's markup carries no polygons: its shape from `box-shape`, and the fill
-   and shadow colors from `--box-fill` and `--box-shadow`, the card's (tokens.css) unless the Box sets them. The shadow
-   is the Box's `::before`; a square bottom-right corner (`data-square-corner`) has no notch. The panel and the overlay
-   are the fill's `::before` and `::after`, beside the content, so the overlay blends with whatever is behind the Box. */
+/* The overlay sits beside the content so it blends with whatever is behind the Box. */
 @utility box {
   @apply box-shape;
   --box-fill: var(--panel-background);
