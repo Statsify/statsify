@@ -123,6 +123,13 @@ async function loadBoard(
 
 export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   validateSearch,
+  // The API counts pages from 0. The mode only opens a group, so it isn't a
+  // dependency.
+  loaderDeps: ({ search }) => ({
+    page: (search.page ?? 1) - 1,
+    around: search.around,
+    position: search.position,
+  }),
   context: ({ location, params, preload }) => ({
     visitKey: preload
       ? undefined
@@ -137,13 +144,6 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
             ? undefined
             : leaderboardVisitKey(location.state, params.field),
         },
-  // The API counts pages from 0. The mode only opens a group, so it isn't a
-  // dependency.
-  loaderDeps: ({ search }) => ({
-    page: (search.page ?? 1) - 1,
-    around: search.around,
-    position: search.position,
-  }),
   loader: async ({
     params,
     deps,
