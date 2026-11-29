@@ -11,3 +11,21 @@ import type { LocalizeFunction } from "@statsify/discord";
 
 export const formatRecordTime = (t: LocalizeFunction, time: number): string =>
   time ? formatTime(time) : t("stats.notAvailable");
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("formatRecordTime", () => {
+    const t: LocalizeFunction = Object.assign((key: unknown) => String(key), {
+      locale: "en-US",
+    });
+
+    it("should show n/a for a missing time", () => {
+      expect(formatRecordTime(t, 0)).toBe("stats.notAvailable");
+    });
+
+    it("should format a recorded time", () => {
+      expect(formatRecordTime(t, 90_000)).toBe("1m, 30s");
+    });
+  });
+}
