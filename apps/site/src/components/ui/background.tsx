@@ -46,8 +46,12 @@ export function Background({
   viewport?: boolean;
 }) {
   // CSS fades the old background out, so every page doesn't load Motion for it.
-  const [shown, setShown] = useState<{ background: BackgroundName; old?: BackgroundName }>({ background });
-  if (shown.background !== background) setShown({ background, old: shown.background });
+  const [shown, setShown] = useState<{
+    background: BackgroundName;
+    old?: BackgroundName;
+  }>({ background });
+  if (shown.background !== background)
+    setShown({ background, old: shown.background });
 
   return (
     <div className={cn(viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full", "pointer-events-none -z-50", className)}>

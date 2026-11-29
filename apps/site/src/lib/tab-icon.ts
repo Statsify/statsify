@@ -7,7 +7,11 @@
  */
 
 // A scaled-down 64 px logo would blur, so favicon.ico has 16 and 32 px icons.
-export const LOGO_ICON = { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48 64x64 128x128 256x256" };
+export const LOGO_ICON = {
+  rel: "icon",
+  href: "/favicon.ico",
+  sizes: "16x16 32x32 48x48 64x64 128x128 256x256",
+};
 
 // Browsers smooth a scaled favicon, so the face is drawn at 32 px.
 export const playerTabIcon = (loaderData: unknown) => {

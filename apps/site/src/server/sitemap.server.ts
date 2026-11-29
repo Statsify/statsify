@@ -15,7 +15,16 @@ const NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const SITEMAPS = ["static", "leaderboards"] as const;
 type SitemapName = (typeof SITEMAPS)[number];
 
-const STATIC_PATHS = ["/", "/bingo", "/leaderboards", "/glossary", "/prestiges/bedwars", "/about", "/privacy", "/terms"] as const;
+const STATIC_PATHS = [
+  "/",
+  "/bingo",
+  "/leaderboards",
+  "/glossary",
+  "/prestiges/bedwars",
+  "/about",
+  "/privacy",
+  "/terms",
+] as const;
 
 const EDGE_CACHE = "max-age=86400";
 

@@ -23,7 +23,16 @@ import type { LeaderboardColumn, LeaderboardPage } from "@statsify/contract";
 
 export function PlayerLink({ page, name, className, children }: { page: LeaderboardPage; name: string; className?: string; children: ReactNode }) {
   const target = page.gamePage;
-  if (!target) return <Link to="/{-$locale}/player/$name" params={{ name }} className={className}>{children}</Link>;
+  if (!target)
+    return (
+      <Link
+        to="/{-$locale}/player/$name"
+        params={{ name }}
+        className={className}
+      >
+        {children}
+      </Link>
+    );
 
   return (
     <Link
@@ -41,8 +50,11 @@ export function useColumnLabel(): (column: LeaderboardColumn) => string {
   const { t } = useTranslation();
 
   return (column) => {
-    const label = column.label ? t(column.label, { ns: LABEL_NAMESPACES, defaultValue: column.name }) : column.name;
-    // A word that needs a value, like The Pit's "Tier {{tier}}", gives way to the column's name.
+    const label = column.label
+      ? t(column.label, { ns: LABEL_NAMESPACES, defaultValue: column.name })
+      : column.name;
+    // A word that needs a value, like The Pit's "Tier {{tier}}", gives way to
+    // the column's name.
     return label.includes("{{") ? column.name : label;
   };
 }
@@ -61,13 +73,21 @@ export function Value({ value }: { value: string | number }) {
   return typeof value === "number" ? <StatNumber value={value} /> : value;
 }
 
-export function Position({ position, className }: { position: number; className: string }) {
+export function Position({
+  position,
+  className,
+}: {
+  position: number;
+  className: string;
+}) {
   const n = useNumberFormat();
   const exact = useExactNumber()(position);
 
   return (
     <Hint full={exact && `#${exact}`}>
-      <MinecraftText className={className}>{formatPosition(n, position)}</MinecraftText>
+      <MinecraftText className={className}>
+        {formatPosition(n, position)}
+      </MinecraftText>
     </Hint>
   );
 }

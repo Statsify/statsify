@@ -209,7 +209,15 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 function GameNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();
-  return <NotFound back={<Link to="/{-$locale}/player/$name" params={{ name }}>{t("notFound.backProfile", { name })}</Link>} />;
+  return (
+    <NotFound
+      back={
+        <Link to="/{-$locale}/player/$name" params={{ name }}>
+          {t("notFound.backProfile", { name })}
+        </Link>
+      }
+    />
+  );
 }
 
 function GamePage() {
