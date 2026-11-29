@@ -9,7 +9,6 @@ pub struct Mesh {
   indices: u32,
   vertex_buffer: wgpu::Buffer,
   index_buffer: wgpu::Buffer,
-  // The middle of its bounds, which orders translucent draws
   pub(crate) center: Point3<f32>,
 }
 
