@@ -36,6 +36,7 @@ export const gameContentQuery = (game: string) => orpc.content.game.queryOptions
 // Loaders import ./stats only for these, keeping it out of the shared bundle.
 export const STATS_GAMES = [
   "bedwars",
+  "copsandcrims",
   "duels",
   "megawalls",
   "paintball",

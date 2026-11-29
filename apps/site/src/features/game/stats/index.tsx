@@ -30,6 +30,10 @@ type AnyStatsGame = StatsGame<any, string>;
 const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
   {
     bedwars: () => import("./bedwars").then(({ BEDWARS_PAGE }) => BEDWARS_PAGE),
+    copsandcrims: () =>
+      import("./copsandcrims").then(
+        ({ COPS_AND_CRIMS_PAGE }) => COPS_AND_CRIMS_PAGE,
+      ),
     duels: () => import("./duels").then(({ DUELS_PAGE }) => DUELS_PAGE),
     megawalls: () =>
       import("./megawalls").then(({ MEGAWALLS_PAGE }) => MEGAWALLS_PAGE),
