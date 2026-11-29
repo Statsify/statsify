@@ -10,10 +10,7 @@ import { siteConfig } from "./config.server";
 
 const UUID = /^[\da-f]{32}$|^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
-/**
- * Proxies a skin image from the Statsify API with the site's key. Only the UUID is forwarded, with the route's own
- * fixed parameters.
- */
+// Only the UUID is forwarded, so a visitor can't set the API's other parameters.
 export async function proxySkin(
   path: "/skin" | "/skin/head",
   search: URLSearchParams,

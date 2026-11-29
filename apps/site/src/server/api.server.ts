@@ -30,7 +30,7 @@ async function api<T>(path: string, init: { method?: string; body?: string } = {
   return response.json() as Promise<T>;
 }
 
-/** `CACHE_ONLY` still asks Hypixel for a player the API hasn't stored; `undefined` when Hypixel has none either. */
+// `CACHE_ONLY` still asks Hypixel for a player the API hasn't stored.
 export async function getPlayer(tag: string): Promise<Json<Player> | undefined> {
   try {
     const { player } = await api<{ player?: Json<Player> }>(`/player?player=${encodeURIComponent(tag)}&cache=CACHE_ONLY`);
@@ -54,7 +54,6 @@ export function getLeaderboard(field: string): Promise<PostLeaderboardResponse> 
   });
 }
 
-/** Username autocomplete from the API's RediSearch index; never touches Hypixel. */
 export async function searchPlayers(query: string): Promise<string[]> {
   const { players } = await api<{ players?: string[] }>(`/player/search?query=${encodeURIComponent(query)}`);
   return players ?? [];

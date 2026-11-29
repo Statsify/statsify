@@ -12,16 +12,12 @@ import { pathToFileURL } from "node:url";
 import { readFile } from "node:fs/promises";
 import { repoRoot } from "./repo-root.server";
 
-export interface SiteConfig {
-  /** `apiClient.route` */
+interface SiteConfig {
   apiRoute: string;
-  /** `site.apiKey`: the site's own Statsify API key, never the bot's. */
+  // The site's own Statsify API key, never the bot's.
   apiKey: string;
-  /** `sentry.siteDsn` */
   sentryDsn?: string;
-  /** `sentry.tracesSampleRate`, 0.1 when unset */
   tracesSampleRate: number;
-  /** `environment`; only an explicit `"dev"` relaxes anything, so a missing value counts as production. */
   environment: string;
 }
 
@@ -41,10 +37,6 @@ const TEST_CONFIG: SiteConfig = {
 
 let loaded: Promise<SiteConfig> | undefined;
 
-/**
- * The few `config.js` keys the site needs. The file is read from the repo root, the same
- * `config.json` then `config.js` precedence as `@statsify/util`, and never logged.
- */
 export function siteConfig(): Promise<SiteConfig> {
   loaded ??= load();
   return loaded;
