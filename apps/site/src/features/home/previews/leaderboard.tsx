@@ -31,7 +31,8 @@ export function LeaderboardPreview({
   const n = useNumberFormat();
   const label = useColumnLabel();
 
-  // From `md` only the name column shrinks, so a long name never widens the page.
+  // From `md` only the name column shrinks, so a long name never widens the
+  // page.
   // Below `md` the rows are the leaderboard page's phone rows.
   return (
     <div
@@ -43,8 +44,14 @@ export function LeaderboardPreview({
     >
       <div className="col-span-full">
         <Box>
-          <Link to="/{-$locale}/leaderboards/$field" params={{ field: leaderboard.field }} className="hover:underline">
-            <MinecraftText className="font-bold text-mc-3 md:text-mc-4">{removeFormatting(leaderboard.formatted)}</MinecraftText>
+          <Link
+            to="/{-$locale}/leaderboards/$field"
+            params={{ field: leaderboard.field }}
+            className="hover:underline"
+          >
+            <MinecraftText className="font-bold text-mc-3 md:text-mc-4">
+              {removeFormatting(leaderboard.formatted)}
+            </MinecraftText>
           </Link>
         </Box>
       </div>
@@ -67,7 +74,8 @@ export function LeaderboardPreview({
             <SkinHead uuid={row.uuid} />
           </Box>
           <Box className="max-md:hidden min-w-0 content:min-w-0 content:text-start justify-center content:flex content:items-center">
-            {/* `MinecraftText` styles every color segment, so the truncation sits on a wrapper. */}
+            {/* `MinecraftText` styles every color segment, so the truncation
+                sits on a wrapper. */}
             <span className="block min-w-0 truncate">
               <Link
                 to="/{-$locale}/player/$name"

@@ -28,7 +28,11 @@ function GameName({ game }: { game: NavGame }) {
 
   return (
     <>
-      {icon && <span aria-hidden className="size-6 shrink-0"><GameIcon game={icon} /></span>}
+      {icon && (
+        <span aria-hidden className="size-6 shrink-0">
+          <GameIcon game={icon} />
+        </span>
+      )}
       <MinecraftText className="min-w-0">{game.name}</MinecraftText>
       {!game.played && <span className="sr-only"> {t("game.unplayed")}</span>}
     </>

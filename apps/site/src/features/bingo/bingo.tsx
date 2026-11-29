@@ -34,8 +34,12 @@ const CATEGORY_ICONS: Record<Category, string> = {
 };
 
 const DIFFICULTY_COLORS: Record<Difficulty, { text: string; tab: string }> = {
-  easy: { text: "text-mc-green", tab: "text-mc-green/50 aria-pressed:text-mc-green" },
-  // Brighter than Easy's while unpressed: red at half strength doesn't reach 3:1 on the box.
+  easy: {
+    text: "text-mc-green",
+    tab: "text-mc-green/50 aria-pressed:text-mc-green",
+  },
+  // Brighter than Easy's while unpressed: red at half strength doesn't reach
+  // 3:1 on the box.
   hard: { text: "text-mc-red", tab: "text-mc-red/80 aria-pressed:text-mc-red" },
 };
 
@@ -73,12 +77,19 @@ export function Bingo({ player }: { player: BingoPlayer }) {
       <div className="w-full lg:w-[80%] flex items-stretch flex-col gap-4">
         <div className={cn("flex flex-col", BOX_GAP)}>
           <Box className="content:text-center content:text-mc-3 content:flex content:items-center content:justify-center content:gap-4">
-            <SkinHead uuid={player.uuid} className="drop-shadow-mc-4 text-mc-black " />
+            <SkinHead
+              uuid={player.uuid}
+              className="drop-shadow-mc-4 text-mc-black "
+            />
             <MinecraftText>{player.displayName}</MinecraftText>
           </Box>
           <div className={cn("grid grid-cols-1 lg:grid-cols-3", BOX_GAP)}>
             {CATEGORIES.map((category) => (
-              <CategoryOverview key={category} player={player} category={category} />
+              <CategoryOverview
+                key={category}
+                player={player}
+                category={category}
+              />
             ))}
           </div>
         </div>
@@ -134,13 +145,25 @@ function getProgressColor(finished: number, complete: boolean) {
   return "text-mc-red";
 }
 
-function CategoryOverview({ player, category }: { player: BingoPlayer; category: Category }) {
+function CategoryOverview({
+  player,
+  category,
+}: {
+  player: BingoPlayer;
+  category: Category;
+}) {
   const { t } = useTranslation();
 
   return (
-    <div className={cn("flex flex-col text-center text-mc-1.5 lg:text-mc-2", BOX_GAP)}>
+    <div
+      className={cn(
+        "flex flex-col text-center text-mc-1.5 lg:text-mc-2",
+        BOX_GAP,
+      )}
+    >
       <Box className={cn(HEADING_BOX, "content:gap-2")}>
-        {/* At 2× its 16 px art at every width, so no pixel is split, and 1 px up: level with the capitals, as the
+        {/* At 2× its 16 px art at every width, so no pixel is split, and 1 px
+            up: level with the capitals, as the
             centered line also counts the tails under "g" and "y". */}
         <img
           src={CATEGORY_ICONS[category]}
@@ -150,18 +173,28 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
           style={{ imageRendering: "pixelated" }}
           className="relative -top-px size-8"
         />
-        <p className="font-bold text-mc-yellow">{t("bingo.cards", { category: t(`bingo.categories.${category}`) })}</p>
+        <p className="font-bold text-mc-yellow">
+          {t("bingo.cards", { category: t(`bingo.categories.${category}`) })}
+        </p>
       </Box>
       {DIFFICULTIES.map((difficulty) => {
         const { tasks } = boards[difficulty][category];
         const bingo = player.bingo[difficulty][category];
-        const completion = tasks.filter((task) => bingo[task.field] >= task.progress).length;
+        const completion = tasks.filter(
+          (task) => bingo[task.field] >= task.progress,
+        ).length;
 
         return (
           <CountBox key={difficulty} board={{ category, difficulty }}>
-            <span className={DIFFICULTY_COLORS[difficulty].text}>{t(`bingo.${difficulty}`)}</span>:{" "}
-            <span className={getCompletionColor(completion, tasks.length)}>{completion}</span>
-            <span className="text-mc-gray">/{tasks.length}</span> {t("bingo.completed")}
+            <span className={DIFFICULTY_COLORS[difficulty].text}>
+              {t(`bingo.${difficulty}`)}
+            </span>
+            :{" "}
+            <span className={getCompletionColor(completion, tasks.length)}>
+              {completion}
+            </span>
+            <span className="text-mc-gray">/{tasks.length}</span>{" "}
+            {t("bingo.completed")}
           </CountBox>
         );
       })}
@@ -170,7 +203,13 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
 }
 
 // The box clips, so its link's ring sits inside.
-function CountBox({ board, children }: { board: { category: Category; difficulty: Difficulty }; children: ReactNode }) {
+function CountBox({
+  board,
+  children,
+}: {
+  board: { category: Category; difficulty: Difficulty };
+  children: ReactNode;
+}) {
   return (
     <Box className={cn(CELL, "content:p-0")}>
       <route.Link
@@ -214,7 +253,12 @@ function BingoBoard({
       {/* Below `xl` the 6×6 board doesn't fit, so the 16 tasks are a list (two
           columns on tablets) followed by the
           rewards, instead of a grid scrolling sideways. Text is 24 px. */}
-      <ol className={cn("grid grid-cols-1 md:grid-cols-2 xl:hidden **:text-mc-1.5", BOX_GAP)}>
+      <ol
+        className={cn(
+          "grid grid-cols-1 md:grid-cols-2 xl:hidden **:text-mc-1.5",
+          BOX_GAP,
+        )}
+      >
         {board.tasks.map((task, index) => (
           <li key={`${keyPrefix}-${String(task.field)}`} className="grid">
             <TaskCard
@@ -248,8 +292,17 @@ function BingoBoard({
           />
         </li>
       </ol>
-      <div className={cn("hidden xl:grid grid-cols-[repeat(6,minmax(0,1fr))] grid-rows-6 **:text-mc-1.5", BOX_GAP)}>
-        <RewardCard key={`${keyPrefix}-diagonal-0`} reward={board.diagonalRewards[0]} completed={diagonalCompletion[0]} />
+      <div
+        className={cn(
+          "hidden xl:grid grid-cols-[repeat(6,minmax(0,1fr))] grid-rows-6 **:text-mc-1.5",
+          BOX_GAP,
+        )}
+      >
+        <RewardCard
+          key={`${keyPrefix}-diagonal-0`}
+          reward={board.diagonalRewards[0]}
+          completed={diagonalCompletion[0]}
+        />
         {board.columnRewards.map((reward, column) => (
           <RewardCard
             key={`${keyPrefix}-${reward.name}`}

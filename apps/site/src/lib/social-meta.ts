@@ -23,15 +23,23 @@ const DESCRIPTION_MAX = 200;
 export const SEARCH_DESCRIPTION_MAX = 155;
 
 export const valueText = (value: number | string) =>
-  typeof value === "number" ? formatNumber(value, DEFAULT_LOCALE) : removeFormatting(value);
+  typeof value === "number"
+    ? formatNumber(value, DEFAULT_LOCALE)
+    : removeFormatting(value);
 
-export const statText = (label: string, value: number | string, suffix = "") => `${label} ${valueText(value)}${suffix}`;
+export const statText = (label: string, value: number | string, suffix = "") =>
+  `${label} ${valueText(value)}${suffix}`;
 
 /**
- * A description of stats for previews that show text without the image: `lead` ("anrie's BedWars stats:") and the parts
- * joined with " · ", as many whole parts as fit in `max`, so it never ends mid-number. Empty when not one part fits.
+ * A description of stats for previews that show text without the image: `lead`
+ * ("anrie's BedWars stats:") and the parts
+ * joined with " · ", as many whole parts as fit in `max`, so it never ends
+ * mid-number. Empty when not one part fits.
  */
-export function statsDescription(parts: string[], { lead, max = DESCRIPTION_MAX }: { lead?: string; max?: number } = {}): string {
+export function statsDescription(
+  parts: string[],
+  { lead, max = DESCRIPTION_MAX }: { lead?: string; max?: number } = {},
+): string {
   let text = "";
 
   for (const part of parts) {
@@ -87,7 +95,14 @@ export function socialMeta({
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
     { name: "twitter:image", content: imageUrl },
-    ...(trail ? [breadcrumbs(origin, [...(trail.above ?? []), { name: trail.name, path }])] : []),
+    ...(trail
+      ? [
+          breadcrumbs(origin, [
+            ...(trail.above ?? []),
+            { name: trail.name, path },
+          ]),
+        ]
+      : []),
   ];
 }
 
@@ -119,45 +134,69 @@ export interface Crumb {
 }
 
 /**
- * The trail search results show over a page's title ("Statsify › anrie › BedWars"), as a `BreadcrumbList`: the
+ * The trail search results show over a page's title ("Statsify › anrie ›
+ * BedWars"), as a `BreadcrumbList`: the
  * home page, then `trail`, which ends with the page itself.
  */
 function breadcrumbs(origin: string, trail: Crumb[]): Meta[number] {
-  // The router writes this entry as an escaped `<script type="application/ld+json">`, but the type of `head()`'s meta
+  // The router writes this entry as an escaped
+  // `<script type="application/ld+json">`, but the type of `head()`'s meta
   // has only `<meta>`'s attributes.
   return {
     "script:ld+json": {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [{ name: SITE_NAME, path: "/" }, ...trail].map(({ name, path }, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name,
-        item: new URL(path, origin).href,
-      })),
+      itemListElement: [{ name: SITE_NAME, path: "/" }, ...trail].map(
+        ({ name, path }, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name,
+          item: new URL(path, origin).href,
+        }),
+      ),
     },
   } as Meta[number];
 }
 
-export function localeData(matches: { routeId: string; loaderData?: unknown }[]): LocaleData | undefined {
-  const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
+export function localeData(
+  matches: { routeId: string; loaderData?: unknown }[],
+): LocaleData | undefined {
+  const match = matches.find(
+    (candidate) => candidate.routeId === "/{-$locale}",
+  );
   return match?.loaderData as LocaleData | undefined;
 }
 
 export type PageText = { key: string } | { title: string; description: string };
 
 /**
- * A page's tags: its title and description (in English, from the server's `site.json`), then its preview's, and its
+ * A page's tags: its title and description (in English, from the server's
+ * `site.json`), then its preview's, and its
  * trail under its heading (`<key>.title`) or the `site.json` key `trail`.
  */
 export function pageMeta(
   matches: { routeId: string; loaderData?: unknown }[],
-  { path, image, trail, noindex = false, ...text }: { path: string; image: string; trail?: string; noindex?: boolean } & PageText
+  {
+    path,
+    image,
+    trail,
+    noindex = false,
+    ...text
+  }: {
+    path: string;
+    image: string;
+    trail?: string;
+    noindex?: boolean;
+  } & PageText,
 ) {
   const locale = localeData(matches);
   const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-  const title = "key" in text ? words.t(`meta.${text.key}.title`) : `${text.title} | ${SITE_NAME}`;
-  const description = "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
+  const title =
+    "key" in text
+      ? words.t(`meta.${text.key}.title`)
+      : `${text.title} | ${SITE_NAME}`;
+  const description =
+    "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
   const heading = "key" in text ? words.t(`${text.key}.title`) : text.title;
   const name = trail ? words.t(trail) : heading;
   const origin = locale?.origin;
@@ -166,6 +205,8 @@ export function pageMeta(
     { title },
     { name: "description", content: description },
     ...(noindex ? [{ name: "robots", content: "noindex" }] : []),
-    ...(origin ? socialMeta({ origin, path, title, description, image, trail: { name } }) : []),
+    ...(origin
+      ? socialMeta({ origin, path, title, description, image, trail: { name } })
+      : []),
   ];
 }

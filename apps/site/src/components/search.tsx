@@ -34,7 +34,8 @@ interface GameTarget {
 }
 
 // The keyboard scrolling reads `itemHeight`, so it must match `item`.
-// `rows` must match how many rows the sheet can show at once, counting one cut off at each edge.
+// `rows` must match how many rows the sheet can show at once, counting one cut
+// off at each edge.
 const SIZES = {
   regular: {
     itemHeight: 56,
@@ -61,7 +62,8 @@ const SIZES = {
 } as const;
 
 /**
- * The history state of a page the search opens: its player updates as for a bot command (`RefreshBar`). Not in the
+ * The history state of a page the search opens: its player updates as for a bot
+ * command (`RefreshBar`). Not in the
  * URL, so a shared link doesn't.
  */
 export const searchState = () => ({ searchedAt: Date.now() });
@@ -78,11 +80,23 @@ function getSearchLink(name: string, target: SearchTarget) {
 
   switch (target) {
     case "bingo":
-      return linkOptions({ to: "/{-$locale}/player/$name/bingo", params: { name }, state: searchState });
+      return linkOptions({
+        to: "/{-$locale}/player/$name/bingo",
+        params: { name },
+        state: searchState,
+      });
     case "results":
-      return linkOptions({ to: "/{-$locale}/player", search: { q: name }, state: searchState });
+      return linkOptions({
+        to: "/{-$locale}/player",
+        search: { q: name },
+        state: searchState,
+      });
     case "player":
-      return linkOptions({ to: "/{-$locale}/player/$name", params: { name }, state: searchState });
+      return linkOptions({
+        to: "/{-$locale}/player/$name",
+        params: { name },
+        state: searchState,
+      });
   }
 }
 
@@ -101,7 +115,8 @@ type SearchProps = {
   disabled?: boolean;
   compact?: boolean;
   shortcut?: boolean;
-  // Until something is typed, the sheet lists the players this device viewed last.
+  // Until something is typed, the sheet lists the players this device viewed
+  // last.
   recent?: boolean;
   placeholder?: string;
 } & (
@@ -131,7 +146,8 @@ export function Search({
   const [focused, setFocused] = useState(false);
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
   const queryLength = debouncedQuery.trim().length;
-  // The API answers suggestions from RediSearch alone, behind the edge-cached proxy.
+  // The API answers suggestions from RediSearch alone, behind the edge-cached
+  // proxy.
   const suggestions = useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedQuery },
@@ -139,10 +155,12 @@ export function Search({
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
       placeholderData: queryLength > 0 ? keepPreviousData : undefined,
-    })
+    }),
   );
   const recentPlayers = useRecentPlayers();
-  const recentNames = recent ? recentPlayers?.map((player) => player.name) : undefined;
+  const recentNames = recent
+    ? recentPlayers?.map((player) => player.name)
+    : undefined;
   // The arrows put a row's name in the box without leaving the recent players.
   const names = query.trim() === "" ? recentNames : suggestions.data;
   const [selected, setSelected] = useState<number | undefined>(undefined);
@@ -154,7 +172,8 @@ export function Search({
   const optionId = (index: number) => `${listId}-${index}`;
   const count = names?.length ?? 0;
   const open = focused && count > 0;
-  // Heads load for the rows in view, not all 25: each one is a request, and the edge allows a visitor 60 in 10 seconds.
+  // Heads load for the rows in view, not all 25: each one is a request, and the
+  // edge allows a visitor 60 in 10 seconds.
   const [firstRow, setFirstRow] = useState(0);
 
   // A hidden sheet loses its scroll position without a scroll event.
@@ -296,8 +315,15 @@ export function Search({
         role="listbox"
         aria-label={label}
         hidden={!open}
-        onScroll={(event) => setFirstRow(Math.floor(event.currentTarget.scrollTop / size.itemHeight))}
-        className={cn("absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]", size.sheet)}
+        onScroll={(event) =>
+          setFirstRow(
+            Math.floor(event.currentTarget.scrollTop / size.itemHeight),
+          )
+        }
+        className={cn(
+          "absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]",
+          size.sheet,
+        )}
       >
         {names?.map((name, index) => (
           <SearchPlayer
@@ -340,12 +366,16 @@ function SearchPlayer({
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
     "relative flex items-center w-full hover:bg-white/10 active:bg-white/5 aria-selected:bg-white/10 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-1 aria-selected:before:left-0",
-    size.item
+    size.item,
   );
   const content = (
     <>
-      <span className={cn("shrink-0", size.headSlot)}>{head && <SkinHead name={player} size={size.head} />}</span>
-      <p className={cn("text-white selection:bg-white/50", size.text)}>{player}</p>
+      <span className={cn("shrink-0", size.headSlot)}>
+        {head && <SkinHead name={player} size={size.head} />}
+      </span>
+      <p className={cn("text-white selection:bg-white/50", size.text)}>
+        {player}
+      </p>
     </>
   );
 

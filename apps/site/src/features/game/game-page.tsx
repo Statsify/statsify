@@ -9,13 +9,31 @@
 import { PageBackground, backgroundFor } from "~/components/ui/background";
 import { BOX_GAP, Box } from "~/components/ui/box";
 import { Command } from "~/components/ui/command";
-import { Children, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
+import {
+  Children,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { GameNav } from "./game-nav";
 import { HeadlineAlone, OverviewPlace } from "./stat-panel";
 import { Hint, PointerText, Spoken } from "~/components/ui/hint";
-import { InlineStat, LeaderboardLink, StatCell, StatNumber, useStatName } from "~/components/ui/stat";
+import {
+  InlineStat,
+  LeaderboardLink,
+  StatCell,
+  StatNumber,
+  useStatName,
+} from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorClass, leadingColorClass } from "~/components/ui/minecraft-text";
+import {
+  MinecraftText,
+  colorClass,
+  leadingColorClass,
+} from "~/components/ui/minecraft-text";
 import { MiniHeader } from "~/features/player/mini-header";
 import { ModeSwitcher } from "./mode-switcher";
 import { PanelToggle, SharePanel } from "~/features/player/share-panel";
@@ -56,17 +74,47 @@ export interface Level {
   leaderboard: string | null;
 }
 
-/** The card's side-by-side boxes, in as many equal columns from `lg` up; four go two by two, as the card draws them. */
-const BOX_COLUMNS = ["", "", "lg:grid-cols-snap-2", "lg:grid-cols-snap-3", "lg:grid-cols-snap-2"];
+/**
+ * The card's side-by-side boxes, in as many equal columns from `lg` up; four go
+ * two by two, as the card draws them.
+ */
+const BOX_COLUMNS = [
+  "",
+  "",
+  "lg:grid-cols-snap-2",
+  "lg:grid-cols-snap-3",
+  "lg:grid-cols-snap-2",
+];
 
 export function BoxPanels({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).length;
-  return <div className={cn("grid grid-cols-1", BOX_GAP, BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)])}>{children}</div>;
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-1",
+        BOX_GAP,
+        BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)],
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
-export function HeadlinePanels({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
+export function HeadlinePanels({
+  aside,
+  children,
+}: {
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <div className={cn("grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_round(down,40%,8px)] lg:items-start", BOX_GAP)}>
+    <div
+      className={cn(
+        "grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_round(down,40%,8px)] lg:items-start",
+        BOX_GAP,
+      )}
+    >
       <HeadlineAlone value={!aside}>{children}</HeadlineAlone>
       {aside && <div className={cn("flex flex-col", BOX_GAP)}>{aside}</div>}
     </div>
@@ -102,12 +150,34 @@ export function GameShell({
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
   // The card the page unfurls with, as its route's head picks it.
-  const card = new URLSearchParams({ game: page.game.key, ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }), v: String(page.updatedAt) });
+  const card = new URLSearchParams({
+    game: page.game.key,
+    ...(mode && { mode }),
+    ...(submode && { submode }),
+    ...(period && { period }),
+    v: String(page.updatedAt),
+  });
   const cardSize = imageSize(pageCard(page), "og");
 
-  // Everything cached for this player predates the refresh: it reloads the next time it's shown.
-  const refresh = async (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => {
-    const result = await refreshGame({ data: { uuid: page.uuid, game: page.game.key, mode, submode, period, auto, token }, signal: deadline });
+  // Everything cached for this player predates the refresh: it reloads the next
+  // time it's shown.
+  const refresh = async (
+    deadline: AbortSignal,
+    auto: AutoUpdate | undefined,
+    token: string | undefined,
+  ) => {
+    const result = await refreshGame({
+      data: {
+        uuid: page.uuid,
+        game: page.game.key,
+        mode,
+        submode,
+        period,
+        auto,
+        token,
+      },
+      signal: deadline,
+    });
 
     if (result.ok) {
       await queryClient.invalidateQueries({
@@ -135,12 +205,28 @@ export function GameShell({
 
   return (
     <div className="relative grow">
-      <PageBackground background={backgroundFor(page.game.key)} viewport mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)" />
-      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`} />
+      <PageBackground
+        background={backgroundFor(page.game.key)}
+        viewport
+        mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
+      />
+      <MiniHeader
+        watch={nametag}
+        uuid={page.uuid}
+        name={page.displayName}
+        game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`}
+      />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        {/* From `md` the nametag is as wide as its content (up to half the row) and the level sits beside it, the
-            overview under both; from `lg` the overview goes under the level. */}
-        <div className={cn("grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]", BOX_GAP)}>
+        {/* From `md` the nametag is as wide as its content (up to half the row)
+            and the level sits beside it, the
+            overview under both; from `lg` the overview goes under the level.
+            */}
+        <div
+          className={cn(
+            "grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]",
+            BOX_GAP,
+          )}
+        >
           <GameHeader
             ref={nametag}
             page={page}
@@ -211,7 +297,10 @@ export function GameShell({
           />
         )}
         <p className="text-mc-1 text-mc-gray">
-          <PointerText mouse={t("game.hint", { name: page.username })} touch={t("game.hintTouch", { name: page.username })} />{" "}
+          <PointerText
+            mouse={t("game.hint", { name: page.username })}
+            touch={t("game.hintTouch", { name: page.username })}
+          />{" "}
           <Link
             to="/{-$locale}/leaderboards/$field"
             params={{ field: page.game.key }}
@@ -351,7 +440,13 @@ export function GameHeader({
  * next, and the progress, under the card's own words for the level and for what
  * the bar counts.
  */
-export function LevelPanel({ level, username }: { level: Level; username: string }) {
+export function LevelPanel({
+  level,
+  username,
+}: {
+  level: Level;
+  username: string;
+}) {
   const { t } = useTranslation();
   const statName = useStatName();
   const { current, max, percent } = level.progression;
@@ -364,7 +459,8 @@ export function LevelPanel({ level, username }: { level: Level; username: string
   // one on a phone).
   return (
     <Box className="content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3 content:text-center">
-      {/* Within the panel: a long level (The Pit past its last prestige) breaks rather than widening the page. */}
+      {/* Within the panel: a long level (The Pit past its last prestige) breaks
+          rather than widening the page. */}
       <dl className="max-w-full">
         <StatCell
           label={

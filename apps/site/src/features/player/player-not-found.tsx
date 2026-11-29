@@ -16,8 +16,17 @@ import { PLACEHOLDER_UUID, isPlayerTag } from "~/lib/uuid";
 import { HOLD_SCRIPT } from "./recent";
 import { RecentPlayers } from "./recent-players";
 import { cn } from "~/lib/util";
-import { getRouteApi, useHydrated, useNavigate, useParams } from "@tanstack/react-router";
-import { type ActionResult, BROWSER_TIMEOUT_MS, lookupPlayer } from "./player-actions";
+import {
+  getRouteApi,
+  useHydrated,
+  useNavigate,
+  useParams,
+} from "@tanstack/react-router";
+import {
+  type ActionResult,
+  BROWSER_TIMEOUT_MS,
+  lookupPlayer,
+} from "./player-actions";
 import { type ReactNode, useState } from "react";
 import { rememberPlayer } from "./resolve";
 import { useNow } from "./refresh-bar";
@@ -40,7 +49,11 @@ export function UnknownPlayer({ name }: { name: string }) {
   );
 }
 
-type Lookup = (name: string, token: string | undefined, deadline: AbortSignal) => Promise<ActionResult<PlayerIdentity>>;
+type Lookup = (
+  name: string,
+  token: string | undefined,
+  deadline: AbortSignal,
+) => Promise<ActionResult<PlayerIdentity>>;
 
 export function PlayerNotFound() {
   const { name = "" } = useParams({ strict: false });
@@ -48,8 +61,10 @@ export function PlayerNotFound() {
 }
 
 /**
- * The player-not-found page with the Turnstile-gated "Look up on Hypixel" action, or Bingo's own `search` and action
- * (`children`), since its header has no search. With `recent`, the recently viewed players follow.
+ * The player-not-found page with the Turnstile-gated "Look up on Hypixel"
+ * action, or Bingo's own `search` and action
+ * (`children`), since its header has no search. With `recent`, the recently
+ * viewed players follow.
  */
 export function PlayerNotFoundView({
   name,
@@ -58,24 +73,52 @@ export function PlayerNotFoundView({
   search,
   recent = false,
   children,
-}: { name: string; lookup?: Lookup; turnstileSiteKey?: string; search?: ReactNode; recent?: boolean; children?: ReactNode }) {
+}: {
+  name: string;
+  lookup?: Lookup;
+  turnstileSiteKey?: string;
+  search?: ReactNode;
+  recent?: boolean;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   // A name no account can have has nothing to look up.
   const valid = isPlayerTag(name);
 
   // `gap-8` is the gap `RecentPlayers` takes back while it holds nothing.
   return (
-    <Error className={cn(search && "flex-col-reverse md:flex-col", recent && "gap-8")}>
+    <Error
+      className={cn(
+        search && "flex-col-reverse md:flex-col",
+        recent && "gap-8",
+      )}
+    >
       {recent && <HoldScript />}
       {search}
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <UnknownPlayer name={name} />
-        <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("player.notFound.title")}</h1>}>
+        <ErrorText
+          heading={
+            <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+              {t("player.notFound.title")}
+            </h1>
+          }
+        >
           <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(valid ? "player.notFound.description" : "player.notFound.invalid", { name })}
+            {t(
+              valid ? "player.notFound.description" : "player.notFound.invalid",
+              { name },
+            )}
           </p>
         </ErrorText>
-        {valid && (children ?? <LookupButton name={name} lookup={lookup} turnstileSiteKey={turnstileSiteKey} />)}
+        {valid &&
+          (children ?? (
+            <LookupButton
+              name={name}
+              lookup={lookup}
+              turnstileSiteKey={turnstileSiteKey}
+            />
+          ))}
       </div>
       {recent && <RecentPlayers />}
     </Error>
@@ -85,7 +128,14 @@ export function PlayerNotFoundView({
 // Rendered only while hydrating, as `ClockScript` is.
 function HoldScript() {
   const hydrated = useHydrated();
-  return !hydrated && <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }} />;
+  return (
+    !hydrated && (
+      <script
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }}
+      />
+    )
+  );
 }
 
 type LookupState =

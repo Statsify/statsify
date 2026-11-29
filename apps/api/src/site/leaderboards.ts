@@ -6,11 +6,20 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GameId, Player, getLeaderboardFields, getLeaderboardNames } from "@statsify/schemas";
+import {
+  type GameId,
+  Player,
+  getLeaderboardFields,
+  getLeaderboardNames,
+} from "@statsify/schemas";
 import { GAMES, type Stat, allStats, modeName } from "@statsify/catalog";
 import { gameName, spaceJoinedNames } from "./names.js";
 import { prettify, removeFormatting } from "@statsify/util";
-import type { LeaderboardColumn, LeaderboardGame, LeaderboardGroup } from "@statsify/contract";
+import type {
+  LeaderboardColumn,
+  LeaderboardGame,
+  LeaderboardGroup,
+} from "@statsify/contract";
 
 let catalog: Map<string, Stat> | undefined;
 
@@ -18,7 +27,7 @@ export function catalogStats(): Map<string, Stat> {
   catalog ??= new Map(
     Object.values(GAMES)
       .flatMap((game) => allStats(game))
-      .map((stat) => [stat.path, stat])
+      .map((stat) => [stat.path, stat]),
   );
 
   return catalog;
@@ -29,10 +38,16 @@ export function leaderboardColumn(
   name: string,
 ): LeaderboardColumn {
   const stat = catalogStats().get(field);
-  return { field, name: spaceJoinedNames(name), label: stat?.label ?? null, color: typeof stat?.color === "string" ? stat.color : null };
+  return {
+    field,
+    name: spaceJoinedNames(name),
+    label: stat?.label ?? null,
+    color: typeof stat?.color === "string" ? stat.color : null,
+  };
 }
 
-export const catalogGlossary = (field: string): string | null => catalogStats().get(field)?.glossary ?? null;
+export const catalogGlossary = (field: string): string | null =>
+  catalogStats().get(field)?.glossary ?? null;
 
 function nameBelow(
   field: string,
@@ -40,8 +55,16 @@ function nameBelow(
   levelName: string | null,
 ): string {
   const names = getLeaderboardNames(Player, field);
-  const below = removeFormatting(spaceJoinedNames(names.slice(level + 1).filter(Boolean).join(" ")));
-  // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't repeat them, and name the levels below
+  const below = removeFormatting(
+    spaceJoinedNames(
+      names
+        .slice(level + 1)
+        .filter(Boolean)
+        .join(" "),
+    ),
+  );
+  // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't
+  // repeat them, and name the levels below
   // for them instead ("BedWars Overall").
   return !names[level] && levelName && below.startsWith(`${levelName} `)
     ? below.slice(levelName.length + 1)
@@ -58,7 +81,11 @@ export function leaderboardGame({
   ]);
 
   for (const { api } of game?.modes.getModes() ?? []) {
-    modes.set(api, { key: api, name: removeFormatting(spaceJoinedNames(modeName(game, api))), leaderboards: [] });
+    modes.set(api, {
+      key: api,
+      name: removeFormatting(spaceJoinedNames(modeName(game, api))),
+      leaderboards: [],
+    });
   }
 
   for (const { field } of leaderboards) {
@@ -92,13 +119,24 @@ export function leaderboardIndex(
 
 type GroupNames = Pick<LeaderboardGroup, "game" | "formatted">;
 
-const gameGroup = (game: GameId): GroupNames => ({ game, formatted: gameName(game) });
+const gameGroup = (game: GameId): GroupNames => ({
+  game,
+  formatted: gameName(game),
+});
 
-const otherGroup = (name: string): GroupNames => ({ game: null, formatted: name });
+const otherGroup = (name: string): GroupNames => ({
+  game: null,
+  formatted: name,
+});
 
 export const LEADERBOARD_GROUPS: Record<string, GroupNames> = {
   general: gameGroup("GENERAL"),
-  ...Object.fromEntries(Object.values(GAMES).map(({ key, id }) => [key, id ? gameGroup(id) : otherGroup(prettify(key))])),
+  ...Object.fromEntries(
+    Object.values(GAMES).map(({ key, id }) => [
+      key,
+      id ? gameGroup(id) : otherGroup(prettify(key)),
+    ]),
+  ),
 };
 
 export function buildLeaderboardGroups(): LeaderboardGroup[] {
@@ -111,7 +149,11 @@ export function buildLeaderboardGroups(): LeaderboardGroup[] {
     let group = groups.get(statsKey);
 
     if (!group) {
-      group = { key: statsKey, ...(LEADERBOARD_GROUPS[statsKey] ?? otherGroup(statsKey)), leaderboards: [] };
+      group = {
+        key: statsKey,
+        ...(LEADERBOARD_GROUPS[statsKey] ?? otherGroup(statsKey)),
+        leaderboards: [],
+      };
       groups.set(statsKey, group);
     }
 
@@ -120,7 +162,8 @@ export function buildLeaderboardGroups(): LeaderboardGroup[] {
       field,
       name: removeFormatting(spaceJoinedNames(leaderboard.name)),
       ...(label && { label }),
-      ...(leaderboard.enabled && leaderboard.aliases.length > 0 && { aliases: leaderboard.aliases }),
+      ...(leaderboard.enabled &&
+        leaderboard.aliases.length > 0 && { aliases: leaderboard.aliases }),
     });
   }
 

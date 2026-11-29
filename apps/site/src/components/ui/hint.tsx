@@ -6,7 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ComponentProps, type FocusEvent, type PointerEvent, type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "~/lib/util";
 import { createPortal } from "react-dom";
 
@@ -82,7 +92,11 @@ function Tooltip({
   );
 }
 
-export function useDismiss(open: unknown, inside: (target: Node) => boolean, close: () => void) {
+export function useDismiss(
+  open: unknown,
+  inside: (target: Node) => boolean,
+  close: () => void,
+) {
   const onClose = useEffectEvent(close);
   const onPress = useEffectEvent((event: globalThis.PointerEvent) => {
     if (!inside(event.target as Node)) close();
@@ -137,7 +151,11 @@ export function useHint(
 
   useEffect(() => () => clearTimeout(leaving.current), []);
 
-  useDismiss(shown, (target) => !!shown?.element.contains(target), () => setShown(null));
+  useDismiss(
+    shown,
+    (target) => !!shown?.element.contains(target),
+    () => setShown(null),
+  );
 
   return {
     props:
@@ -166,7 +184,13 @@ export function useHint(
 }
 
 // Both wordings are in the HTML, so the server's render agrees.
-export function PointerText({ mouse, touch }: { mouse: ReactNode; touch: ReactNode }) {
+export function PointerText({
+  mouse,
+  touch,
+}: {
+  mouse: ReactNode;
+  touch: ReactNode;
+}) {
   return (
     <>
       <span className="pointer-coarse:hidden">{mouse}</span>
@@ -175,7 +199,13 @@ export function PointerText({ mouse, touch }: { mouse: ReactNode; touch: ReactNo
   );
 }
 
-export function Spoken({ full, children }: { full?: string; children: ReactNode }) {
+export function Spoken({
+  full,
+  children,
+}: {
+  full?: string;
+  children: ReactNode;
+}) {
   if (full === undefined) return children;
 
   return (
@@ -206,7 +236,8 @@ export function Hint({
     <>
       <button
         type="button"
-        // The tap area's offsets keep 44 px of it inside a box that clips 16 or 17 px from the line.
+        // The tap area's offsets keep 44 px of it inside a box that clips 16 or
+        // 17 px from the line.
         className="relative cursor-help [text-shadow:inherit] after:absolute after:-inset-x-2 after:-top-4.5 after:-bottom-4.25 after:min-h-11 after:min-w-11"
         {...props}
         onPointerDown={(event) => (pointer.current = event.pointerType)}

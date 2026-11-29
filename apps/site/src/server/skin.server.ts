@@ -23,13 +23,17 @@ export async function proxySkin(
   if (!uuid || !isPageQuery(uuid, search, fixed)) {
     return new Response(null, { status: 404, headers: NO_STORE });
   }
-  // Only a stored player's UUID, or the not-found pages' one fixed stand-in, gets an image drawn for it.
-  if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid))) return new Response(null, { status: 404, headers: NO_STORE });
+  // Only a stored player's UUID, or the not-found pages' one fixed stand-in,
+  // gets an image drawn for it.
+  if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid)))
+    return new Response(null, { status: 404, headers: NO_STORE });
 
   return proxy(path, { uuid, ...fixed });
 }
 
-export async function proxyStoredHead(search: URLSearchParams): Promise<Response> {
+export async function proxyStoredHead(
+  search: URLSearchParams,
+): Promise<Response> {
   const name = UsernameSchema.safeParse(search.get("name"));
   if (!name.success) return new Response("name is required", { status: 400 });
 
@@ -39,20 +43,27 @@ export async function proxyStoredHead(search: URLSearchParams): Promise<Response
   return proxy("/skin/head/stored", { uuid: player.uuid, size: "8" });
 }
 
-async function proxy(path: string, params: Record<string, string>): Promise<Response> {
+async function proxy(
+  path: string,
+  params: Record<string, string>,
+): Promise<Response> {
   const { apiRoute, apiKey } = await siteConfig();
   if (!apiKey)
     return new Response("site.apiKey is not configured", { status: 503 });
 
   const url = new URL(path, apiRoute);
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(params))
+    url.searchParams.set(key, value);
 
   const upstream = await fetchApi(url);
   if (!upstream) return unavailable();
 
   if (!upstream.ok) {
     await upstream.body?.cancel();
-    return new Response(null, { status: upstream.status === 404 ? 404 : 502, headers: NO_STORE });
+    return new Response(null, {
+      status: upstream.status === 404 ? 404 : 502,
+      headers: NO_STORE,
+    });
   }
 
   const model = upstream.headers.get("X-Skin-Model");

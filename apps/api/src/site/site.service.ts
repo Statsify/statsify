@@ -60,12 +60,22 @@ import type {
   ResolveInput,
   ResultCard,
 } from "@statsify/contract";
-import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
+import {
+  AUTO_UPDATE_AGE_MS,
+  type AutoUpdate,
+} from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/nest";
 import { freshness } from "./cooldown.js";
 import { spaceJoinedNames } from "./names.js";
 import { buildGlossary, buildPrestigeSheet } from "./content.js";
-import { LEADERBOARD_GROUPS, buildLeaderboardGroups, catalogGlossary, leaderboardColumn, leaderboardGame, leaderboardIndex } from "./leaderboards.js";
+import {
+  LEADERBOARD_GROUPS,
+  buildLeaderboardGroups,
+  catalogGlossary,
+  leaderboardColumn,
+  leaderboardGame,
+  leaderboardIndex,
+} from "./leaderboards.js";
 import { type PlayerGuild, buildPlayerPage, gameNav } from "./player-page.js";
 import {
   GAME_PAGES,
@@ -252,7 +262,11 @@ export class SiteService implements OnApplicationBootstrap {
     return { player: { ...player }, guild };
   }
 
-  public async refresh(uuid: string, clientIp: string, auto?: AutoUpdate): Promise<PlayerPage> {
+  public async refresh(
+    uuid: string,
+    clientIp: string,
+    auto?: AutoUpdate,
+  ): Promise<PlayerPage> {
     const tag = normalizeUuid(uuid);
     const cached = await this.playerService.getStored(tag);
     if (!cached) throw notFound();
@@ -260,11 +274,19 @@ export class SiteService implements OnApplicationBootstrap {
     // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so
     // it costs no budget.
     if (Date.now() < cached.expiresAt) return this.toPage(cached);
-    // A stale page's update can come from a cached page older than the stored save.
-    if (auto === "stale" && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS) return this.toPage(cached);
+    // A stale page's update can come from a cached page older than the stored
+    // save.
+    if (
+      auto === "stale" &&
+      Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS
+    )
+      return this.toPage(cached);
 
     await this.consumeBudget(clientIp, auto !== undefined);
-    const [player] = await Promise.all([this.playerService.get(tag, CacheLevel.CACHE), this.refreshSkin(tag)]);
+    const [player] = await Promise.all([
+      this.playerService.get(tag, CacheLevel.CACHE),
+      this.refreshSkin(tag),
+    ]);
 
     // PlayerService can return the expired snapshot when Hypixel fails.
     if (!player || player.expiresAt <= Date.now()) throw hypixelUnavailable();
@@ -604,7 +626,13 @@ export class SiteService implements OnApplicationBootstrap {
       pages: leaderboard.pages,
       rows,
       gamePage: boardGamePage(input.field),
-      index: index && { ...index, name: removeFormatting(this.leaderboardList().find(({ key }) => key === index.key)!.formatted) },
+      index: index && {
+        ...index,
+        name: removeFormatting(
+          this.leaderboardList().find(({ key }) => key === index.key)!
+            .formatted,
+        ),
+      },
     };
   }
 
