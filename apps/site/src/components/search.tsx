@@ -9,7 +9,7 @@
 /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role -- the APG combobox: the input needs
    role="combobox", and the suggestions are a styled listbox of links, which <datalist> can't be. */
 
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
 import { cn } from "~/lib/util";
 import { orpc } from "~/lib/orpc";
@@ -22,10 +22,6 @@ import { useTranslation } from "react-i18next";
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 
-/**
- * Where a submitted name goes: the player page, its Bingo boards, the `/player?q=` result cards, or a game page with
- * its mode, submode and period (the header's search on a game page, to compare the same page).
- */
 export type SearchTarget = "player" | "bingo" | "results" | GameTarget;
 
 interface GameTarget {
@@ -57,27 +53,22 @@ function usePlayerSuggestions(input: string, focused: boolean) {
   );
 }
 
-function useSearchNavigation(target: SearchTarget) {
-  const navigate = useNavigate();
+function getSearchLink(name: string, target: SearchTarget) {
+  if (typeof target === "object") {
+    return linkOptions({ to: "/{-$locale}/player/$name/$game", params: { name, game: target.game }, search: target.search });
+  }
 
-  return (name: string) => {
-    if (typeof target === "object") {
-      return navigate({ to: "/{-$locale}/player/$name/$game", params: { name, game: target.game }, search: target.search });
-    }
-
-    switch (target) {
-      case "bingo":
-        return navigate({ to: "/{-$locale}/player/$name/bingo", params: { name } });
-      case "results":
-        return navigate({ to: "/{-$locale}/player", search: { q: name } });
-      case "player":
-        return navigate({ to: "/{-$locale}/player/$name", params: { name } });
-    }
-  };
+  switch (target) {
+    case "bingo":
+      return linkOptions({ to: "/{-$locale}/player/$name/bingo", params: { name } });
+    case "results":
+      return linkOptions({ to: "/{-$locale}/player", search: { q: name } });
+    case "player":
+      return linkOptions({ to: "/{-$locale}/player/$name", params: { name } });
+  }
 }
 
-/** A key pressed into a field or an editable element, or with a modifier held, is someone typing, not a shortcut. */
-const typing = (event: KeyboardEvent) =>
+const isTyping = (event: KeyboardEvent) =>
   event.isComposing ||
   event.ctrlKey ||
   event.metaKey ||
@@ -99,10 +90,8 @@ export function Search({
   disabled?: boolean;
   target?: SearchTarget;
   compact?: boolean;
-  /** "/" focuses this box: the page's one player search (the header's, or the page's own where the header has none). */
   shortcut?: boolean;
   placeholder?: string;
-  /** Handles a submitted or picked name instead of navigating to `target`. */
   onSelect?: (name: string) => unknown;
 }) {
   const { t } = useTranslation();
@@ -116,8 +105,8 @@ export function Search({
   const suggestions = usePlayerSuggestions(query, focused);
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
-  const navigateTo = useSearchNavigation(target);
-  const go = onSelect ?? navigateTo;
+  const navigate = useNavigate();
+  const go = onSelect ?? ((name: string) => navigate(getSearchLink(name, target)));
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const count = suggestions.data?.length ?? 0;
@@ -126,8 +115,7 @@ export function Search({
     setFocused(false);
     setSelected(undefined);
   };
-  // A pick or a submitted name is done with the box: the sheet closes, the text clears and the keyboard goes (focus moves
-  // on to the page that opens). The result cards' box keeps a submitted name, since the cards below are for it.
+  // The result cards' box keeps a submitted name, since the cards below are for it.
   const done = (keep = false) => {
     close();
     if (!keep) {
@@ -143,7 +131,7 @@ export function Search({
     if (!shortcut) return;
 
     const focus = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented || typing(event)) return;
+      if (event.key !== "/" || event.defaultPrevented || isTyping(event)) return;
       event.preventDefault();
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -183,13 +171,11 @@ export function Search({
         done(target === "results" && !onSelect);
         void go(query);
       }}
-      // Tabbing out closes the sheet, so it never lies over the element with focus. Focus going nowhere (a click on
-      // the page) is the outside click's to judge.
+      // Focus going nowhere (a click on the page) is the outside click's to judge.
       onBlur={(event) => {
         if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      {/* A square, solid input; the focus ring sits inside its edge. */}
       <div className={cn("flex items-center bg-blackify-800 focus-within:focus-ring-inset", size.bar)}>
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
@@ -277,7 +263,6 @@ function SearchPlayer({
   target: SearchTarget;
   compact: boolean;
   onSelect?: (name: string) => unknown;
-  /** Closes the sheet once the row is picked. */
   onPick: () => void;
 }) {
   const size = SIZES[compact ? "compact" : "regular"];
@@ -308,49 +293,13 @@ function SearchPlayer({
     );
   }
 
-  // Otherwise suggestions open the page they name; only the submitted text goes to the result cards.
-  if (typeof target === "object") {
-    return (
-      <Link
-        id={id}
-        role="option"
-        tabIndex={-1}
-        to="/{-$locale}/player/$name/$game"
-        params={{ name: player, game: target.game }}
-        search={target.search}
-        onClick={onPick}
-        aria-selected={selected}
-        className={className}
-      >
-        <p className={text}>{player}</p>
-      </Link>
-    );
-  }
-
-  if (target === "bingo") {
-    return (
-      <Link
-        id={id}
-        role="option"
-        tabIndex={-1}
-        to="/{-$locale}/player/$name/bingo"
-        params={{ name: player }}
-        onClick={onPick}
-        aria-selected={selected}
-        className={className}
-      >
-        <p className={text}>{player}</p>
-      </Link>
-    );
-  }
-
+  // A suggestion opens the page it names, never the result cards.
   return (
     <Link
+      {...getSearchLink(player, target === "results" ? "player" : target)}
       id={id}
       role="option"
       tabIndex={-1}
-      to="/{-$locale}/player/$name"
-      params={{ name: player }}
       onClick={onPick}
       aria-selected={selected}
       className={className}
