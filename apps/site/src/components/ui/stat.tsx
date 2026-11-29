@@ -61,7 +61,9 @@ export function InlineStat({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 items-baseline gap-1 text-mc-1", className)}>
+    <div
+      className={cn("flex min-w-0 items-baseline gap-1 text-mc-1", className)}
+    >
       <dt className="shrink-0 text-mc-gray after:content-[':']">{label}</dt>
       <dd className={cn("min-w-0 truncate", color)} style={style}>{value}</dd>
     </div>

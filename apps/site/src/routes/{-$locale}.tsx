@@ -13,7 +13,16 @@ import { NavigationProgress } from "~/components/navigation-progress";
 import { I18nextProvider } from "react-i18next";
 import { type LocaleData, getLocaleData } from "~/i18n/locale-data";
 import { NotFound } from "~/components/not-found";
-import { type AnyRouteMatch, type NotFoundRouteProps, Outlet, createFileRoute, isNotFound, notFound, redirect, useRouter } from "@tanstack/react-router";
+import {
+  type AnyRouteMatch,
+  type NotFoundRouteProps,
+  Outlet,
+  createFileRoute,
+  isNotFound,
+  notFound,
+  redirect,
+  useRouter,
+} from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo } from "react";
 import { createI18n } from "~/i18n/i18n";
 import { canonicalLink, oembedLink, socialMeta } from "~/lib/social-meta";
@@ -34,20 +43,32 @@ export const Route = createFileRoute("/{-$locale}")({
       });
     }
 
-    // The loader won't run, so the 404 brings the English layout's data along (see `LocaleNotFound`).
-    if (!isSupportedLocale(locale)) throw notFound({ data: await getLocaleData({ data: { locale: DEFAULT_LOCALE } }) });
+    // The loader won't run, so the 404 brings the English layout's data along
+    // (see `LocaleNotFound`).
+    if (!isSupportedLocale(locale))
+      throw notFound({
+        data: await getLocaleData({ data: { locale: DEFAULT_LOCALE } }),
+      });
 
     return { locale };
   },
   loader: ({ context }) => getLocaleData({ data: { locale: context.locale } }),
   staleTime: Infinity,
-  // Pages with their own image (player, Bingo) override these Open Graph defaults.
+  // Pages with their own image (player, Bingo) override these Open Graph
+  // defaults.
   head: ({ loaderData, matches, match }) => {
     if (!loaderData) {
-      const data = isNotFound(match.error) ? (match.error.data as LocaleData | undefined) : undefined;
+      const data = isNotFound(match.error)
+        ? (match.error.data as LocaleData | undefined)
+        : undefined;
       if (!data) return {};
       const words = createI18n(DEFAULT_LOCALE, data.resources);
-      return { meta: [{ title: words.t("meta.notFound.page") }, { name: "description", content: words.t("notFound.description") }] };
+      return {
+        meta: [
+          { title: words.t("meta.notFound.page") },
+          { name: "description", content: words.t("notFound.description") },
+        ],
+      };
     }
     // In English like every page's head, from the server's `site.json`.
     const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t(
@@ -84,11 +105,13 @@ function LocaleLayout() {
 }
 
 /**
- * An unknown locale prefix's 404 replaces the layout, so it draws the layout from the data the 404 carries. Every
+ * An unknown locale prefix's 404 replaces the layout, so it draws the layout
+ * from the data the 404 carries. Every
  * other 404 renders inside the layout, with no data.
  */
 function LocaleNotFound({ data }: NotFoundRouteProps) {
-  if (!data || typeof data !== "object" || !("resources" in data)) return <NotFound />;
+  if (!data || typeof data !== "object" || !("resources" in data))
+    return <NotFound />;
 
   return (
     <LocaleShell locale={DEFAULT_LOCALE} data={data as LocaleData}>
@@ -97,7 +120,15 @@ function LocaleNotFound({ data }: NotFoundRouteProps) {
   );
 }
 
-function LocaleShell({ locale, data, children }: { locale: Locale; data: LocaleData; children: ReactNode }) {
+function LocaleShell({
+  locale,
+  data,
+  children,
+}: {
+  locale: Locale;
+  data: LocaleData;
+  children: ReactNode;
+}) {
   const { resources, sentry } = data;
   const router = useRouter();
 

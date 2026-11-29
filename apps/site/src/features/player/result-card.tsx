@@ -26,7 +26,11 @@ export function ResultCards({
   const { t } = useTranslation();
 
   if (cards.length === 0) {
-    return <p className="text-mc-1.5 text-mc-gray text-center">{t("search.noResults", { query })}</p>;
+    return (
+      <p className="text-mc-1.5 text-mc-gray text-center">
+        {t("search.noResults", { query })}
+      </p>
+    );
   }
 
   return (
@@ -66,9 +70,21 @@ function ResultCardView({ card }: { card: ResultCard }) {
             )}
           </p>
           <dl className="flex flex-col gap-1">
-            <InlineStat label={t("default:stats.achievementPoints")} value={n(card.achievementPoints)} color="text-mc-gold" />
-            <InlineStat label={t("default:stats.quests")} value={n(card.quests)} color="text-mc-green" />
-            <InlineStat label={t("default:stats.karma")} value={n(card.karma)} color="text-mc-pink" />
+            <InlineStat
+              label={t("default:stats.achievementPoints")}
+              value={n(card.achievementPoints)}
+              color="text-mc-gold"
+            />
+            <InlineStat
+              label={t("default:stats.quests")}
+              value={n(card.quests)}
+              color="text-mc-green"
+            />
+            <InlineStat
+              label={t("default:stats.karma")}
+              value={n(card.karma)}
+              color="text-mc-pink"
+            />
           </dl>
         </div>
       </Box>

@@ -125,16 +125,21 @@ export function RefreshBar({
       return;
     }
 
-    setState({ status: result.code === "UNAVAILABLE" ? "unavailable" : "error" });
+    setState({
+      status: result.code === "UNAVAILABLE" ? "unavailable" : "error",
+    });
   }
 
   let label = t("player.refresh");
   if (state.status === "pending") label = t("player.refreshing");
-  else if (remaining) label = t("player.refreshIn", { time: formatCountdown(remaining) });
+  else if (remaining)
+    label = t("player.refreshIn", { time: formatCountdown(remaining) });
 
   let message: string | undefined;
-  if (state.status === "limited" && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
+  if (state.status === "limited" && remaining)
+    message = t("player.refreshLimited");
+  else if (state.status === "unavailable")
+    message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("error.description");
 
   return (
