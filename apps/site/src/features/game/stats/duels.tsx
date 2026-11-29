@@ -18,6 +18,7 @@ import {
   countAt,
   partsFor,
   readStat,
+  usePage,
   useStats,
 } from "./parts";
 import {
@@ -120,6 +121,7 @@ const scoresGoals = (place: Place): place is PlaceWith<"goals"> =>
 const streaksHidden = ({ overall }: Duels) => winstreaksHidden(overall);
 
 function Overview({ mode }: { mode: Mode }) {
+  const { submode } = usePage();
   const shotsFired = SHOTS_FIRED[mode];
   const kit = (mode === "blitzsg" || mode === "skywars") && (
     <Selection path={`${mode}.kit`} color="§e" format={prettify} />
@@ -146,6 +148,9 @@ function Overview({ mode }: { mode: Mode }) {
           <Stat path="parkour.checkpoints" color="§5" />
         </>
       )}
+      {mode === "spleef" && submode === "spleef" && (
+        <Stat path="spleef.spleef.blocksBroken" color="§b" />
+      )}
     </Sidebar>
   );
 }
@@ -159,15 +164,10 @@ function Headline({
 }) {
   const duels = useStats<Duels>();
   const place = getPlace(mode, submode);
-  // Not a component, so MainTable can tell when this table is empty and let
-  // the headline take its row.
-  const more = (
+  const more = place === "uhc.overall" && (
     <StatTable title="game.sections.more">
       <StatRow>
-        {place === "spleef.spleef" && (
-          <Stat path="spleef.spleef.blocksBroken" color="§b" />
-        )}
-        {place === "uhc.overall" && <Stat path="uhc.gapplesEaten" color="§a" />}
+        <Stat path="uhc.gapplesEaten" color="§a" />
       </StatRow>
     </StatTable>
   );
