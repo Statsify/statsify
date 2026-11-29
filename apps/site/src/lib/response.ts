@@ -17,15 +17,11 @@ export const cacheNotFoundResponse = createIsomorphicFn()
   })
   .client(() => undefined);
 
-/**
- * During SSR, keeps the 404 page for a player who isn't stored out of every cache; a no-op in the browser. A Hypixel
- * lookup can add the player a moment later, and a reload or a shared link must then open their page.
- */
-export const missingPlayerResponse = createIsomorphicFn()
+// A Hypixel lookup can make a missing page available a moment later.
+export const noStoreNotFoundResponse = createIsomorphicFn()
   .server(() => {
     setResponseHeaders(new Headers(NO_STORE_EDGE));
   })
   .client(() => undefined);
 
-/** `missingPlayerResponse` for a guild, which a Hypixel lookup can add a moment later too. */
-export const missingGuildResponse = missingPlayerResponse;
+export { noStoreNotFoundResponse as missingPlayerResponse };
