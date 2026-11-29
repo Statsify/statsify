@@ -73,10 +73,13 @@ function Headline({ mode }: { mode: Mode }) {
       <StatRow>
         <Stat path={`${mode}.assists`} color="§a" />
         <Stat path={`${mode}.playtime`} color="§c" format={formatTime} />
+        {session && <Stat path={`${mode}.kit`} color="§6" format={prettify} />}
       </StatRow>
-      <Selections>
-        <Selection path={`${mode}.kit`} color="§6" format={prettify} />
-      </Selections>
+      {!session && (
+        <Selections>
+          <Selection path={`${mode}.kit`} color="§6" format={prettify} />
+        </Selections>
+      )}
       {session && (
         <StatRow>
           <Stat path="level" label="stats.levelsGained" color="§b" />
