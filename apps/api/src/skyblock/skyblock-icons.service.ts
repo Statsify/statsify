@@ -13,6 +13,7 @@ import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
 import { SKIN_URL, getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
 import { lastValueFrom } from "rxjs";
+import { loadImage } from "@statsify/rendering";
 import type { IconSize } from "@statsify/skyblock/icon-key";
 import type { ItemTexture } from "@statsify/skyblock";
 
@@ -25,7 +26,6 @@ const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;
 
 export interface Icon {
   png: Buffer;
-  // A stand-in is Steve, drawn for a head whose skin didn't load.
   standIn: boolean;
 }
 
@@ -50,15 +50,8 @@ export class SkyBlockIconsService implements OnModuleInit {
     const icon = await getItemIcon(texture, { size, glint });
     if (!icon) return undefined;
 
-    // Check after drawing, since drawing the head is what marks it failed.
-    const [png, failed] = await Promise.all([
-      icon.toBuffer("png"),
-      texture.kind === "head"
-        ? this.redis.exists(failedHeadKey(texture.skin))
-        : 0,
-    ]);
-
-    return { png, standIn: failed > 0 };
+    const png = await icon.canvas.toBuffer("png");
+    return { png, standIn: icon.standIn };
   }
 
   private async getHead(hash: string): Promise<Buffer | undefined> {
@@ -73,14 +66,18 @@ export class SkyBlockIconsService implements OnModuleInit {
       this.httpService.get<ArrayBuffer>(`${SKIN_URL}${hash}`, {
         responseType: "arraybuffer",
       }),
-    ).catch(async (error) => {
+    ).catch((error) => {
       this.logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
-      await this.redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
       return undefined;
     });
-    if (!response) return undefined;
 
-    const skin = Buffer.from(response.data);
+    const skin = response && Buffer.from(response.data);
+    const image = skin && (await loadImage(skin).catch(() => undefined));
+    if (!skin || !image) {
+      await this.redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
+      return undefined;
+    }
+
     await this.redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
     return skin;
   }

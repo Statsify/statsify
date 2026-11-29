@@ -35,6 +35,12 @@ interface IconOptions {
 // The pack renderer decodes the PNG itself, so a source returns its bytes.
 type HeadSource = (hash: string) => Promise<Buffer | undefined>;
 
+interface ItemIcon {
+  canvas: Canvas;
+  // A stand-in is Steve, drawn for a head whose skin didn't load.
+  standIn: boolean;
+}
+
 export const SKIN_URL = "https://textures.minecraft.net/texture/";
 
 const BASE_SIZE = 16;
@@ -273,6 +279,7 @@ async function drawBase(plan: Plan, key: string) {
   const canvas = createCanvas(BASE_SIZE, BASE_SIZE);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
+  let standIn = false;
 
   switch (plan.kind) {
     case "layers": {
@@ -287,6 +294,7 @@ async function drawBase(plan: Plan, key: string) {
         .catch(() => undefined);
       // A skin that fails draws Steve, as the game does, and isn't cached.
       if (!skin) icons.delete(key);
+      standIn = !skin;
       const image = skin ?? (await loadTexture("entity/steve"));
       drawFace(ctx, image, hasHat(image));
       break;
@@ -313,7 +321,7 @@ async function drawBase(plan: Plan, key: string) {
     }
   }
 
-  return canvas;
+  return { canvas, standIn };
 }
 
 let glintTexture: Promise<Canvas> | undefined;
@@ -348,19 +356,17 @@ async function drawGlint(icon: Canvas) {
   ctx.globalCompositeOperation = "lighter";
 
   for (const angle of GLINT_ANGLES) {
-    // The pattern's transform is the inverse of the pixel-to-texel matrix.
-    const a11 = (glint.width * Math.cos(angle)) / (8 * width);
-    const a12 = (-glint.width * Math.sin(angle)) / (8 * height);
-    const a21 = (glint.height * Math.sin(angle)) / (8 * width);
-    const a22 = (glint.height * Math.cos(angle)) / (8 * height);
-    const determinant = a11 * a22 - a12 * a21;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const tileWidth = 8 * width;
+    const tileHeight = 8 * height;
 
     const pattern = ctx.createPattern(glint, "repeat")!;
     pattern.setTransform(
-      a22 / determinant,
-      -a21 / determinant,
-      -a12 / determinant,
-      a11 / determinant,
+      (tileWidth * cos) / glint.width,
+      (-tileHeight * sin) / glint.width,
+      (tileWidth * sin) / glint.height,
+      (tileHeight * cos) / glint.height,
       0,
       0,
     );
@@ -376,7 +382,7 @@ async function drawGlint(icon: Canvas) {
   iconCtx.drawImage(layer, 0, 0);
 }
 
-const icons = new LRUCache<string, Promise<Canvas | undefined>>({
+const icons = new LRUCache<string, Promise<ItemIcon | undefined>>({
   max: CACHE_SIZE,
 });
 
@@ -399,11 +405,11 @@ async function drawIcon(
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(base, 0, 0, size, size);
+  ctx.drawImage(base.canvas, 0, 0, size, size);
   // 1.8 never draws the glint on heads, chests or banners.
   if (glint && plan.kind === "layers") await drawGlint(canvas);
 
-  return canvas;
+  return { canvas, standIn: base.standIn };
 }
 
 function getLegacyIcon(texture: ItemTexture, size: number, glint: boolean) {
@@ -461,7 +467,7 @@ function toItemStack(texture: ItemTexture, glint: boolean) {
 export function getItemIcon(
   texture: ItemTexture,
   { size = BASE_SIZE, glint = false }: IconOptions = {},
-): Promise<Canvas | undefined> {
+): Promise<ItemIcon | undefined> {
   const renderer = packs;
   const item = toItemStack(texture, glint);
   if (!renderer || !item) return getLegacyIcon(texture, size, glint);
@@ -469,7 +475,7 @@ export function getItemIcon(
   // The 1.8 icon stands in for an item the packs can't draw yet, like a banner.
   return renderer.render(item, size / BASE_SIZE).then(
     (icon) => {
-      if (icon instanceof Canvas) return icon;
+      if (icon instanceof Canvas) return { canvas: icon, standIn: false };
       throw new TypeError("The pack renderer didn't draw a skia-canvas Canvas");
     },
     () => getLegacyIcon(texture, size, glint),
