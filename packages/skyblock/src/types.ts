@@ -7,12 +7,7 @@
  */
 
 import type { JerryStat } from "./sections/misc.js";
-import type {
-  DojoBelt,
-  DojoGrade,
-  Faction,
-  ReputationRank,
-} from "./sections/crimson.js";
+import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.js";
 import type { Experiment } from "./sections/experiments.js";
 import type { JacobBracket } from "./sections/jacob.js";
 import type { TrophyHunterRank } from "./sections/fishing.js";
@@ -64,6 +59,16 @@ export type Powder = (typeof POWDERS)[number];
 export const WHISPERS = ["forest", "desert"] as const;
 
 export type Whisper = (typeof WHISPERS)[number];
+
+export const REPUTATION_RANKS = [
+  "neutral",
+  "friendly",
+  "trusted",
+  "honored",
+  "hero",
+] as const;
+
+export type ReputationRank = (typeof REPUTATION_RANKS)[number];
 
 export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
 
