@@ -656,14 +656,18 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  private async findIdentity(field: "uuid" | "usernameToLower", value: string): Promise<PlayerIdentity | null> {
-    const player: Pick<Player, "uuid" | "username" | "expiresAt"> | null = await this.playerModel
-      .findOne()
-      .where(field)
-      .equals(value)
-      .select(IDENTITY_FIELDS)
-      .lean()
-      .exec();
+  private async findIdentity(
+    field: "uuid" | "usernameToLower",
+    value: string,
+  ): Promise<PlayerIdentity | null> {
+    const player: Pick<Player, "uuid" | "username" | "expiresAt"> | null =
+      await this.playerModel
+        .findOne()
+        .where(field)
+        .equals(value)
+        .select(IDENTITY_FIELDS)
+        .lean()
+        .exec();
 
     return player && { uuid: player.uuid, username: player.username, updatedAt: freshness(player).updatedAt };
   }

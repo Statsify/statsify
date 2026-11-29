@@ -94,14 +94,19 @@ const DEFAULT_RENDER_WORKERS = 2;
 function getPublicUrl(raw: RawConfig): string {
   const url = raw.site?.publicUrl;
   if (url) return url.replace(/\/$/, "");
-  if (raw.environment !== "dev") throw new Error("[site] site.publicUrl must be set outside dev, e.g. https://statsify.net");
+  if (raw.environment !== "dev")
+    throw new Error(
+      "[site] site.publicUrl must be set outside dev, e.g. https://statsify.net",
+    );
   return "http://localhost:7828";
 }
 
 function parseRenderWorkers(value: unknown): number {
   if (value === undefined) return DEFAULT_RENDER_WORKERS;
   if (value === 1 || value === 2 || value === 3) return value;
-  throw new Error(`[site] site.renderWorkers must be 1, 2 or 3, not ${JSON.stringify(value)}`);
+  throw new Error(
+    `[site] site.renderWorkers must be 1, 2 or 3, not ${JSON.stringify(value)}`,
+  );
 }
 
 async function readRawConfig(): Promise<RawConfig> {
