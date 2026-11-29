@@ -60,43 +60,37 @@ function guildPairs(a: GuildPage, b: GuildPage, date: Intl.DateTimeFormat): { ti
   ];
 }
 
-type TableRow = { key: string; label: ReactNode; values: [number, number] };
+type GexpRow = { key: string; label: string; firstExp: number; secondExp: number };
 
-const gameExp = (guild: GuildPage, id: string) => guild.expByGame.find((game) => game.id === id)?.exp ?? 0;
-
-/** The days both guilds' histories have. */
-function historyRows(a: GuildPage, b: GuildPage, date: Intl.DateTimeFormat): TableRow[] {
+function getHistoryRows(a: GuildPage, b: GuildPage, date: Intl.DateTimeFormat): GexpRow[] {
   const days = new Map(b.history.map(({ day, exp }) => [day, exp]));
-  return a.history.flatMap(({ day, exp }) => {
-    const other = days.get(day);
-    return other === undefined ? [] : [{ key: day, label: date.format(Date.parse(day)), values: [exp, other] }];
-  });
+  const rows: GexpRow[] = [];
+  for (const { day, exp } of a.history) {
+    const secondExp = days.get(day);
+    if (secondExp === undefined) continue;
+    rows.push({ key: day, label: date.format(Date.parse(day)), firstExp: exp, secondExp });
+  }
+  return rows;
 }
 
-/** Every game either guild has GEXP in, most first by the two together. */
-function gameRows(a: GuildPage, b: GuildPage): TableRow[] {
-  const games = new Map([...a.expByGame, ...b.expByGame].map(({ id, name }) => [id, name]));
-
-  return [...games]
-    .map(([id, name]): TableRow => ({
-      key: id,
-      label: (
-        <span className="flex items-center gap-2">
-          {hasGameIcon(id) && <span aria-hidden className="shrink-0"><GameIcon game={id} /></span>}
-          <span className="min-w-0 wrap-anywhere">{name}</span>
-        </span>
-      ),
-      values: [gameExp(a, id), gameExp(b, id)],
-    }))
-    .toSorted((x, y) => y.values[0] + y.values[1] - (x.values[0] + x.values[1]));
+function getGameRows(a: GuildPage, b: GuildPage): GexpRow[] {
+  const games = new Map<string, GexpRow & { total: number }>();
+  for (const { id, name, exp } of a.expByGame) {
+    games.set(id, { key: id, label: name, firstExp: exp, secondExp: 0, total: exp });
+  }
+  for (const { id, name, exp } of b.expByGame) {
+    const firstExp = games.get(id)?.firstExp ?? 0;
+    games.set(id, { key: id, label: name, firstExp, secondExp: exp, total: firstExp + exp });
+  }
+  return [...games.values()].sort((a, b) => b.total - a.total);
 }
 
 export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
   const { t, i18n } = useTranslation();
   const date = getUtcDateFormat(i18n.language);
   const sides: [ReactNode, ReactNode] = [<GuildRowName key="a" guild={a} />, <GuildRowName key="b" guild={b} />];
-  const history = historyRows(a, b, date);
-  const byGame = gameRows(a, b);
+  const history = getHistoryRows(a, b, date);
+  const byGame = getGameRows(a, b);
 
   return (
     <div className="relative grow">
@@ -114,8 +108,23 @@ export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
           <CompareSection key={title ?? "summary"} title={title && t(title)} pairs={pairs} sides={sides} />
         ))}
         <div className={cn("grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2", BOX_GAP)}>
-          {history.length > 0 && <GexpTable title={t("guild.history")} heading={t("default:stats.guild.date")} guilds={[a, b]} rows={history} />}
-          {byGame.length > 0 && <GexpTable title={t("guild.byGame")} heading={t("default:stats.game")} guilds={[a, b]} rows={byGame} />}
+          {history.length > 0 && (
+            <GuildGexpTable
+              title={t("guild.history")}
+              heading={t("default:stats.guild.date")}
+              guilds={[a, b]}
+              rows={history}
+            />
+          )}
+          {byGame.length > 0 && (
+            <GuildGexpTable
+              title={t("guild.byGame")}
+              heading={t("default:stats.game")}
+              guilds={[a, b]}
+              rows={byGame}
+              showGameIcons
+            />
+          )}
         </div>
       </div>
     </div>
@@ -136,7 +145,19 @@ function GuildRowName({ guild }: { guild: GuildPage }) {
   return <h3 className="min-w-0 wrap-anywhere text-mc-1.5"><MinecraftText>{guild.nameFormatted}</MinecraftText></h3>;
 }
 
-function GexpTable({ title, heading, guilds, rows }: { title: string; heading: string; guilds: [GuildPage, GuildPage]; rows: TableRow[] }) {
+function GuildGexpTable({
+  title,
+  heading,
+  guilds,
+  rows,
+  showGameIcons = false,
+}: {
+  title: string;
+  heading: string;
+  guilds: [GuildPage, GuildPage];
+  rows: GexpRow[];
+  showGameIcons?: boolean;
+}) {
   const n = useNumberFormat();
 
   return (
@@ -154,11 +175,24 @@ function GexpTable({ title, heading, guilds, rows }: { title: string; heading: s
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ key, label, values }) => (
+          {rows.map(({ key, label, firstExp, secondExp }) => (
             <tr key={key} className="border-t-2 border-black/20 [&>*]:mc-crisp">
-              <th scope="row" className="px-2 py-1 text-start font-normal">{label}</th>
-              {values.map((value, index) => (
-                <td key={index} className={cn("px-2 py-1 text-end", value > values[1 - index] ? "text-mc-green" : "text-mc-dark-green")}>
+              <th scope="row" className="px-2 py-1 text-start font-normal">
+                {showGameIcons ? (
+                  <span className="flex items-center gap-2">
+                    {hasGameIcon(key) && <span aria-hidden className="shrink-0"><GameIcon game={key} /></span>}
+                    <span className="min-w-0 wrap-anywhere">{label}</span>
+                  </span>
+                ) : label}
+              </th>
+              {[firstExp, secondExp].map((value, index) => (
+                <td
+                  key={index}
+                  className={cn(
+                    "px-2 py-1 text-end",
+                    value > Math.min(firstExp, secondExp) ? "text-mc-green" : "text-mc-dark-green"
+                  )}
+                >
                   {n(value)}
                 </td>
               ))}
