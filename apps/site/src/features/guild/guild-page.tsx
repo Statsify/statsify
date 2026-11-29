@@ -8,12 +8,12 @@
 
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
 import { Chevron } from "~/components/icons/chevron";
+import { CompareForm } from "~/features/compare/compare-form";
 import { Error, ErrorText } from "~/components/ui/error";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
-import { GuildComparePanel } from "~/features/compare/compare-form";
 import { Hint } from "~/components/ui/hint";
 import { HypixelLookup } from "~/features/player/player-not-found";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { PageBackground } from "~/components/ui/background";
 import { PanelToggle } from "~/features/player/share-panel";
@@ -53,7 +53,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             </PanelToggle>
             <Updated updatedAt={guild.updatedAt} />
           </Box>
-          {comparing && <GuildComparePanel id={compareId} name={guild.name} className="lg:col-span-2" />}
+          {comparing && <GuildComparePanel id={compareId} name={guild.name} />}
           <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>} className="content:leading-[24px]">
             {guild.master && (
               <p className="text-mc-aqua">
@@ -121,6 +121,23 @@ export function GuildView({ guild }: { guild: GuildPage }) {
         <MemberTable members={guild.members} total={guild.memberCount} />
       </div>
     </div>
+  );
+}
+
+function GuildComparePanel({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  return (
+    <Box id={id} title={<h2 className="text-mc-1.5">{t("compare.guildTitle")}</h2>} className="lg:col-span-2">
+      <div className="mx-auto max-w-160">
+        <CompareForm
+          panelId={id}
+          label={t("compare.guild")}
+          onCompare={(b) => navigate({ to: "/{-$locale}/guild/$name/compare/$b", params: { name, b } })}
+        />
+      </div>
+    </Box>
   );
 }
 
