@@ -37,37 +37,21 @@ export {
 export { getAccessories } from "./sections/accessories.js";
 export { getChocolate } from "./sections/chocolate.js";
 export { getCrimson, type Faction } from "./sections/crimson.js";
-export {
-  DUNGEON_CLASSES,
-  getDungeons,
-  type DungeonClass,
-} from "./sections/dungeons.js";
+export { getDungeons } from "./sections/dungeons.js";
 export { EXPERIMENTS, type Experiment } from "./sections/experiments.js";
-export {
-  CATCHES,
-  TROPHY_TIERS,
-  getFishing,
-  type Catch,
-  type TrophyTier,
-} from "./sections/fishing.js";
+export { getFishing } from "./sections/fishing.js";
 export { getGear } from "./sections/gear.js";
-export { WHISPERS, getHotf, type Whisper } from "./sections/hotf.js";
-export { POWDERS, getHotm, type Powder } from "./sections/hotm.js";
+export { getHotf } from "./sections/hotf.js";
+export { getHotm } from "./sections/hotm.js";
 export { getInventories } from "./sections/inventories.js";
 export {
   JACOB_BRACKETS,
-  JACOB_MEDALS,
   getJacob,
   type JacobBracket,
-  type JacobMedal,
 } from "./sections/jacob.js";
 export { getSkyBlockLevel } from "./sections/level.js";
 export { AUCTION_STATS, type AuctionStat } from "./sections/misc.js";
 export { getMuseum } from "./sections/museum.js";
 export { getPets } from "./sections/pets.js";
-export { SKILLS, getSkills, type Skill } from "./sections/skills.js";
-export {
-  SLAYER_BOSSES,
-  getSlayers,
-  type SlayerBoss,
-} from "./sections/slayers.js";
+export { getSkills } from "./sections/skills.js";
+export { getSlayers } from "./sections/slayers.js";

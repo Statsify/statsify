@@ -120,7 +120,6 @@ export class SkyBlockService {
     return this.getProfilesFor(await this.getPlayer(tag), cache);
   }
 
-  // A caller that already has the player skips the player lookup.
   public async getProfilesFor(
     player: PlayerRef,
     cache: CacheLevel,
@@ -165,16 +164,18 @@ export class SkyBlockService {
     if (!profile) throw new SkyBlockNotFoundException("profile");
     const member = profile.members[player.uuid];
 
-    const built = {
-      museum: true,
-      garden: true,
-      prices: !!prices,
-      items: !!items,
-    };
-    const ready = sections.filter((name) =>
-      ALL_SECTIONS[name].needs.every((need) => built[need]),
-    );
-    const marketDown = sections.filter((name) => !ready.includes(name));
+    const ready: SkyBlockSection[] = [];
+    const marketDown: SkyBlockSection[] = [];
+    for (const name of sections) {
+      const sectionNeeds = ALL_SECTIONS[name].needs;
+      const missesMarket =
+        (!prices && sectionNeeds.includes("prices")) ||
+        (!items && sectionNeeds.includes("items"));
+
+      if (missesMarket) marketDown.push(name);
+      else ready.push(name);
+    }
+
     if (ready.length === 0 && marketDown.length > 0) {
       throw new SkyBlockUnavailableException("market");
     }

@@ -10,12 +10,8 @@ import { HOTF_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import { getTreeNodes } from "./hotm.js";
-import type { HotfSection } from "#types";
+import { type HotfSection, WHISPERS, type Whisper } from "#types";
 import type { RawMember } from "#raw";
-
-export const WHISPERS = ["forest", "desert"] as const;
-
-export type Whisper = (typeof WHISPERS)[number];
 
 export function getHotf(member: RawMember): HotfSection | null {
   const tree = member.skill_tree;

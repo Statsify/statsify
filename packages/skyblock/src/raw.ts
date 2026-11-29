@@ -8,8 +8,7 @@
 
 import type { Experiment } from "./sections/experiments.js";
 import type { Faction } from "./sections/crimson.js";
-import type { JacobMedal } from "./sections/jacob.js";
-import type { Whisper } from "./sections/hotf.js";
+import type { JacobMedal, Whisper } from "#types";
 
 // Hypixel leaves out what a player never touched or an API setting hides.
 

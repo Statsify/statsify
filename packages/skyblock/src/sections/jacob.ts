@@ -7,7 +7,7 @@
  */
 
 import { resourceItem } from "#textures";
-import type { ItemsResource, JacobSection } from "#types";
+import { type ItemsResource, JACOB_MEDALS, type JacobSection } from "#types";
 import type { RawMember } from "#raw";
 
 export const JACOB_BRACKETS = [
@@ -19,10 +19,6 @@ export const JACOB_BRACKETS = [
 ] as const;
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
-
-export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
-
-export type JacobMedal = (typeof JACOB_MEDALS)[number];
 
 export function getJacob(
   member: RawMember,

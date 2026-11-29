@@ -7,15 +7,73 @@
  */
 
 import type { AuctionStat } from "./sections/misc.js";
-import type { Catch, TrophyTier } from "./sections/fishing.js";
-import type { DungeonClass } from "./sections/dungeons.js";
 import type { Experiment } from "./sections/experiments.js";
 import type { Faction } from "./sections/crimson.js";
-import type { JacobBracket, JacobMedal } from "./sections/jacob.js";
-import type { Powder } from "./sections/hotm.js";
-import type { Whisper } from "./sections/hotf.js";
-import type { Skill } from "./sections/skills.js";
-import type { SlayerBoss } from "./sections/slayers.js";
+import type { JacobBracket } from "./sections/jacob.js";
+
+// Section registries live here so the display entry can skip the game data.
+export const SKILLS = [
+  "farming",
+  "mining",
+  "combat",
+  "foraging",
+  "fishing",
+  "enchanting",
+  "alchemy",
+  "taming",
+  "carpentry",
+  "hunting",
+  "runecrafting",
+  "social",
+] as const;
+
+export type Skill = (typeof SKILLS)[number];
+
+export const DUNGEON_CLASSES = [
+  "healer",
+  "mage",
+  "berserk",
+  "archer",
+  "tank",
+] as const;
+
+export type DungeonClass = (typeof DUNGEON_CLASSES)[number];
+
+export const SLAYER_BOSSES = [
+  "zombie",
+  "spider",
+  "wolf",
+  "enderman",
+  "blaze",
+  "vampire",
+] as const;
+
+export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
+
+export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
+
+export type Powder = (typeof POWDERS)[number];
+
+export const WHISPERS = ["forest", "desert"] as const;
+
+export type Whisper = (typeof WHISPERS)[number];
+
+export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
+
+export type JacobMedal = (typeof JACOB_MEDALS)[number];
+
+export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
+
+export type TrophyTier = (typeof TROPHY_TIERS)[number];
+
+export const CATCHES = [
+  "normal",
+  "treasure",
+  "largeTreasure",
+  "outstanding",
+] as const;
+
+export type Catch = (typeof CATCHES)[number];
 
 export const RARITIES = [
   "COMMON",
@@ -597,7 +655,6 @@ export interface SkyBlockLevelSection {
   }[];
 }
 
-// No uuid: its random bytes were a fifth of a gzipped inventories payload.
 export interface ItemView {
   // A vanilla item's id is "minecraft:<id>:<damage>".
   id: string;
