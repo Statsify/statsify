@@ -12,6 +12,7 @@ import {
   ApplicationCommandOptionType,
 } from "discord-api-types/v10";
 import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/discord";
+import { FUSE_OPTIONS } from "#constants";
 import {
   ClassMetadata,
   METADATA_KEY,
@@ -24,21 +25,12 @@ const entries = Object.entries(
   Reflect.getMetadata(METADATA_KEY, PlayerStats.prototype) as ClassMetadata
 );
 
-const FUSE_OPTIONS = {
-  keys: ["name", "key"],
-  includeScore: false,
-  shouldSort: true,
-  isCaseSensitive: false,
-  threshold: 0.3,
-  ignoreLocation: true,
-};
-
 const fields = entries.reduce((acc, [prefix, value]) => {
   const list = getLeaderboardFields(value.type.type).map(
     ([key, { leaderboard }]) => ({ value: key, name: removeFormatting(leaderboard.name) })
   );
 
-  const fuse = new Fuse(list, FUSE_OPTIONS);
+  const fuse = new Fuse(list, { ...FUSE_OPTIONS, keys: ["name", "value"] });
   acc[prefix as keyof PlayerStats] = [fuse, list];
 
   return acc;
