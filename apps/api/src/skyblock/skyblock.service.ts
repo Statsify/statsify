@@ -22,6 +22,12 @@ import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
 import { Logger } from "@statsify/logger";
+import {
+  Player,
+  deserialize,
+  type SkyBlockStatsRow,
+  skyblockStatsId,
+} from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { Redis } from "ioredis";
 import {
@@ -48,9 +54,9 @@ import {
   toProfileSummary,
   toProfilesView,
 } from "@statsify/skyblock";
-import { type SkyBlockStatsRow, skyblockStatsId } from "@statsify/schemas";
 import { gunzipJson, gzipJson } from "./zip.js";
 import { hasMuseum } from "@statsify/skyblock/display";
+import { unflatten } from "@statsify/util";
 import type {
   BingoView,
   MemberView,
@@ -84,6 +90,22 @@ const isRanked = (rank: string | undefined) =>
 interface SkyBlockPlayer extends PlayerRef {
   ranked?: boolean;
   extras?: PlayerExtras;
+}
+
+function toSkyBlockPlayer({
+  uuid,
+  username,
+  displayName,
+  rank,
+  skyblock,
+}: Player): SkyBlockPlayer {
+  return {
+    uuid,
+    username,
+    displayName,
+    ranked: isRanked(rank),
+    extras: skyblock && toPlayerExtras(skyblock),
+  };
 }
 
 const isFresh = (fetchedAt: number, cache: CacheLevel) =>
@@ -197,6 +219,26 @@ export class SkyBlockService {
   ): Promise<SkyBlockProfileView> {
     const player = await this.getPlayer(tag);
     return this.getProfileFor(player, sections, cache, profileName);
+  }
+
+  public async findStoredPlayer(
+    tag: string,
+    { withDefaults = false } = {},
+  ): Promise<SkyBlockPlayer | null> {
+    const document = await this.playerService.findMongoDocument(tag, {
+      uuid: true,
+      username: true,
+      displayName: true,
+      rank: true,
+      skyblock: true,
+    });
+    if (!document) return null;
+
+    // Deserialization fills in extras for players stored before they existed.
+    const player = withDefaults
+      ? deserialize(Player, document)
+      : unflatten<Player>(document);
+    return toSkyBlockPlayer(player);
   }
 
   // With requireGarden, a Garden Hypixel can't send throws like the profiles.
@@ -356,24 +398,12 @@ export class SkyBlockService {
   }
 
   private async getPlayer(tag: string): Promise<SkyBlockPlayer> {
-    const player = await this.playerService.get(tag, CacheLevel.CACHE_ONLY, {
-      uuid: true,
-      username: true,
-      displayName: true,
-      rank: true,
-      skyblock: true,
-    });
-    if (!player) throw new PlayerNotFoundException();
+    const stored = await this.findStoredPlayer(tag, { withDefaults: true });
+    if (stored) return stored;
 
-    const { uuid, username, displayName, rank, skyblock } = player;
-    return {
-      uuid,
-      username,
-      displayName,
-      ranked: isRanked(rank),
-      // A player stored before skyblock existed has none until the next fetch.
-      extras: skyblock && toPlayerExtras(skyblock),
-    };
+    const player = await this.playerService.refresh(tag);
+    if (!player) throw new PlayerNotFoundException();
+    return toSkyBlockPlayer(player);
   }
 
   private async getStoredProfiles(uuid: string, cache: CacheLevel) {
