@@ -203,6 +203,8 @@ export const GAME_LEVEL: NonNullable<GamePage["level"]> = {
   leaderboard: "stats.bedwars.exp",
 };
 
+export const WLR = bedwars("wlr", 2.75, "§6");
+
 /** anrie's BedWars page in the overall mode, with a slumber wallet. */
 export const GAME_PAGE: GamePage = {
   uuid: ANRIE_UUID,
@@ -229,7 +231,7 @@ export const GAME_PAGE: GamePage = {
     {
       title: null,
       rows: [
-        [bedwars("wins", 3_325, "§a"), bedwars("losses", 1_207, "§c"), bedwars("wlr", 2.75, "§6")],
+        [bedwars("wins", 3_325, "§a"), bedwars("losses", 1_207, "§c"), WLR],
         [
           { ...bedwars("finalKills", 6_980, "§a"), short: "stats.kills" },
           { ...bedwars("finalDeaths", 1_520, "§c"), short: "stats.deaths" },

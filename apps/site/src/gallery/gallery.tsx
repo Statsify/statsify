@@ -24,6 +24,7 @@ import {
   SUBMODE_PAGE,
   SUGGESTIONS,
   TITLE_LIST,
+  WLR,
 } from "./fixtures";
 import { Background } from "~/components/ui/background";
 import { BingoPlayerNotFound } from "~/features/bingo/player-not-found";
@@ -338,8 +339,6 @@ function ButtonSection() {
   );
 }
 
-const WLR = GAME_PAGE.sections[0]?.rows.flat().find(({ label }) => label === "stats.wlr");
-
 function CopyDemo() {
   const [copied, copy] = useCopy<DOMRect>();
 
@@ -391,7 +390,7 @@ function ControlSection() {
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Demo label="Stat explainer: press the ?">
-          {WLR && <StatPanel section={{ title: null, rows: [[WLR]] }} username={GAME_PAGE.username} />}
+          <StatPanel section={{ title: null, rows: [[WLR]] }} username={GAME_PAGE.username} />
         </Demo>
         <Demo label="Filter box with its count">
           <FilterBox value="kills" onChange={() => {}} label={t("game.filter")} count={t("filter.count", { shown: "12", total: "340" })} />
