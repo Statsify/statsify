@@ -266,10 +266,10 @@ export class SiteService implements OnApplicationBootstrap {
       return player;
     }
 
-    const nameLower = input.name.toLowerCase();
-    if (await this.redis.exists(missKey(nameLower))) throw notFound();
-
-    const player = await this.findIdentity("usernameToLower", nameLower);
+    const player = await this.findIdentity(
+      "usernameToLower",
+      input.name.toLowerCase(),
+    );
 
     if (!player) throw notFound();
     return player;
