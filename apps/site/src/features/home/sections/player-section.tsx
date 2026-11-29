@@ -50,7 +50,7 @@ const games = [
 export function PlayerSection({
   players,
 }: {
-  players: readonly [Json<Player>, Json<Player>, Json<Player>, Json<Player>];
+  players: Json<Player>[];
 }) {
   const [gameIndex, setGameIndex] = useState<number>(0);
 

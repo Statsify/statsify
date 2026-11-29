@@ -13,10 +13,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { SpotlightBox } from "~/components/ui/spotlight-box";
 import { cn } from "~/lib/util";
 
-/**
- * A box a mouse can tug, which springs back. Only a fine pointer drags it: dragging sets `touch-action: none`, so on a
- * touch screen a swipe that starts on a box wouldn't scroll the page. The server and touch screens get a plain box.
- */
+// Dragging blocks a touch swipe from scrolling, so only a fine pointer drags.
 function Draggable({ children, className }: { children: ReactNode; className?: string }) {
   const [canDrag, setCanDrag] = useState(false);
 

@@ -24,7 +24,6 @@ async function previewPlayer(uuid: string) {
   return player;
 }
 
-/** The fixed preview players, guild and leaderboard the home page sections render. */
 export const getHomeData = createServerFn({ method: "GET" }).handler(async () => {
   const [bedwars, skywars, duels, arcade, session, guild, leaderboard] = await Promise.all([
     previewPlayer(BEDWARS_PREVIEW),
@@ -37,7 +36,7 @@ export const getHomeData = createServerFn({ method: "GET" }).handler(async () =>
   ]);
 
   return {
-    players: [bedwars, skywars, duels, arcade] as const,
+    players: [bedwars, skywars, duels, arcade],
     sessionPlayer: session,
     guild,
     leaderboard,
