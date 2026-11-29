@@ -39,7 +39,7 @@ export function HypixelLookup<T>({
   turnstileSiteKey: siteKey,
 }: {
   name: string;
-  lookup: Lookup<T>;
+  lookup: HypixelLookupAction<T>;
   onFound: (data: T) => void | Promise<void>;
   unknown: string;
   turnstileSiteKey?: string;
