@@ -247,7 +247,7 @@ export function createQuestsInstance<
   return QuestInstance as unknown as IQuestInstance<Time, GamesWithQuests>;
 }
 
-/** When a period's counts begin at `at` (ms): New York's day, its week from Friday, or its month. None for all time. */
+// The weekly period resets on Friday in New York.
 export const questPeriodStart = (time: QuestTime, at = Date.now()): number | undefined => {
   if (time === QuestTime.Overall) return undefined;
 

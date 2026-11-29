@@ -9,10 +9,6 @@
 import { WALLS_MODES, type WallsModes } from "@statsify/schemas";
 import type { Game } from "../catalog.js";
 
-/**
- * The colors and labels of the bot's Walls card (`walls.profile.tsx`): its
- * sidebar and table.
- */
 export const WALLS: Game<WallsModes> = {
   key: "walls",
   id: "WALLS",

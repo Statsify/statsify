@@ -8,13 +8,13 @@
 
 import {
   MainTable,
-  Selections,
   Sidebar,
   StatRow,
   type StatsGame,
   StatTable,
   SubTables,
   partsFor,
+  usePage,
 } from "./parts";
 import type {
   ApiModeFromGameModes,
@@ -31,13 +31,22 @@ type WizardsClass = Exclude<
   "overall"
 >;
 
-const { Stat, Selection } = partsFor<TNTGames>();
+const { Stat } = partsFor<TNTGames>();
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
+  const { submode } = usePage();
+
   return (
     <Sidebar>
       <Stat path="coins" color="§6" />
       <Stat path="wins" label="stats.overallWins" color="§e" />
+      {mode === "tntTag" && <Stat path="tntTag.powerups" color="§d" />}
+      {mode === "wizards" && submode === "overall" && (
+        <>
+          <Stat path="wizards.class" color="§2" format={prettify} />
+          <Stat path="wizards.powerOrbs" color="§a" />
+        </>
+      )}
     </Sidebar>
   );
 }
@@ -162,7 +171,6 @@ function TNTTag() {
       <StatRow>
         <Stat path="tntTag.wins" color="§a" />
         <Stat path="tntTag.tags" color="§e" />
-        <Stat path="tntTag.powerups" color="§d" />
       </StatRow>
     </MainTable>
   );
@@ -171,9 +179,6 @@ function TNTTag() {
 function Wizards() {
   return (
     <MainTable>
-      <Selections>
-        <Selection path="wizards.class" color="§2" format={prettify} />
-      </Selections>
       <StatRow>
         <Stat path="wizards.kills" color="§a" />
         <Stat path="wizards.deaths" color="§c" />
@@ -184,7 +189,6 @@ function Wizards() {
         <Stat path="wizards.wins" color="§a" />
         <Stat path="wizards.points" color="§5" />
         <Stat path="wizards.airTime" color="§b" format={formatTime} />
-        <Stat path="wizards.powerOrbs" color="§a" />
       </StatRow>
     </MainTable>
   );

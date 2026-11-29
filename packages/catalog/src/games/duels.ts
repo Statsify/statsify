@@ -9,8 +9,6 @@
 import { DUELS_MODES, type DuelsModes } from "@statsify/schemas";
 import { type Game, type StatEntry, selection } from "../catalog.js";
 
-// The colors of the bot's Duels card (`duels.profile.tsx` and its tables), the
-// same on every table.
 const RECORD: Record<string, StatEntry> = {
   winstreak: { color: "§e" },
   bestWinstreak: { color: "§e" },
@@ -24,8 +22,7 @@ const KILLS: Record<string, StatEntry> = {
   deaths: { color: "§c" },
   kdr: { color: "§6" },
 };
-// The sidebar's Blocks Placed is Overall's; every mode but BedWars Overall
-// stores its own.
+// BedWars Overall is the only mode without its own blocks placed.
 const BASE: Record<string, StatEntry> = {
   ...RECORD,
   blocksPlaced: { color: "§9" },
@@ -118,7 +115,6 @@ export const DUELS: Game<DuelsModes> = {
       modes: ["spleef.spleef"],
       stats: { ...BASE, blocksBroken: { color: "§b" } },
     },
-    // Wins over both Spleef modes, which its title counts.
     { modes: ["spleef"], stats: { overallWins: { color: "§a" } } },
     { modes: ["skywars"], stats: KIT },
     { modes: ["uhc"], stats: { gapplesEaten: { color: "§a" } } },
