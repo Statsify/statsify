@@ -9,7 +9,6 @@
 import { Background } from "~/components/ui/background";
 import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
 import { LeaderboardSkeleton } from "~/features/leaderboards/leaderboard-skeleton";
-import { SANS_PRELOAD } from "~/lib/fonts";
 import { cacheHeaders } from "~/lib/cache";
 import { canonicalLink, localeData } from "~/lib/social-meta";
 import { createFileRoute } from "@tanstack/react-router";
@@ -52,7 +51,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
         { name: "description", content: `The top Hypixel players by ${name} on Statsify.` },
         ...(loaderData.noindex ? [{ name: "robots", content: "noindex" }] : []),
       ],
-      links: [SANS_PRELOAD, ...(origin ? [canonicalLink(origin, canonical)] : [])],
+      links: origin ? [canonicalLink(origin, canonical)] : [],
     };
   },
   headers: () => cacheHeaders("max-age=60, stale-while-revalidate=600"),

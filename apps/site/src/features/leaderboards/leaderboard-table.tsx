@@ -20,8 +20,7 @@ import type { AroundMiss } from "./leaderboard-data";
 import type { CSSProperties } from "react";
 import type { LeaderboardPage } from "@statsify/contract";
 
-// Column headers and the phone-size value labels are Mona Sans; positions, names and values stay Minecraft.
-const HEADER = "hidden md:block px-2 pb-2 text-center font-sans text-20 font-semibold text-mc-gray";
+const HEADER = "hidden md:block px-2 pb-2 text-center text-mc-1 text-mc-gray";
 const CELL = "flex items-center px-2 py-1.5 min-h-12";
 const STRIPE = "bg-black/15";
 const HIGHLIGHT = "bg-mc-gold/20";
@@ -88,7 +87,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
                   key={page.fields[column]}
                   className={cn(CELL, tone, "col-span-full justify-between gap-4 pl-14 md:col-span-1 md:justify-center md:pl-2")}
                 >
-                  <span className="font-sans text-16 font-medium text-mc-gray md:hidden">{page.fields[column]}</span>
+                  <span className="text-mc-1 text-mc-gray md:hidden">{page.fields[column]}</span>
                   <span className="text-mc-1 md:text-mc-1.5">{format(value)}</span>
                 </div>
               ))}
