@@ -38,6 +38,7 @@ export const STATS_GAMES = [
   "bedwars",
   "duels",
   "skywars",
+  "uhc",
   "walls",
 ] as const;
 
