@@ -33,7 +33,6 @@ const LIST = cn(
 
 const boardHref = (prefix: string, field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
 
-/** The page's locale prefix for links, and the handlers that make plain leaderboard links act like router links. */
 function useBoardLinks() {
   const { locale } = localeRoute.useRouteContext();
   return { prefix: localePrefix(locale), delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale) };
@@ -70,7 +69,6 @@ function IndexPanel({ group, open, icons, children }: { group: Omit<GroupSummary
   );
 }
 
-/** The filter's list didn't load; pressing the box again tries again. */
 export function ListFailed() {
   const { t } = useTranslation();
   return <p className="text-mc-1 text-mc-yellow text-center">{t("leaderboards.listFailed")}</p>;
@@ -83,10 +81,6 @@ export function NoMatches({ query }: { query: string }) {
 
 const boardCount = (groups: ListGroup[]) => groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
-/**
- * One game's leaderboards by mode, with the list in the page's data (a few hundred links at most). Each group is a
- * closed `<details>` except the `open` one. The filter matches as `/leaderboards`' does and opens what's left.
- */
 export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -122,7 +116,6 @@ export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?:
   );
 }
 
-/** The server's copy of the list, for its render of `/leaderboards`. The browser has none until it fetches the list. */
 const serverList = createIsomorphicFn()
   .server(() => builtLeaderboardList())
   .client((): ListGroup[] | undefined => undefined);
@@ -162,11 +155,7 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
   const total = data.groups.reduce((sum, { count }) => sum + count, 0);
   const matched = shown.reduce((sum, { group }) => sum + group.count, 0);
   const waiting = !list && filter.trim() !== query.trim();
-  // A failed load says so under the box: in the box's count it would crowd out what was typed on a phone.
-  const count =
-    failed ? undefined :
-    waiting ? t("leaderboards.loading") :
-    t("filter.count", { shown: n(matched), total: n(total) });
+  const status = waiting ? t("leaderboards.loading") : t("filter.count", { shown: n(matched), total: n(total) });
 
   return (
     <div className="flex flex-col gap-4">
@@ -186,7 +175,8 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
           onIntent={loadList}
           name="q"
           label={t("leaderboards.filter")}
-          count={count}
+          // A failed load says so under the box, where it doesn't crowd out what was typed.
+          count={failed ? undefined : status}
         />
         <noscript>
           <button
@@ -224,10 +214,7 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
   );
 }
 
-/**
- * A group's links set as HTML rather than one element each. Without the list, the server's markup is read back from the
- * page while hydrating, so it matches and React leaves it alone.
- */
+// Hydrating without the list reads the server's markup back, so it matches.
 function BoardLinks({ id, html }: { id: string; html?: string }) {
   const hydrated = useHydrated();
   const [server] = useState(() =>
@@ -237,13 +224,10 @@ function BoardLinks({ id, html }: { id: string; html?: string }) {
   return <ul id={id} className={LIST} dangerouslySetInnerHTML={{ __html: html ?? server }} />;
 }
 
-/** Matches a router Link's intent delay, so sweeping the pointer across the list doesn't preload every row. */
+// A router Link's intent delay, so a sweep doesn't preload every row.
 const PRELOAD_DELAY_MS = 50;
 
-/**
- * What a router Link does (preload on intent, navigate on a plain click), for a list of plain leaderboard links. The
- * field is the link's last path segment, so the thousands of links carry no attribute for it.
- */
+// A link's field is its last path segment, so the thousands of links carry no attribute for it.
 function useLinkDelegation(locale: string | undefined) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

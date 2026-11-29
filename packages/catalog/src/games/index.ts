@@ -145,8 +145,7 @@ if (import.meta.vitest) {
       });
     }
 
-    // A stat shown under a label fails here until the glossary explains it, so the glossary can't fall behind. A stat
-    // shown under its card's name (a map, a challenge) is a name, not a stat to explain.
+    // A stat shown under its card's name (a map, a challenge) needs no entry.
     it("explains every stat it shows under a label", async () => {
       const { readFile } = await import("node:fs/promises");
       const english = JSON.parse(await readFile(new URL("../../../../locales/en-US/default.json", import.meta.url), "utf8"));

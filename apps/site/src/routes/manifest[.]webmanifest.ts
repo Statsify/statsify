@@ -13,7 +13,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import { loadResources } from "~/i18n/i18n.server";
 
-/** `minimal-ui` keeps a back button: iOS's standalone mode has none, so a page reached from a link would be a dead end. */
+// iOS's standalone mode has no back button, so this keeps the browser's.
 const manifest = (description: string) => JSON.stringify({
   name: SITE_NAME,
   short_name: SITE_NAME,

@@ -34,7 +34,7 @@ export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolW
   const hydrated = useHydrated();
   const { t } = useTranslation();
 
-  // The bot's number format; the counts pass through fractions on their way, so they're rounded first.
+  // The counts pass through fractions on their way, so they're rounded first.
   const n = useNumberFormat();
   const count = (value: number) => n(Math.round(value));
 

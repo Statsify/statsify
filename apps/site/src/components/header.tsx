@@ -54,7 +54,7 @@ export function Header() {
   const path = pathWithoutLocale(pathname);
   const showSearch = !OWN_SEARCH.test(path);
   const bingoBoard = BINGO_BOARD.test(path);
-  // On a game page a picked name opens the same game, mode and period, to compare; the profile is a tap away from there.
+  // On a game page, a picked name opens the same game, mode and period.
   const gameTarget = useMatch({
     from: "/{-$locale}/player/$name/$game",
     shouldThrow: false,
