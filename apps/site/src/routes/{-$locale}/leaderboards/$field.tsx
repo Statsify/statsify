@@ -39,7 +39,9 @@ const pageNumber = (raw: unknown) => {
 
 // The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
-  (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") || undefined;
+  (typeof raw === "string" || typeof raw === "number"
+    ? String(raw).trim().slice(0, 36)
+    : "") || undefined;
 
 // Not a zod schema, since every page's first load carries the routes' search parsing.
 const validateSearch = (
