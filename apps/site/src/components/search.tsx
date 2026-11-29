@@ -228,9 +228,9 @@ export function Search({
   // Tab or → takes the gray rest, and Enter searches only what was typed.
   const [completing, setCompleting] = useState(false);
   const typed = query.toLowerCase();
-  const match =
+  const rest =
     completing && query.trim() && !suggested?.some(({ name }) => name.toLowerCase() === typed) ?
-      suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name :
+      suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name.slice(query.length) :
       undefined;
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -378,12 +378,13 @@ export function Search({
                 return;
               }
 
-              if (match !== undefined && ((event.key === "Tab" && !event.shiftKey) || event.key === "ArrowRight")) {
+              if (rest !== undefined && ((event.key === "Tab" && !event.shiftKey) || event.key === "ArrowRight")) {
                 event.preventDefault();
-                setInput(match);
-                setQuery(match);
+                const completed = query + rest;
+                setInput(completed);
+                setQuery(completed);
                 setCompleting(false);
-                save(match);
+                save(completed);
                 return;
               }
 
@@ -415,10 +416,10 @@ export function Search({
             aria-label={label}
           />
           {/* A hidden copy of the typed text puts the gray rest at the caret. */}
-          {match !== undefined && (
+          {rest !== undefined && (
             <div aria-hidden className={cn("pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre", size.text)}>
               <span className="invisible">{query}</span>
-              <span className="text-mc-gray">{match.slice(query.length)}</span>
+              <span className="text-mc-gray">{rest}</span>
             </div>
           )}
         </div>
