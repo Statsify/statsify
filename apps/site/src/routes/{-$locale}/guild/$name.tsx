@@ -10,7 +10,7 @@ import { Button } from "~/components/ui/button";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { Error, ErrorText } from "~/components/ui/error";
-import { GuildInputSchema } from "@statsify/contract";
+import { GUILD_NAME_MAX_LENGTH } from "@statsify/contract/refresh";
 import { GuildView } from "~/features/guild/guild-page";
 import { guildPageQuery } from "~/features/guild/guild-data";
 import { HypixelLookup } from "~/components/hypixel-lookup";
@@ -83,7 +83,8 @@ function GuildNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();
   const navigate = Route.useNavigate();
-  const valid = GuildInputSchema.safeParse({ name }).success;
+  const trimmed = name.trim();
+  const valid = trimmed !== "" && trimmed.length <= GUILD_NAME_MAX_LENGTH;
 
   return (
     <Error>

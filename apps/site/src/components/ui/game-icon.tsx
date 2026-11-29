@@ -53,13 +53,11 @@ const GAME_ICON_SET = new Set<string>(GAME_ICONS);
 
 export const hasGameIcon = (game: string): game is GameIconCode => GAME_ICON_SET.has(game);
 
-/** The icons of the pages that aren't one game's, by page key. */
 const PAGE_ICONS = new Map<string, GameIconCode>([
   ["challenges", "CHALLENGES"],
   ["quests", "QUESTS"],
 ]);
 
-/** A game page's or leaderboard group's icon: its game's, or the page's own where it has no game (Quests). */
 export function pageIcon(game: string | null, key: string): GameIconCode | undefined {
   const icon = game ?? PAGE_ICONS.get(key);
   return icon && hasGameIcon(icon) ? icon : undefined;

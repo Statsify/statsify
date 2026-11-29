@@ -10,7 +10,7 @@ import { Copied, useCopy } from "./copied";
 import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-/** An email address a click copies, since a mailto link does nothing for visitors without a mail app set up. */
+// A mailto link does nothing for visitors without a mail app set up.
 export function EmailLink({ email, className }: { email: string; className?: string }) {
   const { t } = useTranslation();
   const [copied, copy] = useCopy<DOMRect>();

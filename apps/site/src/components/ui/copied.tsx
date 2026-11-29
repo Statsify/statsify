@@ -11,15 +11,12 @@ import { useEffect, useState } from "react";
 
 const COPIED_MS = 1500;
 
-/**
- * Copies text and keeps `mark` (a flag, or where to show "Copied!") for a moment once it worked. `copy` resolves
- * whether it did: pages served over plain HTTP have no clipboard, and a browser can refuse.
- */
+// Pages served over plain HTTP have no clipboard, and a browser can refuse.
 export function useCopy<T>() {
-  const [copied, setCopied] = useState<T>();
+  const [copied, setCopied] = useState<{ mark: T }>();
 
   useEffect(() => {
-    if (copied === undefined) return;
+    if (!copied) return;
     const id = setTimeout(() => setCopied(undefined), COPIED_MS);
     return () => clearTimeout(id);
   }, [copied]);
@@ -30,14 +27,13 @@ export function useCopy<T>() {
     } catch {
       return false;
     }
-    setCopied(() => mark);
+    setCopied({ mark });
     return true;
   };
 
-  return [copied, copy] as const;
+  return [copied?.mark, copy] as const;
 }
 
-/** "Copied!" floating over what was copied. */
 export function Copied({ anchor, children }: { anchor: DOMRect; children: string }) {
   return (
     <Floating anchor={anchor} className="pointer-events-none py-1.5 text-mc-1 whitespace-nowrap text-mc-white">

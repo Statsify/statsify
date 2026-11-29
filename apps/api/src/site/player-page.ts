@@ -12,7 +12,7 @@ import type { GameStatsPage, GameSummary, PlayerPage, StatRow, StatSection } fro
 import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
 import { gameName } from "./names.js";
-import { GAME_PAGES, gamePageOf, pageName } from "./game-pages/index.js";
+import { GAME_PAGES, getGamePageKey, pageName } from "./game-pages/index.js";
 import { read } from "./game-pages/layout.js";
 
 // These thresholds exclude rank bonuses.
@@ -328,7 +328,7 @@ function summarize(stats: PlayerStats, summary: Summary, session = false): GameS
   if (!played) return undefined;
 
   const rows = summary.rows.flatMap((row) => panelRow(stats, game, summary.at ?? "", row, session) ?? []);
-  return { id: summary.id, name: gameName(summary.id), level: session ? undefined : summary.level?.(stats), rows, page: gamePageOf(summary.id) };
+  return { id: summary.id, name: gameName(summary.id), level: session ? undefined : summary.level?.(stats), rows, page: getGamePageKey(summary.id) };
 }
 
 /** The site's game pages for the nav between them, each marked when the player has never played the game. */

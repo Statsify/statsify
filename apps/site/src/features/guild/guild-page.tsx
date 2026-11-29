@@ -67,6 +67,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             progression={guild.progression}
             xpBar={(percent) => guildXpBar(color, percent)}
             decorativeBar
+            plain
           />
           {guild.description && (
             <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.description")}</h2>} className="lg:col-span-2 content:break-words">

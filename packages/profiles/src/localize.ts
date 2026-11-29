@@ -23,7 +23,6 @@ interface ILocalizeFunction {
   (key: number): string;
 }
 
-/** The bot's translator: an i18next `t` that also formats bare numbers, tagged with its locale. */
 export type LocalizeFunction = ILocalizeFunction & { locale: string };
 
 export function createLocalizeFunction(fixedT: TFunction, locale: string): LocalizeFunction {
