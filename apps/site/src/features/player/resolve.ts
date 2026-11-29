@@ -35,7 +35,8 @@ export async function resolvePlayer(
   }
 }
 
-export const playerPageQuery = (uuid: string) => orpc.player.page.queryOptions({ input: { uuid }, staleTime: PAGE_STALE_MS });
+export const playerPageQuery = (uuid: string) =>
+  orpc.player.page.queryOptions({ input: { uuid }, staleTime: PAGE_STALE_MS });
 
 // The resolve's own edge TTL.
 const RESOLVE_STALE_MS = 60_000;
@@ -54,19 +55,30 @@ export const resolveQuery = (name: string) =>
 
       const player = { uuid: identity.uuid, username: identity.username };
       // The answer by name is the answer by UUID too, and the other way round.
-      client.setQueryData(resolveKey(isUuid(name) ? player.username : player.uuid), player);
+      client.setQueryData(
+        resolveKey(isUuid(name) ? player.username : player.uuid),
+        player,
+      );
       return player;
     },
     staleTime: RESOLVE_STALE_MS,
   });
 
 /**
- * `resolvePlayer` through the query cache, for loaders: a name or UUID resolved in the last minute, or a player the
- * site already showed (`rememberPlayer`), needs no request, so a tap on a player is one round trip, not two.
+ * `resolvePlayer` through the query cache, for loaders: a name or UUID resolved
+ * in the last minute, or a player the
+ * site already showed (`rememberPlayer`), needs no request, so a tap on a
+ * player is one round trip, not two.
  */
-export const ensurePlayer = (queryClient: QueryClient, name: string): Promise<PlayerRef | null> =>
-  queryClient.fetchQuery(resolveQuery(name));
+export const ensurePlayer = (
+  queryClient: QueryClient,
+  name: string,
+): Promise<PlayerRef | null> => queryClient.fetchQuery(resolveQuery(name));
 
-export function rememberPlayer(queryClient: QueryClient, { uuid, username }: PlayerRef) {
-  for (const key of [uuid, username]) queryClient.setQueryData(resolveKey(key), { uuid, username });
+export function rememberPlayer(
+  queryClient: QueryClient,
+  { uuid, username }: PlayerRef,
+) {
+  for (const key of [uuid, username])
+    queryClient.setQueryData(resolveKey(key), { uuid, username });
 }

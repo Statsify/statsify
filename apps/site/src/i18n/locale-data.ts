@@ -18,7 +18,11 @@ const Input = z.object({ locale: z.enum(SUPPORTED_LOCALES) });
 export const getLocaleData = createServerFn({ method: "GET" })
   .validator(Input)
   .handler(async ({ data }) => {
-    const [resources, config, glossary] = await Promise.all([loadResources(data.locale), siteConfig(), glossaryWords(data.locale)]);
+    const [resources, config, glossary] = await Promise.all([
+      loadResources(data.locale),
+      siteConfig(),
+      glossaryWords(data.locale),
+    ]);
 
     return {
       resources,

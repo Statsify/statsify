@@ -37,7 +37,16 @@ const LEGACY_PLAYERS = /^\/players(?:\/([^/]+)(?:\/general(?:\/bingo)?)?)?$/i;
 const SHORT_PLAYER = /^\/p\/([^/]+)$/;
 
 // The router also matches these fixed paths in another case (`/About`).
-const STATIC_PAGES = new Set(["/about", "/bingo", "/glossary", "/leaderboards", "/player", "/prestiges/bedwars", "/privacy", "/terms"]);
+const STATIC_PAGES = new Set([
+  "/about",
+  "/bingo",
+  "/glossary",
+  "/leaderboards",
+  "/player",
+  "/prestiges/bedwars",
+  "/privacy",
+  "/terms",
+]);
 
 export function redirectFor(pathname: string): string | undefined {
   // A plain `/\/+$/` is quadratic on a path of thousands of slashes.
@@ -60,11 +69,13 @@ export function redirectFor(pathname: string): string | undefined {
   const short = SHORT_PLAYER.exec(path);
   if (short) return `/player/${short[1]}`;
 
-  // One URL per page, as the player and game pages land another casing on theirs.
+  // One URL per page, as the player and game pages land another casing on
+  // theirs.
   const lower = path.toLowerCase();
   if (lower !== path && STATIC_PAGES.has(lower)) return lower;
 
-  // Any other trailing slash too: a 301 with the other redirects' cache headers rather than the router's 307.
+  // Any other trailing slash too: a 301 with the other redirects' cache headers
+  // rather than the router's 307.
   return path === pathname ? undefined : sitePath(path);
 }
 

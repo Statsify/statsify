@@ -8,7 +8,11 @@
 
 import { AllLeaderboards } from "~/features/leaderboards/leaderboard-index";
 import { Background } from "~/components/ui/background";
-import { MAX_QUERY_LENGTH, getLeaderboardIndex, listForClient } from "~/features/leaderboards/leaderboard-data";
+import {
+  MAX_QUERY_LENGTH,
+  getLeaderboardIndex,
+  listForClient,
+} from "~/features/leaderboards/leaderboard-data";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -17,11 +21,16 @@ const EDGE_TTL_SECONDS = 3600;
 
 // The router parses `?q=123` to a number.
 const queryText = (raw: unknown) =>
-  (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, MAX_QUERY_LENGTH) : "") || undefined;
+  (typeof raw === "string" || typeof raw === "number"
+    ? String(raw).trim().slice(0, MAX_QUERY_LENGTH)
+    : "") || undefined;
 
 export const Route = createFileRoute("/{-$locale}/leaderboards/")({
-  // Not a zod schema, since every first load carries the routes' search parsing.
-  validateSearch: (search: Record<string, unknown>): { q?: string } => ({ q: queryText(search.q) }),
+  // Not a zod schema, since every first load carries the routes' search
+  // parsing.
+  validateSearch: (search: Record<string, unknown>): { q?: string } => ({
+    q: queryText(search.q),
+  }),
   loaderDeps: ({ search }) => ({ q: search.q }),
   // The links come in the server's HTML, not the page's data.
   loader: async ({ deps }) => {
@@ -32,7 +41,10 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/")({
   head: ({ match }) => ({
     meta: [
       { title: "Leaderboards | Statsify" },
-      { name: "description", content: "Browse more than 2,000 Hypixel leaderboards on Statsify." },
+      {
+        name: "description",
+        content: "Browse more than 2,000 Hypixel leaderboards on Statsify.",
+      },
       ...(match.search.q ? [{ name: "robots", content: "noindex" }] : []),
     ],
   }),
@@ -57,7 +69,9 @@ function LeaderboardsPage() {
       />
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
       <div className="w-container flex flex-col gap-6 px-4 py-12 text-mc-white md:px-8">
-        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">{t("leaderboards.title")}</h1>
+        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          {t("leaderboards.title")}
+        </h1>
         {/* A new `?q=` (back and forward) starts the filter over from it. */}
         <AllLeaderboards key={q ?? ""} data={data} list={list} query={q} />
       </div>

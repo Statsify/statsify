@@ -8,7 +8,13 @@
 
 import appCss from "~/styles/app.css?url";
 import { FONT_HOLD } from "~/lib/fonts";
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+  useRouterState,
+} from "@tanstack/react-router";
 import { LOGO_ICON } from "~/lib/tab-icon";
 import { colors } from "@statsify/tokens";
 import { localeFromPath } from "~/i18n/locales";
@@ -54,11 +60,17 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 /**
- * The page's one tab icon: the deepest route's `tabIcon`, else the logo. Only the root adds an icon link, since browsers
- * disagree on which of two icons they show and don't drop one when its link is removed.
+ * The page's one tab icon: the deepest route's `tabIcon`, else the logo. Only
+ * the root adds an icon link, since browsers
+ * disagree on which of two icons they show and don't drop one when its link is
+ * removed.
  */
-function tabIcon(matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[]) {
-  const href = matches.map((match) => match.staticData.tabIcon?.(match.loaderData)).findLast(Boolean);
+function tabIcon(
+  matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[],
+) {
+  const href = matches
+    .map((match) => match.staticData.tabIcon?.(match.loaderData))
+    .findLast(Boolean);
   return href ? { rel: "icon", href } : LOGO_ICON;
 }
 
@@ -68,7 +80,8 @@ function RootDocument({ children }: { children: ReactNode }) {
   });
 
   return (
-    // `/player`'s head script sets `--recent` on the root before React hydrates it.
+    // `/player`'s head script sets `--recent` on the root before React hydrates
+    // it.
     <html lang={lang} suppressHydrationWarning>
       <head>
         <HeadContent />

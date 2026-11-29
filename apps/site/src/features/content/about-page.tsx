@@ -6,7 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Article, CHIP, Callout, KeyTable, Paragraph, Section, Strong, Subheading, TextLink, TextPage } from "./text-page";
+import {
+  Article,
+  CHIP,
+  Callout,
+  KeyTable,
+  Paragraph,
+  Section,
+  Strong,
+  Subheading,
+  TextLink,
+  TextPage,
+} from "./text-page";
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
@@ -32,7 +43,10 @@ export function AboutPage() {
           <Paragraph>
             <Trans
               i18nKey="about.linksText"
-              components={{ chip: <SampleChip />, glossary: <TextLink to="/{-$locale}/glossary" /> }}
+              components={{
+                chip: <SampleChip />,
+                glossary: <TextLink to="/{-$locale}/glossary" />,
+              }}
             />
           </Paragraph>
         </Section>
@@ -48,7 +62,14 @@ export function AboutPage() {
           <KeyTable
             head={[t("about.topic"), t("about.where")]}
             rows={[
-              [t("about.help"), <Trans key="help" i18nKey="about.helpWhere" components={{ discord: <TextLink href="/support" /> }} />],
+              [
+                t("about.help"),
+                <Trans
+                  key="help"
+                  i18nKey="about.helpWhere"
+                  components={{ discord: <TextLink href="/support" /> }}
+                />,
+              ],
               [t("about.privacy"), mail],
               [t("about.legal"), mail],
               [t("about.security"), mail],
@@ -57,7 +78,10 @@ export function AboutPage() {
         </Section>
         <Section id="stats" title={t("about.stats")}>
           <Paragraph>
-            <Trans i18nKey="about.statsText" components={{ strong: <Strong /> }} />
+            <Trans
+              i18nKey="about.statsText"
+              components={{ strong: <Strong /> }}
+            />
           </Paragraph>
           <Callout label={t("about.note")}>
             <p>{t("about.leaderboardsNote")}</p>
@@ -67,7 +91,10 @@ export function AboutPage() {
         </Section>
         <Section id="source" title={t("about.source")}>
           <Paragraph>
-            <Trans i18nKey="about.sourceText" components={{ github: <TextLink href="/github" /> }} />
+            <Trans
+              i18nKey="about.sourceText"
+              components={{ github: <TextLink href="/github" /> }}
+            />
           </Paragraph>
         </Section>
       </Article>
@@ -85,7 +112,9 @@ function SampleChip() {
       params={{ field: "stats.bedwars.overall.fkdr" }}
       className={`${CHIP} mx-0.5 align-baseline text-mc-1 lg:text-mc-1.5 hover:bg-white/15`}
     >
-      <span className="text-mc-gray">{t("stats.fkdr", { ns: "default" })}:</span>
+      <span className="text-mc-gray">
+        {t("stats.fkdr", { ns: "default" })}:
+      </span>
       <span className="text-mc-gold">{n(3.42)}</span>
     </Link>
   );

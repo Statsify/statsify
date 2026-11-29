@@ -6,10 +6,20 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { GAMES, type Stat, gameStats, modeName, modeStats } from "@statsify/catalog";
+import {
+  GAMES,
+  type Stat,
+  gameStats,
+  modeName,
+  modeStats,
+} from "@statsify/catalog";
 import { Player, getLeaderboardNames } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
-import type { LeaderboardColumn, LeaderboardGame, LeaderboardGroup } from "@statsify/contract";
+import type {
+  LeaderboardColumn,
+  LeaderboardGame,
+  LeaderboardGroup,
+} from "@statsify/contract";
 
 let catalog: Map<string, Stat> | undefined;
 
@@ -18,20 +28,31 @@ export function catalogStats(): Map<string, Stat> {
     Object.values(GAMES)
       .flatMap((game) => [
         ...gameStats(game),
-        ...game.shapes.flatMap(({ modes }) => modes.flatMap((at) => modeStats(game, at))),
+        ...game.shapes.flatMap(({ modes }) =>
+          modes.flatMap((at) => modeStats(game, at)),
+        ),
       ])
-      .map((stat) => [stat.path, stat])
+      .map((stat) => [stat.path, stat]),
   );
 
   return catalog;
 }
 
-export function leaderboardColumn(field: string, name: string): LeaderboardColumn {
+export function leaderboardColumn(
+  field: string,
+  name: string,
+): LeaderboardColumn {
   const stat = catalogStats().get(field);
-  return { field, name, label: stat?.label ?? null, color: typeof stat?.color === "string" ? stat.color : null };
+  return {
+    field,
+    name,
+    label: stat?.label ?? null,
+    color: typeof stat?.color === "string" ? stat.color : null,
+  };
 }
 
-export const catalogLabel = (field: string): string | undefined => catalogStats().get(field)?.label;
+export const catalogLabel = (field: string): string | undefined =>
+  catalogStats().get(field)?.label;
 
 export function catalogGlossary(field: string): string | null {
   const stat = catalogStats().get(field);
@@ -39,20 +60,41 @@ export function catalogGlossary(field: string): string | null {
   return stat && stat.name === undefined ? stat.glossary : null;
 }
 
-function nameBelow(field: string, level: number, levelName: string | null): string {
+function nameBelow(
+  field: string,
+  level: number,
+  levelName: string | null,
+): string {
   const names = getLeaderboardNames(Player, field);
-  const below = removeFormatting(names.slice(level + 1).filter(Boolean).join(" "));
-  // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't repeat them, and name the levels below
+  const below = removeFormatting(
+    names
+      .slice(level + 1)
+      .filter(Boolean)
+      .join(" "),
+  );
+  // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't
+  // repeat them, and name the levels below
   // for them instead ("BedWars Overall").
-  return !names[level] && levelName && below.startsWith(`${levelName} `) ? below.slice(levelName.length + 1) : below;
+  return !names[level] && levelName && below.startsWith(`${levelName} `)
+    ? below.slice(levelName.length + 1)
+    : below;
 }
 
-export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): LeaderboardGame {
+export function leaderboardGame({
+  leaderboards,
+  ...group
+}: LeaderboardGroup): LeaderboardGame {
   const game = GAMES[group.key];
-  const modes = new Map<string, LeaderboardGame["modes"][number]>([["", { key: "", name: null, leaderboards: [] }]]);
+  const modes = new Map<string, LeaderboardGame["modes"][number]>([
+    ["", { key: "", name: null, leaderboards: [] }],
+  ]);
 
   for (const { api } of game?.modes.getModes() ?? []) {
-    modes.set(api, { key: api, name: removeFormatting(modeName(game, api)), leaderboards: [] });
+    modes.set(api, {
+      key: api,
+      name: removeFormatting(modeName(game, api)),
+      leaderboards: [],
+    });
   }
 
   for (const { field } of leaderboards) {
@@ -61,17 +103,23 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
     mode.leaderboards.push({ field, name: nameBelow(field, level, mode.name) });
   }
 
-  return { ...group, modes: [...modes.values()].filter((mode) => mode.leaderboards.length > 0) };
+  return {
+    ...group,
+    modes: [...modes.values()].filter((mode) => mode.leaderboards.length > 0),
+  };
 }
 
 function modeKey(field: string, isMode: (key: string) => boolean): string {
-  // Quests keep each game's boards below the period (`stats.quests.overall.ARCADE.total`).
+  // Quests keep each game's boards below the period
+  // (`stats.quests.overall.ARCADE.total`).
   const [first, second] = field.split(".").slice(2, -1);
   const key = first === "overall" && second && isMode(second) ? second : first;
   return key && isMode(key) ? key : "";
 }
 
-export function leaderboardIndex(field: string): { key: string; mode: string } | undefined {
+export function leaderboardIndex(
+  field: string,
+): { key: string; mode: string } | undefined {
   const [root, key] = field.split(".");
   if (root !== "stats" || !key) return;
   const modes = new Set(GAMES[key]?.modes.getModes().map(({ api }) => api));

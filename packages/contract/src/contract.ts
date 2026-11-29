@@ -172,14 +172,16 @@ export const LeaderboardGroupSchema = z.object({
 });
 
 // Names leave out the game and mode a leaderboard is listed under.
-export const LeaderboardGameSchema = LeaderboardGroupSchema.omit({ leaderboards: true }).extend({
+export const LeaderboardGameSchema = LeaderboardGroupSchema.omit({
+  leaderboards: true,
+}).extend({
   // The game's own leaderboards are the mode with key "" and a null name.
   modes: z.array(
     z.object({
       key: z.string(),
       name: z.string().nullable(),
       leaderboards: z.array(LeaderboardLinkSchema),
-    })
+    }),
   ),
 });
 
@@ -212,8 +214,16 @@ export const LeaderboardPageSchema = z.object({
   pages: z.number(),
   rows: z.array(LeaderboardRowSchema),
   // Rows open the profile when the game has no page.
-  gamePage: z.object({ game: z.string(), mode: z.string().optional(), submode: z.string().optional() }).optional(),
-  index: z.object({ key: z.string(), name: z.string(), mode: z.string() }).optional(),
+  gamePage: z
+    .object({
+      game: z.string(),
+      mode: z.string().optional(),
+      submode: z.string().optional(),
+    })
+    .optional(),
+  index: z
+    .object({ key: z.string(), name: z.string(), mode: z.string() })
+    .optional(),
 });
 
 const BingoCounters = z.record(z.string(), z.number());
@@ -298,7 +308,8 @@ export const StatCellSchema = z.object({
    */
   inline: z.boolean().optional(),
   /**
-   * The `glossary.*` key that explains the stat, where it isn't the label's own: the catalog's entry for a stat that
+   * The `glossary.*` key that explains the stat, where it isn't the label's
+   * own: the catalog's entry for a stat that
    * means something else in this game (Quests' Total).
    */
   glossary: z.string().optional(),
@@ -533,7 +544,13 @@ const GlossaryEntrySchema = z.object({
   games: z.array(GlossaryGameSchema),
   // Set only when exactly one leaderboard ranks the stat.
   board: z.string().nullable(),
-  formula: z.object({ numerator: z.string(), denominator: z.string(), multiplier: z.number() }).nullable(),
+  formula: z
+    .object({
+      numerator: z.string(),
+      denominator: z.string(),
+      multiplier: z.number(),
+    })
+    .nullable(),
 });
 
 export const GlossarySchema = z.object({
@@ -543,7 +560,7 @@ export const GlossarySchema = z.object({
       // Either "ratios", "shared" or the one game's `PlayerStats` key.
       key: z.string(),
       entries: z.array(GlossaryEntrySchema),
-    })
+    }),
   ),
 });
 
@@ -555,15 +572,27 @@ export const PrestigeSheetSchema = z.object({
       formatted: z.string(),
       star: z.string(),
       exp: z.number(),
-    })
+    }),
   ),
   // Every level after the last one listed takes as much EXP as it.
   levelExp: z.array(z.number()),
-  stars: z.array(z.object({ key: z.string(), name: z.string(), glyph: z.string() })),
-  brackets: z.array(z.object({ key: z.string(), name: z.string(), open: z.string(), close: z.string() })),
+  stars: z.array(
+    z.object({ key: z.string(), name: z.string(), glyph: z.string() }),
+  ),
+  brackets: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      open: z.string(),
+      close: z.string(),
+    }),
+  ),
 });
 
-const ResolveInputSchema = z.union([z.object({ name: UsernameSchema }), z.object({ uuid: UuidSchema })]);
+const ResolveInputSchema = z.union([
+  z.object({ name: UsernameSchema }),
+  z.object({ uuid: UuidSchema }),
+]);
 const PlayerInputSchema = z.object({ uuid: UuidSchema });
 const GameInputSchema = z.object({
   uuid: UuidSchema,
@@ -731,7 +760,11 @@ export const contract = {
       .meta({ edgeTtl: 3600 })
       .output(z.array(LeaderboardGroupSchema)),
     game: errors
-      .route({ method: "GET", path: "/leaderboard/game", summary: "One game's player leaderboards, grouped by mode" })
+      .route({
+        method: "GET",
+        path: "/leaderboard/game",
+        summary: "One game's player leaderboards, grouped by mode",
+      })
       .meta({ edgeTtl: 3600 })
       .input(LeaderboardGameInputSchema)
       .output(LeaderboardGameSchema),
@@ -757,10 +790,19 @@ export const contract = {
   },
   content: {
     glossary: site
-      .route({ method: "GET", path: "/content/glossary", summary: "Every stat the site shows under a label, grouped for the glossary" })
+      .route({
+        method: "GET",
+        path: "/content/glossary",
+        summary:
+          "Every stat the site shows under a label, grouped for the glossary",
+      })
       .output(GlossarySchema),
     prestiges: site
-      .route({ method: "GET", path: "/content/prestiges", summary: "Every BedWars prestige, star and bracket" })
+      .route({
+        method: "GET",
+        path: "/content/prestiges",
+        summary: "Every BedWars prestige, star and bracket",
+      })
       .meta({ edgeTtl: 3600 })
       .output(PrestigeSheetSchema),
     game: errors

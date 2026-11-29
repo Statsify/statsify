@@ -15,7 +15,8 @@ export const SANS_PRELOAD = {
 } as const;
 
 /**
- * The page stays transparent until both Minecraft faces load, at most 500 ms, so a first visit lays its text out once.
+ * The page stays transparent until both Minecraft faces load, at most 500 ms,
+ * so a first visit lays its text out once.
  * The script must run after the stylesheets, which declare the faces.
  */
 export const FONT_HOLD = {

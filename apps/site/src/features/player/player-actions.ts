@@ -31,8 +31,10 @@ export type ActionResult<T> =
 const ACTION_TIMEOUT_MS = 10_000;
 
 /**
- * The browser's own limit on a refresh or lookup, past the server's: a connection that hangs (a phone between networks,
- * a stalled proxy) ends in "Hypixel didn't answer" with the button back, not a spinner for good.
+ * The browser's own limit on a refresh or lookup, past the server's: a
+ * connection that hangs (a phone between networks,
+ * a stalled proxy) ends in "Hypixel didn't answer" with the button back, not a
+ * spinner for good.
  */
 export const BROWSER_TIMEOUT_MS = 12_000;
 
@@ -61,11 +63,19 @@ function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
 }
 
 /**
- * Asks the API to refresh a known player from Hypixel once the visitor has passed Turnstile, within the per-address and
- * global budgets. `auto`: the page's own update once it opened, which the API refuses sooner.
+ * Asks the API to refresh a known player from Hypixel once the visitor has
+ * passed Turnstile, within the per-address and
+ * global budgets. `auto`: the page's own update once it opened, which the API
+ * refuses sooner.
  */
 export const refreshPlayer = createServerFn({ method: "POST" })
-  .validator(z.object({ uuid: z.string().regex(UUID_PATTERN), auto: z.boolean().optional(), token: z.string().max(4096).optional() }))
+  .validator(
+    z.object({
+      uuid: z.string().regex(UUID_PATTERN),
+      auto: z.boolean().optional(),
+      token: z.string().max(4096).optional(),
+    }),
+  )
   .handler(async ({ data }): Promise<ActionResult<PlayerPage>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
@@ -74,14 +84,26 @@ export const refreshPlayer = createServerFn({ method: "POST" })
       return { ok: false, code: "VERIFICATION" };
 
     try {
-      return { ok: true, data: await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip, auto: data.auto }, { signal }) };
+      return {
+        ok: true,
+        data: await rpcServerClient.player.refresh(
+          { uuid: data.uuid, clientIp: ip, auto: data.auto },
+          { signal },
+        ),
+      };
     } catch (error) {
       return failure(error, signal);
     }
   });
 
 export const refreshBingo = createServerFn({ method: "POST" })
-  .validator(z.object({ uuid: z.string().regex(UUID_PATTERN), auto: z.boolean().optional(), token: z.string().max(4096).optional() }))
+  .validator(
+    z.object({
+      uuid: z.string().regex(UUID_PATTERN),
+      auto: z.boolean().optional(),
+      token: z.string().max(4096).optional(),
+    }),
+  )
   .handler(async ({ data }): Promise<ActionResult<BingoPlayer>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
@@ -90,8 +112,17 @@ export const refreshBingo = createServerFn({ method: "POST" })
       return { ok: false, code: "VERIFICATION" };
 
     try {
-      await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip, auto: data.auto }, { signal });
-      return { ok: true, data: await rpcServerClient.player.bingo({ uuid: data.uuid }, { signal }) };
+      await rpcServerClient.player.refresh(
+        { uuid: data.uuid, clientIp: ip, auto: data.auto },
+        { signal },
+      );
+      return {
+        ok: true,
+        data: await rpcServerClient.player.bingo(
+          { uuid: data.uuid },
+          { signal },
+        ),
+      };
     } catch (error) {
       return failure(error, signal);
     }
@@ -121,7 +152,10 @@ export const refreshGame = createServerFn({ method: "POST" })
       return { ok: false, code: "VERIFICATION" };
 
     try {
-      await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip, auto: data.auto }, { signal });
+      await rpcServerClient.player.refresh(
+        { uuid: data.uuid, clientIp: ip, auto: data.auto },
+        { signal },
+      );
       const { uuid, game, mode, submode, period } = data;
       return {
         ok: true,

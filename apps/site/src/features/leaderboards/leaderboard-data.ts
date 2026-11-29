@@ -6,7 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GroupSummary, type ListGroup, fetchLeaderboardList, filterGroups } from "./leaderboard-list";
+import {
+  type GroupSummary,
+  type ListGroup,
+  fetchLeaderboardList,
+  filterGroups,
+} from "./leaderboard-list";
 import { ORPCError } from "@orpc/client";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { createServerFn } from "@tanstack/react-start";
@@ -29,29 +34,42 @@ export interface IndexData {
 }
 
 const summaries = (groups: ListGroup[]): GroupSummary[] =>
-  groups.map(({ key, game, name, leaderboards }) => ({ key, game, name, count: leaderboards.length }));
+  groups.map(({ key, game, name, leaderboards }) => ({
+    key,
+    game,
+    name,
+    count: leaderboards.length,
+  }));
 
 export const getLeaderboardIndex = createServerFn({ method: "GET" })
   .validator(z.object({ q: z.string().max(MAX_QUERY_LENGTH).optional() }))
   .handler(async ({ data }): Promise<IndexData> => {
     const list = await leaderboardList();
-    const matches = data.q?.trim() ? { matches: summaries(filterGroups(list.groups, data.q)) } : {};
+    const matches = data.q?.trim()
+      ? { matches: summaries(filterGroups(list.groups, data.q)) }
+      : {};
     return { groups: summaries(list.groups), hash: list.hash, ...matches };
   });
 
-// The server's render has its own copy, so it leaves the list out of the page's data.
+// The server's render has its own copy, so it leaves the list out of the page's
+// data.
 export const listForClient = (hash: string): Promise<ListGroup[] | undefined> =>
-  import.meta.env.SSR ? Promise.resolve(undefined) : fetchLeaderboardList(hash).catch(() => undefined);
+  import.meta.env.SSR
+    ? Promise.resolve(undefined)
+    : fetchLeaderboardList(hash).catch(() => undefined);
 
 // Every leaderboard's field has a dot, so a key without one is a game's index.
 export const isGameKey = (field: string): boolean => !field.includes(".");
 
 // An unknown game is a 404, cached like an unknown leaderboard.
-export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame> {
+export async function loadLeaderboardGame(
+  key: string,
+): Promise<LeaderboardGame> {
   try {
     if (key.length <= 32) return await rpc.leaderboard.game({ key });
   } catch (error) {
-    if (!(error instanceof ORPCError && error.code === "NOT_FOUND")) throw error;
+    if (!(error instanceof ORPCError && error.code === "NOT_FOUND"))
+      throw error;
   }
 
   cacheNotFoundResponse("max-age=300");
@@ -78,7 +96,7 @@ export interface LeaderboardView {
 export async function loadLeaderboardPage(
   queryClient: QueryClient,
   field: string,
-  { page, around }: { page: number; around?: string }
+  { page, around }: { page: number; around?: string },
 ): Promise<LeaderboardView> {
   if (!around) {
     const shown = await requirePage({ field, page });
@@ -102,7 +120,12 @@ export async function loadLeaderboardPage(
   }
 
   const identity = await ensurePlayer(queryClient, around);
-  if (!identity) return { page: await requirePage({ field, page }), miss: { kind: "unknown", name: around }, noindex: true };
+  if (!identity)
+    return {
+      page: await requirePage({ field, page }),
+      miss: { kind: "unknown", name: around },
+      noindex: true,
+    };
 
   const anchored = await fetchPage({ field, around: identity.uuid });
   if (anchored) {

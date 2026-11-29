@@ -15,7 +15,12 @@ import { SANS_PRELOAD } from "~/lib/fonts";
 import { REDIRECT_HEADERS, possessive } from "~/lib/player-route";
 import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
-import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import {
+  Link,
+  createFileRoute,
+  notFound,
+  redirect,
+} from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import {
   gamePageQuery,
@@ -33,14 +38,19 @@ import { playerTabIcon } from "~/lib/tab-icon";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
+const EDGE_CACHE =
+  "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
 
 // The router reads `?mode=123` as a number, and the API checks the value.
 const searchParam = (raw: unknown) =>
-  (typeof raw === "string" || typeof raw === "number" ? String(raw).slice(0, 32) || undefined : undefined);
+  typeof raw === "string" || typeof raw === "number"
+    ? String(raw).slice(0, 32) || undefined
+    : undefined;
 
 // Not a zod schema, since every first load carries the routes' search parsing.
-const validateSearch = (search: Record<string, unknown>): { mode?: string; submode?: string; period?: string } => ({
+const validateSearch = (
+  search: Record<string, unknown>,
+): { mode?: string; submode?: string; period?: string } => ({
   mode: searchParam(search.mode),
   submode: searchParam(search.submode),
   period: searchParam(search.period),
@@ -48,9 +58,18 @@ const validateSearch = (search: Record<string, unknown>): { mode?: string; submo
 
 export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
   validateSearch,
-  loaderDeps: ({ search }) => ({ mode: search.mode, submode: search.submode, period: search.period }),
-  loader: async ({ params, deps, context: { player: identity, queryClient } }) => {
-    // Another casing of the game lands on its key, as the layout lands the name on the current one.
+  loaderDeps: ({ search }) => ({
+    mode: search.mode,
+    submode: search.submode,
+    period: search.period,
+  }),
+  loader: async ({
+    params,
+    deps,
+    context: { player: identity, queryClient },
+  }) => {
+    // Another casing of the game lands on its key, as the layout lands the name
+    // on the current one.
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
@@ -219,7 +238,15 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 function GameNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();
-  return <NotFound back={<Link to="/{-$locale}/player/$name" params={{ name }}>{t("notFound.backProfile", { name })}</Link>} />;
+  return (
+    <NotFound
+      back={
+        <Link to="/{-$locale}/player/$name" params={{ name }}>
+          {t("notFound.backProfile", { name })}
+        </Link>
+      }
+    />
+  );
 }
 
 function GamePage() {

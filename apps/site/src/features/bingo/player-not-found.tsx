@@ -27,7 +27,13 @@ export function BingoPlayerNotFound({ name }: { name: string }) {
   return (
     // The header has no search on Bingo pages.
     <Error className="flex-col-reverse md:flex-col">
-      <Search key={name} className="w-full max-w-200 self-center" defaultValue={name} target="bingo" shortcut />
+      <Search
+        key={name}
+        className="w-full max-w-200 self-center"
+        defaultValue={name}
+        target="bingo"
+        shortcut
+      />
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <UnknownPlayer name={name} />
         <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">

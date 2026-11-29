@@ -100,8 +100,15 @@ function BingoPage() {
 function BingoBoards({ initial }: { initial: BingoPlayer }) {
   const [player, setPlayer] = useState(initial);
 
-  const refresh = async (deadline: AbortSignal, auto: boolean, token: string | undefined) => {
-    const result = await refreshBingo({ data: { uuid: player.uuid, auto, token }, signal: deadline });
+  const refresh = async (
+    deadline: AbortSignal,
+    auto: boolean,
+    token: string | undefined,
+  ) => {
+    const result = await refreshBingo({
+      data: { uuid: player.uuid, auto, token },
+      signal: deadline,
+    });
     if (result.ok) setPlayer(result.data);
     return result;
   };
@@ -109,7 +116,12 @@ function BingoBoards({ initial }: { initial: BingoPlayer }) {
   return (
     <BingoLayout name={player.username}>
       <div className="w-full lg:w-[80%]">
-        <RefreshBar updatedAt={player.updatedAt} expiresAt={player.expiresAt} refresh={refresh} auto />
+        <RefreshBar
+          updatedAt={player.updatedAt}
+          expiresAt={player.expiresAt}
+          refresh={refresh}
+          auto
+        />
       </div>
       <Bingo player={player} />
     </BingoLayout>

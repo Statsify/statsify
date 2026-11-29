@@ -8,4 +8,5 @@
 
 export const PLACEHOLDER_UUID = "76a56ac7fcf649fca0531cb5c77cd9ae";
 
-export const dashedUuid = (compact: string): string => compact.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+export const dashedUuid = (compact: string): string =>
+  compact.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");

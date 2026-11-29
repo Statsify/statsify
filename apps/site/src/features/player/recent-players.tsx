@@ -7,7 +7,12 @@
  */
 
 import { ResultCardView } from "./result-card";
-import { type RecentPlayer, clearPlayers, updatePlayer, useRecentPlayers } from "./recent";
+import {
+  type RecentPlayer,
+  clearPlayers,
+  updatePlayer,
+  useRecentPlayers,
+} from "./recent";
 import { orpc } from "~/lib/orpc";
 import { resolveQuery } from "./resolve";
 import { useEffect, useId } from "react";
@@ -24,11 +29,18 @@ export function RecentPlayers({ onClear }: { onClear: () => void }) {
   const players = recent ?? [];
 
   return (
-    <div className="recent-hold w-full" style={recent ? ({ "--recent": players.length } as CSSProperties) : undefined}>
+    <div
+      className="recent-hold w-full"
+      style={
+        recent ? ({ "--recent": players.length } as CSSProperties) : undefined
+      }
+    >
       {players.length > 0 && (
         <section aria-labelledby={headingId} className="flex flex-col gap-2">
           <div className="flex min-h-11 items-center justify-between gap-4">
-            <h2 id={headingId} className="text-mc-1.5 font-bold">{t("search.recent.title")}</h2>
+            <h2 id={headingId} className="text-mc-1.5 font-bold">
+              {t("search.recent.title")}
+            </h2>
             <button
               type="button"
               onClick={() => {
@@ -41,7 +53,9 @@ export function RecentPlayers({ onClear }: { onClear: () => void }) {
             </button>
           </div>
           <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {players.map((player) => <RecentCard key={player.uuid} player={player} />)}
+            {players.map((player) => (
+              <RecentCard key={player.uuid} player={player} />
+            ))}
           </ul>
         </section>
       )}
@@ -51,20 +65,32 @@ export function RecentPlayers({ onClear }: { onClear: () => void }) {
 
 // Not `useQueries`, which adds 1.4 KB gzipped to the page for its observer.
 function RecentCard({ player: { uuid, name } }: { player: RecentPlayer }) {
-  const cards = useQuery(orpc.search.cards.queryOptions({ input: { names: [name] }, staleTime: STALE_MS }));
+  const cards = useQuery(
+    orpc.search.cards.queryOptions({
+      input: { names: [name] },
+      staleTime: STALE_MS,
+    }),
+  );
   const card = cards.data?.find((card) => card.uuid === uuid);
-  const resolved = useQuery({ ...resolveQuery(uuid), enabled: cards.isSuccess && !card });
+  const resolved = useQuery({
+    ...resolveQuery(uuid),
+    enabled: cards.isSuccess && !card,
+  });
 
-  // A new name or a gone player rewrites the list once, and the next render finds nothing left to change.
+  // A new name or a gone player rewrites the list once, and the next render
+  // finds nothing left to change.
   useEffect(() => {
     if (!resolved.isSuccess) return;
     if (resolved.data === null) updatePlayer(uuid, null);
-    else if (resolved.data && resolved.data.username !== name) updatePlayer(uuid, resolved.data.username);
+    else if (resolved.data && resolved.data.username !== name)
+      updatePlayer(uuid, resolved.data.username);
   }, [resolved.isSuccess, resolved.data, uuid, name]);
 
-  return card && (
-    <li>
-      <ResultCardView card={card} />
-    </li>
+  return (
+    card && (
+      <li>
+        <ResultCardView card={card} />
+      </li>
+    )
   );
 }

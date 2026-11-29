@@ -59,8 +59,12 @@ export function Background({
   viewport?: boolean;
 }) {
   // CSS fades the old background out, so every page doesn't load Motion for it.
-  const [shown, setShown] = useState<{ background: BackgroundName; old?: BackgroundName }>({ background });
-  if (shown.background !== background) setShown({ background, old: shown.background });
+  const [shown, setShown] = useState<{
+    background: BackgroundName;
+    old?: BackgroundName;
+  }>({ background });
+  if (shown.background !== background)
+    setShown({ background, old: shown.background });
 
   const image = viewport
     ? "absolute inset-x-0 top-0 h-svh w-full object-cover object-top"
@@ -92,7 +96,6 @@ export function Background({
           style={{ mask }}
           onAnimationEnd={() => setShown({ background })}
         />
-
       )}
     </div>
   );

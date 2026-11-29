@@ -12,13 +12,36 @@ import { Check } from "~/components/icons/check";
 import { Chevron } from "~/components/icons/chevron";
 import { Command } from "~/components/ui/command";
 import { Cross } from "~/components/icons/cross";
-import { Children, type ReactNode, type Ref, createContext, use, useEffect, useId, useRef, useState } from "react";
+import {
+  Children,
+  type ReactNode,
+  type Ref,
+  createContext,
+  use,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { GameNav } from "./game-nav";
 import { Hint, Spoken } from "~/components/ui/hint";
-import { Hidden, InlineStat, LeaderboardLink, StatCell, StatNumber, glossaryKey, useStatName } from "~/components/ui/stat";
+import {
+  Hidden,
+  InlineStat,
+  LeaderboardLink,
+  StatCell,
+  StatNumber,
+  glossaryKey,
+  useStatName,
+} from "~/components/ui/stat";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { MinecraftText, colorClass, colorOf, leadingColorClass } from "~/components/ui/minecraft-text";
+import {
+  MinecraftText,
+  colorClass,
+  colorOf,
+  leadingColorClass,
+} from "~/components/ui/minecraft-text";
 import { MiniHeader } from "~/features/player/mini-header";
 import { PanelToggle, SharePanel } from "~/features/player/share-panel";
 import { RefreshBar } from "~/features/player/refresh-bar";
@@ -90,9 +113,13 @@ const COLUMNS = [
 const MOST_COLUMNS = COLUMNS.length - 1;
 
 const columnsOf = (count: number, headline: boolean) =>
-  headline && count === 3 ?
-    "grid-cols-snap-3" :
-    COLUMNS[count <= MOST_COLUMNS ? count : Math.ceil(count / Math.ceil(count / MOST_COLUMNS))];
+  headline && count === 3
+    ? "grid-cols-snap-3"
+    : COLUMNS[
+        count <= MOST_COLUMNS
+          ? count
+          : Math.ceil(count / Math.ceil(count / MOST_COLUMNS))
+      ];
 
 /**
  * Every row of a section takes the columns of its widest, so the cells line up
@@ -114,8 +141,17 @@ const sectionColumns = (rows: Stat[][]) =>
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-/** The card's side-by-side boxes, in as many equal columns from `lg` up; four go two by two, as the card draws them. */
-const BOX_COLUMNS = ["", "", "lg:grid-cols-snap-2", "lg:grid-cols-snap-3", "lg:grid-cols-snap-2"];
+/**
+ * The card's side-by-side boxes, in as many equal columns from `lg` up; four go
+ * two by two, as the card draws them.
+ */
+const BOX_COLUMNS = [
+  "",
+  "",
+  "lg:grid-cols-snap-2",
+  "lg:grid-cols-snap-3",
+  "lg:grid-cols-snap-2",
+];
 
 export function BoxPanels({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).length;
@@ -172,18 +208,43 @@ export function GameShell({
   const shareId = useId();
   const [sharing, setSharing] = useState(false);
 
-  useEffect(() => addRecentPlayer({ uuid: page.uuid, name: page.username }), [page.uuid, page.username]);
+  useEffect(
+    () => addRecentPlayer({ uuid: page.uuid, name: page.username }),
+    [page.uuid, page.username],
+  );
 
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
   // The card the page unfurls with, as its route's head picks it.
-  const card = new URLSearchParams({ game: page.game.key, ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }), v: String(page.updatedAt) });
+  const card = new URLSearchParams({
+    game: page.game.key,
+    ...(mode && { mode }),
+    ...(submode && { submode }),
+    ...(period && { period }),
+    v: String(page.updatedAt),
+  });
   const cardSize = imageSize(unfurlCard(page), "og");
 
-  // Everything cached for this player predates the refresh: it reloads the next time it's shown.
-  const refresh = async (deadline: AbortSignal, auto: boolean, token: string | undefined) => {
-    const result = await refreshGame({ data: { uuid: page.uuid, game: page.game.key, mode, submode, period, auto, token }, signal: deadline });
+  // Everything cached for this player predates the refresh: it reloads the next
+  // time it's shown.
+  const refresh = async (
+    deadline: AbortSignal,
+    auto: boolean,
+    token: string | undefined,
+  ) => {
+    const result = await refreshGame({
+      data: {
+        uuid: page.uuid,
+        game: page.game.key,
+        mode,
+        submode,
+        period,
+        auto,
+        token,
+      },
+      signal: deadline,
+    });
 
     if (result.ok) {
       await queryClient.invalidateQueries({
@@ -200,7 +261,11 @@ export function GameShell({
   };
 
   const shareToggle = (
-    <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
+    <PanelToggle
+      open={sharing}
+      controls={shareId}
+      onToggle={() => setSharing(!sharing)}
+    >
       {t("player.share.open")}
     </PanelToggle>
   );
@@ -215,21 +280,43 @@ export function GameShell({
         mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
       />
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
-      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`} />
+      <MiniHeader
+        watch={nametag}
+        uuid={page.uuid}
+        name={page.displayName}
+        game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`}
+      />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        {/* From `md` the nametag is as wide as its content (up to half the row) and the level sits beside it, the
-            overview under both; from `lg` the overview goes under the level. */}
+        {/* From `md` the nametag is as wide as its content (up to half the row)
+            and the level sits beside it, the
+            overview under both; from `lg` the overview goes under the level.
+            */}
         <div className="grid grid-cols-1 gap-2 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]">
           <GameHeader
             ref={nametag}
             page={page}
             heading={heading}
             actions={shareToggle}
-            refresh={<RefreshBar updatedAt={page.updatedAt} expiresAt={page.expiresAt} refresh={refresh} auto beside={shareToggle} />}
-            className={cn(level && overview && "lg:row-span-2", !level && !overview && "md:col-span-2 md:w-fit")}
+            refresh={
+              <RefreshBar
+                updatedAt={page.updatedAt}
+                expiresAt={page.expiresAt}
+                refresh={refresh}
+                auto
+                beside={shareToggle}
+              />
+            }
+            className={cn(
+              level && overview && "lg:row-span-2",
+              !level && !overview && "md:col-span-2 md:w-fit",
+            )}
           />
           {level && <LevelPanel level={level} username={page.username} />}
-          <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>{overview}</OverviewPlace>
+          <OverviewPlace
+            value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}
+          >
+            {overview}
+          </OverviewPlace>
           <RefreshBar
             updatedAt={page.updatedAt}
             expiresAt={page.expiresAt}
@@ -247,9 +334,17 @@ export function GameShell({
             file={`${[page.username, page.game.key, mode, submode, period].filter(Boolean).join("-")}.png`}
           />
         )}
-        {/* The Games button shares a row with the mode select, and with a phone's tabs, so the tables start nearer the top. */}
+        {/* The Games button shares a row with the mode select, and with a
+            phone's tabs, so the tables start nearer the top. */}
         <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
-          {page.games.length > 1 && <GameNav games={page.games} username={page.username} current={page.game.key} className="shrink-0" />}
+          {page.games.length > 1 && (
+            <GameNav
+              games={page.games}
+              username={page.username}
+              current={page.game.key}
+              className="shrink-0"
+            />
+          )}
           {page.modes.length > 1 && <ModeSwitcher page={page} />}
         </div>
         {page.submodes.length > 1 && (
@@ -259,8 +354,12 @@ export function GameShell({
           <ModeSwitcher page={page} kind="period" />
         )}
         {page.window && <PeriodDates {...page.window} />}
-        {page.games.find(({ key }) => key === page.game.key)?.played === false && (
-          <NeverPlayed name={page.username} game={removeFormatting(page.game.name)} />
+        {page.games.find(({ key }) => key === page.game.key)?.played ===
+          false && (
+          <NeverPlayed
+            name={page.username}
+            game={removeFormatting(page.game.name)}
+          />
         )}
         <p className="text-mc-1 text-mc-gray">
           {t("game.hint", { name: page.username })}{" "}
@@ -271,7 +370,9 @@ export function GameShell({
             hash={page.mode}
             className="text-mc-yellow underline underline-offset-2"
           >
-            {t("leaderboards.gameTitle", { game: removeFormatting(page.game.name) })}
+            {t("leaderboards.gameTitle", {
+              game: removeFormatting(page.game.name),
+            })}
           </Link>
         </p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
@@ -301,16 +402,27 @@ function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-/** A game the player has never played: its page is all zeros, so it says so rather than look like real stats. */
+/**
+ * A game the player has never played: its page is all zeros, so it says so
+ * rather than look like real stats.
+ */
 export function NeverPlayed({ name, game }: { name: string; game: string }) {
   const { t } = useTranslation();
-  return <p className="text-mc-1 text-mc-yellow">{t("game.neverPlayed", { name, game })}</p>;
+  return (
+    <p className="text-mc-1 text-mc-yellow">
+      {t("game.neverPlayed", { name, game })}
+    </p>
+  );
 }
 
 /** The filter box matched nothing, so the lists below it are empty. */
 export function NoStatMatches({ query }: { query: string }) {
   const { t } = useTranslation();
-  return <p className="text-mc-1.5 text-mc-gray text-center">{t("game.noMatches", { query: query.trim() })}</p>;
+  return (
+    <p className="text-mc-1.5 text-mc-gray text-center">
+      {t("game.noMatches", { query: query.trim() })}
+    </p>
+  );
 }
 
 /** The nametag, linking back to the player page, over the card's title. */
@@ -326,7 +438,10 @@ export function GameHeader({
   heading: Heading;
   /** Buttons under the title that open panels under the header. */
   actions?: ReactNode;
-  /** The refresh bar, in place of `actions` on phones (it carries them), so the tables start higher. */
+  /**
+   * The refresh bar, in place of `actions` on phones (it carries them), so the
+   * tables start higher.
+   */
   refresh?: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -334,20 +449,48 @@ export function GameHeader({
   const { t } = useTranslation();
 
   return (
-    <Box ref={ref} className={cn("content:flex content:h-full content:items-center content:gap-4", className)}>
-      <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
+    <Box
+      ref={ref}
+      className={cn(
+        "content:flex content:h-full content:items-center content:gap-4",
+        className,
+      )}
+    >
+      <SkinBust
+        uuid={page.uuid}
+        className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
+      />
       <div className="flex min-w-0 grow flex-col">
         <h1 className="flex flex-col gap-2">
-          {/* A long rank and name wraps onto a second line beside a phone's bust rather than being cut off. */}
-          <Link to="/{-$locale}/player/$name" params={{ name: page.username }} className="wrap-break-word text-mc-2 hover:underline">
+          {/* A long rank and name wraps onto a second line beside a phone's
+              bust rather than being cut off. */}
+          <Link
+            to="/{-$locale}/player/$name"
+            params={{ name: page.username }}
+            className="wrap-break-word text-mc-2 hover:underline"
+          >
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
-          {/* Read as text, the two lines would otherwise run together ("anrieBedWars Stats"). */}
+          {/* Read as text, the two lines would otherwise run together
+              ("anrieBedWars Stats"). */}
           <span className="sr-only"> · </span>
-          <MinecraftText className="text-mc-1.5">{headingText({ game: page.game, heading }, (key) => t(key))}</MinecraftText>
+          <MinecraftText className="text-mc-1.5">
+            {headingText({ game: page.game, heading }, (key) => t(key))}
+          </MinecraftText>
         </h1>
-        {actions && <div className={cn("flex flex-wrap gap-x-4", refresh !== undefined && "max-md:hidden")}>{actions}</div>}
-        {refresh !== undefined && <div className="mt-2 md:hidden">{refresh}</div>}
+        {actions && (
+          <div
+            className={cn(
+              "flex flex-wrap gap-x-4",
+              refresh !== undefined && "max-md:hidden",
+            )}
+          >
+            {actions}
+          </div>
+        )}
+        {refresh !== undefined && (
+          <div className="mt-2 md:hidden">{refresh}</div>
+        )}
       </div>
     </Box>
   );
@@ -389,10 +532,27 @@ export function LevelPanel({
           rather than widening the page. */}
       <dl className="max-w-full">
         <StatCell
-          label={level.leaderboard ? <Spoken full={full}>{label}</Spoken> : <Hint full={full}>{label}</Hint>}
-          value={level.leaderboard ?
-            <LeaderboardLink field={level.leaderboard} username={username} stat={label} full={full}>{value}</LeaderboardLink> :
-            value}
+          label={
+            level.leaderboard ? (
+              <Spoken full={full}>{label}</Spoken>
+            ) : (
+              <Hint full={full}>{label}</Hint>
+            )
+          }
+          value={
+            level.leaderboard ? (
+              <LeaderboardLink
+                field={level.leaderboard}
+                username={username}
+                stat={label}
+                full={full}
+              >
+                {value}
+              </LeaderboardLink>
+            ) : (
+              value
+            )
+          }
           color={leadingColorClass(level.current)}
           className="relative wrap-break-word"
         />
@@ -411,14 +571,31 @@ export function LevelPanel({
       )}
       <dl>
         <InlineStat
-          label={<Hint full={statName(level.progress)}>{t(`default:${level.progress}`)}</Hint>}
-          value={max === undefined ?
-            <span className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}>{t(`game.${level.maxedWord ?? "maxed"}`)}</span> :
-            (
+          label={
+            <Hint full={statName(level.progress)}>
+              {t(`default:${level.progress}`)}
+            </Hint>
+          }
+          value={
+            max === undefined ? (
+              <span
+                className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}
+              >
+                {t(`game.${level.maxedWord ?? "maxed"}`)}
+              </span>
+            ) : (
               <>
-                <span className={colorClass(colors?.current ?? "§b")}><StatNumber value={current} /></span>
-                {colors ? <span className={colorClass(colors.slash)}>/</span> : "/"}
-                <span className={colorClass(colors?.max ?? "§a")}><StatNumber value={max} /></span>
+                <span className={colorClass(colors?.current ?? "§b")}>
+                  <StatNumber value={current} />
+                </span>
+                {colors ? (
+                  <span className={colorClass(colors.slash)}>/</span>
+                ) : (
+                  "/"
+                )}
+                <span className={colorClass(colors?.max ?? "§a")}>
+                  <StatNumber value={max} />
+                </span>
               </>
             )
           }
@@ -464,7 +641,8 @@ const ROW_HEADING =
 // Every row of a table takes the columns of its widest.
 const TableColumns = createContext("");
 
-// A row's heading sits under the panel's, or takes its level where the panel has none (the headline table).
+// A row's heading sits under the panel's, or takes its level where the panel
+// has none (the headline table).
 const UnderHeading = createContext(false);
 
 export function StatGrid({
@@ -486,7 +664,10 @@ export function StatGrid({
   const titled = hasHeading(heading);
 
   return (
-    <Box className={cn(headline && alone && "lg:col-span-2", overview && place)} title={titled ? <PanelTitle section={heading} /> : undefined}>
+    <Box
+      className={cn(headline && alone && "lg:col-span-2", overview && place)}
+      title={titled ? <PanelTitle section={heading} /> : undefined}
+    >
       <div className="flex flex-col gap-4">
         <UnderHeading value={titled}>
           <TableColumns value={columns}>{children}</TableColumns>
@@ -508,9 +689,11 @@ export function StatGridRow({
   const { t } = useTranslation();
   const columns = use(TableColumns);
   const RowHeading = use(UnderHeading) ? "h3" : "h2";
-  const cells = selections ?
-    <dl className="flex flex-col gap-2">{children}</dl> :
-    <dl className={cn("grid gap-x-2 gap-y-4", columns)}>{children}</dl>;
+  const cells = selections ? (
+    <dl className="flex flex-col gap-2">{children}</dl>
+  ) : (
+    <dl className={cn("grid gap-x-2 gap-y-4", columns)}>{children}</dl>
+  );
 
   if (!title) return cells;
 
@@ -653,10 +836,17 @@ function useStatLabel(cell: Stat): { text: string; full?: string } {
   return { text, full: cell.name === undefined ? full : undefined };
 }
 
-/** A stat's heading: the card's own name for it (in its colors, else the stat's), or the bot's word for it. */
+/**
+ * A stat's heading: the card's own name for it (in its colors, else the
+ * stat's), or the bot's word for it.
+ */
 function StatLabel({ cell }: { cell: Stat }) {
   const text = useLabelText()(cell);
-  return cell.name === undefined ? text : <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>;
+  return cell.name === undefined ? (
+    text
+  ) : (
+    <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>
+  );
 }
 
 /**
@@ -672,22 +862,33 @@ export function useLabelText(): (cell: Stat) => string {
 }
 
 /**
- * A stat's value as the card prints it: a number in the locale's format (with its cap or unit), or the API's text. A
- * shortened number carries the exact one, under a link (which shows it) for screen readers only.
+ * A stat's value as the card prints it: a number in the locale's format (with
+ * its cap or unit), or the API's text. A
+ * shortened number carries the exact one, under a link (which shows it) for
+ * screen readers only.
  */
 function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   if (cell.hidden) return <Hidden />;
-  // Text the API formatted takes the stat's color, unless it brings its own (a level, a §7 N/A).
-  const value = typeof cell.value === "number" ?
-    <><StatNumber value={cell.value} trim={cell.trim} linked={linked} />{cell.suffix ?? ""}</> :
-    <MinecraftText>{`${cell.color}${cell.value}`}</MinecraftText>;
+  // Text the API formatted takes the stat's color, unless it brings its own (a
+  // level, a §7 N/A).
+  const value =
+    typeof cell.value === "number" ? (
+      <>
+        <StatNumber value={cell.value} trim={cell.trim} linked={linked} />
+        {cell.suffix ?? ""}
+      </>
+    ) : (
+      <MinecraftText>{`${cell.color}${cell.value}`}</MinecraftText>
+    );
 
   if (cell.of === undefined) return value;
 
   return (
     <>
       {value}
-      <span className="text-mc-1 text-mc-gray">/<StatNumber value={cell.of} trim={cell.trim} linked={linked} /></span>
+      <span className="text-mc-1 text-mc-gray">
+        /<StatNumber value={cell.of} trim={cell.trim} linked={linked} />
+      </span>
     </>
   );
 }
@@ -703,28 +904,46 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const label = useStatLabel(cell);
   const value = <StatValue cell={cell} linked={cell.leaderboard !== null} />;
   const { className, style } = colorOf(cell.color);
-  // The short label shows under the row's heading; the link keeps the whole name.
-  const shown = cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : <StatLabel cell={cell} />;
-  // Explained in place: an abbreviation, and a stat that means something else in this game.
-  const glossary = cell.glossary ?? (label.full === undefined ? undefined : glossaryKey(cell.label));
+  // The short label shows under the row's heading; the link keeps the whole
+  // name.
+  const shown = cell.short ? (
+    t(cell.short, { ns: LABEL_NAMESPACES })
+  ) : (
+    <StatLabel cell={cell} />
+  );
+  // Explained in place: an abbreviation, and a stat that means something else
+  // in this game.
+  const glossary =
+    cell.glossary ??
+    (label.full === undefined ? undefined : glossaryKey(cell.label));
 
   return (
     <StatCell
-      label={cell.leaderboard ? <Spoken full={label.full}>{shown}</Spoken> : <Hint full={label.full}>{shown}</Hint>}
+      label={
+        cell.leaderboard ? (
+          <Spoken full={label.full}>{shown}</Spoken>
+        ) : (
+          <Hint full={label.full}>{shown}</Hint>
+        )
+      }
       info={glossary && <StatInfo glossary={glossary} label={label.text} />}
-      value={cell.leaderboard ?
-        (
+      value={
+        cell.leaderboard ? (
           <LeaderboardLink
             field={cell.leaderboard}
             username={username}
             stat={label.text}
             full={label.full}
-            exact={typeof cell.value === "number" ? exact(cell.value) : undefined}
+            exact={
+              typeof cell.value === "number" ? exact(cell.value) : undefined
+            }
           >
             {value}
           </LeaderboardLink>
-        ) :
-        value}
+        ) : (
+          value
+        )
+      }
       color={className}
       style={style}
       className="relative"
@@ -738,32 +957,68 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
  * card's own formatting, and the value on the right, or a tick or a cross in a
  * list of things done or not.
  */
-export function ListStat({ cell, username, plain = false, ticks = false }: { cell: Stat; username: string; plain?: boolean; ticks?: boolean }) {
+export function ListStat({
+  cell,
+  username,
+  plain = false,
+  ticks = false,
+}: {
+  cell: Stat;
+  username: string;
+  plain?: boolean;
+  ticks?: boolean;
+}) {
   const exact = useExactNumber();
   const label = useStatLabel(cell);
-  const value = ticks ? <Tick done={Number(cell.value) > 0} /> : <StatValue cell={cell} linked={cell.leaderboard !== null} />;
+  const value = ticks ? (
+    <Tick done={Number(cell.value) > 0} />
+  ) : (
+    <StatValue cell={cell} linked={cell.leaderboard !== null} />
+  );
   const { className, style } = colorOf(cell.color);
 
   return (
-    <div className={cn("relative flex min-h-11 min-w-0 items-center gap-2 py-1 text-mc-1", className)} style={style}>
-      {cell.icon && hasGameIcon(cell.icon) && <span aria-hidden className="size-8 shrink-0"><GameIcon game={cell.icon} /></span>}
+    <div
+      className={cn(
+        "relative flex min-h-11 min-w-0 items-center gap-2 py-1 text-mc-1",
+        className,
+      )}
+      style={style}
+    >
+      {cell.icon && hasGameIcon(cell.icon) && (
+        <span aria-hidden className="size-8 shrink-0">
+          <GameIcon game={cell.icon} />
+        </span>
+      )}
       <dt className={cn("min-w-0 grow truncate", !plain && "font-bold")}>
-        {cell.leaderboard ? <Spoken full={label.full}><StatLabel cell={cell} /></Spoken> : <Hint full={label.full}><StatLabel cell={cell} /></Hint>}
+        {cell.leaderboard ? (
+          <Spoken full={label.full}>
+            <StatLabel cell={cell} />
+          </Spoken>
+        ) : (
+          <Hint full={label.full}>
+            <StatLabel cell={cell} />
+          </Hint>
+        )}
       </dt>
       <dd className="shrink-0">
-        {cell.leaderboard ?
-          (
-            <LeaderboardLink
-              field={cell.leaderboard}
-              username={username}
-              stat={label.text}
-              full={label.full}
-              exact={!ticks && typeof cell.value === "number" ? exact(cell.value) : undefined}
-            >
-              {value}
-            </LeaderboardLink>
-          ) :
-          value}
+        {cell.leaderboard ? (
+          <LeaderboardLink
+            field={cell.leaderboard}
+            username={username}
+            stat={label.text}
+            full={label.full}
+            exact={
+              !ticks && typeof cell.value === "number"
+                ? exact(cell.value)
+                : undefined
+            }
+          >
+            {value}
+          </LeaderboardLink>
+        ) : (
+          value
+        )}
       </dd>
     </div>
   );
@@ -792,7 +1047,14 @@ function Tick({ done }: { done: boolean }) {
 export function SelectionStat({ cell }: { cell: Stat }) {
   const label = useStatLabel(cell);
   const { className, style } = colorOf(cell.color);
-  return <InlineStat label={<Hint full={label.full}>{label.text}</Hint>} value={<StatValue cell={cell} />} color={className} style={style} />;
+  return (
+    <InlineStat
+      label={<Hint full={label.full}>{label.text}</Hint>}
+      value={<StatValue cell={cell} />}
+      color={className}
+      style={style}
+    />
+  );
 }
 
 /**
@@ -970,8 +1232,12 @@ export function ModeSwitcher({
                 {...to(option.key)}
                 resetScroll={false}
                 activeOptions={{ exact: true, includeSearch: true }}
-                title={option.mostPlayed && t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)}
-                // A column, so the box grows and segments in one row are the same height when a name wraps.
+                title={
+                  option.mostPlayed &&
+                  t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
+                }
+                // A column, so the box grows and segments in one row are the
+                // same height when a name wraps.
                 className="group flex h-full flex-col"
               >
                 <Box className="grow text-mc-white/60 group-hover:text-mc-white group-aria-[current=page]:font-bold group-aria-[current=page]:text-mc-white content:flex content:min-h-11 content:items-center content:justify-center content:gap-2 content:px-2 content:py-1 content:text-center content:text-mc-1 content:text-balance md:content:justify-start md:content:px-3 md:content:py-0 md:content:text-start">

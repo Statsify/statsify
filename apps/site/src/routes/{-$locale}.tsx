@@ -143,7 +143,8 @@ function LocaleNotFound({ data }: NotFoundRouteProps) {
 }
 
 /**
- * The first stop for a keyboard, hidden until it has focus: it skips the header's eight links and the search. Focus
+ * The first stop for a keyboard, hidden until it has focus: it skips the
+ * header's eight links and the search. Focus
  * moves to `<main>` itself, so the next Tab starts on the page.
  */
 function SkipLink() {
@@ -163,7 +164,15 @@ function SkipLink() {
   );
 }
 
-function LocaleShell({ locale, data, children }: { locale: Locale; data: LocaleData; children: ReactNode }) {
+function LocaleShell({
+  locale,
+  data,
+  children,
+}: {
+  locale: Locale;
+  data: LocaleData;
+  children: ReactNode;
+}) {
   const { resources, sentry } = data;
   const router = useRouter();
 
@@ -174,14 +183,19 @@ function LocaleShell({ locale, data, children }: { locale: Locale; data: LocaleD
 
   useEffect(() => startClientSentry(router, sentry), [router, sentry]);
 
-  // Landing on another page moves focus to it, as the skip link does, so a screen reader reads the new page and the
-  // next Tab starts there. A change of search only (a mode, a board's page) leaves focus where it is.
+  // Landing on another page moves focus to it, as the skip link does, so a
+  // screen reader reads the new page and the
+  // next Tab starts there. A change of search only (a mode, a board's page)
+  // leaves focus where it is.
   useEffect(
     () =>
       router.subscribe("onRendered", ({ pathChanged }) => {
-        if (pathChanged) document.querySelector<HTMLElement>("#main")?.focus({ preventScroll: true });
+        if (pathChanged)
+          document
+            .querySelector<HTMLElement>("#main")
+            ?.focus({ preventScroll: true });
       }),
-    [router]
+    [router],
   );
 
   return (
@@ -189,8 +203,13 @@ function LocaleShell({ locale, data, children }: { locale: Locale; data: LocaleD
       <NavigationProgress />
       <SkipLink />
       <Header />
-      {/* A column that grows, as the body is, so a page's own `grow` still fills the window above the footer. */}
-      <main id="main" tabIndex={-1} className="flex grow flex-col focus-ring-none">
+      {/* A column that grows, as the body is, so a page's own `grow` still
+          fills the window above the footer. */}
+      <main
+        id="main"
+        tabIndex={-1}
+        className="flex grow flex-col focus-ring-none"
+      >
         {children}
       </main>
       <Footer />

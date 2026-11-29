@@ -85,12 +85,21 @@ export type PageText = { key: string } | { title: string; description: string };
 
 export function pageMeta(
   matches: { routeId: string; loaderData?: unknown }[],
-  { path, image, noindex = false, ...text }: { path: string; image: string; noindex?: boolean } & PageText
+  {
+    path,
+    image,
+    noindex = false,
+    ...text
+  }: { path: string; image: string; noindex?: boolean } & PageText,
 ) {
   const locale = localeData(matches);
   const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-  const title = "key" in text ? words.t(`meta.${text.key}.title`) : `${text.title} | ${SITE_NAME}`;
-  const description = "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
+  const title =
+    "key" in text
+      ? words.t(`meta.${text.key}.title`)
+      : `${text.title} | ${SITE_NAME}`;
+  const description =
+    "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
   const origin = locale?.origin;
 
   return [

@@ -51,10 +51,13 @@ export function PanelToggle({
 
 // On a phone a panel opens below the screen, where nothing shows it opened.
 export function useRevealOnOpen(id: string) {
-  // A block, not an expression: newer browsers' scrollIntoView returns a promise, which React would call as the cleanup
+  // A block, not an expression: newer browsers' scrollIntoView returns a
+  // promise, which React would call as the cleanup
   // when the panel closes.
   useEffect(() => {
-    document.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ block: "nearest" });
+    document
+      .querySelector(`#${CSS.escape(id)}`)
+      ?.scrollIntoView({ block: "nearest" });
   }, [id]);
 }
 
@@ -84,7 +87,11 @@ export function SharePanel({
   };
 
   return (
-    <Box id={id} title={<h2 className="text-mc-1.5">{t("player.share.title")}</h2>} className="content:flex content:flex-col content:gap-4">
+    <Box
+      id={id}
+      title={<h2 className="text-mc-1.5">{t("player.share.title")}</h2>}
+      className="content:flex content:flex-col content:gap-4"
+    >
       <dl className="flex flex-col gap-3">
         <Snippet label={t("player.share.link")} text={link} />
         {uuid && (
@@ -118,7 +125,8 @@ export function SharePanel({
   );
 }
 
-// Safari loses the tap's user activation after a fetch in the click, so this fetches on open.
+// Safari loses the tap's user activation after a fetch in the click, so this
+// fetches on open.
 function useShareableCard(src: string, file: string) {
   const [shareable, setShareable] = useState<File | null>(null);
 
@@ -130,7 +138,8 @@ function useShareableCard(src: string, file: string) {
       if (!response.ok) return;
       const blob = await response.blob();
       const cardFile = new File([blob], file, { type: blob.type });
-      if (current && navigator.canShare({ files: [cardFile] })) setShareable(cardFile);
+      if (current && navigator.canShare({ files: [cardFile] }))
+        setShareable(cardFile);
     };
     load().catch(() => undefined);
     return () => {
@@ -141,7 +150,8 @@ function useShareableCard(src: string, file: string) {
   return shareable;
 }
 
-// Here, not in the signature panel, which every page's first load would then carry.
+// Here, not in the signature panel, which every page's first load would then
+// carry.
 export function Snippet({ label, text }: { label: string; text: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -152,10 +162,14 @@ export function Snippet({ label, text }: { label: string; text: string }) {
     return () => clearTimeout(id);
   }, [copied]);
 
-  // Without clipboard access (plain HTTP, old browsers) the field stays selectable, so nothing is reported.
+  // Without clipboard access (plain HTTP, old browsers) the field stays
+  // selectable, so nothing is reported.
   const copy = () => {
     if (!navigator.clipboard) return;
-    navigator.clipboard.writeText(text).then(() => setCopied(true), () => undefined);
+    navigator.clipboard.writeText(text).then(
+      () => setCopied(true),
+      () => undefined,
+    );
   };
 
   return (
@@ -174,7 +188,9 @@ export function Snippet({ label, text }: { label: string; text: string }) {
             {copied ? t("player.signature.copied") : t("player.signature.copy")}
           </button>
         </Button>
-        <output className="sr-only">{copied && t("player.signature.copied")}</output>
+        <output className="sr-only">
+          {copied && t("player.signature.copied")}
+        </output>
       </dd>
     </div>
   );

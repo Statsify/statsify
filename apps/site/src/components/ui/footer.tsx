@@ -67,10 +67,18 @@ export function Footer() {
             <p>{t("footer.operator")}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 md:justify-end">
-            <Link to="/{-$locale}/about" className={LINK}>{t("footer.about")}</Link>
-            <Link to="/{-$locale}/privacy" className={LINK}>{t("footer.privacy")}</Link>
-            <Link to="/{-$locale}/terms" className={LINK}>{t("footer.terms")}</Link>
-            <a href={`mailto:${email}`} className={LINK}>{email}</a>
+            <Link to="/{-$locale}/about" className={LINK}>
+              {t("footer.about")}
+            </Link>
+            <Link to="/{-$locale}/privacy" className={LINK}>
+              {t("footer.privacy")}
+            </Link>
+            <Link to="/{-$locale}/terms" className={LINK}>
+              {t("footer.terms")}
+            </Link>
+            <a href={`mailto:${email}`} className={LINK}>
+              {email}
+            </a>
           </div>
         </div>
       </div>

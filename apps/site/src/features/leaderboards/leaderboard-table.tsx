@@ -20,19 +20,41 @@ import type { AroundMiss } from "./leaderboard-data";
 import type { ReactNode } from "react";
 import type { LeaderboardColumn, LeaderboardPage } from "@statsify/contract";
 
-// From `md` up (`LeaderboardCards`) a row's position, head and name share one element across their three columns, and
+// From `md` up (`LeaderboardCards`) a row's position, head and name share one
+// element across their three columns, and
 // its values another.
-export const HEADER = "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray md:text-mc-1.5";
+export const HEADER =
+  "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray md:text-mc-1.5";
 export const PLAYER = "sticky col-span-3 grid grid-cols-subgrid";
 export const VALUES = "col-span-(--columns) grid grid-cols-subgrid";
 // Layers (gradients) over the panel.
 export const STRIPE = "bg-linear-to-r from-black/15 to-black/15";
 // Forced colors drop backgrounds, so there the highlighted row is a border.
-export const HIGHLIGHT = "bg-linear-to-r from-white/35 to-white/35 forced-colors:border-y-2 forced-colors:border-[color:Highlight]";
+export const HIGHLIGHT =
+  "bg-linear-to-r from-white/35 to-white/35 forced-colors:border-y-2 forced-colors:border-[color:Highlight]";
 
-export function PlayerLink({ page, name, className, children }: { page: LeaderboardPage; name: string; className?: string; children: ReactNode }) {
+export function PlayerLink({
+  page,
+  name,
+  className,
+  children,
+}: {
+  page: LeaderboardPage;
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
   const target = page.gamePage;
-  if (!target) return <Link to="/{-$locale}/player/$name" params={{ name }} className={className}>{children}</Link>;
+  if (!target)
+    return (
+      <Link
+        to="/{-$locale}/player/$name"
+        params={{ name }}
+        className={className}
+      >
+        {children}
+      </Link>
+    );
 
   return (
     <Link
@@ -46,7 +68,9 @@ export function PlayerLink({ page, name, className, children }: { page: Leaderbo
   );
 }
 
-export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage) {
+export function useHighlightScroll<T extends HTMLElement>(
+  page: LeaderboardPage,
+) {
   const ref = useRef<T>(null);
   const router = useRouter();
 
@@ -74,8 +98,11 @@ export function useColumnLabel(): (column: LeaderboardColumn) => string {
   const { t } = useTranslation();
 
   return (column) => {
-    const label = column.label ? t(column.label, { ns: LABEL_NAMESPACES, defaultValue: column.name }) : column.name;
-    // A word that needs a value, like The Pit's "Tier {{tier}}", gives way to the column's name.
+    const label = column.label
+      ? t(column.label, { ns: LABEL_NAMESPACES, defaultValue: column.name })
+      : column.name;
+    // A word that needs a value, like The Pit's "Tier {{tier}}", gives way to
+    // the column's name.
     return label.includes("{{") ? column.name : label;
   };
 }
@@ -94,13 +121,21 @@ export function Value({ value }: { value: string | number }) {
   return typeof value === "number" ? <StatNumber value={value} /> : value;
 }
 
-export function Position({ position, className }: { position: number; className: string }) {
+export function Position({
+  position,
+  className,
+}: {
+  position: number;
+  className: string;
+}) {
   const n = useNumberFormat();
   const exact = useExactNumber()(position);
 
   return (
     <Hint full={exact && `#${exact}`}>
-      <MinecraftText className={className}>{formatPosition(n, position)}</MinecraftText>
+      <MinecraftText className={className}>
+        {formatPosition(n, position)}
+      </MinecraftText>
     </Hint>
   );
 }
@@ -118,11 +153,30 @@ export function PageNav({
   const n = useNumberFormat();
 
   return (
-    // Phones put the page count above the two buttons, so nothing wraps or overflows.
-    <nav className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" aria-label={t("leaderboards.pages")}>
-      <PageLink field={field} page={page - 1} label={t("leaderboards.previous")} disabled={page <= 0} />
-      <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">{t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}</p>
-      <PageLink field={field} page={page + 1} label={t("leaderboards.next")} disabled={page + 1 >= pages} />
+    // Phones put the page count above the two buttons, so nothing wraps or
+    // overflows.
+    <nav
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+      aria-label={t("leaderboards.pages")}
+    >
+      <PageLink
+        field={field}
+        page={page - 1}
+        label={t("leaderboards.previous")}
+        disabled={page <= 0}
+      />
+      <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">
+        {t("leaderboards.page", {
+          page: n(page + 1),
+          pages: n(Math.max(pages, 1)),
+        })}
+      </p>
+      <PageLink
+        field={field}
+        page={page + 1}
+        label={t("leaderboards.next")}
+        disabled={page + 1 >= pages}
+      />
     </nav>
   );
 }

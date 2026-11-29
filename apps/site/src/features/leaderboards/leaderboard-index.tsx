@@ -11,8 +11,21 @@ import { Chevron } from "~/components/icons/chevron";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { FilterBox } from "~/components/filter-box";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
-import { type GroupSummary, type ListGroup, boardLinksHtml, fetchLeaderboardList, filterGroups } from "./leaderboard-list";
-import { type MouseEvent, type ReactNode, type SyntheticEvent, useMemo, useRef, useState } from "react";
+import {
+  type GroupSummary,
+  type ListGroup,
+  boardLinksHtml,
+  fetchLeaderboardList,
+  filterGroups,
+} from "./leaderboard-list";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { builtLeaderboardList } from "~/server/leaderboard-list.server";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRouteApi, useHydrated, useRouter } from "@tanstack/react-router";
@@ -26,23 +39,45 @@ const localeRoute = getRouteApi("/{-$locale}");
 const LIST =
   "grid grid-cols-1 pt-2 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a:hover]:bg-white/10 [&_a:hover]:underline [&_a:active]:bg-white/10";
 
-const boardHref = (prefix: string, field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
+const boardHref = (prefix: string, field: string) =>
+  `${prefix}/leaderboards/${encodeURIComponent(field)}`;
 
 function useBoardLinks() {
   const { locale } = localeRoute.useRouteContext();
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-  return { prefix, delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale) };
+  return {
+    prefix,
+    delegation: useLinkDelegation(
+      locale === DEFAULT_LOCALE ? undefined : locale,
+    ),
+  };
 }
 
 // With `icons`, every summary keeps an icon slot so the names line up.
-function IndexPanel({ group, open, icons, children }: { group: Omit<GroupSummary, "count">; open: boolean; icons?: boolean; children: ReactNode }) {
+function IndexPanel({
+  group,
+  open,
+  icons,
+  children,
+}: {
+  group: Omit<GroupSummary, "count">;
+  open: boolean;
+  icons?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Box className="content:py-2">
-      <details open={open} id={group.key || undefined} className="group scroll-mt-4">
+      <details
+        open={open}
+        id={group.key || undefined}
+        className="group scroll-mt-4"
+      >
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
           {icons && (
             <span aria-hidden className="size-8 shrink-0">
-              {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
+              {group.game && hasGameIcon(group.game) && (
+                <GameIcon game={group.game} />
+              )}
             </span>
           )}
           <span className="grow">{group.name}</span>
@@ -56,17 +91,32 @@ function IndexPanel({ group, open, icons, children }: { group: Omit<GroupSummary
 
 export function ListFailed() {
   const { t } = useTranslation();
-  return <p className="text-mc-1 text-mc-yellow text-center">{t("leaderboards.listFailed")}</p>;
+  return (
+    <p className="text-mc-1 text-mc-yellow text-center">
+      {t("leaderboards.listFailed")}
+    </p>
+  );
 }
 
 export function NoMatches({ query }: { query: string }) {
   const { t } = useTranslation();
-  return <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.noMatches", { query: query.trim() })}</p>;
+  return (
+    <p className="text-mc-1.5 text-mc-gray text-center">
+      {t("leaderboards.noMatches", { query: query.trim() })}
+    </p>
+  );
 }
 
-const boardCount = (groups: ListGroup[]) => groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
+const boardCount = (groups: ListGroup[]) =>
+  groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
-export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?: string }) {
+export function LeaderboardIndex({
+  groups,
+  open,
+}: {
+  groups: ListGroup[];
+  open?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const { prefix, delegation } = useBoardLinks();
@@ -89,7 +139,11 @@ export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?:
       {filtering && visible.length === 0 && <NoMatches query={filter} />}
       <div className="flex flex-col gap-2">
         {visible.map((group) => (
-          <IndexPanel key={group.key} group={group} open={filtering || group.key === open}>
+          <IndexPanel
+            key={group.key}
+            group={group}
+            open={filtering || group.key === open}
+          >
             <ul {...delegation} className={LIST}>
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>
@@ -109,7 +163,15 @@ const serverList = createIsomorphicFn()
   .client((): ListGroup[] | undefined => undefined);
 
 // The 2,700 links come in the server's HTML, not the page's data.
-export function AllLeaderboards({ data, list: loaded, query = "" }: { data: IndexData; list?: ListGroup[]; query?: string }) {
+export function AllLeaderboards({
+  data,
+  list: loaded,
+  query = "",
+}: {
+  data: IndexData;
+  list?: ListGroup[];
+  query?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const { prefix, delegation } = useBoardLinks();
@@ -123,27 +185,37 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
     fetchLeaderboardList(data.hash).then(setList, () => setFailed(true));
   };
 
-  // Until the list is here, the server's render stands, for the query it rendered.
+  // Until the list is here, the server's render stands, for the query it
+  // rendered.
   const rendered = list ? filter : query;
   const filtering = rendered.trim() !== "";
 
   const shown = useMemo(() => {
-    if (!list) return (data.matches ?? data.groups).map((group) => ({ group, html: undefined }));
+    if (!list)
+      return (data.matches ?? data.groups).map((group) => ({
+        group,
+        html: undefined,
+      }));
 
-    return (filtering ? filterGroups(list, rendered) : list).map(({ leaderboards, ...group }) => ({
-      group: { ...group, count: leaderboards.length },
-      html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
-    }));
+    return (filtering ? filterGroups(list, rendered) : list).map(
+      ({ leaderboards, ...group }) => ({
+        group: { ...group, count: leaderboards.length },
+        html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
+      }),
+    );
   }, [list, rendered, filtering, data, prefix]);
 
   const total = data.groups.reduce((sum, { count }) => sum + count, 0);
   const matched = shown.reduce((sum, { group }) => sum + group.count, 0);
   const waiting = !list && filter.trim() !== query.trim();
-  const status = waiting ? t("leaderboards.loading") : t("filter.count", { shown: n(matched), total: n(total) });
+  const status = waiting
+    ? t("leaderboards.loading")
+    : t("filter.count", { shown: n(matched), total: n(total) });
 
   return (
     <div className="flex flex-col gap-4">
-      {/* With scripts the box filters as you type; without, it submits `?q=` with the Go button. */}
+      {/* With scripts the box filters as you type; without, it submits `?q=`
+          with the Go button. */}
       <form
         method="get"
         action={`${prefix}/leaderboards`}
@@ -159,7 +231,8 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
           onIntent={loadList}
           name="q"
           label={t("leaderboards.filter")}
-          // A failed load says so under the box, where it doesn't crowd out what was typed.
+          // A failed load says so under the box, where it doesn't crowd out
+          // what was typed.
           count={failed ? undefined : status}
         />
         <noscript>
@@ -198,24 +271,45 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
 function BoardLinks({ id, html }: { id: string; html?: string }) {
   const hydrated = useHydrated();
   const [server] = useState(() =>
-    html === undefined && !hydrated && typeof document !== "undefined" ? (document.querySelector(`#${id}`)?.innerHTML ?? "") : ""
+    html === undefined && !hydrated && typeof document !== "undefined"
+      ? (document.querySelector(`#${id}`)?.innerHTML ?? "")
+      : "",
   );
 
-  return <ul id={id} className={LIST} dangerouslySetInnerHTML={{ __html: html ?? server }} />;
+  return (
+    <ul
+      id={id}
+      className={LIST}
+      dangerouslySetInnerHTML={{ __html: html ?? server }}
+    />
+  );
 }
 
 // A router Link's intent delay, so a sweep doesn't preload every row.
 const PRELOAD_DELAY_MS = 50;
 
-// A link's field is its last path segment, so the thousands of links carry no attribute for it.
+// A link's field is its last path segment, so the thousands of links carry no
+// attribute for it.
 function useLinkDelegation(locale: string | undefined) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const options = (event: SyntheticEvent) => {
-    const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
-    const field = anchor && decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
-    return field ? ({ to: "/{-$locale}/leaderboards/$field", params: { locale, field } } as const) : undefined;
+    const anchor =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>("a[href]")
+        : null;
+    const field =
+      anchor &&
+      decodeURIComponent(
+        anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1),
+      );
+    return field
+      ? ({
+          to: "/{-$locale}/leaderboards/$field",
+          params: { locale, field },
+        } as const)
+      : undefined;
   };
 
   const preload = (event: SyntheticEvent) => {
