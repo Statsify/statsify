@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { API_TIMEOUT_MS } from "./api.server";
 import { siteConfig } from "./config.server";
 
 const UUID = /^[\da-f]{32}$|^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -26,7 +27,10 @@ export async function proxySkin(
   url.searchParams.set("uuid", uuid);
   for (const [key, value] of Object.entries(fixed)) url.searchParams.set(key, value);
 
-  const upstream = await fetch(url, { headers: { "x-api-key": apiKey } });
+  const upstream = await fetch(url, {
+    headers: { "x-api-key": apiKey },
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
+  });
 
   if (!upstream.ok) {
     return new Response(null, {

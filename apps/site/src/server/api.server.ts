@@ -11,6 +11,8 @@ import type { Guild, Player } from "@statsify/schemas";
 import type { Json } from "~/lib/json";
 import type { GetPlayerSearchResponse, PostLeaderboardResponse } from "@statsify/api-client";
 
+export const API_TIMEOUT_MS = 10_000;
+
 class ApiError extends Error {
   public constructor(public readonly status: number, path: string) {
     super(`Statsify API ${path} responded with ${status}`);
@@ -23,6 +25,7 @@ async function api<T>(path: string, init: { method?: string; body?: string } = {
   const response = await fetch(new URL(path, apiRoute), {
     ...init,
     headers: { "x-api-key": apiKey, "content-type": "application/json" },
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
 
   if (!response.ok) throw new ApiError(response.status, path);
