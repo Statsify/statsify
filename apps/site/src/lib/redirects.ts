@@ -29,7 +29,8 @@ const REDIRECTS: Readonly<Record<string, string>> = {
   "/youtube": "https://youtube.com/@statsifybot",
   "/translate": "https://crowdin.com/project/statsify",
   "/contact": "/about#contact",
-  // Where the bot's invite link sends a server's owner once it's added, with Discord's `code` and `guild_id`.
+  // Where the bot's invite link sends a server's owner once it's added, with
+  // Discord's `code` and `guild_id`.
   "/bot/thanks": "/",
 };
 
@@ -50,7 +51,8 @@ const STATIC_PAGES = new Set([
   "/terms",
 ]);
 
-// A site path keeps the query string (`?category=`), but a vanity link's target is fixed.
+// A site path keeps the query string (`?category=`), but a vanity link's target
+// is fixed.
 export function redirectFor(pathname: string, search = ""): string | undefined {
   // A plain `/\/+$/` is quadratic on a path of thousands of slashes.
   const path =
@@ -59,14 +61,16 @@ export function redirectFor(pathname: string, search = ""): string | undefined {
   // Answering before the router takes `/en-US/x/` to `/x` in one redirect, not
   // two.
   const english = `/${DEFAULT_LOCALE}`;
-  if (path === english || path.startsWith(`${english}/`)) return sitePath(path.slice(english.length)) + search;
+  if (path === english || path.startsWith(`${english}/`))
+    return sitePath(path.slice(english.length)) + search;
 
   // Next matched the vanity links in any case (`/Discord`), so they still do.
   const vanity = REDIRECTS[path.toLowerCase()];
   if (vanity) return vanity;
 
   const players = LEGACY_PLAYERS.exec(path);
-  if (players) return (players[1] ? `/player/${players[1]}/bingo` : "/bingo") + search;
+  if (players)
+    return (players[1] ? `/player/${players[1]}/bingo` : "/bingo") + search;
 
   const short = SHORT_PLAYER.exec(path);
   if (short) return `/player/${short[1]}${search}`;
@@ -76,7 +80,8 @@ export function redirectFor(pathname: string, search = ""): string | undefined {
   const lower = path.toLowerCase();
   if (lower !== path && STATIC_PAGES.has(lower)) return lower + search;
 
-  // Any other trailing slash too: a 301 with the other redirects' cache headers rather than the router's 307.
+  // Any other trailing slash too: a 301 with the other redirects' cache headers
+  // rather than the router's 307.
   return path === pathname ? undefined : sitePath(path) + search;
 }
 
@@ -102,7 +107,9 @@ if (import.meta.vitest) {
       );
       expect(redirectFor("/Players/J4cobi")).toBe("/player/J4cobi/bingo");
       expect(redirectFor("/players/j4cobi/other")).toBeUndefined();
-      expect(redirectFor("/players", "?category=pvp")).toBe("/bingo?category=pvp");
+      expect(redirectFor("/players", "?category=pvp")).toBe(
+        "/bingo?category=pvp",
+      );
     });
 
     it("should shorten /p/:name to the player page", () => {

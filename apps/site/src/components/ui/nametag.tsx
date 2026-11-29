@@ -11,11 +11,26 @@ import { MinecraftText } from "./minecraft-text";
 import { cn } from "~/lib/util";
 import type { ReactNode } from "react";
 
-export function Nametag({ prefixName, head, className }: { prefixName: string; head?: ReactNode; className?: string }) {
+export function Nametag({
+  prefixName,
+  head,
+  className,
+}: {
+  prefixName: string;
+  head?: ReactNode;
+  className?: string;
+}) {
   return (
-    <Box className={cn("content:flex content:items-center content:justify-center content:gap-4", className)}>
+    <Box
+      className={cn(
+        "content:flex content:items-center content:justify-center content:gap-4",
+        className,
+      )}
+    >
       {head}
-      <MinecraftText className="text-mc-3 lg:text-mc-4">{prefixName}</MinecraftText>
+      <MinecraftText className="text-mc-3 lg:text-mc-4">
+        {prefixName}
+      </MinecraftText>
     </Box>
   );
 }

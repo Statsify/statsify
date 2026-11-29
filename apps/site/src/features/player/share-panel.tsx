@@ -153,7 +153,8 @@ function useShareableCard(src: string, file: string) {
 // carry.
 export function Snippet({ label, text }: { label: string; text: string }) {
   const { t } = useTranslation();
-  // Without clipboard access (plain HTTP, old browsers) the field stays selectable, so nothing is reported.
+  // Without clipboard access (plain HTTP, old browsers) the field stays
+  // selectable, so nothing is reported.
   const [copied, copy] = useCopy<true>();
 
   return (

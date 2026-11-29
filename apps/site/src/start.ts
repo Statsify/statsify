@@ -37,22 +37,26 @@ const sentryInit = createMiddleware({ type: "request" }).server(
   },
 );
 
-const redirects = createMiddleware({ type: "request" }).server(({ request, next }) => {
-  const url = new URL(request.url);
-  const target = redirectFor(url.pathname, url.search);
-  if (!target) return next();
+const redirects = createMiddleware({ type: "request" }).server(
+  ({ request, next }) => {
+    const url = new URL(request.url);
+    const target = redirectFor(url.pathname, url.search);
+    if (!target) return next();
 
-  return new Response(null, {
-    status: 301,
-    headers: {
-      Location: target,
-      "Cache-Control": "public, max-age=3600",
-      "CDN-Cache-Control": "max-age=86400",
-    },
-  });
-});
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: target,
+        "Cache-Control": "public, max-age=3600",
+        "CDN-Cache-Control": "max-age=86400",
+      },
+    });
+  },
+);
 
-const publicOrigin = createServerOnlyFn(async () => new URL((await siteConfig()).publicUrl).origin);
+const publicOrigin = createServerOnlyFn(
+  async () => new URL((await siteConfig()).publicUrl).origin,
+);
 
 // A proxy that ends TLS hands the app `http://` requests for `https://` pages.
 const csrf = createCsrfMiddleware({
@@ -67,10 +71,12 @@ const SECURITY_HEADERS = {
   "Content-Security-Policy": "frame-ancestors 'none'",
 };
 
-// Cloudflare would keep serving a cached error, so a 5xx or 429 is never cached.
-const responseHeaders = createMiddleware({ type: "request" }).server(async ({ next, handlerType }) => {
-  let response: Response;
-  let result: Awaited<ReturnType<typeof next>> | undefined;
+// Cloudflare would keep serving a cached error, so a 5xx or 429 is never
+// cached.
+const responseHeaders = createMiddleware({ type: "request" }).server(
+  async ({ next, handlerType }) => {
+    let response: Response;
+    let result: Awaited<ReturnType<typeof next>> | undefined;
 
     try {
       result = await next();
@@ -89,9 +95,14 @@ const responseHeaders = createMiddleware({ type: "request" }).server(async ({ ne
     for (const [name, value] of Object.entries(SECURITY_HEADERS))
       response.headers.set(name, value);
 
-  if (response.status >= 500 || response.status === 429 || handlerType === "serverFn") {
-    for (const [name, value] of Object.entries(NO_STORE_EDGE)) response.headers.set(name, value);
-  }
+    if (
+      response.status >= 500 ||
+      response.status === 429 ||
+      handlerType === "serverFn"
+    ) {
+      for (const [name, value] of Object.entries(NO_STORE_EDGE))
+        response.headers.set(name, value);
+    }
 
     return result ? { ...result, response } : response;
   },
@@ -114,7 +125,14 @@ export const startInstance = createStart(() => {
   const sentry = sentryMiddleware();
 
   return {
-    requestMiddleware: [sentryInit, ...sentry.request, responseHeaders, redirects, csrf, unfurlImages],
+    requestMiddleware: [
+      sentryInit,
+      ...sentry.request,
+      responseHeaders,
+      redirects,
+      csrf,
+      unfurlImages,
+    ],
     functionMiddleware: sentry.function,
   };
 });

@@ -32,7 +32,8 @@ export interface GroupSummary {
   count: number;
 }
 
-// The search reads an alias as its game's name, and the URLs as that name without spaces.
+// The search reads an alias as its game's name, and the URLs as that name
+// without spaces.
 const GAME_ALIASES: Partial<Record<string, string>> = {
   ab: "arena brawl",
   bb: "build battle",
@@ -90,7 +91,11 @@ function leaderboardMatcher(query: string): (text: string) => boolean {
 
   return (text) => {
     const lower = text.toLowerCase();
-    return words.every((word, index) => lower.includes(word) || expansions[index].some((full) => lower.includes(full)));
+    return words.every(
+      (word, index) =>
+        lower.includes(word) ||
+        expansions[index].some((full) => lower.includes(full)),
+    );
   };
 }
 
@@ -135,7 +140,8 @@ export const leaderboardListQuery = (hash: string) =>
     queryKey: ["leaderboard-list", hash],
     queryFn: async (): Promise<ListGroup[]> => {
       const response = await fetch(`/leaderboards-${hash}.json`);
-      if (!response.ok) throw new Error(`The leaderboard list answered ${response.status}`);
+      if (!response.ok)
+        throw new Error(`The leaderboard list answered ${response.status}`);
       return response.json() as Promise<ListGroup[]>;
     },
     staleTime: Infinity,
@@ -151,7 +157,9 @@ if (import.meta.vitest) {
       expect(matches("BedWars Final Kills")).toBe(true);
       expect(matches("BedWars Overall bw fk")).toBe(true);
       expect(matches("BedWars Kills")).toBe(false);
-      expect(leaderboardMatcher("mm")("Daily Murder Mystery Quests")).toBe(true);
+      expect(leaderboardMatcher("mm")("Daily Murder Mystery Quests")).toBe(
+        true,
+      );
       expect(leaderboardMatcher("zzz")("General Coins")).toBe(false);
       expect(leaderboardMatcher("")("anything")).toBe(true);
     });

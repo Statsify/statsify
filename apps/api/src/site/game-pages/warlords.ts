@@ -8,9 +8,17 @@
 
 import { type ClassMetadata, METADATA_KEY, Warlords } from "@statsify/schemas";
 import type { PageEntry } from "./layout.js";
-import { WARLORDS, WARLORDS_CLASSES, WARLORDS_SPECS, getChildClasses } from "@statsify/catalog";
+import {
+  WARLORDS,
+  WARLORDS_CLASSES,
+  WARLORDS_SPECS,
+  getChildClasses,
+} from "@statsify/catalog";
 
-/** Each class's schema type, whose metadata names its specs (`@Field` leaderboard names the bot doesn't localize). */
+/**
+ * Each class's schema type, whose metadata names its specs (`@Field`
+ * leaderboard names the bot doesn't localize).
+ */
 const CLASS_TYPES = Object.fromEntries(getChildClasses(Warlords));
 
 const specName = (mode: string, spec: string) =>

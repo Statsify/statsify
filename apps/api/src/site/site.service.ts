@@ -62,7 +62,10 @@ import type {
   SessionPage,
   Suggestion,
 } from "@statsify/contract";
-import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
+import {
+  AUTO_UPDATE_AGE_MS,
+  type AutoUpdate,
+} from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/nest";
 import { buildGuildPage } from "./guild-page.js";
 import { freshness } from "./cooldown.js";
@@ -268,7 +271,11 @@ export class SiteService implements OnApplicationBootstrap {
     return { player: { ...player }, guild };
   }
 
-  public async refresh(uuid: string, clientIp: string, auto?: AutoUpdate): Promise<PlayerPage> {
+  public async refresh(
+    uuid: string,
+    clientIp: string,
+    auto?: AutoUpdate,
+  ): Promise<PlayerPage> {
     const tag = normalizeUuid(uuid);
     const cached = await this.playerService.getStored(tag);
     if (!cached) throw notFound();
@@ -667,7 +674,13 @@ export class SiteService implements OnApplicationBootstrap {
       pages: leaderboard.pages,
       rows,
       gamePage: boardGamePage(input.field),
-      index: index && { ...index, name: removeFormatting(this.leaderboardList().find(({ key }) => key === index.key)!.formatted) },
+      index: index && {
+        ...index,
+        name: removeFormatting(
+          this.leaderboardList().find(({ key }) => key === index.key)!
+            .formatted,
+        ),
+      },
     };
   }
 

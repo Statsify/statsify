@@ -69,8 +69,20 @@ export function ArcadePreview({
           uuid={arcade.uuid}
           className="xl:row-start-1 xl:row-end-4 hidden xl:block"
         />
-        <Link to="/{-$locale}/player/$name" params={{ name: arcade.uuid }} className="row-start-1 xl:col-start-2 hover:underline">
-          <Nametag prefixName={arcade.prefixName} head={<SkinHead uuid={arcade.uuid} className="shrink-0 lg:size-10 xl:hidden" />} />
+        <Link
+          to="/{-$locale}/player/$name"
+          params={{ name: arcade.uuid }}
+          className="row-start-1 xl:col-start-2 hover:underline"
+        >
+          <Nametag
+            prefixName={arcade.prefixName}
+            head={
+              <SkinHead
+                uuid={arcade.uuid}
+                className="shrink-0 lg:size-10 xl:hidden"
+              />
+            }
+          />
         </Link>
         <Box className="row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
           <Link

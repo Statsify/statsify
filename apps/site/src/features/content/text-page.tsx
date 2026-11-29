@@ -6,7 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type BackgroundName, PageBackground } from "~/components/ui/background";
+import {
+  type BackgroundName,
+  PageBackground,
+} from "~/components/ui/background";
 import { Chevron } from "~/components/icons/chevron";
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
 import { EmailLink } from "~/components/ui/email-link";
@@ -24,7 +27,8 @@ export interface ContentsItem {
 const NO_CONTENTS: ContentsItem[] = [];
 
 /**
- * The layout of the site's text pages: the title and a meta line over one reading column, with the page's contents in a
+ * The layout of the site's text pages: the title and a meta line over one
+ * reading column, with the page's contents in a
  * rail beside it from `lg` and folded into a panel above it on phones.
  */
 export function TextPage({
@@ -50,7 +54,9 @@ export function TextPage({
         <div
           className={cn(
             "grid items-start gap-6 lg:justify-center lg:gap-8",
-            listed ? "lg:grid-cols-[280px_minmax(0,768px)]" : "lg:grid-cols-[minmax(0,768px)]"
+            listed
+              ? "lg:grid-cols-[280px_minmax(0,768px)]"
+              : "lg:grid-cols-[minmax(0,768px)]",
           )}
         >
           {listed && <Rail contents={contents} />}
@@ -139,13 +145,17 @@ function useCurrentSection(contents: ContentsItem[]): string | undefined {
   const [current, setCurrent] = useState(contents[0]?.id);
 
   useEffect(() => {
-    const headings = contents.map(({ id }) => document.querySelector(`#${CSS.escape(id)}`)).filter((heading) => heading !== null);
+    const headings = contents
+      .map(({ id }) => document.querySelector(`#${CSS.escape(id)}`))
+      .filter((heading) => heading !== null);
     let frame = 0;
 
     const update = () => {
       frame = 0;
       const line = window.innerHeight / 4;
-      const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
+      const passed = headings.filter(
+        (heading) => heading.getBoundingClientRect().top <= line,
+      );
       setCurrent(passed.at(-1)?.id ?? contents[0]?.id);
     };
 
@@ -233,7 +243,10 @@ export function Section({ id, title, lang, children }: { id: string; title: Reac
   return (
     <section lang={lang} className={cn("flex flex-col", BOX_GAP)}>
       <Box className={HEADING_BOX}>
-        <h2 id={id} className="scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
+        <h2
+          id={id}
+          className="scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white"
+        >
           {title}
         </h2>
       </Box>
@@ -261,17 +274,23 @@ export function List({ children }: { children: ReactNode }) {
   );
 }
 
-export const TAP_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y-4 after:min-h-11 after:min-w-11";
+export const TAP_AREA =
+  "relative after:absolute after:-inset-x-2 after:-inset-y-4 after:min-h-11 after:min-w-11";
 
 const TEXT_LINK =
   "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
 
-export const TextEmail = ({ email, className }: { email: string; className?: string }) => (
-  <EmailLink email={email} className={cn(TEXT_LINK, className)} />
-);
+export const TextEmail = ({
+  email,
+  className,
+}: {
+  email: string;
+  className?: string;
+}) => <EmailLink email={email} className={cn(TEXT_LINK, className)} />;
 
 /**
- * A link in reading text: to a page of the site, or anywhere by `href` (vanity links the server redirects). `children`
+ * A link in reading text: to a page of the site, or anywhere by `href` (vanity
+ * links the server redirects). `children`
  * is optional so translated text can place it (`<Trans components={…}>`).
  */
 export function TextLink({
@@ -279,7 +298,10 @@ export function TextLink({
   href,
   className,
   ...link
-}: { children?: ReactNode; className?: string } & ({ href: string } | (LinkProps & { href?: never }))) {
+}: { children?: ReactNode; className?: string } & (
+  | { href: string }
+  | (LinkProps & { href?: never })
+)) {
   if (href !== undefined) {
     return (
       <a href={href} className={cn(TEXT_LINK, className)}>
@@ -312,7 +334,12 @@ export function Callout({
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
   return (
-    <div className={cn("flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4", rule)}>
+    <div
+      className={cn(
+        "flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4",
+        rule,
+      )}
+    >
       <span className={cn("text-mc-1 font-bold", labelColor)}>{label}</span>
       {children}
     </div>

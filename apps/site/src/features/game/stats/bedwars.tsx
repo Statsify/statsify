@@ -87,7 +87,7 @@ function Aside({ mode }: { mode: TableMode }) {
         <StatRow>
           <Stat path={`${mode}.gamesPlayed`} color="§e" />
           {/* Core's winstreak copies Overall's, and the Dreams modes store 0.
-              */}
+           */}
           {mode !== "core" && (
             <Stat
               path={`${mode}.winstreak`}

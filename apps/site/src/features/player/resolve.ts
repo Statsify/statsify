@@ -13,9 +13,14 @@ import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { isUuid } from "@statsify/util/util";
 import type { PlayerIdentity } from "@statsify/contract";
 
-export async function resolvePlayer(name: string): Promise<PlayerIdentity | null> {
+export async function resolvePlayer(
+  name: string,
+): Promise<PlayerIdentity | null> {
   if (!isPlayerTag(name)) return null;
-  return orNull(rpc.player.resolve(isUuid(name) ? { uuid: name } : { name }), ["NOT_FOUND", "BAD_REQUEST"]);
+  return orNull(rpc.player.resolve(isUuid(name) ? { uuid: name } : { name }), [
+    "NOT_FOUND",
+    "BAD_REQUEST",
+  ]);
 }
 
 export const playerPageQuery = (uuid: string) =>

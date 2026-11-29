@@ -10,7 +10,16 @@
  * English reading text, with its apostrophes and quotes as written
  */
 
-import { KeyTable, LegalPage, type LegalSection, List, Paragraph, Subheading, TextEmail, TextLink } from "./text-page";
+import {
+  KeyTable,
+  LegalPage,
+  type LegalSection,
+  List,
+  Paragraph,
+  Subheading,
+  TextEmail,
+  TextLink,
+} from "./text-page";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
