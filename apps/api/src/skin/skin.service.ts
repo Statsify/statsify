@@ -53,12 +53,9 @@ export class SkinService {
     extruded: boolean,
     { yaw, pose, cape, armor = {} }: Omit<SkinRenderDto, "uuid">
   ): Promise<Buffer> {
-    const enchanted = Object.values(armor).some((piece) => piece && "enchanted" in piece && piece.enchanted);
-
-    const [skin, resolvedArmor, glint] = await Promise.all([
+    const [skin, resolvedArmor] = await Promise.all([
       this.getSkin(uuid),
       this.resolveArmor(armor),
-      enchanted ? readFile(getMinecraftTexturePath("textures/misc/enchanted_item_glint.png")) : undefined,
     ]);
 
     const [{ skin: image }, capeImage] = await Promise.all([
@@ -70,7 +67,7 @@ export class SkinService {
       yaw,
       pose,
       armor: resolvedArmor,
-      glint,
+      glint: GLINT,
       cape: capeImage && imageData(capeImage),
     });
   }
@@ -141,8 +138,7 @@ export class SkinService {
 
     // 1.8 draws no glint on a worn skull or player head
     if (helmet.skull !== undefined) {
-      const texture = await readFile(getMinecraftTexturePath(`textures/entity/${SKULL_TEXTURES[helmet.skull]}.png`));
-      return { texture, enchanted: false, skull: true };
+      return { texture: SKULL_TEXTURES[helmet.skull], enchanted: false, skull: true };
     }
 
     return resolveArmorPiece(helmet, 1);
@@ -209,11 +205,21 @@ const loadTexture = (url: string) =>
     throw error;
   });
 
-const SKULL_TEXTURES: Record<(typeof SKULLS)[number], string> = {
-  skeleton: "skeleton/skeleton",
-  wither_skeleton: "skeleton/wither_skeleton",
-  zombie: "zombie/zombie",
-  creeper: "creeper/creeper",
+const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
+
+const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
+  readTexture("misc/enchanted_item_glint"),
+  readTexture("entity/skeleton/skeleton"),
+  readTexture("entity/skeleton/wither_skeleton"),
+  readTexture("entity/zombie/zombie"),
+  readTexture("entity/creeper/creeper"),
+]);
+
+const SKULL_TEXTURES: Record<(typeof SKULLS)[number], Buffer> = {
+  skeleton,
+  wither_skeleton: witherSkeleton,
+  zombie,
+  creeper,
 };
 
 const UNDYED_LEATHER = 0xA0_65_40;
