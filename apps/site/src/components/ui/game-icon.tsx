@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { GameCode } from "@statsify/schemas";
+import type { GameId } from "@statsify/schemas";
 
-// One PNG per code in `public/games/`.
+// One PNG per game ID in `public/games/`.
 const GAME_ICONS = new Set<string>([
   "ARCADE",
   "ARENA_BRAWL",
@@ -44,13 +44,12 @@ const GAME_ICONS = new Set<string>([
   "WALLS",
   "WARLORDS",
   "WOOLGAMES",
-]);
+] as const satisfies GameId[]);
 
-export const hasGameIcon = (game: string): game is GameCode => GAME_ICONS.has(game);
+export const hasGameIcon = (game: string): game is GameId => GAME_ICONS.has(game);
 
-/** `alt` names the game where the icon stands alone; beside the game's printed name it stays empty. */
-export function GameIcon({ game, alt = "" }: { game: GameCode; alt?: string }) {
-  if (!GAME_ICONS.has(game)) throw new Error(`Unsupported GameIcon ${game}`);
+export function GameIcon({ game, alt = "" }: { game: GameId; alt?: string }) {
+  if (!hasGameIcon(game)) throw new Error(`Unsupported GameIcon ${game}`);
 
   return <img src={`/games/${game}.png`} width={32} height={32} alt={alt} loading="lazy" decoding="async" />;
 }
