@@ -800,7 +800,15 @@ function Zombies({ submode }: { submode: string | null }) {
           <Stat path="zombies.overall.deaths" color="§c" />
         </StatRow>
         <StatRow>
+          <Stat
+            path="zombies.overall.fastestWin"
+            color="§b"
+            format={formatRecordTime}
+            unset
+            session={false}
+          />
           <Stat path="zombies.overall.totalRounds" color="§d" session={false} />
+
           <Stat path="zombies.overall.doorsOpened" color="§9" />
         </StatRow>
       </MainTable>
