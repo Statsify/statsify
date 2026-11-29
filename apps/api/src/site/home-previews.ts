@@ -14,7 +14,14 @@ import type {
   PreviewIdentity,
   SkyWarsPreview,
 } from "@statsify/contract";
-import { FormattedGame, type GameId, type Guild, GuildMember, type Player, type Progression } from "@statsify/schemas";
+import {
+  FormattedGame,
+  type GameId,
+  type Guild,
+  GuildMember,
+  type Player,
+  type Progression,
+} from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
 export const HOME_PREVIEWS = {
@@ -27,7 +34,11 @@ export const HOME_PREVIEWS = {
   leaderboard: "stats.uhc.score",
 } as const;
 
-const previewProgression = ({ current, max, percent }: Progression) => ({ current, max, percent });
+const previewProgression = ({ current, max, percent }: Progression) => ({
+  current,
+  max,
+  percent,
+});
 
 export const previewIdentity = (player: Player): PreviewIdentity => ({
   uuid: player.uuid,
@@ -154,11 +165,17 @@ export function guildPreview(guild: Guild, memberUuid: string): GuildPreview {
     daily: guild.daily,
     weekly: guild.weekly,
     monthly: guild.monthly,
-    // The schema types them as `GameCode`s, but they hold the ids `FormattedGame` is keyed by.
-    preferredGames: guild.preferredGames.map((game) => ({ id: game, name: removeFormatting(FormattedGame[game as GameId]) })),
+    // The schema types them as `GameCode`s, but they hold the ids
+    // `FormattedGame` is keyed by.
+    preferredGames: guild.preferredGames.map((game) => ({
+      id: game,
+      name: removeFormatting(FormattedGame[game as GameId]),
+    })),
     memberCount: members.length,
     topDaily: members.toSorted((a, b) => b.daily - a.daily).slice(0, 6),
-    master: guild.members.find((member) => GuildMember.isGuildMaster(member))?.displayName || null,
+    master:
+      guild.members.find((member) => GuildMember.isGuildMaster(member))
+        ?.displayName || null,
     member: members.find((member) => member.uuid === memberUuid) ?? null,
   };
 }

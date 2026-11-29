@@ -31,7 +31,8 @@ declare global {
   }
 }
 
-const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const SCRIPT_SRC =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 let loading: Promise<TurnstileApi> | undefined;
 
@@ -49,7 +50,9 @@ function loadTurnstile(): Promise<TurnstileApi> {
       if (window.turnstile) resolve(window.turnstile);
       else reject(new Error("Turnstile loaded without its API"));
     });
-    script.addEventListener("error", () => reject(new Error("Turnstile failed to load")));
+    script.addEventListener("error", () =>
+      reject(new Error("Turnstile failed to load")),
+    );
     document.head.append(script);
   });
 
@@ -57,8 +60,10 @@ function loadTurnstile(): Promise<TurnstileApi> {
 }
 
 /**
- * Cloudflare's Turnstile widget, loaded on demand. `onToken` receives the token once the visitor
- * passes, and `undefined` when it expires or the widget fails. Remount (change `key`) after using a token.
+ * Cloudflare's Turnstile widget, loaded on demand. `onToken` receives the token
+ * once the visitor
+ * passes, and `undefined` when it expires or the widget fails. Remount (change
+ * `key`) after using a token.
  */
 export function Turnstile({
   siteKey,
