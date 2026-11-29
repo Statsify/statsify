@@ -63,32 +63,17 @@ export interface Level {
   current: string;
   natural: string;
   next: string;
-  // Without a max, at the last level, the panel shows `maxedWord`, no bar.
   progression: LevelProgression;
   progress: string;
   maxedWord?: "maxed" | "prestiged";
-  // Murder Mystery's knife colors its progress in the card's own colors.
   colors?: { current: string; slash: string; max: string; maxed: string };
   leaderboard: string | null;
 }
 
-/**
- * A stat's label: the bot's word in `default.json`, or the site's own for a
- * stat the bot doesn't show.
- */
 const LABEL_NAMESPACES = ["default", "site"];
 
-/**
- * On a phone an odd last cell spans its row, centered, rather than sitting
- * alone in the first column.
- */
 const ODD_LAST = "max-sm:[&>:last-child:nth-child(odd)]:col-span-2";
 
-/**
- * A table's columns by its widest row: up to two on phones (three in the
- * headline, as on the card), and from `sm` up to
- * five, a longer row wrapping evenly (six as 3 + 3, seven as 4 + 3).
- */
 const COLUMNS = [
   "grid-cols-1",
   "grid-cols-1",
@@ -109,11 +94,6 @@ const columnsOf = (count: number, headline: boolean) =>
           : Math.ceil(count / Math.ceil(count / MOST_COLUMNS))
       ];
 
-/**
- * Every row of a section takes the columns of its widest, so the cells line up
- * down the table and a short row leaves
- * its last columns blank (Duels' two winstreaks over Wins and Losses).
- */
 const sectionColumns = (rows: Stat[][]) =>
   Math.max(
     0,
@@ -122,17 +102,10 @@ const sectionColumns = (rows: Stat[][]) =>
       .map((row) => row.length),
   );
 
-// The switcher goes by how many options there are, not the screen's width, so
-// the server's render and the hydrated
-// page agree: tabs up to `PHONE_TABS` at every width, links from `md` up to
-// `DESKTOP_TABS`, else a select.
+// Both server and browser choose the switcher by option count.
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-/**
- * The card's side-by-side boxes, in as many equal columns from `lg` up; four go
- * two by two, as the card draws them.
- */
 const BOX_COLUMNS = [
   "",
   "",
@@ -155,7 +128,6 @@ export function BoxPanels({ children }: { children: ReactNode }) {
   );
 }
 
-// With no tables beside it, the headline spans the row from `lg` up.
 const HeadlineAlone = createContext(false);
 
 export function HeadlinePanels({
@@ -173,10 +145,8 @@ export function HeadlinePanels({
   );
 }
 
-// GameShell places the game-wide stats by whether the page has a level.
 const OverviewPlace = createContext<string | undefined>(undefined);
 
-// What every game page has around its stats, whoever lays them out.
 export function GameShell({
   page,
   heading,
@@ -196,8 +166,6 @@ export function GameShell({
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
 
-  // Everything cached for this player predates the refresh: it reloads the next
-  // time it's shown.
   const refresh = async (token: string | undefined) => {
     const result = await refreshGame({
       data: {
@@ -235,16 +203,12 @@ export function GameShell({
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
-          {/* With neither a level nor an overview beside it (Parkour), the
-              nametag takes the whole row. */}
           <GameHeader
             page={page}
             heading={heading}
             className={level || overview ? "lg:row-span-2" : "lg:col-span-2"}
           />
           {level && <LevelPanel level={level} username={page.username} />}
-          {/* With no level beside the nametag, the overview takes the nametag's
-              height, its row in the middle. */}
           <OverviewPlace
             value={
               level
@@ -262,8 +226,6 @@ export function GameShell({
             className="mb-2 lg:col-span-2 lg:mt-2 lg:mb-0"
           />
         </div>
-        {/* The Games button shares a row with the mode select, and with a
-            phone's tabs, so the tables start nearer the top. */}
         <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
           {page.games.length > 1 && (
             <GameNav page={page} className="shrink-0" />
@@ -299,18 +261,11 @@ export function GameShell({
   );
 }
 
-/**
- * Only Quests' pages have periods, and its command takes the period as a
- * subcommand: `/quests daily player:anrie`.
- */
+// The Quests command takes the period as a subcommand.
 function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-/**
- * The card's title: the game, the word after it ("Stats") and the mode as the
- * card names it.
- */
 export function headingText(
   page: Pick<GameFrame, "game"> & { heading: Heading },
   word: (key: string) => string,
@@ -320,7 +275,6 @@ export function headingText(
   return `§l${name}${key ? ` §f${word(key)}` : ""}${mode ? ` §r(${mode}§r)` : ""}`;
 }
 
-/** The nametag, linking back to the player page, over the card's title. */
 export function GameHeader({
   page,
   heading,
@@ -344,8 +298,6 @@ export function GameHeader({
         className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
       />
       <h1 className="flex min-w-0 grow flex-col gap-2">
-        {/* A long rank and name wraps onto a second line beside a phone's bust
-            rather than being cut off. */}
         <Link
           to="/{-$locale}/player/$name"
           params={{ name: page.username }}
@@ -361,12 +313,6 @@ export function GameHeader({
   );
 }
 
-/**
- * The card's description: the level (linked to the leaderboard of what it
- * ranks), the bar from this level to the
- * next, and the progress, under the card's own words for the level and for what
- * the bar counts.
- */
 export function LevelPanel({
   level,
   username,
@@ -383,8 +329,6 @@ export function LevelPanel({
   const label = t(`default:${level.label}`);
   const value = <MinecraftText>{level.current}</MinecraftText>;
 
-  // Every line centered, a wrapped one too (a long title, its bar and the next
-  // one on a phone).
   return (
     <Box
       className={cn(
@@ -392,8 +336,6 @@ export function LevelPanel({
         className,
       )}
     >
-      {/* Within the panel: a long level (The Pit past its last prestige) breaks
-          rather than widening the page. */}
       <dl className="max-w-full">
         <StatCell
           label={label}
@@ -460,10 +402,6 @@ export function LevelPanel({
 
 type PanelHeading = Pick<StatSection, "title" | "name" | "color">;
 
-/**
- * A section's heading: the site's or the card's word for it, or the card's own
- * Minecraft-formatted heading.
- */
 function SectionTitle({ section }: { section: PanelHeading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
@@ -487,11 +425,9 @@ function PanelTitle({ section }: { section: PanelHeading }) {
 const hasHeading = (heading?: PanelHeading): heading is PanelHeading =>
   heading !== undefined && (heading.title !== null || Boolean(heading.name));
 
-/** A heading over one of a panel's rows, between rules. */
 const ROW_HEADING =
   "flex items-center gap-3 text-mc-1 text-mc-gray before:h-0.5 before:grow before:bg-white/10 after:h-0.5 after:grow after:bg-white/10";
 
-// Every row of a table takes the columns of its widest.
 const TableColumns = createContext("");
 
 export function StatGrid({
@@ -542,7 +478,6 @@ export function StatGridRow({
 
   if (!title) return cells;
 
-  // Rules either side show the heading spans the row, not its middle cell.
   return (
     <div className="flex flex-col gap-2">
       <h3 className={ROW_HEADING}>{t(title)}</h3>
@@ -641,10 +576,6 @@ export function StatPanel({
 }: {
   section: StatSection;
   username: string;
-  /**
-   * The page's first table, whose rows of three keep three columns on a phone,
-   * as on the card.
-   */
   headline?: boolean;
 }) {
   return (
@@ -675,10 +606,6 @@ export function StatPanel({
   );
 }
 
-/**
- * A stat's heading: the card's own name for it (in its colors, else the
- * stat's), or the bot's word for it.
- */
 function useStatLabel(cell: Stat): { text: string; node: ReactNode } {
   const text = useLabelText()(cell);
   return {
@@ -692,10 +619,6 @@ function useStatLabel(cell: Stat): { text: string; node: ReactNode } {
   };
 }
 
-/**
- * A stat's heading as plain text, for its link and the filter: the card's own
- * name, or the label's words.
- */
 export function useLabelText(): (cell: Stat) => string {
   const { t } = useTranslation();
   return (cell) =>
@@ -704,15 +627,9 @@ export function useLabelText(): (cell: Stat) => string {
       : removeFormatting(cell.name);
 }
 
-/**
- * A stat's value as the card prints it: a number in the locale's format (with
- * its cap or unit), or the API's text.
- */
 function useStatValue(cell: Stat): ReactNode {
   const n = useNumberFormat(cell.trim);
   if (cell.hidden) return <Hidden />;
-  // Text the API formatted takes the stat's color, unless it brings its own (a
-  // level, a §7 N/A).
   const value =
     typeof cell.value === "number" ? (
       `${n(cell.value)}${cell.suffix ?? ""}`
@@ -730,11 +647,6 @@ function useStatValue(cell: Stat): ReactNode {
   );
 }
 
-/**
- * One stat as the card draws it, in its color, with the bot's label. A capped
- * stat shows its cap after it (`12/25`) in
- * §7 like the card, at the label's size so the pair fits a phone's cell.
- */
 export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const { t } = useTranslation();
   const label = useStatLabel(cell);
@@ -743,8 +655,6 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
 
   return (
     <StatCell
-      // The short label shows under the row's heading; the link keeps the whole
-      // name.
       label={cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : label.node}
       value={
         cell.leaderboard ? (
@@ -766,12 +676,6 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   );
 }
 
-/**
- * A name and its value on one line, as the card's lists draw them: the name on
- * the left, bold unless the list keeps the
- * card's own formatting, and the value on the right, or a tick or a cross in a
- * list of things done or not.
- */
 export function ListStat({
   cell,
   username,
@@ -821,10 +725,6 @@ export function ListStat({
   );
 }
 
-/**
- * The card's tick or cross, in the stat's color, with its words for screen
- * readers.
- */
 function Tick({ done }: { done: boolean }) {
   const { t } = useTranslation();
   const Icon = done ? Check : Cross;
@@ -837,10 +737,6 @@ function Tick({ done }: { done: boolean }) {
   );
 }
 
-/**
- * A selection the card shows (a kit, a trail) as `§7Label: value`, never a
- * link.
- */
 export function SelectionStat({ cell }: { cell: Stat }) {
   const label = useStatLabel(cell);
   const value = useStatValue(cell);
@@ -855,25 +751,16 @@ export function SelectionStat({ cell }: { cell: Stat }) {
   );
 }
 
-/**
- * The mark's words in `site.json`: "most played", or "most wins" where the game
- * counts wins alone.
- */
 const markWords = (
   counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>,
 ) => (counted === "wins" ? "game.mostWins" : "game.mostPlayed");
 
-/** Each switcher's words in `site.json`: its nav's label and its select's. */
 const SWITCHER_WORDS = {
   mode: { nav: "game.modes", select: "game.mode" },
   submode: { nav: "game.submodes", select: "game.submode" },
   period: { nav: "game.periods", select: "game.period" },
 } as const;
 
-/**
- * The mode, submode or period switcher. The mode played most is marked in a
- * select's words, or a tab's gold square.
- */
 export function ModeSwitcher({
   page,
   kind = "mode",
@@ -902,7 +789,6 @@ export function ModeSwitcher({
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
-  // A new mode starts on its first submode, in the period shown.
   const search = (key: string) => ({
     mode: kind === "mode" ? modeSearch(page, key) : mode,
     submode:
@@ -918,9 +804,7 @@ export function ModeSwitcher({
   const phoneTabs = options.length <= PHONE_TABS;
   const desktopTabs = options.length <= DESKTOP_TABS;
   const marked = options.find((option) => option.mostPlayed)?.mostPlayed;
-  // One select stays mounted, so a pick keeps its focus: it shows the pick
-  // while that page loads, then whatever page is
-  // current (the pick's, or one Back went to).
+  // Keep the select mounted so it retains focus during navigation.
   const [pick, setPick] = useState(current);
   const [shown, setShown] = useState(current);
   if (shown !== current) {
@@ -932,8 +816,6 @@ export function ModeSwitcher({
     params: { name: page.username, game: page.game.key },
     search: search(key),
   });
-  // The picker stays open a moment, so the likely picks load meanwhile: the
-  // mode played most, and the first.
   const preload = () => {
     for (const option of new Set([
       options.find((option) => option.mostPlayed),
@@ -947,8 +829,6 @@ export function ModeSwitcher({
   return (
     <nav
       aria-label={t(SWITCHER_WORDS[kind].nav)}
-      // Beside the Games button: a select takes what the button leaves, and so
-      // do a phone's tabs.
       className={
         kind === "mode"
           ? cn(
@@ -959,9 +839,7 @@ export function ModeSwitcher({
       }
     >
       {!phoneTabs && (
-        // A form, so the select works without the page's scripts: its button,
-        // shown only then, sends the pick with the
-        // rest of the page's search.
+        // The form lets the select work before the page's scripts load.
         <form
           method="get"
           className={cn("flex items-center gap-3", desktopTabs && "md:hidden")}
@@ -1019,8 +897,6 @@ export function ModeSwitcher({
         <ul
           className={cn(
             "md:flex md:flex-wrap md:gap-x-1 md:gap-y-2",
-            // Segments share a phone's width equally; a long name wraps inside
-            // its own.
             phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden",
           )}
         >
@@ -1034,8 +910,6 @@ export function ModeSwitcher({
                   option.mostPlayed &&
                   t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
                 }
-                // A column, so the box grows and segments in one row are the
-                // same height when a name wraps.
                 className="group flex h-full flex-col outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
               >
                 <Box className="grow text-mc-white/60 group-hover:text-mc-white group-aria-[current=page]:font-bold group-aria-[current=page]:text-mc-white content:flex content:min-h-11 content:items-center content:justify-center content:gap-2 content:px-2 content:py-1 content:text-center content:text-mc-1 content:text-balance md:content:justify-start md:content:px-3 md:content:py-0 md:content:text-start">
@@ -1060,9 +934,6 @@ export function ModeSwitcher({
           ))}
         </ul>
       )}
-      {/* What the gold square means, wherever the tabs show it; a select's
-          option says it in words. Each marked tab
-          has the words for screen readers. */}
       {marked && desktopTabs && (
         <p
           aria-hidden
@@ -1079,12 +950,7 @@ export function ModeSwitcher({
   );
 }
 
-/**
- * The dates a period's counts cover, as the card's header prints them
- * (`MM/dd/yyyy ➡ MM/dd/yyyy`): from the period's
- * start to the fetch, in New York time, where the periods reset, on both server
- * and browser so the HTML hydrates.
- */
+// Quest periods reset in New York, so both renders use that timezone.
 function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
   const { t, i18n } = useTranslation();
   const format = new Intl.DateTimeFormat(i18n.language, {
@@ -1103,18 +969,10 @@ function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
   );
 }
 
-/**
- * From `md` up, the game nav lists up to this many pages as links; past it, the
- * Games button, as on phones.
- */
 const DESKTOP_GAMES = 10;
 
 type NavGame = GameFrame["games"][number];
 
-/**
- * A game's icon, its name, and words for screen readers when the player has
- * never played it.
- */
 function GameName({ game }: { game: NavGame }) {
   const { t } = useTranslation();
 
@@ -1131,17 +989,7 @@ function GameName({ game }: { game: NavGame }) {
   );
 }
 
-/**
- * The player's other game pages, in the game registry's order. On phones, and
- * from `md` up past `DESKTOP_GAMES`, a
- * Games button opens a grid of them over the page; up to it, a link each from
- * `md` up. The button is a `<details>`, so
- * it opens before the page hydrates; after, Escape, a pick, a tap outside or
- * tabbing out closes it. The current game is
- * marked, and a game the player has never played is dimmed and says so. The
- * grid takes the width of the nearest
- * positioned ancestor, the row the nav shares with the mode select.
- */
+// The grid fills the positioned row shared with the mode switcher.
 export function GameNav({
   page,
   open,
@@ -1166,17 +1014,12 @@ export function GameNav({
       if (element.open && !element.contains(event.target as Node))
         element.open = false;
     };
-    // Back to the button, so the keyboard carries on from where the grid
-    // opened.
     const escape = (event: KeyboardEvent) => {
       if (!element.open || event.key !== "Escape") return;
       element.open = false;
       element.querySelector("summary")?.focus();
     };
-    // Tabbing out closes it, so it never lies over the element with focus.
-    // Focus going nowhere (a click on the page) is
-    // the pointerdown's to judge, so a click on the grid's padding leaves it
-    // open.
+    // Let pointerdown handle a click on the grid's padding.
     const blur = (event: FocusEvent) => {
       if (
         element.open &&
@@ -1210,13 +1053,10 @@ export function GameNav({
         className={cn("group/games w-fit", links && "md:hidden")}
       >
         <summary className="flex h-11 cursor-pointer list-none items-center gap-2 bg-blackify-800 ps-3 pe-2 text-mc-1.5 text-white -outline-offset-2 select-none focus-visible:outline-2 focus-visible:outline-white/60 [&::-webkit-details-marker]:hidden">
-          {/* A square on phones, so it fits beside the mode tabs. */}
           <span className="max-md:sr-only">{t("game.games")}</span>
           <Menu className="size-6 text-mc-gray md:hidden" />
           <Chevron className="size-6 rotate-90 text-mc-gray group-open/games:-rotate-90 max-md:hidden" />
         </summary>
-        {/* Opaque, as the selects are, since it lies over the stats; the shadow
-            is the panels'. */}
         <div className="absolute inset-x-0 top-full z-10 mt-2 bg-blackify-800 p-2 shadow-[4px_4px_0_rgb(0_0_0/0.84)]">
           <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {page.games.map((game) => (

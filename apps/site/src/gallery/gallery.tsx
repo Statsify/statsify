@@ -544,8 +544,6 @@ function GameSection() {
         </div>
       </Demo>
       <Demo label="The Games button open on phones: a grid of the pages, the current one marked">
-        {/* The open grid lies over what follows, so the demo keeps room for it.
-            */}
         <div className="max-md:min-h-56">
           <div className="relative">
             <GameNav page={GAME_PAGE} open />

@@ -494,11 +494,6 @@ function GameGrid({
   );
 }
 
-/**
- * A game's headline numbers, each linking to its leaderboard at the player's
- * row, and the rest of the panel to the
- * game's page where it has one.
- */
 function GamePanel({
   game,
   username,
@@ -523,8 +518,6 @@ function GamePanel({
             className={STAT_LINK}
           >
             {title}
-            {/* Text, not an icon, so the title bar keeps the height of every
-                other panel's. */}
             <span aria-hidden className="text-mc-1.5 text-mc-gray">
               {" "}
               »
@@ -538,8 +531,6 @@ function GamePanel({
       <dl className="grid grid-cols-2 gap-x-2 gap-y-4">
         {game.rows.map((row) => {
           const label = t(`stats.${row.key}`, { ns: ["default", "site"] });
-          // Text the API formatted takes the stat's color, unless it brings its
-          // own (Layers' 74/100).
           const value = row.hidden ? (
             <Hidden />
           ) : typeof row.value === "number" ? (

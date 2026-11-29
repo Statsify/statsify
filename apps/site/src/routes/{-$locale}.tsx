@@ -77,9 +77,7 @@ export const Route = createFileRoute("/{-$locale}")({
     // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
-    // A game page is also its mode, submode and period: its loader's deps,
-    // which the URL names only past the first.
-    // Every other page is its path alone.
+    // Game pages include the loader's canonical search in their URLs.
     const deps: Record<string, string | undefined> =
       leaf?.routeId === "/{-$locale}/player/$name/$game" ? leaf.loaderDeps : {};
     const query = new URLSearchParams(

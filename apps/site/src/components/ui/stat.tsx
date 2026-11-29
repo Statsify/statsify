@@ -11,16 +11,10 @@ import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 import type { CSSProperties, ReactNode } from "react";
 
-/**
- * For a link that makes a whole stat (or panel) clickable: it stretches over
- * its nearest `relative` ancestor, which
- * lightens on hover and shows the keyboard focus. The text keeps its color and
- * gets no underline.
- */
+// The link needs a positioned ancestor for its full-cell focus outline.
 export const STAT_LINK =
   "outline-none after:absolute after:-inset-1 hover:after:bg-white/10 focus-visible:after:outline-2 focus-visible:after:outline-white/60";
 
-/** A stat the player hides in Hypixel's API settings. */
 export function Hidden() {
   const { t } = useTranslation();
   return <span className="text-mc-gray">{t("default:stats.hidden")}</span>;
@@ -37,7 +31,6 @@ export function StatCell({
   label: ReactNode;
   value: ReactNode;
   color?: string;
-  /** For a color with no theme class (a card's `§#rrggbb`). */
   style?: CSSProperties;
   className?: string;
 }) {
@@ -83,11 +76,6 @@ export function InlineStat({
   );
 }
 
-/**
- * The stat's leaderboard, opened at the player's row. The link covers the whole
- * (`relative`) stat cell; its name says
- * where it goes.
- */
 export function LeaderboardLink({
   field,
   username,
