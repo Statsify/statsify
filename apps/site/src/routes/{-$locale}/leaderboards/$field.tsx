@@ -20,32 +20,24 @@ import type { LeaderboardGame } from "@statsify/contract";
 import type { GlossaryWords } from "~/i18n/i18n.server";
 import type { QueryClient } from "@tanstack/react-query";
 
-/** Counted from 1, as the page shows it; anything else is the first page. */
 const pageNumber = (raw: unknown) => {
   const page = Number(raw);
   return Number.isSafeInteger(page) && page > 1 ? page : undefined;
 };
 
-/** The router parses `?around=123` to a number. */
+// The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
   (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") || undefined;
 
-/** `?mode=`, the mode a game's index opens at; a mode the game has no leaderboards under opens the first group. */
-const modeKey = (raw: unknown) => (typeof raw === "string" && raw.length <= 32 ? raw : undefined);
-
-/**
- * `?page=` is left out of URLs for the first page; `?around=<name or UUID>` anchors on a player. `?mode=` is a game
- * index's. A plain function, not a zod schema: every page's first load carries the routes' search parsing.
- */
+// Not a zod schema, since every first load carries the routes' search parsing.
 const validateSearch = (
   search: Record<string, unknown>
 ): { page?: number; around?: string; mode?: string } => ({
   page: pageNumber(search.page),
   around: aroundName(search.around),
-  mode: modeKey(search.mode),
+  mode: typeof search.mode === "string" && search.mode.length <= 32 ? search.mode : undefined,
 });
 
-/** What the board's stat is, from the glossary, with the key of its entry there. */
 interface Explanation {
   key: string;
   text: string;
@@ -53,7 +45,6 @@ interface Explanation {
 
 type RouteData = ({ kind: "board"; explanation?: Explanation } & LeaderboardView) | { kind: "game"; game: LeaderboardGame };
 
-/** The board, with its stat's words: asked for beside it, not after it, since the browser fetches every stat's at once. */
 async function loadBoard(
   queryClient: QueryClient,
   field: string,
@@ -66,10 +57,6 @@ async function loadBoard(
   return { kind: "board", ...view, ...(key && text && { explanation: { key, text } }) };
 }
 
-/**
- * A leaderboard, or with a key that has no dot (`/leaderboards/bedwars`) the game's index of leaderboards by mode. The
- * index is schema metadata, cached as long as `/leaderboards`.
- */
 export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   validateSearch,
   // The API counts pages from 0. The mode only opens a group, so it isn't a dependency.
@@ -106,6 +93,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
       ],
     };
   },
+  // A game's index is schema metadata, cached as long as `/leaderboards`.
   headers: ({ loaderData }) =>
     cacheHeaders(loaderData?.kind === "game" ? "max-age=3600, stale-while-revalidate=86400" : "max-age=60, stale-while-revalidate=600"),
   // Its own boundary, so an unknown field 404s inside the layout rather than replacing it.
@@ -113,7 +101,6 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   component: LeaderboardRoute,
 });
 
-/** A field that's no board, with the way back to the list of them. */
 function BoardNotFound() {
   const { t } = useTranslation();
   return <NotFound back={<Link to="/{-$locale}/leaderboards">{t("notFound.backBoards")}</Link>} />;
@@ -124,7 +111,6 @@ function LeaderboardRoute() {
   return data.kind === "game" ? <GameIndexPage game={data.game} /> : <LeaderboardPage view={data} />;
 }
 
-/** A game's leaderboards by mode, opened at `?mode=` (the game page links here at its mode) or else the first group. */
 function GameIndexPage({ game }: { game: LeaderboardGame }) {
   const { t } = useTranslation();
   const { mode } = Route.useSearch();
@@ -186,7 +172,6 @@ function LeaderboardPage({ view: { page, miss, explanation } }: { view: Leaderbo
               {t("leaderboards.gameTitle", { game: page.index.name })}
             </Link>
           )}
-          {/* What the stat is: a line that wraps reads from the start, not centered. */}
           {explanation && (
             <p className="max-w-200 text-mc-1 text-mc-gray lg:text-mc-1.5">
               {explanation.text}{" "}
