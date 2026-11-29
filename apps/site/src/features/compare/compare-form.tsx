@@ -23,7 +23,10 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
   const search = pageSearch(page);
 
   return (
-    <Box id={id} title={<h2 className="text-mc-1.5">{t("compare.title")}</h2>}>
+    <Box
+      id={id}
+      title={<h2 className="mc-crisp text-mc-1.5">{t("compare.title")}</h2>}
+    >
       <CompareForm
         panelId={id}
         label={t("compare.player")}
@@ -69,7 +72,10 @@ export function CompareForm({
       }}
       className="flex flex-wrap items-center gap-3"
     >
-      <label htmlFor={inputId} className="shrink-0 text-mc-1 text-mc-gray">
+      <label
+        htmlFor={inputId}
+        className="mc-crisp shrink-0 text-mc-1 text-mc-gray"
+      >
         {label}
       </label>
       <input
@@ -81,10 +87,7 @@ export function CompareForm({
         spellCheck={false}
         className="h-11 min-w-0 grow basis-40 bg-blackify-800 px-3 text-mc-1.5 text-white focus-visible:focus-ring-inset"
       />
-      <button
-        type="submit"
-        className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset"
-      >
+      <button type="submit" className="mc-submit">
         {t("compare.submit")}
       </button>
     </form>

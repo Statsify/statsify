@@ -134,7 +134,7 @@ export function PageNav({
         label={t("leaderboards.previous")}
         disabled={page <= 0}
       />
-      <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">
+      <p className="mc-crisp order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">
         {last > page
           ? t("leaderboards.pageRange", {
               first: n(page + 1),
@@ -215,7 +215,7 @@ export function FindPlayer({
         <JumpTo field={field} pages={pages} />
       </div>
       {miss && (
-        <p className="text-mc-1 text-mc-yellow text-center">
+        <p className="mc-crisp text-mc-1 text-mc-yellow text-center">
           {miss.kind === "unknown" ? (
             <Trans
               i18nKey="leaderboards.unknown"
@@ -266,7 +266,7 @@ function JumpTo({ field, pages }: { field: string; pages: number }) {
       }}
       className="flex shrink-0 items-center gap-2 self-center"
     >
-      <label htmlFor={id} className="text-mc-1 text-mc-gray">
+      <label htmlFor={id} className="mc-crisp text-mc-1 text-mc-gray">
         {t("leaderboards.jump")}
       </label>
       <input
@@ -282,7 +282,7 @@ function JumpTo({ field, pages }: { field: string; pages: number }) {
       />
       <button
         type="submit"
-        className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 active:bg-blackify-700 focus-visible:focus-ring-inset"
+        className="mc-submit active:[--submit-background:var(--color-blackify-700)]"
       >
         {t("game.go")}
       </button>

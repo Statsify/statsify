@@ -18,10 +18,10 @@ export function SessionSection({ player }: { player: PreviewIdentity }) {
       className="flex-col xl:flex-row justify-between items-center relative"
     >
       <div className="flex flex-col gap-4 max-w-120 text-mc-white">
-        <h2 className="text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">
+        <h2 className="mc-crisp text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">
           Sessions
         </h2>
-        <p className="text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
+        <p className="mc-crisp text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
           Statsify allows you to display your stats within sessions. You can
           track your stats and check your progress at the end of the day! Use
           the sessions stats with the <Command command="/session" /> command

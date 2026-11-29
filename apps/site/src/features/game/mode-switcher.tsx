@@ -125,7 +125,10 @@ export function ModeSwitcher({
                 <input key={key} type="hidden" name={key} value={value} />
               ),
           )}
-          <label htmlFor={id} className="shrink-0 text-mc-1 text-mc-gray">
+          <label
+            htmlFor={id}
+            className="mc-crisp shrink-0 text-mc-1 text-mc-gray"
+          >
             {t(SWITCHER_WORDS[kind].select)}
           </label>
           <div className="relative min-w-0 grow md:max-w-sm">
@@ -158,10 +161,7 @@ export function ModeSwitcher({
             <Chevron className="pointer-events-none absolute end-2 top-1/2 size-6 -translate-y-1/2 rotate-90 text-mc-gray" />
           </div>
           <noscript>
-            <button
-              type="submit"
-              className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset"
-            >
+            <button type="submit" className="mc-submit">
               {t("game.go")}
             </button>
           </noscript>
@@ -224,8 +224,8 @@ export function ModeSwitcher({
             !phoneTabs && "hidden md:flex",
           )}
         >
-          <span className="size-2 shrink-0 bg-mc-gold forced-color-adjust-none" />
-          {t(`${markWords(marked)}.line`)}
+          <span className="size-2 shrink-0 bg-current text-mc-gold drop-shadow-mc-1 forced-color-adjust-none" />
+          <span className="mc-crisp">{t(`${markWords(marked)}.line`)}</span>
         </p>
       )}
     </nav>

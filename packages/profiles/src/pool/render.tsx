@@ -64,6 +64,7 @@ import {
   ImageData,
   loadImage,
 } from "skia-canvas";
+import { LRUCache } from "lru-cache";
 import { type GameCard, type RenderRequest, imageSize } from "./protocol.js";
 import { type GamesWithBackgrounds, mapBackground } from "../backgrounds.js";
 import { GeneralProfile } from "../profiles/general.profile.js";
@@ -283,35 +284,24 @@ function cardMode(
   };
 }
 
-// The Map's order keeps the least recently drawn background first.
-const backgrounds = new Map<string, Canvas | Image>();
-
 const MAX_BACKGROUNDS = 16;
 
-/**
- * skia-canvas decodes an `Image` again each time it's drawn, but pixels put
- * into a canvas stay decoded. Its GPU
- * renderer draws translucent canvas pixels a shade off, so a background with
- * any stays an image.
- */
+const backgrounds = new LRUCache<string, Canvas | Image>({
+  max: MAX_BACKGROUNDS,
+});
+
 async function loadBackground(path: string) {
-  let background = backgrounds.get(path);
+  const cached = backgrounds.get(path);
+  if (cached) return cached;
 
-  if (background) {
-    backgrounds.delete(path);
-  } else {
-    const image = await loadImage(path);
-    const pixels = new ImageData(image);
-
-    if (isOpaque(pixels)) {
-      background = new Canvas(image.width, image.height);
-      background.getContext("2d").putImageData(pixels, 0, 0);
-    } else {
-      background = image;
-    }
-
-    const [oldest] = backgrounds.keys();
-    if (backgrounds.size >= MAX_BACKGROUNDS) backgrounds.delete(oldest);
+  const image = await loadImage(path);
+  const pixels = new ImageData(image);
+  let background: Canvas | Image = image;
+  // Canvas pixels stay decoded, but its GPU renderer shades translucent
+  // pixels differently.
+  if (isOpaque(pixels)) {
+    background = new Canvas(image.width, image.height);
+    background.getContext("2d").putImageData(pixels, 0, 0);
   }
 
   backgrounds.set(path, background);

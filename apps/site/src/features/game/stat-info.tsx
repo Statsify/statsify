@@ -86,7 +86,7 @@ export function StatInfo({
         // In the stat box's top corner, beside its bevel and with its ring
         // inside, as the box clips anything past its
         // edge.
-        className="absolute -top-2 end-1 z-10 flex size-11 items-start justify-end p-1 text-mc-1 text-mc-gray hover:text-mc-white focus-visible:focus-ring-inset"
+        className="mc-crisp absolute -top-2 end-1 z-10 flex size-11 items-start justify-end p-1 text-mc-1 text-mc-gray hover:text-mc-white focus-visible:focus-ring-inset"
       >
         ?
       </button>
@@ -115,16 +115,18 @@ export function StatInfo({
           }}
           className="flex w-72 max-w-[calc(100vw-16px)] flex-col gap-2 py-3 text-start outline-none"
         >
-          <p className="text-mc-1 font-bold text-mc-white">{name}</p>
+          <p className="mc-crisp text-mc-1 font-bold text-mc-white">{name}</p>
           {words.data?.text && (
-            <p className={cn("text-mc-1 text-mc-gray", READING_LEADING)}>
+            <p
+              className={cn("mc-crisp text-mc-1 text-mc-gray", READING_LEADING)}
+            >
               {words.data.text}
             </p>
           )}
           <Link
             to="/{-$locale}/glossary"
             hash={glossary}
-            className="flex min-h-11 items-center text-mc-1 text-mc-yellow hover:underline"
+            className="mc-crisp flex min-h-11 items-center text-mc-1 text-mc-yellow hover:underline"
           >
             {t("leaderboards.glossary")}
           </Link>

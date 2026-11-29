@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import type { LeaderboardView } from "./leaderboard-data";
 
 const TEXT_BUTTON =
-  "inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2";
+  "mc-crisp inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2";
 
 const pageLink = (field: string, page: number) => ({
   to: "/{-$locale}/leaderboards/$field" as const,
@@ -65,7 +65,7 @@ function PageControl({
   if (error) {
     return (
       <>
-        <p className="text-mc-1.5 text-mc-yellow text-center">
+        <p className="mc-crisp text-mc-1.5 text-mc-yellow text-center">
           {t(`leaderboards.stream.${error}`, { page: n(page + 1) })}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -115,13 +115,22 @@ function PageControl({
   );
 }
 
-export function LeaderboardStream({ view }: { view: LeaderboardView }) {
+export function LeaderboardStream({
+  view,
+  visitKey,
+}: {
+  view: LeaderboardView;
+  visitKey: string;
+}) {
   const { t } = useTranslation();
   const hydrated = useHydrated();
-  const stream = useLeaderboardStream(view);
+  const stream = useLeaderboardStream(view, visitKey);
   const { chunks, first, last, pages, errors } = stream;
   const board = chunks[0].page;
-  const pageChunks = useMemo(() => chunks.map((chunk) => chunk.page), [chunks]);
+  const pageChunks = useMemo(
+    () => chunks.map(({ page, shownRows }) => ({ ...page, rows: shownRows })),
+    [chunks],
+  );
   const load = (direction: Direction) => void stream.load(direction);
 
   const browsing = stream.hasNext || stream.hasPrevious || chunks.length > 1;
@@ -134,7 +143,7 @@ export function LeaderboardStream({ view }: { view: LeaderboardView }) {
         miss={stream.openingPage.miss}
       />
       {/* A wider board fitted to the search row would end just past its edges.
-          */}
+       */}
       <div
         ref={stream.rootRef}
         tabIndex={-1}
@@ -194,7 +203,7 @@ export function LeaderboardStream({ view }: { view: LeaderboardView }) {
                 />
               )}
               {hydrated && browsing && (
-                <p className="text-mc-1 text-mc-gray text-center">
+                <p className="mc-crisp text-mc-1 text-mc-gray text-center">
                   {t("leaderboards.stream.notice")}
                 </p>
               )}
