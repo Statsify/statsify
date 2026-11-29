@@ -17,7 +17,7 @@ import {
   type PlayerStats,
   scanMetadata,
 } from "@statsify/schemas";
-import { prettify } from "@statsify/util";
+import { type Constructor, prettify } from "@statsify/util";
 
 type HexDigit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "a" | "b" | "c" | "d" | "e" | "f";
 
@@ -111,11 +111,10 @@ export const numberFields = (prefix: string): string[] =>
     .filter(([path, { type }]) => path.startsWith(prefix) && type.type === Number && !type.array)
     .map(([path]) => path);
 
-/** The schema classes in a class's fields (each game's quests, a game's classes), by field name, in the class's order. */
-export const childClasses = (parent: { prototype: object }): [string, Parameters<typeof scanMetadata>[0]][] =>
+export const getChildClasses = (parent: Constructor): [string, Constructor][] =>
   Object.entries(Reflect.getMetadata(METADATA_KEY, parent.prototype) as ClassMetadata)
     .filter(([, { type }]) => !type.primitive && !type.array)
-    .map(([key, { type }]) => [key, type.type as Parameters<typeof scanMetadata>[0]]);
+    .map(([key, { type }]) => [key, type.type as Constructor]);
 
 /** A field of the player document by path. */
 function field(path: string): FieldMetadata {

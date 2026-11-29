@@ -16,7 +16,7 @@ import {
   WeeklyQuests,
   scanMetadata,
 } from "@statsify/schemas";
-import { type Game, type Shape, type StatEntry, childClasses, doneColor } from "../catalog.js";
+import { type Game, type Shape, type StatEntry, getChildClasses, doneColor } from "../catalog.js";
 
 /** The periods the schema counts quests over, all time first, each stored at `stats.quests.<period>.<GAME>`. */
 export const QUEST_PERIODS = ["overall", "daily", "weekly", "monthly"] as const;
@@ -48,7 +48,7 @@ export const QUESTS: Game<QuestModes> = {
   game: { total: { color: "§b", glossary: "questsTotal" }, dailyTotal: { color: "§b" }, weeklyTotal: { color: "§b" } },
   // Each game's class for a period, whose own metadata holds the quest names the card shows (the player's are prefixed).
   shapes: QUEST_PERIODS.flatMap((period) =>
-    childClasses(PERIOD_CLASSES[period]).map(([game, type]): Shape => {
+    getChildClasses(PERIOD_CLASSES[period]).map(([game, type]): Shape => {
       const quests = scanMetadata(type).filter(([key]) => key !== "total");
 
       return {
