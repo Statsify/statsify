@@ -25,6 +25,15 @@ type TaskInfo = Pick<Task, "game" | "name" | "description" | "progress">;
 
 const route = getRouteApi("/{-$locale}/player/$name/bingo");
 
+const BOARD_SIZE = 4;
+const POSITIONS = [...Array.from({ length: BOARD_SIZE }).keys()];
+const ROWS = POSITIONS.map((row) => POSITIONS.map((column) => row * BOARD_SIZE + column));
+const COLUMNS = POSITIONS.map((column) => POSITIONS.map((row) => row * BOARD_SIZE + column));
+const DIAGONALS = [
+  POSITIONS.map((row) => row * BOARD_SIZE + row),
+  POSITIONS.map((row) => row * BOARD_SIZE + BOARD_SIZE - 1 - row),
+];
+
 export function Bingo({ player }: { player: BingoPlayer }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -145,45 +154,35 @@ function BingoBoard({
   const board = boards[difficulty][category];
   const bingo: BingoStats = player.bingo[difficulty][category];
 
-  const isLineComplete = (transformation: (index: number, line: number) => number) => (line: number) => {
-    for (let i = 0; i < 4; i++) {
-      const task = board.tasks[transformation(i, line)];
-      if (bingo[task.field] < task.progress) return false;
-    }
-
-    return true;
-  };
-
-  const isRowComplete = isLineComplete((i, row) => i + row * 4);
-  const isColumnComplete = isLineComplete((i, column) => i * 4 + column);
-  const isDiagonalComplete = isLineComplete((i, diagonal) => i * 4 + (diagonal === 0 ? i : 3 - i));
+  const completed = board.tasks.map((task) => bingo[task.field] >= task.progress);
+  const isLineComplete = (line: number[]) => line.every((index) => completed[index]);
 
   return (
     <div className="overflow-x-auto grid grid-cols-[repeat(6,1fr)] grid-rows-6 gap-2 **:text-mc-1.25 md:**:text-mc-1.5 leading-4">
       <RewardCard
         key={`${difficulty}-${category}-diagonal-0`}
         reward={board.diagonalRewards[0]}
-        completed={isDiagonalComplete(0)}
+        completed={isLineComplete(DIAGONALS[0])}
       />
       {board.columnRewards.map((reward, column) => (
         <RewardCard
           key={`${difficulty}-${category}-${reward.name}`}
           reward={reward}
-          completed={isColumnComplete(column)}
+          completed={isLineComplete(COLUMNS[column])}
         />
       ))}
       <RewardCard
         key={`${difficulty}-${category}-diagonal-1`}
         reward={board.diagonalRewards[1]}
-        completed={isDiagonalComplete(1)}
+        completed={isLineComplete(DIAGONALS[1])}
       />
       <div className="row-start-2 col-start-2 grid grid-cols-subgrid grid-rows-subgrid row-span-4 col-span-4">
-        {board.tasks.map((task) => (
+        {board.tasks.map((task, index) => (
           <TaskCard
             key={`${difficulty}-${category}-${String(task.field)}`}
             task={task}
             finished={bingo[task.field]}
-            complete={bingo[task.field] >= task.progress}
+            complete={completed[index]}
           />
         ))}
       </div>
@@ -192,7 +191,7 @@ function BingoBoard({
           key={`${difficulty}-${category}-${reward.name}`}
           className="col-start-6"
           reward={reward}
-          completed={isRowComplete(row)}
+          completed={isLineComplete(ROWS[row])}
         />
       ))}
       <RewardCard
@@ -200,7 +199,7 @@ function BingoBoard({
         className="col-start-6"
         reward={board.blackoutReward}
         variant="blackout"
-        completed={board.tasks.every((task) => bingo[task.field] >= task.progress)}
+        completed={completed.every(Boolean)}
       />
     </div>
   );
