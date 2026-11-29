@@ -7,7 +7,13 @@
  */
 
 import { Box } from "~/components/ui/box";
-import { type MotionValue, easeIn, easeOut, motion, useTransform } from "motion/react";
+import {
+  type MotionValue,
+  easeIn,
+  easeOut,
+  motion,
+  useTransform,
+} from "motion/react";
 import { MotionValueTableData } from "~/components/ui/table-motion";
 import { Nametag } from "~/components/ui/nametag";
 import { Skin, SkinHead } from "~/components/ui/skin";
@@ -40,8 +46,12 @@ export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolW
 
   const daysBackFormatted = useTransform(daysBack, count);
 
-  const wins = useTransform(daysBack, [0, 3, 7], [0, 44, 132], { ease: easeIn });
-  const losses = useTransform(daysBack, [0, 3, 7], [0, 21, 42], { ease: easeOut });
+  const wins = useTransform(daysBack, [0, 3, 7], [0, 44, 132], {
+    ease: easeIn,
+  });
+  const losses = useTransform(daysBack, [0, 3, 7], [0, 21, 42], {
+    ease: easeOut,
+  });
   const wlr = useTransform(() => wins.get() / (losses.get() || 1));
 
   const winsFormatted = useTransform(wins, count);
@@ -49,7 +59,9 @@ export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolW
   const wlrFormatted = useTransform(wlr, n);
 
   return (
-    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
+    <div
+      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
+    >
       <div className="col-span-3 grid grid-cols-[minmax(min-content,max-content)_1fr] lg:grid-cols-content-3 gap-2 text-center">
         <Skin uuid={uuid} className="hidden lg:block lg:col-span-1 lg:row-span-3" />
         <Nametag prefixName={prefixName} head={<SkinHead uuid={uuid} className="shrink-0 lg:hidden" />} className="col-span-2 col-start-1 lg:col-start-2" />
@@ -69,9 +81,21 @@ export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolW
           <span className="hidden md:inline">(WoolWars)</span>
         </Box>
       </div>
-      <MotionValueTableData title={t("default:stats.wins")} value={winsFormatted} color="text-mc-green" />
-      <MotionValueTableData title={t("default:stats.losses")} value={lossesFormatted} color="text-mc-red" />
-      <MotionValueTableData title="WLR" value={wlrFormatted} color="text-mc-gold" />
+      <MotionValueTableData
+        title={t("default:stats.wins")}
+        value={winsFormatted}
+        color="text-mc-green"
+      />
+      <MotionValueTableData
+        title={t("default:stats.losses")}
+        value={lossesFormatted}
+        color="text-mc-red"
+      />
+      <MotionValueTableData
+        title="WLR"
+        value={wlrFormatted}
+        color="text-mc-gold"
+      />
     </div>
   );
 }

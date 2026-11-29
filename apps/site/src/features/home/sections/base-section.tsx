@@ -10,15 +10,24 @@ import { Background } from "~/components/ui/background";
 import { cn } from "~/lib/util";
 import type { ComponentProps, ReactNode } from "react";
 
-export function BaseSection({ children, background, className }: Pick<ComponentProps<typeof Background>, "background"> & { children: ReactNode; className?: string }) {
-  // `minmax(0, 1fr)`: the column never grows past the viewport for no-wrap content.
+export function BaseSection({
+  children,
+  background,
+  className,
+}: Pick<ComponentProps<typeof Background>, "background"> & {
+  children: ReactNode;
+  className?: string;
+}) {
+  // `minmax(0, 1fr)`: the column never grows past the viewport for no-wrap
+  // content.
   return (
     <section className="w-full relative grid grid-cols-[minmax(0,1fr)]">
       <Background className="w-full h-full" background={background} />
       <div
         className="absolute w-full h-full -z-10"
         style={{
-          background: "linear-gradient(0deg, var(--color-blackify-950) 50px, transparent 50%, var(--color-blackify-950) calc(100% - 50px))",
+          background:
+            "linear-gradient(0deg, var(--color-blackify-950) 50px, transparent 50%, var(--color-blackify-950) calc(100% - 50px))",
         }}
       />
       <div className="flex justify-center w-container px-4 md:px-8">
