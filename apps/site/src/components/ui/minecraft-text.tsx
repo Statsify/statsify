@@ -55,7 +55,13 @@ export const nameColor = (displayName: string): string | undefined => {
 
 const BASE_SIZE = 2;
 
-export function MinecraftText({ children, className }: { children: string | string[]; className?: string }) {
+export function MinecraftText({
+  children,
+  className,
+}: {
+  children: string | string[];
+  className?: string;
+}) {
   const input = Array.isArray(children) ? children.join("") : children;
 
   let bold = false;
@@ -84,12 +90,12 @@ export function MinecraftText({ children, className }: { children: string | stri
           underline && "underline",
           strike && "line-through",
           hex ? undefined : colorClass,
-          className
+          className,
         )}
         style={style}
       >
         {text}
-      </span>
+      </span>,
     );
   };
 

@@ -6,8 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role -- the APG combobox: the input needs
-   role="combobox", and the suggestions are a styled listbox of links, which <datalist> can't be. */
+/* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role --
+ * the APG combobox: the input needs
+   role="combobox", and the suggestions are a styled listbox of links, which
+   <datalist> can't be. */
 
 import { Link, linkOptions, useHydrated, useNavigate, useRouterState } from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
