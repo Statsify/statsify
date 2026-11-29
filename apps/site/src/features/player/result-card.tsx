@@ -69,7 +69,10 @@ export function ResultCardView({ card }: { card: ResultCard }) {
     // A column, so the box's foot margin stays inside the link and its ring clears the box's shadow.
     <Link to="/{-$locale}/player/$name" params={{ name: card.username }} state={searchState} className="group flex flex-col">
       <Box className="transition group-hover:brightness-110 content:flex content:items-center content:gap-4 content:p-3">
-        <SkinBust uuid={card.uuid} className="h-24 w-16 shrink-0 sm:h-32 sm:w-20" />
+        <SkinBust
+          uuid={card.uuid}
+          className="h-24 w-16 shrink-0 sm:h-32 sm:w-20"
+        />
         <div className="flex min-w-0 grow flex-col gap-2">
           <p className="truncate text-mc-1.5">
             <MinecraftText>{card.displayName}</MinecraftText>
