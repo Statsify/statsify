@@ -32,7 +32,11 @@ export function Button({
   variant = "secondary",
   size = "regular",
   ...props
-}: SlotProps & { asChild?: boolean; variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES }) {
+}: SlotProps & {
+  asChild?: boolean;
+  variant?: keyof typeof VARIANTS;
+  size?: keyof typeof SIZES;
+}) {
   const Component = asChild ? Slot : "button";
   const { root, text } = SIZES[size];
 
@@ -43,7 +47,7 @@ export function Button({
         "relative text-mc-white has-focus-visible:focus-ring",
         root,
         VARIANTS[variant],
-        className
+        className,
       )}
     >
       <div aria-hidden className={`absolute inset-0 ${styles.shadow}`} />
@@ -53,7 +57,7 @@ export function Button({
         className={cn(
           "w-full min-h-11 relative flex justify-center items-center gap-1 whitespace-nowrap select-none focus-ring-none",
           text,
-          styles.button
+          styles.button,
         )}
       >
         <div className={`absolute top-0 left-0 w-full ${styles.topShadow}`} />
