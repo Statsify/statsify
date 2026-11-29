@@ -120,7 +120,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
   // A window's height ahead, so the next page is there before the reader is. Not with keyboard focus on the controls
   // below the board or the footer, so the footer can be reached.
   const loadNear = useEffectEvent(() => {
-    if (!auto || isFetching || query.isError || scrollY <= settledAt.current) return;
+    if (!auto || isFetching || query.isFetchNextPageError || scrollY <= settledAt.current) return;
     if ((bottomRef.current?.getBoundingClientRect().top ?? Infinity) > 2 * innerHeight) return;
     if (document.activeElement?.closest("[data-stream-edge], footer")) return;
     void load("next");
