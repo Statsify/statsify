@@ -121,7 +121,6 @@ export class SkyBlockController {
     const icon = await this.iconsService.getIcon(texture, size, glint === 1);
     if (!icon) throw new NotFoundException("no texture");
 
-    // A Steve stand-in is cached only as long as a failed head is remembered.
     reply.header(
       "Cache-Control",
       icon.standIn
