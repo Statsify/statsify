@@ -98,8 +98,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <Paragraph>
         We may take accounts off leaderboards that we believe are boosted,
-        cheating or otherwise unfair, and set rules for who's ranked, such as a
-        minimum number of games on ratio leaderboards.
+        cheating or otherwise unfair, and set rules for who's ranked.
       </Paragraph>
     ),
   },
