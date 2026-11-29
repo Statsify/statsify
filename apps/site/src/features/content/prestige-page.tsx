@@ -15,10 +15,8 @@ import { useTranslation } from "react-i18next";
 import type { PrestigeSheet } from "@statsify/contract";
 import type { ReactNode } from "react";
 
-/** Each panel holds a thousand stars' prestiges. */
 const PANEL_LEVELS = 1000;
 
-/** The level the star and bracket samples show. */
 const SAMPLE_LEVEL = 100;
 
 type Prestige = PrestigeSheet["prestiges"][number];

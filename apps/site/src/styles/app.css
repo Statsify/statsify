@@ -232,7 +232,7 @@
   --box-tr: var(--panel-bevel);
   --box-bl: var(--panel-bevel);
   --box-br: var(--panel-bevel);
-  --box-s: 8px;
+  --box-s: var(--panel-shadow-offset);
   --box-path: polygon(
     var(--box-tl) 0, calc(100% - var(--box-tr)) 0, calc(100% - var(--box-tr)) var(--box-tr), 100% var(--box-tr),
     100% calc(100% - var(--box-br)), calc(100% - var(--box-br)) calc(100% - var(--box-br)),

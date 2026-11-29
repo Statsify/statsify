@@ -63,7 +63,6 @@ export function AboutPage() {
   );
 }
 
-/** A player's FKDR as a card's inline row, linked to its leaderboard as every ranked stat is. */
 function SampleChip() {
   const { t } = useTranslation();
   const n = useNumberFormat();

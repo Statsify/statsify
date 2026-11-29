@@ -9,10 +9,7 @@
 import { definePlugin } from "nitro";
 import { shutdown } from "./shutdown.server";
 
-/**
- * After the signal, Nitro waits for open connections to end, and a keep-alive one would hold out until its graceful
- * window runs out, so every response from then on says `Connection: close`.
- */
+// Nitro waits on open connections, so keep-alive ones are closed after a signal.
 export default definePlugin((nitroApp) => {
   let draining = false;
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -26,7 +23,7 @@ export default definePlugin((nitroApp) => {
     try {
       response.headers.set("Connection", "close");
     } catch {
-      // A response passed straight through from `fetch` has immutable headers; its connection ends with the window.
+      // A response passed straight through from `fetch` has immutable headers.
     }
   });
 

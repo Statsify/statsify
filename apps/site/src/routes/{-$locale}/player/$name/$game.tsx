@@ -17,12 +17,11 @@ import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
-import { formatNumber } from "~/i18n/format";
 import { gameKeysFor } from "~/features/leaderboards/leaderboard-list";
 import { gamePageQuery, gameSearch, headingText, pageSearch } from "~/features/game/game-data";
 import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statText, statsDescription } from "~/lib/social-meta";
 import { playerTabIcon } from "~/lib/tab-icon";
-import { removeFormatting } from "@statsify/util/util";
+import { formatNumber, removeFormatting } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -185,7 +184,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
   component: GamePage,
 });
 
-/** A game or mode the player has no page for, with the way back to their profile (the name is canonical by now). */
+// The name in the URL is canonical by now.
 function GameNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();

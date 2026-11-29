@@ -10,7 +10,6 @@ import { type ComponentProps, type FocusEvent, type PointerEvent, type ReactNode
 import { cn } from "~/lib/util";
 import { createPortal } from "react-dom";
 
-/** The tooltip's distance from what it explains and from the window's edges. */
 const GAP = 8;
 
 /**
@@ -31,6 +30,7 @@ export function Floating({ anchor, className, style, ref: outer, ...props }: { a
   }, [anchor]);
   const above = place?.above ?? true;
 
+  // A portal, so no panel's clipped corners cut the box off.
   return createPortal(
     <div
       {...props}
@@ -52,11 +52,8 @@ export function Floating({ anchor, className, style, ref: outer, ...props }: { a
   );
 }
 
-/**
- * The tooltip: the full text in white Minecraft 16, floating over the element. Screen readers skip it, since the
- * element carries the full text for them.
- */
 function Tooltip({ text, anchor, ...props }: { text: string; anchor: DOMRect } & Pick<ComponentProps<"div">, "onPointerEnter" | "onPointerLeave">) {
+  // The element carries the full text for screen readers.
   return (
     <Floating anchor={anchor} aria-hidden {...props} className="py-1.5 text-mc-1 whitespace-nowrap text-mc-white">
       {text}
@@ -92,7 +89,7 @@ export function useDismiss(open: unknown, inside: (target: Node) => boolean, clo
   }, [open]);
 }
 
-/** How long a tooltip stays after the mouse leaves its element: long enough to cross the gap onto the tooltip. */
+// Long enough for the mouse to cross the gap onto the tooltip.
 const LEAVE_MS = 150;
 
 /** Closes the tooltip on screen, so the next one replaces it at once instead of both showing through its leave delay. */
@@ -158,10 +155,6 @@ export function PointerText({ mouse, touch }: { mouse: ReactNode; touch: ReactNo
   );
 }
 
-/**
- * Shortened text with its full form for screen readers in its place. For text under a link, which owns the tap: the link
- * shows the full form with `useHint`. Without `full` it's the text.
- */
 export function Spoken({ full, children }: { full?: string; children: ReactNode }) {
   if (full === undefined) return children;
 
@@ -173,17 +166,12 @@ export function Spoken({ full, children }: { full?: string; children: ReactNode 
   );
 }
 
-/**
- * Text the page shortens (an abbreviation, a number past a million) with its full form: screen readers read the full
- * form, and it shows in a tooltip on hover, on keyboard focus and on tap. Without `full` it's the text.
- */
 export function Hint({
   full,
   spoken = full,
   children,
 }: {
   full?: string;
-  /** What screen readers read in the text's place when it isn't `full`: a date keeps itself and adds how long ago. */
   spoken?: string;
   children: ReactNode;
 }) {

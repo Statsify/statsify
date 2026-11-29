@@ -35,28 +35,24 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 const META = "text-mc-1 text-mc-gray";
 
-/** Crawlers that run scripts would spend the Hypixel budget just by loading pages, so they never update by themselves. */
+// Crawlers that run scripts would spend the Hypixel budget just by loading pages.
 const BOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|preview/i;
 
-/** The page views (history entries) whose bar has decided on its automatic update, so it never runs twice. */
+// The history entries whose bar has decided on its automatic update.
 const autoViews = new Set<string>();
 
 type RefreshState =
   | { status: "idle" }
-  /** `auto`: the bar's own update once the page opened, which screen readers don't hear start. */
   | { status: "pending"; auto: boolean }
-  /** The last refresh worked: said once to screen readers, otherwise the same as idle. */
+  // The last refresh worked: said once to screen readers, otherwise the same as idle.
   | { status: "done" }
-  /** `auto`: an automatic update was refused, which counts down without the message. */
   | { status: "limited"; until: number; auto: boolean }
-  /** Hypixel didn't answer in time; the page still shows the stored stats. */
   | { status: "unavailable" }
   | { status: "error" };
 
 let clockNow: number | undefined;
 let clockTimer: ReturnType<typeof setTimeout> | undefined;
 let clockDelay: number | undefined;
-/** Each `useNow` on the page, with the end of its countdown (0 for none). */
 const clockListeners = new Map<() => void, number>();
 
 function tick() {
@@ -145,8 +141,7 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     try {
       result = await refresh(deadline, update, token);
     } catch {
-      // A 500, a Cloudflare 429 or a dropped connection: say so and let the visitor try again. A hung one reads as
-      // Hypixel not answering, as when the server's own deadline runs out.
+      // A hung request reads as Hypixel not answering, as when the server's own deadline runs out.
       setState(auto ? { status: "idle" } : { status: deadline.aborted ? "unavailable" : "error" });
       return;
     }
@@ -243,7 +238,7 @@ function useRefreshClock({ lockedUntil, state, busy, widgetFailed }: Refresh) {
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
   else if (state.status === "limited" && !state.auto && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshFailed");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
   return { now, disabled, text, label, message };
@@ -346,7 +341,7 @@ function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & {
   );
 }
 
-/** The save's full date in the browser's own zone, short on phones. Only after mount: the server knows neither. */
+// Only after mount, since the server knows neither the zone nor the screen.
 export const savedDate = (updatedAt: number, locale: string) => fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
 /**

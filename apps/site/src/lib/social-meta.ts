@@ -8,8 +8,7 @@
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { createI18n } from "~/i18n/i18n";
-import { formatNumber } from "~/i18n/format";
-import { removeFormatting } from "@statsify/util/util";
+import { formatNumber, removeFormatting } from "@statsify/util/util";
 import type { AnyRouteMatch } from "@tanstack/react-router";
 import type { LocaleData } from "~/i18n/locale-data";
 
@@ -48,15 +47,11 @@ export function statsDescription(parts: string[], { lead, max = DESCRIPTION_MAX 
 }
 
 export interface SocialMetaOptions {
-  /** `https://statsify.net`; Open Graph URLs must be absolute. */
   origin: string;
-  /** The page path, for `og:url`. */
   path: string;
   title?: string;
   description: string;
-  /** Absolute, or a path on `origin`. */
   image: string;
-  /** The image's size in pixels, for `og:image:width` and `og:image:height`. */
   imageSize?: { width: number; height: number };
   type?: "website" | "profile";
   /** The page's name in its search-result trail, and the pages above it (`breadcrumbs`). */
@@ -65,7 +60,6 @@ export interface SocialMetaOptions {
 
 type Meta = NonNullable<AnyRouteMatch["meta"]>;
 
-/** Open Graph and Twitter card tags, the way Discord, Twitter and Slack unfurl a link. */
 export function socialMeta({
   origin,
   path,
@@ -107,7 +101,7 @@ export const notFoundMeta = (title: string): Meta => [
   { name: "twitter:title", content: title },
 ];
 
-/** oEmbed discovery, which gives Discord the "Statsify" provider line above the title. */
+// oEmbed discovery gives Discord the "Statsify" provider line above the title.
 export function oembedLink(origin: string, path: string) {
   const url = new URL(path, origin).href;
 
@@ -118,7 +112,6 @@ export function oembedLink(origin: string, path: string) {
   };
 }
 
-/** The page's one canonical URL, as `og:url` builds it, so a link with `?utm=` or `?ref=` names the same page. */
 export function canonicalLink(origin: string, path: string) {
   return { rel: "canonical", href: new URL(path, origin).href };
 }
@@ -150,13 +143,11 @@ function breadcrumbs(origin: string, trail: Crumb[]): Meta[number] {
   } as Meta[number];
 }
 
-/** The locale layout's loader data from a `head()` context's `matches`, once the layout has loaded. */
-export function localeData(matches: ReadonlyArray<{ routeId: string; loaderData?: unknown }>): LocaleData | undefined {
+export function localeData(matches: { routeId: string; loaderData?: unknown }[]): LocaleData | undefined {
   const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
   return match?.loaderData as LocaleData | undefined;
 }
 
-/** A page's `meta.*` key in `site.json`, or its own words where they stay English in the code (privacy, terms). */
 export type PageText = { key: string } | { title: string; description: string };
 
 /**
@@ -164,7 +155,7 @@ export type PageText = { key: string } | { title: string; description: string };
  * trail under its heading (`<key>.title`) or the `site.json` key `trail`.
  */
 export function pageMeta(
-  matches: ReadonlyArray<{ routeId: string; loaderData?: unknown }>,
+  matches: { routeId: string; loaderData?: unknown }[],
   { path, image, trail, noindex = false, ...text }: { path: string; image: string; trail?: string; noindex?: boolean } & PageText
 ) {
   const locale = localeData(matches);

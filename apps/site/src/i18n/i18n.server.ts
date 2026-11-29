@@ -49,7 +49,7 @@ async function parseNamespace(key: string): Promise<Namespace | undefined> {
 // A stat's full name where its label shortens one, and what it is, by its `glossary.*` key.
 export type GlossaryWords = Record<string, { name?: string; text?: string }>;
 
-const glossaryOf = (defaults?: Namespace) => (defaults?.glossary ?? {}) as GlossaryWords;
+const getGlossaryWords = (defaults?: Namespace) => (defaults?.glossary ?? {}) as GlossaryWords;
 
 // The browser only needs the bot's `stats` labels and the glossary's full names, not its whole namespace.
 export async function loadResources(locale: string): Promise<Resource> {
@@ -58,7 +58,9 @@ export async function loadResources(locale: string): Promise<Resource> {
   const entries = await Promise.all(
     locales.map(async (lng) => {
       const [site, defaults] = await Promise.all([readNamespace(lng, "site"), readNamespace(lng, "default")]);
-      const names = Object.entries(glossaryOf(defaults)).flatMap(([key, { name }]) => (name ? [[key, { name }]] : []));
+      const names = Object.entries(getGlossaryWords(defaults))
+        .filter(([, { name }]) => name)
+        .map(([key, { name }]) => [key, { name }]);
 
       return [
         lng,
@@ -74,10 +76,14 @@ export async function loadResources(locale: string): Promise<Resource> {
 }
 
 export async function readGlossary(locale: string): Promise<GlossaryWords> {
-  const english = glossaryOf(await readNamespace(DEFAULT_LOCALE, "default"));
+  const [defaults, localized] = await Promise.all([
+    readNamespace(DEFAULT_LOCALE, "default"),
+    locale === DEFAULT_LOCALE ? undefined : readNamespace(locale, "default"),
+  ]);
+  const english = getGlossaryWords(defaults);
   if (locale === DEFAULT_LOCALE) return english;
 
-  const own = glossaryOf(await readNamespace(locale, "default"));
+  const own = getGlossaryWords(localized);
   return Object.fromEntries(Object.entries(english).map(([key, words]) => [key, { ...words, ...own[key] }]));
 }
 
