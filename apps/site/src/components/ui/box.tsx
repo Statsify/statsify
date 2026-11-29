@@ -60,7 +60,7 @@ function toBorderRadius(borderRadius: BoxBorderRadius): {
   };
 }
 
-// The default card look is the `box` utility in app.css, so only the tinted variants are here.
+// The default look is the `box` utility in app.css.
 // Each fill's first layer blends onto the rest with `overlay`.
 const boxVariants = {
   red: {

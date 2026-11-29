@@ -14,7 +14,6 @@ import type { LeaderboardColumn, LeaderboardGame, LeaderboardGroup } from "@stat
 
 let catalog: Map<string, Stat> | undefined;
 
-/** Every stat the catalog describes, by its path. */
 export function catalogStats(): Map<string, Stat> {
   catalog ??= new Map(
     Object.values(GAMES)
@@ -25,22 +24,15 @@ export function catalogStats(): Map<string, Stat> {
   return catalog;
 }
 
-/**
- * A leaderboard's value column, with the label and color the bot's cards give the stat. A stat the catalog doesn't
- * describe (some of General's) keeps the leaderboard's own name for the column.
- */
 export function leaderboardColumn(field: string, name: string): LeaderboardColumn {
   const stat = catalogStats().get(field);
   return { field, name: siteName(name), label: stat?.label ?? null, color: typeof stat?.color === "string" ? stat.color : null };
 }
 
-/** The `stats.*` locale key the bot's cards label a stat with, where the catalog describes it. */
 const catalogLabel = (field: string): string | undefined => catalogStats().get(field)?.label;
 
-/** The `glossary.*` key that explains a stat, where the glossary has it: not one shown under its card's name. */
 export const catalogGlossary = (field: string): string | null => catalogStats().get(field)?.glossary ?? null;
 
-/** A board's name from the levels of its path below `level`, the one it's listed under, and that level's name. */
 function nameBelow(field: string, level: number, levelName: string | null): string {
   const names = getLeaderboardNames(Player, field);
   const below = removeFormatting(siteName(names.slice(level + 1).filter(Boolean).join(" ")));
@@ -49,10 +41,6 @@ function nameBelow(field: string, level: number, levelName: string | null): stri
   return !names[level] && levelName && below.startsWith(`${levelName} `) ? below.slice(levelName.length + 1) : below;
 }
 
-/**
- * One game's leaderboards by mode, the game's own first, then the registry's modes in order. A name loses the game and
- * mode it's listed under: "BedWars Solo Wins" is Wins under Solo.
- */
 export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): LeaderboardGame {
   const game = GAMES[group.key];
   const modes = new Map<string, LeaderboardGame["modes"][number]>([["", { key: "", name: null, leaderboards: [] }]]);
@@ -82,7 +70,6 @@ const DATED_GROUPS: Record<string, { api: string; name: string }[]> = {
   general: [{ api: "events", name: "Events" }],
 };
 
-/** The mode `field` is listed under in its game's index; "" is the game's own. */
 function modeKey(field: string, isMode: (key: string) => boolean): string {
   // Quests keep each game's boards below the period (`stats.quests.overall.ARCADE.total`).
   const [first, second] = field.split(".").slice(2, -1);
@@ -90,7 +77,6 @@ function modeKey(field: string, isMode: (key: string) => boolean): string {
   return key && isMode(key) ? key : "";
 }
 
-/** Where a board is listed: its game's index (`/leaderboards/<key>`) and the mode it's under there. */
 export function leaderboardIndex(field: string): { key: string; mode: string } | undefined {
   const [root, key] = field.split(".");
   if (root !== "stats" || !key) return;

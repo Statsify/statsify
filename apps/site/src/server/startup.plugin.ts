@@ -7,11 +7,11 @@
  */
 
 import { definePlugin } from "nitro";
+import { renderPool } from "./render-pool.server";
 import { siteConfig } from "./config.server";
 
-/** A setting the site can't run with stops it at startup, rather than failing its first requests. */
 export default definePlugin(() => {
-  siteConfig().catch((error: unknown) => {
+  Promise.all([siteConfig(), renderPool()]).catch((error: unknown) => {
     console.error(error);
     process.exit(1);
   });

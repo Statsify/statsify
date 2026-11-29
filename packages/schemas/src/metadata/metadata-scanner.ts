@@ -122,10 +122,6 @@ function getMetadataEntries(
   return metadataEntries;
 }
 
-/**
- * The leaderboard name of each level of a field's path, which `scanMetadata`
- * joins into the field's `name`.
- */
 export function getLeaderboardNames(
   constructor: Constructor,
   path: string,

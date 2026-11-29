@@ -9,7 +9,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sitemapResponse } from "~/server/sitemap.server";
 
-/** The sitemap index robots.txt points at: one child per list in `SITEMAPS`. */
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {

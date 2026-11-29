@@ -15,7 +15,6 @@ import { type ReactNode, useEffect, useState } from "react";
 import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 
-/** One line of a page's contents: a section's id, its heading and, for a list, how many it holds. */
 export interface ContentsItem {
   id: string;
   label: ReactNode;
@@ -70,7 +69,6 @@ export function TextPage({
   );
 }
 
-/** The contents beside the column from `lg`, following the reader down the page. */
 function Rail({ contents, current }: { contents: ContentsItem[]; current?: string }) {
   const { t } = useTranslation();
 
@@ -87,7 +85,6 @@ function Rail({ contents, current }: { contents: ContentsItem[]; current?: strin
   );
 }
 
-/** The contents on phones, folded above the column like the leaderboard index's groups. */
 function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
 
@@ -125,9 +122,6 @@ function ContentsList({ contents, current }: { contents: ContentsItem[]; current
   );
 }
 
-const sectionTop = (id: string) => document.querySelector(`#${CSS.escape(id)}`)?.getBoundingClientRect().top ?? Infinity;
-
-/** The last section whose heading has scrolled above the top quarter of the window, else the first. */
 function useCurrentSection(ids: string[]): string | undefined {
   const [current, setCurrent] = useState(ids[0]);
   const key = ids.join(" ");
@@ -140,7 +134,10 @@ function useCurrentSection(ids: string[]): string | undefined {
     const update = () => {
       frame = 0;
       const line = window.innerHeight / 4;
-      const passed = sections.filter((id) => sectionTop(id) <= line);
+      const passed = sections.filter((id) => {
+        const heading = document.querySelector(`#${CSS.escape(id)}`);
+        return heading !== null && heading.getBoundingClientRect().top <= line;
+      });
       setCurrent(passed.at(-1) ?? sections[0]);
     };
 
@@ -160,17 +157,13 @@ function useCurrentSection(ids: string[]): string | undefined {
   return current;
 }
 
-/** One section of a legal page. */
 export interface LegalSection {
   id: string;
   title: string;
   body: ReactNode;
 }
 
-/**
- * A legal page (privacy, terms): the same English text on every locale, so a translation can't drift from the text that
- * applies. Only the page's chrome translates: the contents' heading and the date line.
- */
+// The text stays English on every locale, so a translation can't drift from what applies.
 export function LegalPage({
   title,
   updated,
@@ -178,7 +171,7 @@ export function LegalPage({
   sections,
 }: {
   title: string;
-  /** When the text last changed, `YYYY-MM-DD`. */
+  // A YYYY-MM-DD date.
   updated: string;
   intro: ReactNode;
   sections: LegalSection[];
@@ -261,7 +254,6 @@ export function List({ children }: { children: ReactNode }) {
   );
 }
 
-/** A link's tap area grown past its line of text to at least 44 px, as a line of links sits closer than that. */
 export const TAP_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y-4 after:min-h-11 after:min-w-11";
 
 const TEXT_LINK = "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
@@ -297,13 +289,10 @@ export function TextLink({
 }
 
 const CALLOUT_TONES = {
-  /** Something worth knowing about the text around it. */
   note: { rule: "border-mc-gold", label: "text-mc-gold" },
-  /** A legal line, such as the Minecraft and Hypixel notices. */
   legal: { rule: "border-mc-gray", label: "text-mc-gray" },
 };
 
-/** A darker inset with a § color rule down its left and a Minecraft label. */
 export function Callout({ label, tone = "note", children }: { label: ReactNode; tone?: keyof typeof CALLOUT_TONES; children: ReactNode }) {
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
@@ -315,10 +304,6 @@ export function Callout({ label, tone = "note", children }: { label: ReactNode; 
   );
 }
 
-/**
- * A two-column table of labels and values, which scrolls inside its panel rather than the page. On phones each row
- * stacks, the label over its value.
- */
 export function KeyTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [label: ReactNode, value: ReactNode][] }) {
   return (
     <div className="overflow-x-auto bg-black/20">

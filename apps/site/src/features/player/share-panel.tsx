@@ -31,7 +31,6 @@ export function PanelToggle({
   open: boolean;
   controls: string;
   onToggle: () => void;
-  /** When a pointer or the keyboard reaches it, to start loading what it opens. */
   onIntent?: () => void;
   children: ReactNode;
 }) {
@@ -50,7 +49,7 @@ export function PanelToggle({
   );
 }
 
-/** Brings a panel that just opened into view: on a phone it opens below the screen, where nothing shows it opened. */
+// On a phone a panel opens below the screen, where nothing shows it opened.
 export function useRevealOnOpen(id: string) {
   // A block, not an expression: newer browsers' scrollIntoView returns a promise, which React would call as the cleanup
   // when the panel closes.
@@ -59,7 +58,6 @@ export function useRevealOnOpen(id: string) {
   }, [id]);
 }
 
-/** The page's link and its card (the image Discord unfurls) to copy, save or share, and the player's UUID where given. */
 export function SharePanel({
   id,
   name,
@@ -69,9 +67,7 @@ export function SharePanel({
 }: {
   id: string;
   name: string;
-  /** The card's URL and size. */
   card: { src: string; width: number; height: number };
-  /** The downloaded card's file name. */
   file: string;
   uuid?: string;
 }) {
@@ -122,10 +118,7 @@ export function SharePanel({
   );
 }
 
-/**
- * The card as a file for a touch screen's share sheet, or `null`. Fetched when the panel opens: a share sheet opened
- * after a fetch in the click would lose the tap's user activation in Safari.
- */
+// Safari loses the tap's user activation after a fetch in the click, so this fetches on open.
 function useShareableCard(src: string, file: string) {
   const [shareable, setShareable] = useState<File | null>(null);
 
@@ -148,10 +141,7 @@ function useShareableCard(src: string, file: string) {
   return shareable;
 }
 
-/**
- * A labeled text to copy: the text in a read-only field and a Copy button that says "Copied!" for a moment. Here
- * rather than in the signature panel, which game pages (and so every page's first load) would then carry.
- */
+// Here, not in the signature panel, which every page's first load would then carry.
 export function Snippet({ label, text }: { label: string; text: string }) {
   const { t } = useTranslation();
   // Without clipboard access (plain HTTP, old browsers) the field stays selectable, so nothing is reported.
