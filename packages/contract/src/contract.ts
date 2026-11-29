@@ -55,7 +55,7 @@ export const GameSummarySchema = z.object({
   name: z.string(),
   level: z.string().optional(),
   rows: z.array(StatRowSchema).max(4),
-  /** The game page's URL segment (`/player/<name>/<page>`); every game with a panel has a page. */
+  // Every game with a panel has a page.
   page: z.string(),
 });
 
@@ -145,7 +145,6 @@ const LeaderboardListEntrySchema = LeaderboardLinkSchema.extend({
 export const LeaderboardGroupSchema = z.object({
   key: z.string(),
   game: z.string().nullable(),
-  /** The name in the game's colors, Minecraft-formatted (`§cBed§fWars§f`), as the bot draws it. */
   formatted: z.string(),
   leaderboards: z.array(LeaderboardListEntrySchema),
 });
@@ -182,9 +181,8 @@ export const LeaderboardColumnSchema = z.object({
 
 export const LeaderboardPageSchema = z.object({
   field: z.string(),
-  /** The name as the bot's leaderboard titles it, its game in the game's colors, Minecraft-formatted. */
   formatted: z.string(),
-  /** The board's `GameId`, for the icon, or `null` for a board without a game (quests, challenges). */
+  // Null for a board without a game (Quests, Challenges).
   game: z.string().nullable(),
   glossary: z.string().nullable(),
   // The columns match `rows[].values`.
@@ -440,7 +438,6 @@ export const GlossarySchema = z.object({
   ),
 });
 
-/** Every BedWars prestige the game draws, with the game's other stars and brackets. */
 export const PrestigeSheetSchema = z.object({
   prestiges: z.array(
     z.object({
@@ -478,7 +475,7 @@ const GameContentInputSchema = z.object({
 const RefreshInputSchema = z.object({
   uuid: UuidSchema,
   clientIp: ClientIpSchema,
-  /** A page updating a profile by itself once it opened, which stops at two-thirds of the global budget. */
+  // Updates a page makes by itself stop at two-thirds of the global budget.
   auto: z.enum(AUTO_UPDATES).optional(),
 });
 const LookupInputSchema = z.object({
@@ -504,7 +501,6 @@ const site = oc.$meta<{ edgeTtl?: number }>({});
 
 const errors = site.errors({
   NOT_FOUND: { message: "Player not found" },
-  /** `lookup` and `refresh`: Hypixel didn't answer, so nothing new is known about the player yet. */
   SERVICE_UNAVAILABLE: { message: "Hypixel didn't answer, try again shortly" },
   TOO_MANY_REQUESTS: {
     message: "Too many Hypixel lookups right now, try again shortly",

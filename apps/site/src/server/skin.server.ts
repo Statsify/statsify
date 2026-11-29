@@ -29,7 +29,6 @@ export async function proxySkin(
   return proxy(path, { uuid, ...fixed });
 }
 
-/** A search suggestion's head, by the suggested name: the stored player's 8×8 face, as `proxySkin` draws it. */
 export async function proxyStoredHead(search: URLSearchParams): Promise<Response> {
   const name = UsernameSchema.safeParse(search.get("name"));
   if (!name.success) return new Response("name is required", { status: 400 });

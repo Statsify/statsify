@@ -35,7 +35,6 @@ export async function fetchApi(url: string | URL): Promise<Response | null> {
   return null;
 }
 
-/** A 503 that's never cached and has the browser back off. */
 export function unavailable(body?: Record<string, unknown>): Response {
   const init = { status: 503, headers: { ...NO_STORE, "Retry-After": String(RETRY_AFTER_SECONDS) } };
   return body ? Response.json(body, init) : new Response(null, init);

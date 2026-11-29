@@ -56,7 +56,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
         to: "/{-$locale}/player/$name/$game",
         params: { name: identity.username, game },
         search: { mode: deps.mode, submode: deps.submode, period: deps.period },
-        // A search's history state goes along, as on the player page; so do the redirects below.
+        // A search's history state goes along, as on the player page.
         state: true,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
