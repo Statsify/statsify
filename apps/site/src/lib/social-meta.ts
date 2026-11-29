@@ -162,7 +162,8 @@ export function pageMeta(
   const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
   const title = "key" in text ? words.t(`meta.${text.key}.title`) : `${text.title} | ${SITE_NAME}`;
   const description = "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
-  const name = trail ? words.t(trail) : "key" in text ? words.t(`${text.key}.title`) : text.title;
+  const heading = "key" in text ? words.t(`${text.key}.title`) : text.title;
+  const name = trail ? words.t(trail) : heading;
   const origin = locale?.origin;
 
   return [
