@@ -171,7 +171,7 @@ export class Interaction {
     return message.toAPI(getLocalizeFunction(this.getLocale()));
   }
 
-  // An edit can't change whether a message is ephemeral, and its flags only accept SUPPRESS_EMBEDS and IS_COMPONENTS_V2
+  // An edit's flags only accept SUPPRESS_EMBEDS and IS_COMPONENTS_V2
   private convertToEditData(data: Message | IMessage) {
     return this.convertToApiData({ ...data, ephemeral: undefined });
   }
