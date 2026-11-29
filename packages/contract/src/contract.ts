@@ -7,8 +7,12 @@
  */
 
 import { type ContractRouterClient, oc } from "@orpc/contract";
-// By its export, not `./refresh.js`: `scripts/minify-contract.ts` runs this file in Node, where that path doesn't exist.
-import { AUTO_UPDATES, GUILD_NAME_MAX_LENGTH } from "@statsify/contract/refresh";
+// By its export, not `./refresh.js`: `scripts/minify-contract.ts` runs this
+// file in Node, where that path doesn't exist.
+import {
+  AUTO_UPDATES,
+  GUILD_NAME_MAX_LENGTH,
+} from "@statsify/contract/refresh";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
 
@@ -153,7 +157,10 @@ export const SuggestionSchema = z.object({
   displayName: z.string().nullable(),
 });
 
-const GuildSuggestionSchema = z.object({ name: z.string(), nameFormatted: z.string() });
+const GuildSuggestionSchema = z.object({
+  name: z.string(),
+  nameFormatted: z.string(),
+});
 
 export const ResultCardSchema = z.object({
   ...PlayerName,
@@ -366,7 +373,8 @@ export type GameStats = {
 };
 
 /**
- * A player's page of one game, which the site lays out: the page's player, game and switchers, and the player's stats
+ * A player's page of one game, which the site lays out: the page's player, game
+ * and switchers, and the player's stats
  * for the game (on a session's page, what they gained since it started).
  */
 export const GameStatsPageSchema = z.object({
@@ -403,8 +411,18 @@ export const GameStatsPageSchema = z.object({
    * fetched the player.
    */
   window: z.object({ start: z.number(), end: z.number() }).optional(),
-  /** The site's game pages for the nav between them, in the game registry's order. */
-  games: z.array(z.object({ key: z.string(), id: z.string().nullable(), name: z.string(), played: z.boolean() })),
+  /**
+   * The site's game pages for the nav between them, in the game registry's
+   * order.
+   */
+  games: z.array(
+    z.object({
+      key: z.string(),
+      id: z.string().nullable(),
+      name: z.string(),
+      played: z.boolean(),
+    }),
+  ),
   // Sessions carry gains and do not link to leaderboards for all-time totals.
   session: z.object({ start: z.number() }).optional(),
   ...Freshness,
@@ -515,7 +533,10 @@ const GuildSummary = {
   weekly: Count,
   monthly: Count,
   preferredGames: z.array(z.object({ id: z.string(), name: z.string() })),
-  /** The guild master's Minecraft-formatted name, or null when no member on record has the rank or a name. */
+  /**
+   * The guild master's Minecraft-formatted name, or null when no member on
+   * record has the rank or a name.
+   */
   master: z.string().nullable(),
   memberCount: z.number(),
 };
@@ -540,7 +561,9 @@ const GuildPageSchema = z.object({
   scaledMonthly: Count,
   // The date keys use Hypixel's day boundaries.
   history: z.array(z.object({ day: z.string(), exp: Count })),
-  expByGame: z.array(z.object({ id: z.string(), name: z.string(), exp: Count })),
+  expByGame: z.array(
+    z.object({ id: z.string(), name: z.string(), exp: Count }),
+  ),
   // Stored members without names count toward memberCount.
   members: z.array(GuildMemberRowSchema),
   updatedAt: z.number(),
@@ -654,11 +677,17 @@ const LookupInputSchema = z.object({
   name: z.union([UsernameSchema, UuidSchema]),
   clientIp: ClientIpSchema,
 });
-export const GuildInputSchema = z.object({ name: z.string().trim().min(1).max(GUILD_NAME_MAX_LENGTH) });
-const GuildLookupInputSchema = GuildInputSchema.extend({ clientIp: ClientIpSchema });
+export const GuildInputSchema = z.object({
+  name: z.string().trim().min(1).max(GUILD_NAME_MAX_LENGTH),
+});
+const GuildLookupInputSchema = GuildInputSchema.extend({
+  clientIp: ClientIpSchema,
+});
 const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
 const GuildSuggestInputSchema = z.object({ query: z.string().trim().max(32) });
-const CardsInputSchema = z.object({ names: z.array(UsernameSchema).min(1).max(25) });
+const CardsInputSchema = z.object({
+  names: z.array(UsernameSchema).min(1).max(25),
+});
 
 const PageNumber = z
   .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
@@ -751,24 +780,40 @@ export const contract = {
       .input(GameInputSchema)
       .output(GameStatsPageSchema),
     session: errors
-      .route({ method: "GET", path: "/player/session", summary: "The games a player's session covers" })
+      .route({
+        method: "GET",
+        path: "/player/session",
+        summary: "The games a player's session covers",
+      })
       .meta({ edgeTtl: 60 })
       .input(PlayerInputSchema)
       .output(SessionPageSchema),
     sessionGame: errors
-      .route({ method: "GET", path: "/player/session/game", summary: "One game's page for a player's session, in one mode" })
+      .route({
+        method: "GET",
+        path: "/player/session/game",
+        summary: "One game's page for a player's session, in one mode",
+      })
       .meta({ edgeTtl: 60 })
       .input(SessionGameInputSchema)
       .output(GameStatsPageSchema),
   },
   guild: {
     page: errors
-      .route({ method: "GET", path: "/guild/page", summary: "The guild page view model" })
+      .route({
+        method: "GET",
+        path: "/guild/page",
+        summary: "The guild page view model",
+      })
       .meta({ edgeTtl: 60 })
       .input(GuildInputSchema)
       .output(GuildPageSchema),
     lookup: errors
-      .route({ method: "POST", path: "/guild/lookup", summary: "Look a guild the API hasn't stored up on Hypixel by name" })
+      .route({
+        method: "POST",
+        path: "/guild/lookup",
+        summary: "Look a guild the API hasn't stored up on Hypixel by name",
+      })
       .input(GuildLookupInputSchema)
       .output(z.object({ name: z.string() })),
   },
@@ -783,7 +828,11 @@ export const contract = {
       .input(SuggestInputSchema)
       .output(z.array(SuggestionSchema).max(25)),
     guilds: site
-      .route({ method: "GET", path: "/search/guilds", summary: "Guild name autocomplete" })
+      .route({
+        method: "GET",
+        path: "/search/guilds",
+        summary: "Guild name autocomplete",
+      })
       .meta({ edgeTtl: 30 })
       .input(GuildSuggestInputSchema)
       .output(z.array(GuildSuggestionSchema).max(25)),

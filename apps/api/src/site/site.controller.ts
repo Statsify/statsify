@@ -56,13 +56,17 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.player.session)
   public playerSession() {
-    return implement(contract.player.session).handler(({ input }) => this.siteService.session(input.uuid));
+    return implement(contract.player.session).handler(({ input }) =>
+      this.siteService.session(input.uuid),
+    );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.sessionGame)
   public playerSessionGame() {
-    return implement(contract.player.sessionGame).handler(({ input }) => this.siteService.sessionGame(input));
+    return implement(contract.player.sessionGame).handler(({ input }) =>
+      this.siteService.sessionGame(input),
+    );
   }
 
   @Auth(SITE_ONLY)
@@ -92,13 +96,17 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.guild.page)
   public guildPage() {
-    return implement(contract.guild.page).handler(({ input }) => this.siteService.guild(input.name));
+    return implement(contract.guild.page).handler(({ input }) =>
+      this.siteService.guild(input.name),
+    );
   }
 
   @Auth({ ...SITE_ONLY, weight: 2 })
   @Implement(contract.guild.lookup)
   public lookupGuild() {
-    return implement(contract.guild.lookup).handler(({ input }) => this.siteService.lookupGuild(input.name, input.clientIp));
+    return implement(contract.guild.lookup).handler(({ input }) =>
+      this.siteService.lookupGuild(input.name, input.clientIp),
+    );
   }
 
   @Auth(SITE_ONLY)
@@ -112,7 +120,9 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.search.guilds)
   public suggestGuilds() {
-    return implement(contract.search.guilds).handler(({ input }) => this.siteService.suggestGuilds(input.query));
+    return implement(contract.search.guilds).handler(({ input }) =>
+      this.siteService.suggestGuilds(input.query),
+    );
   }
 
   @Auth(SITE_ONLY)

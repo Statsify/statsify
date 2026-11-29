@@ -9,7 +9,19 @@
 import { PAGE_STALE_MS } from "~/lib/player-route";
 import { orpc } from "~/lib/orpc";
 
-export const sessionPageQuery = (uuid: string) => orpc.player.session.queryOptions({ input: { uuid }, staleTime: PAGE_STALE_MS });
+export const sessionPageQuery = (uuid: string) =>
+  orpc.player.session.queryOptions({
+    input: { uuid },
+    staleTime: PAGE_STALE_MS,
+  });
 
-export const sessionGameQuery = (uuid: string, game: string, mode?: string, submode?: string) =>
-  orpc.player.sessionGame.queryOptions({ input: { uuid, game, mode, submode }, staleTime: PAGE_STALE_MS });
+export const sessionGameQuery = (
+  uuid: string,
+  game: string,
+  mode?: string,
+  submode?: string,
+) =>
+  orpc.player.sessionGame.queryOptions({
+    input: { uuid, game, mode, submode },
+    staleTime: PAGE_STALE_MS,
+  });

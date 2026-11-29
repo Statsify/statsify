@@ -24,7 +24,11 @@ export async function proxySkin(
     return new Response(null, { status: 404, headers: NO_STORE });
   }
   // Guild rosters need heads for players without a stored profile.
-  if (path !== "/skin/head/stored" && uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid))) {
+  if (
+    path !== "/skin/head/stored" &&
+    uuid !== PLACEHOLDER_UUID &&
+    !(await resolvePlayer(uuid))
+  ) {
     return new Response(null, { status: 404, headers: NO_STORE });
   }
 

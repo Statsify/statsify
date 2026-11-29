@@ -180,15 +180,24 @@ export const refreshGame = createServerFn({ method: "POST" })
   });
 
 export const lookupGuild = createServerFn({ method: "POST" })
-  .validator(GuildInputSchema.extend({ token: z.string().max(4096).optional() }))
+  .validator(
+    GuildInputSchema.extend({ token: z.string().max(4096).optional() }),
+  )
   .handler(async ({ data }): Promise<ActionResult<{ name: string }>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
 
-    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
+    if (!(await verifyTurnstile(data.token, ip)))
+      return { ok: false, code: "VERIFICATION" };
 
     try {
-      return { ok: true, data: await rpcServerClient.guild.lookup({ name: data.name, clientIp: ip }, { signal }) };
+      return {
+        ok: true,
+        data: await rpcServerClient.guild.lookup(
+          { name: data.name, clientIp: ip },
+          { signal },
+        ),
+      };
     } catch (error) {
       return failure(error, signal);
     }

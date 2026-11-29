@@ -13,10 +13,13 @@ import { removeFormatting } from "@statsify/util";
 import type { GuildPage } from "@statsify/contract";
 
 function hasMemberName(
-  member: GuildMember
+  member: GuildMember,
 ): member is GuildMember & { username: string; displayName: string } {
-  return member.username !== undefined && member.displayName !== undefined &&
-    !member.username.startsWith(UNNAMED_MEMBER_PREFIX);
+  return (
+    member.username !== undefined &&
+    member.displayName !== undefined &&
+    !member.username.startsWith(UNNAMED_MEMBER_PREFIX)
+  );
 }
 
 export function guildSummary(guild: Guild) {
@@ -39,32 +42,44 @@ export function guildSummary(guild: Guild) {
       id: game,
       name: removeFormatting(gameName(game as GameId)),
     })),
-    master: guild.members.find(
-      (member) => GuildMember.isGuildMaster(member) && hasMemberName(member)
-    )?.displayName || null,
+    master:
+      guild.members.find(
+        (member) => GuildMember.isGuildMaster(member) && hasMemberName(member),
+      )?.displayName || null,
     memberCount: guild.members.length,
   };
 }
 
 export function buildGuildPage(guild: Guild): GuildPage {
-  const priorities = new Map(guild.ranks.map((rank) => [rank.name, rank.priority]));
+  const priorities = new Map(
+    guild.ranks.map((rank) => [rank.name, rank.priority]),
+  );
 
   return {
     ...guildSummary(guild),
     scaledDaily: guild.scaledDaily,
     scaledWeekly: guild.scaledWeekly,
     scaledMonthly: guild.scaledMonthly,
-    history: guild.expHistoryDays.map((day, index) => ({ day, exp: guild.expHistory[index] })),
+    history: guild.expHistoryDays.map((day, index) => ({
+      day,
+      exp: guild.expHistory[index],
+    })),
     expByGame: Object.entries(guild.expByGame)
       .filter(([, exp]) => exp > 0)
-      .map(([id, exp]) => ({ id, name: removeFormatting(gameName(id as GameId)), exp }))
+      .map(([id, exp]) => ({
+        id,
+        name: removeFormatting(gameName(id as GameId)),
+        exp,
+      }))
       .toSorted((a, b) => b.exp - a.exp),
     members: guild.members.filter(hasMemberName).map((member) => ({
       uuid: member.uuid,
       username: member.username,
       displayName: member.displayName,
       rank: member.rank,
-      rankPriority: GuildMember.isGuildMaster(member) ? Number.MAX_SAFE_INTEGER : (priorities.get(member.rank) ?? 0),
+      rankPriority: GuildMember.isGuildMaster(member)
+        ? Number.MAX_SAFE_INTEGER
+        : (priorities.get(member.rank) ?? 0),
       joinTime: member.joinTime,
       questParticipation: member.questParticipation,
       daily: member.daily,
