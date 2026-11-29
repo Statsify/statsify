@@ -16,7 +16,7 @@ if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   suite("formatRecordTime", () => {
-    const t: LocalizeFunction = Object.assign((key: unknown) => String(key), {
+    const t: LocalizeFunction = Object.assign((key: unknown) => `${key}`, {
       locale: "en-US",
     });
 
