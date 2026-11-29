@@ -16,11 +16,9 @@ import { TableData } from "~/components/ui/table";
 import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
-import { usePlayer } from "~/components/player-context";
 import type { SkyWarsPreview } from "@statsify/contract";
 
-export function SkyWarsPreview({ className }: { className?: string }) {
-  const skywars = usePlayer<SkyWarsPreview>();
+export function SkyWarsPreview({ player: skywars, className }: { player: SkyWarsPreview; className?: string }) {
   const n = useNumberFormat();
   const { t } = useTranslation();
   const stats = skywars.overall;
