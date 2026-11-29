@@ -15,7 +15,6 @@ import type { Constructor } from "@statsify/util";
 interface WarlordsClassColumnProps {
   title: string;
   stats: WarlordsSpecification;
-  /** Where the column's stats are: a class (`mage`) or one of its specs (`mage.attack`). */
   place: string;
   t: LocalizeFunction;
 }
@@ -36,7 +35,6 @@ const WarlordsSpecificationColumn = ({ title, stats, place, t }: WarlordsClassCo
 
 export interface WarlordsClassTableProps {
   stats: WarlordsClass;
-  /** The class's mode: `mage`, `warrior`, `paladin` or `shaman`. */
   place: string;
   constructor: Constructor<WarlordsClass>;
   color: string;
