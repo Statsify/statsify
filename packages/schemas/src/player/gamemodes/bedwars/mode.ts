@@ -104,7 +104,15 @@ export class BedWarsMode {
   }
 }
 
+export class CoreBedWarsMode extends BedWarsMode {
+  @Field({ leaderboard: { enabled: false }, historical: { enabled: false } })
+  public declare winstreak: number;
+}
+
 export class DreamsBedWarsMode extends BedWarsMode {
+  @Field({ leaderboard: { enabled: false }, historical: { enabled: false } })
+  public declare winstreak: number;
+
   public static new(data: APIData, mode: string) {
     const stats = deepAdd(
       new BedWarsMode(data, `eight_two_${mode}`),

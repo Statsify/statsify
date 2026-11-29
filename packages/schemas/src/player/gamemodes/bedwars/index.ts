@@ -9,6 +9,7 @@
 import {
   BedWarsMode,
   BedWarsModeChallenges,
+  CoreBedWarsMode,
   DreamsBedWarsMode,
 } from "./mode.js";
 import { type ExtractGameModes, GameModes } from "#game";
@@ -135,34 +136,34 @@ export class BedWars {
   public fours: BedWarsMode;
 
   @Field()
-  public core: BedWarsMode;
+  public core: CoreBedWarsMode;
 
   @Field()
   public "4v4": BedWarsMode;
 
   @Field()
-  public armed: BedWarsMode;
+  public armed: DreamsBedWarsMode;
 
   @Field()
   public castle: BedWarsMode;
 
   @Field()
-  public lucky: BedWarsMode;
+  public lucky: DreamsBedWarsMode;
 
   @Field()
-  public rush: BedWarsMode;
+  public rush: DreamsBedWarsMode;
 
   @Field()
-  public swap: BedWarsMode;
+  public swap: DreamsBedWarsMode;
 
   @Field()
-  public ultimate: BedWarsMode;
+  public ultimate: DreamsBedWarsMode;
 
   @Field()
-  public underworld: BedWarsMode;
+  public underworld: DreamsBedWarsMode;
 
   @Field()
-  public voidless: BedWarsMode;
+  public voidless: DreamsBedWarsMode;
 
   @Field()
   public oneBlock: BedWarsMode;
