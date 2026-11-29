@@ -109,7 +109,12 @@ function BingoBoards({ initial }: { initial: BingoPlayer }) {
   return (
     <BingoLayout name={player.username}>
       <div className="w-full lg:w-[80%]">
-        <RefreshBar updatedAt={player.updatedAt} expiresAt={player.expiresAt} refresh={refresh} auto />
+        <RefreshBar
+          updatedAt={player.updatedAt}
+          expiresAt={player.expiresAt}
+          refresh={refresh}
+          auto
+        />
       </div>
       <Bingo player={player} />
     </BingoLayout>

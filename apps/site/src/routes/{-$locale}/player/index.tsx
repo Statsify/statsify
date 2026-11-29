@@ -21,14 +21,18 @@ import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
 /**
- * `?q=` shows result cards for the names the autocomplete suggests. The router parses `?q=123` to a
- * number and anyone can type a long query, so anything is accepted and cut down to a 16-character name, except a
- * pasted UUID, which opens that player's page. A plain function, not a zod schema: every page's first load carries the
+ * `?q=` shows result cards for the names the autocomplete suggests. The router
+ * parses `?q=123` to a
+ * number and anyone can type a long query, so anything is accepted and cut down
+ * to a 16-character name, except a
+ * pasted UUID, which opens that player's page. A plain function, not a zod
+ * schema: every page's first load carries the
  * routes' search parsing.
  */
 const validateSearch = (search: Record<string, unknown>): { q?: string } => {
   const q = search.q;
-  const query = typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
+  const query =
+    typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
   return { q: (isUuid(query) ? query : query.slice(0, 16)) || undefined };
 };
 
@@ -69,11 +73,24 @@ function PlayerSearchPage() {
     <div className="relative grow">
       <PageBackground background="general" viewport mask="linear-gradient(rgb(255 255 255) 20%, rgb(0 0 0 / 0) 95%)" />
       <div className="w-container flex flex-col items-center gap-8 px-4 py-12 text-mc-white md:px-8">
-        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">{t("search.heading")}</h1>
+        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          {t("search.heading")}
+        </h1>
         <div ref={search} className="w-full max-w-200">
-          <Search key={q ?? ""} defaultValue={q ?? ""} target="results" shortcut />
+          <Search
+            key={q ?? ""}
+            defaultValue={q ?? ""}
+            target="results"
+            shortcut
+          />
         </div>
-        {q ? <ResultCards cards={cards} query={q} /> : <RecentPlayers onClear={() => search.current?.querySelector("input")?.focus()} />}
+        {q ? (
+          <ResultCards cards={cards} query={q} />
+        ) : (
+          <RecentPlayers
+            onClear={() => search.current?.querySelector("input")?.focus()}
+          />
+        )}
       </div>
     </div>
   );

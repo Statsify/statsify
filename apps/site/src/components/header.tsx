@@ -55,7 +55,8 @@ export function Header() {
     shouldThrow: false,
     select: (match) => ({ game: match.params.game, search: match.search }),
   });
-  // A game page's phone layout puts the search behind a button so the stats start higher.
+  // A game page's phone layout puts the search behind a button so the stats
+  // start higher.
   const compact = gameTarget !== undefined;
   const [searchedOn, setSearchedOn] = useState<string>();
   const searching = searchedOn === pathname;
@@ -107,7 +108,7 @@ export function Header() {
             ref={searchRow}
             className={cn(
               "order-last basis-full lg:order-none lg:max-w-96 lg:min-w-0 lg:flex-1",
-              compact && !searching && "max-md:hidden"
+              compact && !searching && "max-md:hidden",
             )}
           >
             <Search compact shortcut recent target={gameTarget} />

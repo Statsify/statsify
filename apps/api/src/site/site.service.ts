@@ -185,7 +185,8 @@ const tooManyRequests = (retryAfter: number) =>
 const LEADERBOARD_LIST = buildLeaderboardGroups();
 const GLOSSARY = buildGlossary(LEADERBOARD_LIST);
 const PRESTIGE_SHEET = buildPrestigeSheet();
-// oxlint-disable-next-line statsify-style/no-process-state -- a lookup built once from code, like the list above
+/* oxlint-disable-next-line statsify-style/no-process-state --
+ * a lookup built once from code, like the list above */
 const GAME_CONTENT = new Map<string, GameContent>(
   GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)]),
 );
@@ -532,7 +533,9 @@ export class SiteService implements OnApplicationBootstrap {
     return leaderboardGame(group);
   }
 
-  public async leaderboardPage(input: LeaderboardPageInput): Promise<LeaderboardPage> {
+  public async leaderboardPage(
+    input: LeaderboardPageInput,
+  ): Promise<LeaderboardPage> {
     const metadata = this.leaderboardMetadata(input.field);
 
     const leaderboard = await (
@@ -578,10 +581,17 @@ export class SiteService implements OnApplicationBootstrap {
       });
     }
 
-    // `fields` holds the columns' names, the board's own first unless it's hidden.
-    const columnFields = [...(metadata.hidden ? [] : [input.field]), ...leaderboard.additionalFields];
-    if (columnFields.length !== leaderboard.fields.length) throw new Error(`Column count mismatch on ${input.field}`);
-    const columns = columnFields.map((field, i) => leaderboardColumn(field, leaderboard.fields[i] ?? ""));
+    // `fields` holds the columns' names, the board's own first unless it's
+    // hidden.
+    const columnFields = [
+      ...(metadata.hidden ? [] : [input.field]),
+      ...leaderboard.additionalFields,
+    ];
+    if (columnFields.length !== leaderboard.fields.length)
+      throw new Error(`Column count mismatch on ${input.field}`);
+    const columns = columnFields.map((field, i) =>
+      leaderboardColumn(field, leaderboard.fields[i] ?? ""),
+    );
     const index = leaderboardIndex(input.field);
 
     return {
@@ -693,7 +703,10 @@ export class SiteService implements OnApplicationBootstrap {
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
     // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
-    const [calls, budgetTtl] = await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
+    const [calls, budgetTtl] = await this.hit(
+      BUDGET_KEY,
+      BUDGET_WINDOW_SECONDS,
+    );
 
     if (calls > limit) {
       await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);

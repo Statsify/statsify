@@ -73,13 +73,16 @@ function Rail({ contents }: { contents: ContentsItem[] }) {
   const current = useCurrentSection(contents);
 
   return (
-    // A long list (the glossary's games) scrolls inside the rail, so its end is reachable while the rail sticks.
+    // A long list (the glossary's games) scrolls inside the rail, so its end is
+    // reachable while the rail sticks.
     <Box
       as="nav"
       aria-label={t("content.contents")}
       className="sticky top-6 hidden lg:block content:max-h-[calc(100dvh-3rem)] content:overflow-y-auto content:py-3"
     >
-      <p className="mb-1 px-2 text-mc-1 text-mc-gray">{t("content.contents")}</p>
+      <p className="mb-1 px-2 text-mc-1 text-mc-gray">
+        {t("content.contents")}
+      </p>
       <ContentsList contents={contents} current={current} />
     </Box>
   );
@@ -89,11 +92,18 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
 
   return (
-    <Box as="nav" aria-label={t("content.contents")} className="lg:hidden content:py-2">
+    <Box
+      as="nav"
+      aria-label={t("content.contents")}
+      className="lg:hidden content:py-2"
+    >
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
           <span className="grow">
-            {t("content.contents")} <span className="font-normal text-mc-gray">({contents.length})</span>
+            {t("content.contents")}{" "}
+            <span className="font-normal text-mc-gray">
+              ({contents.length})
+            </span>
           </span>
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         </summary>
@@ -103,7 +113,13 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   );
 }
 
-function ContentsList({ contents, current }: { contents: ContentsItem[]; current?: string }) {
+function ContentsList({
+  contents,
+  current,
+}: {
+  contents: ContentsItem[];
+  current?: string;
+}) {
   return (
     <ol>
       {contents.map(({ id, label, count }) => (
@@ -114,7 +130,9 @@ function ContentsList({ contents, current }: { contents: ContentsItem[]; current
             className="flex min-h-11 items-center justify-between gap-2 px-2 text-mc-1.5 text-white/60 hover:bg-white/10 hover:text-white aria-[current=location]:bg-white/10 aria-[current=location]:font-bold aria-[current=location]:text-white"
           >
             <span>{label}</span>
-            {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
+            {count !== undefined && (
+              <span className="font-normal text-mc-gray">{count}</span>
+            )}
           </a>
         </li>
       ))}
@@ -158,7 +176,8 @@ export interface LegalSection {
   body: ReactNode;
 }
 
-// The text stays English on every locale, so a translation can't drift from what applies.
+// The text stays English on every locale, so a translation can't drift from
+// what applies.
 export function LegalPage({
   title,
   updated,
@@ -173,13 +192,19 @@ export function LegalPage({
 }) {
   const { t, i18n } = useTranslation();
   // A UTC date, so the server and the browser print the same day.
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${updated}T00:00:00Z`));
+  const date = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${updated}T00:00:00Z`));
 
   return (
     <TextPage
       title={<span lang="en">{title}</span>}
       meta={t("content.updated", { date })}
-      contents={sections.map(({ id, title }) => ({ id, label: <span lang="en">{title}</span> }))}
+      contents={sections.map(({ id, title }) => ({
+        id,
+        label: <span lang="en">{title}</span>,
+      }))}
     >
       <Article lang="en">
         <div className="flex flex-col gap-4">{intro}</div>
@@ -248,7 +273,11 @@ export function Section({
 }
 
 export function Subheading({ children }: { children: ReactNode }) {
-  return <h3 className="mt-4 -mb-2 text-mc-1 lg:text-mc-1.5 font-bold text-white">{children}</h3>;
+  return (
+    <h3 className="mt-4 -mb-2 text-mc-1 lg:text-mc-1.5 font-bold text-white">
+      {children}
+    </h3>
+  );
 }
 
 export function Paragraph({ children }: { children: ReactNode }) {
@@ -265,7 +294,8 @@ export function List({ children }: { children: ReactNode }) {
 
 export const TAP_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y-4 after:min-h-11 after:min-w-11";
 
-const TEXT_LINK = "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
+const TEXT_LINK =
+  "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
 
 export const TextEmail = ({ email, className }: { email: string; className?: string }) => (
   <EmailLink email={email} className={cn(TEXT_LINK, className)} />
@@ -301,7 +331,15 @@ const CALLOUT_TONES = {
   legal: { rule: "border-mc-gray", label: "text-mc-gray" },
 };
 
-export function Callout({ label, tone = "note", children }: { label: ReactNode; tone?: keyof typeof CALLOUT_TONES; children: ReactNode }) {
+export function Callout({
+  label,
+  tone = "note",
+  children,
+}: {
+  label: ReactNode;
+  tone?: keyof typeof CALLOUT_TONES;
+  children: ReactNode;
+}) {
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
   return (
@@ -312,14 +350,23 @@ export function Callout({ label, tone = "note", children }: { label: ReactNode; 
   );
 }
 
-export function KeyTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [label: ReactNode, value: ReactNode][] }) {
+export function KeyTable({
+  head,
+  rows,
+}: {
+  head: [ReactNode, ReactNode];
+  rows: [label: ReactNode, value: ReactNode][];
+}) {
   return (
     <div className="overflow-x-auto bg-black/20">
       <table className="w-full border-collapse text-16 leading-normal">
         <thead className="max-sm:hidden">
           <tr>
             {head.map((cell, index) => (
-              <th key={index} className="border-b-2 border-black/30 bg-black/20 px-4 py-3 text-start text-mc-1 font-normal text-mc-gray whitespace-nowrap">
+              <th
+                key={index}
+                className="border-b-2 border-black/30 bg-black/20 px-4 py-3 text-start text-mc-1 font-normal text-mc-gray whitespace-nowrap"
+              >
                 {cell}
               </th>
             ))}
@@ -327,9 +374,16 @@ export function KeyTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [
         </thead>
         <tbody>
           {rows.map(([label, value], index) => (
-            <tr key={index} className="max-sm:block not-first:border-t-2 border-black/20">
-              <td className="px-4 py-3 align-top text-mc-1 text-white whitespace-nowrap max-sm:block max-sm:pb-0">{label}</td>
-              <td className="px-4 py-3 align-top max-sm:block max-sm:pt-1">{value}</td>
+            <tr
+              key={index}
+              className="max-sm:block not-first:border-t-2 border-black/20"
+            >
+              <td className="px-4 py-3 align-top text-mc-1 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
+                {label}
+              </td>
+              <td className="px-4 py-3 align-top max-sm:block max-sm:pt-1">
+                {value}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -338,4 +392,5 @@ export function KeyTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [
   );
 }
 
-export const CHIP = "inline-flex items-baseline gap-1.5 bg-black/45 px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";
+export const CHIP =
+  "inline-flex items-baseline gap-1.5 bg-black/45 px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";

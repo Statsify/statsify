@@ -20,5 +20,8 @@ export function useNumberFormat(trim = false) {
 
 export function useExactNumber() {
   const { i18n } = useTranslation();
-  return useCallback((value: number) => exactNumber(value, i18n.language), [i18n.language]);
+  return useCallback(
+    (value: number) => exactNumber(value, i18n.language),
+    [i18n.language],
+  );
 }

@@ -12,7 +12,16 @@ import { Discord } from "~/components/icons/discord";
 import { GameNav } from "~/features/game/game-nav";
 import { Hint, Spoken } from "~/components/ui/hint";
 import { IMAGE_VARIANTS } from "@statsify/profiles/protocol";
-import { Hidden, InlineStat, LeaderboardLink, SNAP_LARGE, STAT_LINK, StatCell, StatNumber, useStatName } from "~/components/ui/stat";
+import {
+  Hidden,
+  InlineStat,
+  LeaderboardLink,
+  SNAP_LARGE,
+  STAT_LINK,
+  StatCell,
+  StatNumber,
+  useStatName,
+} from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
 import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
 import { MiniHeader } from "./mini-header";
@@ -38,9 +47,12 @@ import type { ComponentType, ReactNode, Ref } from "react";
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 import type { AutoUpdate } from "@statsify/contract/refresh";
 
-// Its own chunk, fetched when a pointer or the keyboard reaches the Skin button, or else when the panel opens.
+// Its own chunk, fetched when a pointer or the keyboard reaches the Skin
+// button, or else when the panel opens.
 const loadSkinPanel = () => import("./skin-viewer");
-const SkinPanel = lazy(() => loadSkinPanel().then(({ SkinPanel }) => ({ default: SkinPanel })));
+const SkinPanel = lazy(() =>
+  loadSkinPanel().then(({ SkinPanel }) => ({ default: SkinPanel })),
+);
 
 type Socials = PlayerPage["socials"];
 type SocialKey = keyof Socials;
@@ -63,7 +75,10 @@ export function PlayerView({ page }: { page: PlayerPage }) {
   const [skin, setSkin] = useState(false);
   const navGames = page.games.map(({ page: key, id, name }) => ({ key, id, name, played: true }));
 
-  useEffect(() => addRecentPlayer({ uuid: page.uuid, name: page.username }), [page.uuid, page.username]);
+  useEffect(
+    () => addRecentPlayer({ uuid: page.uuid, name: page.username }),
+    [page.uuid, page.username],
+  );
 
   const refresh = async (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => {
     const result = await refreshPlayer({ data: { uuid: page.uuid, auto, token }, signal: deadline });
@@ -91,9 +106,14 @@ export function PlayerView({ page }: { page: PlayerPage }) {
           <NametagPanel
             ref={nametag}
             page={page}
-            actions={(
+            actions={
               <>
-                <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)} size="text-mc-1.5">
+                <PanelToggle
+                  open={sharing}
+                  controls={shareId}
+                  onToggle={() => setSharing(!sharing)}
+                  size="text-mc-1.5"
+                >
                   {t("player.share.open")}
                 </PanelToggle>
                 <PanelToggle
@@ -101,13 +121,14 @@ export function PlayerView({ page }: { page: PlayerPage }) {
                   controls={skinId}
                   onToggle={() => setSkin(!skin)}
                   size="text-mc-1.5"
-                  // A chunk that fails here fails again when the panel opens, which shows the error.
+                  // A chunk that fails here fails again when the panel opens,
+                  // which shows the error.
                   onIntent={() => loadSkinPanel().catch(() => undefined)}
                 >
                   {t("player.skin.open")}
                 </PanelToggle>
               </>
-            )}
+            }
             className="md:col-span-full md:row-start-1 xl:col-span-1"
           />
           <RefreshBar
@@ -126,7 +147,10 @@ export function PlayerView({ page }: { page: PlayerPage }) {
           <SharePanel
             id={shareId}
             name={page.username}
-            card={{ src: `/og/${page.uuid}.png?v=${page.updatedAt}`, ...IMAGE_VARIANTS.og }}
+            card={{
+              src: `/og/${page.uuid}.png?v=${page.updatedAt}`,
+              ...IMAGE_VARIANTS.og,
+            }}
             file={`${page.username}.png`}
             uuid={page.uuid}
           />
@@ -153,7 +177,11 @@ function SkinPanelFrame({ id }: { id: string }) {
   useRevealOnOpen(id);
 
   return (
-    <Box id={id} title={<h2 className="text-mc-1.5">{t("player.skin.title")}</h2>} className="content:flex content:flex-col content:gap-4">
+    <Box
+      id={id}
+      title={<h2 className="text-mc-1.5">{t("player.skin.title")}</h2>}
+      className="content:flex content:flex-col content:gap-4"
+    >
       <div className="h-80 w-64 self-center" />
     </Box>
   );
@@ -273,7 +301,9 @@ function NetworkLevelPanel({
   const n = useNumberFormat();
   const statName = useStatName();
   const current = Math.floor(level.level);
-  const bar = <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>;
+  const bar = (
+    <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>
+  );
 
   return (
     <Box
@@ -302,16 +332,28 @@ function NetworkLevelPanel({
       <span className={SNAP_LARGE}>{bar}</span>
       <dl className="flex flex-wrap justify-center gap-x-6 gap-y-1">
         <InlineStat
-          label={<Hint full={statName("stats.exp")}>{t("default:stats.exp")}</Hint>}
-          value={(
+          label={
+            <Hint full={statName("stats.exp")}>{t("default:stats.exp")}</Hint>
+          }
+          value={
             <>
-              <span className="text-mc-aqua"><StatNumber value={level.current} /></span>/
-              <span className="text-mc-green"><StatNumber value={level.max} /></span>
+              <span className="text-mc-aqua">
+                <StatNumber value={level.current} />
+              </span>
+              /
+              <span className="text-mc-green">
+                <StatNumber value={level.max} />
+              </span>
             </>
-          )}
+          }
           large
         />
-        <InlineStat label={t("player.multiplier")} value={`x${n(level.multiplier)}`} color="text-mc-gold" large />
+        <InlineStat
+          label={t("player.multiplier")}
+          value={`x${n(level.multiplier)}`}
+          color="text-mc-gold"
+          large
+        />
       </dl>
     </Box>
   );
@@ -415,8 +457,12 @@ function PlayerFacts({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const lastGame = status.lastGame && <MinecraftText>{status.lastGame.name}</MinecraftText>;
-  const lastGamePage = games.find((game) => game.id === status.lastGame?.id)?.page;
+  const lastGame = status.lastGame && (
+    <MinecraftText>{status.lastGame.name}</MinecraftText>
+  );
+  const lastGamePage = games.find(
+    (game) => game.id === status.lastGame?.id,
+  )?.page;
 
   return (
     <div className={cn("grid grid-cols-1 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2", BOX_GAP, className)}>
@@ -473,13 +519,24 @@ function Fact({ children }: { children: ReactNode }) {
   );
 }
 
-// `Intl`'s narrow text differs between engines, so the time ago waits for mount.
-function OnlineStatus({ updatedAt, expiresAt }: { updatedAt: number; expiresAt: number }) {
+// `Intl`'s narrow text differs between engines, so the time ago waits for
+// mount.
+function OnlineStatus({
+  updatedAt,
+  expiresAt,
+}: {
+  updatedAt: number;
+  expiresAt: number;
+}) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const online = t("default:stats.online");
-  const ago = now === undefined || now < expiresAt ? undefined : relativeTime(updatedAt, now, i18n.language, { style: "narrow" });
-  const date = ago === undefined ? undefined : savedDate(updatedAt, i18n.language);
+  const ago =
+    now === undefined || now < expiresAt
+      ? undefined
+      : relativeTime(updatedAt, now, i18n.language, { style: "narrow" });
+  const date =
+    ago === undefined ? undefined : savedDate(updatedAt, i18n.language);
 
   return (
     <Hint full={date} spoken={date && `${online} · ${ago}, ${date}`}>
@@ -494,12 +551,17 @@ function HiddenStatus() {
   const hidden = t("default:stats.hidden");
   const hint = t("player.statusHidden");
 
-  return <Hint full={hint} spoken={`${hidden}. ${hint}`}>{hidden}</Hint>;
+  return (
+    <Hint full={hint} spoken={`${hidden}. ${hint}`}>
+      {hidden}
+    </Hint>
+  );
 }
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
-// Not `Intl`, whose ICU versions differ in the space before AM/PM and break hydration.
+// Not `Intl`, whose ICU versions differ in the space before AM/PM and break
+// hydration.
 function loginText(ms: number): string {
   const date = new Date(ms);
   const hours = date.getUTCHours();
@@ -513,16 +575,33 @@ function LoginDate({ ms }: { ms: number }) {
   if (ms <= 0) return t("player.na");
 
   const text = `${loginText(ms)} UTC`;
-  // `now` is undefined until mount, so the server's HTML and the first render carry no clock value.
-  const ago = now === undefined ? undefined : relativeTime(ms, now, i18n.language);
+  // `now` is undefined until mount, so the server's HTML and the first render
+  // carry no clock value.
+  const ago =
+    now === undefined ? undefined : relativeTime(ms, now, i18n.language);
 
-  return <Hint full={ago} spoken={ago && `${text}, ${ago}`}>{text}</Hint>;
+  return (
+    <Hint full={ago} spoken={ago && `${text}, ${ago}`}>
+      {text}
+    </Hint>
+  );
 }
 
-export function GameGrid({ games, username }: { games: GameSummary[]; username: string }) {
+export function GameGrid({
+  games,
+  username,
+}: {
+  games: GameSummary[];
+  username: string;
+}) {
   const { t } = useTranslation();
 
-  if (games.length === 0) return <p className="text-mc-1.5 text-mc-gray text-center">{t("player.noGames", { name: username })}</p>;
+  if (games.length === 0)
+    return (
+      <p className="text-mc-1.5 text-mc-gray text-center">
+        {t("player.noGames", { name: username })}
+      </p>
+    );
 
   // Two 32 px cells side by side need about 300 px, so columns are added only
   // when every panel keeps that width.
@@ -541,7 +620,9 @@ function GamePanel({ game, username }: { game: GameSummary; username: string }) 
   const { t } = useTranslation();
   const exact = useExactNumber();
   const statName = useStatName();
-  const title = <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>;
+  const title = (
+    <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
+  );
 
   return (
     <div className={cn("grid grid-cols-snap-2 content-start", BOX_GAP)}>

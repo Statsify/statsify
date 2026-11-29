@@ -12,15 +12,25 @@ import { createPortal } from "react-dom";
 
 const GAP = 8;
 
-export function Floating({ anchor, className, style, ref: outer, ...props }: { anchor: DOMRect } & ComponentProps<"div">) {
+export function Floating({
+  anchor,
+  className,
+  style,
+  ref: outer,
+  ...props
+}: { anchor: DOMRect } & ComponentProps<"div">) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; above: boolean }>();
 
   useLayoutEffect(() => {
-    const { offsetWidth: width = 0, offsetHeight: height = 0 } = ref.current ?? {};
+    const { offsetWidth: width = 0, offsetHeight: height = 0 } =
+      ref.current ?? {};
     const room = document.documentElement.clientWidth - width - GAP;
     setPlace({
-      left: Math.max(GAP, Math.min(anchor.left + anchor.width / 2 - width / 2, room)),
+      left: Math.max(
+        GAP,
+        Math.min(anchor.left + anchor.width / 2 - width / 2, room),
+      ),
       above: anchor.top - height - GAP >= GAP,
     });
   }, [anchor]);
@@ -35,7 +45,10 @@ export function Floating({ anchor, className, style, ref: outer, ...props }: { a
         if (typeof outer === "function") outer(element);
         else if (outer) outer.current = element;
       }}
-      className={cn("fixed z-100 bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0/0.84)]", className)}
+      className={cn(
+        "fixed z-100 bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0/0.84)]",
+        className,
+      )}
       style={{
         ...style,
         left: place?.left,
@@ -44,14 +57,26 @@ export function Floating({ anchor, className, style, ref: outer, ...props }: { a
         visibility: place ? undefined : "hidden",
       }}
     />,
-    document.body
+    document.body,
   );
 }
 
-function Tooltip({ text, anchor, ...props }: { text: string; anchor: DOMRect } & Pick<ComponentProps<"div">, "onPointerEnter" | "onPointerLeave">) {
+function Tooltip({
+  text,
+  anchor,
+  ...props
+}: { text: string; anchor: DOMRect } & Pick<
+  ComponentProps<"div">,
+  "onPointerEnter" | "onPointerLeave"
+>) {
   // The element carries the full text for screen readers.
   return (
-    <Floating anchor={anchor} aria-hidden {...props} className="px-2 py-1 text-mc-1 whitespace-nowrap text-mc-white">
+    <Floating
+      anchor={anchor}
+      aria-hidden
+      {...props}
+      className="px-2 py-1 text-mc-1 whitespace-nowrap text-mc-white"
+    >
       {text}
     </Floating>
   );
@@ -87,8 +112,14 @@ export function useDismiss(open: unknown, inside: (target: Node) => boolean, clo
 // Long enough for the mouse to cross the gap onto the tooltip.
 const LEAVE_MS = 150;
 
-export function useHint(text: string | undefined, anchor: (element: HTMLElement) => Element = (element) => element) {
-  const [shown, setShown] = useState<{ element: Element; anchor: DOMRect } | null>(null);
+export function useHint(
+  text: string | undefined,
+  anchor: (element: HTMLElement) => Element = (element) => element,
+) {
+  const [shown, setShown] = useState<{
+    element: Element;
+    anchor: DOMRect;
+  } | null>(null);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const show = (target: HTMLElement) => {
     clearTimeout(leaving.current);
@@ -109,16 +140,26 @@ export function useHint(text: string | undefined, anchor: (element: HTMLElement)
   useDismiss(shown, (target) => !!shown?.element.contains(target), () => setShown(null));
 
   return {
-    props: text === undefined ?
-      {} :
-      {
-        onPointerEnter: (event: PointerEvent<HTMLElement>) => event.pointerType === "mouse" && show(event.currentTarget),
-        onPointerLeave: (event: PointerEvent<HTMLElement>) => event.pointerType === "mouse" && leave(),
-        onFocus: (event: FocusEvent<HTMLElement>) => event.currentTarget.matches(":focus-visible") && show(event.currentTarget),
-        onBlur: hide,
-      },
+    props:
+      text === undefined
+        ? {}
+        : {
+            onPointerEnter: (event: PointerEvent<HTMLElement>) =>
+              event.pointerType === "mouse" && show(event.currentTarget),
+            onPointerLeave: (event: PointerEvent<HTMLElement>) =>
+              event.pointerType === "mouse" && leave(),
+            onFocus: (event: FocusEvent<HTMLElement>) =>
+              event.currentTarget.matches(":focus-visible") &&
+              show(event.currentTarget),
+            onBlur: hide,
+          },
     tooltip: text !== undefined && shown && (
-      <Tooltip text={text} anchor={shown.anchor} onPointerEnter={() => clearTimeout(leaving.current)} onPointerLeave={leave} />
+      <Tooltip
+        text={text}
+        anchor={shown.anchor}
+        onPointerEnter={() => clearTimeout(leaving.current)}
+        onPointerLeave={leave}
+      />
     ),
     toggle: (element: HTMLElement) => (shown ? hide() : show(element)),
   };
@@ -155,7 +196,8 @@ export function Hint({
   children: ReactNode;
 }) {
   const { props, tooltip, toggle } = useHint(full);
-  // A mouse already showed it on hover, so its click mustn't toggle it off again.
+  // A mouse already showed it on hover, so its click mustn't toggle it off
+  // again.
   const pointer = useRef<string>(undefined);
 
   if (full === undefined) return children;

@@ -7,8 +7,10 @@
  */
 
 /**
- * A moment to the minute in the zone `Intl` runs in, the browser's own after mount: "Saturday, October 24, 2026 at 8:30
- * PM EDT", or with `short` "Sat, Oct 24, 2026, 8:30 PM EDT". Its own fields, since `dateStyle` can't take `timeZoneName`.
+ * A moment to the minute in the zone `Intl` runs in, the browser's own after
+ * mount: "Saturday, October 24, 2026 at 8:30
+ * PM EDT", or with `short` "Sat, Oct 24, 2026, 8:30 PM EDT". Its own fields,
+ * since `dateStyle` can't take `timeZoneName`.
  */
 export function fullDate(ms: number, locale?: string, short = false): string {
   const name = short ? "short" : "long";
@@ -36,28 +38,41 @@ export function formatCountdown(seconds: number): string {
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
 
 /**
- * How long ago `then` was, in the locale's words ("3 hours ago", "last month", "11 years ago"; "3h ago" with `style`
- * narrow). Days up to 25, months up to 10, then years, so it never says "12 months ago".
+ * How long ago `then` was, in the locale's words ("3 hours ago", "last month",
+ * "11 years ago"; "3h ago" with `style`
+ * narrow). Days up to 25, months up to 10, then years, so it never says "12
+ * months ago".
  */
 export function relativeTime(
   then: number,
   now: number,
   locale?: string,
-  { style = "long" }: { style?: Intl.RelativeTimeFormatStyle } = {}
+  { style = "long" }: { style?: Intl.RelativeTimeFormatStyle } = {},
 ): string {
   const key = `${locale}|${style}`;
   let format = relativeFormats.get(key);
-  if (!format) relativeFormats.set(key, (format = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style })));
-  // A visitor's clock behind the server's would put `then` ahead of `now` ("in 8 seconds").
+  if (!format)
+    relativeFormats.set(
+      key,
+      (format = new Intl.RelativeTimeFormat(locale, {
+        numeric: "auto",
+        style,
+      })),
+    );
+  // A visitor's clock behind the server's would put `then` ahead of `now` ("in
+  // 8 seconds").
   const seconds = Math.round(Math.min(0, then - now) / 1000);
   const magnitude = Math.abs(seconds);
   const days = seconds / 86_400;
 
   if (magnitude < 60) return format.format(seconds, "second");
-  if (magnitude < 3600) return format.format(Math.round(seconds / 60), "minute");
-  if (magnitude < 86_400) return format.format(Math.round(seconds / 3600), "hour");
+  if (magnitude < 3600)
+    return format.format(Math.round(seconds / 60), "minute");
+  if (magnitude < 86_400)
+    return format.format(Math.round(seconds / 3600), "hour");
   if (magnitude < 26 * 86_400) return format.format(Math.round(days), "day");
-  if (magnitude < 320 * 86_400) return format.format(Math.round(days / 30.4375), "month");
+  if (magnitude < 320 * 86_400)
+    return format.format(Math.round(days / 30.4375), "month");
   return format.format(Math.round(days / 365.25), "year");
 }
 
@@ -76,10 +91,18 @@ if (import.meta.vitest) {
   suite("relativeTime", () => {
     it("should round to the largest unit, up to years", () => {
       const now = Date.UTC(2026, 9, 24);
-      expect(relativeTime(now - 3 * 3_600_000, now, "en-US")).toBe("3 hours ago");
-      expect(relativeTime(now - 25 * 86_400_000, now, "en-US")).toBe("25 days ago");
-      expect(relativeTime(now - 364 * 86_400_000, now, "en-US")).toBe("last year");
-      expect(relativeTime(Date.UTC(2015, 10, 6), now, "en-US")).toBe("11 years ago");
+      expect(relativeTime(now - 3 * 3_600_000, now, "en-US")).toBe(
+        "3 hours ago",
+      );
+      expect(relativeTime(now - 25 * 86_400_000, now, "en-US")).toBe(
+        "25 days ago",
+      );
+      expect(relativeTime(now - 364 * 86_400_000, now, "en-US")).toBe(
+        "last year",
+      );
+      expect(relativeTime(Date.UTC(2015, 10, 6), now, "en-US")).toBe(
+        "11 years ago",
+      );
     });
   });
 }

@@ -13,7 +13,8 @@ import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 
-export const glossaryKey = (label: string) => label.slice(label.lastIndexOf(".") + 1);
+export const glossaryKey = (label: string) =>
+  label.slice(label.lastIndexOf(".") + 1);
 
 export function useStatName(): (label: string) => string | undefined {
   const { t, i18n } = useTranslation();
@@ -24,7 +25,15 @@ export function useStatName(): (label: string) => string | undefined {
   };
 }
 
-export function StatNumber({ value, trim = false, linked = false }: { value: number; trim?: boolean; linked?: boolean }) {
+export function StatNumber({
+  value,
+  trim = false,
+  linked = false,
+}: {
+  value: number;
+  trim?: boolean;
+  linked?: boolean;
+}) {
   const n = useNumberFormat(trim);
   const exact = useExactNumber();
   const Short = linked ? Spoken : Hint;
@@ -47,7 +56,8 @@ export function Hidden() {
 }
 
 // Even widths keep centered Minecraft 24 text off half pixels, which blur.
-export const SNAP_LARGE = "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-start";
+export const SNAP_LARGE =
+  "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-start";
 
 // Each word gets its own even box, so a wrapped title stays on whole pixels.
 function SnappedLabel({ label }: { label: string }) {
@@ -79,12 +89,35 @@ export function StatCell({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col items-center justify-end gap-1 text-center", color, className)} style={style}>
-      <dt className={cn("line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word", large && "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5")}>
-        {large && typeof label === "string" ? <SnappedLabel label={label} /> : label}
+    <div
+      className={cn(
+        "flex min-w-0 flex-col items-center justify-end gap-1 text-center",
+        color,
+        className,
+      )}
+      style={style}
+    >
+      <dt
+        className={cn(
+          "line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word",
+          large &&
+            "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5",
+        )}
+      >
+        {large && typeof label === "string" ? (
+          <SnappedLabel label={label} />
+        ) : (
+          label
+        )}
       </dt>
-      {/* A `<dl>` holds only terms and details, so the control goes in the `<dd>`. */}
-      <dd className={cn("max-w-full text-mc-2", large && cn("lg:text-mc-3", SNAP_LARGE))}>
+      {/* A `<dl>` holds only terms and details, so the control goes in the
+          `<dd>`. */}
+      <dd
+        className={cn(
+          "max-w-full text-mc-2",
+          large && cn("lg:text-mc-3", SNAP_LARGE),
+        )}
+      >
         {value}
         {info}
       </dd>
@@ -107,7 +140,8 @@ export function InlineStat({
   large?: boolean;
   className?: string;
 }) {
-  // The row is an even box (`SNAP_LARGE`), and its label and value whole pixels, so the value starts on one too.
+  // The row is an even box (`SNAP_LARGE`), and its label and value whole
+  // pixels, so the value starts on one too.
   const snap = large && "lg:w-[calc-size(fit-content,round(up,size,1px))]";
 
   return (
@@ -144,14 +178,23 @@ export function LeaderboardLink({
   // Over the whole cell the link covers, not just its text.
   const { props, tooltip } = useHint(
     [full, exact].filter(Boolean).join(": ") || undefined,
-    (link) => link.closest(".relative") ?? link
+    (link) => link.closest(".relative") ?? link,
   );
 
   return (
     <>
-      <Link to="/{-$locale}/leaderboards/$field" params={{ field }} search={{ around: username }} className={STAT_LINK} {...props}>
+      <Link
+        to="/{-$locale}/leaderboards/$field"
+        params={{ field }}
+        search={{ around: username }}
+        className={STAT_LINK}
+        {...props}
+      >
         {children}
-        <span className="sr-only"> {t("game.leaderboard", { stat: full ?? stat })}</span>
+        <span className="sr-only">
+          {" "}
+          {t("game.leaderboard", { stat: full ?? stat })}
+        </span>
       </Link>
       {tooltip}
     </>
