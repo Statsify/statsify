@@ -50,9 +50,18 @@ import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
   validateSearch: gameSearch,
-  loaderDeps: ({ search }) => ({ mode: search.mode, submode: search.submode, period: search.period }),
-  loader: async ({ params, deps, context: { player: identity, queryClient } }) => {
-    // Another casing of the game lands on its key, as the layout lands the name on the current one.
+  loaderDeps: ({ search }) => ({
+    mode: search.mode,
+    submode: search.submode,
+    period: search.period,
+  }),
+  loader: async ({
+    params,
+    deps,
+    context: { player: identity, queryClient },
+  }) => {
+    // Another casing of the game lands on its key, as the layout lands the name
+    // on the current one.
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
@@ -121,8 +130,10 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       throw notFound();
     }
 
-    // The first mode, submode and period live at the URL without them. A period the mode doesn't have (Monthly, kept
-    // from another mode) and a key in another case (`?mode=SOLO`) land on the page's own.
+    // The first mode, submode and period live at the URL without them. A period
+    // the mode doesn't have (Monthly, kept
+    // from another mode) and a key in another case (`?mode=SOLO`) land on the
+    // page's own.
     const { mode, submode, period } = pageSearch(page);
 
     if (

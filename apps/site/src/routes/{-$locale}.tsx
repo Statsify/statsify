@@ -29,7 +29,11 @@ import { canonicalLink, oembedLink, socialMeta } from "~/lib/social-meta";
 import { startClientSentry } from "~/lib/sentry";
 
 // A game page's search is also its loader's deps: its mode, submode and period.
-const GAME_ROUTES = new Set(["/{-$locale}/player/$name/$game", "/{-$locale}/player/$name/session/$game", "/{-$locale}/compare/$a/$b/$game"]);
+const GAME_ROUTES = new Set([
+  "/{-$locale}/player/$name/$game",
+  "/{-$locale}/player/$name/session/$game",
+  "/{-$locale}/compare/$a/$b/$game",
+]);
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: async ({ params, location }): Promise<{ locale: Locale }> => {
@@ -81,8 +85,13 @@ export const Route = createFileRoute("/{-$locale}")({
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
     // Only game routes put their search parameters in the canonical URL.
-    const deps: Record<string, string | undefined> = leaf && GAME_ROUTES.has(leaf.routeId) ? leaf.loaderDeps : {};
-    const query = new URLSearchParams(Object.entries(deps).filter((entry): entry is [string, string] => entry[1] !== undefined));
+    const deps: Record<string, string | undefined> =
+      leaf && GAME_ROUTES.has(leaf.routeId) ? leaf.loaderDeps : {};
+    const query = new URLSearchParams(
+      Object.entries(deps).filter(
+        (entry): entry is [string, string] => entry[1] !== undefined,
+      ),
+    );
     const canonical = query.size > 0 ? `${path}?${query}` : path;
     // A leaderboard that loaded adds its own canonical link, with the page it
     // shows.

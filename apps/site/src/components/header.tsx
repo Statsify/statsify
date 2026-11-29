@@ -37,7 +37,8 @@ const LINKS = [
 const NAV_LINK = "relative flex min-h-11 items-center text-mc-1.5 max-[22.5rem]:text-mc-1 opacity-80 transition-opacity hover:opacity-100 hover:underline after:absolute after:inset-y-0 after:left-1/2 after:w-full after:min-w-11 after:-translate-x-1/2";
 
 // Pages with their own search hide the header search.
-const OWN_SEARCH = /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
+const OWN_SEARCH =
+  /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
 
 function pathWithoutLocale(pathname: string) {
   const [, first = "", ...rest] = pathname.split("/");

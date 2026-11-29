@@ -118,9 +118,13 @@ export interface PageEntry {
   unread?: string[];
 }
 
-/** The modes a game page offers, with any submodes; the first of each is its default. */
+/**
+ * The modes a game page offers, with any submodes; the first of each is its
+ * default.
+ */
 export function pageModes(layout: PageEntry, session = false): ModeSpec[] {
-  const modes: ModeSpec[] = layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
+  const modes: ModeSpec[] =
+    layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
   return session ? modes.filter((spec) => spec.session !== false) : modes;
 }
 
@@ -203,7 +207,13 @@ export function pageName(layout: PageEntry): string {
   return gameName(layout.game.id);
 }
 
-function pageFrame(player: Player, entry: PageEntry, mode: string, submode: string | undefined, session: boolean) {
+function pageFrame(
+  player: Player,
+  entry: PageEntry,
+  mode: string,
+  submode: string | undefined,
+  session: boolean,
+) {
   const { game } = entry;
   const modes = pageModes(entry, session);
   const modeSpec = modes.find(({ key }) => key === mode);
@@ -246,7 +256,13 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
   };
 }
 
-function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, updatedAt: number, session: boolean) {
+function pagePeriod(
+  entry: PageEntry,
+  mode: string,
+  period: string | undefined,
+  updatedAt: number,
+  session: boolean,
+) {
   const periods = entry.periods?.(mode) ?? [];
   const shown = periods.length > 0 ? (period ?? periods[0]) : undefined;
   if (shown !== undefined && !periods.includes(shown))
@@ -255,8 +271,10 @@ function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, 
     shown === undefined ? undefined : entry.periodStart?.(shown, updatedAt);
 
   return {
-    ...(!session && shown !== undefined && { periods: [...periods], period: shown }),
-    ...(!session && start !== undefined && { window: { start, end: updatedAt } }),
+    ...(!session &&
+      shown !== undefined && { periods: [...periods], period: shown }),
+    ...(!session &&
+      start !== undefined && { window: { start, end: updatedAt } }),
   };
 }
 
@@ -266,7 +284,7 @@ export function buildStatsPage(
   mode: string,
   submode?: string,
   period?: string,
-  { session = false }: { session?: boolean } = {}
+  { session = false }: { session?: boolean } = {},
 ): Omit<GameStatsPage, "games"> {
   const { game, unread = [] } = entry;
   const read = Object.entries(player.stats[game.key]).filter(
@@ -275,7 +293,11 @@ export function buildStatsPage(
   // The schema's classes have no index signature, but their values are JSON.
   const stats = Object.fromEntries(read) as GameStats;
   const frame = pageFrame(player, entry, mode, submode, session);
-  return { ...frame, ...pagePeriod(entry, mode, period, frame.updatedAt, session), stats };
+  return {
+    ...frame,
+    ...pagePeriod(entry, mode, period, frame.updatedAt, session),
+    stats,
+  };
 }
 
 export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
