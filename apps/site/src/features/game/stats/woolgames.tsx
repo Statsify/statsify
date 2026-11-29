@@ -15,6 +15,7 @@ import {
   StatTable,
   SubTables,
   partsFor,
+  usePage,
 } from "./parts";
 import type {
   ApiModeFromGameModes,
@@ -30,35 +31,37 @@ type WoolWarsSubmode = ApiSubModeForMode<WoolGamesModes, "woolwars">;
 
 const { Stat, Selection } = partsFor<WoolGames>();
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
+  const submode = usePage().submode as WoolWarsSubmode;
+
   return (
     <Sidebar>
       <Stat path="coins" label="stats.wool" color="§6" />
       <Stat path="layers" color="§a" of={100} />
       <Stat path="playtime" color="§d" format={formatTime} />
       <Stat path="wins" label="stats.overallWins" color="§a" />
+      {mode === "woolwars" && (
+        <>
+          <Stat path={`woolwars.${submode}.woolPlaced`} color="§e" />
+          <Stat path={`woolwars.${submode}.blocksBroken`} color="§c" />
+          <Stat path={`woolwars.${submode}.powerups`} color="§b" />
+        </>
+      )}
     </Sidebar>
   );
 }
 
-function Gameplay({ submode }: { submode: WoolWarsSubmode }) {
-  return (
+function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
+  const gameplay = submode === "overall" && (
     <StatTable title="game.sections.gameplay">
       <StatRow>
-        <Stat path={`woolwars.${submode}.woolPlaced`} color="§e" />
-        <Stat path={`woolwars.${submode}.blocksBroken`} color="§c" />
-        <Stat path={`woolwars.${submode}.powerups`} color="§b" />
-        {submode === "overall" && (
-          <Stat path="woolwars.overall.gamesPlayed" color="§e" />
-        )}
+        <Stat path="woolwars.overall.gamesPlayed" color="§e" />
       </StatRow>
     </StatTable>
   );
-}
 
-function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
   return (
-    <MainTable aside={<Gameplay submode={submode} />}>
+    <MainTable aside={gameplay}>
       {submode === "overall" && (
         <StatRow>
           <Stat path="woolwars.overall.wins" color="§a" />
