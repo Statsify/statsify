@@ -343,19 +343,17 @@ async function drawGlint(icon: Canvas) {
   ctx.globalCompositeOperation = "lighter";
 
   for (const angle of GLINT_ANGLES) {
-    // The pattern's transform is the inverse of the pixel-to-texel matrix.
-    const a11 = (glint.width * Math.cos(angle)) / (8 * width);
-    const a12 = (-glint.width * Math.sin(angle)) / (8 * height);
-    const a21 = (glint.height * Math.sin(angle)) / (8 * width);
-    const a22 = (glint.height * Math.cos(angle)) / (8 * height);
-    const determinant = a11 * a22 - a12 * a21;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const tileWidth = 8 * width;
+    const tileHeight = 8 * height;
 
     const pattern = ctx.createPattern(glint, "repeat")!;
     pattern.setTransform(
-      a22 / determinant,
-      -a21 / determinant,
-      -a12 / determinant,
-      a11 / determinant,
+      (tileWidth * cos) / glint.width,
+      (-tileHeight * sin) / glint.width,
+      (tileWidth * sin) / glint.height,
+      (tileHeight * cos) / glint.height,
       0,
       0,
     );
