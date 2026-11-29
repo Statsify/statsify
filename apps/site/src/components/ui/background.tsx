@@ -11,7 +11,17 @@ import { useState } from "react";
 
 // These are blurred already, so nothing needs a backdrop filter over them.
 // Their 2.4 px blur at 480 px matches an 8 px blur on a 900 px tall screen.
-const BACKGROUNDS = ["general", "guilds", "bingo", "bedwars", "skywars", "duels", "arcade", "uhc", "woolgames"] as const;
+const BACKGROUNDS = [
+  "general",
+  "guilds",
+  "bingo",
+  "bedwars",
+  "skywars",
+  "duels",
+  "arcade",
+  "uhc",
+  "woolgames",
+] as const;
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
@@ -22,7 +32,8 @@ export const backgroundFor = (name: string): BackgroundName =>
 
 const IMAGE = "absolute inset-0 size-full object-cover object-top";
 
-const getBackgroundSrc =(background: BackgroundName) => `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) =>
+  `/backgrounds/${background}.webp`;
 
 export function preloadBackground(background: BackgroundName) {
   // The server's HTML already asks for the image early.
@@ -54,7 +65,13 @@ export function Background({
     setShown({ background, old: shown.background });
 
   return (
-    <div className={cn(viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full", "pointer-events-none -z-50", className)}>
+    <div
+      className={cn(
+        viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full",
+        "pointer-events-none -z-50",
+        className,
+      )}
+    >
       <img
         src={getBackgroundSrc(background)}
         alt=""

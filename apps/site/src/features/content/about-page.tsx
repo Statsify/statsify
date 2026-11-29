@@ -62,7 +62,8 @@ export function AboutPage() {
         <dl className="flex flex-col gap-3">
           {contacts.map(([label, where]) => (
             <div key={label} className="mc-crisp">
-              <dt className="inline">{label}:</dt> <dd className="inline">{where}</dd>
+              <dt className="inline">{label}:</dt>{" "}
+              <dd className="inline">{where}</dd>
             </div>
           ))}
         </dl>

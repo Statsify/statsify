@@ -6,7 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
+import {
+  AUTO_UPDATE_AGE_MS,
+  type AutoUpdate,
+} from "@statsify/contract/refresh";
 import { ClockScript, TIME_SLOT } from "~/lib/clock";
 import { FLAT_BUTTON } from "~/components/ui/button";
 import { Hint, useHint } from "~/components/ui/hint";
@@ -132,19 +135,31 @@ interface RefreshOptions {
 type Refresh = ReturnType<typeof useRefresh>;
 
 // A refresh spends the shared Hypixel budget, so a click asks Turnstile first.
-export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: RefreshOptions) {
+export function useRefresh({
+  updatedAt,
+  expiresAt,
+  refresh,
+  auto = false,
+}: RefreshOptions) {
   const { turnstileSiteKey } = localeRoute.useLoaderData();
   const [state, setState] = useState<RefreshState>({ status: "idle" });
   const [verifying, setVerifying] = useState(false);
   const [autoVerifying, setAutoVerifying] = useState<AutoUpdate>();
   const [widgetFailed, setWidgetFailed] = useState(false);
-  // The location once its page has rendered: during a navigation `location` is already the next page's.
-  // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
-  const view = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key });
-  const searchedAt = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.searchedAt });
+  // The location once its page has rendered: during a navigation `location` is
+  // already the next page's.
+  const view = useRouterState({
+    /* eslint-disable-next-line no-underscore-dangle --
+     * the history entry's key, under TanStack's name */
+    select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key,
+  });
+  const searchedAt = useRouterState({
+    select: ({ resolvedLocation }) => resolvedLocation?.state.searchedAt,
+  });
 
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
-  // A widget whose script didn't load stays broken until the page reloads, so the button does too.
+  // A widget whose script didn't load stays broken until the page reloads, so
+  // the button does too.
   const busy = verifying || widgetFailed || state.status === "pending";
 
   async function run(update: AutoUpdate | undefined, token?: string) {
@@ -214,7 +229,8 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
   useEffect(() => {
     if (!auto || !view || autoViews.has(view)) return;
     autoViews.add(view);
-    // eslint-disable-next-line react/set-state-in-effect -- starting the update is the effect's outside work
+    /* eslint-disable-next-line react/set-state-in-effect --
+     * starting the update is the effect's outside work */
     autoUpdate();
   }, [auto, view]);
 
@@ -224,28 +240,29 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     state,
     busy,
     widgetFailed,
-    verification: verifying ?
-      {
-        siteKey: turnstileSiteKey,
-        onToken: (token: string | undefined) => {
-          if (token) return void run(undefined, token);
-          // The widget failed or its token expired: the button comes back for another try.
-          setVerifying(false);
-          setState({ status: "error" });
-        },
-        onLoadError: () => setWidgetFailed(true),
-      } :
-      undefined,
-    autoVerification: autoVerifying ?
-      {
-        siteKey: turnstileSiteKey,
-        onToken: (token: string | undefined) => {
-          setAutoVerifying(undefined);
-          if (token) void run(autoVerifying, token);
-          else setState({ status: "idle" });
-        },
-      } :
-      undefined,
+    verification: verifying
+      ? {
+          siteKey: turnstileSiteKey,
+          onToken: (token: string | undefined) => {
+            if (token) return void run(undefined, token);
+            // The widget failed or its token expired: the button comes back for
+            // another try.
+            setVerifying(false);
+            setState({ status: "error" });
+          },
+          onLoadError: () => setWidgetFailed(true),
+        }
+      : undefined,
+    autoVerification: autoVerifying
+      ? {
+          siteKey: turnstileSiteKey,
+          onToken: (token: string | undefined) => {
+            setAutoVerifying(undefined);
+            if (token) void run(autoVerifying, token);
+            else setState({ status: "idle" });
+          },
+        }
+      : undefined,
     start() {
       if (busy || Date.now() < lockedUntil) return;
       if (turnstileSiteKey) setVerifying(true);
@@ -257,19 +274,38 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
 // Each component reads the clock, so its tick doesn't re-render the page.
 function useCountdown(lockedUntil: number) {
   const now = useNow(lockedUntil);
-  const remaining = now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+  const remaining =
+    now === undefined
+      ? undefined
+      : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   return { now, remaining };
 }
 
 // Its parent must wrap, as a failure and the widget each take a line.
-export function RefreshBar({ className, ...options }: RefreshOptions & { className?: string }) {
+export function RefreshBar({
+  className,
+  ...options
+}: RefreshOptions & { className?: string }) {
   const refresh = useRefresh(options);
   return <SharedRefreshBar refresh={refresh} className={className} />;
 }
 
-export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; className?: string }) {
+export function SharedRefreshBar({
+  refresh,
+  className,
+}: {
+  refresh: Refresh;
+  className?: string;
+}) {
   const { t, i18n } = useTranslation();
-  const { updatedAt, lockedUntil, state, widgetFailed, verification, autoVerification } = refresh;
+  const {
+    updatedAt,
+    lockedUntil,
+    state,
+    widgetFailed,
+    verification,
+    autoVerification,
+  } = refresh;
   const { now, remaining } = useCountdown(lockedUntil);
   const button = useRef<HTMLButtonElement>(null);
   const clockId = useId();
@@ -284,14 +320,26 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
 
   return (
     <>
-      <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-3", className)}>
-        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
-          {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
+      <div
+        className={cn("flex flex-wrap items-center gap-x-2 gap-y-3", className)}
+      >
+        <p
+          id={`${clockId}-updated`}
+          className={cn(META, "min-w-0")}
+          suppressHydrationWarning
+        >
+          {now === undefined ? (
+            " "
+          ) : (
+            <UpdatedAt updatedAt={updatedAt} now={now} />
+          )}
         </p>
         <RefreshButton ref={button} refresh={refresh} />
       </div>
       {verification && <Verification {...verification} button={button} />}
-      {autoVerification && <Turnstile {...autoVerification} invisible className="absolute" />}
+      {autoVerification && (
+        <Turnstile {...autoVerification} invisible className="absolute" />
+      )}
       <ClockScript
         run="updated"
         args={{
@@ -301,7 +349,9 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
           updated: t("player.updated", { time: TIME_SLOT }),
         }}
       />
-      <output className="block basis-full text-mc-1 text-mc-red empty:hidden">{message}</output>
+      <output className="block basis-full text-mc-1 text-mc-red empty:hidden">
+        {message}
+      </output>
       <output className="sr-only">
         {state.status === "pending" && !state.auto && t("player.refreshing")}
         {state.status === "done" &&
@@ -314,7 +364,15 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
 }
 
 // `aria-disabled`, not `disabled`, keeps its focus while it counts down.
-export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; className?: string; ref?: Ref<HTMLButtonElement> }) {
+export function RefreshButton({
+  refresh,
+  className,
+  ref,
+}: {
+  refresh: Refresh;
+  className?: string;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   const { t } = useTranslation();
   const clockId = useId();
   const { remaining } = useCountdown(refresh.lockedUntil);
@@ -328,7 +386,9 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
     label = t("player.refreshIn", { time: countdown });
   }
 
-  const { props: hint, tooltip } = useHint(countdown === undefined ? undefined : label);
+  const { props: hint, tooltip } = useHint(
+    countdown === undefined ? undefined : label,
+  );
 
   return (
     <>
@@ -344,11 +404,13 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
         className={cn(
           FLAT_BUTTON,
           "gap-2 px-2 text-mc-green aria-disabled:text-mc-gray aria-disabled:hover:bg-blackify-800",
-          className
+          className,
         )}
       >
         <RefreshIcon className="size-4 shrink-0" />
-        <span data-clock="countdown" suppressHydrationWarning>{countdown ?? label}</span>
+        <span data-clock="countdown" suppressHydrationWarning>
+          {countdown ?? label}
+        </span>
       </button>
       <ClockScript
         run="refresh"
@@ -365,7 +427,12 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
 }
 
 // The mini header hides as the nametag shows, so focus moves to the bar.
-function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & { button: RefObject<HTMLButtonElement | null> }) {
+function Verification({
+  button,
+  ...props
+}: ComponentProps<typeof Turnstile> & {
+  button: RefObject<HTMLButtonElement | null>;
+}) {
   const id = useId();
   useEffect(() => {
     button.current?.focus({ preventScroll: true });
