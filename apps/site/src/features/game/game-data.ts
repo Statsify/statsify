@@ -37,6 +37,7 @@ export const gameContentQuery = (game: string) => orpc.content.game.queryOptions
 export const STATS_GAMES = [
   "bedwars",
   "duels",
+  "megawalls",
   "paintball",
   "parkour",
   "pit",
