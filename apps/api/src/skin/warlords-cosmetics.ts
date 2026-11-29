@@ -103,7 +103,7 @@ export interface WarlordsMount extends Pick<SceneMount, "entity"> {
 }
 
 // Unconfirmed: each mount's look is guessed from its menu icon, name and lore
-export const WARLORDS_MOUNTS = {
+const WARLORDS_MOUNTS = {
   noble_steed: { entity: "horse", textures: ["horse_brown"] },
   undying_mare: { entity: "horse", textures: ["horse_skeleton"] },
   corpse_mare: { entity: "horse", textures: ["horse_zombie"] },

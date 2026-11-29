@@ -381,7 +381,7 @@ export const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
 export const WARLORDS_PACK = resourcePack("Warlords", "warlords");
 export const SMASH_PACK = resourcePack("Smash Heroes", "smash");
 // The 1.8.9 client's own textures for what no game pack draws, such as mounts
-export const VANILLA_PACK = resourcePack("Minecraft 1.8.9", "vanilla-1.8.9");
+const VANILLA_PACK = resourcePack("Minecraft 1.8.9", "vanilla-1.8.9");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
 // (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
