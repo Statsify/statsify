@@ -6,18 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { GameCode } from "@statsify/schemas";
-
-type IconName = GameCode | "CHALLENGES" | "QUESTS";
-
-/** The icons of the pages that aren't one game's, by page key. */
-const PAGE_ICONS = new Map<string, IconName>([
-  ["challenges", "CHALLENGES"],
-  ["quests", "QUESTS"],
-]);
-
 // One PNG per name in `public/games/`.
-export const GAME_ICONS = new Set<string>([
+export const GAME_ICONS = [
   "ARCADE",
   "ARENA_BRAWL",
   "BEDWARS",
@@ -54,20 +44,28 @@ export const GAME_ICONS = new Set<string>([
   "WALLS",
   "WARLORDS",
   "WOOLGAMES",
-]);
+] as const;
+
+type GameIconCode = (typeof GAME_ICONS)[number];
+
+const GAME_ICON_SET = new Set<string>(GAME_ICONS);
 
 /** Whether `public/games/` has an icon for the code. */
-export const hasGameIcon = (game: string): game is IconName => GAME_ICONS.has(game);
+export const hasGameIcon = (game: string): game is GameIconCode => GAME_ICON_SET.has(game);
+
+/** The icons of the pages that aren't one game's, by page key. */
+const PAGE_ICONS = new Map<string, GameIconCode>([
+  ["challenges", "CHALLENGES"],
+  ["quests", "QUESTS"],
+]);
 
 /** A game page's or leaderboard group's icon: its game's, or the page's own where it has no game (Quests). */
-export function pageIcon(game: string | null, key: string): IconName | undefined {
+export function pageIcon(game: string | null, key: string): GameIconCode | undefined {
   const icon = game ?? PAGE_ICONS.get(key);
   return icon && hasGameIcon(icon) ? icon : undefined;
 }
 
 /** `alt` names the game where the icon stands alone; beside the game's printed name it stays empty. */
-export function GameIcon({ game, alt = "" }: { game: IconName; alt?: string }) {
-  if (!GAME_ICONS.has(game)) throw new Error(`Unsupported GameIcon ${game}`);
-
+export function GameIcon({ game, alt = "" }: { game: GameIconCode; alt?: string }) {
   return <img src={`/games/${game}.png`} width={32} height={32} alt={alt} loading="lazy" decoding="async" />;
 }

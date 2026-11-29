@@ -10,7 +10,7 @@ import { type AnyRoute, createRoute } from "@tanstack/react-router";
 import { Gallery } from "./gallery";
 import { Route as LocaleRoute } from "~/routes/{-$locale}";
 
-/** Also the string `scripts/check-public-output.ts` looks for: it must never appear in a production build. */
+// `scripts/check-public-output.ts` fails a build that contains this path.
 export const GALLERY_PATH = "dev/gallery";
 
 const galleryRoute = createRoute({

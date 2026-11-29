@@ -38,23 +38,16 @@ export function PlayerLink({ page, name, className, children }: { page: Leaderbo
   );
 }
 
-/**
- * A column's label: the catalog's word for the stat, or the leaderboard's own name for the column where the catalog has
- * none or its word needs a value (The Pit's "Tier {{tier}}").
- */
 export function useColumnLabel(): (column: LeaderboardColumn) => string {
   const { t } = useTranslation();
 
   return (column) => {
     const label = column.label ? t(column.label, { ns: LABEL_NAMESPACES, defaultValue: column.name }) : column.name;
+    // A word that needs a value, like The Pit's "Tier {{tier}}", gives way to the column's name.
     return label.includes("{{") ? column.name : label;
   };
 }
 
-/**
- * A column's label in the color the bot's cards give its stat, where that doesn't depend on the value, with the full
- * name where the label shortens one (FKDR).
- */
 export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   const text = useColumnLabel()(column);
   const statName = useStatName();
@@ -65,19 +58,17 @@ export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   );
 }
 
-/** A value as the bot prints it: a number in its format (`StatNumber`), or the API's text (a time). */
 export function Value({ value }: { value: string | number }) {
   return typeof value === "number" ? <StatNumber value={value} /> : value;
 }
 
-/** A row's position as the bot prints it, with the exact one where the number format shortens it (#1.00M). */
 export function Position({ position, className }: { position: number; className: string }) {
   const n = useNumberFormat();
   const exact = useExactNumber()(position);
 
   return (
     <Hint full={exact && `#${exact}`}>
-      <MinecraftText className={className}>{formatPosition(position, n)}</MinecraftText>
+      <MinecraftText className={className}>{formatPosition(n, position)}</MinecraftText>
     </Hint>
   );
 }
@@ -90,13 +81,28 @@ export function PageNav({ field, page, last = page, pages }: { field: string; pa
   const { t } = useTranslation();
   const n = useNumberFormat();
 
-  const pageLink = (target: number, label: string, disabled: boolean) => (
+  return (
+    // Phones put the page count above the two buttons, so nothing wraps or overflows.
+    <nav className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" aria-label={t("leaderboards.pages")}>
+      <PageLink field={field} page={page - 1} label={t("leaderboards.previous")} disabled={page <= 0} />
+      <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">
+        {last > page
+          ? t("leaderboards.pageRange", { first: n(page + 1), last: n(last + 1), pages: n(pages) })
+          : t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}
+      </p>
+      <PageLink field={field} page={last + 1} label={t("leaderboards.next")} disabled={last + 1 >= pages} />
+    </nav>
+  );
+}
+
+function PageLink({ field, page, label, disabled }: { field: string; page: number; label: string; disabled: boolean }) {
+  return (
     <Button asChild size="small" className="min-w-32 sm:min-w-40">
       <Link
         to="/{-$locale}/leaderboards/$field"
         params={{ field }}
-        // URLs count pages from 1, as the page count does; the first page has no `?page=`.
-        search={{ page: target > 0 ? target + 1 : undefined }}
+        // URLs count pages from 1, and the first page has no `?page=`.
+        search={{ page: page > 0 ? page + 1 : undefined }}
         preload={false}
         disabled={disabled}
         aria-disabled={disabled}
@@ -104,19 +110,6 @@ export function PageNav({ field, page, last = page, pages }: { field: string; pa
         {label}
       </Link>
     </Button>
-  );
-
-  return (
-    // Phones put the page count above the two buttons, so nothing wraps or overflows.
-    <nav className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" aria-label={t("leaderboards.pages")}>
-      {pageLink(page - 1, t("leaderboards.previous"), page <= 0)}
-      <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">
-        {last > page
-          ? t("leaderboards.pageRange", { first: n(page + 1), last: n(last + 1), pages: n(pages) })
-          : t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}
-      </p>
-      {pageLink(last + 1, t("leaderboards.next"), last + 1 >= pages)}
-    </nav>
   );
 }
 
@@ -133,7 +126,7 @@ export function FindPlayer({ field, pages, miss }: { field: string; pages: numbe
           recent
           className="w-full"
           placeholder={t("leaderboards.find")}
-          onSelect={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
+          onSearch={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
         />
         <JumpTo field={field} pages={pages} />
       </div>

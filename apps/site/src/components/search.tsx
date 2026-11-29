@@ -9,7 +9,7 @@
 /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role -- the APG combobox: the input needs
    role="combobox", and the suggestions are a styled listbox of links, which <datalist> can't be. */
 
-import { Link, useHydrated, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, linkOptions, useHydrated, useNavigate, useRouterState } from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
@@ -65,8 +65,7 @@ interface GameTarget {
   search: { mode?: string; submode?: string; period?: string };
 }
 
-// Rows are at least 44 px tall, an easy tap target; `item` must match `itemHeight` for the keyboard scrolling. The
-// sheet is 300 px tall from `sm`, and a row shorter on phones, so the on-screen keyboard doesn't cover its last name.
+// The keyboard scrolling reads `itemHeight`, so it must match `item`.
 // `rows` must match how many rows the sheet can show at once, counting one cut off at each edge.
 const SIZES = {
   regular: {
@@ -143,34 +142,47 @@ function useGuildSuggestions(input: string, focused: boolean) {
  */
 export const searchState = () => ({ searchedAt: Date.now() });
 
-function useSearchNavigation(target: SearchTarget) {
-  const navigate = useNavigate();
+function getSearchLink(name: string, target: SearchTarget) {
+  if (typeof target === "object") {
+    return linkOptions({
+      to: "/{-$locale}/player/$name/$game",
+      params: { name, game: target.game },
+      search: target.search,
+      state: searchState,
+    });
+  }
 
-  return (name: string) => {
-    if (typeof target === "object") {
-      return navigate({ to: "/{-$locale}/player/$name/$game", params: { name, game: target.game }, search: target.search, state: searchState });
-    }
-
-    switch (target) {
-      case "bingo":
-        return navigate({ to: "/{-$locale}/player/$name/bingo", params: { name }, state: searchState });
-      case "results":
-        return navigate({ to: "/{-$locale}/player", search: { q: name }, state: searchState });
-      case "player":
-        return navigate({ to: "/{-$locale}/player/$name", params: { name }, state: searchState });
-      case "guild":
-        return navigate({ to: "/{-$locale}/guild/$name", params: { name } });
-    }
-  };
+  switch (target) {
+    case "bingo":
+      return linkOptions({ to: "/{-$locale}/player/$name/bingo", params: { name }, state: searchState });
+    case "results":
+      return linkOptions({ to: "/{-$locale}/player", search: { q: name }, state: searchState });
+    case "player":
+      return linkOptions({ to: "/{-$locale}/player/$name", params: { name }, state: searchState });
+    case "guild":
+      return linkOptions({ to: "/{-$locale}/guild/$name", params: { name } });
+  }
 }
 
-/** A key pressed into a field or an editable element, or with a modifier held, is someone typing, not a shortcut. */
-const typing = (event: KeyboardEvent) =>
+const isTyping = (event: KeyboardEvent) =>
   event.isComposing ||
   event.ctrlKey ||
   event.metaKey ||
   event.altKey ||
   (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches("input, textarea, select")));
+
+type SearchProps = {
+  className?: string;
+  /** The page's own text for the box (`?q=`, a board's player), which it shows again on another page without a draft. */
+  defaultValue?: string;
+  disabled?: boolean;
+  compact?: boolean;
+  /** "/" focuses this box: the page's one search (the header's, or the page's own where the header has none). */
+  shortcut?: boolean;
+  /** Until something is typed, the sheet lists the players this device viewed last (`/player` shows them as cards). */
+  recent?: boolean;
+  placeholder?: string;
+} & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
 
 export function Search({
   className,
@@ -181,22 +193,8 @@ export function Search({
   shortcut = false,
   recent = false,
   placeholder,
-  onSelect,
-}: {
-  className?: string;
-  /** The page's own text for the box (`?q=`, a board's player), which it shows again on another page without a draft. */
-  defaultValue?: string;
-  disabled?: boolean;
-  target?: SearchTarget;
-  compact?: boolean;
-  /** "/" focuses this box: the page's one search (the header's, or the page's own where the header has none). */
-  shortcut?: boolean;
-  /** Until something is typed, the sheet lists the players this device viewed last (`/player` shows them as cards). */
-  recent?: boolean;
-  placeholder?: string;
-  /** Handles a submitted or picked name instead of navigating to `target`. */
-  onSelect?: (name: string) => unknown;
-}) {
+  onSearch,
+}: SearchProps) {
   const { t } = useTranslation();
   const size = SIZES[compact ? "compact" : "regular"];
   // A box with its own placeholder (a leaderboard's "find a player") is named by it, apart from the site's search.
@@ -205,7 +203,7 @@ export function Search({
   const listId = useId();
   const inputId = `${listId}-input`;
   // The site's player search keeps a draft; a box with its own handler (a leaderboard's) doesn't.
-  const drafts = !onSelect;
+  const drafts = !onSearch;
   const hydrated = useHydrated();
   // While hydrating, the box as it is: text typed before React took over, or a reloaded draft (`SEARCH_SCRIPT`).
   const [initial] = useState(() => {
@@ -237,8 +235,8 @@ export function Search({
       suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name :
       undefined;
   const containerRef = useRef<HTMLDivElement>(null);
-  const navigateTo = useSearchNavigation(target);
-  const go = onSelect ?? navigateTo;
+  const navigate = useNavigate();
+  const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
   const optionId = (index: number) => `${listId}-${index}`;
   const count = rows?.length ?? 0;
   const open = focused && count > 0;
@@ -282,8 +280,7 @@ export function Search({
     clearTimeout(draftTimer.current);
     if (drafts) draftTimer.current = setTimeout(() => saveDraft(value), DRAFT_DEBOUNCE_MS);
   };
-  // A pick or a submitted name is done with the box: the sheet closes, the text clears and the keyboard goes (focus moves
-  // on to the page that opens). The result cards' box keeps a submitted name, since the cards below are for it.
+  // The result cards' box keeps a submitted name, since the cards below are for it.
   const done = (keep = false) => {
     close();
     // Back to this page shows its own text again (the cards' name, a board's player), not what was typed over it.
@@ -302,7 +299,7 @@ export function Search({
     if (!shortcut) return;
 
     const focus = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented || typing(event)) return;
+      if (event.key !== "/" || event.defaultPrevented || isTyping(event)) return;
       event.preventDefault();
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -340,16 +337,14 @@ export function Search({
         // Only spaces is nothing to search for.
         const query = String(formData.get("search") ?? "").trim();
         if (!query) return;
-        done(target === "results" && !onSelect);
+        done(target === "results" && !onSearch);
         void go(query);
       }}
-      // Tabbing out closes the sheet, so it never lies over the element with focus. Focus going nowhere (a click on
-      // the page) is the outside click's to judge.
+      // Focus going nowhere (a click on the page) is the outside click's to judge.
       onBlur={(event) => {
         if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      {/* A square, solid input; the focus ring sits inside its edge. */}
       <div className={cn("flex items-center bg-blackify-800 focus-within:focus-ring-inset", size.bar)}>
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <div className="relative h-full min-w-0 flex-1">
@@ -362,7 +357,6 @@ export function Search({
             suppressHydrationWarning
             aria-keyshortcuts={shortcut ? "/" : undefined}
             placeholder={placeholder ?? t("search.placeholder")}
-            // A placeholder too long for a phone ends in an ellipsis rather than mid-letter.
             className={cn("placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50", size.text)}
             value={input}
             onChange={(event) => {
@@ -450,7 +444,7 @@ export function Search({
             selected={selected === index}
             target={target}
             compact={compact}
-            onSelect={onSelect}
+            onSearch={onSearch}
             onPick={() => done()}
           />
         ))}
@@ -469,7 +463,7 @@ function SearchOption({
   selected = false,
   target,
   compact,
-  onSelect,
+  onSearch,
   onPick,
 }: {
   id: string;
@@ -479,8 +473,7 @@ function SearchOption({
   selected?: boolean;
   target: SearchTarget;
   compact: boolean;
-  onSelect?: (name: string) => unknown;
-  /** Closes the sheet once the row is picked. */
+  onSearch?: (name: string) => unknown;
   onPick: () => void;
 }) {
   const size = SIZES[compact ? "compact" : "regular"];
@@ -497,8 +490,7 @@ function SearchOption({
       <p className={cn("selection:bg-white/50", size.text)}><MinecraftText>{row.formatted}</MinecraftText></p>;
 
   // Rows are reached with the arrow keys (`aria-activedescendant`), so Tab leaves the box rather than walking them.
-  // With a handler the suggestion is handed over like a submitted name (the leaderboard `around` box).
-  if (onSelect) {
+  if (onSearch) {
     return (
       <button
         id={id}
@@ -507,7 +499,7 @@ function SearchOption({
         tabIndex={-1}
         onClick={() => {
           onPick();
-          void onSelect(row.name);
+          void onSearch(row.name);
         }}
         aria-selected={selected}
         className={className}
@@ -517,69 +509,13 @@ function SearchOption({
     );
   }
 
-  // Otherwise suggestions open the page they name; only the submitted text goes to the result cards.
-  if (typeof target === "object") {
-    return (
-      <Link
-        id={id}
-        role="option"
-        tabIndex={-1}
-        to="/{-$locale}/player/$name/$game"
-        params={{ name: row.name, game: target.game }}
-        search={target.search}
-        state={searchState}
-        onClick={onPick}
-        aria-selected={selected}
-        className={className}
-      >
-        {content}
-      </Link>
-    );
-  }
-
-  if (target === "bingo") {
-    return (
-      <Link
-        id={id}
-        role="option"
-        tabIndex={-1}
-        to="/{-$locale}/player/$name/bingo"
-        params={{ name: row.name }}
-        state={searchState}
-        onClick={onPick}
-        aria-selected={selected}
-        className={className}
-      >
-        {content}
-      </Link>
-    );
-  }
-
-  if (target === "guild") {
-    return (
-      <Link
-        id={id}
-        role="option"
-        tabIndex={-1}
-        to="/{-$locale}/guild/$name"
-        params={{ name: row.name }}
-        onClick={onPick}
-        aria-selected={selected}
-        className={className}
-      >
-        {content}
-      </Link>
-    );
-  }
-
+  // A suggestion opens the page it names, never the result cards.
   return (
     <Link
+      {...getSearchLink(row.name, target === "results" ? "player" : target)}
       id={id}
       role="option"
       tabIndex={-1}
-      to="/{-$locale}/player/$name"
-      params={{ name: row.name }}
-      state={searchState}
       onClick={onPick}
       aria-selected={selected}
       className={className}

@@ -35,7 +35,7 @@ const Freshness = {
 export const PlayerIdentitySchema = z.object({
   uuid: z.string(),
   username: z.string(),
-  /** When the API last fetched the player from Hypixel (ms); keys the unfurl image cache. */
+  // When the API last fetched the player from Hypixel, in ms.
   updatedAt: z.number(),
 });
 
@@ -131,7 +131,6 @@ export const PlayerPageSchema = z.object({
 
 /** The stored player document as JSON, for the card renderer. Server-only, never proxied. */
 export type PlayerDocument = Record<string, unknown>;
-/** The player's guild document as JSON (name, tag and the member rows the card shows). */
 export type GuildDocument = Record<string, unknown>;
 
 const isDocument = (value: unknown) => typeof value === "object" && value !== null;
@@ -161,16 +160,12 @@ export const ResultCardSchema = z.object({
 
 const LeaderboardLinkSchema = z.object({ field: z.string(), name: z.string() });
 
-/** A leaderboard in the full list, with what the site's filter matches besides its name. */
 const LeaderboardListEntrySchema = LeaderboardLinkSchema.extend({
-  /** The catalog's `stats.*` locale key for the board's stat, where the catalog has the stat. */
   label: z.string().optional(),
-  /** The schema's aliases for the board, where it has any. */
   aliases: z.array(z.string()).optional(),
 });
 
 export const LeaderboardGroupSchema = z.object({
-  /** The `PlayerStats` key the group's leaderboards are under, which is also its index's `/leaderboards/<key>`. */
   key: z.string(),
   /** The `GameId` for the icon, or `null` for groups without a game (quests, challenges). */
   game: z.string().nullable(),
@@ -179,13 +174,12 @@ export const LeaderboardGroupSchema = z.object({
   leaderboards: z.array(LeaderboardListEntrySchema),
 });
 
-/** One game's leaderboards by mode, for its `/leaderboards/<key>` index. Names are short, without the game and mode. */
+// Names leave out the game and mode a leaderboard is listed under.
 export const LeaderboardGameSchema = LeaderboardGroupSchema.omit({ leaderboards: true }).extend({
+  // The game's own leaderboards are the mode with key "" and a null name.
   modes: z.array(
     z.object({
-      /** The mode's api key, or `""` for the game's own leaderboards. */
       key: z.string(),
-      /** The mode's name, or `null` for the game's own leaderboards. */
       name: z.string().nullable(),
       leaderboards: z.array(LeaderboardLinkSchema),
     })
@@ -203,15 +197,11 @@ export const LeaderboardRowSchema = z.object({
   values: z.array(z.union([z.string(), z.number()])),
 });
 
-/** A leaderboard's value column: its own stat, or one of the extra stats the bot's leaderboard shows beside it. */
 export const LeaderboardColumnSchema = z.object({
-  /** The stat's path in the player document. */
   field: z.string(),
-  /** The leaderboard's own name for the column, shown where `label` is null. */
   name: z.string(),
-  /** The catalog's `stats.*` locale key for the stat (the bot's card's word for it), or null where the catalog has none. */
   label: z.string().nullable(),
-  /** The color the bot's card draws the stat in, or null where it depends on the value. */
+  // A color that depends on the value is null.
   color: z.string().nullable(),
 });
 
@@ -221,22 +211,14 @@ export const LeaderboardPageSchema = z.object({
   formatted: z.string(),
   /** The board's `GameId`, for the icon, or `null` for a board without a game (quests, challenges). */
   game: z.string().nullable(),
-  /** The `glossary.*` locale key that explains the board's stat, or null where the glossary has none. */
   glossary: z.string().nullable(),
-  /** The value columns, matching `rows[].values`. */
+  // The columns match `rows[].values`.
   columns: z.array(LeaderboardColumnSchema),
   page: z.number(),
   pages: z.number(),
   rows: z.array(LeaderboardRowSchema),
-  /**
-   * The player's page the rows open: the board's game, at its mode and submode where the page has them. Absent where
-   * the game has no page, so the rows open the profile.
-   */
+  // Rows open the profile when the game has no page.
   gamePage: z.object({ game: z.string(), mode: z.string().optional(), submode: z.string().optional() }).optional(),
-  /**
-   * The game's index of leaderboards that lists the board (`/leaderboards/<key>`), with the game's name and the mode it's
-   * under there ("" for the game's own). Absent for a board outside a game.
-   */
   index: z.object({ key: z.string(), name: z.string(), mode: z.string() }).optional(),
 });
 
@@ -529,37 +511,28 @@ export const HomePreviewsSchema = z.object({
   leaderboard: LeaderboardPageSchema.nullable(),
 });
 
-/** A game that shows a glossary entry's stat, and how many of its leaderboards rank it. */
 const GlossaryGameSchema = z.object({
-  /** The `PlayerStats` key, e.g. `bedwars`, named in the glossary's `games`. */
   key: z.string(),
   boards: z.number(),
 });
 
-/** One stat explained: what the glossary needs beyond its words, which are in the locale files. */
 const GlossaryEntrySchema = z.object({
-  /** The `glossary.*` locale key of its explanation (and full name, for an abbreviation), e.g. `fkdr`. */
   key: z.string(),
-  /** The `stats.*` (or the site's) label key it's shown under, e.g. `stats.fkdr`. */
   label: z.string(),
-  /** Values for the label's placeholders, e.g. `{ tier: "I–III" }` for "Tier {{tier}}". */
   params: z.record(z.string(), z.string()).optional(),
-  /** Its color on the cards, or null where the color depends on the value. */
+  // A color that depends on the value is null.
   color: z.string().nullable(),
-  /** The games that show it: BedWars, SkyWars and Duels first, then by leaderboards. */
   games: z.array(GlossaryGameSchema),
-  /** Its leaderboard's field when exactly one ranks it. */
+  // Set only when exactly one leaderboard ranks the stat.
   board: z.string().nullable(),
-  /** For a ratio: the label keys it divides, and what the result is multiplied by (100 for a percentage). */
   formula: z.object({ numerator: z.string(), denominator: z.string(), multiplier: z.number() }).nullable(),
 });
 
 export const GlossarySchema = z.object({
-  /** Every game's name by its `PlayerStats` key. */
   games: z.record(z.string(), z.string()),
   groups: z.array(
     z.object({
-      /** `ratios`, `shared` (stats two or more games show) or the `PlayerStats` key of the one game that shows them. */
+      // Either "ratios", "shared" or the one game's `PlayerStats` key.
       key: z.string(),
       entries: z.array(GlossaryEntrySchema),
     })
@@ -570,14 +543,10 @@ export const GlossarySchema = z.object({
 export const PrestigeSheetSchema = z.object({
   prestiges: z.array(
     z.object({
-      /** The prestige's first level: 0, 100 and so on. */
       level: z.number(),
       name: z.string(),
-      /** That level as the game draws it, Minecraft-formatted. */
       formatted: z.string(),
-      /** The star its levels show. */
       star: z.string(),
-      /** The EXP it takes to reach it from level 0. */
       exp: z.number(),
     })
   ),
@@ -632,10 +601,7 @@ const LeaderboardPageInputSchema = z.object({
   around: UuidSchema.optional(),
 });
 
-const LeaderboardGameInputSchema = z.object({
-  /** A `PlayerStats` key with leaderboards, e.g. `bedwars`. */
-  key: z.string().min(1).max(32),
-});
+const LeaderboardGameInputSchema = z.object({ key: z.string().min(1).max(32) });
 
 /** `edgeTtl`: the seconds the edge keeps a GET procedure's answer. Only procedures with one are open to browsers. */
 const site = oc.$meta<{ edgeTtl?: number }>({});

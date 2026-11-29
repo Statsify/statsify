@@ -20,11 +20,8 @@ export const backgroundFor = (name: string): BackgroundName =>
 
 const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
-/**
- * Starts fetching a page's background from its route's loader, beside the page's data, so a game page doesn't sit on
- * plain #111 while its image loads after the content. Only in the browser; the server's HTML asks for it early anyway.
- */
 export function preloadBackground(background: BackgroundName) {
+  // The server's HTML already asks for the image early.
   if (typeof Image === "undefined") return;
   const image = new Image();
   image.src = getBackgroundSrc(background);
@@ -48,8 +45,7 @@ export function Background({
    */
   viewport?: boolean;
 }) {
-  // The background before the last change fades out over the new one, with CSS rather than Motion, which every page
-  // would otherwise load for this. Reduced motion ends the fade at once (app.css).
+  // CSS fades the old background out, so every page doesn't load Motion for it.
   const [shown, setShown] = useState<{ background: BackgroundName; old?: BackgroundName }>({ background });
   if (shown.background !== background) setShown({ background, old: shown.background });
 
