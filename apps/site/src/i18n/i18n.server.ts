@@ -93,7 +93,7 @@ if (import.meta.vitest) {
     }
   }
 
-  suite("loadResources", () => {
+  suite("readNamespace", () => {
     it("should load every locale file unchanged into the site's i18next", async () => {
       const entries = await readdir(localesDirectory(), { withFileTypes: true });
       const locales = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
