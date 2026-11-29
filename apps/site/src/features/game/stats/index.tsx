@@ -102,9 +102,17 @@ export function StatsView({ page }: { page: GameStatsPage }) {
         page={page}
         heading={getHeading(game, page)}
         level={getLevel(game, shown)}
-        overview={<game.Overview mode={page.mode} />}
+        overview={
+          game.Overview && (
+            <game.Overview mode={page.mode} period={page.period} />
+          )
+        }
       >
-        <game.Page mode={page.mode} submode={page.submode} />
+        <game.Page
+          mode={page.mode}
+          submode={page.submode}
+          period={page.period}
+        />
       </GameShell>
     </StatsContext>
   );

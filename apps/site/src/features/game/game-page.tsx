@@ -411,12 +411,53 @@ export function ListPanel({ heading, children }: { heading?: PanelHeading; child
   return <Box title={hasHeading(heading) ? <PanelTitle section={heading} /> : undefined}>{children}</Box>;
 }
 
-function SectionLines({ section, cells, username }: { section: StatSection; cells: Stat[]; username: string }) {
+export function ListRows({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-4">{children}</div>;
+}
+
+export function ListRowLines({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <ListLines>
-      {cells.map((cell) => <ListStat key={cell.key} cell={cell} username={username} plain={section.plain} ticks={section.ticks} />)}
-    </ListLines>
+    <div className="flex flex-col gap-2">
+      <h3 className={ROW_HEADING}><MinecraftText>{name}</MinecraftText></h3>
+      <ListLines>{children}</ListLines>
+    </div>
   );
+}
+
+export function FoldedList({
+  heading,
+  shown,
+  total,
+  filtering,
+  children,
+}: {
+  heading: PanelHeading;
+  shown: number;
+  total: number;
+  filtering: boolean;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const n = useNumberFormat();
+
+  return (
+    <Box>
+      <details open={filtering} className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 outline-none focus-visible:outline-2 focus-visible:outline-white/60 [&::-webkit-details-marker]:hidden">
+          <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
+          <h2 className="text-mc-1.5 font-bold"><SectionTitle section={heading} /></h2>
+          <span className="text-mc-1.5 text-mc-gray">
+            ({filtering ? t("filter.count", { shown: n(shown), total: n(total) }) : n(total)})
+          </span>
+        </summary>
+        <div className="pt-3">{children}</div>
+      </details>
+    </Box>
+  );
+}
+
+function SectionCells({ section, cells, username }: { section: StatSection; cells: Stat[]; username: string }) {
+  return cells.map((cell) => <ListStat key={cell.key} cell={cell} username={username} plain={section.plain} ticks={section.ticks} />);
 }
 
 /** A list the page's filter searches keeps the lines whose name matches, and opens while it filters. */
@@ -435,8 +476,6 @@ export function StatPanel({
   /** The page's filter, for a list it searches. */
   filter?: string;
 }) {
-  const { t } = useTranslation();
-  const n = useNumberFormat();
   const labelText = useLabelText();
 
   if (section.list) {
@@ -449,35 +488,25 @@ export function StatPanel({
     // Under the card's own headings (Dropper's difficulties), a row at a time; one the filter empties goes with its heading.
     const list = rowNames ?
       (
-        <div className="flex flex-col gap-4">
+        <ListRows>
           {section.rows.map((row, index) => {
             const kept = shown(row);
             return kept.length > 0 && (
-              <div key={index} className="flex flex-col gap-2">
-                <h3 className={ROW_HEADING}><MinecraftText>{rowNames[index]}</MinecraftText></h3>
-                <SectionLines section={section} cells={kept} username={username} />
-              </div>
+              <ListRowLines key={index} name={rowNames[index]}>
+                <SectionCells section={section} cells={kept} username={username} />
+              </ListRowLines>
             );
           })}
-        </div>
+        </ListRows>
       ) :
-      <SectionLines section={section} cells={cells} username={username} />;
+      <ListLines><SectionCells section={section} cells={cells} username={username} /></ListLines>;
 
     if (!section.collapsed) return <ListPanel heading={section}>{list}</ListPanel>;
 
     return (
-      <Box>
-        <details open={filtering} className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 outline-none focus-visible:outline-2 focus-visible:outline-white/60 [&::-webkit-details-marker]:hidden">
-            <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
-            <h2 className="text-mc-1.5 font-bold"><SectionTitle section={section} /></h2>
-            <span className="text-mc-1.5 text-mc-gray">
-              ({filtering ? t("filter.count", { shown: n(cells.length), total: n(all.length) }) : n(all.length)})
-            </span>
-          </summary>
-          <div className="pt-3">{list}</div>
-        </details>
-      </Box>
+      <FoldedList heading={section} shown={cells.length} total={all.length} filtering={filtering}>
+        {list}
+      </FoldedList>
     );
   }
 
@@ -502,7 +531,7 @@ function useStatLabel(cell: Stat): { text: string; node: ReactNode } {
 }
 
 /** A stat's heading as plain text, for its link and the filter: the card's own name, or the label's words. */
-function useLabelText(): (cell: Stat) => string {
+export function useLabelText(): (cell: Stat) => string {
   const { t } = useTranslation();
   return (cell) => (cell.name === undefined ? t(cell.label, { ns: LABEL_NAMESPACES, ...cell.params }) : removeFormatting(cell.name));
 }

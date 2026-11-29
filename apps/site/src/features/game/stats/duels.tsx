@@ -16,6 +16,7 @@ import {
   type StatsGame,
   StatTable,
   SubTables,
+  countAt,
   partsFor,
   readStat,
   useStats,
@@ -269,7 +270,7 @@ function Boxes({ mode }: { mode: BoxedMode }) {
 function Titles() {
   const duels = useStats<Duels>();
   const titleWins = (mode: (typeof TITLES)[number]) =>
-    Number(readStat(duels, WINS[mode])) || 0;
+    countAt(duels, WINS[mode]);
   const sorted = TITLES.toSorted((a, b) => titleWins(b) - titleWins(a));
 
   return (
@@ -278,7 +279,7 @@ function Titles() {
         <StatLine
           key={mode}
           path={WINS[mode]}
-          name={(stats) => stats[mode].titleFormatted}
+          name={duels[mode].titleFormatted}
           color="§f"
         />
       ))}
