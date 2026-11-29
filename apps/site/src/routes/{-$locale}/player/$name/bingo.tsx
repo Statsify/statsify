@@ -13,7 +13,7 @@ import { BingoSkeleton } from "~/features/bingo/bingo-skeleton";
 import { PlayerNotFound } from "~/features/bingo/player-not-found";
 import { SANS_PRELOAD } from "~/lib/fonts";
 import { cacheHeaders } from "~/lib/cache";
-import { createFileRoute, notFound, useParams } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getBingoPlayer } from "~/features/bingo/bingo-data";
 
 const EDGE_TTL_SECONDS = 300;
@@ -55,7 +55,7 @@ function BingoPage() {
 }
 
 function BingoPending() {
-  const { name = "" } = useParams({ strict: false });
+  const { name } = Route.useParams();
 
   return (
     <BingoLayout name={name}>

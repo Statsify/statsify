@@ -10,10 +10,12 @@ import { Box } from "~/components/ui/box";
 import { Error } from "~/components/ui/error";
 import { Search } from "./search";
 import { Skin } from "~/components/ui/skin";
-import { useParams } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
+
+const route = getRouteApi("/{-$locale}/player/$name/bingo");
 
 export function PlayerNotFound() {
-  const { name = "" } = useParams({ strict: false });
+  const { name } = route.useParams();
 
   return (
     <Error className="gap-8 flex-col-reverse md:flex-col px-8">
