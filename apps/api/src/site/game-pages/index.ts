@@ -34,13 +34,25 @@ import { WOOL_GAMES_PAGE } from "./woolgames.js";
 import { type GameId, GameIdMapping } from "@statsify/schemas";
 import { type PageEntry, pageModes } from "./layout.js";
 
-export { buildGameContent, buildStatsPage, pageModes, pageName } from "./layout.js";
+export {
+  buildGameContent,
+  buildStatsPage,
+  pageModes,
+  pageName,
+} from "./layout.js";
 
-/** Where a game comes in the game registry; a page that isn't a game's comes after every game. */
+/**
+ * Where a game comes in the game registry; a page that isn't a game's comes
+ * after every game.
+ */
 const REGISTRY = [...new Set(Object.values(GameIdMapping))];
-const registryIndex = ({ game }: PageEntry) => (game.id ? REGISTRY.indexOf(game.id) : REGISTRY.length);
+const registryIndex = ({ game }: PageEntry) =>
+  game.id ? REGISTRY.indexOf(game.id) : REGISTRY.length;
 
-/** The site's game pages, each at `/player/<name>/<game key>`, in the registry's order (the game nav's). */
+/**
+ * The site's game pages, each at `/player/<name>/<game key>`, in the registry's
+ * order (the game nav's).
+ */
 export const GAME_PAGES: PageEntry[] = [
   ARCADE_PAGE,
   ARENA_BRAWL_PAGE,
@@ -73,11 +85,17 @@ export const findGamePage = (segment: string): PageEntry | undefined =>
   GAME_PAGES.find((layout) => layout.game.key === segment);
 
 /** The URL segment of a game's page, when the site has one. */
-export const gamePageOf = (id: GameId): string | undefined => GAME_PAGES.find((layout) => layout.game.id === id)?.game.key;
+export const gamePageOf = (id: GameId): string | undefined =>
+  GAME_PAGES.find((layout) => layout.game.id === id)?.game.key;
 
 /** The submodes a page's mode offers, or none; the first is the default. */
-export const pageSubmodes = (layout: PageEntry, mode: string): string[] | undefined =>
-  pageModes(layout).find(({ key }) => key === mode)?.submodes?.map(({ key }) => key);
+export const pageSubmodes = (
+  layout: PageEntry,
+  mode: string,
+): string[] | undefined =>
+  pageModes(layout)
+    .find(({ key }) => key === mode)
+    ?.submodes?.map(({ key }) => key);
 
 /**
  * The game page a leaderboard's rows open (`stats.duels.bridge.doubles.wins` is Duels at Bridge, Doubles), or none
@@ -103,7 +121,9 @@ export function boardGamePage(field: string): { game: string; mode?: string; sub
 
 /** Every period any of a page's modes covers, or none for a page without periods. */
 export const pagePeriods = (layout: PageEntry): string[] => [
-  ...new Set(pageModes(layout).flatMap(({ key }) => layout.periods?.(key) ?? [])),
+  ...new Set(
+    pageModes(layout).flatMap(({ key }) => layout.periods?.(key) ?? []),
+  ),
 ];
 
 if (import.meta.vitest) {
@@ -115,12 +135,16 @@ if (import.meta.vitest) {
   describe("game pages", () => {
     it("marks no mode when nothing was played, the first of a tie, and a mode by where it's stored", () => {
       const player = new Player({ uuid: "0", displayname: "test" });
-      const marked = () => buildStatsPage(player, DUELS_PAGE, "overall").modes.find(({ mostPlayed }) => mostPlayed);
+      const marked = () =>
+        buildStatsPage(player, DUELS_PAGE, "overall").modes.find(
+          ({ mostPlayed }) => mostPlayed,
+        );
       expect(marked()).toBeUndefined();
       player.stats.duels.sumo.wins = 3;
       player.stats.duels.bow.losses = 3;
       expect(marked()).toMatchObject({ key: "bow", mostPlayed: "winsLosses" });
-      // Bridge is weighed at `bridge.overall`, and Spleef, which has no Overall, by its two submodes added up.
+      // Bridge is weighed at `bridge.overall`, and Spleef, which has no
+      // Overall, by its two submodes added up.
       player.stats.duels.bridge.overall.wins = 4;
       expect(marked()?.key).toBe("bridge");
       player.stats.duels.spleef.spleef.wins = 3;
@@ -138,8 +162,17 @@ if (import.meta.vitest) {
       it(`${entry.game.key}: every mode's stats page fits the contract, for a player who never played`, () => {
         const player = new Player({ uuid: "0", displayname: "test" });
         for (const { key: mode, submodes } of pageModes(entry)) {
-          for (const submode of submodes?.map(({ key }) => key) ?? [undefined]) {
-            expect(() => GameStatsPageSchema.parse({ ...buildStatsPage(player, entry, mode, submode), games: [] }), mode).not.toThrow();
+          for (const submode of submodes?.map(({ key }) => key) ?? [
+            undefined,
+          ]) {
+            expect(
+              () =>
+                GameStatsPageSchema.parse({
+                  ...buildStatsPage(player, entry, mode, submode),
+                  games: [],
+                }),
+              mode,
+            ).not.toThrow();
           }
         }
       });

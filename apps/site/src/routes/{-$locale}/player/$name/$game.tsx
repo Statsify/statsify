@@ -65,24 +65,45 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 
     preloadBackground(backgroundFor(game));
     prefetchStatsGame(queryClient, game);
-    const page = await queryClient.ensureQueryData(gamePageQuery(identity.uuid, game, deps.mode, deps.submode, deps.period)).catch((error) => {
-      // A game without a page, a mode or submode it doesn't have, or a name too long to be either.
-      if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")) return null;
-      throw error;
-    });
+    const page = await queryClient
+      .ensureQueryData(
+        gamePageQuery(
+          identity.uuid,
+          game,
+          deps.mode,
+          deps.submode,
+          deps.period,
+        ),
+      )
+      .catch((error) => {
+        // A game without a page, a mode or submode it doesn't have, or a name
+        // too long to be either.
+        if (
+          error instanceof ORPCError &&
+          (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
+        )
+          return null;
+        throw error;
+      });
 
     if (!page) {
       cacheNotFoundResponse("max-age=300");
       throw notFound();
     }
 
-    // The first mode, submode and period live at the URL without them. A period the mode doesn't have (Monthly, kept
-    // from another mode) and a key in another case (`?mode=SOLO`) land on the page's own.
+    // The first mode, submode and period live at the URL without them. A period
+    // the mode doesn't have (Monthly, kept
+    // from another mode) and a key in another case (`?mode=SOLO`) land on the
+    // page's own.
     const mode = modeSearch(page, page.mode);
     const submode = submodeSearch(page, page.submode);
     const period = periodSearch(page, page.period);
 
-    if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
+    if (
+      deps.mode !== mode ||
+      deps.submode !== submode ||
+      deps.period !== period
+    ) {
       throw redirect({
         to: "/{-$locale}/player/$name/$game",
         params: { name: identity.username, game },
@@ -92,8 +113,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
-    const heading = await (await import("~/features/game/stats")).statsHeading(page);
-    // The card's title in plain text, without the mode on the game's first page.
+    const heading = await (
+      await import("~/features/game/stats")
+    ).statsHeading(page);
+    // The card's title in plain text, without the mode on the game's first
+    // page.
     const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
@@ -113,30 +137,76 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
   staticData: { tabIcon: playerTabIcon },
   head: ({ loaderData, matches }) => {
     if (!loaderData) {
-      return { meta: [{ title: createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t("meta.notFound.page") }], links: [SANS_PRELOAD] };
+      return {
+        meta: [
+          {
+            title: createI18n(
+              DEFAULT_LOCALE,
+              localeData(matches)?.resources ?? {},
+            ).t("meta.notFound.page"),
+          },
+        ],
+        links: [SANS_PRELOAD],
+      };
     }
 
-    const { username, uuid, updatedAt, game, mode, submode, period, heading, gameName, modeName, unfurl } = loaderData;
+    const {
+      username,
+      uuid,
+      updatedAt,
+      game,
+      mode,
+      submode,
+      period,
+      heading,
+      gameName,
+      modeName,
+      unfurl,
+    } = loaderData;
     const locale = localeData(matches);
-    // The card's title in plain text, its words (`game.stats`) in English like the rest, from the server's `site.json`.
+    // The card's title in plain text, its words (`game.stats`) in English like
+    // the rest, from the server's `site.json`.
     const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-    const card = removeFormatting(headingText(heading, (key) => words.t(key))).replaceAll(/\s+/g, " ").trim();
-    // The card names no period (the switcher does), so the title does: "Daily Quests (SkyWars)".
+    const card = removeFormatting(headingText(heading, (key) => words.t(key)))
+      .replaceAll(/\s+/g, " ")
+      .trim();
+    // The card names no period (the switcher does), so the title does: "Daily
+    // Quests (SkyWars)".
     const when = period ? `${words.t(`game.periodNames.${period}`)} ` : "";
     const title = `${possessive(username)} ${when}${card} | Statsify`;
     const description = `View ${possessive(username)} Hypixel ${gameName}${modeName ? ` ${modeName}` : ""} stats on Statsify.`;
     const origin = locale?.origin;
-    const query = new URLSearchParams({ ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }) });
+    const query = new URLSearchParams({
+      ...(mode && { mode }),
+      ...(submode && { submode }),
+      ...(period && { period }),
+    });
     const path = `/player/${username}/${game}${query.size > 0 ? `?${query}` : ""}`;
 
-    const unfurlQuery = new URLSearchParams({ game, ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }), v: String(updatedAt) });
+    const unfurlQuery = new URLSearchParams({
+      game,
+      ...(mode && { mode }),
+      ...(submode && { submode }),
+      ...(period && { period }),
+      v: String(updatedAt),
+    });
     const image = `/og/${uuid}.png?${unfurlQuery}`;
 
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        ...(origin ? socialMeta({ origin, path, title, description, image, imageSize: unfurl, type: "profile" }) : []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path,
+              title,
+              description,
+              image,
+              imageSize: unfurl,
+              type: "profile",
+            })
+          : []),
       ],
     };
   },
@@ -155,7 +225,9 @@ function GameNotFound() {
 function GamePage() {
   const { uuid, game } = Route.useLoaderData();
   const { mode, submode, period } = Route.useSearch();
-  const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
+  const { data: page } = useSuspenseQuery(
+    gamePageQuery(uuid, game, mode, submode, period),
+  );
 
   return <StatsView page={page} />;
 }

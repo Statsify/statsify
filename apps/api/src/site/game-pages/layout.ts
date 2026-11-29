@@ -6,61 +6,112 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Game, type Stat, allStats, modeName, playerFields, shapeKeys, statAt } from "@statsify/catalog";
-import { FormattedGame, type Player, type PlayerStats } from "@statsify/schemas";
+import {
+  type Game,
+  type Stat,
+  allStats,
+  modeName,
+  playerFields,
+  shapeKeys,
+  statAt,
+} from "@statsify/catalog";
+import {
+  FormattedGame,
+  type Player,
+  type PlayerStats,
+} from "@statsify/schemas";
 import { freshness } from "../cooldown.js";
 import type { GameContent, GameStats, GameStatsPage } from "@statsify/contract";
 
 /**
- * The mode of the kit or class the schema stores as selected, in any case, with underscores (`wild_specialist`) or
- * spaces (`Void Crawler`). `among` looks in a mode's submodes instead, where they're its classes (TNT's Wizards).
+ * The mode of the kit or class the schema stores as selected, in any case, with
+ * underscores (`wild_specialist`) or
+ * spaces (`Void Crawler`). `among` looks in a mode's submodes instead, where
+ * they're its classes (TNT's Wizards).
  */
-export const selectedMode = (game: Game, stored: string, among: readonly string[] = game.modes.getApiModes()): string | undefined => {
+export const selectedMode = (
+  game: Game,
+  stored: string,
+  among: readonly string[] = game.modes.getApiModes(),
+): string | undefined => {
   const squashed = stored.toLowerCase().replaceAll(/[^a-z]/g, "");
   return among.find((mode) => mode.toLowerCase() === squashed);
 };
 
-/** Which modes the switcher weighs for the one played most; Overall never counts. */
+/**
+ * Which modes the switcher weighs for the one played most; Overall never
+ * counts.
+ */
 export interface MostPlayedSpec {
   /** Modes besides Overall that add up others (BedWars' Core). */
   skip?: string[];
   among?: string[];
-  /** Where a mode stores its stats (Duels' Bridge at `bridge.overall`), or the places it adds up (Duels' Spleef). */
+  /**
+   * Where a mode stores its stats (Duels' Bridge at `bridge.overall`), or the
+   * places it adds up (Duels' Spleef).
+   */
   place?: (mode: string) => string | string[];
-  /** The count to weigh by, where the usual order would pick one few modes store (Arcade counts wins). */
+  /**
+   * The count to weigh by, where the usual order would pick one few modes store
+   * (Arcade counts wins).
+   */
   by?: Counted;
 }
 
-/** A mode the site offers, and the second switcher it gets when its submodes split its games. */
+/**
+ * A mode the site offers, and the second switcher it gets when its submodes
+ * split its games.
+ */
 export interface ModeSpec {
   key: string;
   submodes?: { key: string; name: string }[];
-  /** The submode of the class the player has selected, where the submodes are classes (TNT's Wizards). */
+  /**
+   * The submode of the class the player has selected, where the submodes are
+   * classes (TNT's Wizards).
+   */
   selected?: (stats: PlayerStats) => string | undefined;
-  /** Weighs the submodes as a game's modes are, each at `<mode>.<submode>` by default. */
+  /**
+   * Weighs the submodes as a game's modes are, each at `<mode>.<submode>` by
+   * default.
+   */
   mostPlayed?: MostPlayedSpec;
 }
 
-export const submodeOptions = (submodes: readonly { api: string; formatted: string }[]) =>
-  submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
+export const submodeOptions = (
+  submodes: readonly { api: string; formatted: string }[],
+) => submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
 
 // One game's page on the site: its game, name and modes.
 export interface PageEntry {
   game: Game;
-  /** The page's name where it isn't a game's (Challenges), Minecraft-formatted. */
+  /**
+   * The page's name where it isn't a game's (Challenges), Minecraft-formatted.
+   */
   name?: string;
   /** Every registry mode by default, without submodes. */
   modes?: ModeSpec[];
   /** The mode of the kit or class the player has selected. */
   selected?: (stats: PlayerStats) => string | undefined;
-  /** The site's name for a mode whose registry name, shared with the bot, runs Hypixel's words together. */
+  /**
+   * The site's name for a mode whose registry name, shared with the bot, runs
+   * Hypixel's words together.
+   */
   modeNames?: Record<string, string>;
-  /** The periods a mode's stats are counted over (Quests'), the first the default. */
+  /**
+   * The periods a mode's stats are counted over (Quests'), the first the
+   * default.
+   */
   periods?: (mode: string) => readonly string[];
-  /** When a period's counts began, for counts taken at `at` (ms); none for all time. */
+  /**
+   * When a period's counts began, for counts taken at `at` (ms); none for all
+   * time.
+   */
   periodStart?: (period: string, at: number) => number | undefined;
   mostPlayed?: MostPlayedSpec;
-  /** Whether the player has played the game, for a page that isn't a game's; a game's comes from its overview panel. */
+  /**
+   * Whether the player has played the game, for a page that isn't a game's; a
+   * game's comes from its overview panel.
+   */
   played?: (stats: PlayerStats) => boolean;
   // The lists the page draws, each in the card's order.
   lists?: Record<string, string[]>;
@@ -68,20 +119,37 @@ export interface PageEntry {
   unread?: string[];
 }
 
-/** The modes a game page offers, with any submodes; the first of each is its default. */
+/**
+ * The modes a game page offers, with any submodes; the first of each is its
+ * default.
+ */
 export function pageModes(layout: PageEntry): ModeSpec[] {
-  return layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
+  return (
+    layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }))
+  );
 }
 
-/** A value in a document by its dotted path (`stats.bedwars.overall.wins` in the player). */
+/**
+ * A value in a document by its dotted path (`stats.bedwars.overall.wins` in the
+ * player).
+ */
 export const read = (document: object, path: string): unknown =>
-  path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], document);
+  path
+    .split(".")
+    .reduce<unknown>(
+      (value, key) => (value as Record<string, unknown> | undefined)?.[key],
+      document,
+    );
 
-const numberOf = (player: Player, stat: Stat) => Number(read(player, stat.path)) || 0;
+const numberOf = (player: Player, stat: Stat) =>
+  Number(read(player, stat.path)) || 0;
 
 type Counted = NonNullable<GameStatsPage["modes"][number]["mostPlayed"]>;
 
-/** What each way of counting adds up, in the order a game's modes are weighed by. */
+/**
+ * What each way of counting adds up, in the order a game's modes are weighed
+ * by.
+ */
 const COUNTS: [by: Counted, keys: string[]][] = [
   ["gamesPlayed", ["gamesPlayed"]],
   ["winsLosses", ["wins", "losses"]],
@@ -89,16 +157,33 @@ const COUNTS: [by: Counted, keys: string[]][] = [
 ];
 
 /**
- * The mode (or submode) played most, every one weighed by the first count any of them stores (a mode without it counts
- * 0) unless the game names one. A tie goes to the first, and nothing played marks nothing.
+ * The mode (or submode) played most, every one weighed by the first count any
+ * of them stores (a mode without it counts
+ * 0) unless the game names one. A tie goes to the first, and nothing played
+ * marks nothing.
  */
-function mostPlayed(player: Player, game: Game, modes: { key: string }[], spec: MostPlayedSpec) {
+function mostPlayed(
+  player: Player,
+  game: Game,
+  modes: { key: string }[],
+  spec: MostPlayedSpec,
+) {
   const skip = ["overall", ...(spec.skip ?? [])];
-  const competing = modes.map(({ key }) => key).filter((mode) => !skip.includes(mode) && (spec.among?.includes(mode) ?? true));
+  const competing = modes
+    .map(({ key }) => key)
+    .filter(
+      (mode) => !skip.includes(mode) && (spec.among?.includes(mode) ?? true),
+    );
   const places = (mode: string) => [spec.place?.(mode) ?? mode].flat();
-  const stores = (place: string, keys: string[]) => keys.every((key) => shapeKeys(game, place).includes(key));
+  const stores = (place: string, keys: string[]) =>
+    keys.every((key) => shapeKeys(game, place).includes(key));
   const count = COUNTS.find(([by, keys]) =>
-    spec.by ? by === spec.by : competing.some((mode) => places(mode).some((place) => stores(place, keys))));
+    spec.by
+      ? by === spec.by
+      : competing.some((mode) =>
+          places(mode).some((place) => stores(place, keys)),
+        ),
+  );
   if (!count) return;
 
   const [by, keys] = count;
@@ -107,7 +192,8 @@ function mostPlayed(player: Player, game: Game, modes: { key: string }[], spec: 
   for (const mode of competing) {
     let played = 0;
     for (const place of places(mode).filter((place) => stores(place, keys))) {
-      for (const key of keys) played += numberOf(player, statAt(game, place, key));
+      for (const key of keys)
+        played += numberOf(player, statAt(game, place, key));
     }
     if (played > (most?.played ?? 0)) most = { mode, played };
   }
@@ -117,11 +203,17 @@ function mostPlayed(player: Player, game: Game, modes: { key: string }[], spec: 
 
 export function pageName(layout: PageEntry): string {
   if (layout.name) return layout.name;
-  if (!layout.game.id) throw new Error(`${layout.game.key} has neither a name nor a game id`);
+  if (!layout.game.id)
+    throw new Error(`${layout.game.key} has neither a name nor a game id`);
   return FormattedGame[layout.game.id];
 }
 
-function pageFrame(player: Player, entry: PageEntry, mode: string, submode: string | undefined) {
+function pageFrame(
+  player: Player,
+  entry: PageEntry,
+  mode: string,
+  submode: string | undefined,
+) {
   const { game } = entry;
   const modes = pageModes(entry);
   const modeSpec = modes.find(({ key }) => key === mode);
@@ -129,11 +221,17 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
 
   const name = (key: string) => entry.modeNames?.[key] ?? modeName(game, key);
   const submodes = modeSpec.submodes ?? [];
-  const sub = submodes.length > 0 ? submode ?? submodes[0].key : undefined;
+  const sub = submodes.length > 0 ? (submode ?? submodes[0].key) : undefined;
   const selected = entry.selected?.(player.stats);
   const selectedSub = modeSpec.selected?.(player.stats);
-  const most = entry.mostPlayed && mostPlayed(player, game, modes, entry.mostPlayed);
-  const subMost = modeSpec.mostPlayed && mostPlayed(player, game, submodes, { place: (key) => `${mode}.${key}`, ...modeSpec.mostPlayed });
+  const most =
+    entry.mostPlayed && mostPlayed(player, game, modes, entry.mostPlayed);
+  const subMost =
+    modeSpec.mostPlayed &&
+    mostPlayed(player, game, submodes, {
+      place: (key) => `${mode}.${key}`,
+      ...modeSpec.mostPlayed,
+    });
 
   return {
     uuid: player.uuid,
@@ -158,11 +256,18 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
 }
 
 // The period shown, the first by default, where the mode has periods.
-function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, updatedAt: number) {
+function pagePeriod(
+  entry: PageEntry,
+  mode: string,
+  period: string | undefined,
+  updatedAt: number,
+) {
   const periods = entry.periods?.(mode) ?? [];
-  const shown = periods.length > 0 ? period ?? periods[0] : undefined;
-  if (shown !== undefined && !periods.includes(shown)) throw new Error(`${entry.game.key} has no ${mode} ${shown} page`);
-  const start = shown === undefined ? undefined : entry.periodStart?.(shown, updatedAt);
+  const shown = periods.length > 0 ? (period ?? periods[0]) : undefined;
+  if (shown !== undefined && !periods.includes(shown))
+    throw new Error(`${entry.game.key} has no ${mode} ${shown} page`);
+  const start =
+    shown === undefined ? undefined : entry.periodStart?.(shown, updatedAt);
 
   return {
     ...(shown !== undefined && { periods: [...periods], period: shown }),
@@ -175,23 +280,38 @@ export function buildStatsPage(
   entry: PageEntry,
   mode: string,
   submode?: string,
-  period?: string
+  period?: string,
 ): Omit<GameStatsPage, "games"> {
   const { game, unread = [] } = entry;
-  const read = Object.entries(player.stats[game.key]).filter(([key]) => !unread.includes(key));
+  const read = Object.entries(player.stats[game.key]).filter(
+    ([key]) => !unread.includes(key),
+  );
   // The schema's classes have no index signature, but their values are JSON.
   const stats = Object.fromEntries(read) as GameStats;
   const frame = pageFrame(player, entry, mode, submode);
-  return { ...frame, ...pagePeriod(entry, mode, period, frame.updatedAt), stats };
+  return {
+    ...frame,
+    ...pagePeriod(entry, mode, period, frame.updatedAt),
+    stats,
+  };
 }
 
 export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
   const prefix = `stats.${game.key}.`;
   const below = (path: string) => path.slice(prefix.length);
-  const named = allStats(game).filter((stat): stat is Stat & { name: string } => stat.name !== undefined);
+  const named = allStats(game).filter(
+    (stat): stat is Stat & { name: string } => stat.name !== undefined,
+  );
   return {
-    ranked: [...playerFields()].filter(([path, { leaderboard }]) => path.startsWith(prefix) && leaderboard.enabled).map(([path]) => below(path)),
-    names: Object.fromEntries(named.map(({ path, name }) => [below(path), name])),
+    ranked: [...playerFields()]
+      .filter(
+        ([path, { leaderboard }]) =>
+          path.startsWith(prefix) && leaderboard.enabled,
+      )
+      .map(([path]) => below(path)),
+    names: Object.fromEntries(
+      named.map(({ path, name }) => [below(path), name]),
+    ),
     lists,
   };
 }

@@ -9,5 +9,11 @@
 import { PLAYER_COOLDOWN_MS } from "#player";
 import type { Player } from "@statsify/schemas";
 
-/** When a stored player was last fetched from Hypixel, and when a refresh may fetch it again. */
-export const freshness = ({ expiresAt }: Pick<Player, "expiresAt">) => ({ updatedAt: expiresAt - PLAYER_COOLDOWN_MS, expiresAt });
+/**
+ * When a stored player was last fetched from Hypixel, and when a refresh may
+ * fetch it again.
+ */
+export const freshness = ({ expiresAt }: Pick<Player, "expiresAt">) => ({
+  updatedAt: expiresAt - PLAYER_COOLDOWN_MS,
+  expiresAt,
+});

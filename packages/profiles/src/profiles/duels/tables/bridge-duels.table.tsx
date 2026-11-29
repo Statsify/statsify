@@ -19,7 +19,12 @@ export interface BridgeDuelsTableProps {
   time: ProfileTime;
 }
 
-export const BridgeDuelsTable = ({ stats, place, t, time }: BridgeDuelsTableProps) => {
+export const BridgeDuelsTable = ({
+  stats,
+  place,
+  t,
+  time,
+}: BridgeDuelsTableProps) => {
   const color = cardColors(DUELS, place);
 
   return (
@@ -39,15 +44,43 @@ export const BridgeDuelsTable = ({ stats, place, t, time }: BridgeDuelsTableProp
         </Table.tr>
       </Historical.exclude>
       <Table.tr>
-        <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-        <Table.td title={t("stats.losses")} value={t(stats.losses)} color={color("losses")} />
-        <Table.td title={t("stats.wlr")} value={t(stats.wlr)} color={color("wlr")} />
-        <Table.td title={t("stats.goals")} value={t(stats.goals)} color={color("goals")} />
+        <Table.td
+          title={t("stats.wins")}
+          value={t(stats.wins)}
+          color={color("wins")}
+        />
+        <Table.td
+          title={t("stats.losses")}
+          value={t(stats.losses)}
+          color={color("losses")}
+        />
+        <Table.td
+          title={t("stats.wlr")}
+          value={t(stats.wlr)}
+          color={color("wlr")}
+        />
+        <Table.td
+          title={t("stats.goals")}
+          value={t(stats.goals)}
+          color={color("goals")}
+        />
       </Table.tr>
       <Table.tr>
-        <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
-        <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
-        <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
+        <Table.td
+          title={t("stats.kills")}
+          value={t(stats.kills)}
+          color={color("kills")}
+        />
+        <Table.td
+          title={t("stats.deaths")}
+          value={t(stats.deaths)}
+          color={color("deaths")}
+        />
+        <Table.td
+          title={t("stats.kdr")}
+          value={t(stats.kdr)}
+          color={color("kdr")}
+        />
       </Table.tr>
     </Table.table>
   );

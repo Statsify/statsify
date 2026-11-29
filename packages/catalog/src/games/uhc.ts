@@ -9,7 +9,10 @@
 import { type Game, selection } from "../catalog.js";
 import { UHC_MODES, type UHCModes } from "@statsify/schemas";
 
-/** The colors and labels of the bot's UHC card (`uhc.profile.tsx`): its sidebar and the table every mode shares. */
+/**
+ * The colors and labels of the bot's UHC card (`uhc.profile.tsx`): its sidebar
+ * and the table every mode shares.
+ */
 export const UHC: Game<UHCModes> = {
   key: "uhc",
   id: "UHC",

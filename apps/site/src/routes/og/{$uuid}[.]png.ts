@@ -15,7 +15,11 @@ export const Route = createFileRoute("/og/{$uuid}.png")({
     handlers: {
       GET: ({ params, request }) => {
         const game = gameImageOf(new URL(request.url).searchParams);
-        if (game === null) return new Response(null, { status: 404, headers: cacheHeaders("max-age=300") });
+        if (game === null)
+          return new Response(null, {
+            status: 404,
+            headers: cacheHeaders("max-age=300"),
+          });
         return playerImageResponse(request, params.uuid, "og", game);
       },
     },

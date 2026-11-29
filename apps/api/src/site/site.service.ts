@@ -79,7 +79,11 @@ import {
   pagePeriods,
   pageSubmodes,
 } from "./game-pages/index.js";
-import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
+import {
+  PlayerLeaderboardService,
+  PlayerSearchService,
+  PlayerService,
+} from "#player";
 import { Redis } from "ioredis";
 import { SkinService } from "#skin";
 import {
@@ -138,8 +142,10 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
-// A game page's mode, submode or period in any case, as the game segment is (`?mode=SOLO`); the site redirects to the key.
-const pageKey = <K extends string>(keys: readonly K[], key: string) => keys.find((known) => known.toLowerCase() === key.toLowerCase());
+// A game page's mode, submode or period in any case, as the game segment is
+// (`?mode=SOLO`); the site redirects to the key.
+const pageKey = <K extends string>(keys: readonly K[], key: string) =>
+  keys.find((known) => known.toLowerCase() === key.toLowerCase());
 
 // Group IPv6 addresses by /64 so one connection cannot rotate addresses.
 export function rateLimitAddress(clientIp: string): string {
@@ -251,7 +257,7 @@ const GLOSSARY = buildGlossary(LEADERBOARD_LIST);
 const PRESTIGE_SHEET = buildPrestigeSheet();
 // oxlint-disable-next-line statsify-style/no-process-state -- a lookup built once from code, like the list above
 const GAME_CONTENT = new Map<string, GameContent>(
-  GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)])
+  GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)]),
 );
 
 /**
@@ -381,7 +387,11 @@ export class SiteService implements OnApplicationBootstrap {
 
     await this.redis.del(missKey(key));
 
-    return { uuid: player.uuid, username: player.username, updatedAt: freshness(player).updatedAt };
+    return {
+      uuid: player.uuid,
+      username: player.username,
+      updatedAt: freshness(player).updatedAt,
+    };
   }
 
   // Hypixel's username lookup is deprecated.
@@ -477,30 +487,47 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  /** One mode (or submode) of a game's page; an unknown game, mode or submode is NOT_FOUND, like an unknown player. */
+  /**
+   * One mode (or submode) of a game's page; an unknown game, mode or submode is
+   * NOT_FOUND, like an unknown player.
+   */
   public async game(input: GameInput): Promise<GameStatsPage> {
     const layout = findGamePage(input.game);
     if (!layout) throw notFound("Game not found");
 
     const modes = pageModes(layout).map(({ key }) => key);
-    const mode = input.mode === undefined ? modes[0] : pageKey(modes, input.mode);
+    const mode =
+      input.mode === undefined ? modes[0] : pageKey(modes, input.mode);
     if (mode === undefined) throw notFound("Mode not found");
 
     // A mode without submodes has no second page to ask for.
     const submodes = pageSubmodes(layout, mode) ?? [];
-    const submode = input.submode === undefined ? undefined : pageKey(submodes, input.submode);
-    if (input.submode !== undefined && submode === undefined) throw notFound("Mode not found");
+    const submode =
+      input.submode === undefined
+        ? undefined
+        : pageKey(submodes, input.submode);
+    if (input.submode !== undefined && submode === undefined)
+      throw notFound("Mode not found");
 
-    // A period the page has on another mode only (Monthly) gets this mode's first; one it never has is unknown.
+    // A period the page has on another mode only (Monthly) gets this mode's
+    // first; one it never has is unknown.
     const periods = layout.periods?.(mode) ?? [];
-    const asked = input.period === undefined ? undefined : pageKey(pagePeriods(layout), input.period);
-    if (input.period !== undefined && asked === undefined) throw notFound("Period not found");
-    const period = asked !== undefined && periods.includes(asked) ? asked : undefined;
+    const asked =
+      input.period === undefined
+        ? undefined
+        : pageKey(pagePeriods(layout), input.period);
+    if (input.period !== undefined && asked === undefined)
+      throw notFound("Period not found");
+    const period =
+      asked !== undefined && periods.includes(asked) ? asked : undefined;
 
     const player = await this.playerService.getStored(input.uuid);
     if (!player) throw notFound();
 
-    return { ...buildStatsPage(player, layout, mode, submode, period), games: gameNav(player.stats) };
+    return {
+      ...buildStatsPage(player, layout, mode, submode, period),
+      games: gameNav(player.stats),
+    };
   }
 
   public gameContent({ game }: GameContentInput): GameContent {
@@ -662,7 +689,13 @@ export class SiteService implements OnApplicationBootstrap {
         .lean()
         .exec();
 
-    return player && { uuid: player.uuid, username: player.username, updatedAt: freshness(player).updatedAt };
+    return (
+      player && {
+        uuid: player.uuid,
+        username: player.username,
+        updatedAt: freshness(player).updatedAt,
+      }
+    );
   }
 
   private async toPage(player: Player): Promise<PlayerPage> {

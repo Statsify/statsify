@@ -25,9 +25,12 @@ const BACKGROUNDS = [
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
 export const backgroundFor = (name: string): BackgroundName =>
-  (BACKGROUNDS as readonly string[]).includes(name) ? (name as BackgroundName) : "general";
+  (BACKGROUNDS as readonly string[]).includes(name)
+    ? (name as BackgroundName)
+    : "general";
 
-const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) =>
+  `/backgrounds/${background}.webp`;
 
 export function preloadBackground(background: BackgroundName) {
   // The server's HTML already asks for the image early.

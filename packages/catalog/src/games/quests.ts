@@ -16,9 +16,18 @@ import {
   WeeklyQuests,
   scanMetadata,
 } from "@statsify/schemas";
-import { type Game, type Shape, type StatEntry, childClasses, doneColor } from "../catalog.js";
+import {
+  type Game,
+  type Shape,
+  type StatEntry,
+  childClasses,
+  doneColor,
+} from "../catalog.js";
 
-/** The periods the schema counts quests over, all time first, each stored at `stats.quests.<period>.<GAME>`. */
+/**
+ * The periods the schema counts quests over, all time first, each stored at
+ * `stats.quests.<period>.<GAME>`.
+ */
 export const QUEST_PERIODS = ["overall", "daily", "weekly", "monthly"] as const;
 export type QuestPeriod = (typeof QUEST_PERIODS)[number];
 
@@ -30,16 +39,33 @@ export const QUEST_TIMES: Record<string, QuestTime> = {
   monthly: QuestTime.Monthly,
 };
 
-const PERIOD_CLASSES = { overall: OverallQuests, daily: DailyQuests, weekly: WeeklyQuests, monthly: MonthlyQuests };
+const PERIOD_CLASSES = {
+  overall: OverallQuests,
+  daily: DailyQuests,
+  weekly: WeeklyQuests,
+  monthly: MonthlyQuests,
+};
 
-/** Each game's class for a period, whose own metadata holds the quest names the card shows (the player's are prefixed). */
-const gameClasses = (period: QuestPeriod) => childClasses(PERIOD_CLASSES[period]);
+/**
+ * Each game's class for a period, whose own metadata holds the quest names the
+ * card shows (the player's are prefixed).
+ */
+const gameClasses = (period: QuestPeriod) =>
+  childClasses(PERIOD_CLASSES[period]);
 
 const quest = (name: string): StatEntry => ({ color: doneColor, name });
 
-/** A period's total, out of the game's quests for the period: green when all are done, gold when some are, red when none. */
+/**
+ * A period's total, out of the game's quests for the period: green when all are
+ * done, gold when some are, red when none.
+ */
 const done = (count: number): StatEntry => ({
-  color: (value) => (count > 0 && Number(value) >= count ? "§a" : Number(value) > 0 ? "§6" : "§c"),
+  color: (value) =>
+    count > 0 && Number(value) >= count
+      ? "§a"
+      : Number(value) > 0
+        ? "§6"
+        : "§c",
   of: count,
 });
 
@@ -59,6 +85,6 @@ export const QUESTS: Game<QuestModes> = {
           ...Object.fromEntries(quests.map(([key, { leaderboard }]) => [key, quest(leaderboard.name)])),
         },
       };
-    })
+    }),
   ),
 };

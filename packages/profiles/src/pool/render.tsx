@@ -56,7 +56,12 @@ import type { BaseProfileProps } from "../types.js";
 import { BedWarsChallengesProfile } from "../profiles/bedwars-challenges.profile.js";
 import { BedWarsProfile } from "../profiles/bedwars.profile.js";
 import { BuildBattleProfile } from "../profiles/buildbattle.profile.js";
-import { Canvas, type CanvasRenderingContext2D, type Image, loadImage } from "skia-canvas";
+import {
+  Canvas,
+  type CanvasRenderingContext2D,
+  type Image,
+  loadImage,
+} from "skia-canvas";
 import { type GameCard, type RenderRequest, imageSize } from "./protocol.js";
 import { type GamesWithBackgrounds, mapBackground } from "../backgrounds.js";
 import { GeneralProfile } from "../profiles/general.profile.js";
@@ -64,7 +69,10 @@ import { PaintballProfile } from "../profiles/paintball.profile.js";
 import { ParkourProfile } from "../profiles/parkour.profile.js";
 import { PitProfile } from "../profiles/pit.profile.js";
 import { QuakeProfile } from "../profiles/quake.profile.js";
-import { SignatureProfile, UpdatedStamp } from "../profiles/signature.profile.js";
+import {
+  SignatureProfile,
+  UpdatedStamp,
+} from "../profiles/signature.profile.js";
 import { SpeedUHCProfile } from "../profiles/speeduhc.profile.js";
 import { TurboKartRacersProfile } from "../profiles/turbokartracers.profile.js";
 import { UHCProfile } from "../profiles/uhc.profile.js";
@@ -76,19 +84,31 @@ import { render } from "@statsify/rendering";
 
 const STAMP_INSET = 18;
 
-/** A game's card as its bot command draws it: `data` is its `getPreProfileData`, `draw` its `getProfile`. */
+/**
+ * A game's card as its bot command draws it: `data` is its `getPreProfileData`,
+ * `draw` its `getProfile`.
+ */
 interface CardSpec<T extends GamesWithBackgrounds, D> {
   modes: GameModes<T>;
   data?: () => Promise<D>;
   draw: (
     base: BaseProfileProps,
-    extra: { mode: GameMode<T>; data: D; period?: string; window?: { start: number; end: number } }
+    extra: {
+      mode: GameMode<T>;
+      data: D;
+      period?: string;
+      window?: { start: number; end: number };
+    },
   ) => JSX.Element;
 }
 
-/** Types an entry by its own registry and data, then drops them so the table holds every game's. */
-const card = <T extends GamesWithBackgrounds, D = undefined>(spec: CardSpec<T, D>) =>
-  spec as unknown as CardSpec<GamesWithBackgrounds, unknown>;
+/**
+ * Types an entry by its own registry and data, then drops them so the table
+ * holds every game's.
+ */
+const card = <T extends GamesWithBackgrounds, D = undefined>(
+  spec: CardSpec<T, D>,
+) => spec as unknown as CardSpec<GamesWithBackgrounds, unknown>;
 
 const once = <T,>(load: () => Promise<T>) => {
   let loaded: Promise<T> | undefined;
@@ -97,44 +117,118 @@ const once = <T,>(load: () => Promise<T>) => {
 
 const getGameIcons = once(getAllGameIcons);
 
-const getQuestLogos = once(() => Promise.all([getLogo("cross", 28), getLogo("verified", 28)]));
+const getQuestLogos = once(() =>
+  Promise.all([getLogo("cross", 28), getLogo("verified", 28)]),
+);
 
 const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
   bedwars: card({
     modes: BEDWARS_MODES,
     draw: (base, { mode }) =>
-      mode.api === "challenges" ? <BedWarsChallengesProfile {...base} /> : <BedWarsProfile {...base} mode={mode} />,
+      mode.api === "challenges" ? (
+        <BedWarsChallengesProfile {...base} />
+      ) : (
+        <BedWarsProfile {...base} mode={mode} />
+      ),
   }),
-  uhc: card({ modes: UHC_MODES, draw: (base, { mode }) => <UHCProfile {...base} mode={mode} /> }),
-  speeduhc: card({ modes: SPEED_UHC_MODES, draw: (base, { mode }) => <SpeedUHCProfile {...base} mode={mode} /> }),
-  walls: card({ modes: WALLS_MODES, draw: (base) => <WallsProfile {...base} /> }),
-  vampirez: card({ modes: VAMPIREZ_MODES, draw: (base, { mode }) => <VampireZProfile {...base} mode={mode} /> }),
-  paintball: card({ modes: PAINTBALL_MODES, draw: (base) => <PaintballProfile {...base} /> }),
-  quake: card({ modes: QUAKE_MODES, draw: (base, { mode }) => <QuakeProfile {...base} mode={mode} /> }),
-  turbokartracers: card({ modes: TURBO_KART_RACERS_MODES, draw: (base) => <TurboKartRacersProfile {...base} /> }),
-  buildbattle: card({ modes: BUILD_BATTLE_MODES, draw: (base) => <BuildBattleProfile {...base} /> }),
-  arenabrawl: card({ modes: ARENA_BRAWL_MODES, draw: (base, { mode }) => <ArenaBrawlProfile {...base} mode={mode} /> }),
+  uhc: card({
+    modes: UHC_MODES,
+    draw: (base, { mode }) => <UHCProfile {...base} mode={mode} />,
+  }),
+  speeduhc: card({
+    modes: SPEED_UHC_MODES,
+    draw: (base, { mode }) => <SpeedUHCProfile {...base} mode={mode} />,
+  }),
+  walls: card({
+    modes: WALLS_MODES,
+    draw: (base) => <WallsProfile {...base} />,
+  }),
+  vampirez: card({
+    modes: VAMPIREZ_MODES,
+    draw: (base, { mode }) => <VampireZProfile {...base} mode={mode} />,
+  }),
+  paintball: card({
+    modes: PAINTBALL_MODES,
+    draw: (base) => <PaintballProfile {...base} />,
+  }),
+  quake: card({
+    modes: QUAKE_MODES,
+    draw: (base, { mode }) => <QuakeProfile {...base} mode={mode} />,
+  }),
+  turbokartracers: card({
+    modes: TURBO_KART_RACERS_MODES,
+    draw: (base) => <TurboKartRacersProfile {...base} />,
+  }),
+  buildbattle: card({
+    modes: BUILD_BATTLE_MODES,
+    draw: (base) => <BuildBattleProfile {...base} />,
+  }),
+  arenabrawl: card({
+    modes: ARENA_BRAWL_MODES,
+    draw: (base, { mode }) => <ArenaBrawlProfile {...base} mode={mode} />,
+  }),
   pit: card({ modes: PIT_MODES, draw: (base) => <PitProfile {...base} /> }),
   parkour: card({
     modes: PARKOUR_MODES,
     data: async () => ({ gameIcons: await getGameIcons() }),
-    draw: (base, { data }) => <ParkourProfile {...base} gameIcons={data.gameIcons} />,
+    draw: (base, { data }) => (
+      <ParkourProfile {...base} gameIcons={data.gameIcons} />
+    ),
   }),
-  skywars: card({ modes: SKYWARS_MODES, draw: (base, { mode }) => <SkyWarsProfile {...base} mode={mode} /> }),
-  murdermystery: card({ modes: MURDER_MYSTERY_MODES, draw: (base, { mode }) => <MurderMysteryProfile {...base} mode={mode} /> }),
-  copsandcrims: card({ modes: COPS_AND_CRIMS_MODES, draw: (base, { mode }) => <CopsAndCrimsProfile {...base} mode={mode} /> }),
-  arcade: card({ modes: ARCADE_MODES, draw: (base, { mode }) => <ArcadeProfile {...base} mode={mode} /> }),
-  tntgames: card({ modes: TNT_GAMES_MODES, draw: (base, { mode }) => <TNTGamesProfile {...base} mode={mode} /> }),
-  warlords: card({ modes: WARLORDS_MODES, draw: (base, { mode }) => <WarlordsProfile {...base} mode={mode} /> }),
-  woolgames: card({ modes: WOOLGAMES_MODES, draw: (base, { mode }) => <WoolGamesProfile {...base} mode={mode} /> }),
-  megawalls: card({ modes: MEGAWALLS_MODES, draw: (base, { mode }) => <MegaWallsProfile {...base} mode={mode} /> }),
-  blitzsg: card({ modes: BLITZSG_MODES, draw: (base, { mode }) => <BlitzSGProfile {...base} mode={mode} /> }),
-  smashheroes: card({ modes: SMASH_HEROES_MODES, draw: (base, { mode }) => <SmashHeroesProfile {...base} mode={mode} /> }),
-  // The pool draws Overall's Stats, never its Titles, so it needs no mode icons (as `/session duels`).
-  duels: card({ modes: DUELS_MODES, draw: (base, { mode }) => <DuelsProfile {...base} mode={mode} modeIcons={undefined} /> }),
+  skywars: card({
+    modes: SKYWARS_MODES,
+    draw: (base, { mode }) => <SkyWarsProfile {...base} mode={mode} />,
+  }),
+  murdermystery: card({
+    modes: MURDER_MYSTERY_MODES,
+    draw: (base, { mode }) => <MurderMysteryProfile {...base} mode={mode} />,
+  }),
+  copsandcrims: card({
+    modes: COPS_AND_CRIMS_MODES,
+    draw: (base, { mode }) => <CopsAndCrimsProfile {...base} mode={mode} />,
+  }),
+  arcade: card({
+    modes: ARCADE_MODES,
+    draw: (base, { mode }) => <ArcadeProfile {...base} mode={mode} />,
+  }),
+  tntgames: card({
+    modes: TNT_GAMES_MODES,
+    draw: (base, { mode }) => <TNTGamesProfile {...base} mode={mode} />,
+  }),
+  warlords: card({
+    modes: WARLORDS_MODES,
+    draw: (base, { mode }) => <WarlordsProfile {...base} mode={mode} />,
+  }),
+  woolgames: card({
+    modes: WOOLGAMES_MODES,
+    draw: (base, { mode }) => <WoolGamesProfile {...base} mode={mode} />,
+  }),
+  megawalls: card({
+    modes: MEGAWALLS_MODES,
+    draw: (base, { mode }) => <MegaWallsProfile {...base} mode={mode} />,
+  }),
+  blitzsg: card({
+    modes: BLITZSG_MODES,
+    draw: (base, { mode }) => <BlitzSGProfile {...base} mode={mode} />,
+  }),
+  smashheroes: card({
+    modes: SMASH_HEROES_MODES,
+    draw: (base, { mode }) => <SmashHeroesProfile {...base} mode={mode} />,
+  }),
+  // The pool draws Overall's Stats, never its Titles, so it needs no mode icons
+  // (as `/session duels`).
+  duels: card({
+    modes: DUELS_MODES,
+    draw: (base, { mode }) => (
+      <DuelsProfile {...base} mode={mode} modeIcons={undefined} />
+    ),
+  }),
   quests: card({
     modes: QUEST_MODES,
-    data: async () => ({ gameIcons: await getGameIcons(), logos: await getQuestLogos() }),
+    data: async () => ({
+      gameIcons: await getGameIcons(),
+      logos: await getQuestLogos(),
+    }),
     draw: (base, { mode, data, period = "overall", window }) => (
       <QuestsProfile
         {...base}
@@ -149,45 +243,73 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
   challenges: card({
     modes: CHALLENGE_MODES,
     data: async () => ({ gameIcons: await getGameIcons() }),
-    draw: (base, { mode, data }) => <ChallengesProfile {...base} mode={mode} gameIcons={data.gameIcons} />,
+    draw: (base, { mode, data }) => (
+      <ChallengesProfile {...base} mode={mode} gameIcons={data.gameIcons} />
+    ),
   }),
 };
 
-/** The mode as the bot's command hands it to the card, and its background. A submode defaults to the mode's first. */
-function cardMode(modes: GameModes<GamesWithBackgrounds>, api: string, submode?: string) {
+/**
+ * The mode as the bot's command hands it to the card, and its background. A
+ * submode defaults to the mode's first.
+ */
+function cardMode(
+  modes: GameModes<GamesWithBackgrounds>,
+  api: string,
+  submode?: string,
+) {
   const mode = modes.getModes().find((candidate) => candidate.api === api);
   if (!mode) throw new Error(`There is no ${api} mode`);
 
   if (mode.submodes.length === 0) {
-    return { mode: { ...mode, submode: undefined } as unknown as GameMode<GamesWithBackgrounds>, background: mapBackground(modes, mode.api) };
+    return {
+      mode: {
+        ...mode,
+        submode: undefined,
+      } as unknown as GameMode<GamesWithBackgrounds>,
+      background: mapBackground(modes, mode.api),
+    };
   }
 
-  const sub = submode === undefined ? mode.submodes[0] : mode.submodes.find((candidate) => candidate.api === submode);
+  const sub =
+    submode === undefined
+      ? mode.submodes[0]
+      : mode.submodes.find((candidate) => candidate.api === submode);
   if (!sub) throw new Error(`There is no ${api} ${submode} submode`);
 
   return {
-    mode: { api: mode.api, formatted: mode.formatted, hypixel: mode.hypixel, submode: sub } as GameMode<GamesWithBackgrounds>,
+    mode: {
+      api: mode.api,
+      formatted: mode.formatted,
+      hypixel: mode.hypixel,
+      submode: sub,
+    } as GameMode<GamesWithBackgrounds>,
     background: mapBackground(modes, mode.api, sub.api),
   };
 }
 
-export async function renderCard(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
+export async function renderCard(
+  request: RenderRequest,
+): Promise<Uint8Array<ArrayBuffer>> {
   const { width, height } = imageSize(request, request.variant);
   const uuid = String(request.player.uuid);
   const game =
-    request.card === "general" ?
-      undefined :
-      {
-        spec: CARDS[request.card],
-        ...cardMode(CARDS[request.card].modes, request.mode, request.submode),
-        period: request.period,
-        window: request.window,
-      };
+    request.card === "general"
+      ? undefined
+      : {
+          spec: CARDS[request.card],
+          ...cardMode(CARDS[request.card].modes, request.mode, request.submode),
+          period: request.period,
+          window: request.window,
+        };
 
   const [t, background, logo, skin, data] = await Promise.all([
     getLocalizeFunction(),
-    // The UUID picks the player's background, so a re-render gives the same bytes.
-    game ? getBackground(...game.background, uuid) : getBackground("hypixel", "overall", uuid),
+    // The UUID picks the player's background, so a re-render gives the same
+    // bytes.
+    game
+      ? getBackground(...game.background, uuid)
+      : getBackground("hypixel", "overall", uuid),
     getLogo(null),
     loadImage(Buffer.from(request.skin)),
     game?.spec.data?.(),
@@ -198,37 +320,43 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
 
   const draw = (cardBackground: Image | Canvas) =>
     render(
-      request.variant === "sig" ?
-        (
-          <SignatureProfile
-            width={width}
-            height={height}
-            background={background}
-            logo={logo}
-            skin={skin}
-            player={player}
-            guild={guild}
-            updatedAt={request.updatedAt}
-            t={t}
-          />
-        ) :
-        game ?
-          game.spec.draw(
-            { background: cardBackground, logo, skin, player, user: null, t, time: "LIVE" },
-            { mode: game.mode, data, period: game.period, window: game.window }
-          ) :
-          (
-            <GeneralProfile
-              background={cardBackground}
-              logo={logo}
-              skin={skin}
-              player={player}
-              guild={guild}
-              user={null}
-              t={t}
-              time="LIVE"
-            />
-          )
+      request.variant === "sig" ? (
+        <SignatureProfile
+          width={width}
+          height={height}
+          background={background}
+          logo={logo}
+          skin={skin}
+          player={player}
+          guild={guild}
+          updatedAt={request.updatedAt}
+          t={t}
+        />
+      ) : game ? (
+        game.spec.draw(
+          {
+            background: cardBackground,
+            logo,
+            skin,
+            player,
+            user: null,
+            t,
+            time: "LIVE",
+          },
+          { mode: game.mode, data, period: game.period, window: game.window },
+        )
+      ) : (
+        <GeneralProfile
+          background={cardBackground}
+          logo={logo}
+          skin={skin}
+          player={player}
+          guild={guild}
+          user={null}
+          t={t}
+          time="LIVE"
+        />
+      ),
     );
 
   const canvas = new Canvas(width, height);

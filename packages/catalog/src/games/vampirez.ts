@@ -9,7 +9,10 @@
 import type { Game, StatEntry } from "../catalog.js";
 import { VAMPIREZ_MODES, type VampireZModes } from "@statsify/schemas";
 
-/** A life's table, the same for both, but its kills are the other side's, so their label follows the life. */
+/**
+ * A life's table, the same for both, but its kills are the other side's, so
+ * their label follows the life.
+ */
 const life = (kills: string): Record<string, StatEntry> => ({
   wins: { color: "§e" },
   kills: { color: "§a", label: kills },
@@ -17,7 +20,10 @@ const life = (kills: string): Record<string, StatEntry> => ({
   kdr: { color: "§6" },
 });
 
-/** The colors and labels of the bot's VampireZ card (`vampirez.profile.tsx`): its sidebar and table. */
+/**
+ * The colors and labels of the bot's VampireZ card (`vampirez.profile.tsx`):
+ * its sidebar and table.
+ */
 export const VAMPIREZ: Game<VampireZModes> = {
   key: "vampirez",
   id: "VAMPIREZ",

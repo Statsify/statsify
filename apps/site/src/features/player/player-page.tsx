@@ -276,7 +276,15 @@ function SocialLinks({ socials }: { socials: Socials }) {
   );
 }
 
-function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["level"]; username: string; className?: string }) {
+function NetworkLevelPanel({
+  level,
+  username,
+  className,
+}: {
+  level: PlayerPage["level"];
+  username: string;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const statName = useStatName();
@@ -293,11 +301,15 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
       <dl>
         <StatCell
           label={t("default:stats.networkLevel")}
-          value={(
-            <LeaderboardLink field="stats.general.networkExp" username={username} stat={t("default:stats.networkLevel")}>
+          value={
+            <LeaderboardLink
+              field="stats.general.networkExp"
+              username={username}
+              stat={t("default:stats.networkLevel")}
+            >
               {n(level.level)}
             </LeaderboardLink>
-          )}
+          }
           color="text-mc-gold"
           large
           className="relative"
@@ -321,20 +333,73 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
   );
 }
 
-function OverviewPanel({ overview, username, className }: { overview: PlayerPage["overview"]; username: string; className?: string }) {
+function OverviewPanel({
+  overview,
+  username,
+  className,
+}: {
+  overview: PlayerPage["overview"];
+  username: string;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const exact = useExactNumber();
 
-  const cells: [label: string, value: number, color: string, link?: { page: string } | { board: string }][] = [
-    [t("default:stats.achievementPoints"), overview.achievementPoints, "text-mc-gold", { board: "achievementPoints" }],
-    [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
-    [t("default:stats.quests"), overview.quests, "text-mc-green", { page: "quests" }],
-    [t("default:stats.challenges"), overview.challenges, "text-mc-green", { page: "challenges" }],
-    [t("default:stats.rewardStreak"), overview.currentRewardStreak, "text-mc-pink", { board: "currentRewardStreak" }],
-    [t("player.highestStreak"), overview.highestRewardStreak, "text-mc-pink", { board: "highestRewardStreak" }],
-    [t("default:stats.giftsSent"), overview.giftsSent, "text-mc-dark-purple", { board: "giftsSent" }],
-    [t("default:stats.ranksGifted"), overview.ranksGifted, "text-mc-dark-purple", { board: "ranksGifted" }],
+  const cells: [
+    label: string,
+    value: number,
+    color: string,
+    link?: { page: string } | { board: string },
+  ][] = [
+    [
+      t("default:stats.achievementPoints"),
+      overview.achievementPoints,
+      "text-mc-gold",
+      { board: "achievementPoints" },
+    ],
+    [
+      t("default:stats.karma"),
+      overview.karma,
+      "text-mc-pink",
+      { board: "karma" },
+    ],
+    [
+      t("default:stats.quests"),
+      overview.quests,
+      "text-mc-green",
+      { page: "quests" },
+    ],
+    [
+      t("default:stats.challenges"),
+      overview.challenges,
+      "text-mc-green",
+      { page: "challenges" },
+    ],
+    [
+      t("default:stats.rewardStreak"),
+      overview.currentRewardStreak,
+      "text-mc-pink",
+      { board: "currentRewardStreak" },
+    ],
+    [
+      t("player.highestStreak"),
+      overview.highestRewardStreak,
+      "text-mc-pink",
+      { board: "highestRewardStreak" },
+    ],
+    [
+      t("default:stats.giftsSent"),
+      overview.giftsSent,
+      "text-mc-dark-purple",
+      { board: "giftsSent" },
+    ],
+    [
+      t("default:stats.ranksGifted"),
+      overview.ranksGifted,
+      "text-mc-dark-purple",
+      { board: "ranksGifted" },
+    ],
   ];
 
   // The GEXP labels nest `$t(stats.guild.…)`, which a `default:` prefix breaks.
@@ -505,10 +570,17 @@ export function GameGrid({ games, username }: { games: GameSummary[]; username: 
 }
 
 /**
- * A game's headline numbers, each linking to its leaderboard at the player's row, and the rest of the panel to the
+ * A game's headline numbers, each linking to its leaderboard at the player's
+ * row, and the rest of the panel to the
  * game's page where it has one.
  */
-function GamePanel({ game, username }: { game: GameSummary; username: string }) {
+function GamePanel({
+  game,
+  username,
+}: {
+  game: GameSummary;
+  username: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const exact = useExactNumber();
@@ -554,8 +626,10 @@ function GamePanel({ game, username }: { game: GameSummary; username: string }) 
                   <LeaderboardLink field={row.leaderboard} username={username} stat={label} full={full} exact={exactValue}>
                     {value}
                   </LeaderboardLink>
-                ) :
-                value}
+                ) : (
+                  value
+                )
+              }
               color={className}
               style={style}
               className={row.leaderboard ? "relative" : undefined}

@@ -34,8 +34,15 @@ export function SkyWarsPreview({
       className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
     >
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
-        <Skin uuid={skywars.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
-        <Link to="/{-$locale}/player/$name" params={{ name: skywars.uuid }} className="row-start-1 xl:col-start-2 hover:underline">
+        <Skin
+          uuid={skywars.uuid}
+          className="xl:row-start-1 xl:row-end-4 hidden xl:block"
+        />
+        <Link
+          to="/{-$locale}/player/$name"
+          params={{ name: skywars.uuid }}
+          className="row-start-1 xl:col-start-2 hover:underline"
+        >
           <Nametag prefixName={skywars.prefixName} />
         </Link>
         <Progression
@@ -48,8 +55,16 @@ export function SkyWarsPreview({
           nextLevel={skywars.nextLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <Link to="/{-$locale}/player/$name/$game" params={{ name: skywars.uuid, game: "skywars" }} className="hover:underline">
-            <span className="font-bold"><span className="text-mc-aqua">Sky</span><span className="text-mc-yellow">Wars</span> {t("home.stats")}</span> (Overall)
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: skywars.uuid, game: "skywars" }}
+            className="hover:underline"
+          >
+            <span className="font-bold">
+              <span className="text-mc-aqua">Sky</span>
+              <span className="text-mc-yellow">Wars</span> {t("home.stats")}
+            </span>{" "}
+            (Overall)
           </Link>
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">
