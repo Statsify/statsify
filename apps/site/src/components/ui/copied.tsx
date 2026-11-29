@@ -11,10 +11,7 @@ import { useEffect, useState } from "react";
 
 const COPIED_MS = 1500;
 
-/**
- * Copies text and keeps `mark` (a flag, or where to show "Copied!") for a moment once it worked. `copy` resolves
- * whether it did: pages served over plain HTTP have no clipboard, and a browser can refuse.
- */
+// Pages served over plain HTTP have no clipboard, and a browser can refuse.
 export function useCopy<T>() {
   const [copied, setCopied] = useState<{ mark: T }>();
 

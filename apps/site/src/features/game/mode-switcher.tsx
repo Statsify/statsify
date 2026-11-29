@@ -27,10 +27,6 @@ const SWITCHER_WORDS = {
   period: { nav: "game.periods", select: "game.period" },
 } as const;
 
-/**
- * The mode, submode or period switcher. The mode played most is marked by its words in a select's options, and on a
- * tab by a gold square that a line under the tabs explains.
- */
 export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: keyof typeof SWITCHER_WORDS }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -52,8 +48,7 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
   const phoneTabs = options.length <= PHONE_TABS;
   const desktopTabs = options.length <= DESKTOP_TABS;
   const marked = options.find((option) => option.mostPlayed)?.mostPlayed;
-  // One select stays mounted, so a pick keeps its focus: it shows the pick while that page loads, then whatever page is
-  // current (the pick's, or one Back went to).
+  // One select stays mounted, so a pick keeps its focus while its page loads.
   const [pick, setPick] = useState(current);
   const [shown, setShown] = useState(current);
   if (shown !== current) {
@@ -75,7 +70,6 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
   return (
     <nav
       aria-label={t(SWITCHER_WORDS[kind].nav)}
-      // Beside the Games button: a select takes what the button leaves, and so do a phone's tabs.
       className={kind === "mode" ? cn(phoneTabs ? "min-w-0 grow basis-0" : "min-w-0 grow basis-48", desktopTabs && "md:basis-full") : undefined}
     >
       {!phoneTabs && (

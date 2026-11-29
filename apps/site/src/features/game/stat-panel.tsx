@@ -23,8 +23,6 @@ import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { StatCell as Stat, StatSection } from "@statsify/contract";
 
-// From `sm` up a row's cells share the panel's width, as the card's rows do.
-// On a phone they take the panel's columns, each row on a new line.
 const ROW = cn("contents max-sm:[&>:first-child]:col-start-1 sm:col-span-full sm:grid", BOX_GAP);
 
 // A longer row wraps evenly, six as 3 + 3 and seven as 4 + 3.
@@ -39,7 +37,6 @@ const ROW_COLUMNS = [
 const rowColumns = (count: number) =>
   ROW_COLUMNS[Math.ceil(count / Math.ceil(count / ROW_COLUMNS.length)) - 1];
 
-// On a phone an odd row's last cell spans the row rather than sit alone.
 const ODD_LAST = "max-sm:[&>:last-child:nth-child(odd)]:col-span-2";
 
 // A phone keeps a headline's rows of three in three columns, as the card does.
@@ -49,7 +46,6 @@ const phoneColumns = (widest: number, headline: boolean) => {
   return { columns: "grid-cols-snap-2", pairs: widest >= 3 };
 };
 
-// A phone lays out a section's cells by its widest row.
 const widestRow = (rows: Stat[][]) =>
   Math.max(0, ...rows.filter((row) => !row.every((cell) => cell.inline)).map((row) => row.length));
 
@@ -90,7 +86,6 @@ export function StatGrid({
 }: {
   heading?: Heading;
   widest: number;
-  // The page's first table keeps its rows of three in three columns on a phone, as on the card.
   headline?: boolean;
   overview?: boolean;
   children: ReactNode;
@@ -110,7 +105,6 @@ export function StatGrid({
   );
 }
 
-// The card draws its selections (kit, class) as lines in one box.
 export function StatGridRow({
   title,
   count = 0,
@@ -142,10 +136,7 @@ export function StatGridRow({
   );
 }
 
-/**
- * A list's lines, each its own box holding a `<dl>` of that line: a `<dl>` can't hold the box's own wrappers. A list
- * whose lines pair up on a phone takes narrower sides there, which "Floating Islands 10.008s" needs at 375.
- */
+// Paired lines take narrower sides on a phone, which "Floating Islands 10.008s" needs at 375.
 export function ListLines({ pairs = false, children }: { pairs?: boolean; children: ReactNode }) {
   return (
     <div className={cn("grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", pairs ? "grid-cols-2" : "grid-cols-1", BOX_GAP)}>
@@ -204,7 +195,6 @@ export function FoldedList({
   );
 }
 
-// A panel of stats as the card draws it, every stat its own box.
 export function StatPanel({
   section,
   username,
@@ -212,7 +202,6 @@ export function StatPanel({
 }: {
   section: StatSection;
   username: string;
-  // The page's first table keeps its rows of three in three columns on a phone, as on the card.
   headline?: boolean;
 }) {
   return (
@@ -262,10 +251,7 @@ function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   );
 }
 
-/**
- * One stat as the card draws it, in its color, with the bot's label. A capped stat shows its cap after it (`12/25`) in
- * §7 like the card, at the label's size so the pair fits a phone's cell.
- */
+// A capped stat's cap (`12/25`) is at the label's size, so the pair fits a phone's cell.
 export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const { t } = useTranslation();
   const exact = useExactNumber();
@@ -303,10 +289,6 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   );
 }
 
-/**
- * A name and its value on one line, as the card's lists draw them: the name on the left, bold unless the list keeps the
- * card's own formatting, and the value on the right, or a tick or a cross in a list of things done or not.
- */
 export function ListStat({ cell, username, plain = false, ticks = false }: { cell: Stat; username: string; plain?: boolean; ticks?: boolean }) {
   const exact = useExactNumber();
   const label = useStatLabel(cell);
