@@ -25,8 +25,7 @@ const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 /** Where a submitted name goes: the player page, its Bingo boards, or the `/player?q=` result cards. */
 export type SearchTarget = "player" | "bingo" | "results";
 
-// Rows are at least 44 px tall, an easy tap target; `item` must match `itemHeight` for the keyboard scrolling. The
-// sheet is 300 px tall from `sm`, and a row shorter on phones, so the on-screen keyboard doesn't cover its last name.
+// The keyboard scrolling reads `itemHeight`, so it must match `item`.
 const SIZES = {
   regular: { itemHeight: 56, item: "h-14 px-4", bar: "h-16 px-4 gap-4", icon: "size-8", text: "text-mc-2", sheet: "max-h-61 sm:max-h-75" },
   compact: { itemHeight: 44, item: "h-11 px-3", bar: "h-11 px-3 gap-3", icon: "size-5", text: "text-mc-1.5", sheet: "max-h-64 sm:max-h-75" },
@@ -35,8 +34,7 @@ const SIZES = {
 function usePlayerSuggestions(input: string, focused: boolean) {
   const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
 
-  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone. While the next query loads,
-  // the last suggestions stay up, so the sheet never empties between keystrokes.
+  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone
   return useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedInput },
@@ -130,13 +128,11 @@ export function Search({
         void go(query);
       }}
     >
-      {/* A square, solid input; the focus outline sits inside its edge. */}
       <div className={cn("flex items-center bg-blackify-800 -outline-offset-2 focus-within:outline-2 focus-within:outline-white/60", size.bar)}>
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
           name="search"
           placeholder={placeholder ?? t("search.placeholder")}
-          // A placeholder too long for a phone ends in an ellipsis rather than mid-letter.
           className={cn("placeholder:text-mc-gray text-white outline-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50", size.text)}
           value={input}
           onChange={(event) => {

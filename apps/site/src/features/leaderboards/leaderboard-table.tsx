@@ -135,7 +135,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
                     ref={row.highlight ? highlightRef : undefined}
                     className={cn(CELL, "scroll-mt-10 justify-end")}
                   >
-                    <MinecraftText className="text-mc-1.5 md:text-mc-2">{formatPosition(row.position, n)}</MinecraftText>
+                    <MinecraftText className="text-mc-1.5 md:text-mc-2">{formatPosition(n, row.position)}</MinecraftText>
                   </div>
                   <div className={cn(CELL, "justify-center", WIDE_ONLY)}>
                     <SkinHead uuid={row.uuid} size={24} />

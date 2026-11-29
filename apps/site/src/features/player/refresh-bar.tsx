@@ -23,7 +23,6 @@ type RefreshState =
   | { status: "idle" }
   | { status: "pending" }
   | { status: "limited"; until: number }
-  /** Hypixel didn't answer in time; the page still shows the stored stats. */
   | { status: "unavailable" }
   | { status: "error" };
 
@@ -114,7 +113,6 @@ export function RefreshBar({
   else if (state.status === "unavailable") message = t("player.refreshFailed");
   else if (state.status === "error") message = t("error.description");
 
-  // Phones: the time over a full-width button; wider screens: one row.
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

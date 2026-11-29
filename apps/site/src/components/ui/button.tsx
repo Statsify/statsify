@@ -33,8 +33,7 @@ export function Button({
   const { root, text } = SIZES[size];
 
   return (
-    // The wrapper holds the hard shadow and the focus ring, both outside the button's bevel clip. The shadow is its
-    // own element rather than a drop-shadow filter, which also copied the label 8 px down as a ghost.
+    // The wrapper holds the focus ring, which the button's bevel clip would cut.
     <div
       className={cn(
         "relative text-mc-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mc-white",

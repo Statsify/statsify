@@ -32,7 +32,6 @@ export function formatNumber(value: number, locale?: string): string {
   return format.format(value);
 }
 
-/** A countdown as `m:ss`, or `h:mm:ss` from an hour up. */
 export function formatCountdown(seconds: number): string {
   const total = Math.max(0, Math.ceil(seconds));
   const hours = Math.floor(total / 3600);

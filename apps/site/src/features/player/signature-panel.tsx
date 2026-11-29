@@ -17,7 +17,6 @@ import { useTranslation } from "react-i18next";
 import type { PlayerPage } from "@statsify/contract";
 
 const LABEL = "text-mc-1 text-mc-white";
-/** The help text is reading text, so it is Mona Sans. */
 const HELP = "text-mc-1 text-mc-gray";
 /** How long a copy button reads "Copied!". */
 const COPIED_MS = 2000;
