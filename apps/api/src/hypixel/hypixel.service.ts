@@ -28,7 +28,7 @@ const DEFAULT_RATE_LIMIT_SECONDS = 60;
 const RATE_LIMIT_KEY = "hypixel:rate-limited";
 
 const parseHeader = (value: unknown) => {
-  const parsed = Number.parseInt(String(value), 10);
+  const parsed = Math.trunc(Number(value));
   return Number.isNaN(parsed) ? undefined : parsed;
 };
 
