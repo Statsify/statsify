@@ -9,9 +9,8 @@
 import { type ColorCode, GAMES, type Game, cardColors, statAt } from "@statsify/catalog";
 import { FormattedGame, type GameId, type Player, type PlayerStats, getNetworkExp } from "@statsify/schemas";
 import type { GamePage, GameSummary, PlayerPage, StatRow } from "@statsify/contract";
-import { findScore, formatTime } from "@statsify/util";
+import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
-import { winstreaksHidden } from "./game-pages/duels.js";
 import { GAME_PAGES, gamePageOf, pageName } from "./game-pages/index.js";
 import { read } from "./game-pages/layout.js";
 
@@ -113,7 +112,7 @@ const GAME_SUMMARIES: Summary[] = [
     id: "DUELS",
     at: "overall",
     played: ({ duels: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
-    rows: ["wins", "kills", "wlr", { key: "bestWinstreak", hidden: winstreaksHidden }],
+    rows: ["wins", "kills", "wlr", { key: "bestWinstreak", hidden: ({ duels }) => winstreaksHidden(duels.overall) }],
   },
   {
     id: "ARCADE",

@@ -1,0 +1,114 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { GameShell, type Level } from "~/features/game/game-page";
+import {
+  type GameFrame,
+  type GameStatsPage,
+  type Heading,
+  STATS_GAMES,
+  gameContentQuery,
+} from "~/features/game/game-data";
+import {
+  type StatsGame,
+  StatsContext,
+  type StatsPage,
+  shareContent,
+} from "./parts";
+import { use, useMemo } from "react";
+import { levelProgression } from "@statsify/util/util";
+import { useSuspenseQuery } from "@tanstack/react-query";
+
+// Each game's stats are their own type, and the API checks the mode.
+type AnyStatsGame = StatsGame<any, string>;
+
+const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
+  {
+    bedwars: () => import("./bedwars").then(({ BEDWARS_PAGE }) => BEDWARS_PAGE),
+    duels: () => import("./duels").then(({ DUELS_PAGE }) => DUELS_PAGE),
+    skywars: () => import("./skywars").then(({ SKYWARS_PAGE }) => SKYWARS_PAGE),
+  };
+
+// Code, kept once loaded as any import is, not data.
+const loading = new Map<string, Promise<AnyStatsGame>>();
+const loaded = new Map<string, AnyStatsGame>();
+
+export function loadStatsGame(key: string): Promise<AnyStatsGame> {
+  const game = STATS_GAMES.find((name) => name === key);
+  if (!game) throw new Error(`The site has no page for ${key}`);
+
+  const promise =
+    loading.get(game) ??
+    GAMES[game]().then((page) => {
+      loaded.set(game, page);
+      return page;
+    });
+  loading.set(game, promise);
+  return promise;
+}
+
+const useStatsGame = (key: string) =>
+  loaded.get(key) ?? use(loadStatsGame(key));
+
+function useSharedContent(game: string) {
+  const { data } = useSuspenseQuery(gameContentQuery(game));
+  return useMemo(() => shareContent(data), [data]);
+}
+
+function getHeading(game: AnyStatsGame, page: GameFrame): Heading {
+  const mode = page.modes.find(({ key }) => key === page.mode)?.name;
+  const submode = page.submodes.find(({ key }) => key === page.submode)?.name;
+
+  return {
+    word: "game.stats",
+    mode:
+      page.modes.length > 1 ? `${mode}${submode ? ` ${submode}` : ""}` : null,
+    ...game.heading?.(page),
+  };
+}
+
+function getLevel(game: AnyStatsGame, page: StatsPage): Level | null {
+  const level = game.level(page.stats, page.mode);
+  if (!level) return null;
+
+  const {
+    key,
+    label = "stats.level",
+    progress = "stats.progression.exp",
+    progression,
+    ...text
+  } = level;
+  return {
+    label,
+    ...text,
+    progression: levelProgression(progression),
+    progress,
+    leaderboard: page.ranked.has(key) ? `stats.${page.game.key}.${key}` : null,
+  };
+}
+
+export function StatsView({ page }: { page: GameStatsPage }) {
+  const game = useStatsGame(page.game.key);
+  const shown = { ...page, ...useSharedContent(page.game.key) };
+
+  return (
+    <StatsContext value={shown}>
+      <GameShell
+        page={page}
+        heading={getHeading(game, page)}
+        level={getLevel(game, shown)}
+        overview={<game.Overview mode={page.mode} />}
+      >
+        <game.Page mode={page.mode} submode={page.submode} />
+      </GameShell>
+    </StatsContext>
+  );
+}
+
+export const statsHeading = async (page: GameStatsPage): Promise<Heading> =>
+  getHeading(await loadStatsGame(page.game.key), page);

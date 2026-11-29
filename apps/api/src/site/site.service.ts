@@ -34,8 +34,11 @@ import { HypixelUnavailableError } from "#hypixel";
 import { Injectable, InternalServerErrorException, type OnApplicationBootstrap } from "@nestjs/common";
 import type {
   BingoPlayer,
+  GameContent,
+  GameContentInput,
   GameInput,
   GamePage,
+  GameStatsPage,
   GuildPreview,
   HomePreviews,
   LeaderboardGroup,
@@ -51,7 +54,17 @@ import type {
 import { ORPCError } from "@orpc/nest";
 import { freshness } from "./cooldown.js";
 import { type PlayerGuild, buildPlayerPage, gameNav } from "./player-page.js";
-import { buildGamePage, findGamePage, pageModes, pagePeriods, pageSubmodes } from "./game-pages/index.js";
+import {
+  GAME_PAGES,
+  buildGameContent,
+  buildGamePage,
+  buildStatsPage,
+  findGamePage,
+  isLayout,
+  pageModes,
+  pagePeriods,
+  pageSubmodes,
+} from "./game-pages/index.js";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { Redis } from "ioredis";
 import { SkinService } from "#skin";
@@ -198,6 +211,9 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
 }
 
 const LEADERBOARD_LIST = buildLeaderboardGroups();
+const GAME_CONTENT = new Map<string, GameContent>(
+  GAME_PAGES.filter((entry) => !isLayout(entry)).map((entry) => [entry.game.key, buildGameContent(entry)])
+);
 
 /**
  * Strict cache-only reads for the site. Nothing here calls Hypixel except `refresh` and
@@ -401,8 +417,11 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  /** One mode (or submode) of a game's page; an unknown game, mode or submode is NOT_FOUND, like an unknown player. */
-  public async game(input: GameInput): Promise<GamePage> {
+  /**
+   * One mode (or submode) of a game's page, or for a game the site lays out itself, the player's stats for it; an
+   * unknown game, mode or submode is NOT_FOUND, like an unknown player.
+   */
+  public async game(input: GameInput): Promise<GamePage | GameStatsPage> {
     const layout = findGamePage(input.game);
     if (!layout) throw notFound("Game not found");
 
@@ -424,7 +443,14 @@ export class SiteService implements OnApplicationBootstrap {
     const player = await this.playerService.getStored(input.uuid);
     if (!player) throw notFound();
 
-    return { ...buildGamePage(player, layout, mode, submode, period), games: gameNav(player.stats) };
+    const page = isLayout(layout) ? buildGamePage(player, layout, mode, submode, period) : buildStatsPage(player, layout, mode, submode);
+    return { ...page, games: gameNav(player.stats) };
+  }
+
+  public gameContent({ game }: GameContentInput): GameContent {
+    const content = GAME_CONTENT.get(game);
+    if (!content) throw notFound("Game not found");
+    return content;
   }
 
   /** The home page's previews, each loaded on its own so one missing player hides one section. */

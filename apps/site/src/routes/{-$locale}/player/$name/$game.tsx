@@ -17,7 +17,16 @@ import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
-import { gamePageQuery, modeSearch, periodSearch, submodeSearch, unfurlCard } from "~/features/game/game-data";
+import {
+  gamePageQuery,
+  isStatsPage,
+  modeSearch,
+  periodSearch,
+  prefetchStatsGame,
+  submodeSearch,
+  unfurlCard,
+} from "~/features/game/game-data";
+import { StatsView } from "~/features/game/stats";
 import { localeData, socialMeta } from "~/lib/social-meta";
 import { removeFormatting } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -51,6 +60,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
+    prefetchStatsGame(queryClient, game);
     const page = await queryClient.ensureQueryData(gamePageQuery(identity.uuid, game, deps.mode, deps.submode, deps.period)).catch((error) => {
       // A game without a page, a mode or submode it doesn't have, or a name too long to be either.
       if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")) return null;
@@ -66,7 +76,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     // from another mode) and a key in another case (`?mode=SOLO`) land on the page's own.
     const mode = modeSearch(page, page.mode);
     const submode = submodeSearch(page, page.submode);
-    const period = periodSearch(page, page.period);
+    const period = isStatsPage(page) ? undefined : periodSearch(page, page.period);
 
     if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
       throw redirect({
@@ -78,8 +88,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
+    const heading = isStatsPage(page) ? await (await import("~/features/game/stats")).statsHeading(page) : page.heading;
     // The card's title in plain text, without the mode on the game's first page.
-    const titled = mode || submode ? page : { ...page, heading: { ...page.heading, mode: null } };
+    const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
       ...identity,
@@ -87,9 +98,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       mode,
       submode,
       period,
-      heading: { game: page.game, heading: titled.heading },
+      heading: { game: page.game, heading: titled },
       gameName: removeFormatting(page.game.name),
-      modeName: titled.heading.mode ? removeFormatting(titled.heading.mode) : undefined,
+      modeName: titled.mode ? removeFormatting(titled.mode) : undefined,
       updatedAt: page.updatedAt,
       unfurl: imageSize(unfurlCard(page), "og"),
     };
@@ -135,5 +146,5 @@ function GamePage() {
   const { mode, submode, period } = Route.useSearch();
   const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
 
-  return <GameView page={page} />;
+  return isStatsPage(page) ? <StatsView page={page} /> : <GameView page={page} />;
 }

@@ -8,15 +8,19 @@
 
 import { type CardChoice, isGameCard } from "@statsify/profiles/protocol";
 import { orpc } from "~/lib/orpc";
-import type { GamePage } from "@statsify/contract";
+import type { GameContent, GamePage, GameStatsPage } from "@statsify/contract";
+import type { QueryClient } from "@tanstack/react-query";
 
-export type { GamePage };
+export type { GameContent, GamePage, GameStatsPage };
 
 /** What every game page has, whether the API lays it out or the site does: the player, the game and the switchers. */
-export type GameFrame = Omit<GamePage, "heading" | "level" | "overview" | "sections">;
+export type GameFrame = Omit<GameStatsPage, "stats"> & Partial<Pick<GamePage, "periods" | "period" | "window">>;
 
 /** The card's title after the game's name. */
 export type Heading = GamePage["heading"];
+
+/** A page the site lays out itself from the player's stats (BedWars, Duels, SkyWars), not the API. */
+export const isStatsPage = (page: GamePage | GameStatsPage): page is GameStatsPage => "stats" in page;
 
 /** How long a loaded game page stays fresh in the query cache; matches the page's edge TTL. */
 const PAGE_STALE_MS = 60_000;
@@ -27,6 +31,18 @@ const PAGE_STALE_MS = 60_000;
  */
 export const gamePageQuery = (uuid: string, game: string, mode?: string, submode?: string, period?: string) =>
   orpc.player.game.queryOptions({ input: { uuid, game, mode, submode, period }, staleTime: PAGE_STALE_MS });
+
+/** What every player's page of a game the site lays out shares. It changes only with a deploy, so it's kept for the visit. */
+export const gameContentQuery = (game: string) => orpc.content.game.queryOptions({ input: { game }, staleTime: Infinity });
+
+// Loaders import ./stats only for these, keeping it out of the shared bundle.
+export const STATS_GAMES = ["bedwars", "duels", "skywars"] as const;
+
+export function prefetchStatsGame(queryClient: QueryClient, game: string) {
+  if (!STATS_GAMES.some((key) => key === game)) return;
+  void queryClient.prefetchQuery(gameContentQuery(game));
+  void import("./stats").then(({ loadStatsGame }) => loadStatsGame(game));
+}
 
 /** The `?mode=` of a page: none for the game's first mode. */
 export const modeSearch = (page: Pick<GamePage, "modes">, mode: string): string | undefined =>
@@ -41,7 +57,7 @@ export const periodSearch = (page: Pick<GamePage, "periods">, period: string | u
   period === undefined || period === page.periods?.[0] ? undefined : period;
 
 /** The card a page unfurls with: its game's, where the pool draws one for the page, else the general card. */
-export const unfurlCard = (page: GamePage): CardChoice =>
+export const unfurlCard = (page: GameFrame): CardChoice =>
   isGameCard(page.game.key, page.mode, page.period) ?
     {
       card: page.game.key,

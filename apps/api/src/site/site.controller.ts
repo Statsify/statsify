@@ -101,4 +101,10 @@ export class SiteController {
   public homePreviews() {
     return implement(contract.home.previews).handler(() => this.siteService.homePreviews());
   }
+
+  @Auth(SITE_ONLY)
+  @Implement(contract.content.game)
+  public gameContent() {
+    return implement(contract.content.game).handler(({ input }) => this.siteService.gameContent(input));
+  }
 }

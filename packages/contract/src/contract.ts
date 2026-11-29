@@ -305,6 +305,36 @@ export const GamePageSchema = z.object({
   ...Freshness,
 });
 
+/** A game's stored stats as JSON: counts, formatted text and the groups (modes) they're under. */
+export type GameStats = { [key: string]: number | string | boolean | null | GameStats };
+
+/**
+ * A game page the site lays out itself (BedWars, Duels, SkyWars): the page's player, game and switchers, and the
+ * player's stats for the game.
+ */
+export const GameStatsPageSchema = GamePageSchema.omit({
+  heading: true,
+  periods: true,
+  period: true,
+  window: true,
+  level: true,
+  overview: true,
+  sections: true,
+}).extend({
+  /** The stored stats for the game, `PlayerStats[game.key]`, every mode's. */
+  stats: z.custom<GameStats>(isDocument),
+});
+
+/** What every player's page of a game the site lays out shares, from `content.game`. */
+export const GameContentSchema = z.object({
+  /** The stats with a leaderboard, by path below the game (`solo.wins`): the page links them. */
+  ranked: z.array(z.string()),
+  /** The card's own names for stats it shows by name (a challenge's), by path below the game. */
+  names: z.record(z.string(), z.string()),
+  // Each list the pages draw (BedWars' challenges), in the card's order.
+  lists: z.record(z.string(), z.array(z.string())),
+});
+
 // The home page's preview panels show fixed sample players, a guild and a leaderboard. Each view
 // model carries only the fields its panel reads, so the HTML never ships a whole player document.
 const PreviewPlayer = { uuid: z.string(), prefixName: z.string() };
@@ -429,6 +459,10 @@ const GameInputSchema = z.object({
    */
   period: z.string().min(1).max(32).optional(),
 });
+const GameContentInputSchema = z.object({
+  /** A `PlayerStats` key the site lays out the page of itself, e.g. `bedwars`. */
+  game: z.string().min(1).max(32),
+});
 const RefreshInputSchema = z.object({ uuid: UuidSchema, clientIp: ClientIpSchema });
 const LookupInputSchema = z.object({
   /** A username, or the UUID of a player URL that isn't stored. */
@@ -502,7 +536,7 @@ export const contract = {
       .route({ method: "GET", path: "/player/game", summary: "One game's page for a player, in one mode" })
       .meta({ edgeTtl: 60 })
       .input(GameInputSchema)
-      .output(GamePageSchema),
+      .output(z.union([GamePageSchema, GameStatsPageSchema])),
   },
   search: {
     suggest: site
@@ -533,6 +567,13 @@ export const contract = {
       .meta({ edgeTtl: 600 })
       .output(HomePreviewsSchema),
   },
+  content: {
+    game: errors
+      .route({ method: "GET", path: "/content/game", summary: "What every player's page of a game the site lays out shares" })
+      .meta({ edgeTtl: 3600 })
+      .input(GameContentInputSchema)
+      .output(GameContentSchema),
+  },
 };
 
 export type SiteContract = typeof contract;
@@ -552,9 +593,12 @@ export type LeaderboardPage = z.infer<typeof LeaderboardPageSchema>;
 export type ResolveInput = z.infer<typeof ResolveInputSchema>;
 export type LeaderboardPageInput = z.infer<typeof LeaderboardPageInputSchema>;
 export type GameInput = z.infer<typeof GameInputSchema>;
+export type GameContentInput = z.infer<typeof GameContentInputSchema>;
 
 export type BingoPlayer = z.infer<typeof BingoPlayerSchema>;
 export type GamePage = z.infer<typeof GamePageSchema>;
+export type GameStatsPage = z.infer<typeof GameStatsPageSchema>;
+export type GameContent = z.infer<typeof GameContentSchema>;
 export type StatSection = z.infer<typeof StatSectionSchema>;
 export type StatCell = z.infer<typeof StatCellSchema>;
 export type HomePreviews = z.infer<typeof HomePreviewsSchema>;

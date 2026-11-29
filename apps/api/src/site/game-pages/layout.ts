@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ColorCode, type Game, type Stat, modeName, shapeKeys, statAt } from "@statsify/catalog";
+import { type ColorCode, type Game, type Stat, allStats, modeName, playerFields, shapeKeys, statAt } from "@statsify/catalog";
 import { FormattedGame, type Player, type PlayerStats } from "@statsify/schemas";
 import { freshness } from "../cooldown.js";
-import { arrayGroup } from "@statsify/util";
-import type { GamePage, StatCell, StatSection } from "@statsify/contract";
+import { type LevelProgression, arrayGroup, levelProgression, toFinite } from "@statsify/util";
+import type { GameContent, GamePage, GameStats, GameStatsPage, StatCell, StatSection } from "@statsify/contract";
 
 /** A stat by its catalog key, at the page's place unless `at` gives another (`""` for a game stat). */
 export type CellSpec =
@@ -86,7 +86,7 @@ export const formattedLevel = (stored: {
   levelFormatted: string;
   naturalLevelFormatted?: string;
   nextLevelFormatted: string;
-  progression: Progression;
+  progression: LevelProgression;
 }): ReturnType<LevelSpec["read"]> => ({
   current: stored.levelFormatted,
   natural: stored.naturalLevelFormatted ?? stored.levelFormatted,
@@ -99,7 +99,7 @@ export const prefixLevel = (stored: {
   naturalPrefix: string;
   currentPrefix: string;
   nextPrefix: string;
-  progression: Progression;
+  progression: LevelProgression;
 }): ReturnType<LevelSpec["read"]> => ({
   current: stored.naturalPrefix,
   natural: stored.currentPrefix,
@@ -153,8 +153,11 @@ export interface ModeSpec {
 export const submodeOptions = (submodes: readonly { api: string; formatted: string }[]) =>
   submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
 
-/** The site's page for one game: which of the catalog's stats it shows, in what groups and order. */
-export interface GameLayout {
+/**
+ * One game's page on the site: its game, name and modes. A page the site lays out itself (BedWars) is only this, and
+ * gets the player's stats for the game; the others are a `GameLayout`.
+ */
+export interface PageEntry {
   game: Game;
   /** The page's name where it isn't a game's (Challenges), Minecraft-formatted. */
   name?: string;
@@ -164,22 +167,32 @@ export interface GameLayout {
   selected?: (stats: PlayerStats) => string | undefined;
   /** The site's name for a mode whose registry name, shared with the bot, runs Hypixel's words together. */
   modeNames?: Record<string, string>;
-  level?: LevelSpec;
-  overview: OverviewSpec[];
   /** The periods a mode's stats are counted over (Quests'), the first the default. */
   periods?: (mode: string) => readonly string[];
-  /** When a period's counts began, for counts taken at `at` (ms); none for all time. */
-  periodStart?: (period: string, at: number) => number | undefined;
-  page: (mode: string, submode: string | undefined, period: string | undefined) => PageSpec;
   mostPlayed?: MostPlayedSpec;
   /** Whether the player has played the game, for a page that isn't a game's; a game's comes from its overview panel. */
   played?: (stats: PlayerStats) => boolean;
+  // The lists a page the site lays out draws, each in the card's order.
+  lists?: Record<string, string[]>;
+  // Stored values no page the site lays out reads, which the API leaves out.
+  unread?: string[];
+}
+
+/** The site's page for one game: which of the catalog's stats it shows, in what groups and order. */
+export interface GameLayout extends PageEntry {
+  level?: LevelSpec;
+  overview: OverviewSpec[];
+  /** When a period's counts began, for counts taken at `at` (ms); none for all time. */
+  periodStart?: (period: string, at: number) => number | undefined;
+  page: (mode: string, submode: string | undefined, period: string | undefined) => PageSpec;
   /** Stats with a leaderboard the pages leave out, by path below the game, each with why; a test checks the rest show. */
   omit?: Record<string, string>;
 }
 
+export const isLayout = (entry: PageEntry): entry is GameLayout => "page" in entry;
+
 /** The modes a game page offers, with any submodes; the first of each is its default. */
-export function pageModes(layout: GameLayout): ModeSpec[] {
+export function pageModes(layout: PageEntry): ModeSpec[] {
   return layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
 }
 
@@ -192,13 +205,10 @@ const parentOf = (player: Player, path: string) => (read(player, path.slice(0, p
 type Spec = Exclude<CellSpec, string>;
 const specOf = (cell: CellSpec): Spec => (typeof cell === "string" ? { key: cell } : cell);
 
-// The contract's numbers reject NaN and Infinity, so one would turn the player's page into an error.
-const finite = (value: number) => (Number.isFinite(value) ? value : 0);
-
 function cell(player: Player, stat: Stat, spec: Spec): StatCell {
   const stored = read(player, stat.path);
   // A value the schema couldn't work out shows as one never set: 0, or the stat's own empty text.
-  const raw = typeof stored === "number" ? finite(stored) : stored;
+  const raw = typeof stored === "number" ? toFinite(stored) : stored;
   const parent = parentOf(player, stat.path);
   // A 0 that means "never set" isn't on the leaderboard, so it doesn't link either.
   const unset = stat.unset !== undefined && !raw;
@@ -217,7 +227,7 @@ function cell(player: Player, stat: Stat, spec: Spec): StatCell {
     ...(hidden && { hidden }),
     ...(stat.suffix && !hidden && { suffix: stat.suffix }),
     ...(stat.trim && { trim: true }),
-    ...(stat.of !== undefined && { of: typeof stat.of === "number" ? stat.of : finite(Number(read(player, stat.of) ?? 0)) }),
+    ...(stat.of !== undefined && { of: typeof stat.of === "number" ? stat.of : toFinite(Number(read(player, stat.of) ?? 0)) }),
     color,
     leaderboard: stat.leaderboard && !unset && !hidden && !spec.inline ? stat.path : null,
     ...(spec.icon && { icon: spec.icon }),
@@ -289,7 +299,7 @@ function section(player: Player, game: Game, place: string, spec: SectionSpec): 
 function overview(player: Player, game: Game, specs: OverviewSpec[]): StatCell[] {
   return specs.flatMap((spec) =>
     isComputed(spec) ?
-      [{ key: spec.key, label: spec.label, value: finite(spec.compute(player.stats)), color: spec.color, leaderboard: null }] :
+      [{ key: spec.key, label: spec.label, value: toFinite(spec.compute(player.stats)), color: spec.color, leaderboard: null }] :
       cells(player, game, "", [spec]).map(({ cell }) => cell));
 }
 
@@ -329,19 +339,6 @@ function mostPlayed(player: Player, game: Game, modes: { key: string }[], spec: 
   return most && { mode: most.mode, by };
 }
 
-type Progression = NonNullable<GamePage["level"]>["progression"];
-
-/**
- * MAXED, as on the card, at the last level (no `max`, which a stored player reads back as 0) and past a max, which
- * Hypixel keeps counting beyond (a Murder Mystery knife at 942 of 500).
- */
-export function levelProgression(progression: Progression): Progression {
-  const current = finite(progression.current);
-  const max = finite(progression.max ?? 0);
-  if (!max || current >= max) return { current, percent: 1 };
-  return { current, max, percent: Math.min(1, Math.max(0, finite(progression.percent))) };
-}
-
 function level(player: Player, game: Game, spec: LevelSpec): NonNullable<GamePage["level"]> {
   const stat = statAt(game, spec.at ?? "", spec.key);
   const { progression, ...read } = spec.read(player.stats);
@@ -357,52 +354,32 @@ function level(player: Player, game: Game, spec: LevelSpec): NonNullable<GamePag
   };
 }
 
-export function pageName(layout: GameLayout): string {
+export function pageName(layout: PageEntry): string {
   if (layout.name) return layout.name;
   if (!layout.game.id) throw new Error(`${layout.game.key} has neither a name nor a game id`);
   return FormattedGame[layout.game.id];
 }
 
-/** The `player.game` view model, without the nav to the player's other games. */
-export function buildGamePage(
-  player: Player,
-  layout: GameLayout,
-  mode: string,
-  submode?: string,
-  period?: string
-): Omit<GamePage, "games"> {
-  const { game } = layout;
-  const modes = pageModes(layout);
+/** What every page of a game has, whoever lays it out: the player, the game, and the mode and submode switchers. */
+function pageFrame(player: Player, entry: PageEntry, mode: string, submode: string | undefined) {
+  const { game } = entry;
+  const modes = pageModes(entry);
   const modeSpec = modes.find(({ key }) => key === mode);
   if (!modeSpec) throw new Error(`${game.key} has no ${mode} page`);
 
-  const name = (key: string) => layout.modeNames?.[key] ?? modeName(game, key);
+  const name = (key: string) => entry.modeNames?.[key] ?? modeName(game, key);
   const submodes = modeSpec.submodes ?? [];
   const sub = submodes.length > 0 ? submode ?? submodes[0].key : undefined;
-  const periods = layout.periods?.(mode) ?? [];
-  const shownPeriod = periods.length > 0 ? period ?? periods[0] : undefined;
-  if (shownPeriod !== undefined && !periods.includes(shownPeriod)) throw new Error(`${game.key} has no ${mode} ${shownPeriod} page`);
-  const page = layout.page(mode, sub, shownPeriod);
-  const { updatedAt } = freshness(player);
-  const start = shownPeriod === undefined ? undefined : layout.periodStart?.(shownPeriod, updatedAt);
-  const place = page.place ?? (sub ? `${mode}.${sub}` : mode);
-  const selected = layout.selected?.(player.stats);
+  const selected = entry.selected?.(player.stats);
   const selectedSub = modeSpec.selected?.(player.stats);
-  const levelSpec = page.level === undefined ? layout.level : page.level;
-  const most = layout.mostPlayed && mostPlayed(player, game, modes, layout.mostPlayed);
+  const most = entry.mostPlayed && mostPlayed(player, game, modes, entry.mostPlayed);
   const subMost = modeSpec.mostPlayed && mostPlayed(player, game, submodes, { place: (key) => `${mode}.${key}`, ...modeSpec.mostPlayed });
 
   return {
     uuid: player.uuid,
     username: player.username,
     displayName: player.displayName,
-    game: { key: game.key, id: game.id, name: pageName(layout) },
-    heading: {
-      word: "game.stats",
-      // A game with one mode leaves it out of the title, as its card does.
-      mode: modes.length > 1 ? `${name(mode)}${sub ? ` ${submodes.find(({ key }) => key === sub)?.name}` : ""}` : null,
-      ...page.heading,
-    },
+    game: { key: game.key, id: game.id, name: pageName(entry) },
     modes: modes.map(({ key }) => ({
       key,
       name: name(key),
@@ -416,6 +393,40 @@ export function buildGamePage(
       ...(submode.key === subMost?.mode && { mostPlayed: subMost.by }),
     })),
     submode: sub ?? null,
+    ...freshness(player),
+  };
+}
+
+/** The `player.game` view model, without the nav to the player's other games. */
+export function buildGamePage(
+  player: Player,
+  layout: GameLayout,
+  mode: string,
+  submode?: string,
+  period?: string
+): Omit<GamePage, "games"> {
+  const { game } = layout;
+  const frame = pageFrame(player, layout, mode, submode);
+  const sub = frame.submode ?? undefined;
+  const periods = layout.periods?.(mode) ?? [];
+  const shownPeriod = periods.length > 0 ? period ?? periods[0] : undefined;
+  if (shownPeriod !== undefined && !periods.includes(shownPeriod)) throw new Error(`${game.key} has no ${mode} ${shownPeriod} page`);
+  const page = layout.page(mode, sub, shownPeriod);
+  const { updatedAt } = frame;
+  const start = shownPeriod === undefined ? undefined : layout.periodStart?.(shownPeriod, updatedAt);
+  const place = page.place ?? (sub ? `${mode}.${sub}` : mode);
+  const levelSpec = page.level === undefined ? layout.level : page.level;
+  const shownMode = frame.modes.find(({ key }) => key === mode)?.name;
+  const shownSubmode = frame.submodes.find(({ key }) => key === sub)?.name;
+
+  return {
+    ...frame,
+    heading: {
+      word: "game.stats",
+      // A game with one mode leaves it out of the title, as its card does.
+      mode: frame.modes.length > 1 ? `${shownMode}${shownSubmode ? ` ${shownSubmode}` : ""}` : null,
+      ...page.heading,
+    },
     ...(shownPeriod !== undefined && { periods: [...periods], period: shownPeriod }),
     ...(start !== undefined && { window: { start, end: updatedAt } }),
     level: levelSpec ? level(player, game, levelSpec) : null,
@@ -423,8 +434,30 @@ export function buildGamePage(
     sections: page.sections
       .map((spec) => section(player, game, place, spec))
       .filter(({ rows }) => rows.length > 0),
-    updatedAt,
-    expiresAt: player.expiresAt,
+  };
+}
+
+/** One page of a game the site lays out itself: the frame, and the player's stats for the game to lay out. */
+export function buildStatsPage(player: Player, entry: PageEntry, mode: string, submode?: string): Omit<GameStatsPage, "games"> {
+  const { game, unread = [] } = entry;
+  const read = Object.entries(player.stats[game.key]).filter(([key]) => !unread.includes(key));
+  // The schema's classes declare no index signature, but every value in them is JSON.
+  const stats = Object.fromEntries(read) as GameStats;
+  return { ...pageFrame(player, entry, mode, submode), stats };
+}
+
+/**
+ * What every player's page of a game the site lays out shares: the stats with a leaderboard, in the schema's order,
+ * the card's own names (a challenge's) by path below the game, and its lists.
+ */
+export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
+  const prefix = `stats.${game.key}.`;
+  const below = (path: string) => path.slice(prefix.length);
+  const named = allStats(game).filter((stat): stat is Stat & { name: string } => stat.name !== undefined);
+  return {
+    ranked: [...playerFields()].filter(([path, { leaderboard }]) => path.startsWith(prefix) && leaderboard.enabled).map(([path]) => below(path)),
+    names: Object.fromEntries(named.map(({ path, name }) => [below(path), name])),
+    lists,
   };
 }
 
