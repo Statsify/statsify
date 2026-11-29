@@ -15,7 +15,12 @@ import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/{-$locale}/guild/")({
   head: ({ matches }) => ({
-    meta: pageMeta(matches, { key: "guilds", trail: "nav.guilds", path: "/guild", image: "/images/og-home.png" }),
+    meta: pageMeta(matches, {
+      key: "guilds",
+      trail: "nav.guilds",
+      path: "/guild",
+      image: "/images/og-home.png",
+    }),
   }),
   headers: () => cacheHeaders("max-age=600, stale-while-revalidate=86400"),
   component: GuildSearchPage,
@@ -28,9 +33,15 @@ function GuildSearchPage() {
     <div className="relative grow">
       <PageBackground background="guilds" />
       <div className="w-container flex flex-col items-center gap-8 px-4 py-12 text-mc-white md:px-8">
-        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">{t("guild.search.heading")}</h1>
+        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          {t("guild.search.heading")}
+        </h1>
         <div className="w-full max-w-200">
-          <Search target="guild" placeholder={t("guild.search.placeholder")} shortcut />
+          <Search
+            target="guild"
+            placeholder={t("guild.search.placeholder")}
+            shortcut
+          />
         </div>
       </div>
     </div>

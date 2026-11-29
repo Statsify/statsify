@@ -7,7 +7,13 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { CacheLevel, GuildNotFoundException, GuildQuery, LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
+import {
+  CacheLevel,
+  GuildNotFoundException,
+  GuildQuery,
+  LeaderboardQuery,
+  PlayerNotFoundException,
+} from "@statsify/api-client";
 import {
   Guild,
   type LeaderboardEnabledMetadata,
@@ -71,8 +77,21 @@ import { buildGuildPage } from "./guild-page.js";
 import { freshness } from "./cooldown.js";
 import { spaceJoinedNames } from "./names.js";
 import { buildGlossary, buildPrestigeSheet } from "./content.js";
-import { LEADERBOARD_GROUPS, buildLeaderboardGroups, catalogGlossary, leaderboardColumn, leaderboardGame, leaderboardIndex } from "./leaderboards.js";
-import { type PlayerGuild, buildPlayerPage, gameNav, gamePanels, sessionOverview } from "./player-page.js";
+import {
+  LEADERBOARD_GROUPS,
+  buildLeaderboardGroups,
+  catalogGlossary,
+  leaderboardColumn,
+  leaderboardGame,
+  leaderboardIndex,
+} from "./leaderboards.js";
+import {
+  type PlayerGuild,
+  buildPlayerPage,
+  gameNav,
+  gamePanels,
+  sessionOverview,
+} from "./player-page.js";
 import {
   GAME_PAGES,
   boardGamePage,
@@ -183,14 +202,21 @@ function resolveGamePage(input: GameInput, session = false) {
 
   // A mode without submodes has no second page to ask for.
   const submodes = pageSubmodes(layout, mode) ?? [];
-  const submode = input.submode === undefined ? undefined : pageKey(submodes, input.submode);
-  if (input.submode !== undefined && submode === undefined) throw notFound("Mode not found");
+  const submode =
+    input.submode === undefined ? undefined : pageKey(submodes, input.submode);
+  if (input.submode !== undefined && submode === undefined)
+    throw notFound("Mode not found");
 
   // A period can belong to the game without belonging to this mode.
   const periods = layout.periods?.(mode) ?? [];
-  const asked = input.period === undefined ? undefined : pageKey(pagePeriods(layout), input.period);
-  if (input.period !== undefined && asked === undefined) throw notFound("Period not found");
-  const period = asked !== undefined && periods.includes(asked) ? asked : undefined;
+  const asked =
+    input.period === undefined
+      ? undefined
+      : pageKey(pagePeriods(layout), input.period);
+  if (input.period !== undefined && asked === undefined)
+    throw notFound("Period not found");
+  const period =
+    asked !== undefined && periods.includes(asked) ? asked : undefined;
 
   return { layout, mode, submode, period };
 }
@@ -281,11 +307,17 @@ export class SiteService implements OnApplicationBootstrap {
     if (!cached) throw notFound();
 
     // The stored player can be newer than the page that asked to refresh it.
-    const upToDate = Date.now() < cached.expiresAt || (auto === "stale" && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS);
+    const upToDate =
+      Date.now() < cached.expiresAt ||
+      (auto === "stale" &&
+        Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS);
     if (upToDate) return this.toPage(cached, this.findGuild(cached.guildId));
 
     await this.consumeBudget(clientIp, { auto: auto !== undefined, calls: 2 });
-    const [player] = await Promise.all([this.playerService.get(tag, CacheLevel.CACHE), this.refreshSkin(tag)]);
+    const [player] = await Promise.all([
+      this.playerService.get(tag, CacheLevel.CACHE),
+      this.refreshSkin(tag),
+    ]);
 
     // PlayerService can return the expired snapshot when Hypixel fails.
     if (!player || player.expiresAt <= Date.now()) {
@@ -355,8 +387,13 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public async lookupGuild(name: string, clientIp: string): Promise<{ name: string }> {
-    const known = await this.guildService.getStored(name, GuildQuery.NAME, { name: true });
+  public async lookupGuild(
+    name: string,
+    clientIp: string,
+  ): Promise<{ name: string }> {
+    const known = await this.guildService.getStored(name, GuildQuery.NAME, {
+      name: true,
+    });
 
     if (known) return { name: known.name };
 
@@ -510,7 +547,9 @@ export class SiteService implements OnApplicationBootstrap {
     const { player, gains, start } = await this.loadSession(input.uuid);
 
     return {
-      ...buildStatsPage(gains, layout, mode, submode, undefined, { session: true }),
+      ...buildStatsPage(gains, layout, mode, submode, undefined, {
+        session: true,
+      }),
       games: gameNav(gains.stats, true),
       session: { start },
       // The gains' expiresAt is also a difference.
@@ -518,8 +557,13 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  private async loadSession(uuid: string): Promise<{ player: Player; gains: Player; start: number }> {
-    const [player, started] = await Promise.all([this.playerService.getStored(uuid), this.sessionService.getStored(uuid)]);
+  private async loadSession(
+    uuid: string,
+  ): Promise<{ player: Player; gains: Player; start: number }> {
+    const [player, started] = await Promise.all([
+      this.playerService.getStored(uuid),
+      this.sessionService.getStored(uuid),
+    ]);
     if (!player) throw notFound();
 
     const start = getSessionStart(started?.sessionReset);
@@ -717,31 +761,53 @@ export class SiteService implements OnApplicationBootstrap {
     );
   }
 
-  private async toPage(player: Player, playerGuild: Promise<PlayerGuild | null>): Promise<PlayerPage> {
-    const [guild, start] = await Promise.all([playerGuild, this.sessionService.getStoredStart(player.uuid)]);
+  private async toPage(
+    player: Player,
+    playerGuild: Promise<PlayerGuild | null>,
+  ): Promise<PlayerPage> {
+    const [guild, start] = await Promise.all([
+      playerGuild,
+      this.sessionService.getStoredStart(player.uuid),
+    ]);
 
-    return { ...buildPlayerPage(player, guild), session: start === undefined ? null : { start } };
+    return {
+      ...buildPlayerPage(player, guild),
+      session: start === undefined ? null : { start },
+    };
   }
 
-  private async findGuild(guildId: string | undefined): Promise<PlayerGuild | null> {
-    return guildId ? this.guildService.getStored(guildId, GuildQuery.ID, GUILD_FIELDS) : null;
+  private async findGuild(
+    guildId: string | undefined,
+  ): Promise<PlayerGuild | null> {
+    return guildId
+      ? this.guildService.getStored(guildId, GuildQuery.ID, GUILD_FIELDS)
+      : null;
   }
 
   // The player save must finish before the guild can update its guild ID.
-  private async fetchPlayerGuild(uuid: string, storedGuildId?: string): Promise<PlayerGuild | null> {
+  private async fetchPlayerGuild(
+    uuid: string,
+    storedGuildId?: string,
+  ): Promise<PlayerGuild | null> {
     try {
       const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
       if (guild?.cached) await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
       return guild;
     } catch (error) {
-      if (error instanceof ORPCError && error.cause instanceof HypixelUnavailableError) {
+      if (
+        error instanceof ORPCError &&
+        error.cause instanceof HypixelUnavailableError
+      ) {
         return this.findGuild(storedGuildId);
       }
       throw error;
     }
   }
 
-  private async requestGuild(tag: string, type: GuildQuery): Promise<Guild | null> {
+  private async requestGuild(
+    tag: string,
+    type: GuildQuery,
+  ): Promise<Guild | null> {
     try {
       return await this.guildService.get(tag, type, CacheLevel.CACHE, {
         storedNamesOnly: true,
@@ -749,7 +815,8 @@ export class SiteService implements OnApplicationBootstrap {
       });
     } catch (error) {
       if (error instanceof GuildNotFoundException) return null;
-      if (error instanceof HypixelUnavailableError) throw hypixelUnavailable(error);
+      if (error instanceof HypixelUnavailableError)
+        throw hypixelUnavailable(error);
       throw error;
     }
   }
@@ -796,7 +863,10 @@ export class SiteService implements OnApplicationBootstrap {
     await this.skinService.getSkin(uuid).catch(() => undefined);
   }
 
-  private async consumeBudget(clientIp: string, { auto = false, calls = 1 } = {}): Promise<void> {
+  private async consumeBudget(
+    clientIp: string,
+    { auto = false, calls = 1 } = {},
+  ): Promise<void> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
     const [attempts, ipTtl] = await this.hit(key, IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
@@ -804,7 +874,11 @@ export class SiteService implements OnApplicationBootstrap {
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
     // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
-    const [spent, budgetTtl] = await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, calls);
+    const [spent, budgetTtl] = await this.hit(
+      BUDGET_KEY,
+      BUDGET_WINDOW_SECONDS,
+      calls,
+    );
 
     if (spent > limit) {
       await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -calls);

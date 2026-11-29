@@ -22,7 +22,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/{-$locale}/player/$name/session/")({
   loader: async ({ context: { player: identity, queryClient } }) => {
-    const page = await orNull(queryClient.ensureQueryData(sessionPageQuery(identity.uuid)), ["NOT_FOUND"]);
+    const page = await orNull(
+      queryClient.ensureQueryData(sessionPageQuery(identity.uuid)),
+      ["NOT_FOUND"],
+    );
 
     if (!page) {
       cacheNotFoundResponse();
@@ -50,16 +53,19 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/")({
         { name: "description", content: description },
         // A session changes with every reset, so its pages aren't indexed.
         { name: "robots", content: "noindex" },
-        ...(origin ?
-          socialMeta({
-            origin,
-            path: `/player/${username}/session`,
-            title,
-            description,
-            image: "/images/og-home.png",
-            trail: { above: [{ name: username, path: `/player/${username}` }], name: words.t("session.title") },
-          }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `/player/${username}/session`,
+              title,
+              description,
+              image: "/images/og-home.png",
+              trail: {
+                above: [{ name: username, path: `/player/${username}` }],
+                name: words.t("session.title"),
+              },
+            })
+          : []),
       ],
     };
   },
