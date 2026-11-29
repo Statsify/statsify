@@ -19,10 +19,6 @@ const COPIED_MS = 2000;
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/**
- * A link-styled button in the nametag that opens and closes a panel under the page's header, at `size` (the player
- * page's match the socials beside them).
- */
 export function PanelToggle({
   open,
   controls,
@@ -122,10 +118,7 @@ export function SharePanel({
   );
 }
 
-/**
- * The card as a file for a touch screen's share sheet, or `null`. Fetched when the panel opens: a share sheet opened
- * after a fetch in the click would lose the tap's user activation in Safari.
- */
+// Safari loses the tap's user activation after a fetch in the click, so this fetches on open.
 function useShareableCard(src: string, file: string) {
   const [shareable, setShareable] = useState<File | null>(null);
 
@@ -148,10 +141,7 @@ function useShareableCard(src: string, file: string) {
   return shareable;
 }
 
-/**
- * A labeled text to copy: the text in a read-only field and a Copy button that says "Copied!" for a moment. Here
- * rather than in the signature panel, which game pages (and so every page's first load) would then carry.
- */
+// Here, not in the signature panel, which every page's first load would then carry.
 export function Snippet({ label, text }: { label: string; text: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);

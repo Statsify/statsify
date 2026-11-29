@@ -17,10 +17,6 @@ import type { CSSProperties } from "react";
 
 const STALE_MS = 60_000;
 
-/**
- * `/player`'s recently viewed players as result cards, drawn after hydration from the browser's storage. A card whose
- * name no longer finds its player is asked for by UUID, and takes the new name or leaves the list.
- */
 export function RecentPlayers({ onClear }: { onClear: () => void }) {
   const { t } = useTranslation();
   const headingId = useId();

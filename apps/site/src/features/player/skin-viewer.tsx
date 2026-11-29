@@ -35,7 +35,6 @@ function Part({ cuboid, at, texture, inflate = 0, mirror = false }: { cuboid: Cu
   const [u, v, w, h, d] = cuboid;
   const [width, height, depth] = [w, h, d].map((size) => (size + 2 * inflate) * SCALE);
   const rows = texture.legacy ? 32 : 64;
-  // Each face: where it starts on the texture, its size there and on screen, and how it's turned into place.
   const faces: [x: number, y: number, tw: number, th: number, sw: number, sh: number, transform: string][] = [
     [u + d, v + d, w, h, width, height, `translateZ(${depth / 2}px)`],
     [u + 2 * d + w, v + d, w, h, width, height, `rotateY(180deg) translateZ(${depth / 2}px)`],
@@ -163,7 +162,7 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
         <p className="self-center text-mc-1 text-mc-red">{t("player.skin.error")}</p> :
         (
           <div className="flex flex-col items-center gap-6 self-center sm:flex-row sm:items-end">
-            {/* A slider for the side-to-side turn, the one a keyboard or screen reader gets; a mouse can tilt it too. */}
+            {/* The slider is the side-to-side turn, which a keyboard or screen reader gets. */}
             <div
               role="slider"
               aria-label={t("player.skin.label", { name })}

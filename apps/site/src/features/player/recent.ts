@@ -39,7 +39,7 @@ let last: { raw: string | null; recent: RecentPlayer[] } | undefined;
 function read(): RecentPlayer[] {
   let raw: string | null;
 
-  // Storage can be off (a privacy setting) or blocked; then there's no list.
+  // A privacy setting can turn storage off or block it.
   try {
     raw = localStorage.getItem(VIEWER_KEY);
   } catch {

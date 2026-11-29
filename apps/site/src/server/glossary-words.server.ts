@@ -35,10 +35,7 @@ export function glossaryWords(locale: Locale): Promise<BuiltWords> {
   return words;
 }
 
-/**
- * `/glossary-<hash>.json`, cached for good under its hash. A page from before a deploy asks for its old hash and gets
- * today's English words, cached for a minute only.
- */
+// A page from before a deploy asks for its old hash, so that answer is cached briefly.
 export async function glossaryWordsResponse(hash: string): Promise<Response> {
   const words = (await Promise.all(SUPPORTED_LOCALES.map(glossaryWords))).find((locale) => locale.hash === hash);
   if (words) return wordsResponse(words.json, IMMUTABLE_HEADERS);
