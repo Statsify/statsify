@@ -24,7 +24,7 @@ type TaskInfo = Pick<Task, "game" | "name" | "description" | "progress">;
 
 const route = getRouteApi("/{-$locale}/player/$name/bingo");
 
-function useBoardState() {
+export function Bingo({ player }: { player: BingoPlayer }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const category = search.category ?? "casual";
@@ -32,12 +32,6 @@ function useBoardState() {
 
   const select = (next: { category?: Category; difficulty?: Difficulty }) =>
     void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true, resetScroll: false });
-
-  return { category, difficulty, select };
-}
-
-export function Bingo({ player }: { player: BingoPlayer }) {
-  const { category, difficulty, select } = useBoardState();
 
   return (
     <>
@@ -47,9 +41,21 @@ export function Bingo({ player }: { player: BingoPlayer }) {
           <MinecraftText>{player.displayName}</MinecraftText>
         </Box>
         <Box className="content:grid content:grid-cols-1 content:lg:grid-cols-3 content:gap-4 content:lg:gap-8">
-          <CategoryOverview player={player} category="casual" />
-          <CategoryOverview player={player} category="pvp" />
-          <CategoryOverview player={player} category="classic" />
+          <CategoryOverview
+            player={player}
+            category="casual"
+            onSelect={(difficulty) => select({ category: "casual", difficulty })}
+          />
+          <CategoryOverview
+            player={player}
+            category="pvp"
+            onSelect={(difficulty) => select({ category: "pvp", difficulty })}
+          />
+          <CategoryOverview
+            player={player}
+            category="classic"
+            onSelect={(difficulty) => select({ category: "classic", difficulty })}
+          />
         </Box>
         <Divider variant="black" />
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4 **:text-mc-1.5 **:lg:text-mc-2">
@@ -88,9 +94,13 @@ function getProgressColor(finished: number, complete: boolean) {
   return "text-mc-red";
 }
 
-function CategoryOverview({ player, category }: { player: BingoPlayer; category: Category }) {
-  const { select } = useBoardState();
+interface CategoryOverviewProps {
+  player: BingoPlayer;
+  category: Category;
+  onSelect: (difficulty: Difficulty) => void;
+}
 
+function CategoryOverview({ player, category, onSelect }: CategoryOverviewProps) {
   const easyBingo: BingoStats = player.bingo.easy[category];
   const hardBingo: BingoStats = player.bingo.hard[category];
 
@@ -114,7 +124,7 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
         <button
           type="button"
           className="text-mc-gray cursor-pointer w-fit"
-          onClick={() => select({ category, difficulty: "easy" })}
+          onClick={() => onSelect("easy")}
         >
           <span className="text-mc-green">Easy</span>:{" "}
           <span className={getCompletionColor(easyCompletion)}>{easyCompletion}</span>
@@ -123,7 +133,7 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
         <button
           type="button"
           className="text-mc-gray cursor-pointer w-fit"
-          onClick={() => select({ category, difficulty: "hard" })}
+          onClick={() => onSelect("hard")}
         >
           <span className="text-mc-red">Hard</span>:{" "}
           <span className={getCompletionColor(hardCompletion)}>{hardCompletion}</span>
