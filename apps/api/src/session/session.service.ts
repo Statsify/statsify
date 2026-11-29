@@ -33,6 +33,10 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
 
+export function getSessionStart(sessionReset: number | undefined): number | undefined {
+  return sessionReset === undefined ? undefined : sessionReset * 1000;
+}
+
 @Injectable()
 export class SessionService {
   public constructor(
@@ -98,10 +102,23 @@ export class SessionService {
     return merged;
   }
 
-  /** The player as they were when their session started, from the stored session only. */
-  public async getStored(uuid: string, selector: Record<string, boolean> = {}): Promise<Player | null> {
-    const session = await this.sessionModel.findOne().where("uuid").equals(normalizeUuid(uuid)).select(selector).lean().exec();
+  public async getStored(uuid: string): Promise<Player | null> {
+    const session = await this.sessionModel
+      .findOne({ uuid: normalizeUuid(uuid) })
+      .lean()
+      .exec();
+
     return session && deserialize(Player, flatten(session));
+  }
+
+  public async getStoredStart(uuid: string): Promise<number | undefined> {
+    const session = await this.sessionModel
+      .findOne({ uuid: normalizeUuid(uuid) })
+      .select({ sessionReset: true })
+      .lean()
+      .exec();
+
+    return getSessionStart(session?.sessionReset);
   }
 
   public async delete(discordId: string) {

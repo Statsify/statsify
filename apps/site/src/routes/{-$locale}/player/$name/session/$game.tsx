@@ -26,27 +26,24 @@ import { sessionGameQuery, sessionPageQuery } from "~/features/session/session-d
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-/** As on the game page, without its period: a session's pages have none. */
-const validateSearch = (search: Record<string, unknown>): { mode?: string; submode?: string } => ({
+const sessionSearch = (search: Record<string, unknown>): { mode?: string; submode?: string } => ({
   mode: searchParam(search.mode),
   submode: searchParam(search.submode),
 });
 
-/** Which not-found page to show: the one for a player without a session, or the plain 404. */
 type Missing = { missing: "session" | "game" };
 
 export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
-  validateSearch,
+  validateSearch: sessionSearch,
   loaderDeps: ({ search }) => ({ mode: search.mode, submode: search.submode }),
   loader: async ({ params, deps, context: { player: identity, queryClient } }) => {
-    // Another casing of the game lands on its key, as the layout lands the name on the current one.
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
       throw redirect({
         to: "/{-$locale}/player/$name/session/$game",
         params: { name: identity.username, game },
-        search: { mode: deps.mode, submode: deps.submode },
+        search: deps,
         state: true,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
@@ -65,7 +62,6 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
     const page = await load(game);
 
     if (!page) {
-      // As on the game page, a short name (`bw`) lands on the game it stands for.
       const keys = gameKeysFor(game);
       const pages = await Promise.all(keys.map(load));
       const key = keys.find((_, index) => pages[index]);
@@ -74,26 +70,26 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
         throw redirect({
           to: "/{-$locale}/player/$name/session/$game",
           params: { name: identity.username, game: key },
-          search: { mode: deps.mode, submode: deps.submode },
+          search: deps,
           state: true,
           statusCode: 301,
           headers: REDIRECT_HEADERS,
         });
       }
 
-      // Both 404: tell a player without a session from a game or mode the site has no page for.
       const session = await orNull(queryClient.ensureQueryData(sessionPageQuery(identity.uuid)), ["NOT_FOUND"]);
       cacheNotFoundResponse();
       throw notFound({ data: { missing: session ? "game" : "session" } satisfies Missing });
     }
 
-    const { mode, submode } = pageSearch(page);
+    const search = pageSearch(page);
+    const { mode, submode } = search;
 
     if (deps.mode !== mode || deps.submode !== submode) {
       throw redirect({
         to: "/{-$locale}/player/$name/session/$game",
         params: { name: identity.username, game },
-        search: { mode, submode },
+        search,
         state: true,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
@@ -155,12 +151,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  notFoundComponent: ({ data }) => ((data as Missing | undefined)?.missing === "session" ? <SessionNotFound /> : <GameNotFound />),
+  notFoundComponent: ({ data }) => ((data as Missing | undefined)?.missing === "session" ? <SessionNotFound /> : <SessionGameNotFound />),
   component: SessionGamePage,
 });
 
-/** A game or mode the site has no page for, with the way back to the session (the name is canonical by now). */
-function GameNotFound() {
+function SessionGameNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();
   return <NotFound back={<Link to="/{-$locale}/player/$name/session" params={{ name }}>{t("session.back")}</Link>} />;

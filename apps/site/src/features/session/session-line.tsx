@@ -11,7 +11,6 @@ import { relativeTime } from "~/i18n/format";
 import { useNow } from "~/features/player/refresh-bar";
 import { useTranslation } from "react-i18next";
 
-/** When the session started, and how old the stored player its numbers run to is. */
 export function SessionLine({ start, updatedAt }: { start: number; updatedAt: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
