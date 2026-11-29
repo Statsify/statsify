@@ -11,12 +11,11 @@ use winit::event_loop::{EventLoop, EventLoopProxy, EventLoopWindowTarget};
 use winit::platform::web::{EventLoopExtWebSys, WindowBuilderExtWebSys};
 use winit::window::{Window, WindowBuilder, WindowId};
 
-use crate::armor::Armor;
 use crate::error::{finite_yaw, Error, Result};
 use crate::model::{Model, ModelKind, ModelOuterLayer};
 use crate::pose::Pose;
 use crate::renderer::wasm::WasmBackend;
-use crate::renderer::SkinRenderer;
+use crate::renderer::{LoadOptions, SkinRenderer};
 
 thread_local! {
   // The winit event loop owns itself once it runs, so JavaScript's calls wait here for
@@ -175,10 +174,11 @@ impl JsModel {
       &self.bytes,
       self.model_kind,
       self.model_outer_layer,
-      &Armor::default(),
-      None,
-      self.cape.as_deref(),
-      self.pose,
+      LoadOptions {
+        cape: self.cape.as_deref(),
+        pose: self.pose,
+        ..Default::default()
+      },
     )?;
 
     if let Some(yaw) = self.yaw {

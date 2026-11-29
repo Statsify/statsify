@@ -26,6 +26,14 @@ use crate::texture::Texture;
 #[cfg(not(target_arch = "wasm32"))]
 pub type SkinRender = Vec<u8>;
 
+#[derive(Default)]
+pub struct LoadOptions<'a> {
+  pub armor: Armor,
+  pub glint: Option<&'a [u8]>,
+  pub cape: Option<&'a [u8]>,
+  pub pose: Pose,
+}
+
 pub struct SkinRenderer<T: Backend> {
   backend: T,
   config: wgpu::SurfaceConfiguration,
@@ -354,17 +362,17 @@ impl<T: Backend> SkinRenderer<T> {
     (encoder, output_texture)
   }
 
-  // The wasm renderer has no RenderOptions, so each option is its own argument
-  #[allow(clippy::too_many_arguments)]
   pub fn load_skin(
     &self,
     skin: &[u8],
     model_kind: ModelKind,
     model_outer_layer: ModelOuterLayer,
-    armor: &Armor,
-    glint: Option<&[u8]>,
-    cape: Option<&[u8]>,
-    pose: Pose,
+    LoadOptions {
+      armor,
+      glint,
+      cape,
+      pose,
+    }: LoadOptions,
   ) -> Result<Model> {
     let device = self.backend.device();
     let queue = self.backend.queue();
@@ -377,7 +385,7 @@ impl<T: Backend> SkinRenderer<T> {
       model_kind,
       model_outer_layer,
       pose,
-      armor,
+      &armor,
     )?;
 
     if armor.pieces().any(|(piece, ..)| piece.enchanted) {

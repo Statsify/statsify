@@ -8,7 +8,7 @@ use crate::error::finite_yaw;
 use crate::model::{ModelKind, ModelOuterLayer};
 use crate::pose::Pose;
 use crate::renderer::native::NativeBackend;
-use crate::renderer::SkinRenderer;
+use crate::renderer::{LoadOptions, SkinRenderer};
 
 lazy_static! {
   static ref SKIN_RENDERER: AsyncOnce<SkinRenderer<NativeBackend>> = AsyncOnce::new(async {
@@ -55,7 +55,6 @@ pub async fn render_skin(
   };
 
   let options = options.unwrap_or_default();
-  let armor = options.armor.unwrap_or_default();
 
   let yaw = options.yaw.map(finite_yaw).transpose()?;
 
@@ -63,10 +62,12 @@ pub async fn render_skin(
     skin,
     model_kind,
     model_outer_layer,
-    &armor,
-    options.glint.as_deref(),
-    options.cape.as_deref(),
-    options.pose.unwrap_or_default(),
+    LoadOptions {
+      armor: options.armor.unwrap_or_default(),
+      glint: options.glint.as_deref(),
+      cape: options.cape.as_deref(),
+      pose: options.pose.unwrap_or_default(),
+    },
   )?;
   let buffer = renderer.render(&model, yaw).await?;
 
