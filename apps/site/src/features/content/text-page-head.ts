@@ -12,7 +12,6 @@ import { type PageText, pageMeta } from "~/lib/social-meta";
 
 export const TEXT_PAGE_CACHE = "max-age=3600, stale-while-revalidate=86400, stale-if-error=86400";
 
-/** A text page's `head()`: its tags, with the site's card image. */
 export const textPageHead = ({
   matches,
   ...page

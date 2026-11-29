@@ -12,12 +12,11 @@ import { Link } from "@tanstack/react-router";
 import { Menu } from "~/components/icons/menu";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { cn } from "~/lib/util";
-import { type GameScope, gameLink } from "./game-data";
+import { type GameFrame, type GameScope, gameLink } from "./game-data";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { GamePage } from "@statsify/contract";
 
-type NavGame = GamePage["games"][number];
+type NavGame = GameFrame["games"][number];
 
 /** A game's icon, its name, and words for screen readers when the player has never played it. */
 function GameName({ game }: { game: NavGame }) {

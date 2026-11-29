@@ -19,7 +19,7 @@ import { Turnstile } from "~/components/turnstile";
 import { cn } from "~/lib/util";
 import { dashedUuid } from "~/lib/uuid";
 import { rememberAccount } from "~/lib/account-hint";
-import { dateFormat } from "~/features/guild/guild-page";
+import { getUtcDateFormat } from "~/i18n/format";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -137,7 +137,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
           <ul className="flex flex-col gap-1 text-mc-1.5">
             {account.moved.map((move) => (
               <li key={`${move.uuid}-${move.movedAt}`}>
-                {t("account.moved.line", { name: move.username ?? dashedUuid(move.uuid), date: dateFormat(i18n.language).format(move.movedAt) })}
+                {t("account.moved.line", { name: move.username ?? dashedUuid(move.uuid), date: getUtcDateFormat(i18n.language).format(move.movedAt) })}
               </li>
             ))}
           </ul>
@@ -241,7 +241,7 @@ function ProfilePanel({
           {t(profile.primary ? "account.profiles.primary" : "account.profiles.secondary")}
         </p>
         <p className="text-mc-gray">
-          {t("account.profiles.linked", { date: dateFormat(i18n.language).format(profile.linkedAt) })}
+          {t("account.profiles.linked", { date: getUtcDateFormat(i18n.language).format(profile.linkedAt) })}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           {profile.username && (

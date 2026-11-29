@@ -56,7 +56,7 @@ export const colors = {
   },
 } as const;
 
-// The gradient blends with `overlay` inside the box only, so the background shows through untinted.
+// The gradient blends with `overlay` inside the box only, not the page behind.
 // Lengths are in px.
 export const panel = {
   background: "rgb(0 0 0 / 0.5)",

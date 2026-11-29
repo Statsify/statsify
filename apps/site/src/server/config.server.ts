@@ -21,9 +21,7 @@ interface SiteConfig {
   // The site's own Statsify API key, never the bot's.
   apiKey: string;
   sentryDsn?: string;
-  // An empty site key disables the widget on the player-not-found page.
   turnstileSiteKey: string;
-  // An empty secret key blocks lookups outside `dev`.
   turnstileSecretKey: string;
   // The Discord application visitors log in with; empty turns login off.
   discordClientId: string;
@@ -72,7 +70,6 @@ async function load(): Promise<SiteConfig> {
   if (process.env.VITEST) return TEST_CONFIG;
 
   const raw = await readRawConfig();
-  // Every page reads the API with this key, so without it a production site would answer every page with an error.
   if (!raw.site?.apiKey && raw.environment !== "dev") throw new Error("[site] site.apiKey must be set outside dev");
 
   return {

@@ -17,17 +17,14 @@ import { rpcServerClient } from "~/server/rpc.server";
 const getClient = createIsomorphicFn()
   .server(() => rpcServerClient)
   .client(
-    // The schema-free contract: the link only needs routes, and the browser bundle skips every zod schema.
     (): SiteClient =>
       createORPCClient(
         new OpenAPILink(minifiedContract, { url: `${window.location.origin}/api/rpc` })
       )
   );
 
-/** Procedure clients: straight to the API on the server, through the edge-cached proxy in the browser. */
 export const rpc = getClient();
 
-/** TanStack Query helpers, e.g. `orpc.search.suggest.queryOptions({ input })`. */
 export const orpc = createTanstackQueryUtils(rpc);
 
 /** The call's result, or `null` when the API answers with one of `codes`. */

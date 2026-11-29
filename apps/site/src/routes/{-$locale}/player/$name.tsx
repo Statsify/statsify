@@ -15,7 +15,6 @@ import { ensurePlayer } from "~/features/player/resolve";
 import { localeData } from "~/lib/social-meta";
 import { missingPlayerResponse } from "~/lib/response";
 
-/** A player's pages, which resolve the URL's name or UUID here once for whichever page is below. */
 export const Route = createFileRoute("/{-$locale}/player/$name")({
   beforeLoad: async ({ params, context }) => {
     const player = await ensurePlayer(context.queryClient, params.name);

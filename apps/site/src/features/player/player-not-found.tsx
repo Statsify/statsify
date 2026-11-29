@@ -103,15 +103,20 @@ type LookupState =
 export function LookupButton({ name, lookup = lookupOnHypixel, turnstileSiteKey }: { name: string; lookup?: Lookup; turnstileSiteKey?: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   return (
     <HypixelLookup
       name={name}
       lookup={lookup}
-      found={(identity) => {
+      onFound={(identity) => {
         // The page it opens would otherwise find the "not found" it remembers for the name.
         rememberPlayer(queryClient, identity);
-        return identity.username;
+        return navigate({
+          to: ".",
+          params: (previous) => ({ ...previous, name: identity.username }),
+          search: true,
+        });
       }}
       unknown={t("player.notFound.unknown", { name })}
       turnstileSiteKey={turnstileSiteKey}
@@ -119,27 +124,22 @@ export function LookupButton({ name, lookup = lookupOnHypixel, turnstileSiteKey 
   );
 }
 
-/**
- * The Turnstile-gated "Look up on Hypixel" button, for a player or a guild. A find opens the page asked for under the
- * name `found` hands back, Hypixel's spelling; `unknown` is what to say when Hypixel has nothing by that name.
- */
 export function HypixelLookup<T>({
   name,
   lookup,
-  found,
+  onFound,
   unknown,
   turnstileSiteKey: siteKey,
 }: {
   name: string;
   lookup: Lookup<T>;
-  found: (data: T) => string;
+  onFound: (data: T) => Promise<void>;
   unknown: string;
   turnstileSiteKey?: string;
 }) {
   const configured = localeRoute.useLoaderData().turnstileSiteKey;
   const turnstileSiteKey = siteKey ?? configured;
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [token, setToken] = useState<string>();
   const [widgetKey, setWidgetKey] = useState(0);
   const [widgetFailed, setWidgetFailed] = useState(false);
@@ -172,9 +172,7 @@ export function HypixelLookup<T>({
     }
 
     if (result.ok) {
-      // The page that was asked for (a game page keeps its game and mode) under the name Hypixel gave.
-      const canonical = found(result.data);
-      await navigate({ to: ".", params: (previous) => ({ ...previous, name: canonical }), search: true });
+      await onFound(result.data);
       return;
     }
 
