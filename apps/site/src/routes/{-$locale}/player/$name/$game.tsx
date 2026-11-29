@@ -18,7 +18,6 @@ import {
 } from "~/lib/player-route";
 import { orNull } from "~/lib/orpc";
 import { cacheHeaders } from "~/lib/cache";
-import { cacheNotFoundResponse } from "~/lib/response";
 import {
   Link,
   createFileRoute,
@@ -126,7 +125,6 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
         });
       }
 
-      cacheNotFoundResponse();
       throw notFound();
     }
 
