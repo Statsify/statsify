@@ -8,7 +8,7 @@
 
 import { Chevron } from "~/components/icons/chevron";
 import {
-  ObjectSegmentWithTransition,
+  type ObjectSegmentWithTransition,
   cubicBezier,
   motion,
   useAnimate,
@@ -22,7 +22,7 @@ import { useEffect, useRef } from "react";
 const text = "/session woolgames";
 const SPLIT_TEXT = [...text];
 
-export function SessionAnimation() {
+export function SessionAnimation({ uuid, prefixName }: { uuid: string; prefixName: string }) {
   const [scope, animate] = useAnimate();
   const searchRef = useRef<HTMLDivElement>(null);
   const typingRefs = useRef<HTMLDivElement[]>([]);
@@ -102,7 +102,7 @@ export function SessionAnimation() {
         initial={{ opacity: 0, y: 20, filter: "blur(5px)" }}
         className="motion-reduce:!translate-none motion-reduce:!opacity-100 motion-reduce:![filter:none]"
       >
-        <WoolWarsPreview daysBack={daysBack} />
+        <WoolWarsPreview uuid={uuid} prefixName={prefixName} daysBack={daysBack} />
       </motion.div>
     </div>
   );

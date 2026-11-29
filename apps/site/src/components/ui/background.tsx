@@ -9,18 +9,16 @@
 import { cn } from "~/lib/util";
 import { useState } from "react";
 
-// The nine public backgrounds in `public/backgrounds/`; the private blurred set never ships. They are
-// pre-blurred WebP (about 10 KB each), so no backdrop filter runs on top of them: a 2.4 px Gaussian on the 480 px image
-// matches the Next site's 8 px backdrop blur on a 900 px tall screen.
+// These are blurred already, so nothing needs a backdrop filter over them.
+// A 2.4 px Gaussian on the 480 px image matches an 8 px backdrop blur on a 900 px tall screen.
 const BACKGROUNDS = ["general", "guilds", "bingo", "bedwars", "skywars", "duels", "arcade", "uhc", "woolgames"] as const;
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
-/** The background named `name` (a game's `PlayerStats` key, say), or `general` when there's none by that name. */
 export const backgroundFor = (name: string): BackgroundName =>
   (BACKGROUNDS as readonly string[]).includes(name) ? (name as BackgroundName) : "general";
 
-const src = (background: BackgroundName) => `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 /**
  * Starts fetching a page's background from its route's loader, beside the page's data, so a game page doesn't sit on
@@ -29,7 +27,7 @@ const src = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 export function preloadBackground(background: BackgroundName) {
   if (typeof Image === "undefined") return;
   const image = new Image();
-  image.src = src(background);
+  image.src = getBackgroundSrc(background);
 }
 
 export function Background({
@@ -42,7 +40,6 @@ export function Background({
   background: BackgroundName;
   className?: string;
   mask?: string;
-  /** The page's first background: fetched early. Every other one waits until it nears the viewport. */
   priority?: boolean;
   /**
    * Fixed behind the page at the screen's largest height, instead of sized to the content: a long page keeps it all the
@@ -61,7 +58,7 @@ export function Background({
   return (
     <div className={cn(viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full", "pointer-events-none -z-50", className)}>
       <img
-        src={src(background)}
+        src={getBackgroundSrc(background)}
         alt=""
         fetchPriority={priority ? "high" : undefined}
         loading={priority ? undefined : "lazy"}
@@ -72,7 +69,7 @@ export function Background({
       {shown.old && (
         <img
           key={`${shown.old}:${background}`}
-          src={src(shown.old)}
+          src={getBackgroundSrc(shown.old)}
           alt=""
           className={cn(image, "animate-fade-out")}
           style={{ mask }}
