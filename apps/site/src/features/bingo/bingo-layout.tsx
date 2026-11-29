@@ -27,7 +27,9 @@ export function BingoHeading() {
         <span className="text-[#FFB60C]">f</span>
         <span className="text-[#FFAA00]">y</span>
       </h1>
-      <h2 className="text-center text-mc-gold text-mc-2 lg:text-mc-3">{t("bingo.subtitle")}</h2>
+      <h2 className="text-center text-mc-gold text-mc-2 lg:text-mc-3">
+        {t("bingo.subtitle")}
+      </h2>
     </div>
   );
 }

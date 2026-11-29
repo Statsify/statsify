@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-// Fails the build when the public output holds the dev-only gallery or a file from the private assets.
+// Fails the build when the public output holds the dev-only gallery or a file
+// from the private assets.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -42,10 +43,15 @@ if (!existsSync(output)) {
 // Matches `GALLERY_PATH` in `src/gallery/route.tsx`.
 const GALLERY_PATH = "dev/gallery";
 const TEXT = /\.(?:c?m?js|json|html|css|map|txt|xml)$/;
-const gallery = walk(join(site, ".output")).filter((file) => TEXT.test(file) && readFileSync(file, "utf8").includes(GALLERY_PATH));
+const gallery = walk(join(site, ".output")).filter(
+  (file) =>
+    TEXT.test(file) && readFileSync(file, "utf8").includes(GALLERY_PATH),
+);
 
 if (gallery.length > 0) {
-  console.error("check-public-output: the dev-only component gallery is in the build output:");
+  console.error(
+    "check-public-output: the dev-only component gallery is in the build output:",
+  );
   for (const file of gallery) console.error(`  ${relative(site, file)}`);
   process.exit(1);
 }

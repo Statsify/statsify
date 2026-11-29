@@ -43,9 +43,19 @@ function Draggable({
   );
 }
 
-function StatBox({ title, value, className = "" }: { title: string; value: number; className?: string }) {
+function StatBox({
+  title,
+  value,
+  className = "",
+}: {
+  title: string;
+  value: number;
+  className?: string;
+}) {
   return (
-    <Box className={`content:px-8 content:py-6 content:flex content:flex-col content:items-center content:gap-2 ${className}`}>
+    <Box
+      className={`content:px-8 content:py-6 content:flex content:flex-col content:items-center content:gap-2 ${className}`}
+    >
       <p className="text-mc-1.5 md:text-mc-2 mx-3">{title}</p>
       <p className="text-mc-3 md:text-mc-4 mx-5">
         <AnimatedNumber value={value} />
@@ -80,13 +90,25 @@ export function InteractiveLogo() {
   const wlr = wins / losses;
 
   return (
-    // The end margin keeps the Losses box, which hangs off the logo's right edge, inside the page.
-    <div ref={ref} className="relative scale-79 max-[359px]:scale-65 lg:scale-90 xl:scale-95 lg:me-28 2xl:me-16">
+    // The end margin keeps the Losses box, which hangs off the logo's right
+    // edge, inside the page.
+    <div
+      ref={ref}
+      className="relative scale-79 max-[359px]:scale-65 lg:scale-90 xl:scale-95 lg:me-28 2xl:me-16"
+    >
       <Draggable className="translate-x-[-30px] translate-y-[5px] lg:translate-y-[-20px] -z-5">
-        <StatBox title={t("default:stats.wins")} value={wins} className="text-mc-green" />
+        <StatBox
+          title={t("default:stats.wins")}
+          value={wins}
+          className="text-mc-green"
+        />
       </Draggable>
       <Draggable className="translate-x-[190px] sm:translate-x-[230px] translate-y-[150px] lg:translate-x-[320px] lg:translate-y-[190px] 2xl:translate-x-[270px] 2xl:translate-y-[240px]">
-        <StatBox title={t("default:stats.losses")} value={losses} className="text-mc-red" />
+        <StatBox
+          title={t("default:stats.losses")}
+          value={losses}
+          className="text-mc-red"
+        />
       </Draggable>
       <Draggable className="translate-y-[230px] translate-x-[-30px] sm:translate-x-[-60px] lg:translate-y-[320px]">
         <StatBox title="WLR" value={wlr} className="text-mc-gold" />
