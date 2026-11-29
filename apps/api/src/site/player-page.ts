@@ -65,12 +65,6 @@ export interface PlayerGuild {
 
 type Value = (stats: PlayerStats) => number | string | undefined;
 
-/**
- * A catalog stat by its key, below the summary's `at` unless the row gives one,
- * under `stats.<label>` (its key by
- * default). `value` is the panel's own text for it (a time), and undefined
- * leaves the row out.
- */
 type RowSpec =
   | string
   | {
@@ -83,10 +77,6 @@ type RowSpec =
       hidden?: (stats: PlayerStats) => boolean;
     };
 
-/**
- * A row the panel works out from other stats, in its own color, with no
- * leaderboard.
- */
 interface ComputedRow {
   label: string;
   color: ColorCode;
@@ -99,35 +89,21 @@ const isComputed = (row: RowSpec | ComputedRow): row is ComputedRow =>
 interface Summary {
   id: GameId;
   level?: (stats: PlayerStats) => string | undefined;
-  /**
-   * Where the rows' stats are stored below the game: a mode (`overall`), or the
-   * game itself by default.
-   */
   at?: string;
   played: (stats: PlayerStats) => boolean;
-  /** Four rows, so the panel's two columns come out even. */
   rows: (RowSpec | ComputedRow)[];
 }
 
 const anyCount = (...counts: number[]) => counts.some((count) => count > 0);
 
-/**
- * A duration as the panel's text (it formats only numbers); nothing for one
- * never set.
- */
-const time = (ms: number | undefined) => (ms ? formatTime(ms) : undefined);
+const formatPlayedTime = (ms: number | undefined) =>
+  ms ? formatTime(ms) : undefined;
 
-/** The player's best time on each lobby course they have finished. */
 const courseTimes = ({ parkour }: PlayerStats) =>
   Object.values(parkour).filter(
     (ms): ms is number => typeof ms === "number" && ms > 0,
   );
 
-/**
- * What each game panel shows: four headline numbers from the overall mode,
- * picked by hand. A game without overall
- * kills (Arcade, TNT Games) fills the rest from one or two of its modes.
- */
 const GAME_SUMMARIES: Summary[] = [
   {
     id: "BEDWARS",
@@ -251,8 +227,6 @@ const GAME_SUMMARIES: Summary[] = [
   },
   {
     id: "PARKOUR",
-    // Best Time pink, as Duels Parkour's and Arcade's best times; Main Lobby
-    // under its game's name, in its first color.
     played: (s) => courseTimes(s).length > 0,
     rows: [
       {
@@ -263,19 +237,21 @@ const GAME_SUMMARIES: Summary[] = [
       {
         label: "bestTime",
         color: "§d",
-        compute: (s) => time(courseTimes(s).toSorted((a, b) => a - b)[0]),
+        compute: (s) =>
+          formatPlayedTime(courseTimes(s).toSorted((a, b) => a - b)[0]),
       },
       {
         key: "MAIN_LOBBY",
         label: "mainLobby",
         name: FormattedGame.MAIN_LOBBY,
         color: "§3",
-        value: (s) => time(s.parkour.MAIN_LOBBY),
+        value: (s) => formatPlayedTime(s.parkour.MAIN_LOBBY),
       },
       {
         label: "combinedTime",
         color: "§e",
-        compute: (s) => time(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
+        compute: (s) =>
+          formatPlayedTime(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
       },
     ],
   },
@@ -389,19 +365,17 @@ const GAME_SUMMARIES: Summary[] = [
       "wins",
       { key: "layers", value: (s) => `§a${s.woolgames.layers}§8/§a100` },
       { key: "coins", label: "wool" },
-      { key: "playtime", value: (s) => time(s.woolgames.playtime) },
+      { key: "playtime", value: (s) => formatPlayedTime(s.woolgames.playtime) },
     ],
   },
 ];
 
-/** A game's entry in the catalog, which every game with a panel has. */
 function catalogGame(id: GameId): Game {
   const game = Object.values(GAMES).find((entry) => entry.id === id);
   if (!game) throw new Error(`The catalog has no ${id}`);
   return game;
 }
 
-/** A panel row, or nothing for one the panel leaves out (a time never set). */
 function panelRow(
   stats: PlayerStats,
   game: Game,
@@ -456,10 +430,6 @@ function summarize(
   };
 }
 
-/**
- * The site's game pages for the nav between them, each marked when the player
- * has never played the game.
- */
 export function gameNav(stats: PlayerStats): GameStatsPage["games"] {
   return GAME_PAGES.map((layout) => {
     const { key, id } = layout.game;

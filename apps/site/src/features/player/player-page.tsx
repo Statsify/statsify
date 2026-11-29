@@ -23,7 +23,7 @@ import {
   useStatName,
 } from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { MiniHeader } from "./mini-header";
 import { PanelToggle, SharePanel, useRevealOnOpen } from "./share-panel";
 import { RefreshBar, savedDate, useNow } from "./refresh-bar";
@@ -810,16 +810,13 @@ function GamePanel({
     <div className={cn("grid grid-cols-snap-2 content-start", BOX_GAP)}>
       <Box className={HEADING_BOX}>
         <h2>
-          {/* The whole box is the link, its ring on the box's edge: the box
-              clips anything past it. */}
+          {/* The box clips the focus ring past its edge. */}
           <Link
             to="/{-$locale}/player/$name/$game"
             params={{ name: username, game: game.page }}
             className={cn(STAT_LINK, "after:inset-0")}
           >
             {title}
-            {/* Text, not an icon, so the title's box keeps the height of every
-                other panel's. */}
             <span aria-hidden className="text-mc-1.5 text-mc-gray">
               {" "}
               »
@@ -835,7 +832,7 @@ function GamePanel({
         // Under a link, the link owns the tap and shows the full form.
         const Short = row.leaderboard ? Spoken : Hint;
         const value = <PanelValue row={row} exact={exactValue} />;
-        const { className, style } = colorOf(row.color);
+        const { className, style } = getColorStyle(row.color);
 
         // An odd last box spans the row, centered, rather than leaving a hole
         // beside it.

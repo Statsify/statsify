@@ -20,9 +20,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
 
     if (!player) throw notFound();
 
-    // UUIDs, old names and other casings all land on the current name, on the
-    // same page. A game page's key is lowered
-    // here too, so an old name with an upper-case game redirects once.
+    // Lowercase the game too so an old name and game casing redirect once.
     if (player.username !== params.name) {
       throw redirect({
         to: ".",

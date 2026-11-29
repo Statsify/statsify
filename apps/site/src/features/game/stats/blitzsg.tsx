@@ -41,10 +41,38 @@ const LEVEL_COLORS = [
   "§4",
 ];
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
+  const leveled = (blitzsg: BlitzSG) =>
+    mode !== "overall" && blitzsg[mode].level > 0;
+
   return (
-    <Sidebar selections={<Selection path="kit" color="§e" format={prettify} />}>
+    <Sidebar
+      selections={
+        mode === "overall" && (
+          <Selection path="kit" color="§e" format={prettify} />
+        )
+      }
+    >
       <Stat path="coins" color="§6" />
+      {mode !== "overall" && (
+        <>
+          <Stat
+            path={`${mode}.level`}
+            color={(level, blitzsg) =>
+              blitzsg[mode].prestige ? "§6" : (LEVEL_COLORS[level - 1] ?? "§a")
+            }
+            text={(blitzsg) => {
+              const { level, prestige } = blitzsg[mode];
+              const shown = prestige
+                ? `§6${"✫".repeat(prestige)}`
+                : romanNumeral(level);
+              return level === 10 ? `§l${shown}` : shown;
+            }}
+            shown={leveled}
+          />
+          <Stat path={`${mode}.exp`} color="§b" shown={leveled} />
+        </>
+      )}
     </Sidebar>
   );
 }
@@ -80,33 +108,8 @@ function Overall() {
 }
 
 function KitTable({ kit }: { kit: Kit }) {
-  const leveled = (blitzsg: BlitzSG) => blitzsg[kit].level > 0;
-  // Not a component, so MainTable can tell when this table is empty and let
-  // the headline take its row.
-  const level = (
-    <StatTable title="game.sections.kit">
-      <StatRow>
-        <Stat
-          path={`${kit}.level`}
-          color={(level, blitzsg) =>
-            blitzsg[kit].prestige ? "§6" : (LEVEL_COLORS[level - 1] ?? "§a")
-          }
-          text={(blitzsg) => {
-            const { level, prestige } = blitzsg[kit];
-            const shown = prestige
-              ? `§6${"✫".repeat(prestige)}`
-              : romanNumeral(level);
-            return level === 10 ? `§l${shown}` : shown;
-          }}
-          shown={leveled}
-        />
-        <Stat path={`${kit}.exp`} color="§b" shown={leveled} />
-      </StatRow>
-    </StatTable>
-  );
-
   return (
-    <MainTable aside={level}>
+    <MainTable>
       <StatRow>
         <Stat path={`${kit}.wins`} color="§a" />
         <Stat path={`${kit}.losses`} color="§c" />

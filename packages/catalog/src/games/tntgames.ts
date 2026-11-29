@@ -6,11 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Game, type StatEntry, classesOf, selection } from "../catalog.js";
+import {
+  type Game,
+  type StatEntry,
+  getModeClasses,
+  selection,
+} from "../catalog.js";
 import { TNT_GAMES_MODES, type TNTGamesModes } from "@statsify/schemas";
 
-/** Wizards' ten classes, its submodes after Overall. */
-export const TNT_WIZARDS_CLASSES = classesOf(TNT_GAMES_MODES, "wizards");
+export const TNT_WIZARDS_CLASSES = getModeClasses(TNT_GAMES_MODES, "wizards");
 
 const BEST_TIME: StatEntry = {
   color: "§e",
@@ -18,10 +22,6 @@ const BEST_TIME: StatEntry = {
   unset: "N/A",
 };
 
-/**
- * The colors and labels of the bot's TNT Games card (`tntgames.profile.tsx`): a
- * table per mode, a column each on Overall.
- */
 export const TNT_GAMES: Game<TNTGamesModes> = {
   key: "tntgames",
   id: "TNT_GAMES",

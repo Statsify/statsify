@@ -24,14 +24,15 @@ import { formatTime, prettify } from "@statsify/util/util";
 type Paintball = PlayerStats["paintball"];
 type Mode = ApiModeFromGameModes<PaintballModes>;
 
-const { Stat, Selection } = partsFor<Paintball>();
+const { Stat } = partsFor<Paintball>();
 
 function Overview() {
   return (
-    <Sidebar selections={<Selection path="hat" color="§7" format={prettify} />}>
+    <Sidebar>
       <Stat path="coins" color="§6" />
       <Stat path="tokens" color="§e" />
       <Stat path="forcefieldTime" color="§9" format={formatTime} />
+      <Stat path="hat" color="§7" format={prettify} />
       <Stat path="killstreaks" color="§b" />
     </Sidebar>
   );
