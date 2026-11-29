@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/* eslint-disable jsx-a11y/prefer-tag-over-role -- a non-modal box floating in a portal; a `<dialog>` element would bring
+/* eslint-disable jsx-a11y/prefer-tag-over-role -- a non-modal box floating in a
+ * portal; a `<dialog>` element would bring
    the browser's own position, margins and colors to undo. */
 
 import { Floating, useDismiss } from "~/components/ui/hint";
@@ -20,10 +21,18 @@ import { useTranslation } from "react-i18next";
 const localeRoute = getRouteApi("/{-$locale}");
 
 /**
- * A stat cell's "?" beside its leaderboard link, never on hover, for an abbreviation (FKDR) or a stat that means
- * something else in this game: the full name, the glossary's line (fetched on first open) and a link to the entry.
+ * A stat cell's "?" beside its leaderboard link, never on hover, for an
+ * abbreviation (FKDR) or a stat that means
+ * something else in this game: the full name, the glossary's line (fetched on
+ * first open) and a link to the entry.
  */
-export function StatInfo({ glossary, label }: { glossary: string; label: string }) {
+export function StatInfo({
+  glossary,
+  label,
+}: {
+  glossary: string;
+  label: string;
+}) {
   const { t } = useTranslation();
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -31,7 +40,11 @@ export function StatInfo({ glossary, label }: { glossary: string; label: string 
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const name = useStatName()(glossary) ?? label;
   const { glossaryHash } = localeRoute.useLoaderData();
-  const words = useQuery({ ...glossaryWordsQuery(glossaryHash), enabled: anchor !== null, select: (words) => words[glossary] });
+  const words = useQuery({
+    ...glossaryWordsQuery(glossaryHash),
+    enabled: anchor !== null,
+    select: (words) => words[glossary],
+  });
 
   useDismiss(anchor, (target) => !!(button.current?.contains(target) || box.current?.contains(target)), () => setAnchor(null));
 
@@ -64,20 +77,34 @@ export function StatInfo({ glossary, label }: { glossary: string; label: string 
           role="dialog"
           aria-label={name}
           tabIndex={-1}
-          // Escape and Shift+Tab go back to the "?". Tab goes to the link, and past it on from the "?", as if the box sat
+          // Escape and Shift+Tab go back to the "?". Tab goes to the link, and
+          // past it on from the "?", as if the box sat
           // right after it.
           onKeyDown={(event) => {
             const onBox = event.target === event.currentTarget;
-            if (event.key !== "Escape" && !(event.key === "Tab" && (event.shiftKey || !onBox))) return;
-            if (event.key === "Escape" || event.shiftKey) event.preventDefault();
+            if (
+              event.key !== "Escape" &&
+              !(event.key === "Tab" && (event.shiftKey || !onBox))
+            )
+              return;
+            if (event.key === "Escape" || event.shiftKey)
+              event.preventDefault();
             setAnchor(null);
             button.current?.focus();
           }}
           className="flex w-72 max-w-[calc(100vw-16px)] flex-col gap-2 p-3 text-start outline-none"
         >
           <p className="text-mc-1 font-bold text-mc-white">{name}</p>
-          {words.data?.text && <p className="font-sans text-16 font-medium text-mc-gray">{words.data.text}</p>}
-          <Link to="/{-$locale}/glossary" hash={glossary} className="flex min-h-11 items-center text-mc-1 text-mc-yellow hover:underline">
+          {words.data?.text && (
+            <p className="font-sans text-16 font-medium text-mc-gray">
+              {words.data.text}
+            </p>
+          )}
+          <Link
+            to="/{-$locale}/glossary"
+            hash={glossary}
+            className="flex min-h-11 items-center text-mc-1 text-mc-yellow hover:underline"
+          >
             {t("leaderboards.glossary")}
           </Link>
         </Floating>

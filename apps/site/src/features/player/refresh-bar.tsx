@@ -22,7 +22,8 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 const META = "text-mc-1 text-mc-gray";
 
-// Crawlers that run scripts would spend the Hypixel budget just by loading pages.
+// Crawlers that run scripts would spend the Hypixel budget just by loading
+// pages.
 const BOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|preview/i;
 
 // The history entries whose bar has decided on its automatic update.
@@ -31,7 +32,8 @@ const autoViews = new Set<string>();
 type RefreshState =
   | { status: "idle" }
   | { status: "pending"; auto: boolean }
-  // The last refresh worked: said once to screen readers, otherwise the same as idle.
+  // The last refresh worked: said once to screen readers, otherwise the same as
+  // idle.
   | { status: "done" }
   | { status: "limited"; until: number; auto: boolean }
   | { status: "unavailable" }
@@ -49,7 +51,8 @@ function tick() {
   return now;
 }
 
-// A second Date.now() here could stop the clock while a countdown still shows 0:01.
+// A second Date.now() here could stop the clock while a countdown still shows
+// 0:01.
 function scheduleTick(now: number) {
   const counting = [...clockListeners.values()].some((until) => until > now);
   const delay = counting ? 1000 : 60_000;
@@ -65,7 +68,8 @@ function scheduleTick(now: number) {
 
 function subscribeClock(listener: () => void, until: number) {
   clockListeners.set(listener, until);
-  // A caller joining a running clock would otherwise read its last tick, up to a minute old.
+  // A caller joining a running clock would otherwise read its last tick, up to
+  // a minute old.
   scheduleTick(tick());
 
   return () => {
@@ -86,7 +90,8 @@ export function useNow(countdownUntil = 0): number | undefined {
   return useSyncExternalStore(subscribe, () => (clockNow ??= Date.now()), () => undefined);
 }
 
-// Each refresh spends the site's shared Hypixel budget, so a click asks Turnstile first.
+// Each refresh spends the site's shared Hypixel budget, so a click asks
+// Turnstile first.
 export function RefreshBar({
   updatedAt,
   expiresAt,
@@ -123,9 +128,18 @@ export function RefreshBar({
 
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
   const now = useNow(lockedUntil);
-  const remaining = now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
-  // A widget whose script didn't load stays broken until the page reloads, so the button does too.
-  const disabled = verifying || widgetFailed || state.status === "pending" || remaining === undefined || remaining > 0;
+  const remaining =
+    now === undefined
+      ? undefined
+      : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+  // A widget whose script didn't load stays broken until the page reloads, so
+  // the button does too.
+  const disabled =
+    verifying ||
+    widgetFailed ||
+    state.status === "pending" ||
+    remaining === undefined ||
+    remaining > 0;
 
   async function run(update: AutoUpdate | undefined, token?: string) {
     const auto = update !== undefined;
@@ -138,8 +152,13 @@ export function RefreshBar({
     try {
       result = await refresh(deadline, update, token);
     } catch {
-      // A hung request reads as Hypixel not answering, as when the server's own deadline runs out.
-      setState(auto ? { status: "idle" } : { status: deadline.aborted ? "unavailable" : "error" });
+      // A hung request reads as Hypixel not answering, as when the server's own
+      // deadline runs out.
+      setState(
+        auto
+          ? { status: "idle" }
+          : { status: deadline.aborted ? "unavailable" : "error" },
+      );
       return;
     }
 
@@ -149,11 +168,19 @@ export function RefreshBar({
     }
 
     if (result.code === "TOO_MANY_REQUESTS") {
-      setState({ status: "limited", until: Date.now() + result.retryAfter * 1000, auto });
+      setState({
+        status: "limited",
+        until: Date.now() + result.retryAfter * 1000,
+        auto,
+      });
       return;
     }
 
-    setState(auto ? { status: "idle" } : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" });
+    setState(
+      auto
+        ? { status: "idle" }
+        : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" },
+    );
   }
 
   const autoUpdate = useEffectEvent(() => {
@@ -169,9 +196,16 @@ export function RefreshBar({
     setAutoVerifying(update);
   });
 
-  // Boxes, not `checkVisibility` (Safari 17.4), pick the layout's bar on screen.
+  // Boxes, not `checkVisibility` (Safari 17.4), pick the layout's bar on
+  // screen.
   useEffect(() => {
-    if (!auto || !view || autoViews.has(view) || !bar.current?.getClientRects().length) return;
+    if (
+      !auto ||
+      !view ||
+      autoViews.has(view) ||
+      !bar.current?.getClientRects().length
+    )
+      return;
     autoViews.add(view);
     autoUpdate();
   }, [auto, view]);
@@ -183,18 +217,25 @@ export function RefreshBar({
 
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
-  else if (state.status === "limited" && !state.auto && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
+  else if (state.status === "limited" && !state.auto && remaining)
+    message = t("player.refreshLimited");
+  else if (state.status === "unavailable")
+    message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
   // A minimum width, so the countdown's changing digits don't move the button.
-  // `aria-disabled`, not `disabled`, so the button keeps focus while it refreshes and counts down.
+  // `aria-disabled`, not `disabled`, so the button keeps focus while it
+  // refreshes and counts down.
   const button = (
     <Button
       asChild
       variant="primary"
       size="small"
-      className={cn("w-full sm:w-auto sm:min-w-48", row && "w-auto min-w-36 shrink-0", beside !== undefined && "w-auto shrink-0 sm:min-w-0")}
+      className={cn(
+        "w-full sm:w-auto sm:min-w-48",
+        row && "w-auto min-w-36 shrink-0",
+        beside !== undefined && "w-auto shrink-0 sm:min-w-0",
+      )}
     >
       <button
         type="button"
@@ -217,8 +258,9 @@ export function RefreshBar({
       <div
         className={cn(
           "flex flex-col gap-2",
-          beside === undefined && "sm:flex-row sm:items-center sm:justify-between sm:gap-4",
-          row && "flex-row items-center justify-between gap-4"
+          beside === undefined &&
+            "sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+          row && "flex-row items-center justify-between gap-4",
         )}
       >
         <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
@@ -263,17 +305,23 @@ export function RefreshBar({
           className="absolute"
         />
       )}
-      <output className="block text-mc-1 text-mc-red empty:hidden">{message}</output>
+      <output className="block text-mc-1 text-mc-red empty:hidden">
+        {message}
+      </output>
       <output className="sr-only">
         {state.status === "pending" && !state.auto && t("player.refreshing")}
-        {state.status === "done" && t("player.updated", { time: relativeTime(updatedAt, updatedAt, i18n.language) })}
+        {state.status === "done" &&
+          t("player.updated", {
+            time: relativeTime(updatedAt, updatedAt, i18n.language),
+          })}
       </output>
     </div>
   );
 }
 
 // Only after mount, since the server knows neither the zone nor the screen.
-export const savedDate = (updatedAt: number, locale: string) => fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
+export const savedDate = (updatedAt: number, locale: string) =>
+  fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
 /**
  * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
@@ -281,8 +329,14 @@ export const savedDate = (updatedAt: number, locale: string) => fullDate(updated
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();
-  const text = t("player.updated", { time: relativeTime(updatedAt, now, i18n.language) });
+  const text = t("player.updated", {
+    time: relativeTime(updatedAt, now, i18n.language),
+  });
   const date = savedDate(updatedAt, i18n.language);
 
-  return <Hint full={date} spoken={`${text}, ${date}`}>{text}</Hint>;
+  return (
+    <Hint full={date} spoken={`${text}, ${date}`}>
+      {text}
+    </Hint>
+  );
 }

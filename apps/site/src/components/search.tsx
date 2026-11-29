@@ -136,7 +136,9 @@ const isTyping = (event: KeyboardEvent) =>
   event.ctrlKey ||
   event.metaKey ||
   event.altKey ||
-  (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches("input, textarea, select")));
+  (event.target instanceof HTMLElement &&
+    (event.target.isContentEditable ||
+      event.target.matches("input, textarea, select")));
 
 type SearchProps = {
   className?: string;
@@ -164,7 +166,8 @@ export function Search({
 }: SearchProps) {
   const { t } = useTranslation();
   const size = SIZES[compact ? "compact" : "regular"];
-  // A box with its own placeholder (a leaderboard's "find a player") is named by it, apart from the site's search.
+  // A box with its own placeholder (a leaderboard's "find a player") is named
+  // by it, apart from the site's search.
   const label = placeholder ?? t("search.label");
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -266,7 +269,8 @@ export function Search({
       if (entryKey() === key) saveDraft(value);
     }, DRAFT_DEBOUNCE_MS);
   };
-  // The result cards' box keeps a submitted name, since the cards below are for it.
+  // The result cards' box keeps a submitted name, since the cards below are for
+  // it.
   const done = (keep = false) => {
     close();
     // Back to this page shows its own text again (the cards' name, a board's player), not what was typed over it.
@@ -283,7 +287,8 @@ export function Search({
     if (!shortcut) return;
 
     const focus = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented || isTyping(event)) return;
+      if (event.key !== "/" || event.defaultPrevented || isTyping(event))
+        return;
       event.preventDefault();
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -311,7 +316,8 @@ export function Search({
   }
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- onBlur only closes the sheet when focus leaves the whole search
+    /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+       -- onBlur only closes the sheet when focus leaves the whole search */
     <form
       ref={ref}
       className={cn("relative", className)}
@@ -325,12 +331,22 @@ export function Search({
         done(target === "results" && !onSearch);
         void go(query);
       }}
-      // Focus going nowhere (a click on the page) is the outside click's to judge.
+      // Focus going nowhere (a click on the page) is the outside click's to
+      // judge.
       onBlur={(event) => {
-        if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close();
+        if (
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          close();
       }}
     >
-      <div className={cn("flex items-center bg-blackify-800 focus-within:focus-ring-inset", size.bar)}>
+      <div
+        className={cn(
+          "flex items-center bg-blackify-800 focus-within:focus-ring-inset",
+          size.bar,
+        )}
+      >
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
           ref={inputRef}
@@ -459,7 +475,8 @@ function SearchOption({
         <p className={cn(row.color ? colorClass(row.color) : "text-white", "selection:bg-white/50", size.text)}>{row.name}</p>
       </>;
 
-  // Rows are reached with the arrow keys (`aria-activedescendant`), so Tab leaves the box rather than walking them.
+  // Rows are reached with the arrow keys (`aria-activedescendant`), so Tab
+  // leaves the box rather than walking them.
   if (onSearch) {
     return (
       <button

@@ -36,7 +36,12 @@ interface WoolWarsPreviewProps {
   daysBack: MotionValue<number>;
 }
 
-export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolWarsPreviewProps) {
+export function WoolWarsPreview({
+  className,
+  uuid,
+  prefixName,
+  daysBack,
+}: WoolWarsPreviewProps) {
   const hydrated = useHydrated();
   const { t } = useTranslation();
 
@@ -66,8 +71,13 @@ export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolW
         <Skin uuid={uuid} className="hidden lg:block lg:col-span-1 lg:row-span-3" />
         <Nametag prefixName={prefixName} head={<SkinHead uuid={uuid} className="shrink-0 lg:hidden" />} className="col-span-2 col-start-1 lg:col-start-2" />
         <Box className="col-span-2 content:text-mc-1.5 content:lg:text-mc-2">
-          {/* Hydration keeps the cached HTML's "today", so the span remounts once the visitor's clock can be read. */}
-          Started <span key={hydrated ? "visitor" : "cached"} suppressHydrationWarning>{daysBefore(new Date(), 7)}</span> (<motion.span>{daysBackFormatted}</motion.span> days ago)
+          {/* Hydration keeps the cached HTML's "today", so the span remounts
+              once the visitor's clock can be read. */}
+          Started{" "}
+          <span key={hydrated ? "visitor" : "cached"} suppressHydrationWarning>
+            {daysBefore(new Date(), 7)}
+          </span>{" "}
+          (<motion.span>{daysBackFormatted}</motion.span> days ago)
         </Box>
         <Box className="font-bold content:flex content:items-center content:justify-center content:text-mc-1.5 content:lg:text-mc-2">
           Session

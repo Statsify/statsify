@@ -47,7 +47,10 @@ import { InlineStat, StatCell } from "~/components/ui/stat";
 import { LeaderboardBoxes } from "~/features/leaderboards/leaderboard-boxes";
 import { ListFailed, NoMatches } from "~/features/leaderboards/leaderboard-index";
 import { LogoError } from "~/components/icons/logo-error";
-import { LookupButton, PlayerNotFoundView } from "~/features/player/player-not-found";
+import {
+  LookupButton,
+  PlayerNotFoundView,
+} from "~/features/player/player-not-found";
 import { Menu } from "~/components/icons/menu";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { ModeSwitcher } from "~/features/game/mode-switcher";
@@ -103,7 +106,11 @@ const SECTIONS = [
   { id: "home", title: "Home pieces", Content: HomeSection },
   { id: "media", title: "Skins, icons and backgrounds", Content: MediaSection },
   { id: "errors", title: "Errors", Content: ErrorSection },
-  { id: "lookups", title: "Unknown players and lookups", Content: LookupSection },
+  {
+    id: "lookups",
+    title: "Unknown players and lookups",
+    Content: LookupSection,
+  },
   { id: "empty", title: "Empty states", Content: EmptySection },
   { id: "navigation", title: "Navigation", Content: NavigationSection },
 ];
@@ -537,7 +544,8 @@ function GameSection() {
         </div>
       </Demo>
       <Demo label="The Games button open: a grid of the pages, the current one marked">
-        {/* The open grid lies over what follows, so the demo keeps room for it. */}
+        {/* The open grid lies over what follows, so the demo keeps room for it.
+            */}
         <div className="min-h-56">
           <div className="relative">
             <GameNav games={GAME_PAGE.games} scope={scope} current={GAME_PAGE.game.key} open />
@@ -687,9 +695,19 @@ function SearchSection() {
 }
 
 // The refresh action's outcomes, without the API.
-const ok = async (): Promise<ActionResult<unknown>> => ({ ok: true, data: null });
-const limited = async (): Promise<ActionResult<unknown>> => ({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 });
-const answerUnavailable = async (): Promise<ActionResult<never>> => ({ ok: false, code: "UNAVAILABLE" });
+const ok = async (): Promise<ActionResult<unknown>> => ({
+  ok: true,
+  data: null,
+});
+const limited = async (): Promise<ActionResult<unknown>> => ({
+  ok: false,
+  code: "TOO_MANY_REQUESTS",
+  retryAfter: 125,
+});
+const answerUnavailable = async (): Promise<ActionResult<never>> => ({
+  ok: false,
+  code: "UNAVAILABLE",
+});
 const failing = async (): Promise<ActionResult<unknown>> => {
   throw new Error("The gallery's refresh always fails");
 };
@@ -711,7 +729,11 @@ function RefreshSection() {
         <RefreshBar {...expired} refresh={ok} />
       </Demo>
       <Demo label="Cooling down after an update">
-        <RefreshBar updatedAt={now - 25_000} expiresAt={now + 95_000} refresh={ok} />
+        <RefreshBar
+          updatedAt={now - 25_000}
+          expiresAt={now + 95_000}
+          refresh={ok}
+        />
       </Demo>
       <Demo label="Updating">
         <AfterClick>
@@ -948,13 +970,23 @@ function ErrorSection() {
 }
 
 // The lookup's outcomes, without the API or Turnstile.
-const lookupResult = (result: ActionResult<PlayerIdentity>) => async () => result;
+const lookupResult = (result: ActionResult<PlayerIdentity>) => async () =>
+  result;
 const LOOKUPS = [
   ["Looking up", () => new Promise<ActionResult<PlayerIdentity>>(() => {})],
-  ["Hypixel doesn't know the name", lookupResult({ ok: false, code: "NOT_FOUND" })],
+  [
+    "Hypixel doesn't know the name",
+    lookupResult({ ok: false, code: "NOT_FOUND" }),
+  ],
   ["Hypixel didn't answer, or nothing answered within 10 s", answerUnavailable],
-  ["Over the Hypixel budget, with the wait", lookupResult({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 })],
-  ["The verification didn't go through", lookupResult({ ok: false, code: "VERIFICATION" })],
+  [
+    "Over the Hypixel budget, with the wait",
+    lookupResult({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 }),
+  ],
+  [
+    "The verification didn't go through",
+    lookupResult({ ok: false, code: "VERIFICATION" }),
+  ],
   [
     "Failed (a 500 or a dropped connection)",
     async (): Promise<ActionResult<PlayerIdentity>> => {
@@ -975,7 +1007,11 @@ function LookupSection() {
         {LOOKUPS.map(([label, lookup]) => (
           <Demo key={label} label={label}>
             <AfterClick>
-              <LookupButton name="zzznotaplayer" turnstileSiteKey="" lookup={lookup} />
+              <LookupButton
+                name="zzznotaplayer"
+                turnstileSiteKey=""
+                lookup={lookup}
+              />
             </AfterClick>
           </Demo>
         ))}
@@ -1002,7 +1038,12 @@ function EmptySection() {
       </Demo>
       <Demo label="A game page's filter that matches nothing">
         <div className="flex flex-col gap-4">
-          <FilterBox value="zzz" onChange={() => {}} label={t("game.filter")} count={t("filter.count", { shown: "0", total: "12" })} />
+          <FilterBox
+            value="zzz"
+            onChange={() => {}}
+            label={t("game.filter")}
+            count={t("filter.count", { shown: "0", total: "12" })}
+          />
           <NoStatMatches query="zzz" />
         </div>
       </Demo>
@@ -1011,7 +1052,11 @@ function EmptySection() {
       </Demo>
       <Demo label="Leaderboards: the list for the filter didn't load">
         <div className="flex flex-col gap-4">
-          <FilterBox value="bw" onChange={() => {}} label={t("leaderboards.filter")} />
+          <FilterBox
+            value="bw"
+            onChange={() => {}}
+            label={t("leaderboards.filter")}
+          />
           <ListFailed />
         </div>
       </Demo>

@@ -331,7 +331,11 @@ export const ARCADE: Game<ArcadeModes> = {
         trail: selection("§6"),
         bigShot: { color: "§a" },
         tripleShot: { color: "§c" },
-        powerupActivations: { color: "§6", label: "stats.total", glossary: "powerupActivations" },
+        powerupActivations: {
+          color: "§6",
+          label: "stats.total",
+          glossary: "powerupActivations",
+        },
       },
     },
     {
@@ -422,11 +426,26 @@ export const ARCADE: Game<ArcadeModes> = {
       stats: PIXEL_PARTY,
     },
     // Only Overall's ranking shows the total, in its rank's color.
-    { modes: ["seasonal"], stats: { totalWins: { color: "§a", glossary: "seasonalWins" } } },
-    { modes: ["seasonal.easterSimulator"], stats: { wins: { color: "§d" }, eggsFound: { color: "§e" } } },
-    { modes: ["seasonal.grinchSimulator"], stats: { wins: { color: "§a" }, giftsFound: { color: "§c" } } },
-    { modes: ["seasonal.halloweenSimulator"], stats: { wins: { color: "§6" }, candyFound: { color: "§5" } } },
-    { modes: ["seasonal.scubaSimulator"], stats: { wins: { color: "§e" }, points: { color: "§b" } } },
+    {
+      modes: ["seasonal"],
+      stats: { totalWins: { color: "§a", glossary: "seasonalWins" } },
+    },
+    {
+      modes: ["seasonal.easterSimulator"],
+      stats: { wins: { color: "§d" }, eggsFound: { color: "§e" } },
+    },
+    {
+      modes: ["seasonal.grinchSimulator"],
+      stats: { wins: { color: "§a" }, giftsFound: { color: "§c" } },
+    },
+    {
+      modes: ["seasonal.halloweenSimulator"],
+      stats: { wins: { color: "§6" }, candyFound: { color: "§5" } },
+    },
+    {
+      modes: ["seasonal.scubaSimulator"],
+      stats: { wins: { color: "§e" }, points: { color: "§b" } },
+    },
     {
       modes: ["throwOut"],
       stats: {

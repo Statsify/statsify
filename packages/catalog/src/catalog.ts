@@ -62,7 +62,8 @@ export interface StatEntry {
    * (`itemsCollected.diamond` is `stats.diamonds`).
    */
   label?: string;
-  // Set where the label's glossary entry doesn't fit, as Quests' Total counts quests.
+  // Set where the label's glossary entry doesn't fit, as Quests' Total counts
+  // quests.
   glossary?: string;
   /**
    * The card's own title where it doesn't translate one: a map, challenge or
@@ -203,7 +204,9 @@ function resolve(key: string, base: string, entry: StatEntry): Stat {
   const { leaderboard } = field(path);
   const of = typeof entry.of === "string" ? `${base}.${entry.of}` : entry.of;
   if (typeof of === "string") field(of);
-  const formatter = leaderboard.formatter as ((value: unknown) => string) | undefined;
+  const formatter = leaderboard.formatter as
+    | ((value: unknown) => string)
+    | undefined;
   const label = entry.label ?? `stats.${key.slice(key.lastIndexOf(".") + 1)}`;
 
   return {

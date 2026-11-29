@@ -18,7 +18,10 @@ const NAMED_GAMES = 3;
 
 export type BoardLink = { field: string } | { search: true } | null;
 
-export interface GlossaryItem extends Pick<GlossaryEntry, "key" | "label" | "params" | "color" | "formula"> {
+export interface GlossaryItem extends Pick<
+  GlossaryEntry,
+  "key" | "label" | "params" | "color" | "formula"
+> {
   name?: string;
   text: string;
   games: string[];
@@ -39,7 +42,8 @@ export const glossaryWordsQuery = (hash: string) =>
     queryKey: ["glossary-words", hash],
     queryFn: async (): Promise<GlossaryWords> => {
       const response = await fetch(`/glossary-${hash}.json`);
-      if (!response.ok) throw new Error(`/glossary-${hash}.json answered ${response.status}`);
+      if (!response.ok)
+        throw new Error(`/glossary-${hash}.json answered ${response.status}`);
       return (await response.json()) as GlossaryWords;
     },
     staleTime: Infinity,
@@ -53,9 +57,15 @@ interface WordsInput {
 
 export const loadGlossaryWords = createIsomorphicFn()
   .server(({ locale }: WordsInput) => readGlossary(locale))
-  .client(({ queryClient, hash }: WordsInput) => queryClient.ensureQueryData(glossaryWordsQuery(hash)));
+  .client(({ queryClient, hash }: WordsInput) =>
+    queryClient.ensureQueryData(glossaryWordsQuery(hash)),
+  );
 
-function getBoardLink(board: string | null, ranked: GlossaryEntry["games"], boards: number): BoardLink {
+function getBoardLink(
+  board: string | null,
+  ranked: GlossaryEntry["games"],
+  boards: number,
+): BoardLink {
   if (board) return { field: board };
   if (ranked.length === 1) return { field: ranked[0].key };
   if (boards > 0) return { search: true };
@@ -65,8 +75,13 @@ function getBoardLink(board: string | null, ranked: GlossaryEntry["games"], boar
 export const getGlossary = createServerFn({ method: "GET" })
   .validator(z.object({ locale: z.string().max(16) }))
   .handler(async ({ data }): Promise<GlossaryGroup[]> => {
-    const locale = isSupportedLocale(data.locale) ? data.locale : DEFAULT_LOCALE;
-    const [{ games, groups }, words] = await Promise.all([rpc.content.glossary(), readGlossary(locale)]);
+    const locale = isSupportedLocale(data.locale)
+      ? data.locale
+      : DEFAULT_LOCALE;
+    const [{ games, groups }, words] = await Promise.all([
+      rpc.content.glossary(),
+      readGlossary(locale),
+    ]);
 
     return groups.map(({ key, entries }) => ({
       key,

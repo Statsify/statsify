@@ -33,14 +33,16 @@ export function leaderboardList(): Promise<BuiltList> {
     (error: unknown) => {
       building = undefined;
       throw error;
-    }
+    },
   );
 
   return building;
 }
 
-// The loader of `/leaderboards` awaits `leaderboardList` before the server renders this.
-export const builtLeaderboardList = (): ListGroup[] | undefined => current?.groups;
+// The loader of `/leaderboards` awaits `leaderboardList` before the server
+// renders this.
+export const builtLeaderboardList = (): ListGroup[] | undefined =>
+  current?.groups;
 
 // "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading.
 function getShortName(board: string, group: string) {
@@ -49,10 +51,18 @@ function getShortName(board: string, group: string) {
 }
 
 async function build(): Promise<BuiltList> {
-  const [groups, defaults] = await Promise.all([rpcServerClient.leaderboard.list(), readNamespace(DEFAULT_LOCALE, "default")]);
+  const [groups, defaults] = await Promise.all([
+    rpcServerClient.leaderboard.list(),
+    readNamespace(DEFAULT_LOCALE, "default"),
+  ]);
 
   const word = (key: string) => {
-    const text = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], defaults);
+    const text = key
+      .split(".")
+      .reduce<unknown>(
+        (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+        defaults,
+      );
     return typeof text === "string" && !text.includes("{{") ? text : undefined;
   };
 
@@ -76,12 +86,20 @@ async function build(): Promise<BuiltList> {
   });
 
   const json = JSON.stringify(list);
-  return { groups: list, json, hash: createHash("sha256").update(json).digest("hex").slice(0, 12) };
+  return {
+    groups: list,
+    json,
+    hash: createHash("sha256").update(json).digest("hex").slice(0, 12),
+  };
 }
 
-// A page from before the list changed asks for its old hash, so that answer is cached briefly.
+// A page from before the list changed asks for its old hash, so that answer is
+// cached briefly.
 export async function leaderboardListResponse(hash: string): Promise<Response> {
   const list = await leaderboardList();
-  const cache = hash === list.hash ? IMMUTABLE_HEADERS : cacheHeaders("max-age=60");
-  return new Response(list.json, { headers: { "Content-Type": "application/json; charset=utf-8", ...cache } });
+  const cache =
+    hash === list.hash ? IMMUTABLE_HEADERS : cacheHeaders("max-age=60");
+  return new Response(list.json, {
+    headers: { "Content-Type": "application/json; charset=utf-8", ...cache },
+  });
 }

@@ -12,7 +12,8 @@ import { proxySkin } from "~/server/skin.server";
 export const Route = createFileRoute("/api/skin/texture")({
   server: {
     handlers: {
-      GET: ({ request }) => proxySkin("/skin/texture", new URL(request.url).searchParams),
+      GET: ({ request }) =>
+        proxySkin("/skin/texture", new URL(request.url).searchParams),
     },
   },
 });
