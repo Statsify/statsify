@@ -367,6 +367,17 @@ if (import.meta.vitest) {
     });
   });
 
+  suite("formatNumber", () => {
+    it("should match the bot's number format", () => {
+      expect(formatNumber(0, "en-US")).toBe("0");
+      expect(formatNumber(1234, "en-US")).toBe("1,234");
+      expect(formatNumber(12.5, "en-US")).toBe("12.50");
+      expect(formatNumber(1_234_567, "en-US")).toBe("1.23M");
+      expect(formatNumber(2_500_000_000, "en-US")).toBe("2.50B");
+      expect(formatNumber(1234, "de")).toBe("1.234");
+    });
+  });
+
   suite("formatTime", () => {
     it("should format time", () => {
       const milliseconds = 500;
