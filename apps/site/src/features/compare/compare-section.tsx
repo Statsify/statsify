@@ -1,9 +1,9 @@
 /**
  * Copyright (c) Statsify
  *
- * This source code is licensed under the GNU AGPL v3 or later license
- * found in the LICENSE file in the root directory of this source tree.
- * https://github.com/statsify/statsify/blob/main/LICENSE
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
 import { BOX_GAP, Box, CELL, HEADING_BOX, StatBox } from "~/components/ui/box";
