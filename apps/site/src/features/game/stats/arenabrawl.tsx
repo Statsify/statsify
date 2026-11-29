@@ -29,15 +29,7 @@ const { Stat, Selection } = partsFor<ArenaBrawl>();
 function Overview() {
   return (
     <Sidebar
-      selections={
-        <>
-          <Selection path="rune" color="§9" format={prettify} />
-          <Selection path="offensive" color="§c" format={prettify} />
-          <Selection path="utility" color="§e" format={prettify} />
-          <Selection path="support" color="§a" format={prettify} />
-          <Selection path="ultimate" color="§6" format={prettify} />
-        </>
-      }
+      selections={<Selection path="rune" color="§9" format={prettify} />}
     >
       <Stat path="coins" color="§6" />
       <Stat path="tokens" color="§e" />
@@ -63,7 +55,23 @@ function Page({ mode }: { mode: Mode }) {
   );
 
   return (
-    <MainTable aside={games}>
+    <MainTable
+      aside={
+        <>
+          {games}
+          <StatTable title="game.sections.skills" color="§6">
+            <StatRow>
+              <Stat path="offensive" color="§c" format={prettify} />
+              <Stat path="utility" color="§e" format={prettify} />
+            </StatRow>
+            <StatRow>
+              <Stat path="support" color="§a" format={prettify} />
+              <Stat path="ultimate" color="§6" format={prettify} />
+            </StatRow>
+          </StatTable>
+        </>
+      }
+    >
       <StatRow>
         <Stat path={`${mode}.wins`} color="§a" />
         <Stat path={`${mode}.losses`} color="§c" />
