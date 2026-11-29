@@ -137,11 +137,10 @@ function NametagPanel({ page, className }: { page: PlayerPage; className?: strin
   );
 }
 
-/** The handle in a social link: the last part of a URL (`youtube.com/@anrie` → `anrie`), or the value itself. */
-function socialHandle(value: string): string {
-  const path = value.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+function getLinkHandle(href: string): string {
+  const path = href.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
   const handle = path.slice(path.lastIndexOf("/") + 1);
-  return handle.replace(/^@/, "") || value;
+  return handle.replace(/^@/, "") || href;
 }
 
 function socialHref(value: string): string | undefined {
@@ -165,7 +164,7 @@ function SocialLinks({ socials }: { socials: Socials }) {
         const content = (
           <>
             {Icon ? <Icon className="size-5 shrink-0" /> : <span className="text-mc-1 text-mc-gray capitalize">{key}</span>}
-            <span className="max-w-40 truncate">{socialHandle(value)}</span>
+            <span className="max-w-40 truncate">{href ? getLinkHandle(href) : value}</span>
           </>
         );
 
