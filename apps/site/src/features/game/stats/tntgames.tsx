@@ -52,12 +52,15 @@ function Overview({ mode }: { mode: Mode }) {
 }
 
 function Overall() {
+  const { session } = usePage();
+
   return (
     <SubTables>
       <StatTable name="§6TNT Run">
         <StatRow>
           <Stat path="tntRun.wins" color="§a" />
-          <Stat path="tntRun.wlr" color="§c" />
+          {session && <Stat path="tntRun.losses" color="§c" />}
+          <Stat path="tntRun.wlr" color={session ? "§6" : "§c"} />
           <Stat
             path="tntRun.record"
             label="stats.bestTime"
