@@ -129,6 +129,7 @@ function Overview({ mode }: { mode: Mode }) {
       <Stat path="pingRange" color="§a" suffix="ms" />
       <Stat path="overall.blocksPlaced" color="§9" />
       {shotsFired && <Stat path={shotsFired} color="§6" />}
+      {mode === "quake" && <Stat path="quake.headshots" color="§3" />}
       {mode === "bedwars" && (
         <Stat path="bedwars.overall.itemsPurchased" color="§d" />
       )}
@@ -150,7 +151,6 @@ function Headline({
   const more = (
     <StatTable title="game.sections.more">
       <StatRow>
-        {place === "quake" && <Stat path="quake.headshots" color="§3" />}
         {place === "parkour" && (
           <Stat
             path="parkour.bestTime"
