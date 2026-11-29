@@ -18,7 +18,12 @@ import {
 } from "@statsify/schemas";
 import { catalogStats } from "./leaderboards.js";
 import { findScore, prettify, removeFormatting } from "@statsify/util";
-import type { Glossary, GlossaryEntry, LeaderboardGroup, PrestigeSheet } from "@statsify/contract";
+import type {
+  Glossary,
+  GlossaryEntry,
+  LeaderboardGroup,
+  PrestigeSheet,
+} from "@statsify/contract";
 import type { Stat } from "@statsify/catalog";
 
 // An entry lists these games first, as the site's game list does.
@@ -36,8 +41,12 @@ const RATIO_PARTS = Object.fromEntries(
 );
 
 export function buildGlossary(groups: LeaderboardGroup[]): Glossary {
-  const shown = [...catalogStats().values()].filter((stat): stat is Stat & { glossary: string } => stat.glossary !== undefined);
-  const names = new Map(groups.map(({ key, formatted }) => [key, removeFormatting(formatted)]));
+  const shown = [...catalogStats().values()].filter(
+    (stat): stat is Stat & { glossary: string } => stat.glossary !== undefined,
+  );
+  const names = new Map(
+    groups.map(({ key, formatted }) => [key, removeFormatting(formatted)]),
+  );
   const games = Object.fromEntries(
     [...new Set(shown.map(getStatGame))].map((game) => [
       game,
@@ -165,7 +174,16 @@ export function buildPrestigeSheet(): PrestigeSheet {
       star: STAR_MAP[findScore(PRESTIGE_STARS, req).star],
       exp: (req / PRESTIGE_LEVELS) * prestigeExp,
     })),
-    stars: Object.entries(STAR_MAP).map(([key, glyph]) => ({ key, name: prettify(key), glyph })),
-    brackets: Object.entries(BRACKET_MAP).map(([key, [open, close]]) => ({ key, name: prettify(key), open, close })),
+    stars: Object.entries(STAR_MAP).map(([key, glyph]) => ({
+      key,
+      name: prettify(key),
+      glyph,
+    })),
+    brackets: Object.entries(BRACKET_MAP).map(([key, [open, close]]) => ({
+      key,
+      name: prettify(key),
+      open,
+      close,
+    })),
   };
 }

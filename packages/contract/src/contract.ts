@@ -7,7 +7,8 @@
  */
 
 import { type ContractRouterClient, oc } from "@orpc/contract";
-// By its export, not `./refresh.js`: `scripts/minify-contract.ts` runs this file in Node, where that path doesn't exist.
+// By its export, not `./refresh.js`: `scripts/minify-contract.ts` runs this
+// file in Node, where that path doesn't exist.
 import { AUTO_UPDATES } from "@statsify/contract/refresh";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
@@ -576,8 +577,17 @@ export const PrestigeSheetSchema = z.object({
       exp: z.number(),
     }),
   ),
-  stars: z.array(z.object({ key: z.string(), name: z.string(), glyph: z.string() })),
-  brackets: z.array(z.object({ key: z.string(), name: z.string(), open: z.string(), close: z.string() })),
+  stars: z.array(
+    z.object({ key: z.string(), name: z.string(), glyph: z.string() }),
+  ),
+  brackets: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      open: z.string(),
+      close: z.string(),
+    }),
+  ),
 });
 
 const ResolveInputSchema = z.union([

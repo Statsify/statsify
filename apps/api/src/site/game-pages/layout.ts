@@ -6,7 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Game, type Stat, allStats, modeName, playerFields, shapeKeys, statAt } from "@statsify/catalog";
+import {
+  type Game,
+  type Stat,
+  allStats,
+  modeName,
+  playerFields,
+  shapeKeys,
+  statAt,
+} from "@statsify/catalog";
 import { freshness } from "../cooldown.js";
 import { gameName, spaceJoinedNames } from "../names.js";
 import type { GameContent, GameStats, GameStatsPage } from "@statsify/contract";
@@ -192,7 +200,8 @@ function mostPlayed(
 
 export function pageName(layout: PageEntry): string {
   if (layout.name) return layout.name;
-  if (!layout.game.id) throw new Error(`${layout.game.key} has neither a name nor a game id`);
+  if (!layout.game.id)
+    throw new Error(`${layout.game.key} has neither a name nor a game id`);
   return gameName(layout.game.id);
 }
 
@@ -207,7 +216,8 @@ function pageFrame(
   const modeSpec = modes.find(({ key }) => key === mode);
   if (!modeSpec) throw new Error(`${game.key} has no ${mode} page`);
 
-  const name = (key: string) => entry.modeNames?.[key] ?? spaceJoinedNames(modeName(game, key));
+  const name = (key: string) =>
+    entry.modeNames?.[key] ?? spaceJoinedNames(modeName(game, key));
   const submodes = modeSpec.submodes ?? [];
   const sub = submodes.length > 0 ? (submode ?? submodes[0].key) : undefined;
   const selected = entry.selected?.(player.stats);
@@ -291,8 +301,15 @@ export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
     (stat): stat is Stat & { name: string } => stat.name !== undefined,
   );
   return {
-    ranked: [...playerFields()].filter(([path, { leaderboard }]) => path.startsWith(prefix) && leaderboard.enabled).map(([path]) => below(path)),
-    names: Object.fromEntries(named.map(({ path, name }) => [below(path), spaceJoinedNames(name)])),
+    ranked: [...playerFields()]
+      .filter(
+        ([path, { leaderboard }]) =>
+          path.startsWith(prefix) && leaderboard.enabled,
+      )
+      .map(([path]) => below(path)),
+    names: Object.fromEntries(
+      named.map(({ path, name }) => [below(path), spaceJoinedNames(name)]),
+    ),
     lists,
   };
 }

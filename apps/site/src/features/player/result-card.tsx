@@ -23,11 +23,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
-export function ResultCards({ cards, query }: { cards: ResultCard[]; query: string }) {
+export function ResultCards({
+  cards,
+  query,
+}: {
+  cards: ResultCard[];
+  query: string;
+}) {
   const { t } = useTranslation();
 
   if (cards.length === 0 && !isPlayerTag(query)) {
-    return <p className="text-mc-1.5 text-mc-gray text-center">{t("player.notFound.invalid", { name: query })}</p>;
+    return (
+      <p className="text-mc-1.5 text-mc-gray text-center">
+        {t("player.notFound.invalid", { name: query })}
+      </p>
+    );
   }
 
   if (cards.length === 0) {
@@ -47,7 +57,13 @@ export function ResultCards({ cards, query }: { cards: ResultCard[]; query: stri
   }
 
   return (
-    <ul className={cn("w-full grid grid-cols-1 md:grid-cols-2", cards.length < 3 ? "max-w-200" : "xl:grid-cols-3", BOX_GAP)}>
+    <ul
+      className={cn(
+        "w-full grid grid-cols-1 md:grid-cols-2",
+        cards.length < 3 ? "max-w-200" : "xl:grid-cols-3",
+        BOX_GAP,
+      )}
+    >
       {cards.map((card) => (
         <li key={card.uuid}>
           <ResultCardView card={card} />
@@ -71,8 +87,14 @@ export function ResultCardView({ card }: { card: ResultCard }) {
   );
 
   return (
-    // A column, so the box's foot margin stays inside the link and its ring clears the box's shadow.
-    <Link to="/{-$locale}/player/$name" params={{ name: card.username }} state={searchState} className="group flex flex-col">
+    // A column, so the box's foot margin stays inside the link and its ring
+    // clears the box's shadow.
+    <Link
+      to="/{-$locale}/player/$name"
+      params={{ name: card.username }}
+      state={searchState}
+      className="group flex flex-col"
+    >
       <Box className="transition group-hover:brightness-110 content:flex content:items-center content:gap-4 content:p-3">
         <SkinBust
           uuid={card.uuid}

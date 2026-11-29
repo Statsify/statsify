@@ -12,7 +12,8 @@ import { formatNumber } from "@statsify/util/util";
 
 const NAMESPACES = ["site", "default"] as const;
 
-// The bot's word for a stat's label comes first, then the site's own for a stat the bot doesn't show.
+// The bot's word for a stat's label comes first, then the site's own for a stat
+// the bot doesn't show.
 export const LABEL_NAMESPACES = ["default", "site"] as const;
 
 // The server makes one per request, so visitors never share a language.

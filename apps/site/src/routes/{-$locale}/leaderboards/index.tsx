@@ -8,7 +8,11 @@
 
 import { AllLeaderboards } from "~/features/leaderboards/leaderboard-index";
 import { PageBackground } from "~/components/ui/background";
-import { MAX_QUERY_LENGTH, getLeaderboardIndex, listForClient } from "~/features/leaderboards/leaderboard-data";
+import {
+  MAX_QUERY_LENGTH,
+  getLeaderboardIndex,
+  listForClient,
+} from "~/features/leaderboards/leaderboard-data";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
@@ -50,20 +54,21 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/")({
         { title },
         { name: "description", content: description },
         ...(match.search.q ? [{ name: "robots", content: "noindex" }] : []),
-        ...(origin ?
-          socialMeta({
-            origin,
-            path: "/leaderboards",
-            title,
-            description,
-            image: "/images/og-home.png",
-            trail: { name: words.t("leaderboards.title") },
-          }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: "/leaderboards",
+              title,
+              description,
+              image: "/images/og-home.png",
+              trail: { name: words.t("leaderboards.title") },
+            })
+          : []),
       ],
     };
   },
-  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
+  headers: () =>
+    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
   component: LeaderboardsPage,
 });
 
@@ -74,7 +79,11 @@ function LeaderboardsPage() {
 
   return (
     <div className="relative grow">
-      <PageBackground background="general" viewport mask="linear-gradient(rgb(255 255 255) 20%, rgb(0 0 0 / 0) 95%)" />
+      <PageBackground
+        background="general"
+        viewport
+        mask="linear-gradient(rgb(255 255 255) 20%, rgb(0 0 0 / 0) 95%)"
+      />
       <div className="w-container flex flex-col gap-6 px-4 py-12 text-mc-white md:px-8">
         <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
           {t("leaderboards.title")}

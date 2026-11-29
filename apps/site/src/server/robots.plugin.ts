@@ -9,9 +9,11 @@
 import { definePlugin } from "nitro";
 import { siteConfig } from "./config.server";
 
-// A Nitro hook, since the files in `public/` are served before the app's middleware.
+// A Nitro hook, since the files in `public/` are served before the app's
+// middleware.
 export default definePlugin((nitroApp) => {
   nitroApp.hooks.hook("response", async (response) => {
-    if (!(await siteConfig()).indexable) response.headers.set("X-Robots-Tag", "noindex");
+    if (!(await siteConfig()).indexable)
+      response.headers.set("X-Robots-Tag", "noindex");
   });
 });

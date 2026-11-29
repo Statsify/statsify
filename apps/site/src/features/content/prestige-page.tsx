@@ -22,8 +22,10 @@ const SAMPLE_LEVEL = 100;
 type Prestige = PrestigeSheet["prestiges"][number];
 
 /**
- * Every BedWars prestige in the colors its level shows in game, a panel per thousand stars, then the game's other stars
- * and brackets. Drawn from the same scheme map as the cards, so a change to it shows here.
+ * Every BedWars prestige in the colors its level shows in game, a panel per
+ * thousand stars, then the game's other stars
+ * and brackets. Drawn from the same scheme map as the cards, so a change to it
+ * shows here.
  */
 export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
   const { t } = useTranslation();
@@ -66,32 +68,72 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
       background="bedwars"
     >
       <Article short>
-        <Paragraph>{t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}</Paragraph>
+        <Paragraph>
+          {t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}
+        </Paragraph>
       </Article>
       {sections.map(({ id, heading, group }) => (
-        <Panel key={id} id={id} heading={heading} count={group.length} className="md:grid-cols-5">
+        <Panel
+          key={id}
+          id={id}
+          heading={heading}
+          count={group.length}
+          className="md:grid-cols-5"
+        >
           {group.map((prestige) => (
             <PrestigeCell key={prestige.level} prestige={prestige} />
           ))}
         </Panel>
       ))}
-      <Panel id="stars" heading={t("prestiges.stars")} className="md:grid-cols-4 lg:grid-cols-5">
+      <Panel
+        id="stars"
+        heading={t("prestiges.stars")}
+        className="md:grid-cols-4 lg:grid-cols-5"
+      >
         {stars.map(({ key, name, glyph }) => (
-          <Cell key={key} name={name} level={`§7[§f${SAMPLE_LEVEL}${glyph}§7]`} />
+          <Cell
+            key={key}
+            name={name}
+            level={`§7[§f${SAMPLE_LEVEL}${glyph}§7]`}
+          />
         ))}
       </Panel>
-      <Panel id="brackets" heading={t("prestiges.brackets")} className="md:grid-cols-4">
+      <Panel
+        id="brackets"
+        heading={t("prestiges.brackets")}
+        className="md:grid-cols-4"
+      >
         {brackets.map(({ key, name, open, close }) => (
-          <Cell key={key} name={name} level={`§7${open}§f${SAMPLE_LEVEL}${stars[0].glyph}§7${close}`} />
+          <Cell
+            key={key}
+            name={name}
+            level={`§7${open}§f${SAMPLE_LEVEL}${stars[0].glyph}§7${close}`}
+          />
         ))}
       </Panel>
     </TextPage>
   );
 }
 
-function Panel({ id, heading, count, className, children }: { id: string; heading: string; count?: number; className: string; children: ReactNode }) {
+function Panel({
+  id,
+  heading,
+  count,
+  className,
+  children,
+}: {
+  id: string;
+  heading: string;
+  count?: number;
+  className: string;
+  children: ReactNode;
+}) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className={cn("grid scroll-mt-6 grid-cols-2", BOX_GAP, className)}>
+    <section
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      className={cn("grid scroll-mt-6 grid-cols-2", BOX_GAP, className)}
+    >
       <Box className={HEADING_BOX}>
         <h2 id={`${id}-heading`} className="text-mc-1.5 lg:text-mc-2 font-bold">
           {heading}{" "}
@@ -131,7 +173,12 @@ function Cell({
   exp?: string;
 }) {
   return (
-    <Box className={cn(CELL, "content:flex-col content:gap-1 content:px-2 content:py-3 content:text-center")}>
+    <Box
+      className={cn(
+        CELL,
+        "content:flex-col content:gap-1 content:px-2 content:py-3 content:text-center",
+      )}
+    >
       <span className="text-mc-1">{name}</span>
       <MinecraftText className="text-mc-1.5 whitespace-nowrap lg:text-mc-2">
         {level}

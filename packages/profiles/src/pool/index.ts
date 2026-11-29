@@ -9,7 +9,8 @@
 import { Piscina } from "piscina";
 import type { RenderRequest } from "./protocol.js";
 
-// A full queue or another request's lock on the image, so answer 503 with `Retry-After`.
+// A full queue or another request's lock on the image, so answer 503 with
+// `Retry-After`.
 export class PoolBusyError extends Error {
   public readonly retryAfter = 2;
 

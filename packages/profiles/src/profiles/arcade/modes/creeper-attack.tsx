@@ -21,7 +21,11 @@ interface CreeperAttackTableProps {
 export const CreeperAttackTable = ({ stats, t }: CreeperAttackTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td title={t("stats.maxWave")} value={t(stats.maxWave)} color={color("maxWave")} />
+      <Table.td
+        title={t("stats.maxWave")}
+        value={t(stats.maxWave)}
+        color={color("maxWave")}
+      />
     </Table.tr>
   </Table.table>
 );

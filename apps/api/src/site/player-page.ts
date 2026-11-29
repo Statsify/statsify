@@ -447,7 +447,13 @@ function summarize(
     (row) => panelRow(stats, game, summary.at ?? "", row) ?? [],
   );
 
-  return { id: summary.id, name: gameName(summary.id), level: summary.level?.(stats), rows, page: getGamePageKey(summary.id) };
+  return {
+    id: summary.id,
+    name: gameName(summary.id),
+    level: summary.level?.(stats),
+    rows,
+    page: getGamePageKey(summary.id),
+  };
 }
 
 /**

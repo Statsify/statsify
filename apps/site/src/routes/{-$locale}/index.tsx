@@ -17,9 +17,11 @@ export const Route = createFileRoute("/{-$locale}/")({
   loader: () => getHomeData(),
   staleTime: EDGE_TTL_SECONDS * 1000,
   headers: ({ loaderData }) =>
-    loaderData?.unavailable ?
-      NO_STORE_EDGE :
-      cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400, stale-if-error=86400`),
+    loaderData?.unavailable
+      ? NO_STORE_EDGE
+      : cacheHeaders(
+          `max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400, stale-if-error=86400`,
+        ),
   component: HomePage,
 });
 

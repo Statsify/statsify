@@ -36,12 +36,16 @@ export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof B
 }
 
 // Every size scales the one 8×8 face, so a head is one cached image.
-// By `name` it's a search suggestion's head, from the skin the API has stored for that name.
+// By `name` it's a search suggestion's head, from the skin the API has stored
+// for that name.
 export function SkinHead({
   size = 32,
   className,
   ...player
-}: ({ uuid: string } | { name: string }) & { size?: number; className?: string }) {
+}: ({ uuid: string } | { name: string }) & {
+  size?: number;
+  className?: string;
+}) {
   return (
     <img
       height={size}

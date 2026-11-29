@@ -69,7 +69,8 @@ interface GameTarget {
 }
 
 // The keyboard scrolling reads `itemHeight`, so it must match `item`.
-// `rows` must match how many rows the sheet can show at once, counting one cut off at each edge.
+// `rows` must match how many rows the sheet can show at once, counting one cut
+// off at each edge.
 const SIZES = {
   regular: {
     itemHeight: 56,
@@ -98,7 +99,8 @@ const SIZES = {
 type SearchedPlayer = { name: string; color?: string };
 
 /**
- * The history state of a page the search opens: its player updates as for a bot command (`RefreshBar`). Not in the
+ * The history state of a page the search opens: its player updates as for a bot
+ * command (`RefreshBar`). Not in the
  * URL, so a shared link doesn't.
  */
 export const searchState = () => ({ searchedAt: Date.now() });
@@ -115,11 +117,23 @@ function getSearchLink(name: string, target: SearchTarget) {
 
   switch (target) {
     case "bingo":
-      return linkOptions({ to: "/{-$locale}/player/$name/bingo", params: { name }, state: searchState });
+      return linkOptions({
+        to: "/{-$locale}/player/$name/bingo",
+        params: { name },
+        state: searchState,
+      });
     case "results":
-      return linkOptions({ to: "/{-$locale}/player", search: { q: name }, state: searchState });
+      return linkOptions({
+        to: "/{-$locale}/player",
+        search: { q: name },
+        state: searchState,
+      });
     case "player":
-      return linkOptions({ to: "/{-$locale}/player/$name", params: { name }, state: searchState });
+      return linkOptions({
+        to: "/{-$locale}/player/$name",
+        params: { name },
+        state: searchState,
+      });
   }
 }
 
@@ -139,7 +153,8 @@ type SearchProps = {
   disabled?: boolean;
   compact?: boolean;
   shortcut?: boolean;
-  // Until something is typed, the sheet lists the players this device viewed last.
+  // Until something is typed, the sheet lists the players this device viewed
+  // last.
   recent?: boolean;
   placeholder?: string;
 } & (
@@ -187,7 +202,7 @@ export function Search({
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
       placeholderData: queryLength > 0 ? keepPreviousData : undefined,
-    })
+    }),
   );
   const recentPlayers = useRecentPlayers();
   // Arrow-key selection leaves the typed query empty, so the recent players stay visible.
@@ -411,8 +426,15 @@ export function Search({
         role="listbox"
         aria-label={label}
         hidden={!open}
-        onScroll={(event) => setFirstRow(Math.floor(event.currentTarget.scrollTop / size.itemHeight))}
-        className={cn("absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]", size.sheet)}
+        onScroll={(event) =>
+          setFirstRow(
+            Math.floor(event.currentTarget.scrollTop / size.itemHeight),
+          )
+        }
+        className={cn(
+          "absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]",
+          size.sheet,
+        )}
       >
         {players?.map((player, index) => (
           <SearchPlayer
@@ -458,7 +480,7 @@ function SearchPlayer({
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
     "relative flex items-center w-full hover:bg-white/10 active:bg-white/5 aria-selected:bg-white/10 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-1 aria-selected:before:left-0",
-    size.item
+    size.item,
   );
   const content = (
     <>
