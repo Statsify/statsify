@@ -37,7 +37,6 @@ async function resolveSkin(uuid: string, skinUrl?: string, slim = false): Promis
   return { skin: await loadImage(defaultTexture(alex)), slim: alex };
 }
 
-/** A skin's face with its hat layer, `size` px square, unsmoothed. */
 function drawHead(skin: Image, size: number): Promise<Buffer> {
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext("2d");
@@ -95,7 +94,6 @@ export class SkinService {
     return renderOf(uuid, await this.getSkin(uuid), extruded);
   }
 
-  /** A render of the stored skin, like `getStoredHead`. */
   public async getStoredRender(uuid: string): Promise<Buffer> {
     return renderOf(uuid, await this.getStoredSkin(uuid), false);
   }

@@ -46,7 +46,6 @@ export function SkinHead({
   );
 }
 
-/** The top of the full-body render, height-cropped: the bust in profile blocks and result cards. */
 export function SkinBust({ uuid, className }: { uuid: string; className?: string }) {
   return (
     <div className={cn("relative overflow-hidden", className)}>

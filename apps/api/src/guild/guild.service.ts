@@ -150,7 +150,6 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
-  /** A stored guild by its id or its name in any case, never one from Hypixel. */
   public async getStored(
     tag: string,
     type: Exclude<GuildQuery, typeof GuildQuery.PLAYER>,
