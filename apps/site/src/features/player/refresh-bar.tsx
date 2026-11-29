@@ -110,7 +110,7 @@ export function RefreshBar({
 
   let message: string | undefined;
   if (state.status === "limited" && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshFailed");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("error.description");
 
   return (
