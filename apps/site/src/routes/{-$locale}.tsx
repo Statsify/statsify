@@ -53,7 +53,7 @@ export const Route = createFileRoute("/{-$locale}")({
     // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
-    // A game page's deps go in its query, which names each only past the first. Every other page is its path alone.
+    // Only game routes put their search parameters in the canonical URL.
     const deps: Record<string, string | undefined> = leaf && GAME_ROUTES.has(leaf.routeId) ? leaf.loaderDeps : {};
     const query = new URLSearchParams(Object.entries(deps).filter((entry): entry is [string, string] => entry[1] !== undefined));
     const canonical = query.size > 0 ? `${path}?${query}` : path;

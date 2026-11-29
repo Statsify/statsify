@@ -179,7 +179,8 @@
     "members": "Members",
     "member": "Member",
     "memberCount": "{{count}}/125",
-    "unlisted": "{{count}} not listed: Statsify hasn't seen them yet.",
+    "unlisted_one": "Statsify is missing a name for {{count}} member.",
+    "unlisted_other": "Statsify is missing names for {{count}} members.",
     "search": {
       "heading": "Search Hypixel Guilds",
       "placeholder": "Search a guild..."

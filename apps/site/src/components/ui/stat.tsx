@@ -24,7 +24,6 @@ export function useStatName(): (label: string) => string | undefined {
   };
 }
 
-/** A nonzero difference after a value, `+12` in green or `-12` in red: a comparison's lead. */
 export function Difference({ value, suffix, className }: { value: number; suffix?: string; className?: string }) {
   const n = useNumberFormat(true);
 

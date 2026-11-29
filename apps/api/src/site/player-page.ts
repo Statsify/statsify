@@ -57,7 +57,7 @@ type RowSpec =
     color?: ColorCode;
     value?: Value;
     hidden?: (stats: PlayerStats) => boolean;
-    // Left off a session's panel, where a streak or a best means nothing as a gain.
+    // A streak or personal best does not measure session gains.
     session?: false;
   };
 
@@ -78,7 +78,6 @@ interface Summary {
   played: (stats: PlayerStats) => boolean;
   /** Four rows, so the panel's two columns come out even. */
   rows: (RowSpec | ComputedRow)[];
-  /** Left off a session's overview, as the bot's `/session` has no such game (Parkour). */
   session?: false;
 }
 
@@ -287,7 +286,6 @@ function catalogGame(id: GameId): Game {
   return game;
 }
 
-/** A panel row, or nothing for one the panel leaves out (a time never set, or on a session its `session`). */
 function panelRow(stats: PlayerStats, game: Game, at: string, row: RowSpec | ComputedRow, session: boolean): StatRow | undefined {
   if (isComputed(row)) {
     const value = row.compute(stats);
@@ -313,10 +311,9 @@ function panelRow(stats: PlayerStats, game: Game, at: string, row: RowSpec | Com
   };
 }
 
-/** Hypixel pays coins and tokens into every game at once (rewards, boosters), so on a session they alone aren't play. */
+// Rewards can grant coins or tokens for games the player never played.
 const PAYOUTS = ["coins", "tokens"];
 
-/** A game panel, or `undefined` for a game the player has never played, which the page leaves out. */
 function summarize(stats: PlayerStats, summary: Summary, session = false): GameSummary | undefined {
   if (session && summary.session === false) return undefined;
   const game = catalogGame(summary.id);
@@ -345,11 +342,9 @@ export function gameNav(stats: PlayerStats, session = false): GameStatsPage["gam
   });
 }
 
-/** The panels of the games a player has played, or on a session (`session`) played since it started. */
 export const gamePanels = (stats: PlayerStats, session = false): GameSummary[] =>
   GAME_SUMMARIES.flatMap((summary) => summarize(stats, summary, session) ?? []);
 
-/** A session's General row, as the bot's General session card: what the player gained since it started. */
 export function sessionOverview({ stats: { general, quests, challenges } }: Player): StatSection {
   return {
     title: null,
@@ -368,7 +363,6 @@ export function sessionOverview({ stats: { general, quests, challenges } }: Play
   };
 }
 
-/** The `player.page` view model from a deserialized player and their guild; `SiteService` adds their session. */
 export function buildPlayerPage(player: Player, guild: PlayerGuild | null): Omit<PlayerPage, "session"> {
   const { general, quests, challenges } = player.stats;
   const { status, socials } = player;

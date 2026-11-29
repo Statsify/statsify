@@ -349,8 +349,7 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
     );
   }
 
-  // Columns never get narrower than their values, so the row takes its room from the nametag rather than run values
-  // together.
+  // The columns keep their space when the nametag gets wider.
   return (
     <div
       className={cn(
@@ -388,11 +387,6 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   );
 }
 
-/**
- * The guild, status and logins the card's header lists, and the session the bot's `/session` started, each in its own
- * box, two across from `sm`; an odd last one takes the row. The last game links to its page where the player has one
- * for it.
- */
 function PlayerFacts({
   page: { guild, status, games, username, updatedAt, expiresAt, session },
   fetchedAt,
@@ -513,7 +507,7 @@ function HiddenStatus() {
   return <Hint full={hint} spoken={`${hidden}. ${hint}`}>{hidden}</Hint>;
 }
 
-// Two 32 px cells side by side need about 300 px, so columns are added only when every panel keeps that width.
+// Each column needs room for two 32 px cells side by side.
 const GAME_COLUMNS = "md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4";
 
 // A lone session game still takes half the row.

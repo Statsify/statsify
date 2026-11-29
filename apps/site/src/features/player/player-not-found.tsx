@@ -113,7 +113,7 @@ export function LookupButton({
       name={name}
       lookup={lookup}
       onFound={(identity) => {
-        // The page it opens would otherwise find the "not found" it remembers for the name.
+        // Replace the cached miss before opening the player page.
         rememberPlayer(queryClient, identity);
         if (onFound) return onFound(identity);
         return navigate({

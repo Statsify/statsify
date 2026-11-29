@@ -33,10 +33,7 @@ const LINKS = [
 
 const NAV_LINK = "flex min-h-11 min-w-11 items-center justify-center opacity-80 transition-opacity hover:opacity-100 hover:underline";
 
-/**
- * Every page carries a compact search in the header except those with a search of their own: Players, Guilds, and Bingo
- * with a player's board, whose search opens another board.
- */
+// Pages with their own search hide the header search.
 const OWN_SEARCH = /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
 
 function pathWithoutLocale(pathname: string) {

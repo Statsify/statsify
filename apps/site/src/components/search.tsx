@@ -60,12 +60,7 @@ export const SEARCH_SCRIPT = `{
   });
 }`;
 
-/**
- * Where a submitted name goes: the player page, its Bingo boards, the `/player?q=` result cards, a game page with its
- * mode, submode and period (the header's search on a game page, to compare the same page), or a guild's page, for a
- * search that suggests guilds rather than players.
- */
-export type SearchTarget = "player" | "bingo" | "results" | "guild" | GameTarget;
+type SearchTarget = "player" | "bingo" | "results" | "guild" | GameTarget;
 
 interface GameTarget {
   game: string;
@@ -144,13 +139,11 @@ const isTyping = (event: KeyboardEvent) =>
 
 type SearchProps = {
   className?: string;
-  /** The page's own text for the box (`?q=`, a board's player), which it shows again on another page without a draft. */
   defaultValue?: string;
   disabled?: boolean;
   compact?: boolean;
   /** "/" focuses this box: the page's one search (the header's, or the page's own where the header has none). */
   shortcut?: boolean;
-  /** Until something is typed, the sheet lists the players this device viewed last (`/player` shows them as cards). */
   recent?: boolean;
   placeholder?: string;
 } & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
@@ -436,7 +429,7 @@ function SearchOption({
 }: {
   id: string;
   row: SearchRow;
-  /** Whether the row is in view, so its head loads; its slot keeps the name in place either way. Guilds have none. */
+  // Load player heads only for visible rows.
   head: boolean;
   selected?: boolean;
   target: SearchTarget;

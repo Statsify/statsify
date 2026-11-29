@@ -49,8 +49,10 @@ export class GuildService {
     } = {}
   ): Promise<Guild | null> {
     let [cachedGuild, tag, displayName] = await this.getCachedGuild(inputtedTag, type);
-    const canUseCache = cachedGuild !== null && this.hypixelService.shouldCache(cachedGuild.expiresAt, cache);
-    const needsMemberNames = !storedNamesOnly && cachedGuild?.members.some((member) => !member.expiresAt);
+    const canUseCache = cachedGuild !== null &&
+      this.hypixelService.shouldCache(cachedGuild.expiresAt, cache);
+    const needsMemberNames = !storedNamesOnly &&
+      cachedGuild?.members.some((member) => !member.expiresAt);
 
     if (cachedGuild && canUseCache && (cache === CacheLevel.CACHE_ONLY || !needsMemberNames)) {
       return cachedResponse(cachedGuild);

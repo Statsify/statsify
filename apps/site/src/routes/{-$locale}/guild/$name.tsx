@@ -26,11 +26,9 @@ import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name")({
   loader: async ({ params, context }) => {
-    // A name past Hypixel's 32 characters fails the contract's input, which is a guild we can't have either.
     const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), ["NOT_FOUND", "BAD_REQUEST"]);
 
     if (!guild) {
-      // As for a player: a lookup that finds the guild navigates in the browser, so it never sees this page.
       cacheNotFoundResponse();
       throw notFound();
     }
@@ -43,7 +41,6 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
 
     return {
       name: guild.name,
-      // For the link preview's text.
       headline: { level: Math.floor(guild.level), members: guild.memberCount, exp: guild.exp, weekly: guild.weekly },
     };
   },
