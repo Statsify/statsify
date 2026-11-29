@@ -16,14 +16,27 @@ import { useInView, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 // Dragging blocks a touch swipe from scrolling, so only a fine pointer drags.
-function Draggable({ children, className }: { children: ReactNode; className?: string }) {
+function Draggable({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const [canDrag, setCanDrag] = useState(false);
 
-  useEffect(() => setCanDrag(matchMedia("(hover: hover) and (pointer: fine)").matches), []);
+  useEffect(
+    () => setCanDrag(matchMedia("(hover: hover) and (pointer: fine)").matches),
+    [],
+  );
 
   return (
     <div className={cn("absolute", className)}>
-      <motion.div drag={canDrag} dragSnapToOrigin dragConstraints={{ top: 1, bottom: 1, left: 1, right: 1 }}>
+      <motion.div
+        drag={canDrag}
+        dragSnapToOrigin
+        dragConstraints={{ top: 1, bottom: 1, left: 1, right: 1 }}
+      >
         {children}
       </motion.div>
     </div>

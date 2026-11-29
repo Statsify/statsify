@@ -43,9 +43,11 @@ const STATIC_PAGES = new Set(["/about", "/bingo", "/glossary", "/leaderboards", 
 // A site path keeps the query string (`?category=`), but a vanity link's target is fixed.
 export function redirectFor(pathname: string, search = ""): string | undefined {
   // A plain `/\/+$/` is quadratic on a path of thousands of slashes.
-  const path = pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
+  const path =
+    pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
 
-  // Answering before the router takes `/en-US/x/` to `/x` in one redirect, not two.
+  // Answering before the router takes `/en-US/x/` to `/x` in one redirect, not
+  // two.
   const english = `/${DEFAULT_LOCALE}`;
   if (path === english || path.startsWith(`${english}/`)) return sitePath(path.slice(english.length)) + search;
 
@@ -67,7 +69,8 @@ export function redirectFor(pathname: string, search = ""): string | undefined {
   return path === pathname ? undefined : sitePath(path) + search;
 }
 
-// Browsers read a backslash as a slash, so `/\evil.example` would leave the site.
+// Browsers read a backslash as a slash, so `/\evil.example` would leave the
+// site.
 function sitePath(path: string): string {
   return path.replace(/^[\\/]*/, "/");
 }
@@ -80,8 +83,12 @@ if (import.meta.vitest) {
       expect(redirectFor("/players")).toBe("/bingo");
       expect(redirectFor("/players/")).toBe("/bingo");
       expect(redirectFor("/players/j4cobi")).toBe("/player/j4cobi/bingo");
-      expect(redirectFor("/players/j4cobi/general")).toBe("/player/j4cobi/bingo");
-      expect(redirectFor("/players/j4cobi/general/bingo")).toBe("/player/j4cobi/bingo");
+      expect(redirectFor("/players/j4cobi/general")).toBe(
+        "/player/j4cobi/bingo",
+      );
+      expect(redirectFor("/players/j4cobi/general/bingo")).toBe(
+        "/player/j4cobi/bingo",
+      );
       expect(redirectFor("/Players/J4cobi")).toBe("/player/J4cobi/bingo");
       expect(redirectFor("/players/j4cobi/other")).toBeUndefined();
       expect(redirectFor("/players", "?category=pvp")).toBe("/bingo?category=pvp");
