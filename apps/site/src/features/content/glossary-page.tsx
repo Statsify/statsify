@@ -17,7 +17,6 @@ import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { GlossaryGroup, GlossaryItem } from "./content-data";
 
-/** A label's words: the bot's in `default.json`, or the site's for a stat the bot doesn't show. */
 const LABEL_NAMESPACES = ["default", "site"];
 
 /**
@@ -82,7 +81,6 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
   );
 }
 
-/** One stat. `own`: it's under the one game that shows it, so the game isn't named again. */
 function Entry({ item, label, own }: { item: GlossaryItem; label: string; own: boolean }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -132,7 +130,6 @@ function BoardLink({ link, label, children }: { link: NonNullable<GlossaryItem["
   );
 }
 
-/** A ratio as the stats it divides, as chips: Kills ÷ Deaths = KDR, with × 100 for a percentage. */
 function Formula({ formula, label, color }: { formula: NonNullable<GlossaryItem["formula"]>; label: string; color: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();

@@ -33,7 +33,6 @@ export function formatNumber(value: number, locale?: string, trim = false): stri
   return format.format(value);
 }
 
-/** The exact number where `formatNumber` shortens it (a million and up), else nothing: `1234567` → "1,234,567". */
 export function exactNumber(value: number, locale?: string): string | undefined {
   if (value < 1_000_000) return undefined;
   return numberFormat(locale, 2).format(value);

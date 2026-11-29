@@ -14,10 +14,8 @@ import { useTranslation } from "react-i18next";
 import type { PrestigeSheet } from "@statsify/contract";
 import type { ReactNode } from "react";
 
-/** Each panel holds a thousand stars' prestiges. */
 const PANEL_LEVELS = 1000;
 
-/** The level the star and bracket samples show. */
 const SAMPLE_LEVEL = 100;
 
 type Prestige = PrestigeSheet["prestiges"][number];
@@ -120,7 +118,6 @@ function PrestigeCell({ prestige: { name, formatted, exp } }: { prestige: Presti
   return <Cell name={name} level={formatted} exp={t("prestiges.exp", { exp: n(exp) })} />;
 }
 
-/** A cell like the card's stat cells: the name over the level as the game draws it. */
 function Cell({ name, level, exp }: { name: string; level: string; exp?: string }) {
   return (
     <div className="flex flex-col items-center gap-1 bg-black/25 px-2 py-3 text-center">

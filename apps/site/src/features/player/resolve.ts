@@ -28,13 +28,12 @@ export async function resolvePlayer(name: string): Promise<PlayerIdentity | null
 
 export const playerPageQuery = (uuid: string) => orpc.player.page.queryOptions({ input: { uuid }, staleTime: PAGE_STALE_MS });
 
-/** How long a resolved name stays fresh in the query cache: the resolve's own edge TTL. */
+// The resolve's own edge TTL.
 const RESOLVE_STALE_MS = 60_000;
 
-/** What the pages take from a resolve: who the URL's name or UUID is now. */
 export type PlayerRef = Pick<PlayerIdentity, "uuid" | "username">;
 
-/** A name or UUID's place in the query cache, in lower case as the API matches it. */
+// Lower case, as the API matches names.
 const resolveKey = (name: string) => ["player-resolve", name.toLowerCase()];
 
 export const resolveQuery = (name: string) =>
@@ -59,7 +58,6 @@ export const resolveQuery = (name: string) =>
 export const ensurePlayer = (queryClient: QueryClient, name: string): Promise<PlayerRef | null> =>
   queryClient.fetchQuery(resolveQuery(name));
 
-/** Keeps a player the page already has (a leaderboard row, a result card, a lookup) for `ensurePlayer`, by both keys. */
 export function rememberPlayer(queryClient: QueryClient, { uuid, username }: PlayerRef) {
   for (const key of [uuid, username]) queryClient.setQueryData(resolveKey(key), { uuid, username });
 }

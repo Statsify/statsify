@@ -11,7 +11,6 @@ import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
 
-/** Who runs Statsify, how to reach them, and where its stats come from. */
 export function AboutPage() {
   const { t } = useTranslation();
   const email = t("footer.email");
@@ -76,7 +75,6 @@ export function AboutPage() {
   );
 }
 
-/** A player's FKDR as a card's inline row, linked to its leaderboard as every ranked stat is. */
 function SampleChip() {
   const { t } = useTranslation();
   const n = useNumberFormat();

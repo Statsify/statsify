@@ -47,7 +47,6 @@ declare module "@tanstack/react-router" {
   }
 
   interface StaticDataRouteOption {
-    /** The URL of the route's tab icon (a player's head, a game's icon) from its loader's data; nothing for the logo. */
     tabIcon?: (loaderData: unknown) => string | undefined;
   }
 }

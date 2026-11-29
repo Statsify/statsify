@@ -14,7 +14,6 @@ import { type ReactNode, useEffect, useState } from "react";
 import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 
-/** One line of a page's contents: a section's id, its heading and, for a list, how many it holds. */
 export interface ContentsItem {
   id: string;
   label: ReactNode;
@@ -67,7 +66,6 @@ export function TextPage({
   );
 }
 
-/** The contents beside the column from `lg`, following the reader down the page. */
 function Rail({ contents, current }: { contents: ContentsItem[]; current?: string }) {
   const { t } = useTranslation();
 
@@ -84,7 +82,6 @@ function Rail({ contents, current }: { contents: ContentsItem[]; current?: strin
   );
 }
 
-/** The contents on phones, folded above the column like the leaderboard index's groups. */
 function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
 
@@ -156,7 +153,6 @@ function useCurrentSection(ids: string[]): string | undefined {
   return current;
 }
 
-/** One section of a legal page. */
 export interface LegalSection {
   id: string;
   title: string;
@@ -174,7 +170,7 @@ export function LegalPage({
   sections,
 }: {
   title: string;
-  /** When the text last changed, `YYYY-MM-DD`. */
+  // A YYYY-MM-DD date.
   updated: string;
   intro: ReactNode;
   sections: LegalSection[];
@@ -216,7 +212,6 @@ export function Article({ children, lang, className }: { children: ReactNode; la
   );
 }
 
-/** A section of an article: a heading the contents link to, then its paragraphs. */
 export function Section({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 not-first:mt-10 lg:not-first:mt-14">
@@ -236,7 +231,6 @@ export function Paragraph({ children }: { children: ReactNode }) {
   return <p className="max-w-[68ch]">{children}</p>;
 }
 
-/** A list with the site's square bullets. */
 export function List({ children }: { children: ReactNode }) {
   return (
     <ul className="flex max-w-[68ch] flex-col gap-2 [&>li]:relative [&>li]:pl-6 [&>li]:before:absolute [&>li]:before:top-[0.7em] [&>li]:before:left-1 [&>li]:before:size-1.5 [&>li]:before:bg-mc-dark-gray">
@@ -250,12 +244,10 @@ export function Strong({ children }: { children?: ReactNode }) {
   return <strong className="font-semibold text-white">{children}</strong>;
 }
 
-/** A link's tap area grown past its line of text to at least 44 px, as a line of links sits closer than that. */
 export const TAP_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y-4 after:min-h-11 after:min-w-11";
 
 const TEXT_LINK = "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
 
-/** A link in reading text: to a page of the site, or anywhere by `href` (mail, vanity links the server redirects). */
 export function TextLink({ children, href, ...link }: { children?: ReactNode } & ({ href: string } | (LinkProps & { href?: never }))) {
   if (href !== undefined) {
     return (
@@ -273,13 +265,10 @@ export function TextLink({ children, href, ...link }: { children?: ReactNode } &
 }
 
 const CALLOUT_TONES = {
-  /** Something worth knowing about the text around it. */
   note: { rule: "border-mc-gold", label: "text-mc-gold" },
-  /** A legal line, such as the Minecraft and Hypixel notices. */
   legal: { rule: "border-mc-gray", label: "text-mc-gray" },
 };
 
-/** A darker inset with a § color rule down its left and a Minecraft label. */
 export function Callout({ label, tone = "note", children }: { label: ReactNode; tone?: keyof typeof CALLOUT_TONES; children: ReactNode }) {
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
@@ -321,5 +310,4 @@ export function KeyTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [
   );
 }
 
-/** The pixel bevel of the site's inline insets: 2 px corners and no radius. */
 export const CHIP = "inline-flex items-baseline gap-1.5 bg-black/45 px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";

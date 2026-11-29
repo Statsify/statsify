@@ -10,7 +10,6 @@
 
 import { Callout, LegalPage, type LegalSection, List, Paragraph, TextLink } from "./text-page";
 
-/** When the terms last changed. */
 const UPDATED = "2026-10-22";
 
 const discord = <TextLink href="/discord">Statsify Discord</TextLink>;

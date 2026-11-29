@@ -20,7 +20,6 @@ import type { QueryClient } from "@tanstack/react-query";
 
 const PAGE_SIZE = 25;
 
-/** The longest `?q=` on `/leaderboards`; anything past it is cut. */
 export const MAX_QUERY_LENGTH = 64;
 
 /**
@@ -51,10 +50,10 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
 export const listForClient = (hash: string): Promise<ListGroup[] | undefined> =>
   import.meta.env.SSR ? Promise.resolve(undefined) : fetchLeaderboardList(hash).catch(() => undefined);
 
-/** `/leaderboards/<key>` is a game's index rather than a leaderboard: every leaderboard's field has a dot. */
+// Every leaderboard's field has a dot, so a key without one is a game's index.
 export const isGameKey = (field: string): boolean => !field.includes(".");
 
-/** A game's index of leaderboards; an unknown game is a 404, cached like an unknown leaderboard. */
+// An unknown game is a 404, cached like an unknown leaderboard.
 export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame> {
   try {
     if (key.length <= 32) return await rpc.leaderboard.game({ key });

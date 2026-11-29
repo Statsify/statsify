@@ -31,7 +31,6 @@ export const STRIPE = "bg-linear-to-r from-black/15 to-black/15";
 // there it's a border.
 export const HIGHLIGHT = "bg-linear-to-r from-white/35 to-white/35 forced-colors:border-y-2 forced-colors:border-[color:Highlight]";
 
-/** A row's name: a link to the player's page for the board's game and mode where there is one, else to the profile. */
 export function PlayerLink({ page, name, className, children }: { page: LeaderboardPage; name: string; className?: string; children: ReactNode }) {
   const target = page.gamePage;
   if (!target) return <Link to="/{-$locale}/player/$name" params={{ name }} className={className}>{children}</Link>;
@@ -102,12 +101,10 @@ export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   );
 }
 
-/** A value as the bot prints it: a number in its format (`StatNumber`), or the API's text (a time). */
 export function Value({ value }: { value: string | number }) {
   return typeof value === "number" ? <StatNumber value={value} /> : value;
 }
 
-/** A row's position as the bot prints it, with the exact one where the number format shortens it (#1.00M). */
 export function Position({ position, className }: { position: number; className: string }) {
   const n = useNumberFormat();
   const exact = useExactNumber()(position);

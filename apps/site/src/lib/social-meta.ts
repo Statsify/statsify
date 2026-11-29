@@ -84,12 +84,10 @@ export function localeData(matches: ReadonlyArray<{ routeId: string; loaderData?
   return match?.loaderData as LocaleData | undefined;
 }
 
-/** A page's `meta.*` key in `site.json`, or its own words where they stay English in the code (privacy, terms). */
 export type PageText = { key: string } | { title: string; description: string };
 
-/** A page's tags: its title and description (in English, from the server's `site.json`), then its preview's. */
 export function pageMeta(
-  matches: ReadonlyArray<{ routeId: string; loaderData?: unknown }>,
+  matches: { routeId: string; loaderData?: unknown }[],
   { path, image, noindex = false, ...text }: { path: string; image: string; noindex?: boolean } & PageText
 ) {
   const locale = localeData(matches);

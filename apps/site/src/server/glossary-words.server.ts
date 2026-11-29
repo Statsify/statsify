@@ -13,14 +13,12 @@ import { readGlossary } from "~/i18n/i18n.server";
 
 interface BuiltWords {
   json: string;
-  /** The first 12 hex digits of the JSON's SHA-256 with its locale, for its URL. */
   hash: string;
 }
 
-/** Built once a locale: the locale files change only with a deploy, which restarts the site. */
+// The locale files change only with a deploy, which restarts the site.
 const built = new Map<Locale, Promise<BuiltWords>>();
 
-/** Every stat's glossary words in a locale (`readGlossary`) as one JSON file, and its hash. */
 export function glossaryWords(locale: Locale): Promise<BuiltWords> {
   let words = built.get(locale);
 

@@ -10,7 +10,6 @@
 
 import { KeyTable, LegalPage, type LegalSection, List, Paragraph, Subheading, TextLink } from "./text-page";
 
-/** When the policy last changed. */
 const UPDATED = "2026-10-22";
 
 const EMAIL = "contact@statsify.net";

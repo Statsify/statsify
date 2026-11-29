@@ -11,7 +11,7 @@ import { TEXT_PAGE_CACHE, textPageHead } from "~/features/content/text-page-head
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 
-/** `/contact` redirects to this page's `#contact`. */
+// `/contact` redirects to this page's `#contact`.
 export const Route = createFileRoute("/{-$locale}/about")({
   head: ({ matches }) =>
     textPageHead({

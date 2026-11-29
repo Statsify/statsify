@@ -15,7 +15,6 @@ import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
 export const LABEL = "text-mc-1 text-mc-white";
-/** How long a copy button reads "Copied!". */
 const COPIED_MS = 2000;
 
 const localeRoute = getRouteApi("/{-$locale}");
@@ -36,7 +35,6 @@ export function PanelToggle({
   controls: string;
   onToggle: () => void;
   size?: string;
-  /** When a pointer or the keyboard reaches it, to start loading what it opens. */
   onIntent?: () => void;
   children: ReactNode;
 }) {
@@ -55,7 +53,7 @@ export function PanelToggle({
   );
 }
 
-/** Brings a panel that just opened into view: on a phone it opens below the screen, where nothing shows it opened. */
+// On a phone a panel opens below the screen, where nothing shows it opened.
 export function useRevealOnOpen(id: string) {
   // A block, not an expression: newer browsers' scrollIntoView returns a promise, which React would call as the cleanup
   // when the panel closes.
@@ -64,7 +62,6 @@ export function useRevealOnOpen(id: string) {
   }, [id]);
 }
 
-/** The page's link and its card (the image Discord unfurls) to copy, save or share, and the player's UUID where given. */
 export function SharePanel({
   id,
   name,
@@ -74,9 +71,7 @@ export function SharePanel({
 }: {
   id: string;
   name: string;
-  /** The card's URL and size. */
   card: { src: string; width: number; height: number };
-  /** The downloaded card's file name. */
   file: string;
   uuid?: string;
 }) {

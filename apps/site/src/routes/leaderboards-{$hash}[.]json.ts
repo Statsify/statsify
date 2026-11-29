@@ -9,7 +9,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { leaderboardListResponse } from "~/server/leaderboard-list.server";
 
-/** Every leaderboard, for `/leaderboards`' filter, which fetches it on first use rather than in the page's data. */
 export const Route = createFileRoute("/leaderboards-{$hash}.json")({
   server: {
     handlers: {
