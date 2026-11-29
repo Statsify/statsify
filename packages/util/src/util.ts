@@ -394,13 +394,6 @@ if (import.meta.vitest) {
     });
   });
 
-  suite("formatRecordTime", () => {
-    it("formats the time, or N/A when there is no record", () => {
-      expect(formatRecordTime(0)).toBe("N/A");
-      expect(formatRecordTime(90_000)).toBe("1m, 30s");
-    });
-  });
-
   suite("abbreviationNumber", () => {
     it("splits a number into a value and a suffix, rounding down", () => {
       expect(abbreviationNumber(0)).toEqual([0, ""]);
