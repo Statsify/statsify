@@ -84,11 +84,27 @@ export const Route = createFileRoute("/{-$locale}")({
     const deps: Record<string, string | undefined> = leaf && GAME_ROUTES.has(leaf.routeId) ? leaf.loaderDeps : {};
     const query = new URLSearchParams(Object.entries(deps).filter((entry): entry is [string, string] => entry[1] !== undefined));
     const canonical = query.size > 0 ? `${path}?${query}` : path;
-    // A leaderboard that loaded adds its own canonical link, with the page it shows.
-    const hasOwnCanonical = leaf?.routeId === "/{-$locale}/leaderboards/$field" && leaf.loaderData !== undefined;
+    // A leaderboard that loaded adds its own canonical link, with the page it
+    // shows.
+    const hasOwnCanonical =
+      leaf?.routeId === "/{-$locale}/leaderboards/$field" &&
+      leaf.loaderData !== undefined;
     return {
-      meta: [{ name: "description", content: description }, ...socialMeta({ origin: loaderData.origin, path, description, image: "/images/og-home.png" })],
-      links: [oembedLink(loaderData.origin, path), ...(hasOwnCanonical ? [] : [canonicalLink(loaderData.origin, canonical)])],
+      meta: [
+        { name: "description", content: description },
+        ...socialMeta({
+          origin: loaderData.origin,
+          path,
+          description,
+          image: "/images/og-home.png",
+        }),
+      ],
+      links: [
+        oembedLink(loaderData.origin, path),
+        ...(hasOwnCanonical
+          ? []
+          : [canonicalLink(loaderData.origin, canonical)]),
+      ],
     };
   },
   notFoundComponent: LocaleNotFound,

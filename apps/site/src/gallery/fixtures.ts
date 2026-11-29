@@ -12,7 +12,11 @@ import type {
 } from "@statsify/contract";
 import type { Level } from "~/features/game/game-page";
 
-type GalleryGamePage = GameFrame & { heading: Heading; overview: StatCell[]; sections: StatSection[] };
+type GalleryGamePage = GameFrame & {
+  heading: Heading;
+  overview: StatCell[];
+  sections: StatSection[];
+};
 
 // The local run seeds these two, so their skins and signatures resolve.
 export const ANRIE_UUID = "3abe2f6bd45a4e2282d4f9014569db25";
@@ -153,8 +157,16 @@ export const LEADERBOARD_PAGE: LeaderboardPage = {
 
 export const PROGRESSION = { current: 2_120, max: 5_000, percent: 0.424 };
 
-/** A BedWars cell as `player.game` serves it: the bot's label and color, and its leaderboard at the overall mode. */
-const bedwars = (key: string, value: number, color: string, label = `stats.${key.slice(key.lastIndexOf(".") + 1)}`): StatCell => ({
+/**
+ * A BedWars cell as `player.game` serves it: the bot's label and color, and its
+ * leaderboard at the overall mode.
+ */
+const bedwars = (
+  key: string,
+  value: number,
+  color: string,
+  label = `stats.${key.slice(key.lastIndexOf(".") + 1)}`,
+): StatCell => ({
   key: `overall.${key}`,
   label,
   value,
@@ -193,23 +205,53 @@ const GAME_NAV: GameFrame["games"] = [
 /** Every game with a page: past 10, the Games button at every width. */
 export const GAME_NAV_ALL: GameFrame["games"] = [
   { key: "arcade", id: "ARCADE", name: "§cA§6r§ec§aa§bd§de§f", played: false },
-  { key: "arenabrawl", id: "ARENA_BRAWL", name: "§3Arena §6Brawl§f", played: true },
+  {
+    key: "arenabrawl",
+    id: "ARENA_BRAWL",
+    name: "§3Arena §6Brawl§f",
+    played: true,
+  },
   { key: "bedwars", id: "BEDWARS", name: "§cBed§fWars§f", played: true },
   { key: "blitzsg", id: "BLITZSG", name: "§2Blitz§6SG§f", played: true },
-  { key: "buildbattle", id: "BUILD_BATTLE", name: "§dBuild Battle§f", played: true },
-  { key: "copsandcrims", id: "COPS_AND_CRIMS", name: "§6Cops §fand §aCrims§f", played: false },
+  {
+    key: "buildbattle",
+    id: "BUILD_BATTLE",
+    name: "§dBuild Battle§f",
+    played: true,
+  },
+  {
+    key: "copsandcrims",
+    id: "COPS_AND_CRIMS",
+    name: "§6Cops §fand §aCrims§f",
+    played: false,
+  },
   { key: "duels", id: "DUELS", name: "§bDuels§f", played: true },
   { key: "megawalls", id: "MEGAWALLS", name: "§7MegaWalls§f", played: true },
-  { key: "murdermystery", id: "MURDER_MYSTERY", name: "§4Murder Mystery§f", played: true },
+  {
+    key: "murdermystery",
+    id: "MURDER_MYSTERY",
+    name: "§4Murder Mystery§f",
+    played: true,
+  },
   { key: "paintball", id: "PAINTBALL", name: "§bPaint§fball§f", played: false },
   { key: "pit", id: "PIT", name: "§eThe §aPit§f", played: true },
   { key: "parkour", id: "PARKOUR", name: "§fParkour§f", played: true },
   { key: "quake", id: "QUAKE", name: "§5Quake§f", played: true },
   { key: "skywars", id: "SKYWARS", name: "§bSky§eWars§f", played: true },
-  { key: "smashheroes", id: "SMASH_HEROES", name: "§dSmash §eHeroes§f", played: true },
+  {
+    key: "smashheroes",
+    id: "SMASH_HEROES",
+    name: "§dSmash §eHeroes§f",
+    played: true,
+  },
   { key: "speeduhc", id: "SPEED_UHC", name: "§bSpeed§6UHC§f", played: true },
   { key: "tntgames", id: "TNT_GAMES", name: "§cT§fN§cT Games§f", played: true },
-  { key: "turbokartracers", id: "TURBO_KART_RACERS", name: "§aTurbo Kart Racers§f", played: false },
+  {
+    key: "turbokartracers",
+    id: "TURBO_KART_RACERS",
+    name: "§aTurbo Kart Racers§f",
+    played: false,
+  },
   { key: "uhc", id: "UHC", name: "§6UHC§f", played: true },
   { key: "vampirez", id: "VAMPIREZ", name: "§4VampireZ§f", played: true },
   { key: "walls", id: "WALLS", name: "§eWalls§f", played: false },
@@ -239,15 +281,33 @@ export const GAME_PAGE: GalleryGamePage = {
   game: { key: "bedwars", id: "BEDWARS", name: "§cBed§fWars§f" },
   heading: { word: "game.stats", mode: "Overall" },
   // Fours played most, by games played.
-  modes: BEDWARS_MODES.map(([key, name]) => ({ key, name, ...(key === "fours" && { mostPlayed: "gamesPlayed" as const }) })),
+  modes: BEDWARS_MODES.map(([key, name]) => ({
+    key,
+    name,
+    ...(key === "fours" && { mostPlayed: "gamesPlayed" as const }),
+  })),
   mode: "overall",
   submodes: [],
   submode: null,
   overview: [
-    { ...bedwars("tokens", 1_234_567, "§2"), key: "tokens", leaderboard: "stats.bedwars.tokens" },
-    { ...bedwars("slumber.tickets", 12, "§b", "stats.slumberTickets"), key: "slumber.tickets", of: 25, leaderboard: "stats.bedwars.slumber.tickets" },
     {
-      ...bedwars("slumber.totalTickets", 340, "§d", "stats.totalSlumberTickets"),
+      ...bedwars("tokens", 1_234_567, "§2"),
+      key: "tokens",
+      leaderboard: "stats.bedwars.tokens",
+    },
+    {
+      ...bedwars("slumber.tickets", 12, "§b", "stats.slumberTickets"),
+      key: "slumber.tickets",
+      of: 25,
+      leaderboard: "stats.bedwars.slumber.tickets",
+    },
+    {
+      ...bedwars(
+        "slumber.totalTickets",
+        340,
+        "§d",
+        "stats.totalSlumberTickets",
+      ),
       key: "slumber.totalTickets",
       leaderboard: "stats.bedwars.slumber.totalTickets",
     },
@@ -262,8 +322,16 @@ export const GAME_PAGE: GalleryGamePage = {
           { ...bedwars("finalDeaths", 1_520, "§c"), short: "stats.deaths" },
           bedwars("fkdr", 4.59, "§6"),
         ],
-        [bedwars("kills", 12_345, "§a"), bedwars("deaths", 9_876, "§c"), bedwars("kdr", 1.25, "§6")],
-        [bedwars("bedsBroken", 2_945, "§a"), bedwars("bedsLost", 1_100, "§c"), bedwars("bblr", 2.68, "§6")],
+        [
+          bedwars("kills", 12_345, "§a"),
+          bedwars("deaths", 9_876, "§c"),
+          bedwars("kdr", 1.25, "§6"),
+        ],
+        [
+          bedwars("bedsBroken", 2_945, "§a"),
+          bedwars("bedsLost", 1_100, "§c"),
+          bedwars("bblr", 2.68, "§6"),
+        ],
       ],
       rowTitles: [null, "game.table.final", "game.table.normal", null],
     },
@@ -278,14 +346,22 @@ export const GAME_PAGE: GalleryGamePage = {
         ],
       ],
     },
-    { title: "game.sections.games", rows: [[bedwars("gamesPlayed", 4_532, "§e"), bedwars("winstreak", 12, "§a")]] },
+    {
+      title: "game.sections.games",
+      rows: [
+        [bedwars("gamesPlayed", 4_532, "§e"), bedwars("winstreak", 12, "§a")],
+      ],
+    },
   ],
   games: GAME_NAV,
   updatedAt: NOW - 17 * 60_000,
   expiresAt: NOW - 15 * 60_000,
 };
 
-/** A Duels-like page: a mode with submodes, a title for a level and a kit the player has selected. */
+/**
+ * A Duels-like page: a mode with submodes, a title for a level and a kit the
+ * player has selected.
+ */
 export const SUBMODE_PAGE: GalleryGamePage = {
   ...GAME_PAGE,
   game: { key: "duels", id: "DUELS", name: "§bDuels§f" },
@@ -305,13 +381,21 @@ export const SUBMODE_PAGE: GalleryGamePage = {
 };
 
 /** BlitzSG's 45 modes: too many for tabs, so a select at every width. */
-export const MANY_MODES: GameFrame["modes"] =Array.from({ length: 45 }, (_, index) => ({
-  key: index === 0 ? "overall" : `kit${index}`,
-  name: index === 0 ? "Overall" : `Kit ${index}`,
-  ...(index === 7 && { selected: true }),
-}));
+export const MANY_MODES: GameFrame["modes"] = Array.from(
+  { length: 45 },
+  (_, index) => ({
+    key: index === 0 ? "overall" : `kit${index}`,
+    name: index === 0 ? "Overall" : `Kit ${index}`,
+    ...(index === 7 && { selected: true }),
+  }),
+);
 
-const listCell = (key: string, name: string, value: number | string, leaderboard = true): StatCell => ({
+const listCell = (
+  key: string,
+  name: string,
+  value: number | string,
+  leaderboard = true,
+): StatCell => ({
   key,
   label: "stats.bestTime",
   name,
@@ -320,7 +404,10 @@ const listCell = (key: string, name: string, value: number | string, leaderboard
   leaderboard: leaderboard ? `stats.arcade.dropper.maps.${key}.bestTime` : null,
 });
 
-/** A list, as Dropper's best times: the card's names in their own colors, a time never set as N/A with no link. */
+/**
+ * A list, as Dropper's best times: the card's names in their own colors, a time
+ * never set as N/A with no link.
+ */
 export const BEST_TIMES: StatCell[] = [
   listCell("atlantis", "§cAtlantis", "41.205s"),
   listCell("bbq", "§cBBQ", "38.771s"),
@@ -332,19 +419,64 @@ export const BEST_TIMES: StatCell[] = [
 
 /** Duels titles: the card's own formatting, bold only where a title is. */
 export const TITLES: StatCell[] = [
-  { key: "sumo.wins", label: "stats.wins", name: "§4§lSumo Legend", value: 2206, color: "§f", leaderboard: "stats.duels.sumo.wins" },
-  { key: "bridge.overall.wins", label: "stats.wins", name: "§3Bridge Diamond IV", value: 816, color: "§f", leaderboard: "stats.duels.bridge.overall.wins" },
-  { key: "bow.wins", label: "stats.wins", name: "§7Bow Rookie II", value: 30, color: "§f", leaderboard: "stats.duels.bow.wins" },
+  {
+    key: "sumo.wins",
+    label: "stats.wins",
+    name: "§4§lSumo Legend",
+    value: 2206,
+    color: "§f",
+    leaderboard: "stats.duels.sumo.wins",
+  },
+  {
+    key: "bridge.overall.wins",
+    label: "stats.wins",
+    name: "§3Bridge Diamond IV",
+    value: 816,
+    color: "§f",
+    leaderboard: "stats.duels.bridge.overall.wins",
+  },
+  {
+    key: "bow.wins",
+    label: "stats.wins",
+    name: "§7Bow Rookie II",
+    value: 30,
+    color: "§f",
+    leaderboard: "stats.duels.bow.wins",
+  },
 ];
 
-/** Selections the card shows (a kit) and a stat in a hex color the theme has no class for. */
+/**
+ * Selections the card shows (a kit) and a stat in a hex color the theme has no
+ * class for.
+ */
 export const SELECTION_SECTION: StatSection = {
   title: null,
   rows: [
     [
-      { key: "miniWalls.witherKills", label: "stats.witherKills", value: 42, color: "§#417286", leaderboard: "stats.arcade.miniWalls.witherKills" },
-      { key: "miniWalls.witherDamage", label: "stats.witherDamage", value: 12_840, color: "§#0668af", leaderboard: null },
+      {
+        key: "miniWalls.witherKills",
+        label: "stats.witherKills",
+        value: 42,
+        color: "§#417286",
+        leaderboard: "stats.arcade.miniWalls.witherKills",
+      },
+      {
+        key: "miniWalls.witherDamage",
+        label: "stats.witherDamage",
+        value: 12_840,
+        color: "§#0668af",
+        leaderboard: null,
+      },
     ],
-    [{ key: "miniWalls.kit", label: "stats.kit", value: "Soldier", color: "§b", leaderboard: null, inline: true }],
+    [
+      {
+        key: "miniWalls.kit",
+        label: "stats.kit",
+        value: "Soldier",
+        color: "§b",
+        leaderboard: null,
+        inline: true,
+      },
+    ],
   ],
 };

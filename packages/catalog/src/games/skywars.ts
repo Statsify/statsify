@@ -6,13 +6,26 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ChallengesSkyWars, SKYWARS_MODES, type SkyWarsModes, scanMetadata } from "@statsify/schemas";
+import {
+  ChallengesSkyWars,
+  SKYWARS_MODES,
+  type SkyWarsModes,
+  scanMetadata,
+} from "@statsify/schemas";
 import { type Game, doneColor, selection } from "../catalog.js";
 
-/** The challenges card's wins (`skywars-challenges.profile.tsx`), in the schema's order as the card lists them. */
-export const SKYWARS_CHALLENGES = scanMetadata(ChallengesSkyWars).map(([key]) => `challenges.${key}`);
+/**
+ * The challenges card's wins (`skywars-challenges.profile.tsx`), in the
+ * schema's order as the card lists them.
+ */
+export const SKYWARS_CHALLENGES = scanMetadata(ChallengesSkyWars).map(
+  ([key]) => `challenges.${key}`,
+);
 
-/** The colors and labels of the bot's SkyWars cards (`skywars.profile.tsx` and its challenges card). */
+/**
+ * The colors and labels of the bot's SkyWars cards (`skywars.profile.tsx` and
+ * its challenges card).
+ */
 export const SKYWARS: Game<SkyWarsModes> = {
   key: "skywars",
   id: "SKYWARS",
@@ -26,7 +39,9 @@ export const SKYWARS: Game<SkyWarsModes> = {
     opals: { color: "§9" },
     heads: { color: "§5" },
     potionsBrewed: { color: "§d" },
-    ...Object.fromEntries(SKYWARS_CHALLENGES.map((key) => [key, { color: doneColor }])),
+    ...Object.fromEntries(
+      SKYWARS_CHALLENGES.map((key) => [key, { color: doneColor }]),
+    ),
   },
   shapes: [
     {
@@ -42,7 +57,8 @@ export const SKYWARS: Game<SkyWarsModes> = {
         playtime: { color: "§c" },
         // The site's addition, in Games Played's color on the other cards.
         gamesPlayed: { color: "§e" },
-        // Hypixel sends the Normal and Insane kits; the schema keeps the one the player has more wins with.
+        // Hypixel sends the Normal and Insane kits; the schema keeps the one
+        // the player has more wins with.
         kit: selection("§6"),
       },
     },

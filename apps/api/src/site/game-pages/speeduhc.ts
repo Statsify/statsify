@@ -12,6 +12,7 @@ import { SPEED_UHC, SPEED_UHC_MASTERIES } from "@statsify/catalog";
 export const SPEED_UHC_PAGE: PageEntry = {
   game: SPEED_UHC,
   selected: ({ speeduhc }) => selectedMode(SPEED_UHC, speeduhc.activeMastery),
-  // A mastery's games are Solo's and Teams' too, so the masteries compete among themselves.
+  // A mastery's games are Solo's and Teams' too, so the masteries compete among
+  // themselves.
   mostPlayed: { among: SPEED_UHC_MASTERIES },
 };
