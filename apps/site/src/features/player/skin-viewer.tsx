@@ -125,7 +125,9 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
         await image.decode();
         return { src: url, slim: response.headers.get("X-Skin-Model") === "slim", legacy: image.naturalHeight === 32 };
       })
-      .then(setTexture)
+      .then((texture) => {
+        if (!controller.signal.aborted) setTexture(texture);
+      })
       .catch(() => {
         if (!controller.signal.aborted) setTexture("error");
       });
