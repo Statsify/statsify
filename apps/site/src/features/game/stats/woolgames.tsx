@@ -53,6 +53,12 @@ function Overview({ mode }: { mode: Mode }) {
           <Stat path="sheepwars.sheepKilled" color="§4" />
         </>
       )}
+      {mode === "captureTheWool" && (
+        <>
+          <Stat path="captureTheWool.goldEarned" color="§6" />
+          <Stat path="captureTheWool.goldSpent" color="§6" />
+        </>
+      )}
     </Sidebar>
   );
 }
@@ -143,17 +149,7 @@ function WoolHolderTable({
 function CaptureTheWoolPage() {
   return (
     <>
-      <MainTable
-        name="§6Overall"
-        aside={
-          <StatTable title="game.sections.gold">
-            <StatRow>
-              <Stat path="captureTheWool.goldEarned" color="§6" />
-              <Stat path="captureTheWool.goldSpent" color="§6" />
-            </StatRow>
-          </StatTable>
-        }
-      >
+      <MainTable name="§6Overall">
         <StatRow>
           <Stat path="captureTheWool.wins" color="§a" />
           <Stat path="captureTheWool.losses" color="§c" />
