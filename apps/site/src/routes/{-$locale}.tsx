@@ -26,8 +26,12 @@ export const Route = createFileRoute("/{-$locale}")({
     if (locale === undefined) return { locale: DEFAULT_LOCALE };
 
     if (locale === DEFAULT_LOCALE) {
-      const pathname = location.pathname.slice(`/${DEFAULT_LOCALE}`.length) || "/";
-      throw redirect({ href: `${pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`, statusCode: 301 });
+      const pathname =
+        location.pathname.slice(`/${DEFAULT_LOCALE}`.length) || "/";
+      throw redirect({
+        href: `${pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`,
+        statusCode: 301,
+      });
     }
 
     // The loader won't run, so the 404 brings the English layout's data along (see `LocaleNotFound`).
@@ -116,7 +120,10 @@ function LocaleShell({ locale, data, children }: { locale: Locale; data: LocaleD
   const { resources, sentry } = data;
   const router = useRouter();
 
-  const i18n = useMemo(() => createI18n(locale, resources), [locale, resources]);
+  const i18n = useMemo(
+    () => createI18n(locale, resources),
+    [locale, resources],
+  );
 
   useEffect(() => startClientSentry(router, sentry), [router, sentry]);
 

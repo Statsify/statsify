@@ -55,7 +55,9 @@ export function Button({
         <div className={`absolute top-0 left-0 w-full ${styles.topShadow}`} />
         <div className={`absolute inset-0 ${styles.buttonOverlay}`} />
         <Slottable>{children}</Slottable>
-        <div className={`absolute bottom-0 left-0 w-full ${styles.bottomShadow}`} />
+        <div
+          className={`absolute bottom-0 left-0 w-full ${styles.bottomShadow}`}
+        />
       </Component>
     </div>
   );

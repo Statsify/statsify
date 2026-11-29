@@ -21,7 +21,10 @@ const LINK = "flex min-h-11 items-center hover:text-mc-white hover:underline";
 
 export function Footer() {
   const { t, i18n } = useTranslation();
-  const year = new Intl.DateTimeFormat(i18n.language, { year: "numeric", timeZone: "UTC" }).format(new Date());
+  const year = new Intl.DateTimeFormat(i18n.language, {
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date());
   const email = t("footer.email");
 
   return (
@@ -29,7 +32,11 @@ export function Footer() {
       <div className="w-container flex flex-col gap-8 md:gap-4 pb-8">
         <Divider className="opacity-10" />
         <div className="flex flex-col gap-4 md:flex-row md:justify-between items-center">
-          <Link to="/{-$locale}" aria-label="Statsify" className="flex min-h-11 items-center">
+          <Link
+            to="/{-$locale}"
+            aria-label="Statsify"
+            className="flex min-h-11 items-center"
+          >
             <Brand />
           </Link>
           <div className="flex gap-4">
@@ -71,7 +78,15 @@ export function Footer() {
 }
 
 // The server redirects vanity paths, so these are plain anchors.
-function IconContainer({ children, label, href }: { children: ReactNode; label: string; href: string }) {
+function IconContainer({
+  children,
+  label,
+  href,
+}: {
+  children: ReactNode;
+  label: string;
+  href: string;
+}) {
   return (
     <a
       href={href}

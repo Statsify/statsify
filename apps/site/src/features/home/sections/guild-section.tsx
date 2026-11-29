@@ -22,7 +22,12 @@ import { useNumberFormat } from "~/i18n/use-number-format";
 import type { GuildPreview, GuildPreviewMember } from "@statsify/contract";
 
 // UTC, so the server and the browser print the same day.
-const DATE = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "2-digit", day: "2-digit", year: "numeric" });
+const DATE = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "2-digit",
+  day: "2-digit",
+  year: "numeric",
+});
 
 export function GuildSection({ guild }: { guild: GuildPreview }) {
   return (
@@ -65,7 +70,12 @@ function GuildOverall({ guild, className }: { guild: GuildPreview; className?: s
   const n = useNumberFormat();
 
   return (
-    <div className={cn("relative grid grid-cols-1 xl:grid-cols-2 gap-2 p-4 z-10 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]", className)}>
+    <div
+      className={cn(
+        "relative grid grid-cols-1 xl:grid-cols-2 gap-2 p-4 z-10 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]",
+        className,
+      )}
+    >
       <Box className="xl:col-span-2 text-center">
         <MinecraftText className="text-mc-3 md:text-mc-4">
           {guild.nameFormatted}
@@ -142,7 +152,7 @@ function GuildLeveling({ guild }: { guild: GuildPreview }) {
             const max = 40;
             const count = Math.ceil(max * percentage);
             return `§8[${color}${"|".repeat(count)}§7${"|".repeat(
-              max - count
+              max - count,
             )}§8]`;
           }}
         />

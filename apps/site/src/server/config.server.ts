@@ -102,13 +102,18 @@ async function readRawConfig(): Promise<RawConfig> {
   const root = repoRoot();
 
   const json = join(root, "config.json");
-  if (existsSync(json)) return JSON.parse(await readFile(json, "utf8")) as RawConfig;
+  if (existsSync(json))
+    return JSON.parse(await readFile(json, "utf8")) as RawConfig;
 
   const js = join(root, "config.js");
   if (existsSync(js)) {
-    const module = (await import(/* @vite-ignore */ pathToFileURL(js).href)) as { default: RawConfig };
+    const module = (await import(
+      /* @vite-ignore */ pathToFileURL(js).href
+    )) as { default: RawConfig };
     return module.default;
   }
 
-  throw new Error("No config file detected! Copy config.schema.js to config.js in the repository root.");
+  throw new Error(
+    "No config file detected! Copy config.schema.js to config.js in the repository root.",
+  );
 }
