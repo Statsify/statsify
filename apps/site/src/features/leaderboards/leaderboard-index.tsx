@@ -42,7 +42,7 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex h-12 items-center gap-3 self-center w-full max-w-200 bg-gradient-to-r from-white/20 to-white/40 px-4 outline-white/0 outline-4 -outline-offset-4 backdrop-blur-sm transition-all duration-150 focus-within:outline-white/50">
+      <label className="flex h-12 items-center gap-3 self-center w-full max-w-200 bg-gradient-to-r from-white/20 to-white/40 px-4 outline-white/0 outline-4 -outline-offset-4 backdrop-blur-sm transition-colors duration-150 focus-within:outline-white/50">
         <SearchIcon className="size-6 shrink-0" />
         <input
           type="search"

@@ -46,8 +46,7 @@ const redirects = createMiddleware({ type: "request" }).server(({ request, next 
 
 // Static files skip this, so the proxy in front adds the header for them.
 const robotsTag = createMiddleware({ type: "request" }).server(async ({ next }) => {
-  const { indexable } = await siteConfig();
-  const result = await next();
+  const [{ indexable }, result] = await Promise.all([siteConfig(), next()]);
   if (!indexable) result.response.headers.set("X-Robots-Tag", "noindex");
   return result;
 });
