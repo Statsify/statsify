@@ -17,13 +17,10 @@ import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
-/** A switcher's modes without the marks: the mode one player played most says nothing about the other. */
-const unmarked = (options: GameFrame["modes"]) => options.map(({ key, name }) => ({ key, name }));
+// The most-played mark only applies to an individual player.
+const removeModeMarks = (options: GameFrame["modes"]) =>
+  options.map(({ key, name }) => ({ key, name }));
 
-/**
- * Two players' pages of one game, each table as a leaderboard's rows, one per player. The nametags link to each player's
- * own page of the game; the game nav and mode switcher keep to the comparison. The tables are `children`.
- */
 export function CompareShell({
   a,
   b,
@@ -40,7 +37,7 @@ export function CompareShell({
   const { t } = useTranslation();
   const scope: GameScope = { kind: "compare", a: a.username, b: b.username };
   const games = a.games.map((game) => ({ ...game, played: game.played || b.games.some(({ key, played }) => played && key === game.key) }));
-  const page = { ...a, games, modes: unmarked(a.modes), submodes: unmarked(a.submodes) };
+  const page = { ...a, games, modes: removeModeMarks(a.modes), submodes: removeModeMarks(a.submodes) };
 
   return (
     <div className="relative grow">
@@ -48,7 +45,6 @@ export function CompareShell({
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className={cn("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]", BOX_GAP)}>
           <CompareNametag page={a} level={levels[0]} headEnd />
-          {/* The heading says it to screen readers; its box's margin keeps it between the two boxes' faces. */}
           <span aria-hidden className="me-2 mb-2 self-center text-mc-2 text-mc-gray">{t("compare.vs")}</span>
           <CompareNametag page={b} level={levels[1]} />
           <Box as="h1" className={cn(HEADING_BOX, "content:text-mc-2")}>
@@ -63,10 +59,6 @@ export function CompareShell({
   );
 }
 
-/**
- * A player's head, name and level in the game, the head toward the other player's; the name links to their own page of
- * it, in the mode shown.
- */
 function CompareNametag({ page, level, headEnd = false }: { page: GameFrame; level?: string; headEnd?: boolean }) {
   return (
     <Box className={cn("content:flex content:items-center content:gap-3 sm:content:gap-4", headEnd && "content:flex-row-reverse content:text-end")}>

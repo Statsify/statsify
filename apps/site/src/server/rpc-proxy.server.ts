@@ -47,11 +47,7 @@ function upstreamSearch(search: string, params: string[]): string | null {
   return query ? `?${query}` : "";
 }
 
-/**
- * Unknown players are cached at the edge for 5 minutes, but not a name `player/resolve` or `guild/page` didn't find: a
- * Hypixel lookup can add it a moment later, and the page it opens then asks for the same URL. Other failures are never
- * cached.
- */
+// A lookup can save a missing name before the next request for the same URL.
 function proxyCacheHeaders(status: number, ttl: number, byName: boolean): Record<string, string> {
   if (status === 200) return cacheHeaders(`max-age=${ttl}`);
   if (status === 404 && !byName) return cacheHeaders(NOT_FOUND_EDGE);
