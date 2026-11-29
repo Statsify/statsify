@@ -6,7 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export type FormatStyle = "bold" | "italic" | "underline" | "strikethrough" | "obfuscated" | "reset";
+export type FormatStyle =
+  | "bold"
+  | "italic"
+  | "underline"
+  | "strikethrough"
+  | "obfuscated"
+  | "reset";
 
 export type FormatCode =
   | { kind: "color"; code: string }
@@ -47,14 +53,19 @@ export function parseFormatting(input: string): FormatPart[] {
 
     const size = SIZE.exec(part);
     if (size) {
-      parts.push({ code: { kind: "size", size: Number(size[1]) }, text: part.slice(size[0].length) });
+      parts.push({
+        code: { kind: "size", size: Number(size[1]) },
+        text: part.slice(size[0].length),
+      });
       continue;
     }
 
     const char = part[0]?.toLowerCase();
     if (char === undefined) continue;
 
-    const code: FormatCode = COLOR.test(char) ? { kind: "color", code: char } : { kind: STYLES[char] ?? "unknown" };
+    const code: FormatCode = COLOR.test(char)
+      ? { kind: "color", code: char }
+      : { kind: STYLES[char] ?? "unknown" };
     parts.push({ code, text: part.slice(1) });
   }
 
@@ -69,7 +80,10 @@ if (import.meta.vitest) {
       { code: { kind: "color", code: "b" }, text: "Aqua " },
       { code: { kind: "bold" }, text: "Bold" },
     ]);
-    expect(parseFormatting("Hi §zthere§")).toEqual([{ text: "Hi " }, { code: { kind: "unknown" }, text: "there" }]);
+    expect(parseFormatting("Hi §zthere§")).toEqual([
+      { text: "Hi " },
+      { code: { kind: "unknown" }, text: "there" },
+    ]);
     expect(parseFormatting("§#FF55aa§^1.5^big")).toEqual([
       { code: { kind: "hex", hex: "#FF55aa" }, text: "" },
       { code: { kind: "size", size: 1.5 }, text: "big" },

@@ -66,7 +66,13 @@ export function GuildSection({ guild }: { guild: GuildPreview }) {
   );
 }
 
-function GuildOverall({ guild, className }: { guild: GuildPreview; className?: string }) {
+function GuildOverall({
+  guild,
+  className,
+}: {
+  guild: GuildPreview;
+  className?: string;
+}) {
   const n = useNumberFormat();
 
   return (
@@ -122,7 +128,10 @@ function GuildOverall({ guild, className }: { guild: GuildPreview; className?: s
       </Box>
       <Box className="col-span-2 text-center">
         <div className="flex gap-2 items-center justify-center flex-wrap max-w-80 lg:max-w-none">
-          {guild.preferredGames.map(({ id, name }) => hasGameIcon(id) && <GameIcon key={id} game={id} alt={name} />)}
+          {guild.preferredGames.map(
+            ({ id, name }) =>
+              hasGameIcon(id) && <GameIcon key={id} game={id} alt={name} />,
+          )}
         </div>
       </Box>
     </div>
@@ -196,7 +205,9 @@ function GuildTop({ guild }: { guild: GuildPreview }) {
             className="grow content:flex content:items-center"
             borderRadius={{ left: 0, right: 0 }}
           >
-            <MinecraftText className="truncate">{member.displayName}</MinecraftText>
+            <MinecraftText className="truncate">
+              {member.displayName}
+            </MinecraftText>
           </Box>
           <Box
             className="content:flex content:items-center"
@@ -210,7 +221,13 @@ function GuildTop({ guild }: { guild: GuildPreview }) {
   );
 }
 
-function GuildMember({ guild, member }: { guild: GuildPreview; member: GuildPreviewMember }) {
+function GuildMember({
+  guild,
+  member,
+}: {
+  guild: GuildPreview;
+  member: GuildPreviewMember;
+}) {
   const n = useNumberFormat();
   const { t } = useTranslation();
 

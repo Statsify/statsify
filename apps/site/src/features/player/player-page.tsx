@@ -83,8 +83,14 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
     const result = await refreshPlayer({ data: { uuid: page.uuid, auto, token }, signal: deadline });
 
     if (result.ok) {
-      await queryClient.invalidateQueries({ queryKey: orpc.player.key({ input: { uuid: page.uuid } }), refetchType: "none" });
-      queryClient.setQueryData(playerPageQuery(page.uuid).queryKey, result.data);
+      await queryClient.invalidateQueries({
+        queryKey: orpc.player.key({ input: { uuid: page.uuid } }),
+        refetchType: "none",
+      });
+      queryClient.setQueryData(
+        playerPageQuery(page.uuid).queryKey,
+        result.data,
+      );
     }
 
     return result;
