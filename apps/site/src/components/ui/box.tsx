@@ -185,7 +185,7 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
     <Component
       className={cn(
         "box relative text-mc-white me-2 mb-2 content:p-4 content:text-mc-2 content:h-full",
-        className
+        className,
       )}
       data-square-corner={borderRadius.bottomRight === 0 || undefined}
       style={vars as CSSProperties}

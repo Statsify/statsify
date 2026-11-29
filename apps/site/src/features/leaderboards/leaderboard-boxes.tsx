@@ -97,8 +97,11 @@ function BoxTable({
 
     // The window's top moved 1 px down, so the stuck row reads as cut off.
     const observer = new IntersectionObserver(
-      ([entry]) => setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.top < 1),
-      { rootMargin: "-1px 0px 0px 0px", threshold: 1 }
+      ([entry]) =>
+        setStuck(
+          entry.intersectionRatio < 1 && entry.boundingClientRect.top < 1,
+        ),
+      { rootMargin: "-1px 0px 0px 0px", threshold: 1 },
     );
     observer.observe(row);
     return () => observer.disconnect();
@@ -115,14 +118,15 @@ function BoxTable({
       )}
       style={{ "--columns": page.columns.length } as CSSProperties}
     >
-      {/* Once stuck, the row sits on an opaque band, as its boxes are see-through. */}
+      {/* Once stuck, the row sits on an opaque band, as its boxes are
+          see-through. */}
       <div
         ref={header}
         role="row"
         data-stuck={stuck || undefined}
         className={cn(
           "sticky top-0 z-10 col-span-full -mb-1 grid grid-cols-subgrid pb-1 data-stuck:[border-image:linear-gradient(var(--color-blackify-950)_calc(100%_-_4px),rgb(0_0_0/0.84)_0)_fill_0//0_100vmax_4px]",
-          BOX_GAP
+          BOX_GAP,
         )}
       >
         <Box role="columnheader" className={CELL}>

@@ -118,7 +118,17 @@ function BingoBoards({ initial }: { initial: BingoPlayer }) {
 
   return (
     <BingoLayout name={player.username}>
-      <Bingo player={player} refresh={<RefreshBar updatedAt={player.updatedAt} expiresAt={player.expiresAt} refresh={refresh} auto />} />
+      <Bingo
+        player={player}
+        refresh={
+          <RefreshBar
+            updatedAt={player.updatedAt}
+            expiresAt={player.expiresAt}
+            refresh={refresh}
+            auto
+          />
+        }
+      />
     </BingoLayout>
   );
 }

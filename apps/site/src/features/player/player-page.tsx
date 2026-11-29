@@ -17,13 +17,32 @@ import { type GameScope, gameLink } from "~/features/game/game-data";
 import { Hint, Spoken } from "~/components/ui/hint";
 import { Instagram } from "~/components/icons/instagram";
 import { IMAGE_VARIANTS } from "@statsify/profiles/protocol";
-import { Hidden, InlineStat, LeaderboardLink, SNAP_LARGE, STAT_LINK, StatCell, StatNumber, useStatName } from "~/components/ui/stat";
+import {
+  Hidden,
+  InlineStat,
+  LeaderboardLink,
+  SNAP_LARGE,
+  STAT_LINK,
+  StatCell,
+  StatNumber,
+  useStatName,
+} from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorOf, nameColor } from "~/components/ui/minecraft-text";
+import {
+  MinecraftText,
+  colorOf,
+  nameColor,
+} from "~/components/ui/minecraft-text";
 import { MiniHeader } from "./mini-header";
 import { PanelToggle, SharePanel, useRevealOnOpen } from "./share-panel";
 import { LoginDate } from "./login-date";
-import { RefreshButton, SharedRefreshBar, savedDate, useNow, useRefresh } from "./refresh-bar";
+import {
+  RefreshButton,
+  SharedRefreshBar,
+  savedDate,
+  useNow,
+  useRefresh,
+} from "./refresh-bar";
 import { SignaturePanel } from "./signature-panel";
 import { SkinBust, SkinHead } from "~/components/ui/skin";
 import { TikTok } from "~/components/icons/tiktok";
@@ -47,9 +66,12 @@ import type { ComponentType, ReactNode, Ref } from "react";
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 import type { AutoUpdate } from "@statsify/contract/refresh";
 
-// Its own chunk, fetched when a pointer or the keyboard reaches the Skin button, or else when the panel opens.
+// Its own chunk, fetched when a pointer or the keyboard reaches the Skin
+// button, or else when the panel opens.
 const loadSkinPanel = () => import("./skin-viewer");
-const SkinPanel = lazy(() => loadSkinPanel().then(({ SkinPanel }) => ({ default: SkinPanel })));
+const SkinPanel = lazy(() =>
+  loadSkinPanel().then(({ SkinPanel }) => ({ default: SkinPanel })),
+);
 
 type Socials = PlayerPage["socials"];
 type SocialKey = keyof Socials;
@@ -64,7 +86,13 @@ const SOCIAL_ICONS: Record<SocialKey, ComponentType<{ className?: string }>> = {
   youtube: YouTube,
 };
 
-export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: number }) {
+export function PlayerView({
+  page,
+  fetchedAt,
+}: {
+  page: PlayerPage;
+  fetchedAt: number;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const nametag = useRef<HTMLDivElement>(null);
@@ -80,8 +108,13 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
   }));
 
   useEffect(
-    () => addRecentPlayer({ uuid: page.uuid, name: page.username, color: nameColor(page.displayName) }),
-    [page.uuid, page.username, page.displayName]
+    () =>
+      addRecentPlayer({
+        uuid: page.uuid,
+        name: page.username,
+        color: nameColor(page.displayName),
+      }),
+    [page.uuid, page.username, page.displayName],
   );
 
   const refresh = async (
@@ -107,21 +140,41 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
 
     return result;
   };
-  const pageRefresh = useRefresh({ updatedAt: page.updatedAt, expiresAt: page.expiresAt, refresh, auto: true });
+  const pageRefresh = useRefresh({
+    updatedAt: page.updatedAt,
+    expiresAt: page.expiresAt,
+    refresh,
+    auto: true,
+  });
 
   return (
     <div className="relative grow">
       <PageBackground background="general" />
-      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} action={<RefreshButton refresh={pageRefresh} />} />
+      <MiniHeader
+        watch={nametag}
+        uuid={page.uuid}
+        name={page.displayName}
+        action={<RefreshButton refresh={pageRefresh} />}
+      />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <div className={cn("grid grid-cols-1 md:grid-cols-[auto_1fr] xl:grid-cols-[fit-content(50%)_1fr]", BOX_GAP)}>
+        <div
+          className={cn(
+            "grid grid-cols-1 md:grid-cols-[auto_1fr] xl:grid-cols-[fit-content(50%)_1fr]",
+            BOX_GAP,
+          )}
+        >
           <NametagPanel
             ref={nametag}
             page={page}
             fetchedAt={fetchedAt}
-            actions={(
+            actions={
               <>
-                <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)} size="text-mc-1.5">
+                <PanelToggle
+                  open={sharing}
+                  controls={shareId}
+                  onToggle={() => setSharing(!sharing)}
+                  size="text-mc-1.5"
+                >
                   {t("player.share.open")}
                 </PanelToggle>
                 <PanelToggle
@@ -129,28 +182,49 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
                   controls={skinId}
                   onToggle={() => setSkin(!skin)}
                   size="text-mc-1.5"
-                  // A chunk that fails here fails again when the panel opens, which shows the error.
+                  // A chunk that fails here fails again when the panel opens,
+                  // which shows the error.
                   onIntent={() => loadSkinPanel().catch(() => undefined)}
                 >
                   {t("player.skin.open")}
                 </PanelToggle>
               </>
-            )}
-            refresh={<SharedRefreshBar refresh={pageRefresh} className="justify-center" />}
+            }
+            refresh={
+              <SharedRefreshBar
+                refresh={pageRefresh}
+                className="justify-center"
+              />
+            }
             // Fits the refresh row's widest state, so the column never shrinks.
             className="md:col-span-full md:row-start-1 xl:col-span-1 xl:min-w-104"
           />
-          {/* From `xl` the nametag's column is too narrow for the facts' values. */}
-          <PlayerFacts page={page} fetchedAt={fetchedAt} className="hidden xl:col-span-full xl:row-start-3 xl:grid xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2" />
-          <NetworkLevelPanel level={page.level} username={page.username} className="md:col-start-1 md:row-start-2" />
-          <OverviewPanel overview={page.overview} username={page.username} className="md:col-start-2 md:row-start-2 xl:row-span-2 xl:row-start-1" />
-
+          {/* From `xl` the nametag's column is too narrow for the facts'
+              values. */}
+          <PlayerFacts
+            page={page}
+            fetchedAt={fetchedAt}
+            className="hidden xl:col-span-full xl:row-start-3 xl:grid xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2"
+          />
+          <NetworkLevelPanel
+            level={page.level}
+            username={page.username}
+            className="md:col-start-1 md:row-start-2"
+          />
+          <OverviewPanel
+            overview={page.overview}
+            username={page.username}
+            className="md:col-start-2 md:row-start-2 xl:row-span-2 xl:row-start-1"
+          />
         </div>
         {sharing && (
           <SharePanel
             id={shareId}
             name={page.username}
-            card={{ src: `/og/${page.uuid}.png?v=${page.updatedAt}`, ...IMAGE_VARIANTS.og }}
+            card={{
+              src: `/og/${page.uuid}.png?v=${page.updatedAt}`,
+              ...IMAGE_VARIANTS.og,
+            }}
             file={`${page.username}.png`}
             uuid={page.uuid}
           />
@@ -162,10 +236,17 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
         )}
         {page.games.length > 0 && (
           <div className="relative md:hidden">
-            <GameNav games={navGames} scope={{ kind: "player", name: page.username }} wide />
+            <GameNav
+              games={navGames}
+              scope={{ kind: "player", name: page.username }}
+              wide
+            />
           </div>
         )}
-        <GameGrid games={page.games} scope={{ kind: "player", name: page.username }} />
+        <GameGrid
+          games={page.games}
+          scope={{ kind: "player", name: page.username }}
+        />
         <SignaturePanel page={page} />
       </div>
     </div>
@@ -173,8 +254,10 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
 }
 
 /**
- * A player's page while its data loads, past `DELAY_MS`: the name the link had and the head a search showed for it,
- * where the nametag goes, so picking a player answers at once. A UUID in the URL has no name or head to show yet.
+ * A player's page while its data loads, past `DELAY_MS`: the name the link had
+ * and the head a search showed for it,
+ * where the nametag goes, so picking a player answers at once. A UUID in the
+ * URL has no name or head to show yet.
  */
 export function PlayerShell({ name }: { name: string }) {
   const { t } = useTranslation();
@@ -184,14 +267,27 @@ export function PlayerShell({ name }: { name: string }) {
     <div className="relative grow" aria-busy>
       <PageBackground background="general" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <div className={cn("grid grid-cols-[auto_minmax(0,1fr)] md:w-fit md:min-w-sm", BOX_GAP)}>
+        <div
+          className={cn(
+            "grid grid-cols-[auto_minmax(0,1fr)] md:w-fit md:min-w-sm",
+            BOX_GAP,
+          )}
+        >
           <Box className="content:flex content:items-center content:justify-center content:p-3">
             <div className="flex h-24 w-16 items-center justify-center sm:h-40 sm:w-28">
-              {known && <SkinHead name={name} size={64} className="drop-shadow-mc-4 text-mc-black" />}
+              {known && (
+                <SkinHead
+                  name={name}
+                  size={64}
+                  className="drop-shadow-mc-4 text-mc-black"
+                />
+              )}
             </div>
           </Box>
           <Box className="content:flex content:items-center content:justify-center content:p-3 content:text-center">
-            <h1 className="max-w-full wrap-break-word text-mc-2 text-mc-gray">{known ? name : t("nav.loading")}</h1>
+            <h1 className="max-w-full wrap-break-word text-mc-2 text-mc-gray">
+              {known ? name : t("nav.loading")}
+            </h1>
           </Box>
         </div>
       </div>
@@ -204,7 +300,11 @@ function SkinPanelFrame({ id }: { id: string }) {
   useRevealOnOpen(id);
 
   return (
-    <Box id={id} title={<h2 className="text-mc-1.5">{t("player.skin.title")}</h2>} className="content:flex content:flex-col content:gap-4">
+    <Box
+      id={id}
+      title={<h2 className="text-mc-1.5">{t("player.skin.title")}</h2>}
+      className="content:flex content:flex-col content:gap-4"
+    >
       <div className="h-80 w-64 self-center" />
     </Box>
   );
@@ -243,7 +343,11 @@ function NametagPanel({
           {page.guild?.tagFormatted && (
             <>
               {" "}
-              <Link to="/{-$locale}/guild/$name" params={{ name: page.guild.name }} className="hover:underline">
+              <Link
+                to="/{-$locale}/guild/$name"
+                params={{ name: page.guild.name }}
+                className="hover:underline"
+              >
                 <MinecraftText>{page.guild.tagFormatted}</MinecraftText>
               </Link>
             </>
@@ -257,9 +361,15 @@ function NametagPanel({
             {actions}
           </div>
         </div>
-        <div className="flex max-w-full flex-wrap items-center justify-center">{refresh}</div>
+        <div className="flex max-w-full flex-wrap items-center justify-center">
+          {refresh}
+        </div>
       </Box>
-      <PlayerFacts page={page} fetchedAt={fetchedAt} className="col-span-full md:col-span-1 md:col-start-2 xl:hidden" />
+      <PlayerFacts
+        page={page}
+        fetchedAt={fetchedAt}
+        className="col-span-full md:col-span-1 md:col-start-2 xl:hidden"
+      />
     </div>
   );
 }
@@ -281,9 +391,9 @@ function socialHref(value: string): string | undefined {
 
 function SocialLinks({ socials }: { socials: Socials }) {
   const { t } = useTranslation();
-  const entries = (Object.entries(socials) as [SocialKey, string | undefined][]).filter(
-    (entry): entry is [SocialKey, string] => !!entry[1]
-  );
+  const entries = (
+    Object.entries(socials) as [SocialKey, string | undefined][]
+  ).filter((entry): entry is [SocialKey, string] => !!entry[1]);
 
   if (entries.length === 0) return null;
 
@@ -296,7 +406,9 @@ function SocialLinks({ socials }: { socials: Socials }) {
           <>
             <Icon className="size-5 shrink-0" />
             <span className="sr-only">{t(`player.socials.${key}`)}</span>
-            <span className="mc-crisp max-w-40 truncate">{href ? getLinkHandle(href) : value}</span>
+            <span className="mc-crisp max-w-40 truncate">
+              {href ? getLinkHandle(href) : value}
+            </span>
           </>
         );
 
@@ -336,7 +448,9 @@ function NetworkLevelPanel({
   const n = useNumberFormat();
   const statName = useStatName();
   const current = Math.floor(level.level);
-  const bar = <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>;
+  const bar = (
+    <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>
+  );
 
   return (
     <Box
@@ -365,16 +479,28 @@ function NetworkLevelPanel({
       <span className={SNAP_LARGE}>{bar}</span>
       <dl className="flex flex-wrap justify-center gap-x-6 gap-y-1">
         <InlineStat
-          label={<Hint full={statName("stats.exp")}>{t("default:stats.exp")}</Hint>}
-          value={(
+          label={
+            <Hint full={statName("stats.exp")}>{t("default:stats.exp")}</Hint>
+          }
+          value={
             <>
-              <span className="text-mc-aqua"><StatNumber value={level.current} /></span>/
-              <span className="text-mc-green"><StatNumber value={level.max} /></span>
+              <span className="text-mc-aqua">
+                <StatNumber value={level.current} />
+              </span>
+              /
+              <span className="text-mc-green">
+                <StatNumber value={level.max} />
+              </span>
             </>
-          )}
+          }
           large
         />
-        <InlineStat label={t("player.multiplier")} value={`x${n(level.multiplier)}`} color="text-mc-gold" large />
+        <InlineStat
+          label={t("player.multiplier")}
+          value={`x${n(level.multiplier)}`}
+          color="text-mc-gold"
+          large
+        />
       </dl>
     </Box>
   );
@@ -403,8 +529,14 @@ function OverviewValue({
 
   if ("page" in link) {
     return (
-      <Link to="/{-$locale}/player/$name/$game" params={{ name: username, game: link.page }} className={STAT_LINK}>
-        <span className="mc-crisp"><Spoken full={full}>{n(value)}</Spoken></span>
+      <Link
+        to="/{-$locale}/player/$name/$game"
+        params={{ name: username, game: link.page }}
+        className={STAT_LINK}
+      >
+        <span className="mc-crisp">
+          <Spoken full={full}>{n(value)}</Spoken>
+        </span>
         <span className="sr-only"> {t("player.page", { name: label })}</span>
       </Link>
     );
@@ -517,7 +649,7 @@ function OverviewPanel({
       className={cn(
         "grid grid-cols-snap-2 sm:grid-cols-snap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:[&>:last-child:nth-child(4n+3)]:col-span-2",
         BOX_GAP,
-        className
+        className,
       )}
     >
       {cells.map(([label, value, color, link]) => (
@@ -554,36 +686,65 @@ function PlayerFacts({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const lastGame = status.lastGame && <MinecraftText>{status.lastGame.name}</MinecraftText>;
-  const lastGamePage = games.find((game) => game.id === status.lastGame?.id)?.page;
+  const lastGame = status.lastGame && (
+    <MinecraftText>{status.lastGame.name}</MinecraftText>
+  );
+  const lastGamePage = games.find(
+    (game) => game.id === status.lastGame?.id,
+  )?.page;
 
   return (
-    <div className={cn("grid grid-cols-1 sm:grid-cols-2 sm:max-xl:[&>:last-child:nth-child(odd)]:col-span-2", BOX_GAP, className)}>
+    <div
+      className={cn(
+        "grid grid-cols-1 sm:grid-cols-2 sm:max-xl:[&>:last-child:nth-child(odd)]:col-span-2",
+        BOX_GAP,
+        className,
+      )}
+    >
       {guild && (
         <Fact>
           <InlineStat
             label={t("default:stats.guild.guild")}
-            value={(
-              <Link to="/{-$locale}/guild/$name" params={{ name: guild.name }} className={cn(STAT_LINK, "after:inset-0")}>
+            value={
+              <Link
+                to="/{-$locale}/guild/$name"
+                params={{ name: guild.name }}
+                className={cn(STAT_LINK, "after:inset-0")}
+              >
                 <span className="mc-crisp">{guild.name}</span>
               </Link>
-            )}
+            }
             color="text-mc-dark-green"
             large
           />
         </Fact>
       )}
       <Fact>
-        {status.statusHidden ?
-          <InlineStat label={t("default:stats.status")} value={<HiddenStatus />} color="text-mc-gray" large /> :
-          (
-            <InlineStat
-              label={t("default:stats.status")}
-              value={status.online ? <OnlineStatus fetchedAt={fetchedAt} updatedAt={updatedAt} expiresAt={expiresAt} /> : t("default:stats.offline")}
-              color={status.online ? "text-mc-green" : "text-mc-red"}
-              large
-            />
-          )}
+        {status.statusHidden ? (
+          <InlineStat
+            label={t("default:stats.status")}
+            value={<HiddenStatus />}
+            color="text-mc-gray"
+            large
+          />
+        ) : (
+          <InlineStat
+            label={t("default:stats.status")}
+            value={
+              status.online ? (
+                <OnlineStatus
+                  fetchedAt={fetchedAt}
+                  updatedAt={updatedAt}
+                  expiresAt={expiresAt}
+                />
+              ) : (
+                t("default:stats.offline")
+              )
+            }
+            color={status.online ? "text-mc-green" : "text-mc-red"}
+            large
+          />
+        )}
       </Fact>
       <Fact>
         <InlineStat
@@ -612,10 +773,15 @@ function PlayerFacts({
       <Fact>
         <InlineStat
           label={t("default:stats.lastGame")}
-          value={lastGame && lastGamePage ?
-            (
-              // Over the whole box: the box, not the value's clip, holds its ::after.
-              <Link to="/{-$locale}/player/$name/$game" params={{ name: username, game: lastGamePage }} className={cn(STAT_LINK, "after:inset-0")}>
+          value={
+            lastGame && lastGamePage ? (
+              // Over the whole box: the box, not the value's clip, holds its
+              // ::after.
+              <Link
+                to="/{-$locale}/player/$name/$game"
+                params={{ name: username, game: lastGamePage }}
+                className={cn(STAT_LINK, "after:inset-0")}
+              >
                 <span className="mc-crisp">{lastGame}</span>
               </Link>
             ) : (
@@ -629,11 +795,17 @@ function PlayerFacts({
         <Fact>
           <InlineStat
             label={t("session.title")}
-            value={(
-              <Link to="/{-$locale}/player/$name/session" params={{ name: username }} className={cn(STAT_LINK, "after:inset-0")}>
-                <span className="mc-crisp"><LoginDate ms={session.start} linked /></span>
+            value={
+              <Link
+                to="/{-$locale}/player/$name/session"
+                params={{ name: username }}
+                className={cn(STAT_LINK, "after:inset-0")}
+              >
+                <span className="mc-crisp">
+                  <LoginDate ms={session.start} linked />
+                </span>
               </Link>
-            )}
+            }
             color="text-mc-dark-aqua"
             large
           />
@@ -652,23 +824,43 @@ function Fact({ children }: { children: ReactNode }) {
   );
 }
 
-// The HTML has the server's clock, which `ClockScript` replaces before first paint.
-function OnlineStatus({ fetchedAt, updatedAt, expiresAt }: { fetchedAt: number; updatedAt: number; expiresAt: number }) {
+// The HTML has the server's clock, which `ClockScript` replaces before first
+// paint.
+function OnlineStatus({
+  fetchedAt,
+  updatedAt,
+  expiresAt,
+}: {
+  fetchedAt: number;
+  updatedAt: number;
+  expiresAt: number;
+}) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const id = useId();
   const clock = now ?? fetchedAt;
   const online = t("default:stats.online");
-  const ago = clock < expiresAt ? undefined : relativeTime(updatedAt, clock, i18n.language, { style: "narrow" });
-  const date = now === undefined || ago === undefined ? undefined : savedDate(updatedAt, i18n.language);
+  const ago =
+    clock < expiresAt
+      ? undefined
+      : relativeTime(updatedAt, clock, i18n.language, { style: "narrow" });
+  const date =
+    now === undefined || ago === undefined
+      ? undefined
+      : savedDate(updatedAt, i18n.language);
 
   return (
     <>
       <Hint full={date} spoken={date && `${online} · ${ago}, ${date}`}>
         {online}
-        <span id={id} className="text-mc-gray" suppressHydrationWarning>{ago ? ` · ${ago}` : ""}</span>
+        <span id={id} className="text-mc-gray" suppressHydrationWarning>
+          {ago ? ` · ${ago}` : ""}
+        </span>
       </Hint>
-      <ClockScript run="status" args={{ id, updatedAt, expiresAt, locale: i18n.language }} />
+      <ClockScript
+        run="status"
+        args={{ id, updatedAt, expiresAt, locale: i18n.language }}
+      />
     </>
   );
 }
@@ -678,27 +870,58 @@ function HiddenStatus() {
   const hidden = t("default:stats.hidden");
   const hint = t("player.statusHidden");
 
-  return <Hint full={hint} spoken={`${hidden}. ${hint}`}>{hidden}</Hint>;
+  return (
+    <Hint full={hint} spoken={`${hidden}. ${hint}`}>
+      {hidden}
+    </Hint>
+  );
 }
 
 // Each column needs room for two 32 px cells side by side.
-const GAME_COLUMNS = "md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4";
+const GAME_COLUMNS =
+  "md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4";
 
 // A lone session game still takes half the row.
-const SESSION_COLUMNS = ["", "md:grid-cols-snap-2", "md:grid-cols-snap-2", "md:grid-cols-snap-2 lg:grid-cols-snap-3", GAME_COLUMNS];
+const SESSION_COLUMNS = [
+  "",
+  "md:grid-cols-snap-2",
+  "md:grid-cols-snap-2",
+  "md:grid-cols-snap-2 lg:grid-cols-snap-3",
+  GAME_COLUMNS,
+];
 
 type PlayerGameScope = Extract<GameScope, { name: string }>;
 
-export function GameGrid({ games, scope }: { games: GameSummary[]; scope: PlayerGameScope }) {
+export function GameGrid({
+  games,
+  scope,
+}: {
+  games: GameSummary[];
+  scope: PlayerGameScope;
+}) {
   const { t } = useTranslation();
   const session = scope.kind === "session";
 
   if (games.length === 0) {
-    return <p className="text-mc-1.5 text-mc-gray text-center">{t(session ? "session.noGames" : "player.noGames", { name: scope.name })}</p>;
+    return (
+      <p className="text-mc-1.5 text-mc-gray text-center">
+        {t(session ? "session.noGames" : "player.noGames", {
+          name: scope.name,
+        })}
+      </p>
+    );
   }
 
   return (
-    <ul className={cn("grid grid-cols-1", session ? SESSION_COLUMNS[Math.min(games.length, SESSION_COLUMNS.length - 1)] : GAME_COLUMNS, BOX_GAP)}>
+    <ul
+      className={cn(
+        "grid grid-cols-1",
+        session
+          ? SESSION_COLUMNS[Math.min(games.length, SESSION_COLUMNS.length - 1)]
+          : GAME_COLUMNS,
+        BOX_GAP,
+      )}
+    >
       {games.map((game) => (
         <li key={game.id}>
           <GamePanel game={game} scope={scope} />
@@ -708,19 +931,38 @@ export function GameGrid({ games, scope }: { games: GameSummary[]; scope: Player
   );
 }
 
-function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope }) {
+function GamePanel({
+  game,
+  scope,
+}: {
+  game: GameSummary;
+  scope: PlayerGameScope;
+}) {
   const { t } = useTranslation();
   const exact = useExactNumber();
   const statName = useStatName();
-  const title = <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>;
+  const title = (
+    <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
+  );
 
   return (
     <div className={cn("grid grid-cols-snap-2 content-start", BOX_GAP)}>
       <Box className={HEADING_BOX}>
         <h2>
-          {/* The whole box is the link, its ring on the box's edge: the box clips anything past it. */}
-          <Link {...gameLink(scope, game.page)} className={cn(STAT_LINK, "after:inset-0")}>
-            {hasGameIcon(game.id) && <span aria-hidden className="me-2 inline-block size-6 align-middle"><GameIcon game={game.id} /></span>}
+          {/* The whole box is the link, its ring on the box's edge: the box
+              clips anything past it. */}
+          <Link
+            {...gameLink(scope, game.page)}
+            className={cn(STAT_LINK, "after:inset-0")}
+          >
+            {hasGameIcon(game.id) && (
+              <span
+                aria-hidden
+                className="me-2 inline-block size-6 align-middle"
+              >
+                <GameIcon game={game.id} />
+              </span>
+            )}
             {title}
             {/* Text, not an icon, so the title's box keeps the height of every
                 other panel's. */}
@@ -751,10 +993,22 @@ function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope 
             )}
           >
             <StatCell
-              label={row.name === undefined ? <Short full={full}>{label}</Short> : <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>}
-              value={row.leaderboard ?
-                (
-                  <LeaderboardLink field={row.leaderboard} username={scope.name} stat={label} full={full} exact={exactValue}>
+              label={
+                row.name === undefined ? (
+                  <Short full={full}>{label}</Short>
+                ) : (
+                  <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>
+                )
+              }
+              value={
+                row.leaderboard ? (
+                  <LeaderboardLink
+                    field={row.leaderboard}
+                    username={scope.name}
+                    stat={label}
+                    full={full}
+                    exact={exactValue}
+                  >
                     {value}
                   </LeaderboardLink>
                 ) : (

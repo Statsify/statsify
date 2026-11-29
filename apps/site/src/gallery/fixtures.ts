@@ -8,7 +8,13 @@
 
 import type { GameFrame, Heading } from "~/features/game/game-data";
 import type {
-  GuildSuggestion, LeaderboardPage, PlayerPage, ResultCard, StatCell, StatSection, Suggestion,
+  GuildSuggestion,
+  LeaderboardPage,
+  PlayerPage,
+  ResultCard,
+  StatCell,
+  StatSection,
+  Suggestion,
 } from "@statsify/contract";
 import type { Level } from "~/features/game/game-page";
 
@@ -36,7 +42,10 @@ export const SUGGESTIONS: Suggestion[] = [
 export const GUILD_SUGGESTIONS: GuildSuggestion[] = [
   { name: "Statsify", nameFormatted: "§6Statsify §6[STAT§6]" },
   { name: "Stardust", nameFormatted: "§eStardust §e[STAR§e]" },
-  { name: LONG_NAME.repeat(2), nameFormatted: `§3${LONG_NAME.repeat(2)} §3[WWWWWW§3]` },
+  {
+    name: LONG_NAME.repeat(2),
+    nameFormatted: `§3${LONG_NAME.repeat(2)} §3[WWWWWW§3]`,
+  },
 ];
 
 export const RESULT_CARDS: ResultCard[] = [
