@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { AuctionStat } from "./sections/misc.js";
 import type { Experiment } from "./sections/experiments.js";
 import type { Faction } from "./sections/crimson.js";
 import type { JacobBracket } from "./sections/jacob.js";
@@ -75,6 +74,21 @@ export const CATCHES = [
 ] as const;
 
 export type Catch = (typeof CATCHES)[number];
+
+export const AUCTION_KEYS = {
+  created: "created",
+  completed: "completed",
+  won: "won",
+  bids: "bids",
+  highestBid: "highest_bid",
+  goldSpent: "gold_spent",
+  goldEarned: "gold_earned",
+  fees: "fees",
+} as const;
+
+export type AuctionStat = keyof typeof AUCTION_KEYS;
+
+export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
 
 export const RARITIES = [
   "COMMON",
