@@ -12,8 +12,8 @@ import { proxySkin, proxyStoredHead } from "~/server/skin.server";
 export const Route = createFileRoute("/api/skin/head")({
   server: {
     handlers: {
-      // Pages get the 8×8 face and `SkinHead` scales it, so a player's head is one cached image at every size. Tab
-      // icons ask for 32, because browsers smooth a favicon when they scale it. `?name=` is a search suggestion's.
+      // Tab icons get the 32 px face, since browsers smooth a favicon they scale.
+      // `?name=` asks for a search suggestion's head.
       GET: ({ request }) => {
         const search = new URL(request.url).searchParams;
         if (search.has("name")) return proxyStoredHead(search);

@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { GuildPreview, GuildPreviewMember } from "@statsify/contract";
 
-/** Fixed timestamps, so server and browser print the same day whatever the visitor's time zone. */
+// UTC, so the server and the browser print the same day.
 const DATE = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "2-digit", day: "2-digit", year: "numeric" });
 
 export function GuildSection({ guild }: { guild: GuildPreview }) {

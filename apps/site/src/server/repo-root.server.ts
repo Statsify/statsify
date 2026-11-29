@@ -11,7 +11,6 @@ import { dirname, join } from "node:path";
 
 let root: string | undefined;
 
-/** From the working directory, which is `apps/site` when the site runs and the repo root under vitest. */
 export function repoRoot(): string {
   if (root) return root;
 
