@@ -8,23 +8,18 @@
 
 import { Logger } from "@statsify/logger";
 import { Service } from "typedi";
-import {
-  activeResourcePacks,
-  loadResourcePacks,
-  updateResourcePacks,
-} from "@statsify/assets/resource-packs";
-import { setResourcePacks } from "@statsify/skyblock/icons";
+import { updateResourcePacks } from "@statsify/assets/resource-packs";
+import { refreshResourcePacks } from "@statsify/skyblock/icons";
 
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 @Service()
 export class ResourcePacksService {
   private readonly logger = new Logger("ResourcePacksService");
-  private active?: string;
 
   public async init() {
     // Startup doesn't wait on a download, since icons fall back to 1.8's.
-    await this.load().catch((error) => this.logger.error(error));
+    await refreshResourcePacks().catch((error) => this.logger.error(error));
     void this.update();
     setInterval(() => void this.update(), UPDATE_INTERVAL_MS);
   }
@@ -46,17 +41,9 @@ export class ResourcePacksService {
       }
 
       // Another process may have activated packs too.
-      await this.load();
+      await refreshResourcePacks();
     } catch (error) {
       this.logger.error(error);
     }
-  }
-
-  private async load() {
-    if ((await activeResourcePacks()) === this.active) return;
-
-    const packs = await loadResourcePacks();
-    setResourcePacks(packs?.stack);
-    this.active = packs?.id;
   }
 }

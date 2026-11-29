@@ -10,10 +10,13 @@
 import {
   ItemRenderer,
   type ItemStack,
-  type PackStack,
   legacyItem,
   setCanvasBackend,
 } from "@statsify/textures";
+import {
+  activeResourcePacks,
+  loadResourcePacks,
+} from "@statsify/assets/resource-packs";
 import { createCanvas, downloadImage, loadImage } from "@statsify/rendering";
 import { Canvas } from "skia-canvas";
 import { LRUCache } from "lru-cache";
@@ -428,6 +431,7 @@ function getLegacyIcon(texture: ItemTexture, size: number, glint: boolean) {
 }
 
 let packs: ItemRenderer | undefined;
+let packsId: string | undefined;
 
 const loadSkin = async (url: string) => {
   const skin = await headSource(url.slice(SKIN_URL.length), loadPng);
@@ -435,9 +439,12 @@ const loadSkin = async (url: string) => {
   return Buffer.isBuffer(skin) ? skin : canvasFromImage(skin);
 };
 
-// Undefined draws every icon from the 1.8 textures again.
-export function setResourcePacks(stack: PackStack | undefined) {
-  packs = stack && new ItemRenderer(stack, undefined, loadSkin);
+export async function refreshResourcePacks() {
+  if ((await activeResourcePacks()) === packsId) return;
+
+  const loaded = await loadResourcePacks();
+  packs = loaded && new ItemRenderer(loaded.stack, undefined, loadSkin);
+  packsId = loaded?.id;
 }
 
 function toItemStack(texture: ItemTexture, glint: boolean) {
