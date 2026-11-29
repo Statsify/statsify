@@ -7,26 +7,22 @@
  */
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
-import { type ListGroup, withoutGroupPrefix } from "~/features/leaderboards/leaderboard-list";
 import { IMMUTABLE_HEADERS, cacheHeaders } from "~/lib/cache";
 import { createHash } from "node:crypto";
 import { readNamespace } from "~/i18n/i18n.server";
 import { rpcServerClient } from "./rpc.server";
+import type { ListGroup } from "~/features/leaderboards/leaderboard-list";
 
 interface BuiltList {
   groups: ListGroup[];
   json: string;
-  /** The first 12 hex digits of the JSON's SHA-256, for its URL. */
   hash: string;
 }
 
 let current: BuiltList | undefined;
 let building: Promise<BuiltList> | undefined;
 
-/**
- * The list, built from the API's once: it's schema metadata, which changes only with a deploy. A failed build is
- * tried again on the next call.
- */
+// The list is schema metadata, which changes only with a deploy.
 export function leaderboardList(): Promise<BuiltList> {
   building ??= build().then(
     (list) => {
@@ -42,13 +38,15 @@ export function leaderboardList(): Promise<BuiltList> {
   return building;
 }
 
-/** The list as last built, for the server's render of `/leaderboards`, whose loader has awaited it. */
+// The loader of `/leaderboards` awaits `leaderboardList` before the server renders this.
 export const builtLeaderboardList = (): ListGroup[] | undefined => current?.groups;
 
-/**
- * Every leaderboard by game with its short name, plus the words the filter should also match where the name lacks
- * them: the English word the bot's cards use for the stat (the site's only locale) and the board's aliases.
- */
+// "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading.
+function getShortName(board: string, group: string) {
+  const short = /^ ?-? (.+)$/.exec(board.slice(group.length));
+  return board.startsWith(group) && short ? short[1] : board;
+}
+
 async function build(): Promise<BuiltList> {
   const [groups, defaults] = await Promise.all([rpcServerClient.leaderboard.list(), readNamespace(DEFAULT_LOCALE, "default")]);
 
@@ -57,11 +55,13 @@ async function build(): Promise<BuiltList> {
     return typeof text === "string" && !text.includes("{{") ? text : undefined;
   };
 
-  const list = withoutGroupPrefix(groups).map(({ key, game, name, leaderboards }) => ({
+  const list = groups.map(({ key, game, name, leaderboards }) => ({
     key,
     game,
     name,
-    leaderboards: leaderboards.map(({ field, name: board, label, aliases }) => {
+    leaderboards: leaderboards.map(({ field, name: fullName, label, aliases }) => {
+      const board = getShortName(fullName, name);
+      // The words the filter should also match where the short name lacks them.
       const extra = [label && word(label), ...(aliases ?? [])].filter(
         (term): term is string => Boolean(term) && !board.toLowerCase().includes(term!.toLowerCase())
       );
@@ -73,10 +73,7 @@ async function build(): Promise<BuiltList> {
   return { groups: list, json, hash: createHash("sha256").update(json).digest("hex").slice(0, 12) };
 }
 
-/**
- * `/leaderboards-<hash>.json`: the list, cached for good under its own hash. A page from before the list changed asks
- * for its old hash and gets today's list, cached for a minute only.
- */
+// A page from before the list changed asks for its old hash, so that answer is cached briefly.
 export async function leaderboardListResponse(hash: string): Promise<Response> {
   const list = await leaderboardList();
   const cache = hash === list.hash ? IMMUTABLE_HEADERS : cacheHeaders("max-age=60");
