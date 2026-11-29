@@ -11,12 +11,13 @@ import { Button } from "~/components/ui/button";
 import { Error } from "~/components/ui/error";
 import { Search } from "~/components/search";
 import { Skin } from "~/components/ui/skin";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-/** Bingo's player-not-found page for the route's name. */
+const route = getRouteApi("/{-$locale}/player/$name_/bingo");
+
 export function PlayerNotFound() {
-  const { name = "" } = useParams({ strict: false });
+  const { name } = route.useParams();
   return <BingoPlayerNotFound name={name} />;
 }
 

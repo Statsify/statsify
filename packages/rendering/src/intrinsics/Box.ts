@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { DEFAULT_COLOR, SHADOW_OPACITY } from "#colors";
+import { BOX_BACKGROUND, BOX_SHADOW_OPACITY } from "#colors";
 import type { CanvasRenderingContext2D } from "skia-canvas";
 import type * as JSX from "#jsx";
 import type { DeferredGradient } from "#hooks";
@@ -54,7 +54,7 @@ export const resolveFill = (
   return fill(ctx, x, y, width, height);
 };
 
-export { DEFAULT_COLOR, SHADOW_OPACITY };
+export { BOX_BACKGROUND as DEFAULT_COLOR, BOX_SHADOW_OPACITY as SHADOW_OPACITY };
 
 export const component: JSX.RawFC<BoxProps, BoxRenderProps> = ({
   children,
@@ -108,10 +108,10 @@ export const renderOverlay = (
 export const render: JSX.Render<BoxRenderProps> = (
   ctx,
   {
-    color = DEFAULT_COLOR,
+    color = BOX_BACKGROUND,
     border,
     shadowDistance,
-    shadowOpacity = SHADOW_OPACITY,
+    shadowOpacity = BOX_SHADOW_OPACITY,
     outline,
     outlineSize,
   },

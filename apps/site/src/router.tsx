@@ -31,7 +31,7 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultNotFoundComponent: () => <NotFound />,
     defaultErrorComponent: ErrorPage,
-    // The browser's caught errors; on the server the error page reports a failed loader itself.
+    // On the server, the error page reports a failed loader itself.
     defaultOnCatch: reportRouteError,
     scrollRestoration: true,
   });

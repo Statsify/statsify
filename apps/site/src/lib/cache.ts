@@ -6,10 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * Browsers always revalidate; the edge TTL goes in `CDN-Cache-Control`, which Cloudflare
- * honors and strips. (`s-maxage` + `stale-while-revalidate` does not work on Cloudflare.)
- */
+// Cloudflare doesn't honor `stale-while-revalidate` with `s-maxage`.
 const BROWSER_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 
 export function cacheHeaders(edge: string): Record<string, string> {

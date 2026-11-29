@@ -13,7 +13,7 @@ import { LogoError } from "~/components/icons/logo-error";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
-// Default values keep the page readable when it renders above the locale layout (no translations yet).
+// The defaults show when this renders above the locale layout's translations.
 export function NotFound({
   back,
 }: {

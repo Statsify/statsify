@@ -7,7 +7,7 @@
  */
 
 import styles from "./button.module.css";
-import { Slot, SlotProps, Slottable } from "@radix-ui/react-slot";
+import { Slot, type SlotProps, Slottable } from "@radix-ui/react-slot";
 import { cn } from "~/lib/util";
 
 // `primary` is for a screen's one primary action.
