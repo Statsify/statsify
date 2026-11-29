@@ -25,7 +25,10 @@ interface SiteConfig {
 
 interface RawConfig {
   apiClient?: { route?: string };
-  site?: { apiKey?: string; turnstile?: { siteKey?: string; secretKey?: string } };
+  site?: {
+    apiKey?: string;
+    turnstile?: { siteKey?: string; secretKey?: string };
+  };
   sentry?: { siteDsn?: string; tracesSampleRate?: number };
   environment?: string;
 }
@@ -50,7 +53,8 @@ async function load(): Promise<SiteConfig> {
   if (process.env.VITEST) return TEST_CONFIG;
 
   const raw = await readRawConfig();
-  if (!raw.site?.apiKey && raw.environment !== "dev") throw new Error("[site] site.apiKey must be set outside dev");
+  if (!raw.site?.apiKey && raw.environment !== "dev")
+    throw new Error("[site] site.apiKey must be set outside dev");
 
   return {
     apiRoute: raw.apiClient?.route || "http://localhost:3000",

@@ -18,9 +18,15 @@ export async function proxySkin(
   fixed: Record<string, string> = {},
 ): Promise<Response> {
   const uuid = search.get("uuid");
-  if (!uuid || !isUuid(uuid)) return new Response("uuid is required", { status: 400 });
-  // Only a stored player's UUID, or the not-found pages' one fixed stand-in, gets an image drawn for it.
-  if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid))) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  if (!uuid || !isUuid(uuid))
+    return new Response("uuid is required", { status: 400 });
+  // Only a stored player's UUID, or the not-found pages' one fixed stand-in,
+  // gets an image drawn for it.
+  if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid)))
+    return new Response(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
 
   const { apiRoute, apiKey } = await siteConfig();
   if (!apiKey)
@@ -31,18 +37,28 @@ export async function proxySkin(
   for (const [key, value] of Object.entries(fixed))
     url.searchParams.set(key, value);
 
-  const upstream = await fetch(url, { headers: { "x-api-key": apiKey }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => null);
+  const upstream = await fetch(url, {
+    headers: { "x-api-key": apiKey },
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
+  }).catch(() => null);
 
-  // The API refusing (429), failing (5xx) or not answering is a 503 with `Retry-After`, so it's never cached and
+  // The API refusing (429), failing (5xx) or not answering is a 503 with
+  // `Retry-After`, so it's never cached and
   // browsers back off.
   if (!upstream || upstream.status === 429 || upstream.status >= 500) {
     await upstream?.body?.cancel();
-    return new Response(null, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "30" } });
+    return new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "30" },
+    });
   }
 
   if (!upstream.ok) {
     await upstream.body?.cancel();
-    return new Response(null, { status: upstream.status === 404 ? 404 : 502, headers: { "Cache-Control": "no-store" } });
+    return new Response(null, {
+      status: upstream.status === 404 ? 404 : 502,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   return new Response(upstream.body, {

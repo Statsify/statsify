@@ -19,7 +19,10 @@ const NAV = [
   { key: "bot", href: "/invite" },
 ] as const;
 
-/** Inner pages carry a compact search in the header; the search pages have their own. */
+/**
+ * Inner pages carry a compact search in the header; the search pages have their
+ * own.
+ */
 const SEARCH_PAGES = /^\/player\/[^/]+$/;
 
 function pathWithoutLocale(pathname: string) {
@@ -35,13 +38,20 @@ export function Header() {
   return (
     <header className="text-mc-white flex justify-center px-4 py-4 md:px-8">
       <div className="w-container flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <Link to="/{-$locale}" aria-label="Statsify" className="flex items-center gap-3">
+        <Link
+          to="/{-$locale}"
+          aria-label="Statsify"
+          className="flex items-center gap-3"
+        >
           <Logo className="size-8 shrink-0" />
           <Wordmark className="hidden text-mc-1.5 sm:block" />
         </Link>
         {showSearch && (
           // On phones the search drops below the logo row.
-          <Search compact className="order-last basis-full md:order-none md:basis-auto md:w-80 lg:w-96" />
+          <Search
+            compact
+            className="order-last basis-full md:order-none md:basis-auto md:w-80 lg:w-96"
+          />
         )}
         <nav aria-label={t("nav.label")}>
           <ul className="flex items-center gap-4 text-mc-1.5 sm:gap-6">

@@ -22,7 +22,8 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
       throw notFound();
     }
 
-    // UUIDs, old names and other casings all land on the current name, on the same page.
+    // UUIDs, old names and other casings all land on the current name, on the
+    // same page.
     if (player.username !== params.name) {
       throw redirect({
         to: ".",
@@ -35,6 +36,12 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
 
     return { player };
   },
-  head: ({ match }) => (match.status === "notFound" ? { meta: [{ title: "Player Not Found | Statsify" }], links: [SANS_PRELOAD] } : {}),
+  head: ({ match }) =>
+    match.status === "notFound"
+      ? {
+          meta: [{ title: "Player Not Found | Statsify" }],
+          links: [SANS_PRELOAD],
+        }
+      : {},
   notFoundComponent: PlayerNotFound,
 });

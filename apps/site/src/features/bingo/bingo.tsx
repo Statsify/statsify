@@ -31,7 +31,6 @@ import { prettify } from "@statsify/util/util";
 import type { BingoPlayer } from "@statsify/contract";
 import type { ComponentProps } from "react";
 
-
 type TaskInfo = Pick<Task, "game" | "name" | "description" | "progress">;
 
 const route = getRouteApi("/{-$locale}/player/$name_/bingo");
@@ -164,7 +163,9 @@ function CategoryOverview({
         {DIFFICULTIES.map((difficulty) => {
           const { tasks } = boards[difficulty][category];
           const bingo = player.bingo[difficulty][category];
-          const completion = tasks.filter((task) => bingo[task.field] >= task.progress).length;
+          const completion = tasks.filter(
+            (task) => bingo[task.field] >= task.progress,
+          ).length;
 
           return (
             <button

@@ -24,7 +24,10 @@ type RefreshState =
   | { status: "limited"; until: number }
   | { status: "error" };
 
-/** Ticks once a second after mount; `undefined` during SSR so the HTML never carries a clock value. */
+/**
+ * Ticks once a second after mount; `undefined` during SSR so the HTML never
+ * carries a clock value.
+ */
 function useNow(): number | undefined {
   const [now, setNow] = useState<number>();
 
@@ -44,15 +47,20 @@ function relativeTime(then: number, now: number, locale: string): string {
   const magnitude = Math.abs(seconds);
 
   if (magnitude < 60) return format.format(seconds, "second");
-  if (magnitude < 3600) return format.format(Math.round(seconds / 60), "minute");
-  if (magnitude < 86_400) return format.format(Math.round(seconds / 3600), "hour");
+  if (magnitude < 3600)
+    return format.format(Math.round(seconds / 60), "minute");
+  if (magnitude < 86_400)
+    return format.format(Math.round(seconds / 3600), "hour");
   return format.format(Math.round(seconds / 86_400), "day");
 }
 
 /**
- * "Updated N minutes ago" and the refresh button, disabled with a countdown until `expiresAt`.
- * `refresh` runs the page's refresh action with the visitor's Turnstile token and applies its data itself; the bar
- * shows the outcome. A click shows the Turnstile widget first, since each refresh spends the site's shared Hypixel budget.
+ * "Updated N minutes ago" and the refresh button, disabled with a countdown
+ * until `expiresAt`.
+ * `refresh` runs the page's refresh action with the visitor's Turnstile token
+ * and applies its data itself; the bar
+ * shows the outcome. A click shows the Turnstile widget first, since each
+ * refresh spends the site's shared Hypixel budget.
  */
 export function RefreshBar({
   updatedAt,
@@ -70,8 +78,15 @@ export function RefreshBar({
   const [verifying, setVerifying] = useState(false);
 
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
-  const remaining = now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
-  const disabled = verifying || state.status === "pending" || remaining === undefined || remaining > 0;
+  const remaining =
+    now === undefined
+      ? undefined
+      : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+  const disabled =
+    verifying ||
+    state.status === "pending" ||
+    remaining === undefined ||
+    remaining > 0;
 
   async function run(token?: string) {
     setVerifying(false);
@@ -82,7 +97,8 @@ export function RefreshBar({
     try {
       result = await refresh(token);
     } catch {
-      // A 500, a Cloudflare 429 or a dropped connection: say so and let the visitor try again.
+      // A 500, a Cloudflare 429 or a dropped connection: say so and let the
+      // visitor try again.
       setState({ status: "error" });
       return;
     }
@@ -93,7 +109,10 @@ export function RefreshBar({
     }
 
     if (result.code === "TOO_MANY_REQUESTS") {
-      setState({ status: "limited", until: Date.now() + result.retryAfter * 1000 });
+      setState({
+        status: "limited",
+        until: Date.now() + result.retryAfter * 1000,
+      });
       return;
     }
 
@@ -105,13 +124,29 @@ export function RefreshBar({
   else if (remaining) label = t("player.refreshIn", { seconds: remaining });
 
   return (
-    <div className={cn(LABEL, "flex flex-wrap items-center justify-between gap-3")}>
-      <p>{now === undefined ? " " : t("player.updated", { time: relativeTime(updatedAt, now, i18n.language) })}</p>
+    <div
+      className={cn(LABEL, "flex flex-wrap items-center justify-between gap-3")}
+    >
+      <p>
+        {now === undefined
+          ? " "
+          : t("player.updated", {
+              time: relativeTime(updatedAt, now, i18n.language),
+            })}
+      </p>
       <div className="flex flex-wrap items-center gap-3">
-        {state.status === "limited" && remaining ? <span className="text-mc-red">{t("player.refreshLimited")}</span> : null}
-        {state.status === "error" && <span className="text-mc-red">{t("error.description")}</span>}
+        {state.status === "limited" && remaining ? (
+          <span className="text-mc-red">{t("player.refreshLimited")}</span>
+        ) : null}
+        {state.status === "error" && (
+          <span className="text-mc-red">{t("error.description")}</span>
+        )}
         <Button asChild className={cn("w-56", disabled && "opacity-60")}>
-          <button type="button" disabled={disabled} onClick={() => (turnstileSiteKey ? setVerifying(true) : void run())}>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => (turnstileSiteKey ? setVerifying(true) : void run())}
+          >
             {label}
           </button>
         </Button>
@@ -121,7 +156,8 @@ export function RefreshBar({
           siteKey={turnstileSiteKey}
           onToken={(token) => {
             if (token) return void run(token);
-            // The widget failed or its token expired: the button comes back for another try.
+            // The widget failed or its token expired: the button comes back for
+            // another try.
             setVerifying(false);
             setState({ status: "error" });
           }}

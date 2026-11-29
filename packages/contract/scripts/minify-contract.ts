@@ -14,4 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 // The browser link only needs routes and error codes.
 const dist = join(import.meta.dirname, "..", "dist");
 mkdirSync(dist, { recursive: true });
-writeFileSync(join(dist, "contract.min.json"), JSON.stringify(minifyContractRouter(contract)));
+writeFileSync(
+  join(dist, "contract.min.json"),
+  JSON.stringify(minifyContractRouter(contract)),
+);

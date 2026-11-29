@@ -96,25 +96,37 @@ export function PlayerSection({ players }: { players: Players }) {
             {bedwars && (
               <BedWarsPreview
                 player={bedwars}
-                className={cn("grid-area-stack invisible", selected?.tab === "bedwars" && "visible")}
+                className={cn(
+                  "grid-area-stack invisible",
+                  selected?.tab === "bedwars" && "visible",
+                )}
               />
             )}
             {skywars && (
               <SkyWarsPreview
                 player={skywars}
-                className={cn("grid-area-stack invisible", selected?.tab === "skywars" && "visible")}
+                className={cn(
+                  "grid-area-stack invisible",
+                  selected?.tab === "skywars" && "visible",
+                )}
               />
             )}
             {duels && (
               <DuelsPreview
                 player={duels}
-                className={cn("grid-area-stack invisible", selected?.tab === "duels" && "visible")}
+                className={cn(
+                  "grid-area-stack invisible",
+                  selected?.tab === "duels" && "visible",
+                )}
               />
             )}
             {arcade && (
               <ArcadePreview
                 player={arcade}
-                className={cn("grid-area-stack invisible", selected?.tab === "arcade" && "visible")}
+                className={cn(
+                  "grid-area-stack invisible",
+                  selected?.tab === "arcade" && "visible",
+                )}
               />
             )}
           </div>

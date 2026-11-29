@@ -7,7 +7,12 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { CacheLevel, GuildQuery, LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
+import {
+  CacheLevel,
+  GuildQuery,
+  LeaderboardQuery,
+  PlayerNotFoundException,
+} from "@statsify/api-client";
 import {
   FormattedGame,
   type GameId,
@@ -31,7 +36,11 @@ import { GuildService } from "#guild";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
 import { HypixelUnavailableError } from "#hypixel";
-import { Injectable, InternalServerErrorException, type OnApplicationBootstrap } from "@nestjs/common";
+import {
+  Injectable,
+  InternalServerErrorException,
+  type OnApplicationBootstrap,
+} from "@nestjs/common";
 import type {
   BingoPlayer,
   GuildPreview,
@@ -46,11 +55,25 @@ import type {
   ResultCard,
 } from "@statsify/contract";
 import { ORPCError } from "@orpc/nest";
-import { PLAYER_COOLDOWN_MS, type PlayerGuild, buildPlayerPage } from "./player-page.js";
-import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
+import {
+  PLAYER_COOLDOWN_MS,
+  type PlayerGuild,
+  buildPlayerPage,
+} from "./player-page.js";
+import {
+  PlayerLeaderboardService,
+  PlayerSearchService,
+  PlayerService,
+} from "#player";
 import { Redis } from "ioredis";
 import { SkinService } from "#skin";
-import { config, flatten, isUuid, normalizeUuid, removeFormatting } from "@statsify/util";
+import {
+  config,
+  flatten,
+  isUuid,
+  normalizeUuid,
+  removeFormatting,
+} from "@statsify/util";
 import { isIPv6 } from "node:net";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
@@ -69,7 +92,8 @@ const BUDGET_WINDOW_SECONDS = 5 * 60;
 const BUDGET_KEY = "site:hypixel:budget";
 
 /**
- * Site-initiated Hypixel calls per visitor address in the same 5 minutes, enough for a school or mobile network whose
+ * Site-initiated Hypixel calls per visitor address in the same 5 minutes,
+ * enough for a school or mobile network whose
  * visitors share one address.
  */
 const IP_LIMIT = 10;
@@ -111,16 +135,25 @@ export function rateLimitAddress(clientIp: string): string {
   const [head, tail] = ip.split("::");
   const left = head ? head.split(":") : [];
   const right = tail ? tail.split(":") : [];
-  const zeros = Array.from({ length: 8 - left.length - right.length }, () => "0");
+  const zeros = Array.from(
+    { length: 8 - left.length - right.length },
+    () => "0",
+  );
   const groups = tail === undefined ? left : [...left, ...zeros, ...right];
 
-  return `${groups.slice(0, 4).map((group) => Number.parseInt(group, 16).toString(16)).join(":")}::/64`;
+  return `${groups
+    .slice(0, 4)
+    .map((group) => Number.parseInt(group, 16).toString(16))
+    .join(":")}::/64`;
 }
 
-const notFound = (message = "Player not found") => new ORPCError("NOT_FOUND", { message });
+const notFound = (message = "Player not found") =>
+  new ORPCError("NOT_FOUND", { message });
 
 const hypixelUnavailable = () =>
-  new ORPCError("SERVICE_UNAVAILABLE", { message: "Hypixel didn't answer, try again shortly" });
+  new ORPCError("SERVICE_UNAVAILABLE", {
+    message: "Hypixel didn't answer, try again shortly",
+  });
 
 const tooManyRequests = (retryAfter: number) =>
   new ORPCError("TOO_MANY_REQUESTS", {
@@ -128,10 +161,16 @@ const tooManyRequests = (retryAfter: number) =>
     data: { retryAfter },
   });
 
-const gameGroup = (game: GameId) => ({ game, name: removeFormatting(FormattedGame[game]) });
+const gameGroup = (game: GameId) => ({
+  game,
+  name: removeFormatting(FormattedGame[game]),
+});
 
 /** `PlayerStats` keys → the leaderboard group they belong to. */
-const LEADERBOARD_GROUPS: Record<string, { game: GameId | null; name: string }> = {
+const LEADERBOARD_GROUPS: Record<
+  string,
+  { game: GameId | null; name: string }
+> = {
   arcade: gameGroup("ARCADE"),
   arenabrawl: gameGroup("ARENA_BRAWL"),
   bedwars: gameGroup("BEDWARS"),
@@ -160,7 +199,10 @@ const LEADERBOARD_GROUPS: Record<string, { game: GameId | null; name: string }> 
   woolgames: gameGroup("WOOLGAMES"),
 };
 
-/** Every enabled player leaderboard, grouped by the `stats.<game>` it lives under. Static metadata. */
+/**
+ * Every enabled player leaderboard, grouped by the `stats.<game>` it lives
+ * under. Static metadata.
+ */
 function buildLeaderboardGroups(): LeaderboardGroup[] {
   const groups = new Map<string, LeaderboardGroup>();
 
@@ -171,11 +213,17 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
     let group = groups.get(statsKey);
 
     if (!group) {
-      group = { ...(LEADERBOARD_GROUPS[statsKey] ?? { game: null, name: statsKey }), leaderboards: [] };
+      group = {
+        ...(LEADERBOARD_GROUPS[statsKey] ?? { game: null, name: statsKey }),
+        leaderboards: [],
+      };
       groups.set(statsKey, group);
     }
 
-    group.leaderboards.push({ field, name: removeFormatting(leaderboard.name) });
+    group.leaderboards.push({
+      field,
+      name: removeFormatting(leaderboard.name),
+    });
   }
 
   return [...groups.values()];
@@ -184,7 +232,8 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
 const LEADERBOARD_LIST = buildLeaderboardGroups();
 
 /**
- * Strict cache-only reads for the site. Nothing here calls Hypixel except `refresh` and
+ * Strict cache-only reads for the site. Nothing here calls Hypixel except
+ * `refresh` and
  * `lookup`, which first pass the per-address and global budgets kept in Redis.
  */
 @Injectable()
@@ -202,7 +251,7 @@ export class SiteService implements OnApplicationBootstrap {
     private readonly skinService: SkinService,
     @InjectModel(Player) private readonly playerModel: PlayerModel,
     @InjectModel(Guild) private readonly guildModel: GuildModel,
-    @InjectRedis() private readonly redis: Redis
+    @InjectRedis() private readonly redis: Redis,
   ) {}
 
   public onApplicationBootstrap() {
@@ -242,11 +291,15 @@ export class SiteService implements OnApplicationBootstrap {
     const cached = await this.playerService.getStored(tag);
     if (!cached) throw notFound();
 
-    // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so it costs no budget.
+    // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so
+    // it costs no budget.
     if (Date.now() < cached.expiresAt) return this.toPage(cached);
 
     await this.consumeBudget(clientIp);
-    const [player] = await Promise.all([this.playerService.get(tag, CacheLevel.CACHE), this.refreshSkin(tag)]);
+    const [player] = await Promise.all([
+      this.playerService.get(tag, CacheLevel.CACHE),
+      this.refreshSkin(tag),
+    ]);
 
     // PlayerService can return the expired snapshot when Hypixel fails.
     if (!player || player.expiresAt <= Date.now()) throw hypixelUnavailable();
@@ -258,7 +311,10 @@ export class SiteService implements OnApplicationBootstrap {
     const byUuid = isUuid(name);
     const tag = byUuid ? normalizeUuid(name) : name;
     const key = tag.toLowerCase();
-    const known = await this.findIdentity(byUuid ? "uuid" : "usernameToLower", key);
+    const known = await this.findIdentity(
+      byUuid ? "uuid" : "usernameToLower",
+      key,
+    );
 
     if (known) {
       await this.redis.del(missKey(key));
@@ -280,7 +336,9 @@ export class SiteService implements OnApplicationBootstrap {
 
     try {
       [player] = await Promise.all([
-        this.playerService.get(uuid, CacheLevel.CACHE, undefined, { throwOnHypixelError: true }),
+        this.playerService.get(uuid, CacheLevel.CACHE, undefined, {
+          throwOnHypixelError: true,
+        }),
         this.refreshSkin(uuid),
       ]);
     } catch (error) {
@@ -322,21 +380,27 @@ export class SiteService implements OnApplicationBootstrap {
       .lean()
       .exec();
 
-    const players = documents.map((document) => deserialize(Player, flatten(document)));
+    const players = documents.map((document) =>
+      deserialize(Player, flatten(document)),
+    );
 
-    const guildIds = [...new Set(players.map((player) => player.guildId).filter(Boolean))];
+    const guildIds = [
+      ...new Set(players.map((player) => player.guildId).filter(Boolean)),
+    ];
 
     const guilds: Pick<Guild, "id" | "tagFormatted">[] =
-      guildIds.length > 0 ?
-        await this.guildModel
-          .find({ id: { $in: guildIds } })
-          .select({ id: true, tagFormatted: true })
-          .lean()
-          .exec() :
-        [];
+      guildIds.length > 0
+        ? await this.guildModel
+            .find({ id: { $in: guildIds } })
+            .select({ id: true, tagFormatted: true })
+            .lean()
+            .exec()
+        : [];
 
     const tags = new Map(guilds.map((guild) => [guild.id, guild.tagFormatted]));
-    const playersByName = new Map(players.map((player) => [player.usernameToLower, player]));
+    const playersByName = new Map(
+      players.map((player) => [player.usernameToLower, player]),
+    );
 
     const cards: ResultCard[] = [];
 
@@ -370,8 +434,16 @@ export class SiteService implements OnApplicationBootstrap {
       username: player.username,
       displayName: player.displayName,
       bingo: {
-        easy: { casual: { ...easy.casual }, pvp: { ...easy.pvp }, classic: { ...easy.classic } },
-        hard: { casual: { ...hard.casual }, pvp: { ...hard.pvp }, classic: { ...hard.classic } },
+        easy: {
+          casual: { ...easy.casual },
+          pvp: { ...easy.pvp },
+          classic: { ...easy.classic },
+        },
+        hard: {
+          casual: { ...hard.casual },
+          pvp: { ...hard.pvp },
+          classic: { ...hard.classic },
+        },
       },
       updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
       expiresAt: player.expiresAt,
@@ -383,47 +455,99 @@ export class SiteService implements OnApplicationBootstrap {
     if (cached) return JSON.parse(cached) as HomePreviews;
 
     const previews = await this.buildHomePreviews();
-    const complete = [...Object.values(previews.players), previews.guild, previews.leaderboard].every(Boolean);
-    const ttl = complete ? HOME_PREVIEWS_TTL_SECONDS : HOME_PREVIEWS_RETRY_SECONDS;
-    await this.redis.set(HOME_PREVIEWS_KEY, JSON.stringify(previews), "EX", ttl);
+    const complete = [
+      ...Object.values(previews.players),
+      previews.guild,
+      previews.leaderboard,
+    ].every(Boolean);
+    const ttl = complete
+      ? HOME_PREVIEWS_TTL_SECONDS
+      : HOME_PREVIEWS_RETRY_SECONDS;
+    await this.redis.set(
+      HOME_PREVIEWS_KEY,
+      JSON.stringify(previews),
+      "EX",
+      ttl,
+    );
 
     return previews;
   }
 
   private async buildHomePreviews(): Promise<HomePreviews> {
-    const [bedwars, skywars, duels, arcade, session, guild, leaderboard] = await Promise.all([
-      this.preview(HOME_PREVIEWS.bedwars, bedwarsPreview),
-      this.preview(HOME_PREVIEWS.skywars, skywarsPreview),
-      this.preview(HOME_PREVIEWS.duels, duelsPreview),
-      this.preview(HOME_PREVIEWS.arcade, arcadePreview),
-      this.preview(HOME_PREVIEWS.session, previewIdentity),
-      this.attempt(() => this.guildPreview(HOME_PREVIEWS.guildMember)),
-      this.attempt(() => this.leaderboardPage({ field: HOME_PREVIEWS.leaderboard, page: 0, size: 3 })),
-    ]);
+    const [bedwars, skywars, duels, arcade, session, guild, leaderboard] =
+      await Promise.all([
+        this.preview(HOME_PREVIEWS.bedwars, bedwarsPreview),
+        this.preview(HOME_PREVIEWS.skywars, skywarsPreview),
+        this.preview(HOME_PREVIEWS.duels, duelsPreview),
+        this.preview(HOME_PREVIEWS.arcade, arcadePreview),
+        this.preview(HOME_PREVIEWS.session, previewIdentity),
+        this.attempt(() => this.guildPreview(HOME_PREVIEWS.guildMember)),
+        this.attempt(() =>
+          this.leaderboardPage({
+            field: HOME_PREVIEWS.leaderboard,
+            page: 0,
+            size: 3,
+          }),
+        ),
+      ]);
 
-    return { players: { bedwars, skywars, duels, arcade, session }, guild, leaderboard };
+    return {
+      players: { bedwars, skywars, duels, arcade, session },
+      guild,
+      leaderboard,
+    };
   }
 
   public leaderboardList(): LeaderboardGroup[] {
     return LEADERBOARD_LIST;
   }
 
-  public async leaderboardPage(input: LeaderboardPageInput): Promise<LeaderboardPage> {
+  public async leaderboardPage(
+    input: LeaderboardPageInput,
+  ): Promise<LeaderboardPage> {
     const metadata = this.leaderboardMetadata(input.field);
 
-    const leaderboard = await (input.around ?
-      this.playerLeaderboardService.getLeaderboard(Player, input.field, input.around, LeaderboardQuery.INPUT, input.size) :
-      this.playerLeaderboardService.getLeaderboard(Player, input.field, input.page, LeaderboardQuery.PAGE, input.size)
+    const leaderboard = await (
+      input.around
+        ? this.playerLeaderboardService.getLeaderboard(
+            Player,
+            input.field,
+            input.around,
+            LeaderboardQuery.INPUT,
+            input.size,
+          )
+        : this.playerLeaderboardService.getLeaderboard(
+            Player,
+            input.field,
+            input.page,
+            LeaderboardQuery.PAGE,
+            input.size,
+          )
     ).catch((error: unknown) => {
-      if (error instanceof PlayerNotFoundException) throw notFound("Player is not on this leaderboard");
+      if (error instanceof PlayerNotFoundException)
+        throw notFound("Player is not on this leaderboard");
       throw error;
     });
 
     const rows: LeaderboardPage["rows"] = [];
 
-    for (const { id, username, fields, name, position, highlight } of leaderboard.data) {
+    for (const {
+      id,
+      username,
+      fields,
+      name,
+      position,
+      highlight,
+    } of leaderboard.data) {
       if (username === undefined) continue;
-      rows.push({ uuid: id, username, position, name, highlight, values: fields });
+      rows.push({
+        uuid: id,
+        username,
+        position,
+        name,
+        highlight,
+        values: fields,
+      });
     }
 
     return {
@@ -444,7 +568,10 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  private async findIdentity(field: "uuid" | "usernameToLower", value: string): Promise<PlayerIdentity | null> {
+  private async findIdentity(
+    field: "uuid" | "usernameToLower",
+    value: string,
+  ): Promise<PlayerIdentity | null> {
     const player: PlayerIdentity | null = await this.playerModel
       .findOne()
       .where(field)
@@ -465,7 +592,10 @@ export class SiteService implements OnApplicationBootstrap {
     return this.guildService.getStored(id, GuildQuery.ID, GUILD_FIELDS);
   }
 
-  private preview<T>(uuid: string, build: (player: Player) => T): Promise<T | null> {
+  private preview<T>(
+    uuid: string,
+    build: (player: Player) => T,
+  ): Promise<T | null> {
     return this.attempt(async () => {
       const player = await this.playerService.getStored(uuid);
       if (!player) throw new Error(`Home preview player ${uuid} is not stored`);
@@ -474,10 +604,15 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   private async guildPreview(memberUuid: string): Promise<GuildPreview | null> {
-    const member = await this.playerService.getStored(memberUuid, { guildId: true });
+    const member = await this.playerService.getStored(memberUuid, {
+      guildId: true,
+    });
     if (!member?.guildId) return null;
 
-    const guild = await this.guildService.getStored(member.guildId, GuildQuery.ID);
+    const guild = await this.guildService.getStored(
+      member.guildId,
+      GuildQuery.ID,
+    );
     return guild && guildPreview(guild, memberUuid);
   }
 
@@ -500,8 +635,10 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   /**
-   * Per-address, then global budget. A rejected call never eats into the global budget. With
-   * `site.hypixelBudget: 0` every call is rejected here, before `PlayerService` runs.
+   * Per-address, then global budget. A rejected call never eats into the global
+   * budget. With
+   * `site.hypixelBudget: 0` every call is rejected here, before `PlayerService`
+   * runs.
    */
   private async consumeBudget(clientIp: string): Promise<void> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
@@ -509,7 +646,10 @@ export class SiteService implements OnApplicationBootstrap {
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
-    const [calls, budgetTtl] = await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
+    const [calls, budgetTtl] = await this.hit(
+      BUDGET_KEY,
+      BUDGET_WINDOW_SECONDS,
+    );
 
     if (calls > budget) {
       await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
@@ -518,9 +658,19 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   // Creating the counter and setting its expiry must be atomic.
-  private async hit(key: string, windowSeconds: number, by = 1): Promise<[count: number, ttl: number]> {
-    const results = await this.redis.multi().set(key, 0, "EX", windowSeconds, "NX").incrby(key, by).ttl(key).exec();
-    if (!results || results.some(([error]) => error)) throw new InternalServerErrorException();
+  private async hit(
+    key: string,
+    windowSeconds: number,
+    by = 1,
+  ): Promise<[count: number, ttl: number]> {
+    const results = await this.redis
+      .multi()
+      .set(key, 0, "EX", windowSeconds, "NX")
+      .incrby(key, by)
+      .ttl(key)
+      .exec();
+    if (!results || results.some(([error]) => error))
+      throw new InternalServerErrorException();
     return [Number(results[1][1]), Number(results[2][1])];
   }
 }
@@ -532,7 +682,9 @@ if (import.meta.vitest) {
     expect(rateLimitAddress("203.0.113.7")).toBe("203.0.113.7");
     expect(rateLimitAddress("::ffff:203.0.113.7")).toBe("203.0.113.7");
     expect(rateLimitAddress("2001:db8:a:b:1:2:3:4")).toBe("2001:db8:a:b::/64");
-    expect(rateLimitAddress("2001:0DB8:000A:000B::9")).toBe("2001:db8:a:b::/64");
+    expect(rateLimitAddress("2001:0DB8:000A:000B::9")).toBe(
+      "2001:db8:a:b::/64",
+    );
     expect(rateLimitAddress("2001:db8::1")).toBe("2001:db8:0:0::/64");
   });
 }
