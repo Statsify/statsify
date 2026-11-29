@@ -17,15 +17,12 @@ import type { LeaderboardGroup } from "@statsify/contract";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/**
- * Every leaderboard grouped by game, each group a closed `<details>` so the 2,700 links cost no layout until
- * opened. The filter matches every word of the query against "<game> <leaderboard>" and opens what's left.
- */
+// Each group is a closed `<details>`, so its links cost no layout until opened.
 export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
   const { t } = useTranslation();
   const { locale } = localeRoute.useRouteContext();
 
-  // Over 2,000 pills: plain anchors keep the index light, where a router Link each would preload on hover.
+  // Plain anchors, since a router Link on each of 2,000 pills preloads on hover.
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
   const href = (field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
   const [filter, setFilter] = useState("");

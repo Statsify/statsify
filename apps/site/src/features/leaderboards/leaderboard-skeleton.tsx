@@ -11,7 +11,6 @@ import { SkeletonBox } from "~/components/ui/skeleton-box";
 
 const ROW_PLACEHOLDERS = [...Array.from({ length: 6 }).keys()];
 
-/** Shown while a leaderboard page loads on a client-side navigation. */
 export function LeaderboardSkeleton() {
   return (
     <div className="relative grow">

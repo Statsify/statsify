@@ -15,17 +15,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { loadLeaderboardPage } from "~/features/leaderboards/leaderboard-data";
 import { z } from "zod";
 
-/** Counted from 1, as the page shows it; anything else is the first page. */
 const pageNumber = (raw: unknown) => {
   const page = Number(raw);
   return Number.isSafeInteger(page) && page > 1 ? page : undefined;
 };
 
-/** The router parses `?around=123` to a number. */
+// The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
   (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") || undefined;
 
-/** `?page=` is left out of URLs for the first page; `?around=<name or UUID>` anchors on a player. */
 const SearchSchema = z.object({
   page: z.unknown().transform(pageNumber).optional(),
   around: z.unknown().transform(aroundName).optional(),

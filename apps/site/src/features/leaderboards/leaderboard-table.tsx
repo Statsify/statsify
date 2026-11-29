@@ -25,11 +25,6 @@ const CELL = "flex items-center px-2 py-1.5 min-h-12";
 const STRIPE = "bg-black/15";
 const HIGHLIGHT = "bg-mc-gold/20";
 
-/**
- * The 25 rows of one page: position, head, name and the leaderboard's value columns. On phones the
- * values drop under the name with their labels; from `md` up they are columns. Each position cell
- * carries the row's UUID as its id, so `#<uuid>` links land on the row.
- */
 export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -60,7 +55,8 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
           </div>
         ))}
         {page.rows.map((row, index) => {
-          const tone = row.highlight ? HIGHLIGHT : index % 2 === 1 ? STRIPE : "";
+          const stripe = index % 2 === 1 ? STRIPE : "";
+          const tone = row.highlight ? HIGHLIGHT : stripe;
 
           return (
             <Fragment key={row.uuid}>
@@ -99,7 +95,6 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   );
 }
 
-/** Previous and next page links around the page count; the links drop `around`. */
 export function PageNav({ field, page, pages }: { field: string; page: number; pages: number }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -119,7 +114,7 @@ function PageLink({ field, page, label, disabled }: { field: string; page: numbe
       <Link
         to="/{-$locale}/leaderboards/$field"
         params={{ field }}
-        // URLs count pages from 1, as the page count does; the first page has no `?page=`.
+        // URLs count pages from 1, and the first page has no `?page=`.
         search={{ page: page > 0 ? page + 1 : undefined }}
         preload={false}
         disabled={disabled}
@@ -131,7 +126,6 @@ function PageLink({ field, page, label, disabled }: { field: string; page: numbe
   );
 }
 
-/** The `around=<name>` entry: the shared search box, submitting into this leaderboard's query string. */
 export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }) {
   const { t } = useTranslation();
   const navigate = useNavigate();

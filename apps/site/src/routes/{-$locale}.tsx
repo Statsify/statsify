@@ -40,8 +40,7 @@ export const Route = createFileRoute("/{-$locale}")({
     if (!loaderData) return {};
     // In English like every page's head, from the server's `site.json`.
     const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t("meta.description");
-    // An index route's pathname ends in a slash its URL doesn't have. The route's own segments come in its own
-    // casing (`/Leaderboards` is `/leaderboards`), and a player's name in the stored one, since other casings redirect.
+    // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
     // A leaderboard that loaded adds its own canonical link, with the page it shows.
