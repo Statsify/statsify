@@ -15,20 +15,17 @@ import { Turnstile } from "~/components/turnstile";
 import { formatCountdown } from "~/i18n/format";
 import { getRouteApi, useNavigate, useParams } from "@tanstack/react-router";
 import { type ActionResult, BROWSER_TIMEOUT_MS, lookupPlayer } from "./player-actions";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { rememberPlayer } from "./resolve";
+import { useNow } from "./refresh-bar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { PlayerIdentity } from "@statsify/contract";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/** Looks a name up on Hypixel. The gallery passes its own outcomes, as it does for `RefreshBar`'s refresh. */
 type Lookup = (name: string, token: string | undefined, deadline: AbortSignal) => Promise<ActionResult<PlayerIdentity>>;
 
-const lookupOnHypixel: Lookup = (name, token, deadline) => lookupPlayer({ data: { name, token }, signal: deadline });
-
-/** The player-not-found page for the route's name. */
 export function PlayerNotFound() {
   const { name = "" } = useParams({ strict: false });
   return <PlayerNotFoundView name={name} />;
@@ -70,10 +67,9 @@ type LookupState =
   | { status: "error" }
   | { status: "limited"; until: number };
 
-/** `turnstileSiteKey` overrides config's (the gallery passes "" for no widget). */
 export function LookupButton({
   name,
-  lookup = lookupOnHypixel,
+  lookup,
   turnstileSiteKey: siteKey,
 }: {
   name: string;
@@ -93,24 +89,9 @@ export function LookupButton({
   const [wanted, setWanted] = useState(false);
   const want = () => setWanted(true);
   const [state, setState] = useState<LookupState>({ status: "idle" });
-  const [now, setNow] = useState<number>();
-
-  useEffect(() => {
-    if (state.status !== "limited") return;
-    const { until } = state;
-    // Once a second until the wait is over, then no more renders while the page stays open.
-    const tick = () => {
-      const time = Date.now();
-      setNow(time);
-      if (time >= until) clearInterval(id);
-    };
-    const id = setInterval(tick, 1000);
-    tick();
-    return () => clearInterval(id);
-  }, [state]);
-
-  const remaining =
-    state.status === "limited" && now !== undefined ? Math.max(0, Math.ceil((state.until - now) / 1000)) : 0;
+  const until = state.status === "limited" ? state.until : 0;
+  const now = useNow(until);
+  const remaining = now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
   const needsToken = turnstileSiteKey !== "" && token === undefined;
   // Until the widget is wanted the button takes focus and presses, which load it.
   const disabled = state.status === "pending" || (wanted && needsToken) || remaining > 0;
@@ -119,13 +100,14 @@ export function LookupButton({
     setState({ status: "pending" });
 
     const deadline = AbortSignal.timeout(BROWSER_TIMEOUT_MS);
-    const result = await lookup(name, token, deadline).catch(() => undefined);
+    const request = lookup ? lookup(name, token, deadline) : lookupPlayer({ data: { name, token }, signal: deadline });
+    const result = await request.catch(() => undefined);
 
     // Turnstile tokens are single-use: a fresh widget for the next attempt.
     setToken(undefined);
     setWidgetKey((key) => key + 1);
 
-    // A 500, a Cloudflare 429 or a dropped connection; a hung one reads as Hypixel not answering.
+    // A hung request reads as Hypixel not answering.
     if (!result) {
       setState({ status: deadline.aborted ? "unavailable" : "error" });
       return;
