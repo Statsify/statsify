@@ -114,7 +114,8 @@ function useRenderer(canvasId: string, texture: Texture | undefined, yaw: number
 
   useEffect(() => {
     latestYaw.current = yaw;
-    if (drawn) renderer?.setYaw(canvasId, cameraYaw(yaw));
+    // `drawn` is a dependency so a drag during loading reaches the revealed frame.
+    renderer?.setYaw(canvasId, cameraYaw(yaw));
   }, [renderer, canvasId, drawn, yaw]);
 
   return drawn;
@@ -279,6 +280,7 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
                   <Model texture={texture} />
                 </div>
               )}
+              {/* The stage takes the pointer, so a drag turns either model. */}
               {texture && (
                 <canvas
                   id={canvasId}
