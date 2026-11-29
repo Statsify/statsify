@@ -25,17 +25,17 @@ import { playerTabIcon } from "~/lib/tab-icon";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-/** As the player page: fresh for a minute, stale for ten, and served stale for a day if the API is down. */
 const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
 
-/** A search parameter as typed (the router reads `?mode=4v4` as a string and `?mode=123` as a number); the API checks it. */
-const param = (raw: unknown) => (typeof raw === "string" || typeof raw === "number" ? String(raw).slice(0, 32) || undefined : undefined);
+// The router reads `?mode=123` as a number, and the API checks the value.
+const searchParam = (raw: unknown) =>
+  (typeof raw === "string" || typeof raw === "number" ? String(raw).slice(0, 32) || undefined : undefined);
 
-/** A plain function, not a zod schema: every page's first load carries the routes' search parsing. */
+// Not a zod schema, since every first load carries the routes' search parsing.
 const validateSearch = (search: Record<string, unknown>): { mode?: string; submode?: string; period?: string } => ({
-  mode: param(search.mode),
-  submode: param(search.submode),
-  period: param(search.period),
+  mode: searchParam(search.mode),
+  submode: searchParam(search.submode),
+  period: searchParam(search.period),
 });
 
 export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
@@ -135,7 +135,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
   component: GamePage,
 });
 
-/** A game or mode the player has no page for, with the way back to their profile (the name is canonical by now). */
+// The name in the URL is canonical by now.
 function GameNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();
