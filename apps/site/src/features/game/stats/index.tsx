@@ -32,6 +32,10 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
     bedwars: () => import("./bedwars").then(({ BEDWARS_PAGE }) => BEDWARS_PAGE),
     duels: () => import("./duels").then(({ DUELS_PAGE }) => DUELS_PAGE),
     skywars: () => import("./skywars").then(({ SKYWARS_PAGE }) => SKYWARS_PAGE),
+    turbokartracers: () =>
+      import("./turbokartracers").then(
+        ({ TURBO_KART_RACERS_PAGE }) => TURBO_KART_RACERS_PAGE,
+      ),
     uhc: () => import("./uhc").then(({ UHC_PAGE }) => UHC_PAGE),
     walls: () => import("./walls").then(({ WALLS_PAGE }) => WALLS_PAGE),
   };
