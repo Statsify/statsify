@@ -51,7 +51,6 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
   youtube: YouTube,
 };
 
-/** The player page in the general card's order: nametag and logins, Network Level and the overview, then the games. */
 export function PlayerView({ page }: { page: PlayerPage }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -110,8 +109,7 @@ export function PlayerView({ page }: { page: PlayerPage }) {
             auto
             className="mb-2 md:col-span-full md:row-start-3 md:mt-2 md:mb-0 xl:row-start-3"
           />
-          {/* From `xl` the nametag shares its row with the level and overview, too narrow for the facts' values, so they
-              get a row of their own; below that `NametagPanel` draws them. */}
+          {/* From `xl` the nametag's column is too narrow for the facts' values. */}
           <PlayerFacts page={page} className="hidden xl:col-span-full xl:row-start-2 xl:grid xl:grid-cols-3" />
           <NetworkLevelPanel level={page.level} username={page.username} className="md:col-start-1 md:row-start-2 xl:col-start-2 xl:row-start-1" />
           <OverviewPanel overview={page.overview} username={page.username} className="md:col-start-2 md:row-start-2 xl:col-start-3 xl:row-start-1" />
@@ -130,8 +128,6 @@ export function PlayerView({ page }: { page: PlayerPage }) {
             <SkinPanel id={skinId} uuid={page.uuid} name={page.username} />
           </Suspense>
         )}
-        {/* On phones a Games button heads the games' panels, so a game page is a tap away rather than a long scroll;
-            its grid lies over the panels. From `md` the panels are near enough. */}
         {page.games.length > 0 && (
           <div className="relative md:hidden">
             <GameNav games={navGames} username={page.username} wide />
@@ -166,8 +162,7 @@ function NametagPanel({
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }) {
-  // From `xl` the facts move to a row of their own (`PlayerView`), so the skin spans one row there, or the name's box
-  // would end halfway.
+  // From `xl` the facts leave this grid, so the skin spans one row there.
   return (
     <div ref={ref} className={cn("grid grid-cols-[auto_minmax(0,1fr)]", BOX_GAP, className)}>
       <Box className="md:row-span-2 xl:row-span-1 content:flex content:items-center content:justify-center content:p-3">
@@ -361,10 +356,6 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   );
 }
 
-/**
- * The guild, status and logins the card's header lists, each in its own box, two across from `sm`; a player with no
- * guild has five, so the last takes the row. The last game links to its page where the player has one for it.
- */
 function PlayerFacts({
   page: { guild, status, games, username, updatedAt, expiresAt },
   className,
@@ -422,7 +413,7 @@ function PlayerFacts({
   );
 }
 
-/** A fact in its own box: the `<dl>` sits inside, since a `<dl>` can't hold the Box's wrappers. */
+// A `<dl>` can't hold the Box's wrappers, so it sits inside.
 function Fact({ children }: { children: ReactNode }) {
   return (
     <Box className={CELL}>
@@ -494,11 +485,6 @@ export function GameGrid({ games, username }: { games: GameSummary[]; username: 
   );
 }
 
-/**
- * A game's title in a box linking to the game's page, over its headline numbers, each its own box linking to its
- * leaderboard at the player's row. A linked number shows its label's full name and exact number on hover and keyboard
- * focus, as on the game page; an unlinked one shows them on a tap too.
- */
 function GamePanel({ game, username }: { game: GameSummary; username: string }) {
   const { t } = useTranslation();
   const exact = useExactNumber();
