@@ -21,19 +21,17 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 const META = "text-mc-1 text-mc-gray";
 
-/** Crawlers that run scripts would spend the Hypixel budget just by loading pages, so they never update by themselves. */
+// Crawlers that run scripts would spend the Hypixel budget just by loading pages.
 const BOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|preview/i;
 
-/** The page views (history entries) whose bar has decided on its automatic update, so it never runs twice. */
+// The history entries whose bar has decided on its automatic update.
 const autoViews = new Set<string>();
 
 type RefreshState =
   | { status: "idle" }
-  /** `auto`: the bar's own update once the page opened, which screen readers don't hear start. */
   | { status: "pending"; auto: boolean }
   /** The last refresh worked: said once to screen readers, otherwise the same as idle. */
   | { status: "done" }
-  /** `auto`: an automatic update was refused, which counts down without the message. */
   | { status: "limited"; until: number; auto: boolean }
   /** Hypixel didn't answer in time; the page still shows the stored stats. */
   | { status: "unavailable" }
@@ -42,7 +40,6 @@ type RefreshState =
 let clockNow: number | undefined;
 let clockTimer: ReturnType<typeof setTimeout> | undefined;
 let clockDelay: number | undefined;
-/** Each `useNow` on the page, with the end of its countdown (0 for none). */
 const clockListeners = new Map<() => void, number>();
 
 function tick() {
@@ -79,22 +76,13 @@ function subscribeClock(listener: () => void, until: number) {
   };
 }
 
-/**
- * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
- * each minute otherwise. `undefined` during SSR and hydration, so the HTML never carries a clock value.
- */
+// `undefined` during SSR and hydration, so the HTML never carries a clock value.
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
   return useSyncExternalStore(subscribe, () => clockNow, () => undefined);
 }
 
-/**
- * "Updated N minutes ago" and the refresh button, disabled with a countdown until `expiresAt`.
- * `refresh` runs the page's refresh action with the bar's deadline and, for a click, the visitor's Turnstile token, and
- * applies its data itself; the bar shows the outcome. A click shows the Turnstile widget first, since each refresh
- * spends the site's shared Hypixel budget; the automatic update gets its token from an invisible one, and doesn't run
- * where Turnstile would ask the visitor to interact.
- */
+// Each refresh spends the site's shared Hypixel budget, so a click asks Turnstile first.
 export function RefreshBar({
   updatedAt,
   expiresAt,
@@ -107,17 +95,8 @@ export function RefreshBar({
   updatedAt: number;
   expiresAt: number;
   refresh: (deadline: AbortSignal, auto: boolean, token: string | undefined) => Promise<ActionResult<unknown>>;
-  /**
-   * Once the page opens, update a save older than 15 minutes by itself, once per page view. It fails quietly: a
-   * refusal counts down without the message, and anything else leaves the button as it was.
-   */
   auto?: boolean;
-  /** One row on phones too, the time beside a smaller button: a game page, whose tables should start near the top. */
   row?: boolean;
-  /**
-   * Controls that share the button's row, under the time: a game page's nametag on phones puts the bar there, with
-   * its Share toggle, so the tables start higher.
-   */
   beside?: ReactNode;
   className?: string;
 }) {
@@ -148,8 +127,7 @@ export function RefreshBar({
     try {
       result = await refresh(deadline, auto, token);
     } catch {
-      // A 500, a Cloudflare 429 or a dropped connection: say so and let the visitor try again. A hung one reads as
-      // Hypixel not answering, as when the server's own deadline runs out.
+      // A hung request reads as Hypixel not answering, as when the server's own deadline runs out.
       setState(auto ? { status: "idle" } : { status: deadline.aborted ? "unavailable" : "error" });
       return;
     }
@@ -176,8 +154,7 @@ export function RefreshBar({
     setAutoVerifying(true);
   });
 
-  // After mount only, so never on the server. A game page draws a bar for each layout, and the one on screen decides
-  // (no boxes means hidden; not `checkVisibility`, which Safari has only since 17.4).
+  // Boxes, not `checkVisibility` (Safari 17.4), pick the layout's bar on screen.
   useEffect(() => {
     if (!auto || !view || autoViews.has(view) || !bar.current?.getClientRects().length) return;
     autoViews.add(view);
@@ -261,13 +238,9 @@ export function RefreshBar({
   );
 }
 
-/** The save's full date in the browser's own zone, short on phones. Only after mount: the server knows neither. */
+// Only after mount, since the server knows neither the zone nor the screen.
 export const savedDate = (updatedAt: number, locale: string) => fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
-/**
- * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Rendered only after mount, so the server's
- * HTML carries neither clock nor zone.
- */
 function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();
   const text = t("player.updated", { time: relativeTime(updatedAt, now, i18n.language) });
