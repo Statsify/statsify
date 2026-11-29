@@ -12,7 +12,6 @@ import { type SiteClient, contract } from "@statsify/contract";
 import { createORPCClient } from "@orpc/client";
 import { siteConfig } from "./config.server";
 
-/** How long any call to the API may take. Past it the API counts as down, so a stalled one can't hang the page. */
 const API_TIMEOUT_MS = 10_000;
 
 export async function rpcUrl() {
@@ -42,10 +41,6 @@ export function unavailable(body?: Record<string, unknown>): Response {
   return body ? Response.json(body, init) : new Response(null, init);
 }
 
-/**
- * The server-only oRPC client: straight to the API's `/rpc` with the site's own key. Loaders use
- * it during SSR and server functions use it for refresh and lookup; browsers go through `/api/rpc/$`.
- */
 export const rpcServerClient: SiteClient = createORPCClient(
   new OpenAPILink(contract, {
     url: rpcUrl,

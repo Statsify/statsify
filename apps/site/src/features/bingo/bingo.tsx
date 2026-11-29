@@ -44,7 +44,6 @@ const DIAGONALS = [
   POSITIONS.map((row) => row * BOARD_SIZE + BOARD_SIZE - 1 - row),
 ];
 
-// The refresh bar goes in the nametag, under the name.
 export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: ReactNode }) {
   const { t } = useTranslation();
   const search = route.useSearch();
@@ -54,6 +53,7 @@ export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: Reac
 
   const select = (next: { category?: Category; difficulty?: Difficulty }) =>
     void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true, resetScroll: false });
+
   return (
     <>
       <div className="w-full lg:w-[80%] flex items-stretch flex-col gap-4">

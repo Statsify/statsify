@@ -14,10 +14,6 @@ import { UsernameSchema } from "@statsify/contract";
 import { resolvePlayer } from "~/features/player/resolve";
 import { siteConfig } from "./config.server";
 
-/**
- * Proxies a skin image the Statsify API draws from the skin it has stored, with the site's key. Only the UUID is
- * forwarded, with the route's own fixed parameters.
- */
 export async function proxySkin(
   path: "/skin/stored" | "/skin/head/stored" | "/skin/texture",
   search: URLSearchParams,

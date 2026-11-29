@@ -10,7 +10,7 @@ import { cn } from "~/lib/util";
 import { useState } from "react";
 
 // These are blurred already, so nothing needs a backdrop filter over them.
-// A 2.4 px Gaussian on the 480 px image matches an 8 px backdrop blur on a 900 px tall screen.
+// Their 2.4 px blur at 480 px matches an 8 px blur on a 900 px tall screen.
 const BACKGROUNDS = ["general", "guilds", "bingo", "bedwars", "skywars", "duels", "arcade", "uhc", "woolgames"] as const;
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
@@ -18,7 +18,9 @@ export type BackgroundName = (typeof BACKGROUNDS)[number];
 export const backgroundFor = (name: string): BackgroundName =>
   (BACKGROUNDS as readonly string[]).includes(name) ? (name as BackgroundName) : "general";
 
-const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
+const IMAGE = "absolute inset-0 size-full object-cover object-top";
+
+const getBackgroundSrc =(background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function preloadBackground(background: BackgroundName) {
   // The server's HTML already asks for the image early.
@@ -38,18 +40,12 @@ export function Background({
   className?: string;
   mask?: string;
   priority?: boolean;
-  /**
-   * Fixed behind the page at the screen's largest height, instead of sized to the content: a long page keeps it all the
-   * way down, a page whose content changes height in place (Bingo's tabs, the leaderboard filter) doesn't rescale it,
-   * and neither does a phone's toolbar collapsing.
-   */
+  // At the screen's largest height, so neither page nor toolbar rescales it.
   viewport?: boolean;
 }) {
   // CSS fades the old background out, so every page doesn't load Motion for it.
   const [shown, setShown] = useState<{ background: BackgroundName; old?: BackgroundName }>({ background });
   if (shown.background !== background) setShown({ background, old: shown.background });
-
-  const image = "absolute inset-0 size-full object-cover object-top";
 
   return (
     <div className={cn(viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full", "pointer-events-none -z-50", className)}>
@@ -59,7 +55,7 @@ export function Background({
         fetchPriority={priority ? "high" : undefined}
         loading={priority ? undefined : "lazy"}
         decoding="async"
-        className={image}
+        className={IMAGE}
         style={{ mask }}
       />
       {shown.old && (
@@ -67,7 +63,7 @@ export function Background({
           key={`${shown.old}:${background}`}
           src={getBackgroundSrc(shown.old)}
           alt=""
-          className={cn(image, "animate-fade-out")}
+          className={cn(IMAGE, "animate-fade-out")}
           style={{ mask }}
           onAnimationEnd={() => setShown({ background })}
         />
@@ -76,10 +72,7 @@ export function Background({
   );
 }
 
-/**
- * A page's own background, fetched early and fixed behind the whole page, under the overlay that darkens it behind the
- * page's text. The header and footer are opaque, so it shows only between them.
- */
+// The header and footer are opaque, so it shows only between them.
 export function PageBackground({ background }: { background: BackgroundName }) {
   return (
     <>

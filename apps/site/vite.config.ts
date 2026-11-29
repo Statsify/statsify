@@ -56,7 +56,7 @@ export default defineConfig({
       srcDirectory: "src",
       router: {
         routeTreeFileHeader: LICENSE_HEADER,
-        // The default leaves `pendingComponent` in the route file, so what it renders would load on every page.
+        // The default keeps `pendingComponent` in the route file, which every page loads.
         codeSplittingOptions: { defaultBehavior: [["component"], ["pendingComponent"], ["errorComponent"], ["notFoundComponent"]] },
       },
     }),

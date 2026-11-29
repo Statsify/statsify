@@ -42,7 +42,6 @@ export class AuthService {
 
     if (apiKeyRole < role) throw new ForbiddenException();
 
-    // The site's key on its own routes: count the request, but read no window, so its traffic can't hit the limit.
     if (siteUnlimited && apiKeyRole === AuthRole.SITE) {
       await this.redis.hincrby(`key:${hash}`, "requests", weight);
       return { canActivate: true, used: 0, limit: apiKeyLimit, resetTime: 0 };
