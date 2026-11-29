@@ -120,8 +120,7 @@ const sections = (mail: ReactNode): LegalSection[] => [
           When something breaks, in your browser or on the server, an error
           report goes to Sentry: the page's address, the error, and your browser
           and operating system. For some visits, it also gets how long the page
-          took to load. Reports are kept for 90 days. Sentry doesn't store IP
-          addresses.
+          took to load. Reports are kept for 90 days.
         </Paragraph>
         <Subheading>In Your Browser</Subheading>
         <Paragraph>
