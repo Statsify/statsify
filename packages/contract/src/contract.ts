@@ -599,8 +599,17 @@ export const PrestigeSheetSchema = z.object({
       exp: z.number(),
     }),
   ),
-  stars: z.array(z.object({ key: z.string(), name: z.string(), glyph: z.string() })),
-  brackets: z.array(z.object({ key: z.string(), name: z.string(), open: z.string(), close: z.string() })),
+  stars: z.array(
+    z.object({ key: z.string(), name: z.string(), glyph: z.string() }),
+  ),
+  brackets: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      open: z.string(),
+      close: z.string(),
+    }),
+  ),
 });
 
 const ResolveInputSchema = z.union([

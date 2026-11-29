@@ -58,9 +58,14 @@ function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
       return { ok: false, code: "UNAVAILABLE" };
 
     if (error.code === "TOO_MANY_REQUESTS") {
-      // A few seconds past the API's own wait, so a refresh or lookup the moment the countdown ends isn't refused again.
+      // A few seconds past the API's own wait, so a refresh or lookup the
+      // moment the countdown ends isn't refused again.
       const { retryAfter } = error.data as { retryAfter: number };
-      return { ok: false, code: "TOO_MANY_REQUESTS", retryAfter: retryAfter + RETRY_MARGIN_S };
+      return {
+        ok: false,
+        code: "TOO_MANY_REQUESTS",
+        retryAfter: retryAfter + RETRY_MARGIN_S,
+      };
     }
   }
 
@@ -74,7 +79,13 @@ function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
  * refuses sooner.
  */
 export const refreshPlayer = createServerFn({ method: "POST" })
-  .validator(z.object({ uuid: z.string().regex(UUID_PATTERN), auto: z.enum(AUTO_UPDATES).optional(), token: z.string().max(4096).optional() }))
+  .validator(
+    z.object({
+      uuid: z.string().regex(UUID_PATTERN),
+      auto: z.enum(AUTO_UPDATES).optional(),
+      token: z.string().max(4096).optional(),
+    }),
+  )
   .handler(async ({ data }): Promise<ActionResult<PlayerPage>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
@@ -96,7 +107,13 @@ export const refreshPlayer = createServerFn({ method: "POST" })
   });
 
 export const refreshBingo = createServerFn({ method: "POST" })
-  .validator(z.object({ uuid: z.string().regex(UUID_PATTERN), auto: z.enum(AUTO_UPDATES).optional(), token: z.string().max(4096).optional() }))
+  .validator(
+    z.object({
+      uuid: z.string().regex(UUID_PATTERN),
+      auto: z.enum(AUTO_UPDATES).optional(),
+      token: z.string().max(4096).optional(),
+    }),
+  )
   .handler(async ({ data }): Promise<ActionResult<BingoPlayer>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();

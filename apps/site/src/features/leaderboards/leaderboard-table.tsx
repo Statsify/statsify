@@ -21,7 +21,17 @@ import { type AroundMiss, PAGE_SIZE } from "./leaderboard-data";
 import type { ReactNode } from "react";
 import type { LeaderboardColumn, LeaderboardPage } from "@statsify/contract";
 
-export function PlayerLink({ page, name, className, children }: { page: LeaderboardPage; name: string; className?: string; children: ReactNode }) {
+export function PlayerLink({
+  page,
+  name,
+  className,
+  children,
+}: {
+  page: LeaderboardPage;
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
   const target = page.gamePage;
   if (!target)
     return (
@@ -93,20 +103,51 @@ export function Position({
 }
 
 // Under a stream of pages, the links go past its first and last page.
-export function PageNav({ field, page, last = page, pages }: { field: string; page: number; last?: number; pages: number }) {
+export function PageNav({
+  field,
+  page,
+  last = page,
+  pages,
+}: {
+  field: string;
+  page: number;
+  last?: number;
+  pages: number;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
   return (
-    // Phones put the page count above the two buttons, so nothing wraps or overflows.
-    <nav className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" aria-label={t("leaderboards.pages")}>
-      <PageLink field={field} page={page - 1} label={t("leaderboards.previous")} disabled={page <= 0} />
+    // Phones put the page count above the two buttons, so nothing wraps or
+    // overflows.
+    <nav
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+      aria-label={t("leaderboards.pages")}
+    >
+      <PageLink
+        field={field}
+        page={page - 1}
+        label={t("leaderboards.previous")}
+        disabled={page <= 0}
+      />
       <p className="order-first basis-full text-mc-1 whitespace-nowrap text-center sm:order-none sm:basis-auto sm:text-mc-1.5">
         {last > page
-          ? t("leaderboards.pageRange", { first: n(page + 1), last: n(last + 1), pages: n(pages) })
-          : t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}
+          ? t("leaderboards.pageRange", {
+              first: n(page + 1),
+              last: n(last + 1),
+              pages: n(pages),
+            })
+          : t("leaderboards.page", {
+              page: n(page + 1),
+              pages: n(Math.max(pages, 1)),
+            })}
       </p>
-      <PageLink field={field} page={last + 1} label={t("leaderboards.next")} disabled={last + 1 >= pages} />
+      <PageLink
+        field={field}
+        page={last + 1}
+        label={t("leaderboards.next")}
+        disabled={last + 1 >= pages}
+      />
     </nav>
   );
 }
@@ -139,7 +180,15 @@ function PageLink({
   );
 }
 
-export function FindPlayer({ field, pages, miss }: { field: string; pages: number; miss?: AroundMiss }) {
+export function FindPlayer({
+  field,
+  pages,
+  miss,
+}: {
+  field: string;
+  pages: number;
+  miss?: AroundMiss;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -151,7 +200,13 @@ export function FindPlayer({ field, pages, miss }: { field: string; pages: numbe
           recent
           className="w-full"
           placeholder={t("leaderboards.find")}
-          onSearch={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
+          onSearch={(name) =>
+            navigate({
+              to: "/{-$locale}/leaderboards/$field",
+              params: { field },
+              search: { around: name },
+            })
+          }
         />
         <JumpTo field={field} pages={pages} />
       </div>
@@ -161,10 +216,23 @@ export function FindPlayer({ field, pages, miss }: { field: string; pages: numbe
             <Trans
               i18nKey="leaderboards.unknown"
               values={{ name: miss.name }}
-              components={{ profile: <Link to="/{-$locale}/player/$name" params={{ name: miss.name }} className="underline" /> }}
+              components={{
+                profile: (
+                  <Link
+                    to="/{-$locale}/player/$name"
+                    params={{ name: miss.name }}
+                    className="underline"
+                  />
+                ),
+              }}
             />
           ) : (
-            t(miss.kind === "moved" ? "leaderboards.moved" : "leaderboards.unranked", { name: miss.name })
+            t(
+              miss.kind === "moved"
+                ? "leaderboards.moved"
+                : "leaderboards.unranked",
+              { name: miss.name },
+            )
           )}
         </p>
       )}
@@ -183,12 +251,20 @@ function JumpTo({ field, pages }: { field: string; pages: number }) {
       method="get"
       onSubmit={(event) => {
         event.preventDefault();
-        const position = Number(new FormData(event.currentTarget).get("position"));
-        void navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { position } });
+        const position = Number(
+          new FormData(event.currentTarget).get("position"),
+        );
+        void navigate({
+          to: "/{-$locale}/leaderboards/$field",
+          params: { field },
+          search: { position },
+        });
       }}
       className="flex shrink-0 items-center gap-2 self-center"
     >
-      <label htmlFor={id} className="text-mc-1 text-mc-gray">{t("leaderboards.jump")}</label>
+      <label htmlFor={id} className="text-mc-1 text-mc-gray">
+        {t("leaderboards.jump")}
+      </label>
       <input
         id={id}
         aria-label={t("leaderboards.jumpPosition")}
