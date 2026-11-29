@@ -8,7 +8,6 @@
 
 import {
   MainTable,
-  Selections,
   Sidebar,
   StatRow,
   type StatsGame,
@@ -29,7 +28,7 @@ type WoolGames = PlayerStats["woolgames"];
 type Mode = ApiModeFromGameModes<WoolGamesModes>;
 type WoolWarsSubmode = ApiSubModeForMode<WoolGamesModes, "woolwars">;
 
-const { Stat, Selection } = partsFor<WoolGames>();
+const { Stat } = partsFor<WoolGames>();
 
 function Overview({ mode }: { mode: Mode }) {
   const submode = usePage().submode as WoolWarsSubmode;
@@ -116,10 +115,8 @@ function SheepWars() {
       </StatRow>
       <StatRow>
         <Stat path="sheepwars.gamesPlayed" color="§e" />
+        <Stat path="sheepwars.kit" color="§b" format={prettify} />
       </StatRow>
-      <Selections>
-        <Selection path="sheepwars.kit" color="§b" format={prettify} />
-      </Selections>
     </MainTable>
   );
 }
