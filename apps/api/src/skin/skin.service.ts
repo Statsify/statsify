@@ -334,7 +334,7 @@ async function readPackFiles<T>(
   );
 }
 
-export async function loadKartLibrary(): Promise<ModelLibrary> {
+async function loadKartLibrary(): Promise<ModelLibrary> {
   // Sentry skips 503s, so any failure but a missing pack has to stay a 500
   await access(KART_PACK).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
@@ -353,12 +353,12 @@ export async function loadKartLibrary(): Promise<ModelLibrary> {
   return new ModelLibrary({ models, textures, mcmeta });
 }
 
-export interface KartScene {
+interface KartScene {
   models: ModelInstance[];
   suit: Omit<ArmorDto, "helmet">;
 }
 
-export function resolveKart(
+function resolveKart(
   {
     kart,
     helmet,
@@ -388,7 +388,7 @@ export function resolveKart(
   return { models, suit };
 }
 
-export interface KartRenderOptions
+interface KartRenderOptions
   extends Pick<KartRenderDto, "extruded" | "width" | "height" | "yaw" | "pitch"> {
   player?: { skin: Uint8Array; slim: boolean; armor: Armor };
 }
@@ -404,7 +404,7 @@ async function resolvePackArmor(pack: string, pieces: Omit<ArmorDto, "helmet">):
   return { chestplate, leggings, boots };
 }
 
-export function renderKart(
+function renderKart(
   library: ModelLibrary,
   { models }: KartScene,
   {
