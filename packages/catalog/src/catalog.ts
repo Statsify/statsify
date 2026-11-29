@@ -67,7 +67,7 @@ export const doneColor: ReadValue<ColorCode> = (value) =>
 
 export interface Shape {
   // Nested modes use a dotted path such as bridge.doubles.
-  modes: readonly string[];
+  modes: string[];
   stats: Record<string, StatEntry>;
 }
 
@@ -182,7 +182,7 @@ function registryMode(modes: Game["modes"], mode: string) {
 export const modeName = (game: Game, mode: string): string =>
   registryMode(game.modes, mode).formatted;
 
-export const classesOf = (modes: Game["modes"], mode: string): string[] =>
+export const getModeClasses = (modes: Game["modes"], mode: string): string[] =>
   registryMode(modes, mode)
     .submodes.map(({ api }) => api)
     .filter((submode) => submode !== "overall");

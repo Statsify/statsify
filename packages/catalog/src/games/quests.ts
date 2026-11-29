@@ -44,15 +44,12 @@ const PERIOD_CLASSES = {
 const gameClasses = (period: QuestPeriod) =>
   childClasses(PERIOD_CLASSES[period]);
 
-const quest = (name: string): StatEntry => ({ color: doneColor, name });
-
-const done = (count: number): StatEntry => ({
-  color: (value) =>
-    count > 0 && Number(value) >= count
-      ? "§a"
-      : Number(value) > 0
-        ? "§6"
-        : "§c",
+const questTotal = (count: number): StatEntry => ({
+  color: (value) => {
+    const completed = Number(value);
+    if (count > 0 && completed >= count) return "§a";
+    return completed > 0 ? "§6" : "§c";
+  },
   of: count,
 });
 
@@ -72,11 +69,12 @@ export const QUESTS: Game<QuestModes> = {
       return {
         modes: [`${period}.${game}`],
         stats: {
-          total: period === "overall" ? { color: "§a" } : done(quests.length),
+          total:
+            period === "overall" ? { color: "§a" } : questTotal(quests.length),
           ...Object.fromEntries(
             quests.map(([key, { leaderboard }]) => [
               key,
-              quest(leaderboard.name),
+              { color: doneColor, name: leaderboard.name },
             ]),
           ),
         },

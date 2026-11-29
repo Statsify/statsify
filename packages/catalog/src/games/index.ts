@@ -153,9 +153,9 @@ if (import.meta.vitest) {
         const prefix = `stats.${game.key}.`;
         const places = game.shapes.flatMap(({ modes }) => modes);
         const caps = new Set(
-          Object.values(game.game).flatMap(({ of }) =>
-            typeof of === "string" ? [of] : [],
-          ),
+          Object.values(game.game)
+            .map(({ of }) => of)
+            .filter((of) => typeof of === "string"),
         );
         const stored = numberFields(prefix)
           .map((path) => path.slice(prefix.length))

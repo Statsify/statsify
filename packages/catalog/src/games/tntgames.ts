@@ -6,10 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Game, type StatEntry, classesOf, selection } from "../catalog.js";
+import {
+  type Game,
+  type StatEntry,
+  getModeClasses,
+  selection,
+} from "../catalog.js";
 import { TNT_GAMES_MODES, type TNTGamesModes } from "@statsify/schemas";
 
-export const TNT_WIZARDS_CLASSES = classesOf(TNT_GAMES_MODES, "wizards");
+export const TNT_WIZARDS_CLASSES = getModeClasses(TNT_GAMES_MODES, "wizards");
 
 const BEST_TIME: StatEntry = {
   color: "§e",

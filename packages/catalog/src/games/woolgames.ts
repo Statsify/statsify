@@ -6,11 +6,16 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Game, type StatEntry, classesOf, selection } from "../catalog.js";
+import {
+  type Game,
+  type StatEntry,
+  getModeClasses,
+  selection,
+} from "../catalog.js";
 import { WOOLGAMES_MODES, type WoolGamesModes } from "@statsify/schemas";
 
 // Overall comes before the class submodes in the schema registry.
-export const WOOL_WARS_CLASSES = classesOf(WOOLGAMES_MODES, "woolwars");
+export const WOOL_WARS_CLASSES = getModeClasses(WOOLGAMES_MODES, "woolwars");
 
 const CLASS: Record<string, StatEntry> = {
   kills: { color: "§a" },
