@@ -361,7 +361,7 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
   path: join(getAssetPath(`resource-packs/${folder}`, "public"), "assets/minecraft"),
 });
 
-export const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
+const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
 const WARLORDS_PACK = resourcePack("Warlords", "warlords");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
@@ -383,7 +383,7 @@ async function readPackFiles<T>(
   );
 }
 
-export async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
+async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
   // Sentry skips 503s, so any failure but a missing pack has to stay a 500
   await access(pack.path).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
