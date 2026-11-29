@@ -11,7 +11,7 @@ import { cacheNotFoundResponse } from "~/lib/response";
 import { notFound, redirect } from "@tanstack/react-router";
 import { resolvePlayer } from "~/features/player/resolve";
 import { rpc } from "~/lib/orpc";
-import type { LeaderboardPage } from "@statsify/contract";
+import type { LeaderboardGroup, LeaderboardPage } from "@statsify/contract";
 
 const PAGE_SIZE = 25;
 
@@ -65,6 +65,17 @@ export async function loadLeaderboardPage(field: string, { page, around }: { pag
   }
 
   return { page: await requirePage({ field, page }), miss: { kind: "unranked", name: identity.username }, noindex: true };
+}
+
+// "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading.
+export function shortenLeaderboardNames(groups: LeaderboardGroup[]): LeaderboardGroup[] {
+  return groups.map((group) => ({
+    ...group,
+    leaderboards: group.leaderboards.map((leaderboard) => {
+      const short = /^ ?-? (.+)$/.exec(leaderboard.name.slice(group.name.length));
+      return leaderboard.name.startsWith(group.name) && short ? { ...leaderboard, name: short[1] } : leaderboard;
+    }),
+  }));
 }
 
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {

@@ -17,17 +17,6 @@ import type { LeaderboardGroup } from "@statsify/contract";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/** "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading; the filter still sees the game. */
-export function withoutGroupPrefix(groups: LeaderboardGroup[]): LeaderboardGroup[] {
-  return groups.map((group) => ({
-    ...group,
-    leaderboards: group.leaderboards.map((leaderboard) => {
-      const short = /^ ?-? (.+)$/.exec(leaderboard.name.slice(group.name.length));
-      return leaderboard.name.startsWith(group.name) && short ? { ...leaderboard, name: short[1] } : leaderboard;
-    }),
-  }));
-}
-
 /**
  * Every leaderboard grouped by game, each group a closed `<details>` so the 2,700 links cost no layout until
  * opened. The filter matches every word of the query against "<game> <leaderboard>" and opens what's left.

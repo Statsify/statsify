@@ -7,10 +7,11 @@
  */
 
 import { Background } from "~/components/ui/background";
-import { LeaderboardIndex, withoutGroupPrefix } from "~/features/leaderboards/leaderboard-index";
+import { LeaderboardIndex } from "~/features/leaderboards/leaderboard-index";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { rpc } from "~/lib/orpc";
+import { shortenLeaderboardNames } from "~/features/leaderboards/leaderboard-data";
 import { useTranslation } from "react-i18next";
 
 /** The list is schema metadata: an hour fresh, a day stale. */
@@ -18,7 +19,7 @@ const EDGE_TTL_SECONDS = 3600;
 
 export const Route = createFileRoute("/{-$locale}/leaderboards/")({
   // The short names travel in the page's hydration data too, so they're cut down before it's serialized.
-  loader: async () => withoutGroupPrefix(await rpc.leaderboard.list()),
+  loader: async () => shortenLeaderboardNames(await rpc.leaderboard.list()),
   staleTime: EDGE_TTL_SECONDS * 1000,
   head: () => ({
     meta: [
