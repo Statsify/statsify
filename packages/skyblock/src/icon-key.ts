@@ -13,6 +13,8 @@ export const ICON_SIZES = [16, 32, 64] as const;
 
 export type IconSize = (typeof ICON_SIZES)[number];
 
+export const MAX_ICON_KEY_LENGTH = 256;
+
 // 1.8's highest item id, the last music disc.
 const MAX_ITEM_ID = 2267;
 const MAX_DAMAGE = 32_767;

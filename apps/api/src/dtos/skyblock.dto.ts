@@ -7,7 +7,7 @@
  */
 
 import { CachedPlayerDto } from "./cached-player.dto.js";
-import { ICON_SIZES } from "@statsify/skyblock/icon-key";
+import { ICON_SIZES, MAX_ICON_KEY_LENGTH } from "@statsify/skyblock/icon-key";
 import { PlayerDto } from "./player.dto.js";
 import { SKYBLOCK_SECTIONS } from "@statsify/skyblock";
 import { SkyBlockStats } from "@statsify/schemas";
@@ -44,7 +44,7 @@ export class SkyBlockPriceDto extends createZodDto(
 
 export class SkyBlockIconDto extends createZodDto(
   z.object({
-    texture: z.string().max(256).meta({
+    texture: z.string().max(MAX_ICON_KEY_LENGTH).meta({
       example: "v2~item-276-0",
       description:
         "v2~<1.8 key>[~<base64url item_model>[~<model state>]], or a 1.8 key",
