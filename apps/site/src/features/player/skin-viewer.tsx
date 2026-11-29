@@ -21,7 +21,7 @@ import type { SkinMessenger } from "@statsify/skin-renderer/wasm";
 const SCALE = 8;
 const STEP = 15;
 const DRAG = 0.6;
-/** The canvas's size in CSS pixels: the stage's `w-64 h-80`. The renderer scales it by the screen's pixel ratio. */
+// The stage's w-64 h-80, in CSS pixels rather than device pixels.
 const [CANVAS_WIDTH, CANVAS_HEIGHT] = [256, 320];
 const ARROW_TURNS: Record<string, number> = { ArrowRight: STEP, ArrowUp: STEP, ArrowLeft: -STEP, ArrowDown: -STEP };
 
@@ -33,12 +33,9 @@ interface Texture {
   legacy: boolean;
 }
 
+// The renderer's event loop can only start once per page.
 let messenger: Promise<typeof SkinMessenger> | undefined;
 
-/**
- * The skin renderer's wasm build, fetched and started once per page, since its event loop can only start once. A failed
- * download or compile is tried again the next time the panel opens.
- */
 function loadMessenger() {
   messenger ??= import("@statsify/skin-renderer/wasm")
     .then(async (wasm) => {
@@ -59,26 +56,22 @@ function loadMessenger() {
   return messenger;
 }
 
-/**
- * Whether the wasm renderer can draw here at all, checked before its download. A browser can have WebGPU but no
- * adapter for it, and then the renderer draws with WebGL.
- */
+// A browser can have WebGPU with no adapter, and then the renderer uses WebGL.
 async function canDraw3d() {
   if (typeof WebAssembly !== "object") return false;
   const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
   return !!adapter || document.createElement("canvas").getContext("webgl2") !== null;
 }
 
-/** The model's turn in degrees, as the renderer's camera angle: the camera turns the opposite way, in radians. */
+// The camera turns the opposite way to the model.
 const cameraYaw = (yaw: number) => (-yaw * Math.PI) / 180;
 
-/** True once the wasm renderer has drawn the skin; until then, and where it can't draw, the CSS model stands in. */
 function useRenderer(canvasId: string, texture: Texture | undefined, yaw: number) {
   const [renderer, setRenderer] = useState<typeof SkinMessenger>();
   const [drawn, setDrawn] = useState(false);
   const latestYaw = useRef(yaw);
 
-  // On mount, beside the texture's fetch rather than after it: the renderer's download is the slow part.
+  // The renderer downloads beside the texture, since it's the slower of the two.
   useEffect(() => {
     let active = true;
 
@@ -199,11 +192,6 @@ function Model({ texture }: { texture: Texture }) {
   );
 }
 
-/**
- * The skin panel: the skin in 3D, turned side to side by dragging (a vertical swipe still scrolls) or with the arrow
- * keys, its texture as uploaded, and a download. The player page loads this module, and the texture, only when the
- * panel opens.
- */
 export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: string }) {
   const { t } = useTranslation();
   const canvasId = useId();
@@ -291,7 +279,6 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
                   <Model texture={texture} />
                 </div>
               )}
-              {/* The stage takes the pointer, so a drag turns either model. */}
               {texture && (
                 <canvas
                   id={canvasId}
