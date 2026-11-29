@@ -32,7 +32,7 @@ function Overview() {
       <Stat path="tokens" color="§e" />
       <Stat path="godlikes" color="§3" />
       <Stat path="trigger" color="§b" suffix="s" trim />
-      <Stat path="highestKillstreak" color="§4" session={false} />
+      <Stat path="highestKillstreak" color="§4" />
     </Sidebar>
   );
 }
