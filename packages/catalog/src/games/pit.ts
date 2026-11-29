@@ -41,7 +41,11 @@ export const PIT: Game<PitModes> = {
     tier1MysticsEnchanted: { color: "§a", label: "stats.tier" },
     tier2MysticsEnchanted: { color: "§e", label: "stats.tier" },
     tier3MysticsEnchanted: { color: "§c", label: "stats.tier" },
-    totalMysticsEnchanted: { color: "§6", label: "stats.total", glossary: "mysticsEnchanted" },
+    totalMysticsEnchanted: {
+      color: "§6",
+      label: "stats.total",
+      glossary: "mysticsEnchanted",
+    },
     joins: { color: "§e" },
     ragePotatoesEaten: { color: "§a" },
     goldIngotsGathered: { color: "§6" },

@@ -38,7 +38,10 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
     panels.set(from, [...(panels.get(from) ?? []), prestige]);
   }
 
-  const range = (from: number) => (from === top ? n(from) : `${n(from)}–${n(Math.min(from + PANEL_LEVELS - 1, top))}`);
+  const range = (from: number) =>
+    from === top
+      ? n(from)
+      : `${n(from)}–${n(Math.min(from + PANEL_LEVELS - 1, top))}`;
   const sections = [...panels].map(([from, group]) => ({
     id: `stars-${from}`,
     heading: `${group[0].star} ${range(from)}`,
@@ -46,7 +49,11 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
   }));
 
   const contents = [
-    ...sections.map(({ id, heading, group }) => ({ id, label: heading, count: group.length })),
+    ...sections.map(({ id, heading, group }) => ({
+      id,
+      label: heading,
+      count: group.length,
+    })),
     { id: "stars", label: t("prestiges.stars") },
     { id: "brackets", label: t("prestiges.brackets") },
   ];
@@ -87,7 +94,10 @@ function Panel({ id, heading, count, className, children }: { id: string; headin
     <section id={id} aria-labelledby={`${id}-heading`} className={cn("grid scroll-mt-6 grid-cols-2", BOX_GAP, className)}>
       <Box className={HEADING_BOX}>
         <h2 id={`${id}-heading`} className="text-mc-1.5 lg:text-mc-2 font-bold">
-          {heading} {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
+          {heading}{" "}
+          {count !== undefined && (
+            <span className="font-normal text-mc-gray">{count}</span>
+          )}
         </h2>
       </Box>
       {children}
@@ -95,17 +105,37 @@ function Panel({ id, heading, count, className, children }: { id: string; headin
   );
 }
 
-function PrestigeCell({ prestige: { name, formatted, exp } }: { prestige: Prestige }) {
+function PrestigeCell({
+  prestige: { name, formatted, exp },
+}: {
+  prestige: Prestige;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
-  return <Cell name={name} level={formatted} exp={t("prestiges.exp", { exp: n(exp) })} />;
+  return (
+    <Cell
+      name={name}
+      level={formatted}
+      exp={t("prestiges.exp", { exp: n(exp) })}
+    />
+  );
 }
 
-function Cell({ name, level, exp }: { name: string; level: string; exp?: string }) {
+function Cell({
+  name,
+  level,
+  exp,
+}: {
+  name: string;
+  level: string;
+  exp?: string;
+}) {
   return (
     <Box className={cn(CELL, "content:flex-col content:gap-1 content:px-2 content:py-3 content:text-center")}>
       <span className="text-mc-1">{name}</span>
-      <MinecraftText className="text-mc-1.5 whitespace-nowrap lg:text-mc-2">{level}</MinecraftText>
+      <MinecraftText className="text-mc-1.5 whitespace-nowrap lg:text-mc-2">
+        {level}
+      </MinecraftText>
       {exp && <span className="text-mc-1 text-mc-gray">{exp}</span>}
     </Box>
   );

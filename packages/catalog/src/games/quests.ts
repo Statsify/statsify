@@ -69,8 +69,16 @@ export const QUESTS: Game<QuestModes> = {
       return {
         modes: [`${period}.${game}`],
         stats: {
-          total: { ...(period === "overall" ? { color: "§a" } : done(quests.length)), glossary: "questsTotal" },
-          ...Object.fromEntries(quests.map(([key, { leaderboard }]) => [key, quest(leaderboard.name)])),
+          total: {
+            ...(period === "overall" ? { color: "§a" } : done(quests.length)),
+            glossary: "questsTotal",
+          },
+          ...Object.fromEntries(
+            quests.map(([key, { leaderboard }]) => [
+              key,
+              quest(leaderboard.name),
+            ]),
+          ),
         },
       };
     }),

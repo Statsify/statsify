@@ -39,7 +39,16 @@ const LEGACY_PLAYERS = /^\/players(?:\/([^/]+)(?:\/general(?:\/bingo)?)?)?$/i;
 const SHORT_PLAYER = /^\/p\/([^/]+)$/;
 
 // The router also matches these fixed paths in another case (`/About`).
-const STATIC_PAGES = new Set(["/about", "/bingo", "/glossary", "/leaderboards", "/player", "/prestiges/bedwars", "/privacy", "/terms"]);
+const STATIC_PAGES = new Set([
+  "/about",
+  "/bingo",
+  "/glossary",
+  "/leaderboards",
+  "/player",
+  "/prestiges/bedwars",
+  "/privacy",
+  "/terms",
+]);
 
 // A site path keeps the query string (`?category=`), but a vanity link's target is fixed.
 export function redirectFor(pathname: string, search = ""): string | undefined {
@@ -62,7 +71,8 @@ export function redirectFor(pathname: string, search = ""): string | undefined {
   const short = SHORT_PLAYER.exec(path);
   if (short) return `/player/${short[1]}${search}`;
 
-  // One URL per page, as the player and game pages land another casing on theirs.
+  // One URL per page, as the player and game pages land another casing on
+  // theirs.
   const lower = path.toLowerCase();
   if (lower !== path && STATIC_PAGES.has(lower)) return lower + search;
 

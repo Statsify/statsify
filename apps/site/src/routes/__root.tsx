@@ -10,7 +10,13 @@ import appCss from "~/styles/app.css?url";
 import { CLOCK_SCRIPT } from "~/lib/clock";
 import { CrispTextFilters } from "~/components/ui/crisp-text";
 import { FONT_HOLD } from "~/lib/fonts";
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+  useRouterState,
+} from "@tanstack/react-router";
 import { LOGO_ICON } from "~/lib/tab-icon";
 import { SEARCH_SCRIPT } from "~/components/search";
 import { SKIN_FADE_SCRIPT } from "~/components/ui/skin";
@@ -45,11 +51,17 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 /**
- * The page's one tab icon: the deepest route's `tabIcon`, else the logo. Only the root adds an icon link, since browsers
- * disagree on which of two icons they show and don't drop one when its link is removed.
+ * The page's one tab icon: the deepest route's `tabIcon`, else the logo. Only
+ * the root adds an icon link, since browsers
+ * disagree on which of two icons they show and don't drop one when its link is
+ * removed.
  */
-function tabIcon(matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[]) {
-  const href = matches.map((match) => match.staticData.tabIcon?.(match.loaderData)).findLast(Boolean);
+function tabIcon(
+  matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[],
+) {
+  const href = matches
+    .map((match) => match.staticData.tabIcon?.(match.loaderData))
+    .findLast(Boolean);
   return href ? { rel: "icon", href } : LOGO_ICON;
 }
 
