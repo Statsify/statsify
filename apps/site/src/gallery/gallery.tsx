@@ -532,7 +532,7 @@ const hanging = () => new Promise<ActionResult<unknown>>(() => {});
 function RefreshSection() {
   // Built once, so the countdowns run against the clock the page loaded with.
   const [now] = useState(() => Date.now());
-  // Drawn after hydration: the server's `now` would put its own clock in the times the page writes before then.
+  // After hydration, so the clock script doesn't fill in the server's `now`.
   const hydrated = useHydrated();
 
   if (!hydrated) return null;

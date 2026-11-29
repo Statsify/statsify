@@ -56,8 +56,7 @@ export function Header() {
     shouldThrow: false,
     select: (match) => ({ game: match.params.game, search: match.search }),
   });
-  // On phones the search is a button at the logo row's end, so the page starts higher; it opens the box in the search's
-  // row, focused, until a tap elsewhere, the button again or the next page.
+  // The phone's search box stays open until a tap elsewhere, the button again or the next page.
   const [searchedOn, setSearchedOn] = useState<string>();
   const searching = searchedOn === pathname;
   const searchButton = useRef<HTMLButtonElement>(null);

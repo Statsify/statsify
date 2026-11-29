@@ -48,7 +48,6 @@ export const leadingColorClass = (text: string): string => {
   return "text-mc-white";
 };
 
-/** The color a display name gives the name itself, its last code: `§b[MVP§c+§b] anrie` is `§b`. */
 export const nameColor = (displayName: string): string | undefined => {
   const color = parseFormatting(displayName).findLast(({ code }) => code?.kind === "color")?.code;
   return color?.kind === "color" ? `§${color.code}` : undefined;

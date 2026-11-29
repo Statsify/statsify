@@ -77,8 +77,8 @@ function subscribeClock(listener: () => void, until: number) {
 }
 
 /**
- * The page's one clock: each second while a caller's countdown to `countdownUntil` runs, else each minute. `undefined`
- * while hydrating, to match the HTML `ClockScript` writes; a later mount (a client navigation) starts on the clock.
+ * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
+ * each minute otherwise. `undefined` while hydrating, to match the HTML `ClockScript` writes.
  */
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
@@ -275,7 +275,7 @@ export const savedDate = (updatedAt: number, locale: string) => fullDate(updated
 
 /**
  * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
- * carries neither clock nor zone; `ClockScript` writes the text until then.
+ * carries neither clock nor zone.
  */
 function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();

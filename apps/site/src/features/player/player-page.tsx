@@ -458,11 +458,7 @@ function Fact({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * "Online" while the save is fresh (until Refresh unlocks); after that, how long ago the save saw them online, with its
- * full date on hover, focus or tap. The HTML has the server's clock (when it fetched the page); `ClockScript` puts
- * the browser's in its place before first paint, so a cached page shows the right time from the start.
- */
+// The HTML has the server's clock, which `ClockScript` replaces before first paint.
 function OnlineStatus({ fetchedAt, updatedAt, expiresAt }: { fetchedAt: number; updatedAt: number; expiresAt: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
@@ -501,11 +497,7 @@ function loginText(ms: number): string {
   return `${day}, ${twoDigits(hours % 12 || 12)}:${twoDigits(date.getUTCMinutes())} ${hours < 12 ? "AM" : "PM"}`;
 }
 
-/**
- * A login date in the visitor's zone. Once the page has mounted, how long ago it was and the card's UTC show on hover,
- * focus or tap. The HTML has UTC, as the server can't know the zone; `ClockScript` puts the browser's in its place
- * before first paint.
- */
+// The HTML has UTC, as the server can't know the zone, until `ClockScript` replaces it.
 function LoginDate({ ms }: { ms: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();

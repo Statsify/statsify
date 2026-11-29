@@ -13,10 +13,6 @@ const VIEWER_KEY = "statsify:viewer";
 
 const RECENT_LIMIT = 8;
 
-/**
- * A player by UUID, with the name they had when last seen, so a rename or a reused name can be caught, and the color
- * their rank gave it then (`nameColor`).
- */
 export interface RecentPlayer {
   uuid: string;
   // The name when last seen, so a rename or a reused name can be caught.

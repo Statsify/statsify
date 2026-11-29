@@ -77,7 +77,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/")({
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  // Shown at least a moment once up, so a page that lands just after doesn't flash it.
+  // Shown at least a moment, so a page that lands just after doesn't flash it.
   pendingComponent: PlayerPending,
   pendingMs: DELAY_MS,
   pendingMinMs: 200,

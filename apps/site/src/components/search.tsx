@@ -25,10 +25,10 @@ import type { EntryState } from "~/features/leaderboards/leaderboard-data";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
-/** Safari ignores `replaceState` past 100 calls in 30 seconds, so a draft is saved once typing pauses. */
+// Safari ignores `replaceState` past 100 calls in 30 seconds.
 const DRAFT_DEBOUNCE_MS = 500;
 
-/** Through the browser's own `replaceState`: TanStack's patched one would run a navigation. */
+// TanStack's patched `replaceState` would run a navigation.
 function saveDraft(draft: string | undefined) {
   History.prototype.replaceState.call(history, { ...history.state, searchDraft: draft }, "");
 }
@@ -93,7 +93,6 @@ const SIZES = {
   },
 } as const;
 
-/** A row of the sheet: a suggested or recent name, in the color the player's rank gives it where known. */
 type SearchedPlayer = { name: string; color?: string };
 
 /** `skipEmpty`: an empty box asks for nothing (the API suggests nothing for it), as one that lists recent players. */
@@ -101,8 +100,7 @@ function usePlayerSuggestions(input: string, focused: boolean, skipEmpty: boolea
   const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
   const length = debouncedInput.trim().length;
 
-  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch, with one lookup for the rank colors.
-  // While the next query loads, the last suggestions stay up, so the sheet never empties between keystrokes.
+  // While the next query loads, the last suggestions stay up between keystrokes.
   return useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedInput },
@@ -178,7 +176,7 @@ export function Search({
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const inputId = `${listId}-input`;
-  // The site's player search keeps a draft; a box with its own handler (a leaderboard's) doesn't.
+  // A box with its own handler (a leaderboard's) keeps no draft.
   const drafts = !onSearch;
   const hydrated = useHydrated();
   // While hydrating, the box as it is: text typed before React took over, or a reloaded draft (`SEARCH_SCRIPT`).
@@ -200,8 +198,7 @@ export function Search({
   // The name the arrows put in the box, until the query changes.
   const [selection, setSelection] = useState<{ query: string; name: string }>();
   const selected = selection?.query === query ? selection.name : undefined;
-  // Typing at the end on a keyboard fills in the first suggestion that starts with the text, the rest selected, so Enter
-  // opens it and typing on replaces it. A deletion or a paste stops it; moving the caret takes it.
+  // Typing at the end fills in the rest of the first matching suggestion.
   const [completing, setCompleting] = useState(false);
   const typed = query.toLowerCase();
   const match =
@@ -219,7 +216,6 @@ export function Search({
   // Heads load for the rows in view, not all 25: each one is a request, and the edge allows a visitor 60 in 10 seconds.
   const [firstRow, setFirstRow] = useState(0);
 
-  // Another history entry brings its draft, or else the page's text; the header's box keeps its text from page to page.
   // The entry once its page has rendered, so `defaultValue` is that page's.
   // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
   const entry = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key });

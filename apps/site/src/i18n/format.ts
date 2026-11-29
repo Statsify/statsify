@@ -23,7 +23,7 @@ export function fullDate(ms: number, locale?: string, short = false): string {
   }).format(ms);
 }
 
-/** A login date to the minute in the zone `Intl` runs in, the browser's own after mount: "10/24/26, 8:30 PM EDT". */
+// A login date in the zone `Intl` runs in: "10/24/26, 8:30 PM EDT".
 export function shortDate(ms: number, locale?: string): string {
   return new Intl.DateTimeFormat(locale, {
     year: "2-digit",
@@ -43,7 +43,7 @@ export function formatCountdown(seconds: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
 }
 
-// The clock script runs this function's source in the browser, so it can't use imports or module state.
+// The clock script runs this function's source, so it can't use module state.
 export function createRelativeTime() {
   const formats = new Map<string, Intl.RelativeTimeFormat>();
 
