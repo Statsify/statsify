@@ -83,6 +83,7 @@ interface StatRead<G, P extends string = StatPath<G>> {
   params?: Record<string, string>;
   name?: string;
   of?: StatPath<G> | number;
+  ofInSession?: true;
   suffix?: string;
   format?(value: ValueAt<G, P>): string;
   // The shown value, where more than the stat makes it (a kit's prestige).
@@ -116,6 +117,7 @@ interface AnyRead {
   params?: Record<string, string>;
   name?: string;
   of?: string | number;
+  ofInSession?: true;
   suffix?: string;
   format?(value: Leaf): string;
   text?(stats: object): string;
@@ -227,12 +229,13 @@ export function getStatValue(
     !session && !selection && !hidden && !unset && page.ranked.has(stat.path);
   const name =
     stat.name ?? (stat.label === undefined ? page.names[stat.path] : undefined);
-  const of =
-    stat.of === undefined || session
-      ? undefined
-      : typeof stat.of === "number"
+  let of: number | undefined;
+  if (stat.of !== undefined && (!session || stat.ofInSession)) {
+    of =
+      typeof stat.of === "number"
         ? stat.of
         : toFinite(Number(readStat(stats, stat.of) ?? 0));
+  }
 
   return {
     label:

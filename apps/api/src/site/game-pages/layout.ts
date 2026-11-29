@@ -164,7 +164,6 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
   };
 }
 
-// The period shown, the first by default, where the mode has periods; a session's page has no switcher or dates.
 function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, updatedAt: number, session: boolean) {
   const periods = entry.periods?.(mode) ?? [];
   const shown = periods.length > 0 ? period ?? periods[0] : undefined;

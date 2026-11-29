@@ -22,6 +22,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryState } from "~/features/leaderboards/leaderboard-data";
+import type { GuildSuggestion } from "@statsify/contract";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
@@ -59,12 +60,7 @@ export const SEARCH_SCRIPT = `{
   });
 }`;
 
-/**
- * Where a submitted name goes: the player page, its Bingo boards, the `/player?q=` result cards, a game page with its
- * mode, submode and period (the header's search on a game page, to compare the same page), or a guild's page, for a
- * search that suggests guilds rather than players.
- */
-export type SearchTarget = "player" | "bingo" | "results" | "guild" | GameTarget;
+type SearchTarget = "player" | "bingo" | "results" | "guild" | GameTarget;
 
 interface GameTarget {
   game: string;
@@ -98,47 +94,13 @@ const SIZES = {
   },
 } as const;
 
-/**
- * A row of the sheet: a suggested or recent player's name, in the color their rank gives it where known, or a suggested
- * guild's name with its tag (`formatted`).
- */
-type SearchRow = { name: string; color?: string; formatted?: string };
+type SearchRow = { name: string; color?: string } | GuildSuggestion;
 
-/** `skipEmpty`: an empty box asks for nothing (the API suggests nothing for it), as one that lists recent players. */
-function usePlayerSuggestions(input: string, focused: boolean, skipEmpty: boolean) {
-  const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
-  const length = debouncedInput.trim().length;
-
-  // While the next query loads, the last suggestions stay up between keystrokes.
-  return useQuery(
-    orpc.search.suggest.queryOptions({
-      input: { query: debouncedInput },
-      enabled: focused && length <= 16 && !(skipEmpty && length === 0),
-      retry: false,
-      gcTime: SEARCH_CACHE_TIME_MS,
-      placeholderData: keepPreviousData,
-    })
-  );
-}
-
-/**
- * Stored guilds whose name starts with the input, through the same proxy. An empty box asks for nothing, as there are
- * no recent guilds to list.
- */
-function useGuildSuggestions(input: string, focused: boolean) {
-  const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
-  const length = debouncedInput.trim().length;
-
-  return useQuery(
-    orpc.search.guilds.queryOptions({
-      input: { query: debouncedInput },
-      enabled: focused && length > 0 && length <= 32,
-      retry: false,
-      gcTime: SEARCH_CACHE_TIME_MS,
-      placeholderData: keepPreviousData,
-    })
-  );
-}
+const SUGGESTION_OPTIONS = {
+  retry: false,
+  gcTime: SEARCH_CACHE_TIME_MS,
+  placeholderData: keepPreviousData,
+} as const;
 
 /**
  * The history state of a page the search opens: its player updates as for a bot command (`RefreshBar`). Not in the
@@ -177,13 +139,10 @@ const isTyping = (event: KeyboardEvent) =>
 
 type SearchProps = {
   className?: string;
-  /** The page's own text for the box (`?q=`, a board's player), which it shows again on another page without a draft. */
   defaultValue?: string;
   disabled?: boolean;
   compact?: boolean;
-  /** "/" focuses this box: the page's one search (the header's, or the page's own where the header has none). */
   shortcut?: boolean;
-  /** Until something is typed, the sheet lists the players this device viewed last (`/player` shows them as cards). */
   recent?: boolean;
   placeholder?: string;
 } & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
@@ -219,10 +178,20 @@ export function Search({
   const [query, setQuery] = useState(initial.value);
   const [focused, setFocused] = useState(initial.focused);
   const guilds = target === "guild";
-  const playerSuggestions = usePlayerSuggestions(query, focused && !guilds, recent);
-  const guildSuggestions = useGuildSuggestions(query, focused && guilds);
+  const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
+  const queryLength = debouncedQuery.trim().length;
+  const playerSuggestions = useQuery(orpc.search.suggest.queryOptions({
+    ...SUGGESTION_OPTIONS,
+    input: { query: debouncedQuery },
+    enabled: focused && !guilds && queryLength <= 16 && !(recent && queryLength === 0),
+  }));
+  const guildSuggestions = useQuery(orpc.search.guilds.queryOptions({
+    ...SUGGESTION_OPTIONS,
+    input: { query: debouncedQuery },
+    enabled: focused && guilds && queryLength > 0 && queryLength <= 32,
+  }));
   const suggested: SearchRow[] | undefined = guilds ?
-    guildSuggestions.data?.map(({ name, nameFormatted }) => ({ name, formatted: nameFormatted })) :
+    guildSuggestions.data :
     playerSuggestions.data?.map(({ name, displayName }) => ({ name, color: displayName === null ? undefined : nameColor(displayName) }));
   const recentPlayers = useRecentPlayers();
   // `query` is the typed text; the arrows put a row's name in the box without leaving the recent players.
@@ -469,7 +438,7 @@ function SearchOption({
 }: {
   id: string;
   row: SearchRow;
-  /** Whether the row is in view, so its head loads; its slot keeps the name in place either way. Guilds have none. */
+  // Load player heads only for visible rows.
   head: boolean;
   selected?: boolean;
   target: SearchTarget;
@@ -483,12 +452,12 @@ function SearchOption({
     size.item
   );
   const content =
-    row.formatted === undefined ?
+    "nameFormatted" in row ?
+      <p className={cn("selection:bg-white/50", size.text)}><MinecraftText>{row.nameFormatted}</MinecraftText></p> :
       <>
         <span className={cn("shrink-0", size.headSlot)}>{head && <SkinHead name={row.name} size={size.head} />}</span>
         <p className={cn(row.color ? colorClass(row.color) : "text-white", "selection:bg-white/50", size.text)}>{row.name}</p>
-      </> :
-      <p className={cn("selection:bg-white/50", size.text)}><MinecraftText>{row.formatted}</MinecraftText></p>;
+      </>;
 
   // Rows are reached with the arrow keys (`aria-activedescendant`), so Tab leaves the box rather than walking them.
   if (onSearch) {

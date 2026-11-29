@@ -189,13 +189,15 @@
     "member": "Member",
     "memberCount": "{{count}}/125",
     "scrollHint": "Scroll sideways to see every column.",
-    "unlisted": "{{count}} not listed: Statsify hasn't seen them yet.",
+    "unlistedMember": "Statsify is missing a name for {{count}} member.",
+    "unlistedMembers": "Statsify is missing names for {{count}} members.",
     "search": {
       "heading": "Search Hypixel Guilds",
       "placeholder": "Search a guild..."
     },
     "notFound": {
       "title": "Guild Not Found",
+      "invalid": "Guild names must be 1 to 32 characters long.",
       "description": "We haven't seen a guild called {{name}} yet. Check the spelling, or ask Hypixel to look it up.",
       "unknown": "Hypixel doesn't know a guild called {{name}} either. Check the spelling."
     }

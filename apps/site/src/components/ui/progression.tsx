@@ -18,8 +18,7 @@ export const minigameXpBar = (percentage: number) => {
   return `§8[§b${"■".repeat(count)}§7${"■".repeat(max - count)}§8]`;
 };
 
-/** A guild's level bar in its tag's color (`§6`), as the bot's guild card draws it. */
-export const guildXpBar = (color: string) => (percentage: number) => {
+export const guildXpBar = (color: string, percentage: number) => {
   const max = 40;
   const count = Math.ceil(max * percentage);
   return `§8[${color}${"|".repeat(count)}§7${"|".repeat(max - count)}§8]`;
@@ -27,20 +26,24 @@ export const guildXpBar = (color: string) => (percentage: number) => {
 
 export function Progression({
   label,
-  metric,
+  metric = "",
+  progressLabel,
   progression,
   currentLevel,
   naturalLevel = currentLevel,
   nextLevel,
-  className = "",
+  decorativeBar = false,
+  className = "text-mc-gray content:whitespace-normal",
   xpBar = minigameXpBar,
 }: {
   label: string;
-  metric: string;
+  metric?: string;
+  progressLabel?: string;
   progression: ProgressionSchema;
   currentLevel: string;
   naturalLevel?: string;
   nextLevel: string;
+  decorativeBar?: boolean;
   xpBar?: (percentage: number) => string;
   className?: string;
 }) {
@@ -48,10 +51,13 @@ export function Progression({
 
   // The previews don't wrap, but these lines have to on a narrow phone.
   return (
-    <Box className={`text-mc-gray content:whitespace-normal ${className}`}>
+    <Box className={className}>
       <p>{label}: <MinecraftText>{currentLevel}</MinecraftText></p>
-      <p>{metric} Progress: <span className="text-mc-aqua">{n(progression.current)}</span>/<span className="text-mc-green">{n(progression.max ?? 0)}</span></p>
       <p>
+        {progressLabel === undefined ? <>{metric} Progress: </> : <>{progressLabel}: </>}
+        <span className="text-mc-aqua">{n(progression.current)}</span>/<span className="text-mc-green">{n(progression.max ?? 0)}</span>
+      </p>
+      <p aria-hidden={decorativeBar || undefined}>
         <MinecraftText>{naturalLevel} {xpBar(progression.percent)} {nextLevel}</MinecraftText>
       </p>
     </Box>

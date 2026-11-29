@@ -16,6 +16,7 @@ import {
   doneColor,
   partsFor,
   useMovedPaths,
+  usePage,
   useStatList,
 } from "./parts";
 import type {
@@ -30,7 +31,7 @@ type TableMode = Exclude<Mode, "challenges">;
 
 const { Stat, StatLine } = partsFor<BedWars>();
 
-const hasWallet = ({ slumber }: BedWars) => slumber.wallet > 0;
+const hasWallet = ({ slumber }: BedWars) => Boolean(slumber.wallet);
 
 function Overview({ mode }: { mode: Mode }) {
   if (mode === "challenges") {
@@ -50,6 +51,7 @@ function Overview({ mode }: { mode: Mode }) {
         label="stats.slumberTickets"
         color="§b"
         of="slumber.wallet"
+        ofInSession
         shown={hasWallet}
       />
       <Stat
@@ -100,6 +102,8 @@ function Aside({ mode }: { mode: TableMode }) {
 }
 
 function Headline({ mode }: { mode: TableMode }) {
+  const { session } = usePage();
+
   return (
     <MainTable aside={<Aside mode={mode} />}>
       <StatRow>
@@ -122,6 +126,12 @@ function Headline({ mode }: { mode: TableMode }) {
         <Stat path={`${mode}.bedsLost`} color="§c" />
         <Stat path={`${mode}.bblr`} color="§6" />
       </StatRow>
+      {session && (
+        <StatRow>
+          <Stat path="level" label="stats.levelsGained" color="§b" />
+          <Stat path="exp" label="stats.expGained" color="§b" />
+        </StatRow>
+      )}
     </MainTable>
   );
 }

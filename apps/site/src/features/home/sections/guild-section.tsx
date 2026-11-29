@@ -136,9 +136,8 @@ function GuildLeveling({ guild }: { guild: GuildPreview }) {
           currentLevel={`${color}${Math.floor(guild.level)}`}
           nextLevel={`${color}${Math.floor(guild.level) + 1}`}
           label="Guild Level"
-          metric=""
           progression={guild.progression}
-          xpBar={guildXpBar(color)}
+          xpBar={(percent) => guildXpBar(color, percent)}
         />
       </Box>
       <Box className="lg:col-span-3 text-center">
