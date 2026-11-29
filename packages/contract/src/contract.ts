@@ -275,7 +275,7 @@ export const GameStatsPageSchema = z.object({
   /** The site's game pages for the nav between them, in the game registry's order. */
   games: z.array(z.object({ key: z.string(), id: z.string().nullable(), name: z.string(), played: z.boolean() })),
   ...Freshness,
-  /** The stored stats for the game, `PlayerStats[game.key]`, every mode's. */
+  // `PlayerStats[game.key]`, every mode's.
   stats: z.custom<GameStats>(isDocument),
 });
 
