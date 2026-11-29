@@ -6,8 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/** A leaderboard position as the bot prints it: a bold number, gold, silver and bronze for the top three. */
-export const formatPosition = (position: number, format: (value: number) => string): string => {
+export const formatPosition = (format: (value: number) => string, position: number): string => {
   let color = "§f";
 
   switch (position) {

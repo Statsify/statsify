@@ -14,17 +14,13 @@ import { rpc } from "~/lib/orpc";
 import { z } from "zod";
 import type { GlossaryEntry } from "@statsify/contract";
 
-/** How many of a stat's games its "Used in" line names before "and N more". */
 const NAMED_GAMES = 3;
 
-/** Where an entry's leaderboard link goes: its one leaderboard, its one game's index, or the index filtered by its label. */
 export type BoardLink = { field: string } | { search: true } | null;
 
-/** One stat as the glossary shows it, with its words in the page's locale. */
 export interface GlossaryItem extends Pick<GlossaryEntry, "key" | "label" | "params" | "color" | "formula"> {
   name?: string;
   text: string;
-  /** The first games that show it, by name, and how many more do. */
   games: string[];
   more: number;
   boards: number;
@@ -33,12 +29,11 @@ export interface GlossaryItem extends Pick<GlossaryEntry, "key" | "label" | "par
 
 export interface GlossaryGroup {
   key: string;
-  /** The game's name, for a game's own stats; the ratios and the shared stats are named by the page. */
+  // The page names the ratios and the shared stats itself.
   game: string | null;
   items: GlossaryItem[];
 }
 
-/** Every stat's glossary words in the page's locale, fetched by the hash the locale data carries and kept for the visit. */
 export const glossaryWordsQuery = (hash: string) =>
   queryOptions({
     queryKey: ["glossary-words", hash],
@@ -53,19 +48,20 @@ export const glossaryWordsQuery = (hash: string) =>
 interface WordsInput {
   queryClient: QueryClient;
   locale: Locale;
-  /** The layout's `glossaryHash`. */
   hash: string;
 }
 
-/** The glossary words for a loader: read from the locale files on the server, the cached file in the browser. */
 export const loadGlossaryWords = createIsomorphicFn()
   .server(({ locale }: WordsInput) => readGlossary(locale))
   .client(({ queryClient, hash }: WordsInput) => queryClient.ensureQueryData(glossaryWordsQuery(hash)));
 
-/**
- * The glossary in a locale: the API's entries with their words, cut to what the page shows (the first games' names, not
- * every game's board count).
- */
+function getBoardLink(board: string | null, ranked: GlossaryEntry["games"], boards: number): BoardLink {
+  if (board) return { field: board };
+  if (ranked.length === 1) return { field: ranked[0].key };
+  if (boards > 0) return { search: true };
+  return null;
+}
+
 export const getGlossary = createServerFn({ method: "GET" })
   .validator(z.object({ locale: z.string().max(16) }))
   .handler(async ({ data }): Promise<GlossaryGroup[]> => {
@@ -78,11 +74,6 @@ export const getGlossary = createServerFn({ method: "GET" })
       items: entries.map(({ games: shown, board, ...entry }) => {
         const ranked = shown.filter(({ boards }) => boards > 0);
         const boards = ranked.reduce((sum, { boards }) => sum + boards, 0);
-        const link: BoardLink =
-          board ? { field: board } :
-          ranked.length === 1 ? { field: ranked[0].key } :
-          boards > 0 ? { search: true } :
-          null;
 
         return {
           ...entry,
@@ -91,11 +82,10 @@ export const getGlossary = createServerFn({ method: "GET" })
           games: shown.slice(0, NAMED_GAMES).map(({ key }) => games[key]),
           more: Math.max(0, shown.length - NAMED_GAMES),
           boards,
-          link,
+          link: getBoardLink(board, ranked, boards),
         };
       }),
     }));
   });
 
-/** Every BedWars prestige, its star and bracket, for `/prestiges/bedwars`. */
 export const getPrestiges = () => rpc.content.prestiges();

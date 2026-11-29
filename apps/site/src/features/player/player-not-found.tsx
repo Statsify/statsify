@@ -18,15 +18,28 @@ import { RecentPlayers } from "./recent-players";
 import { cn } from "~/lib/util";
 import { getRouteApi, useHydrated, useNavigate, useParams } from "@tanstack/react-router";
 import { type ActionResult, BROWSER_TIMEOUT_MS, lookupPlayer } from "./player-actions";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { rememberPlayer } from "./resolve";
+import { useNow } from "./refresh-bar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { PlayerIdentity } from "@statsify/contract";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/** Looks a name up on Hypixel. The gallery passes its own outcomes, as it does for `RefreshBar`'s refresh. */
+export function UnknownPlayer({ name }: { name: string }) {
+  return (
+    <div className="flex max-w-full flex-col items-center gap-4">
+      <Skin uuid={PLACEHOLDER_UUID} className="h-40 sm:h-64" />
+      <Box className="max-w-full content:truncate">
+        <span className="text-mc-dark-red">[</span>
+        <span className="text-mc-red">???</span>
+        <span className="text-mc-dark-red">]</span> {name}
+      </Box>
+    </div>
+  );
+}
+
 type Lookup<T = PlayerIdentity> = (name: string, token: string | undefined, deadline: AbortSignal) => Promise<ActionResult<T>>;
 
 const lookupOnHypixel: Lookup = (name, token, deadline) => lookupPlayer({ data: { name, token }, signal: deadline });
@@ -59,14 +72,7 @@ export function PlayerNotFoundView({
       {recent && <HoldScript />}
       {search}
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
-        <div className="flex max-w-full flex-col items-center gap-4">
-          <Skin uuid={PLACEHOLDER_UUID} className="h-40 sm:h-64" />
-          <Box className="max-w-full content:truncate">
-            <span className="text-mc-dark-red">[</span>
-            <span className="text-mc-red">???</span>
-            <span className="text-mc-dark-red">]</span> {name}
-          </Box>
-        </div>
+        <UnknownPlayer name={name} />
         <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("player.notFound.title")}</h1>}>
           <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
             {t(valid ? "player.notFound.description" : "player.notFound.invalid", { name })}
@@ -94,7 +100,6 @@ type LookupState =
   | { status: "error" }
   | { status: "limited"; until: number };
 
-/** `turnstileSiteKey` overrides config's (the gallery passes "" for no widget). */
 export function LookupButton({ name, lookup = lookupOnHypixel, turnstileSiteKey }: { name: string; lookup?: Lookup; turnstileSiteKey?: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -143,24 +148,9 @@ export function HypixelLookup<T>({
   const [wanted, setWanted] = useState(false);
   const want = () => setWanted(true);
   const [state, setState] = useState<LookupState>({ status: "idle" });
-  const [now, setNow] = useState<number>();
-
-  useEffect(() => {
-    if (state.status !== "limited") return;
-    const { until } = state;
-    // Once a second until the wait is over, then no more renders while the page stays open.
-    const tick = () => {
-      const time = Date.now();
-      setNow(time);
-      if (time >= until) clearInterval(id);
-    };
-    const id = setInterval(tick, 1000);
-    tick();
-    return () => clearInterval(id);
-  }, [state]);
-
-  const remaining =
-    state.status === "limited" && now !== undefined ? Math.max(0, Math.ceil((state.until - now) / 1000)) : 0;
+  const until = state.status === "limited" ? state.until : 0;
+  const now = useNow(until);
+  const remaining = now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
   const needsToken = turnstileSiteKey !== "" && token === undefined;
   // Until the widget is wanted the button takes focus and presses, which load it.
   const disabled = state.status === "pending" || (wanted && needsToken) || remaining > 0;
@@ -175,7 +165,7 @@ export function HypixelLookup<T>({
     setToken(undefined);
     setWidgetKey((key) => key + 1);
 
-    // A 500, a Cloudflare 429 or a dropped connection; a hung one reads as Hypixel not answering.
+    // A hung request reads as Hypixel not answering.
     if (!result) {
       setState({ status: deadline.aborted ? "unavailable" : "error" });
       return;

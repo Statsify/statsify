@@ -17,7 +17,6 @@ interface SiteConfig {
   redisUrl: string;
   // Absolute URLs are built from this, never from `Host` or forwarded headers.
   publicUrl: string;
-  // A staging deploy sets this to false.
   indexable: boolean;
   // The site's own Statsify API key, never the bot's.
   apiKey: string;
@@ -28,7 +27,6 @@ interface SiteConfig {
   turnstileSecretKey: string;
   tracesSampleRate: number;
   environment: string;
-  /** `site.renderWorkers`, 2 when unset */
   renderWorkers: number;
 }
 
@@ -76,7 +74,7 @@ async function load(): Promise<SiteConfig> {
   return {
     apiRoute: raw.apiClient?.route || "http://localhost:3000",
     redisUrl: raw.database?.redisUrl || "redis://localhost:6379",
-    publicUrl: publicUrlOf(raw),
+    publicUrl: getPublicUrl(raw),
     indexable: raw.site?.indexable ?? true,
     apiKey: raw.site?.apiKey ?? "",
     turnstileSiteKey: raw.site?.turnstile?.siteKey ?? "",
@@ -84,20 +82,20 @@ async function load(): Promise<SiteConfig> {
     sentryDsn: raw.sentry?.siteDsn || undefined,
     tracesSampleRate: raw.sentry?.tracesSampleRate ?? 0.1,
     environment: raw.environment ?? "prod",
-    renderWorkers: renderWorkersOf(raw.site?.renderWorkers),
+    renderWorkers: parseRenderWorkers(raw.site?.renderWorkers),
   };
 }
 
 const DEFAULT_RENDER_WORKERS = 2;
 
-function publicUrlOf(raw: RawConfig): string {
+function getPublicUrl(raw: RawConfig): string {
   const url = raw.site?.publicUrl;
   if (url) return url.replace(/\/$/, "");
   if (raw.environment !== "dev") throw new Error("[site] site.publicUrl must be set outside dev, e.g. https://statsify.net");
   return "http://localhost:7828";
 }
 
-function renderWorkersOf(value: unknown): number {
+function parseRenderWorkers(value: unknown): number {
   if (value === undefined) return DEFAULT_RENDER_WORKERS;
   if (value === 1 || value === 2 || value === 3) return value;
   throw new Error(`[site] site.renderWorkers must be 1, 2 or 3, not ${JSON.stringify(value)}`);
