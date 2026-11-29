@@ -10,7 +10,6 @@ import { BLITZSG_MODES, type BlitzSGModes } from "@statsify/schemas";
 import { type ColorCode, type Game, selection } from "../catalog.js";
 import { romanNumeral } from "@statsify/util";
 
-/** A kit level's color on the card, I to X; a prestiged kit is §6. */
 const LEVEL_COLORS: ColorCode[] = [
   "§a",
   "§a",
@@ -26,10 +25,6 @@ const LEVEL_COLORS: ColorCode[] = [
 
 const prestigeOf = (kit: Record<string, unknown>) => Number(kit.prestige ?? 0);
 
-/**
- * The colors and labels of the bot's BlitzSG card (`blitzsg.profile.tsx`):
- * Overall's table, and one for every kit.
- */
 export const BLITZSG: Game<BlitzSGModes> = {
   key: "blitzsg",
   id: "BLITZSG",
@@ -63,8 +58,7 @@ export const BLITZSG: Game<BlitzSGModes> = {
         kdr: { color: "§6" },
         playtime: { color: "§e" },
         gamesPlayed: { color: "§b" },
-        // The card's level: a numeral, or a star per prestige once prestiged,
-        // bold at X.
+        // A prestiged kit shows stars in place of its level numeral.
         level: {
           color: (level, kit) =>
             prestigeOf(kit) ? "§6" : (LEVEL_COLORS[Number(level) - 1] ?? "§a"),
@@ -77,7 +71,6 @@ export const BLITZSG: Game<BlitzSGModes> = {
           },
         },
         exp: { color: "§b" },
-        // Shown through the level.
         prestige: { color: "§6" },
       },
     },

@@ -20,8 +20,7 @@ import {
 } from "../catalog.js";
 import { prettify } from "@statsify/util";
 
-// The Disasters card's literals (`disasters.tsx`), in its order: names in their
-// own colors, values in §f.
+// Keep the card's order for disasters with equal counts.
 const SURVIVALS: Record<string, string> = {
   overall: "§l§fOVERALL",
   acidRain: "§l§aACID RAIN",
@@ -85,9 +84,7 @@ const named = (names: Record<string, string>): Record<string, StatEntry> =>
     Object.entries(names).map(([key, name]) => [key, { color: "§f", name }]),
   );
 
-// The Party Games card's round names (`party-games.tsx`): every round's wins,
-// then the best times and best scores it
-// shows, each in the card's order.
+// Keep the card's order when Party Games rounds tie.
 const ROUNDS = [
   "animalSlaughter",
   "anvilSpleef",
@@ -165,11 +162,7 @@ const PARTY_GAMES: Record<string, StatEntry> = {
   ),
 };
 
-/**
- * Dropper's maps as the card lists them (`dropper.tsx`): under §cHard, §eMedium
- * and §aEasy, each by key, under their
- * leaderboard names, which carry the difficulty's color.
- */
+// Dropper lists Hard before Medium and Easy.
 export const DROPPER_DIFFICULTIES: {
   name: string;
   maps: [key: keyof DropperMaps, name: string][];
@@ -198,7 +191,6 @@ const DROPPER_MAP_SHAPES: Shape[] = DROPPER_MAPS.map(([key, name]) => ({
   },
 }));
 
-/** Zombies' maps and difficulties under the cards' titles for them. */
 export const ZOMBIES_MAPS = {
   deadEnd: "§#813781Dead End",
   badBlood: "§#8f1721Bad Blood",
@@ -213,8 +205,6 @@ export const ZOMBIES_DIFFICULTIES = {
   rip: "§4RIP",
 } as const;
 
-// A map's block on the Zombies cards (`zombies.tsx`); Zombies › Overall draws a
-// map's Fastest Win and Best Round in §e.
 const ZOMBIES: Record<string, StatEntry> = {
   wins: { color: "§a" },
   bestRound: { color: "§a" },
@@ -225,10 +215,7 @@ const ZOMBIES: Record<string, StatEntry> = {
   doorsOpened: { color: "§9" },
 };
 
-/**
- * Zombies › Overall's own block: a map's, but with no Fastest Win, which only a
- * map has.
- */
+// Only individual Zombies maps store a fastest win.
 const ZOMBIES_OVERALL: Record<string, StatEntry> = Object.fromEntries(
   Object.entries(ZOMBIES).filter(([key]) => key !== "fastestWin"),
 );
@@ -253,10 +240,7 @@ const PIXEL_PARTY: Record<string, StatEntry> = {
   gamesPlayed: { color: "§b" },
 };
 
-/**
- * A mode's Wins is in its own card's color here; Overall's card colors them by
- * rank.
- */
+// The Overall card colors mode wins by rank.
 export const ARCADE: Game<ArcadeModes> = {
   key: "arcade",
   id: "ARCADE",
@@ -283,7 +267,6 @@ export const ARCADE: Game<ArcadeModes> = {
         kills: { color: "§a" },
         deaths: { color: "§c" },
         kdr: { color: "§6" },
-        // Not on the card: colored as its Kills.
         bowKills: { color: "§a" },
         swordKills: { color: "§a" },
       },
@@ -421,7 +404,7 @@ export const ARCADE: Game<ArcadeModes> = {
       modes: ["pixelParty.overall", "pixelParty.normal", "pixelParty.hyper"],
       stats: PIXEL_PARTY,
     },
-    // Only Overall's ranking shows the total, in its rank's color.
+    // Only the Overall ranking colors the total by rank.
     { modes: ["seasonal"], stats: { totalWins: { color: "§a" } } },
     {
       modes: ["seasonal.easterSimulator"],

@@ -76,7 +76,6 @@ export { WALLS } from "./walls.js";
 export { WARLORDS, WARLORDS_CLASSES, WARLORDS_SPECS } from "./warlords.js";
 export { WOOL_GAMES, WOOL_WARS_CLASSES } from "./woolgames.js";
 
-/** Every game in the catalog, by its `PlayerStats` key. */
 export const GAMES: Record<string, Game> = {
   arcade: ARCADE,
   arenabrawl: ARENA_BRAWL,
@@ -108,11 +107,7 @@ export const GAMES: Record<string, Game> = {
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest;
 
-  /**
-   * Numbers the schema stores that the catalog leaves out on purpose. Zombies
-   * has no overall fastest win (each map has
-   * its own); #1012 drops the field from the schema.
-   */
+  // Zombies has a fastest win for each map and none for Overall.
   const LEFT_OUT = new Set(["stats.arcade.zombies.overall.fastestWin"]);
 
   describe("the catalog", () => {
@@ -124,14 +119,11 @@ if (import.meta.vitest) {
             expect(() => modeStats(game, at)).not.toThrow();
       });
 
-      // A stat added to the schema fails here until it has an entry, so neither
-      // surface can miss it silently.
       it(`has an entry for every number a ${game.key} shape stores`, () => {
         for (const { modes, stats } of game.shapes) {
           for (const at of modes) {
             const prefix = `stats.${game.key}.${at}.`;
-            // A deeper shape's stats are its own (`bridge.overall` below
-            // `bridge`), and a title's progression is the level's.
+            // A nested shape takes responsibility for its own stat paths.
             const deeper = game.shapes
               .flatMap((shape) => shape.modes)
               .filter((other) => other.startsWith(`${at}.`));
@@ -145,8 +137,6 @@ if (import.meta.vitest) {
               )
               .filter((path) => !path.startsWith(`${prefix}progression.`))
               .map((path) => path.slice(prefix.length));
-            // An entry for a string is a selection the card shows (a kit), not
-            // a stat.
             const numbers = Object.keys(stats).filter(
               (key) =>
                 playerFields().get(`${prefix}${key}`)?.type.type !== String,
@@ -159,10 +149,6 @@ if (import.meta.vitest) {
         }
       });
 
-      // The same for the numbers stored once for the game, below none of its
-      // shapes. The level and any progression (a
-      // title's) are the level panel's, and a cap shows after the stat it caps
-      // (`slumber.wallet`).
       it(`has an entry for every number ${game.key} stores for the whole game`, () => {
         const prefix = `stats.${game.key}.`;
         const places = game.shapes.flatMap(({ modes }) => modes);

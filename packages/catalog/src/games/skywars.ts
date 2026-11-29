@@ -14,24 +14,16 @@ import {
 } from "@statsify/schemas";
 import { type Game, doneColor, selection } from "../catalog.js";
 
-/**
- * The challenges card's wins (`skywars-challenges.profile.tsx`), in the
- * schema's order as the card lists them.
- */
 export const SKYWARS_CHALLENGES = scanMetadata(ChallengesSkyWars).map(
   ([key]) => `challenges.${key}`,
 );
 
-/**
- * The colors and labels of the bot's SkyWars cards (`skywars.profile.tsx` and
- * its challenges card).
- */
 export const SKYWARS: Game<SkyWarsModes> = {
   key: "skywars",
   id: "SKYWARS",
   modes: SKYWARS_MODES,
   game: {
-    // The level's leaderboard ranks EXP, as BedWars' does.
+    // The level's leaderboard ranks EXP instead of the formatted level.
     exp: { color: "§b" },
     coins: { color: "§6" },
     tokens: { color: "§2" },
@@ -55,10 +47,8 @@ export const SKYWARS: Game<SkyWarsModes> = {
         kdr: { color: "§6" },
         assists: { color: "§a" },
         playtime: { color: "§c" },
-        // The site's addition, in Games Played's color on the other cards.
         gamesPlayed: { color: "§e" },
-        // Hypixel sends the Normal and Insane kits; the schema keeps the one
-        // the player has more wins with.
+        // The schema picks the kit with more wins across Normal and Insane.
         kit: selection("§6"),
       },
     },
