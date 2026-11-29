@@ -20,7 +20,6 @@ import {
 } from "~/lib/social-meta";
 import { backgroundFor, preloadBackground } from "~/components/ui/background";
 import { cacheHeaders } from "~/lib/cache";
-import { cacheNotFoundResponse, missingPlayerResponse } from "~/lib/response";
 import {
   createFileRoute,
   isNotFound,
@@ -57,7 +56,6 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     ]);
 
     if (!a || !b) {
-      missingPlayerResponse();
       const side = a ? "b" : "a";
       throw notFound({
         data: { player: { name: params[side], side } } satisfies Missing,
@@ -92,7 +90,6 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     const [first, second] = await Promise.all([load(a.uuid), load(b.uuid)]);
 
     if (!first || !second) {
-      cacheNotFoundResponse();
       throw notFound({ data: {} satisfies Missing });
     }
 
