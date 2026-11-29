@@ -333,7 +333,7 @@ async function readPackFiles<T>(
 }
 
 export async function loadKartLibrary(): Promise<ModelLibrary> {
-  // Only a missing pack is a 503, since Sentry skips 503s and anything else is broken state
+  // Sentry skips 503s, so any failure but a missing pack has to stay a 500
   await access(KART_PACK).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
       throw new ServiceUnavailableException("The Turbo Kart Racers pack isn't installed");
