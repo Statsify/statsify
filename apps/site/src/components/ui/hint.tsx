@@ -88,7 +88,7 @@ export function useDismiss(open: unknown, inside: (target: Node) => boolean, clo
 // Long enough for the mouse to cross the gap onto the tooltip.
 const LEAVE_MS = 150;
 
-// The open tooltip's close, so the next one replaces it without its leave delay.
+// The open tooltip's close, so the next replaces it without its leave delay.
 let closeCurrent: (() => void) | undefined;
 
 export function useHint(text: string | undefined, anchor: (element: HTMLElement) => Element = (element) => element) {

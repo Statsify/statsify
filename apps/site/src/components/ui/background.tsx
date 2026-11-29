@@ -40,7 +40,7 @@ export function Background({
   className?: string;
   mask?: string;
   priority?: boolean;
-  // At the screen's largest height, so neither the page nor the toolbar rescales it.
+  // At the screen's largest height, so neither page nor toolbar rescales it.
   viewport?: boolean;
 }) {
   // CSS fades the old background out, so every page doesn't load Motion for it.
@@ -72,7 +72,7 @@ export function Background({
   );
 }
 
-// The header and footer are opaque, so the fixed background shows only between them.
+// The header and footer are opaque, so it shows only between them.
 export function PageBackground({ background }: { background: BackgroundName }) {
   return (
     <>

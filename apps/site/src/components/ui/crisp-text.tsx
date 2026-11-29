@@ -26,7 +26,7 @@ function snappedPixel(size: number, ratio: number) {
   return pixels / ratio;
 }
 
-// At about one screen pixel per font pixel, forced alpha drops half-pixel strokes.
+// At about one screen pixel per font pixel, forced alpha drops half pixels.
 const SCREEN_SCRIPT = `(function fit() {
   const snappedPixel = ${snappedPixel};
   const ratio = devicePixelRatio;

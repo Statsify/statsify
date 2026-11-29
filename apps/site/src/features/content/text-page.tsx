@@ -203,10 +203,7 @@ export const READING_LEADING = "leading-[0.875]";
 
 export const READING_SIZE = "text-mc-snap-1.25 lg:text-mc-1.5";
 
-/**
- * A panel of reading text: Minecraft at `READING_SIZE`, lines kept to 68 characters. `lang` marks text that stays in
- * one language whatever the page's locale (the legal pages are English only).
- */
+// `lang` marks text in one language whatever the locale (the legal pages).
 export function Article({ children, lang, className }: { children: ReactNode; lang?: string; className?: string }) {
   return (
     <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
@@ -329,5 +326,5 @@ export function KeyTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [
   );
 }
 
-// Solid, not black at 45%, since the crisp filter makes see-through colors solid.
+// Solid, not black at 45%, as the crisp filter makes see-through colors solid.
 export const CHIP = "inline-flex items-baseline gap-1.5 bg-[#090909] px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";

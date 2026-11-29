@@ -111,7 +111,7 @@ interface RefreshOptions {
 
 type Refresh = ReturnType<typeof useRefresh>;
 
-// Each refresh spends the site's shared Hypixel budget, so a click asks Turnstile first.
+// A refresh spends the shared Hypixel budget, so a click asks Turnstile first.
 export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: RefreshOptions) {
   const { turnstileSiteKey } = localeRoute.useLoaderData();
   const [state, setState] = useState<RefreshState>({ status: "idle" });
@@ -212,14 +212,14 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
   };
 }
 
-// Each component reads the clock itself, so its tick doesn't re-render the page.
+// Each component reads the clock, so its tick doesn't re-render the page.
 function useCountdown(lockedUntil: number) {
   const now = useNow(lockedUntil);
   const remaining = now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   return { now, remaining };
 }
 
-// Its parent must wrap, since a failure and the widget each take a line of their own.
+// Its parent must wrap, as a failure and the widget each take a line.
 export function RefreshBar({ className, ...options }: RefreshOptions & { className?: string }) {
   const refresh = useRefresh(options);
   return <SharedRefreshBar refresh={refresh} className={className} />;
@@ -266,7 +266,7 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
   );
 }
 
-// `aria-disabled`, not `disabled`, so the button keeps focus while it counts down.
+// `aria-disabled`, not `disabled`, keeps its focus while it counts down.
 export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; className?: string; ref?: Ref<HTMLButtonElement> }) {
   const { t } = useTranslation();
   const { remaining } = useCountdown(refresh.lockedUntil);
@@ -307,7 +307,7 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
   );
 }
 
-// The mini header hides once the nametag shows, so focus moves to the bar's button.
+// The mini header hides as the nametag shows, so focus moves to the bar.
 function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & { button: RefObject<HTMLButtonElement | null> }) {
   const id = useId();
   useEffect(() => {
