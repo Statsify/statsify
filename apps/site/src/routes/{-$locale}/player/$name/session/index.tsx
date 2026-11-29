@@ -11,7 +11,6 @@ import { EDGE_CACHE, notFoundHead, possessive } from "~/lib/player-route";
 import { SessionNotFound } from "~/features/session/session-not-found";
 import { SessionView } from "~/features/session/session-page";
 import { cacheHeaders } from "~/lib/cache";
-import { cacheNotFoundResponse } from "~/lib/response";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import { localeData, socialMeta } from "~/lib/social-meta";
@@ -28,7 +27,6 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/")({
     );
 
     if (!page) {
-      cacheNotFoundResponse();
       throw notFound();
     }
 

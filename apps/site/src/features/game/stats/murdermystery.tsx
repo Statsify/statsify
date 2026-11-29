@@ -27,28 +27,19 @@ type StandardMode = Exclude<Mode, "assassins" | "infection">;
 
 const { Stat, Selection } = partsFor<MurderMystery>();
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
   return (
     <Sidebar selections={<Selection path="prefix" color="§7" />}>
       <Stat path="tokens" color="§2" />
+      <Stat path={`${mode}.goldPickedUp`} color="§6" />
+      <Stat path={`${mode}.gamesPlayed`} color="§b" />
     </Sidebar>
-  );
-}
-
-function Games({ mode }: { mode: Mode }) {
-  return (
-    <StatTable title="game.sections.games">
-      <StatRow>
-        <Stat path={`${mode}.gamesPlayed`} color="§b" />
-        <Stat path={`${mode}.goldPickedUp`} color="§6" />
-      </StatRow>
-    </StatTable>
   );
 }
 
 function Standard({ mode }: { mode: StandardMode }) {
   return (
-    <MainTable aside={<Games mode={mode} />}>
+    <MainTable>
       <StatRow>
         <Stat path={`${mode}.wins`} color="§a" />
         <Stat path={`${mode}.murdererWins`} color="§c" />
@@ -91,19 +82,16 @@ function Standard({ mode }: { mode: StandardMode }) {
 }
 
 function Assassins() {
+  const more = (
+    <StatTable title="game.sections.more">
+      <StatRow>
+        <Stat path="assassins.knifeKills" color="§a" />
+      </StatRow>
+    </StatTable>
+  );
+
   return (
-    <MainTable
-      aside={
-        <>
-          <Games mode="assassins" />
-          <StatTable title="game.sections.more">
-            <StatRow>
-              <Stat path="assassins.knifeKills" color="§a" />
-            </StatRow>
-          </StatTable>
-        </>
-      }
-    >
+    <MainTable aside={more}>
       <StatRow>
         <Stat path="assassins.wins" color="§e" />
         <Stat path="assassins.kills" color="§a" />
@@ -120,22 +108,19 @@ function Assassins() {
 }
 
 function Infection() {
+  const more = (
+    <StatTable title="game.sections.more">
+      <StatRow>
+        <Stat path="infection.kills" color="§a" />
+        <Stat path="infection.deaths" color="§c" />
+        <Stat path="infection.kdr" color="§6" />
+        <Stat path="infection.bowKills" color="§6" />
+      </StatRow>
+    </StatTable>
+  );
+
   return (
-    <MainTable
-      aside={
-        <>
-          <Games mode="infection" />
-          <StatTable title="game.sections.more">
-            <StatRow>
-              <Stat path="infection.kills" color="§a" />
-              <Stat path="infection.deaths" color="§c" />
-              <Stat path="infection.kdr" color="§6" />
-              <Stat path="infection.bowKills" color="§6" />
-            </StatRow>
-          </StatTable>
-        </>
-      }
-    >
+    <MainTable aside={more}>
       <StatRow>
         <Stat path="infection.wins" color="§a" />
         <Stat path="infection.lastAliveGames" color="§b" session={false} />

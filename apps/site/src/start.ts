@@ -79,8 +79,6 @@ const SECURITY_HEADERS = {
   "Content-Security-Policy": "frame-ancestors 'none'",
 };
 
-// Cloudflare would keep serving a cached error, so a 5xx or 429 is never
-// cached.
 const responseHeaders = createMiddleware({ type: "request" }).server(
   async ({ next, handlerType }) => {
     let response: Response;
@@ -106,6 +104,7 @@ const responseHeaders = createMiddleware({ type: "request" }).server(
     if (
       response.status >= 500 ||
       response.status === 429 ||
+      response.status === 404 ||
       handlerType === "serverFn"
     ) {
       for (const [name, value] of Object.entries(NO_STORE_EDGE))

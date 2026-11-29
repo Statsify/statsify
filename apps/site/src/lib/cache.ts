@@ -16,8 +16,6 @@ export function cacheHeaders(edge: string): Record<string, string> {
   };
 }
 
-export const NOT_FOUND_EDGE = "max-age=300";
-
 export const NO_STORE = { "Cache-Control": "no-store" };
 
 // For a response whose route would otherwise set an edge TTL.

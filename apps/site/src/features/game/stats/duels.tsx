@@ -8,7 +8,6 @@
 
 import {
   MainTable,
-  Selections,
   Sidebar,
   StatList,
   type StatPath,
@@ -19,6 +18,7 @@ import {
   countAt,
   partsFor,
   readStat,
+  usePage,
   useStats,
 } from "./parts";
 import {
@@ -41,7 +41,7 @@ type PlaceWith<K extends string> = Path extends infer P
     : never
   : never;
 
-const { Stat, Selection, StatLine } = partsFor<Duels>();
+const { Stat, StatLine } = partsFor<Duels>();
 
 const WINS = {
   overall: "overall.wins",
@@ -121,6 +121,7 @@ const scoresGoals = (place: Place): place is PlaceWith<"goals"> =>
 const streaksHidden = ({ overall }: Duels) => winstreaksHidden(overall);
 
 function Overview({ mode }: { mode: Mode }) {
+  const { submode } = usePage();
   const shotsFired = SHOTS_FIRED[mode];
 
   return (
@@ -129,8 +130,27 @@ function Overview({ mode }: { mode: Mode }) {
       <Stat path="pingRange" color="§a" suffix="ms" session={false} />
       <Stat path="overall.blocksPlaced" color="§9" />
       {shotsFired && <Stat path={shotsFired} color="§6" />}
+      {mode === "quake" && <Stat path="quake.headshots" color="§3" />}
+      {(mode === "blitzsg" || mode === "skywars") && (
+        <Stat path={`${mode}.kit`} color="§e" format={prettify} />
+      )}
       {mode === "bedwars" && (
         <Stat path="bedwars.overall.itemsPurchased" color="§d" />
+      )}
+      {mode === "parkour" && (
+        <>
+          <Stat
+            path="parkour.bestTime"
+            color="§d"
+            format={formatRecordTime}
+            unset
+            session={false}
+          />
+          <Stat path="parkour.checkpoints" color="§5" />
+        </>
+      )}
+      {mode === "spleef" && submode === "spleef" && (
+        <Stat path="spleef.spleef.blocksBroken" color="§b" />
       )}
     </Sidebar>
   );
@@ -145,32 +165,11 @@ function Headline({
 }) {
   const duels = useStats<Duels>();
   const place = getPlace(mode, submode);
-  // Not a component, so MainTable can tell when this table is empty and let
-  // the headline take its row.
-  const more = (
+  const more = place === "uhc.overall" && (
     <StatTable title="game.sections.more">
       <StatRow>
-        {place === "quake" && <Stat path="quake.headshots" color="§3" />}
-        {place === "parkour" && (
-          <Stat
-            path="parkour.bestTime"
-            color="§d"
-            format={formatRecordTime}
-            unset
-            session={false}
-          />
-        )}
-        {place === "parkour" && <Stat path="parkour.checkpoints" color="§5" />}
-        {place === "spleef.spleef" && (
-          <Stat path="spleef.spleef.blocksBroken" color="§b" />
-        )}
-        {place === "uhc.overall" && <Stat path="uhc.gapplesEaten" color="§a" />}
+        <Stat path="uhc.gapplesEaten" color="§a" />
       </StatRow>
-      {place === "blitzsg" && (
-        <Selections>
-          <Selection path="blitzsg.kit" color="§e" format={prettify} />
-        </Selections>
-      )}
     </StatTable>
   );
 
@@ -266,20 +265,11 @@ function BoxTable({
 
 function Boxes({ mode }: { mode: BoxedMode }) {
   return (
-    <>
-      <SubTables>
-        <BoxTable mode={mode} box="overall" name="§6Overall" />
-        <BoxTable mode={mode} box="solo" name="§6Solo" />
-        <BoxTable mode={mode} box="doubles" name="§6Doubles" />
-      </SubTables>
-      {mode === "skywars" && (
-        <MainTable title="game.sections.more">
-          <Selections>
-            <Selection path="skywars.kit" color="§e" format={prettify} />
-          </Selections>
-        </MainTable>
-      )}
-    </>
+    <SubTables>
+      <BoxTable mode={mode} box="overall" name="§6Overall" />
+      <BoxTable mode={mode} box="solo" name="§6Solo" />
+      <BoxTable mode={mode} box="doubles" name="§6Doubles" />
+    </SubTables>
   );
 }
 

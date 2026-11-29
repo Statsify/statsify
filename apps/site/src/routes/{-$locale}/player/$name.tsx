@@ -13,20 +13,14 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import { ensurePlayer } from "~/features/player/resolve";
 import { localeData } from "~/lib/social-meta";
-import { missingPlayerResponse } from "~/lib/response";
 
 export const Route = createFileRoute("/{-$locale}/player/$name")({
   beforeLoad: async ({ params, context }) => {
     const player = await ensurePlayer(context.queryClient, params.name);
 
-    if (!player) {
-      missingPlayerResponse();
-      throw notFound();
-    }
+    if (!player) throw notFound();
 
-    // UUIDs, old names and other casings all land on the current name, on the
-    // same page. A game page's key is lowered
-    // here too, so an old name with an upper-case game redirects once.
+    // Lowercase the game too so an old name and game casing redirect once.
     if (player.username !== params.name) {
       throw redirect({
         to: ".",

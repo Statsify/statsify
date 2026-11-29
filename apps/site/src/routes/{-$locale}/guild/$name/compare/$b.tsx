@@ -21,7 +21,6 @@ import {
   valueText,
 } from "~/lib/social-meta";
 import { cacheHeaders } from "~/lib/cache";
-import { noStoreNotFoundResponse } from "~/lib/response";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { orNull } from "~/lib/orpc";
 import { preloadBackground } from "~/components/ui/background";
@@ -39,7 +38,6 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
     const [a, b] = await Promise.all([load(params.name), load(params.b)]);
 
     if (!a || !b) {
-      noStoreNotFoundResponse();
       throw notFound({
         data: { param: a ? "b" : "name" } satisfies MissingGuild,
       });

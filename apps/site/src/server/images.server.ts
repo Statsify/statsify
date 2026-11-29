@@ -11,7 +11,7 @@ import {
   type ImageVariant,
   pageCard,
 } from "@statsify/profiles/protocol";
-import { NOT_FOUND_EDGE, NO_STORE, cacheHeaders } from "~/lib/cache";
+import { NO_STORE, cacheHeaders } from "~/lib/cache";
 import { PoolBusyError } from "@statsify/profiles/pool";
 import { isUuid, normalizeUuid } from "@statsify/util/util";
 import { orNull } from "~/lib/orpc";
@@ -31,11 +31,6 @@ import { rpcServerClient } from "./rpc.server";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Redis } from "ioredis";
 
-/**
- * A game page's unfurl: the game's `PlayerStats` key, its `?mode=`, `?submode=`
- * and `?period=`, `null` for the page's
- * first mode, the mode's first submode and the first period.
- */
 export interface GameImage {
   game: string;
   mode: string | null;
@@ -43,18 +38,10 @@ export interface GameImage {
   period: string | null;
 }
 
-/**
- * What a game or mode in an image URL can look like (`bedwars`, `4v4`,
- * `oneBlock`, `ARENA_BRAWL`); the API decides the rest.
- */
 const GAME_PARAM = /^\w{1,32}$/;
 
-/**
- * `/og`'s `?game=`, `?mode=`, `?submode=` and `?period=`: `undefined` for the
- * general card, `null` for a value that
- * can't name a page.
- */
-export function gameImageOf(
+// A missing selection uses the general card and an invalid one returns null.
+export function parseGameImage(
   search: URLSearchParams,
 ): GameImage | null | undefined {
   const game = search.get("game");
@@ -72,7 +59,6 @@ export function gameImageOf(
     : null;
 }
 
-/** The game or mode an image URL names has no page on the site. */
 class GameImageNotFoundError extends Error {
   public constructor() {
     super("No game page for this image");
@@ -141,8 +127,6 @@ type PlayerImage =
 let loading = 0;
 const placeholders = new Map<ImageVariant, Promise<Uint8Array<ArrayBuffer>>>();
 
-const NOT_FOUND_HEADERS = cacheHeaders(NOT_FOUND_EDGE);
-
 const formatImageEtag = (updatedAt: number) => `"${updatedAt}"`;
 
 const matchesEtag = (ifNoneMatch: string, etag: string) =>
@@ -158,8 +142,7 @@ export async function playerImageResponse(
   variant: ImageVariant,
   game?: GameImage,
 ): Promise<Response> {
-  if (!isUuid(uuidParam))
-    return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
+  if (!isUuid(uuidParam)) return new Response(null, { status: 404 });
   const uuid = normalizeUuid(uuidParam);
   const policy = POLICIES[variant];
 
@@ -196,7 +179,7 @@ export async function playerImageResponse(
     if (error instanceof SkinUnavailableError)
       return new Response(null, { status: 502, headers: NO_STORE });
     if (error instanceof GameImageNotFoundError)
-      return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
+      return new Response(null, { status: 404 });
 
     throw error;
   }
@@ -222,9 +205,7 @@ async function renderPlayerImage({
   if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt)))
     return { kind: "unchanged", updatedAt };
 
-  // A submode joins its mode as the catalog writes a place (`zombies.deadEnd`)
-  // and a period follows an `@`
-  // (`SKYWARS@weekly`), so a page without either keeps its key.
+  // A page without a submode or period keeps its existing cache key.
   const card = game
     ? `${game.game}:${game.mode ?? ""}${game.submode === null ? "" : `.${game.submode}`}${game.period === null ? "" : `@${game.period}`}:`
     : "";
@@ -299,8 +280,7 @@ async function waitForImage(
   if (Date.now() >= deadline) return null;
   await sleep(LOCK_POLL_MS);
 
-  // The lock first: the owner writes the PNG before freeing it, so a free lock
-  // with no PNG means none is coming.
+  // Read the lock first because its owner writes the image before releasing it.
   const held = await client.exists(lock);
   const image = await client.getBuffer(key);
   if (image) return image;
@@ -308,12 +288,6 @@ async function waitForImage(
   return held ? waitForImage(client, key, lock, deadline) : null;
 }
 
-/**
- * The game page's card: the API checks the game and mode (the page's own rules,
- * so an unfurl exists exactly when the
- * page does), and a page the bot has no card for (a game's all-time Quests)
- * gets the general one.
- */
 async function gameCard(
   uuid: string,
   { game, mode, submode, period }: GameImage,
@@ -346,8 +320,6 @@ async function renderCard(
     throw new PoolBusyError();
 
   loading++;
-  // The game check, the player and the skin are independent, so they load
-  // together.
   const loads = [
     game ? gameCard(uuid, game) : { card: "general" as const },
     rpcServerClient.player.full({ uuid }),

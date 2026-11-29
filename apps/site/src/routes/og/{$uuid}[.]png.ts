@@ -6,20 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { gameImageOf, playerImageResponse } from "~/server/images.server";
-import { NOT_FOUND_EDGE, cacheHeaders } from "~/lib/cache";
+import { parseGameImage, playerImageResponse } from "~/server/images.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/og/{$uuid}.png")({
   server: {
     handlers: {
       GET: ({ params, request }) => {
-        const game = gameImageOf(new URL(request.url).searchParams);
-        if (game === null)
-          return new Response(null, {
-            status: 404,
-            headers: cacheHeaders(NOT_FOUND_EDGE),
-          });
+        const game = parseGameImage(new URL(request.url).searchParams);
+        if (game === null) return new Response(null, { status: 404 });
         return playerImageResponse(request, params.uuid, "og", game);
       },
     },

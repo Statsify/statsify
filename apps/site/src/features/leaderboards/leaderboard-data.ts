@@ -14,7 +14,6 @@ import {
   leaderboardListQuery,
 } from "./leaderboard-list";
 import { REDIRECT_HEADERS } from "~/lib/player-route";
-import { cacheNotFoundResponse } from "~/lib/response";
 import { createServerFn } from "@tanstack/react-start";
 import { leaderboardList } from "~/server/leaderboard-list.server";
 import { notFound, redirect } from "@tanstack/react-router";
@@ -67,7 +66,6 @@ export const listForClient = (
 // Every leaderboard's field has a dot, so a key without one is a game's index.
 export const isGameKey = (field: string): boolean => !field.includes(".");
 
-// An unknown game is a 404, cached like an unknown leaderboard.
 export async function loadLeaderboardGame(
   key: string,
 ): Promise<LeaderboardGame> {
@@ -94,7 +92,6 @@ export async function loadLeaderboardGame(
       headers: REDIRECT_HEADERS,
     });
 
-  cacheNotFoundResponse();
   throw notFound();
 }
 
@@ -266,11 +263,7 @@ async function requireShownPage(
 
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
   const page = await fetchPage(input);
-  if (!page) {
-    // Unknown leaderboards are cached like unknown players.
-    cacheNotFoundResponse();
-    throw notFound();
-  }
+  if (!page) throw notFound();
   return page;
 }
 

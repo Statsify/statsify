@@ -15,7 +15,6 @@ import { RefreshBar } from "~/features/player/refresh-bar";
 import { REDIRECT_HEADERS, notFoundHead, possessive } from "~/lib/player-route";
 import { playerTabIcon } from "~/lib/tab-icon";
 import { cacheHeaders } from "~/lib/cache";
-import { missingPlayerResponse } from "~/lib/response";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { localeData, socialMeta } from "~/lib/social-meta";
 import { refreshBingo } from "~/features/player/player-actions";
@@ -33,10 +32,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
   loader: async ({ params, context }) => {
     const player = await loadBingoPlayer(context.queryClient, params.name);
 
-    if (!player) {
-      missingPlayerResponse();
-      throw notFound();
-    }
+    if (!player) throw notFound();
 
     if (player.username !== params.name) {
       throw redirect({

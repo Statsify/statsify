@@ -86,10 +86,6 @@ import { render } from "@statsify/rendering";
 
 const STAMP_INSET = 18;
 
-/**
- * A game's card as its bot command draws it: `data` is its `getPreProfileData`,
- * `draw` its `getProfile`.
- */
 interface CardSpec<T extends GamesWithBackgrounds, D> {
   modes: GameModes<T>;
   data?: () => Promise<D>;
@@ -104,10 +100,6 @@ interface CardSpec<T extends GamesWithBackgrounds, D> {
   ) => JSX.Element;
 }
 
-/**
- * Types an entry by its own registry and data, then drops them so the table
- * holds every game's.
- */
 const card = <T extends GamesWithBackgrounds, D = undefined>(
   spec: CardSpec<T, D>,
 ) => spec as unknown as CardSpec<GamesWithBackgrounds, unknown>;
@@ -219,8 +211,7 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
     modes: SMASH_HEROES_MODES,
     draw: (base, { mode }) => <SmashHeroesProfile {...base} mode={mode} />,
   }),
-  // The pool draws Overall's Stats, never its Titles, so it needs no mode icons
-  // (as `/session duels`).
+  // Mode icons are only drawn on the Duels Titles card.
   duels: card({
     modes: DUELS_MODES,
     draw: (base, { mode }) => (
@@ -229,10 +220,13 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
   }),
   quests: card({
     modes: QUEST_MODES,
-    data: async () => ({
-      gameIcons: await getGameIcons(),
-      logos: await getQuestLogos(),
-    }),
+    data: async () => {
+      const [gameIcons, logos] = await Promise.all([
+        getGameIcons(),
+        getQuestLogos(),
+      ]);
+      return { gameIcons, logos };
+    },
     draw: (base, { mode, data, period = "overall", window }) => (
       <QuestsProfile
         {...base}
@@ -253,10 +247,7 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
   }),
 };
 
-/**
- * The mode as the bot's command hands it to the card, and its background. A
- * submode defaults to the mode's first.
- */
+// The first submode is used when the site does not name one.
 function cardMode(
   modes: GameModes<GamesWithBackgrounds>,
   api: string,

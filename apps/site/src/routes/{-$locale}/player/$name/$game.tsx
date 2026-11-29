@@ -18,7 +18,6 @@ import {
 } from "~/lib/player-route";
 import { orNull } from "~/lib/orpc";
 import { cacheHeaders } from "~/lib/cache";
-import { cacheNotFoundResponse } from "~/lib/response";
 import {
   Link,
   createFileRoute,
@@ -60,8 +59,6 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     deps,
     context: { player: identity, queryClient },
   }) => {
-    // Another casing of the game lands on its key, as the layout lands the name
-    // on the current one.
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
@@ -126,14 +123,10 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
         });
       }
 
-      cacheNotFoundResponse();
       throw notFound();
     }
 
-    // The first mode, submode and period live at the URL without them. A period
-    // the mode doesn't have (Monthly, kept
-    // from another mode) and a key in another case (`?mode=SOLO`) land on the
-    // page's own.
+    // The API resolves the canonical mode, submode and period.
     const { mode, submode, period } = pageSearch(page);
 
     if (
@@ -157,8 +150,6 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       page,
       await queryClient.ensureQueryData(gameContentQuery(game)),
     );
-    // The card's title in plain text, without the mode on the game's first
-    // page.
     const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
@@ -213,14 +204,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       headline,
     } = loaderData;
     const locale = localeData(matches);
-    // The card's title in plain text, its words (`game.stats`) in English like
-    // the rest, from the server's `site.json`.
     const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
     const card = removeFormatting(headingText(heading, (key) => words.t(key)))
       .replaceAll(/\s+/g, " ")
       .trim();
-    // The card names no period (the switcher does), so the title does: "Daily
-    // Quests (SkyWars)".
+    // Include the period because the card title only names the game and mode.
     const when = period ? `${words.t(`game.periodNames.${period}`)} ` : "";
     const name = possessive(username);
     const gameTitle = words.t("meta.game.title", {

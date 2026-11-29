@@ -14,10 +14,8 @@ export const BEDWARS_PAGE: PageEntry = {
   modes: BEDWARS.modes
     .getApiModes()
     .map((key) => (key === "challenges" ? { key, session: false } : { key })),
-  // Core adds up Solo, Doubles, Threes and Fours, so it never counts as the
-  // mode played most.
+  // Core totals four modes, so it cannot be the most played mode.
   mostPlayed: { skip: ["core"] },
-  // Its two totals go beside the nametag, not in the list.
   lists: {
     challenges: shapeKeys(BEDWARS, "challenges")
       .filter((key) => key !== "totalChallenges" && key !== "uniqueChallenges")

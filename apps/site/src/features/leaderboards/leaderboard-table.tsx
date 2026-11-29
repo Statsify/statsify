@@ -10,7 +10,7 @@ import { Button } from "~/components/ui/button";
 import { useId } from "react";
 import { Hint } from "~/components/ui/hint";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { Search } from "~/components/search";
 import { formatPosition } from "@statsify/profiles/format-position";
 import { StatNumber, useStatName } from "~/components/ui/stat";
@@ -74,7 +74,11 @@ export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   const statName = useStatName();
   return (
     <Hint full={column.label ? statName(column.label) : undefined}>
-      {column.color ? <span {...colorOf(column.color)}>{text}</span> : text}
+      {column.color ? (
+        <span {...getColorStyle(column.color)}>{text}</span>
+      ) : (
+        text
+      )}
     </Hint>
   );
 }
