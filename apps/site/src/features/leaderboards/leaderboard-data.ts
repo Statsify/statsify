@@ -7,7 +7,6 @@
  */
 
 import { ORPCError } from "@orpc/client";
-import { cacheNotFoundResponse } from "~/lib/response";
 import { notFound, redirect } from "@tanstack/react-router";
 import { resolvePlayer } from "~/features/player/resolve";
 import { rpc } from "~/lib/orpc";
@@ -106,10 +105,7 @@ export function shortenLeaderboardNames(
 
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
   const page = await fetchPage(input);
-  if (!page) {
-    cacheNotFoundResponse("max-age=300");
-    throw notFound();
-  }
+  if (!page) throw notFound();
   return page;
 }
 
