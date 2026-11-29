@@ -28,7 +28,7 @@ import {
 import { GuildService } from "#guild";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
-import { SessionService } from "#session";
+import { SessionService, getSessionStart } from "#session";
 import { HypixelUnavailableError } from "#hypixel";
 import { Injectable, InternalServerErrorException, type OnApplicationBootstrap } from "@nestjs/common";
 import type {
@@ -462,9 +462,10 @@ export class SiteService implements OnApplicationBootstrap {
     const [player, started] = await Promise.all([this.playerService.getStored(uuid), this.sessionService.getStored(uuid)]);
     if (!player) throw notFound();
 
-    if (started?.start === undefined) throw notFound("Session not found");
+    const start = getSessionStart(started?.sessionReset);
+    if (!started || start === undefined) throw notFound("Session not found");
 
-    return { player, gains: createHistoricalPlayer(started.player, player), start: started.start };
+    return { player, gains: createHistoricalPlayer(started, player), start };
   }
 
   public async guild(name: string): Promise<GuildPage> {

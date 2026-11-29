@@ -33,7 +33,7 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
 
-function getSessionStart(sessionReset: number | undefined): number | undefined {
+export function getSessionStart(sessionReset: number | undefined): number | undefined {
   return sessionReset === undefined ? undefined : sessionReset * 1000;
 }
 
@@ -79,7 +79,7 @@ export class SessionService {
 
     if (!player) throw new PlayerNotFoundException();
 
-    let oldPlayer = (await this.getStored(player.uuid))?.player;
+    let oldPlayer = await this.getStored(player.uuid);
 
     let isNew = false;
 
@@ -102,16 +102,13 @@ export class SessionService {
     return merged;
   }
 
-  public async getStored(uuid: string) {
+  public async getStored(uuid: string): Promise<Player | null> {
     const session = await this.sessionModel
       .findOne({ uuid: normalizeUuid(uuid) })
       .lean()
       .exec();
 
-    return session && {
-      player: deserialize(Player, flatten(session)),
-      start: getSessionStart(session.sessionReset),
-    };
+    return session && deserialize(Player, flatten(session));
   }
 
   public async getStoredStart(uuid: string): Promise<number | undefined> {
