@@ -15,28 +15,22 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } fr
 import { useRevealOnOpen } from "./share-panel";
 import { useTranslation } from "react-i18next";
 
-/** Screen pixels per skin pixel. */
+// Screen pixels per skin pixel.
 const SCALE = 8;
-/** How far an arrow key turns the model, and how far a dragged pixel does. */
 const STEP = 15;
 const DRAG = 0.6;
 const MAX_PITCH = 60;
+const ARROW_TURNS: Record<string, number> = { ArrowRight: STEP, ArrowUp: STEP, ArrowLeft: -STEP, ArrowDown: -STEP };
 
 interface Texture {
   src: string;
-  /** Alex's 3-pixel arms. */
   slim: boolean;
-  /** A 64×32 skin from before 1.8: no outer layer but the hat, and the left limbs mirror the right ones. */
+  // A 64×32 skin from before 1.8, whose left limbs mirror the right ones.
   legacy: boolean;
 }
 
-/** A cuboid on the skin: where its faces start on the texture and its size, in skin pixels. */
 type Cuboid = [u: number, v: number, w: number, h: number, d: number];
 
-/**
- * One part of the model: a cuboid's six faces, each a window onto the texture, `at` skin pixels from the model's
- * center. `inflate` grows an outer layer past the part under it; `mirror` draws a legacy skin's left limb.
- */
 function Part({ cuboid, at, texture, inflate = 0, mirror = false }: { cuboid: Cuboid; at: [number, number, number]; texture: Texture; inflate?: number; mirror?: boolean }) {
   const [u, v, w, h, d] = cuboid;
   const [width, height, depth] = [w, h, d].map((size) => (size + 2 * inflate) * SCALE);
@@ -81,7 +75,6 @@ function Part({ cuboid, at, texture, inflate = 0, mirror = false }: { cuboid: Cu
   );
 }
 
-/** The player's skin in 3D: the inner layer, then the outer one (a legacy skin has only the hat). */
 function Model({ texture }: { texture: Texture }) {
   const arm = texture.slim ? 3 : 4;
   const side = 4 + arm / 2;
@@ -109,10 +102,6 @@ function Model({ texture }: { texture: Texture }) {
   );
 }
 
-/**
- * The skin in 3D, turned by dragging (only sideways on a touch screen, so a vertical swipe still scrolls) or with the
- * arrow keys, with its texture as uploaded and a download.
- */
 export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: string }) {
   const { t } = useTranslation();
   const src = `/api/skin/texture?uuid=${uuid}`;
@@ -154,12 +143,12 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
     if (!drag.current) return;
     const [dx, dy] = [event.clientX - drag.current.x, event.clientY - drag.current.y];
     drag.current = { x: event.clientX, y: event.clientY };
+    // A touch drag turns only sideways, so a vertical swipe still scrolls.
     turn(dx * DRAG, event.pointerType === "mouse" ? -dy * DRAG : 0);
   };
 
-  const keys: Record<string, number> = { ArrowRight: STEP, ArrowUp: STEP, ArrowLeft: -STEP, ArrowDown: -STEP };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = keys[event.key];
+    const step = ARROW_TURNS[event.key];
     if (!step) return;
     event.preventDefault();
     turn(step, 0);
