@@ -38,8 +38,9 @@ export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
 
   public getArmor(player: Player, api: ApiModeFromGameModes<BlitzSGModes>) {
     const { blitzsg } = player.stats;
-    const mode = api === "overall" ? kitKey(blitzsg.kit) : api;
-    const kit = mode as ApiModeFromGameModes<BlitzSGModes>;
+    const kit = api === "overall" ?
+      kitKey(blitzsg.kit) as ApiModeFromGameModes<BlitzSGModes> :
+      api;
     const level = (blitzsg[kit] as BlitzSGKit | undefined)?.level;
     return level ? blitzKitArmor(kit, level) : undefined;
   }
