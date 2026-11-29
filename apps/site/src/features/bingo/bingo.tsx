@@ -58,7 +58,13 @@ const DIAGONALS = [
   POSITIONS.map((row) => row * BOARD_SIZE + BOARD_SIZE - 1 - row),
 ];
 
-export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: ReactNode }) {
+export function Bingo({
+  player,
+  refresh,
+}: {
+  player: BingoPlayer;
+  refresh?: ReactNode;
+}) {
   const { t } = useTranslation();
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -78,10 +84,17 @@ export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: Reac
         <div className={cn("flex flex-col", BOX_GAP)}>
           <Box className="content:flex content:flex-col content:items-center content:gap-1">
             <div className="flex items-center justify-center gap-4 text-center text-mc-3">
-              <SkinHead uuid={player.uuid} className="drop-shadow-mc-4 text-mc-black " />
+              <SkinHead
+                uuid={player.uuid}
+                className="drop-shadow-mc-4 text-mc-black "
+              />
               <MinecraftText>{player.displayName}</MinecraftText>
             </div>
-            {refresh !== undefined && <div className="flex flex-wrap items-center justify-center gap-x-4">{refresh}</div>}
+            {refresh !== undefined && (
+              <div className="flex flex-wrap items-center justify-center gap-x-4">
+                {refresh}
+              </div>
+            )}
           </Box>
           <div className={cn("grid grid-cols-1 lg:grid-cols-3", BOX_GAP)}>
             {CATEGORIES.map((category) => (
@@ -287,8 +300,17 @@ function BingoBoard({
           />
         </li>
       </ol>
-      <div className={cn("hidden xl:grid grid-cols-[repeat(6,minmax(0,1fr))] grid-rows-6", BOX_GAP)}>
-        <RewardCard key={`${keyPrefix}-diagonal-0`} reward={board.diagonalRewards[0]} completed={diagonalCompletion[0]} />
+      <div
+        className={cn(
+          "hidden xl:grid grid-cols-[repeat(6,minmax(0,1fr))] grid-rows-6",
+          BOX_GAP,
+        )}
+      >
+        <RewardCard
+          key={`${keyPrefix}-diagonal-0`}
+          reward={board.diagonalRewards[0]}
+          completed={diagonalCompletion[0]}
+        />
         {board.columnRewards.map((reward, column) => (
           <RewardCard
             key={`${keyPrefix}-${reward.name}`}
