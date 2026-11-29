@@ -42,10 +42,18 @@ export function Progression({
   // The previews don't wrap, but these lines have to on a narrow phone.
   return (
     <Box className={`text-mc-gray content:whitespace-normal ${className}`}>
-      <p>{label}: <MinecraftText>{currentLevel}</MinecraftText></p>
-      <p>{metric} Progress: <span className="text-mc-aqua">{n(progression.current)}</span>/<span className="text-mc-green">{n(progression.max ?? 0)}</span></p>
       <p>
-        <MinecraftText>{naturalLevel} {xpBar(progression.percent)} {nextLevel}</MinecraftText>
+        {label}: <MinecraftText>{currentLevel}</MinecraftText>
+      </p>
+      <p>
+        {metric} Progress:{" "}
+        <span className="text-mc-aqua">{n(progression.current)}</span>/
+        <span className="text-mc-green">{n(progression.max ?? 0)}</span>
+      </p>
+      <p>
+        <MinecraftText>
+          {naturalLevel} {xpBar(progression.percent)} {nextLevel}
+        </MinecraftText>
       </p>
     </Box>
   );

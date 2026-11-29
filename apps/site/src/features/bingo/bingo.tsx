@@ -37,8 +37,12 @@ const route = getRouteApi("/{-$locale}/player/$name_/bingo");
 
 const BOARD_SIZE = 4;
 const POSITIONS = [...Array.from({ length: BOARD_SIZE }).keys()];
-const ROWS = POSITIONS.map((row) => POSITIONS.map((column) => row * BOARD_SIZE + column));
-const COLUMNS = POSITIONS.map((column) => POSITIONS.map((row) => row * BOARD_SIZE + column));
+const ROWS = POSITIONS.map((row) =>
+  POSITIONS.map((column) => row * BOARD_SIZE + column),
+);
+const COLUMNS = POSITIONS.map((column) =>
+  POSITIONS.map((row) => row * BOARD_SIZE + column),
+);
 const DIAGONALS = [
   POSITIONS.map((row) => row * BOARD_SIZE + row),
   POSITIONS.map((row) => row * BOARD_SIZE + BOARD_SIZE - 1 - row),
@@ -52,7 +56,11 @@ export function Bingo({ player }: { player: BingoPlayer }) {
   const difficulty = search.difficulty ?? "easy";
 
   const select = (next: { category?: Category; difficulty?: Difficulty }) =>
-    void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true, resetScroll: false });
+    void navigate({
+      search: (previous) => ({ ...previous, ...next }),
+      replace: true,
+      resetScroll: false,
+    });
 
   return (
     <>
@@ -77,8 +85,14 @@ export function Bingo({ player }: { player: BingoPlayer }) {
               </Tab>
             ))}
           </Tabs>
-          <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
-          <Tabs tab={difficulty} onTabChange={(difficulty) => select({ difficulty })}>
+          <Divider
+            orientation="vertical"
+            className="h-[32px] hidden lg:block opacity-15"
+          />
+          <Tabs
+            tab={difficulty}
+            onTabChange={(difficulty) => select({ difficulty })}
+          >
             {DIFFICULTIES.map((difficulty) => (
               <Tab key={difficulty} tab={difficulty} className={DIFFICULTY_COLORS[difficulty].tab}>
                 {t(`bingo.${difficulty}`)}
@@ -169,8 +183,11 @@ function BingoBoard({
   const board = boards[difficulty][category];
   const bingo = player.bingo[difficulty][category];
 
-  const completed = board.tasks.map((task) => bingo[task.field] >= task.progress);
-  const isLineComplete = (line: number[]) => line.every((index) => completed[index]);
+  const completed = board.tasks.map(
+    (task) => bingo[task.field] >= task.progress,
+  );
+  const isLineComplete = (line: number[]) =>
+    line.every((index) => completed[index]);
 
   const rowCompletion = ROWS.map(isLineComplete);
   const columnCompletion = COLUMNS.map(isLineComplete);
@@ -247,17 +264,15 @@ function RewardCard({
       <p className={cn("font-bold text-mc-pink", variant === "blackout" && "text-mc-dark-purple")}>
         {t("bingo.reward", { name: reward.name })}
       </p>
-      {typeof reward.description === "string" ?
-        (
-          <MinecraftText>{reward.description}</MinecraftText>
-        ) :
-        (
-          <div className="flex flex-col gap-0.5">
-            {reward.description.map((part) => (
-              <MinecraftText key={part}>{part}</MinecraftText>
-            ))}
-          </div>
-        )}
+      {typeof reward.description === "string" ? (
+        <MinecraftText>{reward.description}</MinecraftText>
+      ) : (
+        <div className="flex flex-col gap-0.5">
+          {reward.description.map((part) => (
+            <MinecraftText key={part}>{part}</MinecraftText>
+          ))}
+        </div>
+      )}
     </Box>
   );
 }
@@ -281,7 +296,9 @@ function TaskCard({ task, finished, complete }: { task: TaskInfo; finished: numb
         {t("bingo.progress")}{" "}
         <span className={getProgressColor(finished, complete)}>{finished}</span>
         <span className={complete ? "text-mc-green" : "text-mc-gray"}>/</span>
-        <span className={complete ? "text-mc-green" : "text-mc-gray"}>{task.progress}</span>
+        <span className={complete ? "text-mc-green" : "text-mc-gray"}>
+          {task.progress}
+        </span>
       </p>
     </Box>
   );

@@ -10,9 +10,16 @@ import { Box } from "./box";
 import { cn } from "~/lib/util";
 import type { ComponentProps } from "react";
 
-export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof Box> & { uuid: string }) {
+export function Skin({
+  uuid,
+  className = "",
+  ...props
+}: ComponentProps<typeof Box> & { uuid: string }) {
   return (
-    <Box {...props} className={`content:relative content:flex content:justify-center content:min-w-[180px] content:h-full ${className}`}>
+    <Box
+      {...props}
+      className={`content:relative content:flex content:justify-center content:min-w-[180px] content:h-full ${className}`}
+    >
       <img
         src={`/api/skin/render?uuid=${uuid}`}
         // Decorative: the player's name is always next to it.
