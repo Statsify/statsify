@@ -32,20 +32,32 @@ export interface GroupSummary {
   count: number;
 }
 
-/**
- * Words people shorten, each also matching the words it stands for: a game ("bw", BedWars) or a stat ("fk", final
- * kills). The bot's joined spellings ("megawalls") stand for the site's spaced names. Kept here because no leaderboard
- * sets the schema's aliases yet. The game URLs read the same table (`gameKeysFor`).
- */
-const ABBREVIATIONS: Record<string, string[]> = {
-  ab: ["arena brawl"],
-  bb: ["build battle", "beds broken"],
+// The search reads an alias as its game's name, and the URLs as its key.
+const GAME_ALIASES: Partial<Record<string, string>> = {
+  ab: "arenabrawl",
+  bb: "buildbattle",
+  bsg: "blitzsg",
+  bw: "bedwars",
+  cac: "copsandcrims",
+  cvc: "copsandcrims",
+  mm: "murdermystery",
+  mw: "megawalls",
+  pb: "paintball",
+  sh: "smashheroes",
+  suhc: "speeduhc",
+  sw: "skywars",
+  tkr: "turbokartracers",
+  tnt: "tntgames",
+  vz: "vampirez",
+  woolwars: "woolgames",
+  ww: "woolgames",
+};
+
+// No leaderboard sets the schema's aliases yet, so the search keeps its own.
+const SEARCH_TERMS: Partial<Record<string, string[]>> = {
+  bb: ["beds broken"],
   bl: ["beds lost"],
   blitzsg: ["blitz sg"],
-  bsg: ["blitz sg"],
-  bw: ["bedwars"],
-  cac: ["cops and crims"],
-  cvc: ["cops and crims"],
   fd: ["final deaths"],
   fk: ["final kills"],
   gp: ["games played"],
@@ -53,39 +65,34 @@ const ABBREVIATIONS: Record<string, string[]> = {
   ks: ["killstreak"],
   lvl: ["level"],
   megawalls: ["mega walls"],
-  mm: ["murder mystery"],
-  mw: ["mega walls"],
-  pb: ["paintball"],
-  sh: ["smash heroes"],
   sheepwars: ["sheep wars"],
   speeduhc: ["speed uhc"],
-  suhc: ["speed uhc"],
-  sw: ["skywars"],
-  tkr: ["turbo kart racers"],
-  tnt: ["tnt games"],
-  vz: ["vampirez"],
   woolgames: ["wool games"],
-  woolwars: ["wool wars", "wool games"],
+  woolwars: ["wool wars"],
   ws: ["winstreak"],
-  ww: ["wool wars", "wool games"],
+  ww: ["wool wars"],
   xp: ["exp"],
 };
 
-/** What a short name might be a game page's key for, as typed in a URL: "bw" is `bedwars`, "mm" `murdermystery`. */
-export const gameKeysFor = (segment: string): string[] =>
-  Object.hasOwn(ABBREVIATIONS, segment) ? [...new Set(ABBREVIATIONS[segment].map((full) => full.replaceAll(" ", "")))] : [];
+export const getAliasedGameKey = (segment: string): string | undefined =>
+  Object.hasOwn(GAME_ALIASES, segment) ? GAME_ALIASES[segment] : undefined;
 
-function leaderboardMatcher(query: string): (text: string) => boolean {
+function leaderboardMatcher(query: string, gameNames: Map<string, string>): (text: string) => boolean {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const expansions = words.map((word) => {
+    const terms = Object.hasOwn(SEARCH_TERMS, word) ? SEARCH_TERMS[word]! : [];
+    const name = gameNames.get(getAliasedGameKey(word) ?? "");
+    return name ? [...terms, name] : terms;
+  });
 
   return (text) => {
     const lower = text.toLowerCase();
-    return words.every((word) => lower.includes(word) || ABBREVIATIONS[word]?.some((full) => lower.includes(full)));
+    return words.every((word, index) => lower.includes(word) || expansions[index].some((full) => lower.includes(full)));
   };
 }
 
 export function filterGroups(groups: ListGroup[], query: string): ListGroup[] {
-  const matches = leaderboardMatcher(query);
+  const matches = leaderboardMatcher(query, new Map(groups.map(({ key, name }) => [key, name.toLowerCase()])));
 
   return groups
     .map((group) => ({
@@ -122,11 +129,11 @@ if (import.meta.vitest) {
 
   suite("leaderboardMatcher", () => {
     it("should need every word, as typed or as the words an abbreviation stands for", () => {
-      const matches = leaderboardMatcher(" bw  fk ");
+      const matches = leaderboardMatcher(" bw  fk ", new Map([["bedwars", "bedwars"]]));
       expect(matches("BedWars Final Kills")).toBe(true);
       expect(matches("BedWars Overall bw fk")).toBe(true);
       expect(matches("BedWars Kills")).toBe(false);
-      expect(leaderboardMatcher("")("anything")).toBe(true);
+      expect(leaderboardMatcher("", new Map())("anything")).toBe(true);
     });
   });
 }

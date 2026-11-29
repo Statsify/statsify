@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GroupSummary, type ListGroup, filterGroups, gameKeysFor, leaderboardListQuery } from "./leaderboard-list";
+import { type GroupSummary, type ListGroup, filterGroups, getAliasedGameKey, leaderboardListQuery } from "./leaderboard-list";
 import { REDIRECT_HEADERS } from "~/lib/player-route";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { createServerFn } from "@tanstack/react-start";
@@ -54,7 +54,7 @@ export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame>
 
   // Another case, or a short name the player URLs take too (`bw`, `tnt`), lands on the game's own key.
   const lower = key.toLowerCase();
-  const aliases = [...new Set([lower, ...gameKeysFor(lower)])].filter((alias) => alias !== key && alias.length <= 32);
+  const aliases = [...new Set([lower, getAliasedGameKey(lower) ?? lower])].filter((alias) => alias !== key && alias.length <= 32);
   const found = await Promise.all(aliases.map((alias) => orNull(rpc.leaderboard.game({ key: alias }))));
   const alias = aliases.find((_, index) => found[index]);
   if (alias) throw redirect({ to: "/{-$locale}/leaderboards/$field", params: { field: alias }, search: true, statusCode: 301, headers: REDIRECT_HEADERS });
