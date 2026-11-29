@@ -9,7 +9,10 @@
 import { Button } from "~/components/ui/button";
 import { Turnstile } from "~/components/turnstile";
 import { formatCountdown } from "~/i18n/format";
-import { type ActionResult, BROWSER_TIMEOUT_MS } from "~/features/player/player-actions";
+import {
+  type ActionResult,
+  BROWSER_TIMEOUT_MS,
+} from "~/features/player/player-actions";
 import { useNow } from "~/features/player/refresh-bar";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
@@ -68,15 +71,20 @@ export function HypixelLookup<T>({
   const [state, setState] = useState<LookupState>({ status: "idle" });
   const until = state.status === "limited" ? state.until : 0;
   const now = useNow(until);
-  const remaining = now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
+  const remaining =
+    now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
   const needsToken = turnstileSiteKey !== "" && token === undefined;
-  const disabled = state.status === "pending" || (wanted && needsToken) || remaining > 0;
+  const disabled =
+    state.status === "pending" || (wanted && needsToken) || remaining > 0;
 
   async function run() {
     setState({ status: "pending" });
 
     const deadline = AbortSignal.timeout(BROWSER_TIMEOUT_MS);
-    const result = await lookup({ data: { name, token }, signal: deadline }).catch(() => undefined);
+    const result = await lookup({
+      data: { name, token },
+      signal: deadline,
+    }).catch(() => undefined);
 
     // Turnstile tokens are single-use: a fresh widget for the next attempt.
     setToken(undefined);
@@ -90,13 +98,17 @@ export function HypixelLookup<T>({
 
     if (result.ok) {
       await onFound(result.data);
-      // A compare page with both sides missing stays mounted for the other side.
+      // A compare page with both sides missing stays mounted for the other
+      // side.
       setState({ status: "idle" });
       return;
     }
 
     if (result.code === "TOO_MANY_REQUESTS") {
-      setState({ status: "limited", until: Date.now() + result.retryAfter * 1000 });
+      setState({
+        status: "limited",
+        until: Date.now() + result.retryAfter * 1000,
+      });
       return;
     }
 
@@ -106,7 +118,13 @@ export function HypixelLookup<T>({
   return (
     <div className="flex w-full max-w-100 flex-col items-center gap-3 self-center">
       {turnstileSiteKey && wanted && (
-        <Turnstile key={widgetKey} siteKey={turnstileSiteKey} onToken={setToken} onLoadError={() => setWidgetFailed(true)} className="w-full" />
+        <Turnstile
+          key={widgetKey}
+          siteKey={turnstileSiteKey}
+          onToken={setToken}
+          onLoadError={() => setWidgetFailed(true)}
+          className="w-full"
+        />
       )}
       <Button asChild variant="primary" className="w-full">
         <button
@@ -120,10 +138,17 @@ export function HypixelLookup<T>({
             else void run();
           }}
         >
-          {state.status === "pending" ? t("player.notFound.lookingUp") : t("player.notFound.lookup")}
+          {state.status === "pending"
+            ? t("player.notFound.lookingUp")
+            : t("player.notFound.lookup")}
         </button>
       </Button>
-      <LookupMessage state={state} remaining={remaining} widgetFailed={widgetFailed} unknown={unknown} />
+      <LookupMessage
+        state={state}
+        remaining={remaining}
+        widgetFailed={widgetFailed}
+        unknown={unknown}
+      />
     </div>
   );
 }
@@ -146,8 +171,14 @@ function LookupMessage({
   if (widgetFailed) message = t("player.notFound.verifyFailed");
   else if (state.status === "unknown") message = unknown;
   else if (state.status === "limited" && remaining > 0) {
-    message = t("player.notFound.limited", { time: formatCountdown(remaining) });
+    message = t("player.notFound.limited", {
+      time: formatCountdown(remaining),
+    });
   } else if (key) message = t(key);
 
-  return <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>;
+  return (
+    <output className="block text-mc-1 text-mc-red text-center empty:hidden">
+      {message}
+    </output>
+  );
 }

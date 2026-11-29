@@ -12,7 +12,14 @@ import { MinecraftText } from "~/components/ui/minecraft-text";
 import { GameSwitchers } from "~/features/game/mode-switcher";
 import { PageBackground, backgroundFor } from "~/components/ui/background";
 import { SkinHead } from "~/components/ui/skin";
-import { type GameFrame, type GameScope, type Heading, gameLink, headingText, pageSearch } from "~/features/game/game-data";
+import {
+  type GameFrame,
+  type GameScope,
+  type Heading,
+  gameLink,
+  headingText,
+  pageSearch,
+} from "~/features/game/game-data";
 import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
@@ -36,20 +43,45 @@ export function CompareShell({
 }) {
   const { t } = useTranslation();
   const scope: GameScope = { kind: "compare", a: a.username, b: b.username };
-  const games = a.games.map((game) => ({ ...game, played: game.played || b.games.some(({ key, played }) => played && key === game.key) }));
-  const page = { ...a, games, modes: removeModeMarks(a.modes), submodes: removeModeMarks(a.submodes) };
+  const games = a.games.map((game) => ({
+    ...game,
+    played:
+      game.played ||
+      b.games.some(({ key, played }) => played && key === game.key),
+  }));
+  const page = {
+    ...a,
+    games,
+    modes: removeModeMarks(a.modes),
+    submodes: removeModeMarks(a.submodes),
+  };
 
   return (
     <div className="relative grow">
       <PageBackground background={backgroundFor(a.game.key)} />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <div className={cn("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]", BOX_GAP)}>
+        <div
+          className={cn(
+            "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+            BOX_GAP,
+          )}
+        >
           <CompareNametag page={a} level={levels[0]} headEnd />
-          <span aria-hidden className="me-2 mb-2 self-center text-mc-2 text-mc-gray">{t("compare.vs")}</span>
+          <span
+            aria-hidden
+            className="me-2 mb-2 self-center text-mc-2 text-mc-gray"
+          >
+            {t("compare.vs")}
+          </span>
           <CompareNametag page={b} level={levels[1]} />
           <Box as="h1" className={cn(HEADING_BOX, "content:text-mc-2")}>
-            <span className="sr-only">{t("compare.versus", { a: a.username, b: b.username })} · </span>
-            <MinecraftText>{headingText({ game: a.game, heading }, (key) => t(key))}</MinecraftText>
+            <span className="sr-only">
+              {t("compare.versus", { a: a.username, b: b.username })}
+              {" · "}
+            </span>
+            <MinecraftText>
+              {headingText({ game: a.game, heading }, (key) => t(key))}
+            </MinecraftText>
           </Box>
         </div>
         <GameSwitchers page={page} scope={scope} />
@@ -59,15 +91,36 @@ export function CompareShell({
   );
 }
 
-function CompareNametag({ page, level, headEnd = false }: { page: GameFrame; level?: string; headEnd?: boolean }) {
+function CompareNametag({
+  page,
+  level,
+  headEnd = false,
+}: {
+  page: GameFrame;
+  level?: string;
+  headEnd?: boolean;
+}) {
   return (
-    <Box className={cn("content:flex content:items-center content:gap-3 sm:content:gap-4", headEnd && "content:flex-row-reverse content:text-end")}>
+    <Box
+      className={cn(
+        "content:flex content:items-center content:gap-3 sm:content:gap-4",
+        headEnd && "content:flex-row-reverse content:text-end",
+      )}
+    >
       <SkinHead uuid={page.uuid} className="size-8 shrink-0 sm:size-16" />
       <div className="flex min-w-0 flex-col gap-1">
-        <Link {...gameLink({ kind: "player", name: page.username }, page.game.key)} search={pageSearch(page)} className="wrap-break-word text-mc-1.5 hover:underline sm:text-mc-2">
+        <Link
+          {...gameLink({ kind: "player", name: page.username }, page.game.key)}
+          search={pageSearch(page)}
+          className="wrap-break-word text-mc-1.5 hover:underline sm:text-mc-2"
+        >
           <MinecraftText>{page.displayName}</MinecraftText>
         </Link>
-        {level && <MinecraftText className="text-mc-1.5 sm:text-mc-2">{level}</MinecraftText>}
+        {level && (
+          <MinecraftText className="text-mc-1.5 sm:text-mc-2">
+            {level}
+          </MinecraftText>
+        )}
       </div>
     </Box>
   );
@@ -77,7 +130,9 @@ export function PlayerRowName({ page }: { page: GameFrame }) {
   return (
     <>
       <SkinHead uuid={page.uuid} size={24} className="shrink-0" />
-      <h3 className="min-w-0 wrap-anywhere text-mc-1.5"><MinecraftText>{page.displayName}</MinecraftText></h3>
+      <h3 className="min-w-0 wrap-anywhere text-mc-1.5">
+        <MinecraftText>{page.displayName}</MinecraftText>
+      </h3>
     </>
   );
 }

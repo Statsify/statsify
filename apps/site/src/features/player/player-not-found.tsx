@@ -8,7 +8,10 @@
 
 import { Box } from "~/components/ui/box";
 import { Error, ErrorText } from "~/components/ui/error";
-import { type HypixelLookupAction, HypixelLookup } from "~/components/hypixel-lookup";
+import {
+  type HypixelLookupAction,
+  HypixelLookup,
+} from "~/components/hypixel-lookup";
 import { Skin } from "~/components/ui/skin";
 import { PLACEHOLDER_UUID, isPlayerTag } from "~/lib/uuid";
 import { HOLD_SCRIPT } from "./recent";
@@ -93,9 +96,15 @@ export function PlayerNotFoundView({
             )}
           </p>
         </ErrorText>
-        {valid && (children ?? (
-          <LookupButton name={name} lookup={lookup} onFound={onFound} turnstileSiteKey={turnstileSiteKey} />
-        ))}
+        {valid &&
+          (children ?? (
+            <LookupButton
+              name={name}
+              lookup={lookup}
+              onFound={onFound}
+              turnstileSiteKey={turnstileSiteKey}
+            />
+          ))}
       </div>
       {recent && <RecentPlayers />}
     </Error>

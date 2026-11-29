@@ -21,7 +21,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name/")({
   loader: async ({ params, context }) => {
-    const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), ["NOT_FOUND", "BAD_REQUEST"]);
+    const guild = await orNull(
+      context.queryClient.ensureQueryData(guildPageQuery(params.name)),
+      ["NOT_FOUND", "BAD_REQUEST"],
+    );
 
     if (!guild) {
       noStoreNotFoundResponse();
@@ -29,14 +32,24 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
     }
 
     if (guild.name !== params.name) {
-      throw redirect({ to: "/{-$locale}/guild/$name", params: { name: guild.name }, statusCode: 301, headers: REDIRECT_HEADERS });
+      throw redirect({
+        to: "/{-$locale}/guild/$name",
+        params: { name: guild.name },
+        statusCode: 301,
+        headers: REDIRECT_HEADERS,
+      });
     }
 
     preloadBackground("guilds");
 
     return {
       name: guild.name,
-      headline: { level: Math.floor(guild.level), members: guild.memberCount, exp: guild.exp, weekly: guild.weekly },
+      headline: {
+        level: Math.floor(guild.level),
+        members: guild.memberCount,
+        exp: guild.exp,
+        weekly: guild.weekly,
+      },
     };
   },
   staleTime: 60_000,
@@ -47,7 +60,8 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
 
     const { name, headline } = loaderData;
     const title = words.t("meta.guild.title", { name });
-    const label = (key: string) => words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
+    const label = (key: string) =>
+      words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
     const parts = [
       statText(label("level"), headline.level),
       statText(label("members"), headline.members),
@@ -55,16 +69,26 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
       statText(label("weekly-gexp"), headline.weekly),
     ];
     const stats = statsDescription(parts);
-    const description = statsDescription(parts, { lead: words.t("meta.guild.lead", { name }), max: SEARCH_DESCRIPTION_MAX });
+    const description = statsDescription(parts, {
+      lead: words.t("meta.guild.lead", { name }),
+      max: SEARCH_DESCRIPTION_MAX,
+    });
     const origin = locale?.origin;
 
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        ...(origin ?
-          socialMeta({ origin, path: `/guild/${encodeURIComponent(name)}`, title, description: stats, image: "/images/og-home.png", trail: { name } }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `/guild/${encodeURIComponent(name)}`,
+              title,
+              description: stats,
+              image: "/images/og-home.png",
+              trail: { name },
+            })
+          : []),
       ],
     };
   },

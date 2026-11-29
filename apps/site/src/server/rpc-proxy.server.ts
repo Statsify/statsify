@@ -68,7 +68,11 @@ function upstreamSearch(search: string, params: string[]): string | null {
 }
 
 // A lookup can save a missing name before the next request for the same URL.
-function proxyCacheHeaders(status: number, ttl: number, byName: boolean): Record<string, string> {
+function proxyCacheHeaders(
+  status: number,
+  ttl: number,
+  byName: boolean,
+): Record<string, string> {
   if (status === 200) return cacheHeaders(`max-age=${ttl}`);
   if (status === 404 && !byName) return cacheHeaders(NOT_FOUND_EDGE);
   return NO_STORE;
@@ -97,9 +101,16 @@ export async function proxyRpc(
       message: "Statsify is busy, try again shortly",
     });
 
-  const byName = procedure === "guild/page" || (procedure === "player/resolve" && new URLSearchParams(query).has("name"));
-  const headers = new Headers(proxyCacheHeaders(upstream.status, entry.ttl, byName));
-  headers.set("content-type", upstream.headers.get("content-type") ?? "application/json");
+  const byName =
+    procedure === "guild/page" ||
+    (procedure === "player/resolve" && new URLSearchParams(query).has("name"));
+  const headers = new Headers(
+    proxyCacheHeaders(upstream.status, entry.ttl, byName),
+  );
+  headers.set(
+    "content-type",
+    upstream.headers.get("content-type") ?? "application/json",
+  );
 
   return new Response(upstream.body, { status: upstream.status, headers });
 }

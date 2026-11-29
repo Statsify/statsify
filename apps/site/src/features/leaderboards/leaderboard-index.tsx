@@ -44,7 +44,12 @@ const boardHref = (prefix: string, field: string) =>
 
 function useBoardLinks() {
   const { locale } = localeRoute.useRouteContext();
-  return { prefix: localePrefix(locale), delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale) };
+  return {
+    prefix: localePrefix(locale),
+    delegation: useLinkDelegation(
+      locale === DEFAULT_LOCALE ? undefined : locale,
+    ),
+  };
 }
 
 // The boards sit after the `<details>`, so an open game's panel can span the
