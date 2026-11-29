@@ -6,23 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { MiscSection } from "#types";
+import { AUCTION_KEYS, AUCTION_STATS, type MiscSection } from "#types";
 import type { RawMember } from "#raw";
-
-const AUCTION_KEYS = {
-  created: "created",
-  completed: "completed",
-  won: "won",
-  bids: "bids",
-  highestBid: "highest_bid",
-  goldSpent: "gold_spent",
-  goldEarned: "gold_earned",
-  fees: "fees",
-} as const;
-
-export type AuctionStat = keyof typeof AUCTION_KEYS;
-
-export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
 
 const TOP = 20;
 
