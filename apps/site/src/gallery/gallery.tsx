@@ -124,7 +124,11 @@ const SECTIONS = [
   { id: "colors", title: "Colors and codes", Content: ColorSection },
   { id: "panels", title: "Panels", Content: PanelSection },
   { id: "buttons", title: "Buttons", Content: ButtonSection },
-  { id: "controls", title: "Links, toggles and popups", Content: ControlSection },
+  {
+    id: "controls",
+    title: "Links, toggles and popups",
+    Content: ControlSection,
+  },
   { id: "stats", title: "Stat cells", Content: StatSection },
   { id: "games", title: "Game pages", Content: GameSection },
   { id: "search", title: "Search", Content: SearchSection },
@@ -406,7 +410,14 @@ function CopyDemo() {
 
   return (
     <>
-      <Button size="small" onClick={(event) => copy("/bedwars anrie", event.currentTarget.getBoundingClientRect())}>Copy</Button>
+      <Button
+        size="small"
+        onClick={(event) =>
+          copy("/bedwars anrie", event.currentTarget.getBoundingClientRect())
+        }
+      >
+        Copy
+      </Button>
       {copied && <Copied anchor={copied}>Copied!</Copied>}
     </>
   );
@@ -420,31 +431,62 @@ function ControlSection() {
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Demo label="Text link">
-          <p className="text-mc-1.5"><TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink></p>
+          <p className="text-mc-1.5">
+            <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
+          </p>
         </Demo>
         <Demo label="Text link, hover" force="hover">
-          <p className="text-mc-1.5"><TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink></p>
+          <p className="text-mc-1.5">
+            <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
+          </p>
         </Demo>
         <Demo label="Text link, keyboard focus" force="focus-visible">
-          <p className="text-mc-1.5"><TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink></p>
+          <p className="text-mc-1.5">
+            <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
+          </p>
         </Demo>
         <Demo label="A link the server redirects elsewhere">
-          <p className="text-mc-1.5"><TextLink href="/discord">Discord</TextLink></p>
+          <p className="text-mc-1.5">
+            <TextLink href="/discord">Discord</TextLink>
+          </p>
         </Demo>
         <Demo label="Panel toggles: Share closed, Skin open">
           <div className="flex gap-4">
-            <PanelToggle open={false} controls="gallery-share" onToggle={() => {}}>Share</PanelToggle>
-            <PanelToggle open controls="gallery-skin" onToggle={() => {}}>Skin</PanelToggle>
+            <PanelToggle
+              open={false}
+              controls="gallery-share"
+              onToggle={() => {}}
+            >
+              Share
+            </PanelToggle>
+            <PanelToggle open controls="gallery-skin" onToggle={() => {}}>
+              Skin
+            </PanelToggle>
           </div>
         </Demo>
-        <Demo label="Bingo difficulty: Easy picked, Hard in its dimmed color" className="sm:col-span-2 lg:col-span-1">
+        <Demo
+          label="Bingo difficulty: Easy picked, Hard in its dimmed color"
+          className="sm:col-span-2 lg:col-span-1"
+        >
           <Tabs tab={difficulty} onTabChange={setDifficulty}>
-            <Tab tab="easy" className="min-w-0 text-mc-green/50 aria-pressed:text-mc-green">Easy</Tab>
-            <Tab tab="hard" className="min-w-0 text-mc-red/80 aria-pressed:text-mc-red">Hard</Tab>
+            <Tab
+              tab="easy"
+              className="min-w-0 text-mc-green/50 aria-pressed:text-mc-green"
+            >
+              Easy
+            </Tab>
+            <Tab
+              tab="hard"
+              className="min-w-0 text-mc-red/80 aria-pressed:text-mc-red"
+            >
+              Hard
+            </Tab>
           </Tabs>
         </Demo>
         <Demo label="Tooltip: hover, tap or Tab to the shortened text">
-          <p className="text-mc-1.5"><Hint full="Final Kill/Death Ratio">FKDR</Hint></p>
+          <p className="text-mc-1.5">
+            <Hint full="Final Kill/Death Ratio">FKDR</Hint>
+          </p>
         </Demo>
         <Demo label="Copied: press Copy">
           <CopyDemo />
@@ -452,10 +494,18 @@ function ControlSection() {
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Demo label="Stat explainer: press the ?">
-          <StatPanel section={{ title: null, rows: [[WLR]] }} username={GAME_PAGE.username} />
+          <StatPanel
+            section={{ title: null, rows: [[WLR]] }}
+            username={GAME_PAGE.username}
+          />
         </Demo>
         <Demo label="Filter box with its count">
-          <FilterBox value="kills" onChange={() => {}} label={t("game.filter")} count={t("filter.count", { shown: "12", total: "340" })} />
+          <FilterBox
+            value="kills"
+            onChange={() => {}}
+            label={t("game.filter")}
+            count={t("filter.count", { shown: "12", total: "340" })}
+          />
         </Demo>
       </div>
     </>
@@ -763,12 +813,22 @@ function GameSection() {
 function SearchSection() {
   // Fixture suggestions, so the open sheet always shows the same rows.
   const [client] = useState(() => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
-    queryClient.setQueryData(orpc.search.suggest.queryKey({ input: { query: "an" } }), SUGGESTIONS);
-    queryClient.setQueryData(orpc.search.guilds.queryKey({ input: { query: "st" } }), GUILD_SUGGESTIONS);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    });
+    queryClient.setQueryData(
+      orpc.search.suggest.queryKey({ input: { query: "an" } }),
+      SUGGESTIONS,
+    );
+    queryClient.setQueryData(
+      orpc.search.guilds.queryKey({ input: { query: "st" } }),
+      GUILD_SUGGESTIONS,
+    );
     return queryClient;
   });
-  const [sheet, setSheet] = useState<"players" | "guilds" | "recent">("players");
+  const [sheet, setSheet] = useState<"players" | "guilds" | "recent">(
+    "players",
+  );
 
   return (
     <QueryClientProvider client={client}>
@@ -791,17 +851,37 @@ function SearchSection() {
         <Demo label="Keyboard focus" force="focus-visible">
           <Search compact />
         </Demo>
-        <Demo label="Open: players, guilds, or recently viewed in an empty box" className="min-h-96 lg:col-span-2">
+        <Demo
+          label="Open: players, guilds, or recently viewed in an empty box"
+          className="min-h-96 lg:col-span-2"
+        >
           <div className="flex flex-col gap-4">
             <Tabs tab={sheet} onTabChange={setSheet}>
-              <Tab tab="players" className="min-w-0">Players</Tab>
-              <Tab tab="guilds" className="min-w-0">Guilds</Tab>
-              <Tab tab="recent" className="min-w-0">Recent</Tab>
+              <Tab tab="players" className="min-w-0">
+                Players
+              </Tab>
+              <Tab tab="guilds" className="min-w-0">
+                Guilds
+              </Tab>
+              <Tab tab="recent" className="min-w-0">
+                Recent
+              </Tab>
             </Tabs>
             <Focused key={sheet}>
-              {sheet === "players" && <Search compact defaultValue="an" className="max-w-96" />}
-              {sheet === "guilds" && <Search compact target="guild" defaultValue="st" className="max-w-96" />}
-              {sheet === "recent" && <Search compact recent className="max-w-96" />}
+              {sheet === "players" && (
+                <Search compact defaultValue="an" className="max-w-96" />
+              )}
+              {sheet === "guilds" && (
+                <Search
+                  compact
+                  target="guild"
+                  defaultValue="st"
+                  className="max-w-96"
+                />
+              )}
+              {sheet === "recent" && (
+                <Search compact recent className="max-w-96" />
+              )}
             </Focused>
           </div>
         </Demo>
@@ -1009,7 +1089,18 @@ function HomeSection() {
   );
 }
 
-const ICONS = [Logo, LogoError, Board, Caret, Check, Chevron, Cross, Menu, RefreshIcon, SearchIcon];
+const ICONS = [
+  Logo,
+  LogoError,
+  Board,
+  Caret,
+  Check,
+  Chevron,
+  Cross,
+  Menu,
+  RefreshIcon,
+  SearchIcon,
+];
 const SOCIAL_ICONS = [Discord, GitHub, Patreon, Twitter, YouTube];
 const PLACEHOLDER_ICONS = [Forums, Instagram, TikTok, Twitch];
 
@@ -1047,7 +1138,13 @@ function MediaSection() {
         </ul>
       </Demo>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {([["Icons", ICONS], ["Social", SOCIAL_ICONS], ["Social, placeholders", PLACEHOLDER_ICONS]] as const).map(([label, icons]) => (
+        {(
+          [
+            ["Icons", ICONS],
+            ["Social", SOCIAL_ICONS],
+            ["Social, placeholders", PLACEHOLDER_ICONS],
+          ] as const
+        ).map(([label, icons]) => (
           <Demo key={label} label={label}>
             <ul className="flex flex-wrap items-center gap-4">
               {icons.map((Icon) => (

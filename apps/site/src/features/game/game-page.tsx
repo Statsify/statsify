@@ -226,25 +226,54 @@ export function GameShell({
   return (
     <div className="relative grow">
       <PageBackground background={backgroundFor(page.game.key)} />
-      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`} />
+      <MiniHeader
+        watch={nametag}
+        uuid={page.uuid}
+        name={page.displayName}
+        game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`}
+      />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        {/* From `md` the nametag is as wide as its content (up to half the row) and the level sits beside it, the
-            overview under both; from `lg` the overview goes under the level. */}
-        <div className={cn("grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]", BOX_GAP)}>
-          {/* A session's page has nothing to share or compare, and Update would refresh the totals, not the session, so
+        {/* From `md` the nametag is as wide as its content (up to half the row)
+            and the level sits beside it, the
+            overview under both; from `lg` the overview goes under the level.
+            */}
+        <div
+          className={cn(
+            "grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]",
+            BOX_GAP,
+          )}
+        >
+          {/* A session's page has nothing to share or compare, and Update would
+              refresh the totals, not the session, so
               its row has when the session started instead. */}
           <GameHeader
             ref={nametag}
             page={page}
             heading={heading}
             actions={session ? undefined : toggles}
-            refresh={session ?
-              <SessionLine start={session.start} updatedAt={page.updatedAt} /> :
-              <RefreshBar updatedAt={page.updatedAt} expiresAt={page.expiresAt} refresh={refresh} auto />}
-            className={cn(level && overview && "lg:row-span-2", !level && !overview && "md:col-span-2 md:w-fit")}
+            refresh={
+              session ? (
+                <SessionLine start={session.start} updatedAt={page.updatedAt} />
+              ) : (
+                <RefreshBar
+                  updatedAt={page.updatedAt}
+                  expiresAt={page.expiresAt}
+                  refresh={refresh}
+                  auto
+                />
+              )
+            }
+            className={cn(
+              level && overview && "lg:row-span-2",
+              !level && !overview && "md:col-span-2 md:w-fit",
+            )}
           />
           {level && <LevelPanel level={level} username={page.username} />}
-          <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>{overview}</OverviewPlace>
+          <OverviewPlace
+            value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}
+          >
+            {overview}
+          </OverviewPlace>
         </div>
         {sharing && (
           <SharePanel

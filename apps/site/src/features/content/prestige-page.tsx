@@ -68,7 +68,9 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
       background="bedwars"
     >
       <Article>
-        <Paragraph>{t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}</Paragraph>
+        <Paragraph>
+          {t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}
+        </Paragraph>
       </Article>
       {sections.map(({ id, heading, group }) => (
         <Panel

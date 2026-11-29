@@ -139,8 +139,14 @@ export function StatCell({
           label
         )}
       </dt>
-      {/* A `<dl>` holds only terms and details, so the control goes in the `<dd>`. */}
-      <dd className={cn("max-w-full text-mc-2", large && cn("lg:text-mc-3", SNAP_LARGE))}>
+      {/* A `<dl>` holds only terms and details, so the control goes in the
+          `<dd>`. */}
+      <dd
+        className={cn(
+          "max-w-full text-mc-2",
+          large && cn("lg:text-mc-3", SNAP_LARGE),
+        )}
+      >
         <span className="mc-crisp">{value}</span>
         {info}
       </dd>
@@ -168,11 +174,34 @@ export function InlineStat({
   const snap = large && "lg:w-[calc-size(fit-content,round(up,size,1px))]";
 
   return (
-    <div className={cn("flex min-w-0 items-baseline gap-1 text-mc-1", large && cn("lg:max-w-full lg:text-mc-1.5", SNAP_LARGE), className)}>
-      <dt className={cn("mc-crisp shrink-0 text-mc-gray after:content-[':']", snap)}>{label}</dt>
-      {/* Room inside the clip for a Hint's focus ring, its hard shadow and its 44 px tap area: 10 px past a short value
+    <div
+      className={cn(
+        "flex min-w-0 items-baseline gap-1 text-mc-1",
+        large && cn("lg:max-w-full lg:text-mc-1.5", SNAP_LARGE),
+        className,
+      )}
+    >
+      <dt
+        className={cn(
+          "mc-crisp shrink-0 text-mc-gray after:content-[':']",
+          snap,
+        )}
+      >
+        {label}
+      </dt>
+      {/* Room inside the clip for a Hint's focus ring, its hard shadow and its
+          44 px tap area: 10 px past a short value
           and 18 px over and under a 10 px line. */}
-      <dd className={cn("mc-crisp -mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5", snap, color)} style={style}>{value}</dd>
+      <dd
+        className={cn(
+          "mc-crisp -mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5",
+          snap,
+          color,
+        )}
+        style={style}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
@@ -206,9 +235,18 @@ export function LeaderboardLink({
 
   return (
     <>
-      <Link to="/{-$locale}/leaderboards/$field" params={{ field }} search={{ around: username }} className={STAT_LINK} {...props}>
+      <Link
+        to="/{-$locale}/leaderboards/$field"
+        params={{ field }}
+        search={{ around: username }}
+        className={STAT_LINK}
+        {...props}
+      >
         <span className="mc-crisp">{children}</span>
-        <span className="sr-only"> {t("game.leaderboard", { stat: full ?? stat })}</span>
+        <span className="sr-only">
+          {" "}
+          {t("game.leaderboard", { stat: full ?? stat })}
+        </span>
       </Link>
       {tooltip}
     </>
