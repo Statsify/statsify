@@ -119,8 +119,7 @@ export interface StreamState {
 
 export interface StreamChunk {
   page: LeaderboardPage;
-  // None ends the board, while a page of players already shown doesn't.
-  rawRowCount: number;
+  shownRows: LeaderboardPage["rows"];
   miss?: AroundMiss;
   openingPage?: boolean;
 }
@@ -131,11 +130,14 @@ export const streamKey = (field: string, key: string) =>
 export type EntryState = HistoryState & { __TSR_key?: string };
 
 // An entry the stream hasn't replaced yet is still on its opening page.
-export const getVisitStream = (state: EntryState, field: string): StreamState =>
+export const leaderboardVisitKey = (
+  state: EntryState,
+  field: string,
+): string | undefined =>
   state.leaderboardStream?.field === field
-    ? state.leaderboardStream
+    ? state.leaderboardStream.key
     : // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
-      { key: state.__TSR_key ?? "", field };
+      state.__TSR_key;
 
 // One input shape and order, so the edge caches one copy of each page.
 export const fetchStreamPage = (
@@ -148,29 +150,28 @@ export const fetchStreamPage = (
 export function streamView(
   queryClient: QueryClient,
   field: string,
-  state: EntryState,
+  visitKey: string | undefined,
   {
     page,
     around,
     position,
   }: { page: number; around?: string; position?: number },
 ): LeaderboardView | undefined {
-  // The stream only writes `?page=`, so a URL with `around` or `position` is
-  // still on the page the stream opened.
-  const selector = around !== undefined || position !== undefined;
+  if (visitKey === undefined || around !== undefined || position !== undefined)
+    return;
+
   const chunks = queryClient.getQueryData<InfiniteData<StreamChunk, number>>(
-    streamKey(field, getVisitStream(state, field).key),
+    streamKey(field, visitKey),
   )?.pages;
-  const chunk = chunks?.find((chunk) =>
-    selector ? chunk.openingPage : chunk.page.page === page,
-  );
-  return (
-    chunk && {
-      page: chunk.page,
-      miss: chunk.miss,
-      noindex: chunk.page.page > 0 || selector,
-    }
-  );
+  const chunk = chunks?.find((chunk) => chunk.page.page === page);
+  // The router's cached result can serve another visit to the same URL.
+  if (
+    !chunk?.page.rows.length ||
+    chunk.miss ||
+    chunk.page.rows.some((row) => row.highlight)
+  )
+    return;
+  return { page: chunk.page, noindex: page > 0 };
 }
 
 export async function loadLeaderboardPage(

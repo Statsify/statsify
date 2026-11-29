@@ -62,7 +62,7 @@ export function SkyWarsPreview({
           naturalLevel={skywars.naturalLevelFormatted}
           nextLevel={skywars.nextLevelFormatted}
         />
-        <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
+        <Box className="content:mc-crisp row-start-4 xl:row-start-3 xl:col-start-2">
           <Link
             to="/{-$locale}/player/$name/$game"
             params={{ name: skywars.uuid, game: "skywars" }}
