@@ -8,7 +8,6 @@
 
 import { WARLORDS_CAMERA } from "./warlords-render.dto.js";
 import { createZodDto } from "nestjs-zod";
-import { queryBoolean } from "./skin-render.dto.js";
 import { sceneCamera } from "./scene-camera.dto.js";
 import { z } from "zod";
 
@@ -19,8 +18,9 @@ export class SmashRenderDto extends createZodDto(
     hero: z
       .string()
       .describe("The player's stored active_class, such as GENERAL_CLUCK"),
-    master: queryBoolean("false")
-      .optional()
+    master: z
+      .stringbool()
+      .prefault("false")
       .describe(
         "Draw the hero's Master Skin, the player's stored masterArmor_<hero>",
       ),

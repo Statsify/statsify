@@ -10,7 +10,7 @@ import { BadRequestException } from "@nestjs/common";
 import type { ArmorPieceDto } from "#dtos";
 
 // The pack model each stored skin_active is worn as
-export const KARTS = {
+const KARTS = {
   "BLUE_KART;DEFAULT": "block/enchanting_table_base",
   "BLUE_KART;ALT_1": "block/dropper",
   "BLUE_KART;ALT_2": "block/mycelium",
@@ -56,7 +56,7 @@ export const KARTS = {
 } as const;
 
 // The pack model each stored helmet_active is worn as
-export const HELMETS = {
+const HELMETS = {
   HELMET_1_1: "item/black_carpet",
   HELMET_1_2: "item/brown_carpet",
   HELMET_1_3: "item/blue_carpet",

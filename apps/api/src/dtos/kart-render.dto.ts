@@ -8,7 +8,6 @@
 
 import { UuidDto } from "./uuid.dto.js";
 import { createZodDto } from "nestjs-zod";
-import { queryBoolean } from "./skin-render.dto.js";
 import { sceneCamera } from "./scene-camera.dto.js";
 import { z } from "zod";
 
@@ -55,8 +54,9 @@ export class KartRenderDto extends createZodDto(
       .describe(
         "The player's stored shoes_active, such as GOLD_SHOES or NO_SHOES",
       ),
-    extruded: queryBoolean("false")
-      .optional()
+    extruded: z
+      .stringbool()
+      .prefault("false")
       .describe("Draw the skin's outer layer in 3D"),
   }),
 ) {}

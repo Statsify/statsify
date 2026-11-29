@@ -74,20 +74,14 @@ export const queryAngle = (limit: number, fallback?: number) => {
     .optional();
 };
 
-export const queryBoolean = (fallback?: "true" | "false") => {
-  const flag = z.enum(["true", "false"]);
-  return (
-    fallback === undefined ? flag : flag.meta({ default: fallback })
-  ).transform((value) => value === "true");
-};
-
 export class SkinRenderDto extends createZodDto(
   UuidDto.schema.extend({
     yaw: queryAngle(Math.PI * 2).describe(
       "Camera angle around the player in radians: 0 faces the front, π the back",
     ),
     pose: z.enum(POSES).optional(),
-    cape: queryBoolean()
+    cape: z
+      .stringbool()
       .optional()
       .describe("Draw the player's cape, if they have one"),
     // Bad JSON is an issue so it answers 400, where a throw here would be a 500

@@ -59,7 +59,7 @@ import { access, readFile, readdir } from "node:fs/promises";
 
 @Injectable()
 export class SkinService {
-  // A library holds native GPU resources, so each process loads its own
+  // oxlint-disable-next-line statsify-style/no-process-state -- GPU resources can't be shared
   private readonly libraries = new Map<ResourcePack, Promise<ModelLibrary>>();
 
   public constructor(
@@ -113,13 +113,15 @@ export class SkinService {
   public async getKartRender({ uuid, ...options }: KartRenderDto): Promise<Buffer> {
     const kart = resolveKart(options, uuid !== undefined);
 
-    const [library, player, armor] = await Promise.all([
-      this.getLibrary(KART_PACK),
+    const library = this.getLibrary(KART_PACK);
+    const [loaded, player, armor] = await Promise.all([
+      library,
       uuid ? this.getScenePlayer(uuid) : undefined,
-      resolvePackArmor(KART_PACK, kart.suit),
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(KART_PACK, kart.suit)),
     ]);
 
-    return renderKart(library, kart, {
+    return renderKart(loaded, kart, {
       ...options,
       player: player && { ...player, armor },
     });
@@ -133,14 +135,16 @@ export class SkinService {
     const { armor: piece } = warlords;
     const suit = { chestplate: piece, leggings: piece, boots: piece };
 
-    const [library, player, armor, mount] = await Promise.all([
-      this.getLibrary(WARLORDS_PACK),
+    const library = this.getLibrary(WARLORDS_PACK);
+    const [loaded, player, armor, mount] = await Promise.all([
+      library,
       uuid ? this.getScenePlayer(uuid) : undefined,
-      resolvePackArmor(WARLORDS_PACK, suit),
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(WARLORDS_PACK, suit)),
       warlords.mount && loadMount(warlords.mount),
     ]);
 
-    return renderWarlords(library, warlords, {
+    return renderWarlords(loaded, warlords, {
       ...options,
       player: player && { ...player, armor },
       mount,
@@ -150,13 +154,15 @@ export class SkinService {
   public async getSmashRender({ hero, master, ...options }: SmashRenderDto): Promise<Buffer> {
     const smash = resolveSmash(hero, master);
 
-    const [library, skin, armor] = await Promise.all([
-      this.getLibrary(SMASH_PACK),
+    const library = this.getLibrary(SMASH_PACK);
+    const [loaded, skin, armor] = await Promise.all([
+      library,
       drawHeroSkin(smash.skinColor),
-      resolvePackArmor(SMASH_PACK, smash),
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(SMASH_PACK, smash)),
     ]);
 
-    return renderSmash(library, smash, { ...options, skin, armor });
+    return renderSmash(loaded, smash, { ...options, skin, armor });
   }
 
   public async getSkin(tag: string): Promise<Skin> {
@@ -377,9 +383,9 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
   path: join(getAssetPath(`resource-packs/${folder}`, "public"), "assets/minecraft"),
 });
 
-export const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
-export const WARLORDS_PACK = resourcePack("Warlords", "warlords");
-export const SMASH_PACK = resourcePack("Smash Heroes", "smash");
+const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
+const WARLORDS_PACK = resourcePack("Warlords", "warlords");
+const SMASH_PACK = resourcePack("Smash Heroes", "smash");
 // The 1.8.9 client's own textures for what no game pack draws, such as mounts
 const VANILLA_PACK = resourcePack("Minecraft 1.8.9", "vanilla-1.8.9");
 
@@ -402,7 +408,7 @@ async function readPackFiles<T>(
   );
 }
 
-// Only a missing pack is a 503, since Sentry skips 503s and anything else is broken state
+// Sentry skips 503s, so any failure but a missing pack has to stay a 500
 async function assertInstalled(pack: ResourcePack) {
   await access(pack.path).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
@@ -413,7 +419,7 @@ async function assertInstalled(pack: ResourcePack) {
   });
 }
 
-export async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
+async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
   await assertInstalled(pack);
 
   const [models, textures, mcmeta] = await Promise.all([
@@ -425,12 +431,12 @@ export async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary>
   return new ModelLibrary({ models, textures, mcmeta });
 }
 
-export interface KartScene {
+interface KartScene {
   models: ModelInstance[];
   suit: Omit<ArmorDto, "helmet">;
 }
 
-export function resolveKart(
+function resolveKart(
   {
     kart,
     helmet,
@@ -469,7 +475,7 @@ interface ArmoredPlayer extends PlayerSkin {
   armor: Armor;
 }
 
-export interface KartRenderOptions
+interface KartRenderOptions
   extends Pick<KartRenderDto, "extruded" | "width" | "height" | "yaw" | "pitch"> {
   player?: ArmoredPlayer;
 }
@@ -488,7 +494,7 @@ async function resolvePackArmor(
   return { chestplate, leggings, boots };
 }
 
-export function renderKart(
+function renderKart(
   library: ModelLibrary,
   { models }: KartScene,
   {
@@ -507,13 +513,13 @@ export function renderKart(
   return renderScene(library, { player: { ...player, extruded, pose: "sit" }, models }, output);
 }
 
-export interface WarlordsScene {
+interface WarlordsScene {
   models: ModelInstance[];
   armor?: ArmorPieceDto;
   mount?: WarlordsMount;
 }
 
-export function resolveWarlords(
+function resolveWarlords(
   cosmetics: Pick<WarlordsRenderDto, "class" | "helmet" | "armor" | "team" | "weapon" | "mount">,
   withPlayer: boolean
 ): WarlordsScene {
@@ -553,7 +559,7 @@ export function resolveWarlords(
   return { models, armor: getWarlordsArmor(armor, team), mount };
 }
 
-export interface WarlordsRenderOptions
+interface WarlordsRenderOptions
   extends Pick<WarlordsRenderDto, "extruded" | "width" | "height" | "yaw" | "pitch"> {
   player?: ArmoredPlayer;
   mount?: SceneMount;
@@ -571,7 +577,7 @@ async function loadMount({ entity, textures }: WarlordsMount): Promise<SceneMoun
   return { entity, textures: layers };
 }
 
-export function renderWarlords(
+function renderWarlords(
   library: ModelLibrary,
   { models }: WarlordsScene,
   { player, mount, extruded = false, ...camera }: WarlordsRenderOptions
@@ -594,12 +600,12 @@ export function renderWarlords(
   return renderScene(library, { ...scene, player: { ...player, extruded } }, output);
 }
 
-export interface SmashScene
+interface SmashScene
   extends Pick<SmashHero, "skinColor" | "chestplate" | "leggings" | "boots"> {
   models: ModelInstance[];
 }
 
-export function resolveSmash(hero: string, master = false): SmashScene {
+function resolveSmash(hero: string, master = false): SmashScene {
   const { head, held, framesHeld, ...worn } = getSmashHero(hero, master);
 
   return {
@@ -622,7 +628,7 @@ function drawHeroSkin(color: number) {
 type SmashRenderOptions = Pick<SmashRenderDto, "width" | "height" | "yaw" | "pitch"> &
   Pick<ArmoredPlayer, "skin" | "armor">;
 
-export function renderSmash(
+function renderSmash(
   library: ModelLibrary,
   { models }: SmashScene,
   {
