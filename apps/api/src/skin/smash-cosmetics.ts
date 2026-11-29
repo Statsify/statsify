@@ -25,7 +25,7 @@ export interface SmashHero {
 const dyeLeather = (color: number) => ({ material: "leather", color }) as const;
 
 // Each active_class as its lobby stand wears it, plus its Master Skin's swaps
-export const SMASH_HEROES = {
+const SMASH_HEROES = {
   BOTMUN: {
     skinColor: 0x1a_2a_34,
     head: "item/brown_carpet",
