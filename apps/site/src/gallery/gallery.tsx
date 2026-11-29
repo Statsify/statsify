@@ -20,7 +20,7 @@ import { Discord } from "~/components/icons/discord";
 import { Divider } from "~/components/ui/divider";
 import { ErrorPage } from "~/components/error-page";
 import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
-import { GAME_ICONS, GameIcon, hasGameIcon } from "~/components/ui/game-icon";
+import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
 import { GitHub } from "~/components/icons/github";
 import { InlineStat, StatCell } from "~/components/ui/stat";
 import { LogoError } from "~/components/icons/logo-error";
@@ -567,7 +567,7 @@ function MediaSection() {
       </div>
       <Demo label="Game icons">
         <ul className="flex flex-wrap gap-2">
-          {[...GAME_ICONS].filter(hasGameIcon).map((game) => (
+          {GAME_ICONS.map((game) => (
             <li key={game}>
               <GameIcon game={game} />
             </li>
