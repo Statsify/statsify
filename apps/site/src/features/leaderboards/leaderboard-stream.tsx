@@ -96,7 +96,7 @@ export function LeaderboardStream({ view }: { view: LeaderboardView }) {
 
   return (
     <>
-      <FindPlayer field={board.field} pages={pages} miss={stream.seed.miss} />
+      <FindPlayer field={board.field} pages={pages} miss={stream.openingPage.miss} />
       {/* A board of one or two stats fits the search row's width, so it takes it and its values sit near their names. A
           wider board fitted to its columns would end just past the row's edges, so it keeps the page's width. */}
       <div

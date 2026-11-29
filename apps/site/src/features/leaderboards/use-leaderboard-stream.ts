@@ -7,7 +7,7 @@
  */
 
 import { type InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { type LeaderboardView, type StreamChunk, fetchStreamPage, streamKey, streamOf } from "./leaderboard-data";
+import { type LeaderboardView, type StreamChunk, fetchStreamPage, getVisitStream, streamKey } from "./leaderboard-data";
 import { ORPCError } from "@orpc/client";
 import { getRouteApi, useElementScrollRestoration, useRouter } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -49,7 +49,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
 
   // The history entry changes before the route's data does, so it's read when the data changes.
   // eslint-disable-next-line react/exhaustive-deps -- `view` stands for the entry its data came with
-  const stream = useMemo(() => streamOf(router.history.location.state, field), [view]);
+  const stream = useMemo(() => getVisitStream(router.history.location.state, field), [view]);
   const queryKey = streamKey(field, stream.key);
 
   const query = useInfiniteQuery({
@@ -59,12 +59,12 @@ export function useLeaderboardStream(view: LeaderboardView) {
       const shown = new Set(
         queryClient.getQueryData<InfiniteData<StreamChunk, number>>(queryKey)?.pages.flatMap((chunk) => chunk.page.rows.map((row) => row.uuid))
       );
-      return { page: { ...fetched, rows: fetched.rows.filter((row) => !shown.has(row.uuid)) }, sent: fetched.rows.length };
+      return { page: { ...fetched, rows: fetched.rows.filter((row) => !shown.has(row.uuid)) }, rawRowCount: fetched.rows.length };
     },
     initialPageParam: view.page.page,
-    initialData: () => ({ pages: [{ page: view.page, sent: view.page.rows.length, miss: view.miss, seed: true }], pageParams: [view.page.page] }),
-    getNextPageParam: ({ page, sent }) => (sent > 0 && page.page + 1 < page.pages ? page.page + 1 : undefined),
-    getPreviousPageParam: ({ page, sent }) => (sent > 0 && page.page > 0 ? page.page - 1 : undefined),
+    initialData: () => ({ pages: [{ page: view.page, rawRowCount: view.page.rows.length, miss: view.miss, openingPage: true }], pageParams: [view.page.page] }),
+    getNextPageParam: ({ page, rawRowCount }) => (rawRowCount > 0 && page.page + 1 < page.pages ? page.page + 1 : undefined),
+    getPreviousPageParam: ({ page, rawRowCount }) => (rawRowCount > 0 && page.page > 0 ? page.page - 1 : undefined),
     // Loaded pages stay as they were: refetching an infinite query fetches every page again, one after another. Not
     // `Infinity`, which a failed page makes stale.
     staleTime: "static",
@@ -75,12 +75,14 @@ export function useLeaderboardStream(view: LeaderboardView) {
   const chunks = query.data.pages;
   const first = chunks[0].page.page;
   const last = chunks.at(-1)!.page.page;
-  const seed = chunks.find((chunk) => chunk.seed) ?? chunks[0];
+  const openingPage = chunks.find((chunk) => chunk.openingPage)!;
   const capped = chunks.length >= MAX_PAGES;
   const { hasNextPage: hasNext, hasPreviousPage: hasPrevious, isFetching } = query;
-  const auto = hasNext && !capped && last - seed.page.page < AUTO_PAGES;
+  const auto = hasNext && !capped && last - openingPage.page.page < AUTO_PAGES;
   const failed = !isFetching && query.error ? errorKind(query.error) : undefined;
-  const loading: Direction | undefined = query.isFetchingNextPage ? "next" : query.isFetchingPreviousPage ? "previous" : undefined;
+  let loading: Direction | undefined;
+  if (query.isFetchingNextPage) loading = "next";
+  else if (query.isFetchingPreviousPage) loading = "previous";
 
   const [status, setStatus] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -193,7 +195,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
 
   return {
     chunks,
-    seed,
+    openingPage,
     first,
     last,
     pages: chunks.at(-1)!.page.pages,
