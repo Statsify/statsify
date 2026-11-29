@@ -105,13 +105,23 @@ export function PageNav({ field, page, pages }: { field: string; page: number; p
   const { t } = useTranslation();
   const n = useNumberFormat();
 
-  const pageLink = (target: number, label: string, disabled: boolean) => (
+  return (
+    <nav className="flex items-center justify-between gap-4" aria-label={t("leaderboards.title")}>
+      <PageLink field={field} page={page - 1} label={t("leaderboards.previous")} disabled={page <= 0} />
+      <p className="text-20 font-medium text-center">{t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}</p>
+      <PageLink field={field} page={page + 1} label={t("leaderboards.next")} disabled={page + 1 >= pages} />
+    </nav>
+  );
+}
+
+function PageLink({ field, page, label, disabled }: { field: string; page: number; label: string; disabled: boolean }) {
+  return (
     <Button asChild className={cn("w-40", disabled && "opacity-50")}>
       <Link
         to="/{-$locale}/leaderboards/$field"
         params={{ field }}
         // URLs count pages from 1, as the page count does; the first page has no `?page=`.
-        search={{ page: target > 0 ? target + 1 : undefined }}
+        search={{ page: page > 0 ? page + 1 : undefined }}
         preload={false}
         disabled={disabled}
         aria-disabled={disabled}
@@ -119,14 +129,6 @@ export function PageNav({ field, page, pages }: { field: string; page: number; p
         {label}
       </Link>
     </Button>
-  );
-
-  return (
-    <nav className="flex items-center justify-between gap-4" aria-label={t("leaderboards.title")}>
-      {pageLink(page - 1, t("leaderboards.previous"), page <= 0)}
-      <p className="text-20 font-medium text-center">{t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}</p>
-      {pageLink(page + 1, t("leaderboards.next"), page + 1 >= pages)}
-    </nav>
   );
 }
 
