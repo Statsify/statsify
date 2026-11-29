@@ -51,7 +51,8 @@ export default defineConfig({
   build: {
     sourcemap: "hidden",
   },
-  // The SSR build would inline piscina, which only `@statsify/profiles` depends on. Left to Nitro's build, the package's
+  // The SSR build would inline piscina, which only `@statsify/profiles` depends
+  // on. Left to Nitro's build, the package's
   // piscina import can stay out of the bundle (`traceDeps` below).
   ssr: {
     external: ["@statsify/profiles"],
@@ -83,7 +84,8 @@ export default defineConfig({
         },
       },
       compressPublicAssets: { brotli: true, gzip: true },
-      // Piscina starts its workers from its own `dist/worker.js`, which bundling it would leave behind.
+      // Piscina starts its workers from its own `dist/worker.js`, which
+      // bundling it would leave behind.
       traceDeps: ["piscina"],
     }),
   ],

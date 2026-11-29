@@ -140,9 +140,16 @@ export async function loadLeaderboardPage(
   const anchored = await fetchPage({ field, around: identity.uuid });
   if (anchored) {
     // The API marks the rank it looked up, which may be someone else's by now.
-    const rows = anchored.rows.map((row) => ({ ...row, highlight: row.uuid === identity.uuid }));
+    const rows = anchored.rows.map((row) => ({
+      ...row,
+      highlight: row.uuid === identity.uuid,
+    }));
     const moved = !rows.some((row) => row.highlight);
-    return { page: { ...anchored, rows }, ...(moved && { miss: { kind: "moved", name: identity.username } }), noindex: true };
+    return {
+      page: { ...anchored, rows },
+      ...(moved && { miss: { kind: "moved", name: identity.username } }),
+      noindex: true,
+    };
   }
 
   return { page: await requireShownPage(field, page), miss: { kind: "unranked", name: identity.username }, noindex: true };

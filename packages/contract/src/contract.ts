@@ -125,7 +125,8 @@ export const PlayerPageSchema = z.object({
 export type PlayerDocument = Record<string, unknown>;
 export type GuildDocument = Record<string, unknown>;
 
-const isDocument = (value: unknown) => typeof value === "object" && value !== null;
+const isDocument = (value: unknown) =>
+  typeof value === "object" && value !== null;
 const PlayerDocumentSchema = z.custom<PlayerDocument>(isDocument);
 const GuildDocumentSchema = z.custom<GuildDocument>(isDocument);
 
@@ -565,7 +566,11 @@ export const contract = {
       .input(PlayerInputSchema)
       .output(PlayerPageSchema),
     full: errors
-      .route({ method: "GET", path: "/player/full", summary: "The stored player and guild documents" })
+      .route({
+        method: "GET",
+        path: "/player/full",
+        summary: "The stored player and guild documents",
+      })
       .input(PlayerInputSchema)
       .output(PlayerFullSchema),
     refresh: errors

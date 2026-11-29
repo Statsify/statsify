@@ -91,7 +91,17 @@ export function PageNav({ field, page, last = page, pages }: { field: string; pa
   );
 }
 
-function PageLink({ field, page, label, disabled }: { field: string; page: number; label: string; disabled: boolean }) {
+function PageLink({
+  field,
+  page,
+  label,
+  disabled,
+}: {
+  field: string;
+  page: number;
+  label: string;
+  disabled: boolean;
+}) {
   return (
     <Button asChild size="small" className="min-w-32 sm:min-w-40">
       <Link

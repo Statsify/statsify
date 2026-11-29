@@ -102,7 +102,10 @@ type SearchProps = {
   // Until something is typed, the sheet lists the players this device viewed last.
   recent?: boolean;
   placeholder?: string;
-} & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
+} & (
+  | { target?: SearchTarget; onSearch?: never }
+  | { target?: never; onSearch: (name: string) => unknown }
+);
 
 export function Search({
   className,
