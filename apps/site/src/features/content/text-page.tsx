@@ -126,7 +126,7 @@ function useCurrentSection(contents: ContentsItem[]): string | undefined {
   const [current, setCurrent] = useState(contents[0]?.id);
 
   useEffect(() => {
-    const headings = contents.map(({ id }) => document.getElementById(id)).filter((heading) => heading !== null);
+    const headings = contents.map(({ id }) => document.querySelector(`#${CSS.escape(id)}`)).filter((heading) => heading !== null);
     let frame = 0;
 
     const update = () => {
