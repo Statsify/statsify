@@ -414,13 +414,19 @@ use winit::window::Window;
 use crate::camera::CameraBehavior;
 
 #[cfg(target_arch = "wasm32")]
+pub enum Frame {
+  Presented,
+  Dropped,
+}
+
+#[cfg(target_arch = "wasm32")]
 impl SkinRenderer<wasm::WasmBackend> {
   pub async fn new(window: Window) -> Result<Self> {
     let backend = wasm::WasmBackend::new(window).await?;
     Self::create(backend).await
   }
 
-  pub fn render(&self, model: &Model) -> Result<()> {
+  pub fn render(&self, model: &Model) -> Result<Frame> {
     let surface = &self.backend.surface;
 
     let output_texture = match surface.get_current_texture() {
@@ -429,11 +435,11 @@ impl SkinRenderer<wasm::WasmBackend> {
       Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
         surface.configure(self.backend.device(), &self.config);
         self.window().request_redraw();
-        return Ok(());
+        return Ok(Frame::Dropped);
       }
       Err(wgpu::SurfaceError::Timeout) => {
         self.window().request_redraw();
-        return Ok(());
+        return Ok(Frame::Dropped);
       }
       Err(error) => return Err(error.into()),
     };
@@ -449,7 +455,7 @@ impl SkinRenderer<wasm::WasmBackend> {
       .backend
       .handle_encoder_after_render(encoder, output_texture);
 
-    Ok(())
+    Ok(Frame::Presented)
   }
 
   pub fn frame(&mut self, model: &Model) {

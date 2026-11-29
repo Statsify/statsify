@@ -15,7 +15,7 @@ use crate::error::{finite_yaw, Error, Result};
 use crate::model::{Model, ModelKind, ModelOuterLayer};
 use crate::pose::Pose;
 use crate::renderer::wasm::WasmBackend;
-use crate::renderer::{LoadOptions, SkinRenderer};
+use crate::renderer::{Frame, LoadOptions, SkinRenderer};
 
 thread_local! {
   // The winit event loop owns itself once it runs, so messages wait here for its next turn
@@ -69,8 +69,8 @@ impl JsMessenger {
     send(Message::RegisterCanvas(canvas_id));
   }
 
-  /// Resolves once the skin is loaded onto the canvas, and rejects when it can't be drawn:
-  /// a bad texture, or a browser with neither WebGPU nor WebGL.
+  /// Resolves once the canvas shows the skin, and rejects when it can't be drawn: a bad
+  /// texture, or a browser with neither WebGPU nor WebGL.
   #[wasm_bindgen(js_name = renderSkin, unchecked_return_type = "Promise<void>")]
   pub fn render_skin(
     canvas_id: String,
@@ -338,6 +338,7 @@ impl JsSkinRenderer {
             WindowEvent::CloseRequested => {
               canvas.renderer = None;
               canvas.model = None;
+              canvas.awaiting_frame = None;
             }
             WindowEvent::MouseInput {
               state,
@@ -357,8 +358,19 @@ impl JsSkinRenderer {
               if let Some(model) = &canvas.model {
                 renderer.update();
 
-                if let Err(error) = renderer.render(model) {
-                  tracing::error!("The skin renderer can't draw: {error}");
+                match renderer.render(model) {
+                  Ok(Frame::Presented) => {
+                    if let Some(loaded) = canvas.awaiting_frame.take() {
+                      let _ = loaded.send(Ok(()));
+                    }
+                  }
+                  Ok(Frame::Dropped) => {}
+                  Err(error) => match canvas.awaiting_frame.take() {
+                    Some(loaded) => {
+                      let _ = loaded.send(Err(error.into()));
+                    }
+                    None => tracing::error!("The skin renderer can't draw: {error}"),
+                  },
                 }
               }
             }
@@ -386,6 +398,7 @@ struct Canvas {
   // A model sent before the renderer was ready
   staged: Option<(JsModel, Loaded)>,
   model: Option<Model>,
+  awaiting_frame: Option<Loaded>,
 }
 
 impl Canvas {
@@ -395,6 +408,7 @@ impl Canvas {
       renderer: None,
       staged: None,
       model: None,
+      awaiting_frame: None,
     }
   }
 
@@ -404,11 +418,15 @@ impl Canvas {
       return;
     };
 
-    let result = model.load(renderer).map(|model| {
-      self.model = Some(model);
-    });
-
-    let _ = loaded.send(result.map_err(JsError::from));
+    match model.load(renderer) {
+      Ok(model) => {
+        self.model = Some(model);
+        self.awaiting_frame = Some(loaded);
+      }
+      Err(error) => {
+        let _ = loaded.send(Err(error.into()));
+      }
+    }
   }
 }
 

@@ -21,8 +21,8 @@ export class SkinMessenger {
   private constructor();
   static registerCanvas(canvasId: string): void;
   /**
-   * Resolves once the skin is loaded onto the canvas, and rejects when it can't be drawn: a bad texture, or a browser
-   * with neither WebGPU nor WebGL.
+   * Resolves once the canvas shows the skin, and rejects when it can't be drawn: a bad texture, or a browser with
+   * neither WebGPU nor WebGL.
    */
   static renderSkin(canvasId: string, bytes: Uint8Array, slim: boolean, extruded: boolean, options?: RenderOptions): Promise<void>;
   /** Turns the camera to `yaw` radians around the player. */
