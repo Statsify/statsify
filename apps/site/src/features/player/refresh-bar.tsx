@@ -16,7 +16,16 @@ import { Hint } from "~/components/ui/hint";
 import { Turnstile } from "~/components/turnstile";
 import { cn } from "~/lib/util";
 import { formatCountdown, fullDate, relativeTime } from "~/i18n/format";
-import { type ReactNode, useCallback, useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { type ActionResult, BROWSER_TIMEOUT_MS } from "./player-actions";
 import { getRouteApi, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -85,12 +94,21 @@ function subscribeClock(listener: () => void, until: number) {
 }
 
 /**
- * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
- * each minute otherwise. `undefined` while hydrating, to match the HTML `ClockScript` writes.
+ * The time from the page's one clock, which ticks each second while a caller's
+ * countdown runs to `countdownUntil` and
+ * each minute otherwise. `undefined` while hydrating, to match the HTML
+ * `ClockScript` writes.
  */
 export function useNow(countdownUntil = 0): number | undefined {
-  const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
-  return useSyncExternalStore(subscribe, () => (clockNow ??= Date.now()), () => undefined);
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeClock(listener, countdownUntil),
+    [countdownUntil],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => (clockNow ??= Date.now()),
+    () => undefined,
+  );
 }
 
 // Each refresh spends the site's shared Hypixel budget, so a click asks
@@ -130,10 +148,16 @@ export function RefreshBar({
   const [widgetFailed, setWidgetFailed] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const clockId = useId();
-  // The location once its page has rendered: during a navigation `location` is already the next page's.
-  // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
-  const view = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key });
-  const searchedAt = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.searchedAt });
+  // The location once its page has rendered: during a navigation `location` is
+  // already the next page's.
+  const view = useRouterState({
+    /* eslint-disable-next-line no-underscore-dangle --
+     * the history entry's key, under TanStack's name */
+    select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key,
+  });
+  const searchedAt = useRouterState({
+    select: ({ resolvedLocation }) => resolvedLocation?.state.searchedAt,
+  });
 
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
   const now = useNow(lockedUntil);
@@ -281,10 +305,25 @@ export function RefreshBar({
           row && "flex-row items-center justify-between gap-4",
         )}
       >
-        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
-          {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
+        <p
+          id={`${clockId}-updated`}
+          className={cn(META, "min-w-0")}
+          suppressHydrationWarning
+        >
+          {now === undefined ? (
+            " "
+          ) : (
+            <UpdatedAt updatedAt={updatedAt} now={now} />
+          )}
         </p>
-        {beside === undefined ? button : <div className="flex items-center justify-between gap-3">{beside}{button}</div>}
+        {beside === undefined ? (
+          button
+        ) : (
+          <div className="flex items-center justify-between gap-3">
+            {beside}
+            {button}
+          </div>
+        )}
       </div>
       <ClockScript
         run="refresh"
@@ -343,7 +382,8 @@ export const savedDate = (updatedAt: number, locale: string) =>
   fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
 /**
- * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
+ * "Updated 17 minutes ago", with the save's full date on hover, focus or tap.
+ * Not while hydrating, so the server's HTML
  * carries neither clock nor zone.
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {

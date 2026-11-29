@@ -68,7 +68,8 @@ declare module "@tanstack/react-router" {
     // command would.
     searchedAt?: number;
     searchDraft?: string;
-    // The leaderboard pages this visit loaded as it scrolled, so Back finds them again.
+    // The leaderboard pages this visit loaded as it scrolled, so Back finds
+    // them again.
     leaderboardStream?: StreamState;
   }
 }

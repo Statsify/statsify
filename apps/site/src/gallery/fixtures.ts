@@ -7,7 +7,14 @@
  */
 
 import type { GameFrame, Heading } from "~/features/game/game-data";
-import type { LeaderboardPage, PlayerPage, ResultCard, StatCell, StatSection, Suggestion } from "@statsify/contract";
+import type {
+  LeaderboardPage,
+  PlayerPage,
+  ResultCard,
+  StatCell,
+  StatSection,
+  Suggestion,
+} from "@statsify/contract";
 import type { Level } from "~/features/game/game-page";
 
 type GalleryGamePage = GameFrame & {

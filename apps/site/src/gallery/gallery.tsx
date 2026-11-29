@@ -735,7 +735,10 @@ function RefreshSection() {
 
   if (!hydrated) return null;
 
-  const expired = { updatedAt: now - 17 * 60_000, expiresAt: now - 15 * 60_000 };
+  const expired = {
+    updatedAt: now - 17 * 60_000,
+    expiresAt: now - 15 * 60_000,
+  };
 
   return (
     <div className="flex flex-col gap-6">
