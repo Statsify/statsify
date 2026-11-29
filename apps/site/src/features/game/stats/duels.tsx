@@ -135,6 +135,17 @@ function Overview({ mode }: { mode: Mode }) {
       {mode === "bedwars" && (
         <Stat path="bedwars.overall.itemsPurchased" color="§d" />
       )}
+      {mode === "parkour" && (
+        <>
+          <Stat
+            path="parkour.bestTime"
+            color="§d"
+            format={formatRecordTime}
+            unset
+          />
+          <Stat path="parkour.checkpoints" color="§5" />
+        </>
+      )}
     </Sidebar>
   );
 }
@@ -153,15 +164,6 @@ function Headline({
   const more = (
     <StatTable title="game.sections.more">
       <StatRow>
-        {place === "parkour" && (
-          <Stat
-            path="parkour.bestTime"
-            color="§d"
-            format={formatRecordTime}
-            unset
-          />
-        )}
-        {place === "parkour" && <Stat path="parkour.checkpoints" color="§5" />}
         {place === "spleef.spleef" && (
           <Stat path="spleef.spleef.blocksBroken" color="§b" />
         )}
