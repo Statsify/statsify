@@ -34,7 +34,12 @@ export const gamePageQuery = (uuid: string, game: string, mode?: string, submode
 export const gameContentQuery = (game: string) => orpc.content.game.queryOptions({ input: { game }, staleTime: Infinity });
 
 // Loaders import ./stats only for these, keeping it out of the shared bundle.
-export const STATS_GAMES = ["bedwars", "duels", "skywars"] as const;
+export const STATS_GAMES = [
+  "bedwars",
+  "duels",
+  "skywars",
+  "walls",
+] as const;
 
 export function prefetchStatsGame(queryClient: QueryClient, game: string) {
   if (!STATS_GAMES.some((key) => key === game)) return;
