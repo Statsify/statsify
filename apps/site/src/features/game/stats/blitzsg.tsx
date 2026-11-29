@@ -26,7 +26,7 @@ type BlitzSG = PlayerStats["blitzsg"];
 type Mode = ApiModeFromGameModes<BlitzSGModes>;
 type Kit = Exclude<Mode, "overall">;
 
-const { Stat, Selection } = partsFor<BlitzSG>();
+const { Stat } = partsFor<BlitzSG>();
 
 const LEVEL_COLORS = [
   "§a",
@@ -46,14 +46,9 @@ function Overview({ mode }: { mode: Mode }) {
     mode !== "overall" && blitzsg[mode].level > 0;
 
   return (
-    <Sidebar
-      selections={
-        mode === "overall" && (
-          <Selection path="kit" color="§e" format={prettify} />
-        )
-      }
-    >
+    <Sidebar>
       <Stat path="coins" color="§6" />
+      {mode === "overall" && <Stat path="kit" color="§e" format={prettify} />}
       {mode !== "overall" && (
         <>
           <Stat
