@@ -11,10 +11,7 @@ import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-/**
- * How long a navigation may take before the bar shows; a quicker one just swaps the page. A player's page shows its
- * shell after as long.
- */
+/** How long a navigation may take before the bar shows; a quicker one just swaps the page. */
 export const DELAY_MS = 300;
 
 /**

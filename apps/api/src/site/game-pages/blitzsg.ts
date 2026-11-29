@@ -7,45 +7,13 @@
  */
 
 import { BLITZSG } from "@statsify/catalog";
-import { type GameLayout, type PageSpec, prefixLevel, selectedMode } from "./layout.js";
-import type { ApiModeFromGameModes, BlitzSGModes, PlayerStats } from "@statsify/schemas";
+import { type PageEntry, selectedMode } from "./layout.js";
 
-/** Overall's table, then Solo and Doubles side by side, as on the card. */
-const OVERALL: PageSpec = {
-  sections: [
-    { name: "§6Overall", rows: [["wins", "kills", "deaths", "kdr"]] },
-    { name: "§6Solo", box: true, rows: [[{ key: "wins", at: "solo" }, { key: "kills", at: "solo" }]] },
-    { name: "§6Doubles", box: true, rows: [[{ key: "wins", at: "doubles" }, { key: "kills", at: "doubles" }]] },
-  ],
-};
-
-/** Every kit's table, then the kit's level and EXP, which the card shows once the kit has a level. */
-const kit = (mode: string): PageSpec => {
-  const leveled = (_: unknown, { blitzsg }: PlayerStats) =>
-    blitzsg[mode as Exclude<ApiModeFromGameModes<BlitzSGModes>, "overall">].level > 0;
-
-  return {
-    sections: [
-      { rows: [["wins", "losses", "wlr"], ["kills", "deaths", "kdr"], ["playtime", "gamesPlayed"]] },
-      { title: "game.sections.kit", rows: [[{ key: "level", when: leveled }, { key: "exp", when: leveled }]] },
-    ],
-  };
-};
-
-export const BLITZSG_PAGE: GameLayout = {
+export const BLITZSG_PAGE: PageEntry = {
   game: BLITZSG,
   // Every kit in the registry's order, so a kit's place doesn't move from player to player.
   selected: ({ blitzsg }) => selectedMode(BLITZSG, blitzsg.kit),
   // Two words in Hypixel's own stat keys ("shadow knight", "hype train"), one in the registry's.
   modeNames: { shadowknight: "Shadow Knight", hypetrain: "Hype Train" },
-  level: {
-    key: "kills",
-    at: "overall",
-    label: "stats.prefix",
-    progress: "stats.progression.kill",
-    read: ({ blitzsg }) => prefixLevel(blitzsg),
-  },
-  overview: ["coins", { key: "kit", inline: true }],
   mostPlayed: {},
-  page: (mode) => (mode === "overall" ? OVERALL : kit(mode)),
 };

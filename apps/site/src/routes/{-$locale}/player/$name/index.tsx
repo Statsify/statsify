@@ -77,7 +77,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/")({
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  // Shown at least a moment once up, so a page that lands just after doesn't flash it.
+  // Shown at least a moment, so a page that lands just after doesn't flash it.
   pendingComponent: PlayerPending,
   pendingMs: DELAY_MS,
   pendingMinMs: 200,
@@ -90,7 +90,7 @@ function PlayerPending() {
 
 function PlayerPage() {
   const { uuid } = Route.useLoaderData();
-  const { data: page } = useSuspenseQuery(playerPageQuery(uuid));
+  const { data: page, dataUpdatedAt } = useSuspenseQuery(playerPageQuery(uuid));
 
-  return <PlayerView page={page} />;
+  return <PlayerView page={page} fetchedAt={dataUpdatedAt} />;
 }

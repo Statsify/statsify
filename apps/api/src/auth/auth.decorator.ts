@@ -22,10 +22,7 @@ export interface AuthDecoratorOptions {
    */
   role?: AuthRole;
 
-  /**
-   * @description Requests made with the website's key (`AuthRole.SITE`) skip the weighted limit on this route. The
-   * site's edge rate limit and its Hypixel budget bound them instead; every other route still limits that key.
-   */
+  // The site's edge limit and Hypixel budget apply when its key skips this limit.
   siteUnlimited?: boolean;
 }
 

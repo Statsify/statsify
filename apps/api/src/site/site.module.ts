@@ -25,8 +25,7 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
     SkinModule,
     SessionModule,
     TypegooseModule.forFeature([Player, Guild]),
-    // oRPC answers errors itself, so the global `SentryInterceptor` never sees them. Contract errors
-    // (404, 429) are expected; anything else is a bug and gets reported like the REST routes' errors.
+    // oRPC handles errors before they reach the global Sentry interceptor.
     ORPCModule.forRoot({
       interceptors: [
         onError((error) => {

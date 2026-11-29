@@ -7,7 +7,7 @@
  */
 
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
-import { CompareSection } from "./compare-section";
+import { CompareSection, type Pair, type Sides } from "./compare-section";
 import { GUILD_GEXP_SECTIONS } from "~/features/guild/guild-data";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { Link } from "@tanstack/react-router";
@@ -18,8 +18,6 @@ import { getUtcDateFormat } from "~/i18n/format";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { GuildPage, StatCell as Stat } from "@statsify/contract";
-import type { Pair } from "./compare-data";
-import type { ReactNode } from "react";
 
 const MAX_MEMBERS = 125;
 
@@ -96,7 +94,7 @@ function getGameRows(a: GuildPage, b: GuildPage): GexpRow[] {
 export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
   const { t, i18n } = useTranslation();
   const date = getUtcDateFormat(i18n.language);
-  const sides: [ReactNode, ReactNode] = [<GuildRowName key="a" guild={a} />, <GuildRowName key="b" guild={b} />];
+  const sides: Sides = [<GuildRowName key="a" guild={a} />, <GuildRowName key="b" guild={b} />];
   const history = getHistoryRows(a, b, date);
   const byGame = getGameRows(a, b);
 

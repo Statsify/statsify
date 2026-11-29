@@ -7,14 +7,13 @@
  */
 
 import { Box } from "~/components/ui/box";
-import { gameLink, pageSearch } from "~/features/game/game-data";
+import { type GameFrame, gameLink, pageSearch } from "~/features/game/game-data";
 import { useEffect, useId, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useRevealOnOpen } from "~/features/player/share-panel";
 import { useTranslation } from "react-i18next";
-import type { GamePage } from "@statsify/contract";
 
-export function ComparePanel({ id, page }: { id: string; page: GamePage }) {
+export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const search = pageSearch(page);
