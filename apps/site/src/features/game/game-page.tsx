@@ -411,8 +411,13 @@ export function GameHeader({
       />
       <div className="flex min-w-0 grow flex-col">
         <h1 className="flex flex-col gap-2 text-balance">
-          {/* A long rank and name wraps onto a second line beside a phone's bust rather than being cut off. */}
-          <Link to="/{-$locale}/player/$name" params={{ name: page.username }} className="wrap-break-word text-mc-2 hover:underline">
+          {/* A long rank and name wraps onto a second line beside a phone's
+              bust rather than being cut off. */}
+          <Link
+            to="/{-$locale}/player/$name"
+            params={{ name: page.username }}
+            className="wrap-break-word text-mc-2 hover:underline"
+          >
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
           {/* Read as text, the two lines would otherwise run together
