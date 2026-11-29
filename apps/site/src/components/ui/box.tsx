@@ -80,7 +80,6 @@ type BoxOnlyProps = {
   borderRadius?: BoxBorderRadius;
   shadow?: number;
   variant?: "default" | keyof typeof boxVariants;
-  /** A panel header rendered above the content, like the title boxes on the bot's cards. */
   title?: ReactNode;
 };
 

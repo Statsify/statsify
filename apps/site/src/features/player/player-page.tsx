@@ -40,8 +40,6 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
 export function PlayerView({ page }: { page: PlayerPage }) {
   const queryClient = useQueryClient();
 
-  // The refreshed page replaces the cached query, so every panel re-renders with the new numbers. The player's game
-  // pages predate the refresh: they reload the next time they're shown.
   const refresh = async (token: string | undefined) => {
     const result = await refreshPlayer({ data: { uuid: page.uuid, token } });
 

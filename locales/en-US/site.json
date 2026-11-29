@@ -55,7 +55,7 @@
     "refreshUnavailable": "Hypixel didn't answer. Try again in a minute.",
     "signature": {
       "title": "Get signature",
-      "description": "Copy the BBCode for a Hypixel Forums signature. The image shows when your stats were last updated.",
+      "description": "Copy the BBCode for a Hypixel Forums signature. The image shows when the stats were last updated.",
       "alt": "{{name}}'s Hypixel stats on Statsify",
       "url": "Image URL",
       "bbcode": "BBCode (Hypixel Forums)",

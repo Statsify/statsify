@@ -13,7 +13,6 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { missingPlayerResponse } from "~/lib/response";
 import { resolvePlayer } from "~/features/player/resolve";
 
-/** A player's pages, which resolve the URL's name or UUID here once for whichever page is below. */
 export const Route = createFileRoute("/{-$locale}/player/$name")({
   beforeLoad: async ({ params }) => {
     const player = await resolvePlayer(params.name);
