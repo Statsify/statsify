@@ -50,6 +50,7 @@ export const STATS_GAMES = [
   "skywars",
   "smashheroes",
   "speeduhc",
+  "tntgames",
   "turbokartracers",
   "uhc",
   "vampirez",

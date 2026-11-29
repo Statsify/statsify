@@ -60,6 +60,8 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
       ),
     speeduhc: () =>
       import("./speeduhc").then(({ SPEED_UHC_PAGE }) => SPEED_UHC_PAGE),
+    tntgames: () =>
+      import("./tntgames").then(({ TNT_GAMES_PAGE }) => TNT_GAMES_PAGE),
     turbokartracers: () =>
       import("./turbokartracers").then(
         ({ TURBO_KART_RACERS_PAGE }) => TURBO_KART_RACERS_PAGE,
