@@ -32,7 +32,7 @@ import type {
   PlayerStats,
 } from "@statsify/schemas";
 
-type Duels = PlayerStats["duels"];
+type Duels = Omit<PlayerStats["duels"], "scheme" | "icon">;
 type Mode = ApiModeFromGameModes<DuelsModes>;
 type Path = StatPath<Duels>;
 type PlaceWith<K extends string> = Path extends infer P
