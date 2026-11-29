@@ -9,7 +9,6 @@
 import { type Game, type StatEntry, selection } from "../catalog.js";
 import { WARLORDS_MODES, type WarlordsModes } from "@statsify/schemas";
 
-/** The four classes, each a mode after Overall and the three game modes. */
 export const WARLORDS_CLASSES: string[] = WARLORDS_MODES.getApiModes().filter(
   (mode) =>
     !["overall", "captureTheFlag", "domination", "teamDeathmatch"].includes(
@@ -17,13 +16,9 @@ export const WARLORDS_CLASSES: string[] = WARLORDS_MODES.getApiModes().filter(
     ),
 );
 
-/**
- * A class's three specs, as the schema keeps them below the class, in the
- * card's order.
- */
+// Keep specs in the card's order.
 export const WARLORDS_SPECS = ["attack", "defense", "healer"] as const;
 
-/** The card's column for a class or one of its specs. */
 const COLUMN: Record<string, StatEntry> = {
   wins: { color: "§e" },
   damage: { color: "§c" },
@@ -32,10 +27,6 @@ const COLUMN: Record<string, StatEntry> = {
   total: { color: "§6", glossary: "warlordsTotal" },
 };
 
-/**
- * The colors and labels of the bot's Warlords card (`warlords.profile.tsx` and
- * its tables): one table a mode.
- */
 export const WARLORDS: Game<WarlordsModes> = {
   key: "warlords",
   id: "WARLORDS",
@@ -43,8 +34,7 @@ export const WARLORDS: Game<WarlordsModes> = {
   game: {
     coins: { color: "§6" },
     class: selection("§e"),
-    // Overall's table: there's no `overall` object, so Overall reads these,
-    // stored once for the game.
+    // Warlords stores its overall stats directly on the game.
     wins: { color: "§a" },
     losses: { color: "§c" },
     wlr: { color: "§6" },

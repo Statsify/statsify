@@ -12,9 +12,6 @@ import {
   type MurderMysteryModes,
 } from "@statsify/schemas";
 
-/**
- * What every mode stores: the card's kills row and its per-mode sidebar rows.
- */
 const BASE: Record<string, StatEntry> = {
   wins: { color: "§a" },
   gamesPlayed: { color: "§b" },
@@ -25,7 +22,6 @@ const BASE: Record<string, StatEntry> = {
   goldPickedUp: { color: "§6" },
 };
 
-/** Overall's, Classic's and Double Up's roles and kills. */
 const STANDARD: Record<string, StatEntry> = {
   ...BASE,
   murdererWins: { color: "§c" },
@@ -37,10 +33,6 @@ const STANDARD: Record<string, StatEntry> = {
   suicides: { color: "§4" },
 };
 
-/**
- * The colors and labels of the bot's Murder Mystery card
- * (`murdermystery.profile.tsx`): a table per mode.
- */
 export const MURDER_MYSTERY: Game<MurderMysteryModes> = {
   key: "murdermystery",
   id: "MURDER_MYSTERY",
@@ -48,7 +40,7 @@ export const MURDER_MYSTERY: Game<MurderMysteryModes> = {
   game: {
     tokens: { color: "§2" },
     prefix: { color: "§7" },
-    // The level panel's name for the knife, which has no leaderboard.
+    // The knife has no leaderboard.
     "knife.name": { color: "§a" },
   },
   shapes: [
@@ -65,7 +57,6 @@ export const MURDER_MYSTERY: Game<MurderMysteryModes> = {
       modes: ["assassins"],
       stats: {
         ...BASE,
-        // This card draws Wins in §e.
         wins: { color: "§e" },
         thrownKnifeKills: { color: "§a" },
         trapKills: { color: "§c" },

@@ -13,7 +13,6 @@ import {
 import type { Game, StatEntry } from "../catalog.js";
 import { formatTime } from "@statsify/util";
 
-/** What every mode stores, in the card's colors. */
 const BASE: Record<string, StatEntry> = {
   wins: { color: "§a" },
   kills: { color: "§a" },
@@ -22,10 +21,6 @@ const BASE: Record<string, StatEntry> = {
   assists: { color: "§e" },
 };
 
-/**
- * The colors and labels of the bot's Cops and Crims card
- * (`copsandcrims.profile.tsx`): its sidebar and three tables.
- */
 export const COPS_AND_CRIMS: Game<CopsAndCrimsModes> = {
   key: "copsandcrims",
   id: "COPS_AND_CRIMS",
@@ -35,8 +30,6 @@ export const COPS_AND_CRIMS: Game<CopsAndCrimsModes> = {
     score: { color: "§a" },
   },
   shapes: [
-    // The four counts only Overall stores, which the card's sidebar repeats on
-    // every page.
     {
       modes: ["overall"],
       stats: {
@@ -61,8 +54,7 @@ export const COPS_AND_CRIMS: Game<CopsAndCrimsModes> = {
       modes: ["gunGame"],
       stats: {
         ...BASE,
-        // Milliseconds, which the card prints as a time; the field has no
-        // leaderboard to format it.
+        // Fastest win has no leaderboard formatter.
         fastestWin: {
           color: "§b",
           label: "stats.bestTime",

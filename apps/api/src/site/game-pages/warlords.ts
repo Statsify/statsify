@@ -15,10 +15,6 @@ import {
   getChildClasses,
 } from "@statsify/catalog";
 
-/**
- * Each class's schema type, whose metadata names its specs (`@Field`
- * leaderboard names the bot doesn't localize).
- */
 const CLASS_TYPES = Object.fromEntries(getChildClasses(Warlords));
 
 const specName = (mode: string, spec: string) =>
@@ -32,10 +28,8 @@ const specName = (mode: string, spec: string) =>
 export const WARLORDS_PAGE: PageEntry = {
   game: WARLORDS,
   selected: ({ warlords }) => warlords.class,
-  // A class's games are the game modes' too, so the classes compete among
-  // themselves.
+  // Class totals overlap the game mode totals.
   mostPlayed: { among: WARLORDS_CLASSES },
-  // Each class's spec names, in the card's order.
   lists: Object.fromEntries(
     WARLORDS_CLASSES.map((mode) => [
       mode,

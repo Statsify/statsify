@@ -36,7 +36,7 @@ import {
   glossaryKey,
   useStatName,
 } from "~/components/ui/stat";
-import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { StatInfo } from "./stat-info";
 import { cn } from "~/lib/util";
 import { LABEL_NAMESPACES } from "~/i18n/i18n";
@@ -85,7 +85,7 @@ export function SectionTitle({ section }: { section: Heading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
   if (section.title === null) return null;
-  const { className, style } = colorOf(section.color ?? "§f");
+  const { className, style } = getColorStyle(section.color ?? "§f");
   return (
     <span className={className} style={style}>
       {t(section.title, { ns: LABEL_NAMESPACES })}
@@ -337,19 +337,19 @@ export function StatPanel({
   );
 }
 
-export function useStatLabel(cell: Stat): { text: string; full?: string } {
+export function useStatLabel(cell: Stat): {
+  text: string;
+  full?: string;
+  node: ReactNode;
+} {
   const text = useLabelText()(cell);
   const full = useStatName()(cell.label);
-  return { text, full: cell.name === undefined ? full : undefined };
-}
+  if (cell.name === undefined) return { text, full, node: text };
 
-export function StatLabel({ cell }: { cell: Stat }) {
-  const text = useLabelText()(cell);
-  return cell.name === undefined ? (
-    text
-  ) : (
-    <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>
-  );
+  return {
+    text,
+    node: <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>,
+  };
 }
 
 export function useLabelText(): (cell: Stat) => string {
@@ -399,13 +399,11 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const exact = useExactNumber();
   const label = useStatLabel(cell);
   const value = <StatValue cell={cell} linked={cell.leaderboard !== null} />;
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
   // The link keeps the whole name under the row's short label.
-  const shown = cell.short ? (
-    t(cell.short, { ns: LABEL_NAMESPACES })
-  ) : (
-    <StatLabel cell={cell} />
-  );
+  const shown = cell.short
+    ? t(cell.short, { ns: LABEL_NAMESPACES })
+    : label.node;
   // Explained in place: an abbreviation, and a stat that means something else
   // in this game.
   const glossary =
@@ -466,7 +464,7 @@ export function ListStat({
   ) : (
     <StatValue cell={cell} linked={cell.leaderboard !== null} />
   );
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
 
   return (
     // 32 px tall in its box's 6 px sides, so the link's area (6 px past it) and
@@ -493,13 +491,9 @@ export function ListStat({
         )}
         <span className="min-w-0 truncate">
           {cell.leaderboard ? (
-            <Spoken full={label.full}>
-              <StatLabel cell={cell} />
-            </Spoken>
+            <Spoken full={label.full}>{label.node}</Spoken>
           ) : (
-            <Hint full={label.full}>
-              <StatLabel cell={cell} />
-            </Hint>
+            <Hint full={label.full}>{label.node}</Hint>
           )}
         </span>
       </dt>
@@ -540,7 +534,7 @@ function Tick({ done }: { done: boolean }) {
 
 export function SelectionStat({ cell }: { cell: Stat }) {
   const label = useStatLabel(cell);
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
   return (
     <InlineStat
       label={<Hint full={label.full}>{label.text}</Hint>}

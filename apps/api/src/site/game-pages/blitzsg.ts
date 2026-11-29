@@ -11,11 +11,8 @@ import { type PageEntry, selectedMode } from "./layout.js";
 
 export const BLITZSG_PAGE: PageEntry = {
   game: BLITZSG,
-  // Every kit in the registry's order, so a kit's place doesn't move from
-  // player to player.
   selected: ({ blitzsg }) => selectedMode(BLITZSG, blitzsg.kit),
-  // Two words in Hypixel's own stat keys ("shadow knight", "hype train"), one
-  // in the registry's.
+  // Hypixel's kit keys keep the spaces in Shadow Knight and Hype Train.
   modeNames: { shadowknight: "Shadow Knight", hypetrain: "Hype Train" },
   mostPlayed: {},
 };

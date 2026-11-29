@@ -10,10 +10,10 @@ import { BOX_GAP, Box, CELL, HEADING_BOX, StatBox } from "~/components/ui/box";
 import { Difference } from "~/components/ui/stat";
 import { Hint } from "~/components/ui/hint";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { GameSwitchers } from "~/features/game/mode-switcher";
 import { PageBackground, backgroundFor } from "~/components/ui/background";
-import { StatLabel, StatValue, useStatLabel } from "~/features/game/stat-panel";
+import { StatValue, useStatLabel } from "~/features/game/stat-panel";
 import { SkinHead } from "~/components/ui/skin";
 import {
   type GameFrame,
@@ -217,7 +217,7 @@ export function CompareSides({
 
 export function CompareStat({ cell, other }: { cell: Stat; other: Stat }) {
   const label = useStatLabel(cell);
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
   const lead = getLead(cell, other);
 
   return (
@@ -230,9 +230,7 @@ export function CompareStat({ cell, other }: { cell: Stat; other: Stat }) {
           )}
           style={style}
         >
-          <Hint full={label.full}>
-            <StatLabel cell={cell} />
-          </Hint>
+          <Hint full={label.full}>{label.node}</Hint>
         </dt>
         <dd className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 text-mc-1.5 lg:text-mc-2">
           <span className="mc-crisp min-w-0 wrap-break-word">
