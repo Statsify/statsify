@@ -26,7 +26,7 @@ import type { GameContent, GameStats, GameStatsPage } from "@statsify/contract";
 export const selectedMode = (
   game: Game,
   stored: string,
-  among: readonly string[] = game.modes.getApiModes(),
+  among: string[] = game.modes.getApiModes(),
 ): string | undefined => {
   const squashed = stored.toLowerCase().replaceAll(/[^a-z]/g, "");
   return among.find((mode) => mode.toLowerCase() === squashed);
@@ -48,7 +48,7 @@ export interface ModeSpec {
 }
 
 export const submodeOptions = (
-  submodes: readonly { api: string; formatted: string }[],
+  submodes: { api: string; formatted: string }[],
 ) => submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
 
 export interface PageEntry {
@@ -58,7 +58,7 @@ export interface PageEntry {
   modes?: ModeSpec[];
   selected?: (stats: PlayerStats) => string | undefined;
   modeNames?: Record<string, string>;
-  periods?: (mode: string) => readonly string[];
+  periods?: (mode: string) => string[];
   // Count the period from the last fetch, which may be before the last reset.
   periodStart?: (period: string, at: number) => number | undefined;
   mostPlayed?: MostPlayedSpec;
@@ -80,9 +80,6 @@ export const read = (document: object, path: string): unknown =>
       (value, key) => (value as Record<string, unknown> | undefined)?.[key],
       document,
     );
-
-const numberOf = (player: Player, stat: Stat) =>
-  Number(read(player, stat.path)) || 0;
 
 type Counted = NonNullable<GameStatsPage["modes"][number]["mostPlayed"]>;
 
@@ -124,8 +121,10 @@ function mostPlayed(
   for (const mode of competing) {
     let played = 0;
     for (const place of places(mode).filter((place) => stores(place, keys))) {
-      for (const key of keys)
-        played += numberOf(player, statAt(game, place, key));
+      for (const key of keys) {
+        const { path } = statAt(game, place, key);
+        played += Number(read(player, path)) || 0;
+      }
     }
     if (played > (most?.played ?? 0)) most = { mode, played };
   }

@@ -28,14 +28,16 @@ const MONTHLY = [
   "overall",
   ...GAMES.filter((game) => listQuests("monthly", game).length > 0),
 ];
+const PERIODS = [...QUEST_PERIODS];
+const PERIODS_WITHOUT_MONTHLY = PERIODS.filter(
+  (period) => period !== "monthly",
+);
 
 export const QUESTS_PAGE: PageEntry = {
   game: QUESTS,
   name: "§eQuests",
   periods: (mode) =>
-    MONTHLY.includes(mode)
-      ? QUEST_PERIODS
-      : QUEST_PERIODS.filter((period) => period !== "monthly"),
+    MONTHLY.includes(mode) ? PERIODS : PERIODS_WITHOUT_MONTHLY,
   // A period starts from the fetch, not now.
   periodStart: (period, at) => questPeriodStart(QUEST_TIMES[period], at),
   played: ({ quests }) => quests.total > 0,

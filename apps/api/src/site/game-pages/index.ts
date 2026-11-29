@@ -76,7 +76,7 @@ export const GAME_PAGES: PageEntry[] = [
 export const findGamePage = (segment: string): PageEntry | undefined =>
   GAME_PAGES.find((layout) => layout.game.key === segment);
 
-export const gamePageOf = (id: GameId): string | undefined =>
+export const getGamePageKey = (id: GameId): string | undefined =>
   GAME_PAGES.find((layout) => layout.game.id === id)?.game.key;
 
 export const pageSubmodes = (

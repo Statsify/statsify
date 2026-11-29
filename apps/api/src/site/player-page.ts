@@ -28,7 +28,7 @@ import type {
 } from "@statsify/contract";
 import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
-import { GAME_PAGES, gamePageOf, pageName } from "./game-pages/index.js";
+import { GAME_PAGES, getGamePageKey, pageName } from "./game-pages/index.js";
 import { read } from "./game-pages/layout.js";
 
 // These thresholds exclude rank bonuses.
@@ -95,7 +95,8 @@ interface Summary {
 
 const anyCount = (...counts: number[]) => counts.some((count) => count > 0);
 
-const time = (ms: number | undefined) => (ms ? formatTime(ms) : undefined);
+const formatPlayedTime = (ms: number | undefined) =>
+  ms ? formatTime(ms) : undefined;
 
 const courseTimes = ({ parkour }: PlayerStats) =>
   Object.values(parkour).filter(
@@ -235,19 +236,21 @@ const GAME_SUMMARIES: Summary[] = [
       {
         label: "bestTime",
         color: "§d",
-        compute: (s) => time(courseTimes(s).toSorted((a, b) => a - b)[0]),
+        compute: (s) =>
+          formatPlayedTime(courseTimes(s).toSorted((a, b) => a - b)[0]),
       },
       {
         key: "MAIN_LOBBY",
         label: "mainLobby",
         name: FormattedGame.MAIN_LOBBY,
         color: "§3",
-        value: (s) => time(s.parkour.MAIN_LOBBY),
+        value: (s) => formatPlayedTime(s.parkour.MAIN_LOBBY),
       },
       {
         label: "combinedTime",
         color: "§e",
-        compute: (s) => time(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
+        compute: (s) =>
+          formatPlayedTime(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
       },
     ],
   },
@@ -361,7 +364,7 @@ const GAME_SUMMARIES: Summary[] = [
       "wins",
       { key: "layers", value: (s) => `§a${s.woolgames.layers}§8/§a100` },
       { key: "coins", label: "wool" },
-      { key: "playtime", value: (s) => time(s.woolgames.playtime) },
+      { key: "playtime", value: (s) => formatPlayedTime(s.woolgames.playtime) },
     ],
   },
 ];
@@ -422,7 +425,7 @@ function summarize(
     name: FormattedGame[summary.id],
     level: summary.level?.(stats),
     rows,
-    page: gamePageOf(summary.id),
+    page: getGamePageKey(summary.id),
   };
 }
 

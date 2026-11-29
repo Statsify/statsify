@@ -11,7 +11,7 @@ import { DUELS_MODES } from "@statsify/schemas";
 import { type PageEntry, submodeOptions } from "./layout.js";
 
 // Titles are part of Duels Overall's page.
-const submodesOf = (mode: string) =>
+const getDuelsSubmodes = (mode: string) =>
   mode === "overall"
     ? []
     : submodeOptions(
@@ -22,13 +22,15 @@ export const DUELS_PAGE: PageEntry = {
   game: DUELS,
   unread: ["scheme", "icon"],
   modes: DUELS_MODES.getApiModes().map((key) => {
-    const submodes = submodesOf(key);
+    const submodes = getDuelsSubmodes(key);
     return submodes.length > 0 ? { key, submodes } : { key };
   }),
   mostPlayed: {
     place: (mode) => {
       if (shapeAt(DUELS, `${mode}.overall`)) return `${mode}.overall`;
-      const submodes = submodesOf(mode).map(({ key }) => `${mode}.${key}`);
+      const submodes = getDuelsSubmodes(mode).map(
+        ({ key }) => `${mode}.${key}`,
+      );
       return submodes.length > 0 ? submodes : mode;
     },
   },

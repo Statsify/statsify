@@ -134,7 +134,7 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
-const pageKey = <K extends string>(keys: readonly K[], key: string) =>
+const pageKey = (keys: string[], key: string) =>
   keys.find((known) => known.toLowerCase() === key.toLowerCase());
 
 // Group IPv6 addresses by /64 so one connection cannot rotate addresses.
