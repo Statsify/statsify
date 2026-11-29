@@ -54,7 +54,7 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
 };
 
 /** The player page in the general card's order: nametag and logins, Network Level and the overview, then the games. */
-export function PlayerView({ page }: { page: PlayerPage }) {
+export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: number }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const nametag = useRef<HTMLDivElement>(null);
@@ -91,6 +91,7 @@ export function PlayerView({ page }: { page: PlayerPage }) {
           <NametagPanel
             ref={nametag}
             page={page}
+            fetchedAt={fetchedAt}
             actions={(
               <>
                 <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)} size="text-mc-1.5">
@@ -119,7 +120,7 @@ export function PlayerView({ page }: { page: PlayerPage }) {
           />
           {/* From `xl` the nametag shares its row with the level and overview, too narrow for the facts' values, so they
               get a row of their own; below that `NametagPanel` draws them. */}
-          <PlayerFacts page={page} className="hidden xl:col-span-full xl:row-start-2 xl:grid xl:grid-cols-3" />
+          <PlayerFacts page={page} fetchedAt={fetchedAt} className="hidden xl:col-span-full xl:row-start-2 xl:grid xl:grid-cols-3" />
           <NetworkLevelPanel level={page.level} username={page.username} className="md:col-start-1 md:row-start-2 xl:col-start-2 xl:row-start-1" />
           <OverviewPanel overview={page.overview} username={page.username} className="md:col-start-2 md:row-start-2 xl:col-start-3 xl:row-start-1" />
         </div>
@@ -191,11 +192,13 @@ function SkinPanelFrame({ id }: { id: string }) {
 
 function NametagPanel({
   page,
+  fetchedAt,
   actions,
   className,
   ref,
 }: {
   page: PlayerPage;
+  fetchedAt: number;
   actions: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -223,7 +226,7 @@ function NametagPanel({
           <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4">{actions}</div>
         </div>
       </Box>
-      <PlayerFacts page={page} className="col-span-full md:col-span-1 md:col-start-2 xl:hidden" />
+      <PlayerFacts page={page} fetchedAt={fetchedAt} className="col-span-full md:col-span-1 md:col-start-2 xl:hidden" />
     </div>
   );
 }
@@ -388,10 +391,12 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
  * guild has five, so the last takes the row. The last game links to its page where the player has one for it.
  */
 function PlayerFacts({
-  page: { uuid, guild, status, games, username, updatedAt, expiresAt },
+  page: { guild, status, games, username, updatedAt, expiresAt },
+  fetchedAt,
   className,
 }: {
   page: PlayerPage;
+  fetchedAt: number;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -411,7 +416,7 @@ function PlayerFacts({
           (
             <InlineStat
               label={t("default:stats.status")}
-              value={status.online ? <OnlineStatus uuid={uuid} updatedAt={updatedAt} expiresAt={expiresAt} /> : t("default:stats.offline")}
+              value={status.online ? <OnlineStatus fetchedAt={fetchedAt} updatedAt={updatedAt} expiresAt={expiresAt} /> : t("default:stats.offline")}
               color={status.online ? "text-mc-green" : "text-mc-red"}
               large
             />
@@ -458,12 +463,11 @@ function Fact({ children }: { children: ReactNode }) {
  * full date on hover, focus or tap. The HTML has the server's clock (when it fetched the page); `ClockScript` puts
  * the browser's in its place before first paint, so a cached page shows the right time from the start.
  */
-function OnlineStatus({ uuid, updatedAt, expiresAt }: { uuid: string; updatedAt: number; expiresAt: number }) {
+function OnlineStatus({ fetchedAt, updatedAt, expiresAt }: { fetchedAt: number; updatedAt: number; expiresAt: number }) {
   const { t, i18n } = useTranslation();
-  const queryClient = useQueryClient();
   const now = useNow();
   const id = useId();
-  const clock = now ?? queryClient.getQueryState(playerPageQuery(uuid).queryKey)?.dataUpdatedAt ?? updatedAt;
+  const clock = now ?? fetchedAt;
   const online = t("default:stats.online");
   const ago = clock < expiresAt ? undefined : relativeTime(updatedAt, clock, i18n.language, { style: "narrow" });
   const date = now === undefined || ago === undefined ? undefined : savedDate(updatedAt, i18n.language);

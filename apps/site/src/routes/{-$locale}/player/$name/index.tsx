@@ -90,7 +90,7 @@ function PlayerPending() {
 
 function PlayerPage() {
   const { uuid } = Route.useLoaderData();
-  const { data: page } = useSuspenseQuery(playerPageQuery(uuid));
+  const { data: page, dataUpdatedAt } = useSuspenseQuery(playerPageQuery(uuid));
 
-  return <PlayerView page={page} />;
+  return <PlayerView page={page} fetchedAt={dataUpdatedAt} />;
 }
