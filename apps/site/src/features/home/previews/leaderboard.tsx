@@ -21,7 +21,6 @@ import type { LeaderboardPage } from "@statsify/contract";
 
 const HEADER = "content:font-bold";
 
-/** The top three rows of the sample leaderboard, straight from the contract's `leaderboard.page` shape. */
 export function LeaderboardPreview({
   leaderboard,
   className,

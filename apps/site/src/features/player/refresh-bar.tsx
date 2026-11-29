@@ -56,12 +56,15 @@ let clockDelay: number | undefined;
 const clockListeners = new Map<() => void, number>();
 
 function tick() {
-  clockNow = Date.now();
+  const now = Date.now();
+  clockNow = now;
   for (const listener of clockListeners.keys()) listener();
+  return now;
 }
 
-function scheduleTick() {
-  const counting = [...clockListeners.values()].some((until) => until > Date.now());
+// A second Date.now() here could stop the clock while a countdown still shows 0:01.
+function scheduleTick(now: number) {
+  const counting = [...clockListeners.values()].some((until) => until > now);
   const delay = counting ? 1000 : 60_000;
   if (delay === clockDelay) return;
 
@@ -69,16 +72,14 @@ function scheduleTick() {
   clockDelay = delay;
   clockTimer = setTimeout(() => {
     clockDelay = undefined;
-    tick();
-    scheduleTick();
+    scheduleTick(tick());
   }, delay);
 }
 
 function subscribeClock(listener: () => void, until: number) {
   clockListeners.set(listener, until);
   // A caller joining a running clock would otherwise read its last tick, up to a minute old.
-  tick();
-  scheduleTick();
+  scheduleTick(tick());
 
   return () => {
     clockListeners.delete(listener);
@@ -90,8 +91,8 @@ function subscribeClock(listener: () => void, until: number) {
 }
 
 /**
- * The page's one clock: each second while a caller's countdown to `countdownUntil` runs, else each minute. `undefined`
- * while hydrating, to match the HTML `ClockScript` writes; a later mount (a client navigation) starts on the clock.
+ * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
+ * each minute otherwise. `undefined` while hydrating, to match the HTML `ClockScript` writes.
  */
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
@@ -230,6 +231,7 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
   const { updatedAt, lockedUntil, state, widgetFailed, verification, autoVerification } = refresh;
   const { now, remaining } = useCountdown(lockedUntil);
   const button = useRef<HTMLButtonElement>(null);
+  const clockId = useId();
 
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
@@ -240,7 +242,7 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
   return (
     <>
       <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-3", className)}>
-        <p data-clock="updated" className={cn(META, "min-w-0")} suppressHydrationWarning>
+        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
           {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
         <RefreshButton ref={button} refresh={refresh} />
@@ -248,13 +250,12 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
       {verification && <Verification {...verification} button={button} />}
       {autoVerification && <Turnstile {...autoVerification} invisible className="absolute" />}
       <ClockScript
+        run="updated"
         args={{
+          id: clockId,
           updatedAt,
-          lockedUntil,
           locale: i18n.language,
           updated: t("player.updated", { time: TIME_SLOT }),
-          refresh: t("player.refresh"),
-          refreshIn: t("player.refreshIn", { time: TIME_SLOT }),
         }}
       />
       <output className="block basis-full text-mc-1 text-mc-red empty:hidden">{message}</output>
@@ -269,6 +270,7 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
 // `aria-disabled`, not `disabled`, keeps its focus while it counts down.
 export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; className?: string; ref?: Ref<HTMLButtonElement> }) {
   const { t } = useTranslation();
+  const clockId = useId();
   const { remaining } = useCountdown(refresh.lockedUntil);
   const disabled = refresh.busy || remaining === undefined || remaining > 0;
 
@@ -287,7 +289,7 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
       <button
         ref={ref}
         type="button"
-        data-clock="refresh"
+        id={`${clockId}-button`}
         aria-label={label}
         aria-disabled={disabled}
         suppressHydrationWarning
@@ -302,6 +304,15 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
         <RefreshIcon className="size-4 shrink-0" />
         <span data-clock="countdown" suppressHydrationWarning>{countdown ?? label}</span>
       </button>
+      <ClockScript
+        run="refresh"
+        args={{
+          id: clockId,
+          lockedUntil: refresh.lockedUntil,
+          refresh: t("player.refresh"),
+          refreshIn: t("player.refreshIn", { time: TIME_SLOT }),
+        }}
+      />
       {tooltip}
     </>
   );
@@ -328,7 +339,7 @@ export const savedDate = (updatedAt: number, locale: string) => fullDate(updated
 
 /**
  * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
- * carries neither clock nor zone; `ClockScript` writes the text until then.
+ * carries neither clock nor zone.
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();

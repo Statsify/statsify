@@ -136,6 +136,17 @@
   );
 }
 
+/* `grid-cols-snap-*` with the pixels left over in the last column instead of after it, so rows of different lengths
+   end at the same edge. */
+@utility grid-cols-snap-fill-* {
+  grid-template-columns:
+    repeat(
+      calc(--value(integer) - 1),
+      minmax(min-content, round(down, calc((100% - (--value(integer) - 1) * var(--snap-gap, 8px)) / --value(integer)), 2px))
+    )
+    minmax(min-content, 1fr);
+}
+
 @utility grid-cols-content-* {
   grid-template-columns: repeat(--value(integer),
       minmax(min-content, max-content));
