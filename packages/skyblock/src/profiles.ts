@@ -17,12 +17,12 @@ import {
   type PlayerExtras,
   type PlayerRef,
   type ProfileSummary,
+  type Skill,
   type SkyBlockProfilesView,
   type StoredPlayerSkyBlock,
 } from "#types";
 import { minecraftColors } from "@statsify/util";
 import type { RawMember, RawProfile } from "#raw";
-import type { Skill } from "./sections/skills.js";
 
 const GAME_MODES: Record<string, GameMode> = {
   normal: "normal",

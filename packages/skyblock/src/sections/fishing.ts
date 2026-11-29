@@ -9,21 +9,13 @@
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
 import { prettify } from "@statsify/util";
-import type { FishingSection, TrophyFish, TrophyFrog } from "#types";
+import {
+  type FishingSection,
+  TROPHY_TIERS,
+  type TrophyFish,
+  type TrophyFrog,
+} from "#types";
 import type { RawMember } from "#raw";
-
-export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
-
-export type TrophyTier = (typeof TROPHY_TIERS)[number];
-
-export const CATCHES = [
-  "normal",
-  "treasure",
-  "largeTreasure",
-  "outstanding",
-] as const;
-
-export type Catch = (typeof CATCHES)[number];
 
 export const TROPHY_HUNTER_RANKS = [
   "novice",

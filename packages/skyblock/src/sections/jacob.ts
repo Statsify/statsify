@@ -8,7 +8,12 @@
 
 import { getDayStart } from "../calendar.js";
 import { resourceItem } from "#textures";
-import type { ItemsResource, JacobContest, JacobSection } from "#types";
+import {
+  type ItemsResource,
+  JACOB_MEDALS,
+  type JacobContest,
+  type JacobSection,
+} from "#types";
 import type { RawContest, RawMember } from "#raw";
 
 export const JACOB_BRACKETS = [
@@ -20,10 +25,6 @@ export const JACOB_BRACKETS = [
 ] as const;
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
-
-export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
-
-export type JacobMedal = (typeof JACOB_MEDALS)[number];
 
 // A member can have thousands of contests, so the history keeps the latest.
 const HISTORY_SIZE = 100;

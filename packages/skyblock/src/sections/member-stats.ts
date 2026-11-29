@@ -6,12 +6,21 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AVERAGED, SKILLS, type Skill, getSkillXp } from "./skills.js";
+import {
+  DUNGEON_CLASSES,
+  type DungeonClass,
+  KUUDRA_TIERS,
+  type Level,
+  type MemberView,
+  POWDERS,
+  type Powder,
+  SKILLS,
+  SLAYER_BOSSES,
+  type Skill,
+  type SlayerBoss,
+} from "#types";
+import { AVERAGED, getSkillXp } from "./skills.js";
 import { COLLECTIONS } from "#data";
-import { DUNGEON_CLASSES, type DungeonClass } from "./dungeons.js";
-import { KUUDRA_TIERS, type Level, type MemberView } from "#types";
-import { POWDERS, type Powder } from "./hotm.js";
-import { SLAYER_BOSSES, type SlayerBoss } from "./slayers.js";
 import { add } from "@statsify/math";
 import { isMember, toProfileSummary } from "../profiles.js";
 import { readBag } from "./accessories.js";

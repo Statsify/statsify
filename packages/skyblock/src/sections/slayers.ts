@@ -10,18 +10,7 @@ import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel, toLevelCosts } from "#leveling";
 import type { RawMember, RawSlayerBoss } from "#raw";
-import type { SlayersSection } from "#types";
-
-export const SLAYER_BOSSES = [
-  "zombie",
-  "spider",
-  "wolf",
-  "enderman",
-  "blaze",
-  "vampire",
-] as const;
-
-export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
+import { SLAYER_BOSSES, type SlayersSection } from "#types";
 
 // A level past a boss's usual ones is claimed as level_<n>_special.
 function countUnclaimedLevels(
