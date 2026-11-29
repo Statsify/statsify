@@ -70,6 +70,8 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
     vampirez: () =>
       import("./vampirez").then(({ VAMPIREZ_PAGE }) => VAMPIREZ_PAGE),
     walls: () => import("./walls").then(({ WALLS_PAGE }) => WALLS_PAGE),
+    woolgames: () =>
+      import("./woolgames").then(({ WOOL_GAMES_PAGE }) => WOOL_GAMES_PAGE),
   };
 
 // Code, kept once loaded as any import is, not data.

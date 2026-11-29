@@ -55,6 +55,7 @@ export const STATS_GAMES = [
   "uhc",
   "vampirez",
   "walls",
+  "woolgames",
 ] as const;
 
 export function prefetchStatsGame(queryClient: QueryClient, game: string) {
