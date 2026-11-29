@@ -111,10 +111,7 @@ export interface RefreshOptions {
 
 export type Refresh = ReturnType<typeof useRefresh>;
 
-/**
- * A page's refresh, shared by `RefreshBar` and any `RefreshButton`: `refresh` runs the page's action with a Turnstile
- * token and applies its data. The automatic update's token comes from an invisible widget, so it never asks the visitor.
- */
+// Each refresh spends the site's shared Hypixel budget, so a click asks Turnstile first.
 export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: RefreshOptions) {
   const { turnstileSiteKey } = localeRoute.useLoaderData();
   const [state, setState] = useState<RefreshState>({ status: "idle" });
@@ -172,7 +169,6 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     setAutoVerifying(update);
   });
 
-  // After mount only, so never on the server.
   useEffect(() => {
     if (!auto || !view || autoViews.has(view)) return;
     autoViews.add(view);
@@ -186,7 +182,6 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     state,
     busy,
     widgetFailed,
-    /** The Turnstile widget's props while a click waits on it. */
     verification: verifying ?
       {
         siteKey: turnstileSiteKey,
@@ -199,7 +194,6 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
         onLoadError: () => setWidgetFailed(true),
       } :
       undefined,
-    /** The invisible widget's props while the automatic update waits on its token. */
     autoVerification: autoVerifying ?
       {
         siteKey: turnstileSiteKey,
@@ -218,7 +212,7 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
   };
 }
 
-/** The refresh's clock-driven text, in the components that show it, so the clock's tick re-renders them and not the page. */
+// Each component reads the clock itself, so its tick doesn't re-render the page.
 function useRefreshClock({ lockedUntil, state, busy, widgetFailed }: Refresh) {
   const { t } = useTranslation();
   const now = useNow(lockedUntil);
@@ -244,16 +238,12 @@ function useRefreshClock({ lockedUntil, state, busy, widgetFailed }: Refresh) {
   return { now, disabled, text, label, message };
 }
 
-/**
- * "Updated N minutes ago" and the Update stats button, for a player's card. A failure, and the Turnstile widget a click
- * shows first, take a line of their own, so the bar's parent wraps (`flex-wrap`).
- */
+// Its parent must wrap, since a failure and the widget each take a line of their own.
 export function RefreshBar({ className, ...options }: RefreshOptions & { className?: string }) {
   const refresh = useRefresh(options);
   return <SharedRefreshBar refresh={refresh} className={className} />;
 }
 
-/** `RefreshBar` for a refresh a `RefreshButton` elsewhere on the page shares. */
 export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; className?: string }) {
   const { t, i18n } = useTranslation();
   const { updatedAt, lockedUntil, state, verification, autoVerification } = refresh;
@@ -289,10 +279,7 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
   );
 }
 
-/**
- * Update stats, or the time until it can, with the full wording in a tooltip then. `aria-disabled`, not `disabled`, so
- * the button keeps focus while it refreshes and counts down.
- */
+// `aria-disabled`, not `disabled`, so the button keeps focus while it counts down.
 export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; className?: string; ref?: Ref<HTMLButtonElement> }) {
   const { text, label, disabled } = useRefreshClock(refresh);
   const { props: hint, tooltip } = useHint(text === label ? undefined : label);
@@ -322,10 +309,7 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
   );
 }
 
-/**
- * The Turnstile widget, brought into view: a click in the pinned mini header shows it in the nametag, off screen. Focus
- * moves to the bar's own button, since the mini header hides once the nametag shows and would take its focus with it.
- */
+// The mini header hides once the nametag shows, so focus moves to the bar's button.
 function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & { button: RefObject<HTMLButtonElement | null> }) {
   const id = useId();
   useEffect(() => {
@@ -333,7 +317,7 @@ function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & {
   }, [button]);
   useRevealOnOpen(id);
 
-  // The bar sits in the profile card, narrower than the flexible widget's 300 px.
+  // The profile card is narrower than the flexible widget's 300 px.
   return (
     <div id={id} className="flex basis-full justify-center">
       <Turnstile {...props} size="compact" />

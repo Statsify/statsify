@@ -12,10 +12,6 @@ import { createPortal } from "react-dom";
 
 const GAP = 8;
 
-/**
- * A box in the game's item tooltip look, centered over `anchor` (under it when the window's top leaves no room) and kept
- * inside the window, in a portal so no panel's clipped corners cut it off.
- */
 export function Floating({ anchor, className, style, ref: outer, ...props }: { anchor: DOMRect } & ComponentProps<"div">) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; above: boolean }>();
@@ -92,14 +88,9 @@ export function useDismiss(open: unknown, inside: (target: Node) => boolean, clo
 // Long enough for the mouse to cross the gap onto the tooltip.
 const LEAVE_MS = 150;
 
-/** Closes the tooltip on screen, so the next one replaces it at once instead of both showing through its leave delay. */
+// The open tooltip's close, so the next one replaces it without its leave delay.
 let closeCurrent: (() => void) | undefined;
 
-/**
- * Shows `text` over an element (or the box `anchor` picks for it) while a mouse is on it or on the tooltip, or it has
- * the keyboard's focus, and on `toggle`. Spread `props` on the element and render `tooltip` beside it. It closes when
- * the page scrolls under it, on Escape, on a tap elsewhere, and when another opens. Without `text` it does nothing.
- */
 export function useHint(text: string | undefined, anchor: (element: HTMLElement) => Element = (element) => element) {
   const [shown, setShown] = useState<{ element: Element; anchor: DOMRect } | null>(null);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);

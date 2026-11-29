@@ -225,9 +225,7 @@ export function Search({
   // `query` is the typed text; the arrows put a row's name in the box without leaving the recent players.
   const rows = recent && query.trim() === "" ? (recentPlayers ?? undefined) : suggested;
   const [selected, setSelected] = useState<number | undefined>(undefined);
-  // Typing on a keyboard shows the rest of the first suggestion that starts with it in gray after the caret, as an
-  // editor's inline suggestion: Tab or → takes it, Enter searches what was typed. None when a suggestion is the name
-  // typed. Only while typing at the end: a deletion, a paste or moving the caret drops it.
+  // Tab or → takes the gray rest, and Enter searches only what was typed.
   const [completing, setCompleting] = useState(false);
   const typed = query.toLowerCase();
   const match =
@@ -373,7 +371,7 @@ export function Search({
               const { value, selectionStart, selectionEnd } = event.currentTarget;
               if (selectionStart !== value.length || selectionEnd !== value.length) setCompleting(false);
             }}
-            // Enter submits the form natively; the arrows move through the suggestions when there are any.
+            // Enter submits the form natively.
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 close();
@@ -416,8 +414,7 @@ export function Search({
             onBlur={() => setCompleting(false)}
             aria-label={label}
           />
-          {/* The suggestion's gray rest, after a hidden copy of the typed text so it starts at the caret. Screen readers have
-              the sheet. */}
+          {/* A hidden copy of the typed text puts the gray rest at the caret. */}
           {match !== undefined && (
             <div aria-hidden className={cn("pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre", size.text)}>
               <span className="invisible">{query}</span>

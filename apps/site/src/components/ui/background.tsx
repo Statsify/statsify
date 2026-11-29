@@ -10,7 +10,7 @@ import { cn } from "~/lib/util";
 import { useState } from "react";
 
 // These are blurred already, so nothing needs a backdrop filter over them.
-// A 2.4 px Gaussian on the 480 px image matches an 8 px backdrop blur on a 900 px tall screen.
+// Their 2.4 px blur at 480 px matches an 8 px blur on a 900 px tall screen.
 const BACKGROUNDS = ["general", "guilds", "bingo", "bedwars", "skywars", "duels", "arcade", "uhc", "woolgames"] as const;
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
@@ -38,11 +38,7 @@ export function Background({
   className?: string;
   mask?: string;
   priority?: boolean;
-  /**
-   * Fixed behind the page at the screen's largest height, instead of sized to the content: a long page keeps it all the
-   * way down, a page whose content changes height in place (Bingo's tabs, the leaderboard filter) doesn't rescale it,
-   * and neither does a phone's toolbar collapsing.
-   */
+  // At the screen's largest height, so neither the page nor the toolbar rescales it.
   viewport?: boolean;
 }) {
   // CSS fades the old background out, so every page doesn't load Motion for it.
@@ -76,10 +72,7 @@ export function Background({
   );
 }
 
-/**
- * A page's own background, fetched early and fixed behind the whole page, under the overlay that darkens it behind the
- * page's text. The header and footer are opaque, so it shows only between them.
- */
+// The header and footer are opaque, so the fixed background shows only between them.
 export function PageBackground({ background }: { background: BackgroundName }) {
   return (
     <>

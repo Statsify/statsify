@@ -31,8 +31,7 @@ const LINKS = [
   { key: "bot", href: "/invite" },
 ] as const;
 
-// Smaller under 360 px, where the pages' row and the logo's row with the search button don't fit 288 px at full size.
-// The 44 px tap width is an overlay, not `min-w-11`, so a short name like "Bot" still ends on the frame line.
+// The 44 px tap width is an overlay, so a short name still ends on its text.
 const NAV_LINK = "relative flex min-h-11 items-center text-mc-1.5 max-[22.5rem]:text-mc-1 opacity-80 transition-opacity hover:opacity-100 hover:underline after:absolute after:inset-y-0 after:left-1/2 after:w-full after:min-w-11 after:-translate-x-1/2";
 
 /**

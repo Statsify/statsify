@@ -121,7 +121,7 @@ export function PlayerView({ page }: { page: PlayerPage }) {
               </>
             )}
             refresh={<SharedRefreshBar refresh={refreshing} className="justify-center" />}
-            // Wide enough for the refresh row's longest state, so the column keeps its width when the countdown ends.
+            // Fits the refresh row's widest state, so the column never shrinks.
             className="md:col-span-full md:row-start-1 xl:col-span-1 xl:min-w-104"
           />
           {/* From `xl` the nametag sits over the level, beside the overview, too narrow for the facts' values, so they get
@@ -205,7 +205,6 @@ function NametagPanel({
 }: {
   page: PlayerPage;
   actions: ReactNode;
-  /** The refresh bar, on a row of its own under them. */
   refresh: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -261,7 +260,6 @@ function SocialLinks({ socials }: { socials: Socials }) {
 
   if (entries.length === 0) return null;
 
-  // The network's icon and the handle, never the raw URL; links are 44 px tall. The icon's name is for screen readers.
   return (
     <ul className="flex min-w-0 max-w-full flex-wrap justify-center gap-x-4">
       {entries.map(([key, value]) => {

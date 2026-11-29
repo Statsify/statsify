@@ -340,7 +340,6 @@ function ButtonSection() {
 
 const WLR = GAME_PAGE.sections[0]?.rows.flat().find(({ label }) => label === "stats.wlr");
 
-/** "Copied!" over the button once the copy worked, as the share and signature panels show it. */
 function CopyDemo() {
   const [copied, copy] = useCopy<DOMRect>();
 
