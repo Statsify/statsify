@@ -6,7 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AnimatePresence, type Variants, motion, useInView, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  type Variants,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
 import { Box } from "./box";
 import { Chevron } from "~/components/icons/chevron";
 import { Children, type ReactNode, useEffect, useRef, useState } from "react";
@@ -76,7 +82,8 @@ export function Carousel({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 
-  // `useReducedMotion` is `null` until the preference is known, so autoplay waits for `false`.
+  // `useReducedMotion` is `null` until the preference is known, so autoplay
+  // waits for `false`.
   useEffect(() => {
     if (reduceMotion !== false || !inView || hovered || focused) return;
     const interval = setInterval(() => {
@@ -92,18 +99,33 @@ export function Carousel({
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
-      onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
+      onBlur={(event) =>
+        setFocused(event.currentTarget.contains(event.relatedTarget))
+      }
     >
       <div className="flex items-center text-white gap-4 lg:gap-8">
-        {/* The button wraps the panel: a button inside it would lose the beveled corners to the panel's clip, and
-            one that shrinks on press would lose a click that ends past its new edge. */}
-        <button aria-label={t("carousel.previous")} type="button" className="group z-10 hidden lg:block" onClick={() => paginate(-1)}>
+        {/* The button wraps the panel: a button inside it would lose the
+            beveled corners to the panel's clip, and
+            one that shrinks on press would lose a click that ends past its new
+            edge. */}
+        <button
+          aria-label={t("carousel.previous")}
+          type="button"
+          className="group z-10 hidden lg:block"
+          onClick={() => paginate(-1)}
+        >
           <Box className="group-active:scale-[0.8] transition-transform content:backdrop-blur-2xl">
             <Chevron className="rotate-180" />
           </Box>
         </button>
         <div className="relative flex overflow-visible cursor-grab active:cursor-grabbing">
-          <div className="grid grid-areas-stack">{cards.map((card, index) => <div key={index} className="grid-area-stack invisible">{card}</div>)}</div>
+          <div className="grid grid-areas-stack">
+            {cards.map((card, index) => (
+              <div key={index} className="grid-area-stack invisible">
+                {card}
+              </div>
+            ))}
+          </div>
           <div className="absolute w-full h-full">
             <AnimatePresence initial={false} custom={direction}>
               <motion.div
@@ -136,7 +158,12 @@ export function Carousel({
             </AnimatePresence>
           </div>
         </div>
-        <button aria-label={t("carousel.next")} type="button" className="group z-10 hidden lg:block" onClick={() => paginate(1)}>
+        <button
+          aria-label={t("carousel.next")}
+          type="button"
+          className="group z-10 hidden lg:block"
+          onClick={() => paginate(1)}
+        >
           <Box className="group-active:scale-[0.8] transition-transform content:backdrop-blur-2xl">
             <Chevron />
           </Box>
