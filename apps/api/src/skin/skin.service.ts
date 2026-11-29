@@ -149,13 +149,15 @@ export class SkinService {
   public async getSmashRender({ hero, master, ...options }: SmashRenderDto): Promise<Buffer> {
     const smash = resolveSmash(hero, master);
 
-    const [library, skin, armor] = await Promise.all([
-      this.getLibrary(SMASH_PACK),
+    const library = this.getLibrary(SMASH_PACK);
+    const [loaded, skin, armor] = await Promise.all([
+      library,
       drawHeroSkin(smash.skinColor),
-      resolvePackArmor(SMASH_PACK, smash),
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(SMASH_PACK, smash)),
     ]);
 
-    return renderSmash(library, smash, { ...options, skin, armor });
+    return renderSmash(loaded, smash, { ...options, skin, armor });
   }
 
   public async getSkin(tag: string): Promise<Skin> {
