@@ -13,7 +13,7 @@ import { siteConfig } from "./config.server";
 
 let client: Redis | undefined;
 
-/** Opened on first use, so builds and tests never connect. */
+// Opened on first use, so builds and tests never connect.
 export async function redis(): Promise<Redis> {
   if (shuttingDown()) throw new Error("The site is shutting down");
 

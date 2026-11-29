@@ -216,7 +216,7 @@ export interface Config {
      */
     publicUrl?: string;
     /**
-     * Whether search engines may index the site; false for a staging deploy. Defaults to true
+     * False for a staging deploy, so search engines skip it. Defaults to true
      */
     indexable?: boolean;
     /**

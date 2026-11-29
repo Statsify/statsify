@@ -7,7 +7,7 @@
  */
 
 import { Background } from "./Background.js";
-import { Image } from "skia-canvas";
+import type { Canvas, Image } from "skia-canvas";
 import { Percent } from "@statsify/rendering";
 
 export interface ContainerProps {
@@ -17,7 +17,7 @@ export interface ContainerProps {
    */
   percent?: Percent;
 
-  background?: Image;
+  background?: Canvas | Image;
 
   children: JSX.Children;
 }

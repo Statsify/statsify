@@ -17,7 +17,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { CSSProperties } from "react";
 
-/** As the cards' edge cache. */
 const STALE_MS = 60_000;
 
 /**
@@ -57,7 +56,7 @@ export function RecentPlayers({ onClear }: { onClear?: () => void }) {
   );
 }
 
-/** One player's card, with a query of its own: `useQueries` would add 1.4 KB gzipped to the page for its observer. */
+// Not `useQueries`, which adds 1.4 KB gzipped to the page for its observer.
 function RecentCard({ player: { uuid, name } }: { player: RecentPlayer }) {
   const cards = useQuery(orpc.search.cards.queryOptions({ input: { names: [name] }, staleTime: STALE_MS }));
   const card = cards.data?.find((card) => card.uuid === uuid);

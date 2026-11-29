@@ -9,7 +9,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { proxySkin } from "~/server/skin.server";
 
-/** The skin's texture, which the player page's skin viewer draws in 3D. */
 export const Route = createFileRoute("/api/skin/texture")({
   server: {
     handlers: {

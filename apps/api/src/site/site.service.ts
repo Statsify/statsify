@@ -252,8 +252,8 @@ export class SiteService implements OnApplicationBootstrap {
     const cached = await this.playerService.getStored(tag);
     if (!cached) throw notFound();
 
-    // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so it costs no budget. A stale page's update
-    // can come from an edge copy of a page older than the stored save, so the stored save's age decides it.
+    // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so it costs no budget, and a stale page's
+    // update can come from a cached page older than the stored save.
     const upToDate = Date.now() < cached.expiresAt || (auto === "stale" && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS);
     if (upToDate) return this.toPage(cached, this.findGuild(cached.guildId));
 
@@ -578,6 +578,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     // `fields` holds the columns' names, the board's own first unless it's hidden.
     const columnFields = [...(metadata.hidden ? [] : [input.field]), ...leaderboard.additionalFields];
+    if (columnFields.length !== leaderboard.fields.length) throw new Error(`Column count mismatch on ${input.field}`);
     const columns = columnFields.map((field, i) => leaderboardColumn(field, leaderboard.fields[i] ?? ""));
     const index = leaderboardIndex(input.field);
 
@@ -693,6 +694,7 @@ export class SiteService implements OnApplicationBootstrap {
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
+    // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
     const [spent, budgetTtl] = await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, calls);
 

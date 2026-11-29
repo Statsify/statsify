@@ -12,7 +12,6 @@ import { KeyTable, LegalPage, type LegalSection, List, Paragraph, Subheading, Te
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
-/** When the policy last changed. */
 const UPDATED = "2026-10-22";
 
 const discord = <TextLink href="/discord">Statsify Discord</TextLink>;

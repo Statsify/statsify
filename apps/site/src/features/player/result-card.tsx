@@ -56,7 +56,6 @@ export function ResultCards({ cards, query }: { cards: ResultCard[]; query: stri
   );
 }
 
-/** One player's card, linking to their page. */
 export function ResultCardView({ card }: { card: ResultCard }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
