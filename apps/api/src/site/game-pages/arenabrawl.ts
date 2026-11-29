@@ -9,4 +9,7 @@
 import { ARENA_BRAWL } from "@statsify/catalog";
 import type { PageEntry } from "./layout.js";
 
-export const ARENA_BRAWL_PAGE: PageEntry = { game: ARENA_BRAWL, mostPlayed: {} };
+export const ARENA_BRAWL_PAGE: PageEntry = {
+  game: ARENA_BRAWL,
+  mostPlayed: {},
+};

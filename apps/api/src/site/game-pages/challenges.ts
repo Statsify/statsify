@@ -19,7 +19,12 @@ export const CHALLENGES_PAGE: PageEntry = {
   lists: {
     games: GAMES.map((game) => `${game}.total`),
     ...Object.fromEntries(
-      GAMES.map((game) => [game, shapeKeys(CHALLENGES, game).filter((key) => key !== "total").map((key) => `${game}.${key}`)])
+      GAMES.map((game) => [
+        game,
+        shapeKeys(CHALLENGES, game)
+          .filter((key) => key !== "total")
+          .map((key) => `${game}.${key}`),
+      ]),
     ),
   },
 };

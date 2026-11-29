@@ -23,14 +23,25 @@ export interface Heading {
 }
 
 /**
- * One page of a player's game: a mode, or a mode's submode, in one of its periods. Each is left out when it is the
+ * One page of a player's game: a mode, or a mode's submode, in one of its
+ * periods. Each is left out when it is the
  * first, as in the URL.
  */
-export const gamePageQuery = (uuid: string, game: string, mode?: string, submode?: string, period?: string) =>
-  orpc.player.game.queryOptions({ input: { uuid, game, mode, submode, period }, staleTime: PAGE_STALE_MS });
+export const gamePageQuery = (
+  uuid: string,
+  game: string,
+  mode?: string,
+  submode?: string,
+  period?: string,
+) =>
+  orpc.player.game.queryOptions({
+    input: { uuid, game, mode, submode, period },
+    staleTime: PAGE_STALE_MS,
+  });
 
 // It changes only with a deploy, so it's kept for the visit.
-export const gameContentQuery = (game: string) => orpc.content.game.queryOptions({ input: { game }, staleTime: Infinity });
+export const gameContentQuery = (game: string) =>
+  orpc.content.game.queryOptions({ input: { game }, staleTime: Infinity });
 
 // Loaders import ./stats only for these, keeping it out of the shared bundle.
 export const STATS_GAMES = [
@@ -66,7 +77,9 @@ const isStatsGame = (game: string) => STATS_GAMES.some((key) => key === game);
 export async function preloadStatsGame(game: string) {
   if (!isStatsGame(game)) return;
   // The page imports the game again as it renders, and shows that failure.
-  await import("./stats").then(({ loadStatsGame }) => loadStatsGame(game)).catch(() => {});
+  await import("./stats")
+    .then(({ loadStatsGame }) => loadStatsGame(game))
+    .catch(() => {});
 }
 
 export function prefetchStatsGame(queryClient: QueryClient, game: string) {
@@ -76,15 +89,29 @@ export function prefetchStatsGame(queryClient: QueryClient, game: string) {
 }
 
 /** The `?mode=` of a page: none for the game's first mode. */
-export const modeSearch = (page: Pick<GameFrame, "modes">, mode: string): string | undefined =>
-  mode === page.modes[0]?.key ? undefined : mode;
+export const modeSearch = (
+  page: Pick<GameFrame, "modes">,
+  mode: string,
+): string | undefined => (mode === page.modes[0]?.key ? undefined : mode);
 
-/** The `&submode=` of a page: none for a mode's first submode, or a mode without any. */
-export const submodeSearch = (page: Pick<GameFrame, "submodes">, submode: string | null): string | undefined =>
+/**
+ * The `&submode=` of a page: none for a mode's first submode, or a mode without
+ * any.
+ */
+export const submodeSearch = (
+  page: Pick<GameFrame, "submodes">,
+  submode: string | null,
+): string | undefined =>
   submode === null || submode === page.submodes[0]?.key ? undefined : submode;
 
-/** The `&period=` of a page: none for its first period (all time), or a page without periods. */
-export const periodSearch = (page: Pick<GameFrame, "periods">, period: string | undefined): string | undefined =>
+/**
+ * The `&period=` of a page: none for its first period (all time), or a page
+ * without periods.
+ */
+export const periodSearch = (
+  page: Pick<GameFrame, "periods">,
+  period: string | undefined,
+): string | undefined =>
   period === undefined || period === page.periods?.[0] ? undefined : period;
 
 /**

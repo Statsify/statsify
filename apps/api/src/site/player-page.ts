@@ -6,9 +6,26 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ColorCode, GAMES, type Game, cardColors, statAt } from "@statsify/catalog";
-import { FormattedGame, type GameId, type Player, type PlayerStats, getNetworkExp } from "@statsify/schemas";
-import type { GameStatsPage, GameSummary, PlayerPage, StatRow } from "@statsify/contract";
+import {
+  type ColorCode,
+  GAMES,
+  type Game,
+  cardColors,
+  statAt,
+} from "@statsify/catalog";
+import {
+  FormattedGame,
+  type GameId,
+  type Player,
+  type PlayerStats,
+  getNetworkExp,
+} from "@statsify/schemas";
+import type {
+  GameStatsPage,
+  GameSummary,
+  PlayerPage,
+  StatRow,
+} from "@statsify/contract";
 import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
 import { gameName } from "./names.js";
@@ -49,34 +66,43 @@ export interface PlayerGuild {
 type Value = (stats: PlayerStats) => number | string | undefined;
 
 /**
- * A catalog stat by its key, below the summary's `at` unless the row gives one, under `stats.<label>` (its key by
- * default). `value` is the panel's own text for it (a time), and undefined leaves the row out.
+ * A catalog stat by its key, below the summary's `at` unless the row gives one,
+ * under `stats.<label>` (its key by
+ * default). `value` is the panel's own text for it (a time), and undefined
+ * leaves the row out.
  */
 type RowSpec =
   | string
   | {
-    key: string;
-    at?: string;
-    label?: string;
-    name?: string;
-    color?: ColorCode;
-    value?: Value;
-    hidden?: (stats: PlayerStats) => boolean;
-  };
+      key: string;
+      at?: string;
+      label?: string;
+      name?: string;
+      color?: ColorCode;
+      value?: Value;
+      hidden?: (stats: PlayerStats) => boolean;
+    };
 
-/** A row the panel works out from other stats, in its own color, with no leaderboard. */
+/**
+ * A row the panel works out from other stats, in its own color, with no
+ * leaderboard.
+ */
 interface ComputedRow {
   label: string;
   color: ColorCode;
   compute: Value;
 }
 
-const isComputed = (row: RowSpec | ComputedRow): row is ComputedRow => typeof row !== "string" && "compute" in row;
+const isComputed = (row: RowSpec | ComputedRow): row is ComputedRow =>
+  typeof row !== "string" && "compute" in row;
 
 interface Summary {
   id: GameId;
   level?: (stats: PlayerStats) => string | undefined;
-  /** Where the rows' stats are stored below the game: a mode (`overall`), or the game itself by default. */
+  /**
+   * Where the rows' stats are stored below the game: a mode (`overall`), or the
+   * game itself by default.
+   */
   at?: string;
   played: (stats: PlayerStats) => boolean;
   /** Four rows, so the panel's two columns come out even. */
@@ -85,15 +111,21 @@ interface Summary {
 
 const anyCount = (...counts: number[]) => counts.some((count) => count > 0);
 
-/** A duration as the panel's text (it formats only numbers); nothing for one never set. */
+/**
+ * A duration as the panel's text (it formats only numbers); nothing for one
+ * never set.
+ */
 const time = (ms: number | undefined) => (ms ? formatTime(ms) : undefined);
 
 /** The player's best time on each lobby course they have finished. */
 const courseTimes = ({ parkour }: PlayerStats) =>
-  Object.values(parkour).filter((ms): ms is number => typeof ms === "number" && ms > 0);
+  Object.values(parkour).filter(
+    (ms): ms is number => typeof ms === "number" && ms > 0,
+  );
 
 /**
- * What each game panel shows: four headline numbers from the overall mode, picked by hand. A game without overall
+ * What each game panel shows: four headline numbers from the overall mode,
+ * picked by hand. A game without overall
  * kills (Arcade, TNT Games) fills the rest from one or two of its modes.
  */
 const GAME_SUMMARIES: Summary[] = [
@@ -114,8 +146,17 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "DUELS",
     at: "overall",
-    played: ({ duels: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
-    rows: ["wins", "kills", "wlr", { key: "bestWinstreak", hidden: ({ duels }) => winstreaksHidden(duels.overall) }],
+    played: ({ duels: { overall } }) =>
+      anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
+    rows: [
+      "wins",
+      "kills",
+      "wlr",
+      {
+        key: "bestWinstreak",
+        hidden: ({ duels }) => winstreaksHidden(duels.overall),
+      },
+    ],
   },
   {
     id: "ARCADE",
@@ -133,40 +174,60 @@ const GAME_SUMMARIES: Summary[] = [
         arcade.throwOut.deaths,
         arcade.zombies.overall.deaths,
       ),
-    rows: ["wins", "coins", "coinConversions", { key: "wins", at: "zombies.overall", label: "zombiesWins" }],
+    rows: [
+      "wins",
+      "coins",
+      "coinConversions",
+      { key: "wins", at: "zombies.overall", label: "zombiesWins" },
+    ],
   },
   {
     id: "ARENA_BRAWL",
     level: (s) => s.arenabrawl.naturalPrefix,
     at: "overall",
-    played: ({ arenabrawl: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
+    played: ({ arenabrawl: { overall } }) =>
+      anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "wlr"],
   },
   {
     id: "BLITZSG",
     level: (s) => s.blitzsg.naturalPrefix,
     at: "overall",
-    played: ({ blitzsg: { overall } }) => anyCount(overall.wins, overall.kills, overall.deaths),
+    played: ({ blitzsg: { overall } }) =>
+      anyCount(overall.wins, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", { key: "coins", at: "" }],
   },
   {
     id: "BUILD_BATTLE",
     level: (s) => s.buildbattle.titleFormatted,
-    // It stores no games played or losses, so score and correct guesses count a player who never won.
-    played: ({ buildbattle }) => anyCount(buildbattle.overall.wins, buildbattle.score, buildbattle.correctGuesses),
-    rows: [{ key: "overall.wins", label: "wins" }, "score", "correctGuesses", "votes"],
+    // It stores no games played or losses, so score and correct guesses count a
+    // player who never won.
+    played: ({ buildbattle }) =>
+      anyCount(
+        buildbattle.overall.wins,
+        buildbattle.score,
+        buildbattle.correctGuesses,
+      ),
+    rows: [
+      { key: "overall.wins", label: "wins" },
+      "score",
+      "correctGuesses",
+      "votes",
+    ],
   },
   {
     id: "COPS_AND_CRIMS",
     level: (s) => s.copsandcrims.levelFormatted,
     at: "overall",
-    played: ({ copsandcrims: { overall } }) => anyCount(overall.wins, overall.kills, overall.deaths),
+    played: ({ copsandcrims: { overall } }) =>
+      anyCount(overall.wins, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "headshotKills"],
   },
   {
     id: "MEGAWALLS",
     at: "overall",
-    played: ({ megawalls: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
+    played: ({ megawalls: { overall } }) =>
+      anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
     rows: ["wins", "finalKills", "fkdr", "witherKills"],
   },
   {
@@ -178,7 +239,8 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "PAINTBALL",
     level: (s) => s.paintball.naturalPrefix,
-    played: ({ paintball }) => anyCount(paintball.wins, paintball.kills, paintball.deaths),
+    played: ({ paintball }) =>
+      anyCount(paintball.wins, paintball.kills, paintball.deaths),
     rows: ["wins", "kills", "kdr", "shotAccuracy"],
   },
   {
@@ -189,34 +251,56 @@ const GAME_SUMMARIES: Summary[] = [
   },
   {
     id: "PARKOUR",
-    // Best Time pink, as Duels Parkour's and Arcade's best times; Main Lobby under its game's name, in its first color.
+    // Best Time pink, as Duels Parkour's and Arcade's best times; Main Lobby
+    // under its game's name, in its first color.
     played: (s) => courseTimes(s).length > 0,
     rows: [
-      { label: "coursesCompleted", color: "§a", compute: (s) => courseTimes(s).length },
-      { label: "bestTime", color: "§d", compute: (s) => time(courseTimes(s).toSorted((a, b) => a - b)[0]) },
-      { key: "MAIN_LOBBY", label: "mainLobby", name: FormattedGame.MAIN_LOBBY, color: "§3", value: (s) => time(s.parkour.MAIN_LOBBY) },
-      { label: "combinedTime", color: "§e", compute: (s) => time(courseTimes(s).reduce((sum, ms) => sum + ms, 0)) },
+      {
+        label: "coursesCompleted",
+        color: "§a",
+        compute: (s) => courseTimes(s).length,
+      },
+      {
+        label: "bestTime",
+        color: "§d",
+        compute: (s) => time(courseTimes(s).toSorted((a, b) => a - b)[0]),
+      },
+      {
+        key: "MAIN_LOBBY",
+        label: "mainLobby",
+        name: FormattedGame.MAIN_LOBBY,
+        color: "§3",
+        value: (s) => time(s.parkour.MAIN_LOBBY),
+      },
+      {
+        label: "combinedTime",
+        color: "§e",
+        compute: (s) => time(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
+      },
     ],
   },
   {
     id: "QUAKE",
     level: (s) => s.quake.naturalPrefix,
     at: "overall",
-    played: ({ quake: { overall } }) => anyCount(overall.wins, overall.kills, overall.deaths),
+    played: ({ quake: { overall } }) =>
+      anyCount(overall.wins, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "headshots"],
   },
   {
     id: "SMASH_HEROES",
     level: (s) => s.smashheroes.levelFormatted,
     at: "overall",
-    played: ({ smashheroes: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
+    played: ({ smashheroes: { overall } }) =>
+      anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "wlr"],
   },
   {
     id: "SPEED_UHC",
     level: (s) => s.speeduhc.levelFormatted,
     at: "overall",
-    played: ({ speeduhc: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
+    played: ({ speeduhc: { overall } }) =>
+      anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "wlr"],
   },
   {
@@ -257,19 +341,29 @@ const GAME_SUMMARIES: Summary[] = [
     id: "UHC",
     level: (s) => s.uhc.levelFormatted,
     at: "overall",
-    played: ({ uhc: { overall } }) => anyCount(overall.wins, overall.kills, overall.deaths),
+    played: ({ uhc: { overall } }) =>
+      anyCount(overall.wins, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "headsEaten"],
   },
   {
     id: "VAMPIREZ",
     played: ({ vampirez: { human, vampire, zombieKills } }) =>
-      anyCount(human.wins, human.kills, human.deaths, vampire.wins, vampire.kills, vampire.deaths, zombieKills),
+      anyCount(
+        human.wins,
+        human.kills,
+        human.deaths,
+        vampire.wins,
+        vampire.kills,
+        vampire.deaths,
+        zombieKills,
+      ),
     rows: ["overallWins", "zombieKills", "mostVampireKills", "coins"],
   },
   {
     id: "WALLS",
     level: (s) => s.walls.naturalPrefix,
-    played: ({ walls }) => anyCount(walls.wins, walls.losses, walls.kills, walls.deaths),
+    played: ({ walls }) =>
+      anyCount(walls.wins, walls.losses, walls.kills, walls.deaths),
     rows: ["wins", "kills", "kdr", "wlr"],
   },
   {
@@ -308,17 +402,27 @@ function catalogGame(id: GameId): Game {
 }
 
 /** A panel row, or nothing for one the panel leaves out (a time never set). */
-function panelRow(stats: PlayerStats, game: Game, at: string, row: RowSpec | ComputedRow): StatRow | undefined {
+function panelRow(
+  stats: PlayerStats,
+  game: Game,
+  at: string,
+  row: RowSpec | ComputedRow,
+): StatRow | undefined {
   if (isComputed(row)) {
     const value = row.compute(stats);
-    return value === undefined ? undefined : { key: row.label, value, color: row.color, leaderboard: null };
+    return value === undefined
+      ? undefined
+      : { key: row.label, value, color: row.color, leaderboard: null };
   }
 
-  const spec: Exclude<RowSpec, string> = typeof row === "string" ? { key: row } : row;
+  const spec: Exclude<RowSpec, string> =
+    typeof row === "string" ? { key: row } : row;
   const place = spec.at ?? at;
   const stat = statAt(game, place, spec.key);
   const hidden = spec.hidden?.(stats) ?? false;
-  const value = spec.value ? spec.value(stats) : Number(read({ stats }, stat.path));
+  const value = spec.value
+    ? spec.value(stats)
+    : Number(read({ stats }, stat.path));
   if (value === undefined) return undefined;
 
   return {
@@ -332,23 +436,37 @@ function panelRow(stats: PlayerStats, game: Game, at: string, row: RowSpec | Com
   };
 }
 
-function summarize(stats: PlayerStats, summary: Summary): GameSummary | undefined {
+function summarize(
+  stats: PlayerStats,
+  summary: Summary,
+): GameSummary | undefined {
   if (!summary.played(stats)) return undefined;
 
   const game = catalogGame(summary.id);
-  const rows = summary.rows.flatMap((row) => panelRow(stats, game, summary.at ?? "", row) ?? []);
+  const rows = summary.rows.flatMap(
+    (row) => panelRow(stats, game, summary.at ?? "", row) ?? [],
+  );
 
   return { id: summary.id, name: gameName(summary.id), level: summary.level?.(stats), rows, page: getGamePageKey(summary.id) };
 }
 
-/** The site's game pages for the nav between them, each marked when the player has never played the game. */
+/**
+ * The site's game pages for the nav between them, each marked when the player
+ * has never played the game.
+ */
 export function gameNav(stats: PlayerStats): GameStatsPage["games"] {
   return GAME_PAGES.map((layout) => {
     const { key, id } = layout.game;
-    if (layout.played) return { key, id, name: pageName(layout), played: layout.played(stats) };
+    if (layout.played)
+      return { key, id, name: pageName(layout), played: layout.played(stats) };
     const summary = GAME_SUMMARIES.find((entry) => entry.id === id);
     if (!summary) throw new Error(`${key} has no player-page panel`);
-    return { key, id, name: pageName(layout), played: summarize(stats, summary) !== undefined };
+    return {
+      key,
+      id,
+      name: pageName(layout),
+      played: summarize(stats, summary) !== undefined,
+    };
   });
 }
 
@@ -425,7 +543,9 @@ export function buildPlayerPage(
       twitter: socials.twitter,
       youtube: socials.youtube,
     },
-    games: GAME_SUMMARIES.flatMap((summary) => summarize(player.stats, summary) ?? []),
+    games: GAME_SUMMARIES.flatMap(
+      (summary) => summarize(player.stats, summary) ?? [],
+    ),
     ...freshness(player),
   };
 }

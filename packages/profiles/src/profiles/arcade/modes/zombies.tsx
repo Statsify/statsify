@@ -6,8 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ARCADE, ZOMBIES_DIFFICULTIES, ZOMBIES_MAPS, cardColors } from "@statsify/catalog";
-import { ApiSubModeForMode, ArcadeModes, Zombies, ZombiesMapDifficulty } from "@statsify/schemas";
+import {
+  ARCADE,
+  ZOMBIES_DIFFICULTIES,
+  ZOMBIES_MAPS,
+  cardColors,
+} from "@statsify/catalog";
+import {
+  ApiSubModeForMode,
+  ArcadeModes,
+  Zombies,
+  ZombiesMapDifficulty,
+} from "@statsify/schemas";
 import { Historical, Table } from "../../../components/index.js";
 import { formatRecordTime } from "@statsify/util";
 import type { LocalizeFunction, ProfileTime } from "../../../types.js";
@@ -23,19 +33,32 @@ interface ZombiesMapColumnProps {
   time: ProfileTime;
 }
 
-const ZombiesMapColumn = ({ title, stats, color, t, time }: ZombiesMapColumnProps) => {
-  const mapStat = stats.wins >= 1 ?
-    [t("stats.fastestWin"), formatRecordTime(stats.fastestWin)] :
-    [t("stats.bestRound"), t(stats.bestRound)];
+const ZombiesMapColumn = ({
+  title,
+  stats,
+  color,
+  t,
+  time,
+}: ZombiesMapColumnProps) => {
+  const mapStat =
+    stats.wins >= 1
+      ? [t("stats.fastestWin"), formatRecordTime(stats.fastestWin)]
+      : [t("stats.bestRound"), t(stats.bestRound)];
 
   return (
     <Table.ts title={title}>
-      <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} size="small" />
+      <Table.td
+        title={t("stats.wins")}
+        value={t(stats.wins)}
+        color={color("wins")}
+        size="small"
+      />
       <Historical.exclude time={time}>
         <Table.td
           title={mapStat[0]}
           value={mapStat[1]}
-          // The overview draws a map's Fastest Win or Best Round in its own color; the catalog keeps the map's.
+          // The overview draws a map's Fastest Win or Best Round in its own
+          // color; the catalog keeps the map's.
           color="§e"
           size="small"
         />
@@ -58,9 +81,21 @@ export const ZombiesTable = ({ stats, t, time }: ZombiesTableProps) => {
     <Table.table>
       <Table.ts title="§6Overall">
         <Table.tr>
-          <Table.td title={t("stats.wins")} value={t(overall.wins)} color={color("wins")} />
-          <Table.td title={t("stats.kills")} value={t(overall.kills)} color={color("kills")} />
-          <Table.td title={t("stats.deaths")} value={t(overall.deaths)} color={color("deaths")} />
+          <Table.td
+            title={t("stats.wins")}
+            value={t(overall.wins)}
+            color={color("wins")}
+          />
+          <Table.td
+            title={t("stats.kills")}
+            value={t(overall.kills)}
+            color={color("kills")}
+          />
+          <Table.td
+            title={t("stats.deaths")}
+            value={t(overall.deaths)}
+            color={color("deaths")}
+          />
         </Table.tr>
       </Table.ts>
       <Table.tr>
@@ -104,20 +139,58 @@ interface ZombiesMapDifficultyTableProps {
   time: ProfileTime;
 }
 
-export const ZombiesMapDifficultyTable = ({ stats, color, t, time }: ZombiesMapDifficultyTableProps) => (
+export const ZombiesMapDifficultyTable = ({
+  stats,
+  color,
+  t,
+  time,
+}: ZombiesMapDifficultyTableProps) => (
   <>
     <Table.tr>
-      {time === "LIVE" && stats.wins === 0 ?
-        <Table.td title={t("stats.bestRound")} value={t(stats.bestRound)} color={color("bestRound")} /> :
-        <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />}
-      <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
-      <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
+      {time === "LIVE" && stats.wins === 0 ? (
+        <Table.td
+          title={t("stats.bestRound")}
+          value={t(stats.bestRound)}
+          color={color("bestRound")}
+        />
+      ) : (
+        <Table.td
+          title={t("stats.wins")}
+          value={t(stats.wins)}
+          color={color("wins")}
+        />
+      )}
+      <Table.td
+        title={t("stats.kills")}
+        value={t(stats.kills)}
+        color={color("kills")}
+      />
+      <Table.td
+        title={t("stats.deaths")}
+        value={t(stats.deaths)}
+        color={color("deaths")}
+      />
     </Table.tr>
     <Historical.exclude time={time}>
       <Table.tr>
-        <Table.td title={t("stats.fastestWin")} value={formatRecordTime(stats.fastestWin)} color={color("fastestWin")} size="small" />
-        <Table.td title={t("stats.totalRounds")} value={t(stats.totalRounds)} color={color("totalRounds")} size="small" />
-        <Table.td title={t("stats.doorsOpened")} value={t(stats.doorsOpened)} color={color("doorsOpened")} size="small" />
+        <Table.td
+          title={t("stats.fastestWin")}
+          value={formatRecordTime(stats.fastestWin)}
+          color={color("fastestWin")}
+          size="small"
+        />
+        <Table.td
+          title={t("stats.totalRounds")}
+          value={t(stats.totalRounds)}
+          color={color("totalRounds")}
+          size="small"
+        />
+        <Table.td
+          title={t("stats.doorsOpened")}
+          value={t(stats.doorsOpened)}
+          color={color("doorsOpened")}
+          size="small"
+        />
       </Table.tr>
     </Historical.exclude>
   </>
@@ -130,9 +203,20 @@ export interface ZombiesMapTableProps {
   map: Exclude<ApiSubModeForMode<ArcadeModes, "zombies">, "overall">;
 }
 
-export const ZombiesMapTable = ({ stats, t, time, map }: ZombiesMapTableProps) => map === "alienArcadium" ?
-  <ZombiesMapDifficultyTable stats={stats[map]} color={cardColors(ARCADE, "zombies.alienArcadium")} t={t} time={time} /> :
-  (
+export const ZombiesMapTable = ({
+  stats,
+  t,
+  time,
+  map,
+}: ZombiesMapTableProps) =>
+  map === "alienArcadium" ? (
+    <ZombiesMapDifficultyTable
+      stats={stats[map]}
+      color={cardColors(ARCADE, "zombies.alienArcadium")}
+      t={t}
+      time={time}
+    />
+  ) : (
     <Table.table>
       <Table.tr>
         <Table.ts title={ZOMBIES_DIFFICULTIES.overall}>

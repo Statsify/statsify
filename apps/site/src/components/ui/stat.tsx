@@ -121,7 +121,8 @@ export function InlineStat({
 }
 
 /**
- * The stat's leaderboard, opened at the player's row. The link covers the whole (`relative`) stat cell; its name says
+ * The stat's leaderboard, opened at the player's row. The link covers the whole
+ * (`relative`) stat cell; its name says
  * where it goes.
  */
 export function LeaderboardLink({

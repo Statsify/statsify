@@ -6,10 +6,16 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { TURBO_KART_RACERS_MODES, type TurboKartRacersModes } from "@statsify/schemas";
+import {
+  TURBO_KART_RACERS_MODES,
+  type TurboKartRacersModes,
+} from "@statsify/schemas";
 import type { Game } from "../catalog.js";
 
-/** The colors and labels of the bot's Turbo Kart Racers card (`turbokartracers.profile.tsx`): its sidebar and table. */
+/**
+ * The colors and labels of the bot's Turbo Kart Racers card
+ * (`turbokartracers.profile.tsx`): its sidebar and table.
+ */
 export const TURBO_KART_RACERS: Game<TurboKartRacersModes> = {
   key: "turbokartracers",
   id: "TURBO_KART_RACERS",

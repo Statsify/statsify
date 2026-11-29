@@ -48,8 +48,16 @@ export function SkyWarsPreview({
           nextLevel={skywars.nextLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <Link to="/{-$locale}/player/$name/$game" params={{ name: skywars.uuid, game: "skywars" }} className="hover:underline">
-            <span className="font-bold"><span className="text-mc-aqua">Sky</span><span className="text-mc-yellow">Wars</span> {t("home.stats")}</span> (Overall)
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: skywars.uuid, game: "skywars" }}
+            className="hover:underline"
+          >
+            <span className="font-bold">
+              <span className="text-mc-aqua">Sky</span>
+              <span className="text-mc-yellow">Wars</span> {t("home.stats")}
+            </span>{" "}
+            (Overall)
           </Link>
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">
