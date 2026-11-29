@@ -61,9 +61,9 @@ declare module "@tanstack/react-router" {
   }
 
   interface HistoryState {
-    /** When the site's search opened the page (`Date.now()`), so its player updates as a bot command would. */
+    // When the site's search opened the page, so its player updates as a bot command would.
     searchedAt?: number;
-    /** The leaderboard pages this visit loaded as it scrolled, so Back and the URL's page find them again. */
+    // The leaderboard pages this visit loaded as it scrolled, so Back finds them again.
     leaderboardStream?: StreamState;
   }
 }

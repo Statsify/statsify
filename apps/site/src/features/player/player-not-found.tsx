@@ -42,7 +42,6 @@ export function UnknownPlayer({ name }: { name: string }) {
 
 type Lookup = (name: string, token: string | undefined, deadline: AbortSignal) => Promise<ActionResult<PlayerIdentity>>;
 
-/** The player-not-found page for the route's name, with the players this browser viewed as a way back. */
 export function PlayerNotFound() {
   const { name = "" } = useParams({ strict: false });
   return <PlayerNotFoundView name={name} recent />;
@@ -83,7 +82,7 @@ export function PlayerNotFoundView({
   );
 }
 
-/** `HOLD_SCRIPT` in the page, for each route it shows on. Rendered only while hydrating, as `ClockScript`. */
+// Rendered only while hydrating, as `ClockScript` is.
 function HoldScript() {
   const hydrated = useHydrated();
   return !hydrated && <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }} />;

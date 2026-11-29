@@ -14,20 +14,17 @@ import type { LocaleData } from "~/i18n/locale-data";
 
 export const SITE_NAME = "Statsify";
 
-/** The size of the site's own unfurl images, `/images/og-*.png`. */
 const STATIC_IMAGE_SIZE = { width: 1200, height: 630 };
 
-/** Where Twitter's cards stop a description. */
+// Twitter's cards stop a description here.
 const DESCRIPTION_MAX = 200;
 
-/** About where search results cut a page's plain description. */
+// About where search results cut a page's plain description.
 export const SEARCH_DESCRIPTION_MAX = 155;
 
-/** A value in a preview: a number in the bot's format, or the API's formatted text without its codes. */
 export const valueText = (value: number | string) =>
   typeof value === "number" ? formatNumber(value, DEFAULT_LOCALE) : removeFormatting(value);
 
-/** A stat in a description, "Wins 2,304". */
 export const statText = (label: string, value: number | string, suffix = "") => `${label} ${valueText(value)}${suffix}`;
 
 /**
@@ -54,7 +51,7 @@ export interface SocialMetaOptions {
   image: string;
   imageSize?: { width: number; height: number };
   type?: "website" | "profile";
-  /** The page's name in its search-result trail, and the pages above it (`breadcrumbs`). */
+  // The page's name in its search-result trail, and the pages above it.
   trail?: { above?: Crumb[]; name: string };
 }
 
@@ -94,7 +91,6 @@ export function socialMeta({
   ];
 }
 
-/** The tags of a page that isn't there: its title, and its link preview titled as its tab is. */
 export const notFoundMeta = (title: string): Meta => [
   { title },
   { property: "og:title", content: title },
@@ -116,7 +112,7 @@ export function canonicalLink(origin: string, path: string) {
   return { rel: "canonical", href: new URL(path, origin).href };
 }
 
-/** A page in a trail: its own name and its path, as its `og:url` has it. */
+// The path is the one the page's `og:url` has.
 export interface Crumb {
   name: string;
   path: string;

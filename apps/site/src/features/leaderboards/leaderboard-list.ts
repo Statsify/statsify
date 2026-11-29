@@ -19,7 +19,6 @@ export interface ListGroup {
   key: string;
   game: string | null;
   name: string;
-  /** The name in the game's colors, Minecraft-formatted. */
   formatted: string;
   leaderboards: ListBoard[];
 }
@@ -111,7 +110,7 @@ export const boardLinksHtml = (boards: ListBoard[], href: (field: string) => str
     .map(({ field, name }) => `<li><a href="${escapeHtml(href(field))}">${escapeHtml(name)}</a></li>`)
     .join("");
 
-/** The list, fetched once per hash and kept for the page's life; a failed fetch leaves no data, so the next try refetches. */
+// A failed fetch leaves no data, so the next try refetches.
 export const leaderboardListQuery = (hash: string) =>
   queryOptions({
     queryKey: ["leaderboard-list", hash],
