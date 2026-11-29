@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { SIGNATURE_POLICY, playerImageResponse } from "~/server/images.server";
+import { playerImageResponse } from "~/server/images.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
@@ -16,7 +16,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/sig/{$uuid}.png")({
   server: {
     handlers: {
-      GET: ({ params, request }) => playerImageResponse(request, params.uuid, "sig", SIGNATURE_POLICY),
+      GET: ({ params, request }) => playerImageResponse(request, params.uuid, "sig"),
     },
   },
 });

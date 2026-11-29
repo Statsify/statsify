@@ -45,24 +45,25 @@ const RENDER_QUEUE_LIMIT = 48;
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
-/** How an image route caches. */
-export interface ImagePolicy {
+interface ImagePolicy {
   image: Record<string, string>;
   /** Discord and forums cache whatever they get, so a placeholder expires quickly. */
   placeholder: Record<string, string>;
 }
 
 /** Longer than the page, since its `og:image` carries `?v=<updatedAt>` and a refresh changes the URL. */
-export const UNFURL_POLICY: ImagePolicy = {
+const UNFURL_POLICY: ImagePolicy = {
   image: cacheHeaders("max-age=600, stale-while-revalidate=3600"),
   placeholder: cacheHeaders("max-age=60"),
 };
 
 /** The URL never changes. Browsers keep it ten minutes, because a forum thread shows many at once. */
-export const SIGNATURE_POLICY: ImagePolicy = {
+const SIGNATURE_POLICY: ImagePolicy = {
   image: { "Cache-Control": "public, max-age=600", "CDN-Cache-Control": "max-age=3600, stale-while-revalidate=86400" },
   placeholder: { "Cache-Control": "public, max-age=60", "CDN-Cache-Control": "max-age=60" },
 };
+
+const POLICIES: Record<ImageVariant, ImagePolicy> = { og: UNFURL_POLICY, sig: SIGNATURE_POLICY, card: SIGNATURE_POLICY };
 
 class SkinUnavailableError extends Error {
   public constructor(public readonly status: number) {
@@ -96,11 +97,11 @@ const matchesEtag = (ifNoneMatch: string, etag: string) =>
 export async function playerImageResponse(
   request: Request,
   uuidParam: string,
-  variant: ImageVariant,
-  policy: ImagePolicy
+  variant: ImageVariant
 ): Promise<Response> {
   if (!isUuid(uuidParam)) return new Response(null, { status: 404, headers: cacheHeaders("max-age=300") });
   const uuid = normalizeUuid(uuidParam);
+  const policy = POLICIES[variant];
 
   try {
     const image = await renderPlayerImage({

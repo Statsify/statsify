@@ -6,14 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { SIGNATURE_POLICY, playerImageResponse } from "~/server/images.server";
+import { playerImageResponse } from "~/server/images.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 /** The general card at its native 808×540 with the "Updated" stamp, for Markdown and HTML embeds. */
 export const Route = createFileRoute("/card/{$uuid}.png")({
   server: {
     handlers: {
-      GET: ({ params, request }) => playerImageResponse(request, params.uuid, "card", SIGNATURE_POLICY),
+      GET: ({ params, request }) => playerImageResponse(request, params.uuid, "card"),
     },
   },
 });
