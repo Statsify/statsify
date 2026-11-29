@@ -21,7 +21,7 @@ export function PlayerNotFound() {
   return <BingoPlayerNotFound name={name} />;
 }
 
-/** Bingo reads stored players only, so an unknown name is sent to its player page, which can look it up on Hypixel. */
+// Bingo reads stored players only, so an unknown name goes to its player page.
 export function BingoPlayerNotFound({ name }: { name: string }) {
   const { t } = useTranslation();
 
