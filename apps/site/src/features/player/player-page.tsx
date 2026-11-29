@@ -169,14 +169,19 @@ export function PlayerView({
             fetchedAt={fetchedAt}
             actions={
               <>
-                <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
+                <PanelToggle
+                  open={sharing}
+                  controls={shareId}
+                  onToggle={() => setSharing(!sharing)}
+                >
                   {t("player.share.open")}
                 </PanelToggle>
                 <PanelToggle
                   open={skin}
                   controls={skinId}
                   onToggle={() => setSkin(!skin)}
-                  // A chunk that fails here fails again when the panel opens, which shows the error.
+                  // A chunk that fails here fails again when the panel opens,
+                  // which shows the error.
                   onIntent={() => loadSkinPanel().catch(() => undefined)}
                 >
                   {t("player.skin.open")}

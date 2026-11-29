@@ -10,10 +10,15 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { searchParam } from "~/features/game/game-data";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name/compare/")({
-  validateSearch: (search: Record<string, unknown>) => ({ b: searchParam(search.b) }),
+  validateSearch: (search: Record<string, unknown>) => ({
+    b: searchParam(search.b),
+  }),
   loaderDeps: ({ search }) => search,
   loader: ({ params, deps: { b } }) => {
     if (!b) throw notFound();
-    throw redirect({ to: "/{-$locale}/guild/$name/compare/$b", params: { name: params.name, b: b.trim() } });
+    throw redirect({
+      to: "/{-$locale}/guild/$name/compare/$b",
+      params: { name: params.name, b: b.trim() },
+    });
   },
 });
