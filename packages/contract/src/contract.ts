@@ -540,8 +540,7 @@ const LookupInputSchema = z.object({
   name: z.union([UsernameSchema, UuidSchema]),
   clientIp: ClientIpSchema,
 });
-/** A guild's name as typed, in any case; Hypixel's guild names are at most 32 characters. */
-const GuildInputSchema = z.object({ name: z.string().trim().min(1).max(32) });
+export const GuildInputSchema = z.object({ name: z.string().trim().min(1).max(32) });
 const GuildLookupInputSchema = GuildInputSchema.extend({ clientIp: ClientIpSchema });
 const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
 const GuildSuggestInputSchema = z.object({ query: z.string().trim().max(32) });

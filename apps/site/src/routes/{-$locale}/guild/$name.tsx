@@ -9,6 +9,7 @@
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { Error, ErrorText } from "~/components/ui/error";
+import { GuildInputSchema } from "@statsify/contract";
 import { GuildView } from "~/features/guild/guild-page";
 import { guildPageQuery } from "~/features/guild/guild-data";
 import { HypixelLookup } from "~/components/hypixel-lookup";
@@ -84,19 +85,24 @@ function GuildNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();
   const navigate = Route.useNavigate();
+  const valid = GuildInputSchema.safeParse({ name }).success;
 
   return (
     <Error>
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("guild.notFound.title")}</h1>}>
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">{t("guild.notFound.description", { name })}</p>
+          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
+          </p>
         </ErrorText>
-        <HypixelLookup
-          name={name}
-          lookup={lookupGuild}
-          onFound={(guild) => navigate({ to: ".", params: { name: guild.name }, search: true })}
-          unknown={t("guild.notFound.unknown", { name })}
-        />
+        {valid && (
+          <HypixelLookup
+            name={name}
+            lookup={lookupGuild}
+            onFound={(guild) => navigate({ to: ".", params: { name: guild.name }, search: true })}
+            unknown={t("guild.notFound.unknown", { name })}
+          />
+        )}
       </div>
     </Error>
   );

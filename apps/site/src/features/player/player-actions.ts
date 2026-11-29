@@ -8,6 +8,7 @@
 
 import { AUTO_UPDATES } from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/client";
+import { GuildInputSchema } from "@statsify/contract";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, getRequestIP } from "@tanstack/react-start/server";
@@ -119,9 +120,8 @@ export const refreshGame = createServerFn({ method: "POST" })
     }
   });
 
-/** Looks a guild the site hasn't stored up on Hypixel by name, as `lookupPlayer` does a player. */
 export const lookupGuild = createServerFn({ method: "POST" })
-  .validator(z.object({ name: z.string().trim().min(1).max(32), token: z.string().max(4096).optional() }))
+  .validator(GuildInputSchema.extend({ token: z.string().max(4096).optional() }))
   .handler(async ({ data }): Promise<ActionResult<{ name: string }>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
