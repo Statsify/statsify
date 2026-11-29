@@ -63,7 +63,9 @@ interface Explanation {
   text: string;
 }
 
-type RouteData = ({ kind: "board"; explanation?: Explanation } & LeaderboardView) | { kind: "game"; game: LeaderboardGame };
+type RouteData =
+  | ({ kind: "board"; explanation?: Explanation } & LeaderboardView)
+  | { kind: "game"; game: LeaderboardGame };
 
 /**
  * The board, with its stat's words: asked for beside it, not after it, since the browser fetches every stat's at once.
@@ -80,7 +82,11 @@ async function loadBoard(
   const [view, glossary] = await Promise.all([loaded ?? loadLeaderboardPage(queryClient, field, deps), words]);
   const key = view.page.glossary;
   const text = key ? glossary[key]?.text : undefined;
-  return { kind: "board", ...view, ...(key && text && { explanation: { key, text } }) };
+  return {
+    kind: "board",
+    ...view,
+    ...(key && text && { explanation: { key, text } }),
+  };
 }
 
 export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
@@ -167,20 +173,35 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   },
   // A game's index is schema metadata, cached as long as `/leaderboards`.
   headers: ({ loaderData }) =>
-    cacheHeaders(loaderData?.kind === "game" ? "max-age=3600, stale-while-revalidate=86400" : "max-age=60, stale-while-revalidate=600"),
-  // Its own boundary, so an unknown field 404s inside the layout rather than replacing it.
+    cacheHeaders(
+      loaderData?.kind === "game"
+        ? "max-age=3600, stale-while-revalidate=86400"
+        : "max-age=60, stale-while-revalidate=600",
+    ),
+  // Its own boundary, so an unknown field 404s inside the layout rather than
+  // replacing it.
   notFoundComponent: BoardNotFound,
   component: LeaderboardRoute,
 });
 
 function BoardNotFound() {
   const { t } = useTranslation();
-  return <NotFound back={<Link to="/{-$locale}/leaderboards">{t("notFound.backBoards")}</Link>} />;
+  return (
+    <NotFound
+      back={
+        <Link to="/{-$locale}/leaderboards">{t("notFound.backBoards")}</Link>
+      }
+    />
+  );
 }
 
 function LeaderboardRoute() {
   const data = Route.useLoaderData();
-  return data.kind === "game" ? <GameIndexPage game={data.game} /> : <LeaderboardPage view={data} />;
+  return data.kind === "game" ? (
+    <GameIndexPage game={data.game} />
+  ) : (
+    <LeaderboardPage view={data} />
+  );
 }
 
 function GameIndexPage({ game }: { game: LeaderboardGame }) {

@@ -25,7 +25,14 @@ export function glossaryWords(locale: Locale): Promise<BuiltWords> {
   if (!words) {
     words = readGlossary(locale).then((glossary) => {
       const json = JSON.stringify(glossary);
-      return { json, hash: createHash("sha256").update(locale).update(json).digest("hex").slice(0, 12) };
+      return {
+        json,
+        hash: createHash("sha256")
+          .update(locale)
+          .update(json)
+          .digest("hex")
+          .slice(0, 12),
+      };
     });
     // A failed read is tried again on the next request.
     words.catch(() => built.delete(locale));
@@ -35,12 +42,20 @@ export function glossaryWords(locale: Locale): Promise<BuiltWords> {
   return words;
 }
 
-// A page from before a deploy asks for its old hash, so that answer is cached briefly.
+// A page from before a deploy asks for its old hash, so that answer is cached
+// briefly.
 export async function glossaryWordsResponse(hash: string): Promise<Response> {
-  const words = (await Promise.all(SUPPORTED_LOCALES.map(glossaryWords))).find((locale) => locale.hash === hash);
+  const words = (await Promise.all(SUPPORTED_LOCALES.map(glossaryWords))).find(
+    (locale) => locale.hash === hash,
+  );
   if (words) return wordsResponse(words.json, IMMUTABLE_HEADERS);
-  return wordsResponse((await glossaryWords(DEFAULT_LOCALE)).json, cacheHeaders("max-age=60"));
+  return wordsResponse(
+    (await glossaryWords(DEFAULT_LOCALE)).json,
+    cacheHeaders("max-age=60"),
+  );
 }
 
 const wordsResponse = (json: string, cache: Record<string, string>) =>
-  new Response(json, { headers: { "Content-Type": "application/json; charset=utf-8", ...cache } });
+  new Response(json, {
+    headers: { "Content-Type": "application/json; charset=utf-8", ...cache },
+  });

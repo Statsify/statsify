@@ -130,8 +130,18 @@ export const LEADERBOARD_PAGE: LeaderboardPage = {
   game: "BEDWARS",
   glossary: "wins",
   columns: [
-    { field: "stats.bedwars.overall.wins", name: "Wins", label: "stats.wins", color: "§a" },
-    { field: "stats.bedwars.overall.fkdr", name: "FKDR", label: "stats.fkdr", color: "§6" },
+    {
+      field: "stats.bedwars.overall.wins",
+      name: "Wins",
+      label: "stats.wins",
+      color: "§a",
+    },
+    {
+      field: "stats.bedwars.overall.fkdr",
+      name: "FKDR",
+      label: "stats.fkdr",
+      color: "§6",
+    },
   ],
   page: 0,
   pages: 40_000,

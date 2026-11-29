@@ -31,12 +31,18 @@ const LIST = cn(
   BOX_GAP
 );
 
-const boardHref = (prefix: string, field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
+const boardHref = (prefix: string, field: string) =>
+  `${prefix}/leaderboards/${encodeURIComponent(field)}`;
 
 function useBoardLinks() {
   const { locale } = localeRoute.useRouteContext();
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-  return { prefix, delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale) };
+  return {
+    prefix,
+    delegation: useLinkDelegation(
+      locale === DEFAULT_LOCALE ? undefined : locale,
+    ),
+  };
 }
 
 // The boards sit after the `<details>`, so an open game's panel can span the grid's row.
@@ -68,17 +74,32 @@ function IndexPanel({ group, open, icons, children }: { group: Omit<GroupSummary
 
 export function ListFailed() {
   const { t } = useTranslation();
-  return <p className="text-mc-1 text-mc-yellow text-center">{t("leaderboards.listFailed")}</p>;
+  return (
+    <p className="text-mc-1 text-mc-yellow text-center">
+      {t("leaderboards.listFailed")}
+    </p>
+  );
 }
 
 export function NoMatches({ query }: { query: string }) {
   const { t } = useTranslation();
-  return <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.noMatches", { query: query.trim() })}</p>;
+  return (
+    <p className="text-mc-1.5 text-mc-gray text-center">
+      {t("leaderboards.noMatches", { query: query.trim() })}
+    </p>
+  );
 }
 
-const boardCount = (groups: ListGroup[]) => groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
+const boardCount = (groups: ListGroup[]) =>
+  groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
-export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?: string }) {
+export function LeaderboardIndex({
+  groups,
+  open,
+}: {
+  groups: ListGroup[];
+  open?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const { prefix, delegation } = useBoardLinks();
@@ -136,27 +157,37 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
     queryClient.fetchQuery(leaderboardListQuery(data.hash)).then(setList, () => setFailed(true));
   };
 
-  // Until the list is here, the server's render stands, for the query it rendered.
+  // Until the list is here, the server's render stands, for the query it
+  // rendered.
   const rendered = list ? filter : query;
   const filtering = rendered.trim() !== "";
 
   const shown = useMemo(() => {
-    if (!list) return (data.matches ?? data.groups).map((group) => ({ group, html: undefined }));
+    if (!list)
+      return (data.matches ?? data.groups).map((group) => ({
+        group,
+        html: undefined,
+      }));
 
-    return (filtering ? filterGroups(list, rendered) : list).map(({ leaderboards, ...group }) => ({
-      group: { ...group, count: leaderboards.length },
-      html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
-    }));
+    return (filtering ? filterGroups(list, rendered) : list).map(
+      ({ leaderboards, ...group }) => ({
+        group: { ...group, count: leaderboards.length },
+        html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
+      }),
+    );
   }, [list, rendered, filtering, data, prefix]);
 
   const total = data.groups.reduce((sum, { count }) => sum + count, 0);
   const matched = shown.reduce((sum, { group }) => sum + group.count, 0);
   const waiting = !list && filter.trim() !== query.trim();
-  const status = waiting ? t("leaderboards.loading") : t("filter.count", { shown: n(matched), total: n(total) });
+  const status = waiting
+    ? t("leaderboards.loading")
+    : t("filter.count", { shown: n(matched), total: n(total) });
 
   return (
     <div className="flex flex-col gap-4">
-      {/* With scripts the box filters as you type; without, it submits `?q=` with the Go button. */}
+      {/* With scripts the box filters as you type; without, it submits `?q=`
+          with the Go button. */}
       <form
         method="get"
         action={`${prefix}/leaderboards`}
@@ -172,7 +203,8 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
           onIntent={loadList}
           name="q"
           label={t("leaderboards.filter")}
-          // A failed load says so under the box, where it doesn't crowd out what was typed.
+          // A failed load says so under the box, where it doesn't crowd out
+          // what was typed.
           count={failed ? undefined : status}
         />
         <noscript>
@@ -215,24 +247,45 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
 function BoardLinks({ id, html }: { id: string; html?: string }) {
   const hydrated = useHydrated();
   const [server] = useState(() =>
-    html === undefined && !hydrated && typeof document !== "undefined" ? (document.querySelector(`#${id}`)?.innerHTML ?? "") : ""
+    html === undefined && !hydrated && typeof document !== "undefined"
+      ? (document.querySelector(`#${id}`)?.innerHTML ?? "")
+      : "",
   );
 
-  return <ul id={id} className={LIST} dangerouslySetInnerHTML={{ __html: html ?? server }} />;
+  return (
+    <ul
+      id={id}
+      className={LIST}
+      dangerouslySetInnerHTML={{ __html: html ?? server }}
+    />
+  );
 }
 
 // A router Link's intent delay, so a sweep doesn't preload every row.
 const PRELOAD_DELAY_MS = 50;
 
-// A link's field is its last path segment, so the thousands of links carry no attribute for it.
+// A link's field is its last path segment, so the thousands of links carry no
+// attribute for it.
 function useLinkDelegation(locale: string | undefined) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const options = (event: SyntheticEvent) => {
-    const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
-    const field = anchor && decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
-    return field ? ({ to: "/{-$locale}/leaderboards/$field", params: { locale, field } } as const) : undefined;
+    const anchor =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>("a[href]")
+        : null;
+    const field =
+      anchor &&
+      decodeURIComponent(
+        anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1),
+      );
+    return field
+      ? ({
+          to: "/{-$locale}/leaderboards/$field",
+          params: { locale, field },
+        } as const)
+      : undefined;
   };
 
   const preload = (event: SyntheticEvent) => {

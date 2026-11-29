@@ -124,7 +124,11 @@ export function GameShell({
   };
 
   const shareToggle = (
-    <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
+    <PanelToggle
+      open={sharing}
+      controls={shareId}
+      onToggle={() => setSharing(!sharing)}
+    >
       {t("player.share.open")}
     </PanelToggle>
   );
@@ -142,11 +146,26 @@ export function GameShell({
             page={page}
             heading={heading}
             actions={shareToggle}
-            refresh={<RefreshBar updatedAt={page.updatedAt} expiresAt={page.expiresAt} refresh={refresh} auto beside={shareToggle} />}
-            className={cn(level && overview && "lg:row-span-2", !level && !overview && "md:col-span-2 md:w-fit")}
+            refresh={
+              <RefreshBar
+                updatedAt={page.updatedAt}
+                expiresAt={page.expiresAt}
+                refresh={refresh}
+                auto
+                beside={shareToggle}
+              />
+            }
+            className={cn(
+              level && overview && "lg:row-span-2",
+              !level && !overview && "md:col-span-2 md:w-fit",
+            )}
           />
           {level && <LevelPanel level={level} username={page.username} />}
-          <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>{overview}</OverviewPlace>
+          <OverviewPlace
+            value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}
+          >
+            {overview}
+          </OverviewPlace>
           <RefreshBar
             updatedAt={page.updatedAt}
             expiresAt={page.expiresAt}
@@ -164,9 +183,17 @@ export function GameShell({
             file={`${[page.username, page.game.key, mode, submode, period].filter(Boolean).join("-")}.png`}
           />
         )}
-        {/* The Games button shares a row with the mode select, and with a phone's tabs, so the tables start nearer the top. */}
+        {/* The Games button shares a row with the mode select, and with a
+            phone's tabs, so the tables start nearer the top. */}
         <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
-          {page.games.length > 1 && <GameNav games={page.games} username={page.username} current={page.game.key} className="shrink-0" />}
+          {page.games.length > 1 && (
+            <GameNav
+              games={page.games}
+              username={page.username}
+              current={page.game.key}
+              className="shrink-0"
+            />
+          )}
           {page.modes.length > 1 && <ModeSwitcher page={page} />}
         </div>
         {page.submodes.length > 1 && (
@@ -176,8 +203,12 @@ export function GameShell({
           <ModeSwitcher page={page} kind="period" />
         )}
         {page.window && <PeriodDates {...page.window} />}
-        {page.games.find(({ key }) => key === page.game.key)?.played === false && (
-          <NeverPlayed name={page.username} game={removeFormatting(page.game.name)} />
+        {page.games.find(({ key }) => key === page.game.key)?.played ===
+          false && (
+          <NeverPlayed
+            name={page.username}
+            game={removeFormatting(page.game.name)}
+          />
         )}
         <p className="text-mc-1 text-mc-gray">
           <PointerText mouse={t("game.hint", { name: page.username })} touch={t("game.hintTouch", { name: page.username })} />{" "}
@@ -188,7 +219,9 @@ export function GameShell({
             hash={page.mode}
             className="text-mc-yellow underline underline-offset-2"
           >
-            {t("leaderboards.gameTitle", { game: removeFormatting(page.game.name) })}
+            {t("leaderboards.gameTitle", {
+              game: removeFormatting(page.game.name),
+            })}
           </Link>
         </p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
@@ -218,16 +251,27 @@ function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-/** A game the player has never played: its page is all zeros, so it says so rather than look like real stats. */
+/**
+ * A game the player has never played: its page is all zeros, so it says so
+ * rather than look like real stats.
+ */
 export function NeverPlayed({ name, game }: { name: string; game: string }) {
   const { t } = useTranslation();
-  return <p className="text-mc-1 text-mc-yellow">{t("game.neverPlayed", { name, game })}</p>;
+  return (
+    <p className="text-mc-1 text-mc-yellow">
+      {t("game.neverPlayed", { name, game })}
+    </p>
+  );
 }
 
 /** The filter box matched nothing, so the lists below it are empty. */
 export function NoStatMatches({ query }: { query: string }) {
   const { t } = useTranslation();
-  return <p className="text-mc-1.5 text-mc-gray text-center">{t("game.noMatches", { query: query.trim() })}</p>;
+  return (
+    <p className="text-mc-1.5 text-mc-gray text-center">
+      {t("game.noMatches", { query: query.trim() })}
+    </p>
+  );
 }
 
 /** The nametag, linking back to the player page, over the card's title. */
@@ -243,7 +287,10 @@ export function GameHeader({
   heading: Heading;
   /** Buttons under the title that open panels under the header. */
   actions?: ReactNode;
-  /** The refresh bar, in place of `actions` on phones (it carries them), so the tables start higher. */
+  /**
+   * The refresh bar, in place of `actions` on phones (it carries them), so the
+   * tables start higher.
+   */
   refresh?: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -251,20 +298,48 @@ export function GameHeader({
   const { t } = useTranslation();
 
   return (
-    <Box ref={ref} className={cn("content:flex content:h-full content:items-center content:gap-4", className)}>
-      <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
+    <Box
+      ref={ref}
+      className={cn(
+        "content:flex content:h-full content:items-center content:gap-4",
+        className,
+      )}
+    >
+      <SkinBust
+        uuid={page.uuid}
+        className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
+      />
       <div className="flex min-w-0 grow flex-col">
         <h1 className="flex flex-col gap-2">
-          {/* A long rank and name wraps onto a second line beside a phone's bust rather than being cut off. */}
-          <Link to="/{-$locale}/player/$name" params={{ name: page.username }} className="wrap-break-word text-mc-2 hover:underline">
+          {/* A long rank and name wraps onto a second line beside a phone's
+              bust rather than being cut off. */}
+          <Link
+            to="/{-$locale}/player/$name"
+            params={{ name: page.username }}
+            className="wrap-break-word text-mc-2 hover:underline"
+          >
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
-          {/* Read as text, the two lines would otherwise run together ("anrieBedWars Stats"). */}
+          {/* Read as text, the two lines would otherwise run together
+              ("anrieBedWars Stats"). */}
           <span className="sr-only"> · </span>
-          <MinecraftText className="text-mc-1.5">{headingText({ game: page.game, heading }, (key) => t(key))}</MinecraftText>
+          <MinecraftText className="text-mc-1.5">
+            {headingText({ game: page.game, heading }, (key) => t(key))}
+          </MinecraftText>
         </h1>
-        {actions && <div className={cn("flex flex-wrap gap-x-4", refresh !== undefined && "max-md:hidden")}>{actions}</div>}
-        {refresh !== undefined && <div className="mt-2 md:hidden">{refresh}</div>}
+        {actions && (
+          <div
+            className={cn(
+              "flex flex-wrap gap-x-4",
+              refresh !== undefined && "max-md:hidden",
+            )}
+          >
+            {actions}
+          </div>
+        )}
+        {refresh !== undefined && (
+          <div className="mt-2 md:hidden">{refresh}</div>
+        )}
       </div>
     </Box>
   );
@@ -292,10 +367,27 @@ export function LevelPanel({ level, username }: { level: Level; username: string
       {/* Within the panel: a long level (The Pit past its last prestige) breaks rather than widening the page. */}
       <dl className="max-w-full">
         <StatCell
-          label={level.leaderboard ? <Spoken full={full}>{label}</Spoken> : <Hint full={full}>{label}</Hint>}
-          value={level.leaderboard ?
-            <LeaderboardLink field={level.leaderboard} username={username} stat={label} full={full}>{value}</LeaderboardLink> :
-            value}
+          label={
+            level.leaderboard ? (
+              <Spoken full={full}>{label}</Spoken>
+            ) : (
+              <Hint full={full}>{label}</Hint>
+            )
+          }
+          value={
+            level.leaderboard ? (
+              <LeaderboardLink
+                field={level.leaderboard}
+                username={username}
+                stat={label}
+                full={full}
+              >
+                {value}
+              </LeaderboardLink>
+            ) : (
+              value
+            )
+          }
           color={leadingColorClass(level.current)}
           className="relative wrap-break-word"
         />
@@ -314,14 +406,31 @@ export function LevelPanel({ level, username }: { level: Level; username: string
       )}
       <dl>
         <InlineStat
-          label={<Hint full={statName(level.progress)}>{t(`default:${level.progress}`)}</Hint>}
-          value={max === undefined ?
-            <span className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}>{t(`game.${level.maxedWord ?? "maxed"}`)}</span> :
-            (
+          label={
+            <Hint full={statName(level.progress)}>
+              {t(`default:${level.progress}`)}
+            </Hint>
+          }
+          value={
+            max === undefined ? (
+              <span
+                className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}
+              >
+                {t(`game.${level.maxedWord ?? "maxed"}`)}
+              </span>
+            ) : (
               <>
-                <span className={colorClass(colors?.current ?? "§b")}><StatNumber value={current} /></span>
-                {colors ? <span className={colorClass(colors.slash)}>/</span> : "/"}
-                <span className={colorClass(colors?.max ?? "§a")}><StatNumber value={max} /></span>
+                <span className={colorClass(colors?.current ?? "§b")}>
+                  <StatNumber value={current} />
+                </span>
+                {colors ? (
+                  <span className={colorClass(colors.slash)}>/</span>
+                ) : (
+                  "/"
+                )}
+                <span className={colorClass(colors?.max ?? "§a")}>
+                  <StatNumber value={max} />
+                </span>
               </>
             )
           }
