@@ -11,7 +11,13 @@
    role="combobox", and the suggestions are a styled listbox of links, which
    <datalist> can't be. */
 
-import { Link, linkOptions, useHydrated, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  Link,
+  linkOptions,
+  useHydrated,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
@@ -33,19 +39,26 @@ const DRAFT_DEBOUNCE_MS = 500;
 
 // TanStack's patched `replaceState` would run a navigation.
 function saveDraft(draft: string | undefined) {
-  History.prototype.replaceState.call(history, { ...history.state, searchDraft: draft }, "");
+  History.prototype.replaceState.call(
+    history,
+    { ...history.state, searchDraft: draft },
+    "",
+  );
 }
 
 const entryState = () => history.state as EntryState | null;
 
 const savedDraft = () => entryState()?.searchDraft;
 
-// eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
+/* eslint-disable-next-line no-underscore-dangle --
+ * the history entry's key, under TanStack's name */
 const entryKey = () => entryState()?.__TSR_key;
 
 /**
- * Before React hydrates: `__searchDraft(form)` puts a reloaded entry's draft in the box as its HTML is parsed, and on
- * a touch screen the first tap moves the box to the top, over the keyboard, with room for its suggestions.
+ * Before React hydrates: `__searchDraft(form)` puts a reloaded entry's draft in
+ * the box as its HTML is parsed, and on
+ * a touch screen the first tap moves the box to the top, over the keyboard,
+ * with room for its suggestions.
  */
 export const SEARCH_SCRIPT = `{
   window.__searchDraft = (form) => {
@@ -185,12 +198,23 @@ export function Search({
   // A box with its own handler (a leaderboard's) keeps no draft.
   const drafts = !onSearch;
   const hydrated = useHydrated();
-  // While hydrating, the box as it is: text typed before React took over, or a reloaded draft (`SEARCH_SCRIPT`).
+  // While hydrating, the box as it is: text typed before React took over, or a
+  // reloaded draft (`SEARCH_SCRIPT`).
   const [initial] = useState(() => {
-    if (typeof document === "undefined") return { value: defaultValue ?? "", focused: false };
-    const element = hydrated ? null : document.querySelector<HTMLInputElement>(`#${CSS.escape(inputId)}`);
-    if (element) return { value: element.value, focused: element === document.activeElement };
-    return { value: (drafts ? savedDraft() : undefined) ?? defaultValue ?? "", focused: false };
+    if (typeof document === "undefined")
+      return { value: defaultValue ?? "", focused: false };
+    const element = hydrated
+      ? null
+      : document.querySelector<HTMLInputElement>(`#${CSS.escape(inputId)}`);
+    if (element)
+      return {
+        value: element.value,
+        focused: element === document.activeElement,
+      };
+    return {
+      value: (drafts ? savedDraft() : undefined) ?? defaultValue ?? "",
+      focused: false,
+    };
   });
   const [query, setQuery] = useState(initial.value);
   const [focused, setFocused] = useState(initial.focused);
@@ -229,7 +253,8 @@ export function Search({
       undefined;
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
+  const go =
+    onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
   const optionId = (index: number) => `${listId}-${index}`;
   const count = rows?.length ?? 0;
   const open = focused && count > 0;
@@ -238,13 +263,17 @@ export function Search({
   const [firstRow, setFirstRow] = useState(0);
 
   // The entry once its page has rendered, so `defaultValue` is that page's.
-  // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
-  const entry = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key });
+  const entry = useRouterState({
+    /* eslint-disable-next-line no-underscore-dangle --
+     * the history entry's key, under TanStack's name */
+    select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key,
+  });
   const shownEntry = useRef(entry);
   const restore = useEffectEvent(() => {
     const saved = savedDraft() ?? defaultValue;
     if (shownEntry.current === entry) {
-      // Text typed before hydration, while the router had no entry to save it in yet.
+      // Text typed before hydration, while the router had no entry to save it
+      // in yet.
       if (query !== (saved ?? "")) saveDraft(query);
       return;
     }
@@ -278,7 +307,8 @@ export function Search({
   // it.
   const done = (keep = false) => {
     close();
-    // Back to this page shows its own text again (the cards' name, a board's player), not what was typed over it.
+    // Back to this page shows its own text again (the cards' name, a board's
+    // player), not what was typed over it.
     clearTimeout(draftTimer.current);
     if (drafts) saveDraft(undefined);
     setSelection(undefined);
@@ -462,7 +492,12 @@ export function Search({
         ))}
       </div>
       {drafts && !hydrated && (
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "__searchDraft(document.currentScript.parentElement)" }} />
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: "__searchDraft(document.currentScript.parentElement)",
+          }}
+        />
       )}
     </form>
   );

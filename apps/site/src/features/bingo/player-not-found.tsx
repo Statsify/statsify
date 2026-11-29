@@ -25,7 +25,14 @@ export function BingoPlayerNotFound({ name: given }: { name?: string }) {
   return (
     <PlayerNotFoundView
       name={name}
-      search={<Search className="w-full max-w-200 self-center" defaultValue={name} target="bingo" shortcut />}
+      search={
+        <Search
+          className="w-full max-w-200 self-center"
+          defaultValue={name}
+          target="bingo"
+          shortcut
+        />
+      }
     >
       <Button
         asChild
