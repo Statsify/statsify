@@ -10,23 +10,15 @@ import { BESTIARY } from "#data";
 import { add } from "@statsify/math";
 import { prettify } from "@statsify/util";
 import { resourceTexture } from "#textures";
-import type { Consumable, Dragons, ItemsResource, MiscSection } from "#types";
+import {
+  AUCTION_KEYS,
+  AUCTION_STATS,
+  type Consumable,
+  type Dragons,
+  type ItemsResource,
+  type MiscSection,
+} from "#types";
 import type { RawHarp, RawMember, RawProfile } from "#raw";
-
-const AUCTION_KEYS = {
-  created: "created",
-  completed: "completed",
-  won: "won",
-  bids: "bids",
-  highestBid: "highest_bid",
-  goldSpent: "gold_spent",
-  goldEarned: "gold_earned",
-  fees: "fees",
-} as const;
-
-export type AuctionStat = keyof typeof AUCTION_KEYS;
-
-export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
 
 const TOP = 20;
 

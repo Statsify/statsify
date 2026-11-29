@@ -62,7 +62,6 @@ export {
   type JacobBracket,
 } from "./sections/jacob.js";
 export { getSkyBlockLevel } from "./sections/level.js";
-export { AUCTION_STATS, type AuctionStat } from "./sections/misc.js";
 export { getMuseum } from "./sections/museum.js";
 export { getPets } from "./sections/pets.js";
 export { getSkills } from "./sections/skills.js";

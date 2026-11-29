@@ -6,16 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { AuctionStat, JerryStat } from "./sections/misc.js";
-import type {
-  DojoBelt,
-  DojoGrade,
-  Faction,
-  ReputationRank,
-} from "./sections/crimson.js";
+import type { JerryStat } from "./sections/misc.js";
+import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.js";
 import type { Experiment } from "./sections/experiments.js";
 import type { JacobBracket } from "./sections/jacob.js";
-import type { TrophyHunterRank } from "./sections/fishing.js";
 import type { StatSource } from "./sections/stats.js";
 
 // Section registries live here so the display entry can skip the game data.
@@ -65,6 +59,16 @@ export const WHISPERS = ["forest", "desert"] as const;
 
 export type Whisper = (typeof WHISPERS)[number];
 
+export const REPUTATION_RANKS = [
+  "neutral",
+  "friendly",
+  "trusted",
+  "honored",
+  "hero",
+] as const;
+
+export type ReputationRank = (typeof REPUTATION_RANKS)[number];
+
 export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
 
 export type JacobMedal = (typeof JACOB_MEDALS)[number];
@@ -72,6 +76,15 @@ export type JacobMedal = (typeof JACOB_MEDALS)[number];
 export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
 
 export type TrophyTier = (typeof TROPHY_TIERS)[number];
+
+export const TROPHY_HUNTER_RANKS = [
+  "novice",
+  "adept",
+  "expert",
+  "master",
+] as const;
+
+export type TrophyHunterRank = (typeof TROPHY_HUNTER_RANKS)[number];
 
 export const CATCHES = [
   "normal",
@@ -81,6 +94,32 @@ export const CATCHES = [
 ] as const;
 
 export type Catch = (typeof CATCHES)[number];
+
+export const AUCTION_KEYS = {
+  created: "created",
+  completed: "completed",
+  won: "won",
+  bids: "bids",
+  highestBid: "highest_bid",
+  goldSpent: "gold_spent",
+  goldEarned: "gold_earned",
+  fees: "fees",
+} as const;
+
+export type AuctionStat = keyof typeof AUCTION_KEYS;
+
+export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
+
+export const COLLECTION_CATEGORIES = [
+  "FARMING",
+  "MINING",
+  "COMBAT",
+  "FORAGING",
+  "FISHING",
+  "RIFT",
+] as const;
+
+export type CollectionCategory = (typeof COLLECTION_CATEGORIES)[number];
 
 export const RARITIES = [
   "COMMON",
