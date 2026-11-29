@@ -188,7 +188,6 @@ export function Search({
     if (element) return { value: element.value, focused: element === document.activeElement };
     return { value: (drafts ? savedDraft() : undefined) ?? defaultValue ?? "", focused: false };
   });
-  const [input, setInput] = useState(initial.value);
   const [query, setQuery] = useState(initial.value);
   const [focused, setFocused] = useState(initial.focused);
   const suggestions = usePlayerSuggestions(query, focused, recent);
@@ -198,7 +197,9 @@ export function Search({
     recent && query.trim() === "" ?
       (recentPlayers ?? undefined) :
       suggestions.data?.map(({ name, displayName }) => ({ name, color: displayName === null ? undefined : nameColor(displayName) }));
-  const [selected, setSelected] = useState<number | undefined>(undefined);
+  // The name the arrows put in the box, until the query changes.
+  const [selection, setSelection] = useState<{ query: string; name: string }>();
+  const selected = selection?.query === query ? selection.name : undefined;
   // Typing at the end on a keyboard fills in the first suggestion that starts with the text, the rest selected, so Enter
   // opens it and typing on replaces it. A deletion or a paste stops it; moving the caret takes it.
   const [completing, setCompleting] = useState(false);
@@ -214,6 +215,7 @@ export function Search({
   const optionId = (index: number) => `${listId}-${index}`;
   const count = players?.length ?? 0;
   const open = focused && count > 0;
+  const active = open && selected !== undefined ? (players?.findIndex(({ name }) => name === selected) ?? -1) : -1;
   // Heads load for the rows in view, not all 25: each one is a request, and the edge allows a visitor 60 in 10 seconds.
   const [firstRow, setFirstRow] = useState(0);
 
@@ -226,13 +228,11 @@ export function Search({
     const saved = savedDraft() ?? defaultValue;
     if (shownEntry.current === entry) {
       // Text typed before hydration, while the router had no entry to save it in yet.
-      if (input !== (saved ?? "")) saveDraft(input);
+      if (query !== (saved ?? "")) saveDraft(query);
       return;
     }
     shownEntry.current = entry;
-    if (saved === undefined) return;
-    setInput(saved);
-    setQuery(saved);
+    if (saved !== undefined) setQuery(saved);
   });
 
   useEffect(() => {
@@ -251,7 +251,6 @@ export function Search({
 
   const close = () => {
     setFocused(false);
-    setSelected(undefined);
     setCompleting(false);
   };
   const save = (value: string) => {
@@ -268,10 +267,7 @@ export function Search({
     // Back to this page shows its own text again (the cards' name, a board's player), not what was typed over it.
     clearTimeout(draftTimer.current);
     if (drafts) saveDraft(undefined);
-    if (!keep) {
-      setInput("");
-      setQuery("");
-    }
+    if (!keep) setQuery("");
     inputRef.current?.blur();
   };
 
@@ -292,9 +288,8 @@ export function Search({
   }, [shortcut]);
 
   function onSelectionChange(selected: number) {
-    setSelected(selected);
+    if (players) setSelection({ query, name: players[selected].name });
     setCompleting(false);
-    if (players) setInput(players[selected].name);
 
     const visible = containerRef.current?.clientHeight ?? 0;
     const maxScroll = count * size.itemHeight - visible;
@@ -320,7 +315,7 @@ export function Search({
         const query = String(formData.get("search") ?? "").trim();
         if (!query) return;
         // A taken completion stays in the result cards' box.
-        setInput(query);
+        setQuery(query);
         done(target === "results" && !onSearch);
         void go(query);
       }}
@@ -341,11 +336,10 @@ export function Search({
           aria-keyshortcuts={shortcut ? "/" : undefined}
           placeholder={placeholder ?? t("search.placeholder")}
           className={cn("placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50", size.text)}
-          value={completion ?? input}
+          value={selected ?? completion ?? query}
           onChange={(event) => {
             const { value, selectionEnd } = event.target;
             setQuery(value);
-            setInput(value);
             setFocused(true);
             setCompleting(
               (event.nativeEvent as InputEvent).inputType === "insertText" && selectionEnd === value.length && matchMedia("(pointer: fine)").matches
@@ -355,7 +349,6 @@ export function Search({
           onSelect={(event) => {
             const { selectionStart, selectionEnd } = event.currentTarget;
             if (!completion || (selectionStart === query.length && selectionEnd === completion.length)) return;
-            setInput(completion);
             setQuery(completion);
             setCompleting(false);
             save(completion);
@@ -371,17 +364,17 @@ export function Search({
 
             if (event.key === "ArrowDown") {
               event.preventDefault();
-              onSelectionChange(((selected ?? -1) + 1) % count);
+              onSelectionChange((active + 1) % count);
             } else if (event.key === "ArrowUp") {
               event.preventDefault();
-              onSelectionChange(selected ? selected - 1 : count - 1);
+              onSelectionChange(active > 0 ? active - 1 : count - 1);
             }
           }}
           role="combobox"
           aria-autocomplete="both"
           aria-expanded={open}
           aria-controls={listId}
-          aria-activedescendant={selected === undefined ? undefined : optionId(selected)}
+          aria-activedescendant={active === -1 ? undefined : optionId(active)}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -410,7 +403,7 @@ export function Search({
             id={optionId(index)}
             player={player}
             head={index >= firstRow && index < firstRow + size.rows}
-            selected={selected === index}
+            selected={active === index}
             target={target}
             compact={compact}
             onSearch={onSearch}
