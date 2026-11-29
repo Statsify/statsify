@@ -12,20 +12,12 @@ import { getTrophyFishTexture } from "#textures";
 import { prettify } from "@statsify/util";
 import {
   type FishingSection,
+  TROPHY_HUNTER_RANKS,
   TROPHY_TIERS,
   type TrophyFish,
   type TrophyFrog,
 } from "#types";
 import type { RawMember } from "#raw";
-
-export const TROPHY_HUNTER_RANKS = [
-  "novice",
-  "adept",
-  "expert",
-  "master",
-] as const;
-
-export type TrophyHunterRank = (typeof TROPHY_HUNTER_RANKS)[number];
 
 // Hypixel keeps only each tier's first catch, as a TROPHY_<FROG>_<TIER> task.
 const TROPHY_FROGS = [

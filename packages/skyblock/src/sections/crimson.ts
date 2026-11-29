@@ -6,22 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type CrimsonSection, KUUDRA_TIERS } from "#types";
+import {
+  type CrimsonSection,
+  KUUDRA_TIERS,
+  REPUTATION_RANKS,
+  type ReputationRank,
+} from "#types";
 import { KUUDRA_KEYS } from "#data";
 import { add } from "@statsify/math";
 import type { RawMember } from "#raw";
 
 export type Faction = "mages" | "barbarians";
 
-export const REPUTATION_RANKS = [
-  "neutral",
-  "friendly",
-  "trusted",
-  "honored",
-  "hero",
-] as const;
-
-export type ReputationRank = (typeof REPUTATION_RANKS)[number];
 export type DojoGrade = "S" | "A" | "B" | "C" | "D" | "F";
 export type DojoBelt =
   | "white"

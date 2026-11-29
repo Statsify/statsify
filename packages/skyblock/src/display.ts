@@ -20,11 +20,11 @@ import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.js";
 import type { JacobBracket } from "./sections/jacob.js";
 
 // Pages take registries from here, since the root pulls NBT decoding along.
-export { AUCTION_STATS } from "./sections/misc.js";
-export { REPUTATION_RANKS } from "./sections/crimson.js";
-export { TROPHY_HUNTER_RANKS } from "./sections/fishing.js";
 export {
+  AUCTION_STATS,
   CATCHES,
+  COLLECTION_CATEGORIES,
+  type CollectionCategory,
   DUNGEON_CLASSES,
   INVENTORIES,
   JACOB_MEDALS,
@@ -32,16 +32,14 @@ export {
   PLAYER_STATS,
   POWDERS,
   RARITIES,
+  REPUTATION_RANKS,
   SKILLS,
   SLAYER_BOSSES,
   STAT_GROUPS,
+  TROPHY_HUNTER_RANKS,
   TROPHY_TIERS,
   WHISPERS,
 } from "#types";
-export {
-  COLLECTION_CATEGORIES,
-  type CollectionCategory,
-} from "./sections/collections.js";
 export { RIFT_TOTALS } from "./sections/rift.js";
 export {
   SKYBLOCK_MONTHS,
