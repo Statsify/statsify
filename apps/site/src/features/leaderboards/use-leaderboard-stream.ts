@@ -7,7 +7,7 @@
  */
 
 import { type InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { type LeaderboardView, type StreamChunk, fetchStreamPage, streamKey, streamOf } from "./leaderboard-data";
+import { type LeaderboardView, type StreamChunk, fetchStreamPage, getVisitStream, streamKey } from "./leaderboard-data";
 import { ORPCError } from "@orpc/client";
 import { getRouteApi, useElementScrollRestoration, useRouter } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -28,7 +28,7 @@ export type Direction = "next" | "previous";
 
 export type StreamError = "failed" | "busy" | "gone";
 
-/** The rows of the layout the window shows: both are mounted, and CSS hides one. */
+// Both layouts are mounted, and CSS hides one.
 const visibleTable = (root: HTMLElement | null) =>
   [...(root?.querySelectorAll<HTMLElement>("[data-layout]") ?? [])].find((table) => table.getClientRects().length > 0);
 
@@ -49,7 +49,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
 
   // The history entry changes before the route's data does, so it's read when the data changes.
   // eslint-disable-next-line react/exhaustive-deps -- `view` stands for the entry its data came with
-  const stream = useMemo(() => streamOf(router.history.location.state, field), [view]);
+  const stream = useMemo(() => getVisitStream(router.history.location.state, field), [view]);
   const queryKey = streamKey(field, stream.key);
 
   const query = useInfiniteQuery({
@@ -59,14 +59,13 @@ export function useLeaderboardStream(view: LeaderboardView) {
       const shown = new Set(
         queryClient.getQueryData<InfiniteData<StreamChunk, number>>(queryKey)?.pages.flatMap((chunk) => chunk.page.rows.map((row) => row.uuid))
       );
-      return { page: { ...fetched, rows: fetched.rows.filter((row) => !shown.has(row.uuid)) }, sent: fetched.rows.length };
+      return { page: { ...fetched, rows: fetched.rows.filter((row) => !shown.has(row.uuid)) }, rawRowCount: fetched.rows.length };
     },
     initialPageParam: view.page.page,
-    initialData: () => ({ pages: [{ page: view.page, sent: view.page.rows.length, miss: view.miss, seed: true }], pageParams: [view.page.page] }),
-    getNextPageParam: ({ page, sent }) => (sent > 0 && page.page + 1 < page.pages ? page.page + 1 : undefined),
-    getPreviousPageParam: ({ page, sent }) => (sent > 0 && page.page > 0 ? page.page - 1 : undefined),
-    // Loaded pages stay as they were: refetching an infinite query fetches every page again, one after another. Not
-    // `Infinity`, which a failed page makes stale.
+    initialData: () => ({ pages: [{ page: view.page, rawRowCount: view.page.rows.length, miss: view.miss, openingPage: true }], pageParams: [view.page.page] }),
+    getNextPageParam: ({ page, rawRowCount }) => (rawRowCount > 0 && page.page + 1 < page.pages ? page.page + 1 : undefined),
+    getPreviousPageParam: ({ page, rawRowCount }) => (rawRowCount > 0 && page.page > 0 ? page.page - 1 : undefined),
+    // A failed page makes `Infinity` stale, and a refetch would fetch every loaded page again.
     staleTime: "static",
     gcTime: 5 * 60_000,
     retry: false,
@@ -75,18 +74,20 @@ export function useLeaderboardStream(view: LeaderboardView) {
   const chunks = query.data.pages;
   const first = chunks[0].page.page;
   const last = chunks.at(-1)!.page.page;
-  const seed = chunks.find((chunk) => chunk.seed) ?? chunks[0];
+  const openingPage = chunks.find((chunk) => chunk.openingPage)!;
   const capped = chunks.length >= MAX_PAGES;
   const { hasNextPage: hasNext, hasPreviousPage: hasPrevious, isFetching } = query;
-  const auto = hasNext && !capped && last - seed.page.page < AUTO_PAGES;
+  const auto = hasNext && !capped && last - openingPage.page.page < AUTO_PAGES;
   const failed = !isFetching && query.error ? errorKind(query.error) : undefined;
-  const loading: Direction | undefined = query.isFetchingNextPage ? "next" : query.isFetchingPreviousPage ? "previous" : undefined;
+  let loading: Direction | undefined;
+  if (query.isFetchingNextPage) loading = "next";
+  else if (query.isFetchingPreviousPage) loading = "previous";
 
   const [status, setStatus] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
-  // Loading by itself needs the reader to scroll down from where the window was when a page landed or the router put it.
+  // Autoloading waits for the reader to scroll past where a load or the router left them.
   const settledAt = useRef(0);
   const reading = useRef(view.page.page);
 
@@ -111,21 +112,20 @@ export function useLeaderboardStream(view: LeaderboardView) {
 
     const pages = result.data?.pages ?? [];
     const added = (direction === "next" ? pages.at(-1) : pages[0])?.page.rows.length ?? 0;
-    const ended = direction === "next" ? !result.hasNextPage : !result.hasPreviousPage;
     const said = added === 1 ? t("leaderboards.stream.loadedOne") : t("leaderboards.stream.loaded", { players: n(added) });
-    setStatus(`${said}${ended ? ` ${t("leaderboards.stream.end")}` : ""}`);
+    const ended = direction === "next" ? !result.hasNextPage : !result.hasPreviousPage;
+    const edge = t(direction === "next" ? "leaderboards.stream.end" : "leaderboards.stream.start");
+    setStatus(ended ? `${said} ${edge}` : said);
   }
 
-  // A window's height ahead, so the next page is there before the reader is. Not with keyboard focus on the controls
-  // below the board or the footer, so the footer can be reached.
   const loadNear = useEffectEvent(() => {
-    if (!auto || isFetching || query.isError || scrollY <= settledAt.current) return;
+    if (!auto || isFetching || query.isFetchNextPageError || scrollY <= settledAt.current) return;
     if ((bottomRef.current?.getBoundingClientRect().top ?? Infinity) > 2 * innerHeight) return;
+    // An automatic load can move the footer away from keyboard users.
     if (document.activeElement?.closest("[data-stream-edge], footer")) return;
     void load("next");
   });
 
-  // The URL names the page being read, replacing the entry, so a reload opens it and Back finds the stream.
   const follow = useEffectEvent(() => {
     // During a navigation elsewhere, a replace would land on the page being opened instead.
     if (router.state.status === "pending") return;
@@ -164,14 +164,14 @@ export function useLeaderboardStream(view: LeaderboardView) {
     };
   }, [router]);
 
-  // A control that went with the page it loaded (the end, the last page above, a failed load) leaves focus on the stream.
+  // The control that loaded a page can unmount with focus on it.
   useLayoutEffect(() => {
     if (!refocus.current || isFetching) return;
     refocus.current = false;
     if (document.activeElement === document.body) rootRef.current?.focus({ preventScroll: true });
   }, [isFetching]);
 
-  // An `around` or `position` row is centered once, when its stream opens; not where the router puts back the reader.
+  // Router scroll restoration takes precedence over centering the highlighted player.
   const center = useEffectEvent(() => {
     const highlighted = !restored && visibleTable(rootRef.current)?.querySelector<HTMLElement>("[aria-current] [data-row], [data-row][aria-current]");
     if (!highlighted) return;
@@ -180,7 +180,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
       settledAt.current = scrollY;
     };
     scroll();
-    // After a client navigation the router scrolls to the top once the page is on screen, so center it again then.
+    // After a client navigation the router scrolls to the top, so center it again then.
     const unsubscribe = router.subscribe("onRendered", () => {
       unsubscribe();
       if (scrollY === 0) scroll();
@@ -192,7 +192,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
 
   return {
     chunks,
-    seed,
+    openingPage,
     first,
     last,
     pages: chunks.at(-1)!.page.pages,

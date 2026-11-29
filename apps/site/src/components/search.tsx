@@ -99,7 +99,6 @@ type SearchRow = { name: string; color?: string } | GuildSuggestion;
 const SUGGESTION_OPTIONS = {
   retry: false,
   gcTime: SEARCH_CACHE_TIME_MS,
-  placeholderData: keepPreviousData,
 } as const;
 
 /**
@@ -180,22 +179,26 @@ export function Search({
   const guilds = target === "guild";
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
   const queryLength = debouncedQuery.trim().length;
+  const placeholderData = queryLength > 0 ? keepPreviousData : undefined;
   const playerSuggestions = useQuery(orpc.search.suggest.queryOptions({
     ...SUGGESTION_OPTIONS,
     input: { query: debouncedQuery },
-    enabled: focused && !guilds && queryLength <= 16 && !(recent && queryLength === 0),
+    enabled: focused && !guilds && queryLength > 0 && queryLength <= 16,
+    placeholderData,
   }));
   const guildSuggestions = useQuery(orpc.search.guilds.queryOptions({
     ...SUGGESTION_OPTIONS,
     input: { query: debouncedQuery },
     enabled: focused && guilds && queryLength > 0 && queryLength <= 32,
+    placeholderData,
   }));
   const suggested: SearchRow[] | undefined = guilds ?
     guildSuggestions.data :
     playerSuggestions.data?.map(({ name, displayName }) => ({ name, color: displayName === null ? undefined : nameColor(displayName) }));
   const recentPlayers = useRecentPlayers();
-  // `query` is the typed text; the arrows put a row's name in the box without leaving the recent players.
-  const rows = recent && query.trim() === "" ? (recentPlayers ?? undefined) : suggested;
+  // Arrow-key selection leaves the typed query empty, so the recent players stay visible.
+  const recentRows = recent ? (recentPlayers ?? undefined) : undefined;
+  const rows = query.trim() === "" ? recentRows : suggested;
   // The name the arrows put in the box, until the query changes.
   const [selection, setSelection] = useState<{ query: string; name: string }>();
   const selected = selection?.query === query ? selection.name : undefined;

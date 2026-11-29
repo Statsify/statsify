@@ -8,9 +8,9 @@
 
 import { type Game, type Stat, allStats, modeName, playerFields, shapeKeys, statAt } from "@statsify/catalog";
 import { freshness } from "../cooldown.js";
-import { gameName, siteName } from "../names.js";
+import { gameName, spaceJoinedNames } from "../names.js";
 import type { GameContent, GameStats, GameStatsPage } from "@statsify/contract";
-import type { GameId, Player, PlayerStats } from "@statsify/schemas";
+import type { Player, PlayerStats } from "@statsify/schemas";
 
 /**
  * The mode of the kit or class the schema stores as selected, in any case, with underscores (`wild_specialist`) or
@@ -20,9 +20,6 @@ export const selectedMode = (game: Game, stored: string, among: readonly string[
   const squashed = stored.toLowerCase().replaceAll(/[^a-z]/g, "");
   return among.find((mode) => mode.toLowerCase() === squashed);
 };
-
-/** The games of a page with a mode per game (Quests, Challenges): its modes after Overall. */
-export const gamesOf = (game: Game): GameId[] => game.modes.getApiModes().filter((mode) => mode !== "overall") as GameId[];
 
 /** Which modes the switcher weighs for the one played most; Overall never counts. */
 export interface MostPlayedSpec {
@@ -134,7 +131,7 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
   const modeSpec = modes.find(({ key }) => key === mode);
   if (!modeSpec) throw new Error(`${game.key} has no ${mode} page`);
 
-  const name = (key: string) => entry.modeNames?.[key] ?? siteName(modeName(game, key));
+  const name = (key: string) => entry.modeNames?.[key] ?? spaceJoinedNames(modeName(game, key));
   const submodes = modeSpec.submodes ?? [];
   const sub = submodes.length > 0 ? submode ?? submodes[0].key : undefined;
   const selected = entry.selected?.(player.stats);
@@ -198,7 +195,7 @@ export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
   const named = allStats(game).filter((stat): stat is Stat & { name: string } => stat.name !== undefined);
   return {
     ranked: [...playerFields()].filter(([path, { leaderboard }]) => path.startsWith(prefix) && leaderboard.enabled).map(([path]) => below(path)),
-    names: Object.fromEntries(named.map(({ path, name }) => [below(path), siteName(name)])),
+    names: Object.fromEntries(named.map(({ path, name }) => [below(path), spaceJoinedNames(name)])),
     lists,
   };
 }

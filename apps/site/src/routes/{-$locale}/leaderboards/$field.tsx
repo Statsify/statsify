@@ -26,32 +26,31 @@ import type { LeaderboardGame } from "@statsify/contract";
 import type { GlossaryWords } from "~/i18n/i18n.server";
 import type { QueryClient } from "@tanstack/react-query";
 
+function countingNumber(raw: unknown): number | undefined {
+  if (typeof raw !== "number" && !(typeof raw === "string" && /^\d+$/.test(raw))) return undefined;
+  const number = Number(raw);
+  return Number.isSafeInteger(number) && number > 0 ? number : undefined;
+}
+
 const pageNumber = (raw: unknown) => {
-  const page = Number(raw);
-  return Number.isSafeInteger(page) && page > 1 ? page : undefined;
+  const page = countingNumber(raw);
+  return page && page > 1 ? page : undefined;
 };
 
 // The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
   (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") || undefined;
 
-/** `?position=`, a position to open the board at; anything but a whole number from 1 is left out. */
-const positionNumber = (raw: unknown) => {
-  const position = Number(raw);
-  return Number.isInteger(position) && position > 0 ? position : undefined;
-};
-
-/** A plain function, not a zod schema: every page's first load carries the routes' search parsing. */
+// Not a zod schema, since every page's first load carries the routes' search parsing.
 const validateSearch = (
   search: Record<string, unknown>
 ): { page?: number; around?: string; position?: number; mode?: string } => ({
   page: pageNumber(search.page),
   around: aroundName(search.around),
-  position: positionNumber(search.position),
+  position: countingNumber(search.position),
   mode: typeof search.mode === "string" && search.mode.length <= 32 ? search.mode : undefined,
 });
 
-/** The game's icon as the tab icon, where the site has one. */
 const gameTabIcon = (loaderData: unknown) => {
   const data = loaderData as RouteData | undefined;
   const game = data?.kind === "game" ? data.game.game : data?.page.game;
