@@ -143,7 +143,7 @@ export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }
         compact
         className="w-full"
         placeholder={t("leaderboards.find")}
-        onSelect={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
+        onSearch={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
       />
       {miss && <p className="text-16 font-medium text-mc-yellow text-center">{t(`leaderboards.${miss.kind}`, { name: miss.name })}</p>}
     </div>

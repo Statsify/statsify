@@ -62,6 +62,14 @@ function useSearchNavigation(target: SearchTarget) {
   };
 }
 
+type SearchProps = {
+  className?: string;
+  defaultValue?: string;
+  disabled?: boolean;
+  compact?: boolean;
+  placeholder?: string;
+} & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
+
 export function Search({
   className,
   defaultValue = "",
@@ -69,17 +77,8 @@ export function Search({
   target = "player",
   compact = false,
   placeholder,
-  onSelect,
-}: {
-  className?: string;
-  defaultValue?: string;
-  disabled?: boolean;
-  target?: SearchTarget;
-  compact?: boolean;
-  placeholder?: string;
-  /** Handles a submitted or picked name instead of navigating to `target`. */
-  onSelect?: (name: string) => unknown;
-}) {
+  onSearch,
+}: SearchProps) {
   const { t } = useTranslation();
   const size = SIZES[compact ? "compact" : "regular"];
   const [input, setInput] = useState(defaultValue);
@@ -89,7 +88,7 @@ export function Search({
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigateTo = useSearchNavigation(target);
-  const go = onSelect ?? navigateTo;
+  const go = onSearch ?? navigateTo;
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const count = suggestions.data?.length ?? 0;
@@ -203,7 +202,7 @@ export function Search({
               selected={selected === index}
               target={target}
               compact={compact}
-              onSelect={onSelect}
+              onSearch={onSearch}
             />
           </div>
         ))}
@@ -218,29 +217,28 @@ function SearchPlayer({
   selected = false,
   target,
   compact,
-  onSelect,
+  onSearch,
 }: {
   id: string;
   player: string;
   selected?: boolean;
   target: SearchTarget;
   compact: boolean;
-  onSelect?: (name: string) => unknown;
+  onSearch?: (name: string) => unknown;
 }) {
   const className =
     "relative flex items-center gap-4 w-full p-2 hover:bg-white/20 active:bg-white/10 aria-selected:bg-white/20 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-0.5 aria-selected:before:left-0";
   const text = cn("text-white selection:bg-white/50", compact ? "text-mc-1" : "text-mc-2");
 
-  // With a handler the suggestion is handed over like a submitted name (the leaderboard `around` box).
-  if (onSelect) {
+  if (onSearch) {
     return (
-      <button id={id} type="button" role="option" onClick={() => void onSelect(player)} aria-selected={selected} className={className}>
+      <button id={id} type="button" role="option" onClick={() => void onSearch(player)} aria-selected={selected} className={className}>
         <p className={text}>{player}</p>
       </button>
     );
   }
 
-  // Otherwise suggestions open the page they name; only the submitted text goes to the result cards.
+  // A suggestion opens its page, even when the target is the result cards.
   if (target === "bingo") {
     return (
       <Link id={id} role="option" to="/{-$locale}/player/$name/bingo" params={{ name: player }} aria-selected={selected} className={className}>
