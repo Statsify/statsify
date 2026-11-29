@@ -31,6 +31,18 @@ type LookupState =
   | { status: "error" }
   | { status: "limited"; until: number };
 
+const FAILURE_STATUS = {
+  NOT_FOUND: "unknown",
+  UNAVAILABLE: "unavailable",
+  VERIFICATION: "verification",
+} as const;
+
+const STATUS_MESSAGE: Partial<Record<LookupState["status"], string>> = {
+  unavailable: "player.notFound.unavailable",
+  verification: "player.notFound.verify",
+  error: "player.notFound.error",
+};
+
 export function HypixelLookup<T>({
   name,
   lookup,
@@ -86,18 +98,15 @@ export function HypixelLookup<T>({
       return;
     }
 
-    if (result.code === "NOT_FOUND") setState({ status: "unknown" });
-    else if (result.code === "UNAVAILABLE") setState({ status: "unavailable" });
-    else setState({ status: "verification" });
+    setState({ status: FAILURE_STATUS[result.code] });
   }
 
   let message: string | undefined;
+  const messageKey = STATUS_MESSAGE[state.status];
   if (widgetFailed) message = t("player.notFound.verifyFailed");
   else if (state.status === "unknown") message = unknown;
-  else if (state.status === "unavailable") message = t("player.notFound.unavailable");
-  else if (state.status === "verification") message = t("player.notFound.verify");
-  else if (state.status === "error") message = t("player.notFound.error");
   else if (state.status === "limited" && remaining > 0) message = t("player.notFound.limited", { time: formatCountdown(remaining) });
+  else if (messageKey) message = t(messageKey);
 
   return (
     <div className="flex w-full max-w-100 flex-col items-center gap-3 self-center">

@@ -142,7 +142,6 @@ type SearchProps = {
   defaultValue?: string;
   disabled?: boolean;
   compact?: boolean;
-  /** "/" focuses this box: the page's one search (the header's, or the page's own where the header has none). */
   shortcut?: boolean;
   recent?: boolean;
   placeholder?: string;
