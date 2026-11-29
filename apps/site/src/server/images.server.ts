@@ -92,11 +92,7 @@ export async function playerImageResponse(
   uuidParam: string,
   variant: ImageVariant,
 ): Promise<Response> {
-  if (!isUuid(uuidParam))
-    return new Response(null, {
-      status: 404,
-      headers: cacheHeaders("max-age=300"),
-    });
+  if (!isUuid(uuidParam)) return new Response(null, { status: 404 });
   const uuid = normalizeUuid(uuidParam);
   const policy = POLICIES[variant];
 
