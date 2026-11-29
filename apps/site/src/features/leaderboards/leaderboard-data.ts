@@ -22,10 +22,6 @@ const PAGE_SIZE = 25;
 
 export const MAX_QUERY_LENGTH = 64;
 
-/**
- * What `/leaderboards` carries in its hydration data: the groups without their leaderboards (whose links are in the
- * server's HTML), the list's hash, and with `?q=` the groups that match.
- */
 export interface IndexData {
   groups: GroupSummary[];
   hash: string;
@@ -43,10 +39,7 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
     return { groups: summaries(list.groups), hash: list.hash, ...matches };
   });
 
-/**
- * The list for a client-side visit to `/leaderboards`, so its links and filter are ready at once; the server's render
- * has its own copy and leaves it out of the page's data. A failed fetch leaves it to the filter to try again.
- */
+// The server's render has its own copy, so it leaves the list out of the page's data.
 export const listForClient = (hash: string): Promise<ListGroup[] | undefined> =>
   import.meta.env.SSR ? Promise.resolve(undefined) : fetchLeaderboardList(hash).catch(() => undefined);
 

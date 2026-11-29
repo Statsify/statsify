@@ -23,10 +23,7 @@ import type { LeaderboardPage } from "@statsify/contract";
 
 const CELL = "md:flex md:h-12 md:items-center md:px-2";
 
-/**
- * The 25 rows of one page in one markup: a table from `md` up, where each card is `display: contents`, and a card per
- * player below it, its stats in equal columns. Each position cell's id is the row's UUID, so `#<uuid>` lands on it.
- */
+// Each position cell's id is the row's UUID, so `#<uuid>` lands on it.
 export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
   const { t } = useTranslation();
 
@@ -64,7 +61,8 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
             ))}
           </div>
           {page.rows.map((row, index) => {
-            const tone = row.highlight ? HIGHLIGHT : index % 2 === 1 ? STRIPE : "";
+            const stripe = index % 2 === 1 ? STRIPE : "";
+            const tone = row.highlight ? HIGHLIGHT : stripe;
 
             return (
               // The line height is fixed rather than `normal`, so a level symbol drawn from a fallback font doesn't make

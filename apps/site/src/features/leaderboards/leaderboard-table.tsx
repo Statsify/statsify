@@ -27,8 +27,7 @@ export const PLAYER = "sticky col-span-3 grid grid-cols-subgrid";
 export const VALUES = "col-span-(--columns) grid grid-cols-subgrid";
 // Layers (gradients) over the panel.
 export const STRIPE = "bg-linear-to-r from-black/15 to-black/15";
-// The bot's highlighted row is a white 0.35 panel (`leaderboard.profile.tsx`). Forced colors drop backgrounds, so
-// there it's a border.
+// Forced colors drop backgrounds, so there the highlighted row is a border.
 export const HIGHLIGHT = "bg-linear-to-r from-white/35 to-white/35 forced-colors:border-y-2 forced-colors:border-[color:Highlight]";
 
 export function PlayerLink({ page, name, className, children }: { page: LeaderboardPage; name: string; className?: string; children: ReactNode }) {
@@ -74,23 +73,16 @@ export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage)
 
 const LABEL_NAMESPACES = ["default", "site"];
 
-/**
- * A column's label: the catalog's word for the stat, or the leaderboard's own name for the column where the catalog has
- * none or its word needs a value (The Pit's "Tier {{tier}}").
- */
 export function useColumnLabel(): (column: LeaderboardColumn) => string {
   const { t } = useTranslation();
 
   return (column) => {
     const label = column.label ? t(column.label, { ns: LABEL_NAMESPACES, defaultValue: column.name }) : column.name;
+    // A word that needs a value, like The Pit's "Tier {{tier}}", gives way to the column's name.
     return label.includes("{{") ? column.name : label;
   };
 }
 
-/**
- * A column's label in the color the bot's cards give its stat, where that doesn't depend on the value, with the full
- * name where the label shortens one (FKDR).
- */
 export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   const text = useColumnLabel()(column);
   const statName = useStatName();
