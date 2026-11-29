@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { NOT_FOUND_EDGE, cacheHeaders } from "~/lib/cache";
+import { cacheHeaders } from "~/lib/cache";
 import { rpcServerClient } from "./rpc.server";
 import { siteConfig } from "./config.server";
 
@@ -42,10 +42,7 @@ export async function sitemapResponse(name?: string): Promise<Response> {
   const { publicUrl, indexable } = await siteConfig();
   const child = SITEMAPS.find((sitemap) => sitemap === name);
   if (!indexable || (name !== undefined && !child)) {
-    return new Response(null, {
-      status: 404,
-      headers: cacheHeaders(NOT_FOUND_EDGE),
-    });
+    return new Response(null, { status: 404 });
   }
 
   const body = child
