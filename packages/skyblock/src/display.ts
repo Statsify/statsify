@@ -20,8 +20,8 @@ import type { Faction } from "./sections/crimson.js";
 import type { JacobBracket } from "./sections/jacob.js";
 
 // Pages take registries from here, since the root pulls NBT decoding along.
-export { AUCTION_STATS } from "./sections/misc.js";
 export {
+  AUCTION_STATS,
   CATCHES,
   DUNGEON_CLASSES,
   INVENTORIES,
