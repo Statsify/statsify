@@ -12,7 +12,6 @@ import { IMAGE_VARIANTS, type RenderRequest } from "./protocol.js";
 import { SignatureProfile, UpdatedStamp } from "../profiles/signature.profile.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getLocalizeFunction } from "./localize.js";
-import { getTheme } from "../themes/index.js";
 import { render } from "@statsify/rendering";
 import type { Guild, Player } from "@statsify/schemas";
 
@@ -40,9 +39,7 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
 
   const player = request.player as unknown as Player;
   const guild = (request.guild as unknown as Guild | null) ?? undefined;
-  const theme = getTheme(null);
 
-  // A card's `Background` draws a canvas as it draws an image; the profiles' props only name the image type.
   const draw = (cardBackground: Image | Canvas) =>
     render(
       request.variant === "sig" ?
@@ -61,7 +58,7 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
         ) :
         (
           <GeneralProfile
-            background={cardBackground as Image}
+            background={cardBackground}
             logo={logo}
             skin={skin}
             player={player}
@@ -70,8 +67,7 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
             t={t}
             time="LIVE"
           />
-        ),
-      theme
+        )
     );
 
   const canvas = new Canvas(width, height);
@@ -100,7 +96,7 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
   ctx.drawImage(image, Math.round((width - imageWidth) / 2), Math.round((height - imageHeight) / 2), imageWidth, imageHeight);
 
   if (request.variant === "card") {
-    const stamp = render(<UpdatedStamp updatedAt={request.updatedAt} t={t} />, theme);
+    const stamp = render(<UpdatedStamp updatedAt={request.updatedAt} t={t} />);
     ctx.drawImage(stamp, width - stamp.width - STAMP_INSET, height - stamp.height - STAMP_INSET);
   }
 
