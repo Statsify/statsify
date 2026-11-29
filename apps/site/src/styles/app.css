@@ -92,8 +92,8 @@
   }
 
   &:not(:focus-visible) {
-    /* Match the filter's shadow offset on the screen's pixel grid. */
-    --submit-shadow: round(down, 1.5px, var(--mc-device-pixel, 1px));
+    /* The filter snaps the shadow offset to the screen's pixel grid. */
+    --submit-shadow: round(nearest, 1.5px, var(--mc-device-pixel, 1px));
     text-shadow: none;
     box-shadow: var(--submit-shadow) var(--submit-shadow) color-mix(in srgb, var(--submit-background) 25%, #000);
   }
