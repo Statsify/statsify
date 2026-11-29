@@ -263,6 +263,7 @@ export function Search({
     // Back to this page shows its own text again (the cards' name, a board's player), not what was typed over it.
     clearTimeout(draftTimer.current);
     if (drafts) saveDraft(undefined);
+    setSelection(undefined);
     if (!keep) setQuery("");
     inputRef.current?.blur();
   };
@@ -336,6 +337,7 @@ export function Search({
           onChange={(event) => {
             const { value, selectionEnd } = event.target;
             setQuery(value);
+            setSelection(undefined);
             setFocused(true);
             setCompleting(
               (event.nativeEvent as InputEvent).inputType === "insertText" && selectionEnd === value.length && matchMedia("(pointer: fine)").matches
