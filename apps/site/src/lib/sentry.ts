@@ -10,7 +10,7 @@ import { captureServerError } from "~/server/sentry.server";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import type { AnyRouter } from "@tanstack/react-router";
 
-export interface SentryPublicConfig {
+interface SentryPublicConfig {
   dsn?: string;
   environment: string;
   tracesSampleRate: number;
@@ -28,7 +28,7 @@ const afterLoadAndIdle = () =>
     else addEventListener("load", () => whenIdle(resolve), { once: true });
   });
 
-/** The SDK loads once the page is idle, so it never competes with the page's own requests or its first taps. */
+// Waiting for idle keeps the SDK off the page's first requests and taps.
 export function startClientSentry(router: AnyRouter, { dsn, environment, tracesSampleRate }: SentryPublicConfig) {
   if (sdk || !dsn) return;
 
@@ -46,7 +46,6 @@ export function startClientSentry(router: AnyRouter, { dsn, environment, tracesS
     });
 }
 
-/** An error the router showed the error page for, which Sentry never sees thrown. */
 export const reportRouteError = createIsomorphicFn()
   .server((caught: unknown) => captureServerError(caught))
   .client((caught: unknown) => {
