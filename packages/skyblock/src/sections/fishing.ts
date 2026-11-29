@@ -8,17 +8,13 @@
 
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
-import { type FishingSection, TROPHY_TIERS, type TrophyFish } from "#types";
+import {
+  type FishingSection,
+  TROPHY_HUNTER_RANKS,
+  TROPHY_TIERS,
+  type TrophyFish,
+} from "#types";
 import type { RawMember } from "#raw";
-
-export const TROPHY_HUNTER_RANKS = [
-  "novice",
-  "adept",
-  "expert",
-  "master",
-] as const;
-
-export type TrophyHunterRank = (typeof TROPHY_HUNTER_RANKS)[number];
 
 // Odger's rewards list the ranks claimed from 1, and a stray 99 isn't one.
 function getTrophyHunter(rewards: number[] = []) {

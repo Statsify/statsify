@@ -10,7 +10,6 @@ import type { JerryStat } from "./sections/misc.js";
 import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.js";
 import type { Experiment } from "./sections/experiments.js";
 import type { JacobBracket } from "./sections/jacob.js";
-import type { TrophyHunterRank } from "./sections/fishing.js";
 import type { StatSource } from "./sections/stats.js";
 
 // Section registries live here so the display entry can skip the game data.
@@ -77,6 +76,15 @@ export type JacobMedal = (typeof JACOB_MEDALS)[number];
 export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
 
 export type TrophyTier = (typeof TROPHY_TIERS)[number];
+
+export const TROPHY_HUNTER_RANKS = [
+  "novice",
+  "adept",
+  "expert",
+  "master",
+] as const;
+
+export type TrophyHunterRank = (typeof TROPHY_HUNTER_RANKS)[number];
 
 export const CATCHES = [
   "normal",

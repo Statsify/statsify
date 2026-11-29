@@ -20,7 +20,6 @@ import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.js";
 import type { JacobBracket } from "./sections/jacob.js";
 
 // Pages take registries from here, since the root pulls NBT decoding along.
-export { TROPHY_HUNTER_RANKS } from "./sections/fishing.js";
 export {
   AUCTION_STATS,
   CATCHES,
@@ -34,6 +33,7 @@ export {
   SKILLS,
   SLAYER_BOSSES,
   STAT_GROUPS,
+  TROPHY_HUNTER_RANKS,
   TROPHY_TIERS,
   WHISPERS,
 } from "#types";
