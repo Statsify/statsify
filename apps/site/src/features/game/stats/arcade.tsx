@@ -507,7 +507,6 @@ function SaysTable({
           path={`hypixelSays.${place}.maxScore`}
           label="stats.maxPoints"
           color="§6"
-          session={false}
         />
       </StatRow>
     </StatTable>
@@ -532,7 +531,6 @@ function HypixelSays() {
             path="hypixelSays.maxScore"
             label="stats.maxPoints"
             color="§6"
-            session={false}
           />
         </StatRow>
       </MainTable>
