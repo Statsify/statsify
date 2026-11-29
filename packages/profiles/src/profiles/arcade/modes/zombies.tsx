@@ -22,7 +22,6 @@ import { Historical, Table } from "../../../components/index.js";
 import { formatRecordTime } from "@statsify/util";
 import type { LocalizeFunction, ProfileTime } from "../../../types.js";
 
-/** A map and difficulty's colors, by stat. */
 type Colors = ReturnType<typeof cardColors>;
 
 interface ZombiesMapColumnProps {
@@ -57,8 +56,7 @@ const ZombiesMapColumn = ({
         <Table.td
           title={mapStat[0]}
           value={mapStat[1]}
-          // The overview draws a map's Fastest Win or Best Round in its own
-          // color; the catalog keeps the map's.
+          // The overview uses its row color instead of the map's stat color.
           color="§e"
           size="small"
         />

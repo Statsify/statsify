@@ -15,7 +15,6 @@ import type { LocalizeFunction, ProfileTime } from "../../../types.js";
 interface MultiDuelsGameModeModeTableProps {
   stats: PVPBaseDuelsGameMode;
   title: string;
-  /** Where the column's stats are, as `classic.solo`. */
   place: string;
   t: LocalizeFunction;
   time: ProfileTime;
@@ -88,7 +87,6 @@ const MultiDuelsGameModeModeTable = ({
 
 interface MultiDuelsGameModeTableProps {
   stats: MultiPVPDuelsGameMode;
-  /** The mode the stats are in, as `classic`. */
   place: string;
   t: LocalizeFunction;
   time: ProfileTime;
