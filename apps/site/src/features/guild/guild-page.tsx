@@ -47,14 +47,25 @@ export function GuildView({ guild }: { guild: GuildPage }) {
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className={cn("grid grid-cols-1 lg:grid-cols-2", BOX_GAP)}>
           <Box className={cn(HEADING_BOX, "content:flex-col content:gap-1")}>
-            <h1 className="min-w-0 wrap-anywhere text-center text-mc-3 md:text-mc-4"><MinecraftText>{guild.nameFormatted}</MinecraftText></h1>
-            <PanelToggle open={comparing} controls={compareId} onToggle={() => setComparing(!comparing)}>
+            <h1 className="min-w-0 wrap-anywhere text-center text-mc-3 md:text-mc-4">
+              <MinecraftText>{guild.nameFormatted}</MinecraftText>
+            </h1>
+            <PanelToggle
+              open={comparing}
+              controls={compareId}
+              onToggle={() => setComparing(!comparing)}
+            >
               {t("compare.open")}
             </PanelToggle>
             <Updated updatedAt={guild.updatedAt} />
           </Box>
           {comparing && <GuildComparePanel id={compareId} name={guild.name} />}
-          <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>} className="content:leading-[24px]">
+          <Box
+            title={
+              <h2 className="text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>
+            }
+            className="content:leading-[24px]"
+          >
             {guild.master && (
               <p className="text-mc-aqua">
                 {t("default:stats.guild.guildMaster")}:{" "}
@@ -125,9 +136,15 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           )}
         </div>
         {GUILD_GEXP_SECTIONS.map(({ id, title, periods }) => (
-          <section key={id} aria-labelledby={id} className={cn("grid grid-cols-3", BOX_GAP)}>
+          <section
+            key={id}
+            aria-labelledby={id}
+            className={cn("grid grid-cols-3", BOX_GAP)}
+          >
             <Box className={cn(HEADING_BOX, "content:text-mc-gray")}>
-              <h2 id={id} className="text-mc-1.5">{t(title)}</h2>
+              <h2 id={id} className="text-mc-1.5">
+                {t(title)}
+              </h2>
             </Box>
             {periods.map(({ key, label }) => (
               <TableData
@@ -178,12 +195,21 @@ function GuildComparePanel({ id, name }: { id: string; name: string }) {
   const navigate = useNavigate();
 
   return (
-    <Box id={id} title={<h2 className="text-mc-1.5">{t("compare.guildTitle")}</h2>} className="lg:col-span-2">
+    <Box
+      id={id}
+      title={<h2 className="text-mc-1.5">{t("compare.guildTitle")}</h2>}
+      className="lg:col-span-2"
+    >
       <div className="mx-auto max-w-160">
         <CompareForm
           panelId={id}
           label={t("compare.guild")}
-          onCompare={(b) => navigate({ to: "/{-$locale}/guild/$name/compare/$b", params: { name, b } })}
+          onCompare={(b) =>
+            navigate({
+              to: "/{-$locale}/guild/$name/compare/$b",
+              params: { name, b },
+            })
+          }
         />
       </div>
     </Box>
@@ -204,9 +230,18 @@ export function GuildNotFoundView({
   return (
     <Error>
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
-        <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("guild.notFound.title")}</h1>}>
+        <ErrorText
+          heading={
+            <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+              {t("guild.notFound.title")}
+            </h1>
+          }
+        >
           <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
+            {t(
+              valid ? "guild.notFound.description" : "guild.notFound.invalid",
+              { name },
+            )}
           </p>
         </ErrorText>
         {valid ? (
@@ -228,7 +263,11 @@ export function GuildNotFoundView({
 
 function Updated({ updatedAt }: { updatedAt: number }) {
   const now = useNow();
-  return <p className="min-h-lh text-mc-1 text-mc-gray">{now !== undefined && <UpdatedAt updatedAt={updatedAt} now={now} />}</p>;
+  return (
+    <p className="min-h-lh text-mc-1 text-mc-gray">
+      {now !== undefined && <UpdatedAt updatedAt={updatedAt} now={now} />}
+    </p>
+  );
 }
 
 type BarRow = { key: string; label: string; value: number; icon?: string };

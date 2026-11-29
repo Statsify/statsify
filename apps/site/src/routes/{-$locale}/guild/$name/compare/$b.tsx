@@ -13,7 +13,13 @@ import { GuildNotFoundView } from "~/features/guild/guild-page";
 import { NotFound } from "~/components/not-found";
 import { guildPageQuery } from "~/features/guild/guild-data";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
-import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statsDescription, valueText } from "~/lib/social-meta";
+import {
+  SEARCH_DESCRIPTION_MAX,
+  localeData,
+  socialMeta,
+  statsDescription,
+  valueText,
+} from "~/lib/social-meta";
 import { cacheHeaders } from "~/lib/cache";
 import { noStoreNotFoundResponse } from "~/lib/response";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
@@ -25,12 +31,18 @@ type MissingGuild = { param: "name" | "b" };
 
 export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
   loader: async ({ params, context }) => {
-    const load = (name: string) => orNull(context.queryClient.ensureQueryData(guildPageQuery(name)), ["NOT_FOUND", "BAD_REQUEST"]);
+    const load = (name: string) =>
+      orNull(context.queryClient.ensureQueryData(guildPageQuery(name)), [
+        "NOT_FOUND",
+        "BAD_REQUEST",
+      ]);
     const [a, b] = await Promise.all([load(params.name), load(params.b)]);
 
     if (!a || !b) {
       noStoreNotFoundResponse();
-      throw notFound({ data: { param: a ? "b" : "name" } satisfies MissingGuild });
+      throw notFound({
+        data: { param: a ? "b" : "name" } satisfies MissingGuild,
+      });
     }
 
     if (a.name !== params.name || b.name !== params.b) {
@@ -64,9 +76,14 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
 
     const { a, b, headline } = loaderData;
     const title = words.t("meta.compareGuilds.title", { a, b });
-    const parts = headline.map(({ key, values }) =>
-      `${words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES })} ${values.map((value) => valueText(value)).join(" / ")}`);
-    const description = statsDescription(parts, { lead: words.t("meta.compareGuilds.lead", { a, b }), max: SEARCH_DESCRIPTION_MAX });
+    const parts = headline.map(
+      ({ key, values }) =>
+        `${words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES })} ${values.map((value) => valueText(value)).join(" / ")}`,
+    );
+    const description = statsDescription(parts, {
+      lead: words.t("meta.compareGuilds.lead", { a, b }),
+      max: SEARCH_DESCRIPTION_MAX,
+    });
     const origin = locale?.origin;
 
     return {
@@ -75,22 +92,26 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
         { name: "description", content: description },
         // Any two guilds make a page, so none is indexed.
         { name: "robots", content: "noindex" },
-        ...(origin ?
-          socialMeta({
-            origin,
-            path: `/guild/${encodeURIComponent(a)}/compare/${encodeURIComponent(b)}`,
-            title,
-            description: statsDescription(parts),
-            image: "/images/og-home.png",
-          }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `/guild/${encodeURIComponent(a)}/compare/${encodeURIComponent(b)}`,
+              title,
+              description: statsDescription(parts),
+              image: "/images/og-home.png",
+            })
+          : []),
       ],
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
   notFoundComponent: ({ data }) => {
     const missing = data as MissingGuild | undefined;
-    return missing ? <GuildCompareNotFound param={missing.param} /> : <NotFound />;
+    return missing ? (
+      <GuildCompareNotFound param={missing.param} />
+    ) : (
+      <NotFound />
+    );
   },
   component: GuildComparePage,
 });
@@ -103,11 +124,13 @@ function GuildCompareNotFound({ param }: MissingGuild) {
     <GuildNotFoundView
       key={params[param]}
       name={params[param]}
-      onFound={({ name }) => navigate({
-        to: "/{-$locale}/guild/$name/compare/$b",
-        params: { ...params, [param]: name },
-        search: true,
-      })}
+      onFound={({ name }) =>
+        navigate({
+          to: "/{-$locale}/guild/$name/compare/$b",
+          params: { ...params, [param]: name },
+          search: true,
+        })
+      }
     />
   );
 }

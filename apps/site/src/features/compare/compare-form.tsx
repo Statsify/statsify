@@ -7,7 +7,11 @@
  */
 
 import { Box } from "~/components/ui/box";
-import { type GameFrame, gameLink, pageSearch } from "~/features/game/game-data";
+import {
+  type GameFrame,
+  gameLink,
+  pageSearch,
+} from "~/features/game/game-data";
 import { useEffect, useId, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useRevealOnOpen } from "~/features/player/share-panel";
@@ -23,10 +27,15 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
       <CompareForm
         panelId={id}
         label={t("compare.player")}
-        onCompare={(b) => navigate({
-          ...gameLink({ kind: "compare", a: page.username, b }, page.game.key),
-          search,
-        })}
+        onCompare={(b) =>
+          navigate({
+            ...gameLink(
+              { kind: "compare", a: page.username, b },
+              page.game.key,
+            ),
+            search,
+          })
+        }
       />
     </Box>
   );
@@ -54,11 +63,15 @@ export function CompareForm({
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        void onCompare(String(new FormData(event.currentTarget).get("b")).trim());
+        void onCompare(
+          String(new FormData(event.currentTarget).get("b")).trim(),
+        );
       }}
       className="flex flex-wrap items-center gap-3"
     >
-      <label htmlFor={inputId} className="shrink-0 text-mc-1 text-mc-gray">{label}</label>
+      <label htmlFor={inputId} className="shrink-0 text-mc-1 text-mc-gray">
+        {label}
+      </label>
       <input
         ref={input}
         id={inputId}
