@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-// One PNG per name in `public/games/`.
+import type { GameId } from "@statsify/schemas";
+
 export const GAME_ICONS = [
   "ARCADE",
   "ARENA_BRAWL",
@@ -44,13 +45,12 @@ export const GAME_ICONS = [
   "WALLS",
   "WARLORDS",
   "WOOLGAMES",
-] as const;
+] as const satisfies (GameId | "CHALLENGES" | "QUESTS")[];
 
 type GameIconCode = (typeof GAME_ICONS)[number];
 
 const GAME_ICON_SET = new Set<string>(GAME_ICONS);
 
-/** Whether `public/games/` has an icon for the code. */
 export const hasGameIcon = (game: string): game is GameIconCode => GAME_ICON_SET.has(game);
 
 /** The icons of the pages that aren't one game's, by page key. */
@@ -65,7 +65,6 @@ export function pageIcon(game: string | null, key: string): GameIconCode | undef
   return icon && hasGameIcon(icon) ? icon : undefined;
 }
 
-/** `alt` names the game where the icon stands alone; beside the game's printed name it stays empty. */
 export function GameIcon({ game, alt = "" }: { game: GameIconCode; alt?: string }) {
   return <img src={`/games/${game}.png`} width={32} height={32} alt={alt} loading="lazy" decoding="async" />;
 }

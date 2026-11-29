@@ -14,7 +14,7 @@ export const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-erro
 /** How long a loaded player or game page stays fresh in the query cache: the edge's `max-age`. */
 export const PAGE_STALE_MS = 60_000;
 
-/** A redirect to a player's current name. Names change hands, so it's kept for an hour rather than forever. */
+// Player names can change hands, so keep redirects for only an hour.
 export const REDIRECT_HEADERS = { "Cache-Control": "public, max-age=3600", "CDN-Cache-Control": "max-age=3600" };
 
 export const possessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;

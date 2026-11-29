@@ -8,7 +8,6 @@
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead, possessive } from "~/lib/player-route";
-import { GameView } from "~/features/game/game-page";
 import { Link, createFileRoute, isNotFound, notFound, redirect } from "@tanstack/react-router";
 import { NotFound } from "~/components/not-found";
 import { SessionNotFound } from "~/features/session/session-not-found";
@@ -17,7 +16,8 @@ import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { createI18n } from "~/i18n/i18n";
 import { gameKeysFor } from "~/features/leaderboards/leaderboard-list";
-import { headingText, pageSearch, searchParam } from "~/features/game/game-data";
+import { gameContentQuery, headingText, pageSearch, prefetchStatsGame, searchParam } from "~/features/game/game-data";
+import { StatsView } from "~/features/game/stats";
 import { localeData, socialMeta } from "~/lib/social-meta";
 import { orNull } from "~/lib/orpc";
 import { playerTabIcon } from "~/lib/tab-icon";
@@ -59,6 +59,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
     }
 
     preloadBackground(backgroundFor(game));
+    prefetchStatsGame(queryClient, game);
     const load = (key: string) =>
       orNull(queryClient.ensureQueryData(sessionGameQuery(identity.uuid, key, deps.mode, deps.submode)), ["NOT_FOUND", "BAD_REQUEST"]);
     const page = await load(game);
@@ -99,14 +100,17 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
       });
     }
 
-    const titled = mode || submode ? page : { ...page, heading: { ...page.heading, mode: null } };
+    const [heading] = await Promise.all([
+      import("~/features/game/stats").then(({ statsHeading }) => statsHeading(page)),
+      queryClient.ensureQueryData(gameContentQuery(game)),
+    ]);
 
     return {
       ...identity,
       game,
       mode,
       submode,
-      heading: { game: page.game, heading: titled.heading },
+      heading: { game: page.game, heading: mode || submode ? heading : { ...heading, mode: null } },
       gameName: removeFormatting(page.game.name),
     };
   },
@@ -167,5 +171,5 @@ function SessionGamePage() {
   const { mode, submode } = Route.useSearch();
   const { data: page } = useSuspenseQuery(sessionGameQuery(uuid, game, mode, submode));
 
-  return <GameView page={page} />;
+  return <StatsView page={page} />;
 }

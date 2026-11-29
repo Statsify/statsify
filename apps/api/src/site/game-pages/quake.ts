@@ -6,26 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GameLayout, prefixLevel } from "./layout.js";
+import type { PageEntry } from "./layout.js";
 import { QUAKE } from "@statsify/catalog";
 
-/** The card's sidebar over the table every mode shares, then the 2017+ Kills the card leaves out. */
-export const QUAKE_PAGE: GameLayout = {
-  game: QUAKE,
-  // Overall kills set the prefix.
-  level: {
-    key: "kills",
-    at: "overall",
-    label: "stats.prefix",
-    progress: "stats.progression.kill",
-    read: ({ quake }) => prefixLevel(quake),
-  },
-  overview: ["coins", "tokens", "godlikes", "trigger", { key: "highestKillstreak", session: false }],
-  mostPlayed: {},
-  page: () => ({
-    sections: [
-      { rows: [["wins", "kwr", "killstreaks"], ["shotsFired", "headshots", "quakeShotAccuracy"], ["kills", "deaths", "kdr"]] },
-      { title: "game.sections.more", rows: [["postUpdateKills"]] },
-    ],
-  }),
-};
+export const QUAKE_PAGE: PageEntry = { game: QUAKE, mostPlayed: {} };

@@ -11,7 +11,7 @@ import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { GuildNotFoundView, GuildView } from "~/features/guild/guild-page";
 import { guildPageQuery } from "~/features/guild/guild-data";
 import { cacheHeaders } from "~/lib/cache";
-import { missingGuildResponse } from "~/lib/response";
+import { noStoreNotFoundResponse } from "~/lib/response";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statText, statsDescription } from "~/lib/social-meta";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
     const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), ["NOT_FOUND", "BAD_REQUEST"]);
 
     if (!guild) {
-      missingGuildResponse();
+      noStoreNotFoundResponse();
       throw notFound();
     }
 
@@ -77,7 +77,14 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
 
 function GuildNotFound() {
   const { name } = Route.useParams();
-  return <GuildNotFoundView name={name} />;
+  const navigate = Route.useNavigate();
+
+  return (
+    <GuildNotFoundView
+      name={name}
+      onFound={(name) => navigate({ to: "/{-$locale}/guild/$name", params: { name }, search: true })}
+    />
+  );
 }
 
 function GuildPage() {

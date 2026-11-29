@@ -6,24 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { GameLayout } from "./layout.js";
 import { PARKOUR } from "@statsify/catalog";
+import type { PageEntry } from "./layout.js";
 
-/** The card's list: every lobby with its game's icon, fastest first, and the lobbies never finished last. */
-export const PARKOUR_PAGE: GameLayout = {
+export const PARKOUR_PAGE: PageEntry = {
   game: PARKOUR,
   modes: PARKOUR.modes.getApiModes().map((key) => ({ key, session: false })),
-  overview: [],
-  page: () => ({
-    place: "",
-    heading: { word: "game.times" },
-    sections: [
-      {
-        title: "game.sections.bestTimes",
-        cells: Object.keys(PARKOUR.game).map((lobby) => ({ key: lobby, icon: lobby })),
-        sort: "asc",
-        list: true,
-      },
-    ],
-  }),
+  lists: { lobbies: Object.keys(PARKOUR.game) },
 };

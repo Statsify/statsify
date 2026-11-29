@@ -213,12 +213,10 @@ export function cardColors(
   };
 }
 
-/** Every stat of a game, its own first, then each shape's at each place that stores it: everything the catalog describes. */
 export function allStats(game: Game): Stat[] {
   return [...gameStats(game), ...game.shapes.flatMap(({ modes }) => modes.flatMap((at) => modeStats(game, at)))];
 }
 
-/** The catalog paths of a game's stats, game stats first. */
 export function catalogPaths(game: Game): string[] {
   return allStats(game).map(({ path }) => path);
 }

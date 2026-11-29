@@ -71,7 +71,7 @@ export function Turnstile({
   siteKey: string;
   onToken: (token: string | undefined) => void;
   onLoadError?: () => void;
-  /** `flexible` fills its box but needs at least 300 px; `compact` is 150 px wide. */
+  // `flexible` needs at least 300 px.
   size?: "flexible" | "compact";
   invisible?: boolean;
   className?: string;

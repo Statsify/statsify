@@ -15,6 +15,9 @@
   --mc-crisp-7: url(#mc-crisp-7);
   --mc-snap-crisp-1\.25: url(#mc-crisp-snap);
 
+  /* A 1× screen's font pixel, until `CrispTextFilters`' script sets the screen's. */
+  --mc-snap-1\.25: 1px;
+
   --drop-shadow-mc-1: 1px 1px color-mix(in srgb, currentColor 25%, #000 75%);
   --drop-shadow-mc-4: 4px 4px color-mix(in srgb, currentColor 25%, #000 75%);
 
@@ -57,15 +60,10 @@
   filter: var(--mc-plain-filter, var(--mc-crisp));
 }
 
-/* Minecraft text as near 16px × N as the screen allows while staying sharp: a font pixel takes a whole number of
-   screen pixels near N × the screen's pixel ratio (`--dpr`, set before first paint). An even number where that's within
-   a quarter of the size, as the symbols (stars, emblems) are drawn in half pixels. `text-mc-snap-1.25` is the 20
-   between 16 and 24: 21.3 px on a 3× phone, 18.3 to 24.4 on Android ones, 16 on 2× and 1× screens. */
+/* Minecraft text as near 16px × N as the screen allows while staying sharp, its font pixel a whole number of screen
+   pixels (`snappedPixel`). `text-mc-snap-1.25` is the 20 between 16 and 24. */
 @utility text-mc-snap-* {
-  --mc-x: calc(--value(number) * var(--dpr, 1));
-  --mc-even: calc(2 * round(nearest, var(--mc-x) / 2, 1));
-  --mc-fits: round(down, clamp(0, 1 + 1000 * (var(--mc-x) / 4 - max(var(--mc-even) - var(--mc-x), var(--mc-x) - var(--mc-even))), 1), 1);
-  --mc-px: calc(1px * (var(--mc-fits) * var(--mc-even) + (1 - var(--mc-fits)) * round(nearest, var(--mc-x), 1)) / var(--dpr, 1));
+  --mc-px: --value(--mc-snap-*);
   --mc-text-shadow: var(--mc-px) var(--mc-px) color-mix(in srgb, currentColor 25%, #000 75%);
   --mc-crisp: --value(--mc-snap-crisp-*);
   font-family: var(--font-minecraft);
@@ -136,6 +134,17 @@
     --value(integer),
     minmax(min-content, round(down, calc((100% - (--value(integer) - 1) * var(--snap-gap, 8px)) / --value(integer)), 2px))
   );
+}
+
+/* `grid-cols-snap-*` with the pixels left over in the last column instead of after it, so rows of different lengths
+   end at the same edge. */
+@utility grid-cols-snap-fill-* {
+  grid-template-columns:
+    repeat(
+      calc(--value(integer) - 1),
+      minmax(min-content, round(down, calc((100% - (--value(integer) - 1) * var(--snap-gap, 8px)) / --value(integer)), 2px))
+    )
+    minmax(min-content, 1fr);
 }
 
 @utility grid-cols-content-* {
@@ -254,10 +263,7 @@
   );
 }
 
-/* The card Box (`box.tsx`), drawn here so a Box's markup carries no polygons: its shape from `box-shape`, and the fill
-   and shadow colors from `--box-fill` and `--box-shadow`, the card's (tokens.css) unless the Box sets them. The shadow
-   is the Box's `::before`; a square bottom-right corner (`data-square-corner`) has no notch. The fill's first layer is
-   blended onto the rest with `overlay`, inside the fill only. */
+/* The card Box (`box.tsx`), drawn here so a Box's markup carries no polygons. */
 @utility box {
   @apply box-shape;
   --box-fill: var(--panel-overlay), var(--panel-background);

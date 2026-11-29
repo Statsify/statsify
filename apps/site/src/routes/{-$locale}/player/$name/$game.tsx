@@ -8,7 +8,6 @@
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { backgroundFor, preloadBackground } from "~/components/ui/background";
-import { GameView } from "~/features/game/game-page";
 import { imageSize, pageCard } from "@statsify/profiles/protocol";
 import { NotFound } from "~/components/not-found";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead, possessive } from "~/lib/player-route";
@@ -18,7 +17,15 @@ import { cacheNotFoundResponse } from "~/lib/response";
 import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { gameKeysFor } from "~/features/leaderboards/leaderboard-list";
-import { gamePageQuery, gameSearch, headingText, pageSearch } from "~/features/game/game-data";
+import {
+  gameContentQuery,
+  gamePageQuery,
+  gameSearch,
+  headingText,
+  pageSearch,
+  prefetchStatsGame,
+} from "~/features/game/game-data";
+import { StatsView } from "~/features/game/stats";
 import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statText, statsDescription } from "~/lib/social-meta";
 import { playerTabIcon } from "~/lib/tab-icon";
 import { formatNumber, removeFormatting } from "@statsify/util/util";
@@ -50,6 +57,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     }
 
     preloadBackground(backgroundFor(game));
+    prefetchStatsGame(queryClient, game);
     const load = (key: string) =>
       // A game without a page, a mode or submode it doesn't have, or a name too long to be either.
       orNull(queryClient.ensureQueryData(gamePageQuery(identity.uuid, key, deps.mode, deps.submode, deps.period)), ["NOT_FOUND", "BAD_REQUEST"]);
@@ -92,12 +100,10 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
+    const { heading, level, cells } =
+      await (await import("~/features/game/stats")).statsHeadline(page, await queryClient.ensureQueryData(gameContentQuery(game)));
     // The card's title in plain text, without the mode on the game's first page.
-    const titled = mode || submode ? page : { ...page, heading: { ...page.heading, mode: null } };
-    // For the unfurl's text: the level and the first numbers of the headline table, or of the game-wide row on a page
-    // that has none (a list of maps, a period's quests).
-    const table = page.sections.find((section) => section.title === null && !section.list && !section.ticks);
-    const cells = (table?.rows.flat() ?? page.overview).filter((cell) => !cell.inline).slice(0, 6);
+    const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
       ...identity,
@@ -105,13 +111,13 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       mode,
       submode,
       period,
-      heading: { game: page.game, heading: titled.heading },
+      heading: { game: page.game, heading: titled },
       gameName: removeFormatting(page.game.name),
-      modeName: titled.heading.mode ? removeFormatting(titled.heading.mode) : undefined,
+      modeName: titled.mode ? removeFormatting(titled.mode) : undefined,
       updatedAt: page.updatedAt,
       unfurl: imageSize(pageCard(page), "og"),
       headline: {
-        level: page.level && { label: page.level.label, value: page.level.current },
+        level,
         cells: cells.map(({ label, name, params, value, hidden, suffix, of }) => ({ label, name, params, value, hidden, suffix, of })),
       },
     };
@@ -196,5 +202,5 @@ function GamePage() {
   const { mode, submode, period } = Route.useSearch();
   const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
 
-  return <GameView page={page} />;
+  return <StatsView page={page} />;
 }
