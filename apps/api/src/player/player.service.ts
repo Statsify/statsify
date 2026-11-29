@@ -36,7 +36,6 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
 
-/** `PlayerService.get` refreshes a player from Hypixel at most once per this cooldown. */
 export const PLAYER_COOLDOWN_MS = 120_000;
 
 @Injectable()

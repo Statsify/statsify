@@ -23,7 +23,7 @@ import {
   useStatName,
 } from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { MiniHeader } from "./mini-header";
 import { PanelToggle, SharePanel, useRevealOnOpen } from "./share-panel";
 import { RefreshBar, savedDate, useNow } from "./refresh-bar";
@@ -497,10 +497,6 @@ function OverviewPanel({
 
   return (
     <Box className={cn("content:h-full", className)}>
-      {/* Two wide beside the level from `xl`, unless the guild row's three
-          cells need the four columns. Columns never
-          get narrower than their values, so the row takes its room from the
-          nametag rather than run values together. */}
       <dl
         className={cn(
           "grid h-full grid-cols-snap-2 content-center gap-x-2 gap-y-4 sm:grid-cols-snap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2",
@@ -740,11 +736,6 @@ export function GameGrid({
   );
 }
 
-/**
- * A game's headline numbers, each linking to its leaderboard at the player's
- * row, and the rest of the panel to the
- * game's page where it has one.
- */
 function GamePanel({
   game,
   username,
@@ -772,8 +763,6 @@ function GamePanel({
               className={STAT_LINK}
             >
               {title}
-              {/* Text, not an icon, so the title bar keeps the height of every
-                  other panel's. */}
               <span aria-hidden className="text-mc-1.5 text-mc-gray">
                 {" "}
                 »
@@ -791,8 +780,6 @@ function GamePanel({
           const full = statName(`stats.${row.key}`);
           const exactValue =
             typeof row.value === "number" ? exact(row.value) : undefined;
-          // Text the API formatted takes the stat's color, unless it brings its
-          // own (Layers' 74/100).
           const value = row.hidden ? (
             <Hidden />
           ) : typeof row.value === "number" ? (
@@ -803,7 +790,7 @@ function GamePanel({
           ) : (
             <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>
           );
-          const { className, style } = colorOf(row.color);
+          const { className, style } = getColorStyle(row.color);
 
           return (
             <StatCell

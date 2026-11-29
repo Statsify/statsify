@@ -164,10 +164,6 @@ export const LEADERBOARD_PAGE: LeaderboardPage = {
 
 export const PROGRESSION = { current: 2_120, max: 5_000, percent: 0.424 };
 
-/**
- * A BedWars cell as `player.game` serves it: the bot's label and color, and its
- * leaderboard at the overall mode.
- */
 const bedwars = (
   key: string,
   value: number,
@@ -200,7 +196,6 @@ const BEDWARS_MODES = [
   ["oneBlock", "One Block"],
 ] as const;
 
-/** The player's game pages for the nav, Arcade never played. */
 const GAME_NAV: GameFrame["games"] = [
   { key: "arcade", id: "ARCADE", name: "§cA§6r§ec§aa§bd§de§f", played: false },
   { key: "bedwars", id: "BEDWARS", name: "§cBed§fWars§f", played: true },
@@ -209,7 +204,6 @@ const GAME_NAV: GameFrame["games"] = [
   { key: "challenges", id: null, name: "§aChallenges", played: true },
 ];
 
-/** Every game with a page: past 10, the Games button at every width. */
 export const GAME_NAV_ALL: GameFrame["games"] = [
   { key: "arcade", id: "ARCADE", name: "§cA§6r§ec§aa§bd§de§f", played: false },
   {
@@ -267,7 +261,6 @@ export const GAME_NAV_ALL: GameFrame["games"] = [
   { key: "challenges", id: null, name: "§aChallenges", played: true },
 ];
 
-/** anrie's BedWars level. */
 export const GAME_LEVEL: Level = {
   label: "stats.level",
   current: "§6[281✫]",
@@ -278,14 +271,12 @@ export const GAME_LEVEL: Level = {
   leaderboard: "stats.bedwars.exp",
 };
 
-/** anrie's BedWars page in the overall mode, with a slumber wallet. */
 export const GAME_PAGE: GalleryGamePage = {
   uuid: ANRIE_UUID,
   username: "anrie",
   displayName: "§b[MVP§c+§b] anrie",
   game: { key: "bedwars", id: "BEDWARS", name: "§cBed§fWars§f" },
   heading: { word: "game.stats", mode: "Overall" },
-  // Fours played most, by games played.
   modes: BEDWARS_MODES.map(([key, name]) => ({
     key,
     name,
@@ -367,10 +358,6 @@ export const GAME_PAGE: GalleryGamePage = {
   expiresAt: NOW - 15 * 60_000,
 };
 
-/**
- * A Duels-like page: a mode with submodes, a title for a level and a kit the
- * player has selected.
- */
 export const SUBMODE_PAGE: GalleryGamePage = {
   ...GAME_PAGE,
   game: { key: "duels", id: "DUELS", name: "§bDuels§f" },
@@ -389,7 +376,6 @@ export const SUBMODE_PAGE: GalleryGamePage = {
   submode: "doubles",
 };
 
-/** BlitzSG's 45 modes: too many for tabs, so a select at every width. */
 export const MANY_MODES: GameFrame["modes"] = Array.from(
   { length: 45 },
   (_, index) => ({
@@ -413,10 +399,6 @@ const listCell = (
   leaderboard: leaderboard ? `stats.arcade.dropper.maps.${key}.bestTime` : null,
 });
 
-/**
- * A list, as Dropper's best times: the card's names in their own colors, a time
- * never set as N/A with no link.
- */
 export const BEST_TIMES: StatCell[] = [
   listCell("atlantis", "§cAtlantis", "41.205s"),
   listCell("bbq", "§cBBQ", "38.771s"),
@@ -426,7 +408,6 @@ export const BEST_TIMES: StatCell[] = [
   listCell("ufo", "§aUFO", "§7N/A", false),
 ];
 
-/** Duels titles: the card's own formatting, bold only where a title is. */
 export const TITLES: StatCell[] = [
   {
     key: "sumo.wins",
@@ -454,10 +435,6 @@ export const TITLES: StatCell[] = [
   },
 ];
 
-/**
- * Selections the card shows (a kit) and a stat in a hex color the theme has no
- * class for.
- */
 export const SELECTION_SECTION: StatSection = {
   title: null,
   rows: [

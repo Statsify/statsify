@@ -122,12 +122,13 @@ const hasBestTime = ({ dropper }: Arcade) => dropper.bestTime > 0;
 
 const raceTime = (time: number) => (time ? formatRaceTime(time) : "§7N/A");
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
   return (
     <Sidebar>
       <Stat path="coins" color="§6" />
       <Stat path="coinConversions" color="§e" />
       <Stat path="wins" label="stats.arcadeWins" color="§b" />
+      {mode === "disasters" && <Stat path="disasters.powerups" color="§5" />}
     </Sidebar>
   );
 }
@@ -212,15 +213,7 @@ function DisastersList({
 function Disasters() {
   return (
     <>
-      <MainTable
-        aside={
-          <StatTable title="game.sections.more">
-            <StatRow>
-              <Stat path="disasters.powerups" color="§5" />
-            </StatRow>
-          </StatTable>
-        }
-      >
+      <MainTable>
         <StatRow>
           <Stat path="disasters.wins" color="§a" />
           <Stat path="disasters.losses" color="§c" />
@@ -702,16 +695,16 @@ function ZombiesTable({
   headline?: boolean;
 }) {
   const Table = headline ? MainTable : StatTable;
+  const showBestRound = countAt(useStats<Arcade>(), `${place}.wins`) === 0;
 
   return (
     <Table name={name}>
       <StatRow>
-        <Stat path={`${place}.wins`} color="§a" shown={zombiesWon(place)} />
-        <Stat
-          path={`${place}.bestRound`}
-          color="§a"
-          shown={zombiesUnwon(place)}
-        />
+        {showBestRound ? (
+          <Stat path={`${place}.bestRound`} color="§a" />
+        ) : (
+          <Stat path={`${place}.wins`} color="§a" />
+        )}
         <Stat path={`${place}.kills`} color="§e" />
         <Stat path={`${place}.deaths`} color="§c" />
       </StatRow>

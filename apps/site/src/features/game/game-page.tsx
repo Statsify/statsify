@@ -39,7 +39,7 @@ import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   MinecraftText,
   colorClass,
-  colorOf,
+  getColorStyle,
   leadingColorClass,
 } from "~/components/ui/minecraft-text";
 import { MiniHeader } from "~/features/player/mini-header";
@@ -75,32 +75,17 @@ export interface Level {
   current: string;
   natural: string;
   next: string;
-  // Without a max, at the last level, the panel shows `maxedWord`, no bar.
   progression: LevelProgression;
   progress: string;
   maxedWord?: "maxed" | "prestiged";
-  // Murder Mystery's knife colors its progress in the card's own colors.
   colors?: { current: string; slash: string; max: string; maxed: string };
   leaderboard: string | null;
 }
 
-/**
- * A stat's label: the bot's word in `default.json`, or the site's own for a
- * stat the bot doesn't show.
- */
 const LABEL_NAMESPACES = ["default", "site"];
 
-/**
- * On a phone an odd last cell spans its row, centered, rather than sitting
- * alone in the first column.
- */
 const ODD_LAST = "max-sm:[&>:last-child:nth-child(odd)]:col-span-2";
 
-/**
- * A table's columns by its widest row: up to two on phones (three in the
- * headline, as on the card), and from `sm` up to
- * five, a longer row wrapping evenly (six as 3 + 3, seven as 4 + 3).
- */
 const COLUMNS = [
   "grid-cols-1",
   "grid-cols-1",
@@ -112,7 +97,7 @@ const COLUMNS = [
 
 const MOST_COLUMNS = COLUMNS.length - 1;
 
-const columnsOf = (count: number, headline: boolean) =>
+const getGridColumns = (count: number, headline: boolean) =>
   headline && count === 3
     ? "grid-cols-snap-3"
     : COLUMNS[
@@ -121,11 +106,6 @@ const columnsOf = (count: number, headline: boolean) =>
           : Math.ceil(count / Math.ceil(count / MOST_COLUMNS))
       ];
 
-/**
- * Every row of a section takes the columns of its widest, so the cells line up
- * down the table and a short row leaves
- * its last columns blank (Duels' two winstreaks over Wins and Losses).
- */
 const sectionColumns = (rows: Stat[][]) =>
   Math.max(
     0,
@@ -134,17 +114,10 @@ const sectionColumns = (rows: Stat[][]) =>
       .map((row) => row.length),
   );
 
-// The switcher goes by how many options there are, not the screen's width, so
-// the server's render and the hydrated
-// page agree: tabs up to `PHONE_TABS` at every width, links from `md` up to
-// `DESKTOP_TABS`, else a select.
+// Both server and browser choose the switcher by option count.
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-/**
- * The card's side-by-side boxes, in as many equal columns from `lg` up; four go
- * two by two, as the card draws them.
- */
 const BOX_COLUMNS = [
   "",
   "",
@@ -167,7 +140,6 @@ export function BoxPanels({ children }: { children: ReactNode }) {
   );
 }
 
-// With no tables beside it, the headline spans the row from `lg` up.
 const HeadlineAlone = createContext(false);
 
 export function HeadlinePanels({
@@ -185,10 +157,8 @@ export function HeadlinePanels({
   );
 }
 
-// GameShell places the game-wide stats by whether the page has a level.
 const OverviewPlace = createContext<string | undefined>(undefined);
 
-// What every game page has around its stats, whoever lays them out.
 export function GameShell({
   page,
   heading,
@@ -226,8 +196,6 @@ export function GameShell({
   });
   const cardSize = imageSize(unfurlCard(page), "og");
 
-  // Everything cached for this player predates the refresh: it reloads the next
-  // time it's shown.
   const refresh = async (
     deadline: AbortSignal,
     auto: boolean,
@@ -287,10 +255,6 @@ export function GameShell({
         game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`}
       />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        {/* From `md` the nametag is as wide as its content (up to half the row)
-            and the level sits beside it, the
-            overview under both; from `lg` the overview goes under the level.
-            */}
         <div className="grid grid-cols-1 gap-2 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]">
           <GameHeader
             ref={nametag}
@@ -334,8 +298,6 @@ export function GameShell({
             file={`${[page.username, page.game.key, mode, submode, period].filter(Boolean).join("-")}.png`}
           />
         )}
-        {/* The Games button shares a row with the mode select, and with a
-            phone's tabs, so the tables start nearer the top. */}
         <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
           {page.games.length > 1 && (
             <GameNav
@@ -394,18 +356,11 @@ export function GameShell({
   );
 }
 
-/**
- * Only Quests' pages have periods, and its command takes the period as a
- * subcommand: `/quests daily player:anrie`.
- */
+// The Quests command takes the period as a subcommand.
 function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-/**
- * A game the player has never played: its page is all zeros, so it says so
- * rather than look like real stats.
- */
 export function NeverPlayed({ name, game }: { name: string; game: string }) {
   const { t } = useTranslation();
   return (
@@ -415,7 +370,6 @@ export function NeverPlayed({ name, game }: { name: string; game: string }) {
   );
 }
 
-/** The filter box matched nothing, so the lists below it are empty. */
 export function NoStatMatches({ query }: { query: string }) {
   const { t } = useTranslation();
   return (
@@ -425,7 +379,6 @@ export function NoStatMatches({ query }: { query: string }) {
   );
 }
 
-/** The nametag, linking back to the player page, over the card's title. */
 export function GameHeader({
   page,
   heading,
@@ -462,8 +415,6 @@ export function GameHeader({
       />
       <div className="flex min-w-0 grow flex-col">
         <h1 className="flex flex-col gap-2">
-          {/* A long rank and name wraps onto a second line beside a phone's
-              bust rather than being cut off. */}
           <Link
             to="/{-$locale}/player/$name"
             params={{ name: page.username }}
@@ -471,8 +422,7 @@ export function GameHeader({
           >
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
-          {/* Read as text, the two lines would otherwise run together
-              ("anrieBedWars Stats"). */}
+          {/* Screen readers need a separator between the name and game. */}
           <span className="sr-only"> · </span>
           <MinecraftText className="text-mc-1.5">
             {headingText({ game: page.game, heading }, (key) => t(key))}
@@ -496,12 +446,6 @@ export function GameHeader({
   );
 }
 
-/**
- * The card's description: the level (linked to the leaderboard of what it
- * ranks), the bar from this level to the
- * next, and the progress, under the card's own words for the level and for what
- * the bar counts.
- */
 export function LevelPanel({
   level,
   username,
@@ -519,8 +463,6 @@ export function LevelPanel({
   const full = statName(level.label);
   const value = <MinecraftText>{level.current}</MinecraftText>;
 
-  // Every line centered, a wrapped one too (a long title, its bar and the next
-  // one on a phone).
   return (
     <Box
       className={cn(
@@ -528,8 +470,6 @@ export function LevelPanel({
         className,
       )}
     >
-      {/* Within the panel: a long level (The Pit past its last prestige) breaks
-          rather than widening the page. */}
       <dl className="max-w-full">
         <StatCell
           label={
@@ -607,15 +547,11 @@ export function LevelPanel({
 
 type PanelHeading = Pick<StatSection, "title" | "name" | "color">;
 
-/**
- * A section's heading: the site's or the card's word for it, or the card's own
- * Minecraft-formatted heading.
- */
 function SectionTitle({ section }: { section: PanelHeading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
   if (section.title === null) return null;
-  const { className, style } = colorOf(section.color ?? "§f");
+  const { className, style } = getColorStyle(section.color ?? "§f");
   return (
     <span className={className} style={style}>
       {t(section.title, { ns: LABEL_NAMESPACES })}
@@ -634,11 +570,9 @@ function PanelTitle({ section }: { section: PanelHeading }) {
 const hasHeading = (heading?: PanelHeading): heading is PanelHeading =>
   heading !== undefined && (heading.title !== null || Boolean(heading.name));
 
-/** A heading over one of a panel's rows, between rules. */
 const ROW_HEADING =
   "flex items-center gap-3 text-mc-1 text-mc-gray before:h-0.5 before:grow before:bg-white/10 after:h-0.5 after:grow after:bg-white/10";
 
-// Every row of a table takes the columns of its widest.
 const TableColumns = createContext("");
 
 // A row's heading sits under the panel's, or takes its level where the panel
@@ -660,7 +594,7 @@ export function StatGrid({
 }) {
   const alone = use(HeadlineAlone);
   const place = use(OverviewPlace);
-  const columns = columnsOf(widest, headline);
+  const columns = getGridColumns(widest, headline);
   const titled = hasHeading(heading);
 
   return (
@@ -697,7 +631,6 @@ export function StatGridRow({
 
   if (!title) return cells;
 
-  // Rules either side show the heading spans the row, not its middle cell.
   return (
     <div className="flex flex-col gap-2">
       <RowHeading className={ROW_HEADING}>{t(title)}</RowHeading>
@@ -796,10 +729,6 @@ export function StatPanel({
 }: {
   section: StatSection;
   username: string;
-  /**
-   * The page's first table, whose rows of three keep three columns on a phone,
-   * as on the card.
-   */
   headline?: boolean;
 }) {
   return (
@@ -836,10 +765,6 @@ function useStatLabel(cell: Stat): { text: string; full?: string } {
   return { text, full: cell.name === undefined ? full : undefined };
 }
 
-/**
- * A stat's heading: the card's own name for it (in its colors, else the
- * stat's), or the bot's word for it.
- */
 function StatLabel({ cell }: { cell: Stat }) {
   const text = useLabelText()(cell);
   return cell.name === undefined ? (
@@ -849,10 +774,6 @@ function StatLabel({ cell }: { cell: Stat }) {
   );
 }
 
-/**
- * A stat's heading as plain text, for its link and the filter: the card's own
- * name, or the label's words.
- */
 export function useLabelText(): (cell: Stat) => string {
   const { t } = useTranslation();
   return (cell) =>
@@ -861,16 +782,8 @@ export function useLabelText(): (cell: Stat) => string {
       : removeFormatting(cell.name);
 }
 
-/**
- * A stat's value as the card prints it: a number in the locale's format (with
- * its cap or unit), or the API's text. A
- * shortened number carries the exact one, under a link (which shows it) for
- * screen readers only.
- */
 function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   if (cell.hidden) return <Hidden />;
-  // Text the API formatted takes the stat's color, unless it brings its own (a
-  // level, a §7 N/A).
   const value =
     typeof cell.value === "number" ? (
       <>
@@ -893,26 +806,17 @@ function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   );
 }
 
-/**
- * One stat as the card draws it, in its color, with the bot's label. A capped
- * stat shows its cap after it (`12/25`) in
- * §7 like the card, at the label's size so the pair fits a phone's cell.
- */
 export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const { t } = useTranslation();
   const exact = useExactNumber();
   const label = useStatLabel(cell);
   const value = <StatValue cell={cell} linked={cell.leaderboard !== null} />;
-  const { className, style } = colorOf(cell.color);
-  // The short label shows under the row's heading; the link keeps the whole
-  // name.
+  const { className, style } = getColorStyle(cell.color);
   const shown = cell.short ? (
     t(cell.short, { ns: LABEL_NAMESPACES })
   ) : (
     <StatLabel cell={cell} />
   );
-  // Explained in place: an abbreviation, and a stat that means something else
-  // in this game.
   const glossary =
     cell.glossary ??
     (label.full === undefined ? undefined : glossaryKey(cell.label));
@@ -951,12 +855,6 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   );
 }
 
-/**
- * A name and its value on one line, as the card's lists draw them: the name on
- * the left, bold unless the list keeps the
- * card's own formatting, and the value on the right, or a tick or a cross in a
- * list of things done or not.
- */
 export function ListStat({
   cell,
   username,
@@ -975,7 +873,7 @@ export function ListStat({
   ) : (
     <StatValue cell={cell} linked={cell.leaderboard !== null} />
   );
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
 
   return (
     <div
@@ -1024,10 +922,6 @@ export function ListStat({
   );
 }
 
-/**
- * The card's tick or cross, in the stat's color, with its words for screen
- * readers.
- */
 function Tick({ done }: { done: boolean }) {
   const { t } = useTranslation();
   const Icon = done ? Check : Cross;
@@ -1040,13 +934,9 @@ function Tick({ done }: { done: boolean }) {
   );
 }
 
-/**
- * A selection the card shows (a kit, a trail) as `§7Label: value`, never a
- * link.
- */
 export function SelectionStat({ cell }: { cell: Stat }) {
   const label = useStatLabel(cell);
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
   return (
     <InlineStat
       label={<Hint full={label.full}>{label.text}</Hint>}
@@ -1057,25 +947,16 @@ export function SelectionStat({ cell }: { cell: Stat }) {
   );
 }
 
-/**
- * The mark's words in `site.json`: "most played", or "most wins" where the game
- * counts wins alone.
- */
 const markWords = (
   counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>,
 ) => (counted === "wins" ? "game.mostWins" : "game.mostPlayed");
 
-/** Each switcher's words in `site.json`: its nav's label and its select's. */
 const SWITCHER_WORDS = {
   mode: { nav: "game.modes", select: "game.mode" },
   submode: { nav: "game.submodes", select: "game.submode" },
   period: { nav: "game.periods", select: "game.period" },
 } as const;
 
-/**
- * The mode, submode or period switcher. The mode played most is marked in a
- * select's words, or a tab's gold square.
- */
 export function ModeSwitcher({
   page,
   kind = "mode",
@@ -1104,25 +985,20 @@ export function ModeSwitcher({
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
-  // A new mode starts on its first submode, in the period shown.
-  const search = (key: string) => ({
-    mode: kind === "mode" ? modeSearch(page, key) : mode,
-    submode:
-      kind === "submode"
-        ? submodeSearch(page, key)
-        : kind === "mode"
-          ? undefined
-          : submode,
-    period: kind === "period" ? periodSearch(page, key) : period,
-  });
+  const search = (key: string) => {
+    if (kind === "mode")
+      return { mode: modeSearch(page, key), submode: undefined, period };
+    if (kind === "submode")
+      return { mode, submode: submodeSearch(page, key), period };
+    return { mode, submode, period: periodSearch(page, key) };
+  };
   const name = (option: (typeof options)[number]) =>
     option.selected ? t("game.selected", { name: option.name }) : option.name;
   const phoneTabs = options.length <= PHONE_TABS;
   const desktopTabs = options.length <= DESKTOP_TABS;
-  const marked = options.find((option) => option.mostPlayed)?.mostPlayed;
-  // One select stays mounted, so a pick keeps its focus: it shows the pick
-  // while that page loads, then whatever page is
-  // current (the pick's, or one Back went to).
+  const mostPlayed = options.find((option) => option.mostPlayed);
+  const marked = mostPlayed?.mostPlayed;
+  // Keep the select mounted so it retains focus during navigation.
   const [pick, setPick] = useState(current);
   const [shown, setShown] = useState(current);
   if (shown !== current) {
@@ -1134,13 +1010,8 @@ export function ModeSwitcher({
     params: { name: page.username, game: page.game.key },
     search: search(key),
   });
-  // The picker stays open a moment, so the likely picks load meanwhile: the
-  // mode played most, and the first.
   const preload = () => {
-    for (const option of new Set([
-      options.find((option) => option.mostPlayed),
-      options[0],
-    ])) {
+    for (const option of new Set([mostPlayed, options[0]])) {
       if (option && option.key !== current)
         void router.preloadRoute(to(option.key));
     }
@@ -1149,8 +1020,6 @@ export function ModeSwitcher({
   return (
     <nav
       aria-label={t(SWITCHER_WORDS[kind].nav)}
-      // Beside the Games button: a select takes what the button leaves, and so
-      // do a phone's tabs.
       className={
         kind === "mode"
           ? cn(
@@ -1161,9 +1030,7 @@ export function ModeSwitcher({
       }
     >
       {!phoneTabs && (
-        // A form, so the select works without the page's scripts: its button,
-        // shown only then, sends the pick with the
-        // rest of the page's search.
+        // The form lets the select work before the page's scripts load.
         <form
           method="get"
           className={cn("flex items-center gap-3", desktopTabs && "md:hidden")}
@@ -1221,8 +1088,6 @@ export function ModeSwitcher({
         <ul
           className={cn(
             "md:flex md:flex-wrap md:gap-x-1 md:gap-y-2",
-            // Segments share a phone's width equally; a long name wraps inside
-            // its own.
             phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden",
           )}
         >
@@ -1236,8 +1101,6 @@ export function ModeSwitcher({
                   option.mostPlayed &&
                   t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
                 }
-                // A column, so the box grows and segments in one row are the
-                // same height when a name wraps.
                 className="group flex h-full flex-col"
               >
                 <Box className="grow text-mc-white/60 group-hover:text-mc-white group-aria-[current=page]:font-bold group-aria-[current=page]:text-mc-white content:flex content:min-h-11 content:items-center content:justify-center content:gap-2 content:px-2 content:py-1 content:text-center content:text-mc-1 content:text-balance md:content:justify-start md:content:px-3 md:content:py-0 md:content:text-start">
@@ -1262,9 +1125,6 @@ export function ModeSwitcher({
           ))}
         </ul>
       )}
-      {/* What the gold square means, wherever the tabs show it; a select's
-          option says it in words. Each marked tab
-          has the words for screen readers. */}
       {marked && desktopTabs && (
         <p
           aria-hidden
@@ -1281,12 +1141,7 @@ export function ModeSwitcher({
   );
 }
 
-/**
- * The dates a period's counts cover, as the card's header prints them
- * (`MM/dd/yyyy ➡ MM/dd/yyyy`): from the period's
- * start to the fetch, in New York time, where the periods reset, on both server
- * and browser so the HTML hydrates.
- */
+// Quest periods reset in New York, so both renders use that timezone.
 function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
   const { t, i18n } = useTranslation();
   const format = new Intl.DateTimeFormat(i18n.language, {

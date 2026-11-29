@@ -564,8 +564,6 @@ function GameSection() {
         </div>
       </Demo>
       <Demo label="The Games button open: a grid of the pages, the current one marked">
-        {/* The open grid lies over what follows, so the demo keeps room for it.
-            */}
         <div className="min-h-56">
           <div className="relative">
             <GameNav
@@ -598,7 +596,7 @@ function GameSection() {
       <Demo label="7 modes: another mode, the first hovered" force="hover">
         <ModeSwitcher page={{ ...SEVEN_MODES, mode: "solo" }} />
       </Demo>
-      <Demo label="A mode with submodes: up to 4, tabs at every width (segments on phones), the player's kit marked">
+      <Demo label="Duels tabs at every width: modes above Bridge's submodes, with Classic marked as selected">
         <div className="flex flex-col gap-4">
           <GameHeader page={SUBMODE_PAGE} heading={SUBMODE_PAGE.heading} />
           <ModeSwitcher page={SUBMODE_PAGE} />

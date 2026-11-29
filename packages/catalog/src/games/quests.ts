@@ -24,14 +24,9 @@ import {
   doneColor,
 } from "../catalog.js";
 
-/**
- * The periods the schema counts quests over, all time first, each stored at
- * `stats.quests.<period>.<GAME>`.
- */
 export const QUEST_PERIODS = ["overall", "daily", "weekly", "monthly"] as const;
 export type QuestPeriod = (typeof QUEST_PERIODS)[number];
 
-/** Each period's `QuestTime`, the schema's name for it. */
 export const QUEST_TIMES: Record<string, QuestTime> = {
   overall: QuestTime.Overall,
   daily: QuestTime.Daily,
@@ -46,26 +41,15 @@ const PERIOD_CLASSES = {
   monthly: MonthlyQuests,
 };
 
-/**
- * Each game's class for a period, whose own metadata holds the quest names the
- * card shows (the player's are prefixed).
- */
 const gameClasses = (period: QuestPeriod) =>
   childClasses(PERIOD_CLASSES[period]);
 
-const quest = (name: string): StatEntry => ({ color: doneColor, name });
-
-/**
- * A period's total, out of the game's quests for the period: green when all are
- * done, gold when some are, red when none.
- */
-const done = (count: number): StatEntry => ({
-  color: (value) =>
-    count > 0 && Number(value) >= count
-      ? "§a"
-      : Number(value) > 0
-        ? "§6"
-        : "§c",
+const questTotal = (count: number): StatEntry => ({
+  color: (value) => {
+    const completed = Number(value);
+    if (count > 0 && completed >= count) return "§a";
+    return completed > 0 ? "§6" : "§c";
+  },
   of: count,
 });
 
@@ -86,13 +70,13 @@ export const QUESTS: Game<QuestModes> = {
         modes: [`${period}.${game}`],
         stats: {
           total: {
-            ...(period === "overall" ? { color: "§a" } : done(quests.length)),
+            ...(period === "overall" ? { color: "§a" } : questTotal(quests.length)),
             glossary: "questsTotal",
           },
           ...Object.fromEntries(
             quests.map(([key, { leaderboard }]) => [
               key,
-              quest(leaderboard.name),
+              { color: doneColor, name: leaderboard.name },
             ]),
           ),
         },

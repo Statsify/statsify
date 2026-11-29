@@ -79,7 +79,6 @@ export interface QuestProfileProps extends Omit<BaseProfileProps, "time"> {
 
 interface NormalTableProps {
   quests: GenericQuestInstance;
-  /** The period the quests are counted over, as the stats store it (`daily`). */
   period: string;
   t: LocalizeFunction;
   gameIcons: Record<GameId, Image>;
@@ -145,7 +144,6 @@ const NormalTable = ({ quests, period, t, gameIcons, colorPalette, time }: Norma
 
 interface GameTableProps {
   quests: GameQuests;
-  /** The period the quests are counted over, as the stats store it (`daily`). */
   period: string;
   t: LocalizeFunction;
   time: QuestTime;
@@ -264,7 +262,7 @@ export const QuestsProfile = ({
     sidebar.push([
       t("stats.game-total", { game: formatted }),
       t(quests[period][api].total),
-      // The catalog colors a period's total by how many are done, as the Overall list does; the sidebar draws it green.
+      // The sidebar always draws the period's total in green.
       "§a",
     ]);
   }

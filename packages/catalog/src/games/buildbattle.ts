@@ -9,19 +9,12 @@
 import { BUILD_BATTLE_MODES, type BuildBattleModes } from "@statsify/schemas";
 import type { Game } from "../catalog.js";
 
-/**
- * The colors and labels of the bot's Build Battle card
- * (`buildbattle.profile.tsx`): its sidebar, and each sub-game's
- * wins. The sub-games store only their wins (and Speed Builders its perfect
- * builds), once for the game.
- */
 export const BUILD_BATTLE: Game<BuildBattleModes> = {
   key: "buildbattle",
   id: "BUILD_BATTLE",
   modes: BUILD_BATTLE_MODES,
   game: {
     coins: { color: "§6" },
-    // Score sets the title.
     score: { color: "§a" },
     votes: { color: "§c" },
     superVotes: { color: "§b" },

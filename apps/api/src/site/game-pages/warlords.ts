@@ -17,10 +17,6 @@ import {
 import type { PageEntry } from "./layout.js";
 import { WARLORDS, WARLORDS_CLASSES, WARLORDS_SPECS } from "@statsify/catalog";
 
-/**
- * Each class's schema type, whose metadata names its specs (`@Field`
- * leaderboard names the bot doesn't localize).
- */
 const CLASS_TYPES: Record<string, { prototype: object }> = {
   mage: WarlordsMage,
   warrior: WarlordsWarrior,
@@ -39,10 +35,8 @@ const specName = (mode: string, spec: string) =>
 export const WARLORDS_PAGE: PageEntry = {
   game: WARLORDS,
   selected: ({ warlords }) => warlords.class,
-  // A class's games are the game modes' too, so the classes compete among
-  // themselves.
+  // Class totals overlap the game mode totals.
   mostPlayed: { among: WARLORDS_CLASSES },
-  // Each class's spec names, in the card's order.
   lists: Object.fromEntries(
     WARLORDS_CLASSES.map((mode) => [
       mode,

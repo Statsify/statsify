@@ -11,10 +11,8 @@ import type { PageEntry } from "./layout.js";
 
 export const BEDWARS_PAGE: PageEntry = {
   game: BEDWARS,
-  // Core adds up Solo, Doubles, Threes and Fours, so it never counts as the
-  // mode played most.
+  // Core totals four modes, so it cannot be the most played mode.
   mostPlayed: { skip: ["core"] },
-  // Its two totals go beside the nametag, not in the list.
   lists: {
     challenges: shapeKeys(BEDWARS, "challenges")
       .filter((key) => key !== "totalChallenges" && key !== "uniqueChallenges")
