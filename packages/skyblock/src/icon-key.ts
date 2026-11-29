@@ -104,9 +104,9 @@ function parsePackKey(key: string): ItemTexture | undefined {
   if (state.every((value) => value === "")) return undefined;
 
   const customData = Object.fromEntries(
-    MODEL_STATE.flatMap((name, index) =>
-      state[index] === "" ? [] : [[name, Number(state[index])]],
-    ),
+    MODEL_STATE.map((name, index) => [name, state[index]] as const)
+      .filter(([, value]) => value !== "")
+      .map(([name, value]) => [name, Number(value)]),
   );
   return { ...texture, model, customData };
 }
