@@ -248,6 +248,9 @@ impl JsSkinRenderer {
       for message in MESSAGE_QUEUE.take() {
         match message {
           Message::RegisterCanvas(canvas_id) => {
+            // A failed registration must not leave the old canvas's renderer behind
+            canvases.remove(&canvas_id);
+
             let Ok(window) = create_window(&canvas_id, window_target) else {
               continue;
             };

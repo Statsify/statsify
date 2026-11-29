@@ -55,6 +55,13 @@ impl WasmBackend {
   }
 }
 
+// Dropping a browser WebGPU device doesn't release it, so the renderer destroys its own
+impl Drop for WasmBackend {
+  fn drop(&mut self) {
+    self.device.destroy();
+  }
+}
+
 impl Backend for WasmBackend {
   fn device(&self) -> &wgpu::Device {
     &self.device
