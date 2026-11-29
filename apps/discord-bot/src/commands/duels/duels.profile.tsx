@@ -15,7 +15,8 @@ import {
 } from "./tables/index.js";
 import { Container, Footer, Header, SidebarItem, formatProgression } from "#components";
 import { DuelsModes, FormattedGame, type GameMode } from "@statsify/schemas";
-import { formatRecordTime, prettify } from "@statsify/util";
+import { formatRecordTime } from "#lib/format-record-time";
+import { prettify } from "@statsify/util";
 import type { BaseProfileProps, ProfileTime } from "#commands/base.hypixel-command";
 import type { DuelsModeIcons } from "./duels.command.js";
 
@@ -60,10 +61,8 @@ export const DuelsProfile = <T extends ProfileTime>({
     sidebar.push([t("stats.kit"), prettify(stats.kit), "§e"]);
 
   if (mode.api === "parkour") {
-    if (time === "LIVE") {
-      const bestTime = formatRecordTime(duels.parkour.bestTime, t("stats.notAvailable"));
-      sidebar.push([t("stats.bestTime"), bestTime, "§d"]);
-    }
+    if (time === "LIVE")
+      sidebar.push([t("stats.bestTime"), formatRecordTime(t, duels.parkour.bestTime), "§d"]);
 
     sidebar.push([t("stats.checkpoints"), t(duels.parkour.checkpoints), "§5"]);
   }

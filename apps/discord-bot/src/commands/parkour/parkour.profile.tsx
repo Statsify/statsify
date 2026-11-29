@@ -8,7 +8,7 @@
 
 import { Container, Footer, GameList, Header } from "#components";
 import { FormattedGame, GameId } from "@statsify/schemas";
-import { formatRecordTime } from "@statsify/util";
+import { formatRecordTime } from "#lib/format-record-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 import type { Image } from "skia-canvas";
 
@@ -30,7 +30,7 @@ export const ParkourProfile = ({
 
   const times: [GameId, any][] = Object.entries(parkour)
     .sort((a, b) => (a[1] || Number.MAX_VALUE) - (b[1] || Number.MAX_VALUE))
-    .map(([field, time]) => [field as GameId, formatRecordTime(time, t("stats.notAvailable"))]);
+    .map(([field, time]) => [field as GameId, formatRecordTime(t, time)]);
 
   return (
     <Container background={background}>
