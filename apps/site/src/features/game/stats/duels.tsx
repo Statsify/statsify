@@ -115,6 +115,12 @@ const getPlace = (mode: Mode, submode: string | null) =>
 const countsKills = (duels: Duels, place: Place): place is PlaceWith<"kdr"> =>
   "kdr" in (readStat(duels, place) as object);
 
+const firesShots = (
+  duels: Duels,
+  place: Place,
+): place is PlaceWith<"shotsFired"> =>
+  "shotsFired" in (readStat(duels, place) as object);
+
 const scoresGoals = (place: Place): place is PlaceWith<"goals"> =>
   place.startsWith("bridge.");
 
@@ -164,10 +170,14 @@ function Headline({
 }) {
   const duels = useStats<Duels>();
   const place = getPlace(mode, submode);
-  const more = place === "uhc.overall" && (
+  const more = (
     <StatTable title="game.sections.more">
       <StatRow>
-        <Stat path="uhc.gapplesEaten" color="§a" />
+        {firesShots(duels, place) &&
+          `${place}.shotsFired` !== SHOTS_FIRED[mode] && (
+            <Stat path={`${place}.shotsFired`} color="§6" />
+          )}
+        {place === "uhc.overall" && <Stat path="uhc.gapplesEaten" color="§a" />}
       </StatRow>
     </StatTable>
   );
@@ -242,6 +252,11 @@ function BoxTable({
         <Stat path={`${at}.wlr`} color="§6" />
         <Stat path={`${at}.kdr`} color="§6" />
       </StatRow>
+      {box !== "overall" && (
+        <StatRow>
+          <Stat path={`${at}.shotsFired`} color="§6" />
+        </StatRow>
+      )}
     </StatTable>
   );
 }
