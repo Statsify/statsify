@@ -70,28 +70,28 @@ export async function loadResources(locale: string): Promise<Resource> {
   return Object.fromEntries(entries);
 }
 
+function* leaves(value: unknown, path: string[] = []): Generator<[key: string, value: string]> {
+  if (typeof value === "string") {
+    yield [path.join("."), value];
+    return;
+  }
+
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) yield* leaves(item, [...path, String(index)]);
+    return;
+  }
+
+  if (value && typeof value === "object") {
+    for (const [key, item] of Object.entries(value)) yield* leaves(item, [...path, key]);
+  }
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   const PLURAL_SUFFIX = /_(?:zero|one|two|few|many|other|plural|\d+)$/;
   const PLACEHOLDER = /\{\{([^}]*)\}\}/g;
   const SUPPORTED_PLACEHOLDER = /^\s*[\w.-]+(?:,\s*number)?\s*$/;
-
-  function* leaves(value: unknown, path: string[] = []): Generator<[key: string, value: string]> {
-    if (typeof value === "string") {
-      yield [path.join("."), value];
-      return;
-    }
-
-    if (Array.isArray(value)) {
-      for (const [index, item] of value.entries()) yield* leaves(item, [...path, String(index)]);
-      return;
-    }
-
-    if (value && typeof value === "object") {
-      for (const [key, item] of Object.entries(value)) yield* leaves(item, [...path, key]);
-    }
-  }
 
   suite("readNamespace", () => {
     it("should load every locale file unchanged into the site's i18next", async () => {
