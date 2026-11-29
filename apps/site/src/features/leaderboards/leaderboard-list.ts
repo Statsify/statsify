@@ -31,25 +31,25 @@ export interface GroupSummary {
   count: number;
 }
 
-// The search reads an alias as its game's name, and the URLs as its key.
+// The search reads an alias as its game's name, and the URLs as that name without spaces.
 const GAME_ALIASES: Partial<Record<string, string>> = {
-  ab: "arenabrawl",
-  bb: "buildbattle",
-  bsg: "blitzsg",
+  ab: "arena brawl",
+  bb: "build battle",
+  bsg: "blitz sg",
   bw: "bedwars",
-  cac: "copsandcrims",
-  cvc: "copsandcrims",
-  mm: "murdermystery",
-  mw: "megawalls",
+  cac: "cops and crims",
+  cvc: "cops and crims",
+  mm: "murder mystery",
+  mw: "mega walls",
   pb: "paintball",
-  sh: "smashheroes",
-  suhc: "speeduhc",
+  sh: "smash heroes",
+  suhc: "speed uhc",
   sw: "skywars",
-  tkr: "turbokartracers",
-  tnt: "tntgames",
+  tkr: "turbo kart racers",
+  tnt: "tnt games",
   vz: "vampirez",
-  woolwars: "woolgames",
-  ww: "woolgames",
+  woolwars: "wool games",
+  ww: "wool games",
 };
 
 // No leaderboard sets the schema's aliases yet, so the search keeps its own.
@@ -73,14 +73,17 @@ const SEARCH_TERMS: Partial<Record<string, string[]>> = {
   xp: ["exp"],
 };
 
-export const getAliasedGameKey = (segment: string): string | undefined =>
+const aliasedGameName = (segment: string): string | undefined =>
   Object.hasOwn(GAME_ALIASES, segment) ? GAME_ALIASES[segment] : undefined;
 
-function leaderboardMatcher(query: string, gameNames: Map<string, string>): (text: string) => boolean {
+export const getAliasedGameKey = (segment: string): string | undefined =>
+  aliasedGameName(segment)?.replaceAll(" ", "");
+
+function leaderboardMatcher(query: string): (text: string) => boolean {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const expansions = words.map((word) => {
     const terms = Object.hasOwn(SEARCH_TERMS, word) ? SEARCH_TERMS[word]! : [];
-    const name = gameNames.get(getAliasedGameKey(word) ?? "");
+    const name = aliasedGameName(word);
     return name ? [...terms, name] : terms;
   });
 
@@ -91,7 +94,7 @@ function leaderboardMatcher(query: string, gameNames: Map<string, string>): (tex
 }
 
 export function filterGroups(groups: ListGroup[], query: string): ListGroup[] {
-  const matches = leaderboardMatcher(query, new Map(groups.map(({ key, name }) => [key, name.toLowerCase()])));
+  const matches = leaderboardMatcher(query);
 
   return groups
     .map((group) => ({
@@ -128,11 +131,13 @@ if (import.meta.vitest) {
 
   suite("leaderboardMatcher", () => {
     it("should need every word, as typed or as the words an abbreviation stands for", () => {
-      const matches = leaderboardMatcher(" bw  fk ", new Map([["bedwars", "bedwars"]]));
+      const matches = leaderboardMatcher(" bw  fk ");
       expect(matches("BedWars Final Kills")).toBe(true);
       expect(matches("BedWars Overall bw fk")).toBe(true);
       expect(matches("BedWars Kills")).toBe(false);
-      expect(leaderboardMatcher("", new Map())("anything")).toBe(true);
+      expect(leaderboardMatcher("mm")("Daily Murder Mystery Quests")).toBe(true);
+      expect(leaderboardMatcher("zzz")("General Coins")).toBe(false);
+      expect(leaderboardMatcher("")("anything")).toBe(true);
     });
   });
 }
