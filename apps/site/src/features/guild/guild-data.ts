@@ -24,8 +24,12 @@ export const GUILD_GEXP_SECTIONS = [
   {
     id: "guild-scaled-exp",
     title: "default:stats.guild.scaledGexp",
-    periods: GUILD_GEXP_PERIODS.map(({ scaled, label }) => ({ key: scaled, label })),
+    periods: GUILD_GEXP_PERIODS.map(({ scaled, label }) => ({
+      key: scaled,
+      label,
+    })),
   },
 ] as const;
 
-export const guildPageQuery = (name: string) => orpc.guild.page.queryOptions({ input: { name }, staleTime: PAGE_STALE_MS });
+export const guildPageQuery = (name: string) =>
+  orpc.guild.page.queryOptions({ input: { name }, staleTime: PAGE_STALE_MS });
