@@ -23,7 +23,9 @@ export function DuelsPreview({ player: duels, className }: { player: DuelsPrevie
   const stats = duels.overall;
 
   return (
-    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
+    <div
+      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
+    >
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
         <Skin uuid={duels.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
         <Nametag prefixName={duels.prefixName} className="row-start-1 xl:col-start-2" />
@@ -37,17 +39,44 @@ export function DuelsPreview({ player: duels, className }: { player: DuelsPrevie
           nextLevel={stats.nextTitleLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <span className="font-bold"><span className="text-mc-aqua">Duels</span> Stats</span> (Overall)
+          <span className="font-bold">
+            <span className="text-mc-aqua">Duels</span> Stats
+          </span>{" "}
+          (Overall)
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">
-          <SidebarItem color="text-mc-dark-green" name="Tokens" value={n(duels.tokens)} />
-          <SidebarItem color="text-mc-green" name="Ping Range" value={`${duels.pingRange}ms`} />
-          <SidebarItem color="text-mc-blue" name="Blocks" value={n(stats.blocksPlaced)} />
-          <SidebarItem color="text-mc-gold" name="Shots Fired" value={n(stats.shotsFired)} />
+          <SidebarItem
+            color="text-mc-dark-green"
+            name="Tokens"
+            value={n(duels.tokens)}
+          />
+          <SidebarItem
+            color="text-mc-green"
+            name="Ping Range"
+            value={`${duels.pingRange}ms`}
+          />
+          <SidebarItem
+            color="text-mc-blue"
+            name="Blocks"
+            value={n(stats.blocksPlaced)}
+          />
+          <SidebarItem
+            color="text-mc-gold"
+            name="Shots Fired"
+            value={n(stats.shotsFired)}
+          />
         </Sidebar>
       </div>
-      <TableData title={t("default:stats.wins")} value={n(stats.wins)} color="text-mc-green" />
-      <TableData title={t("default:stats.losses")} value={n(stats.losses)} color="text-mc-red" />
+      <TableData
+        title={t("default:stats.wins")}
+        value={n(stats.wins)}
+        color="text-mc-green"
+      />
+      <TableData
+        title={t("default:stats.losses")}
+        value={n(stats.losses)}
+        color="text-mc-red"
+      />
       <TableData title="WLR" value={n(stats.wlr)} color="text-mc-gold" />
     </div>
   );

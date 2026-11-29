@@ -10,7 +10,12 @@ import { Box } from "./box";
 import { motion, useMotionTemplate, useMotionValue } from "motion/react";
 import type { ComponentProps } from "react";
 
-export function SpotlightBox({ className = "", onMouseMove, children, ...props }: ComponentProps<typeof Box<"div">>) {
+export function SpotlightBox({
+  className = "",
+  onMouseMove,
+  children,
+  ...props
+}: ComponentProps<typeof Box<"div">>) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 

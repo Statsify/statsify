@@ -31,13 +31,15 @@ export function LeaderboardPreview({
     <div
       className={cn(
         "grid text-center gap-2 whitespace-nowrap grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--fields),max-content)]",
-        className
+        className,
       )}
       style={{ "--fields": leaderboard.fields.length } as CSSProperties}
     >
       <div className="col-span-full">
         <Box>
-          <MinecraftText className="font-bold text-mc-3 md:text-mc-4">{leaderboard.name}</MinecraftText>
+          <MinecraftText className="font-bold text-mc-3 md:text-mc-4">
+            {leaderboard.name}
+          </MinecraftText>
         </Box>
       </div>
       <Box className={`hidden md:block ${HEADER}`}>Pos</Box>
@@ -56,7 +58,8 @@ export function LeaderboardPreview({
             <SkinHead uuid={row.uuid} />
           </Box>
           <Box className="col-span-3 md:col-span-1 min-w-0 content:min-w-0 content:text-start justify-center content:flex content:items-center">
-            {/* `MinecraftText` styles every color segment, so the truncation sits on a wrapper. */}
+            {/* `MinecraftText` styles every color segment, so the truncation
+                sits on a wrapper. */}
             <span className="block min-w-0 truncate">
               <MinecraftText className="text-mc-1.5 lg:text-mc-2">{row.name}</MinecraftText>
             </span>

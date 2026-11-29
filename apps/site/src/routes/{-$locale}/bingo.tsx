@@ -16,7 +16,10 @@ export const Route = createFileRoute("/{-$locale}/bingo")({
   head: () => ({
     meta: [
       { title: "Search | Statsify" },
-      { name: "description", content: "Search players to view their Hypixel stats." },
+      {
+        name: "description",
+        content: "Search players to view their Hypixel stats.",
+      },
     ],
   }),
   headers: () => cacheHeaders("max-age=600, stale-while-revalidate=86400"),

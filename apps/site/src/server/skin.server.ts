@@ -15,7 +15,7 @@ import { siteConfig } from "./config.server";
 export async function proxySkin(
   path: "/skin/stored" | "/skin/head/stored",
   search: URLSearchParams,
-  fixed: Record<string, string> = {}
+  fixed: Record<string, string> = {},
 ): Promise<Response> {
   const uuid = search.get("uuid");
   if (!uuid || !isPageQuery(uuid, search, fixed)) {
@@ -25,11 +25,13 @@ export async function proxySkin(
   if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid))) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 
   const { apiRoute, apiKey } = await siteConfig();
-  if (!apiKey) return new Response("site.apiKey is not configured", { status: 503 });
+  if (!apiKey)
+    return new Response("site.apiKey is not configured", { status: 503 });
 
   const url = new URL(path, apiRoute);
   url.searchParams.set("uuid", uuid);
-  for (const [key, value] of Object.entries(fixed)) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(fixed))
+    url.searchParams.set(key, value);
 
   const upstream = await fetch(url, { headers: { "x-api-key": apiKey }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => null);
 

@@ -54,7 +54,9 @@ export function ArcadePreview({ player: arcade, className }: { player: ArcadePre
   ];
 
   return (
-    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
+    <div
+      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
+    >
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
         <Skin
           uuid={arcade.uuid}
@@ -95,7 +97,7 @@ export function ArcadePreview({ player: arcade, className }: { player: ArcadePre
               value={n(wins)}
               color={colors[index]}
             />
-          ))
+          )),
         )}
     </div>
   );
