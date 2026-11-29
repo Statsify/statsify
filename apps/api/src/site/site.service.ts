@@ -295,13 +295,7 @@ export class SiteService implements OnApplicationBootstrap {
     const names = await this.playerSearchService.get(query);
     if (names.length === 0) return [];
 
-    const players: Pick<Player, "usernameToLower" | "displayName">[] = await this.playerModel
-      .find({ usernameToLower: { $in: names.map((name) => name.toLowerCase()) } })
-      .select({ _id: false, usernameToLower: true, displayName: true })
-      .lean()
-      .exec();
-
-    const displayNames = new Map(players.map((player) => [player.usernameToLower, player.displayName]));
+    const displayNames = await this.playerService.getDisplayNames(names);
     return names.map((name) => ({ name, displayName: displayNames.get(name.toLowerCase()) ?? null }));
   }
 
