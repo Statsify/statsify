@@ -9,7 +9,7 @@
 import type { ArmorPieceDto } from "#dtos";
 import { SUIT_DYES, lookup } from "./kart-cosmetics.js";
 
-export const WARLORDS_HELMETS = {
+const WARLORDS_HELMETS = {
   mage: {
     0: { blue: "item/lime_carpet", red: "item/light_blue_carpet" },
     1: { blue: "item/orange_carpet", red: "item/magenta_carpet" },
@@ -36,7 +36,7 @@ export const WARLORDS_HELMETS = {
   },
 } as const;
 
-export const WARLORDS_WEAPONS = {
+const WARLORDS_WEAPONS = {
   WOOD_AXE: "item/wooden_axe",
   STONE_AXE: "item/stone_axe",
   IRON_AXE: "item/iron_axe",
@@ -87,7 +87,7 @@ export const WARLORDS_WEAPONS = {
 } as const;
 
 // The pack repaints these vanilla materials as each team's upper armor tiers
-export const WARLORDS_ARMOR = {
+const WARLORDS_ARMOR = {
   0: {
     blue: { material: "leather", color: SUIT_DYES.BLUE },
     red: { material: "leather", color: SUIT_DYES.RED },

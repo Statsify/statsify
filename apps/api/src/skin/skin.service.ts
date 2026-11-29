@@ -358,7 +358,7 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
 });
 
 export const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
-export const WARLORDS_PACK = resourcePack("Warlords", "warlords");
+const WARLORDS_PACK = resourcePack("Warlords", "warlords");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
 // (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
@@ -480,12 +480,12 @@ export function renderKart(
   return renderScene(library, { player: { ...player, extruded, pose: "sit" }, models }, output);
 }
 
-export interface WarlordsScene {
+interface WarlordsScene {
   models: ModelInstance[];
   armor?: ArmorPieceDto;
 }
 
-export function resolveWarlords(
+function resolveWarlords(
   cosmetics: Pick<WarlordsRenderDto, "class" | "helmet" | "armor" | "team" | "weapon">,
   standing: boolean
 ): WarlordsScene {
@@ -516,12 +516,12 @@ export function resolveWarlords(
   return { models, armor: getWarlordsArmor(armor, team) };
 }
 
-export interface WarlordsRenderOptions
+interface WarlordsRenderOptions
   extends Pick<WarlordsRenderDto, "extruded" | "width" | "height" | "yaw" | "pitch"> {
   player?: ArmoredPlayer;
 }
 
-export function renderWarlords(
+function renderWarlords(
   library: ModelLibrary,
   { models }: WarlordsScene,
   { player, extruded = false, ...camera }: WarlordsRenderOptions
