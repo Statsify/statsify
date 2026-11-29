@@ -88,12 +88,20 @@ export function loadStatsGame(key: string): Promise<AnyStatsGame> {
   const game = STATS_GAMES.find((name) => name === key);
   if (!game) throw new Error(`The site has no page for ${key}`);
 
-  const promise =
-    loading.get(game) ??
-    GAMES[game]().then((page) => {
+  const pending = loading.get(game);
+  if (pending) return pending;
+
+  // A failed import is dropped, so the next render or retry imports it again.
+  const promise = GAMES[game]().then(
+    (page) => {
       loaded.set(game, page);
       return page;
-    });
+    },
+    (error: unknown) => {
+      loading.delete(game);
+      throw error;
+    },
+  );
   loading.set(game, promise);
   return promise;
 }

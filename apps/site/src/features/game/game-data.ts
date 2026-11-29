@@ -67,7 +67,8 @@ export const STATS_GAMES = [
 export function prefetchStatsGame(queryClient: QueryClient, game: string) {
   if (!STATS_GAMES.some((key) => key === game)) return;
   void queryClient.prefetchQuery(gameContentQuery(game));
-  void import("./stats").then(({ loadStatsGame }) => loadStatsGame(game));
+  // The page imports the game again as it renders, and shows that failure.
+  void import("./stats").then(({ loadStatsGame }) => loadStatsGame(game)).catch(() => {});
 }
 
 /** The `?mode=` of a page: none for the game's first mode. */
