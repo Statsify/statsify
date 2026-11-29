@@ -15,7 +15,6 @@ import {
   type LeaderboardView,
   type StreamChunk,
   fetchStreamPage,
-  getVisitStream,
   streamKey,
 } from "./leaderboard-data";
 import { ORPCError } from "@orpc/client";
@@ -28,7 +27,6 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -61,7 +59,7 @@ function errorKind(error: unknown): StreamError {
   return status === 429 || status === 503 ? "busy" : "failed";
 }
 
-export function useLeaderboardStream(view: LeaderboardView) {
+export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const router = useRouter();
@@ -70,15 +68,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
   const restored = useElementScrollRestoration({ getElement: () => window });
   const field = view.page.field;
 
-  // The history entry changes before the route's data does, so it's read when
-  // the data changes.
-  const stream = useMemo(
-    () => getVisitStream(router.history.location.state, field),
-    /* eslint-disable-next-line react/exhaustive-deps --
-     * `view` stands for the entry its data came with */
-    [view],
-  );
-  const queryKey = streamKey(field, stream.key);
+  const queryKey = streamKey(field, visitKey);
 
   const query = useInfiniteQuery({
     queryKey,
@@ -87,14 +77,11 @@ export function useLeaderboardStream(view: LeaderboardView) {
       const shown = new Set(
         queryClient
           .getQueryData<InfiniteData<StreamChunk, number>>(queryKey)
-          ?.pages.flatMap((chunk) => chunk.page.rows.map((row) => row.uuid)),
+          ?.pages.flatMap((chunk) => chunk.shownRows.map((row) => row.uuid)),
       );
       return {
-        page: {
-          ...fetched,
-          rows: fetched.rows.filter((row) => !shown.has(row.uuid)),
-        },
-        rawRowCount: fetched.rows.length,
+        page: fetched,
+        shownRows: fetched.rows.filter((row) => !shown.has(row.uuid)),
       };
     },
     initialPageParam: view.page.page,
@@ -102,17 +89,19 @@ export function useLeaderboardStream(view: LeaderboardView) {
       pages: [
         {
           page: view.page,
-          rawRowCount: view.page.rows.length,
+          shownRows: view.page.rows,
           miss: view.miss,
           openingPage: true,
         },
       ],
       pageParams: [view.page.page],
     }),
-    getNextPageParam: ({ page, rawRowCount }) =>
-      rawRowCount > 0 && page.page + 1 < page.pages ? page.page + 1 : undefined,
-    getPreviousPageParam: ({ page, rawRowCount }) =>
-      rawRowCount > 0 && page.page > 0 ? page.page - 1 : undefined,
+    getNextPageParam: ({ page }) =>
+      page.rows.length > 0 && page.page + 1 < page.pages
+        ? page.page + 1
+        : undefined,
+    getPreviousPageParam: ({ page }) =>
+      page.rows.length > 0 && page.page > 0 ? page.page - 1 : undefined,
     // A failed page makes `Infinity` stale, and a refetch would fetch every
     // loaded page again.
     staleTime: "static",
@@ -176,7 +165,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
 
     const pages = result.data?.pages ?? [];
     const added =
-      (direction === "next" ? pages.at(-1) : pages[0])?.page.rows.length ?? 0;
+      (direction === "next" ? pages.at(-1) : pages[0])?.shownRows.length ?? 0;
     const said =
       added === 1
         ? t("leaderboards.stream.loadedOne")
@@ -228,7 +217,10 @@ export function useLeaderboardStream(view: LeaderboardView) {
       search: { page: page > 0 ? page + 1 : undefined },
       replace: true,
       resetScroll: false,
-      state: (state) => ({ ...state, leaderboardStream: stream }),
+      state: (state) => ({
+        ...state,
+        leaderboardStream: { field, key: visitKey },
+      }),
     });
   });
 
@@ -282,7 +274,7 @@ export function useLeaderboardStream(view: LeaderboardView) {
     return unsubscribe;
   });
 
-  useEffect(() => center(), [stream.key]);
+  useEffect(() => center(), [visitKey]);
 
   return {
     chunks,

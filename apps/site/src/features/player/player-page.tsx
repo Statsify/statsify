@@ -51,7 +51,7 @@ import { Suspense, lazy, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LABEL_NAMESPACES } from "~/i18n/i18n";
 import { isUuid } from "@statsify/util/util";
-import type { ComponentType, ReactNode, Ref } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 import type { AutoUpdate } from "@statsify/contract/refresh";
 
@@ -143,48 +143,51 @@ export function PlayerView({
             BOX_GAP,
           )}
         >
-          <NametagPanel
+          <div
             ref={nametag}
-            page={page}
-            fetchedAt={fetchedAt}
-            actions={
-              <>
-                <PanelToggle
-                  open={sharing}
-                  controls={shareId}
-                  onToggle={() => setSharing(!sharing)}
-                  size="text-mc-1.5"
-                >
-                  {t("player.share.open")}
-                </PanelToggle>
-                <PanelToggle
-                  open={skin}
-                  controls={skinId}
-                  onToggle={() => setSkin(!skin)}
-                  size="text-mc-1.5"
-                  // A chunk that fails here fails again when the panel opens,
-                  // which shows the error.
-                  onIntent={() => loadSkinPanel().catch(() => undefined)}
-                >
-                  {t("player.skin.open")}
-                </PanelToggle>
-              </>
-            }
-            className="md:col-span-full md:row-start-1 xl:col-span-1"
-          />
+            className={cn(
+              "grid md:col-span-full md:row-start-1 md:grid-cols-[auto_minmax(0,1fr)] xl:contents",
+              BOX_GAP,
+            )}
+          >
+            <NametagPanel
+              page={page}
+              actions={
+                <>
+                  <PanelToggle
+                    open={sharing}
+                    controls={shareId}
+                    onToggle={() => setSharing(!sharing)}
+                    size="text-mc-1.5"
+                  >
+                    {t("player.share.open")}
+                  </PanelToggle>
+                  <PanelToggle
+                    open={skin}
+                    controls={skinId}
+                    onToggle={() => setSkin(!skin)}
+                    size="text-mc-1.5"
+                    // A chunk that fails here fails again when the panel
+                    // opens, which shows the error.
+                    onIntent={() => loadSkinPanel().catch(() => undefined)}
+                  >
+                    {t("player.skin.open")}
+                  </PanelToggle>
+                </>
+              }
+            />
+            <PlayerFacts
+              page={page}
+              fetchedAt={fetchedAt}
+              className="md:col-start-2 md:row-start-2 xl:col-span-full xl:col-start-1 xl:row-start-3 xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2"
+            />
+          </div>
           <RefreshBar
             updatedAt={page.updatedAt}
             expiresAt={page.expiresAt}
             refresh={refresh}
             auto
             className="mb-2 md:col-span-full md:row-start-3 md:mt-2 md:mb-0 xl:row-start-4"
-          />
-          {/* From `xl` the nametag's column is too narrow for the facts'
-              values. */}
-          <PlayerFacts
-            page={page}
-            fetchedAt={fetchedAt}
-            className="hidden xl:col-span-full xl:row-start-3 xl:grid xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2"
           />
           <NetworkLevelPanel
             level={page.level}
@@ -296,22 +299,17 @@ function SkinPanelFrame({ id }: { id: string }) {
 
 function NametagPanel({
   page,
-  fetchedAt,
   actions,
-  className,
-  ref,
 }: {
   page: PlayerPage;
-  fetchedAt: number;
   actions: ReactNode;
-  className?: string;
-  ref?: Ref<HTMLDivElement>;
 }) {
-  // From `xl` the facts leave this grid, so the skin spans one row there.
   return (
     <div
-      ref={ref}
-      className={cn("grid grid-cols-[auto_minmax(0,1fr)]", BOX_GAP, className)}
+      className={cn(
+        "grid grid-cols-[auto_minmax(0,1fr)] md:contents xl:col-start-1 xl:row-start-1 xl:grid",
+        BOX_GAP,
+      )}
     >
       <Box className="md:row-span-2 xl:row-span-1 content:flex content:items-center content:justify-center content:p-3">
         <SkinBust
@@ -344,11 +342,6 @@ function NametagPanel({
           </div>
         </div>
       </Box>
-      <PlayerFacts
-        page={page}
-        fetchedAt={fetchedAt}
-        className="col-span-full md:col-span-1 md:col-start-2 xl:hidden"
-      />
     </div>
   );
 }
@@ -662,7 +655,7 @@ function PlayerFacts({
 }: {
   page: PlayerPage;
   fetchedAt: number;
-  className?: string;
+  className: string;
 }) {
   const { t } = useTranslation();
   const lastGame = status.lastGame && (

@@ -57,51 +57,47 @@ function useBoardLinks() {
   };
 }
 
-// The boards sit after the `<details>`, so an open game's panel can span the
-// grid's row.
 function IndexPanel({
   group,
   open,
   icons,
   children,
+  className,
 }: {
   group: Omit<GroupSummary, "count">;
   open: boolean;
   icons?: boolean;
   children: ReactNode;
+  className?: string;
 }) {
   const icon = pageIcon(group.game, group.key);
 
   return (
-    <>
-      <details
-        open={open}
-        id={group.key || undefined}
-        className="group scroll-mt-4"
+    <details
+      open={open}
+      id={group.key || undefined}
+      className={cn("group scroll-mt-4", className)}
+    >
+      <Box
+        as="summary"
+        className={cn(
+          CELL,
+          BOX_RING,
+          "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden",
+        )}
       >
-        <Box
-          as="summary"
-          className={cn(
-            CELL,
-            BOX_RING,
-            "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden",
-          )}
-        >
-          {icons && (
-            <span aria-hidden className="size-8 shrink-0">
-              {icon && <GameIcon game={icon} />}
-            </span>
-          )}
-          <span className="grow text-mc-1.5 font-bold">
-            <MinecraftText>{group.formatted}</MinecraftText>
+        {icons && (
+          <span aria-hidden className="size-8 shrink-0">
+            {icon && <GameIcon game={icon} />}
           </span>
-          <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
-        </Box>
-      </details>
-      <div className="col-span-full hidden [details[open]+&]:block">
-        {children}
-      </div>
-    </>
+        )}
+        <span className="grow text-mc-1.5 font-bold">
+          <MinecraftText>{group.formatted}</MinecraftText>
+        </span>
+        <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
+      </Box>
+      <div className="mt-1">{children}</div>
+    </details>
   );
 }
 
@@ -265,20 +261,21 @@ export function AllLeaderboards({
       </form>
       {failed && <ListFailed />}
       {filtering && shown.length === 0 && <NoMatches query={rendered} />}
-      {/* An open game's panel spans the row under it, and `dense` fills the row
-          above from the game's row-mates, so they
-          stay put. A filter opens every game, so its results stay one column,
-          each game over its own boards. */}
       <div
         className={cn(
           "flex flex-col",
-          !filtering &&
-            "md:grid md:grid-flow-row-dense md:grid-cols-2 xl:grid-cols-3",
+          !filtering && "md:grid md:grid-cols-2 xl:grid-cols-3",
           BOX_GAP,
         )}
       >
         {shown.map(({ group, html }) => (
-          <IndexPanel key={group.key} group={group} open={filtering} icons>
+          <IndexPanel
+            key={group.key}
+            group={group}
+            open={filtering}
+            icons
+            className="md:open:col-span-full"
+          >
             <div {...delegation} className={cn("flex flex-col", BOX_GAP)}>
               {/* In line with the game's name: the summary's padding, icon slot
                   and gap come to 56 px. */}
