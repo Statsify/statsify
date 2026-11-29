@@ -11,9 +11,22 @@ import { Chevron } from "~/components/icons/chevron";
 import { DEFAULT_LOCALE, localePrefix } from "~/i18n/locales";
 import { FilterBox } from "~/components/filter-box";
 import { GameIcon, pageIcon } from "~/components/ui/game-icon";
-import { type GroupSummary, type ListGroup, boardLinksHtml, filterGroups, leaderboardListQuery } from "./leaderboard-list";
+import {
+  type GroupSummary,
+  type ListGroup,
+  boardLinksHtml,
+  filterGroups,
+  leaderboardListQuery,
+} from "./leaderboard-list";
 import { MinecraftText } from "~/components/ui/minecraft-text";
-import { type MouseEvent, type ReactNode, type SyntheticEvent, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { builtLeaderboardList } from "~/server/leaderboard-list.server";
 import { cn } from "~/lib/util";
 import { createIsomorphicFn } from "@tanstack/react-start";
@@ -28,7 +41,7 @@ const localeRoute = getRouteApi("/{-$locale}");
 // One class on each list instead of one per link: there are thousands of them.
 const LIST = cn(
   "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>li]:box-item [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a:hover]:brightness-125 [&_a:hover]:underline [&_a:active]:brightness-125",
-  BOX_GAP
+  BOX_GAP,
 );
 
 const boardHref = (prefix: string, field: string) =>
@@ -39,16 +52,35 @@ function useBoardLinks() {
   return { prefix: localePrefix(locale), delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale) };
 }
 
-// The boards sit after the `<details>`, so an open game's panel can span the grid's row.
-function IndexPanel({ group, open, icons, children }: { group: Omit<GroupSummary, "count">; open: boolean; icons?: boolean; children: ReactNode }) {
+// The boards sit after the `<details>`, so an open game's panel can span the
+// grid's row.
+function IndexPanel({
+  group,
+  open,
+  icons,
+  children,
+}: {
+  group: Omit<GroupSummary, "count">;
+  open: boolean;
+  icons?: boolean;
+  children: ReactNode;
+}) {
   const icon = pageIcon(group.game, group.key);
 
   return (
     <>
-      <details open={open} id={group.key || undefined} className="group scroll-mt-4">
+      <details
+        open={open}
+        id={group.key || undefined}
+        className="group scroll-mt-4"
+      >
         <Box
           as="summary"
-          className={cn(CELL, BOX_RING, "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden")}
+          className={cn(
+            CELL,
+            BOX_RING,
+            "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden",
+          )}
         >
           {icons && (
             <span aria-hidden className="size-8 shrink-0">
@@ -61,7 +93,9 @@ function IndexPanel({ group, open, icons, children }: { group: Omit<GroupSummary
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         </Box>
       </details>
-      <div className="col-span-full hidden [details[open]+&]:block">{children}</div>
+      <div className="col-span-full hidden [details[open]+&]:block">
+        {children}
+      </div>
     </>
   );
 }
@@ -116,7 +150,11 @@ export function LeaderboardIndex({
       {filtering && visible.length === 0 && <NoMatches query={filter} />}
       <div className={cn("flex flex-col", BOX_GAP)}>
         {visible.map((group) => (
-          <IndexPanel key={group.key} group={group} open={filtering || group.key === open}>
+          <IndexPanel
+            key={group.key}
+            group={group}
+            open={filtering || group.key === open}
+          >
             <ul {...delegation} className={cn(LIST, "ps-8")}>
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>
@@ -136,7 +174,15 @@ const serverList = createIsomorphicFn()
   .client((): ListGroup[] | undefined => undefined);
 
 // The 2,700 links come in the server's HTML rather than the page's data.
-export function AllLeaderboards({ data, list: loaded, query = "" }: { data: IndexData; list?: ListGroup[]; query?: string }) {
+export function AllLeaderboards({
+  data,
+  list: loaded,
+  query = "",
+}: {
+  data: IndexData;
+  list?: ListGroup[];
+  query?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const { prefix, delegation } = useBoardLinks();
@@ -148,7 +194,9 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
   const loadList = () => {
     if (list) return;
     setFailed(false);
-    queryClient.fetchQuery(leaderboardListQuery(data.hash)).then(setList, () => setFailed(true));
+    queryClient
+      .fetchQuery(leaderboardListQuery(data.hash))
+      .then(setList, () => setFailed(true));
   };
 
   // Until the list is here, the server's render stands, for the query it
@@ -212,18 +260,32 @@ export function AllLeaderboards({ data, list: loaded, query = "" }: { data: Inde
       </form>
       {failed && <ListFailed />}
       {filtering && shown.length === 0 && <NoMatches query={rendered} />}
-      {/* An open game's panel spans the row under it, and `dense` fills the row above from the game's row-mates, so they
-          stay put. A filter opens every game, so its results stay one column, each game over its own boards. */}
-      <div className={cn("flex flex-col", !filtering && "md:grid md:grid-flow-row-dense md:grid-cols-2 xl:grid-cols-3", BOX_GAP)}>
+      {/* An open game's panel spans the row under it, and `dense` fills the row
+          above from the game's row-mates, so they
+          stay put. A filter opens every game, so its results stay one column,
+          each game over its own boards. */}
+      <div
+        className={cn(
+          "flex flex-col",
+          !filtering &&
+            "md:grid md:grid-flow-row-dense md:grid-cols-2 xl:grid-cols-3",
+          BOX_GAP,
+        )}
+      >
         {shown.map(({ group, html }) => (
           <IndexPanel key={group.key} group={group} open={filtering} icons>
             <div {...delegation} className={cn("flex flex-col", BOX_GAP)}>
-              {/* In line with the game's name: the summary's padding, icon slot and gap come to 56 px. */}
+              {/* In line with the game's name: the summary's padding, icon slot
+                  and gap come to 56 px. */}
               {!filtering && (
                 <Box
                   as="a"
                   href={boardHref(prefix, group.key)}
-                  className={cn(CELL, BOX_RING, "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5")}
+                  className={cn(
+                    CELL,
+                    BOX_RING,
+                    "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5",
+                  )}
                 >
                   {t("leaderboards.gameTitle", { game: group.name })}
                 </Box>

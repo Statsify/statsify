@@ -6,7 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CHIP, Callout, Paragraph, Section, Subheading, TAP_AREA, TextEmail, TextLink, TextPage } from "./text-page";
+import {
+  CHIP,
+  Callout,
+  Paragraph,
+  Section,
+  Subheading,
+  TAP_AREA,
+  TextEmail,
+  TextLink,
+  TextPage,
+} from "./text-page";
 import { Link } from "@tanstack/react-router";
 import { PointerText } from "~/components/ui/hint";
 import type { ReactNode } from "react";
@@ -15,11 +25,23 @@ import { useNumberFormat } from "~/i18n/use-number-format";
 
 export function AboutPage() {
   const { t } = useTranslation();
-  const links = { chip: <SampleChip />, glossary: <TextLink to="/{-$locale}/glossary" /> };
+  const links = {
+    chip: <SampleChip />,
+    glossary: <TextLink to="/{-$locale}/glossary" />,
+  };
   const email = t("footer.email");
   const mail = <TextEmail email={email} className={TAP_AREA} />;
   const contacts: [label: string, where: ReactNode][] = [
-    [t("about.help"), <Trans key="help" i18nKey="about.helpWhere" components={{ discord: <TextLink href="/support" className={TAP_AREA} /> }} />],
+    [
+      t("about.help"),
+      <Trans
+        key="help"
+        i18nKey="about.helpWhere"
+        components={{
+          discord: <TextLink href="/support" className={TAP_AREA} />,
+        }}
+      />,
+    ],
     [t("about.privacy"), mail],
     [t("about.legal"), mail],
     [t("about.security"), mail],
@@ -40,7 +62,8 @@ export function AboutPage() {
         <dl className="flex flex-col gap-3">
           {contacts.map(([label, where]) => (
             <div key={label}>
-              <dt className="inline">{label}:</dt> <dd className="inline">{where}</dd>
+              <dt className="inline">{label}:</dt>{" "}
+              <dd className="inline">{where}</dd>
             </div>
           ))}
         </dl>
@@ -55,7 +78,10 @@ export function AboutPage() {
       </Section>
       <Section id="source" title={t("about.source")} short>
         <Paragraph>
-          <Trans i18nKey="about.sourceText" components={{ github: <TextLink href="/github" /> }} />
+          <Trans
+            i18nKey="about.sourceText"
+            components={{ github: <TextLink href="/github" /> }}
+          />
         </Paragraph>
       </Section>
     </TextPage>

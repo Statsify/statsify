@@ -86,7 +86,8 @@ const boxVariants = {
     background: `radial-gradient(circle at 50% -10%, rgb(0 0 0 / 0.06) 40%, hsl(311 100% 50% / 0.4) 110%), ${panel.background}`,
     shadow: `rgb(10 0 10 / ${panel.shadowOpacity})`,
   },
-  // The bot's highlighted leaderboard row (`leaderboard.profile.tsx`): a white panel with a lighter shadow.
+  // The bot's highlighted leaderboard row (`leaderboard.profile.tsx`): a white
+  // panel with a lighter shadow.
   highlight: {
     background: "rgb(255 255 255 / 0.35)",
     shadow: "rgb(0 0 0 / 0.3)",
@@ -94,24 +95,40 @@ const boxVariants = {
 };
 
 /**
- * A box drawn as one of the bot's cells. The text inside carries its own size: a wrapper at the Box's size would sit
+ * A box drawn as one of the bot's cells. The text inside carries its own size:
+ * a wrapper at the Box's size would sit
  * the text low, on its baseline.
  */
-export const CELL = "content:flex content:min-h-11 content:items-center content:justify-center content:px-3 content:py-1";
+export const CELL =
+  "content:flex content:min-h-11 content:items-center content:justify-center content:px-3 content:py-1";
 
 // A `grid-cols-snap-*` grid sizes its columns by this gap.
 export const BOX_GAP = "gap-1 [--snap-gap:4px]";
 
 // A ring outside a Box's edge would sit under its own shadow.
-export const BOX_RING = "focus-ring-none focus-visible:content:focus-ring-inset";
+export const BOX_RING =
+  "focus-ring-none focus-visible:content:focus-ring-inset";
 
-export const HEADING_BOX = cn(CELL, "col-span-full content:min-h-0 content:py-1.5");
+export const HEADING_BOX = cn(
+  CELL,
+  "col-span-full content:min-h-0 content:py-1.5",
+);
 
-// The value sits at the foot, so a row's values line up whatever their labels do.
-export const STAT_BOX = cn(CELL, "content:items-stretch content:px-1 content:py-2");
+// The value sits at the foot, so a row's values line up whatever their labels
+// do.
+export const STAT_BOX = cn(
+  CELL,
+  "content:items-stretch content:px-1 content:py-2",
+);
 
 // A `<dl>` can't hold the Box's wrappers, so it sits inside.
-export function StatBox({ className, children }: { className?: string; children: ReactNode }) {
+export function StatBox({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <Box className={cn(STAT_BOX, className)}>
       <dl className="flex min-w-0 grow flex-col">{children}</dl>
@@ -167,13 +184,18 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
     <Component
       className={cn(
         "box relative text-mc-white me-1 mb-1 content:p-4 content:text-mc-2 content:h-full",
-        className
+        className,
       )}
       data-square-corner={borderRadius.bottomRight === 0 || undefined}
       style={vars as CSSProperties}
       {...(props as object)}
     >
-      <div data-slot="fill" data-overlay={variant === "default" || variant === "highlight" || undefined} />
+      <div
+        data-slot="fill"
+        data-overlay={
+          variant === "default" || variant === "highlight" || undefined
+        }
+      />
       <div data-slot="content" className="relative" style={style}>
         {title !== undefined && (
           <div

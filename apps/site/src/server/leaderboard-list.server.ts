@@ -74,14 +74,23 @@ async function build(): Promise<BuiltList> {
       game,
       name,
       formatted,
-      leaderboards: leaderboards.map(({ field, name: fullName, label, aliases }) => {
-        const board = getShortName(fullName, name);
-        // The words the filter should also match where the short name lacks them.
-        const extra = [label && word(label), ...(aliases ?? [])].filter(
-          (term): term is string => Boolean(term) && !board.toLowerCase().includes(term!.toLowerCase())
-        );
-        return { field, name: board, ...(extra.length > 0 && { terms: extra.join(" ") }) };
-      }),
+      leaderboards: leaderboards.map(
+        ({ field, name: fullName, label, aliases }) => {
+          const board = getShortName(fullName, name);
+          // The words the filter should also match where the short name lacks
+          // them.
+          const extra = [label && word(label), ...(aliases ?? [])].filter(
+            (term): term is string =>
+              Boolean(term) &&
+              !board.toLowerCase().includes(term!.toLowerCase()),
+          );
+          return {
+            field,
+            name: board,
+            ...(extra.length > 0 && { terms: extra.join(" ") }),
+          };
+        },
+      ),
     };
   });
 

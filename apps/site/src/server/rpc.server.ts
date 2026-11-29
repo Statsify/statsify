@@ -25,18 +25,26 @@ async function rpcHeaders() {
 }
 
 /**
- * A GET to the API with the site's key, for the proxies. `null` when the API refused (429), failed (5xx) or didn't
+ * A GET to the API with the site's key, for the proxies. `null` when the API
+ * refused (429), failed (5xx) or didn't
  * answer, which they pass on as `unavailable()`.
  */
 export async function fetchApi(url: string | URL): Promise<Response | null> {
-  const upstream = await fetch(url, { headers: await rpcHeaders(), signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => null);
-  if (upstream && upstream.status !== 429 && upstream.status < 500) return upstream;
+  const upstream = await fetch(url, {
+    headers: await rpcHeaders(),
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
+  }).catch(() => null);
+  if (upstream && upstream.status !== 429 && upstream.status < 500)
+    return upstream;
   await upstream?.body?.cancel();
   return null;
 }
 
 export function unavailable(body?: Record<string, unknown>): Response {
-  const init = { status: 503, headers: { ...NO_STORE, "Retry-After": String(RETRY_AFTER_SECONDS) } };
+  const init = {
+    status: 503,
+    headers: { ...NO_STORE, "Retry-After": String(RETRY_AFTER_SECONDS) },
+  };
   return body ? Response.json(body, init) : new Response(null, init);
 }
 

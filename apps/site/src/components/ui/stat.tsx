@@ -45,9 +45,12 @@ export function StatNumber({ value, trim = false, linked = false }: { value: num
 }
 
 /**
- * For a link that makes a whole stat (or panel) clickable: it stretches over its nearest `relative` ancestor, and 6 px
- * past its top and bottom so a stat cell is a 44 px target, which lightens on hover and while pressed and shows the
- * keyboard focus, inside its edge, since the box around it clips anything past its own. The text keeps its color and
+ * For a link that makes a whole stat (or panel) clickable: it stretches over
+ * its nearest `relative` ancestor, and 6 px
+ * past its top and bottom so a stat cell is a 44 px target, which lightens on
+ * hover and while pressed and shows the
+ * keyboard focus, inside its edge, since the box around it clips anything past
+ * its own. The text keeps its color and
  * gets no underline.
  */
 export const STAT_LINK =
@@ -149,11 +152,29 @@ export function InlineStat({
   const snap = large && "lg:w-[calc-size(fit-content,round(up,size,1px))]";
 
   return (
-    <div className={cn("flex min-w-0 items-baseline gap-1 text-mc-1", large && cn("lg:max-w-full lg:text-mc-1.5", SNAP_LARGE), className)}>
-      <dt className={cn("shrink-0 text-mc-gray after:content-[':']", snap)}>{label}</dt>
-      {/* Room inside the clip for a Hint's focus ring, its hard shadow and its 44 px tap area: 10 px past a short value
+    <div
+      className={cn(
+        "flex min-w-0 items-baseline gap-1 text-mc-1",
+        large && cn("lg:max-w-full lg:text-mc-1.5", SNAP_LARGE),
+        className,
+      )}
+    >
+      <dt className={cn("shrink-0 text-mc-gray after:content-[':']", snap)}>
+        {label}
+      </dt>
+      {/* Room inside the clip for a Hint's focus ring, its hard shadow and its
+          44 px tap area: 10 px past a short value
           and 18 px over and under a 10 px line. */}
-      <dd className={cn("-mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5", snap, color)} style={style}>{value}</dd>
+      <dd
+        className={cn(
+          "-mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5",
+          snap,
+          color,
+        )}
+        style={style}
+      >
+        {value}
+      </dd>
     </div>
   );
 }

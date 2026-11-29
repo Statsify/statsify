@@ -59,11 +59,29 @@ const PAGE_ICONS = new Map<string, GameIconCode>([
   ["quests", "QUESTS"],
 ]);
 
-export function pageIcon(game: string | null, key: string): GameIconCode | undefined {
+export function pageIcon(
+  game: string | null,
+  key: string,
+): GameIconCode | undefined {
   const icon = game ?? PAGE_ICONS.get(key);
   return icon && hasGameIcon(icon) ? icon : undefined;
 }
 
-export function GameIcon({ game, alt = "" }: { game: GameIconCode; alt?: string }) {
-  return <img src={`/games/${game}.png`} width={32} height={32} alt={alt} loading="lazy" decoding="async" />;
+export function GameIcon({
+  game,
+  alt = "",
+}: {
+  game: GameIconCode;
+  alt?: string;
+}) {
+  return (
+    <img
+      src={`/games/${game}.png`}
+      width={32}
+      height={32}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+    />
+  );
 }

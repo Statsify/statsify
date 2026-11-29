@@ -21,12 +21,28 @@ interface FootballTableProps {
 export const FootballTable = ({ stats, t }: FootballTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-      <Table.td title={t("stats.goals")} value={t(stats.goals)} color={color("goals")} />
+      <Table.td
+        title={t("stats.wins")}
+        value={t(stats.wins)}
+        color={color("wins")}
+      />
+      <Table.td
+        title={t("stats.goals")}
+        value={t(stats.goals)}
+        color={color("goals")}
+      />
     </Table.tr>
     <Table.tr>
-      <Table.td title={t("stats.kicks")} value={t(stats.kicks)} color={color("kicks")} />
-      <Table.td title={t("stats.powerKicks")} value={t(stats.powerKicks)} color={color("powerKicks")} />
+      <Table.td
+        title={t("stats.kicks")}
+        value={t(stats.kicks)}
+        color={color("kicks")}
+      />
+      <Table.td
+        title={t("stats.powerKicks")}
+        value={t(stats.powerKicks)}
+        color={color("powerKicks")}
+      />
     </Table.tr>
   </Table.table>
 );

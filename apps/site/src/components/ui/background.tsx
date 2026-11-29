@@ -101,7 +101,10 @@ export function Background({
   );
 }
 
-export function PageBackground({ className = "h-full", ...props }: Omit<ComponentProps<typeof Background>, "priority">) {
+export function PageBackground({
+  className = "h-full",
+  ...props
+}: Omit<ComponentProps<typeof Background>, "priority">) {
   return (
     <>
       <Background {...props} priority className={className} />

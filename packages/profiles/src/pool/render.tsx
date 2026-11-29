@@ -57,7 +57,13 @@ import type { BaseProfileProps } from "../types.js";
 import { BedWarsChallengesProfile } from "../profiles/bedwars-challenges.profile.js";
 import { BedWarsProfile } from "../profiles/bedwars.profile.js";
 import { BuildBattleProfile } from "../profiles/buildbattle.profile.js";
-import { Canvas, type CanvasRenderingContext2D, type Image, ImageData, loadImage } from "skia-canvas";
+import {
+  Canvas,
+  type CanvasRenderingContext2D,
+  type Image,
+  ImageData,
+  loadImage,
+} from "skia-canvas";
 import { type GameCard, type RenderRequest, imageSize } from "./protocol.js";
 import { type GamesWithBackgrounds, mapBackground } from "../backgrounds.js";
 import { GeneralProfile } from "../profiles/general.profile.js";
@@ -292,8 +298,10 @@ const backgrounds = new Map<string, Canvas | Image>();
 const MAX_BACKGROUNDS = 16;
 
 /**
- * skia-canvas decodes an `Image` again each time it's drawn, but pixels put into a canvas stay decoded. Its GPU
- * renderer draws translucent canvas pixels a shade off, so a background with any stays an image.
+ * skia-canvas decodes an `Image` again each time it's drawn, but pixels put
+ * into a canvas stay decoded. Its GPU
+ * renderer draws translucent canvas pixels a shade off, so a background with
+ * any stays an image.
  */
 async function loadBackground(path: string) {
   let background = backgrounds.get(path);
@@ -326,7 +334,9 @@ function isOpaque({ data }: ImageData) {
   return true;
 }
 
-export async function renderCard(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
+export async function renderCard(
+  request: RenderRequest,
+): Promise<Uint8Array<ArrayBuffer>> {
   const { width, height } = imageSize(request, request.variant);
   const uuid = String(request.player.uuid);
   const game =
@@ -341,9 +351,15 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
 
   const [t, background, logo, skin, data] = await Promise.all([
     getLocalizeFunction(),
-    // The backgrounds the bot draws the card on (`/general`'s for the general card), one per player: the UUID picks it, so
+    // The backgrounds the bot draws the card on (`/general`'s for the general
+    // card), one per player: the UUID picks it, so
     // a re-render for the same `updatedAt` gives the same bytes.
-    loadBackground(getBackgroundPath(...(game ? game.background : mapBackground(GENERAL_MODES, "overall")), uuid)),
+    loadBackground(
+      getBackgroundPath(
+        ...(game ? game.background : mapBackground(GENERAL_MODES, "overall")),
+        uuid,
+      ),
+    ),
     getDefaultLogo(),
     loadImage(Buffer.from(request.skin)),
     game?.spec.data?.(),
@@ -354,37 +370,43 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
 
   const draw = (cardBackground: Image | Canvas) =>
     render(
-      request.variant === "sig" ?
-        (
-          <SignatureProfile
-            width={width}
-            height={height}
-            background={cardBackground as Image}
-            logo={logo}
-            skin={skin}
-            player={player}
-            guild={guild}
-            updatedAt={request.updatedAt}
-            t={t}
-          />
-        ) :
-        game ?
-          game.spec.draw(
-            { background: cardBackground, logo, skin, player, user: null, t, time: "LIVE" },
-            { mode: game.mode, data, period: game.period, window: game.window }
-          ) :
-          (
-            <GeneralProfile
-              background={cardBackground}
-              logo={logo}
-              skin={skin}
-              player={player}
-              guild={guild}
-              user={null}
-              t={t}
-              time="LIVE"
-            />
-          )
+      request.variant === "sig" ? (
+        <SignatureProfile
+          width={width}
+          height={height}
+          background={cardBackground as Image}
+          logo={logo}
+          skin={skin}
+          player={player}
+          guild={guild}
+          updatedAt={request.updatedAt}
+          t={t}
+        />
+      ) : game ? (
+        game.spec.draw(
+          {
+            background: cardBackground,
+            logo,
+            skin,
+            player,
+            user: null,
+            t,
+            time: "LIVE",
+          },
+          { mode: game.mode, data, period: game.period, window: game.window },
+        )
+      ) : (
+        <GeneralProfile
+          background={cardBackground}
+          logo={logo}
+          skin={skin}
+          player={player}
+          guild={guild}
+          user={null}
+          t={t}
+          time="LIVE"
+        />
+      ),
     );
 
   const canvas = new Canvas(width, height);
@@ -432,7 +454,12 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
   return new Uint8Array(await canvas.toBuffer("png"));
 }
 
-function drawCover(ctx: CanvasRenderingContext2D, image: Canvas | Image, width: number, height: number) {
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  image: Canvas | Image,
+  width: number,
+  height: number,
+) {
   const cover = Math.max(width / image.width, height / image.height);
   const coverWidth = image.width * cover;
   const coverHeight = image.height * cover;
