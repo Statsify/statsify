@@ -108,10 +108,8 @@ impl OrbitalCamera {
     self
   }
 
-  // The largest radius `fitted` picks over a full turn, so a model turned at any yaw stays
-  // in frame
   #[cfg(target_arch = "wasm32")]
-  pub fn fitted_all_round(mut self, points: &[Vector3<f32>], radius: f32) -> Self {
+  pub fn fitted_at_sampled_yaws(mut self, points: &[Vector3<f32>], radius: f32) -> Self {
     const STEPS: u16 = 32;
 
     self.radius = (0..STEPS)

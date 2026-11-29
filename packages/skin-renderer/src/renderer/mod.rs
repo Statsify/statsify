@@ -443,7 +443,7 @@ impl SkinRenderer<wasm::WasmBackend> {
     camera.set_size(self.config.width as f32, self.config.height as f32);
     *camera = camera
       .clone()
-      .fitted_all_round(model.points(), model.camera_radius());
+      .fitted_at_sampled_yaws(model.points(), model.camera_radius());
   }
 
   pub fn set_yaw(&mut self, yaw: f32) {
