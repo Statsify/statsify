@@ -7,7 +7,12 @@
  */
 
 import { GUILD_COOLDOWN_MS, UNNAMED_MEMBER_PREFIX } from "#guild";
-import { type GameId, type Guild, GuildMember } from "@statsify/schemas";
+import {
+  GUILD_MASTER_PRIORITY,
+  type GameId,
+  type Guild,
+  GuildMember,
+} from "@statsify/schemas";
 import { gameName } from "./names.js";
 import { removeFormatting } from "@statsify/util";
 import type { GuildPage } from "@statsify/contract";
@@ -78,7 +83,7 @@ export function buildGuildPage(guild: Guild): GuildPage {
       displayName: member.displayName,
       rank: member.rank,
       rankPriority: GuildMember.isGuildMaster(member)
-        ? Number.MAX_SAFE_INTEGER
+        ? GUILD_MASTER_PRIORITY
         : (priorities.get(member.rank) ?? 0),
       joinTime: member.joinTime,
       questParticipation: member.questParticipation,
