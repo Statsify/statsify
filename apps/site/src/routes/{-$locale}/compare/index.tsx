@@ -9,7 +9,6 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { gameSearch, searchParam } from "~/features/game/game-data";
 
-/** The game page's Compare form sent without scripts: on to the comparison's own URL, which resolves both names. */
 export const Route = createFileRoute("/{-$locale}/compare/")({
   validateSearch: (search: Record<string, unknown>) => ({
     a: searchParam(search.a),

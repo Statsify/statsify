@@ -158,11 +158,6 @@ export function ModeSwitcher({ page, scope, kind = "mode" }: { page: GameFrame; 
   );
 }
 
-/**
- * A game page's Games button and switchers. The Games button and the mode select share a row (on phones, so the tables
- * start nearer the top); the open Games grid lies over the page below it. On phones the tabs share it too; from `md`
- * links and tabs take rows of their own.
- */
 export function GameSwitchers({ page, scope }: { page: GameFrame; scope: GameScope }) {
   return (
     <>
