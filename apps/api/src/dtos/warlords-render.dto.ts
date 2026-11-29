@@ -8,7 +8,6 @@
 
 import { UuidDto } from "./uuid.dto.js";
 import { createZodDto } from "nestjs-zod";
-import { queryBoolean } from "./skin-render.dto.js";
 import { sceneCamera } from "./scene-camera.dto.js";
 import { z } from "zod";
 
@@ -53,8 +52,9 @@ export class WarlordsRenderDto extends createZodDto(
       .describe(
         "The held weapon's stored weapon_inventory material, such as STONE_HOE",
       ),
-    extruded: queryBoolean("false")
-      .optional()
+    extruded: z
+      .stringbool()
+      .prefault("false")
       .describe("Draw the skin's outer layer in 3D"),
   }),
 ) {}
