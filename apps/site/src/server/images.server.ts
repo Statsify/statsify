@@ -6,7 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type CardChoice, type ImageVariant, pageCard } from "@statsify/profiles/protocol";
+import {
+  type CardChoice,
+  type ImageVariant,
+  pageCard,
+} from "@statsify/profiles/protocol";
 import { NOT_FOUND_EDGE, NO_STORE, cacheHeaders } from "~/lib/cache";
 import { PoolBusyError } from "@statsify/profiles/pool";
 import { isUuid, normalizeUuid } from "@statsify/util/util";
@@ -305,13 +309,24 @@ async function waitForImage(
 }
 
 /**
- * The game page's card: the API checks the game and mode (the page's own rules, so an unfurl exists exactly when the
- * page does), and a page the bot has no card for (a game's all-time Quests) gets the general one.
+ * The game page's card: the API checks the game and mode (the page's own rules,
+ * so an unfurl exists exactly when the
+ * page does), and a page the bot has no card for (a game's all-time Quests)
+ * gets the general one.
  */
-async function gameCard(uuid: string, { game, mode, submode, period }: GameImage): Promise<CardChoice> {
+async function gameCard(
+  uuid: string,
+  { game, mode, submode, period }: GameImage,
+): Promise<CardChoice> {
   const page = await orNull(
-    rpcServerClient.player.game({ uuid, game, mode: mode ?? undefined, submode: submode ?? undefined, period: period ?? undefined }),
-    ["NOT_FOUND", "BAD_REQUEST"]
+    rpcServerClient.player.game({
+      uuid,
+      game,
+      mode: mode ?? undefined,
+      submode: submode ?? undefined,
+      period: period ?? undefined,
+    }),
+    ["NOT_FOUND", "BAD_REQUEST"],
   );
   if (!page) throw new GameImageNotFoundError();
 

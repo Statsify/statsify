@@ -17,6 +17,10 @@ export const TEXT_PAGE_CACHE =
 export const textPageHead = ({
   matches,
   ...page
-}: { matches: { routeId: string; loaderData?: unknown }[]; path: string; trail?: string } & PageText) => ({
+}: {
+  matches: { routeId: string; loaderData?: unknown }[];
+  path: string;
+  trail?: string;
+} & PageText) => ({
   meta: pageMeta(matches, { ...page, image: "/images/og-home.png" }),
 });

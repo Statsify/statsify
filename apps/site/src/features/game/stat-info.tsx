@@ -48,12 +48,20 @@ export function StatInfo({
     select: (words) => words[glossary],
   });
 
-  useDismiss(anchor, (target) => !!(button.current?.contains(target) || box.current?.contains(target)), () => setAnchor(null));
+  useDismiss(
+    anchor,
+    (target) =>
+      !!(button.current?.contains(target) || box.current?.contains(target)),
+    () => setAnchor(null),
+  );
 
   useEffect(() => {
     if (!anchor) return;
-    // Next frame: the box stays hidden until it has measured where it fits, and a hidden box can't take focus.
-    const frame = requestAnimationFrame(() => box.current?.focus({ preventScroll: true }));
+    // Next frame: the box stays hidden until it has measured where it fits, and
+    // a hidden box can't take focus.
+    const frame = requestAnimationFrame(() =>
+      box.current?.focus({ preventScroll: true }),
+    );
     return () => cancelAnimationFrame(frame);
   }, [anchor]);
 

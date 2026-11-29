@@ -9,7 +9,12 @@
 import { BOX_GAP, Box, CELL } from "~/components/ui/box";
 import { ResultCardView } from "./result-card";
 import { cn } from "~/lib/util";
-import { type RecentPlayer, clearPlayers, updatePlayer, useRecentPlayers } from "./recent";
+import {
+  type RecentPlayer,
+  clearPlayers,
+  updatePlayer,
+  useRecentPlayers,
+} from "./recent";
 import { orpc } from "~/lib/orpc";
 import { resolveQuery } from "./resolve";
 import { useEffect, useId } from "react";
@@ -20,8 +25,10 @@ import type { CSSProperties } from "react";
 const STALE_MS = 60_000;
 
 /**
- * The recently viewed players (`/player`, a player not found) as result cards, drawn after hydration from the browser's
- * storage. A card whose name no longer finds its player is asked for by UUID, and takes the new name or leaves the list.
+ * The recently viewed players (`/player`, a player not found) as result cards,
+ * drawn after hydration from the browser's
+ * storage. A card whose name no longer finds its player is asked for by UUID,
+ * and takes the new name or leaves the list.
  */
 export function RecentPlayers({ onClear }: { onClear?: () => void }) {
   const { t } = useTranslation();
@@ -30,12 +37,27 @@ export function RecentPlayers({ onClear }: { onClear?: () => void }) {
   const players = recent ?? [];
 
   return (
-    <div className="recent-hold w-full max-w-200 text-start" style={recent ? ({ "--recent": players.length } as CSSProperties) : undefined}>
+    <div
+      className="recent-hold w-full max-w-200 text-start"
+      style={
+        recent ? ({ "--recent": players.length } as CSSProperties) : undefined
+      }
+    >
       {players.length > 0 && (
-        <section aria-labelledby={headingId} className={cn("flex flex-col", BOX_GAP)}>
+        <section
+          aria-labelledby={headingId}
+          className={cn("flex flex-col", BOX_GAP)}
+        >
           {/* Clear's ring sits inside, as the box clips. */}
-          <Box className={cn(CELL, "content:justify-between content:gap-4 content:py-0")}>
-            <h2 id={headingId} className="text-mc-1.5 font-bold">{t("search.recent.title")}</h2>
+          <Box
+            className={cn(
+              CELL,
+              "content:justify-between content:gap-4 content:py-0",
+            )}
+          >
+            <h2 id={headingId} className="text-mc-1.5 font-bold">
+              {t("search.recent.title")}
+            </h2>
             <button
               type="button"
               onClick={() => {
@@ -48,7 +70,9 @@ export function RecentPlayers({ onClear }: { onClear?: () => void }) {
             </button>
           </Box>
           <ul className={cn("grid grid-cols-1 md:grid-cols-2", BOX_GAP)}>
-            {players.map((player) => <RecentCard key={player.uuid} player={player} />)}
+            {players.map((player) => (
+              <RecentCard key={player.uuid} player={player} />
+            ))}
           </ul>
         </section>
       )}
