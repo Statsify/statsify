@@ -36,7 +36,7 @@ export function TextPage({
 }: {
   title: ReactNode;
   meta?: ReactNode;
-  /** None for a short page (about), which then has no rail or folded panel. */
+  // None for a short page (about), which then has no rail or folded panel.
   contents?: ContentsItem[];
   background?: BackgroundName;
   children: ReactNode;
@@ -193,11 +193,6 @@ export function LegalPage({
   );
 }
 
-/**
- * A panel of reading text: Mona Sans at 16, 20 from `lg`, lines kept to 68 characters. `short` sets one-sentence
- * paragraphs (about, prestiges) in Minecraft instead, at 16, 24 from `lg`. `lang` marks text that stays in one
- * language whatever the page's locale (the legal pages are English only).
- */
 export function Article({
   children,
   lang,
@@ -225,10 +220,6 @@ export function Article({
   );
 }
 
-/**
- * A section of a text page: the heading the contents link to in a box of its own, then its paragraphs in an `Article`
- * under it, 4 px apart, as the bot's cards draw a title box over its panel. `short` and `lang` are as for `Article`.
- */
 export function Section({
   id,
   title,
@@ -276,7 +267,6 @@ export const TAP_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y
 
 const TEXT_LINK = "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
 
-/** An email address in reading text, styled as a link: a click copies it. */
 export const TextEmail = ({ email, className }: { email: string; className?: string }) => (
   <EmailLink email={email} className={cn(TEXT_LINK, className)} />
 );
