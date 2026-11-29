@@ -58,7 +58,7 @@ export function CrispTextFilters() {
           <CrispFilter id="mc-crisp-snap" offset={1} />
         </defs>
       </svg>
-      <script dangerouslySetInnerHTML={{ __html: SCREEN_SCRIPT }} />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SCREEN_SCRIPT }} />
     </>
   );
 }
