@@ -36,7 +36,9 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
   .validator(z.object({ q: z.string().max(MAX_QUERY_LENGTH).optional() }))
   .handler(async ({ data }): Promise<IndexData> => {
     const list = await leaderboardList();
-    const matches = data.q?.trim() ? { matches: summaries(filterGroups(list.groups, data.q)) } : {};
+    const matches = data.q?.trim()
+      ? { matches: summaries(filterGroups(list.groups, data.q)) }
+      : {};
     return { groups: summaries(list.groups), hash: list.hash, ...matches };
   });
 

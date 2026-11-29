@@ -191,7 +191,12 @@ if (import.meta.vitest) {
     // A stat shown under its card's name (a map, a challenge) needs no entry.
     it("explains every stat it shows under a label", async () => {
       const { readFile } = await import("node:fs/promises");
-      const english = JSON.parse(await readFile(new URL("../../../../locales/en-US/default.json", import.meta.url), "utf8"));
+      const english = JSON.parse(
+        await readFile(
+          new URL("../../../../locales/en-US/default.json", import.meta.url),
+          "utf8",
+        ),
+      );
       const unexplained = Object.values(GAMES)
         .flatMap((game) => allStats(game))
         .filter((stat) => stat.glossary !== undefined && !english.glossary?.[stat.glossary]?.text)

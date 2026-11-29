@@ -35,7 +35,8 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 const META = "text-mc-1 text-mc-gray";
 
-// Crawlers that run scripts would spend the Hypixel budget just by loading pages.
+// Crawlers that run scripts would spend the Hypixel budget just by loading
+// pages.
 const BOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|preview/i;
 
 // The history entries whose bar has decided on its automatic update.
@@ -44,7 +45,8 @@ const autoViews = new Set<string>();
 type RefreshState =
   | { status: "idle" }
   | { status: "pending"; auto: boolean }
-  // The last refresh worked: said once to screen readers, otherwise the same as idle.
+  // The last refresh worked: said once to screen readers, otherwise the same as
+  // idle.
   | { status: "done" }
   | { status: "limited"; until: number; auto: boolean }
   | { status: "unavailable" }
@@ -62,7 +64,8 @@ function tick() {
   return now;
 }
 
-// A second Date.now() here could stop the clock while a countdown still shows 0:01.
+// A second Date.now() here could stop the clock while a countdown still shows
+// 0:01.
 function scheduleTick(now: number) {
   const counting = [...clockListeners.values()].some((until) => until > now);
   const delay = counting ? 1000 : 60_000;
@@ -78,7 +81,8 @@ function scheduleTick(now: number) {
 
 function subscribeClock(listener: () => void, until: number) {
   clockListeners.set(listener, until);
-  // A caller joining a running clock would otherwise read its last tick, up to a minute old.
+  // A caller joining a running clock would otherwise read its last tick, up to
+  // a minute old.
   scheduleTick(tick());
 
   return () => {
@@ -139,8 +143,13 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     try {
       result = await refresh(deadline, update, token);
     } catch {
-      // A hung request reads as Hypixel not answering, as when the server's own deadline runs out.
-      setState(auto ? { status: "idle" } : { status: deadline.aborted ? "unavailable" : "error" });
+      // A hung request reads as Hypixel not answering, as when the server's own
+      // deadline runs out.
+      setState(
+        auto
+          ? { status: "idle" }
+          : { status: deadline.aborted ? "unavailable" : "error" },
+      );
       return;
     }
 
@@ -150,11 +159,19 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     }
 
     if (result.code === "TOO_MANY_REQUESTS") {
-      setState({ status: "limited", until: Date.now() + result.retryAfter * 1000, auto });
+      setState({
+        status: "limited",
+        until: Date.now() + result.retryAfter * 1000,
+        auto,
+      });
       return;
     }
 
-    setState(auto ? { status: "idle" } : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" });
+    setState(
+      auto
+        ? { status: "idle" }
+        : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" },
+    );
   }
 
   const autoUpdate = useEffectEvent(() => {
@@ -235,8 +252,10 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
 
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
-  else if (state.status === "limited" && !state.auto && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
+  else if (state.status === "limited" && !state.auto && remaining)
+    message = t("player.refreshLimited");
+  else if (state.status === "unavailable")
+    message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
   return (
@@ -261,7 +280,10 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
       <output className="block basis-full text-mc-1 text-mc-red empty:hidden">{message}</output>
       <output className="sr-only">
         {state.status === "pending" && !state.auto && t("player.refreshing")}
-        {state.status === "done" && t("player.updated", { time: relativeTime(updatedAt, updatedAt, i18n.language) })}
+        {state.status === "done" &&
+          t("player.updated", {
+            time: relativeTime(updatedAt, updatedAt, i18n.language),
+          })}
       </output>
     </>
   );
@@ -335,7 +357,8 @@ function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & {
 }
 
 // Only after mount, since the server knows neither the zone nor the screen.
-export const savedDate = (updatedAt: number, locale: string) => fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
+export const savedDate = (updatedAt: number, locale: string) =>
+  fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
 /**
  * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
@@ -343,8 +366,14 @@ export const savedDate = (updatedAt: number, locale: string) => fullDate(updated
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();
-  const text = t("player.updated", { time: relativeTime(updatedAt, now, i18n.language) });
+  const text = t("player.updated", {
+    time: relativeTime(updatedAt, now, i18n.language),
+  });
   const date = savedDate(updatedAt, i18n.language);
 
-  return <Hint full={date} spoken={`${text}, ${date}`}>{text}</Hint>;
+  return (
+    <Hint full={date} spoken={`${text}, ${date}`}>
+      {text}
+    </Hint>
+  );
 }

@@ -15,11 +15,19 @@ import {
 import { useEffect } from "react";
 import { useNumberFormat } from "~/i18n/use-number-format";
 
-export function AnimatedNumber({ value, trim = false }: { value: number; trim?: boolean }) {
+export function AnimatedNumber({
+  value,
+  trim = false,
+}: {
+  value: number;
+  trim?: boolean;
+}) {
   const n = useNumberFormat(trim);
   const spring = useSpring(value, { mass: 0.8, stiffness: 75, damping: 15 });
   // The spring passes through fractions on its way to a whole number.
-  const displayText = useTransform(spring, (current) => n(Number.isInteger(value) ? Math.round(current) : current));
+  const displayText = useTransform(spring, (current) =>
+    n(Number.isInteger(value) ? Math.round(current) : current),
+  );
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
