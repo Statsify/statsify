@@ -7,14 +7,22 @@
  */
 
 import { ORPCError } from "@orpc/client";
-import { clearStateCookie, discordCallbackUrl, loginState, redirect, sessionCookie, sessionToken } from "~/server/account.server";
+import {
+  clearStateCookie,
+  discordCallbackUrl,
+  loginState,
+  redirect,
+  sessionCookie,
+  sessionToken,
+} from "~/server/account.server";
 import { captureServerError } from "~/server/sentry.server";
 import { clientIp } from "~/server/client-ip.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { rpcServerClient } from "~/server/rpc.server";
 
 /**
- * Discord's redirect back. The `state` has to match the visitor's cookie, so nobody can log a visitor into another
+ * Discord's redirect back. The `state` has to match the visitor's cookie, so
+ * nobody can log a visitor into another
  * account with a code of their own.
  */
 export const Route = createFileRoute("/auth/discord/callback")({
@@ -26,19 +34,33 @@ export const Route = createFileRoute("/auth/discord/callback")({
         const state = search.get("state");
         const expected = loginState();
 
-        if (!code || !state || state !== expected) return redirect("/account?login=failed", [await clearStateCookie()]);
+        if (!code || !state || state !== expected)
+          return redirect("/account?login=failed", [await clearStateCookie()]);
 
         try {
           const redirectUri = await discordCallbackUrl();
-          const { session } = await rpcServerClient.account.login({ state, code, redirectUri, clientIp: clientIp() });
+          const { session } = await rpcServerClient.account.login({
+            state,
+            code,
+            redirectUri,
+            clientIp: clientIp(),
+          });
 
           const previous = sessionToken();
-          if (previous) await rpcServerClient.account.logout({ session: previous }).catch(captureServerError);
+          if (previous)
+            await rpcServerClient.account
+              .logout({ session: previous })
+              .catch(captureServerError);
 
-          return redirect("/account", [await clearStateCookie(), await sessionCookie(session)]);
+          return redirect("/account", [
+            await clearStateCookie(),
+            await sessionCookie(session),
+          ]);
         } catch (error) {
-          // A refused code or too many tries is the visitor's to retry; anything else (Discord or the API down) is ours.
-          if (!(error instanceof ORPCError && error.defined)) captureServerError(error);
+          // A refused code or too many tries is the visitor's to retry;
+          // anything else (Discord or the API down) is ours.
+          if (!(error instanceof ORPCError && error.defined))
+            captureServerError(error);
           return redirect("/account?login=failed", [await clearStateCookie()]);
         }
       },

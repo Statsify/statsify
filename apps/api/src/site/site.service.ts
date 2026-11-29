@@ -791,7 +791,8 @@ export class SiteService implements OnApplicationBootstrap {
   ): Promise<PlayerGuild | null> {
     try {
       const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
-      if (guild?.cached) await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+      if (guild?.cached)
+        await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
       return guild;
     } catch (error) {
       if (
@@ -868,13 +869,22 @@ export class SiteService implements OnApplicationBootstrap {
     { auto = false, calls = 1 } = {},
   ): Promise<void> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
-    const [attempts, ipTtl] = await hitWindow(this.redis, key, IP_WINDOW_SECONDS);
+    const [attempts, ipTtl] = await hitWindow(
+      this.redis,
+      key,
+      IP_WINDOW_SECONDS,
+    );
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
     // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
-    const [spent, budgetTtl] = await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, calls);
+    const [spent, budgetTtl] = await hitWindow(
+      this.redis,
+      BUDGET_KEY,
+      BUDGET_WINDOW_SECONDS,
+      calls,
+    );
 
     if (spent > limit) {
       await hitWindow(this.redis, BUDGET_KEY, BUDGET_WINDOW_SECONDS, -calls);
@@ -884,9 +894,20 @@ export class SiteService implements OnApplicationBootstrap {
 }
 
 // Creating the counter and setting its expiry must be atomic.
-export async function hitWindow(redis: Redis, key: string, windowSeconds: number, by = 1): Promise<[count: number, ttl: number]> {
-  const results = await redis.multi().set(key, 0, "EX", windowSeconds, "NX").incrby(key, by).ttl(key).exec();
-  if (!results || results.some(([error]) => error)) throw new InternalServerErrorException();
+export async function hitWindow(
+  redis: Redis,
+  key: string,
+  windowSeconds: number,
+  by = 1,
+): Promise<[count: number, ttl: number]> {
+  const results = await redis
+    .multi()
+    .set(key, 0, "EX", windowSeconds, "NX")
+    .incrby(key, by)
+    .ttl(key)
+    .exec();
+  if (!results || results.some(([error]) => error))
+    throw new InternalServerErrorException();
   return [Number(results[1][1]), Number(results[2][1])];
 }
 

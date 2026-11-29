@@ -14,13 +14,25 @@ import { createI18n } from "~/i18n/i18n";
 import { getAccount } from "~/features/account/account-data";
 import { localeData } from "~/lib/social-meta";
 
-/** The visitor's own account: never cached anywhere, since every response is one visitor's. */
+/**
+ * The visitor's own account: never cached anywhere, since every response is one
+ * visitor's.
+ */
 export const Route = createFileRoute("/{-$locale}/account")({
-  validateSearch: (search: Record<string, unknown>): { login?: "failed" } => (search.login === "failed" ? { login: "failed" } : {}),
+  validateSearch: (search: Record<string, unknown>): { login?: "failed" } =>
+    search.login === "failed" ? { login: "failed" } : {},
   loader: () => getAccount(),
   head: ({ matches }) => {
-    const words = createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {});
-    return { meta: [{ title: words.t("meta.account.title") }, { name: "robots", content: "noindex" }] };
+    const words = createI18n(
+      DEFAULT_LOCALE,
+      localeData(matches)?.resources ?? {},
+    );
+    return {
+      meta: [
+        { title: words.t("meta.account.title") },
+        { name: "robots", content: "noindex" },
+      ],
+    };
   },
   headers: () => NO_STORE_EDGE,
   component: AccountRoute,
@@ -29,5 +41,11 @@ export const Route = createFileRoute("/{-$locale}/account")({
 function AccountRoute() {
   const { loginEnabled, account } = Route.useLoaderData();
   const { login } = Route.useSearch();
-  return <AccountPage loginEnabled={loginEnabled} account={account} loginFailed={login === "failed"} />;
+  return (
+    <AccountPage
+      loginEnabled={loginEnabled}
+      account={account}
+      loginFailed={login === "failed"}
+    />
+  );
 }

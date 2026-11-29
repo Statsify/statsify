@@ -7,7 +7,11 @@
  */
 
 import { NO_STORE_EDGE } from "~/lib/cache";
-import { LOGIN_STATE_TTL_SECONDS, SESSION_TTL_SECONDS, SessionSchema } from "@statsify/contract";
+import {
+  LOGIN_STATE_TTL_SECONDS,
+  SESSION_TTL_SECONDS,
+  SessionSchema,
+} from "@statsify/contract";
 import { getCookie } from "@tanstack/react-start/server";
 import { siteConfig } from "./config.server";
 
@@ -15,7 +19,10 @@ const SESSION_COOKIE = "statsify_session";
 const STATE_COOKIE = "statsify_login_state";
 const STATE_PATH = "/auth/discord";
 
-/** The visitor's session token, for the account procedures; the API decides whether it's still live. */
+/**
+ * The visitor's session token, for the account procedures; the API decides
+ * whether it's still live.
+ */
 export function sessionToken(): string | undefined {
   return tokenCookie(SESSION_COOKIE);
 }
@@ -24,7 +31,8 @@ export function loginState(): string | undefined {
   return tokenCookie(STATE_COOKIE);
 }
 
-// An edited cookie reads as none, rather than reaching the API and failing its validation.
+// An edited cookie reads as none, rather than reaching the API and failing its
+// validation.
 function tokenCookie(name: string): string | undefined {
   const value = getCookie(name);
   return SessionSchema.safeParse(value).success ? value : undefined;
@@ -42,18 +50,33 @@ export function redirect(location: string, cookies: string[]): Response {
   return new Response(null, { status: 303, headers });
 }
 
-export const sessionCookie = (session: string) => cookie(SESSION_COOKIE, session, SESSION_TTL_SECONDS, "/");
+export const sessionCookie = (session: string) =>
+  cookie(SESSION_COOKIE, session, SESSION_TTL_SECONDS, "/");
 export const clearSessionCookie = () => cookie(SESSION_COOKIE, "", 0, "/");
-export const stateCookie = (state: string) => cookie(STATE_COOKIE, state, LOGIN_STATE_TTL_SECONDS, STATE_PATH);
+export const stateCookie = (state: string) =>
+  cookie(STATE_COOKIE, state, LOGIN_STATE_TTL_SECONDS, STATE_PATH);
 export const clearStateCookie = () => cookie(STATE_COOKIE, "", 0, STATE_PATH);
 
 /**
- * HttpOnly, so page scripts never see it. Lax sends it on the top-level GET back from Discord but not on another
- * site's POST, so nobody can act with it from elsewhere. Values are base64url and need no escaping.
+ * HttpOnly, so page scripts never see it. Lax sends it on the top-level GET
+ * back from Discord but not on another
+ * site's POST, so nobody can act with it from elsewhere. Values are base64url
+ * and need no escaping.
  */
-async function cookie(name: string, value: string, maxAge: number, path: string): Promise<string> {
+async function cookie(
+  name: string,
+  value: string,
+  maxAge: number,
+  path: string,
+): Promise<string> {
   const { publicUrl } = await siteConfig();
-  const attributes = [`${name}=${value}`, `Path=${path}`, `Max-Age=${maxAge}`, "HttpOnly", "SameSite=Lax"];
+  const attributes = [
+    `${name}=${value}`,
+    `Path=${path}`,
+    `Max-Age=${maxAge}`,
+    "HttpOnly",
+    "SameSite=Lax",
+  ];
   if (publicUrl.startsWith("https:")) attributes.push("Secure");
   return attributes.join("; ");
 }

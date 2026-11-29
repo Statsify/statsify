@@ -7,7 +7,11 @@
  */
 
 import { captureServerError } from "~/server/sentry.server";
-import { clearSessionCookie, redirect, sessionToken } from "~/server/account.server";
+import {
+  clearSessionCookie,
+  redirect,
+  sessionToken,
+} from "~/server/account.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { rpcServerClient } from "~/server/rpc.server";
 
@@ -16,8 +20,12 @@ export const Route = createFileRoute("/auth/logout")({
     handlers: {
       POST: async () => {
         const session = sessionToken();
-        // The cookie goes either way; a session the API couldn't end runs out on its own TTL.
-        if (session) await rpcServerClient.account.logout({ session }).catch(captureServerError);
+        // The cookie goes either way; a session the API couldn't end runs out
+        // on its own TTL.
+        if (session)
+          await rpcServerClient.account
+            .logout({ session })
+            .catch(captureServerError);
         return redirect("/account", [await clearSessionCookie()]);
       },
     },

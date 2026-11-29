@@ -142,15 +142,22 @@ export function Header() {
           </ul>
         </nav>
         {showSearch && (
-          // Below lg the search has the last row to itself, and on phones the account link beside it.
+          // Below lg the search has the last row to itself, and on phones the
+          // account link beside it.
           <div
             ref={searchRow}
             className={cn(
               "order-last flex basis-full items-center gap-4 lg:order-none lg:max-w-96 lg:min-w-0 lg:flex-1",
-              !searching && "max-md:hidden"
+              !searching && "max-md:hidden",
             )}
           >
-            <Search compact shortcut recent target={gameTarget} className="min-w-0 flex-1" />
+            <Search
+              compact
+              shortcut
+              recent
+              target={gameTarget}
+              className="min-w-0 flex-1"
+            />
             <AccountLink className={cn(NAV_LINK, "md:hidden")} />
           </div>
         )}
@@ -171,9 +178,11 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        {/* A phone's logo row has the search button and no room for it, so there it sits in the opened search row. */}
+        {/* A phone's logo row has the search button and no room for it, so
+            there it sits in the opened search row. */}
         <AccountLink className={cn(NAV_LINK, showSearch && "max-md:hidden")} />
-        {/* Not held unseen on pages with a search of their own: the account link takes its place there, and a phone's
+        {/* Not held unseen on pages with a search of their own: the account
+            link takes its place there, and a phone's
             logo row has no room for both. */}
         {showSearch && (
           <button

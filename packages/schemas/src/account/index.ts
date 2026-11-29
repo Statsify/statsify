@@ -8,7 +8,10 @@
 
 import { Field } from "#metadata";
 
-/** A profile another account proved it owns, which the account it left hasn't been shown yet. */
+/**
+ * A profile another account proved it owns, which the account it left hasn't
+ * been shown yet.
+ */
 export class AccountNotice {
   @Field()
   public uuid: string;
@@ -18,18 +21,28 @@ export class AccountNotice {
 }
 
 /**
- * A login on the site. It holds the login identities, one of each kind; the Minecraft profiles it owns point back
+ * A login on the site. It holds the login identities, one of each kind; the
+ * Minecraft profiles it owns point back
  * to it from `AccountProfile.accountId`.
  */
 export class Account {
   @Field({ mongo: { index: true, unique: true } })
   public id: string;
 
-  /** The Discord user it logs in with, the bot's `User.id`. Bot settings are that `User`'s. */
-  @Field({ mongo: { index: true, unique: true, sparse: true }, store: { required: false } })
+  /**
+   * The Discord user it logs in with, the bot's `User.id`. Bot settings are
+   * that `User`'s.
+   */
+  @Field({
+    mongo: { index: true, unique: true, sparse: true },
+    store: { required: false },
+  })
   public discordId?: string;
 
-  /** One of its profiles: the bot's verified UUID for `discordId`. Unset while it owns none, or after `/unverify`. */
+  /**
+   * One of its profiles: the bot's verified UUID for `discordId`. Unset while
+   * it owns none, or after `/unverify`.
+   */
   @Field({ store: { required: false } })
   public primaryUuid?: string;
 
@@ -41,8 +54,10 @@ export class Account {
 }
 
 /**
- * A Minecraft profile claimed on the site, keyed by UUID; its page options will live here. Unlinking clears
- * `accountId` and keeps the record, so claiming it again brings the options back.
+ * A Minecraft profile claimed on the site, keyed by UUID; its page options will
+ * live here. Unlinking clears
+ * `accountId` and keeps the record, so claiming it again brings the options
+ * back.
  */
 export class AccountProfile {
   @Field({ mongo: { index: true, unique: true } })

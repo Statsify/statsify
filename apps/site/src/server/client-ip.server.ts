@@ -8,7 +8,11 @@
 
 import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 
-/** The visitor's address: nginx passes Cloudflare's `CF-Connecting-IP` through. */
+/**
+ * The visitor's address: nginx passes Cloudflare's `CF-Connecting-IP` through.
+ */
 export function clientIp(): string {
-  return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
+  return (
+    getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown"
+  );
 }

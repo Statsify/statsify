@@ -9,13 +9,18 @@
 import { NO_STORE_EDGE } from "~/lib/cache";
 import { clientIp } from "~/server/client-ip.server";
 import { createFileRoute } from "@tanstack/react-router";
-import { discordCallbackUrl, redirect, stateCookie } from "~/server/account.server";
+import {
+  discordCallbackUrl,
+  redirect,
+  stateCookie,
+} from "~/server/account.server";
 import { rpcServerClient } from "~/server/rpc.server";
 import { siteConfig } from "~/server/config.server";
 import { verifyTurnstile } from "~/server/turnstile.server";
 
 /**
- * Sends a visitor who passed Turnstile to Discord to log in, with a single-use `state` the callback checks against
+ * Sends a visitor who passed Turnstile to Discord to log in, with a single-use
+ * `state` the callback checks against
  * their cookie and the API spends before asking Discord about the code.
  */
 export const Route = createFileRoute("/auth/discord/")({
@@ -23,10 +28,16 @@ export const Route = createFileRoute("/auth/discord/")({
     handlers: {
       POST: async ({ request }) => {
         const { discordClientId } = await siteConfig();
-        if (!discordClientId) return new Response(null, { status: 404, headers: NO_STORE_EDGE });
+        if (!discordClientId)
+          return new Response(null, { status: 404, headers: NO_STORE_EDGE });
 
         const token = (await request.formData()).get("token");
-        if (!(await verifyTurnstile(typeof token === "string" ? token : undefined, clientIp()))) {
+        if (
+          !(await verifyTurnstile(
+            typeof token === "string" ? token : undefined,
+            clientIp(),
+          ))
+        ) {
           return redirect("/account?login=failed", []);
         }
 
@@ -39,7 +50,8 @@ export const Route = createFileRoute("/auth/discord/")({
           scope: "identify",
           state,
           redirect_uri: await discordCallbackUrl(),
-          // Someone who already allowed Statsify goes straight back instead of seeing the consent screen again.
+          // Someone who already allowed Statsify goes straight back instead of
+          // seeing the consent screen again.
           prompt: "none",
         }).toString();
 
