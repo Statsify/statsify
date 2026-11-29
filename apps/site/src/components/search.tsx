@@ -58,23 +58,6 @@ const SIZES = {
   },
 } as const;
 
-/** `skipEmpty`: an empty box asks for nothing (the API suggests nothing for it), as one that lists recent players. */
-function usePlayerSuggestions(input: string, focused: boolean, skipEmpty: boolean) {
-  const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
-  const length = debouncedInput.trim().length;
-
-  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone
-  return useQuery(
-    orpc.search.suggest.queryOptions({
-      input: { query: debouncedInput },
-      enabled: focused && length <= 16 && !(skipEmpty && length === 0),
-      retry: false,
-      gcTime: SEARCH_CACHE_TIME_MS,
-      placeholderData: keepPreviousData,
-    })
-  );
-}
-
 /**
  * The history state of a page the search opens: its player updates as for a bot command (`RefreshBar`). Not in the
  * URL, so a shared link doesn't.
@@ -114,7 +97,7 @@ type SearchProps = {
   disabled?: boolean;
   compact?: boolean;
   shortcut?: boolean;
-  /** Until something is typed, the sheet lists the players this device viewed last (`/player` shows them as cards). */
+  // Until something is typed, the sheet lists the players this device viewed last.
   recent?: boolean;
   placeholder?: string;
 } & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
@@ -138,10 +121,22 @@ export function Search({
   const [input, setInput] = useState(defaultValue);
   const [query, setQuery] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
-  const suggestions = usePlayerSuggestions(query, focused, recent);
+  const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
+  const queryLength = debouncedQuery.trim().length;
+  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone
+  const suggestions = useQuery(
+    orpc.search.suggest.queryOptions({
+      input: { query: debouncedQuery },
+      enabled: focused && queryLength > 0 && queryLength <= 16,
+      retry: false,
+      gcTime: SEARCH_CACHE_TIME_MS,
+      placeholderData: queryLength > 0 ? keepPreviousData : undefined,
+    })
+  );
   const recentPlayers = useRecentPlayers();
-  // `query` is the typed text; the arrows put a row's name in the box without leaving the recent players.
-  const names = recent && query.trim() === "" ? recentPlayers?.map((player) => player.name) : suggestions.data;
+  const recentNames = recent ? recentPlayers?.map((player) => player.name) : undefined;
+  // The arrows put a row's name in the box without leaving the recent players.
+  const names = query.trim() === "" ? recentNames : suggestions.data;
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -305,7 +300,7 @@ function SearchPlayer({
 }: {
   id: string;
   player: string;
-  /** Whether the row is in view, so its head loads; its slot keeps the name in place either way. */
+  // A row out of view keeps its head's slot but loads no head.
   head: boolean;
   selected?: boolean;
   target: SearchTarget;
