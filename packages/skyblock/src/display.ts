@@ -23,6 +23,8 @@ import type { JacobBracket } from "./sections/jacob.js";
 export {
   AUCTION_STATS,
   CATCHES,
+  COLLECTION_CATEGORIES,
+  type CollectionCategory,
   DUNGEON_CLASSES,
   INVENTORIES,
   JACOB_MEDALS,
@@ -37,10 +39,6 @@ export {
   TROPHY_TIERS,
   WHISPERS,
 } from "#types";
-export {
-  COLLECTION_CATEGORIES,
-  type CollectionCategory,
-} from "./sections/collections.js";
 export { RIFT_TOTALS } from "./sections/rift.js";
 export {
   SKYBLOCK_MONTHS,
