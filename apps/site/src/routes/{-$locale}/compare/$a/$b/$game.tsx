@@ -7,8 +7,6 @@
  */
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
-import { CompareView } from "~/features/compare/compare-page";
-import { comparePairs } from "~/features/compare/compare-data";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { NotFound } from "~/components/not-found";
@@ -19,7 +17,15 @@ import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse, missingPlayerResponse } from "~/lib/response";
 import { createFileRoute, isNotFound, notFound, redirect } from "@tanstack/react-router";
 import { ensurePlayer } from "~/features/player/resolve";
-import { gamePageQuery, gameSearch, headingText, pageSearch } from "~/features/game/game-data";
+import {
+  gameContentQuery,
+  gamePageQuery,
+  gameSearch,
+  headingText,
+  pageSearch,
+  prefetchStatsGame,
+} from "~/features/game/game-data";
+import { StatsCompareView } from "~/features/game/stats";
 import { orNull } from "~/lib/orpc";
 import { removeFormatting } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -52,6 +58,7 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     }
 
     preloadBackground(backgroundFor(game));
+    prefetchStatsGame(context.queryClient, game);
     const load = (uuid: string) =>
       orNull(context.queryClient.ensureQueryData(gamePageQuery(uuid, game, deps.mode, deps.submode, deps.period)), ["NOT_FOUND", "BAD_REQUEST"]);
     const [first, second] = await Promise.all([load(a.uuid), load(b.uuid)]);
@@ -73,10 +80,10 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
       });
     }
 
-    // For the unfurl's text: the first numbers of the headline table, as on the game page, else of the game-wide row.
-    const groups = comparePairs(first, second);
-    const table = groups.find(({ section }) => section?.title === null) ?? groups[0];
-    const pairs = (table?.pairs ?? []).filter(({ a, b }) => !a.hidden && !b.hidden).slice(0, 4);
+    // For the unfurl's text: the record row, as on the game page.
+    const { heading, pairs: table } =
+      await (await import("~/features/game/stats")).statsHeadlinePairs(first, second, await context.queryClient.ensureQueryData(gameContentQuery(game)));
+    const pairs = table.filter(({ a, b }) => !a.hidden && !b.hidden).slice(0, 4);
 
     return {
       a,
@@ -85,7 +92,7 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
       mode,
       submode,
       period,
-      heading: { game: first.game, heading: mode || submode ? first.heading : { ...first.heading, mode: null } },
+      heading: { game: first.game, heading: mode || submode ? heading : { ...heading, mode: null } },
       gameName: removeFormatting(first.game.name),
       headline: pairs.map(({ a, b }) => ({ label: a.label, name: a.name, params: a.params, values: [a.value, b.value], suffix: a.suffix })),
     };
@@ -145,5 +152,5 @@ function ComparePage() {
   const { data: first } = useSuspenseQuery(gamePageQuery(a.uuid, game, mode, submode, period));
   const { data: second } = useSuspenseQuery(gamePageQuery(b.uuid, game, mode, submode, period));
 
-  return <CompareView a={first} b={second} />;
+  return <StatsCompareView a={first} b={second} />;
 }

@@ -56,12 +56,15 @@ let clockDelay: number | undefined;
 const clockListeners = new Map<() => void, number>();
 
 function tick() {
-  clockNow = Date.now();
+  const now = Date.now();
+  clockNow = now;
   for (const listener of clockListeners.keys()) listener();
+  return now;
 }
 
-function scheduleTick() {
-  const counting = [...clockListeners.values()].some((until) => until > Date.now());
+// A second Date.now() here could stop the clock while a countdown still shows 0:01.
+function scheduleTick(now: number) {
+  const counting = [...clockListeners.values()].some((until) => until > now);
   const delay = counting ? 1000 : 60_000;
   if (delay === clockDelay) return;
 
@@ -69,16 +72,14 @@ function scheduleTick() {
   clockDelay = delay;
   clockTimer = setTimeout(() => {
     clockDelay = undefined;
-    tick();
-    scheduleTick();
+    scheduleTick(tick());
   }, delay);
 }
 
 function subscribeClock(listener: () => void, until: number) {
   clockListeners.set(listener, until);
   // A caller joining a running clock would otherwise read its last tick, up to a minute old.
-  tick();
-  scheduleTick();
+  scheduleTick(tick());
 
   return () => {
     clockListeners.delete(listener);
@@ -90,15 +91,15 @@ function subscribeClock(listener: () => void, until: number) {
 }
 
 /**
- * The page's one clock: each second while a caller's countdown to `countdownUntil` runs, else each minute. `undefined`
- * while hydrating, to match the HTML `ClockScript` writes; a later mount (a client navigation) starts on the clock.
+ * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
+ * each minute otherwise. `undefined` while hydrating, to match the HTML `ClockScript` writes.
  */
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
   return useSyncExternalStore(subscribe, () => (clockNow ??= Date.now()), () => undefined);
 }
 
-export interface RefreshOptions {
+interface RefreshOptions {
   updatedAt: number;
   expiresAt: number;
   refresh: (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => Promise<ActionResult<unknown>>;
@@ -109,12 +110,9 @@ export interface RefreshOptions {
   auto?: boolean;
 }
 
-export type Refresh = ReturnType<typeof useRefresh>;
+type Refresh = ReturnType<typeof useRefresh>;
 
-/**
- * A page's refresh, shared by `RefreshBar` and any `RefreshButton`: `refresh` runs the page's action with a Turnstile
- * token and applies its data. The automatic update's token comes from an invisible widget, so it never asks the visitor.
- */
+// A refresh spends the shared Hypixel budget, so a click asks Turnstile first.
 export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: RefreshOptions) {
   const { turnstileSiteKey } = localeRoute.useLoaderData();
   const [state, setState] = useState<RefreshState>({ status: "idle" });
@@ -172,7 +170,6 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     setAutoVerifying(update);
   });
 
-  // After mount only, so never on the server.
   useEffect(() => {
     if (!auto || !view || autoViews.has(view)) return;
     autoViews.add(view);
@@ -186,7 +183,6 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
     state,
     busy,
     widgetFailed,
-    /** The Turnstile widget's props while a click waits on it. */
     verification: verifying ?
       {
         siteKey: turnstileSiteKey,
@@ -199,7 +195,6 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
         onLoadError: () => setWidgetFailed(true),
       } :
       undefined,
-    /** The invisible widget's props while the automatic update waits on its token. */
     autoVerification: autoVerifying ?
       {
         siteKey: turnstileSiteKey,
@@ -218,22 +213,25 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
   };
 }
 
-/** The refresh's clock-driven text, in the components that show it, so the clock's tick re-renders them and not the page. */
-function useRefreshClock({ lockedUntil, state, busy, widgetFailed }: Refresh) {
-  const { t } = useTranslation();
+// Each component reads the clock, so its tick doesn't re-render the page.
+function useCountdown(lockedUntil: number) {
   const now = useNow(lockedUntil);
   const remaining = now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
-  const disabled = busy || remaining === undefined || remaining > 0;
+  return { now, remaining };
+}
 
-  let text = t("player.refresh");
-  let label = text;
-  if (state.status === "pending") {
-    text = t("player.refreshing");
-    label = text;
-  } else if (remaining) {
-    text = formatCountdown(remaining);
-    label = t("player.refreshIn", { time: text });
-  }
+// Its parent must wrap, as a failure and the widget each take a line.
+export function RefreshBar({ className, ...options }: RefreshOptions & { className?: string }) {
+  const refresh = useRefresh(options);
+  return <SharedRefreshBar refresh={refresh} className={className} />;
+}
+
+export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; className?: string }) {
+  const { t, i18n } = useTranslation();
+  const { updatedAt, lockedUntil, state, widgetFailed, verification, autoVerification } = refresh;
+  const { now, remaining } = useCountdown(lockedUntil);
+  const button = useRef<HTMLButtonElement>(null);
+  const clockId = useId();
 
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
@@ -241,29 +239,10 @@ function useRefreshClock({ lockedUntil, state, busy, widgetFailed }: Refresh) {
   else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
-  return { now, disabled, text, label, message };
-}
-
-/**
- * "Updated N minutes ago" and the Update stats button, for a player's card. A failure, and the Turnstile widget a click
- * shows first, take a line of their own, so the bar's parent wraps (`flex-wrap`).
- */
-export function RefreshBar({ className, ...options }: RefreshOptions & { className?: string }) {
-  const refresh = useRefresh(options);
-  return <SharedRefreshBar refresh={refresh} className={className} />;
-}
-
-/** `RefreshBar` for a refresh a `RefreshButton` elsewhere on the page shares. */
-export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; className?: string }) {
-  const { t, i18n } = useTranslation();
-  const { updatedAt, lockedUntil, state, verification, autoVerification } = refresh;
-  const { now, message } = useRefreshClock(refresh);
-  const button = useRef<HTMLButtonElement>(null);
-
   return (
     <>
       <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-3", className)}>
-        <p data-clock="updated" className={cn(META, "min-w-0")} suppressHydrationWarning>
+        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
           {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
         <RefreshButton ref={button} refresh={refresh} />
@@ -271,13 +250,12 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
       {verification && <Verification {...verification} button={button} />}
       {autoVerification && <Turnstile {...autoVerification} invisible className="absolute" />}
       <ClockScript
+        run="updated"
         args={{
+          id: clockId,
           updatedAt,
-          lockedUntil,
           locale: i18n.language,
           updated: t("player.updated", { time: TIME_SLOT }),
-          refresh: t("player.refresh"),
-          refreshIn: t("player.refreshIn", { time: TIME_SLOT }),
         }}
       />
       <output className="block basis-full text-mc-1 text-mc-red empty:hidden">{message}</output>
@@ -289,20 +267,29 @@ export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; cla
   );
 }
 
-/**
- * Update stats, or the time until it can, with the full wording in a tooltip then. `aria-disabled`, not `disabled`, so
- * the button keeps focus while it refreshes and counts down.
- */
+// `aria-disabled`, not `disabled`, keeps its focus while it counts down.
 export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; className?: string; ref?: Ref<HTMLButtonElement> }) {
-  const { text, label, disabled } = useRefreshClock(refresh);
-  const { props: hint, tooltip } = useHint(text === label ? undefined : label);
+  const { t } = useTranslation();
+  const clockId = useId();
+  const { remaining } = useCountdown(refresh.lockedUntil);
+  const disabled = refresh.busy || remaining === undefined || remaining > 0;
+
+  let label = t("player.refresh");
+  let countdown: string | undefined;
+  if (refresh.state.status === "pending") label = t("player.refreshing");
+  else if (remaining) {
+    countdown = formatCountdown(remaining);
+    label = t("player.refreshIn", { time: countdown });
+  }
+
+  const { props: hint, tooltip } = useHint(countdown === undefined ? undefined : label);
 
   return (
     <>
       <button
         ref={ref}
         type="button"
-        data-clock="refresh"
+        id={`${clockId}-button`}
         aria-label={label}
         aria-disabled={disabled}
         suppressHydrationWarning
@@ -315,17 +302,23 @@ export function RefreshButton({ refresh, className, ref }: { refresh: Refresh; c
         )}
       >
         <RefreshIcon className="size-4 shrink-0" />
-        <span data-clock="countdown" suppressHydrationWarning>{text}</span>
+        <span data-clock="countdown" suppressHydrationWarning>{countdown ?? label}</span>
       </button>
+      <ClockScript
+        run="refresh"
+        args={{
+          id: clockId,
+          lockedUntil: refresh.lockedUntil,
+          refresh: t("player.refresh"),
+          refreshIn: t("player.refreshIn", { time: TIME_SLOT }),
+        }}
+      />
       {tooltip}
     </>
   );
 }
 
-/**
- * The Turnstile widget, brought into view: a click in the pinned mini header shows it in the nametag, off screen. Focus
- * moves to the bar's own button, since the mini header hides once the nametag shows and would take its focus with it.
- */
+// The mini header hides as the nametag shows, so focus moves to the bar.
 function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & { button: RefObject<HTMLButtonElement | null> }) {
   const id = useId();
   useEffect(() => {
@@ -333,7 +326,7 @@ function Verification({ button, ...props }: ComponentProps<typeof Turnstile> & {
   }, [button]);
   useRevealOnOpen(id);
 
-  // The bar sits in the profile card, narrower than the flexible widget's 300 px.
+  // The profile card is narrower than the flexible widget's 300 px.
   return (
     <div id={id} className="flex basis-full justify-center">
       <Turnstile {...props} size="compact" />
@@ -346,7 +339,7 @@ export const savedDate = (updatedAt: number, locale: string) => fullDate(updated
 
 /**
  * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
- * carries neither clock nor zone; `ClockScript` writes the text until then.
+ * carries neither clock nor zone.
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();

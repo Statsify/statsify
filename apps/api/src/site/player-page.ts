@@ -8,15 +8,14 @@
 
 import { type ColorCode, GAMES, type Game, cardColors, catalogPaths, statAt } from "@statsify/catalog";
 import { EVENT_COLORS, EVENT_TYPES, FormattedGame, type GameId, type Player, type PlayerStats, getNetworkExp } from "@statsify/schemas";
-import type { GamePage, GameSummary, PlayerPage, StatRow, StatSection } from "@statsify/contract";
-import { findScore, formatTime } from "@statsify/util";
+import type { GameStatsPage, GameSummary, PlayerPage, StatRow, StatSection } from "@statsify/contract";
+import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
 import { gameName } from "./names.js";
-import { winstreaksHidden } from "./game-pages/duels.js";
 import { GAME_PAGES, gamePageOf, pageName } from "./game-pages/index.js";
 import { read } from "./game-pages/layout.js";
 
-/** Hypixel's network-level coin multiplier from each first level, ascending, without any rank bonus. */
+// These thresholds exclude rank bonuses.
 const LEVEL_MULTIPLIERS = [
   { req: 0, multiplier: 1 },
   { req: 5, multiplier: 1.5 },
@@ -34,7 +33,6 @@ const LEVEL_MULTIPLIERS = [
   { req: 250, multiplier: 8 },
 ];
 
-/** The guild fields the page reads, deserialized: its name and tag plus each member's quest and GEXP rows. */
 export interface PlayerGuild {
   id: string;
   name: string;
@@ -59,7 +57,7 @@ type RowSpec =
     color?: ColorCode;
     value?: Value;
     hidden?: (stats: PlayerStats) => boolean;
-    /** As a game page cell's `session`. */
+    // Left off a session's panel, where a streak or a best means nothing as a gain.
     session?: false;
   };
 
@@ -74,11 +72,9 @@ const isComputed = (row: RowSpec | ComputedRow): row is ComputedRow => typeof ro
 
 interface Summary {
   id: GameId;
-  /** Minecraft-formatted level or prefix for the panel title. */
   level?: (stats: PlayerStats) => string | undefined;
   /** Where the rows' stats are stored below the game: a mode (`overall`), or the game itself by default. */
   at?: string;
-  /** From the game's own play counts: games played where it stores them, else its wins, losses, kills and deaths. */
   played: (stats: PlayerStats) => boolean;
   /** Four rows, so the panel's two columns come out even. */
   rows: (RowSpec | ComputedRow)[];
@@ -118,7 +114,7 @@ const GAME_SUMMARIES: Summary[] = [
     id: "DUELS",
     at: "overall",
     played: ({ duels: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
-    rows: ["wins", "kills", "wlr", { key: "bestWinstreak", hidden: winstreaksHidden, session: false }],
+    rows: ["wins", "kills", "wlr", { key: "bestWinstreak", hidden: ({ duels }) => winstreaksHidden(duels.overall), session: false }],
   },
   {
     id: "ARCADE",
@@ -277,7 +273,6 @@ const GAME_SUMMARIES: Summary[] = [
       anyCount(woolwars.overall.gamesPlayed, sheepwars.gamesPlayed, captureTheWool.wins, captureTheWool.losses, captureTheWool.kills, captureTheWool.deaths),
     rows: [
       "wins",
-      // Out of 100, as the card prints it.
       { key: "layers", value: (s) => `§a${s.woolgames.layers}§8/§a100` },
       { key: "coins", label: "wool" },
       { key: "playtime", value: (s) => time(s.woolgames.playtime) },
@@ -340,7 +335,7 @@ function summarize(stats: PlayerStats, summary: Summary, session = false): GameS
 }
 
 /** The site's game pages for the nav between them, each marked when the player has never played the game. */
-export function gameNav(stats: PlayerStats, session = false): GamePage["games"] {
+export function gameNav(stats: PlayerStats, session = false): GameStatsPage["games"] {
   return GAME_PAGES.map((layout) => {
     const { key, id } = layout.game;
     if (layout.played) return { key, id, name: pageName(layout), played: layout.played(stats) };

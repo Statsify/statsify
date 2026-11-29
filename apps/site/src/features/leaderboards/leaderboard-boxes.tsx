@@ -59,33 +59,27 @@ export function LeaderboardBoxes({ page, chunks: loaded, busy }: { page: Leaderb
   );
 }
 
-/** Whether a `sticky top-0` element is stuck to the top of the window: it then sits less than wholly inside it. */
-function useStuck<T extends Element>() {
-  const ref = useRef<T>(null);
+/**
+ * From `md` up: a header row of boxes (position, player, the board's columns), then one row per player: position,
+ * head, name and each value.
+ */
+function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: LeaderboardPage[] }) {
+  const { t } = useTranslation();
+  const header = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
-    if (!ref.current) return;
+    const row = header.current;
+    if (!row) return;
+
+    // The window's top moved 1 px down, so the stuck row reads as cut off.
     const observer = new IntersectionObserver(
       ([entry]) => setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.top < 1),
       { rootMargin: "-1px 0px 0px 0px", threshold: 1 }
     );
-    observer.observe(ref.current);
+    observer.observe(row);
     return () => observer.disconnect();
   }, []);
-
-  return [ref, stuck] as const;
-}
-
-/**
- * From `md` up: a header row of boxes (position, player, the board's columns), then one row per player: position,
- * head, name and each value. The header row stays at the window's top while the table scrolls under it, on a band of the
- * page's color then, since its boxes are see-through: the band runs the window's width, reaches over the gap under the
- * row, and casts the panels' 4 px shadow.
- */
-function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: LeaderboardPage[] }) {
-  const { t } = useTranslation();
-  const [header, stuck] = useStuck<HTMLDivElement>();
 
   return (
     <div
@@ -95,6 +89,7 @@ function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: Leaderboard
       className={cn("grid grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--columns),max-content)] max-md:hidden", BOX_GAP)}
       style={{ "--columns": page.columns.length } as CSSProperties}
     >
+      {/* Once stuck, the row sits on an opaque band, as its boxes are see-through. */}
       <div
         ref={header}
         role="row"

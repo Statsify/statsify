@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/** Each Minecraft size's font pixel in CSS px, by the id its `--mc-crisp-*` theme variable points at (`app.css`). */
 const SIZES = [
   ["mc-crisp-1", 1],
   ["mc-crisp-1-5", 1.5],
@@ -16,21 +15,38 @@ const SIZES = [
   ["mc-crisp-7", 7],
 ] as const;
 
-/**
- * Fits the filters to the screen, before first paint and again when the pixel ratio changes (after the head's `--dpr`,
- * whose listener was added first): the snapped size's shadow goes to its font pixel, and where a font pixel is about
- * one screen pixel (16 on a 1× screen) the text keeps the font's own edges. Its letters land on whole pixels there,
- * and a symbol's half pixels can't: forced on or off they lose strokes, so they stay soft.
- */
-const SCREEN_SCRIPT = `(function set(){var r=devicePixelRatio,p=document.createElement("span"),d;p.className="text-mc-snap-1.25";document.body.append(p);d=parseFloat(getComputedStyle(p).fontSize)/16;p.remove();document.querySelectorAll("#mc-crisp-snap feOffset").forEach(function(o){o.setAttribute("dx",d);o.setAttribute("dy",d)});document.querySelectorAll("filter[data-px]").forEach(function(f){var k=(f.id==="mc-crisp-snap"?d:+f.getAttribute("data-px"))*r;f.querySelectorAll("feFuncA").forEach(function(a){a.setAttribute("type",k<1.25?"identity":"discrete")})});matchMedia("(resolution: "+r+"dppx)").addEventListener("change",set,{once:true})})()`;
+const SNAP_SIZE = 1.25;
 
-/**
- * The filters Minecraft text is drawn through: every pixel of the text fully on or off (the font's half-pixel symbols
- * and the 24's half pixels land between screen pixels, which a font softens), then its shadow, a copy one font pixel
- * down and right at a quarter of its color, also on or off, under it. The shadow is drawn here rather than with
- * `text-shadow`, which would blend into the text's edges before the filter sees them. A pixel counts as on from 3/8
- * covered, not half, so a symbol's half-pixel stroke on a 1.25× to 1.5× screen keeps a pixel instead of vanishing.
- */
+// The font pixel, in CSS px, that `text-mc-snap-*` at `size` takes on a screen.
+function snappedPixel(size: number, ratio: number) {
+  const screen = size * ratio;
+  const even = 2 * Math.round(screen / 2);
+  // Symbols are drawn in half pixels, so an even count within a quarter wins.
+  const pixels = Math.abs(even - screen) <= screen / 4 ? even : Math.round(screen);
+  return pixels / ratio;
+}
+
+// At about one screen pixel per font pixel, forced alpha drops half pixels.
+const SCREEN_SCRIPT = `(function fit() {
+  const snappedPixel = ${snappedPixel};
+  const ratio = devicePixelRatio;
+  const snap = snappedPixel(${SNAP_SIZE}, ratio);
+  document.documentElement.style.setProperty("--mc-snap-${SNAP_SIZE}", snap + "px");
+
+  for (const offset of document.querySelectorAll("#mc-crisp-snap feOffset")) {
+    offset.setAttribute("dx", snap);
+    offset.setAttribute("dy", snap);
+  }
+
+  for (const filter of document.querySelectorAll("filter[data-px]")) {
+    const screen = (filter.id === "mc-crisp-snap" ? snap : Number(filter.dataset.px)) * ratio;
+    for (const alpha of filter.querySelectorAll("feFuncA")) alpha.setAttribute("type", screen < 1.25 ? "identity" : "discrete");
+  }
+
+  matchMedia("(resolution: " + ratio + "dppx)").addEventListener("change", fit, { once: true });
+})()`;
+
+// A text-shadow would blend into the edges, so the filter draws the shadow.
 export function CrispTextFilters() {
   return (
     <>
@@ -42,7 +58,7 @@ export function CrispTextFilters() {
           <CrispFilter id="mc-crisp-snap" offset={1} />
         </defs>
       </svg>
-      <script dangerouslySetInnerHTML={{ __html: SCREEN_SCRIPT }} />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SCREEN_SCRIPT }} />
     </>
   );
 }
@@ -50,6 +66,7 @@ export function CrispTextFilters() {
 function CrispFilter({ id, offset }: { id: string; offset: number }) {
   return (
     <filter id={id} data-px={offset} x="-20%" y="-40%" width="150%" height="190%" colorInterpolationFilters="sRGB">
+      {/* A pixel is on from 3/8 covered, so half-pixel strokes survive at 1.25×. */}
       <feComponentTransfer in="SourceGraphic" result="text">
         <feFuncA type="discrete" tableValues="0 0 0 1 1 1 1 1" suppressHydrationWarning />
       </feComponentTransfer>
@@ -66,4 +83,21 @@ function CrispFilter({ id, offset }: { id: string; offset: number }) {
       </feMerge>
     </filter>
   );
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("snappedPixel", () => {
+    it("should keep 16 px on 1× and 2× screens", () => {
+      expect(snappedPixel(1.25, 1)).toBe(1);
+      expect(snappedPixel(1.25, 2)).toBe(1);
+    });
+
+    it("should take an even count of screen pixels on phones", () => {
+      expect(snappedPixel(1.25, 3)).toBe(4 / 3);
+      expect(snappedPixel(1.25, 2.625)).toBe(4 / 2.625);
+      expect(snappedPixel(1.25, 1.75)).toBe(2 / 1.75);
+    });
+  });
 }

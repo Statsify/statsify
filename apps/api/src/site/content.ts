@@ -117,6 +117,7 @@ const PRESTIGE_LEVELS = 100;
  */
 export function buildPrestigeSheet(): PrestigeSheet {
   const levelExp = Array.from({ length: PRESTIGE_LEVELS }, (_, level) => getBedWarsExpReq(level));
+  // The API doesn't depend on `@statsify/math`, so no `add` here.
   const prestigeExp = levelExp.reduce((sum, exp) => sum + exp, 0);
 
   return {

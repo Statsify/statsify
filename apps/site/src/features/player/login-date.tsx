@@ -9,6 +9,7 @@
 import { ClockScript } from "~/lib/clock";
 import { Hint, Spoken } from "~/components/ui/hint";
 import { relativeTime, shortDate } from "~/i18n/format";
+import { useId } from "react";
 import { useNow } from "./refresh-bar";
 import { useTranslation } from "react-i18next";
 
@@ -33,6 +34,7 @@ function loginText(ms: number): string {
 export function LoginDate({ ms, linked = false }: { ms: number; linked?: boolean }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
+  const id = useId();
   if (ms <= 0) return t("player.na");
 
   const utc = `${loginText(ms)} UTC`;
@@ -40,14 +42,14 @@ export function LoginDate({ ms, linked = false }: { ms: number; linked?: boolean
   const text = now === undefined ? utc : shortDate(ms, i18n.language);
   const ago = now === undefined ? undefined : relativeTime(ms, now, i18n.language);
 
-  const time = <time dateTime={new Date(ms).toISOString()} suppressHydrationWarning>{text}</time>;
+  const time = <time id={id} dateTime={new Date(ms).toISOString()} suppressHydrationWarning>{text}</time>;
 
   return (
     <>
       {linked ?
         <Spoken full={ago && `${text}, ${ago}`}>{time}</Spoken> :
         <Hint full={ago && `${ago} · ${utc}`} spoken={ago && `${text}, ${ago}`}>{time}</Hint>}
-      <ClockScript args={{ at: ms, locale: i18n.language }} />
+      <ClockScript run="login" args={{ id, at: ms, locale: i18n.language }} />
     </>
   );
 }

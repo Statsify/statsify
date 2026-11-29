@@ -10,10 +10,7 @@ import { Box } from "./box";
 import { cn } from "~/lib/util";
 import type { ComponentProps } from "react";
 
-/**
- * Marks a skin image `data-loaded` once it loads, so it fades in (`app.css`); one that fails stays hidden. In the head,
- * since server-rendered images can load before hydration, and captured, since `load` doesn't bubble.
- */
+// Captured, since `load` doesn't bubble, and in the head, as images can load before hydration.
 export const SKIN_FADE_SCRIPT = `document.addEventListener("load", (event) => {
   if (event.target instanceof HTMLImageElement && "skin" in event.target.dataset) event.target.dataset.loaded = "";
 }, true);`;
@@ -62,7 +59,6 @@ export function SkinHead({
   );
 }
 
-/** The top of the full-body render, height-cropped: the bust in profile blocks and result cards. */
 export function SkinBust({ uuid, className }: { uuid: string; className?: string }) {
   return (
     <div className={cn("relative overflow-hidden", className)}>
