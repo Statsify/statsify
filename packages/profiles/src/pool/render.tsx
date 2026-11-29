@@ -174,7 +174,7 @@ function cardMode(modes: GameModes<GamesWithBackgrounds>, api: string, submode?:
   };
 }
 
-/** The backgrounds this worker last drew, by file, the least recently drawn first. */
+// The Map's order keeps the least recently drawn background first.
 const backgrounds = new Map<string, Canvas | Image>();
 
 const MAX_BACKGROUNDS = 16;
@@ -208,7 +208,9 @@ async function loadBackground(path: string) {
 }
 
 function isOpaque({ data }: ImageData) {
-  for (let alpha = 3; alpha < data.length; alpha += 4) if (data[alpha] < 255) return false;
+  for (let alpha = 3; alpha < data.length; alpha += 4) {
+    if (data[alpha] < 255) return false;
+  }
   return true;
 }
 

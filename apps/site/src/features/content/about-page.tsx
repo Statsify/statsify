@@ -13,7 +13,6 @@ import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
 
-/** What Statsify is, how to reach us, and where its stats come from. */
 export function AboutPage() {
   const { t } = useTranslation();
   const links = { chip: <SampleChip />, glossary: <TextLink to="/{-$locale}/glossary" /> };

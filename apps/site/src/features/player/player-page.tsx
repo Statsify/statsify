@@ -53,7 +53,6 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
   youtube: YouTube,
 };
 
-/** The player page in the general card's order: nametag and logins, Network Level and the overview, then the games. */
 export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: number }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -116,8 +115,7 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
             auto
             className="mb-2 md:col-span-full md:row-start-3 md:mt-2 md:mb-0 xl:row-start-3"
           />
-          {/* From `xl` the nametag shares its row with the level and overview, too narrow for the facts' values, so they
-              get a row of their own; below that `NametagPanel` draws them. */}
+          {/* From `xl` the nametag's column is too narrow for the facts' values. */}
           <PlayerFacts page={page} fetchedAt={fetchedAt} className="hidden xl:col-span-full xl:row-start-2 xl:grid xl:grid-cols-3" />
           <NetworkLevelPanel level={page.level} username={page.username} className="md:col-start-1 md:row-start-2 xl:col-start-2 xl:row-start-1" />
           <OverviewPanel overview={page.overview} username={page.username} className="md:col-start-2 md:row-start-2 xl:col-start-3 xl:row-start-1" />
@@ -136,8 +134,6 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
             <SkinPanel id={skinId} uuid={page.uuid} name={page.username} />
           </Suspense>
         )}
-        {/* On phones a Games button heads the games' panels, so a game page is a tap away rather than a long scroll;
-            its grid lies over the panels. From `md` the panels are near enough. */}
         {page.games.length > 0 && (
           <div className="relative md:hidden">
             <GameNav games={navGames} username={page.username} wide />
@@ -201,8 +197,7 @@ function NametagPanel({
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }) {
-  // From `xl` the facts move to a row of their own (`PlayerView`), so the skin spans one row there, or the name's box
-  // would end halfway.
+  // From `xl` the facts leave this grid, so the skin spans one row there.
   return (
     <div ref={ref} className={cn("grid grid-cols-[auto_minmax(0,1fr)]", BOX_GAP, className)}>
       <Box className="md:row-span-2 xl:row-span-1 content:flex content:items-center content:justify-center content:p-3">
@@ -318,12 +313,37 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
   );
 }
 
-function OverviewPanel({ overview, username, className }: { overview: PlayerPage["overview"]; username: string; className?: string }) {
+type OverviewLink = { page: string } | { board: string };
+
+function OverviewValue({ label, value, username, link }: { label: string; value: number; username: string; link?: OverviewLink }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const exact = useExactNumber();
 
-  const cells: [label: string, value: number, color: string, link?: { page: string } | { board: string }][] = [
+  if (!link) return <StatNumber value={value} />;
+
+  const full = exact(value);
+
+  if ("page" in link) {
+    return (
+      <Link to="/{-$locale}/player/$name/$game" params={{ name: username, game: link.page }} className={STAT_LINK}>
+        <Spoken full={full}>{n(value)}</Spoken>
+        <span className="sr-only"> {t("player.page", { name: label })}</span>
+      </Link>
+    );
+  }
+
+  return (
+    <LeaderboardLink field={`stats.general.${link.board}`} username={username} stat={label} exact={full}>
+      <Spoken full={full}>{n(value)}</Spoken>
+    </LeaderboardLink>
+  );
+}
+
+function OverviewPanel({ overview, username, className }: { overview: PlayerPage["overview"]; username: string; className?: string }) {
+  const { t } = useTranslation();
+
+  const cells: [label: string, value: number, color: string, link?: OverviewLink][] = [
     [t("default:stats.achievementPoints"), overview.achievementPoints, "text-mc-gold", { board: "achievementPoints" }],
     [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
     [t("default:stats.quests"), overview.quests, "text-mc-green", { page: "quests" }],
@@ -359,20 +379,7 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
         <StatBox key={label}>
           <StatCell
             label={label}
-            value={link && "page" in link ?
-              (
-                <Link to="/{-$locale}/player/$name/$game" params={{ name: username, game: link.page }} className={STAT_LINK}>
-                  <Spoken full={exact(value)}>{n(value)}</Spoken>
-                  <span className="sr-only"> {t("player.page", { name: label })}</span>
-                </Link>
-              ) :
-              link ?
-                (
-                  <LeaderboardLink field={`stats.general.${link.board}`} username={username} stat={label} exact={exact(value)}>
-                    <Spoken full={exact(value)}>{n(value)}</Spoken>
-                  </LeaderboardLink>
-                ) :
-                <StatNumber value={value} />}
+            value={<OverviewValue label={label} value={value} username={username} link={link} />}
             color={color}
             large
             // Centered, not at the foot: the nametag can stretch these boxes, and the room would all sit above the value
@@ -384,10 +391,6 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   );
 }
 
-/**
- * The guild, status and logins the card's header lists, each in its own box, two across from `sm`; a player with no
- * guild has five, so the last takes the row. The last game links to its page where the player has one for it.
- */
 function PlayerFacts({
   page: { guild, status, games, username, updatedAt, expiresAt },
   fetchedAt,
@@ -447,7 +450,7 @@ function PlayerFacts({
   );
 }
 
-/** A fact in its own box: the `<dl>` sits inside, since a `<dl>` can't hold the Box's wrappers. */
+// A `<dl>` can't hold the Box's wrappers, so it sits inside.
 function Fact({ children }: { children: ReactNode }) {
   return (
     <Box className={CELL}>
@@ -534,14 +537,8 @@ export function GameGrid({ games, username }: { games: GameSummary[]; username: 
   );
 }
 
-/**
- * A game's title in a box linking to the game's page, over its headline numbers, each its own box linking to its
- * leaderboard at the player's row. A linked number shows its label's full name and exact number on hover and keyboard
- * focus, as on the game page; an unlinked one shows them on a tap too.
- */
 function GamePanel({ game, username }: { game: GameSummary; username: string }) {
   const { t } = useTranslation();
-  const n = useNumberFormat();
   const exact = useExactNumber();
   const statName = useStatName();
   const title = <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>;
@@ -562,14 +559,9 @@ function GamePanel({ game, username }: { game: GameSummary; username: string }) 
         const label = t(`stats.${row.key}`, { ns: LABEL_NAMESPACES });
         const full = statName(`stats.${row.key}`);
         const exactValue = typeof row.value === "number" ? exact(row.value) : undefined;
-        // Under a link the link owns the tap and shows the full form; elsewhere the text does.
+        // Under a link, the link owns the tap and shows the full form.
         const Short = row.leaderboard ? Spoken : Hint;
-        // Text the API formatted takes the stat's color, unless it brings its own (Layers' 74/100).
-        const value = row.hidden ?
-          <Hidden /> :
-          typeof row.value === "number" ?
-            <><Short full={exactValue}>{n(row.value)}</Short>{row.suffix}</> :
-            <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>;
+        const value = <PanelValue row={row} exact={exactValue} />;
         const { className, style } = colorOf(row.color);
 
         // An odd last box spans the row, centered, rather than leaving a hole beside it.
@@ -593,4 +585,14 @@ function GamePanel({ game, username }: { game: GameSummary; username: string }) 
       })}
     </div>
   );
+}
+
+function PanelValue({ row, exact }: { row: GameSummary["rows"][number]; exact?: string }) {
+  const n = useNumberFormat();
+  const Short = row.leaderboard ? Spoken : Hint;
+
+  if (row.hidden) return <Hidden />;
+  if (typeof row.value === "number") return <><Short full={exact}>{n(row.value)}</Short>{row.suffix}</>;
+  // Text the API formatted takes the stat's color, unless it brings its own (Layers' 74/100).
+  return <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>;
 }

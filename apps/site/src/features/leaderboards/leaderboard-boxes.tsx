@@ -29,10 +29,9 @@ const TEXT = "text-mc-1.5 lg:text-mc-2";
 // Forced colors drop the boxes' fills, so there the highlighted row is outlined.
 const TONE = "forced-colors:outline-2 forced-colors:outline-[color:Highlight]";
 
-/**
- * The leaderboard as the bot draws it, every cell its own box. Both widths are rendered and CSS shows one: a row's name
- * is one box on a phone and three columns from `md`, and a Box draws its own fill, so one element can't be both.
- */
+const PHONE_COLUMNS: Partial<Record<number, string>> = { 1: "grid-cols-[minmax(0,1fr)_auto]", 3: "grid-cols-3" };
+
+// A Box draws its own fill, so each width gets its own layout and CSS shows one.
 export function LeaderboardBoxes({ page, chunks: loaded, busy }: { page: LeaderboardPage; chunks?: LeaderboardPage[]; busy?: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -59,10 +58,6 @@ export function LeaderboardBoxes({ page, chunks: loaded, busy }: { page: Leaderb
   );
 }
 
-/**
- * From `md` up: a header row of boxes (position, player, the board's columns), then one row per player: position,
- * head, name and each value.
- */
 function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: LeaderboardPage[] }) {
   const { t } = useTranslation();
 
@@ -92,7 +87,6 @@ function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: Leaderboard
   );
 }
 
-/** A page's rows in the table, on the table's columns (a subgrid), under its heading. */
 const BoxChunk = memo(function BoxChunk({ page, heading }: { page: LeaderboardPage; heading: boolean }) {
   return (
     <div role="rowgroup" data-page={page.page} className={cn("col-span-full grid grid-cols-subgrid", BOX_GAP)}>
@@ -135,7 +129,6 @@ const BoxChunk = memo(function BoxChunk({ page, heading }: { page: LeaderboardPa
   );
 });
 
-/** The line above each loaded page but the first, which links to that page on its own. */
 function ChunkHeading({ page }: { page: LeaderboardPage }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -160,7 +153,6 @@ function ChunkHeading({ page }: { page: LeaderboardPage }) {
   );
 }
 
-/** Below `md`: a row's name in a box across the page, its stats under it. The home page's preview uses it too. */
 export function PhoneRows({ page, chunks }: { page: LeaderboardPage; chunks?: LeaderboardPage[] }) {
   return (
     <div role="table" data-layout aria-label={removeFormatting(page.formatted)} className="flex flex-col gap-2 md:hidden">
@@ -189,7 +181,7 @@ const PhoneChunk = memo(function PhoneChunk({ page, heading }: { page: Leaderboa
             className={cn(
               "grid scroll-mt-10",
               BOX_GAP,
-              single ? "grid-cols-[minmax(0,1fr)_auto]" : page.columns.length === 3 ? "grid-cols-3" : "grid-cols-2"
+              PHONE_COLUMNS[page.columns.length] ?? "grid-cols-2"
             )}
           >
             <Box role="none" variant={variant} className={cn(CELL, "content:justify-start content:gap-2 content:px-2", !single && "col-span-full", tone)}>

@@ -16,7 +16,7 @@ import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
-import { gameKeysFor } from "~/features/leaderboards/leaderboard-list";
+import { getAliasedGameKey } from "~/features/leaderboards/leaderboard-list";
 import {
   gameContentQuery,
   gamePageQuery,
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
         to: "/{-$locale}/player/$name/$game",
         params: { name: identity.username, game },
         search: { mode: deps.mode, submode: deps.submode, period: deps.period },
-        // A search's history state goes along, as on the player page; so do the redirects below.
+        // A search's history state goes along, as on the player page.
         state: true,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
@@ -77,12 +77,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 
     if (!page) {
       // The short names the bot's users type (`/player/anrie/bw`) land on the game they stand for, where it has a page.
-      // The site has no list of game keys, so only a name that 404s is tried as one.
-      const keys = gameKeysFor(game);
-      const pages = await Promise.all(keys.map(load));
-      const key = keys.find((_, index) => pages[index]);
+      const key = getAliasedGameKey(game);
 
-      if (key) {
+      if (key && (await load(key))) {
         throw redirect({
           to: "/{-$locale}/player/$name/$game",
           params: { name: identity.username, game: key },

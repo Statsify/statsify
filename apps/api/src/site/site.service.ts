@@ -55,7 +55,7 @@ import type {
 import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/nest";
 import { freshness } from "./cooldown.js";
-import { siteName } from "./names.js";
+import { spaceJoinedNames } from "./names.js";
 import { buildGlossary, buildPrestigeSheet } from "./content.js";
 import { LEADERBOARD_GROUPS, buildLeaderboardGroups, catalogGlossary, leaderboardColumn, leaderboardGame, leaderboardIndex } from "./leaderboards.js";
 import { type PlayerGuild, buildPlayerPage, gameNav } from "./player-page.js";
@@ -466,7 +466,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     return {
       field: input.field,
-      formatted: siteName(metadata.name),
+      formatted: spaceJoinedNames(metadata.name),
       game: LEADERBOARD_GROUPS[input.field.split(".")[1]]?.game ?? null,
       glossary: catalogGlossary(input.field),
       columns,

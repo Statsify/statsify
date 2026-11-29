@@ -14,25 +14,19 @@ import { type GameFrame, modeSearch, periodSearch, submodeSearch } from "./game-
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-/** Tabs or a select by the option count, not the screen's width, so the server's render and the hydrated page agree. */
+// By the option count, not the screen's width, so the server's render and the hydrated page agree.
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-/** The mark's words in `site.json`: "most played", or "most wins" where the game counts wins alone. */
 const markWords = (counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>) =>
   counted === "wins" ? "game.mostWins" : "game.mostPlayed";
 
-/** Each switcher's words in `site.json`: its nav's label and its select's. */
 const SWITCHER_WORDS = {
   mode: { nav: "game.modes", select: "game.mode" },
   submode: { nav: "game.submodes", select: "game.submode" },
   period: { nav: "game.periods", select: "game.period" },
 } as const;
 
-/**
- * The mode, submode or period switcher. The mode played most is marked by its words in a select's options, and on a
- * tab by a gold square that a line under the tabs explains.
- */
 export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: keyof typeof SWITCHER_WORDS }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -45,17 +39,16 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
   // A new mode starts on its first submode, in the period shown.
-  const search = (key: string) => ({
-    mode: kind === "mode" ? modeSearch(page, key) : mode,
-    submode: kind === "submode" ? submodeSearch(page, key) : kind === "mode" ? undefined : submode,
-    period: kind === "period" ? periodSearch(page, key) : period,
-  });
+  const search = (key: string) => {
+    if (kind === "mode") return { mode: modeSearch(page, key), submode: undefined, period };
+    if (kind === "submode") return { mode, submode: submodeSearch(page, key), period };
+    return { mode, submode, period: periodSearch(page, key) };
+  };
   const name = (option: (typeof options)[number]) => (option.selected ? t("game.selected", { name: option.name }) : option.name);
   const phoneTabs = options.length <= PHONE_TABS;
   const desktopTabs = options.length <= DESKTOP_TABS;
   const marked = options.find((option) => option.mostPlayed)?.mostPlayed;
-  // One select stays mounted, so a pick keeps its focus: it shows the pick while that page loads, then whatever page is
-  // current (the pick's, or one Back went to).
+  // One select stays mounted, so a pick keeps its focus while its page loads.
   const [pick, setPick] = useState(current);
   const [shown, setShown] = useState(current);
   if (shown !== current) {
@@ -77,7 +70,6 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
   return (
     <nav
       aria-label={t(SWITCHER_WORDS[kind].nav)}
-      // Beside the Games button: a select takes what the button leaves, and so do a phone's tabs.
       className={kind === "mode" ? cn(phoneTabs ? "min-w-0 grow basis-0" : "min-w-0 grow basis-48", desktopTabs && "md:basis-full") : undefined}
     >
       {!phoneTabs && (
@@ -123,7 +115,7 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
         <ul
           className={cn(
             "md:flex md:flex-wrap md:gap-x-1 md:gap-y-2",
-            // Segments share a phone's width equally; a long name wraps inside its own.
+            // Segments share a phone's width equally.
             phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden"
           )}
         >

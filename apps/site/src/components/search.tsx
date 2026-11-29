@@ -95,23 +95,6 @@ const SIZES = {
 
 type SearchedPlayer = { name: string; color?: string };
 
-/** `skipEmpty`: an empty box asks for nothing (the API suggests nothing for it), as one that lists recent players. */
-function usePlayerSuggestions(input: string, focused: boolean, skipEmpty: boolean) {
-  const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
-  const length = debouncedInput.trim().length;
-
-  // While the next query loads, the last suggestions stay up between keystrokes.
-  return useQuery(
-    orpc.search.suggest.queryOptions({
-      input: { query: debouncedInput },
-      enabled: focused && length <= 16 && !(skipEmpty && length === 0),
-      retry: false,
-      gcTime: SEARCH_CACHE_TIME_MS,
-      placeholderData: keepPreviousData,
-    })
-  );
-}
-
 /**
  * The history state of a page the search opens: its player updates as for a bot command (`RefreshBar`). Not in the
  * URL, so a shared link doesn't.
@@ -152,7 +135,7 @@ type SearchProps = {
   disabled?: boolean;
   compact?: boolean;
   shortcut?: boolean;
-  /** Until something is typed, the sheet lists the players this device viewed last (`/player` shows them as cards). */
+  // Until something is typed, the sheet lists the players this device viewed last.
   recent?: boolean;
   placeholder?: string;
 } & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
@@ -187,13 +170,28 @@ export function Search({
   });
   const [query, setQuery] = useState(initial.value);
   const [focused, setFocused] = useState(initial.focused);
-  const suggestions = usePlayerSuggestions(query, focused, recent);
+  const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
+  const queryLength = debouncedQuery.trim().length;
+  const suggestions = useQuery(
+    orpc.search.suggest.queryOptions({
+      input: { query: debouncedQuery },
+      enabled: focused && queryLength > 0 && queryLength <= 16,
+      retry: false,
+      gcTime: SEARCH_CACHE_TIME_MS,
+      placeholderData: queryLength > 0 ? keepPreviousData : undefined,
+    })
+  );
   const recentPlayers = useRecentPlayers();
-  // `query` is the typed text; the arrows put a row's name in the box without leaving the recent players.
-  const players: SearchedPlayer[] | undefined =
-    recent && query.trim() === "" ?
-      (recentPlayers ?? undefined) :
-      suggestions.data?.map(({ name, displayName }) => ({ name, color: displayName === null ? undefined : nameColor(displayName) }));
+  // Arrow-key selection leaves the typed query empty, so the recent players stay visible.
+  let players: SearchedPlayer[] | undefined;
+  if (query.trim() !== "") {
+    players = suggestions.data?.map(({ name, displayName }) => ({
+      name,
+      color: displayName === null ? undefined : nameColor(displayName),
+    }));
+  } else if (recent) {
+    players = recentPlayers ?? undefined;
+  }
   // The name the arrows put in the box, until the query changes.
   const [selection, setSelection] = useState<{ query: string; name: string }>();
   const selected = selection?.query === query ? selection.name : undefined;
@@ -426,7 +424,7 @@ function SearchPlayer({
 }: {
   id: string;
   player: SearchedPlayer;
-  /** Whether the row is in view, so its head loads; its slot keeps the name in place either way. */
+  // A row out of view keeps its head's slot but loads no head.
   head: boolean;
   selected?: boolean;
   target: SearchTarget;

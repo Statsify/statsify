@@ -64,7 +64,6 @@ export type CardChoice =
   | { card: "general" }
   | { card: GameCard; mode: string; submode?: string; period?: string; window?: { start: number; end: number } };
 
-/** The card a game page unfurls with: its game's, in its mode, submode and period, or the general one. */
 export const pageCard = (page: {
   game: { key: string };
   mode: string;

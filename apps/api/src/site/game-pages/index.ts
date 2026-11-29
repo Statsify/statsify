@@ -72,8 +72,8 @@ export const GAME_PAGES: PageEntry[] = [
 export const findGamePage = (segment: string): PageEntry | undefined =>
   GAME_PAGES.find((layout) => layout.game.key === segment);
 
-/** The URL segment of a game's page, for a game with a panel on the player page; each has a page. */
-export const gamePageOf = (id: GameId): string => {
+// Every game with a panel on the player page has a page.
+export const getGamePageKey = (id: GameId): string => {
   const page = GAME_PAGES.find((layout) => layout.game.id === id)?.game.key;
   if (!page) throw new Error(`${id} has no game page`);
   return page;
