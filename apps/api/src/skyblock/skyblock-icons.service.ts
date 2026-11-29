@@ -13,8 +13,8 @@ import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
 import { SKIN_URL, getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
 import { lastValueFrom } from "rxjs";
-import { loadImage } from "@statsify/rendering";
 import type { IconSize } from "@statsify/skyblock/icon-key";
+import type { Image } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
 
 const HEAD_SECONDS = 30 * 24 * 60 * 60;
@@ -39,7 +39,7 @@ export class SkyBlockIconsService implements OnModuleInit {
   ) {}
 
   public onModuleInit() {
-    setHeadSource((hash) => this.getHead(hash));
+    setHeadSource((hash, decode) => this.getHead(hash, decode));
   }
 
   public async getIcon(
@@ -54,12 +54,15 @@ export class SkyBlockIconsService implements OnModuleInit {
     return { png, standIn: icon.standIn };
   }
 
-  private async getHead(hash: string): Promise<Buffer | undefined> {
+  private async getHead(
+    hash: string,
+    decode: (skin: Buffer) => Promise<Image>,
+  ): Promise<Image | undefined> {
     const [stored, failed] = await Promise.all([
       this.redis.getBuffer(headKey(hash)),
       this.redis.exists(failedHeadKey(hash)),
     ]);
-    if (stored) return stored;
+    if (stored) return decode(stored);
     if (failed) return undefined;
 
     const response = await lastValueFrom(
@@ -72,13 +75,13 @@ export class SkyBlockIconsService implements OnModuleInit {
     });
 
     const skin = response && Buffer.from(response.data);
-    const image = skin && (await loadImage(skin).catch(() => undefined));
+    const image = skin && (await decode(skin).catch(() => undefined));
     if (!skin || !image) {
       await this.redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
       return undefined;
     }
 
     await this.redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
-    return skin;
+    return image;
   }
 }

@@ -280,7 +280,7 @@ function textureIds({ model, special }: ItemLayer) {
 }
 
 // The renderer never fetches skins, so the caller picks where they come from
-export type SkinLoader = (url: string) => Promise<Uint8Array>;
+export type SkinLoader = (url: string) => Promise<Uint8Array | OffscreenCanvas>;
 
 export class ItemRenderer {
   private models: ModelResolver;
@@ -547,7 +547,8 @@ export class ItemRenderer {
         `Drawing ${url} needs the ItemRenderer to have a skin loader`,
       );
 
-    const image = await decodePng(await this.loadSkin(url));
+    const source = await this.loadSkin(url);
+    const image = ArrayBuffer.isView(source) ? await decodePng(source) : source;
     const skin = context(image).getImageData(0, 0, image.width, image.height);
     return withoutFilledHat(skin);
   }

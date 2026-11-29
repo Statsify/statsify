@@ -19,7 +19,7 @@ import { Canvas } from "skia-canvas";
 import { LRUCache } from "lru-cache";
 import { TEXTURE_PATHS } from "#data";
 import { getMinecraftTexturePath } from "@statsify/assets";
-import { skiaCanvas } from "@statsify/textures/node";
+import { canvasFromImage, loadPng, skiaCanvas } from "@statsify/textures/node";
 import type { CanvasRenderingContext2D, Image } from "skia-canvas";
 import type { ItemTexture } from "#types";
 
@@ -32,8 +32,10 @@ interface IconOptions {
   glint?: boolean;
 }
 
-// The pack renderer decodes the PNG itself, so a source returns its bytes.
-type HeadSource = (hash: string) => Promise<Buffer | undefined>;
+type HeadSource = (
+  hash: string,
+  decode: (skin: Buffer) => Promise<Image>,
+) => Promise<Buffer | Image | undefined>;
 
 interface ItemIcon {
   canvas: Canvas;
@@ -289,8 +291,8 @@ async function drawBase(plan: Plan, key: string) {
     }
 
     case "head": {
-      const skin = await headSource(plan.skin)
-        .then((data) => data && loadImage(data))
+      const skin = await headSource(plan.skin, loadImage)
+        .then((data) => (Buffer.isBuffer(data) ? loadImage(data) : data))
         .catch(() => undefined);
       // A skin that fails draws Steve, as the game does, and isn't cached.
       if (!skin) icons.delete(key);
@@ -428,9 +430,9 @@ function getLegacyIcon(texture: ItemTexture, size: number, glint: boolean) {
 let packs: ItemRenderer | undefined;
 
 const loadSkin = async (url: string) => {
-  const skin = await headSource(url.slice(SKIN_URL.length));
+  const skin = await headSource(url.slice(SKIN_URL.length), loadPng);
   if (!skin) throw new Error(`${url} has no skin`);
-  return skin;
+  return Buffer.isBuffer(skin) ? skin : canvasFromImage(skin);
 };
 
 // Undefined draws every icon from the 1.8 textures again.

@@ -34,8 +34,8 @@ has the item model definitions.
   rasterizer draws them, so they match the game pixel for pixel and need no WebGL.
 - Player heads (the default skin, or `item.skin`, a textures.minecraft.net URL), mob heads, chests.
   The renderer never fetches a skin: `new ItemRenderer(stack, cache, loadSkin)` takes a function
-  that gives a skin URL's PNG, so the caller picks where skins come from and how long they're kept,
-  and a skin that fails to load throws.
+  that gives a skin URL's PNG bytes or a canvas holding the decoded skin. The caller picks where
+  skins come from and how long they're kept. A skin that fails to load throws.
 - The enchantment glint, and animated textures by game tick: `render(item, scale, tick)`.
 - A pack's own items through `item.itemModel` (the item_model component), with `item.customData`
   and wear for the conditions they pick models by. Anything else reads as an item sitting in a
