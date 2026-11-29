@@ -96,7 +96,7 @@ interface Summary {
 
 const anyCount = (...counts: number[]) => counts.some((count) => count > 0);
 
-const formatPlayedTime = (ms: number | undefined) =>
+const formatTimeIfSet = (ms: number | undefined) =>
   ms ? formatTime(ms) : undefined;
 
 const courseTimes = ({ parkour }: PlayerStats) =>
@@ -238,20 +238,20 @@ const GAME_SUMMARIES: Summary[] = [
         label: "bestTime",
         color: "§d",
         compute: (s) =>
-          formatPlayedTime(courseTimes(s).toSorted((a, b) => a - b)[0]),
+          formatTimeIfSet(courseTimes(s).toSorted((a, b) => a - b)[0]),
       },
       {
         key: "MAIN_LOBBY",
         label: "mainLobby",
         name: FormattedGame.MAIN_LOBBY,
         color: "§3",
-        value: (s) => formatPlayedTime(s.parkour.MAIN_LOBBY),
+        value: (s) => formatTimeIfSet(s.parkour.MAIN_LOBBY),
       },
       {
         label: "combinedTime",
         color: "§e",
         compute: (s) =>
-          formatPlayedTime(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
+          formatTimeIfSet(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
       },
     ],
   },
@@ -365,7 +365,7 @@ const GAME_SUMMARIES: Summary[] = [
       "wins",
       { key: "layers", value: (s) => `§a${s.woolgames.layers}§8/§a100` },
       { key: "coins", label: "wool" },
-      { key: "playtime", value: (s) => formatPlayedTime(s.woolgames.playtime) },
+      { key: "playtime", value: (s) => formatTimeIfSet(s.woolgames.playtime) },
     ],
   },
 ];
