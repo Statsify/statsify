@@ -50,7 +50,9 @@ export const Route = createFileRoute("/{-$locale}")({
       return { meta: [{ title: words.t("meta.notFound.page") }, { name: "description", content: words.t("notFound.description") }] };
     }
     // In English like every page's head, from the server's `site.json`.
-    const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t("meta.description");
+    const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t(
+      "meta.description",
+    );
     // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
