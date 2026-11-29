@@ -173,8 +173,9 @@ export function ModeSwitcher({
         <ul
           className={cn(
             "flex-wrap gap-1 md:gap-y-2",
-            // On phones a tab that doesn't fit moves to the next row whole, and each row's tabs grow to fill it.
-            phoneTabs ? "flex" : "hidden md:flex"
+            // On phones a tab that doesn't fit moves to the next row whole, and
+            // each row's tabs grow to fill it.
+            phoneTabs ? "flex" : "hidden md:flex",
           )}
         >
           {options.map((option) => (
@@ -197,9 +198,19 @@ export function ModeSwitcher({
                     "grow text-mc-white/60 group-hover:text-mc-white group-aria-[current=page]:font-bold group-aria-[current=page]:text-mc-white content:gap-2 content:px-2 content:text-center content:text-mc-1 content:text-balance md:content:justify-start md:content:px-3 md:content:py-0 md:content:text-start",
                   )}
                 >
-                  {option.mostPlayed && <span aria-hidden className="size-2 shrink-0 bg-mc-gold forced-color-adjust-none" />}
+                  {option.mostPlayed && (
+                    <span
+                      aria-hidden
+                      className="size-2 shrink-0 bg-mc-gold forced-color-adjust-none"
+                    />
+                  )}
                   <span>{name(option)}</span>
-                  {option.mostPlayed && <span className="sr-only"> {t(`${markWords(option.mostPlayed)}.mark`)}</span>}
+                  {option.mostPlayed && (
+                    <span className="sr-only">
+                      {" "}
+                      {t(`${markWords(option.mostPlayed)}.mark`)}
+                    </span>
+                  )}
                 </Box>
               </Link>
             </li>
