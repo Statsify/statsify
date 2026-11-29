@@ -166,6 +166,8 @@ export interface PageEntry {
   modeNames?: Record<string, string>;
   /** The periods a mode's stats are counted over (Quests'), the first the default. */
   periods?: (mode: string) => readonly string[];
+  /** When a period's counts began, for counts taken at `at` (ms); none for all time. */
+  periodStart?: (period: string, at: number) => number | undefined;
   mostPlayed?: MostPlayedSpec;
   /** Whether the player has played the game, for a page that isn't a game's; a game's comes from its overview panel. */
   played?: (stats: PlayerStats) => boolean;
@@ -179,8 +181,6 @@ export interface PageEntry {
 export interface GameLayout extends PageEntry {
   level?: LevelSpec;
   overview: OverviewSpec[];
-  /** When a period's counts began, for counts taken at `at` (ms); none for all time. */
-  periodStart?: (period: string, at: number) => number | undefined;
   page: (mode: string, submode: string | undefined, period: string | undefined) => PageSpec;
   /** Stats with a leaderboard the pages leave out, by path below the game, each with why; a test checks the rest show. */
   omit?: Record<string, string>;
@@ -393,6 +393,19 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
   };
 }
 
+// The period shown, the first by default, where the mode has periods.
+function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, updatedAt: number) {
+  const periods = entry.periods?.(mode) ?? [];
+  const shown = periods.length > 0 ? period ?? periods[0] : undefined;
+  if (shown !== undefined && !periods.includes(shown)) throw new Error(`${entry.game.key} has no ${mode} ${shown} page`);
+  const start = shown === undefined ? undefined : entry.periodStart?.(shown, updatedAt);
+
+  return {
+    ...(shown !== undefined && { periods: [...periods], period: shown }),
+    ...(start !== undefined && { window: { start, end: updatedAt } }),
+  };
+}
+
 /** The `player.game` view model, without the nav to the player's other games. */
 export function buildGamePage(
   player: Player,
@@ -404,12 +417,8 @@ export function buildGamePage(
   const { game } = layout;
   const frame = pageFrame(player, layout, mode, submode);
   const sub = frame.submode ?? undefined;
-  const periods = layout.periods?.(mode) ?? [];
-  const shownPeriod = periods.length > 0 ? period ?? periods[0] : undefined;
-  if (shownPeriod !== undefined && !periods.includes(shownPeriod)) throw new Error(`${game.key} has no ${mode} ${shownPeriod} page`);
-  const page = layout.page(mode, sub, shownPeriod);
-  const { updatedAt } = frame;
-  const start = shownPeriod === undefined ? undefined : layout.periodStart?.(shownPeriod, updatedAt);
+  const shownPeriod = pagePeriod(layout, mode, period, frame.updatedAt);
+  const page = layout.page(mode, sub, shownPeriod.period);
   const place = page.place ?? (sub ? `${mode}.${sub}` : mode);
   const levelSpec = page.level === undefined ? layout.level : page.level;
   const shownMode = frame.modes.find(({ key }) => key === mode)?.name;
@@ -423,8 +432,7 @@ export function buildGamePage(
       mode: frame.modes.length > 1 ? `${shownMode}${shownSubmode ? ` ${shownSubmode}` : ""}` : null,
       ...page.heading,
     },
-    ...(shownPeriod !== undefined && { periods: [...periods], period: shownPeriod }),
-    ...(start !== undefined && { window: { start, end: updatedAt } }),
+    ...shownPeriod,
     level: levelSpec ? level(player, game, levelSpec) : null,
     overview: overview(player, game, page.overview ?? layout.overview),
     sections: page.sections
@@ -433,12 +441,19 @@ export function buildGamePage(
   };
 }
 
-export function buildStatsPage(player: Player, entry: PageEntry, mode: string, submode?: string): Omit<GameStatsPage, "games"> {
+export function buildStatsPage(
+  player: Player,
+  entry: PageEntry,
+  mode: string,
+  submode?: string,
+  period?: string
+): Omit<GameStatsPage, "games"> {
   const { game, unread = [] } = entry;
   const read = Object.entries(player.stats[game.key]).filter(([key]) => !unread.includes(key));
   // The schema's classes have no index signature, but their values are JSON.
   const stats = Object.fromEntries(read) as GameStats;
-  return { ...pageFrame(player, entry, mode, submode), stats };
+  const frame = pageFrame(player, entry, mode, submode);
+  return { ...frame, ...pagePeriod(entry, mode, period, frame.updatedAt), stats };
 }
 
 export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {

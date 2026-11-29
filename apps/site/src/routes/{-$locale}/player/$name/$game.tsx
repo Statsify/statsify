@@ -76,7 +76,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     // from another mode) and a key in another case (`?mode=SOLO`) land on the page's own.
     const mode = modeSearch(page, page.mode);
     const submode = submodeSearch(page, page.submode);
-    const period = isStatsPage(page) ? undefined : periodSearch(page, page.period);
+    const period = periodSearch(page, page.period);
 
     if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
       throw redirect({

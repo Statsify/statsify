@@ -310,9 +310,6 @@ export type GameStats = { [key: string]: number | string | boolean | null | Game
 // A game page the site lays out itself, from the player's stats for the game.
 export const GameStatsPageSchema = GamePageSchema.omit({
   heading: true,
-  periods: true,
-  period: true,
-  window: true,
   level: true,
   overview: true,
   sections: true,

@@ -441,7 +441,7 @@ export class SiteService implements OnApplicationBootstrap {
     const player = await this.playerService.getStored(input.uuid);
     if (!player) throw notFound();
 
-    const page = isLayout(layout) ? buildGamePage(player, layout, mode, submode, period) : buildStatsPage(player, layout, mode, submode);
+    const page = isLayout(layout) ? buildGamePage(player, layout, mode, submode, period) : buildStatsPage(player, layout, mode, submode, period);
     return { ...page, games: gameNav(player.stats) };
   }
 
