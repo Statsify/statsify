@@ -37,6 +37,8 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
       import("./buildbattle").then(
         ({ BUILD_BATTLE_PAGE }) => BUILD_BATTLE_PAGE,
       ),
+    challenges: () =>
+      import("./challenges").then(({ CHALLENGES_PAGE }) => CHALLENGES_PAGE),
     copsandcrims: () =>
       import("./copsandcrims").then(
         ({ COPS_AND_CRIMS_PAGE }) => COPS_AND_CRIMS_PAGE,

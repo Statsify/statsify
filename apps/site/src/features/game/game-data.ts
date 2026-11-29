@@ -39,6 +39,7 @@ export const STATS_GAMES = [
   "bedwars",
   "blitzsg",
   "buildbattle",
+  "challenges",
   "copsandcrims",
   "duels",
   "megawalls",
