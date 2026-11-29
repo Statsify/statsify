@@ -6,19 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { RenderOptions } from "@statsify/skin-renderer";
 import { UuidDto } from "./uuid.dto.js";
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
-const POSES = [
-  "standing",
-  "punch",
-  "sneak",
-  "jump",
-  "swim",
-  "fly",
-] satisfies NonNullable<RenderOptions["pose"]>[];
+const POSES = ["standing", "punch", "sneak", "jump", "swim", "fly"] as const;
 
 const ARMOR_MATERIALS = [
   "leather",
@@ -35,7 +27,7 @@ export const SKULLS = [
   "creeper",
 ] as const;
 
-// Texture URLs drop a hash's leading zeros, so some are under 64 long.
+// Older textures write this hash with fewer than 64 digits
 const TEXTURE_HASH = /^[\da-f]{1,64}$/;
 
 const armorPiece = z.object({
@@ -70,7 +62,7 @@ export type ArmorDto = z.infer<typeof armor>;
 
 export class SkinRenderDto extends createZodDto(
   UuidDto.schema.extend({
-    // z.coerce.number() would read an empty ?yaw= as 0, the front.
+    // z.coerce.number() would read an empty ?yaw= as 0, the front
     yaw: z
       .literal("")
       .transform(() => undefined)

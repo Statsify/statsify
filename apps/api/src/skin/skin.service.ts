@@ -53,20 +53,21 @@ export class SkinService {
     extruded: boolean,
     { yaw, pose, cape, armor = {} }: Omit<SkinRenderDto, "uuid">
   ): Promise<Buffer> {
-    const [skin, resolvedArmor] = await Promise.all([this.getSkin(uuid), this.resolveArmor(armor)]);
+    const [skin, resolvedArmor] = await Promise.all([
+      this.getSkin(uuid),
+      this.resolveArmor(armor),
+    ]);
 
     const [{ skin: image }, capeImage] = await Promise.all([
       this.resolveSkin(skin.skinUrl, skin.slim),
       cape && skin.capeUrl ? loadTexture(skin.capeUrl) : undefined,
     ]);
 
-    const enchanted = Object.values(resolvedArmor).some((piece) => piece?.enchanted);
-
     return renderSkin(imageData(image), skin.slim ?? false, extruded, {
       yaw,
       pose,
       armor: resolvedArmor,
-      glint: enchanted ? await readFile(GLINT_PATH) : undefined,
+      glint: GLINT,
       cape: capeImage && imageData(capeImage),
     });
   }
@@ -137,9 +138,7 @@ export class SkinService {
 
     // 1.8 draws no glint on a worn skull or player head
     if (helmet.skull !== undefined) {
-      const path = `textures/entity/${SKULL_TEXTURES[helmet.skull]}.png`;
-      const texture = await readFile(getMinecraftTexturePath(path));
-      return { texture, enchanted: false, skull: true };
+      return { texture: SKULL_TEXTURES[helmet.skull], enchanted: false, skull: true };
     }
 
     return resolveArmorPiece(helmet, 1);
@@ -153,7 +152,7 @@ export class SkinService {
       head = imageData(await loadTexture(`https://textures.minecraft.net/texture/${hash}`));
 
       // The hash pins the image, so this expiry only bounds how many heads Redis keeps
-      await this.redis.set(key, head, "EX", HEAD_TEXTURE_SECONDS);
+      await this.redis.set(key, head, "EX", 60 * 60 * 24 * 30);
     }
 
     return { texture: head, enchanted: false, skull: true };
@@ -206,15 +205,23 @@ const loadTexture = (url: string) =>
     throw error;
   });
 
-const SKULL_TEXTURES: Record<(typeof SKULLS)[number], string> = {
-  skeleton: "skeleton/skeleton",
-  wither_skeleton: "skeleton/wither_skeleton",
-  zombie: "zombie/zombie",
-  creeper: "creeper/creeper",
+const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
+
+const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
+  readTexture("misc/enchanted_item_glint"),
+  readTexture("entity/skeleton/skeleton"),
+  readTexture("entity/skeleton/wither_skeleton"),
+  readTexture("entity/zombie/zombie"),
+  readTexture("entity/creeper/creeper"),
+]);
+
+const SKULL_TEXTURES: Record<(typeof SKULLS)[number], Buffer> = {
+  skeleton,
+  wither_skeleton: witherSkeleton,
+  zombie,
+  creeper,
 };
 
-const HEAD_TEXTURE_SECONDS = 30 * 24 * 60 * 60;
-const GLINT_PATH = getMinecraftTexturePath("textures/misc/enchanted_item_glint.png");
 const UNDYED_LEATHER = 0xA0_65_40;
 
 async function resolveArmorPiece(
