@@ -85,15 +85,11 @@ impl OrbitalCamera {
 
   // A fixed render isn't bound by the viewer's zoom limits
   pub fn fitted(mut self, points: &[Vector3<f32>], radius: f32) -> Self {
-    let back = self.offset().normalize();
-    let right = Vector3::unit_y().cross(back).normalize();
-    let up = back.cross(right);
-    let tan = tan(Deg(self.fovy / 2.0));
+    let (back, right, up) = self.axes();
 
     // The radius at which the farthest-out point sits `margin` pixels inside the frame
     let radius_for = |margin: f32| {
-      let half_height = tan * (1.0 - 2.0 * margin / self.height);
-      let half_width = tan * self.width / self.height * (1.0 - 2.0 * margin / self.width);
+      let (half_width, half_height) = self.half_tangents(margin);
 
       points
         .iter()
@@ -114,8 +110,7 @@ impl OrbitalCamera {
     self
   }
 
-  // From the target to the eye
-  fn offset(&self) -> Vector3<f32> {
+  fn eye_offset(&self) -> Vector3<f32> {
     let (phi_sin, phi_cos) = sin_cos(Rad(self.phi));
     let (theta_sin, theta_cos) = sin_cos(Rad(self.theta));
 
@@ -126,21 +121,32 @@ impl OrbitalCamera {
     Vector3::new(x, y, z)
   }
 
-  // `unframed` points affect clipping but not framing, so only the frame's edges cut them.
-  // Returns None when points cannot be projected or an unframed point is behind the eye.
+  // Back, right and up
+  fn axes(&self) -> (Vector3<f32>, Vector3<f32>, Vector3<f32>) {
+    let back = self.eye_offset().normalize();
+    let right = Vector3::unit_y().cross(back).normalize();
+    (back, right, back.cross(right))
+  }
+
+  // Across and up, with `margin` pixels kept clear on each side
+  fn half_tangents(&self, margin: f32) -> (f32, f32) {
+    let tan = tan(Deg(self.fovy / 2.0));
+
+    (
+      tan * self.width / self.height * (1.0 - 2.0 * margin / self.width),
+      tan * (1.0 - 2.0 * margin / self.height),
+    )
+  }
+
+  // Unframed points only move the clipping planes, so the frame's edges can still cut them
   pub fn framed(
     mut self,
     points: &[Vector3<f32>],
     unframed: &[Vector3<f32>],
     margin: f32,
   ) -> Option<Self> {
-    let back = self.offset().normalize();
-    let right = Vector3::unit_y().cross(back).normalize();
-    let up = back.cross(right);
-    let tan = tan(Deg(self.fovy / 2.0));
-
-    let tan_y = tan * (1.0 - 2.0 * margin / self.height);
-    let tan_x = tan * self.width / self.height * (1.0 - 2.0 * margin / self.width);
+    let (back, right, up) = self.axes();
+    let (tan_x, tan_y) = self.half_tangents(margin);
 
     // How far one side of the view has to move out along `side` to take in every point
     let reach = |side: Vector3<f32>, tan: f32| {
@@ -164,8 +170,7 @@ impl OrbitalCamera {
     self.radius = (eye - self.target.to_vec()).dot(back);
     self.target = Point3::from_vec(eye - back * self.radius);
 
-    // Points can sit at any scale, so the clipping planes leave room around the depths of every
-    // point drawn instead of the fixed ones, which cut off scenes much larger or smaller than a player
+    // Fixed clipping planes would cut off scenes much larger or smaller than a player
     let depths = points
       .iter()
       .chain(unframed)
@@ -193,7 +198,7 @@ impl OrbitalCamera {
 
 impl CameraBehavior for OrbitalCamera {
   fn eye(&self) -> Point3<f32> {
-    self.target + self.offset()
+    self.target + self.eye_offset()
   }
 
   fn view_projection_matrix(&self) -> Matrix4<f32> {
@@ -317,7 +322,7 @@ mod tests {
   #[test]
   fn keeps_unframed_points_out_of_the_framing_but_between_the_clipping_planes() {
     let framed = camera().framed(&points(), &[], 10.0).unwrap();
-    let (eye, back) = (framed.eye().to_vec(), framed.offset().normalize());
+    let (eye, back) = (framed.eye().to_vec(), framed.eye_offset().normalize());
     let depth = |point: &Vector3<f32>| (eye - point).dot(back);
     let nearest = points().iter().map(depth).fold(f32::MAX, f32::min);
     let farthest = points().iter().map(depth).fold(f32::MIN, f32::max);

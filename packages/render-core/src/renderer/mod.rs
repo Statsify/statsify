@@ -31,8 +31,7 @@ pub enum Pipeline<'a> {
   Cutout,
   // Cutout's texels, then the partly transparent ones over everything else
   Translucent,
-  // Translucent for a player's skin and what they wear, with an enchanted piece's glint. It blends
-  // before Translucent, since the body lies behind it.
+  // Translucent for a player's skin and what they wear, with an enchanted piece's glint
   Worn(Option<&'a Material>),
 }
 
@@ -300,8 +299,7 @@ impl<T: Backend> Renderer<T> {
       _ => (index, &pipelines.blended, None),
     };
 
-    // Every item in order, then the partly transparent texels: worn ones, then the rest farthest
-    // first, so each blends over whatever lies behind it
+    // Blended texels go after the opaque ones, worn first, so each blends over what's behind it
     let draws = items
       .iter()
       .enumerate()
@@ -590,7 +588,6 @@ impl Renderer<native::NativeBackend> {
     )
   }
 
-  // Renders into textures of its own, at any size the device allows
   pub fn render_sized(
     &self,
     items: &[DrawItem<'_>],
@@ -670,8 +667,7 @@ impl Renderer<native::NativeBackend> {
   }
 }
 
-// Indices of the points from farthest to nearest along the view, which a perspective
-// projection carries as w
+// A perspective projection carries the depth along the view as w
 fn back_to_front(view_projection: Matrix4<f32>, points: &[Point3<f32>]) -> Vec<usize> {
   let depth = |index: usize| (view_projection * points[index].to_homogeneous()).w;
   let mut order: Vec<usize> = (0..points.len()).collect();
