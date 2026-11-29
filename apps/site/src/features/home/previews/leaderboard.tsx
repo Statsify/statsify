@@ -61,7 +61,9 @@ export function LeaderboardPreview({
             {/* `MinecraftText` styles every color segment, so the truncation
                 sits on a wrapper. */}
             <span className="block min-w-0 truncate">
-              <MinecraftText className="text-mc-1.5 lg:text-mc-2">{row.name}</MinecraftText>
+              <MinecraftText className="text-mc-1.5 lg:text-mc-2">
+                {row.name}
+              </MinecraftText>
             </span>
           </Box>
           {row.values.map((value, index) => (
@@ -69,9 +71,13 @@ export function LeaderboardPreview({
               key={`${leaderboard.fields[index]}-${row.uuid}`}
               className="content:flex content:justify-center content:items-center"
             >
-              {typeof value === "number" ?
-                <span className="text-mc-1.5 lg:text-mc-2">{n(value)}</span> :
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{value}</MinecraftText>}
+              {typeof value === "number" ? (
+                <span className="text-mc-1.5 lg:text-mc-2">{n(value)}</span>
+              ) : (
+                <MinecraftText className="text-mc-1.5 lg:text-mc-2">
+                  {value}
+                </MinecraftText>
+              )}
             </Box>
           ))}
         </Fragment>

@@ -19,8 +19,10 @@ const getClient = createIsomorphicFn()
   .client(
     (): SiteClient =>
       createORPCClient(
-        new OpenAPILink(minifiedContract, { url: `${window.location.origin}/api/rpc` })
-      )
+        new OpenAPILink(minifiedContract, {
+          url: `${window.location.origin}/api/rpc`,
+        }),
+      ),
   );
 
 export const rpc = getClient();

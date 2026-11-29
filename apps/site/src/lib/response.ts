@@ -19,6 +19,11 @@ export const cacheNotFoundResponse = createIsomorphicFn()
 // A Hypixel lookup can add an unstored player before the next request.
 export const missingPlayerResponse = createIsomorphicFn()
   .server(() => {
-    setResponseHeaders(new Headers({ "Cache-Control": "no-store", "CDN-Cache-Control": "no-store" }));
+    setResponseHeaders(
+      new Headers({
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+      }),
+    );
   })
   .client(() => undefined);

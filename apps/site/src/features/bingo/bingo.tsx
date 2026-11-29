@@ -151,7 +151,9 @@ function CategoryOverview({ player, category, onSelect }: CategoryOverviewProps)
         {DIFFICULTIES.map((difficulty) => {
           const { tasks } = boards[difficulty][category];
           const bingo = player.bingo[difficulty][category];
-          const completion = tasks.filter((task) => bingo[task.field] >= task.progress).length;
+          const completion = tasks.filter(
+            (task) => bingo[task.field] >= task.progress,
+          ).length;
 
           return (
             <button

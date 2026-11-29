@@ -139,7 +139,10 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
       <div data-slot="fill" data-overlay={variant === "default" || undefined} />
       <div data-slot="content" className="relative" style={style}>
         {title !== undefined && (
-          <div data-slot="title" className="-mx-4 -mt-4 mb-3 border-b-2 border-black/30 bg-black/20 px-4 py-2 text-center">
+          <div
+            data-slot="title"
+            className="-mx-4 -mt-4 mb-3 border-b-2 border-black/30 bg-black/20 px-4 py-2 text-center"
+          >
             {title}
           </div>
         )}

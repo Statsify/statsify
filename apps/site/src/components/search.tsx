@@ -6,8 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role -- the APG combobox: the input needs
-   role="combobox", and the suggestions are a styled listbox of links, which <datalist> can't be. */
+/* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role --
+ * the APG combobox: the input needs
+   role="combobox", and the suggestions are a styled listbox of links, which
+   <datalist> can't be. */
 
 import { Link, useNavigate } from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
@@ -22,7 +24,10 @@ import { useTranslation } from "react-i18next";
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 
-/** Where a submitted name goes: the player page, its Bingo boards, or the `/player?q=` result cards. */
+/**
+ * Where a submitted name goes: the player page, its Bingo boards, or the
+ * `/player?q=` result cards.
+ */
 export type SearchTarget = "player" | "bingo" | "results";
 
 // The keyboard scrolling reads `itemHeight`, so it must match `item`.
@@ -34,7 +39,8 @@ const SIZES = {
 function usePlayerSuggestions(input: string, focused: boolean) {
   const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
 
-  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone
+  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch
+  // alone
   return useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedInput },
@@ -52,7 +58,10 @@ function useSearchNavigation(target: SearchTarget) {
   return (name: string) => {
     switch (target) {
       case "bingo":
-        return navigate({ to: "/{-$locale}/player/$name/bingo", params: { name } });
+        return navigate({
+          to: "/{-$locale}/player/$name/bingo",
+          params: { name },
+        });
       case "results":
         return navigate({ to: "/{-$locale}/player", search: { q: name } });
       case "player":
@@ -136,7 +145,8 @@ export function Search({
             setQuery(event.target.value);
             setInput(event.target.value);
           }}
-          // Enter submits the form natively; the arrows move through the suggestions when there are any.
+          // Enter submits the form natively; the arrows move through the
+          // suggestions when there are any.
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               setSelected(undefined);
@@ -157,7 +167,9 @@ export function Search({
           aria-autocomplete="list"
           aria-expanded={focused && count > 0}
           aria-controls={listId}
-          aria-activedescendant={selected === undefined ? undefined : optionId(selected)}
+          aria-activedescendant={
+            selected === undefined ? undefined : optionId(selected)
+          }
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -225,14 +237,28 @@ function SearchPlayer({
   // A suggestion opens its page, even when the target is the result cards.
   if (target === "bingo") {
     return (
-      <Link id={id} role="option" to="/{-$locale}/player/$name/bingo" params={{ name: player }} aria-selected={selected} className={className}>
+      <Link
+        id={id}
+        role="option"
+        to="/{-$locale}/player/$name/bingo"
+        params={{ name: player }}
+        aria-selected={selected}
+        className={className}
+      >
         <p className={text}>{player}</p>
       </Link>
     );
   }
 
   return (
-    <Link id={id} role="option" to="/{-$locale}/player/$name" params={{ name: player }} aria-selected={selected} className={className}>
+    <Link
+      id={id}
+      role="option"
+      to="/{-$locale}/player/$name"
+      params={{ name: player }}
+      aria-selected={selected}
+      className={className}
+    >
       <p className={text}>{player}</p>
     </Link>
   );
