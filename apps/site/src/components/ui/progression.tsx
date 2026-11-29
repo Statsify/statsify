@@ -38,7 +38,7 @@ export function Progression({
 }) {
   const n = useNumberFormat();
 
-  // The previews are no-wrap grids; these lines may wrap when a phone is too narrow.
+  // The previews don't wrap, but these lines have to on a narrow phone.
   return (
     <Box className={`text-mc-gray content:whitespace-normal ${className}`}>
       <p>{label}: <MinecraftText>{currentLevel}</MinecraftText></p>

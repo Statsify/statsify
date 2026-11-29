@@ -22,7 +22,6 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
   // On the server the router renders this page for a loader that failed, and nothing is thrown that Sentry would see.
   if (router.isServer) reportRouteError(error);
 
-  // Reloads the failed loaders, then clears the boundary so the route renders again.
   const retry = () => {
     void router.invalidate();
     reset();

@@ -24,10 +24,7 @@ export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof B
   );
 }
 
-/**
- * A player's face, `size` px square. The image is always the 8×8 face and the browser scales it up without
- * smoothing, so every size shares one cached image per player.
- */
+// Every size scales the one 8×8 face, so a head is one cached image.
 export function SkinHead({ uuid, size = 32, className }: { uuid: string; size?: number; className?: string }) {
   return (
     <img

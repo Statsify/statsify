@@ -10,13 +10,12 @@ import { animate, motion, useMotionValue } from "motion/react";
 import { cn } from "~/lib/util";
 import { useEffect, useRef } from "react";
 
-// The nine public backgrounds in `public/backgrounds/`; the private blurred set never ships. They are
-// pre-blurred WebP (about 18 KB each), so no backdrop filter runs on top of them.
+// These are blurred already, so nothing needs a backdrop filter over them.
 const BACKGROUNDS = ["general", "guilds", "bingo", "bedwars", "skywars", "duels", "arcade", "uhc", "woolgames"] as const;
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
-const src = (background: BackgroundName) => `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function Background({
   background,
@@ -27,7 +26,6 @@ export function Background({
   background: BackgroundName;
   className?: string;
   mask?: string;
-  /** The page's first background: fetched early. Every other one waits until it nears the viewport. */
   priority?: boolean;
 }) {
   const oldBackground = useRef<BackgroundName | undefined>(undefined);
@@ -43,7 +41,7 @@ export function Background({
   return (
     <div className={cn("absolute w-full pointer-events-none -z-50", className)}>
       <img
-        src={src(background)}
+        src={getBackgroundSrc(background)}
         alt=""
         fetchPriority={priority ? "high" : undefined}
         loading={priority ? undefined : "lazy"}
@@ -51,11 +49,10 @@ export function Background({
         className="absolute inset-0 size-full object-cover object-top"
         style={{ mask }}
       />
-      {/* Crossfade between oldBackground and currentBackground */}
       {oldBackground.current && oldBackground.current !== background && (
         <motion.div style={{ opacity }}>
           <img
-            src={src(oldBackground.current)}
+            src={getBackgroundSrc(oldBackground.current)}
             alt=""
             className="absolute inset-0 size-full object-cover object-top"
             style={{ mask }}
