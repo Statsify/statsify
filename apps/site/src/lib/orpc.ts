@@ -29,7 +29,10 @@ export const rpc = getClient();
 
 export const orpc = createTanstackQueryUtils(rpc);
 
-export const orNull = <T>(call: Promise<T>, codes: string[] = ["NOT_FOUND"]): Promise<T | null> =>
+export const orNull = <T>(
+  call: Promise<T>,
+  codes: string[] = ["NOT_FOUND"],
+): Promise<T | null> =>
   call.catch((error: unknown) => {
     if (error instanceof ORPCError && codes.includes(error.code)) return null;
     throw error;

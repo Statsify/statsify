@@ -43,16 +43,30 @@ export const Route = createFileRoute("/{-$locale}/player/")({
     deps,
   }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
     if (!deps.q) return { q: undefined, cards: [] };
-    if (isUuid(deps.q)) throw redirect({ to: "/{-$locale}/player/$name", params: { name: deps.q }, state: true, statusCode: 301 });
+    if (isUuid(deps.q))
+      throw redirect({
+        to: "/{-$locale}/player/$name",
+        params: { name: deps.q },
+        state: true,
+        statusCode: 301,
+      });
 
-    const names = (await rpc.search.suggest({ query: deps.q })).map(({ name }) => name);
+    const names = (await rpc.search.suggest({ query: deps.q })).map(
+      ({ name }) => name,
+    );
     const cards = names.length > 0 ? await rpc.search.cards({ names }) : [];
 
     return { q: deps.q, cards };
   },
   staleTime: 60_000,
   head: ({ loaderData, matches }) => ({
-    meta: pageMeta(matches, { key: "search", trail: "nav.players", path: "/player", image: "/images/og-home.png", noindex: Boolean(loaderData?.q) }),
+    meta: pageMeta(matches, {
+      key: "search",
+      trail: "nav.players",
+      path: "/player",
+      image: "/images/og-home.png",
+      noindex: Boolean(loaderData?.q),
+    }),
     scripts: loaderData?.q ? [] : [{ children: HOLD_SCRIPT }],
   }),
   headers: ({ loaderData }) =>

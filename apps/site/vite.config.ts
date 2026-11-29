@@ -68,15 +68,29 @@ export default defineConfig({
       srcDirectory: "src",
       router: {
         routeTreeFileHeader: LICENSE_HEADER,
-        // The default keeps `pendingComponent` in the route file, which every page loads.
-        codeSplittingOptions: { defaultBehavior: [["component"], ["pendingComponent"], ["errorComponent"], ["notFoundComponent"]] },
+        // The default keeps `pendingComponent` in the route file, which every
+        // page loads.
+        codeSplittingOptions: {
+          defaultBehavior: [
+            ["component"],
+            ["pendingComponent"],
+            ["errorComponent"],
+            ["notFoundComponent"],
+          ],
+        },
       },
     }),
     viteReact(),
     nitro({
-      // Checks the config and starts the render pool at boot, marks every response noindex on a staging deploy (static
-      // files too), and closes the pool, Redis and Sentry on shutdown, so SIGINT and SIGTERM end the process.
-      plugins: ["./src/server/startup.plugin.ts", "./src/server/robots.plugin.ts", "./src/server/shutdown.plugin.ts"],
+      // Checks the config and starts the render pool at boot, marks every
+      // response noindex on a staging deploy (static
+      // files too), and closes the pool, Redis and Sentry on shutdown, so
+      // SIGINT and SIGTERM end the process.
+      plugins: [
+        "./src/server/startup.plugin.ts",
+        "./src/server/robots.plugin.ts",
+        "./src/server/shutdown.plugin.ts",
+      ],
       routeRules: {
         "/fonts/**": FONTS,
         "/backgrounds/**": STATIC_ASSETS,

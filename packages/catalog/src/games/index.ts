@@ -6,7 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Game, allStats, catalogPaths, gameStats, modeStats, numberFields, playerFields } from "../catalog.js";
+import {
+  type Game,
+  allStats,
+  catalogPaths,
+  gameStats,
+  modeStats,
+  numberFields,
+  playerFields,
+} from "../catalog.js";
 import { ARCADE } from "./arcade.js";
 import { ARENA_BRAWL } from "./arenabrawl.js";
 import { BEDWARS } from "./bedwars.js";
@@ -199,7 +207,11 @@ if (import.meta.vitest) {
       );
       const unexplained = Object.values(GAMES)
         .flatMap((game) => allStats(game))
-        .filter((stat) => stat.glossary !== undefined && !english.glossary?.[stat.glossary]?.text)
+        .filter(
+          (stat) =>
+            stat.glossary !== undefined &&
+            !english.glossary?.[stat.glossary]?.text,
+        )
         .map(({ path, glossary }) => `${path}: glossary.${glossary}`);
 
       expect(unexplained).toEqual([]);

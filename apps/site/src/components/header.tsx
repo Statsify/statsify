@@ -46,23 +46,33 @@ function pathWithoutLocale(pathname: string) {
 
 export function Header() {
   const { t } = useTranslation();
-  // The page on screen, not the one loading, so the header's search and the page's own never show at once.
-  const pathname = useRouterState({ select: ({ matches, location }) => matches.at(-1)?.pathname ?? location.pathname });
+  // The page on screen, not the one loading, so the header's search and the
+  // page's own never show at once.
+  const pathname = useRouterState({
+    select: ({ matches, location }) =>
+      matches.at(-1)?.pathname ?? location.pathname,
+  });
   const showSearch = !OWN_SEARCH.test(pathWithoutLocale(pathname));
   // A player's board sits under Players' path but belongs to Bingo in the nav.
-  const bingoBoard = useMatch({ from: "/{-$locale}/player/$name_/bingo", shouldThrow: false }) !== undefined;
+  const bingoBoard =
+    useMatch({
+      from: "/{-$locale}/player/$name_/bingo",
+      shouldThrow: false,
+    }) !== undefined;
   // On a game page, a picked name opens the same game, mode and period.
   const gameTarget = useMatch({
     from: "/{-$locale}/player/$name/$game",
     shouldThrow: false,
     select: (match) => ({ game: match.params.game, search: match.search }),
   });
-  // The phone's search box stays open until a tap elsewhere, the button again or the next page.
+  // The phone's search box stays open until a tap elsewhere, the button again
+  // or the next page.
   const [searchedOn, setSearchedOn] = useState<string>();
   const searching = searchedOn === pathname;
   const searchButton = useRef<HTMLButtonElement>(null);
   const hide = useCallback((event: PointerEvent) => {
-    if (!searchButton.current?.contains(event.target as Node)) setSearchedOn(undefined);
+    if (!searchButton.current?.contains(event.target as Node))
+      setSearchedOn(undefined);
   }, []);
   const searchRow = useOutsideClick<HTMLDivElement>(hide);
 
@@ -100,7 +110,10 @@ export function Header() {
                     activeOptions={{ exact: key === "players" && bingoBoard }}
                     data-status={bingoActive ? "active" : undefined}
                     aria-current={bingoActive ? "page" : undefined}
-                    className={cn(NAV_LINK, "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100")}
+                    className={cn(
+                      NAV_LINK,
+                      "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100",
+                    )}
                   >
                     {/* Each name holds its bold width, so the links after it don't move when it becomes the page's. */}
                     <span className="grid justify-items-start">

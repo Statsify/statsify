@@ -36,7 +36,8 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
           ...(game && { game: game.toLowerCase() }),
         }),
         search: true,
-        // A search's history state goes along, so a typed name in another casing still updates as a bot command would.
+        // A search's history state goes along, so a typed name in another
+        // casing still updates as a bot command would.
         state: true,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
@@ -46,6 +47,12 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
     return { player };
   },
   head: ({ match, matches }) =>
-    match.status === "notFound" ? notFoundHead(createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t("meta.notFound.player")) : {},
+    match.status === "notFound"
+      ? notFoundHead(
+          createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t(
+            "meta.notFound.player",
+          ),
+        )
+      : {},
   notFoundComponent: PlayerNotFound,
 });

@@ -95,21 +95,36 @@ function subscribeClock(listener: () => void, until: number) {
 }
 
 /**
- * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
- * each minute otherwise. `undefined` while hydrating, to match the HTML `ClockScript` writes.
+ * The time from the page's one clock, which ticks each second while a caller's
+ * countdown runs to `countdownUntil` and
+ * each minute otherwise. `undefined` while hydrating, to match the HTML
+ * `ClockScript` writes.
  */
 export function useNow(countdownUntil = 0): number | undefined {
-  const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
-  return useSyncExternalStore(subscribe, () => (clockNow ??= Date.now()), () => undefined);
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeClock(listener, countdownUntil),
+    [countdownUntil],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => (clockNow ??= Date.now()),
+    () => undefined,
+  );
 }
 
 interface RefreshOptions {
   updatedAt: number;
   expiresAt: number;
-  refresh: (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => Promise<ActionResult<unknown>>;
+  refresh: (
+    deadline: AbortSignal,
+    auto: AutoUpdate | undefined,
+    token: string | undefined,
+  ) => Promise<ActionResult<unknown>>;
   /**
-   * Once per page view, update a save older than 15 minutes (or past its cooldown, when the search opened the page) by
-   * itself. It fails quietly: a refusal counts down without the message, and anything else leaves the button as it was.
+   * Once per page view, update a save older than 15 minutes (or past its
+   * cooldown, when the search opened the page) by
+   * itself. It fails quietly: a refusal counts down without the message, and
+   * anything else leaves the button as it was.
    */
   auto?: boolean;
 }
@@ -176,11 +191,20 @@ export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: Refr
 
   const autoUpdate = useEffectEvent(() => {
     const now = Date.now();
-    // Opened from the search, any save past its cooldown updates, as for a bot command. A reload keeps history state,
+    // Opened from the search, any save past its cooldown updates, as for a bot
+    // command. A reload keeps history state,
     // so only a search made since this document loaded counts.
-    const update: AutoUpdate = searchedAt !== undefined && searchedAt > performance.timeOrigin ? "searched" : "stale";
+    const update: AutoUpdate =
+      searchedAt !== undefined && searchedAt > performance.timeOrigin
+        ? "searched"
+        : "stale";
     const age = update === "searched" ? 0 : AUTO_UPDATE_AGE_MS;
-    if (state.status === "pending" || now < lockedUntil || now - updatedAt < age) return;
+    if (
+      state.status === "pending" ||
+      now < lockedUntil ||
+      now - updatedAt < age
+    )
+      return;
     if (navigator.webdriver || BOT_AGENT.test(navigator.userAgent)) return;
     if (!turnstileSiteKey) return void run(update);
     setState({ status: "pending", auto: true });
@@ -361,7 +385,8 @@ export const savedDate = (updatedAt: number, locale: string) =>
   fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
 /**
- * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
+ * "Updated 17 minutes ago", with the save's full date on hover, focus or tap.
+ * Not while hydrating, so the server's HTML
  * carries neither clock nor zone.
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {

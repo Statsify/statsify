@@ -46,14 +46,22 @@ import { FindPlayer, PageNav } from "~/features/leaderboards/leaderboard-table";
 import { Forums } from "~/components/icons/forums";
 import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
 import { GameGrid } from "~/features/player/player-page";
-import { GameHeader, LevelPanel, NeverPlayed, NoStatMatches } from "~/features/game/game-page";
+import {
+  GameHeader,
+  LevelPanel,
+  NeverPlayed,
+  NoStatMatches,
+} from "~/features/game/game-page";
 import { GameNav } from "~/features/game/game-nav";
 import { GitHub } from "~/components/icons/github";
 import { Hint } from "~/components/ui/hint";
 import { InlineStat, StatCell } from "~/components/ui/stat";
 import { Instagram } from "~/components/icons/instagram";
 import { LeaderboardBoxes } from "~/features/leaderboards/leaderboard-boxes";
-import { ListFailed, NoMatches } from "~/features/leaderboards/leaderboard-index";
+import {
+  ListFailed,
+  NoMatches,
+} from "~/features/leaderboards/leaderboard-index";
 import { LogoError } from "~/components/icons/logo-error";
 import {
   LookupButton,
@@ -78,7 +86,13 @@ import { SearchIcon } from "~/components/icons/search";
 import { Sidebar, SidebarItem } from "~/components/ui/sidebar";
 import { SignaturePanel } from "~/features/player/signature-panel";
 import { Skin, SkinBust, SkinHead } from "~/components/ui/skin";
-import { FoldedList, ListLines, ListPanel, ListStat, StatPanel } from "~/features/game/stat-panel";
+import {
+  FoldedList,
+  ListLines,
+  ListPanel,
+  ListStat,
+  StatPanel,
+} from "~/features/game/stat-panel";
 import { Tab, Tabs } from "~/components/ui/tabs";
 import { TableData } from "~/components/ui/table";
 import { TextLink } from "~/features/content/text-page";
@@ -624,7 +638,7 @@ function GameSection() {
       </Demo>
       <Demo label="The Games button open: a grid of the pages, the current one marked">
         {/* The open grid lies over what follows, so the demo keeps room for it.
-            */}
+         */}
         <div className="min-h-56">
           <div className="relative">
             <GameNav games={GAME_PAGE.games} scope={scope} current={GAME_PAGE.game.key} open />
@@ -806,7 +820,10 @@ function RefreshSection() {
 
   if (!hydrated) return null;
 
-  const expired = { updatedAt: now - 17 * 60_000, expiresAt: now - 15 * 60_000 };
+  const expired = {
+    updatedAt: now - 17 * 60_000,
+    expiresAt: now - 15 * 60_000,
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -882,12 +899,23 @@ function LeaderboardSection() {
           />
         </Demo>
         <Demo label="Find a player">
-          <FindPlayer field={LEADERBOARD_PAGE.field} pages={LEADERBOARD_PAGE.pages} />
+          <FindPlayer
+            field={LEADERBOARD_PAGE.field}
+            pages={LEADERBOARD_PAGE.pages}
+          />
         </Demo>
         <Demo label="Find a player: unknown and unranked">
           <div className="flex flex-col gap-4">
-            <FindPlayer field={LEADERBOARD_PAGE.field} pages={LEADERBOARD_PAGE.pages} miss={{ kind: "unknown", name: "zzznotaplayer" }} />
-            <FindPlayer field={LEADERBOARD_PAGE.field} pages={LEADERBOARD_PAGE.pages} miss={{ kind: "unranked", name: "oJakey" }} />
+            <FindPlayer
+              field={LEADERBOARD_PAGE.field}
+              pages={LEADERBOARD_PAGE.pages}
+              miss={{ kind: "unknown", name: "zzznotaplayer" }}
+            />
+            <FindPlayer
+              field={LEADERBOARD_PAGE.field}
+              pages={LEADERBOARD_PAGE.pages}
+              miss={{ kind: "unranked", name: "oJakey" }}
+            />
           </div>
         </Demo>
       </div>
@@ -1078,7 +1106,12 @@ function LookupSection() {
     <>
       <Demo label="An unknown player, with the lookup (no Turnstile widget in the gallery) and this browser's recently viewed players">
         <div className="flex flex-col">
-          <PlayerNotFoundView name="zzznotaplayer" turnstileSiteKey="" lookup={LOOKUPS[0][1]} recent />
+          <PlayerNotFoundView
+            name="zzznotaplayer"
+            turnstileSiteKey=""
+            lookup={LOOKUPS[0][1]}
+            recent
+          />
         </div>
       </Demo>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
