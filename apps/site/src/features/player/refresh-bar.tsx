@@ -22,7 +22,8 @@ const META = "text-mc-1 text-mc-gray";
 type RefreshState =
   | { status: "idle" }
   | { status: "pending" }
-  // The last refresh worked: said once to screen readers, otherwise the same as idle.
+  // The last refresh worked: said once to screen readers, otherwise the same as
+  // idle.
   | { status: "done" }
   | { status: "limited"; until: number }
   | { status: "unavailable" }
@@ -76,7 +77,10 @@ export function RefreshBar({
   updatedAt: number;
   expiresAt: number;
   refresh: (token: string | undefined) => Promise<ActionResult<unknown>>;
-  /** One row on phones too, the time beside a smaller button: a game page, whose tables should start near the top. */
+  /**
+   * One row on phones too, the time beside a smaller button: a game page, whose
+   * tables should start near the top.
+   */
   row?: boolean;
   className?: string;
 }) {
@@ -147,14 +151,33 @@ export function RefreshBar({
       <div
         className={cn(
           "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
-          row && "flex-row items-center justify-between gap-4"
+          row && "flex-row items-center justify-between gap-4",
         )}
       >
-        <p className={cn(META, "min-w-0")}>{now === undefined ? " " : t("player.updated", { time: relativeTime(updatedAt, now, i18n.language) })}</p>
-        {/* A minimum width, so the countdown's changing digits don't move the button. */}
-        {/* `aria-disabled`, not `disabled`, so the button keeps focus while it refreshes and counts down. */}
-        <Button asChild variant="primary" size="small" className={cn("w-full sm:w-auto sm:min-w-48", row && "w-auto min-w-36 shrink-0")}>
-          <button type="button" aria-disabled={disabled} onClick={() => {
+        <p className={cn(META, "min-w-0")}>
+          {now === undefined
+            ? " "
+            : t("player.updated", {
+                time: relativeTime(updatedAt, now, i18n.language),
+              })}
+        </p>
+        {/* A minimum width, so the countdown's changing digits don't move the
+            button. */}
+        {/* `aria-disabled`, not `disabled`, so the button keeps focus while it
+            refreshes and counts down. */}
+        <Button
+          asChild
+          variant="primary"
+          size="small"
+          className={cn(
+            "w-full sm:w-auto sm:min-w-48",
+            row && "w-auto min-w-36 shrink-0",
+          )}
+        >
+          <button
+            type="button"
+            aria-disabled={disabled}
+            onClick={() => {
               if (disabled) return;
               if (turnstileSiteKey) setVerifying(true);
               else void run();
@@ -177,10 +200,15 @@ export function RefreshBar({
           className="w-full"
         />
       )}
-      <output className="block text-mc-1 text-mc-red empty:hidden">{message}</output>
+      <output className="block text-mc-1 text-mc-red empty:hidden">
+        {message}
+      </output>
       <output className="sr-only">
         {state.status === "pending" && t("player.refreshing")}
-        {state.status === "done" && t("player.updated", { time: relativeTime(updatedAt, updatedAt, i18n.language) })}
+        {state.status === "done" &&
+          t("player.updated", {
+            time: relativeTime(updatedAt, updatedAt, i18n.language),
+          })}
       </output>
     </div>
   );

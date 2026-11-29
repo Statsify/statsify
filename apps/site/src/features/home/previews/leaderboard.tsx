@@ -38,8 +38,14 @@ export function LeaderboardPreview({
     >
       <div className="col-span-full">
         <Box>
-          <Link to="/{-$locale}/leaderboards/$field" params={{ field: leaderboard.field }} className="hover:underline">
-            <MinecraftText className="font-bold text-mc-3 md:text-mc-4">{leaderboard.name}</MinecraftText>
+          <Link
+            to="/{-$locale}/leaderboards/$field"
+            params={{ field: leaderboard.field }}
+            className="hover:underline"
+          >
+            <MinecraftText className="font-bold text-mc-3 md:text-mc-4">
+              {leaderboard.name}
+            </MinecraftText>
           </Link>
         </Box>
       </div>
@@ -62,8 +68,14 @@ export function LeaderboardPreview({
             {/* `MinecraftText` styles every color segment, so the truncation
                 sits on a wrapper. */}
             <span className="block min-w-0 truncate">
-              <Link to="/{-$locale}/player/$name" params={{ name: row.username }} className="hover:underline">
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{row.name}</MinecraftText>
+              <Link
+                to="/{-$locale}/player/$name"
+                params={{ name: row.username }}
+                className="hover:underline"
+              >
+                <MinecraftText className="text-mc-1.5 lg:text-mc-2">
+                  {row.name}
+                </MinecraftText>
               </Link>
             </span>
           </Box>

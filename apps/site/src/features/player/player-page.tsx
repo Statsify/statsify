@@ -9,7 +9,13 @@
 import { Background } from "~/components/ui/background";
 import { Box } from "~/components/ui/box";
 import { Discord } from "~/components/icons/discord";
-import { Hidden, InlineStat, LeaderboardLink, STAT_LINK, StatCell } from "~/components/ui/stat";
+import {
+  Hidden,
+  InlineStat,
+  LeaderboardLink,
+  STAT_LINK,
+  StatCell,
+} from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
 import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
 import { RefreshBar } from "./refresh-bar";
@@ -77,9 +83,20 @@ export function PlayerView({ page }: { page: PlayerPage }) {
             refresh={refresh}
             className="mb-2 lg:col-span-2 lg:row-start-3 lg:mt-2 lg:mb-0"
           />
-          <NetworkLevelPanel level={page.level} username={page.username} className="lg:col-start-2 lg:row-start-1" />
-          <OverviewPanel overview={page.overview} username={page.username} className="lg:col-start-1 lg:row-start-2" />
-          <LoginPanel status={page.status} className="lg:col-start-2 lg:row-start-2" />
+          <NetworkLevelPanel
+            level={page.level}
+            username={page.username}
+            className="lg:col-start-2 lg:row-start-1"
+          />
+          <OverviewPanel
+            overview={page.overview}
+            username={page.username}
+            className="lg:col-start-1 lg:row-start-2"
+          />
+          <LoginPanel
+            status={page.status}
+            className="lg:col-start-2 lg:row-start-2"
+          />
         </div>
         <GameGrid games={page.games} username={page.username} />
         <SignaturePanel page={page} />
@@ -196,7 +213,15 @@ function SocialLinks({ socials }: { socials: Socials }) {
   );
 }
 
-function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["level"]; username: string; className?: string }) {
+function NetworkLevelPanel({
+  level,
+  username,
+  className,
+}: {
+  level: PlayerPage["level"];
+  username: string;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const current = Math.floor(level.level);
@@ -211,11 +236,15 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
       <dl>
         <StatCell
           label={t("default:stats.networkLevel")}
-          value={(
-            <LeaderboardLink field="stats.general.networkExp" username={username} stat={t("default:stats.networkLevel")}>
+          value={
+            <LeaderboardLink
+              field="stats.general.networkExp"
+              username={username}
+              stat={t("default:stats.networkLevel")}
+            >
               {n(level.level)}
             </LeaderboardLink>
-          )}
+          }
           color="text-mc-gold"
           className="relative"
         />
@@ -241,19 +270,72 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
   );
 }
 
-function OverviewPanel({ overview, username, className }: { overview: PlayerPage["overview"]; username: string; className?: string }) {
+function OverviewPanel({
+  overview,
+  username,
+  className,
+}: {
+  overview: PlayerPage["overview"];
+  username: string;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
-  const cells: [label: string, value: number, color: string, link?: { page: string } | { board: string }][] = [
-    [t("default:stats.achievementPoints"), overview.achievementPoints, "text-mc-gold", { board: "achievementPoints" }],
-    [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
-    [t("default:stats.quests"), overview.quests, "text-mc-green", { page: "quests" }],
-    [t("default:stats.challenges"), overview.challenges, "text-mc-green", { page: "challenges" }],
-    [t("default:stats.rewardStreak"), overview.currentRewardStreak, "text-mc-pink", { board: "currentRewardStreak" }],
-    [t("player.highestStreak"), overview.highestRewardStreak, "text-mc-pink", { board: "highestRewardStreak" }],
-    [t("default:stats.giftsSent"), overview.giftsSent, "text-mc-dark-purple", { board: "giftsSent" }],
-    [t("default:stats.ranksGifted"), overview.ranksGifted, "text-mc-dark-purple", { board: "ranksGifted" }],
+  const cells: [
+    label: string,
+    value: number,
+    color: string,
+    link?: { page: string } | { board: string },
+  ][] = [
+    [
+      t("default:stats.achievementPoints"),
+      overview.achievementPoints,
+      "text-mc-gold",
+      { board: "achievementPoints" },
+    ],
+    [
+      t("default:stats.karma"),
+      overview.karma,
+      "text-mc-pink",
+      { board: "karma" },
+    ],
+    [
+      t("default:stats.quests"),
+      overview.quests,
+      "text-mc-green",
+      { page: "quests" },
+    ],
+    [
+      t("default:stats.challenges"),
+      overview.challenges,
+      "text-mc-green",
+      { page: "challenges" },
+    ],
+    [
+      t("default:stats.rewardStreak"),
+      overview.currentRewardStreak,
+      "text-mc-pink",
+      { board: "currentRewardStreak" },
+    ],
+    [
+      t("player.highestStreak"),
+      overview.highestRewardStreak,
+      "text-mc-pink",
+      { board: "highestRewardStreak" },
+    ],
+    [
+      t("default:stats.giftsSent"),
+      overview.giftsSent,
+      "text-mc-dark-purple",
+      { board: "giftsSent" },
+    ],
+    [
+      t("default:stats.ranksGifted"),
+      overview.ranksGifted,
+      "text-mc-dark-purple",
+      { board: "ranksGifted" },
+    ],
   ];
 
   // The GEXP labels nest `$t(stats.guild.…)`, which a `default:` prefix breaks.
@@ -285,20 +367,31 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
           <StatCell
             key={label}
             label={label}
-            value={link && "page" in link ?
-              (
-                <Link to="/{-$locale}/player/$name/$game" params={{ name: username, game: link.page }} className={STAT_LINK}>
+            value={
+              link && "page" in link ? (
+                <Link
+                  to="/{-$locale}/player/$name/$game"
+                  params={{ name: username, game: link.page }}
+                  className={STAT_LINK}
+                >
                   {n(value)}
-                  <span className="sr-only"> {t("player.page", { name: label })}</span>
+                  <span className="sr-only">
+                    {" "}
+                    {t("player.page", { name: label })}
+                  </span>
                 </Link>
-              ) :
-              link ?
-                (
-                  <LeaderboardLink field={`stats.general.${link.board}`} username={username} stat={label}>
-                    {n(value)}
-                  </LeaderboardLink>
-                ) :
-                n(value)}
+              ) : link ? (
+                <LeaderboardLink
+                  field={`stats.general.${link.board}`}
+                  username={username}
+                  stat={label}
+                >
+                  {n(value)}
+                </LeaderboardLink>
+              ) : (
+                n(value)
+              )
+            }
             color={color}
             className={link && "relative"}
           />
@@ -372,7 +465,13 @@ function LoginPanel({
   );
 }
 
-function GameGrid({ games, username }: { games: GameSummary[]; username: string }) {
+function GameGrid({
+  games,
+  username,
+}: {
+  games: GameSummary[];
+  username: string;
+}) {
   const { t } = useTranslation();
 
   if (games.length === 0)
@@ -396,49 +495,86 @@ function GameGrid({ games, username }: { games: GameSummary[]; username: string 
 }
 
 /**
- * A game's headline numbers, each linking to its leaderboard at the player's row, and the rest of the panel to the
+ * A game's headline numbers, each linking to its leaderboard at the player's
+ * row, and the rest of the panel to the
  * game's page where it has one.
  */
-function GamePanel({ game, username }: { game: GameSummary; username: string }) {
+function GamePanel({
+  game,
+  username,
+}: {
+  game: GameSummary;
+  username: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
-  const title = <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>;
+  const title = (
+    <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
+  );
 
   return (
     <Box
       className="h-full"
-      title={game.page ?
-        (
-          <Link to="/{-$locale}/player/$name/$game" params={{ name: username, game: game.page }} className={STAT_LINK}>
+      title={
+        game.page ? (
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: username, game: game.page }}
+            className={STAT_LINK}
+          >
             {title}
-            {/* Text, not an icon, so the title bar keeps the height of every other panel's. */}
-            <span aria-hidden className="text-mc-1.5 text-mc-gray"> »</span>
+            {/* Text, not an icon, so the title bar keeps the height of every
+                other panel's. */}
+            <span aria-hidden className="text-mc-1.5 text-mc-gray">
+              {" "}
+              »
+            </span>
           </Link>
-        ) :
-        title}
+        ) : (
+          title
+        )
+      }
     >
       <dl className="grid grid-cols-2 gap-x-2 gap-y-4">
         {game.rows.map((row) => {
           const label = t(`stats.${row.key}`, { ns: ["default", "site"] });
-          // Text the API formatted takes the stat's color, unless it brings its own (Layers' 74/100).
-          const value = row.hidden ?
-            <Hidden /> :
-            typeof row.value === "number" ?
-              <>{n(row.value)}{row.suffix}</> :
-              <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>;
+          // Text the API formatted takes the stat's color, unless it brings its
+          // own (Layers' 74/100).
+          const value = row.hidden ? (
+            <Hidden />
+          ) : typeof row.value === "number" ? (
+            <>
+              {n(row.value)}
+              {row.suffix}
+            </>
+          ) : (
+            <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>
+          );
           const { className, style } = colorOf(row.color);
 
           return (
             <StatCell
               key={row.key}
-              label={row.name === undefined ? label : <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>}
-              value={row.leaderboard ?
-                (
-                  <LeaderboardLink field={row.leaderboard} username={username} stat={label}>
+              label={
+                row.name === undefined ? (
+                  label
+                ) : (
+                  <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>
+                )
+              }
+              value={
+                row.leaderboard ? (
+                  <LeaderboardLink
+                    field={row.leaderboard}
+                    username={username}
+                    stat={label}
+                  >
                     {value}
                   </LeaderboardLink>
-                ) :
-                value}
+                ) : (
+                  value
+                )
+              }
               color={className}
               style={style}
               className={row.leaderboard ? "relative" : undefined}

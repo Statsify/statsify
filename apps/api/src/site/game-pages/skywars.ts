@@ -9,4 +9,8 @@
 import { SKYWARS, SKYWARS_CHALLENGES } from "@statsify/catalog";
 import type { PageEntry } from "./layout.js";
 
-export const SKYWARS_PAGE: PageEntry = { game: SKYWARS, mostPlayed: {}, lists: { challenges: SKYWARS_CHALLENGES } };
+export const SKYWARS_PAGE: PageEntry = {
+  game: SKYWARS,
+  mostPlayed: {},
+  lists: { challenges: SKYWARS_CHALLENGES },
+};

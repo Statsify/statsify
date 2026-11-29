@@ -18,7 +18,8 @@ import type { LeaderboardGroup } from "@statsify/contract";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-const boardCount = (groups: LeaderboardGroup[]) => groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
+const boardCount = (groups: LeaderboardGroup[]) =>
+  groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
 // Each group is a closed `<details>`, so its links cost no layout until opened.
 export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
@@ -38,7 +39,12 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
   const filtering = filter.trim() !== "";
 
   const visible = groups
-    .map((group) => ({ ...group, leaderboards: group.leaderboards.filter(({ name }) => matches(`${group.name} ${name}`)) }))
+    .map((group) => ({
+      ...group,
+      leaderboards: group.leaderboards.filter(({ name }) =>
+        matches(`${group.name} ${name}`),
+      ),
+    }))
     .filter((group) => group.leaderboards.length > 0);
 
   return (
@@ -47,7 +53,10 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
         value={filter}
         onChange={setFilter}
         label={t("leaderboards.filter")}
-        count={t("filter.count", { shown: n(boardCount(visible)), total: n(boardCount(groups)) })}
+        count={t("filter.count", {
+          shown: n(boardCount(visible)),
+          total: n(boardCount(groups)),
+        })}
         className="max-w-200 self-center"
       />
       {visible.length === 0 && (

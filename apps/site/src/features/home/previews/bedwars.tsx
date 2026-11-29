@@ -34,8 +34,15 @@ export function BedWarsPreview({
       className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
     >
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
-        <Skin uuid={bedwars.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
-        <Link to="/{-$locale}/player/$name" params={{ name: bedwars.uuid }} className="row-start-1 xl:col-start-2 hover:underline">
+        <Skin
+          uuid={bedwars.uuid}
+          className="xl:row-start-1 xl:row-end-4 hidden xl:block"
+        />
+        <Link
+          to="/{-$locale}/player/$name"
+          params={{ name: bedwars.uuid }}
+          className="row-start-1 xl:col-start-2 hover:underline"
+        >
           <Nametag prefixName={bedwars.prefixName} />
         </Link>
         <Progression
@@ -48,7 +55,11 @@ export function BedWarsPreview({
           nextLevel={bedwars.nextLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <Link to="/{-$locale}/player/$name/$game" params={{ name: bedwars.uuid, game: "bedwars" }} className="hover:underline">
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: bedwars.uuid, game: "bedwars" }}
+            className="hover:underline"
+          >
             <span className="font-bold">
               <span className="text-mc-red">Bed</span>Wars {t("home.stats")}
             </span>{" "}

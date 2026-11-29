@@ -9,4 +9,7 @@
 import { COPS_AND_CRIMS } from "@statsify/catalog";
 import type { PageEntry } from "./layout.js";
 
-export const COPS_AND_CRIMS_PAGE: PageEntry = { game: COPS_AND_CRIMS, mostPlayed: {} };
+export const COPS_AND_CRIMS_PAGE: PageEntry = {
+  game: COPS_AND_CRIMS,
+  mostPlayed: {},
+};
