@@ -194,6 +194,43 @@ export const formatRaceTime = (timeMs: number) =>
 export const formatRecordTime = (timeMs: number) =>
   timeMs ? formatTime(timeMs) : "N/A";
 
+// The contract rejects NaN, so a value the schema couldn't work out reads as 0.
+export const toFinite = (value: number) =>
+  Number.isFinite(value) ? value : 0;
+
+export interface LevelProgression {
+  current: number;
+  max?: number;
+  percent: number;
+}
+
+// MAXED, as on the card, at the last level and past a max, which Hypixel keeps
+// counting beyond (a Murder Mystery knife at 942 of 500).
+export const levelProgression = ({
+  current,
+  max = 0,
+  percent,
+}: LevelProgression): LevelProgression => {
+  if (!toFinite(max) || toFinite(current) >= max) {
+    return { current: toFinite(current), percent: 1 };
+  }
+
+  return {
+    current: toFinite(current),
+    max,
+    percent: Math.min(1, Math.max(0, toFinite(percent))),
+  };
+};
+
+// A hidden winstreak reads back as 0, and one win is already a streak of one.
+export const winstreaksHidden = ({
+  wins,
+  bestWinstreak,
+}: {
+  wins: number;
+  bestWinstreak: number;
+}) => wins > 0 && !bestWinstreak;
+
 export const abbreviationNumber = (
   num: number,
   decimals = 2
@@ -387,6 +424,21 @@ if (import.meta.vitest) {
       expect(formatNumber(1234, "de")).toBe("1.234");
       expect(formatNumber(1.3, "en-US", true)).toBe("1.3");
       expect(formatNumber(0.85, "en-US", true)).toBe("0.85");
+    });
+  });
+
+  suite("levelProgression", () => {
+    it("should show a level past its max, or with no max, as maxed", () => {
+      const knife = { current: 942, max: 500, percent: 1.88 };
+      expect(levelProgression(knife)).toEqual({ current: 942, percent: 1 });
+      const maxed = { current: 5, percent: 1 };
+      expect(levelProgression({ current: 5, max: 0, percent: 0 })).toEqual(maxed);
+      expect(levelProgression({ current: 5, percent: 0.5 })).toEqual(maxed);
+    });
+
+    it("should read a NaN as 0 and keep the bar within 0 to 1", () => {
+      const progression = { current: Number.NaN, max: 10, percent: Number.NaN };
+      expect(levelProgression(progression)).toEqual({ current: 0, max: 10, percent: 0 });
     });
   });
 
