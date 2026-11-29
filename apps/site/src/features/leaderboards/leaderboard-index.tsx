@@ -91,7 +91,10 @@ export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?:
         value={filter}
         onChange={setFilter}
         label={t("leaderboards.filter")}
-        count={t("filter.count", { shown: n(boardCount(visible)), total: n(boardCount(groups)) })}
+        count={t("filter.count", {
+          shown: n(boardCount(visible)),
+          total: n(boardCount(groups)),
+        })}
         className="max-w-200 self-center"
       />
       {filtering && visible.length === 0 && <NoMatches query={filter} />}

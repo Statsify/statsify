@@ -69,8 +69,14 @@ export function LeaderboardPreview({
           <Box className="max-md:hidden min-w-0 content:min-w-0 content:text-start justify-center content:flex content:items-center">
             {/* `MinecraftText` styles every color segment, so the truncation sits on a wrapper. */}
             <span className="block min-w-0 truncate">
-              <Link to="/{-$locale}/player/$name" params={{ name: row.username }} className="hover:underline">
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{row.name}</MinecraftText>
+              <Link
+                to="/{-$locale}/player/$name"
+                params={{ name: row.username }}
+                className="hover:underline"
+              >
+                <MinecraftText className="text-mc-1.5 lg:text-mc-2">
+                  {row.name}
+                </MinecraftText>
               </Link>
             </span>
           </Box>

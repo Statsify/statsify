@@ -9,4 +9,7 @@
 import { MURDER_MYSTERY } from "@statsify/catalog";
 import type { PageEntry } from "./layout.js";
 
-export const MURDER_MYSTERY_PAGE: PageEntry = { game: MURDER_MYSTERY, mostPlayed: {} };
+export const MURDER_MYSTERY_PAGE: PageEntry = {
+  game: MURDER_MYSTERY,
+  mostPlayed: {},
+};

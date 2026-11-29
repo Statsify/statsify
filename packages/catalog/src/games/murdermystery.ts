@@ -7,9 +7,14 @@
  */
 
 import type { Game, StatEntry } from "../catalog.js";
-import { MURDER_MYSTERY_MODES, type MurderMysteryModes } from "@statsify/schemas";
+import {
+  MURDER_MYSTERY_MODES,
+  type MurderMysteryModes,
+} from "@statsify/schemas";
 
-/** What every mode stores: the card's kills row and its per-mode sidebar rows. */
+/**
+ * What every mode stores: the card's kills row and its per-mode sidebar rows.
+ */
 const BASE: Record<string, StatEntry> = {
   wins: { color: "§a" },
   gamesPlayed: { color: "§b" },
@@ -32,7 +37,10 @@ const STANDARD: Record<string, StatEntry> = {
   suicides: { color: "§4" },
 };
 
-/** The colors and labels of the bot's Murder Mystery card (`murdermystery.profile.tsx`): a table per mode. */
+/**
+ * The colors and labels of the bot's Murder Mystery card
+ * (`murdermystery.profile.tsx`): a table per mode.
+ */
 export const MURDER_MYSTERY: Game<MurderMysteryModes> = {
   key: "murdermystery",
   id: "MURDER_MYSTERY",

@@ -11,7 +11,10 @@ import { WOOLGAMES_MODES, type WoolGamesModes } from "@statsify/schemas";
 
 export const WOOL_WARS_CLASSES = classesOf(WOOLGAMES_MODES, "woolwars");
 
-/** What Wool Wars' Overall and each class store: the card's kills row and its sidebar's wool, blocks and power-ups. */
+/**
+ * What Wool Wars' Overall and each class store: the card's kills row and its
+ * sidebar's wool, blocks and power-ups.
+ */
 const CLASS: Record<string, StatEntry> = {
   kills: { color: "§a" },
   deaths: { color: "§c" },
@@ -22,7 +25,10 @@ const CLASS: Record<string, StatEntry> = {
   powerups: { color: "§b" },
 };
 
-/** The colors and labels of the bot's Wool Games card (`woolgames.profile.tsx` and its three tables). */
+/**
+ * The colors and labels of the bot's Wool Games card (`woolgames.profile.tsx`
+ * and its three tables).
+ */
 export const WOOL_GAMES: Game<WoolGamesModes> = {
   key: "woolgames",
   id: "WOOLGAMES",
@@ -37,9 +43,18 @@ export const WOOL_GAMES: Game<WoolGamesModes> = {
   shapes: [
     {
       modes: ["woolwars.overall"],
-      stats: { ...CLASS, wins: { color: "§a" }, losses: { color: "§c" }, wlr: { color: "§6" }, gamesPlayed: { color: "§e" } },
+      stats: {
+        ...CLASS,
+        wins: { color: "§a" },
+        losses: { color: "§c" },
+        wlr: { color: "§6" },
+        gamesPlayed: { color: "§e" },
+      },
     },
-    { modes: WOOL_WARS_CLASSES.map((submode) => `woolwars.${submode}`), stats: CLASS },
+    {
+      modes: WOOL_WARS_CLASSES.map((submode) => `woolwars.${submode}`),
+      stats: CLASS,
+    },
     {
       modes: ["sheepwars"],
       stats: {
@@ -78,7 +93,8 @@ export const WOOL_GAMES: Game<WoolGamesModes> = {
         longestGame: { color: "§d" },
         goldEarned: { color: "§6" },
         goldSpent: { color: "§6" },
-        // The card's Kills and Deaths under its Against Wool Holder and As Wool Holder headings.
+        // The card's Kills and Deaths under its Against Wool Holder and As Wool
+        // Holder headings.
         killsOnWoolHolder: { color: "§a", label: "stats.kills" },
         deathsToWoolHolder: { color: "§c", label: "stats.deaths" },
         killsAsWoolHolder: { color: "§a", label: "stats.kills" },

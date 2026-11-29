@@ -6,30 +6,50 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ARCADE, DROPPER_DIFFICULTIES, shapeAt, shapeKeys } from "@statsify/catalog";
+import {
+  ARCADE,
+  DROPPER_DIFFICULTIES,
+  shapeAt,
+  shapeKeys,
+} from "@statsify/catalog";
 import { type PageEntry, submodeOptions } from "./layout.js";
 import { removeFormatting } from "@statsify/util";
 
-const listStats = (place: string, filter: (key: string) => boolean = () => true) =>
-  shapeKeys(ARCADE, place).filter(filter).map((key) => `${place}.${key}`);
+const listStats = (
+  place: string,
+  filter: (key: string) => boolean = () => true,
+) =>
+  shapeKeys(ARCADE, place)
+    .filter(filter)
+    .map((key) => `${place}.${key}`);
 
-const listRounds = (suffix: string) => listStats("partyGames", (key) => key.endsWith(suffix));
+const listRounds = (suffix: string) =>
+  listStats("partyGames", (key) => key.endsWith(suffix));
 
 const DROPPER_LISTS = Object.fromEntries(
   DROPPER_DIFFICULTIES.flatMap(({ name, maps }) =>
     ["bestTime", "completions"].map((stat) => [
       `dropper.${removeFormatting(name).toLowerCase()}.${stat}`,
       maps.map(([map]) => `dropper.maps.${map}.${stat}`),
-    ]))
+    ]),
+  ),
 );
 
-const SEASONAL_GAMES = ARCADE.shapes.flatMap(({ modes }) => modes).filter((place) => place.startsWith("seasonal."));
+const SEASONAL_GAMES = ARCADE.shapes
+  .flatMap(({ modes }) => modes)
+  .filter((place) => place.startsWith("seasonal."));
 
 export const ARCADE_PAGE: PageEntry = {
   game: ARCADE,
-  // Zombies' maps split its games, so they get a switcher; the other cards' sub-pages are sections.
-  modes: ARCADE.modes.getModes().map(({ api, submodes }) =>
-    api === "zombies" ? { key: api, submodes: submodeOptions(submodes) } : { key: api }),
+  // Zombies' maps split its games, so they get a switcher; the other cards'
+  // sub-pages are sections.
+  modes: ARCADE.modes
+    .getModes()
+    .map(({ api, submodes }) =>
+      api === "zombies"
+        ? { key: api, submodes: submodeOptions(submodes) }
+        : { key: api },
+    ),
   mostPlayed: {
     by: "wins",
     place: (mode) => {

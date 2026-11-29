@@ -10,7 +10,8 @@ import { DEFAULT_LOCALE } from "~/i18n/locales";
 
 const PATREON = "https://patreon.com/statsify";
 
-const AUTHORIZE = "https://discord.com/oauth2/authorize?client_id=718827787422793820";
+const AUTHORIZE =
+  "https://discord.com/oauth2/authorize?client_id=718827787422793820";
 
 // Discord's user install, so the bot's commands work anywhere a user is.
 const ADD_APP_URL = `${AUTHORIZE}&integration_type=1&scope=applications.commands`;
