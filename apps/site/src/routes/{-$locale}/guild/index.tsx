@@ -13,7 +13,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageMeta } from "~/lib/social-meta";
 import { useTranslation } from "react-i18next";
 
-/** A guild's name opens its page, with the guilds Statsify has stored suggested as it's typed. */
 export const Route = createFileRoute("/{-$locale}/guild/")({
   head: ({ matches }) => ({
     meta: pageMeta(matches, { key: "guilds", trail: "nav.guilds", path: "/guild", image: "/images/og-home.png" }),

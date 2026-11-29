@@ -901,7 +901,7 @@ function EmptySection() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Demo label="A player with no game stats">
-        <GameGrid games={[]} username="ZeroStats" />
+        <GameGrid games={[]} scope={{ kind: "player", name: "ZeroStats" }} />
       </Demo>
       <Demo label="A game the player has never played (also Quests with none done)">
         <NeverPlayed name="ZeroStats" game="BedWars" />

@@ -16,10 +16,7 @@ import { useTranslation } from "react-i18next";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/**
- * The game page's Compare panel: another player's name, then the two side by side in the game and mode shown. A form, so
- * it works before the page's scripts load (the `/compare` route sends it on); with them, it navigates in place.
- */
+// The form submits to /compare before the page's scripts load.
 export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -28,7 +25,7 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
   const { locale } = localeRoute.useRouteContext();
   const search = pageSearch(page);
   useRevealOnOpen(id);
-  // The reveal has brought the whole panel into view; focusing's own scroll would show only the input, not its title.
+  // Focusing with scroll would move the heading out of view.
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
   }, []);

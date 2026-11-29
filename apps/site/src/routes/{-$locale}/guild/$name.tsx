@@ -6,15 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { Button } from "~/components/ui/button";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { Error, ErrorText } from "~/components/ui/error";
+import { GuildInputSchema } from "@statsify/contract";
 import { GuildView } from "~/features/guild/guild-page";
 import { guildPageQuery } from "~/features/guild/guild-data";
-import { HypixelLookup } from "~/features/player/player-not-found";
+import { HypixelLookup } from "~/components/hypixel-lookup";
 import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statText, statsDescription } from "~/lib/social-meta";
 import { lookupGuild } from "~/features/player/player-actions";
@@ -25,11 +27,9 @@ import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name")({
   loader: async ({ params, context }) => {
-    // A name past Hypixel's 32 characters fails the contract's input, which is a guild we can't have either.
     const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), ["NOT_FOUND", "BAD_REQUEST"]);
 
     if (!guild) {
-      // As for a player: a lookup that finds the guild navigates in the browser, so it never sees this page.
       cacheNotFoundResponse();
       throw notFound();
     }
@@ -42,7 +42,6 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
 
     return {
       name: guild.name,
-      // For the link preview's text.
       headline: { level: Math.floor(guild.level), members: guild.memberCount, exp: guild.exp, weekly: guild.weekly },
     };
   },
@@ -80,20 +79,32 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
   component: GuildPage,
 });
 
-const lookupOnHypixel = (name: string, token: string | undefined, deadline: AbortSignal) => lookupGuild({ data: { name, token }, signal: deadline });
-
-/** A guild the site hasn't stored, which Hypixel can be asked for, as a player can. */
 function GuildNotFound() {
   const { t } = useTranslation();
   const { name } = Route.useParams();
+  const navigate = Route.useNavigate();
+  const valid = GuildInputSchema.safeParse({ name }).success;
 
   return (
     <Error>
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("guild.notFound.title")}</h1>}>
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">{t("guild.notFound.description", { name })}</p>
+          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
+          </p>
         </ErrorText>
-        <HypixelLookup name={name} lookup={lookupOnHypixel} found={(guild) => guild.name} unknown={t("guild.notFound.unknown", { name })} />
+        {valid ? (
+          <HypixelLookup
+            name={name}
+            lookup={lookupGuild}
+            onFound={(guild) => navigate({ to: ".", params: { name: guild.name }, search: true })}
+            unknown={t("guild.notFound.unknown", { name })}
+          />
+        ) : (
+          <Button asChild variant="primary" className="mt-2 min-w-48">
+            <Link to="/{-$locale}/guild">{t("guild.search.heading")}</Link>
+          </Button>
+        )}
       </div>
     </Error>
   );
