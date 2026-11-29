@@ -25,11 +25,25 @@ export function useStatName(): (label: string) => string | undefined {
   };
 }
 
-export function Difference({ value, suffix, className }: { value: number; suffix?: string; className?: string }) {
+export function Difference({
+  value,
+  suffix,
+  className,
+}: {
+  value: number;
+  suffix?: string;
+  className?: string;
+}) {
   const n = useNumberFormat(true);
 
   return (
-    <span className={cn("ms-2 text-mc-1", value > 0 ? "text-mc-green" : "text-mc-red", className)}>
+    <span
+      className={cn(
+        "ms-2 text-mc-1",
+        value > 0 ? "text-mc-green" : "text-mc-red",
+        className,
+      )}
+    >
       {value > 0 ? "+" : "-"}
       {n(Math.abs(value))}
       {suffix}
@@ -37,7 +51,15 @@ export function Difference({ value, suffix, className }: { value: number; suffix
   );
 }
 
-export function StatNumber({ value, trim = false, linked = false }: { value: number; trim?: boolean; linked?: boolean }) {
+export function StatNumber({
+  value,
+  trim = false,
+  linked = false,
+}: {
+  value: number;
+  trim?: boolean;
+  linked?: boolean;
+}) {
   const n = useNumberFormat(trim);
   const exact = useExactNumber();
   const Short = linked ? Spoken : Hint;

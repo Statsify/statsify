@@ -16,9 +16,20 @@ import { guildPageQuery } from "~/features/guild/guild-data";
 import { HypixelLookup } from "~/components/hypixel-lookup";
 import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
-import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import {
+  Link,
+  createFileRoute,
+  notFound,
+  redirect,
+} from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
-import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statText, statsDescription } from "~/lib/social-meta";
+import {
+  SEARCH_DESCRIPTION_MAX,
+  localeData,
+  socialMeta,
+  statText,
+  statsDescription,
+} from "~/lib/social-meta";
 import { lookupGuild } from "~/features/player/player-actions";
 import { orNull } from "~/lib/orpc";
 import { preloadBackground } from "~/components/ui/background";
@@ -27,7 +38,10 @@ import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name")({
   loader: async ({ params, context }) => {
-    const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), ["NOT_FOUND", "BAD_REQUEST"]);
+    const guild = await orNull(
+      context.queryClient.ensureQueryData(guildPageQuery(params.name)),
+      ["NOT_FOUND", "BAD_REQUEST"],
+    );
 
     if (!guild) {
       cacheNotFoundResponse();
@@ -35,14 +49,24 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
     }
 
     if (guild.name !== params.name) {
-      throw redirect({ to: "/{-$locale}/guild/$name", params: { name: guild.name }, statusCode: 301, headers: REDIRECT_HEADERS });
+      throw redirect({
+        to: "/{-$locale}/guild/$name",
+        params: { name: guild.name },
+        statusCode: 301,
+        headers: REDIRECT_HEADERS,
+      });
     }
 
     preloadBackground("guilds");
 
     return {
       name: guild.name,
-      headline: { level: Math.floor(guild.level), members: guild.memberCount, exp: guild.exp, weekly: guild.weekly },
+      headline: {
+        level: Math.floor(guild.level),
+        members: guild.memberCount,
+        exp: guild.exp,
+        weekly: guild.weekly,
+      },
     };
   },
   staleTime: 60_000,
@@ -53,7 +77,8 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
 
     const { name, headline } = loaderData;
     const title = words.t("meta.guild.title", { name });
-    const label = (key: string) => words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
+    const label = (key: string) =>
+      words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
     const parts = [
       statText(label("level"), headline.level),
       statText(label("members"), headline.members),
@@ -61,16 +86,26 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
       statText(label("weekly-gexp"), headline.weekly),
     ];
     const stats = statsDescription(parts);
-    const description = statsDescription(parts, { lead: words.t("meta.guild.lead", { name }), max: SEARCH_DESCRIPTION_MAX });
+    const description = statsDescription(parts, {
+      lead: words.t("meta.guild.lead", { name }),
+      max: SEARCH_DESCRIPTION_MAX,
+    });
     const origin = locale?.origin;
 
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        ...(origin ?
-          socialMeta({ origin, path: `/guild/${encodeURIComponent(name)}`, title, description: stats, image: "/images/og-home.png", trail: { name } }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `/guild/${encodeURIComponent(name)}`,
+              title,
+              description: stats,
+              image: "/images/og-home.png",
+              trail: { name },
+            })
+          : []),
       ],
     };
   },
@@ -89,16 +124,27 @@ function GuildNotFound() {
   return (
     <Error>
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
-        <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("guild.notFound.title")}</h1>}>
+        <ErrorText
+          heading={
+            <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+              {t("guild.notFound.title")}
+            </h1>
+          }
+        >
           <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
+            {t(
+              valid ? "guild.notFound.description" : "guild.notFound.invalid",
+              { name },
+            )}
           </p>
         </ErrorText>
         {valid ? (
           <HypixelLookup
             name={name}
             lookup={lookupGuild}
-            onFound={(guild) => navigate({ to: ".", params: { name: guild.name }, search: true })}
+            onFound={(guild) =>
+              navigate({ to: ".", params: { name: guild.name }, search: true })
+            }
             unknown={t("guild.notFound.unknown", { name })}
           />
         ) : (

@@ -386,7 +386,13 @@ export const savedDate = (updatedAt: number, locale: string) =>
  * Not while hydrating, so the server's HTML
  * carries neither clock nor zone.
  */
-export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
+export function UpdatedAt({
+  updatedAt,
+  now,
+}: {
+  updatedAt: number;
+  now: number;
+}) {
   const { t, i18n } = useTranslation();
   const text = t("player.updated", {
     time: relativeTime(updatedAt, now, i18n.language),

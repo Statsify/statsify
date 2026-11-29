@@ -10,7 +10,15 @@ import { PageBackground, backgroundFor } from "~/components/ui/background";
 import { BOX_GAP, Box } from "~/components/ui/box";
 import { Command } from "~/components/ui/command";
 import { ComparePanel } from "~/features/compare/compare-form";
-import { Children, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
+import {
+  Children,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { HeadlineAlone, OverviewPlace } from "./stat-panel";
 import { Hint, PointerText, Spoken } from "~/components/ui/hint";
 import {
@@ -34,7 +42,14 @@ import { RefreshBar } from "~/features/player/refresh-bar";
 import { SessionLine } from "~/features/session/session-line";
 import { SkinBust } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
-import { type GameFrame, type GameScope, type Heading, gamePageQuery, headingText, pageSearch } from "./game-data";
+import {
+  type GameFrame,
+  type GameScope,
+  type Heading,
+  gamePageQuery,
+  headingText,
+  pageSearch,
+} from "./game-data";
 import { imageSize, pageCard } from "@statsify/profiles/protocol";
 import { minigameXpBar } from "~/components/ui/progression";
 import { orpc } from "~/lib/orpc";
@@ -129,7 +144,10 @@ export function GameShell({
   const [sharing, setSharing] = useState(false);
   const [comparing, setComparing] = useState(false);
   const { session } = page;
-  const scope: GameScope = { kind: session ? "session" : "player", name: page.username };
+  const scope: GameScope = {
+    kind: session ? "session" : "player",
+    name: page.username,
+  };
 
   useEffect(
     () =>
@@ -188,10 +206,18 @@ export function GameShell({
 
   const toggles = (
     <>
-      <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
+      <PanelToggle
+        open={sharing}
+        controls={shareId}
+        onToggle={() => setSharing(!sharing)}
+      >
         {t("player.share.open")}
       </PanelToggle>
-      <PanelToggle open={comparing} controls={compareId} onToggle={() => setComparing(!comparing)}>
+      <PanelToggle
+        open={comparing}
+        controls={compareId}
+        onToggle={() => setComparing(!comparing)}
+      >
         {t("compare.open")}
       </PanelToggle>
     </>
@@ -211,34 +237,63 @@ export function GameShell({
         game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`}
       />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        {/* From `md` the nametag is as wide as its content (up to half the row) and the level sits beside it, the
-            overview under both; from `lg` the overview goes under the level. */}
-        <div className={cn("grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]", BOX_GAP)}>
-          {/* A session's page has nothing to share or compare, and Update would refresh the totals, not the session. */}
+        {/* From `md` the nametag is as wide as its content (up to half the row)
+            and the level sits beside it, the
+            overview under both; from `lg` the overview goes under the level.
+            */}
+        <div
+          className={cn(
+            "grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]",
+            BOX_GAP,
+          )}
+        >
+          {/* A session's page has nothing to share or compare, and Update would
+              refresh the totals, not the session. */}
           <GameHeader
             ref={nametag}
             page={page}
             heading={heading}
             actions={session ? undefined : toggles}
-            refresh={session ?
-              undefined :
-              <RefreshBar updatedAt={page.updatedAt} expiresAt={page.expiresAt} refresh={refresh} auto beside={<div className="flex flex-wrap gap-x-4">{toggles}</div>} />}
-            className={cn(level && overview && "lg:row-span-2", !level && !overview && "md:col-span-2 md:w-fit")}
+            refresh={
+              session ? undefined : (
+                <RefreshBar
+                  updatedAt={page.updatedAt}
+                  expiresAt={page.expiresAt}
+                  refresh={refresh}
+                  auto
+                  beside={
+                    <div className="flex flex-wrap gap-x-4">{toggles}</div>
+                  }
+                />
+              )
+            }
+            className={cn(
+              level && overview && "lg:row-span-2",
+              !level && !overview && "md:col-span-2 md:w-fit",
+            )}
           />
           {level && <LevelPanel level={level} username={page.username} />}
-          <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>{overview}</OverviewPlace>
-          {session ?
-            <SessionLine start={session.start} updatedAt={page.updatedAt} className="md:col-span-2 md:mt-2" /> :
-            (
-              <RefreshBar
-                updatedAt={page.updatedAt}
-                expiresAt={page.expiresAt}
-                refresh={refresh}
-                auto
-                row
-                className="max-md:hidden md:col-span-2 md:mt-2"
-              />
-            )}
+          <OverviewPlace
+            value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}
+          >
+            {overview}
+          </OverviewPlace>
+          {session ? (
+            <SessionLine
+              start={session.start}
+              updatedAt={page.updatedAt}
+              className="md:col-span-2 md:mt-2"
+            />
+          ) : (
+            <RefreshBar
+              updatedAt={page.updatedAt}
+              expiresAt={page.expiresAt}
+              refresh={refresh}
+              auto
+              row
+              className="max-md:hidden md:col-span-2 md:mt-2"
+            />
+          )}
         </div>
         {sharing && (
           <SharePanel
@@ -251,15 +306,25 @@ export function GameShell({
         {comparing && <ComparePanel id={compareId} page={page} />}
         <GameSwitchers page={page} scope={scope} />
         {page.window && <PeriodDates {...page.window} />}
-        {page.games.find(({ key }) => key === page.game.key)?.played === false && (
-          <NeverPlayed name={page.username} game={removeFormatting(page.game.name)} session={session !== undefined} />
+        {page.games.find(({ key }) => key === page.game.key)?.played ===
+          false && (
+          <NeverPlayed
+            name={page.username}
+            game={removeFormatting(page.game.name)}
+            session={session !== undefined}
+          />
         )}
-        {/* A session's stats rank nowhere, and the bot's `/session` takes some games under a group. */}
+        {/* A session's stats rank nowhere, and the bot's `/session` takes some
+            games under a group. */}
         {!session && (
           <>
             <p className="text-mc-1 text-mc-gray">
-              <PointerText mouse={t("game.hint", { name: page.username })} touch={t("game.hintTouch", { name: page.username })} />{" "}
-              {/* The game's index of leaderboards, opened and scrolled to this mode's. */}
+              <PointerText
+                mouse={t("game.hint", { name: page.username })}
+                touch={t("game.hintTouch", { name: page.username })}
+              />{" "}
+              {/* The game's index of leaderboards, opened and scrolled to this
+                  mode's. */}
               <Link
                 to="/{-$locale}/leaderboards/$field"
                 params={{ field: page.game.key }}
@@ -267,13 +332,20 @@ export function GameShell({
                 hash={page.mode}
                 className="text-mc-yellow underline underline-offset-2"
               >
-                {t("leaderboards.gameTitle", { game: removeFormatting(page.game.name) })}
+                {t("leaderboards.gameTitle", {
+                  game: removeFormatting(page.game.name),
+                })}
               </Link>
             </p>
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
               {t("game.discord")}
               <Command command={botCommand(page)} />
-              <a href="/invite-user" target="_blank" rel="noreferrer" className="text-mc-yellow underline underline-offset-2">
+              <a
+                href="/invite-user"
+                target="_blank"
+                rel="noreferrer"
+                className="text-mc-yellow underline underline-offset-2"
+              >
                 {t("game.addApp")}
                 <span className="sr-only"> {t("nav.newTab")}</span>
               </a>
@@ -294,10 +366,25 @@ function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-/** A game the player has never played: its page is all zeros, so it says so rather than look like real stats. */
-export function NeverPlayed({ name, game, session = false }: { name: string; game: string; session?: boolean }) {
+/**
+ * A game the player has never played: its page is all zeros, so it says so
+ * rather than look like real stats.
+ */
+export function NeverPlayed({
+  name,
+  game,
+  session = false,
+}: {
+  name: string;
+  game: string;
+  session?: boolean;
+}) {
   const { t } = useTranslation();
-  return <p className="text-mc-1 text-mc-yellow">{t(session ? "session.unplayed" : "game.neverPlayed", { name, game })}</p>;
+  return (
+    <p className="text-mc-1 text-mc-yellow">
+      {t(session ? "session.unplayed" : "game.neverPlayed", { name, game })}
+    </p>
+  );
 }
 
 /** The filter box matched nothing, so the lists below it are empty. */

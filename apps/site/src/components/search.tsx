@@ -21,7 +21,11 @@ import {
 import { SearchIcon } from "~/components/icons/search";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
-import { MinecraftText, colorClass, nameColor } from "~/components/ui/minecraft-text";
+import {
+  MinecraftText,
+  colorClass,
+  nameColor,
+} from "~/components/ui/minecraft-text";
 import { orpc } from "~/lib/orpc";
 import { useDebounce } from "~/hooks/use-debounce";
 import { useRecentPlayers } from "~/features/player/recent";
@@ -155,7 +159,11 @@ function getSearchLink(name: string, target: SearchTarget) {
         state: searchState,
       });
     case "player":
-      return linkOptions({ to: "/{-$locale}/player/$name", params: { name }, state: searchState });
+      return linkOptions({
+        to: "/{-$locale}/player/$name",
+        params: { name },
+        state: searchState,
+      });
     case "guild":
       return linkOptions({ to: "/{-$locale}/guild/$name", params: { name } });
   }
@@ -229,23 +237,31 @@ export function Search({
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
   const queryLength = debouncedQuery.trim().length;
   const placeholderData = queryLength > 0 ? keepPreviousData : undefined;
-  const playerSuggestions = useQuery(orpc.search.suggest.queryOptions({
-    ...SUGGESTION_OPTIONS,
-    input: { query: debouncedQuery },
-    enabled: focused && !guilds && queryLength > 0 && queryLength <= 16,
-    placeholderData,
-  }));
-  const guildSuggestions = useQuery(orpc.search.guilds.queryOptions({
-    ...SUGGESTION_OPTIONS,
-    input: { query: debouncedQuery },
-    enabled: focused && guilds && queryLength > 0 && queryLength <= 32,
-    placeholderData,
-  }));
-  const suggested: SearchRow[] | undefined = guilds ?
-    guildSuggestions.data :
-    playerSuggestions.data?.map(({ name, displayName }) => ({ name, color: displayName === null ? undefined : nameColor(displayName) }));
+  const playerSuggestions = useQuery(
+    orpc.search.suggest.queryOptions({
+      ...SUGGESTION_OPTIONS,
+      input: { query: debouncedQuery },
+      enabled: focused && !guilds && queryLength > 0 && queryLength <= 16,
+      placeholderData,
+    }),
+  );
+  const guildSuggestions = useQuery(
+    orpc.search.guilds.queryOptions({
+      ...SUGGESTION_OPTIONS,
+      input: { query: debouncedQuery },
+      enabled: focused && guilds && queryLength > 0 && queryLength <= 32,
+      placeholderData,
+    }),
+  );
+  const suggested: SearchRow[] | undefined = guilds
+    ? guildSuggestions.data
+    : playerSuggestions.data?.map(({ name, displayName }) => ({
+        name,
+        color: displayName === null ? undefined : nameColor(displayName),
+      }));
   const recentPlayers = useRecentPlayers();
-  // Arrow-key selection leaves the typed query empty, so the recent players stay visible.
+  // Arrow-key selection leaves the typed query empty, so the recent players
+  // stay visible.
   const recentRows = recent ? (recentPlayers ?? undefined) : undefined;
   const rows = query.trim() === "" ? recentRows : suggested;
   // The name the arrows put in the box, until the query changes.
@@ -255,10 +271,14 @@ export function Search({
   const [completing, setCompleting] = useState(false);
   const typed = query.toLowerCase();
   const match =
-    completing && query.trim() && !suggested?.some(({ name }) => name.toLowerCase() === typed) ?
-      suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name :
-      undefined;
-  const completion = match === undefined ? undefined : query + match.slice(query.length);
+    completing &&
+    query.trim() &&
+    !suggested?.some(({ name }) => name.toLowerCase() === typed)
+      ? suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))
+          ?.name
+      : undefined;
+  const completion =
+    match === undefined ? undefined : query + match.slice(query.length);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const go =
@@ -266,8 +286,12 @@ export function Search({
   const optionId = (index: number) => `${listId}-${index}`;
   const count = rows?.length ?? 0;
   const open = focused && count > 0;
-  const active = open && selected !== undefined ? (rows?.findIndex(({ name }) => name === selected) ?? -1) : -1;
-  // Heads load for the rows in view, not all 25: each one is a request, and the edge allows a visitor 60 in 10 seconds.
+  const active =
+    open && selected !== undefined
+      ? (rows?.findIndex(({ name }) => name === selected) ?? -1)
+      : -1;
+  // Heads load for the rows in view, not all 25: each one is a request, and the
+  // edge allows a visitor 60 in 10 seconds.
   const [firstRow, setFirstRow] = useState(0);
 
   // The entry once its page has rendered, so `defaultValue` is that page's.
@@ -539,12 +563,26 @@ function SearchOption({
     size.item,
   );
   const content =
-    "nameFormatted" in row ?
-      <p className={cn("selection:bg-white/50", size.text)}><MinecraftText>{row.nameFormatted}</MinecraftText></p> :
+    "nameFormatted" in row ? (
+      <p className={cn("selection:bg-white/50", size.text)}>
+        <MinecraftText>{row.nameFormatted}</MinecraftText>
+      </p>
+    ) : (
       <>
-        <span className={cn("shrink-0", size.headSlot)}>{head && <SkinHead name={row.name} size={size.head} />}</span>
-        <p className={cn(row.color ? colorClass(row.color) : "text-white", "selection:bg-white/50", size.text)}>{row.name}</p>
-      </>;
+        <span className={cn("shrink-0", size.headSlot)}>
+          {head && <SkinHead name={row.name} size={size.head} />}
+        </span>
+        <p
+          className={cn(
+            row.color ? colorClass(row.color) : "text-white",
+            "selection:bg-white/50",
+            size.text,
+          )}
+        >
+          {row.name}
+        </p>
+      </>
+    );
 
   // Rows are reached with the arrow keys (`aria-activedescendant`), so Tab
   // leaves the box rather than walking them.

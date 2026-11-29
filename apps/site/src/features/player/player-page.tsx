@@ -137,7 +137,12 @@ export function PlayerView({
       />
       <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <div className={cn("grid grid-cols-1 md:grid-cols-[auto_1fr] xl:grid-cols-[fit-content(50%)_1fr]", BOX_GAP)}>
+        <div
+          className={cn(
+            "grid grid-cols-1 md:grid-cols-[auto_1fr] xl:grid-cols-[fit-content(50%)_1fr]",
+            BOX_GAP,
+          )}
+        >
           <NametagPanel
             ref={nametag}
             page={page}
@@ -174,11 +179,23 @@ export function PlayerView({
             auto
             className="mb-2 md:col-span-full md:row-start-3 md:mt-2 md:mb-0 xl:row-start-4"
           />
-          {/* From `xl` the nametag's column is too narrow for the facts' values. */}
-          <PlayerFacts page={page} fetchedAt={fetchedAt} className="hidden xl:col-span-full xl:row-start-3 xl:grid xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2" />
-          <NetworkLevelPanel level={page.level} username={page.username} className="md:col-start-1 md:row-start-2" />
-          <OverviewPanel overview={page.overview} username={page.username} className="md:col-start-2 md:row-start-2 xl:row-span-2 xl:row-start-1" />
-
+          {/* From `xl` the nametag's column is too narrow for the facts'
+              values. */}
+          <PlayerFacts
+            page={page}
+            fetchedAt={fetchedAt}
+            className="hidden xl:col-span-full xl:row-start-3 xl:grid xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2"
+          />
+          <NetworkLevelPanel
+            level={page.level}
+            username={page.username}
+            className="md:col-start-1 md:row-start-2"
+          />
+          <OverviewPanel
+            overview={page.overview}
+            username={page.username}
+            className="md:col-start-2 md:row-start-2 xl:row-span-2 xl:row-start-1"
+          />
         </div>
         {sharing && (
           <SharePanel
@@ -199,10 +216,17 @@ export function PlayerView({
         )}
         {page.games.length > 0 && (
           <div className="relative md:hidden">
-            <GameNav games={navGames} scope={{ kind: "player", name: page.username }} wide />
+            <GameNav
+              games={navGames}
+              scope={{ kind: "player", name: page.username }}
+              wide
+            />
           </div>
         )}
-        <GameGrid games={page.games} scope={{ kind: "player", name: page.username }} />
+        <GameGrid
+          games={page.games}
+          scope={{ kind: "player", name: page.username }}
+        />
         <SignaturePanel page={page} />
       </div>
     </div>
@@ -301,7 +325,11 @@ function NametagPanel({
           {page.guild?.tagFormatted && (
             <>
               {" "}
-              <Link to="/{-$locale}/guild/$name" params={{ name: page.guild.name }} className="hover:underline">
+              <Link
+                to="/{-$locale}/guild/$name"
+                params={{ name: page.guild.name }}
+                className="hover:underline"
+              >
                 <MinecraftText>{page.guild.tagFormatted}</MinecraftText>
               </Link>
             </>
@@ -600,7 +628,7 @@ function OverviewPanel({
       className={cn(
         "grid grid-cols-snap-2 sm:grid-cols-snap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:[&>:last-child:nth-child(4n+3)]:col-span-2",
         BOX_GAP,
-        className
+        className,
       )}
     >
       {cells.map(([label, value, color, link]) => (
@@ -645,16 +673,26 @@ function PlayerFacts({
   )?.page;
 
   return (
-    <div className={cn("grid grid-cols-1 sm:grid-cols-2 sm:max-xl:[&>:last-child:nth-child(odd)]:col-span-2", BOX_GAP, className)}>
+    <div
+      className={cn(
+        "grid grid-cols-1 sm:grid-cols-2 sm:max-xl:[&>:last-child:nth-child(odd)]:col-span-2",
+        BOX_GAP,
+        className,
+      )}
+    >
       {guild && (
         <Fact>
           <InlineStat
             label={t("default:stats.guild.guild")}
-            value={(
-              <Link to="/{-$locale}/guild/$name" params={{ name: guild.name }} className={cn(STAT_LINK, "after:inset-0")}>
+            value={
+              <Link
+                to="/{-$locale}/guild/$name"
+                params={{ name: guild.name }}
+                className={cn(STAT_LINK, "after:inset-0")}
+              >
                 {guild.name}
               </Link>
-            )}
+            }
             color="text-mc-dark-green"
             large
           />
@@ -736,11 +774,15 @@ function PlayerFacts({
         <Fact>
           <InlineStat
             label={t("session.title")}
-            value={(
-              <Link to="/{-$locale}/player/$name/session" params={{ name: username }} className={cn(STAT_LINK, "after:inset-0")}>
+            value={
+              <Link
+                to="/{-$locale}/player/$name/session"
+                params={{ name: username }}
+                className={cn(STAT_LINK, "after:inset-0")}
+              >
                 <LoginDate ms={session.start} linked />
               </Link>
-            )}
+            }
             color="text-mc-dark-aqua"
             large
           />
@@ -813,23 +855,50 @@ function HiddenStatus() {
 }
 
 // Each column needs room for two 32 px cells side by side.
-const GAME_COLUMNS = "md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4";
+const GAME_COLUMNS =
+  "md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4";
 
 // A lone session game still takes half the row.
-const SESSION_COLUMNS = ["", "md:grid-cols-snap-2", "md:grid-cols-snap-2", "md:grid-cols-snap-2 lg:grid-cols-snap-3", GAME_COLUMNS];
+const SESSION_COLUMNS = [
+  "",
+  "md:grid-cols-snap-2",
+  "md:grid-cols-snap-2",
+  "md:grid-cols-snap-2 lg:grid-cols-snap-3",
+  GAME_COLUMNS,
+];
 
 type PlayerGameScope = Extract<GameScope, { name: string }>;
 
-export function GameGrid({ games, scope }: { games: GameSummary[]; scope: PlayerGameScope }) {
+export function GameGrid({
+  games,
+  scope,
+}: {
+  games: GameSummary[];
+  scope: PlayerGameScope;
+}) {
   const { t } = useTranslation();
   const session = scope.kind === "session";
 
   if (games.length === 0) {
-    return <p className="text-mc-1.5 text-mc-gray text-center">{t(session ? "session.noGames" : "player.noGames", { name: scope.name })}</p>;
+    return (
+      <p className="text-mc-1.5 text-mc-gray text-center">
+        {t(session ? "session.noGames" : "player.noGames", {
+          name: scope.name,
+        })}
+      </p>
+    );
   }
 
   return (
-    <ul className={cn("grid grid-cols-1", session ? SESSION_COLUMNS[Math.min(games.length, SESSION_COLUMNS.length - 1)] : GAME_COLUMNS, BOX_GAP)}>
+    <ul
+      className={cn(
+        "grid grid-cols-1",
+        session
+          ? SESSION_COLUMNS[Math.min(games.length, SESSION_COLUMNS.length - 1)]
+          : GAME_COLUMNS,
+        BOX_GAP,
+      )}
+    >
       {games.map((game) => (
         <li key={game.id}>
           <GamePanel game={game} scope={scope} />
@@ -839,7 +908,13 @@ export function GameGrid({ games, scope }: { games: GameSummary[]; scope: Player
   );
 }
 
-function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope }) {
+function GamePanel({
+  game,
+  scope,
+}: {
+  game: GameSummary;
+  scope: PlayerGameScope;
+}) {
   const { t } = useTranslation();
   const exact = useExactNumber();
   const statName = useStatName();
@@ -851,8 +926,12 @@ function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope 
     <div className={cn("grid grid-cols-snap-2 content-start", BOX_GAP)}>
       <Box className={HEADING_BOX}>
         <h2>
-          {/* The whole box is the link, its ring on the box's edge: the box clips anything past it. */}
-          <Link {...gameLink(scope, game.page)} className={cn(STAT_LINK, "after:inset-0")}>
+          {/* The whole box is the link, its ring on the box's edge: the box
+              clips anything past it. */}
+          <Link
+            {...gameLink(scope, game.page)}
+            className={cn(STAT_LINK, "after:inset-0")}
+          >
             {title}
             {/* Text, not an icon, so the title's box keeps the height of every
                 other panel's. */}
@@ -883,10 +962,22 @@ function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope 
             )}
           >
             <StatCell
-              label={row.name === undefined ? <Short full={full}>{label}</Short> : <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>}
-              value={row.leaderboard ?
-                (
-                  <LeaderboardLink field={row.leaderboard} username={scope.name} stat={label} full={full} exact={exactValue}>
+              label={
+                row.name === undefined ? (
+                  <Short full={full}>{label}</Short>
+                ) : (
+                  <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>
+                )
+              }
+              value={
+                row.leaderboard ? (
+                  <LeaderboardLink
+                    field={row.leaderboard}
+                    username={scope.name}
+                    stat={label}
+                    full={full}
+                    exact={exactValue}
+                  >
                     {value}
                   </LeaderboardLink>
                 ) : (

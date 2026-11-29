@@ -360,7 +360,13 @@ export function useLabelText(): (cell: Stat) => string {
       : removeFormatting(cell.name);
 }
 
-export function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
+export function StatValue({
+  cell,
+  linked = false,
+}: {
+  cell: Stat;
+  linked?: boolean;
+}) {
   if (cell.hidden) return <Hidden />;
   // Text the API formatted takes the stat's color, unless it brings its own (a
   // level, a §7 N/A).

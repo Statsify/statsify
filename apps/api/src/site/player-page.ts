@@ -6,9 +6,30 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ColorCode, GAMES, type Game, cardColors, catalogPaths, statAt } from "@statsify/catalog";
-import { EVENT_COLORS, EVENT_TYPES, FormattedGame, type GameId, type Player, type PlayerStats, getNetworkExp } from "@statsify/schemas";
-import type { GameStatsPage, GameSummary, PlayerPage, StatRow, StatSection } from "@statsify/contract";
+import {
+  type ColorCode,
+  GAMES,
+  type Game,
+  cardColors,
+  catalogPaths,
+  statAt,
+} from "@statsify/catalog";
+import {
+  EVENT_COLORS,
+  EVENT_TYPES,
+  FormattedGame,
+  type GameId,
+  type Player,
+  type PlayerStats,
+  getNetworkExp,
+} from "@statsify/schemas";
+import type {
+  GameStatsPage,
+  GameSummary,
+  PlayerPage,
+  StatRow,
+  StatSection,
+} from "@statsify/contract";
 import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
 import { gameName } from "./names.js";
@@ -57,16 +78,16 @@ type Value = (stats: PlayerStats) => number | string | undefined;
 type RowSpec =
   | string
   | {
-    key: string;
-    at?: string;
-    label?: string;
-    name?: string;
-    color?: ColorCode;
-    value?: Value;
-    hidden?: (stats: PlayerStats) => boolean;
-    // A streak or personal best does not measure session gains.
-    session?: false;
-  };
+      key: string;
+      at?: string;
+      label?: string;
+      name?: string;
+      color?: ColorCode;
+      value?: Value;
+      hidden?: (stats: PlayerStats) => boolean;
+      // A streak or personal best does not measure session gains.
+      session?: false;
+    };
 
 /**
  * A row the panel works out from other stats, in its own color, with no
@@ -132,8 +153,18 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "DUELS",
     at: "overall",
-    played: ({ duels: { overall } }) => anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
-    rows: ["wins", "kills", "wlr", { key: "bestWinstreak", hidden: ({ duels }) => winstreaksHidden(duels.overall), session: false }],
+    played: ({ duels: { overall } }) =>
+      anyCount(overall.wins, overall.losses, overall.kills, overall.deaths),
+    rows: [
+      "wins",
+      "kills",
+      "wlr",
+      {
+        key: "bestWinstreak",
+        hidden: ({ duels }) => winstreaksHidden(duels.overall),
+        session: false,
+      },
+    ],
   },
   {
     id: "ARCADE",
@@ -229,7 +260,8 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "PARKOUR",
     session: false,
-    // Best Time pink, as Duels Parkour's and Arcade's best times; Main Lobby under its game's name, in its first color.
+    // Best Time pink, as Duels Parkour's and Arcade's best times; Main Lobby
+    // under its game's name, in its first color.
     played: (s) => courseTimes(s).length > 0,
     rows: [
       {
@@ -325,8 +357,21 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "VAMPIREZ",
     played: ({ vampirez: { human, vampire, zombieKills } }) =>
-      anyCount(human.wins, human.kills, human.deaths, vampire.wins, vampire.kills, vampire.deaths, zombieKills),
-    rows: ["overallWins", "zombieKills", { key: "mostVampireKills", session: false }, "coins"],
+      anyCount(
+        human.wins,
+        human.kills,
+        human.deaths,
+        vampire.wins,
+        vampire.kills,
+        vampire.deaths,
+        zombieKills,
+      ),
+    rows: [
+      "overallWins",
+      "zombieKills",
+      { key: "mostVampireKills", session: false },
+      "coins",
+    ],
   },
   {
     id: "WALLS",
@@ -370,7 +415,13 @@ function catalogGame(id: GameId): Game {
   return game;
 }
 
-function panelRow(stats: PlayerStats, game: Game, at: string, row: RowSpec | ComputedRow, session: boolean): StatRow | undefined {
+function panelRow(
+  stats: PlayerStats,
+  game: Game,
+  at: string,
+  row: RowSpec | ComputedRow,
+  session: boolean,
+): StatRow | undefined {
   if (isComputed(row)) {
     const value = row.compute(stats);
     return value === undefined
@@ -378,7 +429,8 @@ function panelRow(stats: PlayerStats, game: Game, at: string, row: RowSpec | Com
       : { key: row.label, value, color: row.color, leaderboard: null };
   }
 
-  const spec: Exclude<RowSpec, string> = typeof row === "string" ? { key: row } : row;
+  const spec: Exclude<RowSpec, string> =
+    typeof row === "string" ? { key: row } : row;
   if (session && spec.session === false) return undefined;
   const place = spec.at ?? at;
   const stat = statAt(game, place, spec.key);
@@ -402,57 +454,125 @@ function panelRow(stats: PlayerStats, game: Game, at: string, row: RowSpec | Com
 // Rewards can grant coins or tokens for games the player never played.
 const PAYOUTS = ["coins", "tokens"];
 
-function summarize(stats: PlayerStats, summary: Summary, session = false): GameSummary | undefined {
+function summarize(
+  stats: PlayerStats,
+  summary: Summary,
+  session = false,
+): GameSummary | undefined {
   if (session && summary.session === false) return undefined;
   const game = catalogGame(summary.id);
 
-  const played = session ?
-    catalogPaths(game).some((path) => {
-      if (PAYOUTS.includes(path.slice(path.lastIndexOf(".") + 1))) return false;
-      const value = read({ stats }, path);
-      return typeof value === "number" && value !== 0;
-    }) :
-    summary.played(stats);
+  const played = session
+    ? catalogPaths(game).some((path) => {
+        if (PAYOUTS.includes(path.slice(path.lastIndexOf(".") + 1)))
+          return false;
+        const value = read({ stats }, path);
+        return typeof value === "number" && value !== 0;
+      })
+    : summary.played(stats);
   if (!played) return undefined;
 
-  const rows = summary.rows.flatMap((row) => panelRow(stats, game, summary.at ?? "", row, session) ?? []);
-  return { id: summary.id, name: gameName(summary.id), level: session ? undefined : summary.level?.(stats), rows, page: getGamePageKey(summary.id) };
+  const rows = summary.rows.flatMap(
+    (row) => panelRow(stats, game, summary.at ?? "", row, session) ?? [],
+  );
+  return {
+    id: summary.id,
+    name: gameName(summary.id),
+    level: session ? undefined : summary.level?.(stats),
+    rows,
+    page: getGamePageKey(summary.id),
+  };
 }
 
-/** The site's game pages for the nav between them, each marked when the player has never played the game. */
-export function gameNav(stats: PlayerStats, session = false): GameStatsPage["games"] {
+/**
+ * The site's game pages for the nav between them, each marked when the player
+ * has never played the game.
+ */
+export function gameNav(
+  stats: PlayerStats,
+  session = false,
+): GameStatsPage["games"] {
   return GAME_PAGES.map((layout) => {
     const { key, id } = layout.game;
     if (layout.played)
       return { key, id, name: pageName(layout), played: layout.played(stats) };
     const summary = GAME_SUMMARIES.find((entry) => entry.id === id);
     if (!summary) throw new Error(`${key} has no player-page panel`);
-    return { key, id, name: pageName(layout), played: summarize(stats, summary, session) !== undefined };
+    return {
+      key,
+      id,
+      name: pageName(layout),
+      played: summarize(stats, summary, session) !== undefined,
+    };
   });
 }
 
-export const gamePanels = (stats: PlayerStats, session = false): GameSummary[] =>
+export const gamePanels = (
+  stats: PlayerStats,
+  session = false,
+): GameSummary[] =>
   GAME_SUMMARIES.flatMap((summary) => summarize(stats, summary, session) ?? []);
 
-export function sessionOverview({ stats: { general, quests, challenges } }: Player): StatSection {
+export function sessionOverview({
+  stats: { general, quests, challenges },
+}: Player): StatSection {
   return {
     title: null,
     rows: [
       [
-        { key: "networkLevel", label: "stats.levelsGained", value: general.networkLevel, color: "§b", leaderboard: null },
-        { key: "achievementPoints", label: "stats.achievementPoints", value: general.achievementPoints, color: "§6", leaderboard: null },
-        { key: "eventExp", label: "stats.event-exp", value: general.events[EVENT_TYPES[0].key].exp, color: EVENT_COLORS[EVENT_TYPES[0].period], leaderboard: null },
+        {
+          key: "networkLevel",
+          label: "stats.levelsGained",
+          value: general.networkLevel,
+          color: "§b",
+          leaderboard: null,
+        },
+        {
+          key: "achievementPoints",
+          label: "stats.achievementPoints",
+          value: general.achievementPoints,
+          color: "§6",
+          leaderboard: null,
+        },
+        {
+          key: "eventExp",
+          label: "stats.event-exp",
+          value: general.events[EVENT_TYPES[0].key].exp,
+          color: EVENT_COLORS[EVENT_TYPES[0].period],
+          leaderboard: null,
+        },
       ],
       [
-        { key: "quests", label: "stats.quests", value: quests.total, color: "§e", leaderboard: null },
-        { key: "challenges", label: "stats.challenges", value: challenges.total, color: "§a", leaderboard: null },
-        { key: "karma", label: "stats.karma", value: general.karma, color: "§d", leaderboard: null },
+        {
+          key: "quests",
+          label: "stats.quests",
+          value: quests.total,
+          color: "§e",
+          leaderboard: null,
+        },
+        {
+          key: "challenges",
+          label: "stats.challenges",
+          value: challenges.total,
+          color: "§a",
+          leaderboard: null,
+        },
+        {
+          key: "karma",
+          label: "stats.karma",
+          value: general.karma,
+          color: "§d",
+          leaderboard: null,
+        },
       ],
     ],
   };
 }
 
-export function buildPlayerPage(player: Player, guild: PlayerGuild | null): Omit<PlayerPage, "session"> {
+export function buildPlayerPage(
+  player: Player,
+  guild: PlayerGuild | null,
+): Omit<PlayerPage, "session"> {
   const { general, quests, challenges } = player.stats;
   const { status, socials } = player;
   const lastGame = status.lastGame?.id;

@@ -11,7 +11,15 @@ import { Chevron } from "~/components/icons/chevron";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { cn } from "~/lib/util";
 import { GameNav } from "./game-nav";
-import { type GameFrame, type GameScope, gameLink, modeSearch, pageSearch, periodSearch, submodeSearch } from "./game-data";
+import {
+  type GameFrame,
+  type GameScope,
+  gameLink,
+  modeSearch,
+  pageSearch,
+  periodSearch,
+  submodeSearch,
+} from "./game-data";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -30,14 +38,33 @@ const SWITCHER_WORDS = {
   period: { nav: "game.periods", select: "game.period" },
 } as const;
 
-export function ModeSwitcher({ page, scope, kind = "mode" }: { page: GameFrame; scope: GameScope; kind?: keyof typeof SWITCHER_WORDS }) {
+export function ModeSwitcher({
+  page,
+  scope,
+  kind = "mode",
+}: {
+  page: GameFrame;
+  scope: GameScope;
+  kind?: keyof typeof SWITCHER_WORDS;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const router = useRouter();
   const id = useId();
-  const periods = (page.periods ?? []).map((key) => ({ key, name: t(`game.periodNames.${key}`) }));
-  const options: GameFrame["modes"] = { mode: page.modes, submode: page.submodes, period: periods }[kind];
-  const current = { mode: page.mode, submode: page.submode, period: page.period ?? null }[kind];
+  const periods = (page.periods ?? []).map((key) => ({
+    key,
+    name: t(`game.periodNames.${key}`),
+  }));
+  const options: GameFrame["modes"] = {
+    mode: page.modes,
+    submode: page.submodes,
+    period: periods,
+  }[kind];
+  const current = {
+    mode: page.mode,
+    submode: page.submode,
+    period: page.period ?? null,
+  }[kind];
   const { mode, submode, period } = pageSearch(page);
   // A new mode starts on its first submode, in the period shown.
   const search = (key: string) => {
@@ -59,8 +86,12 @@ export function ModeSwitcher({ page, scope, kind = "mode" }: { page: GameFrame; 
     setShown(current);
     setPick(current);
   }
-  const to = (key: string) => ({ ...gameLink(scope, page.game.key), search: search(key) });
-  // The picker stays open a moment, so the likely picks load meanwhile: the mode played most, and the first.
+  const to = (key: string) => ({
+    ...gameLink(scope, page.game.key),
+    search: search(key),
+  });
+  // The picker stays open a moment, so the likely picks load meanwhile: the
+  // mode played most, and the first.
   const preload = () => {
     for (const option of new Set([
       options.find((option) => option.mostPlayed),
@@ -204,15 +235,32 @@ export function ModeSwitcher({ page, scope, kind = "mode" }: { page: GameFrame; 
   );
 }
 
-export function GameSwitchers({ page, scope }: { page: GameFrame; scope: GameScope }) {
+export function GameSwitchers({
+  page,
+  scope,
+}: {
+  page: GameFrame;
+  scope: GameScope;
+}) {
   return (
     <>
       <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
-        {page.games.length > 1 && <GameNav games={page.games} scope={scope} current={page.game.key} className="shrink-0" />}
+        {page.games.length > 1 && (
+          <GameNav
+            games={page.games}
+            scope={scope}
+            current={page.game.key}
+            className="shrink-0"
+          />
+        )}
         {page.modes.length > 1 && <ModeSwitcher page={page} scope={scope} />}
       </div>
-      {page.submodes.length > 1 && <ModeSwitcher page={page} scope={scope} kind="submode" />}
-      {(page.periods?.length ?? 0) > 1 && <ModeSwitcher page={page} scope={scope} kind="period" />}
+      {page.submodes.length > 1 && (
+        <ModeSwitcher page={page} scope={scope} kind="submode" />
+      )}
+      {(page.periods?.length ?? 0) > 1 && (
+        <ModeSwitcher page={page} scope={scope} kind="period" />
+      )}
     </>
   );
 }
