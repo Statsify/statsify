@@ -563,7 +563,7 @@ function MiniWalls() {
 function PartyGames() {
   const bestTimes = useStatList<Arcade>("partyGames.bestTimes");
   const bestScores = useStatList<Arcade>("partyGames.bestScores");
-  const roundWins = useMovedPaths(useStatList<Arcade>("partyGames.roundWins"));
+  const roundWins = useStatList<Arcade>("partyGames.roundWins");
 
   return (
     <>
