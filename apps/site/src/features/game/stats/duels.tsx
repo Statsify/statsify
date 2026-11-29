@@ -8,7 +8,6 @@
 
 import {
   MainTable,
-  Selections,
   Sidebar,
   StatList,
   type StatPath,
@@ -122,9 +121,12 @@ const streaksHidden = ({ overall }: Duels) => winstreaksHidden(overall);
 
 function Overview({ mode }: { mode: Mode }) {
   const shotsFired = SHOTS_FIRED[mode];
+  const kit = (mode === "blitzsg" || mode === "skywars") && (
+    <Selection path={`${mode}.kit`} color="§e" format={prettify} />
+  );
 
   return (
-    <Sidebar>
+    <Sidebar selections={kit}>
       <Stat path="tokens" color="§2" />
       <Stat path="pingRange" color="§a" suffix="ms" />
       <Stat path="overall.blocksPlaced" color="§9" />
@@ -165,11 +167,6 @@ function Headline({
         )}
         {place === "uhc.overall" && <Stat path="uhc.gapplesEaten" color="§a" />}
       </StatRow>
-      {place === "blitzsg" && (
-        <Selections>
-          <Selection path="blitzsg.kit" color="§e" format={prettify} />
-        </Selections>
-      )}
     </StatTable>
   );
 
@@ -249,20 +246,11 @@ function BoxTable({
 
 function Boxes({ mode }: { mode: BoxedMode }) {
   return (
-    <>
-      <SubTables>
-        <BoxTable mode={mode} box="overall" name="§6Overall" />
-        <BoxTable mode={mode} box="solo" name="§6Solo" />
-        <BoxTable mode={mode} box="doubles" name="§6Doubles" />
-      </SubTables>
-      {mode === "skywars" && (
-        <MainTable title="game.sections.more">
-          <Selections>
-            <Selection path="skywars.kit" color="§e" format={prettify} />
-          </Selections>
-        </MainTable>
-      )}
-    </>
+    <SubTables>
+      <BoxTable mode={mode} box="overall" name="§6Overall" />
+      <BoxTable mode={mode} box="solo" name="§6Solo" />
+      <BoxTable mode={mode} box="doubles" name="§6Doubles" />
+    </SubTables>
   );
 }
 
