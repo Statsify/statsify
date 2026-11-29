@@ -6,34 +6,28 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * Design tokens for the site. The `§` colors are the bot's own, read from the import-free entry of `@statsify/util`.
- * `scripts/tokens-css.ts` turns these into `dist/tokens.css` for Tailwind's `@theme`.
- */
-
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 
-const mc = (code: string) => minecraftColors.find((color) => color.code === code)!.hex;
+const getColorHex = (code: string) => minecraftColors.find((color) => color.code === code)!.hex;
 
-/** The 16 `§` colors, under the site's names, and the site palette. */
 export const colors = {
   minecraft: {
-    black: mc("§0"),
-    darkBlue: mc("§1"),
-    darkGreen: mc("§2"),
-    darkAqua: mc("§3"),
-    darkRed: mc("§4"),
-    darkPurple: mc("§5"),
-    gold: mc("§6"),
-    gray: mc("§7"),
-    darkGray: mc("§8"),
-    blue: mc("§9"),
-    green: mc("§a"),
-    aqua: mc("§b"),
-    red: mc("§c"),
-    pink: mc("§d"),
-    yellow: mc("§e"),
-    white: mc("§f"),
+    black: getColorHex("§0"),
+    darkBlue: getColorHex("§1"),
+    darkGreen: getColorHex("§2"),
+    darkAqua: getColorHex("§3"),
+    darkRed: getColorHex("§4"),
+    darkPurple: getColorHex("§5"),
+    gold: getColorHex("§6"),
+    gray: getColorHex("§7"),
+    darkGray: getColorHex("§8"),
+    blue: getColorHex("§9"),
+    green: getColorHex("§a"),
+    aqua: getColorHex("§b"),
+    red: getColorHex("§c"),
+    pink: getColorHex("§d"),
+    yellow: getColorHex("§e"),
+    white: getColorHex("§f"),
   },
   blueify: {
     100: "#d0efff",
@@ -62,12 +56,8 @@ export const colors = {
   },
 } as const;
 
-/**
- * The card panel as the Next site drew its boxes: a black fill with a faint light-to-dark gradient over it, blended
- * with `overlay` inside the box only, so the background shows through untinted; a hard shadow, and a bevel smaller
- * than the Next site's 8 px.
- * Lengths are in px.
- */
+// The gradient blends with `overlay` inside the box only, so the background shows through untinted.
+// Lengths are in px.
 export const panel = {
   background: "rgb(0 0 0 / 0.5)",
   overlay: {
@@ -80,7 +70,7 @@ export const panel = {
 } as const;
 
 const SANS = [
-  // Mona Sans, instanced and subset for the site; renamed because "Mona" is an OFL Reserved Font Name.
+  // "Mona" is an OFL Reserved Font Name, so the subset font is renamed.
   "\"Statsify Sans\"",
   "\"Noto Sans\"",
   "\"Noto Sans Thai\"",
@@ -94,13 +84,12 @@ const SANS = [
   "sans-serif",
 ];
 
-/** Type: Minecraft for all text; the sans stack only draws what the pixel font and its Unifont slices lack. */
 export const type = {
   families: {
     // A glyph neither the pixel font nor its Unifont slices have comes from the sans stack.
     minecraft: ["\"Minecraft\"", ...SANS].join(", "),
     sans: SANS.join(", "),
   },
-  /** The shared size scale in px; 112 is the hero wordmark only. */
+  // Sizes are in px.
   scale: [16, 20, 24, 32, 48, 64, 112],
 } as const;

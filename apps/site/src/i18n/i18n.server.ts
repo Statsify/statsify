@@ -13,17 +13,16 @@ import { readFile, readdir } from "node:fs/promises";
 import { repoRoot } from "~/server/repo-root.server";
 import type { Resource, ResourceKey } from "i18next";
 
-export type Namespace = Record<string, unknown>;
+type Namespace = Record<string, unknown>;
 
-/** The bot's `locales/` directory, shared with Crowdin. */
 function localesDirectory() {
   return join(repoRoot(), "locales");
 }
 
-/** Each namespace is read once: the locale files change only with a deploy, which restarts the site. */
+// The locale files only change with a deploy, which restarts the site.
 const namespaces = new Map<string, Promise<Namespace | undefined>>();
 
-/** A locale's namespace file, parsed once and shared by every request, so callers must not change it. */
+// Every request shares the parsed file, so callers must not change it.
 export function readNamespace(locale: string, namespace: string): Promise<Namespace | undefined> {
   const key = `${locale}/${namespace}`;
   let parsed = namespaces.get(key);
@@ -47,17 +46,12 @@ async function parseNamespace(key: string): Promise<Namespace | undefined> {
   }
 }
 
-/** The glossary's words for a stat, by its `glossary.*` key: a full name where its label shortens one, and what it is. */
+// A stat's full name where its label shortens one, and what it is, by its `glossary.*` key.
 export type GlossaryWords = Record<string, { name?: string; text?: string }>;
 
 const glossaryOf = (defaults?: Namespace) => (defaults?.glossary ?? {}) as GlossaryWords;
 
-/**
- * What the browser needs for one locale: the `site` namespace and the `stats` subtree of the
- * bot's `default` namespace with the glossary's full names (FKDR's "Final Kill/Death Ratio"), plus
- * the English fallback for anything untranslated. The glossary's explanations go only to the pages
- * that show them (`readGlossary`).
- */
+// The browser only needs the bot's `stats` labels and the glossary's full names, not its whole namespace.
 export async function loadResources(locale: string): Promise<Resource> {
   const locales = locale === DEFAULT_LOCALE ? [locale] : [locale, DEFAULT_LOCALE];
 
@@ -79,7 +73,6 @@ export async function loadResources(locale: string): Promise<Resource> {
   return Object.fromEntries(entries);
 }
 
-/** Every stat's glossary words in a supported locale, each falling back to English where it isn't translated. */
 export async function readGlossary(locale: string): Promise<GlossaryWords> {
   const english = glossaryOf(await readNamespace(DEFAULT_LOCALE, "default"));
   if (locale === DEFAULT_LOCALE) return english;
@@ -88,7 +81,6 @@ export async function readGlossary(locale: string): Promise<GlossaryWords> {
   return Object.fromEntries(Object.entries(english).map(([key, words]) => [key, { ...words, ...own[key] }]));
 }
 
-/** Every string in a namespace with its dotted key, for the locale-compat test. */
 function* leaves(value: unknown, path: string[] = []): Generator<[key: string, value: string]> {
   if (typeof value === "string") {
     yield [path.join("."), value];
@@ -106,14 +98,14 @@ function* leaves(value: unknown, path: string[] = []): Generator<[key: string, v
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
   const PLURAL_SUFFIX = /_(?:zero|one|two|few|many|other|plural|\d+)$/;
   const PLACEHOLDER = /\{\{([^}]*)\}\}/g;
   const SUPPORTED_PLACEHOLDER = /^\s*[\w.-]+(?:,\s*number)?\s*$/;
 
-  describe("locale files", () => {
-    it("load unchanged into the site's i18next", async () => {
+  suite("readNamespace", () => {
+    it("should load every locale file unchanged into the site's i18next", async () => {
       const entries = await readdir(localesDirectory(), { withFileTypes: true });
       const locales = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
       expect(locales).toContain(DEFAULT_LOCALE);
@@ -135,13 +127,12 @@ if (import.meta.vitest) {
           for (const [key, raw] of leaves(json)) {
             const where = `${locale}/${namespace}.json ${key}`;
 
-            // The bot never used plural keys; i18next would otherwise treat these as variants.
+            // i18next would read a key with one of these suffixes as a plural variant.
             expect(key, where).not.toMatch(PLURAL_SUFFIX);
 
             // Only `{{name}}` and `{{name, number}}` are interpolated by the site.
             for (const [, placeholder] of raw.matchAll(PLACEHOLDER)) expect(placeholder, where).toMatch(SUPPORTED_PLACEHOLDER);
 
-            // Every key resolves (no missing keys, no unresolved `$t()` nesting).
             const resolved = i18n.t(key, { ns: namespace, value: 1234 });
             expect(resolved, where).not.toBe(key);
             expect(resolved, where).not.toContain("$t(");

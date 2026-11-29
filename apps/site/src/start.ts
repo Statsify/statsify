@@ -19,10 +19,7 @@ import { redirectFor } from "~/lib/redirects";
 import { sentryGlobalFunctionMiddleware, sentryGlobalRequestMiddleware } from "@sentry/tanstackstart-react";
 import { siteConfig } from "~/server/config.server";
 
-/**
- * Sentry's global middleware only do anything on the server. Building the list in a server-only branch
- * keeps the static import out of the browser entry, so the browser SDK stays in its own lazy chunk.
- */
+// The server-only branch keeps this import out of the browser entry.
 const sentryMiddleware = createIsomorphicFn()
   .server(() => ({ request: [sentryGlobalRequestMiddleware], function: [sentryGlobalFunctionMiddleware] }))
   .client(() => ({ request: [], function: [] }));
@@ -32,7 +29,6 @@ const sentryInit = createMiddleware({ type: "request" }).server(async ({ next })
   return next();
 });
 
-/** `/discord`, `/premium` and the other vanity links, and the old `/players/*` URLs. */
 const redirects = createMiddleware({ type: "request" }).server(({ request, next }) => {
   const url = new URL(request.url);
   const target = redirectFor(url.pathname, url.search);
@@ -62,12 +58,7 @@ const SECURITY_HEADERS = {
   "Content-Security-Policy": "frame-ancestors 'none'",
 };
 
-/**
- * Errors never reach the edge cache: a 5xx or 429 replaces the route's `CDN-Cache-Control` with
- * `no-store`, so a deploy blip or an exhausted API key isn't pinned at Cloudflare. A server route that throws (an
- * image or a sitemap while the API is down) answers a 503 with `Retry-After` from here, with these headers, rather
- * than the server's bare 500. Server functions handle their own errors, and their answers are never cached.
- */
+// Cloudflare would keep serving a cached error, so a 5xx or 429 is never cached.
 const responseHeaders = createMiddleware({ type: "request" }).server(async ({ next, handlerType }) => {
   let response: Response;
   let result: Awaited<ReturnType<typeof next>> | undefined;
