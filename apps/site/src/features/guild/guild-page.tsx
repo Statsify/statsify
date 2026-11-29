@@ -124,13 +124,13 @@ export function GuildView({ guild }: { guild: GuildPage }) {
   );
 }
 
-const lookupOnHypixel = (name: string, token: string | undefined, deadline: AbortSignal) => lookupGuild({ data: { name, token }, signal: deadline });
-
-/**
- * A guild the site hasn't stored, which Hypixel can be asked for, as a player can. A lookup that finds it reloads the
- * page under the guild's name, or under `first` on a comparison whose second guild is the one missing.
- */
-export function GuildNotFoundView({ name, first }: { name: string; first?: string }) {
+export function GuildNotFoundView({
+  name,
+  onFound,
+}: {
+  name: string;
+  onFound: (name: string) => Promise<void>;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -139,7 +139,12 @@ export function GuildNotFoundView({ name, first }: { name: string; first?: strin
         <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("guild.notFound.title")}</h1>}>
           <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">{t("guild.notFound.description", { name })}</p>
         </ErrorText>
-        <HypixelLookup name={name} lookup={lookupOnHypixel} found={(guild) => first ?? guild.name} unknown={t("guild.notFound.unknown", { name })} />
+        <HypixelLookup
+          name={name}
+          lookup={(name, token, signal) => lookupGuild({ data: { name, token }, signal })}
+          onFound={(guild) => onFound(guild.name)}
+          unknown={t("guild.notFound.unknown", { name })}
+        />
       </div>
     </Error>
   );

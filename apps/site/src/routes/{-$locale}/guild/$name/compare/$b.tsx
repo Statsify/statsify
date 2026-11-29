@@ -19,9 +19,9 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { orNull } from "~/lib/orpc";
 import { preloadBackground } from "~/components/ui/background";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import type { ComponentProps } from "react";
+import type { NotFoundRouteProps } from "@tanstack/react-router";
 
-type Missing = ComponentProps<typeof GuildNotFoundView>;
+type MissingGuild = { param: "name" | "b" };
 
 export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
   loader: async ({ params, context }) => {
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
 
     if (!a || !b) {
       missingGuildResponse();
-      throw notFound({ data: (a ? { name: params.b, first: params.name } : { name: params.name }) satisfies Missing });
+      throw notFound({ data: { param: a ? "b" : "name" } satisfies MissingGuild });
     }
 
     if (a.name !== params.name || b.name !== params.b) {
@@ -88,9 +88,26 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  notFoundComponent: ({ data }) => <GuildNotFoundView {...(data as Missing)} />,
+  notFoundComponent: GuildCompareNotFound,
   component: GuildComparePage,
 });
+
+function GuildCompareNotFound({ data }: NotFoundRouteProps) {
+  const { param } = data as MissingGuild;
+  const params = Route.useParams();
+  const navigate = Route.useNavigate();
+
+  return (
+    <GuildNotFoundView
+      name={params[param]}
+      onFound={(name) => navigate({
+        to: "/{-$locale}/guild/$name/compare/$b",
+        params: { ...params, [param]: name },
+        search: true,
+      })}
+    />
+  );
+}
 
 function GuildComparePage() {
   const { a, b } = Route.useLoaderData();

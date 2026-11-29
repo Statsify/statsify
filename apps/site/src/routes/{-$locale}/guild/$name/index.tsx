@@ -77,7 +77,14 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
 
 function GuildNotFound() {
   const { name } = Route.useParams();
-  return <GuildNotFoundView name={name} />;
+  const navigate = Route.useNavigate();
+
+  return (
+    <GuildNotFoundView
+      name={name}
+      onFound={(name) => navigate({ to: "/{-$locale}/guild/$name", params: { name }, search: true })}
+    />
+  );
 }
 
 function GuildPage() {
