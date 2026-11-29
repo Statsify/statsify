@@ -12,7 +12,8 @@ import { proxySkin } from "~/server/skin.server";
 export const Route = createFileRoute("/api/skin/head")({
   server: {
     handlers: {
-      // Tab icons get the 32 px face, since browsers smooth a favicon they scale.
+      // Tab icons get the 32 px face, since browsers smooth a favicon they
+      // scale.
       GET: ({ request }) => {
         const search = new URL(request.url).searchParams;
         return proxySkin("/skin/head/stored", search, { size: search.get("size") === "32" ? "32" : "8" });

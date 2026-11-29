@@ -12,5 +12,8 @@ import { useTranslation } from "react-i18next";
 
 export function useNumberFormat() {
   const { i18n } = useTranslation();
-  return useCallback((value: number) => formatNumber(value, i18n.language), [i18n.language]);
+  return useCallback(
+    (value: number) => formatNumber(value, i18n.language),
+    [i18n.language],
+  );
 }

@@ -10,13 +10,19 @@ import { cn } from "~/lib/util";
 import { panel } from "@statsify/tokens";
 import type { CSSProperties, ComponentProps, ElementType, JSX, ReactNode } from "react";
 
-type AtLeastOne<T, U = { [K in keyof T]: Pick<T, K> }> = Partial<T> & U[keyof U];
+type AtLeastOne<T, U = { [K in keyof T]: Pick<T, K> }> = Partial<T> &
+  U[keyof U];
 
 export type BoxBorderRadius =
-  | Partial<{ topLeft: number; topRight: number; bottomLeft: number; bottomRight: number }> |
-  AtLeastOne<{ top: number; bottom: number }> |
-  AtLeastOne<{ left: number; right: number }> |
-  number;
+  | Partial<{
+      topLeft: number;
+      topRight: number;
+      bottomLeft: number;
+      bottomRight: number;
+    }>
+  | AtLeastOne<{ top: number; bottom: number }>
+  | AtLeastOne<{ left: number; right: number }>
+  | number;
 
 const DEFAULT_BORDER_RADIUS = panel.bevel;
 
@@ -83,10 +89,8 @@ type BoxOnlyProps = {
   title?: ReactNode;
 };
 
-export type BoxProps<T extends keyof JSX.IntrinsicElements = "div"> = BoxOnlyProps & { as?: T } & Omit<
-  ComponentProps<T>,
-  keyof BoxOnlyProps
->;
+export type BoxProps<T extends keyof JSX.IntrinsicElements = "div"> =
+  BoxOnlyProps & { as?: T } & Omit<ComponentProps<T>, keyof BoxOnlyProps>;
 
 const DEFAULT_BORDER_RADIUS_PROP: BoxBorderRadius = {};
 
