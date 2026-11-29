@@ -6,18 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * Number formatting identical to the bot's (`@statsify/discord` i18n-loader.service.ts), kept
- * here because `@statsify/util` pulls `config.ts` and `node:fs` into the browser bundle.
- */
-
-const ABBREVIATIONS = ["", "K", "M", "B", "T"];
-
-function abbreviationNumber(num: number, decimals = 2): [num: number, suffix: string] {
-  const base = Math.floor(num === 0 ? 0 : Math.log(num) / Math.log(1000));
-  const shift = 10 ** decimals;
-  return [+(Math.floor((num / 1000 ** base) * shift) / shift).toFixed(decimals), ABBREVIATIONS[base]];
-}
+import { abbreviationNumber } from "@statsify/util/util";
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
@@ -29,6 +18,7 @@ function numberFormat(locale: string | undefined, maximumFractionDigits: number,
   return format;
 }
 
+// The bot formats numbers the same way, in `@statsify/discord` i18n-loader.service.ts.
 export function formatNumber(value: number, locale?: string): string {
   const hasDecimals = value >= 1_000_000 || !Number.isInteger(value);
   const digits = hasDecimals ? 2 : 0;
