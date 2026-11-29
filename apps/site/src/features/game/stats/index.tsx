@@ -29,6 +29,7 @@ type AnyStatsGame = StatsGame<any, string>;
 
 const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
   {
+    arcade: () => import("./arcade").then(({ ARCADE_PAGE }) => ARCADE_PAGE),
     arenabrawl: () =>
       import("./arenabrawl").then(({ ARENA_BRAWL_PAGE }) => ARENA_BRAWL_PAGE),
     bedwars: () => import("./bedwars").then(({ BEDWARS_PAGE }) => BEDWARS_PAGE),
