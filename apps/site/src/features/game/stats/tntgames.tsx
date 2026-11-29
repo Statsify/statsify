@@ -128,24 +128,28 @@ function TNTRun() {
 }
 
 function PVPRun() {
+  const { session } = usePage();
+
   return (
     <MainTable>
       <StatRow>
         <Stat path="pvpRun.kills" color="§a" />
         <Stat path="pvpRun.deaths" color="§c" />
         <Stat path="pvpRun.kdr" color="§6" />
+        {session && <Stat path="pvpRun.wins" color="§e" />}
       </StatRow>
-      <StatRow>
-        <Stat path="pvpRun.wins" color="§a" />
-        <Stat
-          path="pvpRun.record"
-          label="stats.bestTime"
-          color="§e"
-          format={formatRecordTime}
-          unset
-          session={false}
-        />
-      </StatRow>
+      {!session && (
+        <StatRow>
+          <Stat path="pvpRun.wins" color="§a" />
+          <Stat
+            path="pvpRun.record"
+            label="stats.bestTime"
+            color="§e"
+            format={formatRecordTime}
+            unset
+          />
+        </StatRow>
+      )}
     </MainTable>
   );
 }
