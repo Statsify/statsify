@@ -8,7 +8,6 @@
 
 import type { GameId } from "@statsify/schemas";
 
-// One PNG per game ID in `public/games/`.
 const GAME_ICONS = new Set<string>([
   "ARCADE",
   "ARENA_BRAWL",

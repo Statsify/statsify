@@ -11,7 +11,6 @@ import { rpc } from "~/lib/orpc";
 import type { HomePreviews } from "@statsify/contract";
 
 export type HomeData = HomePreviews & {
-  // Skip edge caching when the upstream request fails.
   unavailable?: true;
 };
 

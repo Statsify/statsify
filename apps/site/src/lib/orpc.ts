@@ -17,7 +17,6 @@ import { rpcServerClient } from "~/server/rpc.server";
 const getClient = createIsomorphicFn()
   .server(() => rpcServerClient)
   .client(
-    // The browser link needs routes and error codes without the Zod schemas.
     (): SiteClient =>
       createORPCClient(
         new OpenAPILink(minifiedContract, { url: `${window.location.origin}/api/rpc` })

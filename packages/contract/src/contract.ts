@@ -260,7 +260,6 @@ const LookupInputSchema = z.object({
 const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
 const CardsInputSchema = z.object({ names: z.array(UsernameSchema).min(1).max(25) });
 
-// Query-string numbers arrive as strings.
 const PageNumber = z.union([z.number(), z.string().regex(/^\d+$/).transform(Number)]).pipe(z.number().int());
 
 const LeaderboardPageInputSchema = z.object({

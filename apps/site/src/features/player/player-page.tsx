@@ -43,7 +43,6 @@ const VALUE = "text-mc-1";
 export function PlayerView({ page }: { page: PlayerPage }) {
   const queryClient = useQueryClient();
 
-  // Refreshing the overview makes the cached game pages stale.
   const refresh = async (token: string | undefined) => {
     const result = await refreshPlayer({ data: { uuid: page.uuid, token } });
 

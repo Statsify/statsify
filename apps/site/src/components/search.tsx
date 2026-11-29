@@ -39,7 +39,6 @@ function usePlayerSuggestions(input: string, focused: boolean) {
   return useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedInput },
-      // The suggestion endpoint accepts names up to 16 characters.
       enabled: focused && debouncedInput.trim().length <= 16,
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
