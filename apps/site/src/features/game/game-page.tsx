@@ -66,19 +66,13 @@ export interface Level {
   current: string;
   natural: string;
   next: string;
-  // Without a max, at the last level, the panel shows `maxedWord`, no bar.
   progression: LevelProgression;
   progress: string;
   maxedWord?: "maxed" | "prestiged";
-  // Murder Mystery's knife colors its progress in the card's own colors.
   colors?: { current: string; slash: string; max: string; maxed: string };
   leaderboard: string | null;
 }
 
-/**
- * The card's side-by-side boxes, in as many equal columns from `lg` up; four go
- * two by two, as the card draws them.
- */
 const BOX_COLUMNS = [
   "",
   "",
@@ -122,7 +116,6 @@ export function HeadlinePanels({
   );
 }
 
-// What every game page has around its stats, whoever lays them out.
 export function GameShell({
   page,
   heading,
@@ -165,8 +158,6 @@ export function GameShell({
   });
   const cardSize = imageSize(pageCard(page), "og");
 
-  // Everything cached for this player predates the refresh: it reloads the next
-  // time it's shown.
   const refresh = async (
     deadline: AbortSignal,
     auto: AutoUpdate | undefined,
@@ -275,8 +266,6 @@ export function GameShell({
             file={`${[page.username, page.game.key, mode, submode, period].filter(Boolean).join("-")}.png`}
           />
         )}
-        {/* The Games button shares a row with the mode select, and with a
-            phone's tabs, so the tables start nearer the top. */}
         <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
           {page.games.length > 1 && (
             <GameNav
@@ -338,18 +327,11 @@ export function GameShell({
   );
 }
 
-/**
- * Only Quests' pages have periods, and its command takes the period as a
- * subcommand: `/quests daily player:anrie`.
- */
+// The Quests command takes the period as a subcommand.
 function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-/**
- * A game the player has never played: its page is all zeros, so it says so
- * rather than look like real stats.
- */
 export function NeverPlayed({ name, game }: { name: string; game: string }) {
   const { t } = useTranslation();
   return (
@@ -359,7 +341,6 @@ export function NeverPlayed({ name, game }: { name: string; game: string }) {
   );
 }
 
-/** The filter box matched nothing, so the lists below it are empty. */
 export function NoStatMatches({ query }: { query: string }) {
   const { t } = useTranslation();
   return (
@@ -369,7 +350,6 @@ export function NoStatMatches({ query }: { query: string }) {
   );
 }
 
-/** The nametag, linking back to the player page, over the card's title. */
 export function GameHeader({
   page,
   heading,
@@ -406,8 +386,6 @@ export function GameHeader({
       />
       <div className="flex min-w-0 grow flex-col">
         <h1 className="flex flex-col gap-2">
-          {/* A long rank and name wraps onto a second line beside a phone's
-              bust rather than being cut off. */}
           <Link
             to="/{-$locale}/player/$name"
             params={{ name: page.username }}
@@ -415,8 +393,7 @@ export function GameHeader({
           >
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
-          {/* Read as text, the two lines would otherwise run together
-              ("anrieBedWars Stats"). */}
+          {/* Screen readers need a separator between the name and game. */}
           <span className="sr-only"> · </span>
           <MinecraftText className="text-mc-1.5">
             {headingText({ game: page.game, heading }, (key) => t(key))}
@@ -440,12 +417,6 @@ export function GameHeader({
   );
 }
 
-/**
- * The card's description: the level (linked to the leaderboard of what it
- * ranks), the bar from this level to the
- * next, and the progress, under the card's own words for the level and for what
- * the bar counts.
- */
 export function LevelPanel({
   level,
   username,
@@ -461,12 +432,8 @@ export function LevelPanel({
   const full = statName(level.label);
   const value = <MinecraftText>{level.current}</MinecraftText>;
 
-  // Every line centered, a wrapped one too (a long title, its bar and the next
-  // one on a phone).
   return (
     <Box className="content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3 content:text-center">
-      {/* Within the panel: a long level (The Pit past its last prestige) breaks
-          rather than widening the page. */}
       <dl className="max-w-full">
         <StatCell
           label={
@@ -542,12 +509,7 @@ export function LevelPanel({
   );
 }
 
-/**
- * The dates a period's counts cover, as the card's header prints them
- * (`MM/dd/yyyy ➡ MM/dd/yyyy`): from the period's
- * start to the fetch, in New York time, where the periods reset, on both server
- * and browser so the HTML hydrates.
- */
+// Quest periods reset in New York, so both renders use that timezone.
 function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
   const { t, i18n } = useTranslation();
   const format = new Intl.DateTimeFormat(i18n.language, {

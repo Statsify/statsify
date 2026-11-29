@@ -123,7 +123,7 @@ export const TNTGamesProfile = ({
               <Table.td
                 title={t("stats.wins")}
                 value={t(tntgames.pvpRun.wins)}
-                // A session draws PVP Run's wins in its own color; the catalog keeps the live card's.
+                // The session card colors PVP Run wins differently.
                 color="§e"
               />
             </Historical.include>

@@ -74,7 +74,8 @@ export function ModeSwitcher({
     option.selected ? t("game.selected", { name: option.name }) : option.name;
   const phoneTabs = options.length <= PHONE_TABS;
   const desktopTabs = options.length <= DESKTOP_TABS;
-  const marked = options.find((option) => option.mostPlayed)?.mostPlayed;
+  const mostPlayed = options.find((option) => option.mostPlayed);
+  const marked = mostPlayed?.mostPlayed;
   // One select stays mounted, so a pick keeps its focus while its page loads.
   const [pick, setPick] = useState(current);
   const [shown, setShown] = useState(current);
@@ -90,10 +91,7 @@ export function ModeSwitcher({
   // The picker stays open a moment, so the likely picks load meanwhile: the
   // mode played most, and the first.
   const preload = () => {
-    for (const option of new Set([
-      options.find((option) => option.mostPlayed),
-      options[0],
-    ])) {
+    for (const option of new Set([mostPlayed, options[0]])) {
       if (option && option.key !== current)
         void router.preloadRoute(to(option.key));
     }

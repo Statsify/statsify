@@ -8,13 +8,13 @@
 
 import {
   MainTable,
-  Selections,
   Sidebar,
   StatRow,
   type StatsGame,
   StatTable,
   SubTables,
   partsFor,
+  usePage,
 } from "./parts";
 import type {
   ApiModeFromGameModes,
@@ -28,37 +28,52 @@ type WoolGames = PlayerStats["woolgames"];
 type Mode = ApiModeFromGameModes<WoolGamesModes>;
 type WoolWarsSubmode = ApiSubModeForMode<WoolGamesModes, "woolwars">;
 
-const { Stat, Selection } = partsFor<WoolGames>();
+const { Stat } = partsFor<WoolGames>();
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
+  const submode = usePage().submode as WoolWarsSubmode;
+
   return (
     <Sidebar>
       <Stat path="coins" label="stats.wool" color="§6" />
       <Stat path="layers" color="§a" of={100} />
       <Stat path="playtime" color="§d" format={formatTime} />
       <Stat path="wins" label="stats.overallWins" color="§a" />
+      {mode === "woolwars" && (
+        <>
+          <Stat path={`woolwars.${submode}.woolPlaced`} color="§e" />
+          <Stat path={`woolwars.${submode}.blocksBroken`} color="§c" />
+          <Stat path={`woolwars.${submode}.powerups`} color="§b" />
+        </>
+      )}
+      {mode === "sheepwars" && (
+        <>
+          <Stat path="sheepwars.magicWool" color="§5" />
+          <Stat path="sheepwars.sheepThrown" color="§c" />
+          <Stat path="sheepwars.sheepKilled" color="§4" />
+        </>
+      )}
+      {mode === "captureTheWool" && (
+        <>
+          <Stat path="captureTheWool.goldEarned" color="§6" />
+          <Stat path="captureTheWool.goldSpent" color="§6" />
+        </>
+      )}
     </Sidebar>
   );
 }
 
-function Gameplay({ submode }: { submode: WoolWarsSubmode }) {
-  return (
+function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
+  const gameplay = submode === "overall" && (
     <StatTable title="game.sections.gameplay">
       <StatRow>
-        <Stat path={`woolwars.${submode}.woolPlaced`} color="§e" />
-        <Stat path={`woolwars.${submode}.blocksBroken`} color="§c" />
-        <Stat path={`woolwars.${submode}.powerups`} color="§b" />
-        {submode === "overall" && (
-          <Stat path="woolwars.overall.gamesPlayed" color="§e" />
-        )}
+        <Stat path="woolwars.overall.gamesPlayed" color="§e" />
       </StatRow>
     </StatTable>
   );
-}
 
-function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
   return (
-    <MainTable aside={<Gameplay submode={submode} />}>
+    <MainTable aside={gameplay}>
       {submode === "overall" && (
         <StatRow>
           <Stat path="woolwars.overall.wins" color="§a" />
@@ -76,31 +91,20 @@ function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
   );
 }
 
-function SheepWarsAside() {
-  return (
-    <>
-      <StatTable title="game.sections.sheep">
-        <StatRow>
-          <Stat path="sheepwars.magicWool" color="§5" />
-          <Stat path="sheepwars.sheepThrown" color="§c" />
-          <Stat path="sheepwars.sheepKilled" color="§4" />
-        </StatRow>
-      </StatTable>
-      <StatTable title="game.sections.kills">
-        <StatRow>
-          <Stat path="sheepwars.explosiveKills" color="§a" />
-          <Stat path="sheepwars.voidKills" color="§a" />
-          <Stat path="sheepwars.bowKills" color="§a" />
-          <Stat path="sheepwars.meleeKills" color="§a" />
-        </StatRow>
-      </StatTable>
-    </>
-  );
-}
-
 function SheepWars() {
+  const kills = (
+    <StatTable title="game.sections.kills">
+      <StatRow>
+        <Stat path="sheepwars.explosiveKills" color="§a" />
+        <Stat path="sheepwars.voidKills" color="§a" />
+        <Stat path="sheepwars.bowKills" color="§a" />
+        <Stat path="sheepwars.meleeKills" color="§a" />
+      </StatRow>
+    </StatTable>
+  );
+
   return (
-    <MainTable aside={<SheepWarsAside />}>
+    <MainTable aside={kills}>
       <StatRow>
         <Stat path="sheepwars.wins" color="§a" />
         <Stat path="sheepwars.losses" color="§c" />
@@ -113,10 +117,8 @@ function SheepWars() {
       </StatRow>
       <StatRow>
         <Stat path="sheepwars.gamesPlayed" color="§e" />
+        <Stat path="sheepwars.kit" color="§b" format={prettify} />
       </StatRow>
-      <Selections>
-        <Selection path="sheepwars.kit" color="§b" format={prettify} />
-      </Selections>
     </MainTable>
   );
 }
@@ -147,17 +149,7 @@ function WoolHolderTable({
 function CaptureTheWoolPage() {
   return (
     <>
-      <MainTable
-        name="§6Overall"
-        aside={
-          <StatTable title="game.sections.gold">
-            <StatRow>
-              <Stat path="captureTheWool.goldEarned" color="§6" />
-              <Stat path="captureTheWool.goldSpent" color="§6" />
-            </StatRow>
-          </StatTable>
-        }
-      >
+      <MainTable name="§6Overall">
         <StatRow>
           <Stat path="captureTheWool.wins" color="§a" />
           <Stat path="captureTheWool.losses" color="§c" />

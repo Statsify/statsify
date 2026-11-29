@@ -15,11 +15,6 @@ import {
 } from "@statsify/schemas";
 import type { Game, StatEntry } from "../catalog.js";
 
-/**
- * The bot's Parkour card (`parkour.profile.tsx`): each lobby's best time under
- * its game's name, in white, and N/A for a
- * lobby never finished. The times are the leaderboards' formatter's.
- */
 export const PARKOUR: Game<ParkourModes> = {
   key: "parkour",
   id: "PARKOUR",

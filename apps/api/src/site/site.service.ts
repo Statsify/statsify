@@ -151,9 +151,7 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
-// A game page's mode, submode or period in any case, as the game segment is
-// (`?mode=SOLO`); the site redirects to the key.
-const pageKey = <K extends string>(keys: readonly K[], key: string) =>
+const pageKey = (keys: string[], key: string) =>
   keys.find((known) => known.toLowerCase() === key.toLowerCase());
 
 // Group IPv6 addresses by /64 so one connection cannot rotate addresses.
@@ -448,10 +446,6 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  /**
-   * One mode (or submode) of a game's page; an unknown game, mode or submode is
-   * NOT_FOUND, like an unknown player.
-   */
   public async game(input: GameInput): Promise<GameStatsPage> {
     const layout = findGamePage(input.game);
     if (!layout) throw notFound("Game not found");
@@ -461,7 +455,6 @@ export class SiteService implements OnApplicationBootstrap {
       input.mode === undefined ? modes[0] : pageKey(modes, input.mode);
     if (mode === undefined) throw notFound("Mode not found");
 
-    // A mode without submodes has no second page to ask for.
     const submodes = pageSubmodes(layout, mode) ?? [];
     const submode =
       input.submode === undefined
@@ -470,8 +463,7 @@ export class SiteService implements OnApplicationBootstrap {
     if (input.submode !== undefined && submode === undefined)
       throw notFound("Mode not found");
 
-    // A period the page has on another mode only (Monthly) gets this mode's
-    // first; one it never has is unknown.
+    // Monthly can be valid for Quests yet unavailable for the selected game.
     const periods = layout.periods?.(mode) ?? [];
     const asked =
       input.period === undefined

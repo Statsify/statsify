@@ -42,30 +42,13 @@ export const PlayerIdentitySchema = z.object({
 });
 
 export const StatRowSchema = z.object({
-  /**
-   * A `stats.*` key in `locales/<lng>/default.json`, or in `site.json` for a
-   * stat the bot doesn't label.
-   */
   key: z.string(),
-  /**
-   * A Minecraft-formatted title shown in place of the label's words (a lobby's
-   * game name); `key` still names it.
-   */
   name: z.string().optional(),
   // String values use Minecraft formatting.
   value: z.union([z.number(), z.string()]),
-  /**
-   * The player hides the stat from Hypixel's API (winstreaks), so the site says
-   * Hidden in place of the value.
-   */
   hidden: z.boolean().optional(),
   suffix: z.string().optional(),
-  /** The bot's color code for the stat, e.g. `§a` or `§#ffd700`. */
   color: z.string(),
-  /**
-   * The stat's leaderboard, as the `/leaderboards/<field>` segment, or null
-   * when it has none.
-   */
   leaderboard: z.string().nullable(),
 });
 
@@ -251,67 +234,22 @@ const ProgressionSchema = z.object({
   percent: z.number(),
 });
 
-/** One stat on a game page, as the bot's card shows it. */
 export const StatCellSchema = z.object({
-  /**
-   * The stat's path below the game, unique on the page, e.g. `solo.wins` or
-   * `tokens`.
-   */
   key: z.string(),
-  /**
-   * A `stats.*` key in `locales/<lng>/default.json`, or in `site.json` for a
-   * stat the bot doesn't show.
-   */
   label: z.string(),
-  /**
-   * A shorter label under its row's heading (Kills under Final); `label` stays
-   * the leaderboard link's name.
-   */
+  // The leaderboard keeps the full label when a row shows a shorter one.
   short: z.string().optional(),
-  /**
-   * The card's own title where it doesn't translate one (a map's or a
-   * challenge's name), Minecraft-formatted.
-   */
   name: z.string().optional(),
-  /**
-   * Values for the label's placeholders, e.g. `{ game: "Arcade" }` for
-   * "{{game}} Total".
-   */
   params: z.record(z.string(), z.string()).optional(),
-  /**
-   * Numbers are formatted by the site; strings come formatted (levels, times, a
-   * kit's name).
-   */
+  // Numeric values are localized by the site and strings arrive formatted.
   value: z.union([z.number(), z.string()]),
-  /**
-   * The player hides the stat from Hypixel's API (winstreaks), so the site says
-   * Hidden in place of the value.
-   */
   hidden: z.boolean().optional(),
-  /** Printed after a number, as on the card, e.g. `ms`. */
   suffix: z.string().optional(),
-  /**
-   * A number printed with only the decimals it has, as the card prints it
-   * (`1.3`, not `1.30`).
-   */
   trim: z.boolean().optional(),
-  /** The number the value is out of (`12/25`), for a stat with a cap. */
   of: z.number().optional(),
-  /** The bot's color code for the stat, e.g. `§a` or `§#a7673f`. */
   color: z.string(),
-  /**
-   * The stat's leaderboard, as the `/leaderboards/<field>` segment, or null
-   * when it has none.
-   */
   leaderboard: z.string().nullable(),
-  /**
-   * A `GameId` whose icon goes before the name, as on the card's game lists.
-   */
   icon: z.string().optional(),
-  /**
-   * A selection the card shows (a kit, a trail): a `Label: value` line rather
-   * than a cell, never a link.
-   */
   inline: z.boolean().optional(),
   /**
    * The `glossary.*` key that explains the stat, where it isn't the label's
@@ -321,36 +259,14 @@ export const StatCellSchema = z.object({
   glossary: z.string().optional(),
 });
 
-/** A group of stats on a game page, in the card's rows. */
 export const StatSectionSchema = z.object({
-  /**
-   * A `game.sections.*` key in `site.json` or the card's `stats.*` heading, or
-   * null for the headline table.
-   */
   title: z.string().nullable(),
-  /**
-   * The card's own Minecraft-formatted heading where it doesn't translate one,
-   * e.g. `§6Solo`.
-   */
   name: z.string().optional(),
-  /**
-   * The card's color for a translated heading, e.g. `§b` for Power-Up
-   * Activations; white otherwise.
-   */
   color: z.string().optional(),
-  /** The card's rows of cells. */
   rows: z.array(z.array(StatCellSchema)),
-  /**
-   * A `site.json` heading over each row, by index, or null for none: BedWars'
-   * Final and Normal over its kills rows.
-   */
   rowTitles: z.array(z.string().nullable()).optional(),
 });
 
-/**
- * A switcher's option. `selected` marks the player's kit or class, and
- * `mostPlayed` the one played most, by what counted.
- */
 const ModeOptionSchema = z.object({
   key: z.string(),
   name: z.string(),
@@ -358,54 +274,27 @@ const ModeOptionSchema = z.object({
   mostPlayed: z.enum(["gamesPlayed", "winsLosses", "wins"]).optional(),
 });
 
-// A game's stored stats as JSON: counts, text and the modes they're under.
 export type GameStats = {
   [key: string]: number | string | boolean | null | GameStats;
 };
 
-/**
- * A player's page of one game, which the site lays out: the page's player, game
- * and switchers, and the player's stats
- * for the game.
- */
 export const GameStatsPageSchema = z.object({
   ...PlayerName,
   game: z.object({
-    /** The `PlayerStats` key and URL segment, e.g. `bedwars`. */
     key: z.string(),
-    /**
-     * The `GameId`, e.g. `BEDWARS`, or null for a page that isn't a game's
-     * (Challenges).
-     */
+    // Pages such as Challenges have no Hypixel game ID.
     id: z.string().nullable(),
-    /** The Minecraft-formatted name. */
     name: z.string(),
   }),
-  /** The first is the default and has no `?mode=`. */
+  // The first option is the default in each switcher.
   modes: z.array(ModeOptionSchema),
   mode: z.string(),
-  /**
-   * Where they split the mode's games (Duels' Bridge); the first is the default
-   * and has no `&submode=`.
-   */
   submodes: z.array(ModeOptionSchema),
-  /** Null for a mode without submodes. */
   submode: z.string().nullable(),
-  /**
-   * Quests' periods, all time first; the first is the default and has no
-   * `&period=`.
-   */
   periods: z.array(z.string()).optional(),
   period: z.string().optional(),
-  /**
-   * The dates a period other than all time covers (ms), up to when the API last
-   * fetched the player.
-   */
+  // The window ends at the last player fetch, even after a period resets.
   window: z.object({ start: z.number(), end: z.number() }).optional(),
-  /**
-   * The site's game pages for the nav between them, in the game registry's
-   * order.
-   */
   games: z.array(
     z.object({
       key: z.string(),
@@ -415,16 +304,12 @@ export const GameStatsPageSchema = z.object({
     }),
   ),
   ...Freshness,
-  // `PlayerStats[game.key]`, every mode's.
   stats: z.custom<GameStats>(isDocument),
 });
 
 const GameContentSchema = z.object({
-  // Paths below the game (`solo.wins`) with a leaderboard, which a page links.
   ranked: z.array(z.string()),
-  // The card's own names (a challenge's), by path below the game.
   names: z.record(z.string(), z.string()),
-  // Each list the pages draw (BedWars' challenges), in the card's order.
   lists: z.record(z.string(), z.array(z.string())),
 });
 
@@ -600,24 +485,13 @@ const ResolveInputSchema = z.union([
 const PlayerInputSchema = z.object({ uuid: UuidSchema });
 const GameInputSchema = z.object({
   uuid: UuidSchema,
-  /** A `PlayerStats` key the site has a page for, e.g. `bedwars`. */
   game: z.string().min(1).max(32),
-  /** An api mode of that game; the first mode when left out. */
   mode: z.string().min(1).max(32).optional(),
-  /**
-   * A submode of that mode, for a mode with submodes; the first when left out.
-   */
   submode: z.string().min(1).max(32).optional(),
-  /**
-   * A period of that mode, for a page with periods (Quests' `daily`); the first
-   * when left out. One the page has on
-   * another mode but not this one (Monthly on a game without monthly quests)
-   * gets the mode's first.
-   */
+  // A valid period unavailable in the selected mode falls back to its first.
   period: z.string().min(1).max(32).optional(),
 });
 const GameContentInputSchema = z.object({
-  // The `PlayerStats` key of a game with a page, e.g. `bedwars`.
   game: z.string().min(1).max(32),
 });
 const RefreshInputSchema = z.object({

@@ -24,46 +24,43 @@ import { prettify } from "@statsify/util/util";
 type ArenaBrawl = PlayerStats["arenabrawl"];
 type Mode = ApiModeFromGameModes<ArenaBrawlModes>;
 
-const { Stat, Selection } = partsFor<ArenaBrawl>();
+const { Stat } = partsFor<ArenaBrawl>();
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
   return (
-    <Sidebar
-      selections={
-        <>
-          <Selection path="rune" color="§9" format={prettify} />
-          <Selection path="offensive" color="§c" format={prettify} />
-          <Selection path="utility" color="§e" format={prettify} />
-          <Selection path="support" color="§a" format={prettify} />
-          <Selection path="ultimate" color="§6" format={prettify} />
-        </>
-      }
-    >
+    <Sidebar>
       <Stat path="coins" color="§6" />
       <Stat path="tokens" color="§e" />
       <Stat path="keys" label="stats.magicalKeys" color="§b" />
       <Stat path="magicalChests" color="§5" />
+      <Stat path="rune" color="§9" format={prettify} />
+      {mode !== "overall" && (
+        <Stat
+          path={`${mode}.winstreak`}
+          color="§a"
+          shown={(arenabrawl) => arenabrawl[mode].winstreak > 0}
+        />
+      )}
     </Sidebar>
   );
 }
 
 function Page({ mode }: { mode: Mode }) {
-  // Not a component, so MainTable can tell when this table is empty and let
-  // the headline take its row.
-  const games = mode !== "overall" && (
-    <StatTable title="game.sections.games">
+  const skills = (
+    <StatTable title="game.sections.skills" color="§6">
       <StatRow>
-        <Stat
-          path={`${mode}.winstreak`}
-          color="§a"
-          shown={(arenabrawl) => arenabrawl[mode].winstreak !== 0}
-        />
+        <Stat path="offensive" color="§c" format={prettify} />
+        <Stat path="utility" color="§e" format={prettify} />
+      </StatRow>
+      <StatRow>
+        <Stat path="support" color="§a" format={prettify} />
+        <Stat path="ultimate" color="§6" format={prettify} />
       </StatRow>
     </StatTable>
   );
 
   return (
-    <MainTable aside={games}>
+    <MainTable aside={skills}>
       <StatRow>
         <Stat path={`${mode}.wins`} color="§a" />
         <Stat path={`${mode}.losses`} color="§c" />
