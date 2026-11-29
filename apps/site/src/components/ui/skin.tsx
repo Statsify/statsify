@@ -41,7 +41,10 @@ export function SkinHead({
   size = 32,
   className,
   ...player
-}: ({ uuid: string } | { name: string }) & { size?: number; className?: string }) {
+}: ({ uuid: string } | { name: string }) & {
+  size?: number;
+  className?: string;
+}) {
   return (
     <img
       height={size}

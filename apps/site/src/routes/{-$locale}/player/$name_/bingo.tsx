@@ -71,20 +71,24 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
       meta: [
         { title },
         { name: "description", content: description },
-        ...(origin ?
-          socialMeta({
-            origin,
-            path: `${profile}/bingo`,
-            title,
-            description,
-            image: "/images/og-bingo.png",
-            trail: { above: [{ name: username, path: profile }], name: words.t("nav.bingo") },
-          }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `${profile}/bingo`,
+              title,
+              description,
+              image: "/images/og-bingo.png",
+              trail: {
+                above: [{ name: username, path: profile }],
+                name: words.t("nav.bingo"),
+              },
+            })
+          : []),
       ],
     };
   },
-  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
+  headers: () =>
+    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
   notFoundComponent: () => <BingoPlayerNotFound />,
   component: BingoPage,
 });
@@ -99,8 +103,15 @@ function BingoPage() {
 function BingoBoards({ initial }: { initial: BingoPlayer }) {
   const [player, setPlayer] = useState(initial);
 
-  const refresh = async (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => {
-    const result = await refreshBingo({ data: { uuid: player.uuid, auto, token }, signal: deadline });
+  const refresh = async (
+    deadline: AbortSignal,
+    auto: AutoUpdate | undefined,
+    token: string | undefined,
+  ) => {
+    const result = await refreshBingo({
+      data: { uuid: player.uuid, auto, token },
+      signal: deadline,
+    });
     if (result.ok) setPlayer(result.data);
     return result;
   };

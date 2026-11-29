@@ -35,13 +35,21 @@ export const DisastersTable = ({ stats, t, submode }: DisastersTableProps) => {
   return (
     <Table.table>
       <Table.tr>
-        <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
+        <Table.td
+          title={t("stats.wins")}
+          value={t(stats.wins)}
+          color={color("wins")}
+        />
         <Table.td
           title={t("stats.losses")}
           value={t(stats.losses)}
           color={color("losses")}
         />
-        <Table.td title={t("stats.wlr")} value={t(stats.wlr)} color={color("wlr")} />
+        <Table.td
+          title={t("stats.wlr")}
+          value={t(stats.wlr)}
+          color={color("wlr")}
+        />
       </Table.tr>
       <Table.tr>
         <Table.td
@@ -57,7 +65,8 @@ export const DisastersTable = ({ stats, t, submode }: DisastersTableProps) => {
         <Table.td
           title={t("stats.survivals")}
           value={t(stats.survivals.overall)}
-          // The catalog keeps the survivals table's white for this stat; the summary draws it in its own color.
+          // The catalog keeps the survivals table's white for this stat; the
+          // summary draws it in its own color.
           color="§d"
         />
       </Table.tr>
@@ -102,14 +111,14 @@ const DisastersSurvivalsTable = ({
 }: Omit<DisastersTableProps, "submode">) => {
   const entries = Object.entries(DisasterSurvivalsLabels) as [
     keyof DisasterSurvivals,
-    string
+    string,
   ][];
 
   const rows = arrayGroup(
     entries
       .map(([key, label]) => ({ key, label, survivals: stats.survivals[key] }))
       .toSorted((a, b) => b.survivals - a.survivals),
-    2
+    2,
   );
 
   return (
@@ -163,14 +172,14 @@ const DisastersDeathsTable = ({
 }: Omit<DisastersTableProps, "submode">) => {
   const entries = Object.entries(DisastersDeathsLabels) as [
     keyof DisastersDeaths,
-    string
+    string,
   ][];
 
   const rows = arrayGroup(
     entries
       .map(([key, label]) => ({ key, label, deaths: stats.deaths[key] }))
       .toSorted((a, b) => b.deaths - a.deaths),
-    2
+    2,
   );
 
   return (

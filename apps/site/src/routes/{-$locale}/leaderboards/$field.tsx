@@ -6,7 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PageBackground, backgroundFor, preloadBackground } from "~/components/ui/background";
+import {
+  PageBackground,
+  backgroundFor,
+  preloadBackground,
+} from "~/components/ui/background";
 import { LeaderboardIndex } from "~/features/leaderboards/leaderboard-index";
 import { LeaderboardStream } from "~/features/leaderboards/leaderboard-stream";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -17,8 +21,24 @@ import { createI18n } from "~/i18n/i18n";
 import { loadGlossaryWords } from "~/features/content/content-data";
 import { READING_SIZE } from "~/features/content/text-page";
 import { hasGameIcon } from "~/components/ui/game-icon";
-import { type EntryState, isGameKey, loadLeaderboardGame, loadLeaderboardPage, streamView, type LeaderboardView } from "~/features/leaderboards/leaderboard-data";
-import { type Crumb, SEARCH_DESCRIPTION_MAX, canonicalLink, localeData, notFoundMeta, socialMeta, statsDescription, valueText } from "~/lib/social-meta";
+import {
+  type EntryState,
+  isGameKey,
+  loadLeaderboardGame,
+  loadLeaderboardPage,
+  streamView,
+  type LeaderboardView,
+} from "~/features/leaderboards/leaderboard-data";
+import {
+  type Crumb,
+  SEARCH_DESCRIPTION_MAX,
+  canonicalLink,
+  localeData,
+  notFoundMeta,
+  socialMeta,
+  statsDescription,
+  valueText,
+} from "~/lib/social-meta";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { formatNumber, removeFormatting } from "@statsify/util/util";
 import { useTranslation } from "react-i18next";
@@ -27,7 +47,11 @@ import type { GlossaryWords } from "~/i18n/i18n.server";
 import type { QueryClient } from "@tanstack/react-query";
 
 function countingNumber(raw: unknown): number | undefined {
-  if (typeof raw !== "number" && !(typeof raw === "string" && /^\d+$/.test(raw))) return undefined;
+  if (
+    typeof raw !== "number" &&
+    !(typeof raw === "string" && /^\d+$/.test(raw))
+  )
+    return undefined;
   const number = Number(raw);
   return Number.isSafeInteger(number) && number > 0 ? number : undefined;
 }
@@ -43,14 +67,18 @@ const aroundName = (raw: unknown) =>
     ? String(raw).trim().slice(0, 36)
     : "") || undefined;
 
-// Not a zod schema, since every page's first load carries the routes' search parsing.
+// Not a zod schema, since every page's first load carries the routes' search
+// parsing.
 const validateSearch = (
-  search: Record<string, unknown>
+  search: Record<string, unknown>,
 ): { page?: number; around?: string; position?: number; mode?: string } => ({
   page: pageNumber(search.page),
   around: aroundName(search.around),
   position: countingNumber(search.position),
-  mode: typeof search.mode === "string" && search.mode.length <= 32 ? search.mode : undefined,
+  mode:
+    typeof search.mode === "string" && search.mode.length <= 32
+      ? search.mode
+      : undefined,
 });
 
 const gameTabIcon = (loaderData: unknown) => {
@@ -69,7 +97,8 @@ type RouteData =
   | { kind: "game"; game: LeaderboardGame };
 
 /**
- * The board, with its stat's words: asked for beside it, not after it, since the browser fetches every stat's at once.
+ * The board, with its stat's words: asked for beside it, not after it, since
+ * the browser fetches every stat's at once.
  * A page the visit's stream already loaded comes from there.
  */
 async function loadBoard(
@@ -77,10 +106,13 @@ async function loadBoard(
   field: string,
   deps: { page: number; around?: string; position?: number },
   words: Promise<GlossaryWords>,
-  state: EntryState
+  state: EntryState,
 ): Promise<RouteData> {
   const loaded = streamView(queryClient, field, state, deps);
-  const [view, glossary] = await Promise.all([loaded ?? loadLeaderboardPage(queryClient, field, deps), words]);
+  const [view, glossary] = await Promise.all([
+    loaded ?? loadLeaderboardPage(queryClient, field, deps),
+    words,
+  ]);
   const key = view.page.glossary;
   const text = key ? glossary[key]?.text : undefined;
   return {
@@ -92,16 +124,38 @@ async function loadBoard(
 
 export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   validateSearch,
-  // The API counts pages from 0. The mode only opens a group, so it isn't a dependency.
-  loaderDeps: ({ search }) => ({ page: (search.page ?? 1) - 1, around: search.around, position: search.position }),
-  loader: async ({ params, deps, context, location, parentMatchPromise }): Promise<RouteData> => {
+  // The API counts pages from 0. The mode only opens a group, so it isn't a
+  // dependency.
+  loaderDeps: ({ search }) => ({
+    page: (search.page ?? 1) - 1,
+    around: search.around,
+    position: search.position,
+  }),
+  loader: async ({
+    params,
+    deps,
+    context,
+    location,
+    parentMatchPromise,
+  }): Promise<RouteData> => {
     if (isGameKey(params.field)) {
       preloadBackground(backgroundFor(params.field));
       return { kind: "game", game: await loadLeaderboardGame(params.field) };
     }
     const words = parentMatchPromise.then(({ loaderData }) =>
-      loadGlossaryWords({ queryClient: context.queryClient, locale: context.locale, hash: loaderData?.glossaryHash ?? "" }));
-    return loadBoard(context.queryClient, params.field, deps, words, location.state);
+      loadGlossaryWords({
+        queryClient: context.queryClient,
+        locale: context.locale,
+        hash: loaderData?.glossaryHash ?? "",
+      }),
+    );
+    return loadBoard(
+      context.queryClient,
+      params.field,
+      deps,
+      words,
+      location.state,
+    );
   },
   staleTime: 60_000,
   staticData: { tabIcon: gameTabIcon },
@@ -109,26 +163,51 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     const locale = localeData(matches);
     // Titles and descriptions in English, from the server's `site.json`.
     const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-    if (!loaderData) return { meta: notFoundMeta(words.t("meta.notFound.leaderboard")) };
+    if (!loaderData)
+      return { meta: notFoundMeta(words.t("meta.notFound.leaderboard")) };
 
     const origin = locale?.origin;
-    // The trail goes through the list of every board, then the crumbs `above` the page.
-    const boards: Crumb = { name: words.t("leaderboards.title"), path: "/leaderboards" };
-    const unfurl = (path: string, title: string, description: string, name: string, above: Crumb[] = []) =>
-      origin ? socialMeta({ origin, path, title, description, image: "/images/og-home.png", trail: { above: [boards, ...above], name } }) : [];
-    const canonical = (path: string) => (origin ? [canonicalLink(origin, path)] : []);
+    // The trail goes through the list of every board, then the crumbs `above`
+    // the page.
+    const boards: Crumb = {
+      name: words.t("leaderboards.title"),
+      path: "/leaderboards",
+    };
+    const unfurl = (
+      path: string,
+      title: string,
+      description: string,
+      name: string,
+      above: Crumb[] = [],
+    ) =>
+      origin
+        ? socialMeta({
+            origin,
+            path,
+            title,
+            description,
+            image: "/images/og-home.png",
+            trail: { above: [boards, ...above], name },
+          })
+        : [];
+    const canonical = (path: string) =>
+      origin ? [canonicalLink(origin, path)] : [];
 
     if (loaderData.kind === "game") {
       const name = removeFormatting(loaderData.game.formatted);
       const title = words.t("meta.leaderboard.gameTitle", { game: name });
-      const description = words.t("meta.leaderboard.gameDescription", { game: name });
+      const description = words.t("meta.leaderboard.gameDescription", {
+        game: name,
+      });
       const path = `/leaderboards/${match.params.field}`;
 
       return {
         meta: [
           { title },
           { name: "description", content: description },
-          ...(match.search.mode ? [{ name: "robots", content: "noindex" }] : []),
+          ...(match.search.mode
+            ? [{ name: "robots", content: "noindex" }]
+            : []),
           ...unfurl(path, title, description, name),
         ],
         links: canonical(match.pathname),
@@ -139,16 +218,23 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     const name = removeFormatting(page.formatted);
     const title = words.t("meta.leaderboard.title", { name });
     const fallback = words.t("meta.leaderboard.description", { name });
-    // A link preview shows the rows the link opens on: the player it's around, else the page's first three. A board
-    // that hides its own stat (BedWars Level) shows it in the name, and its first column is another stat.
+    // A link preview shows the rows the link opens on: the player it's around,
+    // else the page's first three. A board
+    // that hides its own stat (BedWars Level) shows it in the name, and its
+    // first column is another stat.
     const highlighted = page.rows.filter((row) => row.highlight);
     const ownValue = page.columns[0]?.field === page.field;
-    const parts = (highlighted.length > 0 ? highlighted : page.rows.slice(0, 3)).map(
-      (row) => `#${formatNumber(row.position, DEFAULT_LOCALE)} ${removeFormatting(row.name)}${ownValue ? ` ${valueText(row.values[0])}` : ""}`
+    const parts = (
+      highlighted.length > 0 ? highlighted : page.rows.slice(0, 3)
+    ).map(
+      (row) =>
+        `#${formatNumber(row.position, DEFAULT_LOCALE)} ${removeFormatting(row.name)}${ownValue ? ` ${valueText(row.values[0])}` : ""}`,
     );
     const rows = statsDescription(parts);
     const lead = words.t("meta.leaderboard.lead", { name });
-    const description = statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) || fallback;
+    const description =
+      statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) ||
+      fallback;
     const { page: number, around, position } = match.search;
     const query = new URLSearchParams({
       ...(number && { page: String(number) }),
@@ -156,10 +242,16 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
       ...(position && { position: String(position) }),
     });
     const path = `/leaderboards/${page.field}${query.size > 0 ? `?${query}` : ""}`;
-    // Under its game's crumb, the board without the game's name it starts with, or its dash after it (Arcade - Coins).
+    // Under its game's crumb, the board without the game's name it starts with,
+    // or its dash after it (Arcade - Coins).
     const game = page.index?.name;
-    const index = page.index ? [{ name: page.index.name, path: `/leaderboards/${page.index.key}` }] : [];
-    const board = game && name.startsWith(`${game} `) ? name.slice(game.length).replace(/^ (?:- )?/, "") : name;
+    const index = page.index
+      ? [{ name: page.index.name, path: `/leaderboards/${page.index.key}` }]
+      : [];
+    const board =
+      game && name.startsWith(`${game} `)
+        ? name.slice(game.length).replace(/^ (?:- )?/, "")
+        : name;
 
     return {
       meta: [
@@ -169,7 +261,11 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
         ...unfurl(path, title, rows || fallback, board, index),
       ],
       // A page past the first is its own `?page=`, however the URL picked it.
-      links: canonical(page.page > 0 ? `${match.pathname}?page=${page.page + 1}` : match.pathname),
+      links: canonical(
+        page.page > 0
+          ? `${match.pathname}?page=${page.page + 1}`
+          : match.pathname,
+      ),
     };
   },
   // A game's index is schema metadata, cached as long as `/leaderboards`.
@@ -220,9 +316,14 @@ function GameIndexPage({ game }: { game: LeaderboardGame }) {
       <div className="w-container flex flex-col gap-6 px-4 py-12 text-mc-white md:px-8">
         <div className="flex flex-col items-center gap-2">
           <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
-            <MinecraftText>{t("leaderboards.gameTitle", { game: game.formatted })}</MinecraftText>
+            <MinecraftText>
+              {t("leaderboards.gameTitle", { game: game.formatted })}
+            </MinecraftText>
           </h1>
-          <Link to="/{-$locale}/leaderboards" className="inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2">
+          <Link
+            to="/{-$locale}/leaderboards"
+            className="inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
+          >
             {t("leaderboards.all")}
           </Link>
         </div>
@@ -232,7 +333,11 @@ function GameIndexPage({ game }: { game: LeaderboardGame }) {
   );
 }
 
-function LeaderboardPage({ view }: { view: LeaderboardView & { explanation?: Explanation } }) {
+function LeaderboardPage({
+  view,
+}: {
+  view: LeaderboardView & { explanation?: Explanation };
+}) {
   const { t } = useTranslation();
   const { page, explanation } = view;
 

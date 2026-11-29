@@ -84,8 +84,14 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
           className={cn("flex scroll-mt-6 flex-col", BOX_GAP)}
         >
           <Box className={HEADING_BOX}>
-            <h2 id={`${group.key}-heading`} className="text-mc-1.5 lg:text-mc-2 font-bold">
-              {groupName(group)} <span className="font-normal text-mc-gray">{group.items.length}</span>
+            <h2
+              id={`${group.key}-heading`}
+              className="text-mc-1.5 lg:text-mc-2 font-bold"
+            >
+              {groupName(group)}{" "}
+              <span className="font-normal text-mc-gray">
+                {group.items.length}
+              </span>
             </h2>
           </Box>
           {group.key === "ratios" && (
