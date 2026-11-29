@@ -10,9 +10,13 @@ import { formatNumber } from "@statsify/util";
 import type { LocalizeFunction } from "./types.js";
 import type { TFunction } from "i18next";
 
-export function createLocalizeFunction(fixedT: TFunction, locale: string): LocalizeFunction {
+export function createLocalizeFunction(
+  fixedT: TFunction,
+  locale: string,
+): LocalizeFunction {
   const t = (...args: Parameters<LocalizeFunction>) => {
-    if (typeof args[0] === "number") return fixedT("number", { value: args[0] });
+    if (typeof args[0] === "number")
+      return fixedT("number", { value: args[0] });
     return fixedT(...(args as unknown as Parameters<TFunction>));
   };
 
@@ -21,5 +25,8 @@ export function createLocalizeFunction(fixedT: TFunction, locale: string): Local
   return t as LocalizeFunction;
 }
 
-export const formatInterpolation = (value: unknown, format?: string, lng?: string) =>
-  format === "number" ? formatNumber(value as number, lng) : String(value);
+export const formatInterpolation = (
+  value: unknown,
+  format?: string,
+  lng?: string,
+) => (format === "number" ? formatNumber(value as number, lng) : String(value));

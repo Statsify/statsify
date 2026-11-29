@@ -38,7 +38,10 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
   const more: [label: string, text: string][] = [
     [t("player.signature.url"), image],
     [t("player.signature.markdown"), `[![${alt}](${image})](${profile})`],
-    [t("player.signature.html"), `<a href="${profile}"><img src="${image}" alt="${alt}" width="${width}" height="${height}"></a>`],
+    [
+      t("player.signature.html"),
+      `<a href="${profile}"><img src="${image}" alt="${alt}" width="${width}" height="${height}"></a>`,
+    ],
     [t("player.signature.card"), `${origin}/card/${uuid}.png`],
   ];
 
@@ -85,8 +88,13 @@ function Snippet({ label, text }: { label: string; text: string }) {
     return () => clearTimeout(id);
   }, [copied]);
 
-  // Without clipboard access the field stays selectable, so nothing is reported.
-  const copy = () => navigator.clipboard.writeText(text).then(() => setCopied(true), () => undefined);
+  // Without clipboard access the field stays selectable, so nothing is
+  // reported.
+  const copy = () =>
+    navigator.clipboard.writeText(text).then(
+      () => setCopied(true),
+      () => undefined,
+    );
 
   return (
     <div className="flex flex-col gap-1">

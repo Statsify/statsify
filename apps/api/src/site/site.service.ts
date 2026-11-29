@@ -285,7 +285,9 @@ export class SiteService implements OnApplicationBootstrap {
     const player = await this.playerService.getStored(uuid);
     if (!player) throw notFound();
 
-    const document = player.guildId ? await this.findGuild(player.guildId) : null;
+    const document = player.guildId
+      ? await this.findGuild(player.guildId)
+      : null;
     const guild: GuildDocument | null = document && { ...document };
 
     return { player: { ...player }, guild };
@@ -358,7 +360,11 @@ export class SiteService implements OnApplicationBootstrap {
 
     await this.redis.del(missKey(key));
 
-    return { uuid: player.uuid, username: player.username, updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS };
+    return {
+      uuid: player.uuid,
+      username: player.username,
+      updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
+    };
   }
 
   // Hypixel's username lookup is deprecated.
@@ -573,16 +579,26 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  private async findIdentity(field: "uuid" | "usernameToLower", value: string): Promise<PlayerIdentity | null> {
-    const player: Pick<Player, "uuid" | "username" | "expiresAt"> | null = await this.playerModel
-      .findOne()
-      .where(field)
-      .equals(value)
-      .select(IDENTITY_FIELDS)
-      .lean()
-      .exec();
+  private async findIdentity(
+    field: "uuid" | "usernameToLower",
+    value: string,
+  ): Promise<PlayerIdentity | null> {
+    const player: Pick<Player, "uuid" | "username" | "expiresAt"> | null =
+      await this.playerModel
+        .findOne()
+        .where(field)
+        .equals(value)
+        .select(IDENTITY_FIELDS)
+        .lean()
+        .exec();
 
-    return player && { uuid: player.uuid, username: player.username, updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS };
+    return (
+      player && {
+        uuid: player.uuid,
+        username: player.username,
+        updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
+      }
+    );
   }
 
   private async toPage(player: Player): Promise<PlayerPage> {

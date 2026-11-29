@@ -42,12 +42,12 @@ export function socialMeta({
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:image", content: imageUrl },
-    ...(imageSize ?
-      [
-        { property: "og:image:width", content: String(imageSize.width) },
-        { property: "og:image:height", content: String(imageSize.height) },
-      ] :
-      []),
+    ...(imageSize
+      ? [
+          { property: "og:image:width", content: String(imageSize.width) },
+          { property: "og:image:height", content: String(imageSize.height) },
+        ]
+      : []),
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
@@ -70,7 +70,11 @@ export function canonicalLink(origin: string, path: string) {
   return { rel: "canonical", href: new URL(path, origin).href };
 }
 
-export function localeData(matches: { routeId: string; loaderData?: unknown }[]): LocaleData | undefined {
-  const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
+export function localeData(
+  matches: { routeId: string; loaderData?: unknown }[],
+): LocaleData | undefined {
+  const match = matches.find(
+    (candidate) => candidate.routeId === "/{-$locale}",
+  );
   return match?.loaderData as LocaleData | undefined;
 }
