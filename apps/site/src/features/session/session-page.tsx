@@ -17,7 +17,6 @@ import { StatPanel } from "~/features/game/stat-panel";
 import { useTranslation } from "react-i18next";
 import type { SessionPage } from "@statsify/contract";
 
-/** A player's session: their nametag over when it started, then a panel for each game they played in it. */
 export function SessionView({ page }: { page: SessionPage }) {
   const { t } = useTranslation();
 
@@ -41,7 +40,7 @@ export function SessionView({ page }: { page: SessionPage }) {
           </Box>
           <StatPanel section={page.overview} username={page.username} headline />
         </div>
-        <GameGrid games={page.games} username={page.username} session />
+        <GameGrid games={page.games} scope={{ kind: "session", name: page.username }} />
       </div>
     </div>
   );

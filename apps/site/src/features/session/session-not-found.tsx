@@ -8,13 +8,14 @@
 
 import { Button } from "~/components/ui/button";
 import { Error, ErrorText } from "~/components/ui/error";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-/** A player who never started a session: only the bot's `/session` starts one, so it says so, then links to their profile. */
+const playerRoute = getRouteApi("/{-$locale}/player/$name");
+
 export function SessionNotFound() {
   const { t } = useTranslation();
-  const { name = "" } = useParams({ strict: false });
+  const { name } = playerRoute.useParams();
 
   return (
     <Error>
