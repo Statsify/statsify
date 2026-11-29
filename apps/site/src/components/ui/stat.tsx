@@ -11,15 +11,10 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "~/lib/util";
 import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode } from "react";
 
-/** A label's `glossary.*` key: the part after its last dot (`stats.fkdr` is `fkdr`). */
 export const glossaryKey = (label: string) => label.slice(label.lastIndexOf(".") + 1);
 
-/**
- * A stat label's full name where the label shortens one (FKDR, Final Kill/Death Ratio): the glossary's `name` for the
- * label's key in `default.json`, which every page loads.
- */
 export function useStatName(): (label: string) => string | undefined {
   const { t, i18n } = useTranslation();
 
@@ -29,7 +24,6 @@ export function useStatName(): (label: string) => string | undefined {
   };
 }
 
-/** A number in the bot's format, with the exact number where that shortens it (`Hint`). */
 export function StatNumber({ value }: { value: number }) {
   const n = useNumberFormat();
   const exact = useExactNumber();
@@ -49,20 +43,18 @@ export function Hidden() {
   return <span className="text-mc-gray">{t("default:stats.hidden")}</span>;
 }
 
-/**
- * For `large`: a Minecraft 24 pixel is 1.5 px, so centered text at 24 or 48 can land on a half pixel and blur on 1×
- * screens. Where `calc-size()` works, this rounds the box's width up to an even number of pixels.
- */
+// Even widths keep centered Minecraft 24 text off half pixels, which blur.
 export const SNAP_LARGE = "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-start";
 
-/**
- * For `large`, a title's words each in a `SNAP_LARGE` box, so it stays centered: a line is then even boxes and 6 px
- * spaces, an even width, and centering it in its even box lands on a whole pixel, wrapped or not.
- */
-const snapWords = (label: ReactNode) =>
-  typeof label === "string" ?
-    label.split(" ").flatMap((word, index) => [index > 0 && " ", <span key={index} className={cn("lg:inline-block", SNAP_LARGE)}>{word}</span>]) :
-    label;
+// Each word gets its own even box, so a wrapped title stays on whole pixels.
+function SnappedLabel({ label }: { label: string }) {
+  return label.split(" ").map((word, index) => (
+    <Fragment key={index}>
+      {index > 0 && " "}
+      <span className={cn("lg:inline-block", SNAP_LARGE)}>{word}</span>
+    </Fragment>
+  ));
+}
 
 /** A card table cell (`Table.td`): a title over its value, in the stat's color. Cells go inside a `<dl>`. */
 export function StatCell({
@@ -76,21 +68,19 @@ export function StatCell({
 }: {
   label: ReactNode;
   value: ReactNode;
-  /** A control over the cell's corner (a `relative` cell), after the value. */
   info?: ReactNode;
   color?: string;
   /** For a color with no theme class (a card's `§#rrggbb`). */
   style?: CSSProperties;
-  /** From `lg`, one size up: a Minecraft 24 title over a Minecraft 48 value (the profile's identity block). */
   large?: boolean;
   className?: string;
 }) {
   return (
     <div className={cn("flex min-w-0 flex-col items-center justify-end gap-1 text-center", color, className)} style={style}>
       <dt className={cn("line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word", large && "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5")}>
-        {large ? snapWords(label) : label}
+        {large && typeof label === "string" ? <SnappedLabel label={label} /> : label}
       </dt>
-      {/* The control goes in the `<dd>`, as a `<dl>` holds only terms and details; it still sits over the cell's corner. */}
+      {/* A `<dl>` holds only terms and details, so the control goes in the `<dd>`. */}
       <dd className={cn("max-w-full text-mc-2", large && cn("lg:text-mc-3", SNAP_LARGE))}>
         {value}
         {info}
@@ -112,7 +102,6 @@ export function InlineStat({
   value: ReactNode;
   color?: string;
   style?: CSSProperties;
-  /** From `lg`, Minecraft 24 (the profile's identity block). */
   large?: boolean;
   className?: string;
 }) {
@@ -130,8 +119,7 @@ export function InlineStat({
 
 /**
  * The stat's leaderboard, opened at the player's row. The link covers the whole (`relative`) stat cell; its name says
- * where it goes. A tap follows it, so what the cell shortens (the label's `full` name, the `exact` number) shows on hover
- * and keyboard focus instead.
+ * where it goes.
  */
 export function LeaderboardLink({
   field,
