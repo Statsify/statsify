@@ -114,6 +114,7 @@ function Page({ mode }: { mode: Mode }) {
 export const SKYWARS_PAGE: StatsGame<SkyWars, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   level: (skywars) => ({
     key: "exp",
     current: skywars.levelFormatted,

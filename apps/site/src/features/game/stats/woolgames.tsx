@@ -242,6 +242,7 @@ function Page({ mode, submode }: { mode: Mode; submode: string | null }) {
 export const WOOL_GAMES_PAGE: StatsGame<WoolGames, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   level: (woolgames) => ({
     key: "exp",
     current: woolgames.levelFormatted,

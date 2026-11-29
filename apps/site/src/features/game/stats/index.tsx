@@ -17,6 +17,7 @@ import {
   gameContentQuery,
 } from "~/features/game/game-data";
 import {
+  SessionLevelBar,
   type StatsGame,
   StatsContext,
   type StatsPage,
@@ -164,7 +165,8 @@ function getLevel(game: AnyStatsGame, page: StatsPage): Level | null {
 export function StatsView({ page }: { page: GameStatsPage }) {
   const game = useStatsGame(page.game.key);
   const shown = { ...page, ...useSharedContent(page.game.key) };
-  const level = page.session ? null : getLevel(game, shown);
+  const level =
+    !page.session || game.sessionProgression ? getLevel(game, shown) : null;
 
   return (
     <StatsContext
@@ -173,7 +175,7 @@ export function StatsView({ page }: { page: GameStatsPage }) {
       <GameShell
         page={page}
         heading={getHeading(game, page)}
-        level={level}
+        level={page.session ? null : level}
         overview={
           game.Overview && (
             <game.Overview mode={page.mode} period={page.period} />
@@ -185,6 +187,7 @@ export function StatsView({ page }: { page: GameStatsPage }) {
           submode={page.submode}
           period={page.period}
         />
+        {page.session && level && <SessionLevelBar level={level} />}
       </GameShell>
     </StatsContext>
   );

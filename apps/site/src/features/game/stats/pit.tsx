@@ -112,6 +112,7 @@ function Page() {
 export const PIT_PAGE: StatsGame<Pit, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   level: (pit) => ({
     key: "exp",
     current: pit.levelFormatted,
