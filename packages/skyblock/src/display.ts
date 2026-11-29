@@ -6,30 +6,37 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type {
+  DungeonClass,
+  DungeonGrade,
+  GameMode,
+  Powder,
+  Rarity,
+  Skill,
+  SlayerBoss,
+  Whisper,
+} from "#types";
 import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.js";
-import type { DungeonClass } from "./sections/dungeons.js";
-import type { DungeonGrade, GameMode, Rarity } from "#types";
 import type { JacobBracket } from "./sections/jacob.js";
-import type { Powder } from "./sections/hotm.js";
-import type { Skill } from "./sections/skills.js";
-import type { SlayerBoss } from "./sections/slayers.js";
-import type { Whisper } from "./sections/hotf.js";
 
 // Pages take registries from here, since the root pulls NBT decoding along.
 export { AUCTION_STATS } from "./sections/misc.js";
+export { REPUTATION_RANKS } from "./sections/crimson.js";
+export { TROPHY_HUNTER_RANKS } from "./sections/fishing.js";
 export {
   CATCHES,
-  TROPHY_HUNTER_RANKS,
+  DUNGEON_CLASSES,
+  INVENTORIES,
+  JACOB_MEDALS,
+  PLAYER_STATS,
+  POWDERS,
+  RARITIES,
+  SKILLS,
+  SLAYER_BOSSES,
+  STAT_GROUPS,
   TROPHY_TIERS,
-} from "./sections/fishing.js";
-export { REPUTATION_RANKS } from "./sections/crimson.js";
-export { DUNGEON_CLASSES } from "./sections/dungeons.js";
-export { JACOB_MEDALS } from "./sections/jacob.js";
-export { POWDERS } from "./sections/hotm.js";
-export { INVENTORIES, PLAYER_STATS, RARITIES, STAT_GROUPS } from "#types";
-export { SKILLS } from "./sections/skills.js";
-export { SLAYER_BOSSES } from "./sections/slayers.js";
-export { WHISPERS } from "./sections/hotf.js";
+  WHISPERS,
+} from "#types";
 
 export const RARITY_COLORS: Record<Rarity, string> = {
   COMMON: "§f",

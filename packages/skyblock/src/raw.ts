@@ -6,11 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { DungeonClass } from "./sections/dungeons.js";
+import type { DungeonClass, JacobMedal, Whisper } from "#types";
 import type { Experiment } from "./sections/experiments.js";
 import type { Faction } from "./sections/crimson.js";
-import type { JacobMedal } from "./sections/jacob.js";
-import type { Whisper } from "./sections/hotf.js";
 
 // Hypixel leaves out what a player never touched or an API setting hides.
 
