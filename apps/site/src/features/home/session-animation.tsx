@@ -7,7 +7,7 @@
  */
 
 import { Chevron } from "~/components/icons/chevron";
-import { ObjectSegmentWithTransition, cubicBezier, motion, useAnimate, useInView, useMotionValue } from "motion/react";
+import { type ObjectSegmentWithTransition, cubicBezier, motion, useAnimate, useInView, useMotionValue } from "motion/react";
 import { WoolWarsPreview } from "./previews/woolwars";
 import { useEffect, useRef } from "react";
 

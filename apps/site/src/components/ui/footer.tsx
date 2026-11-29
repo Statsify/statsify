@@ -12,10 +12,10 @@ import { Divider } from "./divider";
 import { GitHub } from "~/components/icons/github";
 import { Link } from "@tanstack/react-router";
 import { Patreon } from "~/components/icons/patreon";
-import { ReactNode } from "react";
 import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
 import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
 
 export function Footer() {
   const { t, i18n } = useTranslation();

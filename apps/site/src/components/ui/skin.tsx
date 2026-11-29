@@ -7,7 +7,7 @@
  */
 
 import { Box } from "./box";
-import { ComponentProps } from "react";
+import type { ComponentProps } from "react";
 
 export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof Box> & { uuid: string }) {
   return (

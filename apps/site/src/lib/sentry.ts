@@ -8,6 +8,7 @@
 
 import { captureServerError } from "~/server/sentry.server";
 import { createIsomorphicFn } from "@tanstack/react-start";
+import type * as SentryBrowser from "./sentry-browser";
 import type { AnyRouter } from "@tanstack/react-router";
 
 interface SentryPublicConfig {
@@ -16,7 +17,7 @@ interface SentryPublicConfig {
   tracesSampleRate: number;
 }
 
-let sdk: Promise<typeof import("./sentry-browser")> | undefined;
+let sdk: Promise<typeof SentryBrowser> | undefined;
 
 // Safari has no `requestIdleCallback`.
 const whenIdle = (callback: () => void) =>

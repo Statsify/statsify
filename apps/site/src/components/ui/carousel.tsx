@@ -9,7 +9,7 @@
 import { AnimatePresence, type Variants, motion } from "motion/react";
 import { Box } from "./box";
 import { Chevron } from "~/components/icons/chevron";
-import { Children, ReactNode, useEffect, useState } from "react";
+import { Children, type ReactNode, useEffect, useState } from "react";
 import { cn } from "~/lib/util";
 
 const variants: Variants = {
