@@ -12,7 +12,6 @@ import { BedWarsPreview } from "../previews/bedwars";
 import { Command } from "~/components/ui/command";
 import { Divider } from "~/components/ui/divider";
 import { DuelsPreview } from "../previews/duels";
-import { PlayerProvider } from "~/components/player-context";
 import { SkyWarsPreview } from "../previews/skywars";
 import { Tab, Tabs } from "~/components/ui/tabs";
 import { cn } from "~/lib/util";
@@ -96,14 +95,14 @@ export function PlayerSection({
           <Divider variant="black" />
           <div className="grid grid-areas-stack">
             {games.map(({ tab, component: GamePreview }, index) => (
-              <PlayerProvider key={tab} player={players[index]}>
-                <GamePreview
-                  className={cn(
-                    "grid-area-stack invisible",
-                    index === gameIndex && "visible"
-                  )}
-                />
-              </PlayerProvider>
+              <GamePreview
+                key={tab}
+                player={players[index]}
+                className={cn(
+                  "grid-area-stack invisible",
+                  index === gameIndex && "visible"
+                )}
+              />
             ))}
           </div>
         </div>

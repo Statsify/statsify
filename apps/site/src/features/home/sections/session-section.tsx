@@ -8,7 +8,6 @@
 
 import { BaseSection } from "./base-section";
 import { Command } from "~/components/ui/command";
-import { PlayerProvider } from "~/components/player-context";
 import { SessionAnimation } from "../session-animation";
 import type { Json } from "~/lib/json";
 import type { Player } from "@statsify/schemas";
@@ -33,9 +32,7 @@ export function SessionSection({ player }: { player: Json<Player> }) {
           with <Command command="/reset session" />.
         </p>
       </div>
-      <PlayerProvider player={player}>
-        <SessionAnimation />
-      </PlayerProvider>
+      <SessionAnimation uuid={player.uuid} prefixName={player.prefixName} />
     </BaseSection>
   );
 }

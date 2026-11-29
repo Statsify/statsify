@@ -15,10 +15,10 @@ import { TableData } from "~/components/ui/table";
 import { arrayGroup } from "@statsify/util/util";
 import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
-import { usePlayer } from "~/components/player-context";
+import type { Json } from "~/lib/json";
+import type { Player } from "@statsify/schemas";
 
-export function ArcadePreview({ className }: { className?: string }) {
-  const player = usePlayer();
+export function ArcadePreview({ player, className }: { player: Json<Player>; className?: string }) {
   const n = useNumberFormat();
   const arcade = player.stats.arcade;
 

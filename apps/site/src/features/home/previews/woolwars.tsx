@@ -14,10 +14,15 @@ import { Skin } from "~/components/ui/skin";
 import { useTranslation } from "react-i18next";
 import { cn } from "~/lib/util";
 import { formatDate, subDays } from "date-fns";
-import { usePlayer } from "~/components/player-context";
 
-export function WoolWarsPreview({ className, daysBack }: { className?: string; daysBack: MotionValue<number> }) {
-  const player = usePlayer();
+interface WoolWarsPreviewProps {
+  className?: string;
+  uuid: string;
+  prefixName: string;
+  daysBack: MotionValue<number>;
+}
+
+export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolWarsPreviewProps) {
   const today = new Date();
   const { t } = useTranslation();
 
@@ -46,8 +51,8 @@ export function WoolWarsPreview({ className, daysBack }: { className?: string; d
   return (
     <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
       <div className="col-span-3 grid grid-cols-[minmax(min-content,max-content)_1fr] lg:grid-cols-content-3 gap-2 text-center">
-        <Skin uuid={player.uuid} className="hidden lg:block lg:col-span-1 lg:row-span-3" />
-        <Nametag prefixName={player.prefixName} className="col-span-2 col-start-1 lg:col-start-2" />
+        <Skin uuid={uuid} className="hidden lg:block lg:col-span-1 lg:row-span-3" />
+        <Nametag prefixName={prefixName} className="col-span-2 col-start-1 lg:col-start-2" />
         <Box className="col-span-2 content:text-mc-1.5 content:lg:text-mc-2">
           {/* "Today" differs between the cached HTML and the visitor's clock; the animation rewrites it anyway. */}
           Started <motion.span suppressHydrationWarning>{oldDate}</motion.span> (<motion.span>{daysBackFormatted}</motion.span> days ago)
