@@ -54,7 +54,9 @@ function tabIcon(matches: { staticData: StaticDataRouteOption; loaderData?: unkn
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const lang = useRouterState({ select: (state) => localeFromPath(state.location.pathname) });
+  const lang = useRouterState({
+    select: (state) => localeFromPath(state.location.pathname),
+  });
 
   return (
     // Scripts set the root's `--mc-snap-1.25` and `--recent` before hydration.
