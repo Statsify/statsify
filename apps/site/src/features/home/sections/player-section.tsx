@@ -46,11 +46,7 @@ const games = [
   },
 ] as const;
 
-export function PlayerSection({
-  players,
-}: {
-  players: Json<Player>[];
-}) {
+export function PlayerSection({ players }: { players: Json<Player>[] }) {
   const [gameIndex, setGameIndex] = useState<number>(0);
 
   return (
@@ -98,7 +94,7 @@ export function PlayerSection({
                 player={players[index]}
                 className={cn(
                   "grid-area-stack invisible",
-                  index === gameIndex && "visible"
+                  index === gameIndex && "visible",
                 )}
               />
             ))}

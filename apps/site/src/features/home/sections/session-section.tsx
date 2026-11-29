@@ -27,9 +27,9 @@ export function SessionSection({ player }: { player: Json<Player> }) {
           tracking your stats and check your progress at the end of the day! Use
           the sessions stats with the <Command command="/session" /> command
           followed by the game of your choice, such as{" "}
-          <Command command="/session woolgames" />. &quot;But my past losses?&quot; you
-          might say, there is no worry! You can reset your session at any time
-          with <Command command="/reset session" />.
+          <Command command="/session woolgames" />. &quot;But my past
+          losses?&quot; you might say, there is no worry! You can reset your
+          session at any time with <Command command="/reset session" />.
         </p>
       </div>
       <SessionAnimation uuid={player.uuid} prefixName={player.prefixName} />

@@ -9,7 +9,8 @@
 import { BOX_BACKGROUND, BOX_SHADOW_OPACITY } from "@statsify/rendering/colors";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 
-const getColorHex = (code: string) => minecraftColors.find((color) => color.code === code)!.hex;
+const getColorHex = (code: string) =>
+  minecraftColors.find((color) => color.code === code)!.hex;
 
 export const colors = {
   minecraft: {
@@ -71,20 +72,21 @@ export const panel = {
 
 export const type = {
   families: {
-    // Monospace until the TTF arrives: closer to the pixel font's width than the browser's serif.
-    minecraft: "\"Minecraft\", ui-monospace, monospace",
+    // Monospace until the TTF arrives: closer to the pixel font's width than
+    // the browser's serif.
+    minecraft: '"Minecraft", ui-monospace, monospace',
     sans: [
       // "Mona" is an OFL Reserved Font Name, so the subset font is renamed.
-      "\"Statsify Sans\"",
-      "\"Noto Sans\"",
-      "\"Noto Sans Thai\"",
+      '"Statsify Sans"',
+      '"Noto Sans"',
+      '"Noto Sans Thai"',
       "system-ui",
-      "\"Hiragino Sans\"",
-      "\"PingFang SC\"",
-      "\"PingFang TC\"",
-      "\"Microsoft YaHei\"",
-      "\"Apple SD Gothic Neo\"",
-      "\"Malgun Gothic\"",
+      '"Hiragino Sans"',
+      '"PingFang SC"',
+      '"PingFang TC"',
+      '"Microsoft YaHei"',
+      '"Apple SD Gothic Neo"',
+      '"Malgun Gothic"',
       "sans-serif",
     ].join(", "),
   },

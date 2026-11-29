@@ -21,7 +21,9 @@ let sdk: Promise<typeof SentryBrowser> | undefined;
 
 // Safari has no `requestIdleCallback`.
 const whenIdle = (callback: () => void) =>
-  typeof requestIdleCallback === "function" ? requestIdleCallback(callback, { timeout: 3000 }) : setTimeout(callback, 1);
+  typeof requestIdleCallback === "function"
+    ? requestIdleCallback(callback, { timeout: 3000 })
+    : setTimeout(callback, 1);
 
 const afterLoadAndIdle = () =>
   new Promise<void>((resolve) => {
@@ -30,7 +32,10 @@ const afterLoadAndIdle = () =>
   });
 
 // Waiting for idle keeps the SDK off the page's first requests and taps.
-export function startClientSentry(router: AnyRouter, { dsn, environment, tracesSampleRate }: SentryPublicConfig) {
+export function startClientSentry(
+  router: AnyRouter,
+  { dsn, environment, tracesSampleRate }: SentryPublicConfig,
+) {
   if (sdk || !dsn) return;
 
   sdk = afterLoadAndIdle()

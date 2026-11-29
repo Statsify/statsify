@@ -11,11 +11,22 @@ import { cn } from "~/lib/util";
 import { useEffect, useRef } from "react";
 
 // These are blurred already, so nothing needs a backdrop filter over them.
-const BACKGROUNDS = ["general", "guilds", "bingo", "bedwars", "skywars", "duels", "arcade", "uhc", "woolgames"] as const;
+const BACKGROUNDS = [
+  "general",
+  "guilds",
+  "bingo",
+  "bedwars",
+  "skywars",
+  "duels",
+  "arcade",
+  "uhc",
+  "woolgames",
+] as const;
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
-const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) =>
+  `/backgrounds/${background}.webp`;
 
 export function Background({
   background,

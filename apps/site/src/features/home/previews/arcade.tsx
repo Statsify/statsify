@@ -18,7 +18,13 @@ import { useNumberFormat } from "~/i18n/use-number-format";
 import type { Json } from "~/lib/json";
 import type { Player } from "@statsify/schemas";
 
-export function ArcadePreview({ player, className }: { player: Json<Player>; className?: string }) {
+export function ArcadePreview({
+  player,
+  className,
+}: {
+  player: Json<Player>;
+  className?: string;
+}) {
   const n = useNumberFormat();
   const arcade = player.stats.arcade;
 
@@ -56,13 +62,18 @@ export function ArcadePreview({ player, className }: { player: Json<Player>; cla
   ];
 
   return (
-    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
+    <div
+      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
+    >
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
         <Skin
           uuid={player.uuid}
           className="xl:row-start-1 xl:row-end-4 hidden xl:block"
         />
-        <Nametag prefixName={player.prefixName} className="row-start-1 xl:col-start-2" />
+        <Nametag
+          prefixName={player.prefixName}
+          className="row-start-1 xl:col-start-2"
+        />
         <Box className="row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
           <span className="font-bold">
             <MinecraftText>§cA§6r§ec§aa§bd§de§f</MinecraftText> Wins
@@ -97,7 +108,7 @@ export function ArcadePreview({ player, className }: { player: Json<Player>; cla
               value={n(wins)}
               color={colors[index]}
             />
-          ))
+          )),
         )}
     </div>
   );

@@ -18,7 +18,8 @@ import { getBingoPlayer } from "~/features/bingo/bingo-data";
 
 const EDGE_TTL_SECONDS = 300;
 
-const formatPossessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
+const formatPossessive = (username: string) =>
+  `${username}'${username.endsWith("s") ? "" : "s"}`;
 
 export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
   validateSearch: BoardSearchSchema,
@@ -29,16 +30,31 @@ export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
   },
   staleTime: EDGE_TTL_SECONDS * 1000,
   head: ({ loaderData }) =>
-    loaderData ?
-      {
-        meta: [
-          { title: `${formatPossessive(loaderData.username)} Bingo Stats | Statsify` },
-          { name: "description", content: `View ${formatPossessive(loaderData.username)} Hypixel 13th Anniversary Bingo Tasks.` },
-        ],
-        links: [SANS_PRELOAD, { rel: "icon", href: `/api/skin/head?uuid=${loaderData.uuid}&size=32` }],
-      } :
-      { meta: [{ title: "Player Not Found | Statsify" }], links: [SANS_PRELOAD] },
-  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
+    loaderData
+      ? {
+          meta: [
+            {
+              title: `${formatPossessive(loaderData.username)} Bingo Stats | Statsify`,
+            },
+            {
+              name: "description",
+              content: `View ${formatPossessive(loaderData.username)} Hypixel 13th Anniversary Bingo Tasks.`,
+            },
+          ],
+          links: [
+            SANS_PRELOAD,
+            {
+              rel: "icon",
+              href: `/api/skin/head?uuid=${loaderData.uuid}&size=32`,
+            },
+          ],
+        }
+      : {
+          meta: [{ title: "Player Not Found | Statsify" }],
+          links: [SANS_PRELOAD],
+        },
+  headers: () =>
+    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
   notFoundComponent: PlayerNotFound,
   pendingComponent: BingoPending,
   component: BingoPage,

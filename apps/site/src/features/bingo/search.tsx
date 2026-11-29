@@ -54,9 +54,11 @@ export function Search({
     setSelected(selected);
     if (suggestions.data) setInput(suggestions.data[selected]);
 
-    const maxScroll = (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT - SEARCH_MAX_HEIGHT;
+    const maxScroll =
+      (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT - SEARCH_MAX_HEIGHT;
     const halfVisible = Math.floor(SEARCH_MAX_HEIGHT / 2);
-    let scrollTop = selected * SEARCH_ITEM_HEIGHT - halfVisible + SEARCH_ITEM_HEIGHT / 2;
+    let scrollTop =
+      selected * SEARCH_ITEM_HEIGHT - halfVisible + SEARCH_ITEM_HEIGHT / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({
@@ -71,7 +73,11 @@ export function Search({
       className={cn("relative", className)}
       onSubmit={(event) => {
         event.preventDefault();
-        if (input) void navigate({ to: "/{-$locale}/player/$name/bingo", params: { name: input } });
+        if (input)
+          void navigate({
+            to: "/{-$locale}/player/$name/bingo",
+            params: { name: input },
+          });
       }}
     >
       <div className="h-16 flex items-center px-4 gap-4 bg-gradient-to-r from-white/20 to-white/40 outline-white/0 outline-4 transition-colors duration-150 focus-within:outline-white/50 -outline-offset-4 backdrop-blur-sm">
@@ -93,13 +99,16 @@ export function Search({
                 break;
 
               case "ArrowDown": {
-                const newSelected = ((selected ?? -1) + 1) % suggestions.data.length;
+                const newSelected =
+                  ((selected ?? -1) + 1) % suggestions.data.length;
                 onSelectionChange(newSelected);
                 break;
               }
 
               case "ArrowUp": {
-                const newSelected = selected ? selected - 1 : suggestions.data.length - 1;
+                const newSelected = selected
+                  ? selected - 1
+                  : suggestions.data.length - 1;
                 onSelectionChange(newSelected);
                 break;
               }
@@ -116,10 +125,14 @@ export function Search({
         ref={containerRef}
         className="w-full overflow-auto absolute bg-white/25 backdrop-blur-2xl z-100"
         animate={{
-          height: +focused * Math.min(
-            SEARCH_MAX_HEIGHT,
-            suggestions.isPending ? 3 * SEARCH_ITEM_HEIGHT : (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT
-          ),
+          height:
+            +focused *
+            Math.min(
+              SEARCH_MAX_HEIGHT,
+              suggestions.isPending
+                ? 3 * SEARCH_ITEM_HEIGHT
+                : (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT,
+            ),
         }}
       >
         {focused && suggestions.isPending && (
@@ -130,7 +143,10 @@ export function Search({
           </>
         )}
         {suggestions.data?.map((suggestion, index) => (
-          <div key={suggestion} className="w-full flex flex-col items-center p-2">
+          <div
+            key={suggestion}
+            className="w-full flex flex-col items-center p-2"
+          >
             <SearchPlayer player={suggestion} selected={selected === index} />
           </div>
         ))}
@@ -139,7 +155,13 @@ export function Search({
   );
 }
 
-function SearchPlayer({ player, selected = false }: { player: string; selected?: boolean }) {
+function SearchPlayer({
+  player,
+  selected = false,
+}: {
+  player: string;
+  selected?: boolean;
+}) {
   return (
     <Link
       to="/{-$locale}/player/$name/bingo"

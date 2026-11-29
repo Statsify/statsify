@@ -11,7 +11,13 @@ import { Footer } from "~/components/ui/footer";
 import { Header } from "~/components/header";
 import { I18nextProvider } from "react-i18next";
 import { NotFound } from "~/components/not-found";
-import { Outlet, createFileRoute, notFound, redirect, useRouter } from "@tanstack/react-router";
+import {
+  Outlet,
+  createFileRoute,
+  notFound,
+  redirect,
+  useRouter,
+} from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import { getLocaleData } from "~/i18n/locale-data";
 import { startClientSentry } from "~/lib/sentry";
@@ -24,8 +30,12 @@ export const Route = createFileRoute("/{-$locale}")({
     if (locale === undefined) return { locale: DEFAULT_LOCALE };
 
     if (locale === DEFAULT_LOCALE) {
-      const pathname = location.pathname.slice(`/${DEFAULT_LOCALE}`.length) || "/";
-      throw redirect({ href: `${pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`, statusCode: 301 });
+      const pathname =
+        location.pathname.slice(`/${DEFAULT_LOCALE}`.length) || "/";
+      throw redirect({
+        href: `${pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`,
+        statusCode: 301,
+      });
     }
 
     if (!isSupportedLocale(locale)) throw notFound();
@@ -43,7 +53,10 @@ function LocaleLayout() {
   const { resources, sentry } = Route.useLoaderData();
   const router = useRouter();
 
-  const i18n = useMemo(() => createI18n(locale, resources), [locale, resources]);
+  const i18n = useMemo(
+    () => createI18n(locale, resources),
+    [locale, resources],
+  );
 
   useEffect(() => startClientSentry(router, sentry), [router, sentry]);
 

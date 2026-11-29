@@ -24,7 +24,12 @@ import type { Guild } from "@statsify/schemas";
 import type { Json } from "~/lib/json";
 
 // UTC, so the server and the browser print the same day.
-const DATE = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "2-digit", day: "2-digit", year: "numeric" });
+const DATE = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "2-digit",
+  day: "2-digit",
+  year: "numeric",
+});
 
 export function GuildSection({ guild }: { guild: Json<Guild> }) {
   return (
@@ -64,11 +69,22 @@ export function GuildSection({ guild }: { guild: Json<Guild> }) {
   );
 }
 
-function GuildOverall({ guild, className }: { guild: Json<Guild>; className?: string }) {
+function GuildOverall({
+  guild,
+  className,
+}: {
+  guild: Json<Guild>;
+  className?: string;
+}) {
   const n = useNumberFormat();
 
   return (
-    <div className={cn("relative grid grid-cols-1 xl:grid-cols-2 gap-2 p-4 z-10 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]", className)}>
+    <div
+      className={cn(
+        "relative grid grid-cols-1 xl:grid-cols-2 gap-2 p-4 z-10 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]",
+        className,
+      )}
+    >
       <Box className="xl:col-span-2 text-center">
         <MinecraftText className="text-mc-3 md:text-mc-4">
           {guild.nameFormatted}
@@ -84,7 +100,11 @@ function GuildOverall({ guild, className }: { guild: Json<Guild>; className?: st
         <p className="text-mc-aqua flex gap-2">
           <span className="hidden lg:block">Guild Master: </span>
           <span className="block lg:hidden">GM: </span>
-          <MinecraftText>{guild.members.find((member) => /^guild\s*master$/i.test(member.rank))?.displayName ?? ""}</MinecraftText>
+          <MinecraftText>
+            {guild.members.find((member) =>
+              /^guild\s*master$/i.test(member.rank),
+            )?.displayName ?? ""}
+          </MinecraftText>
         </p>
         <p className="text-mc-dark-aqua">
           Created On:{" "}
@@ -145,7 +165,7 @@ function GuildLeveling({ guild }: { guild: Json<Guild> }) {
             const max = 40;
             const count = Math.ceil(max * percentage);
             return `§8[${color}${"|".repeat(count)}§7${"|".repeat(
-              max - count
+              max - count,
             )}§8]`;
           }}
         />
@@ -200,7 +220,9 @@ function GuildTop({ guild }: { guild: Json<Guild> }) {
             className="grow content:flex content:items-center"
             borderRadius={{ left: 0, right: 0 }}
           >
-            <MinecraftText className="truncate">{member.displayName ?? ""}</MinecraftText>
+            <MinecraftText className="truncate">
+              {member.displayName ?? ""}
+            </MinecraftText>
           </Box>
           <Box
             className="content:flex content:items-center"
@@ -218,7 +240,7 @@ function GuildMember({ guild }: { guild: Json<Guild> }) {
   const n = useNumberFormat();
   const { t } = useTranslation();
   const member = guild.members.find(
-    (member) => member.uuid === GUILD_MEMBER_PREVIEW
+    (member) => member.uuid === GUILD_MEMBER_PREVIEW,
   );
   if (!member)
     throw new Error(`Could not find Guild Member: ${GUILD_MEMBER_PREVIEW}`);

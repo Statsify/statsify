@@ -10,13 +10,19 @@ import { cn } from "~/lib/util";
 import { panel } from "@statsify/tokens";
 import type { ComponentProps, ElementType, JSX } from "react";
 
-type AtLeastOne<T, U = { [K in keyof T]: Pick<T, K> }> = Partial<T> & U[keyof U];
+type AtLeastOne<T, U = { [K in keyof T]: Pick<T, K> }> = Partial<T> &
+  U[keyof U];
 
 export type BoxBorderRadius =
-  | Partial<{ topLeft: number; topRight: number; bottomLeft: number; bottomRight: number }> |
-  AtLeastOne<{ top: number; bottom: number }> |
-  AtLeastOne<{ left: number; right: number }> |
-  number;
+  | Partial<{
+      topLeft: number;
+      topRight: number;
+      bottomLeft: number;
+      bottomRight: number;
+    }>
+  | AtLeastOne<{ top: number; bottom: number }>
+  | AtLeastOne<{ left: number; right: number }>
+  | number;
 
 const DEFAULT_BORDER_RADIUS = panel.bevel;
 
@@ -85,10 +91,8 @@ type BoxOnlyProps = {
   variant?: keyof typeof boxVariants;
 };
 
-export type BoxProps<T extends keyof JSX.IntrinsicElements = "div"> = BoxOnlyProps & { as?: T } & Omit<
-  ComponentProps<T>,
-  keyof BoxOnlyProps
->;
+export type BoxProps<T extends keyof JSX.IntrinsicElements = "div"> =
+  BoxOnlyProps & { as?: T } & Omit<ComponentProps<T>, keyof BoxOnlyProps>;
 
 const DEFAULT_BORDER_RADIUS_PROP: BoxBorderRadius = {};
 
@@ -106,15 +110,15 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
   const Component: ElementType = as ?? "div";
 
   const shadowPath = polygon(
-    ...(borderRadius.bottomRight === 0 ?
-      [] :
-      ([
-        `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
-        `calc(100% - ${shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
-        `calc(100% - ${shadow}px) calc(100% - ${shadow}px)`,
-        `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${shadow}px)`,
-        `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
-      ] as const)),
+    ...(borderRadius.bottomRight === 0
+      ? []
+      : ([
+          `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
+          `calc(100% - ${shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
+          `calc(100% - ${shadow}px) calc(100% - ${shadow}px)`,
+          `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${shadow}px)`,
+          `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
+        ] as const)),
 
     `${borderRadius.bottomLeft}px calc(100% - ${shadow}px)`,
     `${borderRadius.bottomLeft}px 100%`,
@@ -123,7 +127,7 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
     `${borderRadius.bottomLeft}px calc(100% - ${shadow}px)`,
 
     borderRadius.bottomRight !== 0 &&
-    `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
+      `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
 
     `calc(100% - ${shadow}px) ${borderRadius.topRight}px`,
     `100% ${borderRadius.topRight}px`,
@@ -131,9 +135,9 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
     `calc(100% - ${shadow}px) calc(100% - ${borderRadius.bottomRight}px)`,
     `calc(100% - ${shadow}px) ${borderRadius.topRight}px`,
 
-    borderRadius.bottomRight === 0 ?
-      `${borderRadius.bottomLeft}px calc(100% - ${shadow}px)` :
-      `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`
+    borderRadius.bottomRight === 0
+      ? `${borderRadius.bottomLeft}px calc(100% - ${shadow}px)`
+      : `calc(100% - ${borderRadius.bottomRight + shadow}px) calc(100% - ${borderRadius.bottomRight + shadow}px)`,
   );
 
   const contentPath = polygon(
@@ -148,14 +152,14 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
     `${borderRadius.bottomLeft}px calc(100% - ${borderRadius.bottomLeft}px)`,
     `0 calc(100% - ${borderRadius.bottomLeft}px)`,
     `0px ${borderRadius.topLeft}px`,
-    `${borderRadius.topLeft}px ${borderRadius.topLeft}px`
+    `${borderRadius.topLeft}px ${borderRadius.topLeft}px`,
   );
 
   return (
     <Component
       className={cn(
         "relative text-mc-white me-1 mb-1 content:p-4 content:text-mc-2 content:h-full content:animate-loading-gradient",
-        className
+        className,
       )}
       {...(props as object)}
     >

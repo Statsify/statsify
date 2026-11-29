@@ -11,21 +11,25 @@ import { siteConfig } from "./config.server";
 
 const UUID = /^[\da-f]{32}$|^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
-// Only the UUID is forwarded, so a visitor can't set the API's other parameters.
+// Only the UUID is forwarded, so a visitor can't set the API's other
+// parameters.
 export async function proxySkin(
   path: "/skin" | "/skin/head",
   search: URLSearchParams,
-  fixed: Record<string, string> = {}
+  fixed: Record<string, string> = {},
 ): Promise<Response> {
   const uuid = search.get("uuid");
-  if (!uuid || !UUID.test(uuid)) return new Response("uuid is required", { status: 400 });
+  if (!uuid || !UUID.test(uuid))
+    return new Response("uuid is required", { status: 400 });
 
   const { apiRoute, apiKey } = await siteConfig();
-  if (!apiKey) return new Response("site.apiKey is not configured", { status: 503 });
+  if (!apiKey)
+    return new Response("site.apiKey is not configured", { status: 503 });
 
   const url = new URL(path, apiRoute);
   url.searchParams.set("uuid", uuid);
-  for (const [key, value] of Object.entries(fixed)) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(fixed))
+    url.searchParams.set(key, value);
 
   const upstream = await fetch(url, {
     headers: { "x-api-key": apiKey },

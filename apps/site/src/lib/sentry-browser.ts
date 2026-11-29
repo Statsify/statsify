@@ -7,4 +7,8 @@
  */
 
 // A dynamic import of the whole package would keep Replay and Feedback too.
-export { captureException, init, tanstackRouterBrowserTracingIntegration } from "@sentry/tanstackstart-react";
+export {
+  captureException,
+  init,
+  tanstackRouterBrowserTracingIntegration,
+} from "@sentry/tanstackstart-react";

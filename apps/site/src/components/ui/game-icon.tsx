@@ -49,5 +49,14 @@ const GAME_ICONS = new Set<string>([
 export function GameIcon({ game }: { game: GameCode }) {
   if (!GAME_ICONS.has(game)) throw new Error(`Unsupported GameIcon ${game}`);
 
-  return <img src={`/games/${game}.png`} width={32} height={32} alt={game.toLowerCase()} loading="lazy" decoding="async" />;
+  return (
+    <img
+      src={`/games/${game}.png`}
+      width={32}
+      height={32}
+      alt={game.toLowerCase()}
+      loading="lazy"
+      decoding="async"
+    />
+  );
 }

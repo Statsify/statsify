@@ -16,27 +16,41 @@ interface TabsContextValue {
   onTabChange(tab: string | number): void;
 }
 
-const TabsContext = createContext<TabsContextValue>({ tab: "", onTabChange: () => {} });
+const TabsContext = createContext<TabsContextValue>({
+  tab: "",
+  onTabChange: () => {},
+});
 
 interface TabsProps<T extends string | number> extends ComponentProps<"div"> {
   tab: T;
   onTabChange: (tab: T) => void;
 }
 
-export function Tabs<T extends string | number>({ tab, onTabChange, className, ...props }: TabsProps<T>) {
+export function Tabs<T extends string | number>({
+  tab,
+  onTabChange,
+  className,
+  ...props
+}: TabsProps<T>) {
   const value = useMemo(() => ({ tab, onTabChange }), [tab, onTabChange]);
 
   return (
     <TabsContext value={value}>
       <div
         {...props}
-        className={cn("grid auto-cols-[1fr] grid-flow-col gap-4 items-center justify-center text-center", className)}
+        className={cn(
+          "grid auto-cols-[1fr] grid-flow-col gap-4 items-center justify-center text-center",
+          className,
+        )}
       />
     </TabsContext>
   );
 }
 
-type BoxButtonProps = Omit<ComponentProps<typeof Box<"button">>, "borderRadius">;
+type BoxButtonProps = Omit<
+  ComponentProps<typeof Box<"button">>,
+  "borderRadius"
+>;
 
 type TabProps = { tab: string | number } & BoxButtonProps;
 
@@ -58,7 +72,11 @@ export function Tab({ tab, onClick, className = "", ...props }: TabProps) {
   );
 }
 
-export function SkeletonTab({ className = "", children, ...props }: BoxButtonProps) {
+export function SkeletonTab({
+  className = "",
+  children,
+  ...props
+}: BoxButtonProps) {
   return (
     <SkeletonBox
       {...props}
@@ -66,7 +84,8 @@ export function SkeletonTab({ className = "", children, ...props }: BoxButtonPro
       disabled
       borderRadius={{ bottom: 0 }}
       className={`group text-mc-gray aria-pressed:font-bold aria-pressed:text-mc-white transition-colors content:flex content:items-center content:justify-center content:gap-2 disabled:cursor-not-allowed ${className}`}
-    ><span>{children}</span>
+    >
+      <span>{children}</span>
     </SkeletonBox>
   );
 }

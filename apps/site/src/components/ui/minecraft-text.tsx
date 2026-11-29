@@ -8,10 +8,18 @@
 
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 
-const COLORS = new Map(minecraftColors.map(({ code, hex }) => [code.slice(1), hex]));
+const COLORS = new Map(
+  minecraftColors.map(({ code, hex }) => [code.slice(1), hex]),
+);
 const WHITE = COLORS.get("f")!;
 
-export function MinecraftText({ children, className }: { children: string | string[]; className?: string }) {
+export function MinecraftText({
+  children,
+  className,
+}: {
+  children: string | string[];
+  className?: string;
+}) {
   const input = typeof children === "string" ? children : children.join("");
   const [prefix, ...runs] = input.split("§");
 
@@ -52,15 +60,17 @@ export function MinecraftText({ children, className }: { children: string | stri
 
   return (
     <span>
-      {parts.filter((part) => part.text.length > 0).map((part, index) => (
-        <span
-          key={index}
-          className={`${part.bold ? "font-bold" : ""} ${part.italic ? "italic" : "not-italic"} ${className ?? ""}`}
-          style={{ color: part.color }}
-        >
-          {part.text}
-        </span>
-      ))}
+      {parts
+        .filter((part) => part.text.length > 0)
+        .map((part, index) => (
+          <span
+            key={index}
+            className={`${part.bold ? "font-bold" : ""} ${part.italic ? "italic" : "not-italic"} ${className ?? ""}`}
+            style={{ color: part.color }}
+          >
+            {part.text}
+          </span>
+        ))}
     </span>
   );
 }

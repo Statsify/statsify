@@ -8,7 +8,8 @@
 
 export const DEFAULT_LOCALE = "en-US";
 
-// The bot's other locales wait for a pixel font with the letters the Minecraft font lacks.
+// The bot's other locales wait for a pixel font with the letters the Minecraft
+// font lacks.
 export const SUPPORTED_LOCALES = [DEFAULT_LOCALE] as const;
 
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
