@@ -71,7 +71,7 @@ function useRenderer(canvasId: string, texture: Texture | undefined, yaw: number
   const [drawn, setDrawn] = useState(false);
   const latestYaw = useRef(yaw);
 
-  // The renderer downloads beside the texture, since it's the slower of the two.
+  // The renderer downloads beside the texture, as the slower of the two.
   useEffect(() => {
     let active = true;
 
@@ -100,7 +100,7 @@ function useRenderer(canvasId: string, texture: Texture | undefined, yaw: number
       .then(
         () => active && setDrawn(true),
         (error: unknown) => {
-          // Unmounting unregisters the canvas, which fails a render still on its way.
+          // Unmounting unregisters the canvas, which fails its render.
           if (active) throw error;
         }
       );
