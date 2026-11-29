@@ -37,9 +37,7 @@ export function FilterBox({
   /** "3 of 44", shown while the box filters. */
   count?: string;
   className?: string;
-  /** The input's name, where the box sits in a form that works without scripts. */
   name?: string;
-  /** Called on the first sign the box is about to be used (pressed or focused), to start loading what it filters. */
   onIntent?: () => void;
 }) {
   return (

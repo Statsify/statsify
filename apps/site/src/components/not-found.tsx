@@ -14,15 +14,7 @@ import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
 // The defaults show when this renders above the locale layout's translations.
-export function NotFound({
-  back,
-}: {
-  /**
-   * A link back to where the visitor came from (a player's profile, the leaderboards): the one primary action then,
-   * and home a plain link, as on the error page.
-   */
-  back?: ReactNode;
-}) {
+export function NotFound({ back }: { back?: ReactNode }) {
   const { t } = useTranslation();
 
   return (
