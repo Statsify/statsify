@@ -53,7 +53,10 @@ export function FilterBox({
         aria-label={label}
         className="h-full w-full min-w-0 bg-transparent text-mc-1.5 text-white text-ellipsis focus-ring-none placeholder:text-mc-gray selection:bg-white/50"
       />
-      <span aria-live="polite" className="shrink-0 text-mc-1 text-mc-gray">
+      <span
+        aria-live="polite"
+        className="mc-crisp shrink-0 text-mc-1 text-mc-gray"
+      >
         {value.trim() ? count : undefined}
       </span>
     </label>

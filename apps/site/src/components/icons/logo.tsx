@@ -91,7 +91,7 @@ export function Wordmark({
   as?: "p" | "h1";
 }) {
   return (
-    <Tag className={cn("text-mc-4 font-bold", className)}>
+    <Tag className={cn("mc-crisp text-mc-4 font-bold", className)}>
       <span className="text-blueify-100">S</span>
       <span className="text-blueify-200">t</span>
       <span className="text-blueify-300">a</span>

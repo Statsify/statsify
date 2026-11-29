@@ -18,7 +18,7 @@ export function Sidebar({
 }) {
   return (
     <Box
-      className={`content:grid content:grid-cols-1 content:sm:grid-cols-2 content:xl:flex content:xl:flex-col content:justify-center content:gap-2 content:text-start ${className} content:text-mc-1.5 content:lg:text-mc-2`}
+      className={`content:mc-crisp content:grid content:grid-cols-1 content:sm:grid-cols-2 content:xl:flex content:xl:flex-col content:justify-center content:gap-2 content:text-start ${className} content:text-mc-1.5 content:lg:text-mc-2`}
     >
       {children}
     </Box>

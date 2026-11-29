@@ -289,7 +289,7 @@ export function GameShell({
             games under a group. */}
         {!session && (
           <>
-            <p className="text-mc-1 text-mc-gray">
+            <p className="mc-crisp text-mc-1 text-mc-gray">
               <PointerText
                 mouse={t("game.hint", { name: page.username })}
                 touch={t("game.hintTouch", { name: page.username })}
@@ -308,7 +308,7 @@ export function GameShell({
                 })}
               </Link>
             </p>
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
+            <p className="mc-crisp flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
               {t("game.discord")}
               <Command command={botCommand(page)} />
               <a
@@ -345,7 +345,7 @@ export function NeverPlayed({
 }) {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1 text-mc-yellow">
+    <p className="mc-crisp text-mc-1 text-mc-yellow">
       {t(session ? "session.unplayed" : "game.neverPlayed", { name, game })}
     </p>
   );
@@ -354,7 +354,7 @@ export function NeverPlayed({
 export function NoStatMatches({ query }: { query: string }) {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1.5 text-mc-gray text-center">
+    <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
       {t("game.noMatches", { query: query.trim() })}
     </p>
   );
@@ -396,13 +396,13 @@ export function GameHeader({
           <Link
             to="/{-$locale}/player/$name"
             params={{ name: page.username }}
-            className="wrap-break-word text-mc-2 hover:underline"
+            className="mc-crisp wrap-break-word text-mc-2 hover:underline"
           >
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
           {/* Screen readers need a separator between the name and game. */}
           <span className="sr-only"> · </span>
-          <MinecraftText className="text-mc-1.5">
+          <MinecraftText className="mc-crisp text-mc-1.5">
             {headingText({ game: page.game, heading }, (key) => t(key))}
           </MinecraftText>
         </h1>
@@ -436,6 +436,7 @@ export function LevelPanel({
     <Box className="content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3 content:text-center">
       <dl className="max-w-full">
         <StatCell
+          crispValue={!level.leaderboard}
           label={
             level.leaderboard ? (
               <Spoken full={full}>{label}</Spoken>
@@ -464,7 +465,7 @@ export function LevelPanel({
       {max !== undefined && (
         <>
           <div aria-hidden>
-            <MinecraftText className="text-mc-1.5">{`${level.natural} ${minigameXpBar(percent)} ${level.next}`}</MinecraftText>
+            <MinecraftText className="mc-crisp text-mc-1.5">{`${level.natural} ${minigameXpBar(percent)} ${level.next}`}</MinecraftText>
           </div>
           <span className="sr-only">
             <MinecraftText>
@@ -519,7 +520,7 @@ function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
     timeZone: "America/New_York",
   });
   return (
-    <p className="text-mc-1 text-mc-gray">
+    <p className="mc-crisp text-mc-1 text-mc-gray">
       {t("game.window", {
         start: format.format(start),
         end: format.format(end),

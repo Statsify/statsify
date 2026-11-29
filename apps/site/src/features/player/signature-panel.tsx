@@ -14,7 +14,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { PlayerPage } from "@statsify/contract";
 
-const HELP = "text-mc-1 text-mc-gray";
+const HELP = "mc-crisp text-mc-1 text-mc-gray";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
@@ -41,7 +41,9 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
 
   return (
     <Box
-      title={<h2 className="text-mc-1.5">{t("player.signature.title")}</h2>}
+      title={
+        <h2 className="mc-crisp text-mc-1.5">{t("player.signature.title")}</h2>
+      }
       className="content:flex content:flex-col content:gap-4"
     >
       <p className={HELP}>{t("player.signature.description")}</p>
@@ -66,7 +68,7 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
         >
           <span
             aria-hidden
-            className="text-mc-1 text-mc-gray group-open:rotate-90"
+            className="mc-crisp text-mc-1 text-mc-gray group-open:rotate-90"
           >
             {">"}
           </span>

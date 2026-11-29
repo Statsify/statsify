@@ -62,7 +62,7 @@ import { Suspense, lazy, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LABEL_NAMESPACES } from "~/i18n/i18n";
 import { isUuid } from "@statsify/util/util";
-import type { ComponentType, ReactNode, Ref } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 import type { AutoUpdate } from "@statsify/contract/refresh";
 
@@ -163,49 +163,51 @@ export function PlayerView({
             BOX_GAP,
           )}
         >
-          <NametagPanel
+          <div
             ref={nametag}
-            page={page}
-            fetchedAt={fetchedAt}
-            actions={
-              <>
-                <PanelToggle
-                  open={sharing}
-                  controls={shareId}
-                  onToggle={() => setSharing(!sharing)}
-                  size="text-mc-1.5"
-                >
-                  {t("player.share.open")}
-                </PanelToggle>
-                <PanelToggle
-                  open={skin}
-                  controls={skinId}
-                  onToggle={() => setSkin(!skin)}
-                  size="text-mc-1.5"
-                  // A chunk that fails here fails again when the panel opens,
-                  // which shows the error.
-                  onIntent={() => loadSkinPanel().catch(() => undefined)}
-                >
-                  {t("player.skin.open")}
-                </PanelToggle>
-              </>
-            }
-            refresh={
-              <SharedRefreshBar
-                refresh={pageRefresh}
-                className="justify-center"
-              />
-            }
-            // Fits the refresh row's widest state, so the column never shrinks.
-            className="md:col-span-full md:row-start-1 xl:col-span-1 xl:min-w-104"
-          />
-          {/* From `xl` the nametag's column is too narrow for the facts'
-              values. */}
-          <PlayerFacts
-            page={page}
-            fetchedAt={fetchedAt}
-            className="hidden xl:col-span-full xl:row-start-3 xl:grid xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2"
-          />
+            className={cn(
+              "grid md:col-span-full md:row-start-1 md:grid-cols-[auto_minmax(0,1fr)] xl:contents",
+              BOX_GAP,
+            )}
+          >
+            <NametagPanel
+              page={page}
+              actions={
+                <>
+                  <PanelToggle
+                    open={sharing}
+                    controls={shareId}
+                    onToggle={() => setSharing(!sharing)}
+                    size="text-mc-1.5"
+                  >
+                    {t("player.share.open")}
+                  </PanelToggle>
+                  <PanelToggle
+                    open={skin}
+                    controls={skinId}
+                    onToggle={() => setSkin(!skin)}
+                    size="text-mc-1.5"
+                    // A chunk that fails here fails again when the panel
+                    // opens, which shows the error.
+                    onIntent={() => loadSkinPanel().catch(() => undefined)}
+                  >
+                    {t("player.skin.open")}
+                  </PanelToggle>
+                </>
+              }
+              refresh={
+                <SharedRefreshBar
+                  refresh={pageRefresh}
+                  className="justify-center"
+                />
+              }
+            />
+            <PlayerFacts
+              page={page}
+              fetchedAt={fetchedAt}
+              className="md:col-start-2 md:row-start-2 xl:col-span-full xl:col-start-1 xl:row-start-3 xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2"
+            />
+          </div>
           <NetworkLevelPanel
             level={page.level}
             username={page.username}
@@ -285,7 +287,7 @@ export function PlayerShell({ name }: { name: string }) {
             </div>
           </Box>
           <Box className="content:flex content:items-center content:justify-center content:p-3 content:text-center">
-            <h1 className="max-w-full wrap-break-word text-mc-2 text-mc-gray">
+            <h1 className="mc-crisp max-w-full wrap-break-word text-mc-2 text-mc-gray">
               {known ? name : t("nav.loading")}
             </h1>
           </Box>
@@ -302,7 +304,7 @@ function SkinPanelFrame({ id }: { id: string }) {
   return (
     <Box
       id={id}
-      title={<h2 className="text-mc-1.5">{t("player.skin.title")}</h2>}
+      title={<h2 className="mc-crisp text-mc-1.5">{t("player.skin.title")}</h2>}
       className="content:flex content:flex-col content:gap-4"
     >
       <div className="h-80 w-64 self-center" />
@@ -312,24 +314,19 @@ function SkinPanelFrame({ id }: { id: string }) {
 
 function NametagPanel({
   page,
-  fetchedAt,
   actions,
   refresh,
-  className,
-  ref,
 }: {
   page: PlayerPage;
-  fetchedAt: number;
   actions: ReactNode;
   refresh: ReactNode;
-  className?: string;
-  ref?: Ref<HTMLDivElement>;
 }) {
-  // From `xl` the facts leave this grid, so the skin spans one row there.
   return (
     <div
-      ref={ref}
-      className={cn("grid grid-cols-[auto_minmax(0,1fr)]", BOX_GAP, className)}
+      className={cn(
+        "grid grid-cols-[auto_minmax(0,1fr)] md:contents xl:col-start-1 xl:row-start-1 xl:grid xl:min-w-104",
+        BOX_GAP,
+      )}
     >
       <Box className="md:row-span-2 xl:row-span-1 content:flex content:items-center content:justify-center content:p-3">
         <SkinBust
@@ -338,7 +335,7 @@ function NametagPanel({
         />
       </Box>
       <Box className="content:flex content:flex-col content:items-center content:justify-center content:gap-2 content:p-3 content:text-center">
-        <h1 className="max-w-full wrap-break-word text-mc-2">
+        <h1 className="mc-crisp max-w-full wrap-break-word text-mc-2">
           <MinecraftText>{page.displayName}</MinecraftText>
           {page.guild?.tagFormatted && (
             <>
@@ -365,11 +362,6 @@ function NametagPanel({
           {refresh}
         </div>
       </Box>
-      <PlayerFacts
-        page={page}
-        fetchedAt={fetchedAt}
-        className="col-span-full md:col-span-1 md:col-start-2 xl:hidden"
-      />
     </div>
   );
 }
@@ -449,7 +441,7 @@ function NetworkLevelPanel({
   const statName = useStatName();
   const current = Math.floor(level.level);
   const bar = (
-    <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>
+    <MinecraftText className="mc-crisp text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>
   );
 
   return (
@@ -461,6 +453,7 @@ function NetworkLevelPanel({
     >
       <dl>
         <StatCell
+          crispValue={false}
           label={t("default:stats.networkLevel")}
           value={
             <LeaderboardLink
@@ -656,6 +649,7 @@ function OverviewPanel({
         <StatBox key={label}>
           <StatCell
             label={label}
+            crispValue={!link}
             value={
               <OverviewValue
                 label={label}
@@ -683,7 +677,7 @@ function PlayerFacts({
 }: {
   page: PlayerPage;
   fetchedAt: number;
-  className?: string;
+  className: string;
 }) {
   const { t } = useTranslation();
   const lastGame = status.lastGame && (
@@ -705,6 +699,7 @@ function PlayerFacts({
         <Fact>
           <InlineStat
             label={t("default:stats.guild.guild")}
+            crispValue={false}
             value={
               <Link
                 to="/{-$locale}/guild/$name"
@@ -773,6 +768,7 @@ function PlayerFacts({
       <Fact>
         <InlineStat
           label={t("default:stats.lastGame")}
+          crispValue={!lastGame || !lastGamePage}
           value={
             lastGame && lastGamePage ? (
               // Over the whole box: the box, not the value's clip, holds its
@@ -795,6 +791,7 @@ function PlayerFacts({
         <Fact>
           <InlineStat
             label={t("session.title")}
+            crispValue={false}
             value={
               <Link
                 to="/{-$locale}/player/$name/session"
@@ -904,7 +901,7 @@ export function GameGrid({
 
   if (games.length === 0) {
     return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
+      <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
         {t(session ? "session.noGames" : "player.noGames", {
           name: scope.name,
         })}
@@ -942,7 +939,7 @@ function GamePanel({
   const exact = useExactNumber();
   const statName = useStatName();
   const title = (
-    <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
+    <MinecraftText className="mc-crisp text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
   );
 
   return (
@@ -963,7 +960,7 @@ function GamePanel({
               </span>
             )}
             {title}
-            <span aria-hidden className="text-mc-1.5 text-mc-gray">
+            <span aria-hidden className="mc-crisp text-mc-1.5 text-mc-gray">
               {" "}
               »
             </span>
@@ -990,6 +987,7 @@ function GamePanel({
             )}
           >
             <StatCell
+              crispValue={!row.leaderboard}
               label={
                 row.name === undefined ? (
                   <Short full={full}>{label}</Short>

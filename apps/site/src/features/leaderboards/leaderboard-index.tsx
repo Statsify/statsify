@@ -41,7 +41,7 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 // One class on each list instead of one per link: there are thousands of them.
 const LIST = cn(
-  "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>li]:box-item [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a:hover]:underline [&>li:hover]:after:brightness-125 [&>li:active]:after:brightness-125",
+  "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>li]:box-item [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a]:mc-crisp [&_a:hover]:underline [&>li:hover]:after:brightness-125 [&>li:active]:after:brightness-125",
   BOX_GAP,
   READING_LEADING,
 );
@@ -59,58 +59,54 @@ function useBoardLinks() {
   };
 }
 
-// The boards sit after the `<details>`, so an open game's panel can span the
-// grid's row.
 function IndexPanel({
   group,
   open,
   icons,
   children,
+  className,
 }: {
   group: Omit<GroupSummary, "count">;
   open: boolean;
   icons?: boolean;
   children: ReactNode;
+  className?: string;
 }) {
   const icon = pageIcon(group.game, group.key);
 
   return (
-    <>
-      <details
-        open={open}
-        id={group.key || undefined}
-        className="group scroll-mt-4"
+    <details
+      open={open}
+      id={group.key || undefined}
+      className={cn("group scroll-mt-4", className)}
+    >
+      <Box
+        as="summary"
+        className={cn(
+          CELL,
+          BOX_RING,
+          "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden",
+        )}
       >
-        <Box
-          as="summary"
-          className={cn(
-            CELL,
-            BOX_RING,
-            "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden",
-          )}
-        >
-          {icons && (
-            <span aria-hidden className="size-8 shrink-0">
-              {icon && <GameIcon game={icon} />}
-            </span>
-          )}
-          <span className="grow text-mc-1.5 font-bold">
-            <MinecraftText>{group.formatted}</MinecraftText>
+        {icons && (
+          <span aria-hidden className="size-8 shrink-0">
+            {icon && <GameIcon game={icon} />}
           </span>
-          <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
-        </Box>
-      </details>
-      <div className="col-span-full hidden [details[open]+&]:block">
-        {children}
-      </div>
-    </>
+        )}
+        <span className="mc-crisp grow text-mc-1.5 font-bold">
+          <MinecraftText>{group.formatted}</MinecraftText>
+        </span>
+        <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
+      </Box>
+      <div className="mt-1">{children}</div>
+    </details>
   );
 }
 
 export function ListFailed() {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1 text-mc-yellow text-center">
+    <p className="mc-crisp text-mc-1 text-mc-yellow text-center">
       {t("leaderboards.listFailed")}
     </p>
   );
@@ -119,7 +115,7 @@ export function ListFailed() {
 export function NoMatches({ query }: { query: string }) {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1.5 text-mc-gray text-center">
+    <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
       {t("leaderboards.noMatches", { query: query.trim() })}
     </p>
   );
@@ -257,30 +253,28 @@ export function AllLeaderboards({
           count={failed ? undefined : status}
         />
         <noscript>
-          <button
-            type="submit"
-            className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset"
-          >
+          <button type="submit" className="mc-submit">
             {t("game.go")}
           </button>
         </noscript>
       </form>
       {failed && <ListFailed />}
       {filtering && shown.length === 0 && <NoMatches query={rendered} />}
-      {/* An open game's panel spans the row under it, and `dense` fills the row
-          above from the game's row-mates, so they
-          stay put. A filter opens every game, so its results stay one column,
-          each game over its own boards. */}
       <div
         className={cn(
           "flex flex-col",
-          !filtering &&
-            "md:grid md:grid-flow-row-dense md:grid-cols-2 xl:grid-cols-3",
+          !filtering && "md:grid md:grid-cols-2 xl:grid-cols-3",
           BOX_GAP,
         )}
       >
         {shown.map(({ group, html }) => (
-          <IndexPanel key={group.key} group={group} open={filtering} icons>
+          <IndexPanel
+            key={group.key}
+            group={group}
+            open={filtering}
+            icons
+            className="md:open:col-span-full"
+          >
             <div {...delegation} className={cn("flex flex-col", BOX_GAP)}>
               {/* In line with the game's name: the summary's padding, icon slot
                   and gap come to 56 px. */}
@@ -291,7 +285,7 @@ export function AllLeaderboards({
                   className={cn(
                     CELL,
                     BOX_RING,
-                    "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5",
+                    "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5 content:mc-crisp",
                   )}
                 >
                   {t("leaderboards.gameTitle", { game: group.name })}

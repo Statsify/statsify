@@ -44,7 +44,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
             <div className="flex w-full flex-col gap-10 lg:gap-6 md:max-w-[500px] xl:max-w-[600px]">
               <div className="flex flex-col gap-3">
                 <Wordmark as="h1" className="text-mc-4 xl:text-mc-7" />
-                <p className="text-mc-1.5 md:text-mc-2">
+                <p className="mc-crisp text-mc-1.5 md:text-mc-2">
                   The largest Hypixel Discord bot to view stats from any game on
                   the Hypixel Network.
                 </p>
@@ -71,10 +71,12 @@ export function Home({ players, guild, leaderboard }: HomeData) {
               className="mb-3"
               style={{ imageRendering: "pixelated" }}
             />
-            <p className="text-center text-mc-3 text-mc-white font-bold">
+            <p className="mc-crisp text-center text-mc-3 text-mc-white font-bold">
               <AnimatedNumber value={110_000} />+
             </p>
-            <p className="text-center text-mc-2 text-mc-white">Servers</p>
+            <p className="mc-crisp text-center text-mc-2 text-mc-white">
+              Servers
+            </p>
           </Box>
           <Box className="content:flex content:items-center content:flex-col content:gap-1 w-[60%] sm:w-[40%] lg:w-[20%]">
             <img
@@ -85,10 +87,12 @@ export function Home({ players, guild, leaderboard }: HomeData) {
               style={{ imageRendering: "pixelated" }}
               className="mb-3"
             />
-            <p className="text-center text-mc-3 text-mc-white font-bold">
+            <p className="mc-crisp text-center text-mc-3 text-mc-white font-bold">
               <AnimatedNumber value={70_000_000} trim />+
             </p>
-            <p className="text-center text-mc-2 text-mc-white">Commands Run</p>
+            <p className="mc-crisp text-center text-mc-2 text-mc-white">
+              Commands Run
+            </p>
           </Box>
         </div>
         <div>
@@ -99,7 +103,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
         </div>
         <div className="w-container px-4 md:px-8 pb-16 lg:w-[50%] lg:pb-32">
           <Box className="text-mc-white text-balance text-center content:flex content:flex-col content:gap-6 content:p-8">
-            <p className="text-mc-3 lg:text-mc-4 font-bold">
+            <p className="mc-crisp text-mc-3 lg:text-mc-4 font-bold">
               Add Statsify to your Discord server
             </p>
             <DiscordInvite />
@@ -115,6 +119,7 @@ function DiscordInvite({ className = "" }: { className?: string }) {
   return (
     <Button
       variant="primary"
+      crispLabel={false}
       className={`content:bg-discord-500 ${className}`}
       asChild
     >
@@ -128,7 +133,7 @@ function DiscordInvite({ className = "" }: { className?: string }) {
 
 function BingoInvite() {
   return (
-    <Button className="content:bg-green-500" asChild>
+    <Button className="content:bg-green-500" asChild crispLabel={false}>
       <Link to="/{-$locale}/bingo">
         <Board className="drop-shadow-mc-1" />
         <p className="mc-crisp text-nowrap">Bingo Tracker</p>

@@ -35,12 +35,12 @@ export function SessionView({ page }: { page: SessionPage }) {
                 <Link
                   to="/{-$locale}/player/$name"
                   params={{ name: page.username }}
-                  className="wrap-break-word text-mc-2 hover:underline"
+                  className="mc-crisp wrap-break-word text-mc-2 hover:underline"
                 >
                   <MinecraftText>{page.displayName}</MinecraftText>
                 </Link>
                 <span className="sr-only"> · </span>
-                <span className="text-mc-1.5 font-bold">
+                <span className="mc-crisp text-mc-1.5 font-bold">
                   {t("session.title")}
                 </span>
               </h1>

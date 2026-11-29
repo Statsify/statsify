@@ -22,8 +22,8 @@ import { loadGlossaryWords } from "~/features/content/content-data";
 import { READING_SIZE } from "~/features/content/text-page";
 import { hasGameIcon } from "~/components/ui/game-icon";
 import {
-  type EntryState,
   isGameKey,
+  leaderboardVisitKey,
   loadLeaderboardGame,
   loadLeaderboardPage,
   streamView,
@@ -106,9 +106,9 @@ async function loadBoard(
   field: string,
   deps: { page: number; around?: string; position?: number },
   words: Promise<GlossaryWords>,
-  state: EntryState,
+  visitKey: string | undefined,
 ): Promise<RouteData> {
-  const loaded = streamView(queryClient, field, state, deps);
+  const loaded = streamView(queryClient, field, visitKey, deps);
   const [view, glossary] = await Promise.all([
     loaded ?? loadLeaderboardPage(queryClient, field, deps),
     words,
@@ -131,11 +131,24 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     around: search.around,
     position: search.position,
   }),
+  context: ({ location, params, preload }) => ({
+    visitKey: preload
+      ? undefined
+      : leaderboardVisitKey(location.state, params.field),
+  }),
+  // The router rebuilds route context on hydration and reuses it on navigation.
+  beforeLoad: ({ location, params, preload }) =>
+    import.meta.env.SSR
+      ? undefined
+      : {
+          visitKey: preload
+            ? undefined
+            : leaderboardVisitKey(location.state, params.field),
+        },
   loader: async ({
     params,
     deps,
     context,
-    location,
     parentMatchPromise,
   }): Promise<RouteData> => {
     if (isGameKey(params.field)) {
@@ -154,7 +167,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
       params.field,
       deps,
       words,
-      location.state,
+      context.visitKey,
     );
   },
   staleTime: 60_000,
@@ -294,10 +307,11 @@ function BoardNotFound() {
 
 function LeaderboardRoute() {
   const data = Route.useLoaderData();
+  const { visitKey } = Route.useRouteContext();
   return data.kind === "game" ? (
     <GameIndexPage game={data.game} />
   ) : (
-    <LeaderboardPage view={data} />
+    <LeaderboardPage key={visitKey} view={data} visitKey={visitKey ?? ""} />
   );
 }
 
@@ -315,14 +329,14 @@ function GameIndexPage({ game }: { game: LeaderboardGame }) {
       <PageBackground background={backgroundFor(game.key)} />
       <div className="w-container flex flex-col gap-6 px-4 py-12 text-mc-white md:px-8">
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          <h1 className="mc-crisp text-center text-mc-2 lg:text-mc-3 font-bold">
             <MinecraftText>
               {t("leaderboards.gameTitle", { game: game.formatted })}
             </MinecraftText>
           </h1>
           <Link
             to="/{-$locale}/leaderboards"
-            className="inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
+            className="mc-crisp inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
           >
             {t("leaderboards.all")}
           </Link>
@@ -335,8 +349,10 @@ function GameIndexPage({ game }: { game: LeaderboardGame }) {
 
 function LeaderboardPage({
   view,
+  visitKey,
 }: {
   view: LeaderboardView & { explanation?: Explanation };
+  visitKey: string;
 }) {
   const { t } = useTranslation();
   const { page, explanation } = view;
@@ -346,7 +362,7 @@ function LeaderboardPage({
       <PageBackground background="general" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          <h1 className="mc-crisp text-center text-mc-2 lg:text-mc-3 font-bold">
             <MinecraftText>{page.formatted}</MinecraftText>
           </h1>
           {page.index && (
@@ -355,13 +371,13 @@ function LeaderboardPage({
               params={{ field: page.index.key }}
               search={{ mode: page.index.mode || undefined }}
               hash={page.index.mode || undefined}
-              className="inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
+              className="mc-crisp inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
             >
               {t("leaderboards.gameTitle", { game: page.index.name })}
             </Link>
           )}
           {explanation && (
-            <p className={`max-w-200 text-mc-gray ${READING_SIZE}`}>
+            <p className={`mc-crisp max-w-200 text-mc-gray ${READING_SIZE}`}>
               {explanation.text}{" "}
               <Link
                 to="/{-$locale}/glossary"
@@ -373,7 +389,7 @@ function LeaderboardPage({
             </p>
           )}
         </div>
-        <LeaderboardStream view={view} />
+        <LeaderboardStream view={view} visitKey={visitKey} />
       </div>
     </div>
   );
