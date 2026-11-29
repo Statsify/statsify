@@ -9,24 +9,16 @@
 import { ESSENCE_SHOPS, LEVELING } from "#data";
 import { add, ratio } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
-import type {
-  DungeonFloor,
-  DungeonGrade,
-  DungeonRun,
-  DungeonsSection,
-  Essence,
+import {
+  DUNGEON_CLASSES,
+  type DungeonClass,
+  type DungeonFloor,
+  type DungeonGrade,
+  type DungeonRun,
+  type DungeonsSection,
+  type Essence,
 } from "#types";
 import type { RawDungeonRun, RawDungeonType, RawMember } from "#raw";
-
-export const DUNGEON_CLASSES = [
-  "healer",
-  "mage",
-  "berserk",
-  "archer",
-  "tank",
-] as const;
-
-export type DungeonClass = (typeof DUNGEON_CLASSES)[number];
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 
