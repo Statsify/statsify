@@ -176,8 +176,11 @@ function pageOf(input: GameInput, session = false) {
   return { layout, mode, submode, period };
 }
 
-const hypixelUnavailable = () =>
-  new ORPCError("SERVICE_UNAVAILABLE", { message: "Hypixel didn't answer, try again shortly" });
+const hypixelUnavailable = (cause?: HypixelUnavailableError) =>
+  new ORPCError("SERVICE_UNAVAILABLE", {
+    message: "Hypixel didn't answer, try again shortly",
+    cause,
+  });
 
 const tooManyRequests = (retryAfter: number) =>
   new ORPCError("TOO_MANY_REQUESTS", {
@@ -271,7 +274,7 @@ export class SiteService implements OnApplicationBootstrap {
       throw hypixelUnavailable();
     }
 
-    return this.toPage(player, this.fetchPlayerGuild(tag));
+    return this.toPage(player, this.fetchPlayerGuild(tag, player.guildId));
   }
 
   public async lookup(name: string, clientIp: string): Promise<PlayerIdentity> {
@@ -616,10 +619,17 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   // The player save must finish before the guild can update its guild ID.
-  private async fetchPlayerGuild(uuid: string): Promise<Guild | null> {
-    const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
-    if (guild?.cached) await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
-    return guild;
+  private async fetchPlayerGuild(uuid: string, storedGuildId?: string): Promise<PlayerGuild | null> {
+    try {
+      const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
+      if (guild?.cached) await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+      return guild;
+    } catch (error) {
+      if (error instanceof ORPCError && error.cause instanceof HypixelUnavailableError) {
+        return this.findGuild(storedGuildId);
+      }
+      throw error;
+    }
   }
 
   private async requestGuild(tag: string, type: GuildQuery): Promise<Guild | null> {
@@ -630,7 +640,7 @@ export class SiteService implements OnApplicationBootstrap {
       });
     } catch (error) {
       if (error instanceof GuildNotFoundException) return null;
-      if (error instanceof HypixelUnavailableError) throw hypixelUnavailable();
+      if (error instanceof HypixelUnavailableError) throw hypixelUnavailable(error);
       throw error;
     }
   }
