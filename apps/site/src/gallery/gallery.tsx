@@ -405,6 +405,7 @@ function CopyDemo() {
 
 function ControlSection() {
   const { t } = useTranslation();
+  const [difficulty, setDifficulty] = useState("easy");
 
   return (
     <Section id="controls">
@@ -428,7 +429,7 @@ function ControlSection() {
           </div>
         </Demo>
         <Demo label="Bingo difficulty: Easy picked, Hard in its dimmed color" className="sm:col-span-2 lg:col-span-1">
-          <Tabs defaultTab="easy">
+          <Tabs tab={difficulty} onTabChange={setDifficulty}>
             <Tab tab="easy" className="min-w-0 text-mc-green/50 aria-pressed:text-mc-green">Easy</Tab>
             <Tab tab="hard" className="min-w-0 text-mc-red/80 aria-pressed:text-mc-red">Hard</Tab>
           </Tabs>
@@ -765,6 +766,8 @@ function LeaderboardSection() {
 }
 
 function HomeSection() {
+  const [tab, setTab] = useState("casual");
+
   return (
     <Section id="home">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -793,7 +796,7 @@ function HomeSection() {
           </p>
         </Demo>
         <Demo label="Tabs" className="sm:col-span-2">
-          <Tabs defaultTab="casual">
+          <Tabs tab={tab} onTabChange={setTab}>
             <Tab tab="casual" className="min-w-0">Casual</Tab>
             <Tab tab="pvp" className="min-w-0">PvP</Tab>
             <Tab tab="classic" className="min-w-0">Classic</Tab>

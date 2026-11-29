@@ -7,6 +7,7 @@
  */
 
 import { BOX_GAP, Box, CELL, HEADING_BOX } from "~/components/ui/box";
+import { CATEGORIES, DIFFICULTIES } from "./board-search";
 import { type Category, type Difficulty, type Reward, type Task, boards } from "./boards";
 import { Divider } from "~/components/ui/divider";
 import { MinecraftText } from "~/components/ui/minecraft-text";
@@ -26,10 +27,26 @@ const CATEGORY_ICONS: Record<Category, string> = {
   classic: "/icons/snowball.png",
 };
 
+const DIFFICULTY_COLORS: Record<Difficulty, { text: string; tab: string }> = {
+  easy: { text: "text-mc-green", tab: "text-mc-green/50 aria-pressed:text-mc-green" },
+  // Brighter than Easy's while unpressed: red at half strength doesn't reach 3:1 on the box.
+  hard: { text: "text-mc-red", tab: "text-mc-red/80 aria-pressed:text-mc-red" },
+};
+
 const route = getRouteApi("/{-$locale}/player/$name_/bingo");
 
-/** The selected board, kept in the URL so links to a board can be shared. */
-function useBoardState() {
+const BOARD_SIZE = 4;
+const POSITIONS = [...Array.from({ length: BOARD_SIZE }).keys()];
+const ROWS = POSITIONS.map((row) => POSITIONS.map((column) => row * BOARD_SIZE + column));
+const COLUMNS = POSITIONS.map((column) => POSITIONS.map((row) => row * BOARD_SIZE + column));
+const DIAGONALS = [
+  POSITIONS.map((row) => row * BOARD_SIZE + row),
+  POSITIONS.map((row) => row * BOARD_SIZE + BOARD_SIZE - 1 - row),
+];
+
+// The refresh bar goes in the nametag, under the name.
+export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: ReactNode }) {
+  const { t } = useTranslation();
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const category = search.category ?? "casual";
@@ -37,15 +54,6 @@ function useBoardState() {
 
   const select = (next: { category?: Category; difficulty?: Difficulty }) =>
     void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true, resetScroll: false });
-
-  return { category, difficulty, select };
-}
-
-/** A player's boards; `refresh` (the refresh bar) goes in the nametag, under the name. */
-export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: ReactNode }) {
-  const { t } = useTranslation();
-  const { category, difficulty, select } = useBoardState();
-
   return (
     <>
       <div className="w-full lg:w-[80%] flex items-stretch flex-col gap-4">
@@ -58,27 +66,27 @@ export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: Reac
             {refresh !== undefined && <div className="flex flex-wrap items-center justify-center gap-x-4">{refresh}</div>}
           </Box>
           <div className={cn("grid grid-cols-1 lg:grid-cols-3", BOX_GAP)}>
-            <CategoryOverview player={player} category="casual" />
-            <CategoryOverview player={player} category="pvp" />
-            <CategoryOverview player={player} category="classic" />
+            {CATEGORIES.map((category) => (
+              <CategoryOverview key={category} player={player} category={category} />
+            ))}
           </div>
         </div>
         <Divider variant="black" />
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4">
           <Tabs tab={category} onTabChange={(category) => select({ category })}>
-            <Tab tab="casual">{t("bingo.categories.casual")}</Tab>
-            <Tab tab="pvp">{t("bingo.categories.pvp")}</Tab>
-            <Tab tab="classic">{t("bingo.categories.classic")}</Tab>
+            {CATEGORIES.map((category) => (
+              <Tab key={category} tab={category}>
+                {t(`bingo.categories.${category}`)}
+              </Tab>
+            ))}
           </Tabs>
           <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
           <Tabs tab={difficulty} onTabChange={(difficulty) => select({ difficulty })}>
-            <Tab tab="easy" className="text-mc-green/50 aria-pressed:text-mc-green">
-              {t("bingo.easy")}
-            </Tab>
-            {/* Brighter than Easy's while unpressed: red at half strength doesn't reach 3:1 on the box. */}
-            <Tab tab="hard" className="text-mc-red/80 aria-pressed:text-mc-red">
-              {t("bingo.hard")}
-            </Tab>
+            {DIFFICULTIES.map((difficulty) => (
+              <Tab key={difficulty} tab={difficulty} className={DIFFICULTY_COLORS[difficulty].tab}>
+                {t(`bingo.${difficulty}`)}
+              </Tab>
+            ))}
           </Tabs>
         </div>
       </div>
@@ -89,20 +97,20 @@ export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: Reac
   );
 }
 
-function completionColor(completion: number) {
+function getCompletionColor(completion: number, total: number) {
   if (completion === 0) return "text-mc-red";
-  if (completion === 16) return "text-mc-green font-bold";
+  if (completion === total) return "text-mc-green font-bold";
   return "text-mc-yellow";
+}
+
+function getProgressColor(finished: number, complete: boolean) {
+  if (complete) return "text-mc-green";
+  if (finished > 0) return "text-mc-yellow";
+  return "text-mc-red";
 }
 
 function CategoryOverview({ player, category }: { player: BingoPlayer; category: Category }) {
   const { t } = useTranslation();
-
-  const easyBingo = player.bingo.easy[category];
-  const hardBingo = player.bingo.hard[category];
-
-  const easyCompletion = boards.easy[category].tasks.filter((task) => easyBingo[task.field] >= task.progress).length;
-  const hardCompletion = boards.hard[category].tasks.filter((task) => hardBingo[task.field] >= task.progress).length;
 
   return (
     <div className={cn("flex flex-col text-center text-mc-1.5 lg:text-mc-2", BOX_GAP)}>
@@ -119,16 +127,19 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
         />
         <p className="font-bold text-mc-yellow">{t("bingo.cards", { category: t(`bingo.categories.${category}`) })}</p>
       </Box>
-      <CountBox board={{ category, difficulty: "easy" }}>
-        <span className="text-mc-green">{t("bingo.easy")}</span>:{" "}
-        <span className={completionColor(easyCompletion)}>{easyCompletion}</span>
-        <span className="text-mc-gray">/16</span> {t("bingo.completed")}
-      </CountBox>
-      <CountBox board={{ category, difficulty: "hard" }}>
-        <span className="text-mc-red">{t("bingo.hard")}</span>:{" "}
-        <span className={completionColor(hardCompletion)}>{hardCompletion}</span>
-        <span className="text-mc-gray">/16</span> {t("bingo.completed")}
-      </CountBox>
+      {DIFFICULTIES.map((difficulty) => {
+        const { tasks } = boards[difficulty][category];
+        const bingo = player.bingo[difficulty][category];
+        const completion = tasks.filter((task) => bingo[task.field] >= task.progress).length;
+
+        return (
+          <CountBox key={difficulty} board={{ category, difficulty }}>
+            <span className={DIFFICULTY_COLORS[difficulty].text}>{t(`bingo.${difficulty}`)}</span>:{" "}
+            <span className={getCompletionColor(completion, tasks.length)}>{completion}</span>
+            <span className="text-mc-gray">/{tasks.length}</span> {t("bingo.completed")}
+          </CountBox>
+        );
+      })}
     </div>
   );
 }
@@ -161,23 +172,13 @@ function BingoBoard({
   const board = boards[difficulty][category];
   const bingo = player.bingo[difficulty][category];
 
-  const isLineComplete = (transformation: (index: number, line: number) => number) => (line: number) => {
-    for (let i = 0; i < 4; i++) {
-      const task = board.tasks[transformation(i, line)];
-      if (bingo[task.field] < task.progress) return false;
-    }
+  const completed = board.tasks.map((task) => bingo[task.field] >= task.progress);
+  const isLineComplete = (line: number[]) => line.every((index) => completed[index]);
 
-    return true;
-  };
-
-  const isRowComplete = isLineComplete((i, row) => i + row * 4);
-  const isColumnComplete = isLineComplete((i, column) => i * 4 + column);
-  const isDiagonalComplete = isLineComplete((i, diagonal) => i * 4 + (diagonal === 0 ? i : 3 - i));
-
-  const rowCompletion = board.rowRewards.map((_, row) => isRowComplete(row));
-  const columnCompletion = board.columnRewards.map((_, column) => isColumnComplete(column));
-  const diagonalCompletion = [isDiagonalComplete(0), isDiagonalComplete(1)];
-  const blackout = board.tasks.every((task) => bingo[task.field] >= task.progress);
+  const rowCompletion = ROWS.map(isLineComplete);
+  const columnCompletion = COLUMNS.map(isLineComplete);
+  const diagonalCompletion = DIAGONALS.map(isLineComplete);
+  const blackout = completed.every(Boolean);
   const keyPrefix = `${difficulty}-${category}`;
 
   return (
@@ -185,9 +186,9 @@ function BingoBoard({
       {/* Below `xl` the 6×6 board doesn't fit, so the 16 tasks are a list (two columns on tablets) followed by the
           rewards, instead of a grid scrolling sideways. Text is 24 px. */}
       <ol className={cn("grid grid-cols-1 md:grid-cols-2 xl:hidden", BOX_GAP)}>
-        {board.tasks.map((task) => (
+        {board.tasks.map((task, index) => (
           <li key={`${keyPrefix}-${String(task.field)}`} className="grid">
-            <TaskCard task={task} finished={bingo[task.field]} complete={bingo[task.field] >= task.progress} />
+            <TaskCard task={task} finished={bingo[task.field]} complete={completed[index]} />
           </li>
         ))}
         {[
@@ -210,12 +211,12 @@ function BingoBoard({
         ))}
         <RewardCard key={`${keyPrefix}-diagonal-1`} reward={board.diagonalRewards[1]} completed={diagonalCompletion[1]} />
         <div className="row-start-2 col-start-2 grid grid-cols-subgrid grid-rows-subgrid row-span-4 col-span-4">
-          {board.tasks.map((task) => (
+          {board.tasks.map((task, index) => (
             <TaskCard
               key={`${keyPrefix}-${String(task.field)}`}
               task={task}
               finished={bingo[task.field]}
-              complete={bingo[task.field] >= task.progress}
+              complete={completed[index]}
             />
           ))}
         </div>
@@ -281,7 +282,7 @@ function TaskCard({ task, finished, complete }: { task: TaskInfo; finished: numb
       </div>
       <p className="text-mc-gray">
         {t("bingo.progress")}{" "}
-        <span className={complete ? "text-mc-green" : (finished > 0 ? "text-mc-yellow" : "text-mc-red")}>{finished}</span>
+        <span className={getProgressColor(finished, complete)}>{finished}</span>
         <span className={complete ? "text-mc-green" : "text-mc-gray"}>/</span>
         <span className={complete ? "text-mc-green" : "text-mc-gray"}>{task.progress}</span>
       </p>

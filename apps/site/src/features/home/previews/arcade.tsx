@@ -16,11 +16,9 @@ import { TableData } from "~/components/ui/table";
 import { arrayGroup } from "@statsify/util/util";
 import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
-import { usePlayer } from "~/components/player-context";
 import type { ArcadePreview } from "@statsify/contract";
 
-export function ArcadePreview({ className }: { className?: string }) {
-  const arcade = usePlayer<ArcadePreview>();
+export function ArcadePreview({ player: arcade, className }: { player: ArcadePreview; className?: string }) {
   const n = useNumberFormat();
 
   const games: [string, number][] = [

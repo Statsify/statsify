@@ -7,8 +7,8 @@
  */
 
 import { Box } from "./box";
-import { ComponentProps } from "react";
 import { cn } from "~/lib/util";
+import type { ComponentProps } from "react";
 
 /**
  * Marks a skin image `data-loaded` once it loads, so it fades in (`app.css`); one that fails stays hidden. In the head,
@@ -35,10 +35,8 @@ export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof B
   );
 }
 
-/**
- * A player's face, `size` px square. The image is always the 8×8 face and the browser scales it up without
- * smoothing, so every size shares one cached image per player. By UUID, or by `name` for a search suggestion.
- */
+// Every size scales the one 8×8 face, so a head is one cached image.
+// By `name` it's a search suggestion's head.
 export function SkinHead({
   size = 32,
   className,
