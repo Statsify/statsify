@@ -18,7 +18,13 @@ import { useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { BedWarsPreview } from "@statsify/contract";
 
-export function BedWarsPreview({ player: bedwars, className }: { player: BedWarsPreview; className?: string }) {
+export function BedWarsPreview({
+  player: bedwars,
+  className,
+}: {
+  player: BedWarsPreview;
+  className?: string;
+}) {
   const n = useNumberFormat();
   const { t } = useTranslation();
   const stats = bedwars.overall;
