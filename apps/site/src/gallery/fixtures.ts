@@ -66,7 +66,12 @@ export const PLAYER_PAGE: PlayerPage = {
   displayName: "§b[MVP§c+§b] anrie",
   prefixName: "§b[MVP§c+§b] anrie",
   rank: "MVP+",
-  guild: { id: "5e1f5e5e8ea8c9b6d2a0c0de", name: "Statsify", tag: "STAT", tagFormatted: "§6[STAT]" },
+  guild: {
+    id: "5e1f5e5e8ea8c9b6d2a0c0de",
+    name: "Statsify",
+    tag: "STAT",
+    tagFormatted: "§6[STAT]",
+  },
   overview: {
     achievementPoints: 11_874,
     karma: 58_335_210,
@@ -78,7 +83,14 @@ export const PLAYER_PAGE: PlayerPage = {
     highestRewardStreak: 211,
     guildMember: { questParticipation: 50, daily: 25_000, weekly: 154_000 },
   },
-  level: { level: 247.62, exp: 112_000_000, current: 1_520_000, max: 2_450_000, percent: 0.62, multiplier: 7.5 },
+  level: {
+    level: 247.62,
+    exp: 112_000_000,
+    current: 1_520_000,
+    max: 2_450_000,
+    percent: 0.62,
+    multiplier: 7.5,
+  },
   status: {
     online: false,
     statusHidden: false,
@@ -87,7 +99,11 @@ export const PLAYER_PAGE: PlayerPage = {
     lastLogout: NOW - 1_800_000,
     lastGame: { id: "BEDWARS", name: "§cBed§fWars" },
   },
-  socials: { discord: "anrie", twitter: "https://twitter.com/anrie", youtube: "https://youtube.com/@anrie" },
+  socials: {
+    discord: "anrie",
+    twitter: "https://twitter.com/anrie",
+    youtube: "https://youtube.com/@anrie",
+  },
   games: [],
   session: null,
   updatedAt: NOW - 17 * 60_000,
@@ -98,8 +114,18 @@ export const PLAYER_PAGE: PlayerPage = {
 const rows = [
   [ANRIE_UUID, "§6[2,904✫] §b[MVP§c+§b] anrie", 28_419, 7.42],
   [OJAKEY_UUID, "§d[2,611✫] §6[MVP§2++§6] oJakey", 26_607, 6.9],
-  ["618a96fec8b0493fa89427891049550b", "§f[1,980✫] §a[VIP] Preview_BedWars", 22_120, 5.01],
-  ["96f645ba026b4e45bc34dd8f0531334c", `§7[412✫] §7${LONG_NAME}`, 999_999_999, 0.5],
+  [
+    "618a96fec8b0493fa89427891049550b",
+    "§f[1,980✫] §a[VIP] Preview_BedWars",
+    22_120,
+    5.01,
+  ],
+  [
+    "96f645ba026b4e45bc34dd8f0531334c",
+    `§7[412✫] §7${LONG_NAME}`,
+    999_999_999,
+    0.5,
+  ],
   ["20aa2cf67b7443a093b5f3666c160f5f", "§7[38✫] §7Steve", 12, 0.25],
 ] as const;
 
