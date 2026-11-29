@@ -21,7 +21,7 @@ function abbreviationNumber(num: number, decimals = 2): [num: number, suffix: st
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
-/** Kept per locale and digits: making one costs far more than formatting with it, and a page formats hundreds. */
+// Making a format costs far more than using one, and a page formats hundreds.
 function numberFormat(locale: string | undefined, maximumFractionDigits: number, minimumFractionDigits?: number) {
   const key = `${locale}|${maximumFractionDigits}|${minimumFractionDigits}`;
   let format = numberFormats.get(key);

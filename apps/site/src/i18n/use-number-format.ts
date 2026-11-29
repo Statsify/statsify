@@ -10,7 +10,6 @@ import { formatNumber } from "./format";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
-/** The bot's number format in the active locale: `n(1234567)` → "1.23M". */
 export function useNumberFormat() {
   const { i18n } = useTranslation();
   return useCallback((value: number) => formatNumber(value, i18n.language), [i18n.language]);
