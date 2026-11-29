@@ -218,9 +218,9 @@ export class SiteService implements OnApplicationBootstrap {
     const cached = await this.playerService.getStored(tag);
     if (!cached) throw notFound();
 
-    // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so it costs no budget. A stale page's update
-    // can come from an edge copy of a page older than the stored save, so the stored save's age decides it.
+    // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so it costs no budget.
     if (Date.now() < cached.expiresAt) return this.toPage(cached);
+    // A stale page's update can come from a cached page older than the stored save.
     if (auto === "stale" && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS) return this.toPage(cached);
 
     await this.consumeBudget(clientIp, auto !== undefined);
@@ -457,6 +457,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     // `fields` holds the columns' names, the board's own first unless it's hidden.
     const columnFields = [...(metadata.hidden ? [] : [input.field]), ...leaderboard.additionalFields];
+    if (columnFields.length !== leaderboard.fields.length) throw new Error(`Column count mismatch on ${input.field}`);
     const columns = columnFields.map((field, i) => leaderboardColumn(field, leaderboard.fields[i] ?? ""));
     const index = leaderboardIndex(input.field);
 
@@ -543,14 +544,14 @@ export class SiteService implements OnApplicationBootstrap {
 
   /**
    * Per-address, then global budget. A rejected call never eats into the global budget. With
-   * `site.hypixelBudget: 0` every call is rejected here, before `PlayerService` runs. An automatic update (`auto`)
-   * stops at two-thirds of the budget, so a third stays for clicks and for names the site has never stored.
+   * `site.hypixelBudget: 0` every call is rejected here, before `PlayerService` runs.
    */
   private async consumeBudget(clientIp: string, auto = false): Promise<void> {
     const [attempts, ipTtl] = await this.hit(ipKey(clientIp), IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
+    // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
     const [calls, budgetTtl] = await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
 

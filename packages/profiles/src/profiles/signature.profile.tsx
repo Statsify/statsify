@@ -13,12 +13,11 @@ import type { Image } from "skia-canvas";
 import type { LocalizeFunction } from "../types.js";
 
 export interface UpdatedStampProps {
-  /** When the player's stats were fetched, in ms. */
   updatedAt: number;
   t: LocalizeFunction;
 }
 
-/** A signature's URL never changes, so the image says how old its stats are. */
+// A signature's URL never changes, so the image says how old its stats are.
 export const UpdatedStamp = ({ updatedAt, t }: UpdatedStampProps) => {
   const date = DateTime.fromMillis(updatedAt, { zone: "utc" }).toFormat("yyyy-LL-dd HH:mm");
 
@@ -36,7 +35,7 @@ interface SignatureStatProps {
   color: string;
 }
 
-/** `Table.td`'s small cell with its spacing halved, so two rows fit under the name in 200 px. */
+// `Table.td`'s cell with half the spacing, so two rows fit in 200 px.
 const SignatureStat = ({ title, value, color }: SignatureStatProps) => (
   <box direction="column" location="center" width="100%" padding={{ left: 5, right: 5 }}>
     <text margin={{ top: 2, bottom: 0, left: 1, right: 1 }}>{`${color}${title}`}</text>

@@ -20,10 +20,6 @@ import type { GlossaryGroup, GlossaryItem } from "./content-data";
 
 const TEXT = "max-w-[33em] font-sans text-16 leading-[1.6] font-medium text-mc-gray lg:text-20";
 
-/**
- * What every stat the site shows means, grouped as the ratios, the stats several games share, then each game's own. Each
- * entry's id is its `glossary.*` key, so `/glossary#fkdr` lands on FKDR.
- */
 export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -86,13 +82,13 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
   );
 }
 
-/** One stat. `own`: it's under the one game that shows it, so the game isn't named again. */
 function Entry({ item, label, own }: { item: GlossaryItem; label: string; own: boolean }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const color = item.color ?? "§f";
   const games = item.games.join(", ");
 
+  // The id is the entry's glossary key, so `/glossary#fkdr` lands on FKDR.
   return (
     <Box id={item.key} className="scroll-mt-6 content:py-4 lg:content:px-6">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -136,7 +132,6 @@ function BoardLink({ link, label, children }: { link: NonNullable<GlossaryItem["
   );
 }
 
-/** A ratio as the stats it divides, as chips: Kills ÷ Deaths = KDR, with × 100 for a percentage. */
 function Formula({ formula, label, color }: { formula: NonNullable<GlossaryItem["formula"]>; label: string; color: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();

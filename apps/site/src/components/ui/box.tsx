@@ -60,7 +60,7 @@ function toBorderRadius(borderRadius: BoxBorderRadius): {
   };
 }
 
-// The default card look is the `box` utility in app.css, so only the tinted variants are here.
+// The default look is the `box` utility in app.css.
 const boxVariants = {
   red: {
     background: `radial-gradient(circle at 50% -10%, rgb(0 0 0 / 0.06) 40%, hsl(0 100% 30% / 0.5) 110%), ${panel.background}`,
@@ -165,9 +165,6 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
       style={vars as CSSProperties}
       {...(props as object)}
     >
-      {/* The card lays its gradient over everything beneath the panel with `overlay` compositing (`Box.ts`
-          renderOverlay), so the background brightens at the top and darkens at the bottom. A blend mode beside the
-          content does the same (the fill's `::after`); inside the clipped content it could only see the panel color. */}
       <div data-slot="fill" data-overlay={variant === "default" || variant === "highlight" || undefined} />
       <div data-slot="content" className="relative" style={style}>
         {title !== undefined && (

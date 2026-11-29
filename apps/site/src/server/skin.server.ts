@@ -70,7 +70,7 @@ async function proxy(path: string, params: Record<string, string>): Promise<Resp
   });
 }
 
-/** Only the query the pages send: any other spelling would be one more edge cache key reaching the API. */
+// Any other spelling of the query would be one more edge cache key.
 function isPageQuery(uuid: string, search: URLSearchParams, fixed: Record<string, string>): boolean {
   const keys = [...search.keys()];
   return (
