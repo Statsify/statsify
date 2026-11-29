@@ -21,6 +21,7 @@ import { useOutsideClick } from "~/hooks/use-outside-click";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { EntryState } from "~/features/leaderboards/leaderboard-data";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
@@ -32,7 +33,12 @@ function saveDraft(draft: string | undefined) {
   History.prototype.replaceState.call(history, { ...history.state, searchDraft: draft }, "");
 }
 
-const savedDraft = () => history.state?.searchDraft as string | undefined;
+const entryState = () => history.state as EntryState | null;
+
+const savedDraft = () => entryState()?.searchDraft;
+
+// eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
+const entryKey = () => entryState()?.__TSR_key;
 
 /**
  * Before React hydrates: `__searchDraft(form)` puts a reloaded entry's draft in the box as its HTML is parsed, and on
@@ -250,7 +256,11 @@ export function Search({
   };
   const save = (value: string) => {
     clearTimeout(draftTimer.current);
-    if (drafts) draftTimer.current = setTimeout(() => saveDraft(value), DRAFT_DEBOUNCE_MS);
+    if (!drafts) return;
+    const key = entryKey();
+    draftTimer.current = setTimeout(() => {
+      if (entryKey() === key) saveDraft(value);
+    }, DRAFT_DEBOUNCE_MS);
   };
   // The result cards' box keeps a submitted name, since the cards below are for it.
   const done = (keep = false) => {
