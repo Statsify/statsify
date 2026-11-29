@@ -14,15 +14,13 @@ import { type GameFrame, modeSearch, periodSearch, submodeSearch } from "./game-
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-/** Tabs or a select by the option count, not the screen's width, so the server's render and the hydrated page agree. */
+// By the option count, not the screen's width, so the server's render and the hydrated page agree.
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-/** The mark's words in `site.json`: "most played", or "most wins" where the game counts wins alone. */
 const markWords = (counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>) =>
   counted === "wins" ? "game.mostWins" : "game.mostPlayed";
 
-/** Each switcher's words in `site.json`: its nav's label and its select's. */
 const SWITCHER_WORDS = {
   mode: { nav: "game.modes", select: "game.mode" },
   submode: { nav: "game.submodes", select: "game.submode" },
@@ -45,11 +43,11 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
   // A new mode starts on its first submode, in the period shown.
-  const search = (key: string) => ({
-    mode: kind === "mode" ? modeSearch(page, key) : mode,
-    submode: kind === "submode" ? submodeSearch(page, key) : kind === "mode" ? undefined : submode,
-    period: kind === "period" ? periodSearch(page, key) : period,
-  });
+  const search = (key: string) => {
+    if (kind === "mode") return { mode: modeSearch(page, key), submode: undefined, period };
+    if (kind === "submode") return { mode, submode: submodeSearch(page, key), period };
+    return { mode, submode, period: periodSearch(page, key) };
+  };
   const name = (option: (typeof options)[number]) => (option.selected ? t("game.selected", { name: option.name }) : option.name);
   const phoneTabs = options.length <= PHONE_TABS;
   const desktopTabs = options.length <= DESKTOP_TABS;
@@ -123,7 +121,7 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
         <ul
           className={cn(
             "md:flex md:flex-wrap md:gap-x-1 md:gap-y-2",
-            // Segments share a phone's width equally; a long name wraps inside its own.
+            // Segments share a phone's width equally.
             phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden"
           )}
         >
