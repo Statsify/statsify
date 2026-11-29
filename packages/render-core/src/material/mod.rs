@@ -17,7 +17,7 @@ impl Material {
     let rgba = image.to_rgba8();
     let diffuse_texture = Texture::from_image(device, queue, &rgba)?;
 
-    // The texels blended_color keeps; without one, the blended pass would draw nothing
+    // This has to match the texels blended_color in shader.wgsl keeps
     let blends = rgba.pixels().any(|pixel| pixel[3] > 25 && pixel[3] < 255);
 
     let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
