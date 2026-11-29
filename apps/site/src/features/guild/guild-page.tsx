@@ -329,8 +329,18 @@ function MemberTable({
   ];
 
   return (
-    <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.members")} ({t("guild.memberCount", { count: total })})</h2>}>
-      {members.length > 0 && <p className="mb-2 text-mc-1 text-mc-gray lg:hidden">{t("guild.scrollHint")}</p>}
+    <Box
+      title={
+        <h2 className="text-mc-1.5 text-mc-gray">
+          {t("guild.members")} ({t("guild.memberCount", { count: total })})
+        </h2>
+      }
+    >
+      {members.length > 0 && (
+        <p className="mb-2 text-mc-1 text-mc-gray lg:hidden">
+          {t("guild.scrollHint")}
+        </p>
+      )}
       {members.length > 0 && (
         <section
           aria-label={t("guild.members")}

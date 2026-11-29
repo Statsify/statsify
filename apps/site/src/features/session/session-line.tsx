@@ -27,7 +27,9 @@ export function SessionLine({
       {now !== undefined && (
         <span className="max-md:block">
           <span className="max-md:hidden"> · </span>
-          {t("player.updated", { time: relativeTime(updatedAt, now, i18n.language) })}
+          {t("player.updated", {
+            time: relativeTime(updatedAt, now, i18n.language),
+          })}
         </span>
       )}
     </p>
