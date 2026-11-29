@@ -15,7 +15,7 @@ export const RENDER_QUEUE_LIMIT = 48;
 
 const POOL = Symbol.for("statsify.site.renderPool");
 
-// The startup plugin and the app are bundled apart, so they share the pool on globalThis.
+// The startup plugin and the app are bundled apart, so the pool is global.
 export function renderPool(): Promise<RenderPool> {
   if (shuttingDown()) return Promise.reject(new Error("The site is shutting down"));
 

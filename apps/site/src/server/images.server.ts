@@ -109,7 +109,7 @@ export async function playerImageResponse(
   }
 }
 
-// A miss that finds the lock taken waits on that render, and draws only if it fails.
+// A miss that finds the lock taken waits, and draws only if that render fails.
 async function renderPlayerImage({
   uuid,
   variant,
