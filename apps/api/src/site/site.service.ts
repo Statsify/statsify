@@ -58,18 +58,13 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 type PlayerModel = ReturnModelType<typeof Player>;
 type GuildModel = ReturnModelType<typeof Guild>;
 
-/** How long the home previews are kept in Redis, or with a section missing, how soon they're built again. */
 const HOME_PREVIEWS_KEY = "site:home:previews";
 const HOME_PREVIEWS_TTL_SECONDS = 60;
 const HOME_PREVIEWS_RETRY_SECONDS = 5;
 
-/**
- * Usernames Minecraft's account servers or Hypixel answered have no such player, so a lookup doesn't ask again for a
- * while. A name that's only missing from the database isn't remembered: every name a visitor types would become a key.
- */
+// A name missing from Mongo alone must stay eligible for a lookup.
 const MISS_TTL_SECONDS = 15 * 60;
 
-/** Site-initiated Hypixel calls across all visitors per 5 minutes; `site.hypixelBudget` in `config.js`, 0 for none. */
 const DEFAULT_HYPIXEL_BUDGET = 15;
 const BUDGET_WINDOW_SECONDS = 5 * 60;
 const BUDGET_KEY = "site:hypixel:budget";
@@ -105,12 +100,8 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
-const ipKey = (clientIp: string) => `site:ip:${rateLimitAddress(clientIp)}`;
 
-/**
- * The per-visitor bucket: an IPv4 address, or the /64 of an IPv6 one, since a single connection usually gets a
- * whole /64 and could otherwise pick a fresh address for every lookup.
- */
+// Group IPv6 addresses by /64 so one connection cannot rotate addresses.
 export function rateLimitAddress(clientIp: string): string {
   const ip = clientIp.split("%")[0];
   if (!isIPv6(ip)) return ip;
@@ -215,7 +206,6 @@ export class SiteService implements OnApplicationBootstrap {
     @InjectRedis() private readonly redis: Redis
   ) {}
 
-  /** Builds the home previews once at start, without holding up the API's readiness. */
   public onApplicationBootstrap() {
     this.homePreviews().catch((error) => Sentry.captureException(error));
   }
@@ -263,8 +253,7 @@ export class SiteService implements OnApplicationBootstrap {
     await this.consumeBudget(clientIp);
     const [player] = await Promise.all([this.playerService.get(tag, CacheLevel.CACHE), this.refreshSkin(tag)]);
 
-    // When Hypixel doesn't answer, `PlayerService` hands back the stored player, still past its cooldown: say the
-    // refresh failed rather than show the old stats as new.
+    // PlayerService can return the expired snapshot when Hypixel fails.
     if (!player || player.expiresAt <= Date.now()) throw hypixelUnavailable();
 
     return this.toPage(player);
@@ -281,7 +270,6 @@ export class SiteService implements OnApplicationBootstrap {
       return known;
     }
 
-    // Asking again would get the same answer and spend budget.
     if ((await this.redis.get(missKey(key))) === "absent") throw notFound();
 
     const uuid = byUuid ? tag : await this.accountUuid(tag);
@@ -301,7 +289,6 @@ export class SiteService implements OnApplicationBootstrap {
         this.refreshSkin(uuid),
       ]);
     } catch (error) {
-      // Not an answer about the name, so nothing is remembered and the visitor can try again.
       if (error instanceof HypixelUnavailableError) throw hypixelUnavailable();
       throw error;
     }
@@ -316,13 +303,12 @@ export class SiteService implements OnApplicationBootstrap {
     return { uuid: player.uuid, username: player.username, updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS };
   }
 
-  /** Hypixel is asked by UUID: its name lookup is deprecated, and a typo then costs no budget. */
+  // Hypixel's username lookup is deprecated.
   private async accountUuid(name: string): Promise<string | null> {
     try {
       return await this.playerService.getUuid(name);
     } catch (error) {
       if (error instanceof PlayerNotFoundException) return null;
-      // An account-server outage looks the same to the visitor as a Hypixel one.
       throw hypixelUnavailable();
     }
   }
@@ -341,10 +327,9 @@ export class SiteService implements OnApplicationBootstrap {
       .lean()
       .exec();
 
-    // Fields equal to their schema default aren't stored; `deserialize` fills them back in.
     const players = documents.map((document) => deserialize(Player, flatten(document)));
 
-    const guildIds = [...new Set(players.flatMap((player) => (player.guildId ? [player.guildId] : [])))];
+    const guildIds = [...new Set(players.map((player) => player.guildId).filter(Boolean))];
 
     const guilds: Pick<Guild, "id" | "tagFormatted">[] =
       guildIds.length > 0 ?
@@ -358,23 +343,25 @@ export class SiteService implements OnApplicationBootstrap {
     const tags = new Map(guilds.map((guild) => [guild.id, guild.tagFormatted]));
     const playersByName = new Map(players.map((player) => [player.usernameToLower, player]));
 
-    return namesLower.flatMap((name) => {
-      const player = playersByName.get(name);
-      if (!player) return [];
+    const cards: ResultCard[] = [];
 
-      return [
-        {
-          uuid: player.uuid,
-          username: player.username,
-          displayName: player.displayName,
-          rank: player.rank,
-          guildTag: (player.guildId && tags.get(player.guildId)) || null,
-          achievementPoints: player.stats.general.achievementPoints,
-          quests: player.stats.quests.total,
-          karma: player.stats.general.karma,
-        },
-      ];
-    });
+    for (const name of namesLower) {
+      const player = playersByName.get(name);
+      if (!player) continue;
+
+      cards.push({
+        uuid: player.uuid,
+        username: player.username,
+        displayName: player.displayName,
+        rank: player.rank,
+        guildTag: (player.guildId && tags.get(player.guildId)) || null,
+        achievementPoints: player.stats.general.achievementPoints,
+        quests: player.stats.quests.total,
+        karma: player.stats.general.karma,
+      });
+    }
+
+    return cards;
   }
 
   public async bingo(uuid: string): Promise<BingoPlayer> {
@@ -396,7 +383,6 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  /** The home page's previews, each loaded on its own so one missing player hides one section. */
   public async homePreviews(): Promise<HomePreviews> {
     const cached = await this.redis.get(HOME_PREVIEWS_KEY);
     if (cached) return JSON.parse(cached) as HomePreviews;
@@ -438,10 +424,12 @@ export class SiteService implements OnApplicationBootstrap {
       throw error;
     });
 
-    // A row whose player document is gone has no name to show or link to.
-    const rows = leaderboard.data.flatMap(({ id, username, fields, name, position, highlight }) =>
-      username === undefined ? [] : [{ uuid: id, username, position, name, highlight, values: fields }]
-    );
+    const rows: LeaderboardPage["rows"] = [];
+
+    for (const { id, username, fields, name, position, highlight } of leaderboard.data) {
+      if (username === undefined) continue;
+      rows.push({ uuid: id, username, position, name, highlight, values: fields });
+    }
 
     return {
       field: input.field,
@@ -498,7 +486,6 @@ export class SiteService implements OnApplicationBootstrap {
     return guild && guildPreview(guild, memberUuid);
   }
 
-  /** A preview that fails to load is reported and hidden, instead of taking the whole home page down. */
   private async attempt<T>(load: () => Promise<T | null>): Promise<T | null> {
     try {
       return await load();
@@ -512,10 +499,7 @@ export class SiteService implements OnApplicationBootstrap {
     return this.redis.set(missKey(nameLower), "absent", "EX", MISS_TTL_SECONDS);
   }
 
-  /**
-   * The site's skins come from Minecraft's session server only here, within a refresh or lookup's budget slot; its skin
-   * routes serve the stored one. A failed fetch leaves the stored skin, or Steve's, until the next refresh.
-   */
+  // Skin refreshes must run within the same budget as player refreshes.
   private async refreshSkin(uuid: string): Promise<void> {
     await this.skinService.getSkin(uuid).catch(() => undefined);
   }
@@ -525,7 +509,8 @@ export class SiteService implements OnApplicationBootstrap {
    * `site.hypixelBudget: 0` every call is rejected here, before `PlayerService` runs.
    */
   private async consumeBudget(clientIp: string): Promise<void> {
-    const [attempts, ipTtl] = await this.hit(ipKey(clientIp), IP_WINDOW_SECONDS);
+    const key = `site:ip:${rateLimitAddress(clientIp)}`;
+    const [attempts, ipTtl] = await this.hit(key, IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
@@ -537,10 +522,7 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  /**
-   * Counts `by` hits (a negative `by` hands them back) in a fixed window that opens on the first; returns the count and
-   * the seconds left. The key gets its expiry in the same transaction as the count, so it can never be left without one.
-   */
+  // Creating the counter and setting its expiry must be atomic.
   private async hit(key: string, windowSeconds: number, by = 1): Promise<[count: number, ttl: number]> {
     const results = await this.redis.multi().set(key, 0, "EX", windowSeconds, "NX").incrby(key, by).ttl(key).exec();
     if (!results || results.some(([error]) => error)) throw new InternalServerErrorException();

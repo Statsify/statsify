@@ -15,7 +15,7 @@ import { DuelsPreview } from "../previews/duels";
 import { SkyWarsPreview } from "../previews/skywars";
 import { Tab, Tabs } from "~/components/ui/tabs";
 import { cn } from "~/lib/util";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { HomePreviews } from "@statsify/contract";
 
 type Players = HomePreviews["players"];
@@ -24,29 +24,21 @@ const games = [
   {
     tab: "bedwars",
     formatted: "BedWars",
-    preview: ({ bedwars }: Players, className: string) =>
-      bedwars && <BedWarsPreview player={bedwars} className={className} />,
     icon: "/icons/bed.png",
   },
   {
     tab: "skywars",
     formatted: "SkyWars",
-    preview: ({ skywars }: Players, className: string) =>
-      skywars && <SkyWarsPreview player={skywars} className={className} />,
     icon: "/icons/ender-eye.png",
   },
   {
     tab: "duels",
     formatted: "Duels",
-    preview: ({ duels }: Players, className: string) =>
-      duels && <DuelsPreview player={duels} className={className} />,
     icon: "/icons/fishing-rod.png",
   },
   {
     tab: "arcade",
     formatted: "Arcade",
-    preview: ({ arcade }: Players, className: string) =>
-      arcade && <ArcadePreview player={arcade} className={className} />,
     icon: "/icons/slime-ball.png",
   },
 ] as const;
@@ -54,11 +46,13 @@ const games = [
 export function PlayerSection({ players }: { players: Players }) {
   const [gameIndex, setGameIndex] = useState<number>(0);
 
-  // Only the games whose sample player loaded get a tab; with none the section hides.
   const available = games.filter((game) => players[game.tab]);
 
-  const current = available[gameIndex] ?? available[0];
+  const selected = available[gameIndex];
+  const current = selected ?? available[0];
   if (!current) return null;
+
+  const { bedwars, skywars, duels, arcade } = players;
 
   return (
     <BaseSection
@@ -99,14 +93,30 @@ export function PlayerSection({ players }: { players: Players }) {
           </Tabs>
           <Divider variant="black" />
           <div className="grid grid-areas-stack">
-            {available.map(({ tab, preview }, index) => (
-              <Fragment key={tab}>
-                {preview(
-                  players,
-                  cn("grid-area-stack invisible", index === gameIndex && "visible")
-                )}
-              </Fragment>
-            ))}
+            {bedwars && (
+              <BedWarsPreview
+                player={bedwars}
+                className={cn("grid-area-stack invisible", selected?.tab === "bedwars" && "visible")}
+              />
+            )}
+            {skywars && (
+              <SkyWarsPreview
+                player={skywars}
+                className={cn("grid-area-stack invisible", selected?.tab === "skywars" && "visible")}
+              />
+            )}
+            {duels && (
+              <DuelsPreview
+                player={duels}
+                className={cn("grid-area-stack invisible", selected?.tab === "duels" && "visible")}
+              />
+            )}
+            {arcade && (
+              <ArcadePreview
+                player={arcade}
+                className={cn("grid-area-stack invisible", selected?.tab === "arcade" && "visible")}
+              />
+            )}
           </div>
         </div>
       </div>

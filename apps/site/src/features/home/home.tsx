@@ -22,7 +22,6 @@ import { Link } from "@tanstack/react-router";
 import { Wordmark } from "~/components/icons/logo";
 import type { HomeData } from "./home-data";
 
-/** Each section shows only when its preview loaded; the API hands back `null` otherwise. */
 export function Home({ players, guild, leaderboard }: HomeData) {
   return (
     <div className="relative">

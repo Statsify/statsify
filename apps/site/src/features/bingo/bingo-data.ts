@@ -10,11 +10,6 @@ import { resolvePlayer } from "~/features/player/resolve";
 import { rpc } from "~/lib/orpc";
 import type { BingoPlayer } from "@statsify/contract";
 
-/**
- * The boards for a URL name or UUID through the contract, strict cache-only: a page view never
- * calls Hypixel, and `refreshBingo` is the only way to fetch the player again. `null` when the API has
- * never seen the name.
- */
 export async function loadBingoPlayer(name: string): Promise<BingoPlayer | null> {
   const identity = await resolvePlayer(name);
   return identity && (await rpc.player.bingo({ uuid: identity.uuid }));
