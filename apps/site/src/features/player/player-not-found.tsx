@@ -70,7 +70,8 @@ function LookupButton({ name }: { name: string }) {
   useEffect(() => {
     if (state.status !== "limited") return;
     const { until } = state;
-    // Once a second until the wait is over, then no more renders while the page stays open.
+    // Once a second until the wait is over, then no more renders while the page
+    // stays open.
     const tick = () => {
       const time = Date.now();
       setNow(time);
@@ -82,14 +83,18 @@ function LookupButton({ name }: { name: string }) {
   }, [state]);
 
   const remaining =
-    state.status === "limited" && now !== undefined ? Math.max(0, Math.ceil((state.until - now) / 1000)) : 0;
+    state.status === "limited" && now !== undefined
+      ? Math.max(0, Math.ceil((state.until - now) / 1000))
+      : 0;
   const needsToken = turnstileSiteKey !== "" && token === undefined;
   const disabled = state.status === "pending" || needsToken || remaining > 0;
 
   async function lookup() {
     setState({ status: "pending" });
 
-    const result = await lookupPlayer({ data: { name, token } }).catch(() => undefined);
+    const result = await lookupPlayer({ data: { name, token } }).catch(
+      () => undefined,
+    );
 
     // Turnstile tokens are single-use: a fresh widget for the next attempt.
     setToken(undefined);
@@ -102,13 +107,21 @@ function LookupButton({ name }: { name: string }) {
     }
 
     if (result.ok) {
-      // The page that was asked for (a game page keeps its game and mode) under the name Hypixel gave.
-      await navigate({ to: ".", params: (previous) => ({ ...previous, name: result.data.username }), search: true });
+      // The page that was asked for (a game page keeps its game and mode) under
+      // the name Hypixel gave.
+      await navigate({
+        to: ".",
+        params: (previous) => ({ ...previous, name: result.data.username }),
+        search: true,
+      });
       return;
     }
 
     if (result.code === "TOO_MANY_REQUESTS") {
-      setState({ status: "limited", until: Date.now() + result.retryAfter * 1000 });
+      setState({
+        status: "limited",
+        until: Date.now() + result.retryAfter * 1000,
+      });
       return;
     }
 
@@ -118,9 +131,12 @@ function LookupButton({ name }: { name: string }) {
   }
 
   let message: string | undefined;
-  if (state.status === "unknown") message = t("player.notFound.unknown", { name });
-  else if (state.status === "unavailable") message = t("player.notFound.unavailable");
-  else if (state.status === "verification") message = t("player.notFound.verify");
+  if (state.status === "unknown")
+    message = t("player.notFound.unknown", { name });
+  else if (state.status === "unavailable")
+    message = t("player.notFound.unavailable");
+  else if (state.status === "verification")
+    message = t("player.notFound.verify");
   else if (state.status === "error") message = t("player.notFound.error");
   else if (state.status === "limited" && remaining > 0) message = t("player.notFound.limited", { time: formatCountdown(remaining) });
 
@@ -129,7 +145,9 @@ function LookupButton({ name }: { name: string }) {
       {turnstileSiteKey && <Turnstile key={widgetKey} siteKey={turnstileSiteKey} onToken={setToken} className="w-full" />}
       <Button asChild variant="primary" className="w-full">
         <button type="button" disabled={disabled} onClick={() => void lookup()}>
-          {state.status === "pending" ? t("player.notFound.lookingUp") : t("player.notFound.lookup")}
+          {state.status === "pending"
+            ? t("player.notFound.lookingUp")
+            : t("player.notFound.lookup")}
         </button>
       </Button>
       <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>

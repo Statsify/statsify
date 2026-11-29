@@ -18,7 +18,13 @@ import { useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { SkyWarsPreview } from "@statsify/contract";
 
-export function SkyWarsPreview({ player: skywars, className }: { player: SkyWarsPreview; className?: string }) {
+export function SkyWarsPreview({
+  player: skywars,
+  className,
+}: {
+  player: SkyWarsPreview;
+  className?: string;
+}) {
   const n = useNumberFormat();
   const { t } = useTranslation();
   const stats = skywars.overall;

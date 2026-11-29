@@ -15,7 +15,10 @@ import { useTranslation } from "react-i18next";
 
 const route = getRouteApi("/{-$locale}/player/$name_/bingo");
 
-/** Bingo reads stored players only, so an unknown name is sent to its player page, which can look it up on Hypixel. */
+/**
+ * Bingo reads stored players only, so an unknown name is sent to its player
+ * page, which can look it up on Hypixel.
+ */
 export function PlayerNotFound() {
   const { t } = useTranslation();
   const { name } = route.useParams();

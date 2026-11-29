@@ -31,7 +31,9 @@ import type { GameSummary, PlayerPage } from "@statsify/contract";
 type Socials = PlayerPage["socials"];
 type SocialKey = keyof Socials;
 
-const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string }>>> = {
+const SOCIAL_ICONS: Partial<
+  Record<SocialKey, ComponentType<{ className?: string }>>
+> = {
   discord: Discord,
   twitter: Twitter,
   youtube: YouTube,
@@ -44,8 +46,14 @@ export function PlayerView({ page }: { page: PlayerPage }) {
     const result = await refreshPlayer({ data: { uuid: page.uuid, token } });
 
     if (result.ok) {
-      await queryClient.invalidateQueries({ queryKey: orpc.player.key({ input: { uuid: page.uuid } }), refetchType: "none" });
-      queryClient.setQueryData(playerPageQuery(page.uuid).queryKey, result.data);
+      await queryClient.invalidateQueries({
+        queryKey: orpc.player.key({ input: { uuid: page.uuid } }),
+        refetchType: "none",
+      });
+      queryClient.setQueryData(
+        playerPageQuery(page.uuid).queryKey,
+        result.data,
+      );
     }
 
     return result;
@@ -247,7 +255,8 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
 function LoginPanel({ status, className }: { status: PlayerPage["status"]; className?: string }) {
   const { t, i18n } = useTranslation();
 
-  // The card's `LL/dd/yy, hh:mm a`, in UTC on both server and browser so the HTML hydrates without a mismatch.
+  // The card's `LL/dd/yy, hh:mm a`, in UTC on both server and browser so the
+  // HTML hydrates without a mismatch.
   const format = new Intl.DateTimeFormat(i18n.language, {
     month: "2-digit",
     day: "2-digit",
@@ -256,7 +265,8 @@ function LoginPanel({ status, className }: { status: PlayerPage["status"]; class
     minute: "2-digit",
     timeZone: "UTC",
   });
-  const date = (ms: number) => (ms > 0 ? `${format.format(ms)} UTC` : t("player.na"));
+  const date = (ms: number) =>
+    ms > 0 ? `${format.format(ms)} UTC` : t("player.na");
 
   return (
     <Box className={cn("content:flex content:h-full content:flex-col content:justify-center", className)}>

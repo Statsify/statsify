@@ -72,9 +72,13 @@ export function LeaderboardPreview({
               key={`${leaderboard.fields[index]}-${row.uuid}`}
               className="content:flex content:justify-center content:items-center"
             >
-              {typeof value === "number" ?
-                <span className="text-mc-1.5 lg:text-mc-2">{n(value)}</span> :
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{value}</MinecraftText>}
+              {typeof value === "number" ? (
+                <span className="text-mc-1.5 lg:text-mc-2">{n(value)}</span>
+              ) : (
+                <MinecraftText className="text-mc-1.5 lg:text-mc-2">
+                  {value}
+                </MinecraftText>
+              )}
             </Box>
           ))}
         </Fragment>

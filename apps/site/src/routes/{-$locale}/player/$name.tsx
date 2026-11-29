@@ -36,6 +36,12 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
 
     return { player };
   },
-  head: ({ match }) => (match.status === "notFound" ? { meta: [{ title: "Player Not Found | Statsify" }], links: [SANS_PRELOAD] } : {}),
+  head: ({ match }) =>
+    match.status === "notFound"
+      ? {
+          meta: [{ title: "Player Not Found | Statsify" }],
+          links: [SANS_PRELOAD],
+        }
+      : {},
   notFoundComponent: PlayerNotFound,
 });
