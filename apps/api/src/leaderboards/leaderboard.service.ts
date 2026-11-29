@@ -72,7 +72,6 @@ export abstract class LeaderboardService {
     child?.finish();
   }
 
-  /** One page of `pageSize` rows, none past the leaderboard's `limit`. */
   public async getLeaderboard<T>(
     constructor: Constructor<T>,
     field: string,

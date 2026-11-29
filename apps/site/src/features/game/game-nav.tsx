@@ -14,9 +14,9 @@ import { MinecraftText } from "~/components/ui/minecraft-text";
 import { cn } from "~/lib/util";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { GamePage } from "@statsify/contract";
+import type { GameFrame } from "./game-data";
 
-type NavGame = GamePage["games"][number];
+type NavGame = GameFrame["games"][number];
 
 /** A game's icon, its name, and words for screen readers when the player has never played it. */
 function GameName({ game }: { game: NavGame }) {

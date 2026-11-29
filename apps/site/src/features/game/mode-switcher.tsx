@@ -10,17 +10,16 @@ import { Box, CELL } from "~/components/ui/box";
 import { Chevron } from "~/components/icons/chevron";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { cn } from "~/lib/util";
-import { modeSearch, periodSearch, submodeSearch } from "./game-data";
+import { type GameFrame, modeSearch, periodSearch, submodeSearch } from "./game-data";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { GamePage } from "@statsify/contract";
 
 /** Tabs or a select by the option count, not the screen's width, so the server's render and the hydrated page agree. */
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
 /** The mark's words in `site.json`: "most played", or "most wins" where the game counts wins alone. */
-const markWords = (counted: NonNullable<GamePage["modes"][number]["mostPlayed"]>) =>
+const markWords = (counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>) =>
   counted === "wins" ? "game.mostWins" : "game.mostPlayed";
 
 /** Each switcher's words in `site.json`: its nav's label and its select's. */
@@ -34,13 +33,13 @@ const SWITCHER_WORDS = {
  * The mode, submode or period switcher. The mode played most is marked by its words in a select's options, and on a
  * tab by a gold square that a line under the tabs explains.
  */
-export function ModeSwitcher({ page, kind = "mode" }: { page: GamePage; kind?: keyof typeof SWITCHER_WORDS }) {
+export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: keyof typeof SWITCHER_WORDS }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const router = useRouter();
   const id = useId();
   const periods = (page.periods ?? []).map((key) => ({ key, name: t(`game.periodNames.${key}`) }));
-  const options: GamePage["modes"] = { mode: page.modes, submode: page.submodes, period: periods }[kind];
+  const options: GameFrame["modes"] = { mode: page.modes, submode: page.submodes, period: periods }[kind];
   const current = { mode: page.mode, submode: page.submode, period: page.period ?? null }[kind];
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);

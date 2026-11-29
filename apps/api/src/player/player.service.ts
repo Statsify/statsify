@@ -82,7 +82,7 @@ export class PlayerService {
       return deserialize(Player, mongoPlayer);
     }
 
-    // A stored player still falls back to Mongo below, so only an unknown one needs the error.
+    // Stored players still fall back to Mongo when Hypixel fails.
     const player = await this.hypixelService.getPlayer(mongoPlayer?.uuid ?? tag, {
       throwOnError: throwOnHypixelError && !mongoPlayer,
     });
@@ -107,7 +107,7 @@ export class PlayerService {
     return null;
   }
 
-  /** A stored player, never one from Hypixel: `get` with `CacheLevel.CACHE_ONLY` still asks Hypixel for one that isn't stored. */
+  // CacheLevel.CACHE_ONLY can still fetch a player who has never been stored.
   public async getStored(tag: string, selector?: Record<string, boolean>): Promise<Player | null> {
     const player = await this.findMongoDocument(tag, selector);
     return player && deserialize(Player, player);
@@ -230,10 +230,8 @@ export class PlayerService {
         map((data) => data.id),
         catchError((error) => {
           if (error.response?.status === 404) throw new PlayerNotFoundException();
-          // Ratelimited
           if (error.response?.status === 429) throw new InternalServerErrorException();
 
-          // Unknown
           throw new InternalServerErrorException();
         })
       )

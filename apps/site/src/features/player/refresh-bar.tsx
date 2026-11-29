@@ -43,12 +43,15 @@ let clockDelay: number | undefined;
 const clockListeners = new Map<() => void, number>();
 
 function tick() {
-  clockNow = Date.now();
+  const now = Date.now();
+  clockNow = now;
   for (const listener of clockListeners.keys()) listener();
+  return now;
 }
 
-function scheduleTick() {
-  const counting = [...clockListeners.values()].some((until) => until > Date.now());
+// A second Date.now() here could stop the clock while a countdown still shows 0:01.
+function scheduleTick(now: number) {
+  const counting = [...clockListeners.values()].some((until) => until > now);
   const delay = counting ? 1000 : 60_000;
   if (delay === clockDelay) return;
 
@@ -56,16 +59,14 @@ function scheduleTick() {
   clockDelay = delay;
   clockTimer = setTimeout(() => {
     clockDelay = undefined;
-    tick();
-    scheduleTick();
+    scheduleTick(tick());
   }, delay);
 }
 
 function subscribeClock(listener: () => void, until: number) {
   clockListeners.set(listener, until);
   // A caller joining a running clock would otherwise read its last tick, up to a minute old.
-  tick();
-  scheduleTick();
+  scheduleTick(tick());
 
   return () => {
     clockListeners.delete(listener);

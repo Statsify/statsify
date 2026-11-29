@@ -104,7 +104,6 @@ function usePlayerSuggestions(input: string, focused: boolean, skipEmpty: boolea
   return useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedInput },
-      // A pasted UUID is longer than any name, and the API refuses it.
       enabled: focused && length <= 16 && !(skipEmpty && length === 0),
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
@@ -308,7 +307,6 @@ export function Search({
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
-        // Only spaces is nothing to search for.
         const query = String(formData.get("search") ?? "").trim();
         if (!query) return;
         // A taken completion stays in the result cards' box.

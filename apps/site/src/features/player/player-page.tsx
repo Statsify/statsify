@@ -69,8 +69,6 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
     [page.uuid, page.username, page.displayName]
   );
 
-  // The refreshed page replaces the cached query, so every panel re-renders with the new numbers. The player's game
-  // pages predate the refresh: they reload the next time they're shown.
   const refresh = async (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => {
     const result = await refreshPlayer({ data: { uuid: page.uuid, auto, token }, signal: deadline });
 
