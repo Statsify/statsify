@@ -37,7 +37,7 @@ function Overview({ mode }: { mode: Mode }) {
   return (
     <Sidebar>
       <Stat path="coins" label="stats.wool" color="§6" />
-      <Stat path="layers" color="§a" of={100} />
+      <Stat path="layers" color="§a" of={100} ofInSession />
       <Stat path="playtime" color="§d" format={formatTime} />
       <Stat path="wins" label="stats.overallWins" color="§a" />
       {mode === "woolwars" && (
