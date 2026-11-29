@@ -95,12 +95,21 @@ function subscribeClock(listener: () => void, until: number) {
 }
 
 /**
- * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
- * each minute otherwise. `undefined` while hydrating, to match the HTML `ClockScript` writes.
+ * The time from the page's one clock, which ticks each second while a caller's
+ * countdown runs to `countdownUntil` and
+ * each minute otherwise. `undefined` while hydrating, to match the HTML
+ * `ClockScript` writes.
  */
 export function useNow(countdownUntil = 0): number | undefined {
-  const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
-  return useSyncExternalStore(subscribe, () => (clockNow ??= Date.now()), () => undefined);
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeClock(listener, countdownUntil),
+    [countdownUntil],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => (clockNow ??= Date.now()),
+    () => undefined,
+  );
 }
 
 interface RefreshOptions {
@@ -376,7 +385,8 @@ export const savedDate = (updatedAt: number, locale: string) =>
   fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
 /**
- * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
+ * "Updated 17 minutes ago", with the save's full date on hover, focus or tap.
+ * Not while hydrating, so the server's HTML
  * carries neither clock nor zone.
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
