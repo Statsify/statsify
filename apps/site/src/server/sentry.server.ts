@@ -17,7 +17,6 @@ export function ensureServerSentry(): Promise<void> {
   return ready;
 }
 
-/** Reports an error the site answered itself, which Sentry's request middleware never sees thrown, and logs it. */
 export function captureServerError(error: unknown): void {
   console.error(error);
   Sentry.captureException(error);

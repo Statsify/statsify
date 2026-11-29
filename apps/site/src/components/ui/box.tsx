@@ -60,8 +60,8 @@ function toBorderRadius(borderRadius: BoxBorderRadius): {
   };
 }
 
-// The default card is the `box` utility's (app.css, from tokens.css). Each fill's first layer is blended onto the rest
-// with `overlay`, as the Next site's variants were.
+// The default card look is the `box` utility in app.css, so only the tinted variants are here.
+// Each fill's first layer blends onto the rest with `overlay`.
 const boxVariants = {
   red: {
     background: `radial-gradient(circle at 50% -10%, rgb(0 0 0 / 0.06) 40%, hsl(0 100% 30% / 0.5) 110%), ${panel.background}`,
