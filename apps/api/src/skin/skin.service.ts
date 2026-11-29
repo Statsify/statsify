@@ -53,7 +53,7 @@ import { access, readFile, readdir } from "node:fs/promises";
 
 @Injectable()
 export class SkinService {
-  // A library holds native GPU resources, so each process loads its own
+  // oxlint-disable-next-line statsify-style/no-process-state -- GPU resources can't be shared
   private readonly libraries = new Map<ResourcePack, Promise<ModelLibrary>>();
 
   public constructor(
