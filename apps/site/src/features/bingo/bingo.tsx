@@ -18,14 +18,12 @@ import { getRouteApi } from "@tanstack/react-router";
 import type { BingoPlayer } from "./bingo-data";
 import type { ComponentProps } from "react";
 
-/** One category's task counters, indexed by the board data's `field`. */
 type BingoStats = Record<string, number>;
 
 type TaskInfo = Pick<Task, "game" | "name" | "description" | "progress">;
 
 const route = getRouteApi("/{-$locale}/player/$name/bingo");
 
-/** The selected board, kept in the URL so links to a board can be shared. */
 function useBoardState() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -78,10 +76,16 @@ export function Bingo({ player }: { player: BingoPlayer }) {
   );
 }
 
-function completetionColor(completion: number) {
+function getCompletionColor(completion: number) {
   if (completion === 0) return "text-mc-red";
   if (completion === 16) return "text-mc-green font-bold";
   return "text-mc-yellow";
+}
+
+function getProgressColor(finished: number, complete: boolean) {
+  if (complete) return "text-mc-green";
+  if (finished > 0) return "text-mc-yellow";
+  return "text-mc-red";
 }
 
 function CategoryOverview({ player, category }: { player: BingoPlayer; category: Category }) {
@@ -113,7 +117,7 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
           onClick={() => select({ category, difficulty: "easy" })}
         >
           <span className="text-mc-green">Easy</span>:{" "}
-          <span className={completetionColor(easyCompletion)}>{easyCompletion}</span>
+          <span className={getCompletionColor(easyCompletion)}>{easyCompletion}</span>
           <span className="text-mc-gray">/16</span> completed
         </button>
         <button
@@ -122,7 +126,7 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
           onClick={() => select({ category, difficulty: "hard" })}
         >
           <span className="text-mc-red">Hard</span>:{" "}
-          <span className={completetionColor(hardCompletion)}>{hardCompletion}</span>
+          <span className={getCompletionColor(hardCompletion)}>{hardCompletion}</span>
           <span className="text-mc-gray">/16</span> completed
         </button>
       </div>
@@ -252,7 +256,7 @@ function TaskCard({ task, finished, complete }: { task: TaskInfo; finished: numb
       </div>
       <p className="text-mc-gray">
         Progress:{" "}
-        <span className={complete ? "text-mc-green" : (finished > 0 ? "text-mc-yellow" : "text-mc-red")}>{finished}</span>
+        <span className={getProgressColor(finished, complete)}>{finished}</span>
         <span className={complete ? "text-mc-green" : "text-mc-gray"}>/</span>
         <span className={complete ? "text-mc-green" : "text-mc-gray"}>{task.progress}</span>
       </p>

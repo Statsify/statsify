@@ -18,7 +18,7 @@ import { getBingoPlayer } from "~/features/bingo/bingo-data";
 
 const EDGE_TTL_SECONDS = 300;
 
-const possessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
+const formatPossessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
 
 export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
   validateSearch: BoardSearchSchema,
@@ -32,8 +32,8 @@ export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
     loaderData ?
       {
         meta: [
-          { title: `${possessive(loaderData.username)} Bingo Stats | Statsify` },
-          { name: "description", content: `View ${possessive(loaderData.username)} Hypixel 13th Anniversary Bingo Tasks.` },
+          { title: `${formatPossessive(loaderData.username)} Bingo Stats | Statsify` },
+          { name: "description", content: `View ${formatPossessive(loaderData.username)} Hypixel 13th Anniversary Bingo Tasks.` },
         ],
         links: [SANS_PRELOAD, { rel: "icon", href: `/api/skin/head?uuid=${loaderData.uuid}&size=32` }],
       } :

@@ -12,7 +12,6 @@ import { z } from "zod";
 import type { Bingo } from "@statsify/schemas";
 import type { Json } from "~/lib/json";
 
-/** Only what the boards need, so the page does not carry the whole player document. */
 export interface BingoPlayer {
   uuid: string;
   username: string;

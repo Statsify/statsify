@@ -12,17 +12,14 @@ import { SkeletonBox } from "~/components/ui/skeleton-box";
 import { SkeletonTab, Tabs } from "~/components/ui/tabs";
 import type { Category } from "./boards";
 
-/** The 6×6 board: rewards along the top row and the right column, tasks in the 4×4 between. */
 const CELLS = [...Array.from({ length: 36 }).keys()].map((index) => {
   const [row, column] = [Math.floor(index / 6), index % 6];
-  return { index, filled: row === 0 || column === 5 || (row <= 4 && column >= 1) };
+  const isReward = row === 0 || column === 5;
+  const isTask = row <= 4 && column >= 1;
+  return { index, filled: isReward || isTask };
 });
 
-/**
- * Shown while a board page loads on a client-side navigation. It ships with the route (a split-out pending component
- * would have to download before it could show), so it draws plain boxes at the board\x27s sizes rather than the board
- * text, which would pull the six boards into the entry chunk.
- */
+// The board's text here would pull the six boards into the route's chunk.
 export function BingoSkeleton() {
   return (
     <>
