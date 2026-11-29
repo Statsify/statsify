@@ -41,7 +41,8 @@ export function SessionAnimation({
   useEffect(() => {
     if (!searchRef.current || !profileRef.current) return;
 
-    // The `motion-reduce:` classes below show this finished state before hydration.
+    // The `motion-reduce:` classes below show this finished state before
+    // hydration.
     if (reduceMotion) {
       daysBack.jump(7);
       return;
@@ -125,7 +126,11 @@ export function SessionAnimation({
         initial={{ opacity: 0, y: 20, filter: "blur(5px)" }}
         className="motion-reduce:!translate-none motion-reduce:!opacity-100 motion-reduce:![filter:none]"
       >
-        <WoolWarsPreview uuid={uuid} prefixName={prefixName} daysBack={daysBack} />
+        <WoolWarsPreview
+          uuid={uuid}
+          prefixName={prefixName}
+          daysBack={daysBack}
+        />
       </motion.div>
     </div>
   );

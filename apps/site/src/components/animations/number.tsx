@@ -6,7 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { useEffect } from "react";
 
 export function AnimatedNumber({ value }: { value: number }) {
@@ -17,7 +22,10 @@ export function AnimatedNumber({ value }: { value: number }) {
   });
 
   const spring = useSpring(value, { mass: 0.8, stiffness: 75, damping: 15 });
-  const displayText = useTransform(spring, numberFormat.format.bind(numberFormat));
+  const displayText = useTransform(
+    spring,
+    numberFormat.format.bind(numberFormat),
+  );
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {

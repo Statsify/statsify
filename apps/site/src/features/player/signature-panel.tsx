@@ -64,8 +64,18 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
         <Snippet label={t("player.signature.bbcode")} text={forum} />
       </dl>
       <details className="group">
-        <summary className={cn(LABEL, "flex min-h-11 cursor-pointer list-none items-center gap-2 select-none [&::-webkit-details-marker]:hidden")}>
-          <span aria-hidden className="text-mc-1 text-mc-gray group-open:rotate-90">{">"}</span>
+        <summary
+          className={cn(
+            LABEL,
+            "flex min-h-11 cursor-pointer list-none items-center gap-2 select-none [&::-webkit-details-marker]:hidden",
+          )}
+        >
+          <span
+            aria-hidden
+            className="text-mc-1 text-mc-gray group-open:rotate-90"
+          >
+            {">"}
+          </span>
           {t("player.signature.more")}
         </summary>
         <dl className="flex flex-col gap-3 pt-2">

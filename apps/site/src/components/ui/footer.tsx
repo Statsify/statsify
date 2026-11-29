@@ -59,16 +59,23 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-4 md:flex-row md:justify-between text-mc-1.5 text-mc-gray items-center text-center md:text-start">
           <div className="flex flex-col gap-1 text-balance">
-            {/* The year comes from the clock, which can differ between the server and the browser on New Year. */}
+            {/* The year comes from the clock, which can differ between the
+                server and the browser on New Year. */}
             <p suppressHydrationWarning>{t("footer.copyright", { year })}</p>
             <p>{t("footer.affiliation")}</p>
             <p>{t("footer.mojang")}</p>
             <p>{t("footer.operator")}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 md:justify-end">
-            <a href="/privacy" className={LINK}>{t("footer.privacy")}</a>
-            <a href="/terms" className={LINK}>{t("footer.terms")}</a>
-            <a href={`mailto:${email}`} className={LINK}>{email}</a>
+            <a href="/privacy" className={LINK}>
+              {t("footer.privacy")}
+            </a>
+            <a href="/terms" className={LINK}>
+              {t("footer.terms")}
+            </a>
+            <a href={`mailto:${email}`} className={LINK}>
+              {email}
+            </a>
           </div>
         </div>
       </div>

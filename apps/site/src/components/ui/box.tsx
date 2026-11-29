@@ -8,7 +8,13 @@
 
 import { cn } from "~/lib/util";
 import { panel } from "@statsify/tokens";
-import type { CSSProperties, ComponentProps, ElementType, JSX, ReactNode } from "react";
+import type {
+  CSSProperties,
+  ComponentProps,
+  ElementType,
+  JSX,
+  ReactNode,
+} from "react";
 
 type AtLeastOne<T, U = { [K in keyof T]: Pick<T, K> }> = Partial<T> &
   U[keyof U];
@@ -130,7 +136,7 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
     <Component
       className={cn(
         "box relative text-mc-white me-1 mb-1 content:p-4 content:text-mc-2 content:h-full content:animate-loading-gradient",
-        className
+        className,
       )}
       data-square-corner={borderRadius.bottomRight === 0 || undefined}
       style={vars as CSSProperties}

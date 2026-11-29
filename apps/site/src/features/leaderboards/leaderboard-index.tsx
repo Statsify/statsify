@@ -24,8 +24,11 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
 
   // Plain anchors, since a router Link each hydrates measurably slower here.
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-  const href = (field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
-  const delegation = useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale);
+  const href = (field: string) =>
+    `${prefix}/leaderboards/${encodeURIComponent(field)}`;
+  const delegation = useLinkDelegation(
+    locale === DEFAULT_LOCALE ? undefined : locale,
+  );
   const [filter, setFilter] = useState("");
   const words = filter.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const filtering = words.length > 0;
@@ -55,18 +58,26 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
         />
       </label>
       {visible.length === 0 && (
-        <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.noMatches", { query: filter.trim() })}</p>
+        <p className="text-mc-1.5 text-mc-gray text-center">
+          {t("leaderboards.noMatches", { query: filter.trim() })}
+        </p>
       )}
       {visible.map((group) => (
         <Box key={group.name} className="content:py-2">
           <details open={filtering} className="group">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
-              {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
+              {group.game && hasGameIcon(group.game) && (
+                <GameIcon game={group.game} />
+              )}
               <span className="grow">{group.name}</span>
               <span className="text-mc-gray group-open:rotate-90">{">"}</span>
             </summary>
-            {/* One class on the list instead of one per link: there are thousands of them. */}
-            <ul {...delegation} className="grid grid-cols-1 pt-2 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1 [&_a:hover]:bg-white/10 [&_a:hover]:underline">
+            {/* One class on the list instead of one per link: there are
+                thousands of them. */}
+            <ul
+              {...delegation}
+              className="grid grid-cols-1 pt-2 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1 [&_a:hover]:bg-white/10 [&_a:hover]:underline"
+            >
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>
                   <a href={href(field)}>{name}</a>
@@ -89,10 +100,16 @@ function useLinkDelegation(locale: string | undefined) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const options = (event: SyntheticEvent) => {
-    const anchor = event.target instanceof Element ? event.target.closest("a") : null;
+    const anchor =
+      event.target instanceof Element ? event.target.closest("a") : null;
     if (!anchor) return;
-    const field = decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
-    return { to: "/{-$locale}/leaderboards/$field", params: { locale, field } } as const;
+    const field = decodeURIComponent(
+      anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1),
+    );
+    return {
+      to: "/{-$locale}/leaderboards/$field",
+      params: { locale, field },
+    } as const;
   };
 
   const preload = (event: SyntheticEvent) => {
@@ -109,7 +126,14 @@ function useLinkDelegation(locale: string | undefined) {
     },
     onMouseOut: () => clearTimeout(timer.current),
     onClick: (event: MouseEvent) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
       const target = options(event);
       if (!target) return;
       event.preventDefault();

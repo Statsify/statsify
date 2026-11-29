@@ -120,24 +120,44 @@ export function RefreshBar({
       return;
     }
 
-    setState({ status: result.code === "UNAVAILABLE" ? "unavailable" : "error" });
+    setState({
+      status: result.code === "UNAVAILABLE" ? "unavailable" : "error",
+    });
   }
 
   let label = t("player.refresh");
   if (state.status === "pending") label = t("player.refreshing");
-  else if (remaining) label = t("player.refreshIn", { time: formatCountdown(remaining) });
+  else if (remaining)
+    label = t("player.refreshIn", { time: formatCountdown(remaining) });
 
   let message: string | undefined;
-  if (state.status === "limited" && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
+  if (state.status === "limited" && remaining)
+    message = t("player.refreshLimited");
+  else if (state.status === "unavailable")
+    message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("error.description");
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <p className={META}>{now === undefined ? " " : t("player.updated", { time: relativeTime(updatedAt, now, i18n.language) })}</p>
-        <Button asChild variant="primary" size="small" className="w-full sm:w-auto sm:min-w-48">
-          <button type="button" disabled={disabled} onClick={() => (turnstileSiteKey ? setVerifying(true) : void run())}>
+        <p className={META}>
+          {now === undefined
+            ? " "
+            : t("player.updated", {
+                time: relativeTime(updatedAt, now, i18n.language),
+              })}
+        </p>
+        <Button
+          asChild
+          variant="primary"
+          size="small"
+          className="w-full sm:w-auto sm:min-w-48"
+        >
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => (turnstileSiteKey ? setVerifying(true) : void run())}
+          >
             {label}
           </button>
         </Button>
@@ -155,7 +175,9 @@ export function RefreshBar({
           className="w-full"
         />
       )}
-      <output className="block text-mc-1 text-mc-red empty:hidden">{message}</output>
+      <output className="block text-mc-1 text-mc-red empty:hidden">
+        {message}
+      </output>
     </div>
   );
 }

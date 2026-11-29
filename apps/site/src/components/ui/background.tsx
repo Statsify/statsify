@@ -6,7 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import { cn } from "~/lib/util";
 import { useEffect, useRef } from "react";
 
@@ -40,8 +45,10 @@ export function Background({
   mask?: string;
   priority?: boolean;
   /**
-   * Size the image to the viewport instead of the content, for pages whose content changes height in place (Bingo's
-   * tabs, the leaderboard filter, search results). A content-sized image would rescale and shift with every change.
+   * Size the image to the viewport instead of the content, for pages whose
+   * content changes height in place (Bingo's
+   * tabs, the leaderboard filter, search results). A content-sized image would
+   * rescale and shift with every change.
    */
   viewport?: boolean;
 }) {
@@ -49,7 +56,8 @@ export function Background({
   const opacity = useMotionValue(0);
   const reduceMotion = useReducedMotion();
 
-  // With reduced motion the new background replaces the old one without the crossfade.
+  // With reduced motion the new background replaces the old one without the
+  // crossfade.
   useEffect(() => {
     opacity.jump(1);
     oldBackground.current = background;
@@ -62,7 +70,13 @@ export function Background({
     : "absolute inset-0 size-full object-cover object-top";
 
   return (
-    <div className={cn("absolute w-full pointer-events-none -z-50", viewport && "overflow-hidden", className)}>
+    <div
+      className={cn(
+        "absolute w-full pointer-events-none -z-50",
+        viewport && "overflow-hidden",
+        className,
+      )}
+    >
       <img
         src={getBackgroundSrc(background)}
         alt=""

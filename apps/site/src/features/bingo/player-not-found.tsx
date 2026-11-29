@@ -26,14 +26,31 @@ export function PlayerNotFound() {
   return (
     // The header has no search on Bingo pages.
     <Error className="flex-col-reverse md:flex-col">
-      <Search key={name} className="w-full max-w-200 self-center" defaultValue={name} target="bingo" />
+      <Search
+        key={name}
+        className="w-full max-w-200 self-center"
+        defaultValue={name}
+        target="bingo"
+      />
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <UnknownPlayer name={name} />
-        <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("bingo.notFound.title")}</h1>
-        <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">{t("bingo.notFound.description", { name })}</p>
+        <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+          {t("bingo.notFound.title")}
+        </h1>
+        <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">
+          {t("bingo.notFound.description", { name })}
+        </p>
         {name && (
-          <Button asChild variant="primary" className="w-full self-center sm:w-auto sm:min-w-64">
-            <Link to="/{-$locale}/player/$name" params={{ name }} activeOptions={{ exact: true }}>
+          <Button
+            asChild
+            variant="primary"
+            className="w-full self-center sm:w-auto sm:min-w-64"
+          >
+            <Link
+              to="/{-$locale}/player/$name"
+              params={{ name }}
+              activeOptions={{ exact: true }}
+            >
               {t("bingo.notFound.lookup", { name })}
             </Link>
           </Button>

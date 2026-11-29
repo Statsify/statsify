@@ -33,7 +33,12 @@ export function Error({
             "linear-gradient(transparent 20%, var(--color-blackify-950) 95%)",
         }}
       />
-      <div className={cn("w-container h-full min-h-150 flex flex-col items-center justify-center gap-6 px-4 py-8 text-center z-10 md:px-8", className)}>
+      <div
+        className={cn(
+          "w-container h-full min-h-150 flex flex-col items-center justify-center gap-6 px-4 py-8 text-center z-10 md:px-8",
+          className,
+        )}
+      >
         {children}
       </div>
     </div>

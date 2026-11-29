@@ -41,8 +41,12 @@ export function PlayerNotFound() {
     <Error>
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <UnknownPlayer name={name} />
-        <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("player.notFound.title")}</h1>
-        <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">{t("player.notFound.description", { name })}</p>
+        <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+          {t("player.notFound.title")}
+        </h1>
+        <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">
+          {t("player.notFound.description", { name })}
+        </p>
         {name && <LookupButton name={name} />}
       </div>
     </Error>
@@ -138,11 +142,21 @@ function LookupButton({ name }: { name: string }) {
   else if (state.status === "verification")
     message = t("player.notFound.verify");
   else if (state.status === "error") message = t("player.notFound.error");
-  else if (state.status === "limited" && remaining > 0) message = t("player.notFound.limited", { time: formatCountdown(remaining) });
+  else if (state.status === "limited" && remaining > 0)
+    message = t("player.notFound.limited", {
+      time: formatCountdown(remaining),
+    });
 
   return (
     <div className="flex w-full max-w-100 flex-col items-center gap-3 self-center">
-      {turnstileSiteKey && <Turnstile key={widgetKey} siteKey={turnstileSiteKey} onToken={setToken} className="w-full" />}
+      {turnstileSiteKey && (
+        <Turnstile
+          key={widgetKey}
+          siteKey={turnstileSiteKey}
+          onToken={setToken}
+          className="w-full"
+        />
+      )}
       <Button asChild variant="primary" className="w-full">
         <button type="button" disabled={disabled} onClick={() => void lookup()}>
           {state.status === "pending"
@@ -150,7 +164,9 @@ function LookupButton({ name }: { name: string }) {
             : t("player.notFound.lookup")}
         </button>
       </Button>
-      <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>
+      <output className="block text-mc-1 text-mc-red text-center empty:hidden">
+        {message}
+      </output>
     </div>
   );
 }
