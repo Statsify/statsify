@@ -114,12 +114,20 @@ export function Gallery() {
       <div className="w-container flex flex-col gap-12 px-4 py-6 text-mc-white md:px-8">
         <header className="flex flex-col gap-4">
           <h1 className="text-mc-3 font-bold">Component gallery</h1>
-          <p className={CAPTION}>Dev server only. Every shared component in every state, on the fixture players.</p>
+          <p className={CAPTION}>
+            Dev server only. Every shared component in every state, on the
+            fixture players.
+          </p>
           <nav aria-label="Sections">
             <ul className="flex flex-wrap gap-x-4">
               {SECTIONS.map(({ id, title }) => (
                 <li key={id}>
-                  <a href={`#${id}`} className="flex min-h-11 items-center text-mc-1 hover:underline">{title}</a>
+                  <a
+                    href={`#${id}`}
+                    className="flex min-h-11 items-center text-mc-1 hover:underline"
+                  >
+                    {title}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -136,12 +144,26 @@ export function Gallery() {
 }
 
 // Each section has its own background, so the harness can shoot it alone.
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <section id={id} className="relative isolate flex scroll-mt-4 flex-col gap-4 p-4" aria-labelledby={`${id}-title`}>
+    <section
+      id={id}
+      className="relative isolate flex scroll-mt-4 flex-col gap-4 p-4"
+      aria-labelledby={`${id}-title`}
+    >
       <Background background="general" className="inset-0" />
       <div className="absolute inset-0 bg-[rgb(17_17_17_/0.7)] -z-10" />
-      <h2 id={`${id}-title`} className="text-mc-2 font-bold">{title}</h2>
+      <h2 id={`${id}-title`} className="text-mc-2 font-bold">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -189,7 +211,10 @@ function Focused({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // The search closes on an outside click, so this waits out `AfterClick`.
-    const id = setTimeout(() => ref.current?.querySelector("input")?.focus({ preventScroll: true }), 500);
+    const id = setTimeout(
+      () => ref.current?.querySelector("input")?.focus({ preventScroll: true }),
+      500,
+    );
     return () => clearTimeout(id);
   }, []);
 
@@ -215,14 +240,21 @@ function ColorSection() {
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
         {minecraftColors.map(({ code, hex }) => (
           <li key={code} className="flex items-center gap-2">
-            <span className="size-8 shrink-0" style={{ backgroundColor: hex }} />
+            <span
+              className="size-8 shrink-0"
+              style={{ backgroundColor: hex }}
+            />
             <MinecraftText className="text-mc-1">{`${code}${code.slice(1)}`}</MinecraftText>
           </li>
         ))}
       </ul>
       <Demo label="Formatting codes, hex colors and sizes">
         <p className="text-mc-2">
-          <MinecraftText>{"§lBold§r §oItalic§r §nUnderline§r §mStrike§r §#ff55aaHex§r §^4^Size 4§r §6[2,904✫] §b[MVP§c+§b] anrie"}</MinecraftText>
+          <MinecraftText>
+            {
+              "§lBold§r §oItalic§r §nUnderline§r §mStrike§r §#ff55aaHex§r §^4^Size 4§r §6[2,904✫] §b[MVP§c+§b] anrie"
+            }
+          </MinecraftText>
         </p>
       </Demo>
       <Demo label="An unknown code stays as text">
@@ -242,7 +274,9 @@ function PanelSection() {
           <Box>A panel</Box>
         </Demo>
         <Demo label="With a title">
-          <Box title={<span className="text-mc-1.5">Title</span>}>A panel with a header</Box>
+          <Box title={<span className="text-mc-1.5">Title</span>}>
+            A panel with a header
+          </Box>
         </Demo>
         <Demo label="Square bottom (tabs)">
           <Box borderRadius={{ bottom: 0 }}>A panel with a square bottom</Box>
@@ -272,50 +306,58 @@ function PanelSection() {
 function ButtonSection() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Demo label="Primary">
-          <Button variant="primary">Update stats</Button>
-        </Demo>
-        <Demo label="Secondary">
-          <Button>Bingo Tracker</Button>
-        </Demo>
-        <Demo label="Own fill (Discord)">
-          <Button variant="primary" className="content:bg-discord-500">Try On Discord</Button>
-        </Demo>
-        <Demo label="Link">
-          <Button asChild>
-            <a href="#leaderboards">Leaderboards</a>
-          </Button>
-        </Demo>
-        <Demo label="Small primary">
-          <Button variant="primary" size="small">Update stats</Button>
-        </Demo>
-        <Demo label="Small secondary">
-          <Button size="small">Copy</Button>
-        </Demo>
-        <Demo label="Disabled">
-          <Button variant="primary" asChild>
-            <button type="button" disabled>Update in 1:35</button>
-          </Button>
-        </Demo>
-        <Demo label="Disabled small">
-          <Button size="small" asChild>
-            <button type="button" disabled>Copied!</button>
-          </Button>
-        </Demo>
-        <Demo label="Hover" force="hover">
-          <Button variant="primary">Update stats</Button>
-        </Demo>
-        <Demo label="Pressed" force="active">
-          <Button variant="primary">Update stats</Button>
-        </Demo>
-        <Demo label="Keyboard focus" force="focus-visible">
-          <Button>Bingo Tracker</Button>
-        </Demo>
-        <Demo label="Long label, narrow column">
-          <div className="w-40">
-            <Button>Look up on Hypixel</Button>
-          </div>
-        </Demo>
+      <Demo label="Primary">
+        <Button variant="primary">Update stats</Button>
+      </Demo>
+      <Demo label="Secondary">
+        <Button>Bingo Tracker</Button>
+      </Demo>
+      <Demo label="Own fill (Discord)">
+        <Button variant="primary" className="content:bg-discord-500">
+          Try On Discord
+        </Button>
+      </Demo>
+      <Demo label="Link">
+        <Button asChild>
+          <a href="#leaderboards">Leaderboards</a>
+        </Button>
+      </Demo>
+      <Demo label="Small primary">
+        <Button variant="primary" size="small">
+          Update stats
+        </Button>
+      </Demo>
+      <Demo label="Small secondary">
+        <Button size="small">Copy</Button>
+      </Demo>
+      <Demo label="Disabled">
+        <Button variant="primary" asChild>
+          <button type="button" disabled>
+            Update in 1:35
+          </button>
+        </Button>
+      </Demo>
+      <Demo label="Disabled small">
+        <Button size="small" asChild>
+          <button type="button" disabled>
+            Copied!
+          </button>
+        </Button>
+      </Demo>
+      <Demo label="Hover" force="hover">
+        <Button variant="primary">Update stats</Button>
+      </Demo>
+      <Demo label="Pressed" force="active">
+        <Button variant="primary">Update stats</Button>
+      </Demo>
+      <Demo label="Keyboard focus" force="focus-visible">
+        <Button>Bingo Tracker</Button>
+      </Demo>
+      <Demo label="Long label, narrow column">
+        <div className="w-40">
+          <Button>Look up on Hypixel</Button>
+        </div>
+      </Demo>
     </div>
   );
 }
@@ -323,17 +365,37 @@ function ButtonSection() {
 function StatSection() {
   return (
     <>
-      <Box title={<MinecraftText className="text-mc-1.5">{"§l§cBed§fWars"}</MinecraftText>}>
+      <Box
+        title={
+          <MinecraftText className="text-mc-1.5">
+            {"§l§cBed§fWars"}
+          </MinecraftText>
+        }
+      >
         <dl className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4">
           <StatCell label="Wins" value="2,904" color="text-mc-green" />
           <StatCell label="Losses" value="1,207" color="text-mc-red" />
           <StatCell label="WLR" value="2.41" color="text-mc-gold" />
           <StatCell label="Winstreak" value="12" color="text-mc-yellow" />
-          <StatCell label="Achievement Points" value="11,874" color="text-mc-gold" />
+          <StatCell
+            label="Achievement Points"
+            value="11,874"
+            color="text-mc-gold"
+          />
           <StatCell label="Karma" value="58,335,210" color="text-mc-pink" />
-          <StatCell label="Ranks Gifted" value="12" color="text-mc-dark-purple" />
-          <StatCell label="A stat with a very long label that would wrap" value="999,999,999" />
-          <StatCell label="Level" value={<MinecraftText>{"§6[2,904✫]"}</MinecraftText>} />
+          <StatCell
+            label="Ranks Gifted"
+            value="12"
+            color="text-mc-dark-purple"
+          />
+          <StatCell
+            label="A stat with a very long label that would wrap"
+            value="999,999,999"
+          />
+          <StatCell
+            label="Level"
+            value={<MinecraftText>{"§6[2,904✫]"}</MinecraftText>}
+          />
           <StatCell label="Gold Trophies" value="41" color="text-[#ffd700]" />
           <StatCell label="Silver Trophies" value="17" color="text-[#c0c0c0]" />
           <StatCell label="Bronze Trophies" value="9" color="text-[#cd7f32]" />
@@ -342,7 +404,11 @@ function StatSection() {
       <Demo label="Narrow cells: a two-line title, values on one line">
         <Box className="w-56">
           <dl className="grid grid-cols-2 gap-x-2 gap-y-4">
-            <StatCell label="Average Member GEXP" value="128,402" color="text-mc-dark-green" />
+            <StatCell
+              label="Average Member GEXP"
+              value="128,402"
+              color="text-mc-dark-green"
+            />
             <StatCell label="Wins" value="2,904" color="text-mc-green" />
           </dl>
         </Box>
@@ -351,17 +417,29 @@ function StatSection() {
         <Demo label="Inline rows">
           <Box>
             <dl className="flex flex-col gap-2">
-              <InlineStat label="Guild" value="Statsify" color="text-mc-dark-green" />
+              <InlineStat
+                label="Guild"
+                value="Statsify"
+                color="text-mc-dark-green"
+              />
               <InlineStat label="Status" value="Online" color="text-mc-green" />
-              <InlineStat label="First Login" value="05/08/13, 07:20 AM UTC" color="text-mc-dark-aqua" />
-              <InlineStat label="Last Game" value={<MinecraftText>{"§cBed§fWars"}</MinecraftText>} />
+              <InlineStat
+                label="First Login"
+                value="05/08/13, 07:20 AM UTC"
+                color="text-mc-dark-aqua"
+              />
+              <InlineStat
+                label="Last Game"
+                value={<MinecraftText>{"§cBed§fWars"}</MinecraftText>}
+              />
               <InlineStat
                 label="EXP"
-                value={(
+                value={
                   <>
-                    <span className="text-mc-aqua">1,520,000</span>/<span className="text-mc-green">2,450,000</span>
+                    <span className="text-mc-aqua">1,520,000</span>/
+                    <span className="text-mc-green">2,450,000</span>
                   </>
-                )}
+                }
               />
             </dl>
           </Box>
@@ -369,7 +447,11 @@ function StatSection() {
         <Demo label="Inline row, value truncates">
           <Box className="w-60">
             <dl>
-              <InlineStat label="Guild" value="The Longest Guild Name Anyone Made" color="text-mc-dark-green" />
+              <InlineStat
+                label="Guild"
+                value="The Longest Guild Name Anyone Made"
+                color="text-mc-dark-green"
+              />
             </dl>
           </Box>
         </Demo>
@@ -499,8 +581,13 @@ function GameSection() {
 function SearchSection() {
   // Fixture suggestions, so the open sheet always shows the same rows.
   const [client] = useState(() => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
-    queryClient.setQueryData(orpc.search.suggest.queryKey({ input: { query: "an" } }), SUGGESTIONS);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    });
+    queryClient.setQueryData(
+      orpc.search.suggest.queryKey({ input: { query: "an" } }),
+      SUGGESTIONS,
+    );
     return queryClient;
   });
 
@@ -610,10 +697,18 @@ function LeaderboardSection() {
       </Demo>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Demo label="Page nav, first page">
-          <PageNav field={LEADERBOARD_PAGE.field} page={0} pages={LEADERBOARD_PAGE.pages} />
+          <PageNav
+            field={LEADERBOARD_PAGE.field}
+            page={0}
+            pages={LEADERBOARD_PAGE.pages}
+          />
         </Demo>
         <Demo label="Page nav, last page">
-          <PageNav field={LEADERBOARD_PAGE.field} page={LEADERBOARD_PAGE.pages - 1} pages={LEADERBOARD_PAGE.pages} />
+          <PageNav
+            field={LEADERBOARD_PAGE.field}
+            page={LEADERBOARD_PAGE.pages - 1}
+            pages={LEADERBOARD_PAGE.pages}
+          />
         </Demo>
         <Demo label="Find a player">
           <FindPlayer field={LEADERBOARD_PAGE.field} pages={LEADERBOARD_PAGE.pages} />
@@ -647,13 +742,23 @@ function HomeSection() {
         </Demo>
         <Demo label="Sidebar">
           <Sidebar>
-            <SidebarItem name="Tokens" value="1.2M" color="text-mc-dark-green" />
+            <SidebarItem
+              name="Tokens"
+              value="1.2M"
+              color="text-mc-dark-green"
+            />
             <SidebarItem name="Iron" value="203,114" color="text-mc-gray" />
             <SidebarItem name="Gold" value="51,882" color="text-mc-gold" />
           </Sidebar>
         </Demo>
         <Demo label="Progression">
-          <Progression label="Level" metric="EXP" progression={PROGRESSION} currentLevel="§6[412✫]" nextLevel="§6[413✫]" />
+          <Progression
+            label="Level"
+            metric="EXP"
+            progression={PROGRESSION}
+            currentLevel="§6[412✫]"
+            nextLevel="§6[413✫]"
+          />
         </Demo>
         <Demo label="Nametag">
           <Nametag prefixName="§b[MVP§c+§b] anrie" />
@@ -665,9 +770,15 @@ function HomeSection() {
         </Demo>
         <Demo label="Tabs" className="sm:col-span-2">
           <Tabs tab={tab} onTabChange={setTab}>
-            <Tab tab="casual" className="min-w-0">Casual</Tab>
-            <Tab tab="pvp" className="min-w-0">PvP</Tab>
-            <Tab tab="classic" className="min-w-0">Classic</Tab>
+            <Tab tab="casual" className="min-w-0">
+              Casual
+            </Tab>
+            <Tab tab="pvp" className="min-w-0">
+              PvP
+            </Tab>
+            <Tab tab="classic" className="min-w-0">
+              Classic
+            </Tab>
           </Tabs>
         </Demo>
       </div>
@@ -682,7 +793,20 @@ function HomeSection() {
   );
 }
 
-const ICONS = [Logo, LogoError, Board, Caret, Chevron, Discord, GitHub, Menu, Patreon, SearchIcon, Twitter, YouTube];
+const ICONS = [
+  Logo,
+  LogoError,
+  Board,
+  Caret,
+  Chevron,
+  Discord,
+  GitHub,
+  Menu,
+  Patreon,
+  SearchIcon,
+  Twitter,
+  YouTube,
+];
 
 function MediaSection() {
   return (
@@ -749,7 +873,10 @@ function ErrorSection() {
       </Demo>
       <Demo label="Error, with Try again: the API is down, or a page fails to load">
         <div className="flex flex-col">
-          <ErrorPage error={new Error("The gallery's error")} reset={() => {}} />
+          <ErrorPage
+            error={new Error("The gallery's error")}
+            reset={() => {}}
+          />
         </div>
       </Demo>
     </>

@@ -83,7 +83,13 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-export function Wordmark({ className, as: Tag = "p" }: { className?: string; as?: "p" | "h1" }) {
+export function Wordmark({
+  className,
+  as: Tag = "p",
+}: {
+  className?: string;
+  as?: "p" | "h1";
+}) {
   return (
     <Tag className={cn("text-mc-4 font-bold", className)}>
       <span className="text-blueify-100">S</span>

@@ -171,7 +171,10 @@ export function LookupButton({
   else if (state.status === "unavailable") message = t("player.notFound.unavailable");
   else if (state.status === "verification") message = t("player.notFound.verify");
   else if (state.status === "error") message = t("player.notFound.error");
-  else if (state.status === "limited" && remaining > 0) message = t("player.notFound.limited", { time: formatCountdown(remaining) });
+  else if (state.status === "limited" && remaining > 0)
+    message = t("player.notFound.limited", {
+      time: formatCountdown(remaining),
+    });
 
   return (
     <div className="flex w-full max-w-100 flex-col items-center gap-3 self-center">
@@ -193,7 +196,9 @@ export function LookupButton({
           {state.status === "pending" ? t("player.notFound.lookingUp") : t("player.notFound.lookup")}
         </button>
       </Button>
-      <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>
+      <output className="block text-mc-1 text-mc-red text-center empty:hidden">
+        {message}
+      </output>
     </div>
   );
 }

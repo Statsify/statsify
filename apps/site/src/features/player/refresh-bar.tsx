@@ -178,7 +178,8 @@ export function RefreshBar({
 
   let label = t("player.refresh");
   if (state.status === "pending") label = t("player.refreshing");
-  else if (remaining) label = t("player.refreshIn", { time: formatCountdown(remaining) });
+  else if (remaining)
+    label = t("player.refreshIn", { time: formatCountdown(remaining) });
 
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
