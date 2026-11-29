@@ -6,28 +6,23 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BOX_GAP, Box, CELL, HEADING_BOX, StatBox } from "~/components/ui/box";
-import { Difference } from "~/components/ui/stat";
-import { Hint } from "~/components/ui/hint";
+import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
+import { CompareSection } from "./compare-section";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
+import { MinecraftText } from "~/components/ui/minecraft-text";
 import { GameSwitchers } from "~/features/game/mode-switcher";
 import { PageBackground, backgroundFor } from "~/components/ui/background";
-import { SectionTitle, useStatLabel, useStatValue } from "~/features/game/stat-panel";
+import { SectionTitle } from "~/features/game/stat-panel";
 import { SkinHead } from "~/components/ui/skin";
 import { type GameScope, gameLink, headingText, pageSearch } from "~/features/game/game-data";
-import { type Pair, comparePairs } from "./compare-data";
+import { comparePairs } from "./compare-data";
 import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
-import type { GamePage, StatCell as Stat } from "@statsify/contract";
-import type { CSSProperties, ReactNode } from "react";
+import type { GamePage } from "@statsify/contract";
+import type { ReactNode } from "react";
 
 /** A switcher's modes without the marks: the mode one player played most says nothing about the other. */
 const unmarked = (options: GamePage["modes"]) => options.map(({ key, name }) => ({ key, name }));
-
-/** How far a value is above the other's: 0 for text, a hidden value, or one that isn't higher. */
-const lead = (cell: Stat, other: Stat) =>
-  typeof cell.value === "number" && typeof other.value === "number" && !cell.hidden && !other.hidden ? Math.max(cell.value - other.value, 0) : 0;
 
 /**
  * Two players' pages of one game, each table as a leaderboard's rows, one per player. The nametags link to each player's
@@ -38,7 +33,7 @@ export function CompareView({ a, b }: { a: GamePage; b: GamePage }) {
   const scope: GameScope = { kind: "compare", a: a.username, b: b.username };
   const games = a.games.map((game) => ({ ...game, played: game.played || b.games.some(({ key, played }) => played && key === game.key) }));
   const page = { ...a, games, modes: unmarked(a.modes), submodes: unmarked(a.submodes) };
-  const sides: Sides = [<PlayerRowName key="a" page={a} />, <PlayerRowName key="b" page={b} />];
+  const sides: [ReactNode, ReactNode] = [<PlayerRowName key="a" page={a} />, <PlayerRowName key="b" page={b} />];
 
   return (
     <div className="relative grow">
@@ -92,69 +87,5 @@ function PlayerRowName({ page }: { page: GamePage }) {
       <SkinHead uuid={page.uuid} size={24} className="shrink-0" />
       <h3 className="min-w-0 wrap-anywhere text-mc-1.5"><MinecraftText>{page.displayName}</MinecraftText></h3>
     </>
-  );
-}
-
-/** What starts each side's row: the player's or guild's name, in the first page's order. */
-export type Sides = [ReactNode, ReactNode];
-
-// Two columns at `md`, as three would leave cells narrower than a phone's. A subgrid on the table's rows, so a stat
-// and the other side's keep one row however either wraps.
-const SIDE_GRID = cn(
-  "grid grid-cols-1 grid-rows-subgrid row-span-(--rows)",
-  "md:grid-cols-[repeat(var(--cols-md),minmax(0,1fr))] md:row-span-(--rows-md)",
-  "lg:grid-cols-[repeat(var(--cols-lg),minmax(0,1fr))] lg:row-span-(--rows-lg)",
-  BOX_GAP
-);
-
-function sideGrid(count: number): CSSProperties {
-  const half = Math.ceil(count / 2);
-  const md = Math.min(half, 2);
-  const lg = Math.min(half, 3);
-  const rows = (columns: number) => 1 + Math.ceil(count / columns);
-  return { "--cols-md": md, "--cols-lg": lg, "--rows": rows(1), "--rows-md": rows(md), "--rows-lg": rows(lg) } as CSSProperties;
-}
-
-/**
- * A table of a comparison: its heading, when it has one, across both sides, then the sides next to each other, each its
- * name and a box per stat. Both sides share their rows and order, so a stat sits next to the same stat of the other.
- */
-export function CompareSection({ title, pairs, sides }: { title?: ReactNode; pairs: Pair[]; sides: Sides }) {
-  const grid = sideGrid(pairs.length);
-
-  return (
-    <section className={cn("flex flex-col", BOX_GAP)}>
-      {title && <Box className={HEADING_BOX}><h2 className="text-mc-1.5 font-bold">{title}</h2></Box>}
-      <div className={cn("grid grid-cols-2", BOX_GAP)}>
-        {sides.map((side, index) => (
-          <div key={index} className={SIDE_GRID} style={grid}>
-            <Box className={cn(CELL, "col-span-full content:gap-2 content:px-2")}>{side}</Box>
-            {pairs.map(({ a, b }) => index === 0 ? <CompareStat key={a.key} cell={a} other={b} /> : <CompareStat key={b.key} cell={b} other={a} />)}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** A stat's label over its value, the higher with how far it leads, in gray: higher isn't always better. */
-function CompareStat({ cell, other }: { cell: Stat; other: Stat }) {
-  const label = useStatLabel(cell);
-  const value = useStatValue(cell);
-  const { className, style } = colorOf(cell.color);
-  const by = lead(cell, other);
-
-  return (
-    <StatBox>
-      <div className="flex min-w-0 grow flex-col items-center justify-end gap-1 text-center">
-        <dt className={cn("max-w-full text-mc-1.5 text-balance wrap-break-word", className)} style={style}>
-          <Hint full={label.full}>{label.node}</Hint>
-        </dt>
-        <dd className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 text-mc-1.5 lg:text-mc-2">
-          <span className="mc-crisp min-w-0 wrap-break-word">{value}</span>
-          {by > 0 && <Difference value={by} suffix={cell.suffix} className="ms-0 whitespace-nowrap text-mc-gray" />}
-        </dd>
-      </div>
-    </StatBox>
   );
 }

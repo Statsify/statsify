@@ -7,14 +7,14 @@
  */
 
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
-import { CompareSection, type Sides } from "~/features/compare/compare-page";
+import { CompareSection } from "./compare-section";
 import type { Pair } from "~/features/compare/compare-data";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { Link } from "@tanstack/react-router";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { PageBackground } from "~/components/ui/background";
 import { cn } from "~/lib/util";
-import { dateFormat } from "~/features/guild/guild-page";
+import { getUtcDateFormat } from "~/i18n/format";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { GuildPage, StatCell as Stat } from "@statsify/contract";
@@ -93,8 +93,8 @@ function gameRows(a: GuildPage, b: GuildPage): TableRow[] {
 
 export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
   const { t, i18n } = useTranslation();
-  const date = dateFormat(i18n.language);
-  const sides: Sides = [<GuildRowName key="a" guild={a} />, <GuildRowName key="b" guild={b} />];
+  const date = getUtcDateFormat(i18n.language);
+  const sides: [ReactNode, ReactNode] = [<GuildRowName key="a" guild={a} />, <GuildRowName key="b" guild={b} />];
   const history = historyRows(a, b, date);
   const byGame = gameRows(a, b);
 

@@ -21,6 +21,7 @@ import { SkinHead } from "~/components/ui/skin";
 import { TableData } from "~/components/ui/table";
 import { UpdatedAt, useNow } from "~/features/player/refresh-bar";
 import { cn } from "~/lib/util";
+import { getUtcDateFormat } from "~/i18n/format";
 import { guildXpBar } from "~/components/ui/progression";
 import { lookupGuild } from "~/features/player/player-actions";
 import { useNumberFormat } from "~/i18n/use-number-format";
@@ -28,14 +29,11 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GuildMemberRow, GuildPage } from "@statsify/contract";
 
-/** Hypixel's dates in UTC, so the server and the browser print the same day whatever the visitor's zone. */
-export const dateFormat = (locale: string) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
-
 /** The guild's header, its level and GEXP, the GEXP by day and by game, then every member in a table that sorts. */
 export function GuildView({ guild }: { guild: GuildPage }) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
-  const date = dateFormat(i18n.language);
+  const date = getUtcDateFormat(i18n.language);
   const color = guild.tagColor;
   const level = Math.floor(guild.level);
   const compareId = useId();
@@ -219,7 +217,7 @@ type SortKey = keyof typeof SORTS;
 function MemberTable({ members, total }: { members: GuildMemberRow[]; total: number }) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
-  const date = dateFormat(i18n.language);
+  const date = getUtcDateFormat(i18n.language);
   const [sort, setSort] = useState<{ key: SortKey; reversed: boolean }>({ key: "rank", reversed: false });
   const sorted = members.toSorted(SORTS[sort.key]);
   if (sort.reversed) sorted.reverse();
