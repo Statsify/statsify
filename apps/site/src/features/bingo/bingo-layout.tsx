@@ -32,7 +32,13 @@ export function BingoHeading() {
   );
 }
 
-export function BingoLayout({ name, children }: { name: string; children: ReactNode }) {
+export function BingoLayout({
+  name,
+  children,
+}: {
+  name: string;
+  children: ReactNode;
+}) {
   return (
     <div className="grow">
       <div className="relative h-full mb-8">

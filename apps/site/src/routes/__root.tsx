@@ -34,8 +34,20 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       // Only the routes that use Mona Sans preload it.
-      { rel: "preload", href: "/fonts/Minecraft.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
-      { rel: "preload", href: "/fonts/Minecraft Bold.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
+      {
+        rel: "preload",
+        href: "/fonts/Minecraft.ttf",
+        as: "font",
+        type: "font/ttf",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/Minecraft Bold.ttf",
+        as: "font",
+        type: "font/ttf",
+        crossOrigin: "anonymous",
+      },
     ],
     styles: [{ children: FONT_HOLD.style }],
     scripts: [{ children: FONT_HOLD.script }, { children: CLOCK_SCRIPT }, { children: SEARCH_SCRIPT }, { children: SKIN_FADE_SCRIPT }],
@@ -54,7 +66,9 @@ function tabIcon(matches: { staticData: StaticDataRouteOption; loaderData?: unkn
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const lang = useRouterState({ select: (state) => localeFromPath(state.location.pathname) });
+  const lang = useRouterState({
+    select: (state) => localeFromPath(state.location.pathname),
+  });
 
   return (
     // `/player`'s head script sets `--recent` on the root before React hydrates it.

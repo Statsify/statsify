@@ -9,7 +9,8 @@
 import { BOX_BACKGROUND, BOX_SHADOW_OPACITY } from "@statsify/rendering/colors";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 
-const getColorHex = (code: string) => minecraftColors.find((color) => color.code === code)!.hex;
+const getColorHex = (code: string) =>
+  minecraftColors.find((color) => color.code === code)!.hex;
 
 export const colors = {
   minecraft: {
