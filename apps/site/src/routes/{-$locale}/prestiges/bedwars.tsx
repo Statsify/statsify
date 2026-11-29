@@ -7,7 +7,10 @@
  */
 
 import { PrestigePage } from "~/features/content/prestige-page";
-import { TEXT_PAGE_CACHE, textPageHead } from "~/features/content/text-page-head";
+import {
+  TEXT_PAGE_CACHE,
+  textPageHead,
+} from "~/features/content/text-page-head";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { getPrestiges } from "~/features/content/content-data";

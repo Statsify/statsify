@@ -11,7 +11,8 @@ import { queryOptions } from "@tanstack/react-query";
 export interface ListBoard {
   field: string;
   name: string;
-  // The words the filter also matches: the stat's word on the bot's cards and the board's aliases.
+  // The words the filter also matches: the stat's word on the bot's cards and
+  // the board's aliases.
   terms?: string;
 }
 
@@ -99,18 +100,33 @@ export function filterGroups(groups: ListGroup[], query: string): ListGroup[] {
   return groups
     .map((group) => ({
       ...group,
-      leaderboards: group.leaderboards.filter(({ name, terms }) => matches(`${group.name} ${name} ${terms ?? ""}`)),
+      leaderboards: group.leaderboards.filter(({ name, terms }) =>
+        matches(`${group.name} ${name} ${terms ?? ""}`),
+      ),
     }))
     .filter((group) => group.leaderboards.length > 0);
 }
 
-const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" };
-const escapeHtml = (text: string) => text.replaceAll(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+const HTML_ESCAPES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#x27;",
+};
+const escapeHtml = (text: string) =>
+  text.replaceAll(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 
 // The server renders this markup, and hydration keeps it as it is.
-export const boardLinksHtml = (boards: ListBoard[], href: (field: string) => string): string =>
+export const boardLinksHtml = (
+  boards: ListBoard[],
+  href: (field: string) => string,
+): string =>
   boards
-    .map(({ field, name }) => `<li><a href="${escapeHtml(href(field))}">${escapeHtml(name)}</a></li>`)
+    .map(
+      ({ field, name }) =>
+        `<li><a href="${escapeHtml(href(field))}">${escapeHtml(name)}</a></li>`,
+    )
     .join("");
 
 // A failed fetch leaves no data, so the next try refetches.
