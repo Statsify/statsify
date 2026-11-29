@@ -694,16 +694,16 @@ function ZombiesTable({
   headline?: boolean;
 }) {
   const Table = headline ? MainTable : StatTable;
+  const showBestRound = countAt(useStats<Arcade>(), `${place}.wins`) === 0;
 
   return (
     <Table name={name}>
       <StatRow>
-        <Stat path={`${place}.wins`} color="§a" shown={zombiesWon(place)} />
-        <Stat
-          path={`${place}.bestRound`}
-          color="§a"
-          shown={zombiesUnwon(place)}
-        />
+        {showBestRound ? (
+          <Stat path={`${place}.bestRound`} color="§a" />
+        ) : (
+          <Stat path={`${place}.wins`} color="§a" />
+        )}
         <Stat path={`${place}.kills`} color="§e" />
         <Stat path={`${place}.deaths`} color="§c" />
       </StatRow>
