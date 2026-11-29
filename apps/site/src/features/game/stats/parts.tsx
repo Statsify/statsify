@@ -189,11 +189,9 @@ function getStatValue(
   const name =
     stat.name ?? (stat.label === undefined ? page.names[stat.path] : undefined);
   const of =
-    stat.of === undefined
-      ? undefined
-      : typeof stat.of === "number"
-        ? stat.of
-        : toFinite(Number(readStat(stats, stat.of) ?? 0));
+    typeof stat.of === "string"
+      ? toFinite(Number(readStat(stats, stat.of) ?? 0))
+      : stat.of;
 
   return {
     label:
