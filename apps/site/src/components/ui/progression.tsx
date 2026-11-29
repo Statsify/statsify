@@ -13,7 +13,7 @@ import type { Progression as ProgressionSchema } from "@statsify/schemas";
 
 export const minigameXpBar = (percentage: number) => {
   const max = 10;
-  // Within the bar: a percent past 1 or below 0 (a level past its max) would repeat a negative count and throw.
+  // The caller can pass progress beyond the last level.
   const count = Math.min(max, Math.max(0, Math.ceil(max * percentage) || 0));
   return `§8[§b${"■".repeat(count)}§7${"■".repeat(max - count)}§8]`;
 };

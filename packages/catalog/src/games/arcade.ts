@@ -316,7 +316,7 @@ export const ARCADE: Game<ArcadeModes> = {
     { modes: ["pixelParty"], stats: { roundsCompleted: { color: "§e" }, powerupsCollected: { color: "§d" } } },
     { modes: ["pixelParty.overall", "pixelParty.normal", "pixelParty.hyper"], stats: PIXEL_PARTY },
     // Only Overall's ranking shows the total, in its rank's color.
-    { modes: ["seasonal"], stats: { totalWins: { color: "§a" } } },
+    { modes: ["seasonal"], stats: { totalWins: { color: "§a", glossary: "seasonalWins" } } },
     { modes: ["seasonal.easterSimulator"], stats: { wins: { color: "§d" }, eggsFound: { color: "§e" } } },
     { modes: ["seasonal.grinchSimulator"], stats: { wins: { color: "§a" }, giftsFound: { color: "§c" } } },
     { modes: ["seasonal.halloweenSimulator"], stats: { wins: { color: "§6" }, candyFound: { color: "§5" } } },

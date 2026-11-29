@@ -8,11 +8,11 @@
 
 import {
   ANRIE_UUID,
+  BEST_TIMES,
   GAME_LEVEL,
   GAME_NAV_ALL,
   GAME_PAGE,
   LEADERBOARD_PAGE,
-  LIST_SECTION,
   MANY_MODES,
   OJAKEY_UUID,
   PLAYER_PAGE,
@@ -21,7 +21,7 @@ import {
   SELECTION_SECTION,
   SUBMODE_PAGE,
   SUGGESTIONS,
-  TITLE_LIST,
+  TITLES,
 } from "./fixtures";
 import { Background } from "~/components/ui/background";
 import { BingoPlayerNotFound } from "~/features/bingo/player-not-found";
@@ -36,7 +36,7 @@ import { Command } from "~/components/ui/command";
 import { Discord } from "~/components/icons/discord";
 import { Divider } from "~/components/ui/divider";
 import { ErrorPage } from "~/components/error-page";
-import { FilterBox } from "~/components/filter-box";
+import { FilterBox, wordMatcher } from "~/components/filter-box";
 import { FindPlayer, PageNav } from "~/features/leaderboards/leaderboard-table";
 import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
 import { GameGrid } from "~/features/player/player-page";
@@ -65,17 +65,18 @@ import { SearchIcon } from "~/components/icons/search";
 import { Sidebar, SidebarItem } from "~/components/ui/sidebar";
 import { SignaturePanel } from "~/features/player/signature-panel";
 import { Skin, SkinBust, SkinHead } from "~/components/ui/skin";
-import { StatPanel } from "~/features/game/stat-panel";
+import { FoldedList, ListLines, ListPanel, ListStat, StatPanel } from "~/features/game/stat-panel";
 import { Tab, Tabs } from "~/components/ui/tabs";
 import { TableData } from "~/components/ui/table";
 import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 import { orpc } from "~/lib/orpc";
+import { removeFormatting } from "@statsify/util/util";
 import { useHydrated } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { ActionResult } from "~/features/player/player-actions";
-import type { PlayerIdentity } from "@statsify/contract";
+import type { PlayerIdentity, StatCell as Stat } from "@statsify/contract";
 
 const CAPTION = "text-mc-1 text-mc-gray";
 
@@ -382,6 +383,16 @@ const SEVEN_MODES = { ...GAME_PAGE, modes: GAME_PAGE.modes.slice(0, 7) };
 const [TOKENS] = GAME_PAGE.overview;
 const LEVEL = { ...GAME_LEVEL, current: "§d[3,000✫]", progression: { current: 0, percent: 1 } };
 const OVERVIEW = { title: null, rows: [GAME_PAGE.overview] };
+const BEST_TIMES_HEADING = { title: "game.sections.bestTimes" };
+const MATCHED_TIMES = BEST_TIMES.filter(({ name = "" }) => wordMatcher("is")(removeFormatting(name)));
+
+function DemoLines({ cells, username, plain = false }: { cells: Stat[]; username: string; plain?: boolean }) {
+  return (
+    <ListLines>
+      {cells.map((cell) => <ListStat key={cell.key} cell={cell} username={username} plain={plain} />)}
+    </ListLines>
+  );
+}
 
 function GameSection() {
   const { username } = GAME_PAGE;
@@ -391,7 +402,7 @@ function GameSection() {
     <>
       <Demo label="Nametag and title, level, and the game's own stats (slumber tickets out of the wallet's size)">
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
-          <GameHeader page={GAME_PAGE} className="lg:row-span-2" />
+          <GameHeader page={GAME_PAGE} heading={GAME_PAGE.heading} className="lg:row-span-2" />
           <LevelPanel level={GAME_LEVEL} username={username} />
           <StatPanel section={OVERVIEW} username={username} />
         </div>
@@ -438,7 +449,7 @@ function GameSection() {
       </Demo>
       <Demo label="A mode with submodes: up to 4, tabs at every width (segments on phones), the player's kit marked">
         <div className="flex flex-col gap-4">
-          <GameHeader page={SUBMODE_PAGE} />
+          <GameHeader page={SUBMODE_PAGE} heading={SUBMODE_PAGE.heading} />
           <ModeSwitcher page={SUBMODE_PAGE} scope={scope} />
           <ModeSwitcher page={SUBMODE_PAGE} scope={scope} kind="submode" />
         </div>
@@ -467,16 +478,20 @@ function GameSection() {
         </Demo>
       </div>
       <Demo label="A list: the card's names, a time never set as N/A with no link">
-        <StatPanel section={LIST_SECTION} username={username} />
+        <ListPanel heading={BEST_TIMES_HEADING}><DemoLines cells={BEST_TIMES} username={username} /></ListPanel>
       </Demo>
       <Demo label="A long list, folded behind its heading and count">
-        <StatPanel section={{ ...LIST_SECTION, collapsed: true }} username={username} />
+        <FoldedList heading={BEST_TIMES_HEADING} shown={BEST_TIMES.length} total={BEST_TIMES.length} filtering={false}>
+          <DemoLines cells={BEST_TIMES} username={username} />
+        </FoldedList>
       </Demo>
       <Demo label="A folded list the page's filter searches, opened on its matches with their count">
-        <StatPanel section={{ ...LIST_SECTION, collapsed: true, search: true }} username={username} filter="is" />
+        <FoldedList heading={BEST_TIMES_HEADING} shown={MATCHED_TIMES.length} total={BEST_TIMES.length} filtering>
+          <DemoLines cells={MATCHED_TIMES} username={username} />
+        </FoldedList>
       </Demo>
       <Demo label="A list in the card's own formatting, bold only where the card is (titles)">
-        <StatPanel section={TITLE_LIST} username={username} />
+        <ListPanel heading={{ title: "game.sections.titles" }}><DemoLines cells={TITLES} username={username} plain /></ListPanel>
       </Demo>
     </>
   );
@@ -533,7 +548,7 @@ const hanging = () => new Promise<ActionResult<unknown>>(() => {});
 function RefreshSection() {
   // Built once, so the countdowns run against the clock the page loaded with.
   const [now] = useState(() => Date.now());
-  // Drawn after hydration: the server's `now` would put its own clock in the times the page writes before then.
+  // After hydration, so the clock script doesn't fill in the server's `now`.
   const hydrated = useHydrated();
 
   if (!hydrated) return null;

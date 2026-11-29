@@ -10,7 +10,7 @@ import { cn } from "~/lib/util";
 import { parseFormatting } from "@statsify/util/format-codes";
 import type { CSSProperties, ReactNode } from "react";
 
-// Written out, not built from `minecraftColors`: Tailwind only generates the classes it finds in the source.
+// Tailwind needs the color classes written out in source.
 const COLOR_CLASSES: Record<string, string> = {
   0: "text-mc-black",
   1: "text-mc-dark-blue",
@@ -48,20 +48,13 @@ export const leadingColorClass = (text: string): string => {
   return "text-mc-white";
 };
 
-/** The color a display name gives the name itself, its last code: `§b[MVP§c+§b] anrie` is `§b`. */
 export const nameColor = (displayName: string): string | undefined => {
   const color = parseFormatting(displayName).findLast(({ code }) => code?.kind === "color")?.code;
   return color?.kind === "color" ? `§${color.code}` : undefined;
 };
 
-/** The renderer's default text size; `§^N^` is relative to it. */
 const BASE_SIZE = 2;
 
-/**
- * Renders Minecraft-formatted text the way the bot's cards do: `§0`–`§f` and `§#rrggbb` colors, `§l` bold,
- * `§o` italic, `§n` and `§u` underline, `§m` strikethrough, `§r` reset and the renderer's `§^N^` size codes, upper or
- * lower case. `§k` and unknown codes are dropped and the text after them kept.
- */
 export function MinecraftText({ children, className }: { children: string | string[]; className?: string }) {
   const input = Array.isArray(children) ? children.join("") : children;
 

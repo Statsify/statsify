@@ -13,7 +13,7 @@ import { Hint } from "~/components/ui/hint";
 import { Turnstile } from "~/components/turnstile";
 import { cn } from "~/lib/util";
 import { formatCountdown, fullDate, relativeTime } from "~/i18n/format";
-import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useCallback, useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
 import { type ActionResult, BROWSER_TIMEOUT_MS } from "./player-actions";
 import { getRouteApi, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -43,12 +43,15 @@ let clockDelay: number | undefined;
 const clockListeners = new Map<() => void, number>();
 
 function tick() {
-  clockNow = Date.now();
+  const now = Date.now();
+  clockNow = now;
   for (const listener of clockListeners.keys()) listener();
+  return now;
 }
 
-function scheduleTick() {
-  const counting = [...clockListeners.values()].some((until) => until > Date.now());
+// A second Date.now() here could stop the clock while a countdown still shows 0:01.
+function scheduleTick(now: number) {
+  const counting = [...clockListeners.values()].some((until) => until > now);
   const delay = counting ? 1000 : 60_000;
   if (delay === clockDelay) return;
 
@@ -56,16 +59,14 @@ function scheduleTick() {
   clockDelay = delay;
   clockTimer = setTimeout(() => {
     clockDelay = undefined;
-    tick();
-    scheduleTick();
+    scheduleTick(tick());
   }, delay);
 }
 
 function subscribeClock(listener: () => void, until: number) {
   clockListeners.set(listener, until);
   // A caller joining a running clock would otherwise read its last tick, up to a minute old.
-  tick();
-  scheduleTick();
+  scheduleTick(tick());
 
   return () => {
     clockListeners.delete(listener);
@@ -77,8 +78,8 @@ function subscribeClock(listener: () => void, until: number) {
 }
 
 /**
- * The page's one clock: each second while a caller's countdown to `countdownUntil` runs, else each minute. `undefined`
- * while hydrating, to match the HTML `ClockScript` writes; a later mount (a client navigation) starts on the clock.
+ * The time from the page's one clock, which ticks each second while a caller's countdown runs to `countdownUntil` and
+ * each minute otherwise. `undefined` while hydrating, to match the HTML `ClockScript` writes.
  */
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback((listener: () => void) => subscribeClock(listener, countdownUntil), [countdownUntil]);
@@ -114,6 +115,7 @@ export function RefreshBar({
   const [autoVerifying, setAutoVerifying] = useState<AutoUpdate>();
   const [widgetFailed, setWidgetFailed] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
+  const clockId = useId();
   // The location once its page has rendered: during a navigation `location` is already the next page's.
   // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
   const view = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key });
@@ -195,7 +197,7 @@ export function RefreshBar({
     >
       <button
         type="button"
-        data-clock="refresh"
+        id={`${clockId}-button`}
         aria-disabled={disabled}
         suppressHydrationWarning
         onClick={() => {
@@ -218,13 +220,15 @@ export function RefreshBar({
           row && "flex-row items-center justify-between gap-4"
         )}
       >
-        <p data-clock="updated" className={cn(META, "min-w-0")} suppressHydrationWarning>
+        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
           {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
         {beside === undefined ? button : <div className="flex items-center justify-between gap-3">{beside}{button}</div>}
       </div>
       <ClockScript
+        run="refresh"
         args={{
+          id: clockId,
           updatedAt,
           lockedUntil,
           locale: i18n.language,
@@ -272,7 +276,7 @@ export const savedDate = (updatedAt: number, locale: string) => fullDate(updated
 
 /**
  * "Updated 17 minutes ago", with the save's full date on hover, focus or tap. Not while hydrating, so the server's HTML
- * carries neither clock nor zone; `ClockScript` writes the text until then.
+ * carries neither clock nor zone.
  */
 export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();

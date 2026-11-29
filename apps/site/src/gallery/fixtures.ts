@@ -6,7 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { GamePage, LeaderboardPage, PlayerPage, ResultCard, StatCell, StatSection, Suggestion } from "@statsify/contract";
+import type { GameFrame, Heading } from "~/features/game/game-data";
+import type { LeaderboardPage, PlayerPage, ResultCard, StatCell, StatSection, Suggestion } from "@statsify/contract";
+import type { Level } from "~/features/game/game-page";
+
+type GalleryGamePage = GameFrame & { heading: Heading; overview: StatCell[]; sections: StatSection[] };
 
 // The local run seeds these two, so their skins and signatures resolve.
 export const ANRIE_UUID = "3abe2f6bd45a4e2282d4f9014569db25";
@@ -144,7 +148,7 @@ const BEDWARS_MODES = [
 ] as const;
 
 /** The player's game pages for the nav, Arcade never played. */
-const GAME_NAV: GamePage["games"] = [
+const GAME_NAV: GameFrame["games"] = [
   { key: "arcade", id: "ARCADE", name: "§cA§6r§ec§aa§bd§de§f", played: false },
   { key: "bedwars", id: "BEDWARS", name: "§cBed§fWars§f", played: true },
   { key: "blitzsg", id: "BLITZSG", name: "§2Blitz§6SG§f", played: true },
@@ -153,7 +157,7 @@ const GAME_NAV: GamePage["games"] = [
 ];
 
 /** Every game with a page: past 10, the Games button at every width. */
-export const GAME_NAV_ALL: GamePage["games"] = [
+export const GAME_NAV_ALL: GameFrame["games"] = [
   { key: "arcade", id: "ARCADE", name: "§cA§6r§ec§aa§bd§de§f", played: false },
   { key: "arenabrawl", id: "ARENA_BRAWL", name: "§3Arena §6Brawl§f", played: true },
   { key: "bedwars", id: "BEDWARS", name: "§cBed§fWars§f", played: true },
@@ -181,7 +185,7 @@ export const GAME_NAV_ALL: GamePage["games"] = [
 ];
 
 /** anrie's BedWars level. */
-export const GAME_LEVEL: NonNullable<GamePage["level"]> = {
+export const GAME_LEVEL: Level = {
   label: "stats.level",
   current: "§6[281✫]",
   natural: "§6[281✫]",
@@ -192,7 +196,7 @@ export const GAME_LEVEL: NonNullable<GamePage["level"]> = {
 };
 
 /** anrie's BedWars page in the overall mode, with a slumber wallet. */
-export const GAME_PAGE: GamePage = {
+export const GAME_PAGE: GalleryGamePage = {
   uuid: ANRIE_UUID,
   username: "anrie",
   displayName: "§b[MVP§c+§b] anrie",
@@ -203,7 +207,6 @@ export const GAME_PAGE: GamePage = {
   mode: "overall",
   submodes: [],
   submode: null,
-  level: GAME_LEVEL,
   overview: [
     { ...bedwars("tokens", 1_234_567, "§2"), key: "tokens", leaderboard: "stats.bedwars.tokens" },
     { ...bedwars("slumber.tickets", 12, "§b", "stats.slumberTickets"), key: "slumber.tickets", of: 25, leaderboard: "stats.bedwars.slumber.tickets" },
@@ -247,7 +250,7 @@ export const GAME_PAGE: GamePage = {
 };
 
 /** A Duels-like page: a mode with submodes, a title for a level and a kit the player has selected. */
-export const SUBMODE_PAGE: GamePage = {
+export const SUBMODE_PAGE: GalleryGamePage = {
   ...GAME_PAGE,
   game: { key: "duels", id: "DUELS", name: "§bDuels§f" },
   heading: { word: "game.stats", mode: "Bridge Doubles" },
@@ -266,7 +269,7 @@ export const SUBMODE_PAGE: GamePage = {
 };
 
 /** BlitzSG's 45 modes: too many for tabs, so a select at every width. */
-export const MANY_MODES: GamePage["modes"] = Array.from({ length: 45 }, (_, index) => ({
+export const MANY_MODES: GameFrame["modes"] =Array.from({ length: 45 }, (_, index) => ({
   key: index === 0 ? "overall" : `kit${index}`,
   name: index === 0 ? "Overall" : `Kit ${index}`,
   ...(index === 7 && { selected: true }),
@@ -282,34 +285,21 @@ const listCell = (key: string, name: string, value: number | string, leaderboard
 });
 
 /** A list, as Dropper's best times: the card's names in their own colors, a time never set as N/A with no link. */
-export const LIST_SECTION: StatSection = {
-  title: "game.sections.bestTimes",
-  list: true,
-  rows: [
-    [
-      listCell("atlantis", "§cAtlantis", "41.205s"),
-      listCell("bbq", "§cBBQ", "38.771s"),
-      listCell("floatingIslands", "§eFloating Islands", "1m, 2s"),
-      listCell("time", "§eTime", "§7N/A", false),
-      listCell("well", "§aWell", "22.006s"),
-      listCell("ufo", "§aUFO", "§7N/A", false),
-    ],
-  ],
-};
+export const BEST_TIMES: StatCell[] = [
+  listCell("atlantis", "§cAtlantis", "41.205s"),
+  listCell("bbq", "§cBBQ", "38.771s"),
+  listCell("floatingIslands", "§eFloating Islands", "1m, 2s"),
+  listCell("time", "§eTime", "§7N/A", false),
+  listCell("well", "§aWell", "22.006s"),
+  listCell("ufo", "§aUFO", "§7N/A", false),
+];
 
 /** Duels titles: the card's own formatting, bold only where a title is. */
-export const TITLE_LIST: StatSection = {
-  title: "game.sections.titles",
-  list: true,
-  plain: true,
-  rows: [
-    [
-      { key: "sumo.wins", label: "stats.wins", name: "§4§lSumo Legend", value: 2206, color: "§f", leaderboard: "stats.duels.sumo.wins" },
-      { key: "bridge.overall.wins", label: "stats.wins", name: "§3Bridge Diamond IV", value: 816, color: "§f", leaderboard: "stats.duels.bridge.overall.wins" },
-      { key: "bow.wins", label: "stats.wins", name: "§7Bow Rookie II", value: 30, color: "§f", leaderboard: "stats.duels.bow.wins" },
-    ],
-  ],
-};
+export const TITLES: StatCell[] = [
+  { key: "sumo.wins", label: "stats.wins", name: "§4§lSumo Legend", value: 2206, color: "§f", leaderboard: "stats.duels.sumo.wins" },
+  { key: "bridge.overall.wins", label: "stats.wins", name: "§3Bridge Diamond IV", value: 816, color: "§f", leaderboard: "stats.duels.bridge.overall.wins" },
+  { key: "bow.wins", label: "stats.wins", name: "§7Bow Rookie II", value: 30, color: "§f", leaderboard: "stats.duels.bow.wins" },
+];
 
 /** Selections the card shows (a kit) and a stat in a hex color the theme has no class for. */
 export const SELECTION_SECTION: StatSection = {

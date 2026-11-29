@@ -8,14 +8,12 @@
 
 export type FormatStyle = "bold" | "italic" | "underline" | "strikethrough" | "obfuscated" | "reset";
 
-/** A `§` code: one of the 16 colors (`0`–`f`), a `§#rrggbb` color, a `§^N^` size, a style or reset, or none known. */
 export type FormatCode =
   | { kind: "color"; code: string }
   | { kind: "hex"; hex: string }
   | { kind: "size"; size: number }
   | { kind: FormatStyle | "unknown" };
 
-/** A code and the text after it, up to the next code. The text before the first code has none. */
 export interface FormatPart {
   code?: FormatCode;
   text: string;
@@ -35,7 +33,7 @@ const STYLES: Record<string, FormatStyle> = {
   r: "reset",
 };
 
-/** Splits Minecraft-formatted text at its `§` codes, upper or lower case. An unknown code keeps the text after it. */
+// Drop unknown codes while preserving the text after them.
 export function parseFormatting(input: string): FormatPart[] {
   const [plain, ...coded] = input.split("§");
   const parts: FormatPart[] = plain ? [{ text: plain }] : [];

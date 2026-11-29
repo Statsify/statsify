@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Hint, useHint } from "./hint";
+import { Hint, Spoken, useHint } from "./hint";
 import { Link } from "@tanstack/react-router";
 import { cn } from "~/lib/util";
 import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
@@ -37,10 +37,11 @@ export function Difference({ value, suffix, className }: { value: number; suffix
   );
 }
 
-export function StatNumber({ value }: { value: number }) {
-  const n = useNumberFormat();
+export function StatNumber({ value, trim = false, linked = false }: { value: number; trim?: boolean; linked?: boolean }) {
+  const n = useNumberFormat(trim);
   const exact = useExactNumber();
-  return <Hint full={exact(value)}>{n(value)}</Hint>;
+  const Short = linked ? Spoken : Hint;
+  return <Short full={exact(value)}>{n(value)}</Short>;
 }
 
 /**
