@@ -82,7 +82,10 @@ type SearchProps = {
   compact?: boolean;
   shortcut?: boolean;
   placeholder?: string;
-} & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
+} & (
+  | { target?: SearchTarget; onSearch?: never }
+  | { target?: never; onSearch: (name: string) => unknown }
+);
 
 export function Search({
   className,

@@ -51,7 +51,8 @@ export default defineConfig({
   build: {
     sourcemap: "hidden",
   },
-  // The SSR build would inline piscina, which only `@statsify/profiles` depends on. Left to Nitro's build, the package's
+  // The SSR build would inline piscina, which only `@statsify/profiles` depends
+  // on. Left to Nitro's build, the package's
   // piscina import can stay out of the bundle (`traceDeps` below).
   ssr: {
     external: ["@statsify/profiles"],
@@ -64,9 +65,13 @@ export default defineConfig({
     }),
     viteReact(),
     nitro({
-      // Checks the config and starts the render pool at boot, and closes the pool, Redis and Sentry on shutdown, so
+      // Checks the config and starts the render pool at boot, and closes the
+      // pool, Redis and Sentry on shutdown, so
       // SIGINT and SIGTERM end the process.
-      plugins: ["./src/server/startup.plugin.ts", "./src/server/shutdown.plugin.ts"],
+      plugins: [
+        "./src/server/startup.plugin.ts",
+        "./src/server/shutdown.plugin.ts",
+      ],
       routeRules: {
         "/fonts/**": FONTS,
         "/backgrounds/**": STATIC_ASSETS,
@@ -83,7 +88,8 @@ export default defineConfig({
         },
       },
       compressPublicAssets: { brotli: true, gzip: true },
-      // Piscina starts its workers from its own `dist/worker.js`, which bundling it would leave behind.
+      // Piscina starts its workers from its own `dist/worker.js`, which
+      // bundling it would leave behind.
       traceDeps: ["piscina"],
     }),
   ],

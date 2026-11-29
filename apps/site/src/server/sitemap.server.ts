@@ -19,27 +19,45 @@ const STATIC_PATHS = ["/", "/bingo", "/leaderboards", "/glossary", "/prestiges/b
 
 const EDGE_CACHE = "max-age=86400";
 
-const XML_ESCAPES: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" };
-const escapeXml = (text: string) => text.replaceAll(/[<>&'"]/g, (char) => XML_ESCAPES[char]);
+const XML_ESCAPES: Record<string, string> = {
+  "<": "&lt;",
+  ">": "&gt;",
+  "&": "&amp;",
+  "'": "&apos;",
+  '"': "&quot;",
+};
+const escapeXml = (text: string) =>
+  text.replaceAll(/[<>&'"]/g, (char) => XML_ESCAPES[char]);
 
 export async function sitemapResponse(name?: string): Promise<Response> {
   const { publicUrl, indexable } = await siteConfig();
   const child = SITEMAPS.find((sitemap) => sitemap === name);
   if (!indexable || (name !== undefined && !child)) {
-    return new Response(null, { status: 404, headers: cacheHeaders("max-age=300") });
+    return new Response(null, {
+      status: 404,
+      headers: cacheHeaders("max-age=300"),
+    });
   }
 
-  const body = child ? await sitemap(child, publicUrl) : sitemapIndex(publicUrl);
+  const body = child
+    ? await sitemap(child, publicUrl)
+    : sitemapIndex(publicUrl);
 
   return new Response(body, {
-    headers: { "Content-Type": "application/xml; charset=utf-8", ...cacheHeaders(EDGE_CACHE) },
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      ...cacheHeaders(EDGE_CACHE),
+    },
   });
 }
 
 function sitemapIndex(origin: string): string {
   return xmlDocument(
     "sitemapindex",
-    SITEMAPS.map((name) => `<sitemap><loc>${escapeXml(`${origin}/sitemap-${name}.xml`)}</loc></sitemap>`)
+    SITEMAPS.map(
+      (name) =>
+        `<sitemap><loc>${escapeXml(`${origin}/sitemap-${name}.xml`)}</loc></sitemap>`,
+    ),
   );
 }
 
@@ -47,14 +65,16 @@ async function sitemap(name: SitemapName, origin: string): Promise<string> {
   const paths = name === "static" ? STATIC_PATHS : await leaderboardPaths();
   return xmlDocument(
     "urlset",
-    paths.map((path) => `<url><loc>${escapeXml(origin + path)}</loc></url>`)
+    paths.map((path) => `<url><loc>${escapeXml(origin + path)}</loc></url>`),
   );
 }
 
 // Paged and `around` pages are noindex, so only first pages are listed.
 async function leaderboardPaths(): Promise<string[]> {
   const groups = await rpcServerClient.leaderboard.list();
-  return groups.flatMap((group) => group.leaderboards.map(({ field }) => `/leaderboards/${field}`));
+  return groups.flatMap((group) =>
+    group.leaderboards.map(({ field }) => `/leaderboards/${field}`),
+  );
 }
 
 const xmlDocument = (root: string, entries: string[]) =>

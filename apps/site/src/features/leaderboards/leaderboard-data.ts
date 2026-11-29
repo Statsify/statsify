@@ -82,13 +82,20 @@ export async function loadLeaderboardPage(
 ): Promise<LeaderboardView> {
   if (!around) {
     const shown = await requirePage({ field, page });
-    // The redirect to the last page is cached a minute only, since the board can grow.
+    // The redirect to the last page is cached a minute only, since the board
+    // can grow.
     if (shown.rows.length === 0 && shown.pages > 0 && page >= shown.pages) {
       throw redirect({
         to: ".",
-        search: (prev) => ({ ...prev, page: shown.pages > 1 ? shown.pages : undefined }),
+        search: (prev) => ({
+          ...prev,
+          page: shown.pages > 1 ? shown.pages : undefined,
+        }),
         statusCode: 301,
-        headers: { "Cache-Control": "public, max-age=60", "CDN-Cache-Control": "max-age=60" },
+        headers: {
+          "Cache-Control": "public, max-age=60",
+          "CDN-Cache-Control": "max-age=60",
+        },
       });
     }
     return { page: shown, noindex: page > 0 };
@@ -100,12 +107,23 @@ export async function loadLeaderboardPage(
   const anchored = await fetchPage({ field, around: identity.uuid });
   if (anchored) {
     // The API marks the rank it looked up, which may be someone else's by now.
-    const rows = anchored.rows.map((row) => ({ ...row, highlight: row.uuid === identity.uuid }));
+    const rows = anchored.rows.map((row) => ({
+      ...row,
+      highlight: row.uuid === identity.uuid,
+    }));
     const moved = !rows.some((row) => row.highlight);
-    return { page: { ...anchored, rows }, ...(moved && { miss: { kind: "moved", name: identity.username } }), noindex: true };
+    return {
+      page: { ...anchored, rows },
+      ...(moved && { miss: { kind: "moved", name: identity.username } }),
+      noindex: true,
+    };
   }
 
-  return { page: await requirePage({ field, page }), miss: { kind: "unranked", name: identity.username }, noindex: true };
+  return {
+    page: await requirePage({ field, page }),
+    miss: { kind: "unranked", name: identity.username },
+    noindex: true,
+  };
 }
 
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
@@ -122,7 +140,11 @@ async function fetchPage(input: PageQuery): Promise<LeaderboardPage | null> {
   try {
     return await rpc.leaderboard.page({ ...input, size: PAGE_SIZE });
   } catch (error) {
-    if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")) return null;
+    if (
+      error instanceof ORPCError &&
+      (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
+    )
+      return null;
     throw error;
   }
 }

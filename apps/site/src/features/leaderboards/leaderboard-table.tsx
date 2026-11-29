@@ -104,7 +104,15 @@ export function Position({ position, className }: { position: number; className:
   );
 }
 
-export function PageNav({ field, page, pages }: { field: string; page: number; pages: number }) {
+export function PageNav({
+  field,
+  page,
+  pages,
+}: {
+  field: string;
+  page: number;
+  pages: number;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
@@ -118,7 +126,17 @@ export function PageNav({ field, page, pages }: { field: string; page: number; p
   );
 }
 
-function PageLink({ field, page, label, disabled }: { field: string; page: number; label: string; disabled: boolean }) {
+function PageLink({
+  field,
+  page,
+  label,
+  disabled,
+}: {
+  field: string;
+  page: number;
+  label: string;
+  disabled: boolean;
+}) {
   return (
     <Button asChild size="small" className="min-w-32 sm:min-w-40">
       <Link
@@ -136,7 +154,13 @@ function PageLink({ field, page, label, disabled }: { field: string; page: numbe
   );
 }
 
-export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }) {
+export function FindPlayer({
+  field,
+  miss,
+}: {
+  field: string;
+  miss?: AroundMiss;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -146,7 +170,13 @@ export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }
         compact
         className="w-full"
         placeholder={t("leaderboards.find")}
-        onSearch={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
+        onSearch={(name) =>
+          navigate({
+            to: "/{-$locale}/leaderboards/$field",
+            params: { field },
+            search: { around: name },
+          })
+        }
       />
       {miss && <p className="text-mc-1 text-mc-yellow text-center">{t(`leaderboards.${miss.kind}`, { name: miss.name })}</p>}
     </div>

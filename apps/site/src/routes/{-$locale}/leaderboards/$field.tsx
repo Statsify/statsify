@@ -28,7 +28,9 @@ const pageNumber = (raw: unknown) => {
 
 // The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
-  (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") || undefined;
+  (typeof raw === "string" || typeof raw === "number"
+    ? String(raw).trim().slice(0, 36)
+    : "") || undefined;
 
 // Not a zod schema, since every first load carries the routes' search parsing.
 const validateSearch = (
@@ -73,7 +75,8 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   },
   staleTime: 60_000,
   head: ({ loaderData, match, matches }) => {
-    if (!loaderData) return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
+    if (!loaderData)
+      return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
 
     const origin = localeData(matches)?.origin;
     const canonical = (path: string) => (origin ? [canonicalLink(origin, path)] : []);
@@ -95,7 +98,10 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     return {
       meta: [
         { title: `${name} Leaderboard | Statsify` },
-        { name: "description", content: `The top Hypixel players by ${name} on Statsify.` },
+        {
+          name: "description",
+          content: `The top Hypixel players by ${name} on Statsify.`,
+        },
         ...(loaderData.noindex ? [{ name: "robots", content: "noindex" }] : []),
       ],
       // A page past the first is its own `?page=`, however the URL picked it.
