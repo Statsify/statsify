@@ -186,7 +186,7 @@ function CreeperAttack() {
   return (
     <MainTable>
       <StatRow>
-        <Stat path="creeperAttack.maxWave" color="§a" session={false} />
+        <Stat path="creeperAttack.maxWave" color="§a" />
       </StatRow>
     </MainTable>
   );
