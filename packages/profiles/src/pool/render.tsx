@@ -282,7 +282,8 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
 
   let image = draw(request.variant === "og" ? canvas : background);
 
-  // A card smaller than the canvas is drawn again over the part of the canvas it
+  // A card smaller than the canvas is drawn again over the part of the canvas
+  // it
   // covers, so its cropped background meets the canvas's without an edge.
   const x = Math.round((width - image.width) / 2);
   const y = Math.round((height - image.height) / 2);
@@ -292,16 +293,28 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
     image = draw(covered);
   }
 
-  // The bitmap font stays sharp only at 1:1, so only an oversized image shrinks.
+  // The bitmap font stays sharp only at 1:1, so only an oversized image
+  // shrinks.
   const scale = Math.min(width / image.width, height / image.height, 1);
   const imageWidth = Math.round(image.width * scale);
   const imageHeight = Math.round(image.height * scale);
-  if (request.variant !== "og" && (imageWidth < width || imageHeight < height)) drawCover(ctx, background, width, height);
-  ctx.drawImage(image, Math.round((width - imageWidth) / 2), Math.round((height - imageHeight) / 2), imageWidth, imageHeight);
+  if (request.variant !== "og" && (imageWidth < width || imageHeight < height))
+    drawCover(ctx, background, width, height);
+  ctx.drawImage(
+    image,
+    Math.round((width - imageWidth) / 2),
+    Math.round((height - imageHeight) / 2),
+    imageWidth,
+    imageHeight,
+  );
 
   if (request.variant === "card") {
     const stamp = render(<UpdatedStamp updatedAt={request.updatedAt} t={t} />);
-    ctx.drawImage(stamp, width - stamp.width - STAMP_INSET, height - stamp.height - STAMP_INSET);
+    ctx.drawImage(
+      stamp,
+      width - stamp.width - STAMP_INSET,
+      height - stamp.height - STAMP_INSET,
+    );
   }
 
   return new Uint8Array(await canvas.toBuffer("png"));
@@ -311,5 +324,11 @@ function drawCover(ctx: CanvasRenderingContext2D, image: Canvas | Image, width: 
   const cover = Math.max(width / image.width, height / image.height);
   const coverWidth = image.width * cover;
   const coverHeight = image.height * cover;
-  ctx.drawImage(image, (width - coverWidth) / 2, (height - coverHeight) / 2, coverWidth, coverHeight);
+  ctx.drawImage(
+    image,
+    (width - coverWidth) / 2,
+    (height - coverHeight) / 2,
+    coverWidth,
+    coverHeight,
+  );
 }

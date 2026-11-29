@@ -87,11 +87,21 @@ const UNFURL_POLICY: ImagePolicy = {
 
 // Browsers keep a signature ten minutes, since a forum thread shows many.
 const SIGNATURE_POLICY: ImagePolicy = {
-  image: { "Cache-Control": "public, max-age=600", "CDN-Cache-Control": "max-age=3600, stale-while-revalidate=86400" },
-  placeholder: { "Cache-Control": "public, max-age=60", "CDN-Cache-Control": "max-age=60" },
+  image: {
+    "Cache-Control": "public, max-age=600",
+    "CDN-Cache-Control": "max-age=3600, stale-while-revalidate=86400",
+  },
+  placeholder: {
+    "Cache-Control": "public, max-age=60",
+    "CDN-Cache-Control": "max-age=60",
+  },
 };
 
-const POLICIES: Record<ImageVariant, ImagePolicy> = { og: UNFURL_POLICY, sig: SIGNATURE_POLICY, card: SIGNATURE_POLICY };
+const POLICIES: Record<ImageVariant, ImagePolicy> = {
+  og: UNFURL_POLICY,
+  sig: SIGNATURE_POLICY,
+  card: SIGNATURE_POLICY,
+};
 
 class SkinUnavailableError extends Error {
   public constructor(public readonly status: number) {
@@ -113,9 +123,12 @@ const NOT_FOUND_HEADERS = cacheHeaders(NOT_FOUND_EDGE);
 const formatImageEtag = (updatedAt: number) => `"${updatedAt}"`;
 
 const matchesEtag = (ifNoneMatch: string, etag: string) =>
-  ifNoneMatch.split(",").some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
+  ifNoneMatch
+    .split(",")
+    .some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
 
-// Some forum image proxies don't follow redirects, so no UUID spelling redirects.
+// Some forum image proxies don't follow redirects, so no UUID spelling
+// redirects.
 export async function playerImageResponse(
   request: Request,
   uuidParam: string,
@@ -138,13 +151,22 @@ export async function playerImageResponse(
       case "placeholder":
         return png(image.png, policy.placeholder);
       case "unchanged":
-        return new Response(null, { status: 304, headers: { ...policy.image, ETag: formatImageEtag(image.updatedAt) } });
+        return new Response(null, {
+          status: 304,
+          headers: { ...policy.image, ETag: formatImageEtag(image.updatedAt) },
+        });
       case "card":
-        return png(image.png, { ...policy.image, ETag: formatImageEtag(image.updatedAt) });
+        return png(image.png, {
+          ...policy.image,
+          ETag: formatImageEtag(image.updatedAt),
+        });
     }
   } catch (error) {
     if (error instanceof PoolBusyError) {
-      return new Response(null, { status: 503, headers: { "Retry-After": String(error.retryAfter), ...NO_STORE } });
+      return new Response(null, {
+        status: 503,
+        headers: { "Retry-After": String(error.retryAfter), ...NO_STORE },
+      });
     }
 
     if (error instanceof SkinUnavailableError) return new Response(null, { status: 502, headers: NO_STORE });
@@ -167,10 +189,12 @@ async function renderPlayerImage({
   ifNoneMatch: string | null;
 }): Promise<PlayerImage> {
   const identity = await resolvePlayer(uuid);
-  if (!identity) return { kind: "placeholder", png: await placeholderImage(variant) };
+  if (!identity)
+    return { kind: "placeholder", png: await placeholderImage(variant) };
 
   const { updatedAt } = identity;
-  if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt))) return { kind: "unchanged", updatedAt };
+  if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt)))
+    return { kind: "unchanged", updatedAt };
 
   // A submode joins its mode as the catalog writes a place (`zombies.deadEnd`) and a period follows an `@`
   // (`SKYWARS@weekly`), so a page without either keeps its key.
@@ -207,19 +231,27 @@ async function renderPlayerImage({
 export async function playerImageByName(name: string): Promise<Response> {
   const identity = await resolvePlayer(name);
 
-  if (!identity) return png(await placeholderImage("og"), UNFURL_POLICY.placeholder);
+  if (!identity)
+    return png(await placeholderImage("og"), UNFURL_POLICY.placeholder);
 
   return new Response(null, {
     status: 301,
-    headers: { Location: `/og/${identity.uuid}.png`, ...cacheHeaders("max-age=600") },
+    headers: {
+      Location: `/og/${identity.uuid}.png`,
+      ...cacheHeaders("max-age=600"),
+    },
   });
 }
 
-function placeholderImage(variant: ImageVariant): Promise<Uint8Array<ArrayBuffer>> {
+function placeholderImage(
+  variant: ImageVariant,
+): Promise<Uint8Array<ArrayBuffer>> {
   let image = placeholders.get(variant);
 
   if (!image) {
-    image = readFile(join(repoRoot(), "apps/site/public/images", PLACEHOLDERS[variant])).then((file) => new Uint8Array(file));
+    image = readFile(
+      join(repoRoot(), "apps/site/public/images", PLACEHOLDERS[variant]),
+    ).then((file) => new Uint8Array(file));
     placeholders.set(variant, image);
   }
 
@@ -233,7 +265,7 @@ async function waitForImage(
   client: Redis,
   key: string,
   lock: string,
-  deadline = Date.now() + LOCK_TTL_MS
+  deadline = Date.now() + LOCK_TTL_MS,
 ): Promise<Buffer | null> {
   if (Date.now() >= deadline) return null;
   await sleep(LOCK_POLL_MS);
@@ -268,7 +300,8 @@ async function renderCard(
 ): Promise<Uint8Array<ArrayBuffer>> {
   // Loading the player and skin takes a while, so a full queue answers busy first.
   const renders = await renderPool();
-  if (renders.pending + loading >= RENDER_QUEUE_LIMIT) throw new PoolBusyError();
+  if (renders.pending + loading >= RENDER_QUEUE_LIMIT)
+    throw new PoolBusyError();
 
   loading++;
   // The game check, the player and the skin are independent, so they load together.
@@ -293,7 +326,10 @@ async function renderCard(
 }
 
 async function fetchSkin(uuid: string): Promise<Uint8Array> {
-  const response = await proxySkin("/skin/stored", new URLSearchParams({ uuid }));
+  const response = await proxySkin(
+    "/skin/stored",
+    new URLSearchParams({ uuid }),
+  );
   if (!response.ok) throw new SkinUnavailableError(response.status);
   return new Uint8Array(await response.arrayBuffer());
 }

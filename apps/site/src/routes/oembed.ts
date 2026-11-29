@@ -17,7 +17,8 @@ export const Route = createFileRoute("/oembed")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
 
-        if (!url.searchParams.get("url")) return new Response("url is required", { status: 400 });
+        if (!url.searchParams.get("url"))
+          return new Response("url is required", { status: 400 });
 
         const { publicUrl } = await siteConfig();
 

@@ -11,7 +11,10 @@ import { siteConfig } from "./config.server";
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 // Production lookups must fail closed if the secret is missing.
-export async function verifyTurnstile(token: string | undefined, clientIp: string): Promise<boolean> {
+export async function verifyTurnstile(
+  token: string | undefined,
+  clientIp: string,
+): Promise<boolean> {
   const { turnstileSecretKey, environment, publicUrl } = await siteConfig();
 
   if (!turnstileSecretKey) {
@@ -38,8 +41,13 @@ export async function verifyTurnstile(token: string | undefined, clientIp: strin
   if (!response) return false;
   if (!response.ok) return false;
 
-  const result = (await response.json()) as { success?: boolean; hostname?: string };
+  const result = (await response.json()) as {
+    success?: boolean;
+    hostname?: string;
+  };
   if (result.success !== true) return false;
   // Development skips the hostname check since test keys report localhost.
-  return environment === "dev" || result.hostname === new URL(publicUrl).hostname;
+  return (
+    environment === "dev" || result.hostname === new URL(publicUrl).hostname
+  );
 }
