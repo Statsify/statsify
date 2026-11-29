@@ -29,11 +29,13 @@ export function Button({
   children,
   className,
   asChild = false,
+  crispLabel = true,
   variant = "secondary",
   size = "regular",
   ...props
 }: SlotProps & {
   asChild?: boolean;
+  crispLabel?: boolean;
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
 }) {
@@ -62,11 +64,16 @@ export function Button({
       >
         <div className={`absolute top-0 left-0 w-full ${styles.topShadow}`} />
         <div className={`absolute inset-0 ${styles.buttonOverlay}`} />
-        {/* The label on its own, so it's drawn crisp (`mc-crisp`) without the
-            bevel's shading around it. */}
         <Slottable child={children}>
           {(label) => (
-            <span className="mc-crisp flex items-center gap-1">{label}</span>
+            <span
+              className={cn(
+                "flex items-center gap-1",
+                crispLabel && "mc-crisp",
+              )}
+            >
+              {label}
+            </span>
           )}
         </Slottable>
         <div

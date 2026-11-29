@@ -48,7 +48,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             as="h1"
             className={cn(
               HEADING_BOX,
-              "content:text-mc-3 md:content:text-mc-4",
+              "content:mc-crisp content:text-mc-3 md:content:text-mc-4",
             )}
           >
             <span className="min-w-0 wrap-anywhere text-center">
@@ -57,7 +57,9 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           </Box>
           <Box
             title={
-              <h2 className="text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>
+              <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
+                {t("guild.info")}
+              </h2>
             }
             className="content:leading-[24px]"
           >
@@ -99,7 +101,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           {guild.description && (
             <Box
               title={
-                <h2 className="text-mc-1.5 text-mc-gray">
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
                   {t("guild.description")}
                 </h2>
               }
@@ -111,7 +113,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           {guild.preferredGames.some(({ id }) => hasGameIcon(id)) && (
             <Box
               title={
-                <h2 className="text-mc-1.5 text-mc-gray">
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
                   {t("guild.preferredGames")}
                 </h2>
               }
@@ -152,7 +154,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             className={cn("grid grid-cols-3", BOX_GAP)}
           >
             <Box className={cn(HEADING_BOX, "content:text-mc-gray")}>
-              <h2 id={id} className="text-mc-1.5">
+              <h2 id={id} className="mc-crisp text-mc-1.5">
                 {title}
               </h2>
             </Box>
@@ -211,7 +213,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
 function Updated({ updatedAt }: { updatedAt: number }) {
   const now = useNow();
   return (
-    <p className="text-mc-1.5 text-mc-gray empty:hidden">
+    <p className="mc-crisp text-mc-1.5 text-mc-gray empty:hidden">
       {now !== undefined && <UpdatedAt updatedAt={updatedAt} now={now} />}
     </p>
   );
@@ -224,7 +226,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
   const max = Math.max(...rows.map(({ value }) => value));
 
   return (
-    <Box title={<h2 className="text-mc-1.5 text-mc-gray">{title}</h2>}>
+    <Box title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{title}</h2>}>
       <ul className="flex flex-col gap-1.5 text-mc-1.5">
         {rows.map(({ key, label, value, icon }) => (
           <li
@@ -331,7 +333,7 @@ function MemberTable({
   return (
     <Box
       title={
-        <h2 className="text-mc-1.5 text-mc-gray">
+        <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
           {t("guild.members")} ({t("guild.memberCount", { count: total })})
         </h2>
       }
@@ -432,7 +434,7 @@ function MemberTable({
       {unlisted > 0 && (
         <p
           className={cn(
-            "text-mc-1.5 text-mc-gray",
+            "mc-crisp text-mc-1.5 text-mc-gray",
             members.length > 0 && "mt-2",
           )}
         >

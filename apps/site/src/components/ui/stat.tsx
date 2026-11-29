@@ -39,7 +39,7 @@ export function Difference({
   return (
     <span
       className={cn(
-        "ms-2 text-mc-1",
+        "mc-crisp ms-2 text-mc-1",
         value > 0 ? "text-mc-green" : "text-mc-red",
         className,
       )}
@@ -94,6 +94,7 @@ export function StatCell({
   label,
   value,
   info,
+  crispValue = true,
   color = "text-mc-white",
   style,
   large = false,
@@ -102,6 +103,7 @@ export function StatCell({
   label: ReactNode;
   value: ReactNode;
   info?: ReactNode;
+  crispValue?: boolean;
   color?: string;
   style?: CSSProperties;
   large?: boolean;
@@ -118,7 +120,7 @@ export function StatCell({
     >
       <dt
         className={cn(
-          "line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word",
+          "mc-crisp line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word",
           large &&
             "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5",
         )}
@@ -137,7 +139,7 @@ export function StatCell({
           large && cn("lg:text-mc-3", SNAP_LARGE),
         )}
       >
-        <span className="mc-crisp">{value}</span>
+        <span className={crispValue ? "mc-crisp" : undefined}>{value}</span>
         {info}
       </dd>
     </div>
@@ -147,6 +149,7 @@ export function StatCell({
 export function InlineStat({
   label,
   value,
+  crispValue = true,
   color = "text-mc-white",
   style,
   large = false,
@@ -154,6 +157,7 @@ export function InlineStat({
 }: {
   label: ReactNode;
   value: ReactNode;
+  crispValue?: boolean;
   color?: string;
   style?: CSSProperties;
   large?: boolean;
@@ -184,7 +188,8 @@ export function InlineStat({
           and 18 px over and under a 10 px line. */}
       <dd
         className={cn(
-          "mc-crisp -mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5",
+          "-mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5",
+          crispValue ? "mc-crisp" : "mc-shadow",
           snap,
           color,
         )}
@@ -202,6 +207,7 @@ export function LeaderboardLink({
   stat,
   full,
   exact,
+  crispValue = true,
   children,
 }: {
   field: string;
@@ -209,6 +215,7 @@ export function LeaderboardLink({
   stat: string;
   full?: string;
   exact?: string;
+  crispValue?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -227,7 +234,9 @@ export function LeaderboardLink({
         className={STAT_LINK}
         {...props}
       >
-        <span className="mc-crisp">{children}</span>
+        <span className={crispValue ? "mc-crisp" : "mc-shadow"}>
+          {children}
+        </span>
         <span className="sr-only">
           {" "}
           {t("game.leaderboard", { stat: full ?? stat })}

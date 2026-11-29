@@ -22,12 +22,12 @@ export function SessionNotFound() {
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <ErrorText
           heading={
-            <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+            <h1 className="mc-crisp text-mc-3 lg:text-mc-4 text-mc-red font-bold">
               {t("session.notFound.title")}
             </h1>
           }
         >
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
             {t("session.notFound.description", { name })}
           </p>
         </ErrorText>

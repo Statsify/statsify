@@ -41,7 +41,7 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 // One class on each list instead of one per link: there are thousands of them.
 const LIST = cn(
-  "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>li]:box-item [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a:hover]:underline [&>li:hover]:after:brightness-125 [&>li:active]:after:brightness-125",
+  "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>li]:box-item [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a]:mc-crisp [&_a:hover]:underline [&>li:hover]:after:brightness-125 [&>li:active]:after:brightness-125",
   BOX_GAP,
   READING_LEADING,
 );
@@ -94,7 +94,7 @@ function IndexPanel({
               {icon && <GameIcon game={icon} />}
             </span>
           )}
-          <span className="grow text-mc-1.5 font-bold">
+          <span className="mc-crisp grow text-mc-1.5 font-bold">
             <MinecraftText>{group.formatted}</MinecraftText>
           </span>
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
@@ -110,7 +110,7 @@ function IndexPanel({
 export function ListFailed() {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1 text-mc-yellow text-center">
+    <p className="mc-crisp text-mc-1 text-mc-yellow text-center">
       {t("leaderboards.listFailed")}
     </p>
   );
@@ -119,7 +119,7 @@ export function ListFailed() {
 export function NoMatches({ query }: { query: string }) {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1.5 text-mc-gray text-center">
+    <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
       {t("leaderboards.noMatches", { query: query.trim() })}
     </p>
   );
@@ -257,10 +257,7 @@ export function AllLeaderboards({
           count={failed ? undefined : status}
         />
         <noscript>
-          <button
-            type="submit"
-            className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset"
-          >
+          <button type="submit" className="mc-submit">
             {t("game.go")}
           </button>
         </noscript>
@@ -291,7 +288,7 @@ export function AllLeaderboards({
                   className={cn(
                     CELL,
                     BOX_RING,
-                    "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5",
+                    "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5 content:mc-crisp",
                   )}
                 >
                   {t("leaderboards.gameTitle", { game: group.name })}

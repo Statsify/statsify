@@ -58,7 +58,7 @@ export function Footer() {
             </IconContainer>
           </div>
         </div>
-        <div className="flex flex-col gap-4 md:flex-row md:justify-between text-mc-1 text-mc-gray items-center text-center md:text-start">
+        <div className="mc-crisp flex flex-col gap-4 md:flex-row md:justify-between text-mc-1 text-mc-gray items-center text-center md:text-start">
           <div className="flex flex-col text-balance">
             {/* The year comes from the clock, which can differ between the
                 server and the browser on New Year. */}

@@ -63,7 +63,7 @@ export function LeaderboardBoxes({
 
   if (chunks.every((chunk) => chunk.rows.length === 0)) {
     return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
+      <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
         {t("leaderboards.empty")}
       </p>
     );
@@ -130,18 +130,18 @@ function BoxTable({
         )}
       >
         <Box role="columnheader" className={CELL}>
-          <span className={cn(TEXT, "font-bold")}>
+          <span className={cn(TEXT, "mc-crisp font-bold")}>
             {t("leaderboards.position")}
           </span>
         </Box>
         <Box role="columnheader" className={cn(CELL, "col-span-2")}>
-          <span className={cn(TEXT, "font-bold")}>
+          <span className={cn(TEXT, "mc-crisp font-bold")}>
             {t("leaderboards.player")}
           </span>
         </Box>
         {page.columns.map((column) => (
           <Box key={column.field} role="columnheader" className={CELL}>
-            <span className={cn(TEXT, "font-bold")}>
+            <span className={cn(TEXT, "mc-crisp font-bold")}>
               <ColumnLabel column={column} />
             </span>
           </Box>
@@ -186,7 +186,10 @@ const BoxChunk = memo(function BoxChunk({
               className={cn(CELL, tone)}
             >
               <span className={TEXT}>
-                <Position position={row.position} className={TEXT} />
+                <Position
+                  position={row.position}
+                  className={cn(TEXT, "mc-crisp")}
+                />
               </span>
             </Box>
             <Box
@@ -211,7 +214,9 @@ const BoxChunk = memo(function BoxChunk({
                 )}
               >
                 <span className="min-w-0 truncate">
-                  <MinecraftText className={TEXT}>{row.name}</MinecraftText>
+                  <MinecraftText className={cn(TEXT, "mc-crisp")}>
+                    {row.name}
+                  </MinecraftText>
                 </span>
               </PlayerLink>
             </Box>
@@ -222,7 +227,7 @@ const BoxChunk = memo(function BoxChunk({
                 variant={variant}
                 className={cn(CELL, tone)}
               >
-                <span className={TEXT}>
+                <span className={cn(TEXT, "mc-crisp")}>
                   <Value value={value} />
                 </span>
               </Box>
@@ -249,7 +254,7 @@ function ChunkHeading({ page }: { page: LeaderboardPage }) {
       className="col-span-full flex justify-center"
     >
       <div role="cell">
-        <h2 className="text-mc-1.5 text-mc-gray">
+        <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
           <Link
             to="/{-$locale}/leaderboards/$field"
             params={{ field: page.field }}
@@ -326,7 +331,10 @@ const PhoneChunk = memo(function PhoneChunk({
               )}
             >
               <span role="cell" className="shrink-0">
-                <Position position={row.position} className="text-mc-1.5" />
+                <Position
+                  position={row.position}
+                  className="mc-crisp text-mc-1.5"
+                />
               </span>
               <SkinHead uuid={row.uuid} size={24} className="shrink-0" />
               <span
@@ -340,7 +348,7 @@ const PhoneChunk = memo(function PhoneChunk({
                   name={row.username}
                   className="focus-ring-none hover:underline after:absolute after:inset-0 active:after:bg-white/10 focus-visible:after:focus-ring-inset"
                 >
-                  <MinecraftText className="text-mc-1.5">
+                  <MinecraftText className="mc-crisp text-mc-1.5">
                     {row.name}
                   </MinecraftText>
                 </PlayerLink>
@@ -353,7 +361,7 @@ const PhoneChunk = memo(function PhoneChunk({
                 variant={variant}
                 className={cn(
                   STAT_BOX,
-                  "content:flex-col content:justify-end content:gap-1 content:text-center",
+                  "content:mc-crisp content:flex-col content:justify-end content:gap-1 content:text-center",
                   tone,
                 )}
               >

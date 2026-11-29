@@ -177,7 +177,7 @@ function LookupMessage({
   } else if (key) message = t(key);
 
   return (
-    <output className="block text-mc-1 text-mc-red text-center empty:hidden">
+    <output className="mc-crisp block text-mc-1 text-mc-red text-center empty:hidden">
       {message}
     </output>
   );

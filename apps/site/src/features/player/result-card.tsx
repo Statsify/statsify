@@ -34,7 +34,7 @@ export function ResultCards({
 
   if (cards.length === 0 && !isPlayerTag(query)) {
     return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
+      <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
         {t("player.notFound.invalid", { name: query })}
       </p>
     );
@@ -43,7 +43,7 @@ export function ResultCards({
   if (cards.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4">
-        <p className="text-mc-1.5 text-mc-gray text-center">
+        <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
           {t("search.noResults", { query })}
         </p>
         {/* The player page looks an unknown name up on Hypixel. */}
@@ -101,7 +101,7 @@ export function ResultCardView({ card }: { card: ResultCard }) {
           className="h-24 w-16 shrink-0 sm:h-32 sm:w-20"
         />
         <div className="flex min-w-0 grow flex-col gap-2">
-          <p className="truncate text-mc-1.5">
+          <p className="mc-crisp truncate text-mc-1.5">
             <MinecraftText>{card.displayName}</MinecraftText>
             {card.guildTag && (
               <>

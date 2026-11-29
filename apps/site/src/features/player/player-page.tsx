@@ -285,7 +285,7 @@ export function PlayerShell({ name }: { name: string }) {
             </div>
           </Box>
           <Box className="content:flex content:items-center content:justify-center content:p-3 content:text-center">
-            <h1 className="max-w-full wrap-break-word text-mc-2 text-mc-gray">
+            <h1 className="mc-crisp max-w-full wrap-break-word text-mc-2 text-mc-gray">
               {known ? name : t("nav.loading")}
             </h1>
           </Box>
@@ -302,7 +302,7 @@ function SkinPanelFrame({ id }: { id: string }) {
   return (
     <Box
       id={id}
-      title={<h2 className="text-mc-1.5">{t("player.skin.title")}</h2>}
+      title={<h2 className="mc-crisp text-mc-1.5">{t("player.skin.title")}</h2>}
       className="content:flex content:flex-col content:gap-4"
     >
       <div className="h-80 w-64 self-center" />
@@ -338,7 +338,7 @@ function NametagPanel({
         />
       </Box>
       <Box className="content:flex content:flex-col content:items-center content:justify-center content:gap-2 content:p-3 content:text-center">
-        <h1 className="max-w-full wrap-break-word text-mc-2">
+        <h1 className="mc-crisp max-w-full wrap-break-word text-mc-2">
           <MinecraftText>{page.displayName}</MinecraftText>
           {page.guild?.tagFormatted && (
             <>
@@ -449,7 +449,7 @@ function NetworkLevelPanel({
   const statName = useStatName();
   const current = Math.floor(level.level);
   const bar = (
-    <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>
+    <MinecraftText className="mc-crisp text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>
   );
 
   return (
@@ -461,6 +461,7 @@ function NetworkLevelPanel({
     >
       <dl>
         <StatCell
+          crispValue={false}
           label={t("default:stats.networkLevel")}
           value={
             <LeaderboardLink
@@ -656,6 +657,7 @@ function OverviewPanel({
         <StatBox key={label}>
           <StatCell
             label={label}
+            crispValue={!link}
             value={
               <OverviewValue
                 label={label}
@@ -705,6 +707,7 @@ function PlayerFacts({
         <Fact>
           <InlineStat
             label={t("default:stats.guild.guild")}
+            crispValue={false}
             value={
               <Link
                 to="/{-$locale}/guild/$name"
@@ -773,6 +776,7 @@ function PlayerFacts({
       <Fact>
         <InlineStat
           label={t("default:stats.lastGame")}
+          crispValue={!lastGame || !lastGamePage}
           value={
             lastGame && lastGamePage ? (
               // Over the whole box: the box, not the value's clip, holds its
@@ -795,6 +799,7 @@ function PlayerFacts({
         <Fact>
           <InlineStat
             label={t("session.title")}
+            crispValue={false}
             value={
               <Link
                 to="/{-$locale}/player/$name/session"
@@ -904,7 +909,7 @@ export function GameGrid({
 
   if (games.length === 0) {
     return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
+      <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
         {t(session ? "session.noGames" : "player.noGames", {
           name: scope.name,
         })}
@@ -942,7 +947,7 @@ function GamePanel({
   const exact = useExactNumber();
   const statName = useStatName();
   const title = (
-    <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
+    <MinecraftText className="mc-crisp text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
   );
 
   return (
@@ -963,7 +968,7 @@ function GamePanel({
               </span>
             )}
             {title}
-            <span aria-hidden className="text-mc-1.5 text-mc-gray">
+            <span aria-hidden className="mc-crisp text-mc-1.5 text-mc-gray">
               {" "}
               »
             </span>
@@ -990,6 +995,7 @@ function GamePanel({
             )}
           >
             <StatCell
+              crispValue={!row.leaderboard}
               label={
                 row.name === undefined ? (
                   <Short full={full}>{label}</Short>

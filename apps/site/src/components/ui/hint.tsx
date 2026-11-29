@@ -85,7 +85,7 @@ function Tooltip({
       anchor={anchor}
       aria-hidden
       {...props}
-      className="py-1.5 text-mc-1 whitespace-nowrap text-mc-white"
+      className="mc-crisp py-1.5 text-mc-1 whitespace-nowrap text-mc-white"
     >
       {text}
     </Floating>

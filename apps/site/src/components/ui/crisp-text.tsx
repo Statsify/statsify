@@ -32,6 +32,7 @@ const SCREEN_SCRIPT = `(function fit() {
   const snappedPixel = ${snappedPixel};
   const ratio = devicePixelRatio;
   const snap = snappedPixel(${SNAP_SIZE}, ratio);
+  document.documentElement.style.setProperty("--mc-device-pixel", 1 / ratio + "px");
   document.documentElement.style.setProperty("--mc-snap-${SNAP_SIZE}", snap + "px");
 
   for (const offset of document.querySelectorAll("#mc-crisp-snap feOffset")) {

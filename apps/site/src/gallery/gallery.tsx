@@ -108,15 +108,15 @@ import { useTranslation } from "react-i18next";
 import type { ActionResult } from "~/features/player/player-actions";
 import type { PlayerIdentity, StatCell as Stat } from "@statsify/contract";
 
-const CAPTION = "text-mc-1 text-mc-gray";
+const CAPTION = "mc-crisp text-mc-1 text-mc-gray";
 
 const MINECRAFT_SIZES = [
-  ["text-mc-1", "16"],
-  ["text-mc-snap-1.25", "20"],
-  ["text-mc-1.5", "24"],
-  ["text-mc-2", "32"],
-  ["text-mc-3", "48"],
-  ["text-mc-4", "64"],
+  ["mc-crisp text-mc-1", "16"],
+  ["mc-crisp text-mc-snap-1.25", "20"],
+  ["mc-crisp text-mc-1.5", "24"],
+  ["mc-crisp text-mc-2", "32"],
+  ["mc-crisp text-mc-3", "48"],
+  ["mc-crisp text-mc-4", "64"],
 ] as const;
 
 const SECTIONS = [
@@ -153,7 +153,7 @@ export function Gallery() {
     <div className="grow">
       <div className="w-container flex flex-col gap-12 px-4 py-6 text-mc-white md:px-8">
         <header className="flex flex-col gap-4">
-          <h1 className="text-mc-3 font-bold">Component gallery</h1>
+          <h1 className="mc-crisp text-mc-3 font-bold">Component gallery</h1>
           <p className={CAPTION}>
             Dev server only. Every shared component in every state, on the
             fixture players.
@@ -164,7 +164,7 @@ export function Gallery() {
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className="flex min-h-11 items-center text-mc-1 hover:underline"
+                    className="mc-crisp flex min-h-11 items-center text-mc-1 hover:underline"
                   >
                     {title}
                   </a>
@@ -201,7 +201,7 @@ function Section({
     >
       <Background background="general" className="inset-0" />
       <div className="absolute inset-0 bg-[rgb(17_17_17_/0.7)] -z-10" />
-      <h2 id={`${id}-title`} className="text-mc-2 font-bold">
+      <h2 id={`${id}-title`} className="mc-crisp text-mc-2 font-bold">
         {title}
       </h2>
       {children}
@@ -269,7 +269,9 @@ function TypeSection() {
           Minecraft {px} <span className="font-bold">Bold {px}</span>
         </p>
       ))}
-      <p className="text-mc-1">Fallback: Łódź, Ğ, Привет, Ελλάδα, ไทย, 你好</p>
+      <p className="mc-crisp text-mc-1">
+        Fallback: Łódź, Ğ, Привет, Ελλάδα, ไทย, 你好
+      </p>
     </div>
   );
 }
@@ -284,12 +286,12 @@ function ColorSection() {
               className="size-8 shrink-0"
               style={{ backgroundColor: hex }}
             />
-            <MinecraftText className="text-mc-1">{`${code}${code.slice(1)}`}</MinecraftText>
+            <MinecraftText className="mc-crisp text-mc-1">{`${code}${code.slice(1)}`}</MinecraftText>
           </li>
         ))}
       </ul>
       <Demo label="Formatting codes, hex colors and sizes">
-        <p className="text-mc-2">
+        <p className="mc-crisp text-mc-2">
           <MinecraftText>
             {
               "§lBold§r §oItalic§r §nUnderline§r §mStrike§r §#ff55aaHex§r §^4^Size 4§r §6[2,904✫] §b[MVP§c+§b] anrie"
@@ -298,7 +300,7 @@ function ColorSection() {
         </p>
       </Demo>
       <Demo label="An unknown code stays as text">
-        <p className="text-mc-2">
+        <p className="mc-crisp text-mc-2">
           <MinecraftText>{"§zNot a code §aGreen"}</MinecraftText>
         </p>
       </Demo>
@@ -311,27 +313,37 @@ function PanelSection() {
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Demo label="Default">
-          <Box>A panel</Box>
+          <Box className="content:mc-crisp">A panel</Box>
         </Demo>
         <Demo label="With a title">
-          <Box title={<span className="text-mc-1.5">Title</span>}>
+          <Box title={<span className="mc-crisp text-mc-1.5">Title</span>}>
             A panel with a header
           </Box>
         </Demo>
         <Demo label="Square bottom (tabs)">
-          <Box borderRadius={{ bottom: 0 }}>A panel with a square bottom</Box>
+          <Box className="content:mc-crisp" borderRadius={{ bottom: 0 }}>
+            A panel with a square bottom
+          </Box>
         </Demo>
         <Demo label="Red">
-          <Box variant="red">A red panel</Box>
+          <Box className="content:mc-crisp" variant="red">
+            A red panel
+          </Box>
         </Demo>
         <Demo label="Green">
-          <Box variant="green">A green panel</Box>
+          <Box className="content:mc-crisp" variant="green">
+            A green panel
+          </Box>
         </Demo>
         <Demo label="Pink">
-          <Box variant="pink">A pink panel</Box>
+          <Box className="content:mc-crisp" variant="pink">
+            A pink panel
+          </Box>
         </Demo>
         <Demo label="Highlight (your row on a leaderboard)">
-          <Box variant="highlight">A highlighted panel</Box>
+          <Box className="content:mc-crisp" variant="highlight">
+            A highlighted panel
+          </Box>
         </Demo>
       </div>
       <Demo label="Dividers">
@@ -431,22 +443,22 @@ function ControlSection() {
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Demo label="Text link">
-          <p className="text-mc-1.5">
+          <p className="mc-crisp text-mc-1.5">
             <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
           </p>
         </Demo>
         <Demo label="Text link, hover" force="hover">
-          <p className="text-mc-1.5">
+          <p className="mc-crisp text-mc-1.5">
             <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
           </p>
         </Demo>
         <Demo label="Text link, keyboard focus" force="focus-visible">
-          <p className="text-mc-1.5">
+          <p className="mc-crisp text-mc-1.5">
             <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
           </p>
         </Demo>
         <Demo label="A link the server redirects elsewhere">
-          <p className="text-mc-1.5">
+          <p className="mc-crisp text-mc-1.5">
             <TextLink href="/discord">Discord</TextLink>
           </p>
         </Demo>
@@ -484,7 +496,7 @@ function ControlSection() {
           </Tabs>
         </Demo>
         <Demo label="Tooltip: hover, tap or Tab to the shortened text">
-          <p className="text-mc-1.5">
+          <p className="mc-crisp text-mc-1.5">
             <Hint full="Final Kill/Death Ratio">FKDR</Hint>
           </p>
         </Demo>
@@ -517,7 +529,7 @@ function StatSection() {
     <>
       <Box
         title={
-          <MinecraftText className="text-mc-1.5">
+          <MinecraftText className="mc-crisp text-mc-1.5">
             {"§l§cBed§fWars"}
           </MinecraftText>
         }
@@ -1058,7 +1070,7 @@ function HomeSection() {
           <Nametag prefixName="§b[MVP§c+§b] anrie" />
         </Demo>
         <Demo label="Command chip">
-          <p className="text-mc-1.5">
+          <p className="mc-crisp text-mc-1.5">
             Run <Command command="/bedwars" /> in any server.
           </p>
         </Demo>

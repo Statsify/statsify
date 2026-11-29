@@ -48,16 +48,13 @@
   --animate-fade-out: fade-out 400ms ease-out forwards;
 }
 
-/* Minecraft text: 16px × N with an N px hard shadow. Use only N ∈ {1, 1.5, 2, 3, 4, 7}: 16, 24, 32, 48, 64 and 112 px,
-   the sizes on the Minecraft pixel grid. Drawn through the crisp filter, which puts every pixel fully on or off, so
-   the half-pixel symbols and the 24's half pixels stay sharp; text it would spoil keeps its CSS shadow (`@layer base`). */
+/* Use sizes on the Minecraft pixel grid: 16, 24, 32, 48, 64 or 112 px. */
 @utility text-mc-* {
   --mc-text-shadow: --value(number)px --value(number)px color-mix(in srgb, currentColor 25%, #000 75%);
   --mc-crisp: --value(--mc-crisp-*);
   font-family: var(--font-minecraft);
   font-size: calc(16px * --value(number));
-  text-shadow: var(--mc-plain-shadow, none);
-  filter: var(--mc-plain-filter, var(--mc-crisp));
+  text-shadow: var(--mc-text-shadow);
 }
 
 /* Minecraft text as near 16px × N as the screen allows while staying sharp, its font pixel a whole number of screen
@@ -68,27 +65,38 @@
   --mc-crisp: --value(--mc-snap-crisp-*);
   font-family: var(--font-minecraft);
   font-size: calc(16 * var(--mc-px));
-  text-shadow: var(--mc-plain-shadow, none);
-  filter: var(--mc-plain-filter, var(--mc-crisp));
+  text-shadow: var(--mc-text-shadow);
 }
 
-/* Text inside a `text-mc-*` element that the filter can't take whole (a link with a hover background, a cell with a
-   button over its corner): drawn through that size's crisp filter on its own. */
+@utility mc-shadow {
+  text-shadow: var(--mc-text-shadow);
+}
+
+/* The filter forces pixels opaque and can clip focus rings. */
 @utility mc-crisp {
-  text-shadow: var(--mc-plain-shadow, none);
-  filter: var(--mc-plain-filter, var(--mc-crisp));
+  @apply mc-shadow;
+
+  &:not(:focus-visible, :has(:focus-visible)) {
+    text-shadow: none;
+    filter: var(--mc-crisp);
+  }
 }
 
-/* Per element, so a text that keeps its shadow doesn't pass that on to the text inside it. (`--mc-text-shadow` is
-   inherited, so `mc-crisp` text that keeps it has its size's.) */
-@property --mc-plain-filter {
-  syntax: "*";
-  inherits: false;
-}
+@utility mc-submit {
+  @apply h-11 shrink-0 px-3 text-mc-1.5 text-white focus-visible:focus-ring-inset;
+  --submit-background: var(--color-blackify-800);
+  background-color: var(--submit-background);
 
-@property --mc-plain-shadow {
-  syntax: "*";
-  inherits: false;
+  @variant hover {
+    --submit-background: var(--color-blackify-700);
+  }
+
+  &:not(:focus-visible) {
+    /* Match the filter's shadow offset on the screen's pixel grid. */
+    --submit-shadow: round(down, 1.5px, var(--mc-device-pixel, 1px));
+    text-shadow: none;
+    box-shadow: var(--submit-shadow) var(--submit-shadow) color-mix(in srgb, var(--submit-background) 25%, #000);
+  }
 }
 
 /* The keyboard focus, drawn like the panels: a white ring on the pixel grid 2 px out from the control, with a hard
@@ -310,28 +318,6 @@
   /* `focus-ring`, for every control that doesn't draw its own. */
   :focus-visible {
     @apply focus-ring;
-  }
-
-  /* Minecraft text the crisp filter would spoil keeps the font's own edges and its CSS shadow: a filter forces alpha
-     to 0 or 1 (translucent colors, boxes, fades), adds a shadow to whatever is inside (icons, images, nested sizes and
-     `mc-crisp` text, which have their own), clips what sits outside the element (stretched links, focus rings), holds
-     what is positioned inside it, and is replaced by a hover filter. A Hint inherits its text's shadow and holds its own
-     tap area, so it can go inside. A Box's own translucent color (a dimmed tab) reaches its text by inheritance. */
-  .box[class*="/"] :is([class*="text-mc-"], [data-slot="content"], .mc-crisp),
-  :is([class*="text-mc-"], [data-slot="content"], .mc-crisp):is(
-      input, textarea, select, :focus-visible, [class*="/"], [class*="shadow"], [class*="box"],
-      [class*="after:absolute"], [class*="before:absolute"], [class*="brightness"], [class*="blur"]
-    ),
-  :is([class*="text-mc-"], [data-slot="content"], .mc-crisp):has(
-      img, svg, canvas, video, iframe, input, textarea, select, :focus-visible, [data-slot="content"],
-      [class*="mc-crisp"], [class*="/"], [class*="shadow"]:not([class*="[text-shadow:inherit]"]), [class*="box"],
-      [class*="opacity"], [class*="animate-"], [class~="absolute"], [class*="after:absolute"]:not([class~="relative"]),
-      [class*="before:absolute"]:not([class~="relative"]), [class*="fixed"], [class*="sticky"], [style*="opacity"],
-      [class*="text-mc-1"], [class*="text-mc-2"], [class*="text-mc-3"], [class*="text-mc-4"], [class*="text-mc-7"],
-      [class*="text-mc-snap"]
-    ) {
-    --mc-plain-filter: none;
-    --mc-plain-shadow: var(--mc-text-shadow);
   }
 
   /* The scrollbar's room stays on short pages, so a page that grows past the fold doesn't shift sideways. */
