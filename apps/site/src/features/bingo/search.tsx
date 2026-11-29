@@ -74,7 +74,7 @@ export function Search({
         if (input) void navigate({ to: "/{-$locale}/player/$name/bingo", params: { name: input } });
       }}
     >
-      <div className="h-16 flex items-center px-4 gap-4 bg-gradient-to-r from-white/20 to-white/40 outline-white/0 outline-4 transition-all duration-150 focus-within:outline-white/50 -outline-offset-4 backdrop-blur-sm">
+      <div className="h-16 flex items-center px-4 gap-4 bg-gradient-to-r from-white/20 to-white/40 outline-white/0 outline-4 transition-colors duration-150 focus-within:outline-white/50 -outline-offset-4 backdrop-blur-sm">
         <SearchIcon className="size-8 text-white drop-shadow-mc-2" />
         <input
           placeholder="Search a player"

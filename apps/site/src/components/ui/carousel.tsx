@@ -119,7 +119,7 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
             aria-selected={cardIndex === index}
             key={index}
             onClick={() => setPage([index, index > cardIndex ? 1 : -1])}
-            className="bg-black/40 w-4 h-4 aria-selected:bg-black/70 aria-selected:scale-[1.5] transition-all"
+            className="bg-black/40 w-4 h-4 aria-selected:bg-black/70 aria-selected:scale-[1.5] transition-[background-color,scale]"
           />
         ))}
       </div>
