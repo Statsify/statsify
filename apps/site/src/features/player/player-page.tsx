@@ -92,12 +92,12 @@ export function PlayerView({ page }: { page: PlayerPage }) {
 
     return result;
   };
-  const refreshing = useRefresh({ updatedAt: page.updatedAt, expiresAt: page.expiresAt, refresh, auto: true });
+  const pageRefresh = useRefresh({ updatedAt: page.updatedAt, expiresAt: page.expiresAt, refresh, auto: true });
 
   return (
     <div className="relative grow">
       <PageBackground background="general" />
-      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} action={<RefreshButton refresh={refreshing} />} />
+      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} action={<RefreshButton refresh={pageRefresh} />} />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className={cn("grid grid-cols-1 md:grid-cols-[auto_1fr] xl:grid-cols-[fit-content(50%)_1fr]", BOX_GAP)}>
           <NametagPanel
@@ -120,7 +120,7 @@ export function PlayerView({ page }: { page: PlayerPage }) {
                 </PanelToggle>
               </>
             )}
-            refresh={<SharedRefreshBar refresh={refreshing} className="justify-center" />}
+            refresh={<SharedRefreshBar refresh={pageRefresh} className="justify-center" />}
             // Fits the refresh row's widest state, so the column never shrinks.
             className="md:col-span-full md:row-start-1 xl:col-span-1 xl:min-w-104"
           />

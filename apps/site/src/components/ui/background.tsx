@@ -18,7 +18,9 @@ export type BackgroundName = (typeof BACKGROUNDS)[number];
 export const backgroundFor = (name: string): BackgroundName =>
   (BACKGROUNDS as readonly string[]).includes(name) ? (name as BackgroundName) : "general";
 
-const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
+const IMAGE = "absolute inset-0 size-full object-cover object-top";
+
+const getBackgroundSrc =(background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function preloadBackground(background: BackgroundName) {
   // The server's HTML already asks for the image early.
@@ -45,8 +47,6 @@ export function Background({
   const [shown, setShown] = useState<{ background: BackgroundName; old?: BackgroundName }>({ background });
   if (shown.background !== background) setShown({ background, old: shown.background });
 
-  const image = "absolute inset-0 size-full object-cover object-top";
-
   return (
     <div className={cn(viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full", "pointer-events-none -z-50", className)}>
       <img
@@ -55,7 +55,7 @@ export function Background({
         fetchPriority={priority ? "high" : undefined}
         loading={priority ? undefined : "lazy"}
         decoding="async"
-        className={image}
+        className={IMAGE}
         style={{ mask }}
       />
       {shown.old && (
@@ -63,7 +63,7 @@ export function Background({
           key={`${shown.old}:${background}`}
           src={getBackgroundSrc(shown.old)}
           alt=""
-          className={cn(image, "animate-fade-out")}
+          className={cn(IMAGE, "animate-fade-out")}
           style={{ mask }}
           onAnimationEnd={() => setShown({ background })}
         />
