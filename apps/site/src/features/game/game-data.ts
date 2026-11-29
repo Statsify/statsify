@@ -48,6 +48,7 @@ export const STATS_GAMES = [
   "parkour",
   "pit",
   "quake",
+  "quests",
   "skywars",
   "smashheroes",
   "speeduhc",
