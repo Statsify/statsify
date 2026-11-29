@@ -47,7 +47,10 @@ export function Header() {
           <ul className="flex items-center gap-4 text-mc-1.5 sm:gap-6">
             {NAV.map(({ key, href }) => (
               <li key={key}>
-                <a href={href} className="opacity-80 transition-opacity hover:opacity-100 hover:underline">
+                <a
+                  href={href}
+                  className="opacity-80 transition-opacity hover:opacity-100 hover:underline"
+                >
                   {t(`nav.${key}`)}
                 </a>
               </li>

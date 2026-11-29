@@ -11,10 +11,21 @@ import { abbreviationNumber } from "@statsify/util/util";
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
 // Making a format costs far more than using one, and a page formats hundreds.
-function numberFormat(locale: string | undefined, maximumFractionDigits: number, minimumFractionDigits?: number) {
+function numberFormat(
+  locale: string | undefined,
+  maximumFractionDigits: number,
+  minimumFractionDigits?: number,
+) {
   const key = `${locale}|${maximumFractionDigits}|${minimumFractionDigits}`;
   let format = numberFormats.get(key);
-  if (!format) numberFormats.set(key, (format = Intl.NumberFormat(locale, { maximumFractionDigits, minimumFractionDigits })));
+  if (!format)
+    numberFormats.set(
+      key,
+      (format = Intl.NumberFormat(locale, {
+        maximumFractionDigits,
+        minimumFractionDigits,
+      })),
+    );
   return format;
 }
 

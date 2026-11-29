@@ -9,10 +9,18 @@
 import { Box } from "./box";
 import { MinecraftText } from "./minecraft-text";
 
-export function Nametag({ prefixName, className }: { prefixName: string; className?: string }) {
+export function Nametag({
+  prefixName,
+  className,
+}: {
+  prefixName: string;
+  className?: string;
+}) {
   return (
     <Box className={className}>
-      <MinecraftText className="text-mc-3 lg:text-mc-4">{prefixName}</MinecraftText>
+      <MinecraftText className="text-mc-3 lg:text-mc-4">
+        {prefixName}
+      </MinecraftText>
     </Box>
   );
 }

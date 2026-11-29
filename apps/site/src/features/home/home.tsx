@@ -30,8 +30,10 @@ export function Home({ players, guild, leaderboard }: HomeData) {
         <div
           className="absolute w-full h-full -z-10"
           style={{
-            // Where the gradient ends needs to be added onto the padding bottom of the header so py-30 + pb-6 = pb-36
-            background: "linear-gradient(180deg, transparent 80%, var(--color-blackify-950) calc(100% - (var(--spacing) * 6)))",
+            // Where the gradient ends needs to be added onto the padding bottom
+            // of the header so py-30 + pb-6 = pb-36
+            background:
+              "linear-gradient(180deg, transparent 80%, var(--color-blackify-950) calc(100% - (var(--spacing) * 6)))",
           }}
         />
         <div className="w-container flex flex-col-reverse lg:flex-row text-center gap-4 lg:gap-12 lg:text-start lg:justify-between items-center text-mc-white py-15 pb-21 lg:py-30 lg:pb-36">
@@ -39,12 +41,16 @@ export function Home({ players, guild, leaderboard }: HomeData) {
             <div className="flex flex-col gap-3">
               <Wordmark className="text-mc-4 xl:text-mc-7" />
               <p className="text-mc-2">
-                The largest Hypixel Discord bot to view stats from any game on the Hypixel Network.
+                The largest Hypixel Discord bot to view stats from any game on
+                the Hypixel Network.
               </p>
             </div>
             <div className="flex flex-col lg:flex-row items-center flex-wrap gap-4 w-full">
               <DiscordInvite className="grow" />
-              <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
+              <Divider
+                orientation="vertical"
+                className="h-[32px] hidden lg:block opacity-15"
+              />
               <BingoInvite />
             </div>
           </div>
@@ -75,7 +81,9 @@ export function Home({ players, guild, leaderboard }: HomeData) {
             style={{ imageRendering: "pixelated" }}
             className="mb-3"
           />
-          <p className="text-center text-mc-3 text-mc-white font-bold"><AnimatedNumber value={50_000_000} /></p>
+          <p className="text-center text-mc-3 text-mc-white font-bold">
+            <AnimatedNumber value={50_000_000} />
+          </p>
           <p className="text-center text-mc-2 text-mc-white">Commands Ran</p>
         </Box>
       </div>
@@ -86,7 +94,9 @@ export function Home({ players, guild, leaderboard }: HomeData) {
         {guild && <GuildSection guild={guild} />}
       </div>
       <div className="bg-white/10 backdrop-blur-lg text-mc-white -mt-45 p-8 flex flex-col gap-6 w-container w-auto lg:w-[50%] text-balance text-center">
-        <p className="text-mc-3 lg:text-mc-4 font-bold">Add Statsify to your Discord server</p>
+        <p className="text-mc-3 lg:text-mc-4 font-bold">
+          Add Statsify to your Discord server
+        </p>
         <DiscordInvite className="" />
       </div>
     </div>
