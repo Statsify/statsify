@@ -41,7 +41,7 @@ type PlaceWith<K extends string> = Path extends infer P
     : never
   : never;
 
-const { Stat, Selection, StatLine } = partsFor<Duels>();
+const { Stat, StatLine } = partsFor<Duels>();
 
 const WINS = {
   overall: "overall.wins",
@@ -123,17 +123,17 @@ const streaksHidden = ({ overall }: Duels) => winstreaksHidden(overall);
 function Overview({ mode }: { mode: Mode }) {
   const { submode } = usePage();
   const shotsFired = SHOTS_FIRED[mode];
-  const kit = (mode === "blitzsg" || mode === "skywars") && (
-    <Selection path={`${mode}.kit`} color="§e" format={prettify} />
-  );
 
   return (
-    <Sidebar selections={kit}>
+    <Sidebar>
       <Stat path="tokens" color="§2" />
       <Stat path="pingRange" color="§a" suffix="ms" />
       <Stat path="overall.blocksPlaced" color="§9" />
       {shotsFired && <Stat path={shotsFired} color="§6" />}
       {mode === "quake" && <Stat path="quake.headshots" color="§3" />}
+      {(mode === "blitzsg" || mode === "skywars") && (
+        <Stat path={`${mode}.kit`} color="§e" format={prettify} />
+      )}
       {mode === "bedwars" && (
         <Stat path="bedwars.overall.itemsPurchased" color="§d" />
       )}
