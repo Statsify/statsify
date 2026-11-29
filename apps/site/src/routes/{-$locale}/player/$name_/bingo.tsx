@@ -55,7 +55,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
     const locale = localeData(matches);
     // In English, from the server's `site.json`.
     const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-    if (!loaderData) return { meta: [{ title: words.t("meta.notFound.player") }], links: [SANS_PRELOAD] };
+    if (!loaderData)
+      return {
+        meta: [{ title: words.t("meta.notFound.player") }],
+        links: [SANS_PRELOAD],
+      };
 
     const { username, uuid } = loaderData;
     const name = possessive(username);
@@ -67,12 +71,24 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
       meta: [
         { title },
         { name: "description", content: description },
-        ...(origin ? socialMeta({ origin, path: `/player/${username}/bingo`, title, description, image: "/images/og-bingo.png" }) : []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `/player/${username}/bingo`,
+              title,
+              description,
+              image: "/images/og-bingo.png",
+            })
+          : []),
       ],
-      links: [SANS_PRELOAD, { rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` }],
+      links: [
+        SANS_PRELOAD,
+        { rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` },
+      ],
     };
   },
-  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
+  headers: () =>
+    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
   notFoundComponent: PlayerNotFound,
   pendingComponent: BingoPending,
   component: BingoPage,

@@ -22,9 +22,11 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
   const { t } = useTranslation();
   const { locale } = localeRoute.useRouteContext();
 
-  // Plain anchors, since a router Link on each of 2,000 pills preloads on hover.
+  // Plain anchors, since a router Link on each of 2,000 pills preloads on
+  // hover.
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-  const href = (field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
+  const href = (field: string) =>
+    `${prefix}/leaderboards/${encodeURIComponent(field)}`;
   const [filter, setFilter] = useState("");
   const words = filter.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const filtering = words.length > 0;
@@ -54,16 +56,21 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
         />
       </label>
       {visible.length === 0 && (
-        <p className="text-20 font-medium text-mc-gray text-center">{t("leaderboards.noMatches", { query: filter.trim() })}</p>
+        <p className="text-20 font-medium text-mc-gray text-center">
+          {t("leaderboards.noMatches", { query: filter.trim() })}
+        </p>
       )}
       {visible.map((group) => (
         <Box key={group.name}>
           <details open={filtering}>
             <summary className="inline-flex cursor-pointer items-center gap-3 text-mc-1.5 font-bold">
-              {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
+              {group.game && hasGameIcon(group.game) && (
+                <GameIcon game={group.game} />
+              )}
               {group.name}
             </summary>
-            {/* One class on the list instead of one per link: there are thousands of them. */}
+            {/* One class on the list instead of one per link: there are
+                thousands of them. */}
             <ul className="flex flex-wrap gap-2 pt-3 [&_a]:block [&_a]:bg-white/10 [&_a]:px-3 [&_a]:py-1.5 [&_a]:text-16 [&_a:hover]:bg-white/20">
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>

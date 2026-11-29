@@ -36,10 +36,15 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   }, [page]);
 
   if (page.rows.length === 0) {
-    return <p className="text-20 font-medium text-mc-gray text-center">{t("leaderboards.empty")}</p>;
+    return (
+      <p className="text-20 font-medium text-mc-gray text-center">
+        {t("leaderboards.empty")}
+      </p>
+    );
   }
 
-  const format = (value: string | number) => (typeof value === "number" ? n(value) : value);
+  const format = (value: string | number) =>
+    typeof value === "number" ? n(value) : value;
 
   return (
     <Box>
@@ -48,7 +53,9 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
         style={{ "--columns": page.fields.length } as CSSProperties}
       >
         <div className={HEADER}>{t("leaderboards.position")}</div>
-        <div className={cn(HEADER, "col-span-2 text-start")}>{t("leaderboards.player")}</div>
+        <div className={cn(HEADER, "col-span-2 text-start")}>
+          {t("leaderboards.player")}
+        </div>
         {page.fields.map((field) => (
           <div key={field} className={HEADER}>
             {field}
@@ -63,7 +70,11 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
               <div
                 id={row.uuid}
                 ref={row.highlight ? highlightRef : undefined}
-                className={cn(CELL, tone, "justify-end text-mc-1 md:text-mc-1.5 text-mc-gray")}
+                className={cn(
+                  CELL,
+                  tone,
+                  "justify-end text-mc-1 md:text-mc-1.5 text-mc-gray",
+                )}
               >
                 #{n(row.position)}
               </div>
@@ -71,9 +82,19 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
                 <SkinHead uuid={row.uuid} size={24} />
               </div>
               <div className={cn(CELL, tone, "min-w-0")}>
-                {/* `MinecraftText` puts its class on every segment, so the truncation lives on the link. */}
-                <Link to="/{-$locale}/player/$name" params={{ name: row.uuid }} className="block min-w-0 truncate hover:underline">
-                  <MinecraftText className={cn("text-mc-1 md:text-mc-1.5", row.highlight && "font-bold")}>
+                {/* `MinecraftText` puts its class on every segment, so the
+                    truncation lives on the link. */}
+                <Link
+                  to="/{-$locale}/player/$name"
+                  params={{ name: row.uuid }}
+                  className="block min-w-0 truncate hover:underline"
+                >
+                  <MinecraftText
+                    className={cn(
+                      "text-mc-1 md:text-mc-1.5",
+                      row.highlight && "font-bold",
+                    )}
+                  >
                     {row.name}
                   </MinecraftText>
                 </Link>
@@ -81,10 +102,18 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
               {row.values.map((value, column) => (
                 <div
                   key={page.fields[column]}
-                  className={cn(CELL, tone, "col-span-full justify-between gap-4 pl-14 md:col-span-1 md:justify-center md:pl-2")}
+                  className={cn(
+                    CELL,
+                    tone,
+                    "col-span-full justify-between gap-4 pl-14 md:col-span-1 md:justify-center md:pl-2",
+                  )}
                 >
-                  <span className="text-mc-1 text-mc-gray md:hidden">{page.fields[column]}</span>
-                  <span className="text-mc-1 md:text-mc-1.5">{format(value)}</span>
+                  <span className="text-mc-1 text-mc-gray md:hidden">
+                    {page.fields[column]}
+                  </span>
+                  <span className="text-mc-1 md:text-mc-1.5">
+                    {format(value)}
+                  </span>
                 </div>
               ))}
             </Fragment>
@@ -95,20 +124,56 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   );
 }
 
-export function PageNav({ field, page, pages }: { field: string; page: number; pages: number }) {
+export function PageNav({
+  field,
+  page,
+  pages,
+}: {
+  field: string;
+  page: number;
+  pages: number;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
   return (
-    <nav className="flex items-center justify-between gap-4" aria-label={t("leaderboards.title")}>
-      <PageLink field={field} page={page - 1} label={t("leaderboards.previous")} disabled={page <= 0} />
-      <p className="text-20 font-medium text-center">{t("leaderboards.page", { page: n(page + 1), pages: n(Math.max(pages, 1)) })}</p>
-      <PageLink field={field} page={page + 1} label={t("leaderboards.next")} disabled={page + 1 >= pages} />
+    <nav
+      className="flex items-center justify-between gap-4"
+      aria-label={t("leaderboards.title")}
+    >
+      <PageLink
+        field={field}
+        page={page - 1}
+        label={t("leaderboards.previous")}
+        disabled={page <= 0}
+      />
+      <p className="text-20 font-medium text-center">
+        {t("leaderboards.page", {
+          page: n(page + 1),
+          pages: n(Math.max(pages, 1)),
+        })}
+      </p>
+      <PageLink
+        field={field}
+        page={page + 1}
+        label={t("leaderboards.next")}
+        disabled={page + 1 >= pages}
+      />
     </nav>
   );
 }
 
-function PageLink({ field, page, label, disabled }: { field: string; page: number; label: string; disabled: boolean }) {
+function PageLink({
+  field,
+  page,
+  label,
+  disabled,
+}: {
+  field: string;
+  page: number;
+  label: string;
+  disabled: boolean;
+}) {
   return (
     <Button asChild className={cn("w-40", disabled && "opacity-50")}>
       <Link
@@ -126,7 +191,13 @@ function PageLink({ field, page, label, disabled }: { field: string; page: numbe
   );
 }
 
-export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }) {
+export function FindPlayer({
+  field,
+  miss,
+}: {
+  field: string;
+  miss?: AroundMiss;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -136,9 +207,19 @@ export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }
         compact
         className="w-full"
         placeholder={t("leaderboards.find")}
-        onSearch={(name) => navigate({ to: "/{-$locale}/leaderboards/$field", params: { field }, search: { around: name } })}
+        onSearch={(name) =>
+          navigate({
+            to: "/{-$locale}/leaderboards/$field",
+            params: { field },
+            search: { around: name },
+          })
+        }
       />
-      {miss && <p className="text-16 font-medium text-mc-yellow text-center">{t(`leaderboards.${miss.kind}`, { name: miss.name })}</p>}
+      {miss && (
+        <p className="text-16 font-medium text-mc-yellow text-center">
+          {t(`leaderboards.${miss.kind}`, { name: miss.name })}
+        </p>
+      )}
     </div>
   );
 }

@@ -26,7 +26,9 @@ const EDGE_CACHE =
 
 export const Route = createFileRoute("/{-$locale}/player/$name/")({
   loader: async ({ context: { player, queryClient } }) => {
-    const page = await queryClient.ensureQueryData(playerPageQuery(player.uuid));
+    const page = await queryClient.ensureQueryData(
+      playerPageQuery(player.uuid),
+    );
 
     return { ...player, updatedAt: page.updatedAt };
   },
@@ -43,20 +45,24 @@ export const Route = createFileRoute("/{-$locale}/player/$name/")({
       meta: [
         { title },
         { name: "description", content: description },
-        // `?v=` changes when the player is refreshed, so Discord fetches the new render.
-        ...(origin ?
-          socialMeta({
-            origin,
-            path: `/player/${username}`,
-            title,
-            description,
-            image: `/og/${uuid}.png?v=${updatedAt}`,
-            imageSize: IMAGE_VARIANTS.og,
-            type: "profile",
-          }) :
-          []),
+        // `?v=` changes when the player is refreshed, so Discord fetches the
+        // new render.
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: `/player/${username}`,
+              title,
+              description,
+              image: `/og/${uuid}.png?v=${updatedAt}`,
+              imageSize: IMAGE_VARIANTS.og,
+              type: "profile",
+            })
+          : []),
       ],
-      links: [SANS_PRELOAD, { rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` }],
+      links: [
+        SANS_PRELOAD,
+        { rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` },
+      ],
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),

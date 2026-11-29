@@ -7,7 +7,11 @@
  */
 
 import { Background } from "~/components/ui/background";
-import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
+import {
+  FindPlayer,
+  LeaderboardTable,
+  PageNav,
+} from "~/features/leaderboards/leaderboard-table";
 import { LeaderboardSkeleton } from "~/features/leaderboards/leaderboard-skeleton";
 import { cacheHeaders } from "~/lib/cache";
 import { canonicalLink, localeData } from "~/lib/social-meta";
@@ -22,7 +26,9 @@ const pageNumber = (raw: unknown) => {
 
 // The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
-  (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") || undefined;
+  (typeof raw === "string" || typeof raw === "number"
+    ? String(raw).trim().slice(0, 36)
+    : "") || undefined;
 
 const SearchSchema = z.object({
   page: z.unknown().transform(pageNumber).optional(),
@@ -32,21 +38,29 @@ const SearchSchema = z.object({
 export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   validateSearch: SearchSchema,
   // The API counts pages from 0.
-  loaderDeps: ({ search }) => ({ page: (search.page ?? 1) - 1, around: search.around }),
+  loaderDeps: ({ search }) => ({
+    page: (search.page ?? 1) - 1,
+    around: search.around,
+  }),
   loader: ({ params, deps }) => loadLeaderboardPage(params.field, deps),
   staleTime: 60_000,
   head: ({ loaderData, match, matches }) => {
-    if (!loaderData) return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
+    if (!loaderData)
+      return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
 
     const { name, page } = loaderData.page;
     const origin = localeData(matches)?.origin;
     // A page past the first is its own `?page=`, however the URL picked it.
-    const canonical = page > 0 ? `${match.pathname}?page=${page + 1}` : match.pathname;
+    const canonical =
+      page > 0 ? `${match.pathname}?page=${page + 1}` : match.pathname;
 
     return {
       meta: [
         { title: `${name} Leaderboard | Statsify` },
-        { name: "description", content: `The top Hypixel players by ${name} on Statsify.` },
+        {
+          name: "description",
+          content: `The top Hypixel players by ${name} on Statsify.`,
+        },
         ...(loaderData.noindex ? [{ name: "robots", content: "noindex" }] : []),
       ],
       links: origin ? [canonicalLink(origin, canonical)] : [],
@@ -71,7 +85,9 @@ function LeaderboardPage() {
       />
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">{page.name}</h1>
+        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          {page.name}
+        </h1>
         <FindPlayer field={field} miss={miss} />
         <LeaderboardTable page={page} />
         <PageNav field={field} page={page.page} pages={page.pages} />

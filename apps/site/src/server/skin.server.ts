@@ -19,10 +19,18 @@ export async function proxySkin(
 ): Promise<Response> {
   const uuid = search.get("uuid");
   if (!uuid || !isPageQuery(uuid, search, fixed)) {
-    return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+    return new Response(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
-  // Only a stored player's UUID, or the not-found pages' one fixed stand-in, gets an image drawn for it.
-  if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid))) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  // Only a stored player's UUID, or the not-found pages' one fixed stand-in,
+  // gets an image drawn for it.
+  if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid)))
+    return new Response(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
 
   const { apiRoute, apiKey } = await siteConfig();
   if (!apiKey)
@@ -67,7 +75,11 @@ export async function proxySkin(
 }
 
 // Any other spelling of the query would be one more edge cache key.
-function isPageQuery(uuid: string, search: URLSearchParams, fixed: Record<string, string>): boolean {
+function isPageQuery(
+  uuid: string,
+  search: URLSearchParams,
+  fixed: Record<string, string>,
+): boolean {
   const keys = [...search.keys()];
   return (
     isUuid(uuid) &&

@@ -86,7 +86,10 @@ type SearchProps = {
   disabled?: boolean;
   compact?: boolean;
   placeholder?: string;
-} & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
+} & (
+  | { target?: SearchTarget; onSearch?: never }
+  | { target?: never; onSearch: (name: string) => unknown }
+);
 
 export function Search({
   className,
@@ -155,7 +158,10 @@ export function Search({
         <input
           name="search"
           placeholder={placeholder ?? t("search.placeholder")}
-          className={cn("placeholder-mc-darkgray text-white outline-none h-full w-full selection:bg-white/50", size.text)}
+          className={cn(
+            "placeholder-mc-darkgray text-white outline-none h-full w-full selection:bg-white/50",
+            size.text,
+          )}
           value={input}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -267,7 +273,14 @@ function SearchPlayer({
 
   if (onSearch) {
     return (
-      <button id={id} type="button" role="option" onClick={() => void onSearch(player)} aria-selected={selected} className={className}>
+      <button
+        id={id}
+        type="button"
+        role="option"
+        onClick={() => void onSearch(player)}
+        aria-selected={selected}
+        className={className}
+      >
         <p className={text}>{player}</p>
       </button>
     );
