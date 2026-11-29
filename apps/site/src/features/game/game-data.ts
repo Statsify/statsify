@@ -44,6 +44,7 @@ export const STATS_GAMES = [
   "speeduhc",
   "turbokartracers",
   "uhc",
+  "vampirez",
   "walls",
 ] as const;
 

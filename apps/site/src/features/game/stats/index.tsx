@@ -45,6 +45,8 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
         ({ TURBO_KART_RACERS_PAGE }) => TURBO_KART_RACERS_PAGE,
       ),
     uhc: () => import("./uhc").then(({ UHC_PAGE }) => UHC_PAGE),
+    vampirez: () =>
+      import("./vampirez").then(({ VAMPIREZ_PAGE }) => VAMPIREZ_PAGE),
     walls: () => import("./walls").then(({ WALLS_PAGE }) => WALLS_PAGE),
   };
 
