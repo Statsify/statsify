@@ -13,6 +13,7 @@ import {
   type StatsGame,
   StatTable,
   partsFor,
+  usePage,
 } from "./parts";
 import type {
   ApiModeFromGameModes,
@@ -84,6 +85,8 @@ function Aside() {
 }
 
 function Page() {
+  const { session } = usePage();
+
   return (
     <MainTable aside={<Aside />}>
       <StatRow>
@@ -96,6 +99,12 @@ function Page() {
         <Stat path="playtime" color="§b" format={formatTime} />
         <Stat path="assists" color="§e" />
       </StatRow>
+      {session && (
+        <StatRow>
+          <Stat path="trueLevel" label="stats.levelsGained" color="§b" />
+          <Stat path="exp" label="stats.expGained" color="§b" />
+        </StatRow>
+      )}
     </MainTable>
   );
 }
@@ -103,6 +112,7 @@ function Page() {
 export const PIT_PAGE: StatsGame<Pit, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   level: (pit) => ({
     key: "exp",
     current: pit.levelFormatted,
