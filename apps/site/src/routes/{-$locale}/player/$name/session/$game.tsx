@@ -15,7 +15,7 @@ import { backgroundFor, preloadBackground } from "~/components/ui/background";
 import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { createI18n } from "~/i18n/i18n";
-import { gameKeysFor } from "~/features/leaderboards/leaderboard-list";
+import { getAliasedGameKey } from "~/features/leaderboards/leaderboard-list";
 import { gameContentQuery, headingText, pageSearch, prefetchStatsGame, searchParam } from "~/features/game/game-data";
 import { StatsView } from "~/features/game/stats";
 import { localeData, socialMeta } from "~/lib/social-meta";
@@ -62,11 +62,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
     const page = await load(game);
 
     if (!page) {
-      const keys = gameKeysFor(game);
-      const pages = await Promise.all(keys.map(load));
-      const key = keys.find((_, index) => pages[index]);
+      const key = getAliasedGameKey(game);
 
-      if (key) {
+      if (key && (await load(key))) {
         throw redirect({
           to: "/{-$locale}/player/$name/session/$game",
           params: { name: identity.username, game: key },

@@ -33,7 +33,8 @@ export function Progression({
   naturalLevel = currentLevel,
   nextLevel,
   decorativeBar = false,
-  className = "text-mc-gray content:whitespace-normal",
+  plain = false,
+  className = "",
   xpBar = minigameXpBar,
 }: {
   label: string;
@@ -44,6 +45,7 @@ export function Progression({
   naturalLevel?: string;
   nextLevel: string;
   decorativeBar?: boolean;
+  plain?: boolean;
   xpBar?: (percentage: number) => string;
   className?: string;
 }) {
@@ -51,7 +53,7 @@ export function Progression({
 
   // The previews don't wrap, but these lines have to on a narrow phone.
   return (
-    <Box className={className}>
+    <Box className={plain ? className : `text-mc-gray content:whitespace-normal ${className}`}>
       <p>{label}: <MinecraftText>{currentLevel}</MinecraftText></p>
       <p>
         {progressLabel === undefined ? <>{metric} Progress: </> : <>{progressLabel}: </>}

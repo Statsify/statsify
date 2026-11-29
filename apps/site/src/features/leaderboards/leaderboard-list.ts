@@ -19,7 +19,6 @@ export interface ListGroup {
   key: string;
   game: string | null;
   name: string;
-  /** The name in the game's colors, Minecraft-formatted. */
   formatted: string;
   leaderboards: ListBoard[];
 }
@@ -32,20 +31,32 @@ export interface GroupSummary {
   count: number;
 }
 
-/**
- * Words people shorten, each also matching the words it stands for: a game ("bw", BedWars) or a stat ("fk", final
- * kills). The bot's joined spellings ("megawalls") stand for the site's spaced names. Kept here because no leaderboard
- * sets the schema's aliases yet. The game URLs read the same table (`gameKeysFor`).
- */
-const ABBREVIATIONS: Record<string, string[]> = {
-  ab: ["arena brawl"],
-  bb: ["build battle", "beds broken"],
+// The search reads an alias as its game's name, and the URLs as that name without spaces.
+const GAME_ALIASES: Partial<Record<string, string>> = {
+  ab: "arena brawl",
+  bb: "build battle",
+  bsg: "blitz sg",
+  bw: "bedwars",
+  cac: "cops and crims",
+  cvc: "cops and crims",
+  mm: "murder mystery",
+  mw: "mega walls",
+  pb: "paintball",
+  sh: "smash heroes",
+  suhc: "speed uhc",
+  sw: "skywars",
+  tkr: "turbo kart racers",
+  tnt: "tnt games",
+  vz: "vampirez",
+  woolwars: "wool games",
+  ww: "wool games",
+};
+
+// No leaderboard sets the schema's aliases yet, so the search keeps its own.
+const SEARCH_TERMS: Partial<Record<string, string[]>> = {
+  bb: ["beds broken"],
   bl: ["beds lost"],
   blitzsg: ["blitz sg"],
-  bsg: ["blitz sg"],
-  bw: ["bedwars"],
-  cac: ["cops and crims"],
-  cvc: ["cops and crims"],
   fd: ["final deaths"],
   fk: ["final kills"],
   gp: ["games played"],
@@ -53,34 +64,32 @@ const ABBREVIATIONS: Record<string, string[]> = {
   ks: ["killstreak"],
   lvl: ["level"],
   megawalls: ["mega walls"],
-  mm: ["murder mystery"],
-  mw: ["mega walls"],
-  pb: ["paintball"],
-  sh: ["smash heroes"],
   sheepwars: ["sheep wars"],
   speeduhc: ["speed uhc"],
-  suhc: ["speed uhc"],
-  sw: ["skywars"],
-  tkr: ["turbo kart racers"],
-  tnt: ["tnt games"],
-  vz: ["vampirez"],
   woolgames: ["wool games"],
-  woolwars: ["wool wars", "wool games"],
+  woolwars: ["wool wars"],
   ws: ["winstreak"],
-  ww: ["wool wars", "wool games"],
+  ww: ["wool wars"],
   xp: ["exp"],
 };
 
-/** What a short name might be a game page's key for, as typed in a URL: "bw" is `bedwars`, "mm" `murdermystery`. */
-export const gameKeysFor = (segment: string): string[] =>
-  Object.hasOwn(ABBREVIATIONS, segment) ? [...new Set(ABBREVIATIONS[segment].map((full) => full.replaceAll(" ", "")))] : [];
+const aliasedGameName = (segment: string): string | undefined =>
+  Object.hasOwn(GAME_ALIASES, segment) ? GAME_ALIASES[segment] : undefined;
+
+export const getAliasedGameKey = (segment: string): string | undefined =>
+  aliasedGameName(segment)?.replaceAll(" ", "");
 
 function leaderboardMatcher(query: string): (text: string) => boolean {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const expansions = words.map((word) => {
+    const terms = Object.hasOwn(SEARCH_TERMS, word) ? SEARCH_TERMS[word]! : [];
+    const name = aliasedGameName(word);
+    return name ? [...terms, name] : terms;
+  });
 
   return (text) => {
     const lower = text.toLowerCase();
-    return words.every((word) => lower.includes(word) || ABBREVIATIONS[word]?.some((full) => lower.includes(full)));
+    return words.every((word, index) => lower.includes(word) || expansions[index].some((full) => lower.includes(full)));
   };
 }
 
@@ -104,7 +113,7 @@ export const boardLinksHtml = (boards: ListBoard[], href: (field: string) => str
     .map(({ field, name }) => `<li><a href="${escapeHtml(href(field))}">${escapeHtml(name)}</a></li>`)
     .join("");
 
-/** The list, fetched once per hash and kept for the page's life; a failed fetch leaves no data, so the next try refetches. */
+// A failed fetch leaves no data, so the next try refetches.
 export const leaderboardListQuery = (hash: string) =>
   queryOptions({
     queryKey: ["leaderboard-list", hash],
@@ -126,6 +135,8 @@ if (import.meta.vitest) {
       expect(matches("BedWars Final Kills")).toBe(true);
       expect(matches("BedWars Overall bw fk")).toBe(true);
       expect(matches("BedWars Kills")).toBe(false);
+      expect(leaderboardMatcher("mm")("Daily Murder Mystery Quests")).toBe(true);
+      expect(leaderboardMatcher("zzz")("General Coins")).toBe(false);
       expect(leaderboardMatcher("")("anything")).toBe(true);
     });
   });

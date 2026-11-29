@@ -111,10 +111,6 @@ const PRESTIGE_NAMES: Record<string, string> = { none: "Stone", x_ray: "X-Ray" }
 
 const PRESTIGE_LEVELS = 100;
 
-/**
- * Every BedWars prestige the game colors, from the schemas' scheme map (the cards' level colors), each at its first
- * level with the star it shows and the EXP it takes; and the game's other stars and brackets.
- */
 export function buildPrestigeSheet(): PrestigeSheet {
   const levelExp = Array.from({ length: PRESTIGE_LEVELS }, (_, level) => getBedWarsExpReq(level));
   // The API doesn't depend on `@statsify/math`, so no `add` here.

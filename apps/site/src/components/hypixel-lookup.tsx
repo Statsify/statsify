@@ -90,6 +90,8 @@ export function HypixelLookup<T>({
 
     if (result.ok) {
       await onFound(result.data);
+      // A compare page with both sides missing stays mounted for the other side.
+      setState({ status: "idle" });
       return;
     }
 
