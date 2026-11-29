@@ -141,7 +141,7 @@ function CategoryOverview({ player, category }: { player: BingoPlayer; category:
   );
 }
 
-/** A board's count in its own box, the whole box a link to the board. Its ring sits inside, as the box clips. */
+// The box clips, so its link's ring sits inside.
 function CountBox({ board, children }: { board: { category: Category; difficulty: Difficulty }; children: ReactNode }) {
   return (
     <Box className={cn(CELL, "content:p-0")}>

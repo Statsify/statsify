@@ -123,7 +123,7 @@ export function Search({
   const [focused, setFocused] = useState(false);
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
   const queryLength = debouncedQuery.trim().length;
-  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone
+  // The API answers suggestions from RediSearch alone, behind the edge-cached proxy.
   const suggestions = useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedQuery },

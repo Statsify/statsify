@@ -76,7 +76,6 @@ export function Background({
   );
 }
 
-/** A page's own background, fetched early, under the overlay that darkens it behind the page's text. */
 export function PageBackground({ className = "h-full", ...props }: Omit<ComponentProps<typeof Background>, "priority">) {
   return (
     <>
