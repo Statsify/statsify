@@ -54,10 +54,10 @@ function sitePath(path: string): string {
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
-  describe("redirectFor", () => {
-    it("maps every old Bingo URL", () => {
+  suite("redirectFor", () => {
+    it("should map every old Bingo URL", () => {
       expect(redirectFor("/players")).toBe("/bingo");
       expect(redirectFor("/players/")).toBe("/bingo");
       expect(redirectFor("/players/j4cobi")).toBe("/player/j4cobi/bingo");
@@ -67,7 +67,7 @@ if (import.meta.vitest) {
       expect(redirectFor("/players/j4cobi/other")).toBeUndefined();
     });
 
-    it("answers the vanity links and nothing else", () => {
+    it("should answer the vanity links and nothing else", () => {
       expect(redirectFor("/discord")).toBe("https://discord.gg/5VgxMQY");
       expect(redirectFor("/discord/")).toBe("https://discord.gg/5VgxMQY");
       expect(redirectFor("/")).toBeUndefined();
@@ -75,7 +75,7 @@ if (import.meta.vitest) {
       expect(redirectFor("/DISCORD/")).toBe("https://discord.gg/5VgxMQY");
     });
 
-    it("drops the English prefix and a trailing slash without leaving the site", () => {
+    it("should drop the English prefix and a trailing slash without leaving the site", () => {
       expect(redirectFor("/en-US")).toBe("/");
       expect(redirectFor("/en-US/leaderboards/")).toBe("/leaderboards");
       expect(redirectFor("/en-US//evil.example/x")).toBe("/evil.example/x");

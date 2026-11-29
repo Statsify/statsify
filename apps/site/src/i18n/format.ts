@@ -43,10 +43,10 @@ export function formatNumber(value: number, locale?: string): string {
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
-  describe("formatNumber", () => {
-    it("matches the bot's number format", () => {
+  suite("formatNumber", () => {
+    it("should match the bot's number format", () => {
       expect(formatNumber(0, "en-US")).toBe("0");
       expect(formatNumber(1234, "en-US")).toBe("1,234");
       expect(formatNumber(12.5, "en-US")).toBe("12.50");

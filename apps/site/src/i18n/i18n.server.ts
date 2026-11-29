@@ -71,7 +71,7 @@ export async function loadResources(locale: string): Promise<Resource> {
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
   const PLURAL_SUFFIX = /_(?:zero|one|two|few|many|other|plural|\d+)$/;
   const PLACEHOLDER = /\{\{([^}]*)\}\}/g;
@@ -93,8 +93,8 @@ if (import.meta.vitest) {
     }
   }
 
-  describe("locale files", () => {
-    it("load unchanged into the site's i18next", async () => {
+  suite("loadResources", () => {
+    it("should load every locale file unchanged into the site's i18next", async () => {
       const entries = await readdir(localesDirectory(), { withFileTypes: true });
       const locales = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
       expect(locales).toContain(DEFAULT_LOCALE);
