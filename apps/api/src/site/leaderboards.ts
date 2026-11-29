@@ -24,24 +24,38 @@ export function catalogStats(): Map<string, Stat> {
   return catalog;
 }
 
-export function leaderboardColumn(field: string, name: string): LeaderboardColumn {
+export function leaderboardColumn(
+  field: string,
+  name: string,
+): LeaderboardColumn {
   const stat = catalogStats().get(field);
   return { field, name: spaceJoinedNames(name), label: stat?.label ?? null, color: typeof stat?.color === "string" ? stat.color : null };
 }
 
 export const catalogGlossary = (field: string): string | null => catalogStats().get(field)?.glossary ?? null;
 
-function nameBelow(field: string, level: number, levelName: string | null): string {
+function nameBelow(
+  field: string,
+  level: number,
+  levelName: string | null,
+): string {
   const names = getLeaderboardNames(Player, field);
   const below = removeFormatting(spaceJoinedNames(names.slice(level + 1).filter(Boolean).join(" ")));
   // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't repeat them, and name the levels below
   // for them instead ("BedWars Overall").
-  return !names[level] && levelName && below.startsWith(`${levelName} `) ? below.slice(levelName.length + 1) : below;
+  return !names[level] && levelName && below.startsWith(`${levelName} `)
+    ? below.slice(levelName.length + 1)
+    : below;
 }
 
-export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): LeaderboardGame {
+export function leaderboardGame({
+  leaderboards,
+  ...group
+}: LeaderboardGroup): LeaderboardGame {
   const game = GAMES[group.key];
-  const modes = new Map<string, LeaderboardGame["modes"][number]>([["", { key: "", name: null, leaderboards: [] }]]);
+  const modes = new Map<string, LeaderboardGame["modes"][number]>([
+    ["", { key: "", name: null, leaderboards: [] }],
+  ]);
 
   for (const api of indexModeKeys(group.key)) {
     const name = api === EVENTS ? "Events" : removeFormatting(spaceJoinedNames(modeName(game, api)));
@@ -74,13 +88,16 @@ function eventOrder(field: string): number {
 }
 
 function modeKey(field: string, isMode: (key: string) => boolean): string {
-  // Quests keep each game's boards below the period (`stats.quests.overall.ARCADE.total`).
+  // Quests keep each game's boards below the period
+  // (`stats.quests.overall.ARCADE.total`).
   const [first, second] = field.split(".").slice(2, -1);
   const key = first === "overall" && second && isMode(second) ? second : first;
   return key && isMode(key) ? key : "";
 }
 
-export function leaderboardIndex(field: string): { key: string; mode: string } | undefined {
+export function leaderboardIndex(
+  field: string,
+): { key: string; mode: string } | undefined {
   const [root, key] = field.split(".");
   if (root !== "stats" || !key) return;
   const modes = new Set(indexModeKeys(key));

@@ -72,7 +72,9 @@ function SampleChip() {
       params={{ field: "stats.bedwars.overall.fkdr" }}
       className={`${CHIP} mx-0.5 align-baseline hover:bg-[#2e2e2e]`}
     >
-      <span className="text-mc-gray">{t("stats.fkdr", { ns: "default" })}:</span>
+      <span className="text-mc-gray">
+        {t("stats.fkdr", { ns: "default" })}:
+      </span>
       <span className="text-mc-gold">{n(3.42)}</span>
     </Link>
   );

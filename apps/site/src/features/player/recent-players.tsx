@@ -58,20 +58,32 @@ export function RecentPlayers({ onClear }: { onClear?: () => void }) {
 
 // Not `useQueries`, which adds 1.4 KB gzipped to the page for its observer.
 function RecentCard({ player: { uuid, name } }: { player: RecentPlayer }) {
-  const cards = useQuery(orpc.search.cards.queryOptions({ input: { names: [name] }, staleTime: STALE_MS }));
+  const cards = useQuery(
+    orpc.search.cards.queryOptions({
+      input: { names: [name] },
+      staleTime: STALE_MS,
+    }),
+  );
   const card = cards.data?.find((card) => card.uuid === uuid);
-  const resolved = useQuery({ ...resolveQuery(uuid), enabled: cards.isSuccess && !card });
+  const resolved = useQuery({
+    ...resolveQuery(uuid),
+    enabled: cards.isSuccess && !card,
+  });
 
-  // A new name or a gone player rewrites the list once, and the next render finds nothing left to change.
+  // A new name or a gone player rewrites the list once, and the next render
+  // finds nothing left to change.
   useEffect(() => {
     if (!resolved.isSuccess) return;
     if (resolved.data === null) updatePlayer(uuid, null);
-    else if (resolved.data && resolved.data.username !== name) updatePlayer(uuid, resolved.data.username);
+    else if (resolved.data && resolved.data.username !== name)
+      updatePlayer(uuid, resolved.data.username);
   }, [resolved.isSuccess, resolved.data, uuid, name]);
 
-  return card && (
-    <li>
-      <ResultCardView card={card} />
-    </li>
+  return (
+    card && (
+      <li>
+        <ResultCardView card={card} />
+      </li>
+    )
   );
 }

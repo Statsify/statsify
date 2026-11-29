@@ -33,7 +33,9 @@ export function ResultCards({ cards, query }: { cards: ResultCard[]; query: stri
   if (cards.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4">
-        <p className="text-mc-1.5 text-mc-gray text-center">{t("search.noResults", { query })}</p>
+        <p className="text-mc-1.5 text-mc-gray text-center">
+          {t("search.noResults", { query })}
+        </p>
         {/* The player page looks an unknown name up on Hypixel. */}
         <Button asChild variant="primary" className="min-w-48">
           <Link to="/{-$locale}/player/$name" params={{ name: query }}>
@@ -62,8 +64,11 @@ export function ResultCardView({ card }: { card: ResultCard }) {
   useEffect(() => rememberPlayer(queryClient, card), [card, queryClient]);
   const n = useNumberFormat();
   const exact = useExactNumber();
-  // The card is a link, so a shortened number's exact one is for screen readers.
-  const number = (value: number) => <Spoken full={exact(value)}>{n(value)}</Spoken>;
+  // The card is a link, so a shortened number's exact one is for screen
+  // readers.
+  const number = (value: number) => (
+    <Spoken full={exact(value)}>{n(value)}</Spoken>
+  );
 
   return (
     // A column, so the box's foot margin stays inside the link and its ring clears the box's shadow.
@@ -84,9 +89,21 @@ export function ResultCardView({ card }: { card: ResultCard }) {
             )}
           </p>
           <dl className="flex flex-col gap-1">
-            <InlineStat label={t("default:stats.achievementPoints")} value={number(card.achievementPoints)} color="text-mc-gold" />
-            <InlineStat label={t("default:stats.quests")} value={number(card.quests)} color="text-mc-green" />
-            <InlineStat label={t("default:stats.karma")} value={number(card.karma)} color="text-mc-pink" />
+            <InlineStat
+              label={t("default:stats.achievementPoints")}
+              value={number(card.achievementPoints)}
+              color="text-mc-gold"
+            />
+            <InlineStat
+              label={t("default:stats.quests")}
+              value={number(card.quests)}
+              color="text-mc-green"
+            />
+            <InlineStat
+              label={t("default:stats.karma")}
+              value={number(card.karma)}
+              color="text-mc-pink"
+            />
           </dl>
         </div>
       </Box>

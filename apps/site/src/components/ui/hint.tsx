@@ -12,15 +12,25 @@ import { createPortal } from "react-dom";
 
 const GAP = 8;
 
-export function Floating({ anchor, className, style, ref: outer, ...props }: { anchor: DOMRect } & ComponentProps<"div">) {
+export function Floating({
+  anchor,
+  className,
+  style,
+  ref: outer,
+  ...props
+}: { anchor: DOMRect } & ComponentProps<"div">) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; above: boolean }>();
 
   useLayoutEffect(() => {
-    const { offsetWidth: width = 0, offsetHeight: height = 0 } = ref.current ?? {};
+    const { offsetWidth: width = 0, offsetHeight: height = 0 } =
+      ref.current ?? {};
     const room = document.documentElement.clientWidth - width - GAP;
     setPlace({
-      left: Math.max(GAP, Math.min(anchor.left + anchor.width / 2 - width / 2, room)),
+      left: Math.max(
+        GAP,
+        Math.min(anchor.left + anchor.width / 2 - width / 2, room),
+      ),
       above: anchor.top - height - GAP >= GAP,
     });
   }, [anchor]);
@@ -44,11 +54,18 @@ export function Floating({ anchor, className, style, ref: outer, ...props }: { a
         visibility: place ? undefined : "hidden",
       }}
     />,
-    document.body
+    document.body,
   );
 }
 
-function Tooltip({ text, anchor, ...props }: { text: string; anchor: DOMRect } & Pick<ComponentProps<"div">, "onPointerEnter" | "onPointerLeave">) {
+function Tooltip({
+  text,
+  anchor,
+  ...props
+}: { text: string; anchor: DOMRect } & Pick<
+  ComponentProps<"div">,
+  "onPointerEnter" | "onPointerLeave"
+>) {
   // The element carries the full text for screen readers.
   return (
     <Floating anchor={anchor} aria-hidden {...props} className="py-1.5 text-mc-1 whitespace-nowrap text-mc-white">
@@ -166,7 +183,8 @@ export function Hint({
   children: ReactNode;
 }) {
   const { props, tooltip, toggle } = useHint(full);
-  // A mouse already showed it on hover, so its click mustn't toggle it off again.
+  // A mouse already showed it on hover, so its click mustn't toggle it off
+  // again.
   const pointer = useRef<string>(undefined);
 
   if (full === undefined) return children;

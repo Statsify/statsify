@@ -7,7 +7,10 @@
  */
 
 import { GlossaryPage } from "~/features/content/glossary-page";
-import { TEXT_PAGE_CACHE, textPageHead } from "~/features/content/text-page-head";
+import {
+  TEXT_PAGE_CACHE,
+  textPageHead,
+} from "~/features/content/text-page-head";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { getGlossary } from "~/features/content/content-data";
