@@ -25,7 +25,6 @@ const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;
 
 export interface Icon {
   png: Buffer;
-  // A stand-in is Steve, drawn for a head whose skin didn't load.
   standIn: boolean;
 }
 
@@ -50,15 +49,8 @@ export class SkyBlockIconsService implements OnModuleInit {
     const icon = await getItemIcon(texture, { size, glint });
     if (!icon) return undefined;
 
-    // Check after drawing, since drawing the head is what marks it failed.
-    const [png, failed] = await Promise.all([
-      icon.toBuffer("png"),
-      texture.kind === "head"
-        ? this.redis.exists(failedHeadKey(texture.skin))
-        : 0,
-    ]);
-
-    return { png, standIn: failed > 0 };
+    const png = await icon.canvas.toBuffer("png");
+    return { png, standIn: icon.standIn };
   }
 
   private async getHead(hash: string): Promise<Buffer | undefined> {

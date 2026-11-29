@@ -22,6 +22,12 @@ interface IconOptions {
 
 type HeadSource = (hash: string) => Promise<Buffer | Image | undefined>;
 
+export interface ItemIcon {
+  canvas: Canvas;
+  // A stand-in is Steve, drawn for a head whose skin didn't load.
+  standIn: boolean;
+}
+
 export const SKIN_URL = "https://textures.minecraft.net/texture/";
 
 const BASE_SIZE = 16;
@@ -260,6 +266,7 @@ async function drawBase(plan: Plan, key: string) {
   const canvas = createCanvas(BASE_SIZE, BASE_SIZE);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
+  let standIn = false;
 
   switch (plan.kind) {
     case "layers": {
@@ -274,6 +281,7 @@ async function drawBase(plan: Plan, key: string) {
         .catch(() => undefined);
       // A skin that fails draws Steve, as the game does, and isn't cached.
       if (!skin) icons.delete(key);
+      standIn = !skin;
       const image = skin ?? (await loadTexture("entity/steve"));
       drawFace(ctx, image, hasHat(image));
       break;
@@ -300,7 +308,7 @@ async function drawBase(plan: Plan, key: string) {
     }
   }
 
-  return canvas;
+  return { canvas, standIn };
 }
 
 let glintTexture: Promise<Canvas> | undefined;
@@ -363,7 +371,7 @@ async function drawGlint(icon: Canvas) {
   iconCtx.drawImage(layer, 0, 0);
 }
 
-const icons = new LRUCache<string, Promise<Canvas | undefined>>({
+const icons = new LRUCache<string, Promise<ItemIcon | undefined>>({
   max: CACHE_SIZE,
 });
 
@@ -386,17 +394,17 @@ async function drawIcon(
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(base, 0, 0, size, size);
+  ctx.drawImage(base.canvas, 0, 0, size, size);
   // 1.8 never draws the glint on heads, chests or banners.
   if (glint && plan.kind === "layers") await drawGlint(canvas);
 
-  return canvas;
+  return { canvas, standIn: base.standIn };
 }
 
 export function getItemIcon(
   texture: ItemTexture,
   { size = BASE_SIZE, glint = false }: IconOptions = {},
-): Promise<Canvas | undefined> {
+): Promise<ItemIcon | undefined> {
   const key = getCacheKey(texture, size, glint);
   let icon = icons.get(key);
 
