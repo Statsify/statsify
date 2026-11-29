@@ -89,6 +89,22 @@ interface SkyBlockPlayer extends PlayerRef {
   extras?: PlayerExtras;
 }
 
+function toSkyBlockPlayer({
+  uuid,
+  username,
+  displayName,
+  rank,
+  skyblock,
+}: Player): SkyBlockPlayer {
+  return {
+    uuid,
+    username,
+    displayName,
+    ranked: isRanked(rank),
+    extras: skyblock && toPlayerExtras(skyblock),
+  };
+}
+
 const isFresh = (fetchedAt: number, cache: CacheLevel) =>
   cache === CacheLevel.CACHE_ONLY ||
   Date.now() - fetchedAt <
@@ -218,7 +234,7 @@ export class SkyBlockService {
     const player = withDefaults
       ? deserialize(Player, document)
       : unflatten<Player>(document);
-    return this.toSkyBlockPlayer(player);
+    return toSkyBlockPlayer(player);
   }
 
   // With requireGarden, a Garden Hypixel can't send throws like the profiles.
@@ -358,23 +374,7 @@ export class SkyBlockService {
 
     const player = await this.playerService.refresh(tag);
     if (!player) throw new PlayerNotFoundException();
-    return this.toSkyBlockPlayer(player);
-  }
-
-  private toSkyBlockPlayer({
-    uuid,
-    username,
-    displayName,
-    rank,
-    skyblock,
-  }: Player): SkyBlockPlayer {
-    return {
-      uuid,
-      username,
-      displayName,
-      ranked: isRanked(rank),
-      extras: skyblock && toPlayerExtras(skyblock),
-    };
+    return toSkyBlockPlayer(player);
   }
 
   private async getStoredProfiles(uuid: string, cache: CacheLevel) {
