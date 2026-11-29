@@ -30,8 +30,7 @@ import { orNull } from "~/lib/orpc";
 import { removeFormatting } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-/** Which not-found page to show: the player one for a name we don't know, else the plain 404 (a game or mode we lack). */
-type Missing = { player?: string };
+type Missing = { player?: { name: string; side: "a" | "b" } };
 
 export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
   validateSearch: gameSearch,
@@ -41,7 +40,8 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
 
     if (!a || !b) {
       missingPlayerResponse();
-      throw notFound({ data: { player: a ? params.b : params.a } satisfies Missing });
+      const side = a ? "b" : "a";
+      throw notFound({ data: { player: { name: params[side], side } } satisfies Missing });
     }
 
     // As on the game page, other names and casings land on the current names, and the game on its key.
@@ -139,12 +139,26 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  notFoundComponent: ({ data }) => {
-    const player = (data as Missing | undefined)?.player;
-    return player === undefined ? <NotFound /> : <PlayerNotFoundView name={player} />;
-  },
+  notFoundComponent: CompareNotFound,
   component: ComparePage,
 });
+
+function CompareNotFound({ data }: { data?: unknown }) {
+  const navigate = Route.useNavigate();
+  const player = (data as Missing | undefined)?.player;
+  if (!player) return <NotFound />;
+
+  return (
+    <PlayerNotFoundView
+      name={player.name}
+      onFound={({ username }) => navigate({
+        to: ".",
+        params: (previous) => ({ ...previous, [player.side]: username }),
+        search: true,
+      })}
+    />
+  );
+}
 
 function ComparePage() {
   const { a, b, game } = Route.useLoaderData();

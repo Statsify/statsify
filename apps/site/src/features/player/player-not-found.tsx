@@ -48,11 +48,20 @@ export function PlayerNotFound() {
 export function PlayerNotFoundView({
   name,
   lookup,
+  onFound,
   turnstileSiteKey,
   search,
   recent = false,
   children,
-}: { name: string; lookup?: HypixelLookupAction<PlayerIdentity>; turnstileSiteKey?: string; search?: ReactNode; recent?: boolean; children?: ReactNode }) {
+}: {
+  name: string;
+  lookup?: HypixelLookupAction<PlayerIdentity>;
+  onFound?: (identity: PlayerIdentity) => Promise<void>;
+  turnstileSiteKey?: string;
+  search?: ReactNode;
+  recent?: boolean;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   // A name no account can have has nothing to look up.
   const valid = isPlayerTag(name);
@@ -69,7 +78,9 @@ export function PlayerNotFoundView({
             {t(valid ? "player.notFound.description" : "player.notFound.invalid", { name })}
           </p>
         </ErrorText>
-        {valid && (children ?? <LookupButton name={name} lookup={lookup} turnstileSiteKey={turnstileSiteKey} />)}
+        {valid && (children ?? (
+          <LookupButton name={name} lookup={lookup} onFound={onFound} turnstileSiteKey={turnstileSiteKey} />
+        ))}
       </div>
       {recent && <RecentPlayers />}
     </Error>
@@ -82,7 +93,17 @@ function HoldScript() {
   return !hydrated && <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }} />;
 }
 
-export function LookupButton({ name, lookup = lookupPlayer, turnstileSiteKey }: { name: string; lookup?: HypixelLookupAction<PlayerIdentity>; turnstileSiteKey?: string }) {
+export function LookupButton({
+  name,
+  lookup = lookupPlayer,
+  onFound,
+  turnstileSiteKey,
+}: {
+  name: string;
+  lookup?: HypixelLookupAction<PlayerIdentity>;
+  onFound?: (identity: PlayerIdentity) => Promise<void>;
+  turnstileSiteKey?: string;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -94,6 +115,7 @@ export function LookupButton({ name, lookup = lookupPlayer, turnstileSiteKey }: 
       onFound={(identity) => {
         // The page it opens would otherwise find the "not found" it remembers for the name.
         rememberPlayer(queryClient, identity);
+        if (onFound) return onFound(identity);
         return navigate({
           to: ".",
           params: (previous) => ({ ...previous, name: identity.username }),
