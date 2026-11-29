@@ -12,8 +12,7 @@ import { Check } from "~/components/icons/check";
 import { Chevron } from "~/components/icons/chevron";
 import { Command } from "~/components/ui/command";
 import { Cross } from "~/components/icons/cross";
-import { FilterBox, wordMatcher } from "~/components/filter-box";
-import { Fragment, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
+import { Children, type ReactNode, type Ref, createContext, use, useEffect, useId, useRef, useState } from "react";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { GameNav } from "./game-nav";
 import { Hint, Spoken } from "~/components/ui/hint";
@@ -26,7 +25,16 @@ import { RefreshBar } from "~/features/player/refresh-bar";
 import { SkinBust } from "~/components/ui/skin";
 import { StatInfo } from "./stat-info";
 import { cn } from "~/lib/util";
-import { gamePageQuery, headingText, modeSearch, periodSearch, submodeSearch, unfurlCard } from "./game-data";
+import {
+  type GameFrame,
+  type Heading,
+  gamePageQuery,
+  headingText,
+  modeSearch,
+  periodSearch,
+  submodeSearch,
+  unfurlCard,
+} from "./game-data";
 import { imageSize } from "@statsify/profiles/protocol";
 import { minigameXpBar } from "~/components/ui/progression";
 import { orpc } from "~/lib/orpc";
@@ -36,9 +44,22 @@ import { removeFormatting } from "@statsify/util/util";
 import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { GamePage, StatCell as Stat, StatSection } from "@statsify/contract";
+import type { StatCell as Stat, StatSection } from "@statsify/contract";
+import type { LevelProgression } from "@statsify/util/util";
 
-type Level = NonNullable<GamePage["level"]>;
+export interface Level {
+  label: string;
+  current: string;
+  natural: string;
+  next: string;
+  // Without a max, at the last level, the panel shows `maxedWord`, no bar.
+  progression: LevelProgression;
+  progress: string;
+  maxedWord?: "maxed" | "prestiged";
+  // Murder Mystery's knife colors its progress in the card's own colors.
+  colors?: { current: string; slash: string; max: string; maxed: string };
+  leaderboard: string | null;
+}
 
 /** A stat's label: the bot's word in `default.json`, or the site's own for a stat the bot doesn't show. */
 const LABEL_NAMESPACES = ["default", "site"];
@@ -73,8 +94,6 @@ const columnsOf = (count: number, headline: boolean) =>
 const sectionColumns = (rows: Stat[][]) =>
   Math.max(0, ...rows.filter((row) => !row.every((cell) => cell.inline)).map((row) => row.length));
 
-const cellsOf = (sections: StatSection[]) => sections.flatMap(({ rows }) => rows.flat());
-
 // The switcher goes by how many options there are, not the screen's width, so the server's render and the hydrated
 // page agree: tabs up to `PHONE_TABS` at every width, links from `md` up to `DESKTOP_TABS`, else a select.
 const PHONE_TABS = 4;
@@ -83,21 +102,45 @@ const DESKTOP_TABS = 10;
 /** The card's side-by-side boxes, in as many equal columns from `lg` up; four go two by two, as the card draws them. */
 const BOX_COLUMNS = ["", "", "lg:grid-cols-snap-2", "lg:grid-cols-snap-3", "lg:grid-cols-snap-2"];
 
-/**
- * A player's page for one game, in the order of the bot's card: nametag and title, level and progress, the stats for
- * the whole game, then one mode's stats under the mode switcher (and the submode's, where a mode has them). Every stat
- * opens its leaderboard at the player. Phones stack the panels; from `md` up the nametag sits beside the level, and
- * from `lg` up the card's boxes sit side by side, and the headline table beside the mode's other tables. Lists (maps, challenges) take
- * the full width below, and one filter box above the first long one searches them all.
- */
-export function GameView({ page }: { page: GamePage }) {
+export function BoxPanels({ children }: { children: ReactNode }) {
+  const count = Children.toArray(children).length;
+  return <div className={cn("grid grid-cols-1 gap-2", BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)])}>{children}</div>;
+}
+
+// With no tables beside it, the headline spans the row from `lg` up.
+const HeadlineAlone = createContext(false);
+
+export function HeadlinePanels({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_round(down,40%,8px)]">
+      <HeadlineAlone value={!aside}>{children}</HeadlineAlone>
+      {aside && <div className="flex flex-col gap-2">{aside}</div>}
+    </div>
+  );
+}
+
+// GameShell places the game-wide stats by whether the page has a level.
+const OverviewPlace = createContext<string | undefined>(undefined);
+
+// What every game page has around its stats, whoever lays them out.
+export function GameShell({
+  page,
+  heading,
+  level,
+  overview,
+  children,
+}: {
+  page: GameFrame;
+  heading: Heading;
+  level: Level | null;
+  overview: ReactNode;
+  children: ReactNode;
+}) {
   const { t } = useTranslation();
-  const n = useNumberFormat();
   const queryClient = useQueryClient();
   const nametag = useRef<HTMLDivElement>(null);
   const shareId = useId();
   const [sharing, setSharing] = useState(false);
-  const [filter, setFilter] = useState("");
 
   useEffect(() => addRecentPlayer({ uuid: page.uuid, name: page.username }), [page.uuid, page.username]);
 
@@ -107,37 +150,6 @@ export function GameView({ page }: { page: GamePage }) {
   // The card the page unfurls with, as its route's head picks it.
   const card = new URLSearchParams({ game: page.game.key, ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }), v: String(page.updatedAt) });
   const cardSize = imageSize(unfurlCard(page), "og");
-  const boxes = page.sections.filter(({ box }) => box);
-  const lists = page.sections.filter(({ box, list }) => !box && list);
-  // The first other table is the headline; the rest go beside it.
-  const headline = page.sections.find(({ box, list }) => !box && !list);
-  const tables = page.sections.filter((section) => section !== headline && !section.box && !section.list);
-  const searched = lists.filter(({ search }) => search);
-  const searchedCells = cellsOf(searched);
-  const labelText = useLabelText();
-  const matches = wordMatcher(filter);
-  const shown = searchedCells.filter((cell) => matches(labelText(cell))).length;
-
-  const boxPanels = boxes.length > 0 && (
-    <div key="boxes" className={cn("grid grid-cols-1 gap-2", BOX_COLUMNS[Math.min(boxes.length, BOX_COLUMNS.length - 1)])}>
-      {boxes.map((section, index) => (
-        <StatPanel key={section.title ?? section.name ?? index} section={section} username={page.username} />
-      ))}
-    </div>
-  );
-
-  const headlinePanels = headline && (
-    <div key="headline" className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_round(down,40%,8px)]">
-      <StatPanel section={headline} username={page.username} headline className={cn(tables.length === 0 && "lg:col-span-2")} />
-      {tables.length > 0 && (
-        <div className="flex flex-col gap-2">
-          {tables.map((section, index) => (
-            <StatPanel key={section.title ?? section.name ?? index} section={section} username={page.username} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
 
   // Everything cached for this player predates the refresh: it reloads the next time it's shown.
   const refresh = async (deadline: AbortSignal, auto: boolean, token: string | undefined) => {
@@ -167,7 +179,7 @@ export function GameView({ page }: { page: GamePage }) {
         mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
       />
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
-      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} game={`${page.game.name}${page.heading.mode ? ` §r(${page.heading.mode}§r)` : ""}`} />
+      <MiniHeader watch={nametag} uuid={page.uuid} name={page.displayName} game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`} />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         {/* From `md` the nametag is as wide as its content (up to half the row) and the level sits beside it, the
             overview under both; from `lg` the overview goes under the level. */}
@@ -175,18 +187,13 @@ export function GameView({ page }: { page: GamePage }) {
           <GameHeader
             ref={nametag}
             page={page}
+            heading={heading}
             actions={shareToggle}
             refresh={<RefreshBar updatedAt={page.updatedAt} expiresAt={page.expiresAt} refresh={refresh} auto beside={shareToggle} />}
-            className={cn(page.level && page.overview.length > 0 && "lg:row-span-2", !page.level && page.overview.length === 0 && "md:col-span-2 md:w-fit")}
+            className={cn(level && overview && "lg:row-span-2", !level && !overview && "md:col-span-2 md:w-fit")}
           />
-          {page.level && <LevelPanel level={page.level} username={page.username} />}
-          {page.overview.length > 0 && (
-            <StatPanel
-              section={overviewSection(page.overview)}
-              username={page.username}
-              className={page.level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}
-            />
-          )}
+          {level && <LevelPanel level={level} username={page.username} />}
+          <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>{overview}</OverviewPlace>
           <RefreshBar
             updatedAt={page.updatedAt}
             expiresAt={page.expiresAt}
@@ -235,28 +242,14 @@ export function GameView({ page }: { page: GamePage }) {
             <span className="sr-only"> {t("nav.newTab")}</span>
           </a>
         </p>
-        {page.sections[0]?.box ? [boxPanels, headlinePanels] : [headlinePanels, boxPanels]}
-        {lists.map((section, index) => (
-          <Fragment key={section.title ?? section.name ?? index}>
-            {section === searched[0] && (
-              <FilterBox
-                value={filter}
-                onChange={setFilter}
-                label={t("game.filter")}
-                count={t("filter.count", { shown: n(shown), total: n(searchedCells.length) })}
-              />
-            )}
-            {section === searched[0] && shown === 0 && <NoStatMatches query={filter} />}
-            <StatPanel section={section} username={page.username} filter={section.search ? filter : undefined} />
-          </Fragment>
-        ))}
+        {children}
       </div>
     </div>
   );
 }
 
 /** Only Quests' pages have periods, and its command takes the period as a subcommand: `/quests daily player:anrie`. */
-function botCommand({ game, period, username }: GamePage) {
+function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
@@ -272,22 +265,17 @@ export function NoStatMatches({ query }: { query: string }) {
   return <p className="text-mc-1.5 text-mc-gray text-center">{t("game.noMatches", { query: query.trim() })}</p>;
 }
 
-/** The game-wide cells in one row, then the card's selections (kit, class) as `Label: value` lines. */
-function overviewSection(cells: Stat[]): StatSection {
-  const inline = cells.filter((cell) => cell.inline);
-  const table = cells.filter((cell) => !cell.inline);
-  return { title: null, rows: [table, inline].filter((row) => row.length > 0) };
-}
-
 /** The nametag, linking back to the player page, over the card's title. */
 export function GameHeader({
   page,
+  heading,
   actions,
   refresh,
   className,
   ref,
 }: {
-  page: GamePage;
+  page: GameFrame;
+  heading: Heading;
   /** Buttons under the title that open panels under the header. */
   actions?: ReactNode;
   /** The refresh bar, in place of `actions` on phones (it carries them), so the tables start higher. */
@@ -308,7 +296,7 @@ export function GameHeader({
           </Link>
           {/* Read as text, the two lines would otherwise run together ("anrieBedWars Stats"). */}
           <span className="sr-only"> · </span>
-          <MinecraftText className="text-mc-1.5">{headingText(page, (key) => t(key))}</MinecraftText>
+          <MinecraftText className="text-mc-1.5">{headingText({ game: page.game, heading }, (key) => t(key))}</MinecraftText>
         </h1>
         {actions && <div className={cn("flex flex-wrap gap-x-4", refresh !== undefined && "max-md:hidden")}>{actions}</div>}
         {refresh !== undefined && <div className="mt-2 md:hidden">{refresh}</div>}
@@ -372,8 +360,10 @@ export function LevelPanel({ level, username, className }: { level: Level; usern
   );
 }
 
+type PanelHeading = Pick<StatSection, "title" | "name" | "color">;
+
 /** A section's heading: the site's or the card's word for it, or the card's own Minecraft-formatted heading. */
-function SectionTitle({ section }: { section: StatSection }) {
+function SectionTitle({ section }: { section: PanelHeading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
   if (section.title === null) return null;
@@ -381,129 +371,162 @@ function SectionTitle({ section }: { section: StatSection }) {
   return <span className={className} style={style}>{t(section.title, { ns: LABEL_NAMESPACES })}</span>;
 }
 
+function PanelTitle({ section }: { section: PanelHeading }) {
+  return <h2 className="text-mc-1.5 font-bold"><SectionTitle section={section} /></h2>;
+}
+
+const hasHeading = (heading?: PanelHeading): heading is PanelHeading =>
+  heading !== undefined && (heading.title !== null || Boolean(heading.name));
+
 /** A heading over one of a panel's rows, between rules. */
 const ROW_HEADING =
   "flex items-center gap-3 text-mc-1 text-mc-gray before:h-0.5 before:grow before:bg-white/10 after:h-0.5 after:grow after:bg-white/10";
 
-/** A list the page's filter searches keeps the lines whose name matches, and opens while it filters. */
-export function StatPanel({
-  section,
-  username,
+// Every row of a table takes the columns of its widest.
+const TableColumns = createContext("");
+
+// A row's heading sits under the panel's, or takes its level where the panel has none (the headline table).
+const UnderHeading = createContext(false);
+
+export function StatGrid({
+  heading,
+  widest,
   headline = false,
-  filter,
-  className,
+  overview = false,
+  children,
 }: {
-  section: StatSection;
-  username: string;
-  /** The page's first table, whose rows of three keep three columns on a phone, as on the card. */
+  heading?: PanelHeading;
+  widest: number;
   headline?: boolean;
-  /** The page's filter, for a list it searches. */
-  filter?: string;
-  className?: string;
+  overview?: boolean;
+  children: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const n = useNumberFormat();
-  const labelText = useLabelText();
-  const heading = section.title === null && !section.name ?
-    undefined :
-    <h2 className="text-mc-1.5 font-bold"><SectionTitle section={section} /></h2>;
-
-  if (section.list) {
-    const all = section.rows.flat();
-    const filtering = filter !== undefined && filter.trim() !== "";
-    const matches = wordMatcher(filter ?? "");
-    const shown = (cells: Stat[]) => (filtering ? cells.filter((cell) => matches(labelText(cell))) : cells);
-    const cells = shown(all);
-    const lines = (cells: Stat[]) => (
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {cells.map((cell) => <ListStat key={cell.key} cell={cell} username={username} plain={section.plain} ticks={section.ticks} />)}
-      </dl>
-    );
-    const { rowNames } = section;
-    // Under the card's own headings (Dropper's difficulties), a row at a time; one the filter empties goes with its heading.
-    const list = rowNames ?
-      (
-        <div className="flex flex-col gap-4">
-          {section.rows.map((row, index) => {
-            const kept = shown(row);
-            return kept.length > 0 && (
-              <div key={index} className="flex flex-col gap-2">
-                <h3 className={ROW_HEADING}><MinecraftText>{rowNames[index]}</MinecraftText></h3>
-                {lines(kept)}
-              </div>
-            );
-          })}
-        </div>
-      ) :
-      lines(cells);
-
-    if (!section.collapsed) return <Box className={className} title={heading}>{list}</Box>;
-
-    return (
-      <Box className={className}>
-        <details open={filtering} className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
-            <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
-            <h2 className="text-mc-1.5 font-bold"><SectionTitle section={section} /></h2>
-            <span className="text-mc-1.5 text-mc-gray">
-              ({filtering ? t("filter.count", { shown: n(cells.length), total: n(all.length) }) : n(all.length)})
-            </span>
-          </summary>
-          <div className="pt-3">{list}</div>
-        </details>
-      </Box>
-    );
-  }
-
-  // A row's heading sits under the panel's, or takes its level where the panel has none (the headline table).
-  const RowHeading = heading ? "h3" : "h2";
+  const alone = use(HeadlineAlone);
+  const place = use(OverviewPlace);
+  const columns = columnsOf(widest, headline);
+  const titled = hasHeading(heading);
 
   return (
-    <Box className={className} title={heading}>
+    <Box className={cn(headline && alone && "lg:col-span-2", overview && place)} title={titled ? <PanelTitle section={heading} /> : undefined}>
       <div className="flex flex-col gap-4">
-        {section.rows.map((row, index) => {
-          const cells = row.every((cell) => cell.inline) ?
-            (
-              <dl key={index} className="flex flex-col gap-2">
-                {row.map((cell) => <SelectionStat key={cell.key} cell={cell} />)}
-              </dl>
-            ) :
-            (
-              <dl key={index} className={cn("grid gap-x-2 gap-y-4", columnsOf(sectionColumns(section.rows), headline))}>
-                {row.map((cell) => <GameStat key={cell.key} cell={cell} username={username} />)}
-              </dl>
-            );
-          const title = section.rowTitles?.[index];
-
-          // A row under a heading (Final, Normal) whose cells drop the word it says; rules either side show it spans the
-          // row, not the middle cell.
-          return title ?
-            (
-              <div key={index} className="flex flex-col gap-2">
-                <RowHeading className={ROW_HEADING}>{t(title)}</RowHeading>
-                {cells}
-              </div>
-            ) :
-            cells;
-        })}
+        <UnderHeading value={titled}>
+          <TableColumns value={columns}>{children}</TableColumns>
+        </UnderHeading>
       </div>
     </Box>
   );
 }
 
-/**
- * A stat's heading: the card's own name for it (in its colors, else the stat's), or the bot's word for it, with the
- * full name where that word shortens one (FKDR).
- */
-function useStatLabel(cell: Stat): { text: string; node: ReactNode; full?: string } {
+export function StatGridRow({ title, selections = false, children }: { title?: string | null; selections?: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  const columns = use(TableColumns);
+  const RowHeading = use(UnderHeading) ? "h3" : "h2";
+  const cells = selections ?
+    <dl className="flex flex-col gap-2">{children}</dl> :
+    <dl className={cn("grid gap-x-2 gap-y-4", columns)}>{children}</dl>;
+
+  if (!title) return cells;
+
+  // Rules either side show the heading spans the row, not its middle cell.
+  return (
+    <div className="flex flex-col gap-2">
+      <RowHeading className={ROW_HEADING}>{t(title)}</RowHeading>
+      {cells}
+    </div>
+  );
+}
+
+export function ListLines({ children }: { children: ReactNode }) {
+  return <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</dl>;
+}
+
+export function ListPanel({ heading, children }: { heading?: PanelHeading; children: ReactNode }) {
+  return <Box title={hasHeading(heading) ? <PanelTitle section={heading} /> : undefined}>{children}</Box>;
+}
+
+export function ListRows({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-4">{children}</div>;
+}
+
+export function ListRowLines({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className={ROW_HEADING}><MinecraftText>{name}</MinecraftText></h3>
+      <ListLines>{children}</ListLines>
+    </div>
+  );
+}
+
+export function FoldedList({
+  heading,
+  shown,
+  total,
+  filtering,
+  children,
+}: {
+  heading: PanelHeading;
+  shown: number;
+  total: number;
+  filtering: boolean;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const n = useNumberFormat();
+
+  return (
+    <Box>
+      <details open={filtering} className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+          <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
+          <h2 className="text-mc-1.5 font-bold"><SectionTitle section={heading} /></h2>
+          <span className="text-mc-1.5 text-mc-gray">
+            ({filtering ? t("filter.count", { shown: n(shown), total: n(total) }) : n(total)})
+          </span>
+        </summary>
+        <div className="pt-3">{children}</div>
+      </details>
+    </Box>
+  );
+}
+
+export function StatPanel({
+  section,
+  username,
+  headline = false,
+}: {
+  section: StatSection;
+  username: string;
+  /** The page's first table, whose rows of three keep three columns on a phone, as on the card. */
+  headline?: boolean;
+}) {
+  return (
+    <StatGrid heading={section} widest={sectionColumns(section.rows)} headline={headline}>
+      {section.rows.map((row, index) => {
+        const selections = row.every((cell) => cell.inline);
+        return (
+          <StatGridRow key={index} title={section.rowTitles?.[index]} selections={selections}>
+            {row.map((cell) => (selections ? <SelectionStat key={cell.key} cell={cell} /> : <GameStat key={cell.key} cell={cell} username={username} />))}
+          </StatGridRow>
+        );
+      })}
+    </StatGrid>
+  );
+}
+
+function useStatLabel(cell: Stat): { text: string; full?: string } {
   const text = useLabelText()(cell);
   const full = useStatName()(cell.label);
-  if (cell.name !== undefined) return { text, node: <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText> };
-  return { text, node: text, full };
+  return { text, full: cell.name === undefined ? full : undefined };
+}
+
+/** A stat's heading: the card's own name for it (in its colors, else the stat's), or the bot's word for it. */
+function StatLabel({ cell }: { cell: Stat }) {
+  const text = useLabelText()(cell);
+  return cell.name === undefined ? text : <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>;
 }
 
 /** A stat's heading as plain text, for its link and the filter: the card's own name, or the label's words. */
-function useLabelText(): (cell: Stat) => string {
+export function useLabelText(): (cell: Stat) => string {
   const { t } = useTranslation();
   return (cell) => (cell.name === undefined ? t(cell.label, { ns: LABEL_NAMESPACES, ...cell.params }) : removeFormatting(cell.name));
 }
@@ -512,15 +535,11 @@ function useLabelText(): (cell: Stat) => string {
  * A stat's value as the card prints it: a number in the locale's format (with its cap or unit), or the API's text. A
  * shortened number carries the exact one, under a link (which shows it) for screen readers only.
  */
-function useStatValue(cell: Stat, linked = false): ReactNode {
-  const n = useNumberFormat(cell.trim);
-  const exact = useExactNumber();
-  const Short = linked ? Spoken : Hint;
-  const number = (value: number) => <Short full={exact(value)}>{n(value)}</Short>;
+function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   if (cell.hidden) return <Hidden />;
   // Text the API formatted takes the stat's color, unless it brings its own (a level, a §7 N/A).
   const value = typeof cell.value === "number" ?
-    <>{number(cell.value)}{cell.suffix ?? ""}</> :
+    <><StatNumber value={cell.value} trim={cell.trim} linked={linked} />{cell.suffix ?? ""}</> :
     <MinecraftText>{`${cell.color}${cell.value}`}</MinecraftText>;
 
   if (cell.of === undefined) return value;
@@ -528,7 +547,7 @@ function useStatValue(cell: Stat, linked = false): ReactNode {
   return (
     <>
       {value}
-      <span className="text-mc-1 text-mc-gray">/{number(cell.of)}</span>
+      <span className="text-mc-1 text-mc-gray">/<StatNumber value={cell.of} trim={cell.trim} linked={linked} /></span>
     </>
   );
 }
@@ -537,14 +556,14 @@ function useStatValue(cell: Stat, linked = false): ReactNode {
  * One stat as the card draws it, in its color, with the bot's label. A capped stat shows its cap after it (`12/25`) in
  * §7 like the card, at the label's size so the pair fits a phone's cell.
  */
-function GameStat({ cell, username }: { cell: Stat; username: string }) {
+export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const { t } = useTranslation();
   const exact = useExactNumber();
   const label = useStatLabel(cell);
-  const value = useStatValue(cell, cell.leaderboard !== undefined);
+  const value = <StatValue cell={cell} linked={cell.leaderboard !== null} />;
   const { className, style } = colorOf(cell.color);
   // The short label shows under the row's heading; the link keeps the whole name.
-  const shown = cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : label.node;
+  const shown = cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : <StatLabel cell={cell} />;
   // Explained in place: an abbreviation, and a stat that means something else in this game.
   const glossary = cell.glossary ?? (label.full === undefined ? undefined : glossaryKey(cell.label));
 
@@ -576,18 +595,17 @@ function GameStat({ cell, username }: { cell: Stat; username: string }) {
  * A name and its value on one line, as the card's lists draw them: the name on the left, bold unless the list keeps the
  * card's own formatting, and the value on the right, or a tick or a cross in a list of things done or not.
  */
-function ListStat({ cell, username, plain = false, ticks = false }: { cell: Stat; username: string; plain?: boolean; ticks?: boolean }) {
+export function ListStat({ cell, username, plain = false, ticks = false }: { cell: Stat; username: string; plain?: boolean; ticks?: boolean }) {
   const exact = useExactNumber();
   const label = useStatLabel(cell);
-  const count = useStatValue(cell, cell.leaderboard !== undefined);
-  const value = ticks ? <Tick done={Number(cell.value) > 0} /> : count;
+  const value = ticks ? <Tick done={Number(cell.value) > 0} /> : <StatValue cell={cell} linked={cell.leaderboard !== null} />;
   const { className, style } = colorOf(cell.color);
 
   return (
     <div className={cn("relative flex min-h-11 min-w-0 items-center gap-2 py-1 text-mc-1", className)} style={style}>
       {cell.icon && hasGameIcon(cell.icon) && <span aria-hidden className="size-8 shrink-0"><GameIcon game={cell.icon} /></span>}
       <dt className={cn("min-w-0 grow truncate", !plain && "font-bold")}>
-        {cell.leaderboard ? <Spoken full={label.full}>{label.node}</Spoken> : <Hint full={label.full}>{label.node}</Hint>}
+        {cell.leaderboard ? <Spoken full={label.full}><StatLabel cell={cell} /></Spoken> : <Hint full={label.full}><StatLabel cell={cell} /></Hint>}
       </dt>
       <dd className="shrink-0">
         {cell.leaderboard ?
@@ -622,15 +640,14 @@ function Tick({ done }: { done: boolean }) {
 }
 
 /** A selection the card shows (a kit, a trail) as `§7Label: value`, never a link. */
-function SelectionStat({ cell }: { cell: Stat }) {
+export function SelectionStat({ cell }: { cell: Stat }) {
   const label = useStatLabel(cell);
-  const value = useStatValue(cell);
   const { className, style } = colorOf(cell.color);
-  return <InlineStat label={<Hint full={label.full}>{label.text}</Hint>} value={value} color={className} style={style} />;
+  return <InlineStat label={<Hint full={label.full}>{label.text}</Hint>} value={<StatValue cell={cell} />} color={className} style={style} />;
 }
 
 /** The mark's words in `site.json`: "most played", or "most wins" where the game counts wins alone. */
-const markWords = (counted: NonNullable<GamePage["modes"][number]["mostPlayed"]>) =>
+const markWords = (counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>) =>
   counted === "wins" ? "game.mostWins" : "game.mostPlayed";
 
 /** Each switcher's words in `site.json`: its nav's label and its select's. */
@@ -641,13 +658,13 @@ const SWITCHER_WORDS = {
 } as const;
 
 /** The mode, submode or period switcher. The mode played most is marked in a select's words, or a tab's gold square. */
-export function ModeSwitcher({ page, kind = "mode" }: { page: GamePage; kind?: keyof typeof SWITCHER_WORDS }) {
+export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: keyof typeof SWITCHER_WORDS }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const router = useRouter();
   const id = useId();
   const periods = (page.periods ?? []).map((key) => ({ key, name: t(`game.periodNames.${key}`) }));
-  const options: GamePage["modes"] = { mode: page.modes, submode: page.submodes, period: periods }[kind];
+  const options: GameFrame["modes"] = { mode: page.modes, submode: page.submodes, period: periods }[kind];
   const current = { mode: page.mode, submode: page.submode, period: page.period ?? null }[kind];
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);
@@ -772,7 +789,7 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GamePage; kind?: k
  * The dates a period's counts cover, as the card's header prints them (`MM/dd/yyyy ➡ MM/dd/yyyy`): from the period's
  * start to the fetch, in New York time, where the periods reset, on both server and browser so the HTML hydrates.
  */
-function PeriodDates({ start, end }: NonNullable<GamePage["window"]>) {
+function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
   const { t, i18n } = useTranslation();
   const format = new Intl.DateTimeFormat(i18n.language, { month: "2-digit", day: "2-digit", year: "numeric", timeZone: "America/New_York" });
   return <p className="text-mc-1 text-mc-gray">{t("game.window", { start: format.format(start), end: format.format(end) })}</p>;

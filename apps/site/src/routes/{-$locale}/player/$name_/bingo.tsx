@@ -27,7 +27,7 @@ import type { BingoPlayer } from "@statsify/contract";
 
 const EDGE_TTL_SECONDS = 300;
 
-// Outside the player's layout, so an unknown name gets Bingo's own not-found page.
+// Bingo needs its own not-found page outside the player's layout.
 export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
   validateSearch: validateBoardSearch,
   loader: async ({ params, context }) => {
@@ -38,7 +38,6 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
       throw notFound();
     }
 
-    // Like the player page: UUIDs, old names and other casings land on the current name, kept for an hour.
     if (player.username !== params.name) {
       throw redirect({
         to: "/{-$locale}/player/$name/bingo",
@@ -80,11 +79,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
 
 function BingoPage() {
   const player = Route.useLoaderData();
-  // Fresh loader data (another player, or a revalidation) resets the refreshed copy below.
   return <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />;
 }
 
-/** The boards plus the refresh bar; a refresh swaps in the boards the action hands back. */
 function BingoBoards({ initial }: { initial: BingoPlayer }) {
   const [player, setPlayer] = useState(initial);
 

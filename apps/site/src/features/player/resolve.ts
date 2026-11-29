@@ -15,7 +15,6 @@ import type { PlayerIdentity } from "@statsify/contract";
 /** How long a loaded player page stays fresh in the query cache; matches the page's edge TTL. */
 const PAGE_STALE_MS = 60_000;
 
-/** Resolves a URL name or UUID to the stored identity, or `null` when the API has never seen it. */
 export async function resolvePlayer(name: string): Promise<PlayerIdentity | null> {
   try {
     return await rpc.player.resolve(isUuid(name) ? { uuid: name } : { name });

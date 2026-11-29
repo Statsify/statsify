@@ -213,10 +213,10 @@ export function cardColors(
   };
 }
 
-/** Every path the catalog describes for a game, game stats first. */
+export function allStats(game: Game): Stat[] {
+  return [...gameStats(game), ...game.shapes.flatMap(({ modes }) => modes.flatMap((at) => modeStats(game, at)))];
+}
+
 export function catalogPaths(game: Game): string[] {
-  return [
-    ...gameStats(game).map(({ path }) => path),
-    ...game.shapes.flatMap(({ modes }) => modes.flatMap((at) => modeStats(game, at).map(({ path }) => path))),
-  ];
+  return allStats(game).map(({ path }) => path);
 }

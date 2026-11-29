@@ -55,9 +55,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.username = true;
     selector.uuid = true;
 
-    // One query for the whole page instead of one per row. `$in` returns documents in no
-    // particular order, so the rows are rebuilt in the leaderboard's order from `ids`; a missing player
-    // flattens to the same empty row the one-query-per-row lookup produced.
+    // Mongo does not preserve the order of IDs in an $in query.
     const players = await this.playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
@@ -80,7 +78,6 @@ if (import.meta.vitest) {
 
   describe("PlayerLeaderboardService.getAdditionalStats", () => {
     it("returns rows in leaderboard order, with an empty row for a missing player", async () => {
-      // Mongo hands `$in` matches back in its own order, here reversed, with one id missing.
       const players = [
         { uuid: "c", displayName: "C", stats: { bedwars: { wins: 3 } } },
         { uuid: "a", displayName: "A", stats: { bedwars: { wins: 1 } } },
@@ -100,7 +97,6 @@ if (import.meta.vitest) {
 
       expect(await service.stats(["a", "b", "c"], ["stats.bedwars.wins"])).toEqual([
         { uuid: "a", displayName: "A", name: "A", "stats.bedwars.wins": 1 },
-        // `flatten(null)`, as the one-query-per-row lookup returned for a missing player.
         { "": null },
         { uuid: "c", displayName: "C", name: "C", "stats.bedwars.wins": 3 },
       ]);

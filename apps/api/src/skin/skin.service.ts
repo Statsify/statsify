@@ -20,7 +20,6 @@ import { isUuid, normalizeUuid } from "@statsify/util";
 import { renderSkin } from "@statsify/skin-renderer";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
-/** A skin's face with its hat layer, `size` px square, unsmoothed. */
 function drawHead(skin: Image, size: number): Promise<Buffer> {
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext("2d");
@@ -65,7 +64,6 @@ export class SkinService {
     return this.render(await this.getSkin(uuid), extruded);
   }
 
-  /** A render of the stored skin, like `getStoredHead`. */
   public async getStoredRender(uuid: string): Promise<Buffer> {
     return this.render(await this.getStoredSkin(uuid), false);
   }

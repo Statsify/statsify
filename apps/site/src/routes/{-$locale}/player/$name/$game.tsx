@@ -8,7 +8,6 @@
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { backgroundFor, preloadBackground } from "~/components/ui/background";
-import { GameView } from "~/features/game/game-page";
 import { imageSize } from "@statsify/profiles/protocol";
 import { NotFound } from "~/components/not-found";
 import { ORPCError } from "@orpc/client";
@@ -18,7 +17,16 @@ import { cacheHeaders } from "~/lib/cache";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
-import { gamePageQuery, headingText, modeSearch, periodSearch, submodeSearch, unfurlCard } from "~/features/game/game-data";
+import {
+  gamePageQuery,
+  headingText,
+  modeSearch,
+  periodSearch,
+  prefetchStatsGame,
+  submodeSearch,
+  unfurlCard,
+} from "~/features/game/game-data";
+import { StatsView } from "~/features/game/stats";
 import { localeData, socialMeta } from "~/lib/social-meta";
 import { removeFormatting } from "@statsify/util/util";
 import { playerTabIcon } from "~/lib/tab-icon";
@@ -56,6 +64,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     }
 
     preloadBackground(backgroundFor(game));
+    prefetchStatsGame(queryClient, game);
     const page = await queryClient.ensureQueryData(gamePageQuery(identity.uuid, game, deps.mode, deps.submode, deps.period)).catch((error) => {
       // A game without a page, a mode or submode it doesn't have, or a name too long to be either.
       if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")) return null;
@@ -83,8 +92,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
+    const heading = await (await import("~/features/game/stats")).statsHeading(page);
     // The card's title in plain text, without the mode on the game's first page.
-    const titled = mode || submode ? page : { ...page, heading: { ...page.heading, mode: null } };
+    const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
       ...identity,
@@ -92,9 +102,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       mode,
       submode,
       period,
-      heading: { game: page.game, heading: titled.heading },
+      heading: { game: page.game, heading: titled },
       gameName: removeFormatting(page.game.name),
-      modeName: titled.heading.mode ? removeFormatting(titled.heading.mode) : undefined,
+      modeName: titled.mode ? removeFormatting(titled.mode) : undefined,
       updatedAt: page.updatedAt,
       unfurl: imageSize(unfurlCard(page), "og"),
     };
@@ -147,5 +157,5 @@ function GamePage() {
   const { mode, submode, period } = Route.useSearch();
   const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
 
-  return <GameView page={page} />;
+  return <StatsView page={page} />;
 }
