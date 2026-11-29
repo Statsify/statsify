@@ -63,12 +63,10 @@ export function PlayerSection({
           Players
         </h1>
         <p className="text-mc-1.75 lg:text-mc-2 leading-6">
-          Beautiful profiles and visuals are provided by Statsify for all of
-          Hypixel games. Enter the game name in the Discord command to view your
-          stats. For example, run the <Command command="/bedwars" /> command to
-          check your BedWars stats! Make sure to verify using{" "}
-          <Command command="/verify" /> to make running Statsify&apos;s commands
-          easier and faster, and explore the rest of the provided features.
+          Statsify has a profile for every Hypixel game. Run{" "}
+          <Command command="/bedwars" /> to see your BedWars stats. Use{" "}
+          <Command command="/verify" /> to link your Minecraft account, so
+          commands show your stats without typing your name.
         </p>
       </div>
       <div className="relative w-full lg:w-fit h-full flex flex-col justify-center items-center p-4 lg:p-8 before:absolute before:bg-gradient-to-b before:from-white/20 before:to-white/50 before:mix-blend-overlay before:w-full before:h-full before:-z-20 after:mix-blend-overlay after:w-full after:h-full after:content-[''] after:absolute after:shadow-[0_0_10px_white,0_0_30px_10px_white] after:shadow-white after:-z-20">
