@@ -70,7 +70,7 @@ export function canonicalLink(origin: string, path: string) {
   return { rel: "canonical", href: new URL(path, origin).href };
 }
 
-export function localeData(matches: ReadonlyArray<{ routeId: string; loaderData?: unknown }>): LocaleData | undefined {
+export function localeData(matches: { routeId: string; loaderData?: unknown }[]): LocaleData | undefined {
   const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
   return match?.loaderData as LocaleData | undefined;
 }

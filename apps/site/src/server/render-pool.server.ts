@@ -11,7 +11,6 @@ import { createRequire } from "node:module";
 import { onShutdown, shuttingDown } from "./shutdown.server";
 import { siteConfig } from "./config.server";
 
-// About a second of backlog at the cold render rate, counting misses still loading.
 export const RENDER_QUEUE_LIMIT = 48;
 
 const POOL = Symbol.for("statsify.site.renderPool");

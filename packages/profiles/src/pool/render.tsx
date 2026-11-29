@@ -82,7 +82,6 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
   const scale = Math.min(width / image.width, height / image.height, 1);
   const imageWidth = Math.round(image.width * scale);
   const imageHeight = Math.round(image.height * scale);
-  // `og` drew the background already, under the card.
   if (request.variant !== "og" && (imageWidth < width || imageHeight < height)) drawCover(ctx, background, width, height);
   ctx.drawImage(image, Math.round((width - imageWidth) / 2), Math.round((height - imageHeight) / 2), imageWidth, imageHeight);
 

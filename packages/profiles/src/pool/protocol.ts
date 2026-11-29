@@ -21,6 +21,5 @@ export interface RenderRequest {
   player: Record<string, unknown>;
   guild: Record<string, unknown> | null;
   updatedAt: number;
-  // The skin comes as PNG bytes, since the worker never talks to the API.
   skin: Uint8Array;
 }

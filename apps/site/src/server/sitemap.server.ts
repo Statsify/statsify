@@ -17,7 +17,6 @@ type SitemapName = (typeof SITEMAPS)[number];
 
 const STATIC_PATHS = ["/", "/bingo", "/leaderboards"] as const;
 
-// Sitemaps change only with the schema or the site.
 const EDGE_CACHE = "max-age=86400";
 
 const XML_ESCAPES: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" };

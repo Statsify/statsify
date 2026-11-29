@@ -80,7 +80,6 @@ if (import.meta.vitest) {
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
 
-  // A stub worker that answers with its thread's id.
   const STUB_WORKER = `
     import { setTimeout as sleep } from "node:timers/promises";
     import { threadId } from "node:worker_threads";

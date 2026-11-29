@@ -57,17 +57,14 @@ function getBackgroundPaths() {
   return backgrounds;
 }
 
-/** FNV-1a, made non-negative: a stable spread for picking from a list. */
+// FNV-1a, made non-negative.
 function hash(text: string) {
   let value = 0x81_1c_9d_c5;
   for (const char of text) value = Math.imul(value ^ (char.codePointAt(0) ?? 0), 0x01_00_01_93);
   return Math.abs(value);
 }
 
-/**
- * One of the game and mode's backgrounds: a random one, or the one `seed` picks when given. The same seed always gets
- * the same image, so an image keyed on a player is the same on every render.
- */
+// A `seed` always picks the same background, so a player's card renders the same.
 export function getBackground(pathOrGame: string, mode?: string, seed?: string): Promise<Image> {
   if (!HAS_PRIVATE_ASSETS) return getImage("out/backgrounds/background.png");
 
