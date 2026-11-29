@@ -11,10 +11,7 @@ import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
 import { type RefObject, useEffect, useState } from "react";
 
-/**
- * On phones, once the nametag (`watch`) has scrolled off the top, a bar pinned there with the head, rank and name, and
- * the game on a game page. It repeats the page's heading, so screen readers skip it.
- */
+// It repeats the page's heading, so screen readers skip it.
 export function MiniHeader({
   watch,
   uuid,

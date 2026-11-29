@@ -12,10 +12,7 @@ import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { getPrestiges } from "~/features/content/content-data";
 
-/**
- * Every BedWars prestige. Under `/prestiges/` so other games' level sheets (SkyWars emblems, Duels titles) can join it
- * without a BedWars hub that doesn't exist. The sheet is code, so it changes only with a deploy.
- */
+// Under `/prestiges/` so other games' level sheets can join it later.
 export const Route = createFileRoute("/{-$locale}/prestiges/bedwars")({
   loader: () => getPrestiges(),
   staleTime: Infinity,

@@ -69,9 +69,7 @@ export function Turnstile({
 }: {
   siteKey: string;
   onToken: (token: string | undefined) => void;
-  /** Cloudflare's script didn't load (blocked, offline), so there's no widget to complete. */
   onLoadError?: () => void;
-  /** Never shown: where Turnstile would ask the visitor to interact, `onToken` gets `undefined` instead. */
   invisible?: boolean;
   className?: string;
 }) {

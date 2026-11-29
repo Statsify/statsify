@@ -9,7 +9,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { glossaryWordsResponse } from "~/server/glossary-words.server";
 
-/** Every stat's glossary words, for the leaderboards and the "?" boxes, which fetch them rather than carry them. */
 export const Route = createFileRoute("/glossary-{$hash}.json")({
   server: {
     handlers: {

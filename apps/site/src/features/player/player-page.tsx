@@ -146,7 +146,6 @@ export function PlayerView({ page }: { page: PlayerPage }) {
   );
 }
 
-/** The skin panel while its chunk loads: its title over the model's room, brought into view as the panel would be. */
 function SkinPanelFrame({ id }: { id: string }) {
   const { t } = useTranslation();
   useRevealOnOpen(id);
@@ -165,7 +164,6 @@ function NametagPanel({
   ref,
 }: {
   page: PlayerPage;
-  /** Buttons after the socials that open panels under the header. */
   actions: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -178,7 +176,6 @@ function NametagPanel({
         <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
       </Box>
       <Box className="content:flex content:flex-col content:items-center content:justify-center content:gap-2 content:p-3 content:text-center">
-        {/* Rank, name and guild tag as on the card; a long name wraps onto a second line rather than widening the page. */}
         <h1 className="max-w-full wrap-break-word text-mc-2">
           <MinecraftText>{page.displayName}</MinecraftText>
           {page.guild?.tagFormatted && (
@@ -199,11 +196,10 @@ function NametagPanel({
   );
 }
 
-/** The handle in a social link: the last part of a URL (`youtube.com/@anrie` → `anrie`), or the value itself. */
-function socialHandle(value: string): string {
-  const path = value.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+function getLinkHandle(href: string): string {
+  const path = href.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
   const handle = path.slice(path.lastIndexOf("/") + 1);
-  return handle.replace(/^@/, "") || value;
+  return handle.replace(/^@/, "") || href;
 }
 
 function socialHref(value: string): string | undefined {
@@ -219,7 +215,6 @@ function SocialLinks({ socials }: { socials: Socials }) {
 
   if (entries.length === 0) return null;
 
-  // An icon (or the network's name) and the handle, never the raw URL; links are 44 px tall.
   return (
     <ul className="flex min-w-0 max-w-full flex-wrap justify-center gap-x-4">
       {entries.map(([key, value]) => {
@@ -228,7 +223,7 @@ function SocialLinks({ socials }: { socials: Socials }) {
         const content = (
           <>
             {Icon ? <Icon className="size-5 shrink-0" /> : <span className="text-mc-1 text-mc-gray capitalize">{key}</span>}
-            <span className="max-w-40 truncate">{socialHandle(value)}</span>
+            <span className="max-w-40 truncate">{href ? getLinkHandle(href) : value}</span>
           </>
         );
 
@@ -295,8 +290,6 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   const n = useNumberFormat();
   const exact = useExactNumber();
 
-  // The general card's cells and colors: points §6, quests and challenges §a, karma and streaks §d, gifts §5. Quests
-  // and Challenges link to their pages, the rest to their leaderboards (`stats.general.<board>`).
   const cells: [label: string, value: number, color: string, link?: { page: string } | { board: string }][] = [
     [t("default:stats.achievementPoints"), overview.achievementPoints, "text-mc-gold", { board: "achievementPoints" }],
     [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
@@ -308,8 +301,7 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
     [t("default:stats.ranksGifted"), overview.ranksGifted, "text-mc-dark-purple", { board: "ranksGifted" }],
   ];
 
-  // The card's guild row, for a guild member. `ns`, not a `default:` prefix: the GEXP labels nest `$t(stats.guild.…)`,
-  // which i18next resolves in the call's namespace, so with the prefix they print as keys.
+  // The GEXP labels nest `$t(stats.guild.…)`, which a `default:` prefix breaks.
   if (overview.guildMember) {
     const { questParticipation, daily, weekly } = overview.guildMember;
     cells.push(
@@ -429,10 +421,7 @@ function Fact({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * "Online" while the save is fresh, then how long ago the save saw them online. That part waits for mount: `Intl`'s
- * narrow text differs between engines, so the server's could break hydration.
- */
+// `Intl`'s narrow text differs between engines, so the time ago waits for mount.
 function OnlineStatus({ updatedAt, expiresAt }: { updatedAt: number; expiresAt: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
@@ -448,7 +437,6 @@ function OnlineStatus({ updatedAt, expiresAt }: { updatedAt: number; expiresAt: 
   );
 }
 
-/** Hidden, where the player hides their online status in Hypixel's API settings, which the hint says. */
 function HiddenStatus() {
   const { t } = useTranslation();
   const hidden = t("default:stats.hidden");
@@ -459,10 +447,7 @@ function HiddenStatus() {
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
-/**
- * The card's `LL/dd/yy, hh:mm a` in UTC, from the date's parts rather than `Intl`: ICU versions differ in the space
- * before AM/PM, so the server's text and the browser's could differ and break hydration.
- */
+// Not `Intl`, whose ICU versions differ in the space before AM/PM and break hydration.
 function loginText(ms: number): string {
   const date = new Date(ms);
   const hours = date.getUTCHours();
@@ -470,7 +455,6 @@ function loginText(ms: number): string {
   return `${day}, ${twoDigits(hours % 12 || 12)}:${twoDigits(date.getUTCMinutes())} ${hours < 12 ? "AM" : "PM"}`;
 }
 
-/** A login date as the card prints it. Once the page has mounted, how long ago it was shows on hover, focus or tap. */
 function LoginDate({ ms }: { ms: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();

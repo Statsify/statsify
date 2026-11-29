@@ -212,14 +212,6 @@ function isOpaque({ data }: ImageData) {
   return true;
 }
 
-/**
- * Renders a player image for a site visitor (no premium user, so default theme and logo): the signature
- * laid out at its canvas size, or one of the bot's cards (the general card, or a game's in one mode), on the canvas
- * `imageSize` gives. The result is drawn centered at 1:1, which keeps the bitmap font sharp, over the same
- * background; only an image that outgrew the canvas (a long name, the guild row) shrinks to fit. `og` draws the card
- * on the canvas's own background, so around a card smaller than the canvas the background carries on rather than
- * showing the card's edge. `card` gets the "Updated" stamp in its footer's corner.
- */
 export async function renderCard(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
   const { width, height } = imageSize(request, request.variant);
   const uuid = String(request.player.uuid);
@@ -246,7 +238,6 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
   const player = request.player as unknown as Player;
   const guild = (request.guild as unknown as Guild | null) ?? undefined;
 
-  // A card's `Background` draws a canvas as it draws an image; the profiles' props only name the image type.
   const draw = (cardBackground: Image | Canvas) =>
     render(
       request.variant === "sig" ?
@@ -265,12 +256,12 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
         ) :
         game ?
           game.spec.draw(
-            { background: cardBackground as Image, logo, skin, player, user: null, t, time: "LIVE" },
+            { background: cardBackground, logo, skin, player, user: null, t, time: "LIVE" },
             { mode: game.mode, data, period: game.period, window: game.window }
           ) :
           (
             <GeneralProfile
-              background={cardBackground as Image}
+              background={cardBackground}
               logo={logo}
               skin={skin}
               player={player}
@@ -289,8 +280,8 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
 
   let image = draw(request.variant === "og" ? canvas : background);
 
-  // The card crops its background to its own size, so one smaller than the canvas is drawn again on exactly the part
-  // of the canvas it covers, which keeps its edge seamless.
+  // A card smaller than the canvas is drawn again over the part of the canvas it
+  // covers, so its cropped background meets the canvas's without an edge.
   const x = Math.round((width - image.width) / 2);
   const y = Math.round((height - image.height) / 2);
   if (request.variant === "og" && x >= 0 && y >= 0 && (x > 0 || y > 0)) {
@@ -299,11 +290,10 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
     image = draw(covered);
   }
 
-  // The bitmap font stays sharp only at 1:1 on whole pixels; an image that outgrew the canvas shrinks to fit.
+  // The bitmap font stays sharp only at 1:1, so only an oversized image shrinks.
   const scale = Math.min(width / image.width, height / image.height, 1);
   const imageWidth = Math.round(image.width * scale);
   const imageHeight = Math.round(image.height * scale);
-  // The background shows only around a card smaller than the canvas; `og` drew it already, under the card.
   if (request.variant !== "og" && (imageWidth < width || imageHeight < height)) drawCover(ctx, background, width, height);
   ctx.drawImage(image, Math.round((width - imageWidth) / 2), Math.round((height - imageHeight) / 2), imageWidth, imageHeight);
 
@@ -315,7 +305,6 @@ export async function renderCard(request: RenderRequest): Promise<Uint8Array<Arr
   return new Uint8Array(await canvas.toBuffer("png"));
 }
 
-/** Draws `image` scaled to cover the canvas, centered. */
 function drawCover(ctx: CanvasRenderingContext2D, image: Canvas | Image, width: number, height: number) {
   const cover = Math.max(width / image.width, height / image.height);
   const coverWidth = image.width * cover;

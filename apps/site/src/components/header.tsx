@@ -47,14 +47,13 @@ export function Header() {
   const { t } = useTranslation();
   const pathname = useLocation({ select: (location) => location.pathname });
   const showSearch = !OWN_SEARCH.test(pathWithoutLocale(pathname));
-  // On a game page a picked name opens the same game, mode and period, to compare; the profile is a tap away from there.
+  // On a game page, a picked name opens the same game, mode and period.
   const gameTarget = useMatch({
     from: "/{-$locale}/player/$name/$game",
     shouldThrow: false,
     select: (match) => ({ game: match.params.game, search: match.search }),
   });
-  // On a game page's phone layout the search is a button in the logo row, so the stats start higher; it opens the box
-  // in the search's row, focused, until a tap elsewhere or the next page.
+  // A game page's phone layout puts the search behind a button so the stats start higher.
   const compact = gameTarget !== undefined;
   const [searchedOn, setSearchedOn] = useState<string>();
   const searching = searchedOn === pathname;

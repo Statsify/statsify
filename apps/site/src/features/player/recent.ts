@@ -8,18 +8,14 @@
 
 import { useSyncExternalStore } from "react";
 
-/**
- * The browser's own record of the players it viewed, newest first, kept on the device only. One localStorage key,
- * versioned, that later viewer settings share; a write keeps whatever else is in it.
- */
+// One versioned key that later viewer settings share.
 const VIEWER_KEY = "statsify:viewer";
 
-/** How many recent players the list keeps. */
 const RECENT_LIMIT = 8;
 
-/** A player by UUID, with the name they had when last seen, so a rename or a reused name can be caught. */
 export interface RecentPlayer {
   uuid: string;
+  // The name when last seen, so a rename or a reused name can be caught.
   name: string;
 }
 
@@ -28,7 +24,6 @@ const NONE: RecentPlayer[] = [];
 const isRecentPlayer = (value: unknown): value is RecentPlayer =>
   typeof value === "object" && value !== null && typeof (value as RecentPlayer).uuid === "string" && typeof (value as RecentPlayer).name === "string";
 
-/** The stored object, or an empty one for nothing, another version or anything unreadable. */
 function parse(raw: string | null): Record<string, unknown> {
   try {
     const viewer: unknown = raw === null ? null : JSON.parse(raw);
@@ -44,7 +39,7 @@ let last: { raw: string | null; recent: RecentPlayer[] } | undefined;
 function read(): RecentPlayer[] {
   let raw: string | null;
 
-  // Storage can be off (a privacy setting) or blocked; then there's no list.
+  // A privacy setting can turn storage off or block it.
   try {
     raw = localStorage.getItem(VIEWER_KEY);
   } catch {
@@ -72,13 +67,20 @@ function write(recent: RecentPlayer[]) {
   for (const listener of listeners) listener();
 }
 
-/** Moves a player to the front, without a second entry for them. */
 export const addRecentPlayer = (player: RecentPlayer) =>
   write([player, ...read().filter(({ uuid }) => uuid !== player.uuid)].slice(0, RECENT_LIMIT));
 
-/** A player's new name, or `null` to drop a player who no longer exists. */
-export const updatePlayer = (uuid: string, name: string | null) =>
-  write(read().flatMap((player) => (player.uuid !== uuid ? [player] : name === null ? [] : [{ uuid, name }])));
+// A `null` name drops a player who no longer exists.
+export function updatePlayer(uuid: string, name: string | null) {
+  const recent: RecentPlayer[] = [];
+
+  for (const player of read()) {
+    if (player.uuid !== uuid) recent.push(player);
+    else if (name !== null) recent.push({ uuid, name });
+  }
+
+  write(recent);
+}
 
 export const clearPlayers = () => write(NONE);
 
@@ -94,7 +96,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** The recent players, or `null` on the server and while hydrating, so the server's HTML is the same for everyone. */
+// `null` on the server and while hydrating, so the server's HTML is the same for everyone.
 export const useRecentPlayers = () => useSyncExternalStore<RecentPlayer[] | null>(subscribe, read, () => null);
 
 /**

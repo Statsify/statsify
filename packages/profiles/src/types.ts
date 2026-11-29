@@ -7,7 +7,7 @@
  */
 
 import type { HistoricalTimeData } from "./components/Historical/Header.js";
-import type { Image } from "skia-canvas";
+import type { Canvas, Image } from "skia-canvas";
 import type { Player, User } from "@statsify/schemas";
 import type { LocalizeFunction } from "./localize.js";
 
@@ -18,7 +18,7 @@ export type ProfileTime = "LIVE" | HistoricalTimeData;
 export interface BaseProfileProps {
   skin: Image;
   player: Player;
-  background: Image;
+  background: Canvas | Image;
   logo: Image;
   user: User | null;
   badge?: Image;
