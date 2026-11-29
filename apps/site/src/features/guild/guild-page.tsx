@@ -10,6 +10,7 @@ import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
 import { Chevron } from "~/components/icons/chevron";
 import { CompareForm } from "~/features/compare/compare-form";
 import { Error, ErrorText } from "~/components/ui/error";
+import { GUILD_GEXP_SECTIONS } from "./guild-data";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { Hint } from "~/components/ui/hint";
 import { HypixelLookup } from "~/features/player/player-not-found";
@@ -89,17 +90,19 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             </Box>
           )}
         </div>
-        {[
-          { id: "guild-exp", title: t("guild.exp"), daily: guild.daily, weekly: guild.weekly, monthly: guild.monthly },
-          { id: "guild-scaled-exp", title: t("default:stats.guild.scaledGexp"), daily: guild.scaledDaily, weekly: guild.scaledWeekly, monthly: guild.scaledMonthly },
-        ].map(({ id, title, daily, weekly, monthly }) => (
+        {GUILD_GEXP_SECTIONS.map(({ id, title, periods }) => (
           <section key={id} aria-labelledby={id} className={cn("grid grid-cols-3", BOX_GAP)}>
             <Box className={cn(HEADING_BOX, "content:text-mc-gray")}>
-              <h2 id={id} className="text-mc-1.5">{title}</h2>
+              <h2 id={id} className="text-mc-1.5">{t(title)}</h2>
             </Box>
-            <TableData title={t("default:stats.guild.daily")} value={n(daily)} color="text-mc-dark-green" />
-            <TableData title={t("default:stats.guild.weekly")} value={n(weekly)} color="text-mc-dark-green" />
-            <TableData title={t("default:stats.guild.monthly")} value={n(monthly)} color="text-mc-dark-green" />
+            {periods.map(({ key, label }) => (
+              <TableData
+                key={key}
+                title={t(label, { ns: "default" })}
+                value={n(guild[key])}
+                color="text-mc-dark-green"
+              />
+            ))}
           </section>
         ))}
         <div className={cn("grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2", BOX_GAP)}>

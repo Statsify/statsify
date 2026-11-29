@@ -8,7 +8,7 @@
 
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
 import { CompareSection } from "./compare-section";
-import type { Pair } from "~/features/compare/compare-data";
+import { GUILD_GEXP_SECTIONS } from "~/features/guild/guild-data";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { Link } from "@tanstack/react-router";
 import { MinecraftText } from "~/components/ui/minecraft-text";
@@ -18,45 +18,53 @@ import { getUtcDateFormat } from "~/i18n/format";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { GuildPage, StatCell as Stat } from "@statsify/contract";
+import type { Pair } from "./compare-data";
 import type { ReactNode } from "react";
 
 const MAX_MEMBERS = 125;
 
-/** The guild page's summary and GEXP boxes, a pair per stat. */
-function guildPairs(a: GuildPage, b: GuildPage, date: Intl.DateTimeFormat): { title?: string; pairs: Pair[] }[] {
+function getGuildPairs(a: GuildPage, b: GuildPage, date: Intl.DateTimeFormat): { title?: string; pairs: Pair[] }[] {
   const pair = (cell: (guild: GuildPage) => Omit<Stat, "leaderboard">): Pair => ({
     a: { ...cell(a), leaderboard: null },
     b: { ...cell(b), leaderboard: null },
   });
-  const gexp = (key: string, label: string, value: (guild: GuildPage) => number) =>
-    pair((guild) => ({ key, label, color: "§2", value: value(guild) }));
+
+  const summary = [
+    pair((guild) => ({
+      key: "level",
+      label: "stats.guild.level",
+      color: guild.tagColor,
+      value: guild.level,
+    })),
+    pair((guild) => ({
+      key: "members",
+      label: "stats.guild.members",
+      color: "§9",
+      value: guild.memberCount,
+      of: MAX_MEMBERS,
+    })),
+    pair((guild) => ({ key: "exp", label: "stats.guild.gexp", color: "§2", value: guild.exp })),
+    pair((guild) => ({
+      key: "createdAt",
+      label: "stats.guild.createdOn",
+      color: "§3",
+      value: date.format(guild.createdAt),
+    })),
+  ];
+
+  if (a.master && b.master) {
+    const master = { key: "master", label: "stats.guild.guildMaster", color: "§b", leaderboard: null };
+    summary.push({ a: { ...master, value: a.master }, b: { ...master, value: b.master } });
+  }
 
   return [
-    {
-      pairs: [
-        pair((guild) => ({ key: "level", label: "stats.guild.level", color: guild.tagColor, value: guild.level })),
-        pair((guild) => ({ key: "members", label: "stats.guild.members", color: "§9", value: guild.memberCount, of: MAX_MEMBERS })),
-        gexp("exp", "stats.guild.gexp", (guild) => guild.exp),
-        pair((guild) => ({ key: "createdAt", label: "stats.guild.createdOn", color: "§3", value: date.format(guild.createdAt) })),
-        ...(a.master && b.master ? [pair((guild) => ({ key: "master", label: "stats.guild.guildMaster", color: "§b", value: guild.master! }))] : []),
-      ],
-    },
-    {
-      title: "guild.exp",
-      pairs: [
-        gexp("daily", "stats.guild.daily", (guild) => guild.daily),
-        gexp("weekly", "stats.guild.weekly", (guild) => guild.weekly),
-        gexp("monthly", "stats.guild.monthly", (guild) => guild.monthly),
-      ],
-    },
-    {
-      title: "default:stats.guild.scaledGexp",
-      pairs: [
-        gexp("scaledDaily", "stats.guild.daily", (guild) => guild.scaledDaily),
-        gexp("scaledWeekly", "stats.guild.weekly", (guild) => guild.scaledWeekly),
-        gexp("scaledMonthly", "stats.guild.monthly", (guild) => guild.scaledMonthly),
-      ],
-    },
+    { pairs: summary },
+    ...GUILD_GEXP_SECTIONS.map(({ title, periods }) => ({
+      title,
+      pairs: periods.map(({ key, label }) =>
+        pair((guild) => ({ key, label, color: "§2", value: guild[key] }))
+      ),
+    })),
   ];
 }
 
@@ -104,7 +112,7 @@ export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
             {t("compare.guildHeading")}
           </Box>
         </div>
-        {guildPairs(a, b, date).map(({ title, pairs }) => (
+        {getGuildPairs(a, b, date).map(({ title, pairs }) => (
           <CompareSection key={title ?? "summary"} title={title && t(title)} pairs={pairs} sides={sides} />
         ))}
         <div className={cn("grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2", BOX_GAP)}>
