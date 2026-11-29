@@ -271,10 +271,11 @@ function Titles() {
   const titleWins = (mode: (typeof TITLES)[number]) =>
     countAt(duels, WINS[mode]);
   const sorted = TITLES.toSorted((a, b) => titleWins(b) - titleWins(a));
+  const modes = ["overall", ...sorted] as const;
 
   return (
     <StatList title="game.sections.titles" plain>
-      {sorted.map((mode) => (
+      {modes.map((mode) => (
         <StatLine
           key={mode}
           path={WINS[mode]}
