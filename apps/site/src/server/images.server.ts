@@ -83,7 +83,7 @@ let loading = 0;
 const placeholders = new Map<ImageVariant, Promise<Uint8Array<ArrayBuffer>>>();
 
 /** The `ETag` of a player image: its `updatedAt`, which only the player page's refresh action changes. */
-const etagOf = (updatedAt: number) => `"${updatedAt}"`;
+const formatImageEtag = (updatedAt: number) => `"${updatedAt}"`;
 
 const matchesEtag = (ifNoneMatch: string, etag: string) =>
   ifNoneMatch.split(",").some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
@@ -114,9 +114,9 @@ export async function playerImageResponse(
       case "placeholder":
         return png(image.png, policy.placeholder);
       case "unchanged":
-        return new Response(null, { status: 304, headers: { ...policy.image, ETag: etagOf(image.updatedAt) } });
+        return new Response(null, { status: 304, headers: { ...policy.image, ETag: formatImageEtag(image.updatedAt) } });
       case "card":
-        return png(image.png, { ...policy.image, ETag: etagOf(image.updatedAt) });
+        return png(image.png, { ...policy.image, ETag: formatImageEtag(image.updatedAt) });
     }
   } catch (error) {
     if (error instanceof PoolBusyError) {
@@ -143,7 +143,7 @@ async function renderPlayerImage({
   if (!identity) return { kind: "placeholder", png: await placeholderImage(variant) };
 
   const { updatedAt } = identity;
-  if (ifNoneMatch && matchesEtag(ifNoneMatch, etagOf(updatedAt))) return { kind: "unchanged", updatedAt };
+  if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt))) return { kind: "unchanged", updatedAt };
 
   const key = `site:image:${variant}:${identity.uuid}:${updatedAt}`;
   const lock = `${key}:lock`;
