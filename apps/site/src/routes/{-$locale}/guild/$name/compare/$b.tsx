@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { GuildCompareView } from "~/features/compare/guild-compare";
 import { GuildNotFoundView } from "~/features/guild/guild-page";
+import { NotFound } from "~/components/not-found";
 import { guildPageQuery } from "~/features/guild/guild-data";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { SEARCH_DESCRIPTION_MAX, localeData, socialMeta, statsDescription, valueText } from "~/lib/social-meta";
@@ -19,7 +20,6 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { orNull } from "~/lib/orpc";
 import { preloadBackground } from "~/components/ui/background";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import type { NotFoundRouteProps } from "@tanstack/react-router";
 
 type MissingGuild = { param: "name" | "b" };
 
@@ -88,17 +88,20 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  notFoundComponent: GuildCompareNotFound,
+  notFoundComponent: ({ data }) => {
+    const missing = data as MissingGuild | undefined;
+    return missing ? <GuildCompareNotFound param={missing.param} /> : <NotFound />;
+  },
   component: GuildComparePage,
 });
 
-function GuildCompareNotFound({ data }: NotFoundRouteProps) {
-  const { param } = data as MissingGuild;
+function GuildCompareNotFound({ param }: MissingGuild) {
   const params = Route.useParams();
   const navigate = Route.useNavigate();
 
   return (
     <GuildNotFoundView
+      key={params[param]}
       name={params[param]}
       onFound={(name) => navigate({
         to: "/{-$locale}/guild/$name/compare/$b",
