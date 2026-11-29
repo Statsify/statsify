@@ -26,7 +26,7 @@ export async function loadItemIcons(
   const icons: ItemIcons = new Map();
   for (const [index, texture] of textures.entries()) {
     const icon = canvases[index];
-    if (icon) icons.set(texture, icon);
+    if (icon) icons.set(texture, icon.canvas);
   }
 
   return icons;

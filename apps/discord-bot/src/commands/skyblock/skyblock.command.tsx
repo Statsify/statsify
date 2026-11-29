@@ -495,7 +495,7 @@ export class SkyBlockCommand {
     const canvas = render(
       <SkyBlockPriceProfile
         price={price}
-        icon={icon}
+        icon={icon?.canvas}
         background={background}
         logo={logo}
         user={user}
