@@ -25,7 +25,8 @@ import type { HomeData } from "./home-data";
 
 export function Home({ players, guild, leaderboard }: HomeData) {
   return (
-    // `overflow-x-clip`: the draggable stat boxes around the logo may never widen the page.
+    // `overflow-x-clip`: the draggable stat boxes around the logo may never
+    // widen the page.
     <MotionConfig reducedMotion="user">
       <div className="relative overflow-x-clip">
         <div className="relative">
@@ -33,8 +34,10 @@ export function Home({ players, guild, leaderboard }: HomeData) {
           <div
             className="absolute w-full h-full -z-10"
             style={{
-              // Where the gradient ends needs to be added onto the padding bottom of the header so py-30 + pb-6 = pb-36
-              background: "linear-gradient(180deg, transparent 80%, var(--color-blackify-950) calc(100% - (var(--spacing) * 6)))",
+              // Where the gradient ends needs to be added onto the padding
+              // bottom of the header so py-30 + pb-6 = pb-36
+              background:
+                "linear-gradient(180deg, transparent 80%, var(--color-blackify-950) calc(100% - (var(--spacing) * 6)))",
             }}
           />
           <div className="w-container flex flex-col-reverse lg:flex-row gap-4 lg:gap-12 lg:justify-between items-center text-mc-white px-4 md:px-8 py-15 pb-21 lg:py-30 lg:pb-36">
@@ -42,12 +45,16 @@ export function Home({ players, guild, leaderboard }: HomeData) {
               <div className="flex flex-col gap-3">
                 <Wordmark as="h1" className="text-mc-4 xl:text-mc-7" />
                 <p className="text-mc-1.5 md:text-mc-2">
-                  The largest Hypixel Discord bot to view stats from any game on the Hypixel Network.
+                  The largest Hypixel Discord bot to view stats from any game on
+                  the Hypixel Network.
                 </p>
               </div>
               <div className="flex flex-col lg:flex-row lg:items-center flex-wrap gap-4 w-full">
                 <DiscordInvite className="grow" />
-                <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
+                <Divider
+                  orientation="vertical"
+                  className="h-[32px] hidden lg:block opacity-15"
+                />
                 <BingoInvite />
               </div>
             </div>
@@ -90,7 +97,9 @@ export function Home({ players, guild, leaderboard }: HomeData) {
         </div>
         <div className="w-container px-4 md:px-8 pb-16 lg:w-[50%] lg:pb-32">
           <Box className="text-mc-white text-balance text-center content:flex content:flex-col content:gap-6 content:p-8">
-            <p className="text-mc-3 lg:text-mc-4 font-bold">Add Statsify to your Discord server</p>
+            <p className="text-mc-3 lg:text-mc-4 font-bold">
+              Add Statsify to your Discord server
+            </p>
             <DiscordInvite />
           </Box>
         </div>
@@ -102,7 +111,11 @@ export function Home({ players, guild, leaderboard }: HomeData) {
 // The server redirects `/invite`, so this is a plain anchor.
 function DiscordInvite({ className = "" }: { className?: string }) {
   return (
-    <Button variant="primary" className={`content:bg-discord-500 ${className}`} asChild>
+    <Button
+      variant="primary"
+      className={`content:bg-discord-500 ${className}`}
+      asChild
+    >
       <a href="/invite">
         <Discord className="drop-shadow-mc-1" />
         <p className="text-nowrap">Try On Discord</p>

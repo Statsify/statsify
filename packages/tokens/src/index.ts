@@ -72,23 +72,24 @@ export const panel = {
 
 const SANS = [
   // "Mona" is an OFL Reserved Font Name, so the subset font is renamed.
-  "\"Statsify Sans\"",
-  "\"Noto Sans\"",
-  "\"Noto Sans Thai\"",
+  '"Statsify Sans"',
+  '"Noto Sans"',
+  '"Noto Sans Thai"',
   "system-ui",
-  "\"Hiragino Sans\"",
-  "\"PingFang SC\"",
-  "\"PingFang TC\"",
-  "\"Microsoft YaHei\"",
-  "\"Apple SD Gothic Neo\"",
-  "\"Malgun Gothic\"",
+  '"Hiragino Sans"',
+  '"PingFang SC"',
+  '"PingFang TC"',
+  '"Microsoft YaHei"',
+  '"Apple SD Gothic Neo"',
+  '"Malgun Gothic"',
   "sans-serif",
 ];
 
 export const type = {
   families: {
-    // A glyph neither the pixel font nor its Unifont slices have comes from the sans stack.
-    minecraft: ["\"Minecraft\"", ...SANS].join(", "),
+    // A glyph neither the pixel font nor its Unifont slices have comes from the
+    // sans stack.
+    minecraft: ['"Minecraft"', ...SANS].join(", "),
     sans: SANS.join(", "),
   },
   // Sizes are in px.

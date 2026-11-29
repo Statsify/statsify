@@ -198,7 +198,10 @@ function NametagPanel({
 }
 
 function getLinkHandle(href: string): string {
-  const path = href.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  const path = href
+    .replace(/^https?:\/\//i, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
   const handle = path.slice(path.lastIndexOf("/") + 1);
   return handle.replace(/^@/, "") || href;
 }
@@ -210,9 +213,9 @@ function socialHref(value: string): string | undefined {
 }
 
 function SocialLinks({ socials }: { socials: Socials }) {
-  const entries = (Object.entries(socials) as [SocialKey, string | undefined][]).filter(
-    (entry): entry is [SocialKey, string] => !!entry[1]
-  );
+  const entries = (
+    Object.entries(socials) as [SocialKey, string | undefined][]
+  ).filter((entry): entry is [SocialKey, string] => !!entry[1]);
 
   if (entries.length === 0) return null;
 
@@ -223,22 +226,33 @@ function SocialLinks({ socials }: { socials: Socials }) {
         const href = socialHref(value);
         const content = (
           <>
-            {Icon ? <Icon className="size-5 shrink-0" /> : <span className="text-mc-1 text-mc-gray capitalize">{key}</span>}
-            <span className="max-w-40 truncate">{href ? getLinkHandle(href) : value}</span>
+            {Icon ? (
+              <Icon className="size-5 shrink-0" />
+            ) : (
+              <span className="text-mc-1 text-mc-gray capitalize">{key}</span>
+            )}
+            <span className="max-w-40 truncate">
+              {href ? getLinkHandle(href) : value}
+            </span>
           </>
         );
 
         return (
           <li key={key} className="min-w-0">
-            {href ?
-              (
-                <a href={href} target="_blank" rel="noreferrer noopener" className="flex min-h-11 items-center gap-2 text-mc-1.5 hover:underline">
-                  {content}
-                </a>
-              ) :
-              (
-                <span className="flex min-h-11 items-center gap-2 text-mc-1.5">{content}</span>
-              )}
+            {href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="flex min-h-11 items-center gap-2 text-mc-1.5 hover:underline"
+              >
+                {content}
+              </a>
+            ) : (
+              <span className="flex min-h-11 items-center gap-2 text-mc-1.5">
+                {content}
+              </span>
+            )}
           </li>
         );
       })}
@@ -254,7 +268,12 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
   const bar = <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>;
 
   return (
-    <Box className={cn("content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3", className)}>
+    <Box
+      className={cn(
+        "content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3",
+        className,
+      )}
+    >
       <dl>
         <StatCell
           label={t("default:stats.networkLevel")}
@@ -331,9 +350,21 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   if (overview.guildMember) {
     const { questParticipation, daily, weekly } = overview.guildMember;
     cells.push(
-      [t("stats.guild.quests", { ns: "default" }), questParticipation, "text-mc-dark-green"],
-      [t("stats.guild.daily-gexp", { ns: "default" }), daily, "text-mc-dark-green"],
-      [t("stats.guild.weekly-gexp", { ns: "default" }), weekly, "text-mc-dark-green"],
+      [
+        t("stats.guild.quests", { ns: "default" }),
+        questParticipation,
+        "text-mc-dark-green",
+      ],
+      [
+        t("stats.guild.daily-gexp", { ns: "default" }),
+        daily,
+        "text-mc-dark-green",
+      ],
+      [
+        t("stats.guild.weekly-gexp", { ns: "default" }),
+        weekly,
+        "text-mc-dark-green",
+      ],
     );
   }
 
@@ -481,7 +512,8 @@ export function GameGrid({ games, username }: { games: GameSummary[]; username: 
 
   if (games.length === 0) return <p className="text-mc-1.5 text-mc-gray text-center">{t("player.noGames", { name: username })}</p>;
 
-  // Two 32 px cells side by side need about 300 px, so columns are added only when every panel keeps that width.
+  // Two 32 px cells side by side need about 300 px, so columns are added only
+  // when every panel keeps that width.
   return (
     <ul className={cn("grid grid-cols-1 md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4", BOX_GAP)}>
       {games.map((game) => (

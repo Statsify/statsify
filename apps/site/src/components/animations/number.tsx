@@ -6,7 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { useEffect } from "react";
 import { useNumberFormat } from "~/i18n/use-number-format";
 
