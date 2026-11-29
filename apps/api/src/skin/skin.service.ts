@@ -27,14 +27,11 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 const isAlex = (uuid: string) =>
   ((Number.parseInt(uuid[7], 16) ^ Number.parseInt(uuid[15], 16) ^ Number.parseInt(uuid[23], 16) ^ Number.parseInt(uuid[31], 16)) & 1) === 1;
 
-const defaultTexture = (alex: boolean) => getMinecraftTexturePath(`textures/entity/${alex ? "alex" : "steve"}.png`);
-
-/** The skin at `skinUrl`, or Steve or Alex (slim) for a player without one. */
 async function resolveSkin(uuid: string, skinUrl?: string, slim = false): Promise<{ skin: Image; slim: boolean }> {
   if (skinUrl) return { skin: await loadImage(skinUrl), slim };
 
   const alex = isAlex(normalizeUuid(uuid));
-  return { skin: await loadImage(defaultTexture(alex)), slim: alex };
+  return { skin: await loadImage(getMinecraftTexturePath(`textures/entity/${alex ? "alex" : "steve"}.png`)), slim: alex };
 }
 
 function drawHead(skin: Image, size: number): Promise<Buffer> {
@@ -49,19 +46,6 @@ function drawHead(skin: Image, size: number): Promise<Buffer> {
   ctx.drawImage(skin, 40, 8, 8, 8, 0, 0, size, size);
 
   return canvas.toBuffer("png");
-}
-
-/** A skin's texture as uploaded, or Steve's or Alex's, and whether its arms are slim, as the bot's render draws them. */
-async function textureOf(uuid: string, skin: Skin | null): Promise<{ texture: Buffer; slim: boolean }> {
-  const { skin: image, slim } = await resolveSkin(uuid, skin?.skinUrl, skin?.slim);
-  // This field is set by loadImage from `@statsify/rendering`
-  const { _data: texture } = image as unknown as { _data: Buffer };
-  return { texture, slim };
-}
-
-async function renderOf(uuid: string, skin: Skin | null, extruded: boolean): Promise<Buffer> {
-  const { texture, slim } = await textureOf(uuid, skin);
-  return renderSkin(texture, slim, extruded);
 }
 
 @Injectable()
@@ -91,16 +75,15 @@ export class SkinService {
   }
 
   public async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    return renderOf(uuid, await this.getSkin(uuid), extruded);
+    return this.renderSkinTexture(uuid, await this.getSkin(uuid), extruded);
   }
 
   public async getStoredRender(uuid: string): Promise<Buffer> {
-    return renderOf(uuid, await this.getStoredSkin(uuid), false);
+    return this.renderSkinTexture(uuid, await this.getStoredSkin(uuid), false);
   }
 
-  /** The stored skin's texture, like `getStoredHead`, for the site's skin viewer to draw. */
   public async getStoredTexture(uuid: string): Promise<{ texture: Buffer; slim: boolean }> {
-    return textureOf(uuid, await this.getStoredSkin(uuid));
+    return this.getSkinTexture(uuid, await this.getStoredSkin(uuid));
   }
 
   public async getSkin(tag: string): Promise<Skin> {
@@ -131,6 +114,18 @@ export class SkinService {
     await this.skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
 
     return skin;
+  }
+
+  private async getSkinTexture(uuid: string, skin: Skin | null): Promise<{ texture: Buffer; slim: boolean }> {
+    const { skin: image, slim } = await resolveSkin(uuid, skin?.skinUrl, skin?.slim);
+    // This field is set by loadImage from `@statsify/rendering`
+    const { _data: texture } = image as unknown as { _data: Buffer };
+    return { texture, slim };
+  }
+
+  private async renderSkinTexture(uuid: string, skin: Skin | null, extruded: boolean): Promise<Buffer> {
+    const { texture, slim } = await this.getSkinTexture(uuid, skin);
+    return renderSkin(texture, slim, extruded);
   }
 
   private getStoredSkin(uuid: string): Promise<Skin | null> {

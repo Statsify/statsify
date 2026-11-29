@@ -7,10 +7,10 @@
  */
 
 import { QUESTS, QUEST_PERIODS, QUEST_TIMES, type QuestPeriod, shapeKeys } from "@statsify/catalog";
-import { type PageEntry, gamesOf } from "./layout.js";
+import type { PageEntry } from "./layout.js";
 import { questPeriodStart } from "@statsify/schemas";
 
-const GAMES = gamesOf(QUESTS);
+const GAMES = QUESTS.modes.getApiModes().filter((mode) => mode !== "overall");
 
 const listQuests = (period: QuestPeriod, game: string) =>
   shapeKeys(QUESTS, `${period}.${game}`).filter((key) => key !== "total").map((key) => `${period}.${game}.${key}`);

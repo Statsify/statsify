@@ -7,7 +7,7 @@
  */
 
 import { CHALLENGE_MODES, type ChallengeModes, Challenges, scanMetadata } from "@statsify/schemas";
-import { type Game, type Shape, childClasses } from "../catalog.js";
+import { type Game, type Shape, getChildClasses } from "../catalog.js";
 import { prettify } from "@statsify/util";
 
 /**
@@ -20,7 +20,7 @@ export const CHALLENGES: Game<ChallengeModes> = {
   modes: CHALLENGE_MODES,
   game: { total: { color: "§b", glossary: "challengesTotal" } },
   // Each game's challenges class, whose own metadata holds the names the card shows (the player's are prefixed).
-  shapes: childClasses(Challenges).map(([game, type]): Shape => ({
+  shapes: getChildClasses(Challenges).map(([game, type]): Shape => ({
     modes: [game],
     stats: Object.fromEntries(
       scanMetadata(type).map(([key, { leaderboard }]) => [

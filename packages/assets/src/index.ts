@@ -69,7 +69,6 @@ export function getBackground(pathOrGame: string, mode?: string, seed?: string):
   return loadImage(getBackgroundPath(pathOrGame, mode, seed));
 }
 
-/** The file `getBackground` loads. */
 export function getBackgroundPath(pathOrGame: string, mode?: string, seed?: string): string {
   if (!HAS_PRIVATE_ASSETS) return getAssetPath("out/backgrounds/background.png");
 
