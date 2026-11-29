@@ -12,8 +12,7 @@ import { Check } from "~/components/icons/check";
 import { Chevron } from "~/components/icons/chevron";
 import { Command } from "~/components/ui/command";
 import { Cross } from "~/components/icons/cross";
-import { FilterBox, wordMatcher } from "~/components/filter-box";
-import { Children, Fragment, type ReactNode, createContext, use, useEffect, useId, useRef, useState } from "react";
+import { Children, type ReactNode, createContext, use, useEffect, useId, useRef, useState } from "react";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { Hidden, InlineStat, LeaderboardLink, StatCell } from "~/components/ui/stat";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -30,9 +29,22 @@ import { removeFormatting } from "@statsify/util/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { GamePage, StatCell as Stat, StatSection } from "@statsify/contract";
+import type { StatCell as Stat, StatSection } from "@statsify/contract";
+import type { LevelProgression } from "@statsify/util/util";
 
-export type Level = NonNullable<GamePage["level"]>;
+export interface Level {
+  label: string;
+  current: string;
+  natural: string;
+  next: string;
+  // Without a max, at the last level, the panel shows `maxedWord`, no bar.
+  progression: LevelProgression;
+  progress: string;
+  maxedWord?: "maxed" | "prestiged";
+  // Murder Mystery's knife colors its progress in the card's own colors.
+  colors?: { current: string; slash: string; max: string; maxed: string };
+  leaderboard: string | null;
+}
 
 /** A stat's label: the bot's word in `default.json`, or the site's own for a stat the bot doesn't show. */
 const LABEL_NAMESPACES = ["default", "site"];
@@ -67,8 +79,6 @@ const columnsOf = (count: number, headline: boolean) =>
 const sectionColumns = (rows: Stat[][]) =>
   Math.max(0, ...rows.filter((row) => !row.every((cell) => cell.inline)).map((row) => row.length));
 
-const cellsOf = (sections: StatSection[]) => sections.flatMap(({ rows }) => rows.flat());
-
 // The switcher goes by how many options there are, not the screen's width, so the server's render and the hydrated
 // page agree: tabs up to `PHONE_TABS` at every width, links from `md` up to `DESKTOP_TABS`, else a select.
 const PHONE_TABS = 4;
@@ -76,70 +86,6 @@ const DESKTOP_TABS = 10;
 
 /** The card's side-by-side boxes, in as many equal columns from `lg` up; four go two by two, as the card draws them. */
 const BOX_COLUMNS = ["", "", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-2"];
-
-/**
- * A player's page for one game, in the order of the bot's card: nametag and title, level and progress, the stats for
- * the whole game, then one mode's stats under the mode switcher (and the submode's, where a mode has them). Every stat
- * opens its leaderboard at the player. Phones stack the panels; from `lg` up the nametag sits beside the level, the
- * card's boxes sit side by side, and the headline table beside the mode's other tables. Lists (maps, challenges) take
- * the full width below, and one filter box above the first long one searches them all.
- */
-export function GameView({ page }: { page: GamePage }) {
-  const { t } = useTranslation();
-  const n = useNumberFormat();
-  const [filter, setFilter] = useState("");
-  const boxes = page.sections.filter(({ box }) => box);
-  const lists = page.sections.filter(({ box, list }) => !box && list);
-  // The first other table is the headline; the rest go beside it.
-  const headline = page.sections.find(({ box, list }) => !box && !list);
-  const tables = page.sections.filter((section) => section !== headline && !section.box && !section.list);
-  const searched = lists.filter(({ search }) => search);
-  const searchedCells = cellsOf(searched);
-  const labelText = useLabelText();
-  const matches = wordMatcher(filter);
-  const shown = searchedCells.filter((cell) => matches(labelText(cell))).length;
-
-  const boxPanels = boxes.length > 0 && (
-    <BoxPanels key="boxes">
-      {boxes.map((section, index) => (
-        <StatPanel key={section.title ?? section.name ?? index} section={section} username={page.username} />
-      ))}
-    </BoxPanels>
-  );
-
-  const aside = tables.length > 0 && tables.map((section, index) => (
-    <StatPanel key={section.title ?? section.name ?? index} section={section} username={page.username} />
-  ));
-
-  const headlinePanels = headline && (
-    <HeadlinePanels key="headline" aside={aside}>
-      <StatPanel section={headline} username={page.username} headline />
-    </HeadlinePanels>
-  );
-
-  const overview = page.overview.length > 0 && (
-    <StatPanel section={overviewSection(page.overview)} username={page.username} overview />
-  );
-
-  return (
-    <GameShell page={page} heading={page.heading} level={page.level} overview={overview}>
-      {page.sections[0]?.box ? [boxPanels, headlinePanels] : [headlinePanels, boxPanels]}
-      {lists.map((section, index) => (
-        <Fragment key={section.title ?? section.name ?? index}>
-          {section === searched[0] && (
-            <FilterBox
-              value={filter}
-              onChange={setFilter}
-              label={t("game.filter")}
-              count={t("filter.count", { shown: n(shown), total: n(searchedCells.length) })}
-            />
-          )}
-          <StatPanel section={section} username={page.username} filter={section.search ? filter : undefined} />
-        </Fragment>
-      ))}
-    </GameShell>
-  );
-}
 
 export function BoxPanels({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).length;
@@ -247,15 +193,8 @@ function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-/** The game-wide cells in one row, then the card's selections (kit, class) as `Label: value` lines. */
-function overviewSection(cells: Stat[]): StatSection {
-  const inline = cells.filter((cell) => cell.inline);
-  const table = cells.filter((cell) => !cell.inline);
-  return { title: null, rows: [table, inline].filter((row) => row.length > 0) };
-}
-
 /** The card's title: the game, the word after it ("Stats") and the mode as the card names it. */
-export function headingText(page: Pick<GamePage, "game" | "heading">, word: (key: string) => string): string {
+export function headingText(page: Pick<GameFrame, "game"> & { heading: Heading }, word: (key: string) => string): string {
   const { name } = page.game;
   const { word: key, mode } = page.heading;
   return `§l${name}${key ? ` §f${word(key)}` : ""}${mode ? ` §r(${mode}§r)` : ""}`;
@@ -456,62 +395,18 @@ export function FoldedList({
   );
 }
 
-function SectionCells({ section, cells, username }: { section: StatSection; cells: Stat[]; username: string }) {
-  return cells.map((cell) => <ListStat key={cell.key} cell={cell} username={username} plain={section.plain} ticks={section.ticks} />);
-}
-
-/** A list the page's filter searches keeps the lines whose name matches, and opens while it filters. */
 export function StatPanel({
   section,
   username,
   headline = false,
-  overview = false,
-  filter,
 }: {
   section: StatSection;
   username: string;
   /** The page's first table, whose rows of three keep three columns on a phone, as on the card. */
   headline?: boolean;
-  overview?: boolean;
-  /** The page's filter, for a list it searches. */
-  filter?: string;
 }) {
-  const labelText = useLabelText();
-
-  if (section.list) {
-    const all = section.rows.flat();
-    const filtering = filter !== undefined && filter.trim() !== "";
-    const matches = wordMatcher(filter ?? "");
-    const shown = (cells: Stat[]) => (filtering ? cells.filter((cell) => matches(labelText(cell))) : cells);
-    const cells = shown(all);
-    const { rowNames } = section;
-    // Under the card's own headings (Dropper's difficulties), a row at a time; one the filter empties goes with its heading.
-    const list = rowNames ?
-      (
-        <ListRows>
-          {section.rows.map((row, index) => {
-            const kept = shown(row);
-            return kept.length > 0 && (
-              <ListRowLines key={index} name={rowNames[index]}>
-                <SectionCells section={section} cells={kept} username={username} />
-              </ListRowLines>
-            );
-          })}
-        </ListRows>
-      ) :
-      <ListLines><SectionCells section={section} cells={cells} username={username} /></ListLines>;
-
-    if (!section.collapsed) return <ListPanel heading={section}>{list}</ListPanel>;
-
-    return (
-      <FoldedList heading={section} shown={cells.length} total={all.length} filtering={filtering}>
-        {list}
-      </FoldedList>
-    );
-  }
-
   return (
-    <StatGrid heading={section} widest={sectionColumns(section.rows)} headline={headline} overview={overview}>
+    <StatGrid heading={section} widest={sectionColumns(section.rows)} headline={headline}>
       {section.rows.map((row, index) => {
         const selections = row.every((cell) => cell.inline);
         return (
@@ -620,7 +515,7 @@ export function SelectionStat({ cell }: { cell: Stat }) {
 }
 
 /** The mark's words in `site.json`: "most played", or "most wins" where the game counts wins alone. */
-const markWords = (counted: NonNullable<GamePage["modes"][number]["mostPlayed"]>) =>
+const markWords = (counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>) =>
   counted === "wins" ? "game.mostWins" : "game.mostPlayed";
 
 /** Each switcher's words in `site.json`: its nav's label and its select's. */
@@ -637,7 +532,7 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
   const router = useRouter();
   const id = useId();
   const periods = (page.periods ?? []).map((key) => ({ key, name: t(`game.periodNames.${key}`) }));
-  const options: GamePage["modes"] = { mode: page.modes, submode: page.submodes, period: periods }[kind];
+  const options: GameFrame["modes"] = { mode: page.modes, submode: page.submodes, period: periods }[kind];
   const current = { mode: page.mode, submode: page.submode, period: page.period ?? null }[kind];
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);
@@ -762,7 +657,7 @@ export function ModeSwitcher({ page, kind = "mode" }: { page: GameFrame; kind?: 
  * The dates a period's counts cover, as the card's header prints them (`MM/dd/yyyy ➡ MM/dd/yyyy`): from the period's
  * start to the fetch, in New York time, where the periods reset, on both server and browser so the HTML hydrates.
  */
-function PeriodDates({ start, end }: NonNullable<GamePage["window"]>) {
+function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
   const { t, i18n } = useTranslation();
   const format = new Intl.DateTimeFormat(i18n.language, { month: "2-digit", day: "2-digit", year: "numeric", timeZone: "America/New_York" });
   return <p className="text-mc-1 text-mc-gray">{t("game.window", { start: format.format(start), end: format.format(end) })}</p>;
@@ -771,7 +666,7 @@ function PeriodDates({ start, end }: NonNullable<GamePage["window"]>) {
 /** From `md` up, the game nav lists up to this many pages as links; past it, the Games button, as on phones. */
 const DESKTOP_GAMES = 10;
 
-type NavGame = GamePage["games"][number];
+type NavGame = GameFrame["games"][number];
 
 /** A game's icon, its name, and words for screen readers when the player has never played it. */
 function GameName({ game }: { game: NavGame }) {

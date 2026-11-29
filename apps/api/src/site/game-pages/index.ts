@@ -32,10 +32,9 @@ import { WALLS_PAGE } from "./walls.js";
 import { WARLORDS_PAGE } from "./warlords.js";
 import { WOOL_GAMES_PAGE } from "./woolgames.js";
 import { type GameId, GameIdMapping } from "@statsify/schemas";
-import { type PageEntry, isLayout, pageModes } from "./layout.js";
+import { type PageEntry, pageModes } from "./layout.js";
 
-export { buildGameContent, buildGamePage, buildStatsPage, isLayout, pageModes, pageName } from "./layout.js";
-export type { GameLayout, PageEntry } from "./layout.js";
+export { buildGameContent, buildStatsPage, pageModes, pageName } from "./layout.js";
 
 /** Where a game comes in the game registry; a page that isn't a game's comes after every game. */
 const REGISTRY = [...new Set(Object.values(GameIdMapping))];
@@ -88,35 +87,8 @@ export const pagePeriods = (layout: PageEntry): string[] => [
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest;
   const { Player } = await import("@statsify/schemas");
-  const { catalogPaths, playerFields } = await import("@statsify/catalog");
-  const { GamePageSchema, GameStatsPageSchema } = await import("@statsify/contract");
-  const { readFile } = await import("node:fs/promises");
-  const { buildGamePage, buildStatsPage, pagesOf, shownPaths } = await import("./layout.js");
-
-  /** Every key in one of the en-US locale files, dotted. */
-  const localeKeys = async (file: string) => {
-    const keys = new Set<string>();
-    const walk = (value: unknown, path: string[]): void => {
-      if (value && typeof value === "object") for (const [key, item] of Object.entries(value)) walk(item, [...path, key]);
-      else keys.add(path.join("."));
-    };
-    walk(JSON.parse(await readFile(new URL(`../../../../../locales/en-US/${file}.json`, import.meta.url), "utf8")), []);
-    return keys;
-  };
-  const [bot, site] = await Promise.all([localeKeys("default"), localeKeys("site")]);
-
-  /** The locale keys a page sends that the site can't translate: the level's are the bot's words, the rest either file's. */
-  const missingWords = (page: ReturnType<typeof buildGamePage>) => {
-    const cells = [...page.overview, ...page.sections.flatMap(({ rows }) => rows.flat())];
-    const words = [
-      page.heading.word,
-      ...page.sections.flatMap(({ title, rowTitles }) => [title, ...(rowTitles ?? [])]),
-      // A cell with the card's own name never shows its label.
-      ...cells.flatMap(({ label, short, name }) => [name === undefined ? label : null, short]),
-    ].filter((key): key is string => typeof key === "string");
-    const level = page.level ? [page.level.label, page.level.progress] : [];
-    return [...words.filter((key) => !bot.has(key) && !site.has(key)), ...level.filter((key) => !bot.has(key))];
-  };
+  const { GameStatsPageSchema } = await import("@statsify/contract");
+  const { buildStatsPage } = await import("./layout.js");
 
   describe("game pages", () => {
     it("marks no mode when nothing was played, the first of a tie, and a mode by where it's stored", () => {
@@ -134,7 +106,7 @@ if (import.meta.vitest) {
       expect(marked()?.key).toBe("spleef");
     });
 
-    for (const entry of GAME_PAGES.filter((entry) => !isLayout(entry))) {
+    for (const entry of GAME_PAGES) {
       it(`${entry.game.key}: every mode's stats page fits the contract, for a player who never played`, () => {
         const player = new Player({ uuid: "0", displayname: "test" });
         for (const { key: mode, submodes } of pageModes(entry)) {
@@ -142,34 +114,6 @@ if (import.meta.vitest) {
             expect(() => GameStatsPageSchema.parse({ ...buildStatsPage(player, entry, mode, submode), games: [] }), mode).not.toThrow();
           }
         }
-      });
-    }
-
-    for (const layout of GAME_PAGES.filter(isLayout)) {
-      it(`${layout.game.key}: every page builds from the catalog, for a player who never played`, () => {
-        const player = new Player({ uuid: "0", displayname: "test" });
-        expect(() => shownPaths(layout)).not.toThrow();
-        for (const { mode, submode, period } of pagesOf(layout)) {
-          const page = buildGamePage(player, layout, mode, submode, period);
-          // The API checks its output against the contract, so a page the contract rejects would be an error page.
-          expect(() => GamePageSchema.parse({ ...page, games: [] }), mode).not.toThrow();
-          expect(missingWords(page), `${mode} ${submode ?? ""} ${period ?? ""}`).toEqual([]);
-        }
-      });
-
-      // Every stat with a leaderboard is on a page, or left off with a reason (and then really left off). Hidden boards
-      // are reached through the level, and a field without a board only where the card shows it.
-      it(`${layout.game.key}: shows every stat with a leaderboard, except those it omits`, () => {
-        const shown = shownPaths(layout);
-        const omitted = Object.keys(layout.omit ?? {}).map((path) => `stats.${layout.game.key}.${path}`);
-        const paths = catalogPaths(layout.game);
-        const ranked = paths.filter((path) => {
-          const { leaderboard } = playerFields().get(path)!;
-          return leaderboard.enabled && !leaderboard.hidden;
-        });
-
-        expect(ranked.filter((path) => !shown.has(path) && !omitted.includes(path))).toEqual([]);
-        expect(omitted.filter((path) => shown.has(path) || !paths.includes(path))).toEqual([]);
       });
     }
   });

@@ -37,7 +37,6 @@ import type {
   GameContent,
   GameContentInput,
   GameInput,
-  GamePage,
   GameStatsPage,
   GuildPreview,
   HomePreviews,
@@ -57,10 +56,8 @@ import { type PlayerGuild, buildPlayerPage, gameNav } from "./player-page.js";
 import {
   GAME_PAGES,
   buildGameContent,
-  buildGamePage,
   buildStatsPage,
   findGamePage,
-  isLayout,
   pageModes,
   pagePeriods,
   pageSubmodes,
@@ -213,7 +210,7 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
 const LEADERBOARD_LIST = buildLeaderboardGroups();
 // oxlint-disable-next-line statsify-style/no-process-state -- a lookup built once from code, like the list above
 const GAME_CONTENT = new Map<string, GameContent>(
-  GAME_PAGES.filter((entry) => !isLayout(entry)).map((entry) => [entry.game.key, buildGameContent(entry)])
+  GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)])
 );
 
 /**
@@ -419,7 +416,7 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   /** One mode (or submode) of a game's page; an unknown game, mode or submode is NOT_FOUND, like an unknown player. */
-  public async game(input: GameInput): Promise<GamePage | GameStatsPage> {
+  public async game(input: GameInput): Promise<GameStatsPage> {
     const layout = findGamePage(input.game);
     if (!layout) throw notFound("Game not found");
 
@@ -441,8 +438,7 @@ export class SiteService implements OnApplicationBootstrap {
     const player = await this.playerService.getStored(input.uuid);
     if (!player) throw notFound();
 
-    const page = isLayout(layout) ? buildGamePage(player, layout, mode, submode, period) : buildStatsPage(player, layout, mode, submode, period);
-    return { ...page, games: gameNav(player.stats) };
+    return { ...buildStatsPage(player, layout, mode, submode, period), games: gameNav(player.stats) };
   }
 
   public gameContent({ game }: GameContentInput): GameContent {

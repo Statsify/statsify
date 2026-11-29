@@ -7,7 +7,7 @@
  */
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
-import { GameView, headingText } from "~/features/game/game-page";
+import { headingText } from "~/features/game/game-page";
 import { imageSize } from "@statsify/profiles/protocol";
 import { NotFound } from "~/components/not-found";
 import { ORPCError } from "@orpc/client";
@@ -19,7 +19,6 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import {
   gamePageQuery,
-  isStatsPage,
   modeSearch,
   periodSearch,
   prefetchStatsGame,
@@ -88,7 +87,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
-    const heading = isStatsPage(page) ? await (await import("~/features/game/stats")).statsHeading(page) : page.heading;
+    const heading = await (await import("~/features/game/stats")).statsHeading(page);
     // The card's title in plain text, without the mode on the game's first page.
     const titled = mode || submode ? heading : { ...heading, mode: null };
 
@@ -146,5 +145,5 @@ function GamePage() {
   const { mode, submode, period } = Route.useSearch();
   const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
 
-  return isStatsPage(page) ? <StatsView page={page} /> : <GameView page={page} />;
+  return <StatsView page={page} />;
 }

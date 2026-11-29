@@ -16,7 +16,6 @@ const submodesOf = (mode: string) =>
     [] :
     submodeOptions(DUELS_MODES.getModes().find(({ api }) => api === mode)?.submodes ?? []);
 
-// The site lays this page out, in features/game/stats/duels.tsx.
 export const DUELS_PAGE: PageEntry = {
   game: DUELS,
   // Each mode's title is already formatted with them.

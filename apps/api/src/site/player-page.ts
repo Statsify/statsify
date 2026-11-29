@@ -8,7 +8,7 @@
 
 import { type ColorCode, GAMES, type Game, cardColors, statAt } from "@statsify/catalog";
 import { FormattedGame, type GameId, type Player, type PlayerStats, getNetworkExp } from "@statsify/schemas";
-import type { GamePage, GameSummary, PlayerPage, StatRow } from "@statsify/contract";
+import type { GameStatsPage, GameSummary, PlayerPage, StatRow } from "@statsify/contract";
 import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
 import { GAME_PAGES, gamePageOf, pageName } from "./game-pages/index.js";
@@ -321,7 +321,7 @@ function summarize(stats: PlayerStats, summary: Summary): GameSummary | undefine
 }
 
 /** The site's game pages for the nav between them, each marked when the player has never played the game. */
-export function gameNav(stats: PlayerStats): GamePage["games"] {
+export function gameNav(stats: PlayerStats): GameStatsPage["games"] {
   return GAME_PAGES.map((layout) => {
     const { key, id } = layout.game;
     if (layout.played) return { key, id, name: pageName(layout), played: layout.played(stats) };

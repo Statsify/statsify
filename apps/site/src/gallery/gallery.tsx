@@ -8,11 +8,11 @@
 
 import {
   ANRIE_UUID,
+  BEST_TIMES,
   GAME_LEVEL,
   GAME_NAV_ALL,
   GAME_PAGE,
   LEADERBOARD_PAGE,
-  LIST_SECTION,
   MANY_MODES,
   OJAKEY_UUID,
   PLAYER_PAGE,
@@ -21,7 +21,7 @@ import {
   SELECTION_SECTION,
   SUBMODE_PAGE,
   SUGGESTIONS,
-  TITLE_LIST,
+  TITLES,
 } from "./fixtures";
 import { Background } from "~/components/ui/background";
 import { Board } from "~/components/icons/board";
@@ -37,7 +37,17 @@ import { Divider } from "~/components/ui/divider";
 import { ErrorPage } from "~/components/error-page";
 import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
 import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
-import { GameHeader, GameNav, LevelPanel, ModeSwitcher, StatPanel } from "~/features/game/game-page";
+import {
+  FoldedList,
+  GameHeader,
+  GameNav,
+  LevelPanel,
+  ListLines,
+  ListPanel,
+  ListStat,
+  ModeSwitcher,
+  StatPanel,
+} from "~/features/game/game-page";
 import { GitHub } from "~/components/icons/github";
 import { InlineStat, StatCell } from "~/components/ui/stat";
 import { LogoError } from "~/components/icons/logo-error";
@@ -64,7 +74,10 @@ import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 import { orpc } from "~/lib/orpc";
+import { removeFormatting } from "@statsify/util/util";
+import { wordMatcher } from "~/components/filter-box";
 import type { ActionResult } from "~/features/player/player-actions";
+import type { StatCell as Stat } from "@statsify/contract";
 
 const CAPTION = "text-mc-1 text-mc-gray";
 
@@ -374,6 +387,16 @@ const SEVEN_MODES = { ...GAME_PAGE, modes: GAME_PAGE.modes.slice(0, 7) };
 const [TOKENS] = GAME_PAGE.overview;
 const LEVEL = { ...GAME_LEVEL, current: "§d[3,000✫]", progression: { current: 0, percent: 1 } };
 const OVERVIEW = { title: null, rows: [GAME_PAGE.overview] };
+const BEST_TIMES_HEADING = { title: "game.sections.bestTimes" };
+const MATCHED_TIMES = BEST_TIMES.filter(({ name = "" }) => wordMatcher("is")(removeFormatting(name)));
+
+function DemoLines({ cells, username, plain = false }: { cells: Stat[]; username: string; plain?: boolean }) {
+  return (
+    <ListLines>
+      {cells.map((cell) => <ListStat key={cell.key} cell={cell} username={username} plain={plain} />)}
+    </ListLines>
+  );
+}
 
 function GameSection() {
   const { username } = GAME_PAGE;
@@ -458,16 +481,20 @@ function GameSection() {
         </Demo>
       </div>
       <Demo label="A list: the card's names, a time never set as N/A with no link">
-        <StatPanel section={LIST_SECTION} username={username} />
+        <ListPanel heading={BEST_TIMES_HEADING}><DemoLines cells={BEST_TIMES} username={username} /></ListPanel>
       </Demo>
       <Demo label="A long list, folded behind its heading and count">
-        <StatPanel section={{ ...LIST_SECTION, collapsed: true }} username={username} />
+        <FoldedList heading={BEST_TIMES_HEADING} shown={BEST_TIMES.length} total={BEST_TIMES.length} filtering={false}>
+          <DemoLines cells={BEST_TIMES} username={username} />
+        </FoldedList>
       </Demo>
       <Demo label="A folded list the page's filter searches, opened on its matches with their count">
-        <StatPanel section={{ ...LIST_SECTION, collapsed: true, search: true }} username={username} filter="is" />
+        <FoldedList heading={BEST_TIMES_HEADING} shown={MATCHED_TIMES.length} total={BEST_TIMES.length} filtering>
+          <DemoLines cells={MATCHED_TIMES} username={username} />
+        </FoldedList>
       </Demo>
       <Demo label="A list in the card's own formatting, bold only where the card is (titles)">
-        <StatPanel section={TITLE_LIST} username={username} />
+        <ListPanel heading={{ title: "game.sections.titles" }}><DemoLines cells={TITLES} username={username} plain /></ListPanel>
       </Demo>
     </>
   );

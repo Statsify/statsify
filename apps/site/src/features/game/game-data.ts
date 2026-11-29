@@ -8,17 +8,19 @@
 
 import { type CardChoice, isGameCard } from "@statsify/profiles/protocol";
 import { orpc } from "~/lib/orpc";
-import type { GameContent, GamePage, GameStatsPage } from "@statsify/contract";
+import type { GameContent, GameStatsPage } from "@statsify/contract";
 import type { QueryClient } from "@tanstack/react-query";
 
-export type { GameContent, GamePage, GameStatsPage };
+export type { GameContent, GameStatsPage };
 
-// What a game page has whether the API lays it out or the site does.
-export type GameFrame = Omit<GameStatsPage, "stats"> & Partial<Pick<GamePage, "periods" | "period" | "window">>;
+// What every game page has around the stats: the player, game and switchers.
+export type GameFrame = Omit<GameStatsPage, "stats">;
 
-export type Heading = GamePage["heading"];
-
-export const isStatsPage = (page: GamePage | GameStatsPage): page is GameStatsPage => "stats" in page;
+// The card's title after the game's name, each part null where it has none.
+export interface Heading {
+  word: string | null;
+  mode: string | null;
+}
 
 /** How long a loaded game page stays fresh in the query cache; matches the page's edge TTL. */
 const PAGE_STALE_MS = 60_000;
@@ -69,15 +71,15 @@ export function prefetchStatsGame(queryClient: QueryClient, game: string) {
 }
 
 /** The `?mode=` of a page: none for the game's first mode. */
-export const modeSearch = (page: Pick<GamePage, "modes">, mode: string): string | undefined =>
+export const modeSearch = (page: Pick<GameFrame, "modes">, mode: string): string | undefined =>
   mode === page.modes[0]?.key ? undefined : mode;
 
 /** The `&submode=` of a page: none for a mode's first submode, or a mode without any. */
-export const submodeSearch = (page: Pick<GamePage, "submodes">, submode: string | null): string | undefined =>
+export const submodeSearch = (page: Pick<GameFrame, "submodes">, submode: string | null): string | undefined =>
   submode === null || submode === page.submodes[0]?.key ? undefined : submode;
 
 /** The `&period=` of a page: none for its first period (all time), or a page without periods. */
-export const periodSearch = (page: Pick<GamePage, "periods">, period: string | undefined): string | undefined =>
+export const periodSearch = (page: Pick<GameFrame, "periods">, period: string | undefined): string | undefined =>
   period === undefined || period === page.periods?.[0] ? undefined : period;
 
 /** The card a page unfurls with: its game's, where the pool draws one for the page, else the general card. */

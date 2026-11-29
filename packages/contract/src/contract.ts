@@ -233,20 +233,6 @@ export const StatSectionSchema = z.object({
   rows: z.array(z.array(StatCellSchema)),
   /** A `site.json` heading over each row, by index, or null for none: BedWars' Final and Normal over its kills rows. */
   rowTitles: z.array(z.string().nullable()).optional(),
-  /** The card's own Minecraft-formatted heading over each row of a list, by index: Dropper's `§cHard` over its maps. */
-  rowNames: z.array(z.string()).optional(),
-  /** One of the card's boxes drawn side by side (Overall, Solo, Doubles), shown in equal columns with the others. */
-  box: z.boolean().optional(),
-  /** Name and value lines in columns (maps, disasters, challenges) rather than table cells. */
-  list: z.boolean().optional(),
-  /** A list whose names keep the card's own formatting (titles) rather than all being bold. */
-  plain: z.boolean().optional(),
-  /** A long list that starts folded behind its heading and count; every cell is in the page either way. */
-  collapsed: z.boolean().optional(),
-  /** A long list the page's filter box searches by name; one box serves every such list on the page. */
-  search: z.boolean().optional(),
-  /** Values shown as a tick above 0 and a cross at 0, for whether each was done (a period's quests). */
-  ticks: z.boolean().optional(),
 });
 
 /** A switcher's option. `selected` marks the player's kit or class, and `mostPlayed` the one played most, by what counted. */
@@ -257,7 +243,14 @@ const ModeOptionSchema = z.object({
   mostPlayed: z.enum(["gamesPlayed", "winsLosses", "wins"]).optional(),
 });
 
-export const GamePageSchema = z.object({
+// A game's stored stats as JSON: counts, text and the modes they're under.
+export type GameStats = { [key: string]: number | string | boolean | null | GameStats };
+
+/**
+ * A player's page of one game, which the site lays out: the page's player, game and switchers, and the player's stats
+ * for the game.
+ */
+export const GameStatsPageSchema = z.object({
   ...PlayerName,
   game: z.object({
     /** The `PlayerStats` key and URL segment, e.g. `bedwars`. */
@@ -267,8 +260,6 @@ export const GamePageSchema = z.object({
     /** The Minecraft-formatted name. */
     name: z.string(),
   }),
-  /** The card's title after the name: a `site.json` word (`game.stats`) and the mode, each null where the card has none. */
-  heading: z.object({ word: z.string().nullable(), mode: z.string().nullable() }),
   /** The first is the default and has no `?mode=`. */
   modes: z.array(ModeOptionSchema),
   mode: z.string(),
@@ -281,40 +272,10 @@ export const GamePageSchema = z.object({
   period: z.string().optional(),
   /** The dates a period other than all time covers (ms), up to when the API last fetched the player. */
   window: z.object({ start: z.number(), end: z.number() }).optional(),
-  /** `progression.max` is absent at the last level, which shows `maxedWord` in place of the bar. */
-  level: z
-    .object({
-      label: z.string(),
-      current: z.string(),
-      natural: z.string(),
-      next: z.string(),
-      progression: ProgressionSchema,
-      progress: z.string(),
-      maxedWord: z.enum(["maxed", "prestiged"]).optional(),
-      /** The card's colors for the progress where they aren't the panel's own (Murder Mystery's knife). */
-      colors: z.object({ current: z.string(), slash: z.string(), max: z.string(), maxed: z.string() }).optional(),
-      leaderboard: z.string().nullable(),
-    })
-    .nullable(),
-  /** Stats for the whole game, the same in every mode, and the card's selections (kit, class). */
-  overview: z.array(StatCellSchema),
-  /** The mode's stats in groups; the first is the headline table. */
-  sections: z.array(StatSectionSchema),
   /** The site's game pages for the nav between them, in the game registry's order. */
   games: z.array(z.object({ key: z.string(), id: z.string().nullable(), name: z.string(), played: z.boolean() })),
   ...Freshness,
-});
-
-export type GameStats = { [key: string]: number | string | boolean | null | GameStats };
-
-// A game page the site lays out itself, from the player's stats for the game.
-export const GameStatsPageSchema = GamePageSchema.omit({
-  heading: true,
-  level: true,
-  overview: true,
-  sections: true,
-}).extend({
-  // `PlayerStats[game.key]`, every mode's.
+  /** The stored stats for the game, `PlayerStats[game.key]`, every mode's. */
   stats: z.custom<GameStats>(isDocument),
 });
 
@@ -452,7 +413,7 @@ const GameInputSchema = z.object({
   period: z.string().min(1).max(32).optional(),
 });
 const GameContentInputSchema = z.object({
-  // A `PlayerStats` key whose page the site lays out, e.g. `bedwars`.
+  // The `PlayerStats` key of a game with a page, e.g. `bedwars`.
   game: z.string().min(1).max(32),
 });
 const RefreshInputSchema = z.object({ uuid: UuidSchema, clientIp: ClientIpSchema });
@@ -528,7 +489,7 @@ export const contract = {
       .route({ method: "GET", path: "/player/game", summary: "One game's page for a player, in one mode" })
       .meta({ edgeTtl: 60 })
       .input(GameInputSchema)
-      .output(z.union([GamePageSchema, GameStatsPageSchema])),
+      .output(GameStatsPageSchema),
   },
   search: {
     suggest: site
@@ -561,7 +522,7 @@ export const contract = {
   },
   content: {
     game: errors
-      .route({ method: "GET", path: "/content/game", summary: "What every player's page of a game the site lays out shares" })
+      .route({ method: "GET", path: "/content/game", summary: "What every player's page of a game shares" })
       .meta({ edgeTtl: 3600 })
       .input(GameContentInputSchema)
       .output(GameContentSchema),
@@ -588,7 +549,6 @@ export type GameInput = z.infer<typeof GameInputSchema>;
 export type GameContentInput = z.infer<typeof GameContentInputSchema>;
 
 export type BingoPlayer = z.infer<typeof BingoPlayerSchema>;
-export type GamePage = z.infer<typeof GamePageSchema>;
 export type GameStatsPage = z.infer<typeof GameStatsPageSchema>;
 export type GameContent = z.infer<typeof GameContentSchema>;
 export type StatSection = z.infer<typeof StatSectionSchema>;
