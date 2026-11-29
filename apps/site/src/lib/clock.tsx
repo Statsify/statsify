@@ -44,26 +44,45 @@ function createClock(
       document.querySelector(`#${CSS.escape(id)}`)!.textContent =
         now < expiresAt ? "" : ` · ${ago}`;
     },
-    updated({ id, updatedAt, locale, updated }: {
+    updated({
+      id,
+      updatedAt,
+      locale,
+      updated,
+    }: {
       id: string;
       updatedAt: number;
       locale: string;
       updated: string;
     }) {
       const time = relativeTime(updatedAt, Date.now(), locale);
-      document.querySelector(`#${CSS.escape(id)}-updated`)!.textContent = fill(updated, time);
+      document.querySelector(`#${CSS.escape(id)}-updated`)!.textContent = fill(
+        updated,
+        time,
+      );
     },
-    refresh({ id, lockedUntil, refresh, refreshIn }: {
+    refresh({
+      id,
+      lockedUntil,
+      refresh,
+      refreshIn,
+    }: {
       id: string;
       lockedUntil: number;
       refresh: string;
       refreshIn: string;
     }) {
-      const remaining = Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+      const remaining = Math.max(
+        0,
+        Math.ceil((lockedUntil - Date.now()) / 1000),
+      );
       const text = remaining ? countdown(remaining) : refresh;
       const button = document.querySelector(`#${CSS.escape(id)}-button`)!;
       button.querySelector("[data-clock=countdown]")!.textContent = text;
-      button.setAttribute("aria-label", remaining ? fill(refreshIn, text) : refresh);
+      button.setAttribute(
+        "aria-label",
+        remaining ? fill(refreshIn, text) : refresh,
+      );
       button.setAttribute("aria-disabled", String(remaining > 0));
     },
   };

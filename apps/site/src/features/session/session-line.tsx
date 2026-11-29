@@ -11,7 +11,13 @@ import { relativeTime } from "~/i18n/format";
 import { useNow } from "~/features/player/refresh-bar";
 import { useTranslation } from "react-i18next";
 
-export function SessionLine({ start, updatedAt }: { start: number; updatedAt: number }) {
+export function SessionLine({
+  start,
+  updatedAt,
+}: {
+  start: number;
+  updatedAt: number;
+}) {
   const { t, i18n } = useTranslation();
   const now = useNow();
 

@@ -264,9 +264,13 @@ export function Search({
   const [completing, setCompleting] = useState(false);
   const typed = query.toLowerCase();
   const rest =
-    completing && query.trim() && !suggested?.some(({ name }) => name.toLowerCase() === typed) ?
-      suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name.slice(query.length) :
-      undefined;
+    completing &&
+    query.trim() &&
+    !suggested?.some(({ name }) => name.toLowerCase() === typed)
+      ? suggested
+          ?.find(({ name }) => name.toLowerCase().startsWith(typed))
+          ?.name.slice(query.length)
+      : undefined;
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const go =
@@ -409,11 +413,15 @@ export function Search({
             id={inputId}
             name="search"
             data-draft={drafts || undefined}
-            // A draft or early typing the server's HTML doesn't have (`initial`).
+            // A draft or early typing the server's HTML doesn't have
+            // (`initial`).
             suppressHydrationWarning
             aria-keyshortcuts={shortcut ? "/" : undefined}
             placeholder={placeholder ?? t("search.placeholder")}
-            className={cn("placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50", size.text)}
+            className={cn(
+              "placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
+              size.text,
+            )}
             value={selected ?? query}
             onChange={(event) => {
               const { value, selectionEnd } = event.target;
@@ -421,13 +429,20 @@ export function Search({
               setSelection(undefined);
               setFocused(true);
               setCompleting(
-                (event.nativeEvent as InputEvent).inputType === "insertText" && selectionEnd === value.length && matchMedia("(pointer: fine)").matches
+                (event.nativeEvent as InputEvent).inputType === "insertText" &&
+                  selectionEnd === value.length &&
+                  matchMedia("(pointer: fine)").matches,
               );
               save(value);
             }}
             onSelect={(event) => {
-              const { value, selectionStart, selectionEnd } = event.currentTarget;
-              if (selectionStart !== value.length || selectionEnd !== value.length) setCompleting(false);
+              const { value, selectionStart, selectionEnd } =
+                event.currentTarget;
+              if (
+                selectionStart !== value.length ||
+                selectionEnd !== value.length
+              )
+                setCompleting(false);
             }}
             // Enter submits the form natively.
             onKeyDown={(event) => {
@@ -436,7 +451,11 @@ export function Search({
                 return;
               }
 
-              if (rest !== undefined && ((event.key === "Tab" && !event.shiftKey) || event.key === "ArrowRight")) {
+              if (
+                rest !== undefined &&
+                ((event.key === "Tab" && !event.shiftKey) ||
+                  event.key === "ArrowRight")
+              ) {
                 event.preventDefault();
                 const completed = query + rest;
                 setQuery(completed);
@@ -467,14 +486,22 @@ export function Search({
             enterKeyHint="search"
             disabled={disabled}
             onFocus={() => setFocused(true)}
-            // Leaving the box drops the completion, also when focus goes where the form's blur can't see (Safari's Tab
+            // Leaving the box drops the completion, also when focus goes where
+            // the form's blur can't see (Safari's Tab
             // skips links, so it can leave the page).
             onBlur={() => setCompleting(false)}
             aria-label={label}
           />
-          {/* A hidden copy of the typed text puts the gray rest at the caret. */}
+          {/* A hidden copy of the typed text puts the gray rest at the caret.
+              */}
           {rest !== undefined && (
-            <div aria-hidden className={cn("pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre", size.text)}>
+            <div
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre",
+                size.text,
+              )}
+            >
               <span className="invisible">{query}</span>
               <span className="text-mc-gray">{rest}</span>
             </div>

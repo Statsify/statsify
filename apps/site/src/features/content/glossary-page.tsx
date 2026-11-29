@@ -6,7 +6,16 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Article, CHIP, Paragraph, READING_LEADING, READING_SIZE, TAP_AREA, TextLink, TextPage } from "./text-page";
+import {
+  Article,
+  CHIP,
+  Paragraph,
+  READING_LEADING,
+  READING_SIZE,
+  TAP_AREA,
+  TextLink,
+  TextPage,
+} from "./text-page";
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
 import { FilterBox, wordMatcher } from "~/components/filter-box";
 import { Link } from "@tanstack/react-router";
@@ -134,11 +143,20 @@ function Entry({
         <h3 className="text-mc-1.5 lg:text-mc-2">
           <MinecraftText>{`${color}${label}`}</MinecraftText>
         </h3>
-        {item.name && <span className={cn("text-white", READING_SIZE)}>{item.name}</span>}
+        {item.name && (
+          <span className={cn("text-white", READING_SIZE)}>{item.name}</span>
+        )}
       </div>
       <p className={`${TEXT} mt-2`}>{item.text}</p>
-      {item.formula && <Formula formula={item.formula} label={label} color={color} />}
-      <div className={cn("mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 text-mc-gray empty:hidden", READING_SIZE)}>
+      {item.formula && (
+        <Formula formula={item.formula} label={label} color={color} />
+      )}
+      <div
+        className={cn(
+          "mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 text-mc-gray empty:hidden",
+          READING_SIZE,
+        )}
+      >
         {!own && (
           <span>
             {item.more > 0
@@ -209,14 +227,25 @@ function Formula({
   const part = (key: string) => t(key, { ns: LABEL_NAMESPACES });
 
   return (
-    <p className={cn("mt-3 flex flex-wrap items-center gap-x-1 gap-y-2", READING_SIZE)}>
-      <span className={`${CHIP} text-mc-green`}><span className="mc-crisp">{part(formula.numerator)}</span></span>
+    <p
+      className={cn(
+        "mt-3 flex flex-wrap items-center gap-x-1 gap-y-2",
+        READING_SIZE,
+      )}
+    >
+      <span className={`${CHIP} text-mc-green`}>
+        <span className="mc-crisp">{part(formula.numerator)}</span>
+      </span>
       <span className="mc-crisp px-0.5 text-mc-gray">÷</span>
-      <span className={`${CHIP} text-mc-red`}><span className="mc-crisp">{part(formula.denominator)}</span></span>
+      <span className={`${CHIP} text-mc-red`}>
+        <span className="mc-crisp">{part(formula.denominator)}</span>
+      </span>
       {formula.multiplier !== 1 && (
         <>
           <span className="mc-crisp px-0.5 text-mc-gray">×</span>
-          <span className={CHIP}><span className="mc-crisp">{n(formula.multiplier)}</span></span>
+          <span className={CHIP}>
+            <span className="mc-crisp">{n(formula.multiplier)}</span>
+          </span>
         </>
       )}
       <span className="mc-crisp px-0.5 text-mc-gray">=</span>

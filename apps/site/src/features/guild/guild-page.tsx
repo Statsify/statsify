@@ -232,7 +232,11 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
             className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3"
           >
             <span className="flex min-w-0 items-center gap-2">
-              {icon && hasGameIcon(icon) && <span className="shrink-0"><GameIcon game={icon} /></span>}
+              {icon && hasGameIcon(icon) && (
+                <span className="shrink-0">
+                  <GameIcon game={icon} />
+                </span>
+              )}
               <span className="mc-crisp min-w-0 wrap-anywhere">{label}</span>
             </span>
             <span className="h-2 bg-black/30" aria-hidden>
@@ -241,7 +245,9 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
                 style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }}
               />
             </span>
-            <span className="mc-crisp text-end text-mc-dark-green">{n(value)}</span>
+            <span className="mc-crisp text-end text-mc-dark-green">
+              {n(value)}
+            </span>
           </li>
         ))}
       </ul>
@@ -343,37 +349,62 @@ function MemberTable({
                     const ascending = highestFirst === sort.reversed;
                     const direction = ascending ? "ascending" : "descending";
 
-                  return (
-                    <th
-                      key={key}
-                      scope="col"
-                      aria-sort={active ? direction : undefined}
-                      className={cn("px-2 pb-2 font-normal whitespace-nowrap", numeric ? "text-end" : "text-start")}
-                    >
-                      <button
-                        type="button"
-                        className={cn("inline-flex min-h-11 cursor-pointer items-center hover:text-mc-white focus-visible:focus-ring-inset", active && "text-mc-yellow")}
-                        onClick={() => setSort({ key, reversed: active && !sort.reversed })}
+                    return (
+                      <th
+                        key={key}
+                        scope="col"
+                        aria-sort={active ? direction : undefined}
+                        className={cn(
+                          "px-2 pb-2 font-normal whitespace-nowrap",
+                          numeric ? "text-end" : "text-start",
+                        )}
                       >
-                        <span className="mc-crisp">{label}</span>
-                        {active && <Chevron className={cn("size-6", ascending ? "-rotate-90" : "rotate-90")} />}
-                      </button>
-                    </th>
-                  );
-                })}
+                        <button
+                          type="button"
+                          className={cn(
+                            "inline-flex min-h-11 cursor-pointer items-center hover:text-mc-white focus-visible:focus-ring-inset",
+                            active && "text-mc-yellow",
+                          )}
+                          onClick={() =>
+                            setSort({ key, reversed: active && !sort.reversed })
+                          }
+                        >
+                          <span className="mc-crisp">{label}</span>
+                          {active && (
+                            <Chevron
+                              className={cn(
+                                "size-6",
+                                ascending ? "-rotate-90" : "rotate-90",
+                              )}
+                            />
+                          )}
+                        </button>
+                      </th>
+                    );
+                  },
+                )}
               </tr>
             </thead>
             <tbody>
               {sorted.map((member) => (
-                <tr key={member.uuid} className="border-t-2 border-black/20 [&>td]:mc-crisp">
+                <tr
+                  key={member.uuid}
+                  className="border-t-2 border-black/20 [&>td]:mc-crisp"
+                >
                   <th scope="row" className="px-2 py-1 text-start font-normal">
                     <Link
                       to="/{-$locale}/player/$name"
                       params={{ name: member.uuid }}
                       className="flex items-center gap-2 whitespace-nowrap hover:underline"
                     >
-                      <SkinHead uuid={member.uuid} size={20} className="shrink-0" />
-                      <MinecraftText className="mc-crisp">{member.displayName}</MinecraftText>
+                      <SkinHead
+                        uuid={member.uuid}
+                        size={20}
+                        className="shrink-0"
+                      />
+                      <MinecraftText className="mc-crisp">
+                        {member.displayName}
+                      </MinecraftText>
                     </Link>
                   </th>
                   <td className="px-2 py-1 whitespace-nowrap text-mc-yellow">
