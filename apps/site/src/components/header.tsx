@@ -24,8 +24,7 @@ const PAGES = [
   { key: "guilds", to: "/{-$locale}/guild" },
 ] as const;
 
-// Vanity paths are answered by the server with a 301 to another site, so they are plain anchors rather than router
-// links, and they open in a new tab.
+// The server redirects vanity paths to other sites, so these are plain anchors.
 const LINKS = [
   { key: "premium", href: "/premium" },
   { key: "discord", href: "/discord" },
