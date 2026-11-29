@@ -88,19 +88,18 @@ const boxVariants = {
  */
 export const CELL = "content:flex content:min-h-11 content:items-center content:justify-center content:px-3 content:py-1";
 
-/** The bot's gap between boxes, for a grid of them; a `grid-cols-snap-*` grid sizes its columns by it. */
+// A `grid-cols-snap-*` grid sizes its columns by this gap.
 export const BOX_GAP = "gap-1 [--snap-gap:4px]";
 
-/** For a Box that is itself the link, button or summary: a ring outside its edge would sit under its own shadow. */
+// A ring outside a Box's edge would sit under its own shadow.
 export const BOX_RING = "focus-ring-none focus-visible:content:focus-ring-inset";
 
-/** A heading's box across its panel or row, slimmer than a stat's, as the card's are. */
 export const HEADING_BOX = cn(CELL, "col-span-full content:min-h-0 content:py-1.5");
 
-/** A stat's box: the value at its foot, so the values in a row line up whatever their labels do. */
+// The value sits at the foot, so a row's values line up whatever their labels do.
 export const STAT_BOX = cn(CELL, "content:items-stretch content:px-1 content:py-2");
 
-/** A stat in its own box, as the card draws each one: the `<dl>` sits inside, since a `<dl>` can't hold the Box's wrappers. */
+// A `<dl>` can't hold the Box's wrappers, so it sits inside.
 export function StatBox({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <Box className={cn(STAT_BOX, className)}>

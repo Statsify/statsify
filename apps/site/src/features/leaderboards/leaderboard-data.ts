@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GroupSummary, type ListGroup, filterGroups, gameKeysFor, leaderboardListQuery } from "./leaderboard-list";
+import { type GroupSummary, type ListGroup, filterGroups, getAliasedGameKey, leaderboardListQuery } from "./leaderboard-list";
 import { REDIRECT_HEADERS } from "~/lib/player-route";
 import { cacheNotFoundResponse } from "~/lib/response";
 import { createServerFn } from "@tanstack/react-start";
@@ -54,7 +54,7 @@ export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame>
 
   // Another case, or a short name the player URLs take too (`bw`, `tnt`), lands on the game's own key.
   const lower = key.toLowerCase();
-  const aliases = [...new Set([lower, ...gameKeysFor(lower)])].filter((alias) => alias !== key && alias.length <= 32);
+  const aliases = [...new Set([lower, getAliasedGameKey(lower) ?? lower])].filter((alias) => alias !== key && alias.length <= 32);
   const found = await Promise.all(aliases.map((alias) => orNull(rpc.leaderboard.game({ key: alias }))));
   const alias = aliases.find((_, index) => found[index]);
   if (alias) throw redirect({ to: "/{-$locale}/leaderboards/$field", params: { field: alias }, search: true, statusCode: 301, headers: REDIRECT_HEADERS });
@@ -85,39 +85,30 @@ export interface StreamState {
   field: string;
 }
 
-/** A page of a stream: its rows less the players a page loaded before it already shows. */
 export interface StreamChunk {
   page: LeaderboardPage;
-  /** How many rows the API sent: none ends the board, while a page of repeats doesn't. */
-  sent: number;
+  // None ends the board, while a page of players already shown doesn't.
+  rawRowCount: number;
   miss?: AroundMiss;
-  /** The page the visit opened. */
-  seed?: boolean;
+  openingPage?: boolean;
 }
 
 export const streamKey = (field: string, key: string) => ["leaderboard-stream", field, key] as const;
 
-/** A history entry's state as the router reads it: the site's own, and the entry's key. */
 export type EntryState = HistoryState & { __TSR_key?: string };
 
-/**
- * The stream of the visit a history entry is. An entry without one hasn't left the page it opened, so its URL is that
- * page's and its own key names the stream.
- */
-export const streamOf = (state: EntryState, field: string): StreamState =>
+// An entry the stream hasn't replaced yet is still on its opening page.
+export const getVisitStream = (state: EntryState, field: string): StreamState =>
   state.leaderboardStream?.field === field
     ? state.leaderboardStream
     // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
     : { key: state.__TSR_key ?? "", field };
 
-/** A page as the stream asks for it: no `around`, and the input in one order, so the edge caches one copy. */
+// One input shape and order, so the edge caches one copy of each page.
 export const fetchStreamPage = (field: string, page: number, signal?: AbortSignal) =>
   rpc.leaderboard.page({ field, page, size: PAGE_SIZE }, { signal });
 
-/**
- * The page the URL names, from the visit's stream when it already holds it: following the stream by URL costs no
- * request.
- */
+// A page the visit's stream already holds costs no request.
 export function streamView(
   queryClient: QueryClient,
   field: string,
@@ -126,17 +117,11 @@ export function streamView(
 ): LeaderboardView | undefined {
   // The stream only writes `?page=`, so a URL with `around` or `position` is still on the page the stream opened.
   const selector = around !== undefined || position !== undefined;
-  const chunks = queryClient.getQueryData<InfiniteData<StreamChunk, number>>(streamKey(field, streamOf(state, field).key))?.pages;
-  const chunk = chunks?.find((chunk) => (selector ? chunk.seed : chunk.page.page === page));
+  const chunks = queryClient.getQueryData<InfiniteData<StreamChunk, number>>(streamKey(field, getVisitStream(state, field).key))?.pages;
+  const chunk = chunks?.find((chunk) => (selector ? chunk.openingPage : chunk.page.page === page));
   return chunk && { page: chunk.page, miss: chunk.miss, noindex: chunk.page.page > 0 || selector };
 }
 
-/**
- * The page to render for `/leaderboards/$field?page=&around=&position=`. `around=<name>` resolves the player
- * and asks the API for the page they are on; an unknown or unranked player falls back to the
- * requested page with a notice. `position=<n>` is the page holding that position, its row marked as a player's is. An
- * unknown leaderboard is a 404.
- */
 export async function loadLeaderboardPage(
   queryClient: QueryClient,
   field: string,

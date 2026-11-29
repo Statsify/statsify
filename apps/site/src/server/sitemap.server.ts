@@ -51,10 +51,7 @@ async function sitemap(name: SitemapName, origin: string): Promise<string> {
   );
 }
 
-/**
- * Each game's index, then the first page of each of its leaderboards; the paged, `around` and `?mode=` variants are
- * `noindex` and stay out.
- */
+// The paged, `around` and `?mode=` variants are `noindex`, so they stay out.
 async function leaderboardPaths(): Promise<string[]> {
   const groups = await rpcServerClient.leaderboard.list();
   return groups.flatMap((group) => [
