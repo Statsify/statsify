@@ -6,19 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { NOT_FOUND_EDGE, NO_STORE_EDGE, cacheHeaders } from "./cache";
+import { NO_STORE_EDGE } from "./cache";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 
-export const cacheNotFoundResponse = createIsomorphicFn()
-  .server(() => {
-    setResponseHeaders(new Headers(cacheHeaders(NOT_FOUND_EDGE)));
-  })
-  .client(() => undefined);
-
-// A Hypixel lookup can add an unstored player before the next request.
 export const missingPlayerResponse = createIsomorphicFn()
   .server(() => {
     setResponseHeaders(new Headers(NO_STORE_EDGE));
   })
   .client(() => undefined);
+
+export { missingPlayerResponse as cacheNotFoundResponse };
