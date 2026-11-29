@@ -6,72 +6,61 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-const minecraftColors = [
-  { code: "0", className: "text-mc-black" },
-  { code: "1", className: "text-mc-dark-blue" },
-  { code: "2", className: "text-mc-dark-green" },
-  { code: "3", className: "text-mc-dark-aqua" },
-  { code: "4", className: "text-mc-dark-red" },
-  { code: "5", className: "text-mc-dark-purple" },
-  { code: "6", className: "text-mc-gold" },
-  { code: "7", className: "text-mc-gray" },
-  { code: "8", className: "text-mc-dark-gray" },
-  { code: "9", className: "text-mc-blue" },
-  { code: "a", className: "text-mc-green" },
-  { code: "b", className: "text-mc-aqua" },
-  { code: "c", className: "text-mc-red" },
-  { code: "d", className: "text-mc-pink" },
-  { code: "e", className: "text-mc-yellow" },
-  { code: "f", className: "text-mc-white" },
-];
+import { minecraftColors } from "@statsify/util/minecraft-colors";
+
+const COLORS = new Map(minecraftColors.map(({ code, hex }) => [code.slice(1), hex]));
+const WHITE = COLORS.get("f")!;
 
 export function MinecraftText({ children, className }: { children: string | string[]; className?: string }) {
   const input = typeof children === "string" ? children : children.join("");
-  const parts = input.split("§");
-
-  if (input.startsWith("§")) parts.shift();
+  const [prefix, ...runs] = input.split("§");
 
   let bold = false;
   let italic = false;
-  let color = "text-mc-white";
+  let color = WHITE;
 
-  const elements = parts.map((part, index) => {
-    const modifier = part[0];
-    let text: string;
+  const parts = [{ text: prefix, bold, italic, color }];
+
+  for (const run of runs) {
+    const modifier = run[0];
+    let text = run.slice(1);
 
     switch (modifier) {
       case "l":
         bold = true;
-        text = part.slice(1);
         break;
 
       case "o":
         italic = true;
-        text = part.slice(1);
         break;
 
       case "r":
         bold = false;
         italic = false;
-        color = "text-mc-white";
-        text = part.slice(1);
+        color = WHITE;
         break;
 
       default: {
-        const colorCode = minecraftColors.find((color) => color.code === modifier);
-        if (colorCode) {
-          color = colorCode.className;
-          text = part.slice(1);
-        } else {
-          text = `§${part}`;
-        }
+        const hex = COLORS.get(modifier);
+        if (hex) color = hex;
+        else text = `§${run}`;
       }
     }
 
-    if (text.length === 0) return undefined;
+    parts.push({ text, bold, italic, color });
+  }
 
-    return <span key={index} className={`${bold ? "font-bold" : ""} ${italic ? "italic" : "not-italic"} ${color} ${className ?? ""}`}>{text}</span>;
-  }).filter((element) => element !== undefined);
-
-  return <span>{elements}</span>;
+  return (
+    <span>
+      {parts.filter((part) => part.text.length > 0).map((part, index) => (
+        <span
+          key={index}
+          className={`${part.bold ? "font-bold" : ""} ${part.italic ? "italic" : "not-italic"} ${className ?? ""}`}
+          style={{ color: part.color }}
+        >
+          {part.text}
+        </span>
+      ))}
+    </span>
+  );
 }
