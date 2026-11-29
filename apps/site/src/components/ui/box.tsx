@@ -133,7 +133,6 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
       style={vars as CSSProperties}
       {...(props as object)}
     >
-      {/* The overlay blends beside the content, since inside its clip it would only see the panel. */}
       <div data-slot="fill" data-overlay={variant === "default" || undefined} />
       <div data-slot="content" className="relative" style={style}>
         {title !== undefined && (
