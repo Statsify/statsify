@@ -41,7 +41,6 @@ export function TextPage({
   background?: BackgroundName;
   children: ReactNode;
 }) {
-  const current = useCurrentSection(contents.map(({ id }) => id));
   const listed = contents.length > 0;
 
   return (
@@ -54,7 +53,7 @@ export function TextPage({
             listed ? "lg:grid-cols-[280px_minmax(0,768px)]" : "lg:grid-cols-[minmax(0,768px)]"
           )}
         >
-          {listed && <Rail contents={contents} current={current} />}
+          {listed && <Rail contents={contents} />}
           <div className="flex min-w-0 flex-col gap-6">
             <header className="flex flex-col items-center gap-2 text-center">
               <h1 className="text-mc-2 lg:text-mc-3 font-bold">{title}</h1>
@@ -69,8 +68,9 @@ export function TextPage({
   );
 }
 
-function Rail({ contents, current }: { contents: ContentsItem[]; current?: string }) {
+function Rail({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
+  const current = useCurrentSection(contents);
 
   return (
     // A long list (the glossary's games) scrolls inside the rail, so its end is reachable while the rail sticks.
@@ -122,23 +122,18 @@ function ContentsList({ contents, current }: { contents: ContentsItem[]; current
   );
 }
 
-function useCurrentSection(ids: string[]): string | undefined {
-  const [current, setCurrent] = useState(ids[0]);
-  const key = ids.join(" ");
+function useCurrentSection(contents: ContentsItem[]): string | undefined {
+  const [current, setCurrent] = useState(contents[0]?.id);
 
   useEffect(() => {
-    if (!key) return;
-    const sections = key.split(" ");
+    const headings = contents.map(({ id }) => document.getElementById(id)).filter((heading) => heading !== null);
     let frame = 0;
 
     const update = () => {
       frame = 0;
       const line = window.innerHeight / 4;
-      const passed = sections.filter((id) => {
-        const heading = document.querySelector(`#${CSS.escape(id)}`);
-        return heading !== null && heading.getBoundingClientRect().top <= line;
-      });
-      setCurrent(passed.at(-1) ?? sections[0]);
+      const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
+      setCurrent(passed.at(-1)?.id ?? contents[0]?.id);
     };
 
     const schedule = () => {
@@ -152,7 +147,7 @@ function useCurrentSection(ids: string[]): string | undefined {
       window.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [key]);
+  }, [contents]);
 
   return current;
 }
