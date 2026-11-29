@@ -13,7 +13,7 @@ import { Discord } from "~/components/icons/discord";
 import { Forums } from "~/components/icons/forums";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { GameNav } from "~/features/game/game-nav";
-import { gameLink } from "~/features/game/game-data";
+import { type GameScope, gameLink } from "~/features/game/game-data";
 import { Hint, Spoken } from "~/components/ui/hint";
 import { Instagram } from "~/components/icons/instagram";
 import { IMAGE_VARIANTS } from "@statsify/profiles/protocol";
@@ -150,7 +150,7 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
             <GameNav games={navGames} scope={{ kind: "player", name: page.username }} wide />
           </div>
         )}
-        <GameGrid games={page.games} username={page.username} />
+        <GameGrid games={page.games} scope={{ kind: "player", name: page.username }} />
         <SignaturePanel page={page} />
       </div>
     </div>
@@ -358,8 +358,7 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
     );
   }
 
-  // Columns never get narrower than their values, so the row takes its room from the nametag rather than run values
-  // together.
+  // The columns keep their space when the nametag gets wider.
   return (
     <div
       className={cn(
@@ -397,11 +396,6 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   );
 }
 
-/**
- * The guild, status and logins the card's header lists, and the session the bot's `/session` started, each in its own
- * box, two across from `sm`; an odd last one takes the row. The last game links to its page where the player has one
- * for it.
- */
 function PlayerFacts({
   page: { guild, status, games, username, updatedAt, expiresAt, session },
   fetchedAt,
@@ -522,37 +516,34 @@ function HiddenStatus() {
   return <Hint full={hint} spoken={`${hidden}. ${hint}`}>{hidden}</Hint>;
 }
 
-// Two 32 px cells side by side need about 300 px, so columns are added only when every panel keeps that width.
+// Each column needs room for two 32 px cells side by side.
 const GAME_COLUMNS = "md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4";
 
-/** A session's few games fill their row: a column each, but never fewer than two, so a lone game takes half. */
+// A lone session game still takes half the row.
 const SESSION_COLUMNS = ["", "md:grid-cols-snap-2", "md:grid-cols-snap-2", "md:grid-cols-snap-2 lg:grid-cols-snap-3", GAME_COLUMNS];
 
-/** The games' panels; on a session's page, with the session's numbers and linking to its game pages. */
-export function GameGrid({ games, username, session = false }: { games: GameSummary[]; username: string; session?: boolean }) {
+type PlayerGameScope = Extract<GameScope, { name: string }>;
+
+export function GameGrid({ games, scope }: { games: GameSummary[]; scope: PlayerGameScope }) {
   const { t } = useTranslation();
+  const session = scope.kind === "session";
 
   if (games.length === 0) {
-    return <p className="text-mc-1.5 text-mc-gray text-center">{t(session ? "session.noGames" : "player.noGames", { name: username })}</p>;
+    return <p className="text-mc-1.5 text-mc-gray text-center">{t(session ? "session.noGames" : "player.noGames", { name: scope.name })}</p>;
   }
 
   return (
     <ul className={cn("grid grid-cols-1", session ? SESSION_COLUMNS[Math.min(games.length, SESSION_COLUMNS.length - 1)] : GAME_COLUMNS, BOX_GAP)}>
       {games.map((game) => (
         <li key={game.id}>
-          <GamePanel game={game} username={username} session={session} />
+          <GamePanel game={game} scope={scope} />
         </li>
       ))}
     </ul>
   );
 }
 
-/**
- * A game's title in a box linking to the game's page, over its headline numbers, each its own box linking to its
- * leaderboard at the player's row. A linked number shows its label's full name and exact number on hover and keyboard
- * focus, as on the game page; an unlinked one shows them on a tap too.
- */
-function GamePanel({ game, username, session }: { game: GameSummary; username: string; session: boolean }) {
+function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const exact = useExactNumber();
@@ -564,7 +555,7 @@ function GamePanel({ game, username, session }: { game: GameSummary; username: s
       <Box className={HEADING_BOX}>
         <h2>
           {/* The whole box is the link, its ring on the box's edge: the box clips anything past it. */}
-          <Link {...gameLink({ kind: session ? "session" : "player", name: username }, game.page)} className={cn(STAT_LINK, "after:inset-0")}>
+          <Link {...gameLink(scope, game.page)} className={cn(STAT_LINK, "after:inset-0")}>
             {hasGameIcon(game.id) && <span aria-hidden className="me-2 inline-block size-6 align-middle"><GameIcon game={game.id} /></span>}
             {title}
             {/* Text, not an icon, so the title's box keeps the height of every other panel's. */}
@@ -593,7 +584,7 @@ function GamePanel({ game, username, session }: { game: GameSummary; username: s
               label={row.name === undefined ? <Short full={full}>{label}</Short> : <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>}
               value={row.leaderboard ?
                 (
-                  <LeaderboardLink field={row.leaderboard} username={username} stat={label} full={full} exact={exactValue}>
+                  <LeaderboardLink field={row.leaderboard} username={scope.name} stat={label} full={full} exact={exactValue}>
                     {value}
                   </LeaderboardLink>
                 ) :

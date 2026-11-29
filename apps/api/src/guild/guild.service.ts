@@ -22,8 +22,8 @@ import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
-/** `GuildService.get` refreshes a guild from Hypixel at most once per this cooldown. */
 export const GUILD_COOLDOWN_MS = 600_000;
+export const UNNAMED_MEMBER_PREFIX = "ERROR ";
 
 const cachedResponse = (guild: Guild) => ({ ...deserialize(Guild, flatten(guild)), cached: true });
 
@@ -39,23 +39,24 @@ export class GuildService {
     @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>
   ) {}
 
-  /**
-   * With `namesFromHypixel: false` a member is named from their stored player only, so a fetch is one Hypixel call;
-   * the rest are saved as `ERROR <uuid>` until the next fetch that names from Hypixel, cached guild or not. With
-   * `throwOnHypixelError` a failed request rejects with `HypixelUnavailableError` rather than reading as no such guild.
-   */
   public async get(
     inputtedTag: string,
     type: GuildQuery,
     cache: CacheLevel,
-    { namesFromHypixel = true, throwOnHypixelError = false }: { namesFromHypixel?: boolean; throwOnHypixelError?: boolean } = {}
+    { storedNamesOnly = false, throwOnHypixelError = false }: {
+      storedNamesOnly?: boolean;
+      throwOnHypixelError?: boolean;
+    } = {}
   ): Promise<Guild | null> {
     let [cachedGuild, tag, displayName] = await this.getCachedGuild(inputtedTag, type);
-    const fresh = !!cachedGuild && this.hypixelService.shouldCache(cachedGuild.expiresAt, cache);
-    const unnamed = namesFromHypixel && cachedGuild?.members.some((member) => !member.expiresAt);
+    const canUseCache = cachedGuild !== null &&
+      this.hypixelService.shouldCache(cachedGuild.expiresAt, cache);
+    const needsMemberNames = !storedNamesOnly &&
+      cachedGuild?.members.some((member) => !member.expiresAt);
 
-    if (cachedGuild && this.hypixelService.shouldCache(unnamed ? 0 : cachedGuild.expiresAt, cache))
+    if (cachedGuild && canUseCache && (cache === CacheLevel.CACHE_ONLY || !needsMemberNames)) {
       return cachedResponse(cachedGuild);
+    }
 
     let guild: Guild | null;
 
@@ -63,11 +64,11 @@ export class GuildService {
       guild = await this.hypixelService.getGuild(
         tag,
         type.toLowerCase() as Lowercase<GuildQuery>,
-        { throwOnError: throwOnHypixelError || fresh }
+        { throwOnError: throwOnHypixelError || canUseCache }
       );
     } catch (error) {
-      // A fresh guild refetched only to name its members keeps its cached copy, rather than reading as not found.
-      if (cachedGuild && fresh) return cachedResponse(cachedGuild);
+      // Filling member names can fail while the cached guild is still usable.
+      if (cachedGuild && canUseCache) return cachedResponse(cachedGuild);
       throw error;
     }
 
@@ -91,7 +92,7 @@ export class GuildService {
     const fetchMembers = guild.members.map(async (member) => {
       const cacheMember = memberMap[member.uuid];
 
-      await this.getMemberName(member, cacheMember, namesFromHypixel);
+      await this.getMemberName(member, cacheMember, storedNamesOnly);
 
       // These members will need their player document updated with the correct guild id
       if (member.guildId !== guild.id) {
@@ -241,7 +242,11 @@ export class GuildService {
     return await this.guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
-  private async getMemberName(member: GuildMember, cachedMember: GuildMember | undefined, namesFromHypixel: boolean) {
+  private async getMemberName(
+    member: GuildMember,
+    cachedMember: GuildMember | undefined,
+    storedNamesOnly: boolean
+  ) {
     if (cachedMember && Date.now() < cachedMember.expiresAt) {
       member.displayName = cachedMember.displayName;
       member.username = cachedMember.username;
@@ -253,9 +258,9 @@ export class GuildService {
     const fields = { username: true, displayName: true, guildId: true };
 
     // `CACHE_ONLY` still asks Hypixel for a player that isn't stored.
-    const player = namesFromHypixel ?
-      await this.playerService.get(member.uuid, CacheLevel.CACHE_ONLY, fields).catch(() => null) :
-      await this.playerModel.findOne({ uuid: member.uuid }).select(fields).lean().exec();
+    const player = storedNamesOnly ?
+      await this.playerService.getStored(member.uuid, fields) :
+      await this.playerService.get(member.uuid, CacheLevel.CACHE_ONLY, fields).catch(() => null);
 
     if (player) {
       member.username = player.username;
@@ -270,11 +275,11 @@ export class GuildService {
     if (!member.username) {
       this.logger.error(`Could not get username data for: ${member.uuid}`);
 
-      member.username = `ERROR ${member.uuid}`;
+      member.username = `${UNNAMED_MEMBER_PREFIX}${member.uuid}`;
       member.displayName = member.username;
 
       // Try again in 10 minutes, or on the next fetch that names from Hypixel
-      member.expiresAt = namesFromHypixel ? Date.now() + 600_000 : 0;
+      member.expiresAt = storedNamesOnly ? 0 : Date.now() + 600_000;
     }
   }
 

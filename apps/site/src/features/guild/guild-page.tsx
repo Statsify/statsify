@@ -7,13 +7,15 @@
  */
 
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
+import { Button } from "~/components/ui/button";
 import { Chevron } from "~/components/icons/chevron";
 import { CompareForm } from "~/features/compare/compare-form";
 import { Error, ErrorText } from "~/components/ui/error";
 import { GUILD_GEXP_SECTIONS } from "./guild-data";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
+import { GuildInputSchema } from "@statsify/contract";
 import { Hint } from "~/components/ui/hint";
-import { HypixelLookup } from "~/features/player/player-not-found";
+import { HypixelLookup } from "~/components/hypixel-lookup";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { PageBackground } from "~/components/ui/background";
@@ -23,14 +25,13 @@ import { TableData } from "~/components/ui/table";
 import { UpdatedAt, useNow } from "~/features/player/refresh-bar";
 import { cn } from "~/lib/util";
 import { getUtcDateFormat } from "~/i18n/format";
-import { guildXpBar } from "~/components/ui/progression";
 import { lookupGuild } from "~/features/player/player-actions";
+import { Progression, guildXpBar } from "~/components/ui/progression";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GuildMemberRow, GuildPage } from "@statsify/contract";
 
-/** The guild's header, its level and GEXP, the GEXP by day and by game, then every member in a table that sorts. */
 export function GuildView({ guild }: { guild: GuildPage }) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
@@ -69,14 +70,17 @@ export function GuildView({ guild }: { guild: GuildPage }) {
               {t("default:stats.guild.gexp")}: <span className="text-mc-white">{n(guild.exp)}</span>
             </p>
           </Box>
-          <Box className="content:flex content:flex-col content:justify-center content:leading-[24px]">
-            <p>{t("default:stats.guild.level")}: <MinecraftText>{`${color}${n(guild.level)}`}</MinecraftText></p>
-            <p>
-              {t("default:stats.progression.gexp")}: <span className="text-mc-aqua">{n(guild.progression.current)}</span>/
-              <span className="text-mc-green">{n(guild.progression.max!)}</span>
-            </p>
-            <p aria-hidden><MinecraftText>{`${color}${n(level)} ${guildXpBar(color)(guild.progression.percent)} ${color}${n(level + 1)}`}</MinecraftText></p>
-          </Box>
+          <Progression
+            className="content:flex content:flex-col content:justify-center content:leading-[24px]"
+            label={t("default:stats.guild.level")}
+            progressLabel={t("default:stats.progression.gexp")}
+            currentLevel={`${color}${n(guild.level)}`}
+            naturalLevel={`${color}${n(level)}`}
+            nextLevel={`${color}${n(level + 1)}`}
+            progression={guild.progression}
+            xpBar={(percent) => guildXpBar(color, percent)}
+            decorativeBar
+          />
           {guild.description && (
             <Box title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.description")}</h2>} className="lg:col-span-2 content:break-words">
               {guild.description}
@@ -147,28 +151,36 @@ export function GuildNotFoundView({
   onFound,
 }: {
   name: string;
-  onFound: (name: string) => Promise<void>;
+  onFound: (guild: { name: string }) => Promise<void>;
 }) {
   const { t } = useTranslation();
+  const valid = GuildInputSchema.safeParse({ name }).success;
 
   return (
     <Error>
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <ErrorText heading={<h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("guild.notFound.title")}</h1>}>
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">{t("guild.notFound.description", { name })}</p>
+          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
+          </p>
         </ErrorText>
-        <HypixelLookup
-          name={name}
-          lookup={(name, token, signal) => lookupGuild({ data: { name, token }, signal })}
-          onFound={(guild) => onFound(guild.name)}
-          unknown={t("guild.notFound.unknown", { name })}
-        />
+        {valid ? (
+          <HypixelLookup
+            name={name}
+            lookup={lookupGuild}
+            onFound={onFound}
+            unknown={t("guild.notFound.unknown", { name })}
+          />
+        ) : (
+          <Button asChild variant="primary" className="mt-2 min-w-48">
+            <Link to="/{-$locale}/guild">{t("guild.search.heading")}</Link>
+          </Button>
+        )}
       </div>
     </Error>
   );
 }
 
-/** Its own component, so the clock's tick re-renders the line and not the page. */
 function Updated({ updatedAt }: { updatedAt: number }) {
   const now = useNow();
   return <p className="min-h-lh text-mc-1 text-mc-gray">{now !== undefined && <UpdatedAt updatedAt={updatedAt} now={now} />}</p>;
@@ -176,7 +188,6 @@ function Updated({ updatedAt }: { updatedAt: number }) {
 
 type BarRow = { key: string; label: string; value: number; icon?: string };
 
-/** Labeled numbers with a bar each against the largest, as a two-column list. */
 function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
   const n = useNumberFormat();
   const max = Math.max(...rows.map(({ value }) => value));
@@ -205,34 +216,35 @@ const SORTS = {
   rank: (a: GuildMemberRow, b: GuildMemberRow) => b.rankPriority - a.rankPriority || a.joinTime - b.joinTime,
   name: (a: GuildMemberRow, b: GuildMemberRow) => a.username.localeCompare(b.username),
   joinTime: (a: GuildMemberRow, b: GuildMemberRow) => a.joinTime - b.joinTime,
-  questParticipation: (a: GuildMemberRow, b: GuildMemberRow) => b.questParticipation - a.questParticipation,
-  daily: (a: GuildMemberRow, b: GuildMemberRow) => b.daily - a.daily,
-  weekly: (a: GuildMemberRow, b: GuildMemberRow) => b.weekly - a.weekly,
-  monthly: (a: GuildMemberRow, b: GuildMemberRow) => b.monthly - a.monthly,
 } as const;
 
-type SortKey = keyof typeof SORTS;
+const NUMERIC_COLUMNS = [
+  { key: "questParticipation", label: "default:stats.guild.quests", color: "text-mc-aqua" },
+  { key: "daily", label: "default:stats.guild.daily", color: "text-mc-dark-green" },
+  { key: "weekly", label: "default:stats.guild.weekly", color: "text-mc-dark-green" },
+  { key: "monthly", label: "default:stats.guild.monthly", color: "text-mc-dark-green" },
+] as const;
 
-/**
- * The members the API has names for, sorted by rank to start; each heading sorts by its column, and a second press
- * reverses it. Under it, how many of the guild's `total` it can't list yet.
- */
+type SortKey = keyof typeof SORTS | (typeof NUMERIC_COLUMNS)[number]["key"];
+
 function MemberTable({ members, total }: { members: GuildMemberRow[]; total: number }) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
   const date = getUtcDateFormat(i18n.language);
+  const unlisted = total - members.length;
   const [sort, setSort] = useState<{ key: SortKey; reversed: boolean }>({ key: "rank", reversed: false });
-  const sorted = members.toSorted(SORTS[sort.key]);
+  const key = sort.key;
+  const compare = key === "rank" || key === "name" || key === "joinTime" ?
+    SORTS[key] :
+    (a: GuildMemberRow, b: GuildMemberRow) => b[key] - a[key];
+  const sorted = members.toSorted(compare);
   if (sort.reversed) sorted.reverse();
 
   const columns: { key: SortKey; label: string; numeric?: boolean; highestFirst?: boolean }[] = [
     { key: "name", label: t("guild.member") },
     { key: "rank", label: t("default:stats.guild.rank"), highestFirst: true },
     { key: "joinTime", label: t("default:stats.guild.joinedAt") },
-    { key: "questParticipation", label: t("default:stats.guild.quests"), numeric: true, highestFirst: true },
-    { key: "daily", label: t("default:stats.guild.daily"), numeric: true, highestFirst: true },
-    { key: "weekly", label: t("default:stats.guild.weekly"), numeric: true, highestFirst: true },
-    { key: "monthly", label: t("default:stats.guild.monthly"), numeric: true, highestFirst: true },
+    ...NUMERIC_COLUMNS.map(({ key, label }) => ({ key, label: t(label), numeric: true, highestFirst: true })),
   ];
 
   return (
@@ -245,23 +257,29 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
             <caption className="sr-only">{t("guild.members")}</caption>
             <thead>
               <tr className="text-mc-gray">
-                {columns.map(({ key, label, numeric, highestFirst = false }) => (
-                  <th
-                    key={key}
-                    scope="col"
-                    aria-sort={sort.key === key ? (highestFirst === sort.reversed ? "ascending" : "descending") : undefined}
-                    className={cn("px-2 pb-2 font-normal whitespace-nowrap", numeric ? "text-end" : "text-start")}
-                  >
-                    <button
-                      type="button"
-                      className={cn("inline-flex min-h-11 cursor-pointer items-center hover:text-mc-white focus-visible:focus-ring-inset", sort.key === key && "text-mc-yellow")}
-                      onClick={() => setSort({ key, reversed: sort.key === key && !sort.reversed })}
+                {columns.map(({ key, label, numeric, highestFirst = false }) => {
+                  const active = sort.key === key;
+                  const ascending = highestFirst === sort.reversed;
+                  const direction = ascending ? "ascending" : "descending";
+
+                  return (
+                    <th
+                      key={key}
+                      scope="col"
+                      aria-sort={active ? direction : undefined}
+                      className={cn("px-2 pb-2 font-normal whitespace-nowrap", numeric ? "text-end" : "text-start")}
                     >
-                      <span className="mc-crisp">{label}</span>
-                      {sort.key === key && <Chevron className={cn("size-6", highestFirst === sort.reversed ? "-rotate-90" : "rotate-90")} />}
-                    </button>
-                  </th>
-                ))}
+                      <button
+                        type="button"
+                        className={cn("inline-flex min-h-11 cursor-pointer items-center hover:text-mc-white focus-visible:focus-ring-inset", active && "text-mc-yellow")}
+                        onClick={() => setSort({ key, reversed: active && !sort.reversed })}
+                      >
+                        <span className="mc-crisp">{label}</span>
+                        {active && <Chevron className={cn("size-6", ascending ? "-rotate-90" : "rotate-90")} />}
+                      </button>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
@@ -279,17 +297,20 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
                   </th>
                   <td className="px-2 py-1 whitespace-nowrap text-mc-yellow">{member.rank}</td>
                   <td className="px-2 py-1 whitespace-nowrap text-mc-dark-aqua">{date.format(member.joinTime)}</td>
-                  <td className="px-2 py-1 text-end text-mc-aqua">{n(member.questParticipation)}</td>
-                  <td className="px-2 py-1 text-end text-mc-dark-green">{n(member.daily)}</td>
-                  <td className="px-2 py-1 text-end text-mc-dark-green">{n(member.weekly)}</td>
-                  <td className="px-2 py-1 text-end text-mc-dark-green">{n(member.monthly)}</td>
+                  {NUMERIC_COLUMNS.map(({ key, color }) => (
+                    <td key={key} className={cn("px-2 py-1 text-end", color)}>{n(member[key])}</td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
         </section>
       )}
-      {members.length < total && <p className={cn("text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>{t("guild.unlisted", { count: total - members.length })}</p>}
+      {unlisted > 0 && (
+        <p className={cn("text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>
+          {t(unlisted === 1 ? "guild.unlistedMember" : "guild.unlistedMembers", { count: unlisted })}
+        </p>
+      )}
     </Box>
   );
 }

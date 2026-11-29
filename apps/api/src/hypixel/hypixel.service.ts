@@ -61,7 +61,6 @@ export class HypixelService {
     );
   }
 
-  /** `null` when Hypixel has no such guild; a failed request as in `getPlayer`. */
   public getGuild(tag: string, type: "name" | "id" | "player", { throwOnError = false } = {}) {
     return lastValueFrom(
       this.request<APIData>("/guild", { [type]: tag }).pipe(

@@ -110,7 +110,6 @@ export const PlayerPageSchema = z.object({
     })
     .partial(),
   games: z.array(GameSummarySchema),
-  /** When the session the player last started with the bot's `/session` began (ms), or null when they never started one. */
   session: z.object({ start: z.number() }).nullable(),
   ...Freshness,
 });
@@ -130,8 +129,7 @@ export const PlayerFullSchema = z.object({
 
 export const SuggestionSchema = z.object({ name: z.string(), displayName: z.string().nullable() });
 
-/** A suggested guild: its name, and the name with its tag in the tag's color, as the guild page's title shows it. */
-export const GuildSuggestionSchema = z.object({ name: z.string(), nameFormatted: z.string() });
+const GuildSuggestionSchema = z.object({ name: z.string(), nameFormatted: z.string() });
 
 export const ResultCardSchema = z.object({
   ...PlayerName,
@@ -305,24 +303,18 @@ export const GameStatsPageSchema = z.object({
   window: z.object({ start: z.number(), end: z.number() }).optional(),
   /** The site's game pages for the nav between them, in the game registry's order. */
   games: z.array(z.object({ key: z.string(), id: z.string().nullable(), name: z.string(), played: z.boolean() })),
-  /**
-   * On a session's page, when the session started (ms): the numbers are then what the player gained since, the nav's
-   * `played` says what they played in it, and no stat links to a leaderboard, which ranks the totals.
-   */
+  // Sessions carry gains and do not link to leaderboards for all-time totals.
   session: z.object({ start: z.number() }).optional(),
   ...Freshness,
   // `PlayerStats[game.key]`, every mode's.
   stats: z.custom<GameStats>(isDocument),
 });
 
-/** A player's session: the games they played since they last reset it with the bot's `/session`, as player page panels. */
-export const SessionPageSchema = z.object({
+const SessionPageSchema = z.object({
   ...PlayerName,
-  /** When the session started (ms). */
+  // Session timestamps are in milliseconds.
   start: z.number(),
-  /** The bot's General session card: levels, achievement points, event EXP, quests, challenges and karma gained. */
   overview: StatSectionSchema,
-  /** The player page's panels for the games played in the session, with the session's numbers and no leaderboards. */
   games: z.array(GameSummarySchema),
   ...Freshness,
 });
@@ -403,10 +395,8 @@ export const GuildPreviewMemberSchema = z.object({
   monthly: Count,
 });
 
-/** What the home page's guild card and the guild page both show. */
 const GuildSummary = {
   name: z.string(),
-  /** The Minecraft-formatted name with its tag. */
   nameFormatted: z.string(),
   tagColor: z.string(),
   description: z.string(),
@@ -423,32 +413,29 @@ const GuildSummary = {
   memberCount: z.number(),
 };
 
-export const GuildPreviewSchema = z.object({
+const GuildPreviewSchema = z.object({
   ...GuildSummary,
   tagFormatted: z.string(),
   topDaily: z.array(GuildPreviewMemberSchema),
   member: GuildPreviewMemberSchema.nullable(),
 });
 
-/** A row of the guild page's member table. */
-export const GuildMemberRowSchema = GuildPreviewMemberSchema.extend({
+const GuildMemberRowSchema = GuildPreviewMemberSchema.extend({
   username: z.string(),
-  /** Where the rank sorts: the guild's own rank priority, higher first, and the guild master above every rank. */
+  // The guild master takes priority over custom ranks.
   rankPriority: z.number(),
 });
 
-export const GuildPageSchema = z.object({
+const GuildPageSchema = z.object({
   ...GuildSummary,
   scaledDaily: Count,
   scaledWeekly: Count,
   scaledMonthly: Count,
-  /** The guild's GEXP on each day the API has kept, up to 30, newest first, by the day Hypixel counts it on (`YYYY-MM-DD`). */
+  // The date keys use Hypixel's day boundaries.
   history: z.array(z.object({ day: z.string(), exp: Count })),
-  /** GEXP earned in each game, most first; games with none are left out. */
   expByGame: z.array(z.object({ id: z.string(), name: z.string(), exp: Count })),
-  /** The members the API has names for: one it hasn't stored is left out until the bot's `/guild` names them. */
+  // Stored members without names count toward memberCount.
   members: z.array(GuildMemberRowSchema),
-  /** When the API last fetched the guild from Hypixel (ms). */
   updatedAt: z.number(),
 });
 
@@ -523,7 +510,6 @@ const GameInputSchema = z.object({
    */
   period: z.string().min(1).max(32).optional(),
 });
-/** A session's page has no periods: its numbers are gains since the session started. */
 const SessionGameInputSchema = GameInputSchema.omit({ period: true });
 
 const GameContentInputSchema = z.object({
@@ -540,8 +526,7 @@ const LookupInputSchema = z.object({
   name: z.union([UsernameSchema, UuidSchema]),
   clientIp: ClientIpSchema,
 });
-/** A guild's name as typed, in any case; Hypixel's guild names are at most 32 characters. */
-const GuildInputSchema = z.object({ name: z.string().trim().min(1).max(32) });
+export const GuildInputSchema = z.object({ name: z.string().trim().min(1).max(32) });
 const GuildLookupInputSchema = GuildInputSchema.extend({ clientIp: ClientIpSchema });
 const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
 const GuildSuggestInputSchema = z.object({ query: z.string().trim().max(32) });
@@ -563,7 +548,6 @@ const site = oc.$meta<{ edgeTtl?: number }>({});
 
 const errors = site.errors({
   NOT_FOUND: { message: "Player not found" },
-  /** The lookups and `refresh`: Hypixel didn't answer, so nothing new is known yet. */
   SERVICE_UNAVAILABLE: { message: "Hypixel didn't answer, try again shortly" },
   TOO_MANY_REQUESTS: {
     message: "Too many Hypixel lookups right now, try again shortly",
@@ -573,10 +557,7 @@ const errors = site.errors({
   },
 });
 
-/**
- * The site's API contract. GET procedures read Mongo and Redis only and are safe to cache at
- * the edge; the POST procedures are the only ones that may call Hypixel and stay server-only.
- */
+// Procedures that can call Hypixel must stay server-only.
 export const contract = {
   player: {
     resolve: errors

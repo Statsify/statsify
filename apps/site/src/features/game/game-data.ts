@@ -75,21 +75,19 @@ export function prefetchStatsGame(queryClient: QueryClient, game: string) {
   void preloadStatsGame(game);
 }
 
-/** A search parameter as typed (the router reads `?mode=4v4` as a string and `?mode=123` as a number); the API checks it. */
+// The router parses search values such as ?mode=123 as numbers.
 export const searchParam = (raw: unknown) =>
   (typeof raw === "string" || typeof raw === "number" ? String(raw).slice(0, 32) || undefined : undefined);
 
-/** A game page's search. A plain function, not a zod schema: every page's first load carries the routes' search parsing. */
+// Route search parsing ships with the entry chunk.
 export const gameSearch = (search: Record<string, unknown>): { mode?: string; submode?: string; period?: string } => ({
   mode: searchParam(search.mode),
   submode: searchParam(search.submode),
   period: searchParam(search.period),
 });
 
-/** Where a game page's links go, its game nav's and mode switcher's: the player's own pages, their session's, or a comparison. */
 export type GameScope = { kind: "player" | "session"; name: string } | { kind: "compare"; a: string; b: string };
 
-/** The route and params of a game's page in a scope; the mode, submode and period go in its search. */
 export function gameLink(scope: GameScope, game: string) {
   if (scope.kind === "compare") return { to: "/{-$locale}/compare/$a/$b/$game", params: { a: scope.a, b: scope.b, game } } as const;
   const to = scope.kind === "session" ? "/{-$locale}/player/$name/session/$game" : "/{-$locale}/player/$name/$game";
@@ -108,7 +106,7 @@ export const submodeSearch = (page: Pick<GameFrame, "submodes">, submode: string
 export const periodSearch = (page: Pick<GameFrame, "periods">, period: string | undefined): string | undefined =>
   period === undefined || period === page.periods?.[0] ? undefined : period;
 
-/** The search of the page shown: its mode, submode and period, each left out when it is the first. */
+// Canonical URLs omit the default mode, submode, and period.
 export const pageSearch = (page: GameFrame) => ({
   mode: modeSearch(page, page.mode),
   submode: submodeSearch(page, page.submode),

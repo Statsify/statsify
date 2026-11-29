@@ -30,8 +30,7 @@ import { orNull } from "~/lib/orpc";
 import { removeFormatting } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-/** Which not-found page to show: the player one for a name we don't know, else the plain 404 (a game or mode we lack). */
-type Missing = { player?: string };
+type Missing = { player?: { name: string; side: "a" | "b" } };
 
 export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
   validateSearch: gameSearch,
@@ -41,10 +40,10 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
 
     if (!a || !b) {
       missingPlayerResponse();
-      throw notFound({ data: { player: a ? params.b : params.a } satisfies Missing });
+      const side = a ? "b" : "a";
+      throw notFound({ data: { player: { name: params[side], side } } satisfies Missing });
     }
 
-    // As on the game page, other names and casings land on the current names, and the game on its key.
     const game = params.game.toLowerCase();
 
     if (a.username !== params.a || b.username !== params.b || game !== params.game) {
@@ -68,19 +67,19 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
       throw notFound({ data: {} satisfies Missing });
     }
 
-    const { mode, submode, period } = pageSearch(first);
+    const search = pageSearch(first);
+    const { mode, submode, period } = search;
 
     if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
       throw redirect({
         to: "/{-$locale}/compare/$a/$b/$game",
         params: { a: a.username, b: b.username, game },
-        search: { mode, submode, period },
+        search,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
       });
     }
 
-    // For the unfurl's text: the record row, as on the game page.
     const { heading, pairs: table } =
       await (await import("~/features/game/stats")).statsHeadlinePairs(first, second, await context.queryClient.ensureQueryData(gameContentQuery(game)));
     const pairs = table.filter(({ a, b }) => !a.hidden && !b.hidden).slice(0, 4);
@@ -108,7 +107,6 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
 
     const { a, b, game, mode, submode, period, heading, gameName, headline } = loaderData;
     const card = removeFormatting(headingText(heading, (key) => words.t(key))).replaceAll(/\s+/g, " ").trim();
-    // As on the game page, the card names no period, so the title does.
     const when = period ? `${words.t(`game.periodNames.${period}`)} ` : "";
     const title = words.t("meta.compare.title", { a: a.username, b: b.username, page: `${when}${card}` });
     const label = (key: string, params?: Record<string, string>) => words.t(key, { ns: LABEL_NAMESPACES, ...params });
@@ -139,12 +137,26 @@ export const Route = createFileRoute("/{-$locale}/compare/$a/$b/$game")({
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  notFoundComponent: ({ data }) => {
-    const player = (data as Missing | undefined)?.player;
-    return player === undefined ? <NotFound /> : <PlayerNotFoundView name={player} />;
-  },
+  notFoundComponent: CompareNotFound,
   component: ComparePage,
 });
+
+function CompareNotFound({ data }: { data?: unknown }) {
+  const navigate = Route.useNavigate();
+  const player = (data as Missing | undefined)?.player;
+  if (!player) return <NotFound />;
+
+  return (
+    <PlayerNotFoundView
+      name={player.name}
+      onFound={({ username }) => navigate({
+        to: ".",
+        params: (previous) => ({ ...previous, [player.side]: username }),
+        search: true,
+      })}
+    />
+  );
+}
 
 function ComparePage() {
   const { a, b, game } = Route.useLoaderData();

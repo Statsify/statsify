@@ -103,7 +103,7 @@ function GuildCompareNotFound({ param }: MissingGuild) {
     <GuildNotFoundView
       key={params[param]}
       name={params[param]}
-      onFound={(name) => navigate({
+      onFound={({ name }) => navigate({
         to: "/{-$locale}/guild/$name/compare/$b",
         params: { ...params, [param]: name },
         search: true,

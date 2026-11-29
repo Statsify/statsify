@@ -21,7 +21,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name/")({
   loader: async ({ params, context }) => {
-    // A name past Hypixel's 32 characters fails the contract's input, which is a guild we can't have either.
     const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), ["NOT_FOUND", "BAD_REQUEST"]);
 
     if (!guild) {
@@ -37,7 +36,6 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
 
     return {
       name: guild.name,
-      // For the link preview's text.
       headline: { level: Math.floor(guild.level), members: guild.memberCount, exp: guild.exp, weekly: guild.weekly },
     };
   },
@@ -82,7 +80,7 @@ function GuildNotFound() {
   return (
     <GuildNotFoundView
       name={name}
-      onFound={(name) => navigate({ to: "/{-$locale}/guild/$name", params: { name }, search: true })}
+      onFound={({ name }) => navigate({ to: "/{-$locale}/guild/$name", params: { name }, search: true })}
     />
   );
 }
