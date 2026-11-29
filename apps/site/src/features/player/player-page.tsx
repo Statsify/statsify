@@ -301,7 +301,15 @@ function SocialLinks({ socials }: { socials: Socials }) {
   );
 }
 
-function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["level"]; username: string; className?: string }) {
+function NetworkLevelPanel({
+  level,
+  username,
+  className,
+}: {
+  level: PlayerPage["level"];
+  username: string;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const statName = useStatName();
@@ -318,11 +326,15 @@ function NetworkLevelPanel({ level, username, className }: { level: PlayerPage["
       <dl>
         <StatCell
           label={t("default:stats.networkLevel")}
-          value={(
-            <LeaderboardLink field="stats.general.networkExp" username={username} stat={t("default:stats.networkLevel")}>
+          value={
+            <LeaderboardLink
+              field="stats.general.networkExp"
+              username={username}
+              stat={t("default:stats.networkLevel")}
+            >
               {n(level.level)}
             </LeaderboardLink>
-          )}
+          }
           color="text-mc-gold"
           large
           className="relative"
@@ -619,8 +631,10 @@ function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope 
                   <LeaderboardLink field={row.leaderboard} username={scope.name} stat={label} full={full} exact={exactValue}>
                     {value}
                   </LeaderboardLink>
-                ) :
-                value}
+                ) : (
+                  value
+                )
+              }
               color={className}
               style={style}
               className={cn("grow", row.leaderboard && "relative")}

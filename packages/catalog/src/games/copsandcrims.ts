@@ -6,7 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { COPS_AND_CRIMS_MODES, type CopsAndCrimsModes } from "@statsify/schemas";
+import {
+  COPS_AND_CRIMS_MODES,
+  type CopsAndCrimsModes,
+} from "@statsify/schemas";
 import type { Game, StatEntry } from "../catalog.js";
 import { formatTime } from "@statsify/util";
 
@@ -19,7 +22,10 @@ const BASE: Record<string, StatEntry> = {
   assists: { color: "§e" },
 };
 
-/** The colors and labels of the bot's Cops and Crims card (`copsandcrims.profile.tsx`): its sidebar and three tables. */
+/**
+ * The colors and labels of the bot's Cops and Crims card
+ * (`copsandcrims.profile.tsx`): its sidebar and three tables.
+ */
 export const COPS_AND_CRIMS: Game<CopsAndCrimsModes> = {
   key: "copsandcrims",
   id: "COPS_AND_CRIMS",
@@ -29,7 +35,8 @@ export const COPS_AND_CRIMS: Game<CopsAndCrimsModes> = {
     score: { color: "§a" },
   },
   shapes: [
-    // The four counts only Overall stores, which the card's sidebar repeats on every page.
+    // The four counts only Overall stores, which the card's sidebar repeats on
+    // every page.
     {
       modes: ["overall"],
       stats: {
@@ -42,15 +49,26 @@ export const COPS_AND_CRIMS: Game<CopsAndCrimsModes> = {
     },
     {
       modes: ["defusal"],
-      stats: { ...BASE, roundWins: { color: "§b" }, bombsDefused: { color: "§a" }, bombsPlanted: { color: "§c" } },
+      stats: {
+        ...BASE,
+        roundWins: { color: "§b" },
+        bombsDefused: { color: "§a" },
+        bombsPlanted: { color: "§c" },
+      },
     },
     { modes: ["deathmatch"], stats: BASE },
     {
       modes: ["gunGame"],
       stats: {
         ...BASE,
-        // Milliseconds, which the card prints as a time; the field has no leaderboard to format it.
-        fastestWin: { color: "§b", label: "stats.bestTime", format: (ms) => formatTime(Number(ms)), unset: "N/A" },
+        // Milliseconds, which the card prints as a time; the field has no
+        // leaderboard to format it.
+        fastestWin: {
+          color: "§b",
+          label: "stats.bestTime",
+          format: (ms) => formatTime(Number(ms)),
+          unset: "N/A",
+        },
       },
     },
   ],
