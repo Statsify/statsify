@@ -15,6 +15,7 @@ import { Search } from "~/components/search";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
 import { formatPosition } from "@statsify/profiles/format-position";
+import { parseFormatting } from "@statsify/util/format-codes";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { AroundMiss } from "./leaderboard-data";
@@ -36,11 +37,16 @@ const NARROW_ONLY = "@min-[33rem]:hidden";
 const WIDE_ONLY = "@max-[33rem]:hidden";
 const FULL_NAME_COLUMN = "@min-[33rem]:[--name:18.25rem]";
 
-function bareName(name: string): string {
-  const at = name.lastIndexOf(" ");
-  if (at === -1) return name;
-  const color = [...name.slice(0, at).matchAll(/§(?:#[\dA-Fa-f]{6}|[\da-fA-F])/g)].at(-1)?.[0] ?? "";
-  return `${color}${name.slice(at + 1)}`;
+function getNameColor(name: string): string {
+  let color = "";
+
+  for (const { code } of parseFormatting(name)) {
+    if (code?.kind === "color") color = `§${code.code}`;
+    else if (code?.kind === "hex") color = `§${code.hex}`;
+    else if (code?.kind === "reset") color = "";
+  }
+
+  return color;
 }
 
 const PHONE = "(width < 48rem)";
@@ -145,7 +151,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
                         <MinecraftText className="text-mc-1.5 md:text-mc-2">{row.name}</MinecraftText>
                       </span>
                       <span className={cn("min-w-0 truncate", NARROW_ONLY)}>
-                        <MinecraftText className="text-mc-1.5">{bareName(row.name)}</MinecraftText>
+                        <MinecraftText className="text-mc-1.5">{`${getNameColor(row.name)}${row.username}`}</MinecraftText>
                       </span>
                     </Link>
                   </div>
