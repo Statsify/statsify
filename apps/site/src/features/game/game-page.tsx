@@ -110,8 +110,14 @@ export function GameShell({
     const result = await refreshGame({ data: { uuid: page.uuid, game: page.game.key, mode, submode, period, auto, token }, signal: deadline });
 
     if (result.ok) {
-      await queryClient.invalidateQueries({ queryKey: orpc.player.key({ input: { uuid: page.uuid } }), refetchType: "none" });
-      queryClient.setQueryData(gamePageQuery(page.uuid, page.game.key, mode, submode, period).queryKey, result.data);
+      await queryClient.invalidateQueries({
+        queryKey: orpc.player.key({ input: { uuid: page.uuid } }),
+        refetchType: "none",
+      });
+      queryClient.setQueryData(
+        gamePageQuery(page.uuid, page.game.key, mode, submode, period).queryKey,
+        result.data,
+      );
     }
 
     return result;
@@ -163,8 +169,12 @@ export function GameShell({
           {page.games.length > 1 && <GameNav games={page.games} username={page.username} current={page.game.key} className="shrink-0" />}
           {page.modes.length > 1 && <ModeSwitcher page={page} />}
         </div>
-        {page.submodes.length > 1 && <ModeSwitcher page={page} kind="submode" />}
-        {(page.periods?.length ?? 0) > 1 && <ModeSwitcher page={page} kind="period" />}
+        {page.submodes.length > 1 && (
+          <ModeSwitcher page={page} kind="submode" />
+        )}
+        {(page.periods?.length ?? 0) > 1 && (
+          <ModeSwitcher page={page} kind="period" />
+        )}
         {page.window && <PeriodDates {...page.window} />}
         {page.games.find(({ key }) => key === page.game.key)?.played === false && (
           <NeverPlayed name={page.username} game={removeFormatting(page.game.name)} />
@@ -184,7 +194,12 @@ export function GameShell({
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
           {t("game.discord")}
           <Command command={botCommand(page)} />
-          <a href="/invite-user" target="_blank" rel="noreferrer" className="text-mc-yellow underline underline-offset-2">
+          <a
+            href="/invite-user"
+            target="_blank"
+            rel="noreferrer"
+            className="text-mc-yellow underline underline-offset-2"
+          >
             {t("game.addApp")}
             <span className="sr-only"> {t("nav.newTab")}</span>
           </a>
@@ -195,7 +210,10 @@ export function GameShell({
   );
 }
 
-/** Only Quests' pages have periods, and its command takes the period as a subcommand: `/quests daily player:anrie`. */
+/**
+ * Only Quests' pages have periods, and its command takes the period as a
+ * subcommand: `/quests daily player:anrie`.
+ */
 function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
@@ -253,8 +271,10 @@ export function GameHeader({
 }
 
 /**
- * The card's description: the level (linked to the leaderboard of what it ranks), the bar from this level to the
- * next, and the progress, under the card's own words for the level and for what the bar counts.
+ * The card's description: the level (linked to the leaderboard of what it
+ * ranks), the bar from this level to the
+ * next, and the progress, under the card's own words for the level and for what
+ * the bar counts.
  */
 export function LevelPanel({ level, username }: { level: Level; username: string }) {
   const { t } = useTranslation();
@@ -265,7 +285,8 @@ export function LevelPanel({ level, username }: { level: Level; username: string
   const full = statName(level.label);
   const value = <MinecraftText>{level.current}</MinecraftText>;
 
-  // Every line centered, a wrapped one too (a long title, its bar and the next one on a phone).
+  // Every line centered, a wrapped one too (a long title, its bar and the next
+  // one on a phone).
   return (
     <Box className="content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3 content:text-center">
       {/* Within the panel: a long level (The Pit past its last prestige) breaks rather than widening the page. */}
@@ -285,7 +306,9 @@ export function LevelPanel({ level, username }: { level: Level; username: string
             <MinecraftText className="text-mc-1.5">{`${level.natural} ${minigameXpBar(percent)} ${level.next}`}</MinecraftText>
           </div>
           <span className="sr-only">
-            <MinecraftText>{t("game.levelBar", { current: level.natural, next: level.next })}</MinecraftText>
+            <MinecraftText>
+              {t("game.levelBar", { current: level.natural, next: level.next })}
+            </MinecraftText>
           </span>
         </>
       )}
@@ -300,7 +323,8 @@ export function LevelPanel({ level, username }: { level: Level; username: string
                 {colors ? <span className={colorClass(colors.slash)}>/</span> : "/"}
                 <span className={colorClass(colors?.max ?? "§a")}><StatNumber value={max} /></span>
               </>
-            )}
+            )
+          }
         />
       </dl>
     </Box>
@@ -308,11 +332,25 @@ export function LevelPanel({ level, username }: { level: Level; username: string
 }
 
 /**
- * The dates a period's counts cover, as the card's header prints them (`MM/dd/yyyy ➡ MM/dd/yyyy`): from the period's
- * start to the fetch, in New York time, where the periods reset, on both server and browser so the HTML hydrates.
+ * The dates a period's counts cover, as the card's header prints them
+ * (`MM/dd/yyyy ➡ MM/dd/yyyy`): from the period's
+ * start to the fetch, in New York time, where the periods reset, on both server
+ * and browser so the HTML hydrates.
  */
 function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
   const { t, i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, { month: "2-digit", day: "2-digit", year: "numeric", timeZone: "America/New_York" });
-  return <p className="text-mc-1 text-mc-gray">{t("game.window", { start: format.format(start), end: format.format(end) })}</p>;
+  const format = new Intl.DateTimeFormat(i18n.language, {
+    month: "2-digit",
+    day: "2-digit",
+    year: "numeric",
+    timeZone: "America/New_York",
+  });
+  return (
+    <p className="text-mc-1 text-mc-gray">
+      {t("game.window", {
+        start: format.format(start),
+        end: format.format(end),
+      })}
+    </p>
+  );
 }

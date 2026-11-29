@@ -48,8 +48,15 @@ export function DuelsPreview({
           nextLevel={stats.nextTitleLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <Link to="/{-$locale}/player/$name/$game" params={{ name: duels.uuid, game: "duels" }} className="hover:underline">
-            <span className="font-bold"><span className="text-mc-aqua">Duels</span> {t("home.stats")}</span> (Overall)
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: duels.uuid, game: "duels" }}
+            className="hover:underline"
+          >
+            <span className="font-bold">
+              <span className="text-mc-aqua">Duels</span> {t("home.stats")}
+            </span>{" "}
+            (Overall)
           </Link>
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">

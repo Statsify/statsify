@@ -11,7 +11,8 @@ import { type Game, type Shape, getChildClasses } from "../catalog.js";
 import { prettify } from "@statsify/util";
 
 /**
- * The bot's `/challenges` card (`challenges.profile.tsx`): the total in §b, each game's total in §a, and its challenges
+ * The bot's `/challenges` card (`challenges.profile.tsx`): the total in §b,
+ * each game's total in §a, and its challenges
  * under their leaderboard names, colored by rank where they're shown.
  */
 export const CHALLENGES: Game<ChallengeModes> = {

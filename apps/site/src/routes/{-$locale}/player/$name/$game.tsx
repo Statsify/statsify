@@ -94,13 +94,19 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       throw notFound();
     }
 
-    // The first mode, submode and period live at the URL without them. A period the mode doesn't have (Monthly, kept
-    // from another mode) and a key in another case (`?mode=SOLO`) land on the page's own.
+    // The first mode, submode and period live at the URL without them. A period
+    // the mode doesn't have (Monthly, kept
+    // from another mode) and a key in another case (`?mode=SOLO`) land on the
+    // page's own.
     const mode = modeSearch(page, page.mode);
     const submode = submodeSearch(page, page.submode);
     const period = periodSearch(page, page.period);
 
-    if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
+    if (
+      deps.mode !== mode ||
+      deps.submode !== submode ||
+      deps.period !== period
+    ) {
       throw redirect({
         to: "/{-$locale}/player/$name/$game",
         params: { name: identity.username, game },
@@ -140,10 +146,14 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 
     const { username, uuid, updatedAt, game, mode, submode, period, heading, gameName, modeName, unfurl, headline } = loaderData;
     const locale = localeData(matches);
-    // The card's title in plain text, its words (`game.stats`) in English like the rest, from the server's `site.json`.
+    // The card's title in plain text, its words (`game.stats`) in English like
+    // the rest, from the server's `site.json`.
     const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-    const card = removeFormatting(headingText(heading, (key) => words.t(key))).replaceAll(/\s+/g, " ").trim();
-    // The card names no period (the switcher does), so the title does: "Daily Quests (SkyWars)".
+    const card = removeFormatting(headingText(heading, (key) => words.t(key)))
+      .replaceAll(/\s+/g, " ")
+      .trim();
+    // The card names no period (the switcher does), so the title does: "Daily
+    // Quests (SkyWars)".
     const when = period ? `${words.t(`game.periodNames.${period}`)} ` : "";
     const name = possessive(username);
     const gameTitle = words.t("meta.game.title", { name, page: `${when}${card}` });
@@ -154,10 +164,20 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     const gameAndMode = `${gameName}${modeName ? ` ${modeName}` : ""}`;
     const fallback = words.t("meta.game.description", { name, game: gameAndMode });
     const origin = locale?.origin;
-    const query = new URLSearchParams({ ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }) });
+    const query = new URLSearchParams({
+      ...(mode && { mode }),
+      ...(submode && { submode }),
+      ...(period && { period }),
+    });
     const path = `/player/${username}/${game}${query.size > 0 ? `?${query}` : ""}`;
 
-    const unfurlQuery = new URLSearchParams({ game, ...(mode && { mode }), ...(submode && { submode }), ...(period && { period }), v: String(updatedAt) });
+    const unfurlQuery = new URLSearchParams({
+      game,
+      ...(mode && { mode }),
+      ...(submode && { submode }),
+      ...(period && { period }),
+      v: String(updatedAt),
+    });
     const image = `/og/${uuid}.png?${unfurlQuery}`;
 
     // A link preview without the card still shows the numbers: the stats' labels as the page shows them, in English.
@@ -211,7 +231,9 @@ function GameNotFound() {
 function GamePage() {
   const { uuid, game } = Route.useLoaderData();
   const { mode, submode, period } = Route.useSearch();
-  const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
+  const { data: page } = useSuspenseQuery(
+    gamePageQuery(uuid, game, mode, submode, period),
+  );
 
   return <StatsView page={page} />;
 }

@@ -9,14 +9,18 @@
 import { type Game, selection } from "../catalog.js";
 import { SMASH_HEROES_MODES, type SmashHeroesModes } from "@statsify/schemas";
 
-/** The colors and labels of the bot's Smash Heroes card (`smashheroes.profile.tsx`): its sidebar and the shared table. */
+/**
+ * The colors and labels of the bot's Smash Heroes card
+ * (`smashheroes.profile.tsx`): its sidebar and the shared table.
+ */
 export const SMASH_HEROES: Game<SmashHeroesModes> = {
   key: "smashheroes",
   id: "SMASH_HEROES",
   modes: SMASH_HEROES_MODES,
   game: {
     coins: { color: "§6" },
-    // The level as the card shows it (`§b12§6✶`): it has no progression or leaderboard, so it's a cell, not a panel.
+    // The level as the card shows it (`§b12§6✶`): it has no progression or
+    // leaderboard, so it's a cell, not a panel.
     levelFormatted: { color: "§b", label: "stats.level" },
     kit: { ...selection("§d"), label: "stats.class" },
   },
