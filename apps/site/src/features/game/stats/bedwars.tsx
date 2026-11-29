@@ -31,7 +31,7 @@ type TableMode = Exclude<Mode, "challenges">;
 
 const { Stat, StatLine } = partsFor<BedWars>();
 
-const hasWallet = ({ slumber }: BedWars) => slumber.wallet > 0;
+const hasWallet = ({ slumber }: BedWars) => Boolean(slumber.wallet);
 
 function Overview({ mode }: { mode: Mode }) {
   if (mode === "challenges") {
@@ -51,6 +51,7 @@ function Overview({ mode }: { mode: Mode }) {
         label="stats.slumberTickets"
         color="§b"
         of="slumber.wallet"
+        ofInSession
         shown={hasWallet}
       />
       <Stat
