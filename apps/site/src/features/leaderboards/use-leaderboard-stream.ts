@@ -111,9 +111,10 @@ export function useLeaderboardStream(view: LeaderboardView) {
 
     const pages = result.data?.pages ?? [];
     const added = (direction === "next" ? pages.at(-1) : pages[0])?.page.rows.length ?? 0;
-    const ended = direction === "next" ? !result.hasNextPage : !result.hasPreviousPage;
     const said = added === 1 ? t("leaderboards.stream.loadedOne") : t("leaderboards.stream.loaded", { players: n(added) });
-    setStatus(`${said}${ended ? ` ${t("leaderboards.stream.end")}` : ""}`);
+    const ended = direction === "next" ? !result.hasNextPage : !result.hasPreviousPage;
+    const edge = t(direction === "next" ? "leaderboards.stream.end" : "leaderboards.stream.start");
+    setStatus(ended ? `${said} ${edge}` : said);
   }
 
   // A window's height ahead, so the next page is there before the reader is. Not with keyboard focus on the controls

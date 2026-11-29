@@ -169,6 +169,7 @@
       "notice": "Ranks can change while you scroll.",
       "loaded": "{{players}} more players loaded.",
       "loadedOne": "1 more player loaded.",
+      "start": "That's the start of the leaderboard.",
       "end": "That's the end of the leaderboard.",
       "failed": "Couldn't load page {{page}}.",
       "busy": "Statsify is busy, so page {{page}} didn't load. Try again in 30 seconds.",
