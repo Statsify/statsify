@@ -29,7 +29,12 @@ import {
   useStatName,
 } from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorClass, leadingColorClass, nameColor } from "~/components/ui/minecraft-text";
+import {
+  MinecraftText,
+  colorClass,
+  leadingColorClass,
+  nameColor,
+} from "~/components/ui/minecraft-text";
 import { MiniHeader } from "~/features/player/mini-header";
 import { ModeSwitcher } from "./mode-switcher";
 import { PanelToggle, SharePanel } from "~/features/player/share-panel";
@@ -138,8 +143,13 @@ export function GameShell({
   const [sharing, setSharing] = useState(false);
 
   useEffect(
-    () => addRecentPlayer({ uuid: page.uuid, name: page.username, color: nameColor(page.displayName) }),
-    [page.uuid, page.username, page.displayName]
+    () =>
+      addRecentPlayer({
+        uuid: page.uuid,
+        name: page.username,
+        color: nameColor(page.displayName),
+      }),
+    [page.uuid, page.username, page.displayName],
   );
 
   const mode = modeSearch(page, page.mode);

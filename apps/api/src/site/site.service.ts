@@ -364,7 +364,10 @@ export class SiteService implements OnApplicationBootstrap {
     if (names.length === 0) return [];
 
     const displayNames = await this.playerService.getDisplayNames(names);
-    return names.map((name) => ({ name, displayName: displayNames.get(name.toLowerCase()) ?? null }));
+    return names.map((name) => ({
+      name,
+      displayName: displayNames.get(name.toLowerCase()) ?? null,
+    }));
   }
 
   public async cards(names: string[]): Promise<ResultCard[]> {

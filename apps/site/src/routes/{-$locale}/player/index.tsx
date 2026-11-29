@@ -51,7 +51,9 @@ export const Route = createFileRoute("/{-$locale}/player/")({
         statusCode: 301,
       });
 
-    const names = (await rpc.search.suggest({ query: deps.q })).map(({ name }) => name);
+    const names = (await rpc.search.suggest({ query: deps.q })).map(
+      ({ name }) => name,
+    );
     const cards = names.length > 0 ? await rpc.search.cards({ names }) : [];
 
     return { q: deps.q, cards };

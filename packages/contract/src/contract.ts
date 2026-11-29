@@ -148,7 +148,10 @@ export const PlayerFullSchema = z.object({
   guild: GuildDocumentSchema.nullable(),
 });
 
-export const SuggestionSchema = z.object({ name: z.string(), displayName: z.string().nullable() });
+export const SuggestionSchema = z.object({
+  name: z.string(),
+  displayName: z.string().nullable(),
+});
 
 export const ResultCardSchema = z.object({
   ...PlayerName,

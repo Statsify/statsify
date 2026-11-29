@@ -10,12 +10,17 @@ import { Box } from "./box";
 import { cn } from "~/lib/util";
 import type { ComponentProps } from "react";
 
-// Captured, since `load` doesn't bubble, and in the head, as images can load before hydration.
+// Captured, since `load` doesn't bubble, and in the head, as images can load
+// before hydration.
 export const SKIN_FADE_SCRIPT = `document.addEventListener("load", (event) => {
   if (event.target instanceof HTMLImageElement && "skin" in event.target.dataset) event.target.dataset.loaded = "";
 }, true);`;
 
-export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof Box> & { uuid: string }) {
+export function Skin({
+  uuid,
+  className = "",
+  ...props
+}: ComponentProps<typeof Box> & { uuid: string }) {
   return (
     <Box
       {...props}
@@ -55,7 +60,11 @@ export function SkinHead({
       decoding="async"
       data-skin
       suppressHydrationWarning
-      src={"uuid" in player ? `/api/skin/head?uuid=${player.uuid}` : `/api/skin/head?name=${encodeURIComponent(player.name)}`}
+      src={
+        "uuid" in player
+          ? `/api/skin/head?uuid=${player.uuid}`
+          : `/api/skin/head?name=${encodeURIComponent(player.name)}`
+      }
       style={{ imageRendering: "pixelated" }}
       className={className}
     />

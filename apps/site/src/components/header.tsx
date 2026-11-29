@@ -47,23 +47,33 @@ function pathWithoutLocale(pathname: string) {
 
 export function Header() {
   const { t } = useTranslation();
-  // The page on screen, not the one loading, so the header's search and the page's own never show at once.
-  const pathname = useRouterState({ select: ({ matches, location }) => matches.at(-1)?.pathname ?? location.pathname });
+  // The page on screen, not the one loading, so the header's search and the
+  // page's own never show at once.
+  const pathname = useRouterState({
+    select: ({ matches, location }) =>
+      matches.at(-1)?.pathname ?? location.pathname,
+  });
   const showSearch = !OWN_SEARCH.test(pathWithoutLocale(pathname));
   // A player's board sits under Players' path but belongs to Bingo in the nav.
-  const bingoBoard = useMatch({ from: "/{-$locale}/player/$name_/bingo", shouldThrow: false }) !== undefined;
+  const bingoBoard =
+    useMatch({
+      from: "/{-$locale}/player/$name_/bingo",
+      shouldThrow: false,
+    }) !== undefined;
   // On a game page, a picked name opens the same game, mode and period.
   const gameTarget = useMatch({
     from: "/{-$locale}/player/$name/$game",
     shouldThrow: false,
     select: (match) => ({ game: match.params.game, search: match.search }),
   });
-  // The phone's search box stays open until a tap elsewhere, the button again or the next page.
+  // The phone's search box stays open until a tap elsewhere, the button again
+  // or the next page.
   const [searchedOn, setSearchedOn] = useState<string>();
   const searching = searchedOn === pathname;
   const searchButton = useRef<HTMLButtonElement>(null);
   const hide = useCallback((event: PointerEvent) => {
-    if (!searchButton.current?.contains(event.target as Node)) setSearchedOn(undefined);
+    if (!searchButton.current?.contains(event.target as Node))
+      setSearchedOn(undefined);
   }, []);
   const searchRow = useOutsideClick<HTMLDivElement>(hide);
 
@@ -105,12 +115,23 @@ export function Header() {
                     activeOptions={{ exact: key === "players" && bingoBoard }}
                     data-status={bingoActive ? "active" : undefined}
                     aria-current={bingoActive ? "page" : undefined}
-                    className={cn(NAV_LINK, "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100")}
+                    className={cn(
+                      NAV_LINK,
+                      "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100",
+                    )}
                   >
-                    {/* Each name holds its bold width, so the links after it don't move when it becomes the page's. */}
+                    {/* Each name holds its bold width, so the links after it
+                        don't move when it becomes the page's. */}
                     <span className="grid justify-items-center">
-                      <span className="col-start-1 row-start-1">{t(`nav.${key}`)}</span>
-                      <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">{t(`nav.${key}`)}</span>
+                      <span className="col-start-1 row-start-1">
+                        {t(`nav.${key}`)}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="invisible col-start-1 row-start-1 font-bold"
+                      >
+                        {t(`nav.${key}`)}
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -124,7 +145,7 @@ export function Header() {
             ref={searchRow}
             className={cn(
               "order-last basis-full lg:order-none lg:max-w-96 lg:min-w-0 lg:flex-1",
-              !searching && "max-md:hidden"
+              !searching && "max-md:hidden",
             )}
           >
             <Search compact shortcut recent target={gameTarget} />
@@ -147,7 +168,8 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        {/* Held, unseen, on pages with a search of their own, so the links before it don't move. */}
+        {/* Held, unseen, on pages with a search of their own, so the links
+            before it don't move. */}
         <button
           ref={searchButton}
           type="button"
@@ -156,7 +178,7 @@ export function Header() {
           onClick={toggleSearch}
           className={cn(
             "flex size-11 shrink-0 items-center justify-center bg-blackify-800 text-mc-gray hover:text-white focus-visible:focus-ring-inset md:hidden",
-            !showSearch && "invisible"
+            !showSearch && "invisible",
           )}
         >
           <SearchIcon className="size-5" />
