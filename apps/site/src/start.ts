@@ -99,13 +99,12 @@ const responseHeaders = createMiddleware({ type: "request" }).server(async ({ ne
 /** `/player/<name>.png` → the UUID image URL; the router would hand these to the player page's `$name`. */
 const PLAYER_IMAGE = /^\/player\/([\w-]+)\.png$/;
 
-/** Starts the render workers on the first request rather than the first image. */
 const unfurlImages = createMiddleware({ type: "request" }).server(async ({ request, next }) => {
-  const { playerImageByName, warmRenderPool } = await import("~/server/images.server");
-  warmRenderPool();
-
   const match = PLAYER_IMAGE.exec(new URL(request.url).pathname);
-  return match ? playerImageByName(match[1]) : next();
+  if (!match) return next();
+
+  const { playerImageByName } = await import("~/server/images.server");
+  return playerImageByName(match[1]);
 });
 
 export const startInstance = createStart(() => {

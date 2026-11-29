@@ -6,20 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ImageVariant, PoolBusyError, RenderPool } from "@statsify/profiles/pool";
+import { type ImageVariant, PoolBusyError } from "@statsify/profiles/pool";
 import { cacheHeaders } from "~/lib/cache";
 import { isUuid, normalizeUuid } from "@statsify/util/util";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { proxySkin } from "./skin.server";
 import { readFile } from "node:fs/promises";
+import { RENDER_QUEUE_LIMIT, renderPool } from "./render-pool.server";
 import { redis } from "./redis.server";
 import { repoRoot } from "./repo-root.server";
 import { resolvePlayer } from "~/features/player/resolve";
 import { rpcServerClient } from "./rpc.server";
 import { setTimeout as sleep } from "node:timers/promises";
-import { onShutdown, shuttingDown } from "./shutdown.server";
-import { siteConfig } from "./config.server";
 import type { Redis } from "ioredis";
 
 /**
@@ -37,12 +35,6 @@ const CACHE_TTL_SECONDS = 20;
 /** The first request for a missing image renders it under this lock; the others wait for its PNG. */
 const LOCK_TTL_MS = 15_000;
 const LOCK_POLL_MS = 100;
-/**
- * Image misses still loading plus renders waiting for a worker, before the pool answers busy: about a second of
- * backlog at the cold render rate, so a forum thread's signatures or a Discord unfurl's burst render whole.
- */
-const RENDER_QUEUE_LIMIT = 48;
-
 const NO_STORE = { "Cache-Control": "no-store" };
 
 interface ImagePolicy {
@@ -77,7 +69,6 @@ type PlayerImage =
   | { kind: "unchanged"; updatedAt: number }
   | { kind: "placeholder"; png: Uint8Array<ArrayBuffer> };
 
-let pool: Promise<RenderPool> | undefined;
 /** Image misses still loading their data, about to join the render queue. */
 let loading = 0;
 const placeholders = new Map<ImageVariant, Promise<Uint8Array<ArrayBuffer>>>();
@@ -191,29 +182,8 @@ function placeholderImage(variant: ImageVariant): Promise<Uint8Array<ArrayBuffer
   return image;
 }
 
-export function warmRenderPool(): void {
-  renderPool().catch(() => undefined);
-}
-
 const png = (bytes: Uint8Array<ArrayBuffer>, headers: Record<string, string>) =>
   new Response(bytes, { headers: { "Content-Type": "image/png", ...headers } });
-
-function renderPool(): Promise<RenderPool> {
-  if (shuttingDown()) return Promise.reject(new Error("The site is shutting down"));
-
-  pool ??= siteConfig().then(({ renderWorkers }) => {
-    const created = new RenderPool({
-      // Resolved from `node_modules`, since Nitro bundles this file away from the package's own `worker.js`.
-      worker: createRequire(import.meta.url).resolve("@statsify/profiles/worker"),
-      size: renderWorkers,
-      queueLimit: RENDER_QUEUE_LIMIT,
-    });
-    onShutdown(() => created.close());
-    return created;
-  });
-
-  return pool;
-}
 
 async function waitForImage(
   client: Redis,
