@@ -12,9 +12,16 @@ import { TNT_GAMES_MODES, type TNTGamesModes } from "@statsify/schemas";
 /** Wizards' ten classes, its submodes after Overall. */
 export const TNT_WIZARDS_CLASSES = classesOf(TNT_GAMES_MODES, "wizards");
 
-const BEST_TIME: StatEntry = { color: "§e", label: "stats.bestTime", unset: "N/A" };
+const BEST_TIME: StatEntry = {
+  color: "§e",
+  label: "stats.bestTime",
+  unset: "N/A",
+};
 
-/** The colors and labels of the bot's TNT Games card (`tntgames.profile.tsx`): a table per mode, a column each on Overall. */
+/**
+ * The colors and labels of the bot's TNT Games card (`tntgames.profile.tsx`): a
+ * table per mode, a column each on Overall.
+ */
 export const TNT_GAMES: Game<TNTGamesModes> = {
   key: "tntgames",
   id: "TNT_GAMES",
@@ -37,11 +44,22 @@ export const TNT_GAMES: Game<TNTGamesModes> = {
     },
     {
       modes: ["pvpRun"],
-      stats: { wins: { color: "§a" }, kills: { color: "§a" }, deaths: { color: "§c" }, kdr: { color: "§6" }, record: BEST_TIME },
+      stats: {
+        wins: { color: "§a" },
+        kills: { color: "§a" },
+        deaths: { color: "§c" },
+        kdr: { color: "§6" },
+        record: BEST_TIME,
+      },
     },
     {
       modes: ["bowSpleef"],
-      stats: { wins: { color: "§a" }, losses: { color: "§c" }, wlr: { color: "§6" }, hits: { color: "§e", label: "stats.shotsFired" } },
+      stats: {
+        wins: { color: "§a" },
+        losses: { color: "§c" },
+        wlr: { color: "§6" },
+        hits: { color: "§e", label: "stats.shotsFired" },
+      },
     },
     {
       modes: ["tntTag"],
@@ -70,7 +88,12 @@ export const TNT_GAMES: Game<TNTGamesModes> = {
     },
     {
       modes: TNT_WIZARDS_CLASSES.map((submode) => `wizards.${submode}`),
-      stats: { kills: { color: "§a" }, deaths: { color: "§c" }, kdr: { color: "§6" }, assists: { color: "§e" } },
+      stats: {
+        kills: { color: "§a" },
+        deaths: { color: "§c" },
+        kdr: { color: "§6" },
+        assists: { color: "§e" },
+      },
     },
   ],
 };

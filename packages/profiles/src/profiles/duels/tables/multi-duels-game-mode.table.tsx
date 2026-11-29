@@ -34,7 +34,11 @@ const MultiDuelsGameModeModeTable = ({
     <Table.ts title={`§6${prettify(title)}`}>
       <Historical.exclude time={time}>
         <Table.tr>
-          <Table.td title={t("stats.winstreak")} value={t(stats.winstreak)} color={color("winstreak")} />
+          <Table.td
+            title={t("stats.winstreak")}
+            value={t(stats.winstreak)}
+            color={color("winstreak")}
+          />
           <Table.td
             title={t("stats.bestWinstreak")}
             value={t(stats.bestWinstreak)}
@@ -43,16 +47,40 @@ const MultiDuelsGameModeModeTable = ({
         </Table.tr>
       </Historical.exclude>
       <Table.tr>
-        <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-        <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
+        <Table.td
+          title={t("stats.wins")}
+          value={t(stats.wins)}
+          color={color("wins")}
+        />
+        <Table.td
+          title={t("stats.kills")}
+          value={t(stats.kills)}
+          color={color("kills")}
+        />
       </Table.tr>
       <Table.tr>
-        <Table.td title={t("stats.losses")} value={t(stats.losses)} color={color("losses")} />
-        <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
+        <Table.td
+          title={t("stats.losses")}
+          value={t(stats.losses)}
+          color={color("losses")}
+        />
+        <Table.td
+          title={t("stats.deaths")}
+          value={t(stats.deaths)}
+          color={color("deaths")}
+        />
       </Table.tr>
       <Table.tr>
-        <Table.td title={t("stats.wlr")} value={t(stats.wlr)} color={color("wlr")} />
-        <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
+        <Table.td
+          title={t("stats.wlr")}
+          value={t(stats.wlr)}
+          color={color("wlr")}
+        />
+        <Table.td
+          title={t("stats.kdr")}
+          value={t(stats.kdr)}
+          color={color("kdr")}
+        />
       </Table.tr>
     </Table.ts>
   );

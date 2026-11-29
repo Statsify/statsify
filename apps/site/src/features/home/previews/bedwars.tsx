@@ -48,7 +48,11 @@ export function BedWarsPreview({
           nextLevel={bedwars.nextLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <Link to="/{-$locale}/player/$name/$game" params={{ name: bedwars.uuid, game: "bedwars" }} className="hover:underline">
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: bedwars.uuid, game: "bedwars" }}
+            className="hover:underline"
+          >
             <span className="font-bold">
               <span className="text-mc-red">Bed</span>Wars {t("home.stats")}
             </span>{" "}

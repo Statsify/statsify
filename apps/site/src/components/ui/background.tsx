@@ -16,7 +16,9 @@ const BACKGROUNDS = ["general", "guilds", "bingo", "bedwars", "skywars", "duels"
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
 export const backgroundFor = (name: string): BackgroundName =>
-  (BACKGROUNDS as readonly string[]).includes(name) ? (name as BackgroundName) : "general";
+  (BACKGROUNDS as readonly string[]).includes(name)
+    ? (name as BackgroundName)
+    : "general";
 
 const IMAGE = "absolute inset-0 size-full object-cover object-top";
 

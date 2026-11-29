@@ -9,7 +9,10 @@
 import { type Game, selection } from "../catalog.js";
 import { MEGAWALLS_MODES, type MegaWallsModes } from "@statsify/schemas";
 
-/** The colors and labels of the bot's Mega Walls card (`megawalls.profile.tsx`): its sidebar and the shared table. */
+/**
+ * The colors and labels of the bot's Mega Walls card (`megawalls.profile.tsx`):
+ * its sidebar and the shared table.
+ */
 export const MEGAWALLS: Game<MegaWallsModes> = {
   key: "megawalls",
   id: "MEGAWALLS",

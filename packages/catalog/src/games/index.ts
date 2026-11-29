@@ -33,7 +33,12 @@ import { WALLS } from "./walls.js";
 import { WARLORDS } from "./warlords.js";
 import { WOOL_GAMES } from "./woolgames.js";
 
-export { ARCADE, DROPPER_DIFFICULTIES, ZOMBIES_DIFFICULTIES, ZOMBIES_MAPS } from "./arcade.js";
+export {
+  ARCADE,
+  DROPPER_DIFFICULTIES,
+  ZOMBIES_DIFFICULTIES,
+  ZOMBIES_MAPS,
+} from "./arcade.js";
 export { ARENA_BRAWL } from "./arenabrawl.js";
 export { BEDWARS } from "./bedwars.js";
 export { BLITZSG } from "./blitzsg.js";
@@ -47,7 +52,12 @@ export { PAINTBALL } from "./paintball.js";
 export { PARKOUR } from "./parkour.js";
 export { PIT } from "./pit.js";
 export { QUAKE } from "./quake.js";
-export { QUEST_PERIODS, QUEST_TIMES, QUESTS, type QuestPeriod } from "./quests.js";
+export {
+  QUEST_PERIODS,
+  QUEST_TIMES,
+  QUESTS,
+  type QuestPeriod,
+} from "./quests.js";
 export { SKYWARS, SKYWARS_CHALLENGES } from "./skywars.js";
 export { SMASH_HEROES } from "./smashheroes.js";
 export { SPEED_UHC, SPEED_UHC_MASTERIES } from "./speeduhc.js";
@@ -92,7 +102,8 @@ if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest;
 
   /**
-   * Numbers the schema stores that the catalog leaves out on purpose. Zombies has no overall fastest win (each map has
+   * Numbers the schema stores that the catalog leaves out on purpose. Zombies
+   * has no overall fastest win (each map has
    * its own); #1012 drops the field from the schema.
    */
   const LEFT_OUT = new Set(["stats.arcade.zombies.overall.fastestWin"]);
@@ -101,47 +112,79 @@ if (import.meta.vitest) {
     for (const game of Object.values(GAMES)) {
       it(`resolves every ${game.key} entry where it is stored`, () => {
         expect(() => gameStats(game)).not.toThrow();
-        for (const { modes } of game.shapes) for (const at of modes) expect(() => modeStats(game, at)).not.toThrow();
+        for (const { modes } of game.shapes)
+          for (const at of modes)
+            expect(() => modeStats(game, at)).not.toThrow();
       });
 
-      // A stat added to the schema fails here until it has an entry, so neither surface can miss it silently.
+      // A stat added to the schema fails here until it has an entry, so neither
+      // surface can miss it silently.
       it(`has an entry for every number a ${game.key} shape stores`, () => {
         for (const { modes, stats } of game.shapes) {
           for (const at of modes) {
             const prefix = `stats.${game.key}.${at}.`;
-            // A deeper shape's stats are its own (`bridge.overall` below `bridge`), and a title's progression is the level's.
-            const deeper = game.shapes.flatMap((shape) => shape.modes).filter((other) => other.startsWith(`${at}.`));
+            // A deeper shape's stats are its own (`bridge.overall` below
+            // `bridge`), and a title's progression is the level's.
+            const deeper = game.shapes
+              .flatMap((shape) => shape.modes)
+              .filter((other) => other.startsWith(`${at}.`));
             const stored = numberFields(prefix)
               .filter((path) => !LEFT_OUT.has(path))
-              .filter((path) => !deeper.some((other) => path.startsWith(`stats.${game.key}.${other}.`)))
+              .filter(
+                (path) =>
+                  !deeper.some((other) =>
+                    path.startsWith(`stats.${game.key}.${other}.`),
+                  ),
+              )
               .filter((path) => !path.startsWith(`${prefix}progression.`))
               .map((path) => path.slice(prefix.length));
-            // An entry for a string is a selection the card shows (a kit), not a stat.
-            const numbers = Object.keys(stats).filter((key) => playerFields().get(`${prefix}${key}`)?.type.type !== String);
+            // An entry for a string is a selection the card shows (a kit), not
+            // a stat.
+            const numbers = Object.keys(stats).filter(
+              (key) =>
+                playerFields().get(`${prefix}${key}`)?.type.type !== String,
+            );
 
-            expect(numbers.toSorted(), `${game.key}.${at}`).toEqual(stored.toSorted());
+            expect(numbers.toSorted(), `${game.key}.${at}`).toEqual(
+              stored.toSorted(),
+            );
           }
         }
       });
 
-      // The same for the numbers stored once for the game, below none of its shapes. The level and any progression (a
-      // title's) are the level panel's, and a cap shows after the stat it caps (`slumber.wallet`).
+      // The same for the numbers stored once for the game, below none of its
+      // shapes. The level and any progression (a
+      // title's) are the level panel's, and a cap shows after the stat it caps
+      // (`slumber.wallet`).
       it(`has an entry for every number ${game.key} stores for the whole game`, () => {
         const prefix = `stats.${game.key}.`;
         const places = game.shapes.flatMap(({ modes }) => modes);
-        const caps = new Set(Object.values(game.game).flatMap(({ of }) => (typeof of === "string" ? [of] : [])));
+        const caps = new Set(
+          Object.values(game.game).flatMap(({ of }) =>
+            typeof of === "string" ? [of] : [],
+          ),
+        );
         const stored = numberFields(prefix)
           .map((path) => path.slice(prefix.length))
           .filter((key) => !places.some((place) => key.startsWith(`${place}.`)))
-          .filter((key) => key !== "level" && !/(^|\.)progression\./.test(key) && !caps.has(key));
+          .filter(
+            (key) =>
+              key !== "level" &&
+              !/(^|\.)progression\./.test(key) &&
+              !caps.has(key),
+          );
 
         expect(stored.filter((key) => !(key in game.game))).toEqual([]);
       });
 
       it(`has an entry for every ${game.key} stat with a leaderboard`, () => {
         const described = new Set(catalogPaths(game));
-        const ranked = numberFields(`stats.${game.key}.`).filter((path) => playerFields().get(path)?.leaderboard.enabled);
-        expect(ranked.filter((path) => !described.has(path) && !LEFT_OUT.has(path))).toEqual([]);
+        const ranked = numberFields(`stats.${game.key}.`).filter(
+          (path) => playerFields().get(path)?.leaderboard.enabled,
+        );
+        expect(
+          ranked.filter((path) => !described.has(path) && !LEFT_OUT.has(path)),
+        ).toEqual([]);
       });
     }
 

@@ -69,39 +69,45 @@ const getDefaultApiMode = <T extends Mode[]>(modes: GameModes<T>) =>
   modes.getApiModes()[0];
 
 export type GamesWithBackgrounds =
-  | ArcadeModes |
-  ArenaBrawlModes |
-  BedWarsModes |
-  BlitzSGModes |
-  BuildBattleModes |
-  CopsAndCrimsModes |
-  DuelsModes |
-  GeneralModes |
-  ChallengeModes |
-  MegaWallsModes |
-  MurderMysteryModes |
-  PaintballModes |
-  ParkourModes |
-  PitModes |
-  QuakeModes |
-  SkyWarsModes |
-  SmashHeroesModes |
-  SpeedUHCModes |
-  TNTGamesModes |
-  TurboKartRacersModes |
-  UHCModes |
-  VampireZModes |
-  WallsModes |
-  WarlordsModes |
-  WoolGamesModes |
-  QuestModes |
-  ChallengeModes;
+  | ArcadeModes
+  | ArenaBrawlModes
+  | BedWarsModes
+  | BlitzSGModes
+  | BuildBattleModes
+  | CopsAndCrimsModes
+  | DuelsModes
+  | GeneralModes
+  | ChallengeModes
+  | MegaWallsModes
+  | MurderMysteryModes
+  | PaintballModes
+  | ParkourModes
+  | PitModes
+  | QuakeModes
+  | SkyWarsModes
+  | SmashHeroesModes
+  | SpeedUHCModes
+  | TNTGamesModes
+  | TurboKartRacersModes
+  | UHCModes
+  | VampireZModes
+  | WallsModes
+  | WarlordsModes
+  | WoolGamesModes
+  | QuestModes
+  | ChallengeModes;
 
-/** The background a card draws on for a game, mode and submode: [the folder under assets, the map]. */
-export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeFromGameModes<T>>(
+/**
+ * The background a card draws on for a game, mode and submode: [the folder
+ * under assets, the map].
+ */
+export const mapBackground = <
+  T extends GamesWithBackgrounds,
+  M extends ApiModeFromGameModes<T>,
+>(
   modes: GameModes<T>,
   mode: M,
-  submode?: ApiSubModeForMode<T, M>
+  submode?: ApiSubModeForMode<T, M>,
 ): [game: string, mode: string] => {
   switch (modes) {
     case BEDWARS_MODES: {
@@ -139,7 +145,8 @@ export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeF
     }
     case ARCADE_MODES:
       if (mode === "seasonal") return ["arcade", "overall"];
-      if (mode === "zombies" && submode !== "overall") return ["arcade", `zombies_${submode}`];
+      if (mode === "zombies" && submode !== "overall")
+        return ["arcade", `zombies_${submode}`];
       return ["arcade", mode];
 
     case ARENA_BRAWL_MODES:
@@ -221,7 +228,10 @@ export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeF
           return mapBackground(ARCADE_MODES, getDefaultApiMode(ARCADE_MODES));
 
         case "ARENA_BRAWL":
-          return mapBackground(ARENA_BRAWL_MODES, getDefaultApiMode(ARENA_BRAWL_MODES));
+          return mapBackground(
+            ARENA_BRAWL_MODES,
+            getDefaultApiMode(ARENA_BRAWL_MODES),
+          );
 
         case "BEDWARS":
           return mapBackground(BEDWARS_MODES, getDefaultApiMode(BEDWARS_MODES));
@@ -230,7 +240,10 @@ export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeF
           return mapBackground(BLITZSG_MODES, getDefaultApiMode(BLITZSG_MODES));
 
         case "BUILD_BATTLE":
-          return mapBackground(BUILD_BATTLE_MODES, getDefaultApiMode(BUILD_BATTLE_MODES));
+          return mapBackground(
+            BUILD_BATTLE_MODES,
+            getDefaultApiMode(BUILD_BATTLE_MODES),
+          );
 
         case "DUELS":
           return mapBackground(DUELS_MODES, getDefaultApiMode(DUELS_MODES));
@@ -238,20 +251,26 @@ export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeF
         case "COPS_AND_CRIMS":
           return mapBackground(
             COPS_AND_CRIMS_MODES,
-            getDefaultApiMode(COPS_AND_CRIMS_MODES)
+            getDefaultApiMode(COPS_AND_CRIMS_MODES),
           );
 
         case "MEGAWALLS":
-          return mapBackground(MEGAWALLS_MODES, getDefaultApiMode(MEGAWALLS_MODES));
+          return mapBackground(
+            MEGAWALLS_MODES,
+            getDefaultApiMode(MEGAWALLS_MODES),
+          );
 
         case "MURDER_MYSTERY":
           return mapBackground(
             MURDER_MYSTERY_MODES,
-            getDefaultApiMode(MURDER_MYSTERY_MODES)
+            getDefaultApiMode(MURDER_MYSTERY_MODES),
           );
 
         case "PAINTBALL":
-          return mapBackground(PAINTBALL_MODES, getDefaultApiMode(PAINTBALL_MODES));
+          return mapBackground(
+            PAINTBALL_MODES,
+            getDefaultApiMode(PAINTBALL_MODES),
+          );
 
         case "PIT":
           return mapBackground(PIT_MODES, getDefaultApiMode(PIT_MODES));
@@ -263,10 +282,16 @@ export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeF
           return mapBackground(SKYWARS_MODES, getDefaultApiMode(SKYWARS_MODES));
 
         case "SMASH_HEROES":
-          return mapBackground(SMASH_HEROES_MODES, getDefaultApiMode(SMASH_HEROES_MODES));
+          return mapBackground(
+            SMASH_HEROES_MODES,
+            getDefaultApiMode(SMASH_HEROES_MODES),
+          );
 
         case "SPEED_UHC":
-          return mapBackground(SPEED_UHC_MODES, getDefaultApiMode(SPEED_UHC_MODES));
+          return mapBackground(
+            SPEED_UHC_MODES,
+            getDefaultApiMode(SPEED_UHC_MODES),
+          );
 
         case "TNT_GAMES":
           return ["tntgames", "overall"];
@@ -274,20 +299,26 @@ export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeF
         case "TURBO_KART_RACERS":
           return mapBackground(
             TURBO_KART_RACERS_MODES,
-            getDefaultApiMode(TURBO_KART_RACERS_MODES)
+            getDefaultApiMode(TURBO_KART_RACERS_MODES),
           );
 
         case "UHC":
           return mapBackground(UHC_MODES, getDefaultApiMode(UHC_MODES));
 
         case "VAMPIREZ":
-          return mapBackground(VAMPIREZ_MODES, getDefaultApiMode(VAMPIREZ_MODES));
+          return mapBackground(
+            VAMPIREZ_MODES,
+            getDefaultApiMode(VAMPIREZ_MODES),
+          );
 
         case "WALLS":
           return mapBackground(WALLS_MODES, getDefaultApiMode(WALLS_MODES));
 
         case "WARLORDS":
-          return mapBackground(WARLORDS_MODES, getDefaultApiMode(WARLORDS_MODES));
+          return mapBackground(
+            WARLORDS_MODES,
+            getDefaultApiMode(WARLORDS_MODES),
+          );
 
         case "WOOLGAMES":
           return ["woolgames", "overall"];
