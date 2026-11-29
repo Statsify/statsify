@@ -8,12 +8,7 @@
 
 type Fn = (...args: never[]) => unknown;
 
-/**
- * The shape of `T` after a JSON round trip, which is what the Statsify API returns and what route
- * loaders may carry: methods are gone and dates are strings. `@statsify/schemas` classes such as
- * `Player` declare methods (`Color.toString`), so their raw types would not pass Start's
- * serializability check.
- */
+// Start's loader serializability check rejects schema classes, since they declare methods.
 export type Json<T> =
   T extends string | number | boolean | null | undefined ? T :
   T extends Date ? string :

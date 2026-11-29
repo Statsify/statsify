@@ -653,6 +653,8 @@ function LeaderboardSection() {
 }
 
 function HomeSection() {
+  const [tab, setTab] = useState("casual");
+
   return (
     <Section id="home">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -688,7 +690,7 @@ function HomeSection() {
           </div>
         </Demo>
         <Demo label="Tabs" className="sm:col-span-2">
-          <Tabs defaultTab="casual">
+          <Tabs tab={tab} onTabChange={setTab}>
             <Tab tab="casual" className="min-w-0">Casual</Tab>
             <Tab tab="pvp" className="min-w-0">PvP</Tab>
             <Tab tab="classic" className="min-w-0">Classic</Tab>
