@@ -18,14 +18,13 @@ use crate::renderer::wasm::WasmBackend;
 use crate::renderer::{LoadOptions, SkinRenderer};
 
 thread_local! {
-  // The winit event loop owns itself once it runs, so JavaScript's calls wait here for
-  // its next turn
-  static JS_MESSAGE_QUEUE: RefCell<Vec<JsMessage>> = const { RefCell::new(Vec::new()) };
+  // The winit event loop owns itself once it runs, so messages wait here for its next turn
+  static MESSAGE_QUEUE: RefCell<Vec<Message>> = const { RefCell::new(Vec::new()) };
   static EVENT_LOOP: OnceCell<EventLoopProxy<()>> = const { OnceCell::new() };
 }
 
-fn send(message: JsMessage) {
-  JS_MESSAGE_QUEUE.with_borrow_mut(|queue| queue.push(message));
+fn send(message: Message) {
+  MESSAGE_QUEUE.with_borrow_mut(|queue| queue.push(message));
   // winit runs the loop inside the wake, so it waits for the caller's script: a canvas the
   // script registers and then removes isn't found, rather than drawn off the page
   spawn_local(async { wake() });
@@ -42,9 +41,12 @@ fn wake() {
 
 type Loaded = oneshot::Sender<std::result::Result<(), JsError>>;
 
-// Basic events that can be triggered from JavaScript
-enum JsMessage {
+enum Message {
   RegisterCanvas(String),
+  RendererReady {
+    window_id: WindowId,
+    renderer: Result<Box<SkinRenderer<WasmBackend>>>,
+  },
   RenderSkin {
     canvas_id: String,
     model: JsModel,
@@ -64,7 +66,7 @@ pub struct JsMessenger;
 impl JsMessenger {
   #[wasm_bindgen(js_name = registerCanvas)]
   pub fn register_canvas(canvas_id: String) {
-    send(JsMessage::RegisterCanvas(canvas_id));
+    send(Message::RegisterCanvas(canvas_id));
   }
 
   /// Resolves once the skin is loaded onto the canvas, and rejects when it can't be drawn:
@@ -80,7 +82,7 @@ impl JsMessenger {
     let (loaded, rx) = oneshot::channel();
 
     match JsModel::new(bytes, slim, extruded, options) {
-      Ok(model) => send(JsMessage::RenderSkin {
+      Ok(model) => send(Message::RenderSkin {
         canvas_id,
         model,
         loaded,
@@ -101,7 +103,7 @@ impl JsMessenger {
   /// Turns the camera to `yaw` radians around the player.
   #[wasm_bindgen(js_name = setYaw)]
   pub fn set_yaw(canvas_id: String, yaw: f64) -> std::result::Result<(), JsError> {
-    send(JsMessage::SetYaw {
+    send(Message::SetYaw {
       canvas_id,
       yaw: finite_yaw(yaw)?,
     });
@@ -111,7 +113,7 @@ impl JsMessenger {
 
   #[wasm_bindgen(js_name = unregisterCanvas)]
   pub fn unregister_canvas(canvas_id: String) {
-    send(JsMessage::UnregisterCanvas(canvas_id));
+    send(Message::UnregisterCanvas(canvas_id));
   }
 }
 
@@ -220,8 +222,6 @@ extern "C" {
   fn pose(this: &RenderOptions) -> Option<String>;
 }
 
-type RendererResult = Result<SkinRenderer<WasmBackend>>;
-
 #[wasm_bindgen(js_name = SkinRenderer)]
 pub struct JsSkinRenderer {
   event_loop: EventLoop<()>,
@@ -238,133 +238,106 @@ impl JsSkinRenderer {
   }
 
   pub fn run(self) {
-    let mut receivers = HashMap::<WindowId, oneshot::Receiver<RendererResult>>::new();
-    let mut renderers = HashMap::<WindowId, SkinRenderer<WasmBackend>>::new();
-    let mut window_ids = HashMap::<String, WindowId>::new();
-    let mut staged_models = HashMap::<WindowId, (JsModel, Loaded)>::new();
-    let mut models = HashMap::<WindowId, Model>::new();
+    let mut canvases = HashMap::<String, Canvas>::new();
 
     EVENT_LOOP.with(|proxy| {
       let _ = proxy.set(self.event_loop.create_proxy());
     });
 
     self.event_loop.spawn(move |event, window_target| {
-      // Drain the message queue and process each message
-      let messages = JS_MESSAGE_QUEUE.take();
-
-      for message in messages {
+      for message in MESSAGE_QUEUE.take() {
         match message {
-          JsMessage::RegisterCanvas(canvas_id) => {
+          Message::RegisterCanvas(canvas_id) => {
             let Ok(window) = create_window(&canvas_id, window_target) else {
               continue;
             };
 
-            // Creating a renderer is an async operation which cannot be performed within
-            // the event loop. We need to create a oneshot channel to communicate with the
-            // polling of this future
-            let (tx, rx) = oneshot::channel();
-
-            receivers.insert(window.id(), rx);
-            window_ids.insert(canvas_id, window.id());
-            send_renderer(window, tx);
+            canvases.insert(canvas_id, Canvas::new(window.id()));
+            start_renderer(window);
           }
-          JsMessage::RenderSkin {
+          Message::RendererReady {
+            window_id,
+            renderer,
+          } => {
+            let Some((canvas_id, canvas)) = canvases
+              .iter_mut()
+              .find(|(_, canvas)| canvas.window_id == window_id)
+            else {
+              continue;
+            };
+
+            match renderer {
+              Ok(mut renderer) => {
+                // The window's resizes before now went to no renderer, and the size it was
+                // built with may be from before the browser laid the canvas out
+                let size = renderer.window().inner_size();
+                renderer.resize(size);
+                canvas.renderer = Some(*renderer);
+
+                if let Some((model, loaded)) = canvas.staged.take() {
+                  canvas.load(model, loaded);
+                }
+              }
+              Err(error) => {
+                // Later renders to this canvas fail as unregistered
+                let canvas_id = canvas_id.clone();
+
+                if let Some((_, loaded)) =
+                  canvases.remove(&canvas_id).and_then(|canvas| canvas.staged)
+                {
+                  let _ = loaded.send(Err(error.into()));
+                }
+              }
+            }
+          }
+          Message::RenderSkin {
             canvas_id,
             model,
             loaded,
-          } => {
-            let Some(window_id) = window_ids.get(&canvas_id) else {
+          } => match canvases.get_mut(&canvas_id) {
+            Some(canvas) => canvas.load(model, loaded),
+            None => {
               let _ = loaded.send(Err(Error::CanvasNotFound.into()));
+            }
+          },
+          Message::SetYaw { canvas_id, yaw } => {
+            let Some(canvas) = canvases.get_mut(&canvas_id) else {
               continue;
             };
 
-            // If the renderer is not ready, stage the model and wait for the renderer to be
-            // ready
-            let Some(renderer) = renderers.get_mut(window_id) else {
-              staged_models.insert(*window_id, (model, loaded));
-              continue;
-            };
-
-            let result = model.load(renderer).map(|model| {
-              models.insert(*window_id, model);
-            });
-
-            let _ = loaded.send(result.map_err(JsError::from));
-          }
-          JsMessage::SetYaw { canvas_id, yaw } => {
-            let Some(window_id) = window_ids.get(&canvas_id) else {
-              continue;
-            };
-
-            if let Some(renderer) = renderers.get_mut(window_id) {
+            if let Some(renderer) = &mut canvas.renderer {
               renderer.set_yaw(yaw);
               renderer.window().request_redraw();
-            } else if let Some((model, _)) = staged_models.get_mut(window_id) {
+            } else if let Some((model, _)) = &mut canvas.staged {
               model.yaw = Some(yaw);
             }
           }
-          JsMessage::UnregisterCanvas(canvas_id) => {
-            window_ids.remove(&canvas_id).inspect(|window_id| {
-              renderers.remove(window_id);
-              receivers.remove(window_id);
-              staged_models.remove(window_id);
-              models.remove(window_id);
-            });
+          Message::UnregisterCanvas(canvas_id) => {
+            canvases.remove(&canvas_id);
           }
         }
       }
-
-      // Poll the receivers to see if any renderers are ready. If a renderer is ready
-      // we can remove the receiver and check for any staged models
-      receivers.retain(|window_id, rx| match rx.try_recv() {
-        Ok(Some(Ok(mut renderer))) => {
-          // The window's resizes before now went to no renderer, and the size it was built
-          // with may be from before the browser laid the canvas out
-          let size = renderer.window().inner_size();
-          renderer.resize(size);
-
-          if let Some((model, loaded)) = staged_models.remove(window_id) {
-            let result = model.load(&mut renderer).map(|model| {
-              models.insert(*window_id, model);
-            });
-
-            let _ = loaded.send(result.map_err(JsError::from));
-          }
-
-          renderers.insert(*window_id, renderer);
-
-          false
-        }
-        Ok(Some(Err(error))) => {
-          // Later renders to this canvas fail as unregistered
-          window_ids.retain(|_, id| id != window_id);
-
-          if let Some((_, loaded)) = staged_models.remove(window_id) {
-            let _ = loaded.send(Err(error.into()));
-          }
-
-          false
-        }
-        Err(_) => {
-          staged_models.remove(window_id);
-          false
-        }
-        Ok(None) => true,
-      });
 
       match event {
         Event::WindowEvent {
           ref event,
           window_id,
         } => {
-          let Some(renderer) = renderers.get_mut(&window_id) else {
+          let Some(canvas) = canvases
+            .values_mut()
+            .find(|canvas| canvas.window_id == window_id)
+          else {
+            return;
+          };
+
+          let Some(renderer) = &mut canvas.renderer else {
             return;
           };
 
           match event {
             WindowEvent::CloseRequested => {
-              renderers.remove(&window_id);
-              models.remove(&window_id);
+              canvas.renderer = None;
+              canvas.model = None;
             }
             WindowEvent::MouseInput {
               state,
@@ -375,15 +348,13 @@ impl JsSkinRenderer {
             WindowEvent::Resized(size) => {
               renderer.resize(*size);
 
-              if let Some(model) = models.get(&window_id) {
+              if let Some(model) = &canvas.model {
                 renderer.frame(model);
                 renderer.window().request_redraw();
               }
             }
             WindowEvent::RedrawRequested => {
-              if let Some((renderer, model)) =
-                renderers.get_mut(&window_id).zip(models.get(&window_id))
-              {
+              if let Some(model) = &canvas.model {
                 renderer.update();
 
                 if let Err(error) = renderer.render(model) {
@@ -398,13 +369,46 @@ impl JsSkinRenderer {
           event: DeviceEvent::MouseMotion { delta },
           ..
         } => {
-          renderers
-            .iter_mut()
-            .for_each(|(_, renderer)| renderer.process_mouse_movement(delta));
+          canvases
+            .values_mut()
+            .filter_map(|canvas| canvas.renderer.as_mut())
+            .for_each(|renderer| renderer.process_mouse_movement(delta));
         }
         _ => {}
       }
     });
+  }
+}
+
+struct Canvas {
+  window_id: WindowId,
+  renderer: Option<SkinRenderer<WasmBackend>>,
+  // A model sent before the renderer was ready
+  staged: Option<(JsModel, Loaded)>,
+  model: Option<Model>,
+}
+
+impl Canvas {
+  fn new(window_id: WindowId) -> Self {
+    Self {
+      window_id,
+      renderer: None,
+      staged: None,
+      model: None,
+    }
+  }
+
+  fn load(&mut self, model: JsModel, loaded: Loaded) {
+    let Some(renderer) = &mut self.renderer else {
+      self.staged = Some((model, loaded));
+      return;
+    };
+
+    let result = model.load(renderer).map(|model| {
+      self.model = Some(model);
+    });
+
+    let _ = loaded.send(result.map_err(JsError::from));
   }
 }
 
@@ -435,10 +439,15 @@ fn create_window(canvas_id: &str, window_target: &EventLoopWindowTarget<()>) -> 
   Ok(window)
 }
 
-fn send_renderer(window: Window, tx: oneshot::Sender<RendererResult>) {
+fn start_renderer(window: Window) {
+  let window_id = window.id();
+
   spawn_local(async move {
-    let _ = tx.send(SkinRenderer::new(window).await);
-    wake();
+    let renderer = SkinRenderer::new(window).await.map(Box::new);
+    send(Message::RendererReady {
+      window_id,
+      renderer,
+    });
   });
 }
 
