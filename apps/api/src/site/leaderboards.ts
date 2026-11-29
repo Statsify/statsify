@@ -8,7 +8,7 @@
 
 import { type GameId, Player, getLeaderboardFields, getLeaderboardNames } from "@statsify/schemas";
 import { GAMES, type Stat, allStats, modeName } from "@statsify/catalog";
-import { gameName, siteName } from "./names.js";
+import { gameName, spaceJoinedNames } from "./names.js";
 import { prettify, removeFormatting } from "@statsify/util";
 import type { LeaderboardColumn, LeaderboardGame, LeaderboardGroup } from "@statsify/contract";
 
@@ -26,16 +26,14 @@ export function catalogStats(): Map<string, Stat> {
 
 export function leaderboardColumn(field: string, name: string): LeaderboardColumn {
   const stat = catalogStats().get(field);
-  return { field, name: siteName(name), label: stat?.label ?? null, color: typeof stat?.color === "string" ? stat.color : null };
+  return { field, name: spaceJoinedNames(name), label: stat?.label ?? null, color: typeof stat?.color === "string" ? stat.color : null };
 }
-
-const catalogLabel = (field: string): string | undefined => catalogStats().get(field)?.label;
 
 export const catalogGlossary = (field: string): string | null => catalogStats().get(field)?.glossary ?? null;
 
 function nameBelow(field: string, level: number, levelName: string | null): string {
   const names = getLeaderboardNames(Player, field);
-  const below = removeFormatting(siteName(names.slice(level + 1).filter(Boolean).join(" ")));
+  const below = removeFormatting(spaceJoinedNames(names.slice(level + 1).filter(Boolean).join(" ")));
   // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't repeat them, and name the levels below
   // for them instead ("BedWars Overall").
   return !names[level] && levelName && below.startsWith(`${levelName} `) ? below.slice(levelName.length + 1) : below;
@@ -46,7 +44,7 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
   const modes = new Map<string, LeaderboardGame["modes"][number]>([["", { key: "", name: null, leaderboards: [] }]]);
 
   for (const { api } of game?.modes.getModes() ?? []) {
-    modes.set(api, { key: api, name: removeFormatting(siteName(modeName(game, api))), leaderboards: [] });
+    modes.set(api, { key: api, name: removeFormatting(spaceJoinedNames(modeName(game, api))), leaderboards: [] });
   }
 
   for (const { field } of leaderboards) {
@@ -76,16 +74,13 @@ type GroupNames = Pick<LeaderboardGroup, "game" | "formatted">;
 
 const gameGroup = (game: GameId): GroupNames => ({ game, formatted: gameName(game) });
 
-/** A group that isn't a game's, so it has no colors. */
 const otherGroup = (name: string): GroupNames => ({ game: null, formatted: name });
 
-/** `PlayerStats` keys → the leaderboard group they belong to: each catalog game's, and General's. */
 export const LEADERBOARD_GROUPS: Record<string, GroupNames> = {
   general: gameGroup("GENERAL"),
   ...Object.fromEntries(Object.values(GAMES).map(({ key, id }) => [key, id ? gameGroup(id) : otherGroup(prettify(key))])),
 };
 
-/** Every enabled player leaderboard, grouped by the `stats.<game>` it lives under. Static metadata. */
 export function buildLeaderboardGroups(): LeaderboardGroup[] {
   const groups = new Map<string, LeaderboardGroup>();
 
@@ -100,10 +95,10 @@ export function buildLeaderboardGroups(): LeaderboardGroup[] {
       groups.set(statsKey, group);
     }
 
-    const label = catalogLabel(field);
+    const label = catalogStats().get(field)?.label;
     group.leaderboards.push({
       field,
-      name: removeFormatting(siteName(leaderboard.name)),
+      name: removeFormatting(spaceJoinedNames(leaderboard.name)),
       ...(label && { label }),
       ...(leaderboard.enabled && leaderboard.aliases.length > 0 && { aliases: leaderboard.aliases }),
     });

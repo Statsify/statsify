@@ -38,16 +38,12 @@ function useBoardLinks() {
   return { prefix: localePrefix(locale), delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale) };
 }
 
-/**
- * One folded group: a `<details>` holding only its summary, and the group's leaderboards in the panel after it, which
- * shows while the details is open. With `icons`, every summary keeps a slot for its game's icon, so the names line up.
- */
+// The boards sit after the `<details>`, so an open game's panel can span the grid's row.
 function IndexPanel({ group, open, icons, children }: { group: Omit<GroupSummary, "count">; open: boolean; icons?: boolean; children: ReactNode }) {
   const icon = pageIcon(group.game, group.key);
 
   return (
     <>
-      {/* The group's id is its key, so `#<key>` lands on it. */}
       <details open={open} id={group.key || undefined} className="group scroll-mt-4">
         <Box
           as="summary"
@@ -120,10 +116,7 @@ const serverList = createIsomorphicFn()
   .server(() => builtLeaderboardList())
   .client((): ListGroup[] | undefined => undefined);
 
-/**
- * Every leaderboard grouped by game, each group's panel hidden until its game opens, so the 2,700 links cost no layout. The
- * links are in the server's HTML, not the page's data; the filter fetches the list when the box is first used.
- */
+// The 2,700 links come in the server's HTML rather than the page's data.
 export function AllLeaderboards({ data, list: loaded, query = "" }: { data: IndexData; list?: ListGroup[]; query?: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();

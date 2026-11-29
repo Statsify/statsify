@@ -97,7 +97,6 @@ const OverallBlitzSGTable = ({ blitzsg, t }: OverallBlitzSGTableProps) => (
 
 interface KitBlitzSGTableProps {
   stats: BlitzSGKit;
-  /** The kit's colors, from its mode. */
   color: ReturnType<typeof cardColors>;
   t: LocalizeFunction;
 }
