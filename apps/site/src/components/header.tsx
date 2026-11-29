@@ -31,9 +31,11 @@ const LINKS = [
   { key: "bot", href: "/invite" },
 ] as const;
 
-// Under 360 px the nav rows don't fit 288 px at full size, so the links get smaller.
+// Under 360 px the nav rows don't fit 288 px at full size, so the links get
+// smaller.
 // The 44 px tap width is an overlay, so a short name still ends on its text.
-const NAV_LINK = "relative flex min-h-11 items-center text-mc-1.5 max-[22.5rem]:text-mc-1 opacity-80 transition-opacity hover:opacity-100 hover:underline after:absolute after:inset-y-0 after:left-1/2 after:w-full after:min-w-11 after:-translate-x-1/2";
+const NAV_LINK =
+  "relative flex min-h-11 items-center text-mc-1.5 max-[22.5rem]:text-mc-1 opacity-80 transition-opacity hover:opacity-100 hover:underline after:absolute after:inset-y-0 after:left-1/2 after:w-full after:min-w-11 after:-translate-x-1/2";
 
 // Pages with their own search hide the header search.
 const OWN_SEARCH =
@@ -97,8 +99,12 @@ export function Header() {
           <Logo className="size-8 shrink-0" />
           <Wordmark className="hidden text-mc-1.5 sm:block md:hidden xl:block" />
         </Link>
-        {/* Below md the pages get a row of their own under the logo; from md they sit beside it. */}
-        <nav aria-label={t("nav.label")} className="order-last basis-full md:order-none md:basis-auto">
+        {/* Below md the pages get a row of their own under the logo; from md
+            they sit beside it. */}
+        <nav
+          aria-label={t("nav.label")}
+          className="order-last basis-full md:order-none md:basis-auto"
+        >
           <ul className="flex items-center gap-4 sm:gap-6">
             {PAGES.map(({ key, to }) => {
               const bingoActive = key === "bingo" && bingoBoard;
@@ -115,10 +121,18 @@ export function Header() {
                       "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100",
                     )}
                   >
-                    {/* Each name holds its bold width, so the links after it don't move when it becomes the page's. */}
+                    {/* Each name holds its bold width, so the links after it
+                        don't move when it becomes the page's. */}
                     <span className="grid justify-items-start">
-                      <span className="col-start-1 row-start-1">{t(`nav.${key}`)}</span>
-                      <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">{t(`nav.${key}`)}</span>
+                      <span className="col-start-1 row-start-1">
+                        {t(`nav.${key}`)}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="invisible col-start-1 row-start-1 font-bold"
+                      >
+                        {t(`nav.${key}`)}
+                      </span>
                     </span>
                   </Link>
                 </li>

@@ -106,7 +106,10 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
           <span className="mc-crisp grow">
-            {t("content.contents")} <span className="font-normal text-mc-gray">({contents.length})</span>
+            {t("content.contents")}{" "}
+            <span className="font-normal text-mc-gray">
+              ({contents.length})
+            </span>
           </span>
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         </summary>
@@ -133,7 +136,9 @@ function ContentsList({
             className="flex min-h-11 items-center justify-between gap-2 px-2 text-mc-1.5 text-mc-gray hover:bg-white/10 hover:text-white aria-[current=location]:bg-white/10 aria-[current=location]:font-bold aria-[current=location]:text-white"
           >
             <span className="mc-crisp">{label}</span>
-            {count !== undefined && <span className="mc-crisp font-normal text-mc-gray">{count}</span>}
+            {count !== undefined && (
+              <span className="mc-crisp font-normal text-mc-gray">{count}</span>
+            )}
           </a>
         </li>
       ))}
@@ -229,17 +234,47 @@ export const READING_LEADING = "leading-[0.875]";
 export const READING_SIZE = "text-mc-snap-1.25 lg:text-mc-1.5";
 
 // `lang` marks text in one language whatever the locale (the legal pages).
-export function Article({ children, lang, className }: { children: ReactNode; lang?: string; className?: string }) {
+export function Article({
+  children,
+  lang,
+  className,
+}: {
+  children: ReactNode;
+  lang?: string;
+  className?: string;
+}) {
   return (
-    <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
-      <div lang={lang} className={cn(READING_SIZE, "text-mc-gray [--measure:68ch]", READING_LEADING)}>
+    <Box
+      className={cn(
+        "content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10",
+        className,
+      )}
+    >
+      <div
+        lang={lang}
+        className={cn(
+          READING_SIZE,
+          "text-mc-gray [--measure:68ch]",
+          READING_LEADING,
+        )}
+      >
         {children}
       </div>
     </Box>
   );
 }
 
-export function Section({ id, title, lang, children }: { id: string; title: ReactNode; lang?: string; children: ReactNode }) {
+export function Section({
+  id,
+  title,
+  lang,
+  children,
+}: {
+  id: string;
+  title: ReactNode;
+  lang?: string;
+  children: ReactNode;
+}) {
   return (
     <section lang={lang} className={cn("flex flex-col", BOX_GAP)}>
       <Box className={HEADING_BOX}>
@@ -258,7 +293,11 @@ export function Section({ id, title, lang, children }: { id: string; title: Reac
 }
 
 export function Subheading({ children }: { children: ReactNode }) {
-  return <h3 className={cn("mt-4 -mb-2 font-bold text-white", READING_SIZE)}>{children}</h3>;
+  return (
+    <h3 className={cn("mt-4 -mb-2 font-bold text-white", READING_SIZE)}>
+      {children}
+    </h3>
+  );
 }
 
 export function Paragraph({ children }: { children: ReactNode }) {
@@ -359,7 +398,10 @@ export function KeyTable({
         <thead className="max-sm:hidden">
           <tr>
             {head.map((cell, index) => (
-              <th key={index} className="border-b-2 border-black/30 bg-black/20 px-4 py-3 text-start text-mc-1 font-normal text-mc-gray whitespace-nowrap">
+              <th
+                key={index}
+                className="border-b-2 border-black/30 bg-black/20 px-4 py-3 text-start text-mc-1 font-normal text-mc-gray whitespace-nowrap"
+              >
                 <span className="mc-crisp">{cell}</span>
               </th>
             ))}
@@ -367,9 +409,16 @@ export function KeyTable({
         </thead>
         <tbody>
           {rows.map(([label, value], index) => (
-            <tr key={index} className="max-sm:block not-first:border-t-2 border-black/20">
-              <td className="px-4 py-3 align-top text-mc-1 lg:text-mc-1.5 text-white whitespace-nowrap max-sm:block max-sm:pb-0">{label}</td>
-              <td className="mc-crisp px-4 py-3 align-top max-sm:block max-sm:pt-1 lg:text-mc-1.5">{value}</td>
+            <tr
+              key={index}
+              className="max-sm:block not-first:border-t-2 border-black/20"
+            >
+              <td className="px-4 py-3 align-top text-mc-1 lg:text-mc-1.5 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
+                {label}
+              </td>
+              <td className="mc-crisp px-4 py-3 align-top max-sm:block max-sm:pt-1 lg:text-mc-1.5">
+                {value}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -379,4 +428,5 @@ export function KeyTable({
 }
 
 // Solid, not black at 45%, as the crisp filter makes see-through colors solid.
-export const CHIP = "inline-flex items-baseline gap-1.5 bg-[#090909] px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";
+export const CHIP =
+  "inline-flex items-baseline gap-1.5 bg-[#090909] px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";

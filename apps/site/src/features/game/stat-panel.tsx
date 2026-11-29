@@ -469,29 +469,58 @@ export function ListStat({
   const { className, style } = colorOf(cell.color);
 
   return (
-    // 32 px tall in its box's 6 px sides, so the link's area (6 px past it) and its ring end at the box's edge.
-    <div className={cn("relative flex min-h-8 min-w-0 items-center gap-2 text-mc-1", className)} style={style}>
-      {/* The icon inside the term, since a <dl>'s rows hold only terms and values. */}
-      <dt className={cn("flex min-w-0 grow items-center gap-2", !plain && "font-bold")}>
-        {cell.icon && hasGameIcon(cell.icon) && <span aria-hidden className="size-8 shrink-0"><GameIcon game={cell.icon} /></span>}
+    // 32 px tall in its box's 6 px sides, so the link's area (6 px past it) and
+    // its ring end at the box's edge.
+    <div
+      className={cn(
+        "relative flex min-h-8 min-w-0 items-center gap-2 text-mc-1",
+        className,
+      )}
+      style={style}
+    >
+      {/* The icon inside the term, since a <dl>'s rows hold only terms and
+          values. */}
+      <dt
+        className={cn(
+          "flex min-w-0 grow items-center gap-2",
+          !plain && "font-bold",
+        )}
+      >
+        {cell.icon && hasGameIcon(cell.icon) && (
+          <span aria-hidden className="size-8 shrink-0">
+            <GameIcon game={cell.icon} />
+          </span>
+        )}
         <span className="mc-crisp min-w-0 truncate">
-          {cell.leaderboard ? <Spoken full={label.full}><StatLabel cell={cell} /></Spoken> : <Hint full={label.full}><StatLabel cell={cell} /></Hint>}
+          {cell.leaderboard ? (
+            <Spoken full={label.full}>
+              <StatLabel cell={cell} />
+            </Spoken>
+          ) : (
+            <Hint full={label.full}>
+              <StatLabel cell={cell} />
+            </Hint>
+          )}
         </span>
       </dt>
       <dd className="mc-crisp shrink-0">
-        {cell.leaderboard ?
-          (
-            <LeaderboardLink
-              field={cell.leaderboard}
-              username={username}
-              stat={label.text}
-              full={label.full}
-              exact={!ticks && typeof cell.value === "number" ? exact(cell.value) : undefined}
-            >
-              {value}
-            </LeaderboardLink>
-          ) :
-          value}
+        {cell.leaderboard ? (
+          <LeaderboardLink
+            field={cell.leaderboard}
+            username={username}
+            stat={label.text}
+            full={label.full}
+            exact={
+              !ticks && typeof cell.value === "number"
+                ? exact(cell.value)
+                : undefined
+            }
+          >
+            {value}
+          </LeaderboardLink>
+        ) : (
+          value
+        )}
       </dd>
     </div>
   );
