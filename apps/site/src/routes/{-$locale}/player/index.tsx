@@ -35,7 +35,9 @@ const validateSearch = (search: Record<string, unknown>): { q?: string } => {
 export const Route = createFileRoute("/{-$locale}/player/")({
   validateSearch,
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: async ({ deps }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
+  loader: async ({
+    deps,
+  }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
     if (!deps.q) return { q: undefined, cards: [] };
     if (isUuid(deps.q)) throw redirect({ to: "/{-$locale}/player/$name", params: { name: deps.q }, state: true, statusCode: 301 });
 
@@ -50,7 +52,11 @@ export const Route = createFileRoute("/{-$locale}/player/")({
     scripts: loaderData?.q ? [] : [{ children: HOLD_SCRIPT }],
   }),
   headers: ({ loaderData }) =>
-    cacheHeaders(loaderData?.q ? "max-age=60, stale-while-revalidate=600" : "max-age=600, stale-while-revalidate=86400"),
+    cacheHeaders(
+      loaderData?.q
+        ? "max-age=60, stale-while-revalidate=600"
+        : "max-age=600, stale-while-revalidate=86400",
+    ),
   component: PlayerSearchPage,
 });
 
