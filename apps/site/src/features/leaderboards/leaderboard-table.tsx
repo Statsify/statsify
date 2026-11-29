@@ -21,32 +21,21 @@ import type { AroundMiss } from "./leaderboard-data";
 import type { CSSProperties } from "react";
 import type { LeaderboardPage } from "@statsify/contract";
 
-// One 48 px row per player at every width, with the column labels once in a Minecraft 16 §7 header.
-// A row's position, head and name share one element across their three columns, and its values another. Below `md`
-// rows pass under the frozen cells, so both sides of a row sit on the same solid blackify-800 rather than the
-// translucent panel, and the frozen side ends in a 2 px edge like the panel's title bar. A row's stripe or highlight
-// is a layer over that base on both elements, under the edge too, so the edge carries the highlight.
 const HEADER = "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray";
 const PLAYER = "sticky start-0 col-span-3 grid grid-cols-subgrid border-black/30 max-md:border-e-2";
 const VALUES = "col-span-(--columns) grid grid-cols-subgrid";
+// Rows scroll under the frozen cells on phones, so both sides need an opaque base.
 const BASE = "max-md:bg-blackify-800";
 const CELL = "flex h-12 items-center px-2";
-// Layers (gradients), so they sit over the base color below `md` and over the panel from `md` up.
+// Gradients, not colors, so they layer over the opaque base.
 const STRIPE = "bg-linear-to-r from-black/15 to-black/15";
-// The bot's highlighted row is a white 0.35 panel (`leaderboard.profile.tsx`).
 const HIGHLIGHT = "bg-linear-to-r from-white/35 to-white/35";
 
-/**
- * Below a 33rem box the name column drops the head and the badges and shows the name alone in its rank color. At
- * 33rem the widest position (`#1,234,567`), the head, a 16-character name after a four-digit level and `[MVP++]`,
- * and one value column all fit (measured in the Minecraft font at 24 px: 109, 40, 292 and 85 px, and the edge), and
- * the name column takes that name's full width, 18.25rem.
- */
+// From 33rem the widest position, the head, a full name and a value column fit.
 const NARROW_ONLY = "@min-[33rem]:hidden";
 const WIDE_ONLY = "@max-[33rem]:hidden";
 const FULL_NAME_COLUMN = "@min-[33rem]:[--name:18.25rem]";
 
-/** A row's name without its badges (level, rank), in the last color the badges set: the rank's. */
 function bareName(name: string): string {
   const at = name.lastIndexOf(" ");
   if (at === -1) return name;
@@ -62,11 +51,6 @@ const subscribePhone = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 
-/**
- * A ref for the highlighted (`around`) row, which is brought into view, centered, when the page lands. After a client
- * navigation the router scrolls the window to the top once the new page is on screen, so the row is centered again
- * then; a page Back or Forward put back where it was left stays there.
- */
 export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage) {
   const ref = useRef<T>(null);
   const router = useRouter();
@@ -77,6 +61,7 @@ export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage)
 
     const scroll = () => row.scrollIntoView({ block: "center", inline: "nearest" });
     scroll();
+    // A client navigation scrolls the window to the top once the page renders.
     const unsubscribe = router.subscribe("onRendered", () => {
       unsubscribe();
       if (scrollY === 0) scroll();
@@ -87,19 +72,11 @@ export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage)
   return ref;
 }
 
-/**
- * The 25 rows of one page: position, head, name and the leaderboard's value columns. Each position cell carries the
- * row's UUID as its id, so `#<uuid>` links land on the row.
- *
- * Below `md` the table is a box bounded to the screen that scrolls both ways, with the header row frozen at its top and
- * the player columns at its left; scrolling hands back to the page at either end. From `md` up everything fits, so
- * nothing scrolls sideways and the header row sticks to the top of the page. Nothing above the table may set
- * `overflow`, or the header stops sticking.
- */
+// From `md` up the header sticks to the page, so no ancestor may set overflow.
 export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
-  // The server renders the phone layout's tab stop; from `md` up there is nothing to scroll.
+  // Only phones scroll the table, so the server renders their tab stop.
   const phone = useSyncExternalStore(subscribePhone, () => matchMedia(PHONE).matches, () => true);
 
   const highlightRef = useHighlightScroll<HTMLDivElement>(page);
@@ -110,10 +87,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
 
   const format = (value: string | number) => (typeof value === "number" ? n(value) : value);
 
-  // Below `md` the frozen part stays about 230 px wide in the 307 px box of a 375 px phone, so a value column fits beside
-  // it: the name gets up to 11.5rem (9rem and the hidden head's 2.5rem), less the room a long position takes (about
-  // 0.6rem a character) and whatever a narrower box lacks. `contain-inline-size` keeps a long name from claiming more
-  // than that. From a 33rem box up the head and badges are back and the name gets their whole width.
+  // The phone name column gives up room to a long position so a value column fits.
   const positionLength = `#${n(page.rows[page.rows.length - 1].position)}`.length;
   const cap = Math.min(90, Math.max(40, 108 - 6 * positionLength)) / 10 + 2.5;
   const shortName = `clamp(4rem, ${cap}rem + 100cqw - 307px, ${cap}rem)`;
@@ -144,7 +118,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
             </div>
           ))}
           {page.rows.map((row, index) => {
-            const tone = row.highlight ? HIGHLIGHT : index % 2 === 1 ? STRIPE : "";
+            const tone = row.highlight ? HIGHLIGHT : index % 2 === 1 && STRIPE;
 
             return (
               <Fragment key={row.uuid}>
@@ -161,7 +135,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
                     <SkinHead uuid={row.uuid} size={24} />
                   </div>
                   <div className={cn(CELL, "col-start-3 min-w-0 contain-inline-size")}>
-                    {/* `MinecraftText` puts its class on every segment, so the truncation lives on the link. */}
+                    {/* `MinecraftText` puts its class on every segment, so a wrapper truncates. */}
                     <Link
                       to="/{-$locale}/player/$name"
                       params={{ name: row.username }}
