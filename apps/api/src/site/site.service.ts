@@ -329,26 +329,13 @@ export class SiteService implements OnApplicationBootstrap {
    * named from stored players only. Unlike `lookup` it keeps no miss.
    */
   public async lookupGuild(name: string, clientIp: string): Promise<{ name: string }> {
-    const known: Pick<Guild, "name"> | null = await this.guildModel
-      .findOne()
-      .where("nameToLower")
-      .equals(name.toLowerCase())
-      .select({ _id: false, name: true })
-      .lean()
-      .exec();
+    const known = await this.guildService.getStored(name, GuildQuery.NAME, { name: true });
 
-    if (known) return known;
+    if (known) return { name: known.name };
 
     await this.consumeBudget(clientIp);
 
-    const lookup = this.guildService.get(name, GuildQuery.NAME, CacheLevel.CACHE, { namesFromHypixel: false, throwOnHypixelError: true });
-
-    const guild = await lookup.catch((error: unknown) => {
-      if (error instanceof GuildNotFoundException) return null;
-      if (error instanceof HypixelUnavailableError) throw hypixelUnavailable();
-      throw error;
-    });
-
+    const guild = await this.requestGuild(name, GuildQuery.NAME);
     if (!guild) throw notFound("Guild not found");
     return { name: guild.name };
   }
@@ -498,10 +485,9 @@ export class SiteService implements OnApplicationBootstrap {
     const [player, started] = await Promise.all([this.playerService.getStored(uuid), this.sessionService.getStored(uuid)]);
     if (!player) throw notFound();
 
-    // `sessionReset` is in seconds.
-    if (started?.sessionReset === undefined) throw notFound("Session not found");
+    if (started?.start === undefined) throw notFound("Session not found");
 
-    return { player, gains: createHistoricalPlayer(started, player), start: started.sessionReset * 1000 };
+    return { player, gains: createHistoricalPlayer(started.player, player), start: started.start };
   }
 
   /** A stored guild by its name in any case. One the API has never fetched is NOT_FOUND, for `lookupGuild` to fetch. */
@@ -619,35 +605,34 @@ export class SiteService implements OnApplicationBootstrap {
     return player && { uuid: player.uuid, username: player.username, updatedAt: freshness(player).updatedAt };
   }
 
-  /** The stored guild, or after a refresh the one fetched with the player, whose own `guildId` is still the old one. */
   private async toPage(player: Player, playerGuild: Promise<PlayerGuild | null>): Promise<PlayerPage> {
-    const [guild, session] = await Promise.all([playerGuild, this.sessionService.getStored(player.uuid, { sessionReset: true })]);
+    const [guild, start] = await Promise.all([playerGuild, this.sessionService.getStoredStart(player.uuid)]);
 
-    // `sessionReset` is in seconds.
-    const start = session?.sessionReset;
-    return { ...buildPlayerPage(player, guild), session: start === undefined ? null : { start: start * 1000 } };
+    return { ...buildPlayerPage(player, guild), session: start === undefined ? null : { start } };
   }
 
   private async findGuild(guildId: string | undefined): Promise<PlayerGuild | null> {
     return guildId ? this.guildService.getStored(guildId, GuildQuery.ID, GUILD_FIELDS) : null;
   }
 
-  /**
-   * The player's guild from Hypixel, after the player's fetch, which saves the old `guildId` back over any the guild sets.
-   * A guild inside its own cooldown is the stored one, so its share of the refresh or lookup's budget goes back.
-   */
+  // The player save must finish before the guild can update its guild ID.
   private async fetchPlayerGuild(uuid: string): Promise<Guild | null> {
-    const lookup = this.guildService.get(uuid, GuildQuery.PLAYER, CacheLevel.CACHE, { namesFromHypixel: false, throwOnHypixelError: true });
+    const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
+    if (guild?.cached) await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+    return guild;
+  }
 
-    const guild = await lookup.catch((error: unknown) => {
+  private async requestGuild(tag: string, type: GuildQuery): Promise<Guild | null> {
+    try {
+      return await this.guildService.get(tag, type, CacheLevel.CACHE, {
+        storedNamesOnly: true,
+        throwOnHypixelError: true,
+      });
+    } catch (error) {
       if (error instanceof GuildNotFoundException) return null;
       if (error instanceof HypixelUnavailableError) throw hypixelUnavailable();
       throw error;
-    });
-
-    // Through `hit`, not `decr`: a window that closed during the fetches would come back without an expiry.
-    if (guild?.cached) await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
-    return guild;
+    }
   }
 
   private preview<T>(uuid: string, build: (player: Player) => T): Promise<T | null> {
