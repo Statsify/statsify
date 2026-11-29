@@ -65,9 +65,11 @@ const sections = (mail: ReactNode): LegalSection[] => [
         <Paragraph>
           To have your stats removed, or to object, email {mail}. We'll ask you
           to show the account is yours, usually by linking it with the bot's
-          verify command. Removal takes you off Statsify's leaderboards and
-          deletes the stats Statsify keeps. Your stats stay public on Hypixel,
-          so a later lookup could fetch them again.
+          verify command. Removal deletes the player record Statsify keeps, and
+          takes you out of player search and off Statsify's leaderboards. The
+          bot's session history is stored apart from that record and deleted
+          separately. Your stats stay public on Hypixel, so a later lookup could
+          save them again.
         </Paragraph>
       </>
     ),
@@ -86,8 +88,9 @@ const sections = (mail: ReactNode): LegalSection[] => [
           Statsify.
         </Paragraph>
         <Paragraph>
-          This is kept while your account is linked. Run the unverify command to
-          unlink it.
+          Run the unverify command to unlink your account. That removes your
+          Minecraft UUID and records when you unlinked, but keeps your Discord
+          ID and settings.
         </Paragraph>
       </>
     ),
@@ -123,9 +126,10 @@ const sections = (mail: ReactNode): LegalSection[] => [
         <Subheading>In Your Browser</Subheading>
         <Paragraph>
           The site remembers the players you viewed recently in your browser's
-          storage, so it can show them to you again. That list stays on your
-          device and is never sent to Statsify. Clearing the site's data in your
-          browser deletes it.
+          storage, so it can show them to you again. The list stays on your
+          device, but to fill in each player's card the site asks Statsify for
+          them by their saved name, and sometimes by UUID. Clearing the site's
+          data in your browser deletes the list.
         </Paragraph>
         <Subheading>Cookies</Subheading>
         <Paragraph>
@@ -139,7 +143,12 @@ const sections = (mail: ReactNode): LegalSection[] => [
   {
     id: "analytics",
     title: "Analytics",
-    body: <Paragraph>Statsify doesn't use analytics.</Paragraph>,
+    body: (
+      <Paragraph>
+        Statsify doesn't use an analytics service. The only measurement is the
+        page load timing that Sentry gets for some visits.
+      </Paragraph>
+    ),
   },
   {
     id: "ads",
@@ -164,7 +173,7 @@ const sections = (mail: ReactNode): LegalSection[] => [
             Cloudflare, which carries the site's traffic, protects it and runs
             Turnstile.
           </li>
-          <li>Sentry, which keeps error reports.</li>
+          <li>Sentry, which keeps error reports and page load timing.</li>
           <li>
             Discord, which carries the bot's commands under its own privacy
             policy.
@@ -200,9 +209,10 @@ const sections = (mail: ReactNode): LegalSection[] => [
           ["Request logs", "14 days"],
           ["Error reports", "90 days"],
           [
-            "Linked accounts and settings",
-            "Until you unlink them with the unverify command",
+            "Linked Minecraft account",
+            "Until you unlink it with the unverify command",
           ],
+          ["Discord ID and settings", "Until you ask for them to be deleted"],
           [
             "Hypixel players' stats",
             "Until the player asks for them to be removed",
