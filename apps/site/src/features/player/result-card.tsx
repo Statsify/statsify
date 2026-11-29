@@ -21,7 +21,13 @@ import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
 /** The `/player?q=` result grid: one column on phones, two from tablets up. */
-export function ResultCards({ cards, query }: { cards: ResultCard[]; query: string }) {
+export function ResultCards({
+  cards,
+  query,
+}: {
+  cards: ResultCard[];
+  query: string;
+}) {
   const { t } = useTranslation();
 
   if (cards.length === 0) {
@@ -60,9 +66,16 @@ export function ResultCardView({ card }: { card: ResultCard }) {
   const number = (value: number) => <Spoken full={exact(value)}>{n(value)}</Spoken>;
 
   return (
-    <Link to="/{-$locale}/player/$name" params={{ name: card.username }} className="group block">
+    <Link
+      to="/{-$locale}/player/$name"
+      params={{ name: card.username }}
+      className="group block"
+    >
       <Box className="transition group-hover:brightness-110 content:flex content:items-center content:gap-4 content:p-3">
-        <SkinBust uuid={card.uuid} className="h-24 w-16 shrink-0 sm:h-32 sm:w-20" />
+        <SkinBust
+          uuid={card.uuid}
+          className="h-24 w-16 shrink-0 sm:h-32 sm:w-20"
+        />
         <div className="flex min-w-0 grow flex-col gap-2">
           <p className="truncate text-mc-1.5">
             <MinecraftText>{card.displayName}</MinecraftText>

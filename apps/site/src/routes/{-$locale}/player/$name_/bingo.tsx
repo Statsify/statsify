@@ -79,7 +79,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
 
 function BingoPage() {
   const player = Route.useLoaderData();
-  return <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />;
+  return (
+    <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />
+  );
 }
 
 function BingoBoards({ initial }: { initial: BingoPlayer }) {

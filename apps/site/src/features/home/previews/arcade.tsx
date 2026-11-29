@@ -18,7 +18,13 @@ import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { ArcadePreview } from "@statsify/contract";
 
-export function ArcadePreview({ player: arcade, className }: { player: ArcadePreview; className?: string }) {
+export function ArcadePreview({
+  player: arcade,
+  className,
+}: {
+  player: ArcadePreview;
+  className?: string;
+}) {
   const n = useNumberFormat();
 
   const games: [string, number][] = [

@@ -18,7 +18,13 @@ import { useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { DuelsPreview } from "@statsify/contract";
 
-export function DuelsPreview({ player: duels, className }: { player: DuelsPreview; className?: string }) {
+export function DuelsPreview({
+  player: duels,
+  className,
+}: {
+  player: DuelsPreview;
+  className?: string;
+}) {
   const n = useNumberFormat();
   const { t } = useTranslation();
   const stats = duels.overall;

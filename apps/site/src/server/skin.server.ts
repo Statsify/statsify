@@ -33,18 +33,28 @@ export async function proxySkin(
   for (const [key, value] of Object.entries(fixed))
     url.searchParams.set(key, value);
 
-  const upstream = await fetch(url, { headers: { "x-api-key": apiKey }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => null);
+  const upstream = await fetch(url, {
+    headers: { "x-api-key": apiKey },
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
+  }).catch(() => null);
 
-  // The API refusing (429), failing (5xx) or not answering is a 503 with `Retry-After`, so it's never cached and
+  // The API refusing (429), failing (5xx) or not answering is a 503 with
+  // `Retry-After`, so it's never cached and
   // browsers back off.
   if (!upstream || upstream.status === 429 || upstream.status >= 500) {
     await upstream?.body?.cancel();
-    return new Response(null, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "30" } });
+    return new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "30" },
+    });
   }
 
   if (!upstream.ok) {
     await upstream.body?.cancel();
-    return new Response(null, { status: upstream.status === 404 ? 404 : 502, headers: { "Cache-Control": "no-store" } });
+    return new Response(null, {
+      status: upstream.status === 404 ? 404 : 502,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   const model = upstream.headers.get("X-Skin-Model");
