@@ -12,7 +12,7 @@ import type { Category, Difficulty } from "./boards";
 export const CATEGORIES = ["casual", "pvp", "classic"] as const;
 export const DIFFICULTIES = ["easy", "hard"] as const;
 
-// The route's eager chunk imports this file, so it only takes types from `boards.ts`.
+// The eager route chunk imports this file, so it takes only types from boards.
 export const FormattedCategories: Record<Category, string> = {
   casual: "Casual",
   classic: "Classic",
