@@ -107,13 +107,15 @@ export class SkinService {
   public async getKartRender({ uuid, ...options }: KartRenderDto): Promise<Buffer> {
     const kart = resolveKart(options, uuid !== undefined);
 
-    const [library, player, armor] = await Promise.all([
-      this.getLibrary(KART_PACK),
+    const library = this.getLibrary(KART_PACK);
+    const [loaded, player, armor] = await Promise.all([
+      library,
       uuid ? this.getScenePlayer(uuid) : undefined,
-      resolvePackArmor(KART_PACK, kart.suit),
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(KART_PACK, kart.suit)),
     ]);
 
-    return renderKart(library, kart, {
+    return renderKart(loaded, kart, {
       ...options,
       player: player && { ...player, armor },
     });
@@ -380,7 +382,7 @@ async function readPackFiles<T>(
 }
 
 export async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
-  // Only a missing pack is a 503, since Sentry skips 503s and anything else is broken state
+  // Sentry skips 503s, so any failure but a missing pack has to stay a 500
   await access(pack.path).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
       throw new ServiceUnavailableException(`The ${pack.name} pack isn't installed`);
@@ -398,12 +400,12 @@ export async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary>
   return new ModelLibrary({ models, textures, mcmeta });
 }
 
-export interface KartScene {
+interface KartScene {
   models: ModelInstance[];
   suit: Omit<ArmorDto, "helmet">;
 }
 
-export function resolveKart(
+function resolveKart(
   {
     kart,
     helmet,
@@ -442,7 +444,7 @@ interface ArmoredPlayer extends PlayerSkin {
   armor: Armor;
 }
 
-export interface KartRenderOptions
+interface KartRenderOptions
   extends Pick<KartRenderDto, "extruded" | "width" | "height" | "yaw" | "pitch"> {
   player?: ArmoredPlayer;
 }
@@ -461,7 +463,7 @@ async function resolvePackArmor(
   return { chestplate, leggings, boots };
 }
 
-export function renderKart(
+function renderKart(
   library: ModelLibrary,
   { models }: KartScene,
   {
