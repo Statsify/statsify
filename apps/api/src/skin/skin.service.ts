@@ -129,13 +129,15 @@ export class SkinService {
     const { armor: piece } = warlords;
     const suit = { chestplate: piece, leggings: piece, boots: piece };
 
-    const [library, player, armor] = await Promise.all([
-      this.getLibrary(WARLORDS_PACK),
+    const library = this.getLibrary(WARLORDS_PACK);
+    const [loaded, player, armor] = await Promise.all([
+      library,
       uuid ? this.getScenePlayer(uuid) : undefined,
-      resolvePackArmor(WARLORDS_PACK, suit),
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(WARLORDS_PACK, suit)),
     ]);
 
-    return renderWarlords(library, warlords, {
+    return renderWarlords(loaded, warlords, {
       ...options,
       player: player && { ...player, armor },
     });
