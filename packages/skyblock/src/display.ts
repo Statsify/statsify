@@ -10,6 +10,7 @@ import type {
   DungeonClass,
   DungeonGrade,
   GameMode,
+  NetworthSection,
   Powder,
   Rarity,
   Skill,
@@ -157,6 +158,21 @@ export const GAME_MODE_BADGES: Record<GameMode, string> = {
 
 export const hasMuseum = (gameMode: GameMode) =>
   gameMode !== "bingo" && gameMode !== "stranded";
+
+const NETWORTH_TOP_ITEMS = 10;
+
+export function getNetworthTopItems({ categories }: NetworthSection) {
+  return Object.values(categories)
+    .flatMap(({ top }) => top)
+    .toSorted((a, b) => b.price - a.price)
+    .slice(0, NETWORTH_TOP_ITEMS);
+}
+
+export function getNetworthCategories({ categories }: NetworthSection) {
+  return Object.entries(categories)
+    .filter(([, { total }]) => total > 0)
+    .toSorted(([, a], [, b]) => b.total - a.total);
+}
 
 const FORMATTED_PROFILES: Record<string, string | undefined> = {
   Apple: "§cApple",
