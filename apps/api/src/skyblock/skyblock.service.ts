@@ -56,7 +56,6 @@ import type {
   RawMuseum,
   RawProfile,
   SectionInput,
-  SectionNeed,
   SkyBlockProfileView,
   SkyBlockProfilesView,
   SkyBlockSection,
@@ -86,21 +85,24 @@ function toUnavailable(error: HypixelUnavailableError) {
   return new SkyBlockUnavailableException("hypixel");
 }
 
-function getReadySections(
+function sortSections(
   sections: SkyBlockSection[],
   prices: PriceMap | undefined,
   items: unknown,
 ) {
-  const built: Record<SectionNeed, boolean> = {
-    museum: true,
-    garden: true,
-    prices: prices !== undefined,
-    items: items !== undefined,
-  };
+  const ready: SkyBlockSection[] = [];
+  const marketDown: SkyBlockSection[] = [];
+  for (const name of sections) {
+    const sectionNeeds = ALL_SECTIONS[name].needs;
+    const missesMarket =
+      (!prices && sectionNeeds.includes("prices")) ||
+      (!items && sectionNeeds.includes("items"));
 
-  return sections.filter((name) =>
-    ALL_SECTIONS[name].needs.every((need) => built[need]),
-  );
+    if (missesMarket) marketDown.push(name);
+    else ready.push(name);
+  }
+
+  return { ready, marketDown };
 }
 
 const toIsoTime = (fetchedAt: number) => new Date(fetchedAt).toISOString();
@@ -159,7 +161,6 @@ export class SkyBlockService {
     return this.getProfilesFor(await this.getPlayer(tag), cache);
   }
 
-  // A caller that already has the player skips the player lookup.
   public async getProfilesFor(
     player: PlayerRef,
     cache: CacheLevel,
@@ -204,8 +205,7 @@ export class SkyBlockService {
     if (!profile) throw new SkyBlockNotFoundException("profile");
     const member = profile.members[player.uuid];
 
-    const ready = getReadySections(sections, prices, items);
-    const marketDown = sections.filter((name) => !ready.includes(name));
+    const { ready, marketDown } = sortSections(sections, prices, items);
     if (ready.length === 0 && marketDown.length > 0) {
       throw new SkyBlockUnavailableException("market");
     }
@@ -391,7 +391,7 @@ export class SkyBlockService {
       ),
     ]);
 
-    const ready = getReadySections(MEMBER_STATS_SECTIONS, prices, loaded);
+    const { ready } = sortSections(MEMBER_STATS_SECTIONS, prices, loaded);
 
     const removed = ranked.flatMap((profile) =>
       Object.keys(profile.members)

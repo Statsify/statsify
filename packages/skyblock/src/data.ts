@@ -28,9 +28,15 @@ import stats from "./generated/stats.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
 import trophyFish from "./generated/trophyfish.json" with { type: "json" };
 import { prettify } from "@statsify/util";
-import type { PlayerStat, PowerStat, Rarity, Stats, TreeLayout } from "#types";
-import type { Skill } from "./sections/skills.js";
-import type { SlayerBoss } from "./sections/slayers.js";
+import type {
+  PlayerStat,
+  PowerStat,
+  Rarity,
+  Skill,
+  SlayerBoss,
+  Stats,
+  TreeLayout,
+} from "#types";
 
 export const LEVELING = leveling as {
   catacombs: number[];

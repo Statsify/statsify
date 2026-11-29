@@ -21,6 +21,9 @@ import {
   PLAYER_STATS,
   type PetView,
   type PlayerStat,
+  SKILLS,
+  SLAYER_BOSSES,
+  type SlayerBoss,
   type Slots,
   type StatTotal,
   type StatValue,
@@ -29,8 +32,8 @@ import {
   type TreeLayout,
   type TreeNode,
 } from "#types";
-import { SLAYER_BOSSES, type SlayerBoss, getSlayers } from "./slayers.js";
-import { SKILLS, getSkills } from "./skills.js";
+import { getSkills } from "./skills.js";
+import { getSlayers } from "./slayers.js";
 import { add, roundTo } from "@statsify/math";
 import {
   TUNING,
