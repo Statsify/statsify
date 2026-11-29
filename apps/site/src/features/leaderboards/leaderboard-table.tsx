@@ -54,7 +54,8 @@ export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage)
     const row = ref.current;
     if (!row) return;
 
-    const scroll = () => row.scrollIntoView({ block: "center", inline: "nearest" });
+    const scroll = () =>
+      row.scrollIntoView({ block: "center", inline: "nearest" });
     scroll();
     // A client navigation scrolls the window to the top once the page renders.
     const unsubscribe = router.subscribe("onRendered", () => {
@@ -178,7 +179,11 @@ export function FindPlayer({
           })
         }
       />
-      {miss && <p className="text-mc-1 text-mc-yellow text-center">{t(`leaderboards.${miss.kind}`, { name: miss.name })}</p>}
+      {miss && (
+        <p className="text-mc-1 text-mc-yellow text-center">
+          {t(`leaderboards.${miss.kind}`, { name: miss.name })}
+        </p>
+      )}
     </div>
   );
 }

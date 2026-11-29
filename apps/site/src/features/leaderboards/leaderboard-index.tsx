@@ -229,7 +229,14 @@ function useLinkDelegation(locale: string | undefined) {
     },
     onMouseOut: () => clearTimeout(timer.current),
     onClick: (event: MouseEvent) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
       const target = options(event);
       if (!target) return;
       event.preventDefault();

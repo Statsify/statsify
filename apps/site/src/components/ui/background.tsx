@@ -48,8 +48,10 @@ export function Background({
   mask?: string;
   priority?: boolean;
   /**
-   * Size the image to the viewport instead of the content, for pages whose content changes height in place (Bingo's
-   * tabs, the leaderboard filter, search results). A content-sized image would rescale and shift with every change.
+   * Size the image to the viewport instead of the content, for pages whose
+   * content changes height in place (Bingo's
+   * tabs, the leaderboard filter, search results). A content-sized image would
+   * rescale and shift with every change.
    */
   viewport?: boolean;
 }) {
@@ -62,7 +64,13 @@ export function Background({
     : "absolute inset-0 size-full object-cover object-top";
 
   return (
-    <div className={cn("absolute w-full pointer-events-none -z-50", viewport && "overflow-hidden", className)}>
+    <div
+      className={cn(
+        "absolute w-full pointer-events-none -z-50",
+        viewport && "overflow-hidden",
+        className,
+      )}
+    >
       <img
         src={getBackgroundSrc(background)}
         alt=""

@@ -33,8 +33,22 @@ interface GameTarget {
 
 // The keyboard scrolling reads `itemHeight`, so it must match `item`.
 const SIZES = {
-  regular: { itemHeight: 56, item: "h-14 px-4", bar: "h-16 px-4 gap-4", icon: "size-8", text: "text-mc-2", sheet: "max-h-61 sm:max-h-75" },
-  compact: { itemHeight: 44, item: "h-11 px-3", bar: "h-11 px-3 gap-3", icon: "size-5", text: "text-mc-1.5", sheet: "max-h-64 sm:max-h-75" },
+  regular: {
+    itemHeight: 56,
+    item: "h-14 px-4",
+    bar: "h-16 px-4 gap-4",
+    icon: "size-8",
+    text: "text-mc-2",
+    sheet: "max-h-61 sm:max-h-75",
+  },
+  compact: {
+    itemHeight: 44,
+    item: "h-11 px-3",
+    bar: "h-11 px-3 gap-3",
+    icon: "size-5",
+    text: "text-mc-1.5",
+    sheet: "max-h-64 sm:max-h-75",
+  },
 } as const;
 
 function usePlayerSuggestions(input: string, focused: boolean) {
@@ -49,7 +63,7 @@ function usePlayerSuggestions(input: string, focused: boolean) {
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
       placeholderData: keepPreviousData,
-    })
+    }),
   );
 }
 
@@ -149,9 +163,11 @@ export function Search({
     if (suggestions.data) setInput(suggestions.data[selected]);
 
     const visible = containerRef.current?.clientHeight ?? 0;
-    const maxScroll = (suggestions.data?.length ?? 0) * size.itemHeight - visible;
+    const maxScroll =
+      (suggestions.data?.length ?? 0) * size.itemHeight - visible;
     const halfVisible = Math.floor(visible / 2);
-    let scrollTop = selected * size.itemHeight - halfVisible + size.itemHeight / 2;
+    let scrollTop =
+      selected * size.itemHeight - halfVisible + size.itemHeight / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({
@@ -233,7 +249,10 @@ export function Search({
         role="listbox"
         aria-label={label}
         hidden={!focused || count === 0}
-        className={cn("absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]", size.sheet)}
+        className={cn(
+          "absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]",
+          size.sheet,
+        )}
       >
         {suggestions.data?.map((suggestion, index) => (
           <SearchPlayer
@@ -272,7 +291,7 @@ function SearchPlayer({
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
     "relative flex items-center gap-4 w-full hover:bg-white/10 active:bg-white/5 aria-selected:bg-white/10 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-1 aria-selected:before:left-0",
-    size.item
+    size.item,
   );
   const text = cn("text-white selection:bg-white/50", size.text);
 

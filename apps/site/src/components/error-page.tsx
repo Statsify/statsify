@@ -40,7 +40,10 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
               {t("error.tryAgain", "Try Again")}
             </button>
           </Button>
-          <a href="/" className="flex min-h-11 items-center text-mc-1 text-mc-white underline">
+          <a
+            href="/"
+            className="flex min-h-11 items-center text-mc-1 text-mc-white underline"
+          >
             {t("error.home", "Home")}
           </a>
         </div>

@@ -16,7 +16,9 @@ const DELAY_MS = 300;
 // No route has a pending component, so this bar is the only loading sign.
 export function NavigationProgress() {
   const { t } = useTranslation();
-  const pending = useRouterState({ select: (state) => state.status === "pending" });
+  const pending = useRouterState({
+    select: (state) => state.status === "pending",
+  });
   const [slow, setSlow] = useState(false);
 
   useEffect(() => {
@@ -31,11 +33,25 @@ export function NavigationProgress() {
   return pending && slow ? <ProgressBar label={t("nav.loading")} /> : null;
 }
 
-export function ProgressBar({ label, className }: { label: string; className?: string }) {
+export function ProgressBar({
+  label,
+  className,
+}: {
+  label: string;
+  className?: string;
+}) {
   return (
-    <div className={cn("fixed inset-x-0 top-0 z-200 h-1 overflow-hidden bg-white/20", className)}>
+    <div
+      className={cn(
+        "fixed inset-x-0 top-0 z-200 h-1 overflow-hidden bg-white/20",
+        className,
+      )}
+    >
       <progress aria-label={label} className="sr-only" />
-      <div aria-hidden className="h-full w-1/3 bg-mc-white motion-safe:animate-progress-slide motion-reduce:w-full" />
+      <div
+        aria-hidden
+        className="h-full w-1/3 bg-mc-white motion-safe:animate-progress-slide motion-reduce:w-full"
+      />
     </div>
   );
 }
