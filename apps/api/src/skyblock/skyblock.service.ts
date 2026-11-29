@@ -22,6 +22,12 @@ import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
 import { Logger } from "@statsify/logger";
+import {
+  Player,
+  deserialize,
+  type SkyBlockStatsRow,
+  skyblockStatsId,
+} from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { Redis } from "ioredis";
 import {
@@ -46,9 +52,9 @@ import {
   toProfileSummary,
   toProfilesView,
 } from "@statsify/skyblock";
-import { type SkyBlockStatsRow, skyblockStatsId } from "@statsify/schemas";
 import { gunzipJson, gzipJson } from "./zip.js";
 import { hasMuseum } from "@statsify/skyblock/display";
+import { unflatten } from "@statsify/util";
 import type {
   MemberView,
   PlayerExtras,
@@ -195,6 +201,26 @@ export class SkyBlockService {
     return this.getProfileFor(player, sections, cache, profileName);
   }
 
+  public async findStoredPlayer(
+    tag: string,
+    { withDefaults = false } = {},
+  ): Promise<SkyBlockPlayer | null> {
+    const document = await this.playerService.findMongoDocument(tag, {
+      uuid: true,
+      username: true,
+      displayName: true,
+      rank: true,
+      skyblock: true,
+    });
+    if (!document) return null;
+
+    // Deserialization fills in extras for players stored before they existed.
+    const player = withDefaults
+      ? deserialize(Player, document)
+      : unflatten<Player>(document);
+    return this.toSkyBlockPlayer(player);
+  }
+
   // With requireGarden, a Garden Hypixel can't send throws like the profiles.
   public async getProfileFor(
     { ranked, extras, ...player }: SkyBlockPlayer,
@@ -327,22 +353,26 @@ export class SkyBlockService {
   }
 
   private async getPlayer(tag: string): Promise<SkyBlockPlayer> {
-    const player = await this.playerService.get(tag, CacheLevel.CACHE_ONLY, {
-      uuid: true,
-      username: true,
-      displayName: true,
-      rank: true,
-      skyblock: true,
-    });
-    if (!player) throw new PlayerNotFoundException();
+    const stored = await this.findStoredPlayer(tag, { withDefaults: true });
+    if (stored) return stored;
 
-    const { uuid, username, displayName, rank, skyblock } = player;
+    const player = await this.playerService.refresh(tag);
+    if (!player) throw new PlayerNotFoundException();
+    return this.toSkyBlockPlayer(player);
+  }
+
+  private toSkyBlockPlayer({
+    uuid,
+    username,
+    displayName,
+    rank,
+    skyblock,
+  }: Player): SkyBlockPlayer {
     return {
       uuid,
       username,
       displayName,
       ranked: isRanked(rank),
-      // A player stored before skyblock existed has none until the next fetch.
       extras: skyblock && toPlayerExtras(skyblock),
     };
   }
