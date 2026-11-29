@@ -68,8 +68,16 @@ export default defineConfig({
       srcDirectory: "src",
       router: {
         routeTreeFileHeader: LICENSE_HEADER,
-        // The default keeps `pendingComponent` in the route file, which every page loads.
-        codeSplittingOptions: { defaultBehavior: [["component"], ["pendingComponent"], ["errorComponent"], ["notFoundComponent"]] },
+        // The default keeps `pendingComponent` in the route file, which every
+        // page loads.
+        codeSplittingOptions: {
+          defaultBehavior: [
+            ["component"],
+            ["pendingComponent"],
+            ["errorComponent"],
+            ["notFoundComponent"],
+          ],
+        },
       },
     }),
     viteReact(),

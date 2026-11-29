@@ -17,13 +17,16 @@ function createClock(
   relativeTime: ReturnType<typeof createRelativeTime>,
   countdown: typeof formatCountdown,
   date: typeof shortDate,
-  slot: string
+  slot: string,
 ) {
   const fill = (template: string, time: string) => template.replace(slot, time);
 
   return {
     login({ id, at, locale }: { id: string; at: number; locale: string }) {
-      document.querySelector(`#${CSS.escape(id)}`)!.textContent = date(at, locale);
+      document.querySelector(`#${CSS.escape(id)}`)!.textContent = date(
+        at,
+        locale,
+      );
     },
     status({
       id,
@@ -38,7 +41,8 @@ function createClock(
     }) {
       const now = Date.now();
       const ago = relativeTime(updatedAt, now, locale, { style: "narrow" });
-      document.querySelector(`#${CSS.escape(id)}`)!.textContent = now < expiresAt ? "" : ` · ${ago}`;
+      document.querySelector(`#${CSS.escape(id)}`)!.textContent =
+        now < expiresAt ? "" : ` · ${ago}`;
     },
     updated({ id, updatedAt, locale, updated }: {
       id: string;

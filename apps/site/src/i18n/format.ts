@@ -61,28 +61,41 @@ export function createRelativeTime() {
   const formats = new Map<string, Intl.RelativeTimeFormat>();
 
   /**
-   * How long ago `then` was, in the locale's words ("3 hours ago", "last month", "11 years ago"; "3h ago" with `style`
-   * narrow). Days up to 25, months up to 10, then years, so it never says "12 months ago".
+   * How long ago `then` was, in the locale's words ("3 hours ago", "last
+   * month", "11 years ago"; "3h ago" with `style`
+   * narrow). Days up to 25, months up to 10, then years, so it never says "12
+   * months ago".
    */
   return function relativeTime(
     then: number,
     now: number,
     locale?: string,
-    { style = "long" }: { style?: Intl.RelativeTimeFormatStyle } = {}
+    { style = "long" }: { style?: Intl.RelativeTimeFormatStyle } = {},
   ): string {
     const key = `${locale}|${style}`;
     let format = formats.get(key);
-    if (!format) formats.set(key, (format = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style })));
-    // A visitor's clock behind the server's would put `then` ahead of `now` ("in 8 seconds").
+    if (!format)
+      formats.set(
+        key,
+        (format = new Intl.RelativeTimeFormat(locale, {
+          numeric: "auto",
+          style,
+        })),
+      );
+    // A visitor's clock behind the server's would put `then` ahead of `now`
+    // ("in 8 seconds").
     const seconds = Math.round(Math.min(0, then - now) / 1000);
     const magnitude = Math.abs(seconds);
     const days = seconds / 86_400;
 
     if (magnitude < 60) return format.format(seconds, "second");
-    if (magnitude < 3600) return format.format(Math.round(seconds / 60), "minute");
-    if (magnitude < 86_400) return format.format(Math.round(seconds / 3600), "hour");
+    if (magnitude < 3600)
+      return format.format(Math.round(seconds / 60), "minute");
+    if (magnitude < 86_400)
+      return format.format(Math.round(seconds / 3600), "hour");
     if (magnitude < 26 * 86_400) return format.format(Math.round(days), "day");
-    if (magnitude < 320 * 86_400) return format.format(Math.round(days / 30.4375), "month");
+    if (magnitude < 320 * 86_400)
+      return format.format(Math.round(days / 30.4375), "month");
     return format.format(Math.round(days / 365.25), "year");
   };
 }

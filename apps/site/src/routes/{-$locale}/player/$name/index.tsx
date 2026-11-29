@@ -35,13 +35,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name/")({
     // first games the page shows.
     const headline = {
       level: page.level.level,
-      games: page.games
-        .slice(0, 3)
-        .map(({ name, level, rows }) => ({
-          name,
-          level,
-          rows: rows.slice(0, 2),
-        })),
+      games: page.games.slice(0, 3).map(({ name, level, rows }) => ({
+        name,
+        level,
+        rows: rows.slice(0, 2),
+      })),
     };
 
     return { ...identity, updatedAt: page.updatedAt, headline };
