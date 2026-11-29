@@ -20,7 +20,7 @@ interface TurnstileApi {
       "expired-callback"?: () => void;
       "error-callback"?: () => void;
       "before-interactive-callback"?: () => void;
-    }
+    },
   ): string;
   remove(widgetId: string): void;
 }

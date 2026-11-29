@@ -215,7 +215,11 @@ export function NeverPlayed({ name, game, session = false }: { name: string; gam
 /** The filter box matched nothing, so the lists below it are empty. */
 export function NoStatMatches({ query }: { query: string }) {
   const { t } = useTranslation();
-  return <p className="text-mc-1.5 text-mc-gray text-center">{t("game.noMatches", { query: query.trim() })}</p>;
+  return (
+    <p className="text-mc-1.5 text-mc-gray text-center">
+      {t("game.noMatches", { query: query.trim() })}
+    </p>
+  );
 }
 
 /** The nametag, linking back to the player page, over the card's title. */
@@ -239,17 +243,29 @@ export function GameHeader({
   const { t } = useTranslation();
 
   return (
-    <Box ref={ref} className={cn("content:flex content:h-full content:items-center content:gap-4", className)}>
-      <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
+    <Box
+      ref={ref}
+      className={cn(
+        "content:flex content:h-full content:items-center content:gap-4",
+        className,
+      )}
+    >
+      <SkinBust
+        uuid={page.uuid}
+        className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
+      />
       <div className="flex min-w-0 grow flex-col">
         <h1 className="flex flex-col gap-2 text-balance">
           {/* A long rank and name wraps onto a second line beside a phone's bust rather than being cut off. */}
           <Link to="/{-$locale}/player/$name" params={{ name: page.username }} className="wrap-break-word text-mc-2 hover:underline">
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
-          {/* Read as text, the two lines would otherwise run together ("anrieBedWars Stats"). */}
+          {/* Read as text, the two lines would otherwise run together
+              ("anrieBedWars Stats"). */}
           <span className="sr-only"> · </span>
-          <MinecraftText className="text-mc-1.5">{headingText({ game: page.game, heading }, (key) => t(key))}</MinecraftText>
+          <MinecraftText className="text-mc-1.5">
+            {headingText({ game: page.game, heading }, (key) => t(key))}
+          </MinecraftText>
         </h1>
         {(actions || refresh) && (
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -284,10 +300,27 @@ export function LevelPanel({ level, username }: { level: Level; username: string
       {/* Within the panel: a long level (The Pit past its last prestige) breaks rather than widening the page. */}
       <dl className="max-w-full">
         <StatCell
-          label={level.leaderboard ? <Spoken full={full}>{label}</Spoken> : <Hint full={full}>{label}</Hint>}
-          value={level.leaderboard ?
-            <LeaderboardLink field={level.leaderboard} username={username} stat={label} full={full}>{value}</LeaderboardLink> :
-            value}
+          label={
+            level.leaderboard ? (
+              <Spoken full={full}>{label}</Spoken>
+            ) : (
+              <Hint full={full}>{label}</Hint>
+            )
+          }
+          value={
+            level.leaderboard ? (
+              <LeaderboardLink
+                field={level.leaderboard}
+                username={username}
+                stat={label}
+                full={full}
+              >
+                {value}
+              </LeaderboardLink>
+            ) : (
+              value
+            )
+          }
           color={leadingColorClass(level.current)}
           className="relative wrap-break-word"
         />
@@ -306,14 +339,31 @@ export function LevelPanel({ level, username }: { level: Level; username: string
       )}
       <dl>
         <InlineStat
-          label={<Hint full={statName(level.progress)}>{t(`default:${level.progress}`)}</Hint>}
-          value={max === undefined ?
-            <span className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}>{t(`game.${level.maxedWord ?? "maxed"}`)}</span> :
-            (
+          label={
+            <Hint full={statName(level.progress)}>
+              {t(`default:${level.progress}`)}
+            </Hint>
+          }
+          value={
+            max === undefined ? (
+              <span
+                className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}
+              >
+                {t(`game.${level.maxedWord ?? "maxed"}`)}
+              </span>
+            ) : (
               <>
-                <span className={colorClass(colors?.current ?? "§b")}><StatNumber value={current} /></span>
-                {colors ? <span className={colorClass(colors.slash)}>/</span> : "/"}
-                <span className={colorClass(colors?.max ?? "§a")}><StatNumber value={max} /></span>
+                <span className={colorClass(colors?.current ?? "§b")}>
+                  <StatNumber value={current} />
+                </span>
+                {colors ? (
+                  <span className={colorClass(colors.slash)}>/</span>
+                ) : (
+                  "/"
+                )}
+                <span className={colorClass(colors?.max ?? "§a")}>
+                  <StatNumber value={max} />
+                </span>
               </>
             )
           }

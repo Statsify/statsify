@@ -141,10 +141,15 @@ export const pageSearch = (page: GameFrame) => ({
 });
 
 /**
- * The card's title: the game, the word after it ("Stats") and the mode as the card names it. It lives here, not with
- * the game view, because the route's `head()` uses it, and every page's first load carries what `head()` imports.
+ * The card's title: the game, the word after it ("Stats") and the mode as the
+ * card names it. It lives here, not with
+ * the game view, because the route's `head()` uses it, and every page's first
+ * load carries what `head()` imports.
  */
-export function headingText(page: Pick<GameFrame, "game"> & { heading: Heading }, word: (key: string) => string): string {
+export function headingText(
+  page: Pick<GameFrame, "game"> & { heading: Heading },
+  word: (key: string) => string,
+): string {
   const { name } = page.game;
   const { word: key, mode } = page.heading;
   return `§l${name}${key ? ` §f${word(key)}` : ""}${mode ? ` §r(${mode}§r)` : ""}`;

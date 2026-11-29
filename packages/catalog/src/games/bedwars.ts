@@ -44,10 +44,15 @@ export const BEDWARS: Game<BedWarsModes> = {
   id: "BEDWARS",
   modes: BEDWARS_MODES,
   game: {
-    // The level's leaderboard ranks EXP; the session card shows EXP gained in §b.
-    "exp": { color: "§b", glossary: "level" },
-    "tokens": { color: "§2" },
-    "slumber.tickets": { color: "§b", label: "stats.slumberTickets", of: "slumber.wallet" },
+    // The level's leaderboard ranks EXP; the session card shows EXP gained in
+    // §b.
+    exp: { color: "§b", glossary: "level" },
+    tokens: { color: "§2" },
+    "slumber.tickets": {
+      color: "§b",
+      label: "stats.slumberTickets",
+      of: "slumber.wallet",
+    },
     "slumber.totalTickets": { color: "§d", label: "stats.totalSlumberTickets" },
   },
   shapes: [

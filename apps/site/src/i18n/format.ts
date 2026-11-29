@@ -7,8 +7,10 @@
  */
 
 /**
- * A moment to the minute in the zone `Intl` runs in, the browser's own after mount: "Saturday, October 24, 2026 at 8:30
- * PM EDT", or with `short` "Sat, Oct 24, 2026, 8:30 PM EDT". Its own fields, since `dateStyle` can't take `timeZoneName`.
+ * A moment to the minute in the zone `Intl` runs in, the browser's own after
+ * mount: "Saturday, October 24, 2026 at 8:30
+ * PM EDT", or with `short` "Sat, Oct 24, 2026, 8:30 PM EDT". Its own fields,
+ * since `dateStyle` can't take `timeZoneName`.
  */
 export function fullDate(ms: number, locale?: string, short = false): string {
   const name = short ? "short" : "long";
@@ -102,10 +104,18 @@ if (import.meta.vitest) {
   suite("relativeTime", () => {
     it("should round to the largest unit, up to years", () => {
       const now = Date.UTC(2026, 9, 24);
-      expect(relativeTime(now - 3 * 3_600_000, now, "en-US")).toBe("3 hours ago");
-      expect(relativeTime(now - 25 * 86_400_000, now, "en-US")).toBe("25 days ago");
-      expect(relativeTime(now - 364 * 86_400_000, now, "en-US")).toBe("last year");
-      expect(relativeTime(Date.UTC(2015, 10, 6), now, "en-US")).toBe("11 years ago");
+      expect(relativeTime(now - 3 * 3_600_000, now, "en-US")).toBe(
+        "3 hours ago",
+      );
+      expect(relativeTime(now - 25 * 86_400_000, now, "en-US")).toBe(
+        "25 days ago",
+      );
+      expect(relativeTime(now - 364 * 86_400_000, now, "en-US")).toBe(
+        "last year",
+      );
+      expect(relativeTime(Date.UTC(2015, 10, 6), now, "en-US")).toBe(
+        "11 years ago",
+      );
     });
   });
 }
