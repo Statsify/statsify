@@ -94,10 +94,10 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
   );
 }
 
-// A router Link's intent delay, so sweeping the pointer doesn't preload every row.
+// A router Link's intent delay, so a sweep doesn't preload every row.
 const PRELOAD_DELAY_MS = 50;
 
-// Gives the index's plain anchors a router Link's preload and in-app navigation.
+// Gives the plain anchors a router Link's preload and navigation.
 function useLinkDelegation(locale: string | undefined) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

@@ -161,7 +161,7 @@ function Focused({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // The search closes on any click outside it, so this waits out `AfterClick`.
+    // The search closes on an outside click, so this waits out `AfterClick`.
     const id = setTimeout(() => ref.current?.querySelector("input")?.focus({ preventScroll: true }), 500);
     return () => clearTimeout(id);
   }, []);
@@ -356,7 +356,7 @@ function StatSection() {
 }
 
 function SearchSection() {
-  // Suggestions come from fixtures, so the open sheet always shows the same rows.
+  // Fixture suggestions, so the open sheet always shows the same rows.
   const [client] = useState(() => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
     queryClient.setQueryData(orpc.search.suggest.queryKey({ input: { query: "an" } }), SUGGESTIONS);

@@ -33,7 +33,7 @@ export function Button({
   const { root, text } = SIZES[size];
 
   return (
-    // The wrapper holds the focus ring, which the button's bevel clip would cut.
+    // The wrapper holds the focus ring, which the bevel clip would cut.
     <div
       className={cn(
         "relative text-mc-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mc-white",

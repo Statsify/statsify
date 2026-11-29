@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 
 const DELAY_MS = 300;
 
-// No route has a pending component, so this bar is a slow navigation's only sign.
+// No route has a pending component, so this bar is the only loading sign.
 export function NavigationProgress() {
   const { t } = useTranslation();
   const pending = useRouterState({ select: (state) => state.status === "pending" });

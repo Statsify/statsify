@@ -25,7 +25,7 @@ import type { LeaderboardPage } from "@statsify/contract";
 const HEADER = "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray";
 const PLAYER = "sticky start-0 col-span-3 grid grid-cols-subgrid border-black/30 max-md:border-e-2";
 const VALUES = "col-span-(--columns) grid grid-cols-subgrid";
-// Rows scroll under the frozen cells on phones, so both sides need an opaque base.
+// Phone rows scroll under the frozen cells, so both need an opaque base.
 const BASE = "max-md:bg-blackify-800";
 const CELL = "flex h-12 items-center px-2";
 // Gradients, not colors, so they layer over the opaque base.
@@ -93,7 +93,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
 
   const format = (value: string | number) => (typeof value === "number" ? n(value) : value);
 
-  // The phone name column gives up room to a long position so a value column fits.
+  // The phone name column cedes room to a long position for a value column.
   const positionLength = `#${n(page.rows[page.rows.length - 1].position)}`.length;
   const cap = Math.min(90, Math.max(40, 108 - 6 * positionLength)) / 10 + 2.5;
   const shortName = `clamp(4rem, ${cap}rem + 100cqw - 307px, ${cap}rem)`;
