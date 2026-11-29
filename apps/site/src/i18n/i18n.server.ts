@@ -23,7 +23,10 @@ function localesDirectory() {
 const namespaces = new Map<string, Promise<Namespace | undefined>>();
 
 // Every request shares the parsed file, so callers must not change it.
-export function readNamespace(locale: string, namespace: string): Promise<Namespace | undefined> {
+export function readNamespace(
+  locale: string,
+  namespace: string,
+): Promise<Namespace | undefined> {
   const key = `${locale}/${namespace}`;
   let parsed = namespaces.get(key);
 
@@ -38,7 +41,10 @@ export function readNamespace(locale: string, namespace: string): Promise<Namesp
 
 async function parseNamespace(key: string): Promise<Namespace | undefined> {
   try {
-    const file = await readFile(join(localesDirectory(), `${key}.json`), "utf8");
+    const file = await readFile(
+      join(localesDirectory(), `${key}.json`),
+      "utf8",
+    );
     return JSON.parse(file) as Namespace;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
@@ -53,7 +59,8 @@ const getGlossaryWords = (defaults?: Namespace) => (defaults?.glossary ?? {}) as
 
 // The browser only needs the bot's `stats` labels and the glossary's full names, not its whole namespace.
 export async function loadResources(locale: string): Promise<Resource> {
-  const locales = locale === DEFAULT_LOCALE ? [locale] : [locale, DEFAULT_LOCALE];
+  const locales =
+    locale === DEFAULT_LOCALE ? [locale] : [locale, DEFAULT_LOCALE];
 
   const entries = await Promise.all(
     locales.map(async (lng) => {
@@ -69,7 +76,7 @@ export async function loadResources(locale: string): Promise<Resource> {
           default: { stats: defaults?.stats ?? {}, glossary: Object.fromEntries(names) },
         },
       ] as const;
-    })
+    }),
   );
 
   return Object.fromEntries(entries);
@@ -94,12 +101,14 @@ function* leaves(value: unknown, path: string[] = []): Generator<[key: string, v
   }
 
   if (Array.isArray(value)) {
-    for (const [index, item] of value.entries()) yield* leaves(item, [...path, String(index)]);
+    for (const [index, item] of value.entries())
+      yield* leaves(item, [...path, String(index)]);
     return;
   }
 
   if (value && typeof value === "object") {
-    for (const [key, item] of Object.entries(value)) yield* leaves(item, [...path, key]);
+    for (const [key, item] of Object.entries(value))
+      yield* leaves(item, [...path, key]);
   }
 }
 
@@ -112,8 +121,12 @@ if (import.meta.vitest) {
 
   suite("readNamespace", () => {
     it("should load every locale file unchanged into the site's i18next", async () => {
-      const entries = await readdir(localesDirectory(), { withFileTypes: true });
-      const locales = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+      const entries = await readdir(localesDirectory(), {
+        withFileTypes: true,
+      });
+      const locales = entries
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name);
       expect(locales).toContain(DEFAULT_LOCALE);
 
       const files = await Promise.all(
@@ -121,23 +134,31 @@ if (import.meta.vitest) {
           locale,
           defaults: await readNamespace(locale, "default"),
           site: await readNamespace(locale, "site"),
-        }))
+        })),
       );
 
       for (const { locale, defaults, site } of files) {
         expect(defaults, `${locale}/default.json`).toBeDefined();
 
-        const i18n = createI18n(locale, { [locale]: { default: defaults as ResourceKey, site: site ?? {} } });
+        const i18n = createI18n(locale, {
+          [locale]: { default: defaults as ResourceKey, site: site ?? {} },
+        });
 
-        for (const [namespace, json] of [["default", defaults], ["site", site]] as const) {
+        for (const [namespace, json] of [
+          ["default", defaults],
+          ["site", site],
+        ] as const) {
           for (const [key, raw] of leaves(json)) {
             const where = `${locale}/${namespace}.json ${key}`;
 
-            // i18next would read a key with one of these suffixes as a plural variant.
+            // i18next would read a key with one of these suffixes as a plural
+            // variant.
             expect(key, where).not.toMatch(PLURAL_SUFFIX);
 
-            // Only `{{name}}` and `{{name, number}}` are interpolated by the site.
-            for (const [, placeholder] of raw.matchAll(PLACEHOLDER)) expect(placeholder, where).toMatch(SUPPORTED_PLACEHOLDER);
+            // Only `{{name}}` and `{{name, number}}` are interpolated by the
+            // site.
+            for (const [, placeholder] of raw.matchAll(PLACEHOLDER))
+              expect(placeholder, where).toMatch(SUPPORTED_PLACEHOLDER);
 
             const resolved = i18n.t(key, { ns: namespace, value: 1234 });
             expect(resolved, where).not.toBe(key);

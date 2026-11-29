@@ -22,7 +22,13 @@ import { useEffect, useRef } from "react";
 const text = "/session woolgames";
 const SPLIT_TEXT = [...text];
 
-export function SessionAnimation({ uuid, prefixName }: { uuid: string; prefixName: string }) {
+export function SessionAnimation({
+  uuid,
+  prefixName,
+}: {
+  uuid: string;
+  prefixName: string;
+}) {
   const [scope, animate] = useAnimate();
   const searchRef = useRef<HTMLDivElement>(null);
   const typingRefs = useRef<HTMLDivElement[]>([]);
@@ -49,11 +55,19 @@ export function SessionAnimation({ uuid, prefixName }: { uuid: string; prefixNam
               ref,
               { y: 0, opacity: 1 },
               { delay: i === 0 ? 0.5 : 0, duration: 0.05 },
-            ] satisfies ObjectSegmentWithTransition
+            ] satisfies ObjectSegmentWithTransition,
         ),
         [searchRef.current, { opacity: 0 }, { duration: 0.2, delay: 0.4 }],
-        [profileRef.current, { opacity: 1, y: 0, filter: "blur(0px)" }, { duration: 0.2 }],
-        [daysBack, 7, { duration: 2.5, ease: cubicBezier(0.21, 0.73, 0.63, 0.89) }],
+        [
+          profileRef.current,
+          { opacity: 1, y: 0, filter: "blur(0px)" },
+          { duration: 0.2 },
+        ],
+        [
+          daysBack,
+          7,
+          { duration: 2.5, ease: cubicBezier(0.21, 0.73, 0.63, 0.89) },
+        ],
       ]);
 
       return () => controls.cancel();
@@ -61,9 +75,18 @@ export function SessionAnimation({ uuid, prefixName }: { uuid: string; prefixNam
 
     const controls = animate([
       ...typingRefs.current.map(
-        (ref) => [ref, { y: 10, opacity: 0 }, { duration: 0 }] satisfies ObjectSegmentWithTransition
+        (ref) =>
+          [
+            ref,
+            { y: 10, opacity: 0 },
+            { duration: 0 },
+          ] satisfies ObjectSegmentWithTransition,
       ),
-      [profileRef.current, { opacity: 0, y: 20, filter: "blur(5px)" }, { duration: 0 }],
+      [
+        profileRef.current,
+        { opacity: 0, y: 20, filter: "blur(5px)" },
+        { duration: 0 },
+      ],
       [searchRef.current, { opacity: 1 }, { duration: 0 }],
       [daysBack, 0, { duration: 0 }],
     ]);
