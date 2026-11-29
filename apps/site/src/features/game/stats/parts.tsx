@@ -229,12 +229,13 @@ export function getStatValue(
     !session && !selection && !hidden && !unset && page.ranked.has(stat.path);
   const name =
     stat.name ?? (stat.label === undefined ? page.names[stat.path] : undefined);
-  const of =
-    stat.of === undefined || (session && !stat.ofInSession)
-      ? undefined
-      : typeof stat.of === "number"
+  let of: number | undefined;
+  if (stat.of !== undefined && (!session || stat.ofInSession)) {
+    of =
+      typeof stat.of === "number"
         ? stat.of
         : toFinite(Number(readStat(stats, stat.of) ?? 0));
+  }
 
   return {
     label:
