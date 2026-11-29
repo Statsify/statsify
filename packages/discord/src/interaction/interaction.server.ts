@@ -22,7 +22,7 @@ import { finished } from "node:stream/promises";
 import type { InteractionReply, InteractionResponder } from "./interaction.js";
 import type { RawFile } from "@discordjs/rest";
 
-export type InteractionRequestHandler = (
+type InteractionRequestHandler = (
   interaction: APIInteraction,
   respond: InteractionResponder,
 ) => Promise<void>;
@@ -116,7 +116,7 @@ async function respond(
   res.writeHead(200, { "Content-Type": contentType });
 
   res.end(payload);
-  // end's callback never runs when Discord already closed the request; finished() settles either way
+  // end's callback never runs when Discord already closed the request
   await finished(res);
 }
 

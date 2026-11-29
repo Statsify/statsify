@@ -7,7 +7,7 @@
  */
 
 import { API } from "@discordjs/core/http-only";
-import { APIApplicationCommand, Routes } from "discord-api-types/v10";
+import { type APIApplicationCommand, Routes } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { Service } from "typedi";
 import { readFile, writeFile } from "node:fs/promises";
