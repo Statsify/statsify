@@ -45,7 +45,9 @@ const SkinPanel = lazy(() => loadSkinPanel().then(({ SkinPanel }) => ({ default:
 type Socials = PlayerPage["socials"];
 type SocialKey = keyof Socials;
 
-const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string }>>> = {
+const SOCIAL_ICONS: Partial<
+  Record<SocialKey, ComponentType<{ className?: string }>>
+> = {
   discord: Discord,
   twitter: Twitter,
   youtube: YouTube,
@@ -67,8 +69,14 @@ export function PlayerView({ page }: { page: PlayerPage }) {
     const result = await refreshPlayer({ data: { uuid: page.uuid, auto, token }, signal: deadline });
 
     if (result.ok) {
-      await queryClient.invalidateQueries({ queryKey: orpc.player.key({ input: { uuid: page.uuid } }), refetchType: "none" });
-      queryClient.setQueryData(playerPageQuery(page.uuid).queryKey, result.data);
+      await queryClient.invalidateQueries({
+        queryKey: orpc.player.key({ input: { uuid: page.uuid } }),
+        refetchType: "none",
+      });
+      queryClient.setQueryData(
+        playerPageQuery(page.uuid).queryKey,
+        result.data,
+      );
     }
 
     return result;

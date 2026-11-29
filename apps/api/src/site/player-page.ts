@@ -38,7 +38,12 @@ export interface PlayerGuild {
   name: string;
   tag?: string;
   tagFormatted?: string;
-  members: { uuid: string; questParticipation: number; daily: number; weekly: number }[];
+  members: {
+    uuid: string;
+    questParticipation: number;
+    daily: number;
+    weekly: number;
+  }[];
 }
 
 type Value = (stats: PlayerStats) => number | string | undefined;
@@ -114,7 +119,8 @@ const GAME_SUMMARIES: Summary[] = [
   },
   {
     id: "ARCADE",
-    // Its games' wins, and the games played or deaths of the games that store them, for a player who never won.
+    // Its games' wins, and the games played or deaths of the games that store
+    // them, for a player who never won.
     played: ({ arcade }) =>
       anyCount(
         arcade.wins,
@@ -125,7 +131,7 @@ const GAME_SUMMARIES: Summary[] = [
         arcade.miniWalls.deaths,
         arcade.pixelParty.overall.gamesPlayed,
         arcade.throwOut.deaths,
-        arcade.zombies.overall.deaths
+        arcade.zombies.overall.deaths,
       ),
     rows: ["wins", "coins", "coinConversions", { key: "wins", at: "zombies.overall", label: "zombiesWins" }],
   },
@@ -216,8 +222,20 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "TNT_GAMES",
     // Only its modes store losses, kills and deaths.
-    played: ({ tntgames: { wins, tntRun, bowSpleef, pvpRun, wizards, tntTag } }) =>
-      anyCount(wins, tntRun.losses, bowSpleef.losses, pvpRun.kills, pvpRun.deaths, wizards.kills, wizards.deaths, tntTag.kills, tntTag.deaths),
+    played: ({
+      tntgames: { wins, tntRun, bowSpleef, pvpRun, wizards, tntTag },
+    }) =>
+      anyCount(
+        wins,
+        tntRun.losses,
+        bowSpleef.losses,
+        pvpRun.kills,
+        pvpRun.deaths,
+        wizards.kills,
+        wizards.deaths,
+        tntTag.kills,
+        tntTag.deaths,
+      ),
     rows: [
       "wins",
       "coins",
@@ -265,7 +283,14 @@ const GAME_SUMMARIES: Summary[] = [
     level: (s) => s.woolgames.levelFormatted,
     // Capture The Wool stores no games played.
     played: ({ woolgames: { woolwars, sheepwars, captureTheWool } }) =>
-      anyCount(woolwars.overall.gamesPlayed, sheepwars.gamesPlayed, captureTheWool.wins, captureTheWool.losses, captureTheWool.kills, captureTheWool.deaths),
+      anyCount(
+        woolwars.overall.gamesPlayed,
+        sheepwars.gamesPlayed,
+        captureTheWool.wins,
+        captureTheWool.losses,
+        captureTheWool.kills,
+        captureTheWool.deaths,
+      ),
     rows: [
       "wins",
       { key: "layers", value: (s) => `§a${s.woolgames.layers}§8/§a100` },
@@ -328,7 +353,10 @@ export function gameNav(stats: PlayerStats): GameStatsPage["games"] {
 }
 
 /** The `player.page` view model from a deserialized player and their guild. */
-export function buildPlayerPage(player: Player, guild: PlayerGuild | null): PlayerPage {
+export function buildPlayerPage(
+  player: Player,
+  guild: PlayerGuild | null,
+): PlayerPage {
   const { general, quests, challenges } = player.stats;
   const { status, socials } = player;
   const lastGame = status.lastGame?.id;
@@ -347,14 +375,14 @@ export function buildPlayerPage(player: Player, guild: PlayerGuild | null): Play
     displayName: player.displayName,
     prefixName: player.prefixName,
     rank: player.rank,
-    guild: guild ?
-      {
-        id: guild.id,
-        name: guild.name,
-        tag: guild.tag || undefined,
-        tagFormatted: guild.tagFormatted || undefined,
-      } :
-      null,
+    guild: guild
+      ? {
+          id: guild.id,
+          name: guild.name,
+          tag: guild.tag || undefined,
+          tagFormatted: guild.tagFormatted || undefined,
+        }
+      : null,
     overview: {
       achievementPoints: general.achievementPoints,
       karma: general.karma,
@@ -364,9 +392,13 @@ export function buildPlayerPage(player: Player, guild: PlayerGuild | null): Play
       ranksGifted: general.ranksGifted,
       currentRewardStreak: general.currentRewardStreak,
       highestRewardStreak: general.highestRewardStreak,
-      guildMember: member ?
-        { questParticipation: member.questParticipation, daily: member.daily, weekly: member.weekly } :
-        null,
+      guildMember: member
+        ? {
+            questParticipation: member.questParticipation,
+            daily: member.daily,
+            weekly: member.weekly,
+          }
+        : null,
     },
     level: {
       level,

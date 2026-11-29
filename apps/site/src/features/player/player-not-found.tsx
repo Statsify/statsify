@@ -152,7 +152,10 @@ export function LookupButton({
     }
 
     if (result.code === "TOO_MANY_REQUESTS") {
-      setState({ status: "limited", until: Date.now() + result.retryAfter * 1000 });
+      setState({
+        status: "limited",
+        until: Date.now() + result.retryAfter * 1000,
+      });
       return;
     }
 
