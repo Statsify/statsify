@@ -21,8 +21,8 @@ Container.set(FontRenderer, renderers[UserFont.DEFAULT]);
 Container.set("HDFontRenderer", renderers[UserFont.HD]);
 Container.set("FPackFontRenderer", renderers[UserFont.FPACK]);
 
-/** The texture pack directories are named after the `UserFont` values. */
-export async function loadFonts(fonts: readonly UserFont[] = Object.values(UserFont)): Promise<void> {
+// The texture pack directories are named after the `UserFont` values.
+export async function loadFonts(fonts: UserFont[] = Object.values(UserFont)): Promise<void> {
   await Promise.all(
     fonts.map((font) => renderers[font].loadImages(getMinecraftTexturePath("textures/font", font)))
   );

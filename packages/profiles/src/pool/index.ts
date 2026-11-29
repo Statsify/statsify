@@ -12,7 +12,6 @@ import type { RenderRequest } from "./protocol.js";
 export { IMAGE_VARIANTS } from "./protocol.js";
 export type { ImageVariant, RenderRequest } from "./protocol.js";
 
-/** Every worker is busy and the queue is full; answer 503 with `Retry-After`. */
 export class PoolBusyError extends Error {
   public readonly retryAfter = 2;
 
@@ -23,21 +22,17 @@ export class PoolBusyError extends Error {
 }
 
 export interface RenderPoolOptions {
-  /** The worker script; this package's `worker.js` unless the caller is bundled elsewhere. */
   worker?: string;
   size?: number;
-  /** Waiting jobs before `render` rejects with `PoolBusyError`. */
   queueLimit?: number;
-  /** Covers waiting for a worker too. The site's render lock has to outlast it, or a second request draws the same card. */
+  // Covers waiting for a worker too.
   timeoutMs?: number;
 }
 
-/** Renders in worker threads, so a render never blocks the server's event loop. */
 export class RenderPool {
   private readonly pool: Piscina<RenderRequest, Uint8Array<ArrayBuffer>>;
   private readonly queueLimit: number;
   private readonly timeoutMs: number;
-  /** Set once a worker fails to start; every render rejects with it. */
   private broken?: Error;
   private rendered = false;
 
@@ -52,21 +47,20 @@ export class RenderPool {
       maxThreads: size,
     });
 
-    // Piscina emits `error` for a worker that fails outside a task, and replaces it. Before any render has worked, that
-    // means workers can't start (missing fonts, say). Unhandled, the event would crash the site.
+    // Unhandled, this event would crash the site, and before any render works
+    // it means workers can't start (missing fonts, say).
     this.pool.on("error", (error: Error) => {
       if (!this.rendered) this.broken = error;
     });
   }
 
-  /** Jobs waiting for a worker. */
   public get pending(): number {
     return this.pool.queueSize;
   }
 
   public render(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
     if (this.broken) return Promise.reject(this.broken);
-    // Piscina's own `maxQueue` rejects with a plain `Error`, which the site couldn't tell apart from a failed render.
+    // Piscina's `maxQueue` rejects with a plain Error callers can't tell apart.
     if (this.pool.queueSize >= this.queueLimit) return Promise.reject(new PoolBusyError());
 
     return this.pool.run(request, { signal: AbortSignal.timeout(this.timeoutMs) }).then((image) => {
@@ -86,7 +80,7 @@ if (import.meta.vitest) {
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
 
-  // A worker without skia-canvas that answers with its thread's id; `player` carries the behavior to test.
+  // A stub worker that answers with its thread's id.
   const STUB_WORKER = `
     import { setTimeout as sleep } from "node:timers/promises";
     import { threadId } from "node:worker_threads";
@@ -158,7 +152,7 @@ if (import.meta.vitest) {
 
     it("rejects a render that fails or runs past the timeout, then renders on a new worker", async () => {
       const pool = create({ size: 1, timeoutMs: 200 });
-      // The timeout also covers starting the worker, which can take longer on a busy machine.
+      // The timeout also covers starting the worker, which is slow on a busy machine.
       await vi.waitFor(() => pool.render(request()), { timeout: 5000 });
 
       await expect(pool.render(request({ behavior: "fail" }))).rejects.toThrow("boom");
@@ -170,7 +164,7 @@ if (import.meta.vitest) {
       const pool = create({ worker: brokenWorker, size: 1, timeoutMs: 200 });
       await expect(pool.render(request())).rejects.toThrow("no fonts");
 
-      // A render queued for the replacement worker waits out the timeout, so retry until its failure is recorded.
+      // A render queued for the replacement worker waits out the timeout first.
       await vi.waitFor(() => expect(pool.render(request())).rejects.toThrow("no fonts"), { timeout: 5000 });
     });
   });
