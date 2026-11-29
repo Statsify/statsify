@@ -20,7 +20,7 @@ Disallow: /*?*&around=
 Sitemap: ${sitemap}
 `;
 
-/** Not `Disallow: /`: crawlers have to fetch the pages to see their `X-Robots-Tag: noindex` and drop them. */
+// Not `Disallow: /`, or crawlers never fetch the pages to see their noindex.
 const NOT_INDEXABLE = `User-agent: *
 Disallow: /api/
 Disallow: /_serverFn/

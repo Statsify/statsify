@@ -9,7 +9,6 @@
 import { playerImageResponse } from "~/server/images.server";
 import { createFileRoute } from "@tanstack/react-router";
 
-/** The Discord unfurl image: the bot's general card for a player, by UUID. Never calls Hypixel. */
 export const Route = createFileRoute("/og/{$uuid}.png")({
   server: {
     handlers: {

@@ -9,10 +9,6 @@
 import { playerImageResponse } from "~/server/images.server";
 import { createFileRoute } from "@tanstack/react-router";
 
-/**
- * The forum signature, 600×200, by UUID and nothing else: forums cache by URL, so there is no query
- * string or version to vary on, and the image carries its own "Updated" stamp.
- */
 export const Route = createFileRoute("/sig/{$uuid}.png")({
   server: {
     handlers: {

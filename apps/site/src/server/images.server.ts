@@ -20,36 +20,32 @@ import { rpcServerClient } from "./rpc.server";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Redis } from "ioredis";
 
-/**
- * What an untracked player gets per variant, under `public/images`: the site's own Open Graph image for
- * the unfurl, and a "player not found" card in each signature size.
- */
 const PLACEHOLDERS: Record<ImageVariant, string> = {
   og: "og-home.png",
   sig: "sig-placeholder.png",
   card: "card-placeholder.png",
 };
 
-/** Only long enough for the requests waiting on a render: each PNG is about 300 KB in the leaderboard Redis. */
+// Each PNG takes about 300 KB of the leaderboard Redis.
 const CACHE_TTL_SECONDS = 20;
-/** The first request for a missing image renders it under this lock; the others wait for its PNG. */
+// Outlasts the pool's 14-second render timeout, so waiters don't render too.
 const LOCK_TTL_MS = 15_000;
 const LOCK_POLL_MS = 100;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 interface ImagePolicy {
   image: Record<string, string>;
-  /** Discord and forums cache whatever they get, so a placeholder expires quickly. */
+  // Discord and forums cache whatever they get, so a placeholder expires fast.
   placeholder: Record<string, string>;
 }
 
-/** Longer than the page, since its `og:image` carries `?v=<updatedAt>` and a refresh changes the URL. */
+// The page's `og:image` carries `?v=<updatedAt>`, so a refresh changes the URL.
 const UNFURL_POLICY: ImagePolicy = {
   image: cacheHeaders("max-age=600, stale-while-revalidate=3600"),
   placeholder: cacheHeaders("max-age=60"),
 };
 
-/** The URL never changes. Browsers keep it ten minutes, because a forum thread shows many at once. */
+// Browsers keep a signature ten minutes, since a forum thread shows many.
 const SIGNATURE_POLICY: ImagePolicy = {
   image: { "Cache-Control": "public, max-age=600", "CDN-Cache-Control": "max-age=3600, stale-while-revalidate=86400" },
   placeholder: { "Cache-Control": "public, max-age=60", "CDN-Cache-Control": "max-age=60" },
@@ -69,22 +65,15 @@ type PlayerImage =
   | { kind: "unchanged"; updatedAt: number }
   | { kind: "placeholder"; png: Uint8Array<ArrayBuffer> };
 
-/** Image misses still loading their data, about to join the render queue. */
 let loading = 0;
 const placeholders = new Map<ImageVariant, Promise<Uint8Array<ArrayBuffer>>>();
 
-/** The `ETag` of a player image: its `updatedAt`, which only the player page's refresh action changes. */
 const formatImageEtag = (updatedAt: number) => `"${updatedAt}"`;
 
 const matchesEtag = (ifNoneMatch: string, etag: string) =>
   ifNoneMatch.split(",").some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
 
-/**
- * The handler behind `/og`, `/sig` and `/card`: reads the UUID in any spelling (dashed or not, any case),
- * renders through `renderPlayerImage` and turns its outcomes into responses under the route's `policy`. Every
- * spelling gets the image itself, not a redirect, because some forum image proxies don't follow redirects; the
- * pages always link the undashed form. Never calls Hypixel.
- */
+// Some forum image proxies don't follow redirects, so no UUID spelling redirects.
 export async function playerImageResponse(
   request: Request,
   uuidParam: string,
@@ -120,7 +109,7 @@ export async function playerImageResponse(
   }
 }
 
-/** Renders once under a Redis lock, so concurrent misses cost one render. */
+// A miss that finds the lock taken waits on that render, and draws only if it fails.
 async function renderPlayerImage({
   uuid,
   variant,
@@ -159,7 +148,7 @@ async function renderPlayerImage({
   }
 }
 
-/** `/player/<name>.png`. An unknown name gets the placeholder, not an error, because Discord caches error responses. */
+// Discord caches error responses, so an unknown name gets the placeholder.
 export async function playerImageByName(name: string): Promise<Response> {
   const identity = await resolvePlayer(name);
 
@@ -200,10 +189,8 @@ async function waitForImage(
   return (await client.exists(lock)) ? waitForImage(client, key, lock, deadline) : null;
 }
 
-/** The bot's general card for a stored player, as PNG bytes. Throws `PoolBusyError` when the queue is full. */
 async function renderCard(uuid: string, variant: ImageVariant, updatedAt: number): Promise<Uint8Array<ArrayBuffer>> {
-  // A miss reads the player and renders the stored skin before it can queue, so a queue with no room left, counting
-  // the misses still loading, answers busy first.
+  // Loading the player and skin takes a while, so a full queue answers busy first.
   const renders = await renderPool();
   if (renders.pending + loading >= RENDER_QUEUE_LIMIT) throw new PoolBusyError();
 

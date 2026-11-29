@@ -17,7 +17,6 @@ interface SiteConfig {
   redisUrl: string;
   // Absolute URLs are built from this, never from `Host` or forwarded headers.
   publicUrl: string;
-  // A staging deploy sets this to false.
   indexable: boolean;
   // The site's own Statsify API key, never the bot's.
   apiKey: string;
@@ -28,7 +27,6 @@ interface SiteConfig {
   turnstileSecretKey: string;
   tracesSampleRate: number;
   environment: string;
-  /** `site.renderWorkers`, 2 when unset */
   renderWorkers: number;
 }
 

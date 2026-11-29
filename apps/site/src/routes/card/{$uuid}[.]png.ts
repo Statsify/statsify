@@ -9,7 +9,6 @@
 import { playerImageResponse } from "~/server/images.server";
 import { createFileRoute } from "@tanstack/react-router";
 
-/** The general card at its native 808×540 with the "Updated" stamp, for Markdown and HTML embeds. */
 export const Route = createFileRoute("/card/{$uuid}.png")({
   server: {
     handlers: {
