@@ -99,7 +99,6 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
-const ipKey = (clientIp: string) => `site:ip:${rateLimitAddress(clientIp)}`;
 
 // Group IPv6 addresses by /64 so one connection cannot rotate addresses.
 export function rateLimitAddress(clientIp: string): string {
@@ -325,7 +324,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     const players = documents.map((document) => deserialize(Player, flatten(document)));
 
-    const guildIds = [...new Set(players.flatMap((player) => (player.guildId ? [player.guildId] : [])))];
+    const guildIds = [...new Set(players.map((player) => player.guildId).filter(Boolean))];
 
     const guilds: Pick<Guild, "id" | "tagFormatted">[] =
       guildIds.length > 0 ?
@@ -339,23 +338,25 @@ export class SiteService implements OnApplicationBootstrap {
     const tags = new Map(guilds.map((guild) => [guild.id, guild.tagFormatted]));
     const playersByName = new Map(players.map((player) => [player.usernameToLower, player]));
 
-    return namesLower.flatMap((name) => {
-      const player = playersByName.get(name);
-      if (!player) return [];
+    const cards: ResultCard[] = [];
 
-      return [
-        {
-          uuid: player.uuid,
-          username: player.username,
-          displayName: player.displayName,
-          rank: player.rank,
-          guildTag: (player.guildId && tags.get(player.guildId)) || null,
-          achievementPoints: player.stats.general.achievementPoints,
-          quests: player.stats.quests.total,
-          karma: player.stats.general.karma,
-        },
-      ];
-    });
+    for (const name of namesLower) {
+      const player = playersByName.get(name);
+      if (!player) continue;
+
+      cards.push({
+        uuid: player.uuid,
+        username: player.username,
+        displayName: player.displayName,
+        rank: player.rank,
+        guildTag: (player.guildId && tags.get(player.guildId)) || null,
+        achievementPoints: player.stats.general.achievementPoints,
+        quests: player.stats.quests.total,
+        karma: player.stats.general.karma,
+      });
+    }
+
+    return cards;
   }
 
   public async bingo(uuid: string): Promise<BingoPlayer> {
@@ -418,9 +419,12 @@ export class SiteService implements OnApplicationBootstrap {
       throw error;
     });
 
-    const rows = leaderboard.data.flatMap(({ id, username, fields, name, position, highlight }) =>
-      username === undefined ? [] : [{ uuid: id, username, position, name, highlight, values: fields }]
-    );
+    const rows: LeaderboardPage["rows"] = [];
+
+    for (const { id, username, fields, name, position, highlight } of leaderboard.data) {
+      if (username === undefined) continue;
+      rows.push({ uuid: id, username, position, name, highlight, values: fields });
+    }
 
     return {
       field: input.field,
@@ -500,7 +504,8 @@ export class SiteService implements OnApplicationBootstrap {
    * `site.hypixelBudget: 0` every call is rejected here, before `PlayerService` runs.
    */
   private async consumeBudget(clientIp: string): Promise<void> {
-    const [attempts, ipTtl] = await this.hit(ipKey(clientIp), IP_WINDOW_SECONDS);
+    const key = `site:ip:${rateLimitAddress(clientIp)}`;
+    const [attempts, ipTtl] = await this.hit(key, IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;

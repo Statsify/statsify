@@ -27,7 +27,7 @@ export const HOME_PREVIEWS = {
   leaderboard: "stats.uhc.score",
 } as const;
 
-const progression = ({ current, max, percent }: Progression) => ({ current, max, percent });
+const previewProgression = ({ current, max, percent }: Progression) => ({ current, max, percent });
 
 export const previewIdentity = (player: Player): PreviewIdentity => ({
   uuid: player.uuid,
@@ -41,7 +41,7 @@ export function bedwarsPreview(player: Player): BedWarsPreview {
 
   return {
     ...previewIdentity(player),
-    progression: progression(bedwars.progression),
+    progression: previewProgression(bedwars.progression),
     naturalLevelFormatted: bedwars.naturalLevelFormatted,
     nextLevelFormatted: bedwars.nextLevelFormatted,
     tokens: bedwars.tokens,
@@ -61,7 +61,7 @@ export function skywarsPreview(player: Player): SkyWarsPreview {
 
   return {
     ...previewIdentity(player),
-    progression: progression(skywars.progression),
+    progression: previewProgression(skywars.progression),
     levelFormatted: skywars.levelFormatted,
     naturalLevelFormatted: skywars.naturalLevelFormatted,
     nextLevelFormatted: skywars.nextLevelFormatted,
@@ -87,7 +87,7 @@ export function duelsPreview(player: Player): DuelsPreview {
       wins: overall.wins,
       losses: overall.losses,
       wlr: overall.wlr,
-      progression: progression(overall.progression),
+      progression: previewProgression(overall.progression),
       titleFormatted: overall.titleFormatted,
       titleLevelFormatted: overall.titleLevelFormatted,
       nextTitleLevelFormatted: overall.nextTitleLevelFormatted,
@@ -150,7 +150,7 @@ export function guildPreview(guild: Guild, memberUuid: string): GuildPreview {
     createdAt: guild.createdAt,
     exp: guild.exp,
     level: guild.level,
-    progression: progression(guild.progression),
+    progression: previewProgression(guild.progression),
     daily: guild.daily,
     weekly: guild.weekly,
     monthly: guild.monthly,
