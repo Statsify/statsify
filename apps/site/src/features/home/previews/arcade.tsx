@@ -17,7 +17,13 @@ import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { ArcadePreview } from "@statsify/contract";
 
-export function ArcadePreview({ player: arcade, className }: { player: ArcadePreview; className?: string }) {
+export function ArcadePreview({
+  player: arcade,
+  className,
+}: {
+  player: ArcadePreview;
+  className?: string;
+}) {
   const n = useNumberFormat();
 
   const games: [string, number][] = [
@@ -62,7 +68,10 @@ export function ArcadePreview({ player: arcade, className }: { player: ArcadePre
           uuid={arcade.uuid}
           className="xl:row-start-1 xl:row-end-4 hidden xl:block"
         />
-        <Nametag prefixName={arcade.prefixName} className="row-start-1 xl:col-start-2" />
+        <Nametag
+          prefixName={arcade.prefixName}
+          className="row-start-1 xl:col-start-2"
+        />
         <Box className="row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
           <span className="font-bold">
             <MinecraftText>§cA§6r§ec§aa§bd§de§f</MinecraftText> Wins

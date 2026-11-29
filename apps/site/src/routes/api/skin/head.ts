@@ -16,7 +16,9 @@ export const Route = createFileRoute("/api/skin/head")({
       // scale.
       GET: ({ request }) => {
         const search = new URL(request.url).searchParams;
-        return proxySkin("/skin/head/stored", search, { size: search.get("size") === "32" ? "32" : "8" });
+        return proxySkin("/skin/head/stored", search, {
+          size: search.get("size") === "32" ? "32" : "8",
+        });
       },
     },
   },

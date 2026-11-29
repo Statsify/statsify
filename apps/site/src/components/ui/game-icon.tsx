@@ -45,10 +45,20 @@ const GAME_ICONS = new Set<string>([
   "WOOLGAMES",
 ] as const satisfies GameId[]);
 
-export const hasGameIcon = (game: string): game is GameId => GAME_ICONS.has(game);
+export const hasGameIcon = (game: string): game is GameId =>
+  GAME_ICONS.has(game);
 
 export function GameIcon({ game, alt = "" }: { game: GameId; alt?: string }) {
   if (!hasGameIcon(game)) throw new Error(`Unsupported GameIcon ${game}`);
 
-  return <img src={`/games/${game}.png`} width={32} height={32} alt={alt} loading="lazy" decoding="async" />;
+  return (
+    <img
+      src={`/games/${game}.png`}
+      width={32}
+      height={32}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+    />
+  );
 }

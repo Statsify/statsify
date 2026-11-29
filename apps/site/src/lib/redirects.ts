@@ -54,7 +54,8 @@ export function redirectFor(pathname: string): string | undefined {
   const short = SHORT_PLAYER.exec(path);
   if (short) return `/player/${short[1]}`;
 
-  // Any other trailing slash too: a 301 with the other redirects' cache headers rather than the router's 307.
+  // Any other trailing slash too: a 301 with the other redirects' cache headers
+  // rather than the router's 307.
   return path === pathname ? undefined : sitePath(path);
 }
 

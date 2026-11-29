@@ -21,7 +21,10 @@ import { useTranslation } from "react-i18next";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/** The player-not-found page with the Turnstile-gated "Look up on Hypixel" action. */
+/**
+ * The player-not-found page with the Turnstile-gated "Look up on Hypixel"
+ * action.
+ */
 export function PlayerNotFound() {
   const { name = "" } = useParams({ strict: false });
   const { t } = useTranslation();
@@ -36,8 +39,12 @@ export function PlayerNotFound() {
           <span className="text-mc-dark-red">]</span> {name}
         </Box>
         <Skin uuid={PLACEHOLDER_UUID} className="h-64" />
-        <h1 className="text-mc-4 lg:text-mc-7 text-mc-red font-bold">{t("player.notFound.title")}</h1>
-        <p className="max-w-200 text-20 lg:text-24 font-medium text-mc-gray">{t("player.notFound.description", { name })}</p>
+        <h1 className="text-mc-4 lg:text-mc-7 text-mc-red font-bold">
+          {t("player.notFound.title")}
+        </h1>
+        <p className="max-w-200 text-20 lg:text-24 font-medium text-mc-gray">
+          {t("player.notFound.description", { name })}
+        </p>
         {name && <LookupButton name={name} />}
       </div>
     </Error>
@@ -65,7 +72,8 @@ function LookupButton({ name }: { name: string }) {
   useEffect(() => {
     if (state.status !== "limited") return;
     const { until } = state;
-    // Once a second until the wait is over, then no more renders while the page stays open.
+    // Once a second until the wait is over, then no more renders while the page
+    // stays open.
     const tick = () => {
       const time = Date.now();
       setNow(time);
@@ -77,14 +85,18 @@ function LookupButton({ name }: { name: string }) {
   }, [state]);
 
   const remaining =
-    state.status === "limited" && now !== undefined ? Math.max(0, Math.ceil((state.until - now) / 1000)) : 0;
+    state.status === "limited" && now !== undefined
+      ? Math.max(0, Math.ceil((state.until - now) / 1000))
+      : 0;
   const needsToken = turnstileSiteKey !== "" && token === undefined;
   const disabled = state.status === "pending" || needsToken || remaining > 0;
 
   async function lookup() {
     setState({ status: "pending" });
 
-    const result = await lookupPlayer({ data: { name, token } }).catch(() => undefined);
+    const result = await lookupPlayer({ data: { name, token } }).catch(
+      () => undefined,
+    );
 
     // Turnstile tokens are single-use: a fresh widget for the next attempt.
     setToken(undefined);
@@ -97,13 +109,21 @@ function LookupButton({ name }: { name: string }) {
     }
 
     if (result.ok) {
-      // The page that was asked for (a game page keeps its game and mode) under the name Hypixel gave.
-      await navigate({ to: ".", params: (previous) => ({ ...previous, name: result.data.username }), search: true });
+      // The page that was asked for (a game page keeps its game and mode) under
+      // the name Hypixel gave.
+      await navigate({
+        to: ".",
+        params: (previous) => ({ ...previous, name: result.data.username }),
+        search: true,
+      });
       return;
     }
 
     if (result.code === "TOO_MANY_REQUESTS") {
-      setState({ status: "limited", until: Date.now() + result.retryAfter * 1000 });
+      setState({
+        status: "limited",
+        until: Date.now() + result.retryAfter * 1000,
+      });
       return;
     }
 
@@ -113,18 +133,31 @@ function LookupButton({ name }: { name: string }) {
   }
 
   let message: string | undefined;
-  if (state.status === "unknown") message = t("player.notFound.unknown", { name });
-  else if (state.status === "unavailable") message = t("player.notFound.unavailable");
-  else if (state.status === "verification") message = t("player.notFound.verify");
+  if (state.status === "unknown")
+    message = t("player.notFound.unknown", { name });
+  else if (state.status === "unavailable")
+    message = t("player.notFound.unavailable");
+  else if (state.status === "verification")
+    message = t("player.notFound.verify");
   else if (state.status === "error") message = t("player.notFound.error");
-  else if (state.status === "limited" && remaining > 0) message = t("player.notFound.limited", { seconds: remaining });
+  else if (state.status === "limited" && remaining > 0)
+    message = t("player.notFound.limited", { seconds: remaining });
 
   return (
     <div className="flex w-full max-w-100 flex-col items-center gap-3">
-      {turnstileSiteKey && <Turnstile key={widgetKey} siteKey={turnstileSiteKey} onToken={setToken} className="w-full" />}
+      {turnstileSiteKey && (
+        <Turnstile
+          key={widgetKey}
+          siteKey={turnstileSiteKey}
+          onToken={setToken}
+          className="w-full"
+        />
+      )}
       <Button asChild className={cn("w-full", disabled && "opacity-60")}>
         <button type="button" disabled={disabled} onClick={() => void lookup()}>
-          {state.status === "pending" ? t("player.notFound.lookingUp") : t("player.notFound.lookup")}
+          {state.status === "pending"
+            ? t("player.notFound.lookingUp")
+            : t("player.notFound.lookup")}
         </button>
       </Button>
       {message && <p className="text-16 font-medium text-mc-red">{message}</p>}

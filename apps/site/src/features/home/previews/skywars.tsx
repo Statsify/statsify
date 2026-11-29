@@ -17,7 +17,13 @@ import { useTranslation } from "react-i18next";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { SkyWarsPreview } from "@statsify/contract";
 
-export function SkyWarsPreview({ player: skywars, className }: { player: SkyWarsPreview; className?: string }) {
+export function SkyWarsPreview({
+  player: skywars,
+  className,
+}: {
+  player: SkyWarsPreview;
+  className?: string;
+}) {
   const n = useNumberFormat();
   const { t } = useTranslation();
   const stats = skywars.overall;
@@ -27,8 +33,14 @@ export function SkyWarsPreview({ player: skywars, className }: { player: SkyWars
       className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
     >
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
-        <Skin uuid={skywars.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
-        <Nametag prefixName={skywars.prefixName} className="row-start-1 xl:col-start-2" />
+        <Skin
+          uuid={skywars.uuid}
+          className="xl:row-start-1 xl:row-end-4 hidden xl:block"
+        />
+        <Nametag
+          prefixName={skywars.prefixName}
+          className="row-start-1 xl:col-start-2"
+        />
         <Progression
           className="row-start-2 xl:col-start-2"
           label="Level"

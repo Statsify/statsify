@@ -10,7 +10,9 @@ import { resolvePlayer } from "~/features/player/resolve";
 import { rpc } from "~/lib/orpc";
 import type { BingoPlayer } from "@statsify/contract";
 
-export async function loadBingoPlayer(name: string): Promise<BingoPlayer | null> {
+export async function loadBingoPlayer(
+  name: string,
+): Promise<BingoPlayer | null> {
   const identity = await resolvePlayer(name);
   return identity && (await rpc.player.bingo({ uuid: identity.uuid }));
 }

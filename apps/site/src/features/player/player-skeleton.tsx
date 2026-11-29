@@ -11,7 +11,10 @@ import { SkeletonBox } from "~/components/ui/skeleton-box";
 
 const GAME_PLACEHOLDERS = [...Array.from({ length: 8 }).keys()];
 
-/** Shown while a player page loads on a client-side navigation; mirrors the page's grid. */
+/**
+ * Shown while a player page loads on a client-side navigation; mirrors the
+ * page's grid.
+ */
 export function PlayerSkeleton({ name }: { name: string }) {
   return (
     <div className="relative grow">
