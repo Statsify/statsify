@@ -6,15 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Game, type StatEntry, classesOf, selection } from "../catalog.js";
+import {
+  type Game,
+  type StatEntry,
+  getModeClasses,
+  selection,
+} from "../catalog.js";
 import { WOOLGAMES_MODES, type WoolGamesModes } from "@statsify/schemas";
 
-export const WOOL_WARS_CLASSES = classesOf(WOOLGAMES_MODES, "woolwars");
+// Overall comes before the class submodes in the schema registry.
+export const WOOL_WARS_CLASSES = getModeClasses(WOOLGAMES_MODES, "woolwars");
 
-/**
- * What Wool Wars' Overall and each class store: the card's kills row and its
- * sidebar's wool, blocks and power-ups.
- */
 const CLASS: Record<string, StatEntry> = {
   kills: { color: "§a" },
   deaths: { color: "§c" },
@@ -25,10 +27,6 @@ const CLASS: Record<string, StatEntry> = {
   powerups: { color: "§b" },
 };
 
-/**
- * The colors and labels of the bot's Wool Games card (`woolgames.profile.tsx`
- * and its three tables).
- */
 export const WOOL_GAMES: Game<WoolGamesModes> = {
   key: "woolgames",
   id: "WOOLGAMES",
@@ -93,8 +91,6 @@ export const WOOL_GAMES: Game<WoolGamesModes> = {
         longestGame: { color: "§d" },
         goldEarned: { color: "§6" },
         goldSpent: { color: "§6" },
-        // The card's Kills and Deaths under its Against Wool Holder and As Wool
-        // Holder headings.
         killsOnWoolHolder: { color: "§a", label: "stats.kills" },
         deathsToWoolHolder: { color: "§c", label: "stats.deaths" },
         killsAsWoolHolder: { color: "§a", label: "stats.kills" },

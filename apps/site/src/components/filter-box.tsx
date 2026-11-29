@@ -9,10 +9,6 @@
 import { SearchIcon } from "~/components/icons/search";
 import { cn } from "~/lib/util";
 
-/**
- * Whether a text has every word of the query, any case; an empty query matches
- * everything.
- */
 export function wordMatcher(query: string): (text: string) => boolean {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return (text) => {
@@ -21,12 +17,6 @@ export function wordMatcher(query: string): (text: string) => boolean {
   };
 }
 
-/**
- * A filter over a long grid in place (leaderboards, maps): the player search's
- * square, solid input, with how
- * many entries are left at its end while it filters. The count is announced as
- * it changes.
- */
 export function FilterBox({
   value,
   onChange,
@@ -39,7 +29,6 @@ export function FilterBox({
   value: string;
   onChange: (value: string) => void;
   label: string;
-  /** "3 of 44", shown while the box filters. */
   count?: string;
   className?: string;
   name?: string;

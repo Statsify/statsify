@@ -41,8 +41,7 @@ const SEASONAL_GAMES = ARCADE.shapes
 
 export const ARCADE_PAGE: PageEntry = {
   game: ARCADE,
-  // Zombies' maps split its games, so they get a switcher; the other cards'
-  // sub-pages are sections.
+  // Zombies selects a map because each map tracks its own games.
   modes: ARCADE.modes
     .getModes()
     .map(({ api, submodes }) =>

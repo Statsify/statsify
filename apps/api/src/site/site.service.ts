@@ -161,9 +161,7 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
-// A game page's mode, submode or period in any case, as the game segment is
-// (`?mode=SOLO`); the site redirects to the key.
-const pageKey = <K extends string>(keys: readonly K[], key: string) =>
+const pageKey = (keys: string[], key: string) =>
   keys.find((known) => known.toLowerCase() === key.toLowerCase());
 
 // Group IPv6 addresses by /64 so one connection cannot rotate addresses.

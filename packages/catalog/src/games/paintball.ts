@@ -10,10 +10,6 @@ import { type Game, selection } from "../catalog.js";
 import { PAINTBALL_MODES, type PaintballModes } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 
-/**
- * The colors and labels of the bot's Paintball card (`paintball.profile.tsx`):
- * its sidebar, its table and the Perks.
- */
 export const PAINTBALL: Game<PaintballModes> = {
   key: "paintball",
   id: "PAINTBALL",
@@ -21,8 +17,7 @@ export const PAINTBALL: Game<PaintballModes> = {
   game: {
     coins: { color: "§6" },
     tokens: { color: "§e" },
-    // Milliseconds, which the card prints as a time; the stat has no
-    // leaderboard to format it.
+    // Force Field duration has no leaderboard formatter.
     forcefieldTime: { color: "§9", format: (ms) => formatTime(Number(ms)) },
     killstreaks: { color: "§b" },
     hat: selection("§7"),
