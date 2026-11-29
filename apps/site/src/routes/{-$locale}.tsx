@@ -35,8 +35,7 @@ export const Route = createFileRoute("/{-$locale}")({
   },
   loader: ({ context }) => getLocaleData({ data: { locale: context.locale } }),
   staleTime: Infinity,
-  // Site-wide Open Graph defaults; pages with their own image (player, Bingo) override them. Only this route adds the
-  // canonical link, so a page never has two.
+  // Pages with their own image (player, Bingo) override these Open Graph defaults.
   head: ({ loaderData, matches }) => {
     if (!loaderData) return {};
     // In English like every page's head, from the server's `site.json`.
@@ -45,12 +44,11 @@ export const Route = createFileRoute("/{-$locale}")({
     // casing (`/Leaderboards` is `/leaderboards`), and a player's name in the stored one, since other casings redirect.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
-    // A board's page past the first is its own `?page=` (counted from 1), however the URL picked it.
-    const board = leaf?.routeId === "/{-$locale}/leaderboards/$field" ? (leaf.loaderData as { page?: { page: number } } | undefined)?.page : undefined;
-    const canonical = board && board.page > 0 ? `${path}?page=${board.page + 1}` : path;
+    // A leaderboard that loaded adds its own canonical link, with the page it shows.
+    const hasOwnCanonical = leaf?.routeId === "/{-$locale}/leaderboards/$field" && leaf.loaderData !== undefined;
     return {
       meta: [{ name: "description", content: description }, ...socialMeta({ origin: loaderData.origin, path, description, image: "/images/og-home.png" })],
-      links: [oembedLink(loaderData.origin, path), canonicalLink(loaderData.origin, canonical)],
+      links: [oembedLink(loaderData.origin, path), ...(hasOwnCanonical ? [] : [canonicalLink(loaderData.origin, path)])],
     };
   },
   notFoundComponent: NotFound,

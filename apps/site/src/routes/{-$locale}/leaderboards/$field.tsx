@@ -11,6 +11,7 @@ import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/l
 import { LeaderboardSkeleton } from "~/features/leaderboards/leaderboard-skeleton";
 import { SANS_PRELOAD } from "~/lib/fonts";
 import { cacheHeaders } from "~/lib/cache";
+import { canonicalLink, localeData } from "~/lib/social-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadLeaderboardPage } from "~/features/leaderboards/leaderboard-data";
 import { z } from "zod";
@@ -37,17 +38,23 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
   loaderDeps: ({ search }) => ({ page: (search.page ?? 1) - 1, around: search.around }),
   loader: ({ params, deps }) => loadLeaderboardPage(params.field, deps),
   staleTime: 60_000,
-  head: ({ loaderData }) =>
-    loaderData ?
-      {
-        meta: [
-          { title: `${loaderData.page.name} Leaderboard | Statsify` },
-          { name: "description", content: `The top Hypixel players by ${loaderData.page.name} on Statsify.` },
-          ...(loaderData.noindex ? [{ name: "robots", content: "noindex" }] : []),
-        ],
-        links: [SANS_PRELOAD],
-      } :
-      { meta: [{ title: "Leaderboard Not Found | Statsify" }] },
+  head: ({ loaderData, match, matches }) => {
+    if (!loaderData) return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
+
+    const { name, page } = loaderData.page;
+    const origin = localeData(matches)?.origin;
+    // A page past the first is its own `?page=`, however the URL picked it.
+    const canonical = page > 0 ? `${match.pathname}?page=${page + 1}` : match.pathname;
+
+    return {
+      meta: [
+        { title: `${name} Leaderboard | Statsify` },
+        { name: "description", content: `The top Hypixel players by ${name} on Statsify.` },
+        ...(loaderData.noindex ? [{ name: "robots", content: "noindex" }] : []),
+      ],
+      links: [SANS_PRELOAD, ...(origin ? [canonicalLink(origin, canonical)] : [])],
+    };
+  },
   headers: () => cacheHeaders("max-age=60, stale-while-revalidate=600"),
   pendingComponent: LeaderboardSkeleton,
   component: LeaderboardPage,
