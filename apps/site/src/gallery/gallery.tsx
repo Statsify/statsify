@@ -129,7 +129,7 @@ function useFixtureSearchClient() {
  * are forced by the visual regression harness through `data-gallery-force`; everything else renders as is.
  */
 export function Gallery() {
-  // `LeaderboardCards` scrolls its highlighted row into view on mount; the gallery opens at the top (or the hash).
+  // `LeaderboardCards` scrolls its highlighted row into view, so the gallery goes back to the top.
   useEffect(() => {
     if (!globalThis.location.hash) globalThis.scrollTo(0, 0);
   }, []);
@@ -584,7 +584,7 @@ const minutes = (count: number) => count * 60_000;
 // The refresh action's outcomes, without the API.
 const ok = async (): Promise<ActionResult<unknown>> => ({ ok: true, data: null });
 const limited = async (): Promise<ActionResult<unknown>> => ({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 });
-const unavailable = async (): Promise<ActionResult<never>> => ({ ok: false, code: "UNAVAILABLE" });
+const answerUnavailable = async (): Promise<ActionResult<never>> => ({ ok: false, code: "UNAVAILABLE" });
 const failing = async (): Promise<ActionResult<unknown>> => {
   throw new Error("The gallery's refresh always fails");
 };
@@ -615,7 +615,7 @@ function RefreshSection() {
         </Demo>
         <Demo label="Hypixel didn't answer, or nothing answered within 10 s: the page keeps its stats">
           <AfterClick>
-            <RefreshBar updatedAt={now - minutes(17)} expiresAt={now - minutes(15)} refresh={unavailable} />
+            <RefreshBar updatedAt={now - minutes(17)} expiresAt={now - minutes(15)} refresh={answerUnavailable} />
           </AfterClick>
         </Demo>
         <Demo label="Failed (a 500 or a dropped connection)">
@@ -806,7 +806,7 @@ const lookupResult = (result: ActionResult<PlayerIdentity>) => async () => resul
 const LOOKUPS = [
   ["Looking up", () => new Promise<ActionResult<PlayerIdentity>>(() => {})],
   ["Hypixel doesn't know the name", lookupResult({ ok: false, code: "NOT_FOUND" })],
-  ["Hypixel didn't answer, or nothing answered within 10 s", unavailable],
+  ["Hypixel didn't answer, or nothing answered within 10 s", answerUnavailable],
   ["Over the Hypixel budget, with the wait", lookupResult({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 })],
   ["The verification didn't go through", lookupResult({ ok: false, code: "VERIFICATION" })],
   [
