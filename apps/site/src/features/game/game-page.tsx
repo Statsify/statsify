@@ -34,7 +34,7 @@ import { Menu } from "~/components/icons/menu";
 import {
   MinecraftText,
   colorClass,
-  colorOf,
+  getColorStyle,
   leadingColorClass,
 } from "~/components/ui/minecraft-text";
 import { RefreshBar } from "~/features/player/refresh-bar";
@@ -44,6 +44,7 @@ import {
   type GameFrame,
   type Heading,
   gamePageQuery,
+  headingText,
   modeSearch,
   periodSearch,
   submodeSearch,
@@ -85,7 +86,7 @@ const COLUMNS = [
 
 const MOST_COLUMNS = COLUMNS.length - 1;
 
-const columnsOf = (count: number, headline: boolean) =>
+const getGridColumns = (count: number, headline: boolean) =>
   headline && count === 3
     ? "grid-cols-3"
     : COLUMNS[
@@ -266,15 +267,6 @@ function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-export function headingText(
-  page: Pick<GameFrame, "game"> & { heading: Heading },
-  word: (key: string) => string,
-): string {
-  const { name } = page.game;
-  const { word: key, mode } = page.heading;
-  return `§l${name}${key ? ` §f${word(key)}` : ""}${mode ? ` §r(${mode}§r)` : ""}`;
-}
-
 export function GameHeader({
   page,
   heading,
@@ -406,7 +398,7 @@ function SectionTitle({ section }: { section: PanelHeading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
   if (section.title === null) return null;
-  const { className, style } = colorOf(section.color ?? "§f");
+  const { className, style } = getColorStyle(section.color ?? "§f");
   return (
     <span className={className} style={style}>
       {t(section.title, { ns: LABEL_NAMESPACES })}
@@ -445,7 +437,7 @@ export function StatGrid({
 }) {
   const alone = use(HeadlineAlone);
   const place = use(OverviewPlace);
-  const columns = columnsOf(widest, headline);
+  const columns = getGridColumns(widest, headline);
 
   return (
     <Box
@@ -627,7 +619,7 @@ export function useLabelText(): (cell: Stat) => string {
       : removeFormatting(cell.name);
 }
 
-function useStatValue(cell: Stat): ReactNode {
+function StatValue({ cell }: { cell: Stat }) {
   const n = useNumberFormat(cell.trim);
   if (cell.hidden) return <Hidden />;
   const value =
@@ -650,8 +642,8 @@ function useStatValue(cell: Stat): ReactNode {
 export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const { t } = useTranslation();
   const label = useStatLabel(cell);
-  const value = useStatValue(cell);
-  const { className, style } = colorOf(cell.color);
+  const value = <StatValue cell={cell} />;
+  const { className, style } = getColorStyle(cell.color);
 
   return (
     <StatCell
@@ -688,9 +680,12 @@ export function ListStat({
   ticks?: boolean;
 }) {
   const label = useStatLabel(cell);
-  const count = useStatValue(cell);
-  const value = ticks ? <Tick done={Number(cell.value) > 0} /> : count;
-  const { className, style } = colorOf(cell.color);
+  const value = ticks ? (
+    <Tick done={Number(cell.value) > 0} />
+  ) : (
+    <StatValue cell={cell} />
+  );
+  const { className, style } = getColorStyle(cell.color);
 
   return (
     <div
@@ -739,12 +734,11 @@ function Tick({ done }: { done: boolean }) {
 
 export function SelectionStat({ cell }: { cell: Stat }) {
   const label = useStatLabel(cell);
-  const value = useStatValue(cell);
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
   return (
     <InlineStat
       label={label.text}
-      value={value}
+      value={<StatValue cell={cell} />}
       color={className}
       style={style}
     />
@@ -789,21 +783,19 @@ export function ModeSwitcher({
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
-  const search = (key: string) => ({
-    mode: kind === "mode" ? modeSearch(page, key) : mode,
-    submode:
-      kind === "submode"
-        ? submodeSearch(page, key)
-        : kind === "mode"
-          ? undefined
-          : submode,
-    period: kind === "period" ? periodSearch(page, key) : period,
-  });
+  const search = (key: string) => {
+    if (kind === "mode")
+      return { mode: modeSearch(page, key), submode: undefined, period };
+    if (kind === "submode")
+      return { mode, submode: submodeSearch(page, key), period };
+    return { mode, submode, period: periodSearch(page, key) };
+  };
   const name = (option: (typeof options)[number]) =>
     option.selected ? t("game.selected", { name: option.name }) : option.name;
   const phoneTabs = options.length <= PHONE_TABS;
   const desktopTabs = options.length <= DESKTOP_TABS;
-  const marked = options.find((option) => option.mostPlayed)?.mostPlayed;
+  const mostPlayed = options.find((option) => option.mostPlayed);
+  const marked = mostPlayed?.mostPlayed;
   // Keep the select mounted so it retains focus during navigation.
   const [pick, setPick] = useState(current);
   const [shown, setShown] = useState(current);
@@ -817,10 +809,7 @@ export function ModeSwitcher({
     search: search(key),
   });
   const preload = () => {
-    for (const option of new Set([
-      options.find((option) => option.mostPlayed),
-      options[0],
-    ])) {
+    for (const option of new Set([mostPlayed, options[0]])) {
       if (option && option.key !== current)
         void router.preloadRoute(to(option.key));
     }

@@ -33,7 +33,7 @@ const COLOR_CLASSES: Record<string, string> = {
 export const colorClass = (code: string): string =>
   COLOR_CLASSES[code.replace(/^§/, "")] ?? "text-mc-white";
 
-export const colorOf = (
+export const getColorStyle = (
   code: string,
 ): { className?: string; style?: CSSProperties } => {
   const hex = /^§(#[\dA-Fa-f]{6})$/.exec(code)?.[1];

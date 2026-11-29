@@ -7,7 +7,6 @@
  */
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
-import { headingText } from "~/features/game/game-page";
 import { imageSize } from "@statsify/profiles/protocol";
 import { NotFound } from "~/components/not-found";
 import { ORPCError } from "@orpc/client";
@@ -18,6 +17,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import {
   gamePageQuery,
+  headingText,
   modeSearch,
   periodSearch,
   prefetchStatsGame,

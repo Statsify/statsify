@@ -20,6 +20,15 @@ export interface Heading {
   mode: string | null;
 }
 
+export function headingText(
+  page: Pick<GameFrame, "game"> & { heading: Heading },
+  word: (key: string) => string,
+): string {
+  const { name } = page.game;
+  const { word: key, mode } = page.heading;
+  return `§l${name}${key ? ` §f${word(key)}` : ""}${mode ? ` §r(${mode}§r)` : ""}`;
+}
+
 // Match the game page's edge TTL.
 const PAGE_STALE_MS = 60_000;
 

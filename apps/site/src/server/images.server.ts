@@ -41,7 +41,7 @@ export interface GameImage {
 const GAME_PARAM = /^\w{1,32}$/;
 
 // A missing selection uses the general card and an invalid one returns null.
-export function gameImageOf(
+export function parseGameImage(
   search: URLSearchParams,
 ): GameImage | null | undefined {
   const game = search.get("game");

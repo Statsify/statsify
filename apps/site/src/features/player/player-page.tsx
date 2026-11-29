@@ -17,7 +17,7 @@ import {
   StatCell,
 } from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, colorOf } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { RefreshBar } from "./refresh-bar";
 import { SignaturePanel } from "./signature-panel";
 import { SkinBust } from "~/components/ui/skin";
@@ -31,7 +31,7 @@ import { refreshPlayer } from "./player-actions";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 
 type Socials = PlayerPage["socials"];
@@ -363,39 +363,44 @@ function OverviewPanel({
   return (
     <Box className={cn("content:h-full", className)}>
       <dl className="grid h-full grid-cols-2 content-center gap-x-2 gap-y-4 sm:grid-cols-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
-        {cells.map(([label, value, color, link]) => (
-          <StatCell
-            key={label}
-            label={label}
-            value={
-              link && "page" in link ? (
-                <Link
-                  to="/{-$locale}/player/$name/$game"
-                  params={{ name: username, game: link.page }}
-                  className={STAT_LINK}
-                >
-                  {n(value)}
-                  <span className="sr-only">
-                    {" "}
-                    {t("player.page", { name: label })}
-                  </span>
-                </Link>
-              ) : link ? (
-                <LeaderboardLink
-                  field={`stats.general.${link.board}`}
-                  username={username}
-                  stat={label}
-                >
-                  {n(value)}
-                </LeaderboardLink>
-              ) : (
-                n(value)
-              )
-            }
-            color={color}
-            className={link && "relative"}
-          />
-        ))}
+        {cells.map(([label, value, color, link]) => {
+          const number = n(value);
+          let shown: ReactNode = number;
+          if (link && "page" in link) {
+            shown = (
+              <Link
+                to="/{-$locale}/player/$name/$game"
+                params={{ name: username, game: link.page }}
+                className={STAT_LINK}
+              >
+                {number}
+                <span className="sr-only">
+                  {" "}
+                  {t("player.page", { name: label })}
+                </span>
+              </Link>
+            );
+          } else if (link) {
+            shown = (
+              <LeaderboardLink
+                field={`stats.general.${link.board}`}
+                username={username}
+                stat={label}
+              >
+                {number}
+              </LeaderboardLink>
+            );
+          }
+          return (
+            <StatCell
+              key={label}
+              label={label}
+              value={shown}
+              color={color}
+              className={link && "relative"}
+            />
+          );
+        })}
       </dl>
     </Box>
   );
@@ -531,17 +536,19 @@ function GamePanel({
       <dl className="grid grid-cols-2 gap-x-2 gap-y-4">
         {game.rows.map((row) => {
           const label = t(`stats.${row.key}`, { ns: ["default", "site"] });
-          const value = row.hidden ? (
-            <Hidden />
-          ) : typeof row.value === "number" ? (
-            <>
-              {n(row.value)}
-              {row.suffix}
-            </>
-          ) : (
-            <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>
-          );
-          const { className, style } = colorOf(row.color);
+          let value: ReactNode;
+          if (row.hidden) value = <Hidden />;
+          else if (typeof row.value === "number") {
+            value = (
+              <>
+                {n(row.value)}
+                {row.suffix}
+              </>
+            );
+          } else {
+            value = <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>;
+          }
+          const { className, style } = getColorStyle(row.color);
 
           return (
             <StatCell
