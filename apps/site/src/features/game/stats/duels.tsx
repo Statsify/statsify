@@ -88,17 +88,20 @@ type BoxedMode = (typeof BOXED)[number];
 const isBoxed = (mode: Mode): mode is BoxedMode =>
   BOXED.some((boxed) => boxed === mode);
 
-// Bridge's and UHC's teams show the mode's overall Shots Fired on the card.
-const SHOTS_FIRED = [
-  "overall",
-  "arena",
-  "bow",
-  "blitzsg",
-  "quake",
-  "bridge.overall",
-  "spleef.bowSpleef",
-  "uhc.overall",
-] as const satisfies PlaceWith<"shotsFired">[];
+const SHOTS_FIRED: Partial<
+  Record<Mode, Extract<Path, `${string}.shotsFired`>>
+> = {
+  overall: "overall.shotsFired",
+  arena: "arena.shotsFired",
+  blitzsg: "blitzsg.shotsFired",
+  bow: "bow.shotsFired",
+  bridge: "bridge.overall.shotsFired",
+  classic: "classic.overall.shotsFired",
+  op: "op.overall.shotsFired",
+  quake: "quake.shotsFired",
+  skywars: "skywars.overall.shotsFired",
+  uhc: "uhc.overall.shotsFired",
+};
 
 type Place =
   | PlaceWith<"kdr">
@@ -115,17 +118,20 @@ const countsKills = (duels: Duels, place: Place): place is PlaceWith<"kdr"> =>
 const scoresGoals = (place: Place): place is PlaceWith<"goals"> =>
   place.startsWith("bridge.");
 
-const firesShots = (place: Place): place is (typeof SHOTS_FIRED)[number] =>
-  SHOTS_FIRED.some((shots) => shots === place);
-
 const streaksHidden = ({ overall }: Duels) => winstreaksHidden(overall);
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
+  const shotsFired = SHOTS_FIRED[mode];
+
   return (
     <Sidebar>
       <Stat path="tokens" color="§2" />
       <Stat path="pingRange" color="§a" suffix="ms" session={false} />
       <Stat path="overall.blocksPlaced" color="§9" />
+      {shotsFired && <Stat path={shotsFired} color="§6" />}
+      {mode === "bedwars" && (
+        <Stat path="bedwars.overall.itemsPurchased" color="§d" />
+      )}
     </Sidebar>
   );
 }
@@ -144,7 +150,6 @@ function Headline({
   const more = (
     <StatTable title="game.sections.more">
       <StatRow>
-        {firesShots(place) && <Stat path={`${place}.shotsFired`} color="§6" />}
         {place === "quake" && <Stat path="quake.headshots" color="§3" />}
         {place === "parkour" && (
           <Stat
@@ -156,9 +161,6 @@ function Headline({
           />
         )}
         {place === "parkour" && <Stat path="parkour.checkpoints" color="§5" />}
-        {place === "bedwars.overall" && (
-          <Stat path="bedwars.overall.itemsPurchased" color="§d" />
-        )}
         {place === "spleef.spleef" && (
           <Stat path="spleef.spleef.blocksBroken" color="§b" />
         )}
@@ -258,9 +260,6 @@ function BoxTable({
         <Stat path={`${at}.wlr`} color="§6" />
         <Stat path={`${at}.kdr`} color="§6" />
       </StatRow>
-      <StatRow>
-        <Stat path={`${at}.shotsFired`} color="§6" />
-      </StatRow>
     </StatTable>
   );
 }
@@ -289,10 +288,11 @@ function Titles() {
   const titleWins = (mode: (typeof TITLES)[number]) =>
     countAt(duels, WINS[mode]);
   const sorted = TITLES.toSorted((a, b) => titleWins(b) - titleWins(a));
+  const modes = ["overall", ...sorted] as const;
 
   return (
     <StatList title="game.sections.titles" plain session={false}>
-      {sorted.map((mode) => (
+      {modes.map((mode) => (
         <StatLine
           key={mode}
           path={WINS[mode]}
