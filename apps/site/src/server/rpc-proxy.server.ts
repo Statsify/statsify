@@ -21,13 +21,12 @@ function inputKeys(schema: unknown): string[] {
   return [];
 }
 
-const RPC_PROCEDURES = new Map(
-  procedures(contract).flatMap(({ "~orpc": { route, meta, inputSchema } }) =>
-    route.method === "GET" && route.path && typeof meta.edgeTtl === "number" ?
-      [[route.path.slice(1), { ttl: meta.edgeTtl, params: inputKeys(inputSchema) }] as const] :
-      []
-  )
-);
+const RPC_PROCEDURES = new Map<string, { ttl: number; params: string[] }>();
+
+for (const { "~orpc": { route, meta, inputSchema } } of procedures(contract)) {
+  if (route.method !== "GET" || !route.path || typeof meta.edgeTtl !== "number") continue;
+  RPC_PROCEDURES.set(route.path.slice(1), { ttl: meta.edgeTtl, params: inputKeys(inputSchema) });
+}
 
 /** How long a browser should wait after the API refused or failed; never cached. */
 const RETRY_AFTER_SECONDS = 30;
@@ -36,7 +35,7 @@ const json = (status: number, body: Record<string, unknown>, headers: Record<str
   Response.json({ status, ...body }, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
 // Extra parameters could bypass the edge cache for the same API request.
-function upstreamSearch(search: string, params: readonly string[]): string | null {
+function upstreamSearch(search: string, params: string[]): string | null {
   const incoming = new URLSearchParams(search);
   const outgoing = new URLSearchParams();
 
