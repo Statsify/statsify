@@ -383,7 +383,10 @@ export class SiteService implements OnApplicationBootstrap {
     if (names.length === 0) return [];
 
     const displayNames = await this.playerService.getDisplayNames(names);
-    return names.map((name) => ({ name, displayName: displayNames.get(name.toLowerCase()) ?? null }));
+    return names.map((name) => ({
+      name,
+      displayName: displayNames.get(name.toLowerCase()) ?? null,
+    }));
   }
 
   // The index range keeps the prefix literal and stops at the result limit.

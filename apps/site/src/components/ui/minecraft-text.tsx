@@ -60,7 +60,9 @@ export const leadingColorClass = (text: string): string => {
 };
 
 export const nameColor = (displayName: string): string | undefined => {
-  const color = parseFormatting(displayName).findLast(({ code }) => code?.kind === "color")?.code;
+  const color = parseFormatting(displayName).findLast(
+    ({ code }) => code?.kind === "color",
+  )?.code;
   return color?.kind === "color" ? `§${color.code}` : undefined;
 };
 
