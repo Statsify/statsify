@@ -17,7 +17,6 @@ import type {
 import { FormattedGame, type GameId, type Guild, GuildMember, type Player, type Progression } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
-/** The fixed sample players, guild member and leaderboard the home page previews. */
 export const HOME_PREVIEWS = {
   bedwars: "618a96fec8b0493fa89427891049550b",
   skywars: "96f645ba026b4e45bc34dd8f0531334c",
@@ -28,7 +27,7 @@ export const HOME_PREVIEWS = {
   leaderboard: "stats.uhc.score",
 } as const;
 
-const progression = ({ current, max, percent }: Progression) => ({ current, max, percent });
+const previewProgression = ({ current, max, percent }: Progression) => ({ current, max, percent });
 
 export const previewIdentity = (player: Player): PreviewIdentity => ({
   uuid: player.uuid,
@@ -42,7 +41,7 @@ export function bedwarsPreview(player: Player): BedWarsPreview {
 
   return {
     ...previewIdentity(player),
-    progression: progression(bedwars.progression),
+    progression: previewProgression(bedwars.progression),
     naturalLevelFormatted: bedwars.naturalLevelFormatted,
     nextLevelFormatted: bedwars.nextLevelFormatted,
     tokens: bedwars.tokens,
@@ -62,7 +61,7 @@ export function skywarsPreview(player: Player): SkyWarsPreview {
 
   return {
     ...previewIdentity(player),
-    progression: progression(skywars.progression),
+    progression: previewProgression(skywars.progression),
     levelFormatted: skywars.levelFormatted,
     naturalLevelFormatted: skywars.naturalLevelFormatted,
     nextLevelFormatted: skywars.nextLevelFormatted,
@@ -88,7 +87,7 @@ export function duelsPreview(player: Player): DuelsPreview {
       wins: overall.wins,
       losses: overall.losses,
       wlr: overall.wlr,
-      progression: progression(overall.progression),
+      progression: previewProgression(overall.progression),
       titleFormatted: overall.titleFormatted,
       titleLevelFormatted: overall.titleLevelFormatted,
       nextTitleLevelFormatted: overall.nextTitleLevelFormatted,
@@ -130,7 +129,6 @@ export function arcadePreview(player: Player): ArcadePreview {
   };
 }
 
-/** The guild card's slides: info, leveling, today's top GEXP and the featured member (`memberUuid`). */
 export function guildPreview(guild: Guild, memberUuid: string): GuildPreview {
   const members = guild.members.map((member) => ({
     uuid: member.uuid,
@@ -152,7 +150,7 @@ export function guildPreview(guild: Guild, memberUuid: string): GuildPreview {
     createdAt: guild.createdAt,
     exp: guild.exp,
     level: guild.level,
-    progression: progression(guild.progression),
+    progression: previewProgression(guild.progression),
     daily: guild.daily,
     weekly: guild.weekly,
     monthly: guild.monthly,

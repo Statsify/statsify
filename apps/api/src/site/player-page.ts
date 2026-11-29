@@ -10,7 +10,7 @@ import { FormattedGame, type GameId, type Player, type PlayerStats, getNetworkEx
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 import { findScore } from "@statsify/util";
 
-/** Hypixel's network-level coin multiplier from each first level, ascending, without any rank bonus. */
+// These thresholds exclude rank bonuses.
 const LEVEL_MULTIPLIERS = [
   { req: 0, multiplier: 1 },
   { req: 5, multiplier: 1.5 },
@@ -28,7 +28,6 @@ const LEVEL_MULTIPLIERS = [
   { req: 250, multiplier: 8 },
 ];
 
-/** The guild fields the page reads, deserialized: its name and tag plus each member's quest and GEXP rows. */
 export interface PlayerGuild {
   id: string;
   name: string;
@@ -44,9 +43,7 @@ type Value = (stats: PlayerStats) => number | string | undefined;
 
 interface Summary {
   id: GameId;
-  /** Minecraft-formatted level or prefix for the panel title. */
   level?: (stats: PlayerStats) => string | undefined;
-  /** From the game's own play counts: games played where it stores them, else its wins, losses, kills and deaths. */
   played: (stats: PlayerStats) => boolean;
   /** Up to four `[stats.* locale key, value]` rows. */
   rows: [key: string, value: Value, suffix?: string][];
@@ -302,14 +299,12 @@ const GAME_SUMMARIES: Summary[] = [
       anyCount(woolwars.overall.gamesPlayed, sheepwars.gamesPlayed, captureTheWool.wins, captureTheWool.losses, captureTheWool.kills, captureTheWool.deaths),
     rows: [
       ["wins", (s) => s.woolgames.wins],
-      // Out of 100, as the card prints it.
       ["layers", (s) => `§a${s.woolgames.layers}§8/§a100`],
       ["wool", (s) => s.woolgames.coins],
     ],
   },
 ];
 
-/** A game panel, or `undefined` for a game the player has never played, which the page leaves out. */
 function summarize(stats: PlayerStats, summary: Summary): GameSummary | undefined {
   if (!summary.played(stats)) return undefined;
 

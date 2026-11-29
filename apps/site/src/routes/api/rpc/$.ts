@@ -9,7 +9,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { proxyRpc } from "~/server/rpc-proxy.server";
 
-/** `/api/rpc/<procedure>?…`: the browser's way to the API's GET procedures, cached at the edge. */
 export const Route = createFileRoute("/api/rpc/$")({
   server: {
     handlers: {
