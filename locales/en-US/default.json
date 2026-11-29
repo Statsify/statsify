@@ -983,6 +983,9 @@
     "score": {
       "text": "Points the game awards. In Build Battle, UHC and Speed UHC, score sets the player's title; in Warlords it's points scored in Domination."
     },
+    "seasonalWins": {
+      "text": "Total wins in Easter, Grinch, Halloween, and Scuba Simulator."
+    },
     "seekerWins": {
       "text": "Hide and Seek games won as a seeker."
     },
