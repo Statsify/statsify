@@ -9,10 +9,6 @@
 import { type Game, selection } from "../catalog.js";
 import { MEGAWALLS_MODES, type MegaWallsModes } from "@statsify/schemas";
 
-/**
- * The colors and labels of the bot's Mega Walls card (`megawalls.profile.tsx`):
- * its sidebar and the shared table.
- */
 export const MEGAWALLS: Game<MegaWallsModes> = {
   key: "megawalls",
   id: "MEGAWALLS",
@@ -24,7 +20,6 @@ export const MEGAWALLS: Game<MegaWallsModes> = {
   },
   shapes: [
     {
-      // Overall and the 27 kits store the same 15.
       modes: MEGAWALLS_MODES.getApiModes(),
       stats: {
         wins: { color: "§a" },

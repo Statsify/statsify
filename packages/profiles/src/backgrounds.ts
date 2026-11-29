@@ -94,13 +94,8 @@ export type GamesWithBackgrounds =
   | WallsModes
   | WarlordsModes
   | WoolGamesModes
-  | QuestModes
-  | ChallengeModes;
+  | QuestModes;
 
-/**
- * The background a card draws on for a game, mode and submode: [the folder
- * under assets, the map].
- */
 export const mapBackground = <
   T extends GamesWithBackgrounds,
   M extends ApiModeFromGameModes<T>,

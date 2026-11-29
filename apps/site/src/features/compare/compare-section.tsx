@@ -10,8 +10,8 @@ import { BOX_GAP, Box, CELL, HEADING_BOX, StatBox } from "~/components/ui/box";
 import { Difference } from "~/components/ui/stat";
 import { Hint } from "~/components/ui/hint";
 import { cn } from "~/lib/util";
-import { colorOf } from "~/components/ui/minecraft-text";
-import { StatLabel, StatValue, useStatLabel } from "~/features/game/stat-panel";
+import { getColorStyle } from "~/components/ui/minecraft-text";
+import { StatValue, useStatLabel } from "~/features/game/stat-panel";
 import { type CSSProperties, type ReactNode, createContext, use } from "react";
 import type { StatCell } from "@statsify/contract";
 
@@ -109,7 +109,7 @@ export function CompareStat({
   other: StatCell;
 }) {
   const label = useStatLabel(cell);
-  const { className, style } = colorOf(cell.color);
+  const { className, style } = getColorStyle(cell.color);
   const cellValue = cell.value;
   const otherValue = other.value;
   const comparable =
@@ -129,9 +129,7 @@ export function CompareStat({
           )}
           style={style}
         >
-          <Hint full={label.full}>
-            <StatLabel cell={cell} />
-          </Hint>
+          <Hint full={label.full}>{label.node}</Hint>
         </dt>
         <dd className="flex max-w-full flex-wrap items-baseline justify-center gap-x-2 text-mc-1.5 lg:text-mc-2">
           <span className="mc-crisp min-w-0 wrap-break-word">
