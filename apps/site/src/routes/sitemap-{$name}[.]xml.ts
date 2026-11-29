@@ -9,7 +9,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sitemapResponse } from "~/server/sitemap.server";
 
-/** `/sitemap-static.xml` and `/sitemap-leaderboards.xml`, the children of the index. */
 export const Route = createFileRoute("/sitemap-{$name}.xml")({
   server: {
     handlers: {

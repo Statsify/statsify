@@ -11,7 +11,7 @@ import { cacheNotFoundResponse } from "~/lib/response";
 import { notFound, redirect } from "@tanstack/react-router";
 import { resolvePlayer } from "~/features/player/resolve";
 import { rpc } from "~/lib/orpc";
-import type { LeaderboardPage } from "@statsify/contract";
+import type { LeaderboardGroup, LeaderboardPage } from "@statsify/contract";
 
 const PAGE_SIZE = 25;
 
@@ -21,7 +21,6 @@ interface PageQuery {
   around?: string;
 }
 
-/** Why `?around=` could not anchor the page. */
 export interface AroundMiss {
   kind: "unknown" | "unranked" | "moved";
   name: string;
@@ -33,15 +32,10 @@ export interface LeaderboardView {
   noindex: boolean;
 }
 
-/**
- * The page to render for `/leaderboards/$field?page=&around=`. `around=<name>` resolves the player
- * and asks the API for the page they are on; an unknown or unranked player falls back to the
- * requested page with a notice. An unknown leaderboard is a 404.
- */
 export async function loadLeaderboardPage(field: string, { page, around }: { page: number; around?: string }): Promise<LeaderboardView> {
   if (!around) {
     const shown = await requirePage({ field, page });
-    // Past the last page goes to the last page, cached for a minute only, since the board can grow.
+    // The redirect to the last page is cached a minute only, since the board can grow.
     if (shown.rows.length === 0 && shown.pages > 0 && page >= shown.pages) {
       throw redirect({
         to: ".",
@@ -58,7 +52,7 @@ export async function loadLeaderboardPage(field: string, { page, around }: { pag
 
   const anchored = await fetchPage({ field, around: identity.uuid });
   if (anchored) {
-    // The API marks the rank it looked up, which can be someone else's by the time it reads the page.
+    // The API marks the rank it looked up, which may be someone else's by now.
     const rows = anchored.rows.map((row) => ({ ...row, highlight: row.uuid === identity.uuid }));
     const moved = !rows.some((row) => row.highlight);
     return { page: { ...anchored, rows }, ...(moved && { miss: { kind: "moved", name: identity.username } }), noindex: true };
@@ -67,17 +61,27 @@ export async function loadLeaderboardPage(field: string, { page, around }: { pag
   return { page: await requirePage({ field, page }), miss: { kind: "unranked", name: identity.username }, noindex: true };
 }
 
+// "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading.
+export function shortenLeaderboardNames(groups: LeaderboardGroup[]): LeaderboardGroup[] {
+  return groups.map((group) => ({
+    ...group,
+    leaderboards: group.leaderboards.map((leaderboard) => {
+      const short = /^ ?-? (.+)$/.exec(leaderboard.name.slice(group.name.length));
+      return leaderboard.name.startsWith(group.name) && short ? { ...leaderboard, name: short[1] } : leaderboard;
+    }),
+  }));
+}
+
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
   const page = await fetchPage(input);
   if (!page) {
-    // Unknown leaderboards are cached like unknown players.
     cacheNotFoundResponse("max-age=300");
     throw notFound();
   }
   return page;
 }
 
-/** `null` for no such leaderboard, a player not on it, or a page number the API refuses (past 2^53). */
+// The API answers BAD_REQUEST for a page number past 2^53.
 async function fetchPage(input: PageQuery): Promise<LeaderboardPage | null> {
   try {
     return await rpc.leaderboard.page({ ...input, size: PAGE_SIZE });

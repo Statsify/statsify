@@ -22,10 +22,9 @@ const META = "text-mc-1 text-mc-gray";
 type RefreshState =
   | { status: "idle" }
   | { status: "pending" }
-  /** The last refresh worked: said once to screen readers, otherwise the same as idle. */
+  // The last refresh worked: said once to screen readers, otherwise the same as idle.
   | { status: "done" }
   | { status: "limited"; until: number }
-  /** Hypixel didn't answer in time; the page still shows the stored stats. */
   | { status: "unavailable" }
   | { status: "error" };
 
@@ -116,10 +115,9 @@ export function RefreshBar({
 
   let message: string | undefined;
   if (state.status === "limited" && remaining) message = t("player.refreshLimited");
-  else if (state.status === "unavailable") message = t("player.refreshFailed");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("error.description");
 
-  // Phones: the time over a full-width button, unless `row`; wider screens: one row.
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div

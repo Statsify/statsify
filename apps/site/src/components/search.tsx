@@ -25,8 +25,7 @@ const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 /** Where a submitted name goes: the player page, its Bingo boards, or the `/player?q=` result cards. */
 export type SearchTarget = "player" | "bingo" | "results";
 
-// Rows are at least 44 px tall, an easy tap target; `item` must match `itemHeight` for the keyboard scrolling. The
-// sheet is 300 px tall from `sm`, and a row shorter on phones, so the on-screen keyboard doesn't cover its last name.
+// The keyboard scrolling reads `itemHeight`, so it must match `item`.
 const SIZES = {
   regular: { itemHeight: 56, item: "h-14 px-4", bar: "h-16 px-4 gap-4", icon: "size-8", text: "text-mc-2", sheet: "max-h-61 sm:max-h-75" },
   compact: { itemHeight: 44, item: "h-11 px-3", bar: "h-11 px-3 gap-3", icon: "size-5", text: "text-mc-1.5", sheet: "max-h-64 sm:max-h-75" },
@@ -35,8 +34,7 @@ const SIZES = {
 function usePlayerSuggestions(input: string, focused: boolean) {
   const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
 
-  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone. While the next query loads,
-  // the last suggestions stay up, so the sheet never empties between keystrokes.
+  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch alone
   return useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedInput },
@@ -64,6 +62,14 @@ function useSearchNavigation(target: SearchTarget) {
   };
 }
 
+type SearchProps = {
+  className?: string;
+  defaultValue?: string;
+  disabled?: boolean;
+  compact?: boolean;
+  placeholder?: string;
+} & ({ target?: SearchTarget; onSearch?: never } | { target?: never; onSearch: (name: string) => unknown });
+
 export function Search({
   className,
   defaultValue = "",
@@ -71,17 +77,8 @@ export function Search({
   target = "player",
   compact = false,
   placeholder,
-  onSelect,
-}: {
-  className?: string;
-  defaultValue?: string;
-  disabled?: boolean;
-  target?: SearchTarget;
-  compact?: boolean;
-  placeholder?: string;
-  /** Handles a submitted or picked name instead of navigating to `target`. */
-  onSelect?: (name: string) => unknown;
-}) {
+  onSearch,
+}: SearchProps) {
   const { t } = useTranslation();
   const size = SIZES[compact ? "compact" : "regular"];
   const [input, setInput] = useState(defaultValue);
@@ -91,7 +88,7 @@ export function Search({
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigateTo = useSearchNavigation(target);
-  const go = onSelect ?? navigateTo;
+  const go = onSearch ?? navigateTo;
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const count = suggestions.data?.length ?? 0;
@@ -130,13 +127,11 @@ export function Search({
         void go(query);
       }}
     >
-      {/* A square, solid input; the focus outline sits inside its edge. */}
       <div className={cn("flex items-center bg-blackify-800 -outline-offset-2 focus-within:outline-2 focus-within:outline-white/60", size.bar)}>
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
           name="search"
           placeholder={placeholder ?? t("search.placeholder")}
-          // A placeholder too long for a phone ends in an ellipsis rather than mid-letter.
           className={cn("placeholder:text-mc-gray text-white outline-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50", size.text)}
           value={input}
           onChange={(event) => {
@@ -191,7 +186,7 @@ export function Search({
             selected={selected === index}
             target={target}
             compact={compact}
-            onSelect={onSelect}
+            onSearch={onSearch}
           />
         ))}
       </div>
@@ -205,14 +200,14 @@ function SearchPlayer({
   selected = false,
   target,
   compact,
-  onSelect,
+  onSearch,
 }: {
   id: string;
   player: string;
   selected?: boolean;
   target: SearchTarget;
   compact: boolean;
-  onSelect?: (name: string) => unknown;
+  onSearch?: (name: string) => unknown;
 }) {
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
@@ -221,16 +216,15 @@ function SearchPlayer({
   );
   const text = cn("text-white selection:bg-white/50", size.text);
 
-  // With a handler the suggestion is handed over like a submitted name (the leaderboard `around` box).
-  if (onSelect) {
+  if (onSearch) {
     return (
-      <button id={id} type="button" role="option" onClick={() => void onSelect(player)} aria-selected={selected} className={className}>
+      <button id={id} type="button" role="option" onClick={() => void onSearch(player)} aria-selected={selected} className={className}>
         <p className={text}>{player}</p>
       </button>
     );
   }
 
-  // Otherwise suggestions open the page they name; only the submitted text goes to the result cards.
+  // A suggestion opens its page, even when the target is the result cards.
   if (target === "bingo") {
     return (
       <Link id={id} role="option" to="/{-$locale}/player/$name/bingo" params={{ name: player }} aria-selected={selected} className={className}>

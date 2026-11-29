@@ -18,30 +18,15 @@ import type { LeaderboardGroup } from "@statsify/contract";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/** "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading; the filter still sees the game. */
-export function withoutGroupPrefix(groups: LeaderboardGroup[]): LeaderboardGroup[] {
-  return groups.map((group) => ({
-    ...group,
-    leaderboards: group.leaderboards.map((leaderboard) => {
-      const short = /^ ?-? (.+)$/.exec(leaderboard.name.slice(group.name.length));
-      return leaderboard.name.startsWith(group.name) && short ? { ...leaderboard, name: short[1] } : leaderboard;
-    }),
-  }));
-}
-
 const boardCount = (groups: LeaderboardGroup[]) => groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
-/**
- * Every leaderboard grouped by game, each group a closed `<details>` so the 2,700 links cost no layout until
- * opened. The filter matches every word of the query against "<game> <leaderboard>" and opens what's left.
- */
+// Each group is a closed `<details>`, so its links cost no layout until opened.
 export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const { locale } = localeRoute.useRouteContext();
 
-  // Over 2,000 links: plain anchors keep the index light, where a router Link each would cost a component and its
-  // listeners. One set of handlers on each list does a Link's job instead (see `useLinkDelegation`).
+  // Plain anchors, since a router Link each hydrates measurably slower here.
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
   const href = (field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
   const delegation = useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale);
@@ -67,8 +52,6 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
       )}
       {visible.map((group) => (
         <Box key={group.name} className="content:py-2">
-          {/* One panel per game: a 44 px summary, then plain 44 px rows, one column on phones and up to four on
-              desktop. */}
           <details open={filtering} className="group">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
               {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
@@ -79,7 +62,7 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
             <ul {...delegation} className="grid grid-cols-1 pt-2 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1 [&_a:hover]:bg-white/10 [&_a:hover]:underline">
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>
-                  <a href={href(field)} data-field={field}>{name}</a>
+                  <a href={href(field)}>{name}</a>
                 </li>
               ))}
             </ul>
@@ -90,22 +73,19 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
   );
 }
 
-/** Matches a router Link's intent delay, so sweeping the pointer across the list doesn't preload every row. */
+// A router Link's intent delay, so a sweep doesn't preload every row.
 const PRELOAD_DELAY_MS = 50;
 
-/**
- * What a router Link does, for a list of plain `<a data-field>` leaderboard links: hovering, focusing or touching one
- * preloads its leaderboard, and a plain left click (or Enter) navigates in the app, so the index stays on screen until
- * the leaderboard's data is ready. Modified clicks fall through to the browser (new tab, new window).
- */
+// Gives the plain anchors a router Link's preload and navigation.
 function useLinkDelegation(locale: string | undefined) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const options = (event: SyntheticEvent) => {
-    const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-field]") : null;
-    const field = anchor?.dataset.field;
-    return field ? ({ to: "/{-$locale}/leaderboards/$field", params: { locale, field } } as const) : undefined;
+    const anchor = event.target instanceof Element ? event.target.closest("a") : null;
+    if (!anchor) return;
+    const field = decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
+    return { to: "/{-$locale}/leaderboards/$field", params: { locale, field } } as const;
   };
 
   const preload = (event: SyntheticEvent) => {

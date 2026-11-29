@@ -20,11 +20,19 @@ import { useTranslation } from "react-i18next";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/**
- * The player-not-found page with the Turnstile-gated "Look up on Hypixel" action. The header already has
- * the search, so the page has none of its own. On phones the skin is 160 px, so the button lands
- * mid-screen, and the copy is 16 px, so it stays within two lines.
- */
+export function UnknownPlayer({ name }: { name: string }) {
+  return (
+    <div className="flex max-w-full flex-col items-center gap-4">
+      <Skin uuid={PLACEHOLDER_UUID} className="h-40 sm:h-64" />
+      <Box className="max-w-full content:truncate">
+        <span className="text-mc-dark-red">[</span>
+        <span className="text-mc-red">???</span>
+        <span className="text-mc-dark-red">]</span> {name}
+      </Box>
+    </div>
+  );
+}
+
 export function PlayerNotFound() {
   const { name = "" } = useParams({ strict: false });
   const { t } = useTranslation();
@@ -32,14 +40,7 @@ export function PlayerNotFound() {
   return (
     <Error>
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
-        <div className="flex max-w-full flex-col items-center gap-4">
-          <Skin uuid={PLACEHOLDER_UUID} className="h-40 sm:h-64" />
-          <Box className="max-w-full content:truncate">
-            <span className="text-mc-dark-red">[</span>
-            <span className="text-mc-red">???</span>
-            <span className="text-mc-dark-red">]</span> {name}
-          </Box>
-        </div>
+        <UnknownPlayer name={name} />
         <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">{t("player.notFound.title")}</h1>
         <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">{t("player.notFound.description", { name })}</p>
         {name && <LookupButton name={name} />}

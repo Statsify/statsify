@@ -36,7 +36,7 @@ import { Discord } from "~/components/icons/discord";
 import { Divider } from "~/components/ui/divider";
 import { ErrorPage } from "~/components/error-page";
 import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
-import { GAME_ICONS, GameIcon, hasGameIcon } from "~/components/ui/game-icon";
+import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
 import { GameHeader, GameNav, LevelPanel, ModeSwitcher, StatPanel } from "~/features/game/game-page";
 import { GitHub } from "~/components/icons/github";
 import { InlineStat, StatCell } from "~/components/ui/stat";
@@ -62,29 +62,9 @@ import { Tab, Tabs } from "~/components/ui/tabs";
 import { TableData } from "~/components/ui/table";
 import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
-import { colors } from "@statsify/tokens";
+import { minecraftColors } from "@statsify/util/minecraft-colors";
 import { orpc } from "~/lib/orpc";
 import type { ActionResult } from "~/features/player/player-actions";
-
-const SECTIONS = [
-  ["type", "Type"],
-  ["colors", "Colors and codes"],
-  ["panels", "Panels"],
-  ["buttons", "Buttons"],
-  ["stats", "Stat cells"],
-  ["games", "Game pages"],
-  ["search", "Search"],
-  ["refresh", "Update stats"],
-  ["results", "Result cards"],
-  ["leaderboards", "Leaderboards"],
-  ["signature", "Signature"],
-  ["home", "Home pieces"],
-  ["media", "Skins, icons and backgrounds"],
-  ["errors", "Errors"],
-  ["navigation", "Navigation"],
-] as const;
-
-type SectionId = (typeof SECTIONS)[number][0];
 
 const CAPTION = "text-mc-1 text-mc-gray";
 
@@ -96,29 +76,26 @@ const MINECRAFT_SIZES = [
   ["text-mc-4", "64"],
 ] as const;
 
-const SANS_SIZES = ["text-16", "text-20", "text-24"] as const;
+const SECTIONS = [
+  { id: "type", title: "Type", Content: TypeSection },
+  { id: "colors", title: "Colors and codes", Content: ColorSection },
+  { id: "panels", title: "Panels", Content: PanelSection },
+  { id: "buttons", title: "Buttons", Content: ButtonSection },
+  { id: "stats", title: "Stat cells", Content: StatSection },
+  { id: "games", title: "Game pages", Content: GameSection },
+  { id: "search", title: "Search", Content: SearchSection },
+  { id: "refresh", title: "Update stats", Content: RefreshSection },
+  { id: "results", title: "Result cards", Content: ResultSection },
+  { id: "leaderboards", title: "Leaderboards", Content: LeaderboardSection },
+  { id: "signature", title: "Signature", Content: SignatureSection },
+  { id: "home", title: "Home pieces", Content: HomeSection },
+  { id: "media", title: "Skins, icons and backgrounds", Content: MediaSection },
+  { id: "errors", title: "Errors", Content: ErrorSection },
+  { id: "navigation", title: "Navigation", Content: NavigationSection },
+];
 
-/** The § codes, in the order `colors.minecraft` lists their colors. */
-const CODES = "0123456789abcdef";
-const SWATCHES = Object.values(colors.minecraft).map((hex, index) => [CODES[index], hex] as const);
-
-/** Suggestions for "an" from fixtures, never from the API, so the open sheet always shows the same rows. */
-function useFixtureSearchClient() {
-  const [client] = useState(() => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
-    queryClient.setQueryData(orpc.search.suggest.queryKey({ input: { query: "an" } }), SUGGESTIONS);
-    return queryClient;
-  });
-
-  return client;
-}
-
-/**
- * Every shared component in every state, on the dev server only (`/dev/gallery`). Hover, press and keyboard focus
- * are forced by the visual regression harness through `data-gallery-force`; everything else renders as is.
- */
 export function Gallery() {
-  // `LeaderboardTable` scrolls its highlighted row into view on mount; the gallery opens at the top (or the hash).
+  // `LeaderboardTable` scrolls its highlighted row into view on mount.
   useEffect(() => {
     if (!globalThis.location.hash) globalThis.scrollTo(0, 0);
   }, []);
@@ -131,7 +108,7 @@ export function Gallery() {
           <p className={CAPTION}>Dev server only. Every shared component in every state, on the fixture players.</p>
           <nav aria-label="Sections">
             <ul className="flex flex-wrap gap-x-4">
-              {SECTIONS.map(([id, title]) => (
+              {SECTIONS.map(({ id, title }) => (
                 <li key={id}>
                   <a href={`#${id}`} className="flex min-h-11 items-center text-mc-1 hover:underline">{title}</a>
                 </li>
@@ -139,35 +116,18 @@ export function Gallery() {
             </ul>
           </nav>
         </header>
-        <TypeSection />
-        <ColorSection />
-        <PanelSection />
-        <ButtonSection />
-        <StatSection />
-        <GameSection />
-        <SearchSection />
-        <RefreshSection />
-        <ResultSection />
-        <LeaderboardSection />
-        <Section id="signature">
-          <SignaturePanel page={PLAYER_PAGE} />
-        </Section>
-        <HomeSection />
-        <MediaSection />
-        <ErrorSection />
-        <NavigationSection />
+        {SECTIONS.map(({ id, title, Content }) => (
+          <Section key={id} id={id} title={title}>
+            <Content />
+          </Section>
+        ))}
       </div>
     </div>
   );
 }
 
-/**
- * One section on its own copy of the page background, so a section that grows or shrinks leaves the pixels of every
- * other section alone (the visual regression harness shoots them one by one).
- */
-function Section({ id, children }: { id: SectionId; children: ReactNode }) {
-  const title = SECTIONS.find(([section]) => section === id)?.[1];
-
+// Each section has its own background, so the harness can shoot it alone.
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="relative isolate flex scroll-mt-4 flex-col gap-4 p-4" aria-labelledby={`${id}-title`}>
       <Background background="general" className="inset-0" />
@@ -178,7 +138,7 @@ function Section({ id, children }: { id: SectionId; children: ReactNode }) {
   );
 }
 
-/** One component state with its caption. `force` names the pseudo-class the harness forces on its first control. */
+// The visual harness forces the `force` pseudo-class on the first control.
 function Demo({
   label,
   force,
@@ -198,7 +158,6 @@ function Demo({
   );
 }
 
-/** Clicks the first button inside once it can be clicked, for the states that only follow an action. */
 function AfterClick({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -216,14 +175,11 @@ function AfterClick({ children }: { children: ReactNode }) {
   return <div ref={ref}>{children}</div>;
 }
 
-/**
- * Focuses the first input inside without scrolling, so the search shows its open sheet. It waits for the
- * `AfterClick` demos, because the search closes on any click outside it.
- */
 function Focused({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // The search closes on an outside click, so this waits out `AfterClick`.
     const id = setTimeout(() => ref.current?.querySelector("input")?.focus({ preventScroll: true }), 500);
     return () => clearTimeout(id);
   }, []);
@@ -233,36 +189,25 @@ function Focused({ children }: { children: ReactNode }) {
 
 function TypeSection() {
   return (
-    <Section id="type">
-      <div className="flex flex-col gap-3">
-        {MINECRAFT_SIZES.map(([size, px]) => (
-          <p key={size} className={`${size} truncate`}>
-            Minecraft {px} <span className="font-bold">Bold {px}</span>
-          </p>
-        ))}
-        {/* Glyphs the pixel font lacks come from its Unifont slices, and anything they lack from the sans stack. */}
-        <p className="text-mc-1">Fallback: Łódź, Ğ, Привет, Ελλάδα, ไทย, 你好</p>
-      </div>
-      <div className="flex flex-col gap-2">
-        {SANS_SIZES.map((size) => (
-          <p key={size} className={`font-sans ${size} font-medium`}>
-            Mona Sans {size.slice(5)} medium <span className="font-semibold">semibold</span>{" "}
-            <span className="tabular-nums">0123456789</span>
-          </p>
-        ))}
-      </div>
-    </Section>
+    <div className="flex flex-col gap-3">
+      {MINECRAFT_SIZES.map(([size, px]) => (
+        <p key={size} className={`${size} truncate`}>
+          Minecraft {px} <span className="font-bold">Bold {px}</span>
+        </p>
+      ))}
+      <p className="text-mc-1">Fallback: Łódź, Ğ, Привет, Ελλάδα, ไทย, 你好</p>
+    </div>
   );
 }
 
 function ColorSection() {
   return (
-    <Section id="colors">
+    <>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
-        {SWATCHES.map(([code, hex]) => (
+        {minecraftColors.map(({ code, hex }) => (
           <li key={code} className="flex items-center gap-2">
             <span className="size-8 shrink-0" style={{ backgroundColor: hex }} />
-            <MinecraftText className="text-mc-1">{`§${code}§${code}${code}`}</MinecraftText>
+            <MinecraftText className="text-mc-1">{`${code}${code.slice(1)}`}</MinecraftText>
           </li>
         ))}
       </ul>
@@ -276,13 +221,13 @@ function ColorSection() {
           <MinecraftText>{"§zNot a code §aGreen"}</MinecraftText>
         </p>
       </Demo>
-    </Section>
+    </>
   );
 }
 
 function PanelSection() {
   return (
-    <Section id="panels">
+    <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Demo label="Default">
           <Box>A panel</Box>
@@ -311,14 +256,13 @@ function PanelSection() {
           <Divider orientation="vertical" variant="black" />
         </div>
       </Demo>
-    </Section>
+    </>
   );
 }
 
 function ButtonSection() {
   return (
-    <Section id="buttons">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Demo label="Primary">
           <Button variant="primary">Update stats</Button>
         </Demo>
@@ -363,14 +307,13 @@ function ButtonSection() {
             <Button>Look up on Hypixel</Button>
           </div>
         </Demo>
-      </div>
-    </Section>
+    </div>
   );
 }
 
 function StatSection() {
   return (
-    <Section id="stats">
+    <>
       <Box title={<MinecraftText className="text-mc-1.5">{"§l§cBed§fWars"}</MinecraftText>}>
         <dl className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4">
           <StatCell label="Wins" value="2,904" color="text-mc-green" />
@@ -422,7 +365,7 @@ function StatSection() {
           </Box>
         </Demo>
       </div>
-    </Section>
+    </>
   );
 }
 
@@ -436,7 +379,7 @@ function GameSection() {
   const { username } = GAME_PAGE;
 
   return (
-    <Section id="games">
+    <>
       <Demo label="Nametag and title, level, and the game's own stats (slumber tickets out of the wallet's size)">
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
           <GameHeader page={GAME_PAGE} className="lg:row-span-2" />
@@ -526,105 +469,107 @@ function GameSection() {
       <Demo label="A list in the card's own formatting, bold only where the card is (titles)">
         <StatPanel section={TITLE_LIST} username={username} />
       </Demo>
-    </Section>
+    </>
   );
 }
 
 function SearchSection() {
-  const client = useFixtureSearchClient();
+  // Fixture suggestions, so the open sheet always shows the same rows.
+  const [client] = useState(() => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+    queryClient.setQueryData(orpc.search.suggest.queryKey({ input: { query: "an" } }), SUGGESTIONS);
+    return queryClient;
+  });
 
   return (
     <QueryClientProvider client={client}>
-      <Section id="search">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Demo label="Regular">
-            <Search />
-          </Demo>
-          <Demo label="Compact">
-            <Search compact />
-          </Demo>
-          <Demo label="With a value">
-            <Search defaultValue="anrie" />
-          </Demo>
-          <Demo label="Disabled">
-            <Search compact disabled />
-          </Demo>
-          <Demo label="Custom placeholder">
-            <Search compact placeholder="Find a player on this leaderboard" />
-          </Demo>
-          <Demo label="Keyboard focus" force="focus-visible">
-            <Search compact />
-          </Demo>
-          <Demo label="Open, with suggestions" className="min-h-96 lg:col-span-2">
-            <Focused>
-              <Search compact defaultValue="an" className="max-w-96" />
-            </Focused>
-          </Demo>
-        </div>
-      </Section>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Demo label="Regular">
+          <Search />
+        </Demo>
+        <Demo label="Compact">
+          <Search compact />
+        </Demo>
+        <Demo label="With a value">
+          <Search defaultValue="anrie" />
+        </Demo>
+        <Demo label="Disabled">
+          <Search compact disabled />
+        </Demo>
+        <Demo label="Custom placeholder">
+          <Search compact placeholder="Find a player on this leaderboard" />
+        </Demo>
+        <Demo label="Keyboard focus" force="focus-visible">
+          <Search compact />
+        </Demo>
+        <Demo label="Open, with suggestions" className="min-h-96 lg:col-span-2">
+          <Focused>
+            <Search compact defaultValue="an" className="max-w-96" />
+          </Focused>
+        </Demo>
+      </div>
     </QueryClientProvider>
   );
 }
 
-const minutes = (count: number) => count * 60_000;
-
-// The refresh action's outcomes, without the API.
-const ok = async (): Promise<ActionResult<unknown>> => ({ ok: true, data: null });
-const limited = async (): Promise<ActionResult<unknown>> => ({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 });
-const failing = async (): Promise<ActionResult<unknown>> => {
-  throw new Error("The gallery's refresh always fails");
-};
-const hanging = () => new Promise<ActionResult<unknown>>(() => {});
-
 function RefreshSection() {
   // Built once, so the countdowns run against the clock the page loaded with.
   const [now] = useState(() => Date.now());
+  const expired = { updatedAt: now - 17 * 60_000, expiresAt: now - 15 * 60_000 };
 
   return (
-    <Section id="refresh">
-      <div className="flex flex-col gap-6">
-        <Demo label="Ready">
-          <RefreshBar updatedAt={now - minutes(17)} expiresAt={now - minutes(15)} refresh={ok} />
-        </Demo>
-        <Demo label="Cooling down after an update">
-          <RefreshBar updatedAt={now - 25_000} expiresAt={now + 95_000} refresh={ok} />
-        </Demo>
-        <Demo label="Updating">
-          <AfterClick>
-            <RefreshBar updatedAt={now - minutes(17)} expiresAt={now - minutes(15)} refresh={hanging} />
-          </AfterClick>
-        </Demo>
-        <Demo label="Over the Hypixel budget">
-          <AfterClick>
-            <RefreshBar updatedAt={now - minutes(17)} expiresAt={now - minutes(15)} refresh={limited} />
-          </AfterClick>
-        </Demo>
-        <Demo label="Failed">
-          <AfterClick>
-            <RefreshBar updatedAt={now - minutes(17)} expiresAt={now - minutes(15)} refresh={failing} />
-          </AfterClick>
-        </Demo>
-      </div>
-    </Section>
+    <div className="flex flex-col gap-6">
+      <Demo label="Ready">
+        <RefreshBar {...expired} refresh={async () => ({ ok: true, data: null })} />
+      </Demo>
+      <Demo label="Cooling down after an update">
+        <RefreshBar updatedAt={now - 25_000} expiresAt={now + 95_000} refresh={async () => ({ ok: true, data: null })} />
+      </Demo>
+      <Demo label="Updating">
+        <AfterClick>
+          <RefreshBar {...expired} refresh={() => new Promise<ActionResult<unknown>>(() => {})} />
+        </AfterClick>
+      </Demo>
+      <Demo label="Over the Hypixel budget">
+        <AfterClick>
+          <RefreshBar {...expired} refresh={async () => ({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 })} />
+        </AfterClick>
+      </Demo>
+      <Demo label="Hypixel didn't answer">
+        <AfterClick>
+          <RefreshBar {...expired} refresh={async () => ({ ok: false, code: "UNAVAILABLE" })} />
+        </AfterClick>
+      </Demo>
+      <Demo label="Failed">
+        <AfterClick>
+          <RefreshBar
+            {...expired}
+            refresh={async () => {
+              throw new Error("The gallery's refresh always fails");
+            }}
+          />
+        </AfterClick>
+      </Demo>
+    </div>
   );
 }
 
 function ResultSection() {
   return (
-    <Section id="results">
+    <>
       <Demo label="Cards, with and without a guild tag">
         <ResultCards cards={RESULT_CARDS} query="an" />
       </Demo>
       <Demo label="No results">
         <ResultCards cards={[]} query="qqqqqq" />
       </Demo>
-    </Section>
+    </>
   );
 }
 
 function LeaderboardSection() {
   return (
-    <Section id="leaderboards">
+    <>
       <Demo label="Rows: the top three, a highlighted row, a long name and nine digits">
         <LeaderboardTable page={LEADERBOARD_PAGE} />
       </Demo>
@@ -648,15 +593,19 @@ function LeaderboardSection() {
           </div>
         </Demo>
       </div>
-    </Section>
+    </>
   );
+}
+
+function SignatureSection() {
+  return <SignaturePanel page={PLAYER_PAGE} />;
 }
 
 function HomeSection() {
   const [tab, setTab] = useState("casual");
 
   return (
-    <Section id="home">
+    <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Demo label="Table cells">
           <div className="grid grid-cols-2 gap-2">
@@ -704,7 +653,7 @@ function HomeSection() {
           <Box className="w-64">The third card</Box>
         </Carousel>
       </Demo>
-    </Section>
+    </>
   );
 }
 
@@ -712,7 +661,7 @@ const ICONS = [Logo, LogoError, Board, Caret, Chevron, Discord, GitHub, Menu, Pa
 
 function MediaSection() {
   return (
-    <Section id="media">
+    <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Demo label="Skin">
           <Skin uuid={ANRIE_UUID} className="h-64" />
@@ -736,7 +685,7 @@ function MediaSection() {
       </div>
       <Demo label="Game icons">
         <ul className="flex flex-wrap gap-2">
-          {[...GAME_ICONS].filter(hasGameIcon).map((game) => (
+          {GAME_ICONS.map((game) => (
             <li key={game}>
               <GameIcon game={game} />
             </li>
@@ -761,13 +710,13 @@ function MediaSection() {
           </Demo>
         ))}
       </div>
-    </Section>
+    </>
   );
 }
 
 function ErrorSection() {
   return (
-    <Section id="errors">
+    <>
       <Demo label="Not found">
         <div className="flex flex-col">
           <NotFound />
@@ -778,18 +727,16 @@ function ErrorSection() {
           <ErrorPage error={new Error("The gallery's error")} reset={() => {}} />
         </div>
       </Demo>
-    </Section>
+    </>
   );
 }
 
 function NavigationSection() {
   return (
-    <Section id="navigation">
-      <Demo label="Progress bar, after a navigation has taken 300 ms (the page stays until the next one is ready)">
-        <div className="relative h-11 bg-black/50">
-          <ProgressBar label="Loading" className="absolute" />
-        </div>
-      </Demo>
-    </Section>
+    <Demo label="Progress bar, after a navigation has taken 300 ms (the page stays until the next one is ready)">
+      <div className="relative h-11 bg-black/50">
+        <ProgressBar label="Loading" className="absolute" />
+      </div>
+    </Demo>
   );
 }

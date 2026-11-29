@@ -37,11 +37,6 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
   youtube: YouTube,
 };
 
-/**
- * The player page in the general card's order: nametag, then Network Level and the overview cells, then
- * logins, then one panel per game. Phones stack them with the refresh row under the nametag; from `lg` up identity
- * and level sit side by side.
- */
 export function PlayerView({ page }: { page: PlayerPage }) {
   const queryClient = useQueryClient();
 
@@ -94,7 +89,6 @@ function NametagPanel({ page, className }: { page: PlayerPage; className?: strin
     <Box className={cn("content:flex content:h-full content:items-center content:gap-4", className)}>
       <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
       <div className="flex min-w-0 grow flex-col gap-3">
-        {/* Rank, name and guild tag as on the card; a long name wraps onto a second line rather than widening the page. */}
         <p className="wrap-break-word text-mc-2">
           <MinecraftText>{page.displayName}</MinecraftText>
           {page.guild?.tagFormatted && (
@@ -113,11 +107,10 @@ function NametagPanel({ page, className }: { page: PlayerPage; className?: strin
   );
 }
 
-/** The handle in a social link: the last part of a URL (`youtube.com/@anrie` → `anrie`), or the value itself. */
-function socialHandle(value: string): string {
-  const path = value.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+function getLinkHandle(href: string): string {
+  const path = href.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
   const handle = path.slice(path.lastIndexOf("/") + 1);
-  return handle.replace(/^@/, "") || value;
+  return handle.replace(/^@/, "") || href;
 }
 
 function socialHref(value: string): string | undefined {
@@ -133,7 +126,6 @@ function SocialLinks({ socials }: { socials: Socials }) {
 
   if (entries.length === 0) return null;
 
-  // An icon (or the network's name) and the handle, never the raw URL; links are 44 px tall.
   return (
     <ul className="flex min-w-0 max-w-full flex-wrap gap-x-4">
       {entries.map(([key, value]) => {
@@ -142,7 +134,7 @@ function SocialLinks({ socials }: { socials: Socials }) {
         const content = (
           <>
             {Icon ? <Icon className="size-5 shrink-0" /> : <span className="text-mc-1 text-mc-gray capitalize">{key}</span>}
-            <span className="max-w-40 truncate">{socialHandle(value)}</span>
+            <span className="max-w-40 truncate">{href ? getLinkHandle(href) : value}</span>
           </>
         );
 
@@ -203,8 +195,6 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
   const { t } = useTranslation();
   const n = useNumberFormat();
 
-  // The general card's cells and colors: points §6, quests and challenges §a, karma and streaks §d, gifts §5. Quests
-  // and Challenges link to their pages, the rest to their leaderboards (`stats.general.<board>`).
   const cells: [label: string, value: number, color: string, link?: { page: string } | { board: string }][] = [
     [t("default:stats.achievementPoints"), overview.achievementPoints, "text-mc-gold", { board: "achievementPoints" }],
     [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
@@ -216,8 +206,7 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
     [t("default:stats.ranksGifted"), overview.ranksGifted, "text-mc-dark-purple", { board: "ranksGifted" }],
   ];
 
-  // The card's guild row, for a guild member. `ns`, not a `default:` prefix: the GEXP labels nest `$t(stats.guild.…)`,
-  // which i18next resolves in the call's namespace, so with the prefix they print as keys.
+  // The GEXP labels nest `$t(stats.guild.…)`, which a `default:` prefix breaks.
   if (overview.guildMember) {
     const { questParticipation, daily, weekly } = overview.guildMember;
     cells.push(

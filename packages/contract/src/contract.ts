@@ -33,7 +33,7 @@ const Freshness = {
 export const PlayerIdentitySchema = z.object({
   uuid: z.string(),
   username: z.string(),
-  /** When the API last fetched the player from Hypixel (ms); keys the unfurl image cache. */
+  // When the API last fetched the player from Hypixel, in ms.
   updatedAt: z.number(),
 });
 
@@ -127,7 +127,6 @@ export const PlayerPageSchema = z.object({
 
 /** The stored player document as JSON, for the card renderer. Server-only, never proxied. */
 export type PlayerDocument = Record<string, unknown>;
-/** The player's guild document as JSON (name, tag and the member rows the card shows). */
 export type GuildDocument = Record<string, unknown>;
 
 const isDocument = (value: unknown) => typeof value === "object" && value !== null;

@@ -11,16 +11,13 @@ import { createLocalizeFunction, formatInterpolation } from "../localize.js";
 import { readFile } from "node:fs/promises";
 import type { LocalizeFunction } from "../types.js";
 
-/** Like the bot and `@statsify/assets`, relative to the app's working directory (`apps/<app>`). */
+// Relative to the app's working directory, like the bot's.
 const LOCALES = "../../locales";
 const LANGUAGE = "en-US";
 
 let localizer: Promise<LocalizeFunction> | undefined;
 
-/**
- * A translator for the bot's `default` namespace in English, loaded once. The site ships only English, so its cards do
- * too until a second locale ships.
- */
+// The site ships only English, so its cards are English too.
 export function getLocalizeFunction(): Promise<LocalizeFunction> {
   localizer ??= create();
   return localizer;

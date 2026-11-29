@@ -17,21 +17,18 @@ import { useTranslation } from "react-i18next";
 import type { PlayerPage } from "@statsify/contract";
 
 const LABEL = "text-mc-1 text-mc-white";
-/** The help text is reading text, so it is Mona Sans. */
 const HELP = "text-mc-1 text-mc-gray";
-/** How long a copy button reads "Copied!". */
 const COPIED_MS = 2000;
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const { width, height } = IMAGE_VARIANTS.sig;
 
-/** URLs are absolute from `site.publicUrl`, never from the request, so a pasted snippet works anywhere. */
 export function SignaturePanel({ page }: { page: PlayerPage }) {
   const { t } = useTranslation();
   const { origin } = localeRoute.useLoaderData();
 
-  // The undashed UUID, so every snippet names the same URL (and one edge cache entry).
+  // The undashed UUID, so every snippet names one URL and one cache entry.
   const uuid = normalizeUuid(page.uuid);
   const image = `${origin}/sig/${uuid}.png`;
   const profile = `${origin}/player/${page.username}`;
@@ -88,7 +85,7 @@ function Snippet({ label, text }: { label: string; text: string }) {
     return () => clearTimeout(id);
   }, [copied]);
 
-  // Without clipboard access (plain HTTP, old browsers) the field stays selectable, so nothing is reported.
+  // Without clipboard access the field stays selectable, so nothing is reported.
   const copy = () => navigator.clipboard.writeText(text).then(() => setCopied(true), () => undefined);
 
   return (

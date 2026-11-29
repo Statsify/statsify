@@ -61,7 +61,7 @@ export const LeaderboardProfile = ({
     return (
       <>
         <box width="100%" {...highlight}>
-          <text>{formatPosition(d.position, t)}</text>
+          <text>{formatPosition(t, d.position)}</text>
         </box>
         <div width="remaining">
           <If condition={d.icon}>

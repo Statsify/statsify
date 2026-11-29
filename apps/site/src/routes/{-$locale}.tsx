@@ -37,8 +37,7 @@ export const Route = createFileRoute("/{-$locale}")({
   },
   loader: ({ context }) => getLocaleData({ data: { locale: context.locale } }),
   staleTime: Infinity,
-  // Site-wide Open Graph defaults; pages with their own image (player, Bingo) override them. Only this route adds the
-  // canonical link, so a page never has two.
+  // Pages with their own image (player, Bingo) override these Open Graph defaults.
   head: ({ loaderData, matches, match }) => {
     if (!loaderData) {
       const data = isNotFound(match.error) ? (match.error.data as LocaleData | undefined) : undefined;
@@ -48,20 +47,19 @@ export const Route = createFileRoute("/{-$locale}")({
     }
     // In English like every page's head, from the server's `site.json`.
     const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t("meta.description");
-    // An index route's pathname ends in a slash its URL doesn't have. The route's own segments come in its own
-    // casing (`/Leaderboards` is `/leaderboards`), and a player's name in the stored one, since other casings redirect.
+    // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
     // A game page is also its mode, submode and period: its loader's deps, which the URL names only past the first.
     // Every other page is its path alone.
     const deps: Record<string, string | undefined> = leaf?.routeId === "/{-$locale}/player/$name/$game" ? leaf.loaderDeps : {};
     const query = new URLSearchParams(Object.entries(deps).filter((entry): entry is [string, string] => entry[1] !== undefined));
-    // But a board's page past the first is its own `?page=` (counted from 1), however the URL picked it.
-    const board = leaf?.routeId === "/{-$locale}/leaderboards/$field" ? (leaf.loaderData as { page?: { page: number } } | undefined)?.page : undefined;
-    if (board && board.page > 0) query.set("page", String(board.page + 1));
+    const canonical = query.size > 0 ? `${path}?${query}` : path;
+    // A leaderboard that loaded adds its own canonical link, with the page it shows.
+    const hasOwnCanonical = leaf?.routeId === "/{-$locale}/leaderboards/$field" && leaf.loaderData !== undefined;
     return {
       meta: [{ name: "description", content: description }, ...socialMeta({ origin: loaderData.origin, path, description, image: "/images/og-home.png" })],
-      links: [oembedLink(loaderData.origin, path), canonicalLink(loaderData.origin, query.size > 0 ? `${path}?${query}` : path)],
+      links: [oembedLink(loaderData.origin, path), ...(hasOwnCanonical ? [] : [canonicalLink(loaderData.origin, canonical)])],
     };
   },
   notFoundComponent: LocaleNotFound,
