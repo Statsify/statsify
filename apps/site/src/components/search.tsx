@@ -300,7 +300,8 @@ export function Search({
     const visible = containerRef.current?.clientHeight ?? 0;
     const maxScroll = count * size.itemHeight - visible;
     const halfVisible = Math.floor(visible / 2);
-    let scrollTop = selected * size.itemHeight - halfVisible + size.itemHeight / 2;
+    let scrollTop =
+      selected * size.itemHeight - halfVisible + size.itemHeight / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({

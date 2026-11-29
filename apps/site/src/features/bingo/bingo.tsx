@@ -8,7 +8,13 @@
 
 import { BOX_GAP, Box, CELL, HEADING_BOX } from "~/components/ui/box";
 import { CATEGORIES, DIFFICULTIES } from "./board-search";
-import { type Category, type Difficulty, type Reward, type Task, boards } from "./boards";
+import {
+  type Category,
+  type Difficulty,
+  type Reward,
+  type Task,
+  boards,
+} from "./boards";
 import { Divider } from "~/components/ui/divider";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { SkinHead } from "~/components/ui/skin";
@@ -94,7 +100,11 @@ export function Bingo({ player }: { player: BingoPlayer }) {
             onTabChange={(difficulty) => select({ difficulty })}
           >
             {DIFFICULTIES.map((difficulty) => (
-              <Tab key={difficulty} tab={difficulty} className={DIFFICULTY_COLORS[difficulty].tab}>
+              <Tab
+                key={difficulty}
+                tab={difficulty}
+                className={DIFFICULTY_COLORS[difficulty].tab}
+              >
                 {t(`bingo.${difficulty}`)}
               </Tab>
             ))}
@@ -102,7 +112,11 @@ export function Bingo({ player }: { player: BingoPlayer }) {
         </div>
       </div>
       <div className="flex flex-col justify-evenly w-full lg:w-[80%]">
-        <BingoBoard player={player} category={category} difficulty={difficulty} />
+        <BingoBoard
+          player={player}
+          category={category}
+          difficulty={difficulty}
+        />
       </div>
     </>
   );
@@ -197,33 +211,57 @@ function BingoBoard({
 
   return (
     <>
-      {/* Below `xl` the 6×6 board doesn't fit, so the 16 tasks are a list (two columns on tablets) followed by the
+      {/* Below `xl` the 6×6 board doesn't fit, so the 16 tasks are a list (two
+          columns on tablets) followed by the
           rewards, instead of a grid scrolling sideways. Text is 24 px. */}
       <ol className={cn("grid grid-cols-1 md:grid-cols-2 xl:hidden **:text-mc-1.5", BOX_GAP)}>
         {board.tasks.map((task, index) => (
           <li key={`${keyPrefix}-${String(task.field)}`} className="grid">
-            <TaskCard task={task} finished={bingo[task.field]} complete={completed[index]} />
+            <TaskCard
+              task={task}
+              finished={bingo[task.field]}
+              complete={completed[index]}
+            />
           </li>
         ))}
         {[
-          ...board.rowRewards.map((reward, row) => [reward, rowCompletion[row]] as const),
-          ...board.columnRewards.map((reward, column) => [reward, columnCompletion[column]] as const),
-          ...board.diagonalRewards.map((reward, diagonal) => [reward, diagonalCompletion[diagonal]] as const),
+          ...board.rowRewards.map(
+            (reward, row) => [reward, rowCompletion[row]] as const,
+          ),
+          ...board.columnRewards.map(
+            (reward, column) => [reward, columnCompletion[column]] as const,
+          ),
+          ...board.diagonalRewards.map(
+            (reward, diagonal) =>
+              [reward, diagonalCompletion[diagonal]] as const,
+          ),
         ].map(([reward, completed]) => (
           <li key={`${keyPrefix}-${reward.name}`} className="grid">
             <RewardCard reward={reward} completed={completed} />
           </li>
         ))}
         <li className="grid">
-          <RewardCard reward={board.blackoutReward} variant="blackout" completed={blackout} />
+          <RewardCard
+            reward={board.blackoutReward}
+            variant="blackout"
+            completed={blackout}
+          />
         </li>
       </ol>
       <div className={cn("hidden xl:grid grid-cols-[repeat(6,minmax(0,1fr))] grid-rows-6 **:text-mc-1.5", BOX_GAP)}>
         <RewardCard key={`${keyPrefix}-diagonal-0`} reward={board.diagonalRewards[0]} completed={diagonalCompletion[0]} />
         {board.columnRewards.map((reward, column) => (
-          <RewardCard key={`${keyPrefix}-${reward.name}`} reward={reward} completed={columnCompletion[column]} />
+          <RewardCard
+            key={`${keyPrefix}-${reward.name}`}
+            reward={reward}
+            completed={columnCompletion[column]}
+          />
         ))}
-        <RewardCard key={`${keyPrefix}-diagonal-1`} reward={board.diagonalRewards[1]} completed={diagonalCompletion[1]} />
+        <RewardCard
+          key={`${keyPrefix}-diagonal-1`}
+          reward={board.diagonalRewards[1]}
+          completed={diagonalCompletion[1]}
+        />
         <div className="row-start-2 col-start-2 grid grid-cols-subgrid grid-rows-subgrid row-span-4 col-span-4">
           {board.tasks.map((task, index) => (
             <TaskCard
@@ -235,9 +273,20 @@ function BingoBoard({
           ))}
         </div>
         {board.rowRewards.map((reward, row) => (
-          <RewardCard key={`${keyPrefix}-${reward.name}`} className="col-start-6" reward={reward} completed={rowCompletion[row]} />
+          <RewardCard
+            key={`${keyPrefix}-${reward.name}`}
+            className="col-start-6"
+            reward={reward}
+            completed={rowCompletion[row]}
+          />
         ))}
-        <RewardCard key={`${keyPrefix}-blackout`} className="col-start-6" reward={board.blackoutReward} variant="blackout" completed={blackout} />
+        <RewardCard
+          key={`${keyPrefix}-blackout`}
+          className="col-start-6"
+          reward={board.blackoutReward}
+          variant="blackout"
+          completed={blackout}
+        />
       </div>
     </>
   );
@@ -249,10 +298,11 @@ function RewardCard({
   completed,
   reward,
   ...props
-}: { reward: Reward; variant?: "blackout" | "regular"; completed: boolean } & Omit<
-  ComponentProps<typeof Box>,
-  "variant"
->) {
+}: {
+  reward: Reward;
+  variant?: "blackout" | "regular";
+  completed: boolean;
+} & Omit<ComponentProps<typeof Box>, "variant">) {
   const { t } = useTranslation();
 
   return (
@@ -261,7 +311,12 @@ function RewardCard({
       className={`min-w-0 grow content:flex content:flex-col content:gap-2 content:text-center ${className}`}
       variant={completed ? "pink" : "default"}
     >
-      <p className={cn("font-bold text-mc-pink", variant === "blackout" && "text-mc-dark-purple")}>
+      <p
+        className={cn(
+          "font-bold text-mc-pink",
+          variant === "blackout" && "text-mc-dark-purple",
+        )}
+      >
         {t("bingo.reward", { name: reward.name })}
       </p>
       {typeof reward.description === "string" ? (
@@ -277,7 +332,15 @@ function RewardCard({
   );
 }
 
-function TaskCard({ task, finished, complete }: { task: TaskInfo; finished: number; complete: boolean }) {
+function TaskCard({
+  task,
+  finished,
+  complete,
+}: {
+  task: TaskInfo;
+  finished: number;
+  complete: boolean;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -288,7 +351,9 @@ function TaskCard({ task, finished, complete }: { task: TaskInfo; finished: numb
       <div className="flex flex-col gap-2">
         <div className={complete ? "first:text-mc-green" : "first:text-mc-red"}>
           <p className="font-bold text-center">{task.name}</p>
-          <p className="text-mc-gray text-center">{t("bingo.task", { game: task.game })}</p>
+          <p className="text-mc-gray text-center">
+            {t("bingo.task", { game: task.game })}
+          </p>
         </div>
         <p>{task.description}</p>
       </div>
