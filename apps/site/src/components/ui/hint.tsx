@@ -10,13 +10,8 @@ import { type ComponentProps, type FocusEvent, type PointerEvent, type ReactNode
 import { cn } from "~/lib/util";
 import { createPortal } from "react-dom";
 
-/** The tooltip's distance from what it explains and from the window's edges. */
 const GAP = 8;
 
-/**
- * A box on the opaque panel color with the panels' hard shadow, centered over `anchor` (under it when the window's top
- * leaves no room for it) and kept inside the window, in a portal so no panel's clipped corners cut it off.
- */
 export function Floating({ anchor, className, style, ref: outer, ...props }: { anchor: DOMRect } & ComponentProps<"div">) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; above: boolean }>();
@@ -31,6 +26,7 @@ export function Floating({ anchor, className, style, ref: outer, ...props }: { a
   }, [anchor]);
   const above = place?.above ?? true;
 
+  // A portal, so no panel's clipped corners cut the box off.
   return createPortal(
     <div
       {...props}
@@ -52,11 +48,8 @@ export function Floating({ anchor, className, style, ref: outer, ...props }: { a
   );
 }
 
-/**
- * The tooltip: the full text in white Minecraft 16, floating over the element. Screen readers skip it, since the
- * element carries the full text for them.
- */
 function Tooltip({ text, anchor, ...props }: { text: string; anchor: DOMRect } & Pick<ComponentProps<"div">, "onPointerEnter" | "onPointerLeave">) {
+  // The element carries the full text for screen readers.
   return (
     <Floating anchor={anchor} aria-hidden {...props} className="px-2 py-1 text-mc-1 whitespace-nowrap text-mc-white">
       {text}
@@ -64,13 +57,9 @@ function Tooltip({ text, anchor, ...props }: { text: string; anchor: DOMRect } &
   );
 }
 
-/** How long a tooltip stays after the mouse leaves its element: long enough to cross the gap onto the tooltip. */
+// Long enough for the mouse to cross the gap onto the tooltip.
 const LEAVE_MS = 150;
 
-/**
- * Shows `text` over an element (or the box `anchor` picks for it) on hover, keyboard focus and `toggle`. Spread `props`
- * on the element and render `tooltip` beside it. Without `text` it does nothing.
- */
 export function useHint(text: string | undefined, anchor: (element: HTMLElement) => Element = (element) => element) {
   const [shown, setShown] = useState<{ element: Element; anchor: DOMRect } | null>(null);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -129,10 +118,6 @@ export function useHint(text: string | undefined, anchor: (element: HTMLElement)
   };
 }
 
-/**
- * Shortened text with its full form for screen readers in its place. For text under a link, which owns the tap: the link
- * shows the full form with `useHint`. Without `full` it's the text.
- */
 export function Spoken({ full, children }: { full?: string; children: ReactNode }) {
   if (full === undefined) return children;
 
@@ -144,17 +129,12 @@ export function Spoken({ full, children }: { full?: string; children: ReactNode 
   );
 }
 
-/**
- * Text the page shortens (an abbreviation, a number past a million) with its full form: screen readers read the full
- * form, and it shows in a tooltip on hover, on keyboard focus and on tap. Without `full` it's the text.
- */
 export function Hint({
   full,
   spoken = full,
   children,
 }: {
   full?: string;
-  /** What screen readers read in the text's place when it isn't `full`: a date keeps itself and adds how long ago. */
   spoken?: string;
   children: ReactNode;
 }) {
@@ -168,8 +148,7 @@ export function Hint({
     <>
       <button
         type="button"
-        // Browsers drop a button's text shadow; the Minecraft text keeps its own. The tap area reaches past the text, so
-        // a finger can hit a 10 px abbreviation.
+        // The tap area reaches past the text, so a finger can hit a 10 px abbreviation.
         className="relative cursor-help [text-shadow:inherit] after:absolute after:-inset-x-2 after:-inset-y-4"
         {...props}
         onPointerDown={(event) => (pointer.current = event.pointerType)}
