@@ -22,7 +22,7 @@ interface IconOptions {
 
 type HeadSource = (hash: string) => Promise<Buffer | Image | undefined>;
 
-export interface ItemIcon {
+interface ItemIcon {
   canvas: Canvas;
   // A stand-in is Steve, drawn for a head whose skin didn't load.
   standIn: boolean;
