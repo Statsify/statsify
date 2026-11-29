@@ -13,7 +13,6 @@ import {
   filterGroups,
 } from "./leaderboard-list";
 import { ORPCError } from "@orpc/client";
-import { cacheNotFoundResponse } from "~/lib/response";
 import { createServerFn } from "@tanstack/react-start";
 import { leaderboardList } from "~/server/leaderboard-list.server";
 import { notFound, redirect } from "@tanstack/react-router";
@@ -72,7 +71,6 @@ export async function loadLeaderboardGame(
       throw error;
   }
 
-  cacheNotFoundResponse("max-age=300");
   throw notFound();
 }
 
