@@ -10,7 +10,9 @@ import { type Game, type StatEntry, selection } from "../catalog.js";
 import { SPEED_UHC_MODES, type SpeedUHCModes } from "@statsify/schemas";
 
 /** The nine masteries, each a mode of its own after Overall, Solo and Teams. */
-export const SPEED_UHC_MASTERIES = SPEED_UHC_MODES.getApiModes().filter((mode) => !["overall", "solo", "teams"].includes(mode));
+export const SPEED_UHC_MASTERIES = SPEED_UHC_MODES.getApiModes().filter(
+  (mode) => !["overall", "solo", "teams"].includes(mode),
+);
 
 const RECORD: Record<string, StatEntry> = {
   wins: { color: "§a" },
@@ -21,7 +23,10 @@ const RECORD: Record<string, StatEntry> = {
   kdr: { color: "§6" },
 };
 
-/** The colors and labels of the bot's Speed UHC card (`speeduhc.profile.tsx`): its sidebar and the table all 12 share. */
+/**
+ * The colors and labels of the bot's Speed UHC card (`speeduhc.profile.tsx`):
+ * its sidebar and the table all 12 share.
+ */
 export const SPEED_UHC: Game<SpeedUHCModes> = {
   key: "speeduhc",
   id: "SPEED_UHC",
@@ -34,7 +39,10 @@ export const SPEED_UHC: Game<SpeedUHCModes> = {
     activeMastery: { ...selection("§a"), label: "stats.mastery" },
   },
   shapes: [
-    { modes: ["overall", "solo", "teams"], stats: { ...RECORD, assists: { color: "§e" } } },
+    {
+      modes: ["overall", "solo", "teams"],
+      stats: { ...RECORD, assists: { color: "§e" } },
+    },
     // The masteries store no assists.
     { modes: SPEED_UHC_MASTERIES, stats: RECORD },
   ],

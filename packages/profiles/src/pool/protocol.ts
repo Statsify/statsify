@@ -16,8 +16,10 @@ export const IMAGE_VARIANTS = {
 export type ImageVariant = keyof typeof IMAGE_VARIANTS;
 
 /**
- * Each game card's unfurl size, by its `PlayerStats` key: the largest the card came out at, since its size depends on
- * what it shows. A smaller card gets more background around it, and a larger one shrinks to fit.
+ * Each game card's unfurl size, by its `PlayerStats` key: the largest the card
+ * came out at, since its size depends on
+ * what it shows. A smaller card gets more background around it, and a larger
+ * one shrinks to fit.
  */
 export const GAME_CARD_SIZES = {
   bedwars: { width: 870, height: 623 },
@@ -49,20 +51,42 @@ export const GAME_CARD_SIZES = {
 
 export type GameCard = keyof typeof GAME_CARD_SIZES;
 
-/** Whether the pool draws a page's own card. A game's all-time Quests has none, as the bot's `/quests overall` fails. */
-export const isGameCard = (game: string, mode: string, period?: string): game is GameCard =>
+/**
+ * Whether the pool draws a page's own card. A game's all-time Quests has none,
+ * as the bot's `/quests overall` fails.
+ */
+export const isGameCard = (
+  game: string,
+  mode: string,
+  period?: string,
+): game is GameCard =>
   Object.hasOwn(GAME_CARD_SIZES, game) &&
-  !(game === "quests" && mode !== "overall" && (period ?? "overall") === "overall");
+  !(
+    game === "quests" &&
+    mode !== "overall" &&
+    (period ?? "overall") === "overall"
+  );
 
 /** Modes the bot draws on a card of their own, at that card's size. */
-const MODE_CARD_SIZES: Partial<Record<GameCard, Record<string, { width: number; height: number }>>> = {
+const MODE_CARD_SIZES: Partial<
+  Record<GameCard, Record<string, { width: number; height: number }>>
+> = {
   bedwars: { challenges: { width: 1033, height: 790 } },
 };
 
-/** A submode the bot splits and the site doesn't shows its first; `window` is the dates a Quests period covers (ms). */
+/**
+ * A submode the bot splits and the site doesn't shows its first; `window` is
+ * the dates a Quests period covers (ms).
+ */
 export type CardChoice =
   | { card: "general" }
-  | { card: GameCard; mode: string; submode?: string; period?: string; window?: { start: number; end: number } };
+  | {
+      card: GameCard;
+      mode: string;
+      submode?: string;
+      period?: string;
+      window?: { start: number; end: number };
+    };
 
 export const pageCard = (page: {
   game: { key: string };
@@ -83,9 +107,10 @@ export const pageCard = (page: {
 
 /** The size of the image a card renders to in `variant`, which the page's `og:image:width` and `height` repeat. */
 export const imageSize = (choice: CardChoice, variant: ImageVariant) =>
-  variant === "og" && choice.card !== "general" ?
-    (MODE_CARD_SIZES[choice.card]?.[choice.mode] ?? GAME_CARD_SIZES[choice.card]) :
-    IMAGE_VARIANTS[variant];
+  variant === "og" && choice.card !== "general"
+    ? (MODE_CARD_SIZES[choice.card]?.[choice.mode] ??
+      GAME_CARD_SIZES[choice.card])
+    : IMAGE_VARIANTS[variant];
 
 export type RenderRequest = CardChoice & {
   variant: ImageVariant;

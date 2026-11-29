@@ -15,7 +15,11 @@ import { join } from "node:path";
 import { proxySkin } from "./skin.server";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { RENDER_QUEUE_LIMIT, RENDER_TIMEOUT_MS, renderPool } from "./render-pool.server";
+import {
+  RENDER_QUEUE_LIMIT,
+  RENDER_TIMEOUT_MS,
+  renderPool,
+} from "./render-pool.server";
 import { redis } from "./redis.server";
 import { repoRoot } from "./repo-root.server";
 import { resolvePlayer } from "~/features/player/resolve";
@@ -24,7 +28,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { Redis } from "ioredis";
 
 /**
- * A game page's unfurl: the game's `PlayerStats` key, its `?mode=`, `?submode=` and `?period=`, `null` for the page's
+ * A game page's unfurl: the game's `PlayerStats` key, its `?mode=`, `?submode=`
+ * and `?period=`, `null` for the page's
  * first mode, the mode's first submode and the first period.
  */
 export interface GameImage {
@@ -34,21 +39,33 @@ export interface GameImage {
   period: string | null;
 }
 
-/** What a game or mode in an image URL can look like (`bedwars`, `4v4`, `oneBlock`, `ARENA_BRAWL`); the API decides the rest. */
+/**
+ * What a game or mode in an image URL can look like (`bedwars`, `4v4`,
+ * `oneBlock`, `ARENA_BRAWL`); the API decides the rest.
+ */
 const GAME_PARAM = /^\w{1,32}$/;
 
 /**
- * `/og`'s `?game=`, `?mode=`, `?submode=` and `?period=`: `undefined` for the general card, `null` for a value that
+ * `/og`'s `?game=`, `?mode=`, `?submode=` and `?period=`: `undefined` for the
+ * general card, `null` for a value that
  * can't name a page.
  */
-export function gameImageOf(search: URLSearchParams): GameImage | null | undefined {
+export function gameImageOf(
+  search: URLSearchParams,
+): GameImage | null | undefined {
   const game = search.get("game");
   const mode = search.get("mode");
   const submode = search.get("submode");
   const period = search.get("period");
-  if (game === null) return mode === null && submode === null && period === null ? undefined : null;
-  const named = (value: string | null) => value === null || GAME_PARAM.test(value);
-  return GAME_PARAM.test(game) && named(mode) && named(submode) && named(period) ? { game, mode, submode, period } : null;
+  if (game === null)
+    return mode === null && submode === null && period === null
+      ? undefined
+      : null;
+  const named = (value: string | null) =>
+    value === null || GAME_PARAM.test(value);
+  return GAME_PARAM.test(game) && named(mode) && named(submode) && named(period)
+    ? { game, mode, submode, period }
+    : null;
 }
 
 /** The game or mode an image URL names has no page on the site. */
@@ -67,10 +84,12 @@ const PLACEHOLDERS: Record<ImageVariant, string> = {
 
 // Each PNG takes about 300 KB of the leaderboard Redis.
 const CACHE_TTL_SECONDS = 20;
-// Outlasts the owner's slowest path: 5 s for the player and skin, the render, and 1 s to cache it.
+// Outlasts the owner's slowest path: 5 s for the player and skin, the render,
+// and 1 s to cache it.
 const LOCK_TTL_MS = 5000 + RENDER_TIMEOUT_MS + 1000;
 const LOCK_POLL_MS = 100;
-// Frees the lock only while it holds the owner's token, so a late owner can't free the next one's.
+// Frees the lock only while it holds the owner's token, so a late owner can't
+// free the next one's.
 const RELEASE_LOCK = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) end return 0`;
 
 interface ImagePolicy {
@@ -133,9 +152,10 @@ export async function playerImageResponse(
   request: Request,
   uuidParam: string,
   variant: ImageVariant,
-  game?: GameImage
+  game?: GameImage,
 ): Promise<Response> {
-  if (!isUuid(uuidParam)) return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
+  if (!isUuid(uuidParam))
+    return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
   const uuid = normalizeUuid(uuidParam);
   const policy = POLICIES[variant];
 
@@ -169,8 +189,10 @@ export async function playerImageResponse(
       });
     }
 
-    if (error instanceof SkinUnavailableError) return new Response(null, { status: 502, headers: NO_STORE });
-    if (error instanceof GameImageNotFoundError) return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
+    if (error instanceof SkinUnavailableError)
+      return new Response(null, { status: 502, headers: NO_STORE });
+    if (error instanceof GameImageNotFoundError)
+      return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
 
     throw error;
   }
@@ -196,11 +218,12 @@ async function renderPlayerImage({
   if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt)))
     return { kind: "unchanged", updatedAt };
 
-  // A submode joins its mode as the catalog writes a place (`zombies.deadEnd`) and a period follows an `@`
+  // A submode joins its mode as the catalog writes a place (`zombies.deadEnd`)
+  // and a period follows an `@`
   // (`SKYWARS@weekly`), so a page without either keeps its key.
-  const card = game ?
-    `${game.game}:${game.mode ?? ""}${game.submode === null ? "" : `.${game.submode}`}${game.period === null ? "" : `@${game.period}`}:` :
-    "";
+  const card = game
+    ? `${game.game}:${game.mode ?? ""}${game.submode === null ? "" : `.${game.submode}`}${game.period === null ? "" : `@${game.period}`}:`
+    : "";
   const key = `site:image:${variant}:${card}${identity.uuid}:${updatedAt}`;
   const lock = `${key}:lock`;
   const client = await redis();
@@ -209,12 +232,14 @@ async function renderPlayerImage({
   if (cached) return { kind: "card", png: new Uint8Array(cached), updatedAt };
 
   const token = randomUUID();
-  const takeLock = async () => (await client.set(lock, token, "PX", LOCK_TTL_MS, "NX")) === "OK";
+  const takeLock = async () =>
+    (await client.set(lock, token, "PX", LOCK_TTL_MS, "NX")) === "OK";
 
   if (!(await takeLock())) {
     const waited = await waitForImage(client, key, lock);
     if (waited) return { kind: "card", png: new Uint8Array(waited), updatedAt };
-    // The owner failed or ran out of time: render as the next owner, or answer busy rather than render unlocked.
+    // The owner failed or ran out of time: render as the next owner, or answer
+    // busy rather than render unlocked.
     if (!(await takeLock())) throw new PoolBusyError();
   }
 
@@ -270,7 +295,8 @@ async function waitForImage(
   if (Date.now() >= deadline) return null;
   await sleep(LOCK_POLL_MS);
 
-  // The lock first: the owner writes the PNG before freeing it, so a free lock with no PNG means none is coming.
+  // The lock first: the owner writes the PNG before freeing it, so a free lock
+  // with no PNG means none is coming.
   const held = await client.exists(lock);
   const image = await client.getBuffer(key);
   if (image) return image;
@@ -296,15 +322,17 @@ async function renderCard(
   uuid: string,
   variant: ImageVariant,
   updatedAt: number,
-  game?: GameImage
+  game?: GameImage,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  // Loading the player and skin takes a while, so a full queue answers busy first.
+  // Loading the player and skin takes a while, so a full queue answers busy
+  // first.
   const renders = await renderPool();
   if (renders.pending + loading >= RENDER_QUEUE_LIMIT)
     throw new PoolBusyError();
 
   loading++;
-  // The game check, the player and the skin are independent, so they load together.
+  // The game check, the player and the skin are independent, so they load
+  // together.
   const loads = [
     game ? gameCard(uuid, game) : { card: "general" as const },
     rpcServerClient.player.full({ uuid }),

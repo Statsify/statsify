@@ -73,7 +73,11 @@ export function ArcadePreview({
           <Nametag prefixName={arcade.prefixName} head={<SkinHead uuid={arcade.uuid} className="shrink-0 lg:size-10 xl:hidden" />} />
         </Link>
         <Box className="row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
-          <Link to="/{-$locale}/player/$name/$game" params={{ name: arcade.uuid, game: "arcade" }} className="hover:underline">
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: arcade.uuid, game: "arcade" }}
+            className="hover:underline"
+          >
             <span className="font-bold">
               <MinecraftText>§cA§6r§ec§aa§bd§de§f</MinecraftText> Wins
             </span>{" "}

@@ -9,7 +9,8 @@
 import { DUELS_MODES, type DuelsModes } from "@statsify/schemas";
 import { type Game, type StatEntry, selection } from "../catalog.js";
 
-// The colors of the bot's Duels card (`duels.profile.tsx` and its tables), the same on every table.
+// The colors of the bot's Duels card (`duels.profile.tsx` and its tables), the
+// same on every table.
 const RECORD: Record<string, StatEntry> = {
   winstreak: { color: "§e" },
   bestWinstreak: { color: "§e" },
@@ -18,9 +19,17 @@ const RECORD: Record<string, StatEntry> = {
   wlr: { color: "§6" },
 };
 
-const KILLS: Record<string, StatEntry> = { kills: { color: "§a" }, deaths: { color: "§c" }, kdr: { color: "§6" } };
-// The sidebar's Blocks Placed is Overall's; every mode but BedWars Overall stores its own.
-const BASE: Record<string, StatEntry> = { ...RECORD, blocksPlaced: { color: "§9" } };
+const KILLS: Record<string, StatEntry> = {
+  kills: { color: "§a" },
+  deaths: { color: "§c" },
+  kdr: { color: "§6" },
+};
+// The sidebar's Blocks Placed is Overall's; every mode but BedWars Overall
+// stores its own.
+const BASE: Record<string, StatEntry> = {
+  ...RECORD,
+  blocksPlaced: { color: "§9" },
+};
 const PVP: Record<string, StatEntry> = { ...BASE, ...KILLS };
 const SHOTS: Record<string, StatEntry> = { shotsFired: { color: "§6" } };
 const KIT: Record<string, StatEntry> = { kit: selection("§e") };
@@ -55,12 +64,32 @@ export const DUELS: Game<DuelsModes> = {
       ],
       stats: { ...PVP, ...SHOTS },
     },
-    { modes: ["boxing", "combo", "megawalls", "nodebuff", "sumo", "bedwars.bedwars", "bedwars.rush"], stats: PVP },
+    {
+      modes: [
+        "boxing",
+        "combo",
+        "megawalls",
+        "nodebuff",
+        "sumo",
+        "bedwars.bedwars",
+        "bedwars.rush",
+      ],
+      stats: PVP,
+    },
     { modes: ["arena", "spleef.bowSpleef"], stats: { ...BASE, ...SHOTS } },
     { modes: ["blitzsg"], stats: { ...PVP, ...SHOTS, ...KIT } },
-    { modes: ["quake"], stats: { ...PVP, headshots: { color: "§3" }, ...SHOTS } },
     {
-      modes: ["bridge.overall", "bridge.solo", "bridge.doubles", "bridge.threes", "bridge.fours"],
+      modes: ["quake"],
+      stats: { ...PVP, headshots: { color: "§3" }, ...SHOTS },
+    },
+    {
+      modes: [
+        "bridge.overall",
+        "bridge.solo",
+        "bridge.doubles",
+        "bridge.threes",
+        "bridge.fours",
+      ],
       stats: { ...PVP, ...SHOTS, goals: { color: "§e" } },
     },
     {
@@ -79,9 +108,16 @@ export const DUELS: Game<DuelsModes> = {
     },
     {
       modes: ["parkour"],
-      stats: { ...BASE, bestTime: { color: "§d", unset: "N/A" }, checkpoints: { color: "§5" } },
+      stats: {
+        ...BASE,
+        bestTime: { color: "§d", unset: "N/A" },
+        checkpoints: { color: "§5" },
+      },
     },
-    { modes: ["spleef.spleef"], stats: { ...BASE, blocksBroken: { color: "§b" } } },
+    {
+      modes: ["spleef.spleef"],
+      stats: { ...BASE, blocksBroken: { color: "§b" } },
+    },
     // Wins over both Spleef modes, which its title counts.
     { modes: ["spleef"], stats: { overallWins: { color: "§a" } } },
     { modes: ["skywars"], stats: KIT },
