@@ -44,6 +44,13 @@ export const rpcServerClient: SiteClient = createORPCClient(
   new OpenAPILink(contract, {
     url: rpcUrl,
     headers: rpcHeaders,
-    fetch: (request, init) => fetch(request, { ...init, signal: AbortSignal.any([request.signal, AbortSignal.timeout(API_TIMEOUT_MS)]) }),
-  })
+    fetch: (request, init) =>
+      fetch(request, {
+        ...init,
+        signal: AbortSignal.any([
+          request.signal,
+          AbortSignal.timeout(API_TIMEOUT_MS),
+        ]),
+      }),
+  }),
 );

@@ -12,7 +12,9 @@ import { AUTO_UPDATES, GUILD_NAME_MAX_LENGTH } from "@statsify/contract/refresh"
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
 
-export const UuidSchema = z.string().regex(UUID_PATTERN, "Expected a Minecraft UUID");
+export const UuidSchema = z
+  .string()
+  .regex(UUID_PATTERN, "Expected a Minecraft UUID");
 
 export const UsernameSchema = z.string().trim().min(1).max(16);
 
@@ -20,7 +22,11 @@ const ClientIpSchema = z.string().trim().min(1).max(45);
 
 const Count = z.number();
 
-const PlayerName = { uuid: z.string(), username: z.string(), displayName: z.string() };
+const PlayerName = {
+  uuid: z.string(),
+  username: z.string(),
+  displayName: z.string(),
+};
 
 const Freshness = {
   updatedAt: z.number(),
@@ -80,7 +86,9 @@ export const PlayerPageSchema = z.object({
     ranksGifted: Count,
     currentRewardStreak: Count,
     highestRewardStreak: Count,
-    guildMember: z.object({ questParticipation: Count, daily: Count, weekly: Count }).nullable(),
+    guildMember: z
+      .object({ questParticipation: Count, daily: Count, weekly: Count })
+      .nullable(),
   }),
   level: z.object({
     level: z.number(),
@@ -201,7 +209,11 @@ export const LeaderboardPageSchema = z.object({
 });
 
 const BingoCounters = z.record(z.string(), z.number());
-const BingoBoardsSchema = z.object({ casual: BingoCounters, pvp: BingoCounters, classic: BingoCounters });
+const BingoBoardsSchema = z.object({
+  casual: BingoCounters,
+  pvp: BingoCounters,
+  classic: BingoCounters,
+});
 
 export const BingoPlayerSchema = z.object({
   ...PlayerName,
@@ -209,7 +221,11 @@ export const BingoPlayerSchema = z.object({
   ...Freshness,
 });
 
-const ProgressionSchema = z.object({ current: z.number(), max: z.number().optional(), percent: z.number() });
+const ProgressionSchema = z.object({
+  current: z.number(),
+  max: z.number().optional(),
+  percent: z.number(),
+});
 
 /** One stat on a game page, as the bot's card shows it. */
 export const StatCellSchema = z.object({
@@ -340,7 +356,12 @@ export const BedWarsPreviewSchema = z.object({
   overall: z.object({
     ...WinLoss,
     winstreak: Count,
-    itemsCollected: z.object({ iron: Count, gold: Count, diamond: Count, emerald: Count }),
+    itemsCollected: z.object({
+      iron: Count,
+      gold: Count,
+      diamond: Count,
+      emerald: Count,
+    }),
   }),
 });
 
@@ -529,7 +550,9 @@ const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
 const GuildSuggestInputSchema = z.object({ query: z.string().trim().max(32) });
 const CardsInputSchema = z.object({ names: z.array(UsernameSchema).min(1).max(25) });
 
-const PageNumber = z.union([z.number(), z.string().regex(/^\d+$/).transform(Number)]).pipe(z.number().int());
+const PageNumber = z
+  .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
+  .pipe(z.number().int());
 
 const LeaderboardPageInputSchema = z.object({
   field: z.string().min(1).max(120),
@@ -599,12 +622,20 @@ const errors = site.errors({
 export const contract = {
   player: {
     resolve: errors
-      .route({ method: "GET", path: "/player/resolve", summary: "Resolve a username or UUID" })
+      .route({
+        method: "GET",
+        path: "/player/resolve",
+        summary: "Resolve a username or UUID",
+      })
       .meta({ edgeTtl: 60 })
       .input(ResolveInputSchema)
       .output(PlayerIdentitySchema),
     page: errors
-      .route({ method: "GET", path: "/player/page", summary: "The player page view model" })
+      .route({
+        method: "GET",
+        path: "/player/page",
+        summary: "The player page view model",
+      })
       .meta({ edgeTtl: 60 })
       .input(PlayerInputSchema)
       .output(PlayerPageSchema),
@@ -613,15 +644,27 @@ export const contract = {
       .input(PlayerInputSchema)
       .output(PlayerFullSchema),
     refresh: errors
-      .route({ method: "POST", path: "/player/refresh", summary: "Refresh a known player from Hypixel" })
+      .route({
+        method: "POST",
+        path: "/player/refresh",
+        summary: "Refresh a known player from Hypixel",
+      })
       .input(RefreshInputSchema)
       .output(PlayerPageSchema),
     lookup: errors
-      .route({ method: "POST", path: "/player/lookup", summary: "Look an unknown username or UUID up on Hypixel" })
+      .route({
+        method: "POST",
+        path: "/player/lookup",
+        summary: "Look an unknown username or UUID up on Hypixel",
+      })
       .input(LookupInputSchema)
       .output(PlayerIdentitySchema),
     bingo: errors
-      .route({ method: "GET", path: "/player/bingo", summary: "The player's Bingo boards" })
+      .route({
+        method: "GET",
+        path: "/player/bingo",
+        summary: "The player's Bingo boards",
+      })
       .meta({ edgeTtl: 300 })
       .input(PlayerInputSchema)
       .output(BingoPlayerSchema),
@@ -654,7 +697,11 @@ export const contract = {
   },
   search: {
     suggest: site
-      .route({ method: "GET", path: "/search/suggest", summary: "Username autocomplete" })
+      .route({
+        method: "GET",
+        path: "/search/suggest",
+        summary: "Username autocomplete",
+      })
       .meta({ edgeTtl: 30 })
       .input(SuggestInputSchema)
       .output(z.array(SuggestionSchema).max(25)),
@@ -664,14 +711,22 @@ export const contract = {
       .input(GuildSuggestInputSchema)
       .output(z.array(GuildSuggestionSchema).max(25)),
     cards: site
-      .route({ method: "GET", path: "/search/cards", summary: "Result cards for a list of usernames" })
+      .route({
+        method: "GET",
+        path: "/search/cards",
+        summary: "Result cards for a list of usernames",
+      })
       .meta({ edgeTtl: 60 })
       .input(CardsInputSchema)
       .output(z.array(ResultCardSchema)),
   },
   leaderboard: {
     list: site
-      .route({ method: "GET", path: "/leaderboard/list", summary: "Every player leaderboard, grouped by game" })
+      .route({
+        method: "GET",
+        path: "/leaderboard/list",
+        summary: "Every player leaderboard, grouped by game",
+      })
       .meta({ edgeTtl: 3600 })
       .output(z.array(LeaderboardGroupSchema)),
     game: errors
@@ -680,14 +735,22 @@ export const contract = {
       .input(LeaderboardGameInputSchema)
       .output(LeaderboardGameSchema),
     page: errors
-      .route({ method: "GET", path: "/leaderboard/page", summary: "One page of a player leaderboard" })
+      .route({
+        method: "GET",
+        path: "/leaderboard/page",
+        summary: "One page of a player leaderboard",
+      })
       .meta({ edgeTtl: 60 })
       .input(LeaderboardPageInputSchema)
       .output(LeaderboardPageSchema),
   },
   home: {
     previews: site
-      .route({ method: "GET", path: "/home/previews", summary: "The sample players, guild and leaderboard on the home page" })
+      .route({
+        method: "GET",
+        path: "/home/previews",
+        summary: "The sample players, guild and leaderboard on the home page",
+      })
       .meta({ edgeTtl: 600 })
       .output(HomePreviewsSchema),
   },

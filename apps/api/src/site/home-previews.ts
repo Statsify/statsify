@@ -27,7 +27,11 @@ export const HOME_PREVIEWS = {
   leaderboard: "stats.uhc.score",
 } as const;
 
-const previewProgression = ({ current, max, percent }: Progression) => ({ current, max, percent });
+const previewProgression = ({ current, max, percent }: Progression) => ({
+  current,
+  max,
+  percent,
+});
 
 export const previewIdentity = (player: Player): PreviewIdentity => ({
   uuid: player.uuid,

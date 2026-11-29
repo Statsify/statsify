@@ -8,6 +8,9 @@
 
 import type { AnyContractRouter } from "@orpc/contract";
 
-/** The type of `dist/contract.min.json`, so the site typechecks before the package is built. */
+/**
+ * The type of `dist/contract.min.json`, so the site typechecks before the
+ * package is built.
+ */
 declare const minified: AnyContractRouter;
 export default minified;

@@ -23,19 +23,25 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.player.resolve)
   public resolvePlayer() {
-    return implement(contract.player.resolve).handler(({ input }) => this.siteService.resolve(input));
+    return implement(contract.player.resolve).handler(({ input }) =>
+      this.siteService.resolve(input),
+    );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.page)
   public playerPage() {
-    return implement(contract.player.page).handler(({ input }) => this.siteService.page(input.uuid));
+    return implement(contract.player.page).handler(({ input }) =>
+      this.siteService.page(input.uuid),
+    );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.bingo)
   public playerBingo() {
-    return implement(contract.player.bingo).handler(({ input }) => this.siteService.bingo(input.uuid));
+    return implement(contract.player.bingo).handler(({ input }) =>
+      this.siteService.bingo(input.uuid),
+    );
   }
 
   @Auth(SITE_ONLY)
@@ -59,7 +65,9 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.player.full)
   public playerDocument() {
-    return implement(contract.player.full).handler(({ input }) => this.siteService.full(input.uuid));
+    return implement(contract.player.full).handler(({ input }) =>
+      this.siteService.full(input.uuid),
+    );
   }
 
   @Auth({ ...SITE_ONLY, weight: 2 })
@@ -74,7 +82,7 @@ export class SiteController {
   @Implement(contract.player.lookup)
   public lookupPlayer() {
     return implement(contract.player.lookup).handler(({ input }) =>
-      this.siteService.lookup(input.name, input.clientIp)
+      this.siteService.lookup(input.name, input.clientIp),
     );
   }
 
@@ -93,7 +101,9 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.search.suggest)
   public suggest() {
-    return implement(contract.search.suggest).handler(({ input }) => this.siteService.suggest(input.query));
+    return implement(contract.search.suggest).handler(({ input }) =>
+      this.siteService.suggest(input.query),
+    );
   }
 
   @Auth(SITE_ONLY)
@@ -105,13 +115,17 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.search.cards)
   public cards() {
-    return implement(contract.search.cards).handler(({ input }) => this.siteService.cards(input.names));
+    return implement(contract.search.cards).handler(({ input }) =>
+      this.siteService.cards(input.names),
+    );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.leaderboard.list)
   public leaderboardList() {
-    return implement(contract.leaderboard.list).handler(() => this.siteService.leaderboardList());
+    return implement(contract.leaderboard.list).handler(() =>
+      this.siteService.leaderboardList(),
+    );
   }
 
   @Auth(SITE_ONLY)
@@ -123,13 +137,17 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.leaderboard.page)
   public leaderboardPage() {
-    return implement(contract.leaderboard.page).handler(({ input }) => this.siteService.leaderboardPage(input));
+    return implement(contract.leaderboard.page).handler(({ input }) =>
+      this.siteService.leaderboardPage(input),
+    );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.home.previews)
   public homePreviews() {
-    return implement(contract.home.previews).handler(() => this.siteService.homePreviews());
+    return implement(contract.home.previews).handler(() =>
+      this.siteService.homePreviews(),
+    );
   }
 
   @Auth(SITE_ONLY)

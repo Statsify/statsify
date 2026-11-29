@@ -15,7 +15,13 @@ export type HomeData = HomePreviews & {
 };
 
 const NO_PREVIEWS: HomeData = {
-  players: { bedwars: null, skywars: null, duels: null, arcade: null, session: null },
+  players: {
+    bedwars: null,
+    skywars: null,
+    duels: null,
+    arcade: null,
+    session: null,
+  },
   guild: null,
   leaderboard: null,
   unavailable: true,

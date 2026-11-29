@@ -14,7 +14,10 @@ export const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-erro
 export const PAGE_STALE_MS = 60_000;
 
 // Player names can change hands, so keep redirects for only an hour.
-export const REDIRECT_HEADERS = { "Cache-Control": "public, max-age=3600", "CDN-Cache-Control": "max-age=3600" };
+export const REDIRECT_HEADERS = {
+  "Cache-Control": "public, max-age=3600",
+  "CDN-Cache-Control": "max-age=3600",
+};
 
 export const possessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
 
