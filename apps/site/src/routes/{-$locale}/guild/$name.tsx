@@ -15,7 +15,6 @@ import { GuildView } from "~/features/guild/guild-page";
 import { guildPageQuery } from "~/features/guild/guild-data";
 import { HypixelLookup } from "~/components/hypixel-lookup";
 import { cacheHeaders } from "~/lib/cache";
-import { cacheNotFoundResponse } from "~/lib/response";
 import {
   Link,
   createFileRoute,
@@ -44,7 +43,6 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
     );
 
     if (!guild) {
-      cacheNotFoundResponse();
       throw notFound();
     }
 
