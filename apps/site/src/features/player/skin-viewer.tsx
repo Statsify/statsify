@@ -74,49 +74,55 @@ const cameraYaw = (yaw: number) => (-yaw * Math.PI) / 180;
 
 /** True once the wasm renderer has drawn the skin; until then, and where it can't draw, the CSS model stands in. */
 function useRenderer(canvasId: string, texture: Texture | undefined, yaw: number) {
+  const [renderer, setRenderer] = useState<typeof SkinMessenger>();
   const [drawn, setDrawn] = useState(false);
-  const loading = useRef<Promise<typeof SkinMessenger | undefined>>(undefined);
-  const renderer = useRef<typeof SkinMessenger>(undefined);
   const latestYaw = useRef(yaw);
 
   // On mount, beside the texture's fetch rather than after it: the renderer's download is the slow part.
   useEffect(() => {
-    const load = canDraw3d().then((can) => (can ? loadMessenger() : undefined));
-    // A failure is reported below, once there's a texture to draw.
-    load.catch(() => undefined);
-    loading.current = load;
-  }, []);
-
-  useEffect(() => {
-    if (!texture || !loading.current) return;
     let active = true;
 
-    loading.current
-      .then((messenger) => {
-        if (!messenger || !active) return;
-        renderer.current = messenger;
-        messenger.registerCanvas(canvasId);
-        return messenger
-          .renderSkin(canvasId, texture.bytes, texture.slim, true, { yaw: cameraYaw(latestYaw.current) })
-          .then(() => active && setDrawn(true));
-      })
-      .catch((error: unknown) => {
-        // Unmounting unregisters the canvas, which fails a render still on its way.
-        if (active) throw error;
-      });
+    canDraw3d()
+      .then((can) => (can ? loadMessenger() : undefined))
+      .then(
+        // The messenger is a class, which setState would call as an updater.
+        (messenger) => active && setRenderer(() => messenger),
+        (error: unknown) => {
+          if (active) throw error;
+        }
+      );
 
     return () => {
       active = false;
-      renderer.current?.unregisterCanvas(canvasId);
-      renderer.current = undefined;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!renderer || !texture) return;
+    let active = true;
+
+    renderer.registerCanvas(canvasId);
+    renderer
+      .renderSkin(canvasId, texture.bytes, texture.slim, true, { yaw: cameraYaw(latestYaw.current) })
+      .then(
+        () => active && setDrawn(true),
+        (error: unknown) => {
+          // Unmounting unregisters the canvas, which fails a render still on its way.
+          if (active) throw error;
+        }
+      );
+
+    return () => {
+      active = false;
+      renderer.unregisterCanvas(canvasId);
       setDrawn(false);
     };
-  }, [canvasId, texture]);
+  }, [renderer, canvasId, texture]);
 
   useEffect(() => {
     latestYaw.current = yaw;
-    if (drawn) renderer.current?.setYaw(canvasId, cameraYaw(yaw));
-  }, [canvasId, drawn, yaw]);
+    if (drawn) renderer?.setYaw(canvasId, cameraYaw(yaw));
+  }, [renderer, canvasId, drawn, yaw]);
 
   return drawn;
 }
