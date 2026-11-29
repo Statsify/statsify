@@ -55,7 +55,6 @@ const widestRow = (rows: Stat[][]) =>
 
 type Heading = Pick<StatSection, "title" | "name" | "color">;
 
-/** A section's heading: the site's or the card's word for it, or the card's own Minecraft-formatted heading. */
 function SectionTitle({ section }: { section: Heading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
@@ -68,10 +67,8 @@ function PanelHeading({ section }: { section: Heading }) {
   return <h2 className="text-mc-1.5 font-bold"><SectionTitle section={section} /></h2>;
 }
 
-/** A heading over one of a panel's rows, at the section heading's size in a taller box, as the card draws it. */
 const ROW_HEADING_BOX = cn(HEADING_BOX, "content:py-3");
 
-/** What a panel's rows take from it: whether it has a heading over theirs, and whether a phone pairs up their cells. */
 const UnderHeading = createContext(false);
 const PairedCells = createContext(false);
 
@@ -93,7 +90,7 @@ export function StatGrid({
 }: {
   heading?: Heading;
   widest: number;
-  /** The page's first table, whose rows of three keep three columns on a phone, as on the card. */
+  // The page's first table keeps its rows of three in three columns on a phone, as on the card.
   headline?: boolean;
   overview?: boolean;
   children: ReactNode;
@@ -161,7 +158,6 @@ export function ListLines({ pairs = false, children }: { pairs?: boolean; childr
   );
 }
 
-/** A list's lines under its heading, where it has one. */
 export function ListPanel({ heading, children }: { heading?: Heading; children: ReactNode }) {
   return (
     <div className={cn("flex flex-col", BOX_GAP)}>
@@ -216,7 +212,7 @@ export function StatPanel({
 }: {
   section: StatSection;
   username: string;
-  /** The page's first table, whose rows of three keep three columns on a phone, as on the card. */
+  // The page's first table keeps its rows of three in three columns on a phone, as on the card.
   headline?: boolean;
 }) {
   return (
@@ -244,7 +240,6 @@ function StatLabel({ cell }: { cell: Stat }) {
   return cell.name === undefined ? text : <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>;
 }
 
-/** A stat's heading as plain text, for its link and the filter: the card's own name, or the label's words. */
 export function useLabelText(): (cell: Stat) => string {
   const { t } = useTranslation();
   return (cell) => (cell.name === undefined ? t(cell.label, { ns: LABEL_NAMESPACES, ...cell.params }) : removeFormatting(cell.name));
@@ -277,7 +272,7 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const label = useStatLabel(cell);
   const value = <StatValue cell={cell} linked={cell.leaderboard !== null} />;
   const { className, style } = colorOf(cell.color);
-  // The short label shows under the row's heading; the link keeps the whole name.
+  // The link keeps the whole name under the row's short label.
   const shown = cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : <StatLabel cell={cell} />;
   // Explained in place: an abbreviation, and a stat that means something else in this game.
   const glossary = cell.glossary ?? (label.full === undefined ? undefined : glossaryKey(cell.label));
@@ -347,7 +342,6 @@ export function ListStat({ cell, username, plain = false, ticks = false }: { cel
   );
 }
 
-/** The card's tick or cross, in the stat's color, with its words for screen readers. */
 function Tick({ done }: { done: boolean }) {
   const { t } = useTranslation();
   const Icon = done ? Check : Cross;
@@ -360,7 +354,6 @@ function Tick({ done }: { done: boolean }) {
   );
 }
 
-/** A selection the card shows (a kit, a trail) as `§7Label: value`, never a link. */
 export function SelectionStat({ cell }: { cell: Stat }) {
   const label = useStatLabel(cell);
   const { className, style } = colorOf(cell.color);
