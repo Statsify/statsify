@@ -170,7 +170,6 @@ function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, 
   };
 }
 
-/** The `player.game` view model, without the nav to the player's other games. */
 export function buildStatsPage(
   player: Player,
   entry: PageEntry,
