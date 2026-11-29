@@ -15,7 +15,8 @@ interface ShutdownState {
 
 const KEY = Symbol.for("statsify.site.shutdown");
 
-// Nitro bundles its plugins apart from the app, so each has its own copy of this.
+// Nitro bundles its plugins apart from the app, so each has its own copy of
+// this.
 function state(): ShutdownState {
   const global = globalThis as typeof globalThis & { [KEY]?: ShutdownState };
   global[KEY] ??= { closing: false, closers: new Set() };
@@ -38,8 +39,11 @@ export async function shutdown(): Promise<void> {
   const closers = [...current.closers];
   current.closers.clear();
 
-  const results = await Promise.allSettled(closers.map(async (close) => close()));
+  const results = await Promise.allSettled(
+    closers.map(async (close) => close()),
+  );
   for (const result of results) {
-    if (result.status === "rejected") console.error("[site] a resource failed to close:", result.reason);
+    if (result.status === "rejected")
+      console.error("[site] a resource failed to close:", result.reason);
   }
 }

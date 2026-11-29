@@ -32,6 +32,9 @@ function connect(redisUrl: string): Redis {
 }
 
 async function disconnect(connection: Redis) {
-  await Promise.race([connection.quit(), sleep(500, undefined, { ref: false })]).catch(() => undefined);
+  await Promise.race([
+    connection.quit(),
+    sleep(500, undefined, { ref: false }),
+  ]).catch(() => undefined);
   connection.disconnect();
 }

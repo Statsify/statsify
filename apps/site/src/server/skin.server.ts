@@ -69,7 +69,11 @@ async function proxy(path: string, params: Record<string, string>): Promise<Resp
 }
 
 // Any other spelling of the query would be one more edge cache key.
-function isPageQuery(uuid: string, search: URLSearchParams, fixed: Record<string, string>): boolean {
+function isPageQuery(
+  uuid: string,
+  search: URLSearchParams,
+  fixed: Record<string, string>,
+): boolean {
   const keys = [...search.keys()];
   return (
     isUuid(uuid) &&
