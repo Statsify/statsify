@@ -101,13 +101,6 @@ export function HypixelLookup<T>({
     setState({ status: FAILURE_STATUS[result.code] });
   }
 
-  let message: string | undefined;
-  const messageKey = STATUS_MESSAGE[state.status];
-  if (widgetFailed) message = t("player.notFound.verifyFailed");
-  else if (state.status === "unknown") message = unknown;
-  else if (state.status === "limited" && remaining > 0) message = t("player.notFound.limited", { time: formatCountdown(remaining) });
-  else if (messageKey) message = t(messageKey);
-
   return (
     <div className="flex w-full max-w-100 flex-col items-center gap-3 self-center">
       {turnstileSiteKey && wanted && (
@@ -128,7 +121,31 @@ export function HypixelLookup<T>({
           {state.status === "pending" ? t("player.notFound.lookingUp") : t("player.notFound.lookup")}
         </button>
       </Button>
-      <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>
+      <LookupMessage state={state} remaining={remaining} widgetFailed={widgetFailed} unknown={unknown} />
     </div>
   );
+}
+
+function LookupMessage({
+  state,
+  remaining,
+  widgetFailed,
+  unknown,
+}: {
+  state: LookupState;
+  remaining: number;
+  widgetFailed: boolean;
+  unknown: string;
+}) {
+  const { t } = useTranslation();
+  const key = STATUS_MESSAGE[state.status];
+
+  let message: string | undefined;
+  if (widgetFailed) message = t("player.notFound.verifyFailed");
+  else if (state.status === "unknown") message = unknown;
+  else if (state.status === "limited" && remaining > 0) {
+    message = t("player.notFound.limited", { time: formatCountdown(remaining) });
+  } else if (key) message = t(key);
+
+  return <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>;
 }
