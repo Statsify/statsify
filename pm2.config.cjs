@@ -62,7 +62,7 @@ module.exports = {
       cron_restart: "5 20 * * *",
       exp_backoff_restart_delay,
       interpreter,
-      // pm2's default 1.6 s before SIGKILL would cut off the site's shutdown.
+      // Keep it above SERVER_SHUTDOWN_TIMEOUT plus a second, or pm2 kills the site mid-shutdown.
       kill_timeout: 5000,
       env: { ...env, PORT: 3100, HOST: "127.0.0.1", SERVER_SHUTDOWN_TIMEOUT: 3 },
     },
