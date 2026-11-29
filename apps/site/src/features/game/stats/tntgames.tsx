@@ -33,11 +33,12 @@ type WizardsClass = Exclude<
 
 const { Stat, Selection } = partsFor<TNTGames>();
 
-function Overview() {
+function Overview({ mode }: { mode: Mode }) {
   return (
     <Sidebar>
       <Stat path="coins" color="§6" />
       <Stat path="wins" label="stats.overallWins" color="§e" />
+      {mode === "tntTag" && <Stat path="tntTag.powerups" color="§d" />}
     </Sidebar>
   );
 }
@@ -159,7 +160,6 @@ function TNTTag() {
       <StatRow>
         <Stat path="tntTag.wins" color="§a" />
         <Stat path="tntTag.tags" color="§e" />
-        <Stat path="tntTag.powerups" color="§d" />
       </StatRow>
     </MainTable>
   );
