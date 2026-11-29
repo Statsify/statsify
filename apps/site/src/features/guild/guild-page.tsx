@@ -164,6 +164,7 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
   const date = dateFormat(i18n.language);
+  const unlisted = total - members.length;
   const [sort, setSort] = useState<{ key: SortKey; reversed: boolean }>({ key: "rank", reversed: false });
   const key = sort.key;
   const compare = key === "rank" || key === "name" || key === "joinTime" ?
@@ -237,7 +238,11 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
           </table>
         </section>
       )}
-      {members.length < total && <p className={cn("text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>{t("guild.unlisted", { count: total - members.length })}</p>}
+      {unlisted > 0 && (
+        <p className={cn("text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>
+          {t(unlisted === 1 ? "guild.unlistedMember" : "guild.unlistedMembers", { count: unlisted })}
+        </p>
+      )}
     </Box>
   );
 }
