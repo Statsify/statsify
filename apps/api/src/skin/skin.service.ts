@@ -374,7 +374,7 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
 
 export const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
 export const WARLORDS_PACK = resourcePack("Warlords", "warlords");
-export const SMASH_PACK = resourcePack("Smash Heroes", "smash");
+const SMASH_PACK = resourcePack("Smash Heroes", "smash");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
 // (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
@@ -560,12 +560,12 @@ export function renderWarlords(
   );
 }
 
-export interface SmashScene
+interface SmashScene
   extends Pick<SmashHero, "skinColor" | "chestplate" | "leggings" | "boots"> {
   models: ModelInstance[];
 }
 
-export function resolveSmash(hero: string, master = false): SmashScene {
+function resolveSmash(hero: string, master = false): SmashScene {
   const { head, held, framesHeld, ...worn } = getSmashHero(hero, master);
 
   return {
@@ -588,7 +588,7 @@ function drawHeroSkin(color: number) {
 type SmashRenderOptions = Pick<SmashRenderDto, "width" | "height" | "yaw" | "pitch"> &
   Pick<ArmoredPlayer, "skin" | "armor">;
 
-export function renderSmash(
+function renderSmash(
   library: ModelLibrary,
   { models }: SmashScene,
   {
