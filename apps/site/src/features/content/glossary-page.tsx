@@ -19,10 +19,6 @@ import type { GlossaryGroup, GlossaryItem } from "./content-data";
 
 const LABEL_NAMESPACES = ["default", "site"];
 
-/**
- * What every stat the site shows means, grouped as the ratios, the stats several games share, then each game's own. Each
- * entry's id is its `glossary.*` key, so `/glossary#fkdr` lands on FKDR.
- */
 export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
@@ -87,6 +83,7 @@ function Entry({ item, label, own }: { item: GlossaryItem; label: string; own: b
   const color = item.color ?? "§f";
   const games = item.games.join(", ");
 
+  // The id is the entry's glossary key, so `/glossary#fkdr` lands on FKDR.
   return (
     <div id={item.key} className="scroll-mt-6 border-t-2 border-black/30 py-6 first:border-t-0 first:pt-2">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">

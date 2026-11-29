@@ -20,10 +20,6 @@ export interface ContentsItem {
   count?: number;
 }
 
-/**
- * The layout of the site's text pages: the title and a meta line over one reading column, with the page's contents in a
- * rail beside it from `lg` and folded into a panel above it on phones.
- */
 export function TextPage({
   title,
   meta,
@@ -119,9 +115,6 @@ function ContentsList({ contents, current }: { contents: ContentsItem[]; current
   );
 }
 
-const sectionTop = (id: string) => document.querySelector(`#${CSS.escape(id)}`)?.getBoundingClientRect().top ?? Infinity;
-
-/** The last section whose heading has scrolled above the top quarter of the window, else the first. */
 function useCurrentSection(ids: string[]): string | undefined {
   const [current, setCurrent] = useState(ids[0]);
   const key = ids.join(" ");
@@ -133,7 +126,10 @@ function useCurrentSection(ids: string[]): string | undefined {
     const update = () => {
       frame = 0;
       const line = window.innerHeight / 4;
-      const passed = sections.filter((id) => sectionTop(id) <= line);
+      const passed = sections.filter((id) => {
+        const heading = document.querySelector(`#${CSS.escape(id)}`);
+        return heading !== null && heading.getBoundingClientRect().top <= line;
+      });
       setCurrent(passed.at(-1) ?? sections[0]);
     };
 
@@ -159,10 +155,7 @@ export interface LegalSection {
   body: ReactNode;
 }
 
-/**
- * A legal page (privacy, terms): the same English text on every locale, so a translation can't drift from the text that
- * applies. Only the page's chrome translates: the contents' heading and the date line.
- */
+// The text stays English on every locale, so a translation can't drift from what applies.
 export function LegalPage({
   title,
   updated,
@@ -198,10 +191,6 @@ export function LegalPage({
   );
 }
 
-/**
- * A panel of reading text: Mona Sans at 16, 20 from `lg`, lines kept to 68 characters. `lang` marks text that stays in
- * one language whatever the page's locale (the legal pages are English only).
- */
 export function Article({ children, lang, className }: { children: ReactNode; lang?: string; className?: string }) {
   return (
     <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
@@ -280,10 +269,6 @@ export function Callout({ label, tone = "note", children }: { label: ReactNode; 
   );
 }
 
-/**
- * A two-column table of labels and values, which scrolls inside its panel rather than the page. On phones each row
- * stacks, the label over its value.
- */
 export function KeyTable({ head, rows }: { head: [ReactNode, ReactNode]; rows: [label: ReactNode, value: ReactNode][] }) {
   return (
     <div className="overflow-x-auto bg-black/20">
