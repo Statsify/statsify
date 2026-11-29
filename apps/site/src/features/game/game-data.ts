@@ -55,6 +55,7 @@ export const STATS_GAMES = [
   "uhc",
   "vampirez",
   "walls",
+  "warlords",
   "woolgames",
 ] as const;
 
