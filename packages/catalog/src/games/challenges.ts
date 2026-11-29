@@ -6,7 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CHALLENGE_MODES, type ChallengeModes, Challenges, scanMetadata } from "@statsify/schemas";
+import {
+  CHALLENGE_MODES,
+  type ChallengeModes,
+  Challenges,
+  scanMetadata,
+} from "@statsify/schemas";
 import { type Game, type Shape, getChildClasses } from "../catalog.js";
 import { prettify } from "@statsify/util";
 
@@ -20,14 +25,19 @@ export const CHALLENGES: Game<ChallengeModes> = {
   id: null,
   modes: CHALLENGE_MODES,
   game: { total: { color: "§b", glossary: "challengesTotal" } },
-  // Each game's challenges class, whose own metadata holds the names the card shows (the player's are prefixed).
-  shapes: getChildClasses(Challenges).map(([game, type]): Shape => ({
-    modes: [game],
-    stats: Object.fromEntries(
-      scanMetadata(type).map(([key, { leaderboard }]) => [
-        key,
-        key === "total" ? { color: "§a", glossary: "challengesTotal" } : { color: "§a", name: leaderboard.name ?? prettify(key) },
-      ])
-    ),
-  })),
+  // Each game's challenges class, whose own metadata holds the names the card
+  // shows (the player's are prefixed).
+  shapes: getChildClasses(Challenges).map(
+    ([game, type]): Shape => ({
+      modes: [game],
+      stats: Object.fromEntries(
+        scanMetadata(type).map(([key, { leaderboard }]) => [
+          key,
+          key === "total"
+            ? { color: "§a", glossary: "challengesTotal" }
+            : { color: "§a", name: leaderboard.name ?? prettify(key) },
+        ]),
+      ),
+    }),
+  ),
 };

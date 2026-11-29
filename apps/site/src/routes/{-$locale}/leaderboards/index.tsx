@@ -8,7 +8,11 @@
 
 import { AllLeaderboards } from "~/features/leaderboards/leaderboard-index";
 import { PageBackground } from "~/components/ui/background";
-import { MAX_QUERY_LENGTH, getLeaderboardIndex, listForClient } from "~/features/leaderboards/leaderboard-data";
+import {
+  MAX_QUERY_LENGTH,
+  getLeaderboardIndex,
+  listForClient,
+} from "~/features/leaderboards/leaderboard-data";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
@@ -50,20 +54,21 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/")({
         { title },
         { name: "description", content: description },
         ...(match.search.q ? [{ name: "robots", content: "noindex" }] : []),
-        ...(origin ?
-          socialMeta({
-            origin,
-            path: "/leaderboards",
-            title,
-            description,
-            image: "/images/og-home.png",
-            trail: { name: words.t("leaderboards.title") },
-          }) :
-          []),
+        ...(origin
+          ? socialMeta({
+              origin,
+              path: "/leaderboards",
+              title,
+              description,
+              image: "/images/og-home.png",
+              trail: { name: words.t("leaderboards.title") },
+            })
+          : []),
       ],
     };
   },
-  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
+  headers: () =>
+    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
   component: LeaderboardsPage,
 });
 

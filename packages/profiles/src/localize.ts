@@ -11,14 +11,25 @@ import type { StringMap, TFunction, TFunctionKeys, TOptions } from "i18next";
 
 interface ILocalizeFunction {
   <TKeys extends TFunctionKeys = string>(key: TKeys | TKeys[]): string;
-  <TKeys extends TFunctionKeys = string, TInterpolationMap extends object = StringMap>(
+  <
+    TKeys extends TFunctionKeys = string,
+    TInterpolationMap extends object = StringMap,
+  >(
     key: TKeys | TKeys[],
-    options?: TOptions<TInterpolationMap> & { returnDetails?: true; returnObjects?: true } | string
+    options?:
+      | (TOptions<TInterpolationMap> & {
+          returnDetails?: true;
+          returnObjects?: true;
+        })
+      | string,
   ): string;
-  <TKeys extends TFunctionKeys = string, TInterpolationMap extends object = StringMap>(
+  <
+    TKeys extends TFunctionKeys = string,
+    TInterpolationMap extends object = StringMap,
+  >(
     key: TKeys | TKeys[],
     defaultValue?: string,
-    options?: TOptions<TInterpolationMap> | string
+    options?: TOptions<TInterpolationMap> | string,
   ): string;
   (key: number): string;
 }

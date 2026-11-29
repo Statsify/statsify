@@ -11,16 +11,30 @@ import { Background } from "~/components/ui/background";
 import { cn } from "~/lib/util";
 import type { ReactNode } from "react";
 
-export function ErrorText({ heading, children }: { heading: ReactNode; children: ReactNode }) {
+export function ErrorText({
+  heading,
+  children,
+}: {
+  heading: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className={cn("flex w-full max-w-160 flex-col", BOX_GAP)}>
       <Box className={HEADING_BOX}>{heading}</Box>
-      <Box className={cn(CELL, "content:py-3 content:text-balance")}>{children}</Box>
+      <Box className={cn(CELL, "content:py-3 content:text-balance")}>
+        {children}
+      </Box>
     </div>
   );
 }
 
-export function Error({ children, className }: { className?: string; children: ReactNode }) {
+export function Error({
+  children,
+  className,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="relative grow">
       <Background

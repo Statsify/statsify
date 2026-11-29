@@ -165,7 +165,10 @@ export interface Stat {
    */
   of?: string | number;
   leaderboard: { hidden: boolean } | null;
-  /** The entry's format, else the schema's leaderboard formatter (levels, times); plain numbers have none. */
+  /**
+   * The entry's format, else the schema's leaderboard formatter (levels,
+   * times); plain numbers have none.
+   */
   format?: ReadValue<string>;
   unset?: string;
   suffix?: string;
@@ -188,7 +191,9 @@ export const numberFields = (prefix: string): string[] =>
     .map(([path]) => path);
 
 export const getChildClasses = (parent: Constructor): [string, Constructor][] =>
-  Object.entries(Reflect.getMetadata(METADATA_KEY, parent.prototype) as ClassMetadata)
+  Object.entries(
+    Reflect.getMetadata(METADATA_KEY, parent.prototype) as ClassMetadata,
+  )
     .filter(([, { type }]) => !type.primitive && !type.array)
     .map(([key, { type }]) => [key, type.type as Constructor]);
 
@@ -213,11 +218,15 @@ function resolve(key: string, base: string, entry: StatEntry): Stat {
     key,
     path,
     label,
-    ...(entry.name === undefined && { glossary: entry.glossary ?? label.slice(label.lastIndexOf(".") + 1) }),
+    ...(entry.name === undefined && {
+      glossary: entry.glossary ?? label.slice(label.lastIndexOf(".") + 1),
+    }),
     name: entry.name,
     color: entry.color,
     of,
-    leaderboard: leaderboard.enabled ? { hidden: leaderboard.hidden ?? false } : null,
+    leaderboard: leaderboard.enabled
+      ? { hidden: leaderboard.hidden ?? false }
+      : null,
     format: entry.format ?? (formatter && ((value) => formatter(value))),
     unset: entry.unset,
     suffix: entry.suffix,

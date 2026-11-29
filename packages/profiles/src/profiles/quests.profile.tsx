@@ -45,7 +45,7 @@ import type { Image } from "skia-canvas";
 
 function getQuestMetadata<T>(constructor: Constructor<T>) {
   const entries = Object.entries(
-    Reflect.getMetadata(METADATA_KEY, constructor.prototype) as ClassMetadata
+    Reflect.getMetadata(METADATA_KEY, constructor.prototype) as ClassMetadata,
   );
 
   const metadata = entries.map(([key, data]) => [
@@ -71,7 +71,8 @@ export interface QuestProfileProps extends Omit<BaseProfileProps, "time"> {
   logos: [cross: Image, check: Image];
   time: QuestTime;
   /**
-   * The dates the period's counts cover (ms), where they aren't the running period's: the site's unfurl, whose counts
+   * The dates the period's counts cover (ms), where they aren't the running
+   * period's: the site's unfurl, whose counts
    * are from the last fetch. The bot leaves it out.
    */
   window?: { start: number; end: number };
@@ -79,7 +80,9 @@ export interface QuestProfileProps extends Omit<BaseProfileProps, "time"> {
 
 interface NormalTableProps {
   quests: GenericQuestInstance;
-  /** The period the quests are counted over, as the stats store it (`daily`). */
+  /**
+   * The period the quests are counted over, as the stats store it (`daily`).
+   */
   period: string;
   t: LocalizeFunction;
   gameIcons: Record<GameId, Image>;
@@ -89,7 +92,14 @@ interface NormalTableProps {
 
 const GRADIENT_OFFSET = 0.66;
 
-const NormalTable = ({ quests, period, t, gameIcons, colorPalette, time }: NormalTableProps) => {
+const NormalTable = ({
+  quests,
+  period,
+  t,
+  gameIcons,
+  colorPalette,
+  time,
+}: NormalTableProps) => {
   const questEntries = Object.entries(quests);
 
   if (time === QuestTime.Overall) {
@@ -106,7 +116,9 @@ const NormalTable = ({ quests, period, t, gameIcons, colorPalette, time }: Norma
     // Require more than just a total field
     .filter(([, q]) => Object.keys(q).length > 1)
     .map(([k, v]) => [k, v, Object.keys(v).length - 1] as const)
-    .sort((a, b) => ratio(b[1]?.total ?? 0, b[2]) - ratio(a[1]?.total ?? 0, a[2]))
+    .sort(
+      (a, b) => ratio(b[1]?.total ?? 0, b[2]) - ratio(a[1]?.total ?? 0, a[2]),
+    )
     .map(([k, v, total]) => {
       const completed = v.total;
 
@@ -117,19 +129,19 @@ const NormalTable = ({ quests, period, t, gameIcons, colorPalette, time }: Norma
         boxColor = useGradient(
           "horizontal",
           [GRADIENT_OFFSET, BOX_COLOR],
-          [1, "hsla(120, 100%, 30%, 0.5)"]
+          [1, "hsla(120, 100%, 30%, 0.5)"],
         );
       } else if (completed >= 1) {
         boxColor = useGradient(
           "horizontal",
           [GRADIENT_OFFSET, BOX_COLOR],
-          [1, "hsla(40, 100%, 30%, 0.5)"]
+          [1, "hsla(40, 100%, 30%, 0.5)"],
         );
       } else {
         boxColor = useGradient(
           "horizontal",
           [GRADIENT_OFFSET, BOX_COLOR],
-          [1, "hsla(0, 100%, 30%, 0.5)"]
+          [1, "hsla(0, 100%, 30%, 0.5)"],
         );
       }
 
@@ -145,7 +157,9 @@ const NormalTable = ({ quests, period, t, gameIcons, colorPalette, time }: Norma
 
 interface GameTableProps {
   quests: GameQuests;
-  /** The period the quests are counted over, as the stats store it (`daily`). */
+  /**
+   * The period the quests are counted over, as the stats store it (`daily`).
+   */
   period: string;
   t: LocalizeFunction;
   time: QuestTime;
@@ -153,7 +167,14 @@ interface GameTableProps {
   logos: [cross: Image, check: Image];
 }
 
-const GameTable = ({ quests, period, t, game, time, logos: [cross, check] }: GameTableProps) => {
+const GameTable = ({
+  quests,
+  period,
+  t,
+  game,
+  time,
+  logos: [cross, check],
+}: GameTableProps) => {
   const isOverall = time === QuestTime.Overall;
 
   const entries = Object.entries(quests)
@@ -168,9 +189,11 @@ const GameTable = ({ quests, period, t, game, time, logos: [cross, check] }: Gam
             {color(`${period}.${game}.${quest}`, completions)}§l{name}
           </text>
           <div width="remaining" />
-          {isOverall ?
-            <text>{t(completions)}</text> :
-            <img margin={2} image={completions === 0 ? cross : check} />}
+          {isOverall ? (
+            <text>{t(completions)}</text>
+          ) : (
+            <img margin={2} image={completions === 0 ? cross : check} />
+          )}
         </box>
       );
     });
@@ -226,9 +249,9 @@ export const QuestsProfile = ({
   const { api, formatted } = mode;
   let table: JSX.Element;
 
-  const colorPalette = User.isDiamond(user) ?
-    getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT) :
-    undefined;
+  const colorPalette = User.isDiamond(user)
+    ? getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT)
+    : undefined;
 
   switch (api) {
     case "overall":
@@ -258,29 +281,32 @@ export const QuestsProfile = ({
       break;
   }
 
-  const sidebar: SidebarItem[] = [[t("stats.total"), t(quests.total), color("total")]];
+  const sidebar: SidebarItem[] = [
+    [t("stats.total"), t(quests.total), color("total")],
+  ];
 
   if (api !== "overall") {
     sidebar.push([
       t("stats.game-total", { game: formatted }),
       t(quests[period][api].total),
-      // The catalog colors a period's total by how many are done, as the Overall list does; the sidebar draws it green.
+      // The catalog colors a period's total by how many are done, as the
+      // Overall list does; the sidebar draws it green.
       "§a",
     ]);
   }
 
   const title =
-    api in FormattedGame ?
-      `§l${FormattedGame[api as keyof typeof FormattedGame]}` :
-      formatted;
+    api in FormattedGame
+      ? `§l${FormattedGame[api as keyof typeof FormattedGame]}`
+      : formatted;
 
   if (time === QuestTime.Weekly) {
     const dt = DateTime.now().setZone("America/New_York").startOf("week");
 
     (historicalTime as HistoricalTimeData).startTime =
-      dt.plus({ days: 4 }).toMillis() < Date.now() ?
-        dt.plus({ days: 4 }) :
-        dt.minus({ days: 3 });
+      dt.plus({ days: 4 }).toMillis() < Date.now()
+        ? dt.plus({ days: 4 })
+        : dt.minus({ days: 3 });
 
     (historicalTime as HistoricalTimeData).endTime = (
       historicalTime as HistoricalTimeData
@@ -289,8 +315,12 @@ export const QuestsProfile = ({
 
   // In New York time, where the periods reset.
   if (window && historicalTime !== "LIVE") {
-    historicalTime.startTime = DateTime.fromMillis(window.start, { zone: "America/New_York" });
-    historicalTime.endTime = DateTime.fromMillis(window.end, { zone: "America/New_York" });
+    historicalTime.startTime = DateTime.fromMillis(window.start, {
+      zone: "America/New_York",
+    });
+    historicalTime.endTime = DateTime.fromMillis(window.end, {
+      zone: "America/New_York",
+    });
   }
 
   return (

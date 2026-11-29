@@ -6,7 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type AnyContractProcedure, type AnyContractRouter, isContractProcedure } from "@orpc/contract";
+import {
+  type AnyContractProcedure,
+  type AnyContractRouter,
+  isContractProcedure,
+} from "@orpc/contract";
 import { NOT_FOUND_EDGE, NO_STORE, cacheHeaders } from "~/lib/cache";
 import { fetchApi, rpcUrl, unavailable } from "./rpc.server";
 import { contract } from "@statsify/contract";
@@ -37,8 +41,15 @@ for (const {
   });
 }
 
-const json = (status: number, body: Record<string, unknown>, headers: Record<string, string> = {}) =>
-  Response.json({ status, ...body }, { status, headers: { ...NO_STORE, ...headers } });
+const json = (
+  status: number,
+  body: Record<string, unknown>,
+  headers: Record<string, string> = {},
+) =>
+  Response.json(
+    { status, ...body },
+    { status, headers: { ...NO_STORE, ...headers } },
+  );
 
 // Extra parameters could bypass the edge cache for the same API request.
 function upstreamSearch(search: string, params: string[]): string | null {
@@ -79,7 +90,12 @@ export async function proxyRpc(
     });
 
   const upstream = await fetchApi(`${await rpcUrl()}/${procedure}${query}`);
-  if (!upstream) return unavailable({ status: 503, code: "SERVICE_UNAVAILABLE", message: "Statsify is busy, try again shortly" });
+  if (!upstream)
+    return unavailable({
+      status: 503,
+      code: "SERVICE_UNAVAILABLE",
+      message: "Statsify is busy, try again shortly",
+    });
 
   const byName = procedure === "guild/page" || (procedure === "player/resolve" && new URLSearchParams(query).has("name"));
   const headers = new Headers(proxyCacheHeaders(upstream.status, entry.ttl, byName));

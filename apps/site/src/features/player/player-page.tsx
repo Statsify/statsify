@@ -72,15 +72,27 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
   const skinId = useId();
   const [sharing, setSharing] = useState(false);
   const [skin, setSkin] = useState(false);
-  const navGames = page.games.map(({ page: key, id, name }) => ({ key, id, name, played: true }));
+  const navGames = page.games.map(({ page: key, id, name }) => ({
+    key,
+    id,
+    name,
+    played: true,
+  }));
 
   useEffect(
     () => addRecentPlayer({ uuid: page.uuid, name: page.username, color: nameColor(page.displayName) }),
     [page.uuid, page.username, page.displayName]
   );
 
-  const refresh = async (deadline: AbortSignal, auto: AutoUpdate | undefined, token: string | undefined) => {
-    const result = await refreshPlayer({ data: { uuid: page.uuid, auto, token }, signal: deadline });
+  const refresh = async (
+    deadline: AbortSignal,
+    auto: AutoUpdate | undefined,
+    token: string | undefined,
+  ) => {
+    const result = await refreshPlayer({
+      data: { uuid: page.uuid, auto, token },
+      signal: deadline,
+    });
 
     if (result.ok) {
       await queryClient.invalidateQueries({
@@ -215,9 +227,15 @@ function NametagPanel({
 }) {
   // From `xl` the facts leave this grid, so the skin spans one row there.
   return (
-    <div ref={ref} className={cn("grid grid-cols-[auto_minmax(0,1fr)]", BOX_GAP, className)}>
+    <div
+      ref={ref}
+      className={cn("grid grid-cols-[auto_minmax(0,1fr)]", BOX_GAP, className)}
+    >
       <Box className="md:row-span-2 xl:row-span-1 content:flex content:items-center content:justify-center content:p-3">
-        <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
+        <SkinBust
+          uuid={page.uuid}
+          className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
+        />
       </Box>
       <Box className="content:flex content:flex-col content:items-center content:justify-center content:gap-2 content:p-3 content:text-center">
         <h1 className="max-w-full wrap-break-word text-mc-2">
@@ -233,8 +251,11 @@ function NametagPanel({
         </h1>
         <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4">
           <SocialLinks socials={page.socials} />
-          {/* One item, so the buttons wrap under the socials together rather than one at a time */}
-          <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4">{actions}</div>
+          {/* One item, so the buttons wrap under the socials together rather
+              than one at a time */}
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4">
+            {actions}
+          </div>
         </div>
         <div className="flex max-w-full flex-wrap items-center justify-center">{refresh}</div>
       </Box>
@@ -361,7 +382,17 @@ function NetworkLevelPanel({
 
 type OverviewLink = { page: string } | { board: string };
 
-function OverviewValue({ label, value, username, link }: { label: string; value: number; username: string; link?: OverviewLink }) {
+function OverviewValue({
+  label,
+  value,
+  username,
+  link,
+}: {
+  label: string;
+  value: number;
+  username: string;
+  link?: OverviewLink;
+}) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const exact = useExactNumber();
@@ -380,24 +411,82 @@ function OverviewValue({ label, value, username, link }: { label: string; value:
   }
 
   return (
-    <LeaderboardLink field={`stats.general.${link.board}`} username={username} stat={label} exact={full}>
+    <LeaderboardLink
+      field={`stats.general.${link.board}`}
+      username={username}
+      stat={label}
+      exact={full}
+    >
       <Spoken full={full}>{n(value)}</Spoken>
     </LeaderboardLink>
   );
 }
 
-function OverviewPanel({ overview, username, className }: { overview: PlayerPage["overview"]; username: string; className?: string }) {
+function OverviewPanel({
+  overview,
+  username,
+  className,
+}: {
+  overview: PlayerPage["overview"];
+  username: string;
+  className?: string;
+}) {
   const { t } = useTranslation();
 
-  const cells: [label: string, value: number, color: string, link?: OverviewLink][] = [
-    [t("default:stats.achievementPoints"), overview.achievementPoints, "text-mc-gold", { board: "achievementPoints" }],
-    [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
-    [t("default:stats.quests"), overview.quests, "text-mc-green", { page: "quests" }],
-    [t("default:stats.challenges"), overview.challenges, "text-mc-green", { page: "challenges" }],
-    [t("default:stats.rewardStreak"), overview.currentRewardStreak, "text-mc-pink", { board: "currentRewardStreak" }],
-    [t("player.highestStreak"), overview.highestRewardStreak, "text-mc-pink", { board: "highestRewardStreak" }],
-    [t("default:stats.giftsSent"), overview.giftsSent, "text-mc-dark-purple", { board: "giftsSent" }],
-    [t("default:stats.ranksGifted"), overview.ranksGifted, "text-mc-dark-purple", { board: "ranksGifted" }],
+  const cells: [
+    label: string,
+    value: number,
+    color: string,
+    link?: OverviewLink,
+  ][] = [
+    [
+      t("default:stats.achievementPoints"),
+      overview.achievementPoints,
+      "text-mc-gold",
+      { board: "achievementPoints" },
+    ],
+    [
+      t("default:stats.karma"),
+      overview.karma,
+      "text-mc-pink",
+      { board: "karma" },
+    ],
+    [
+      t("default:stats.quests"),
+      overview.quests,
+      "text-mc-green",
+      { page: "quests" },
+    ],
+    [
+      t("default:stats.challenges"),
+      overview.challenges,
+      "text-mc-green",
+      { page: "challenges" },
+    ],
+    [
+      t("default:stats.rewardStreak"),
+      overview.currentRewardStreak,
+      "text-mc-pink",
+      { board: "currentRewardStreak" },
+    ],
+    [
+      t("player.highestStreak"),
+      overview.highestRewardStreak,
+      "text-mc-pink",
+      { board: "highestRewardStreak" },
+    ],
+    [
+      t("default:stats.giftsSent"),
+      overview.giftsSent,
+      "text-mc-dark-purple",
+      { board: "giftsSent" },
+    ],
+    [
+      t("default:stats.ranksGifted"),
+      overview.ranksGifted,
+      "text-mc-dark-purple",
+      { board: "ranksGifted" },
+    ],
   ];
 
   // The GEXP labels nest `$t(stats.guild.…)`, which a `default:` prefix breaks.
@@ -435,10 +524,18 @@ function OverviewPanel({ overview, username, className }: { overview: PlayerPage
         <StatBox key={label}>
           <StatCell
             label={label}
-            value={<OverviewValue label={label} value={value} username={username} link={link} />}
+            value={
+              <OverviewValue
+                label={label}
+                value={value}
+                username={username}
+                link={link}
+              />
+            }
             color={color}
             large
-            // Centered, not at the foot: the nametag can stretch these boxes, and the room would all sit above the value
+            // Centered, not at the foot: the nametag can stretch these boxes,
+            // and the room would all sit above the value
             className={cn("grow justify-center", link && "relative")}
           />
         </StatBox>
@@ -489,13 +586,28 @@ function PlayerFacts({
           )}
       </Fact>
       <Fact>
-        <InlineStat label={t("default:stats.firstLogin")} value={<LoginDate ms={status.firstLogin} />} color="text-mc-dark-aqua" large />
+        <InlineStat
+          label={t("default:stats.firstLogin")}
+          value={<LoginDate ms={status.firstLogin} />}
+          color="text-mc-dark-aqua"
+          large
+        />
       </Fact>
       <Fact>
-        <InlineStat label={t("default:stats.lastLogin")} value={<LoginDate ms={status.lastLogin} />} color="text-mc-dark-aqua" large />
+        <InlineStat
+          label={t("default:stats.lastLogin")}
+          value={<LoginDate ms={status.lastLogin} />}
+          color="text-mc-dark-aqua"
+          large
+        />
       </Fact>
       <Fact>
-        <InlineStat label={t("default:stats.logoutTime")} value={<LoginDate ms={status.lastLogout} />} color="text-mc-dark-aqua" large />
+        <InlineStat
+          label={t("default:stats.logoutTime")}
+          value={<LoginDate ms={status.lastLogout} />}
+          color="text-mc-dark-aqua"
+          large
+        />
       </Fact>
       <Fact>
         <InlineStat
@@ -506,8 +618,10 @@ function PlayerFacts({
               <Link to="/{-$locale}/player/$name/$game" params={{ name: username, game: lastGamePage }} className={cn(STAT_LINK, "after:inset-0")}>
                 <span className="mc-crisp">{lastGame}</span>
               </Link>
-            ) :
-            (lastGame ?? t("player.na"))}
+            ) : (
+              (lastGame ?? t("player.na"))
+            )
+          }
           large
         />
       </Fact>
@@ -608,23 +722,34 @@ function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope 
           <Link {...gameLink(scope, game.page)} className={cn(STAT_LINK, "after:inset-0")}>
             {hasGameIcon(game.id) && <span aria-hidden className="me-2 inline-block size-6 align-middle"><GameIcon game={game.id} /></span>}
             {title}
-            {/* Text, not an icon, so the title's box keeps the height of every other panel's. */}
-            <span aria-hidden className="text-mc-1.5 text-mc-gray"> »</span>
+            {/* Text, not an icon, so the title's box keeps the height of every
+                other panel's. */}
+            <span aria-hidden className="text-mc-1.5 text-mc-gray">
+              {" "}
+              »
+            </span>
           </Link>
         </h2>
       </Box>
       {game.rows.map((row, index) => {
         const label = t(`stats.${row.key}`, { ns: LABEL_NAMESPACES });
         const full = statName(`stats.${row.key}`);
-        const exactValue = typeof row.value === "number" ? exact(row.value) : undefined;
+        const exactValue =
+          typeof row.value === "number" ? exact(row.value) : undefined;
         // Under a link, the link owns the tap and shows the full form.
         const Short = row.leaderboard ? Spoken : Hint;
         const value = <PanelValue row={row} exact={exactValue} />;
         const { className, style } = colorOf(row.color);
 
-        // An odd last box spans the row, centered, rather than leaving a hole beside it.
+        // An odd last box spans the row, centered, rather than leaving a hole
+        // beside it.
         return (
-          <StatBox key={row.key} className={cn(index === game.rows.length - 1 && index % 2 === 0 && "col-span-2")}>
+          <StatBox
+            key={row.key}
+            className={cn(
+              index === game.rows.length - 1 && index % 2 === 0 && "col-span-2",
+            )}
+          >
             <StatCell
               label={row.name === undefined ? <Short full={full}>{label}</Short> : <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>}
               value={row.leaderboard ?
@@ -647,12 +772,25 @@ function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope 
   );
 }
 
-function PanelValue({ row, exact }: { row: GameSummary["rows"][number]; exact?: string }) {
+function PanelValue({
+  row,
+  exact,
+}: {
+  row: GameSummary["rows"][number];
+  exact?: string;
+}) {
   const n = useNumberFormat();
   const Short = row.leaderboard ? Spoken : Hint;
 
   if (row.hidden) return <Hidden />;
-  if (typeof row.value === "number") return <><Short full={exact}>{n(row.value)}</Short>{row.suffix}</>;
-  // Text the API formatted takes the stat's color, unless it brings its own (Layers' 74/100).
+  if (typeof row.value === "number")
+    return (
+      <>
+        <Short full={exact}>{n(row.value)}</Short>
+        {row.suffix}
+      </>
+    );
+  // Text the API formatted takes the stat's color, unless it brings its own
+  // (Layers' 74/100).
   return <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>;
 }
