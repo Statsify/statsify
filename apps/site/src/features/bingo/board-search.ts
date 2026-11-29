@@ -7,33 +7,34 @@
  */
 
 import { z } from "zod";
+import type { Category, Difficulty } from "./boards";
 
-export const CategorySchema = z.enum(["casual", "pvp", "classic"]);
-export const DifficultySchema = z.enum(["easy", "hard"]);
+export const CATEGORIES = ["casual", "pvp", "classic"] as const;
+export const DIFFICULTIES = ["easy", "hard"] as const;
 
-// The category names and icons for the overview and its skeleton. They live here rather than in `bingo.tsx` so the
-// skeleton, which ships in the route's eager chunk, doesn't pull in the board data.
-export const FormattedCategories: Record<z.infer<typeof CategorySchema>, string> = {
+// The eager route chunk imports this file, so it takes only types from boards.
+export const FormattedCategories: Record<Category, string> = {
   casual: "Casual",
   classic: "Classic",
   pvp: "PvP",
 };
 
-export const CATEGORY_ICONS: Record<z.infer<typeof CategorySchema>, string> = {
+export const CATEGORY_ICONS: Record<Category, string> = {
   casual: "/icons/slime-ball.png",
   pvp: "/icons/ender-eye.png",
   classic: "/icons/snowball.png",
 };
 
+export const DIFFICULTY_COLORS: Record<Difficulty, { text: string; tab: string }> = {
+  easy: { text: "text-mc-green", tab: "text-mc-green/50 aria-pressed:text-mc-green" },
+  hard: { text: "text-mc-red", tab: "text-mc-red/50 aria-pressed:text-mc-red" },
+};
+
 // eslint-disable-next-line unicorn/prefer-top-level-await -- zod's fallback value, not a promise
 const knownOrUndefined = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
-/**
- * `?category=&difficulty=` on the board page. The router parses `?difficulty=1` to a number, so anything
- * that isn't a known value falls back to the defaults instead of failing validation. Its own module, so the
- * route's eager chunk doesn't pull in the board data.
- */
+// A bad value such as `?difficulty=1` falls back to the default board.
 export const BoardSearchSchema = z.object({
-  category: knownOrUndefined(CategorySchema),
-  difficulty: knownOrUndefined(DifficultySchema),
+  category: knownOrUndefined(z.enum(CATEGORIES)),
+  difficulty: knownOrUndefined(z.enum(DIFFICULTIES)),
 });

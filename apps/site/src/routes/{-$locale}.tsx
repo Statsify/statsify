@@ -18,10 +18,6 @@ import { canonicalLink, oembedLink, socialMeta } from "~/lib/social-meta";
 import { startClientSentry } from "~/lib/sentry";
 import { useEffect, useMemo } from "react";
 
-/**
- * Every page lives under the optional locale prefix. English is served unprefixed, so
- * `/en-US/...` redirects to the bare path; unknown prefixes are 404s.
- */
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params, location }): { locale: Locale } => {
     const { locale } = params;
