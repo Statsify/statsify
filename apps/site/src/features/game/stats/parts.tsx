@@ -54,8 +54,10 @@ import {
   StatGridRow,
   useLabelText,
 } from "~/features/game/stat-panel";
-import { BOX_GAP } from "~/components/ui/box";
+import { BOX_GAP, Box } from "~/components/ui/box";
+import { MinecraftText } from "~/components/ui/minecraft-text";
 import { cn } from "~/lib/util";
+import { minigameXpBar } from "~/components/ui/progression";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 
@@ -152,6 +154,7 @@ export interface StatsGame<G, M extends string> {
   Page(props: { mode: M; submode: string | null; period?: string }): ReactNode;
   heading?(page: GameFrame): Partial<Heading>;
   level(stats: G, mode: M): LevelText | null;
+  sessionProgression?: true;
   // A link preview shows what this place stores of Wins, Losses and WLR.
   record(mode: M, submode: string | null): RecordPlace<G> | null;
 }
@@ -502,6 +505,32 @@ export function StatRow({
     <StatGridRow title={title} count={count}>
       {children}
     </StatGridRow>
+  );
+}
+
+export function SessionLevelBar({ level }: { level: Level }) {
+  const { t } = useTranslation();
+  const { current, next, progression } = level;
+
+  return (
+    <Box className="text-center">
+      {progression.max === undefined ? (
+        <span className="font-bold text-mc-aqua">{t("game.maxed")}</span>
+      ) : (
+        <>
+          <span aria-hidden>
+            <MinecraftText>
+              {`${current} ${minigameXpBar(progression.percent)} ${next}`}
+            </MinecraftText>
+          </span>
+          <span className="sr-only">
+            <MinecraftText>
+              {t("game.levelBar", { current, next })}
+            </MinecraftText>
+          </span>
+        </>
+      )}
+    </Box>
   );
 }
 
