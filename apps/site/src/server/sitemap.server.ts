@@ -42,10 +42,7 @@ export async function sitemapResponse(name?: string): Promise<Response> {
   const { publicUrl, indexable } = await siteConfig();
   const child = SITEMAPS.find((sitemap) => sitemap === name);
   if (!indexable || (name !== undefined && !child)) {
-    return new Response(null, {
-      status: 404,
-      headers: cacheHeaders("max-age=300"),
-    });
+    return new Response(null, { status: 404 });
   }
 
   const body = child

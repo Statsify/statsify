@@ -83,8 +83,6 @@ const SECURITY_HEADERS = {
 
 const RETRY_AFTER_SECONDS = 30;
 
-// Cloudflare would keep serving a cached error, so a 5xx or 429 is never
-// cached.
 const responseHeaders = createMiddleware({ type: "request" }).server(
   async ({ next, handlerType }) => {
     let response: Response;
@@ -110,6 +108,7 @@ const responseHeaders = createMiddleware({ type: "request" }).server(
     if (
       response.status >= 500 ||
       response.status === 429 ||
+      response.status === 404 ||
       handlerType === "serverFn"
     ) {
       response.headers.set("Cache-Control", "no-store");

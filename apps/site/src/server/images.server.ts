@@ -143,8 +143,6 @@ type PlayerImage =
 let loading = 0;
 const placeholders = new Map<ImageVariant, Promise<Uint8Array<ArrayBuffer>>>();
 
-const NOT_FOUND_HEADERS = cacheHeaders("max-age=300");
-
 const formatImageEtag = (updatedAt: number) => `"${updatedAt}"`;
 
 const matchesEtag = (ifNoneMatch: string, etag: string) =>
@@ -160,8 +158,7 @@ export async function playerImageResponse(
   variant: ImageVariant,
   game?: GameImage,
 ): Promise<Response> {
-  if (!isUuid(uuidParam))
-    return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
+  if (!isUuid(uuidParam)) return new Response(null, { status: 404 });
   const uuid = normalizeUuid(uuidParam);
   const policy = POLICIES[variant];
 
@@ -198,7 +195,7 @@ export async function playerImageResponse(
     if (error instanceof SkinUnavailableError)
       return new Response(null, { status: 502, headers: NO_STORE });
     if (error instanceof GameImageNotFoundError)
-      return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
+      return new Response(null, { status: 404 });
 
     throw error;
   }

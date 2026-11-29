@@ -14,7 +14,6 @@ import { ORPCError } from "@orpc/client";
 import { SANS_PRELOAD } from "~/lib/fonts";
 import { REDIRECT_HEADERS, possessive } from "~/lib/player-route";
 import { cacheHeaders } from "~/lib/cache";
-import { cacheNotFoundResponse } from "~/lib/response";
 import {
   Link,
   createFileRoute,
@@ -105,10 +104,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
         throw error;
       });
 
-    if (!page) {
-      cacheNotFoundResponse("max-age=300");
-      throw notFound();
-    }
+    if (!page) throw notFound();
 
     // The first mode, submode and period live at the URL without them. A period
     // the mode doesn't have (Monthly, kept

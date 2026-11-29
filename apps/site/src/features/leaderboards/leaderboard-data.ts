@@ -151,10 +151,7 @@ export async function loadLeaderboardPage(
 
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
   const page = await fetchPage(input);
-  if (!page) {
-    cacheNotFoundResponse("max-age=300");
-    throw notFound();
-  }
+  if (!page) throw notFound();
   return page;
 }
 
