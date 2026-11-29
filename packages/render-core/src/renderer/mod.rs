@@ -7,7 +7,7 @@ pub mod wasm;
 use std::mem::size_of;
 
 use bytemuck::cast_slice;
-use cgmath::{Matrix4, Point3, Transform};
+use cgmath::{EuclideanSpace, Matrix4, Point3, Transform, Vector3};
 use wgpu::util::DeviceExt;
 #[cfg(target_arch = "wasm32")]
 use winit::dpi::PhysicalSize;
@@ -29,9 +29,10 @@ use crate::texture::Texture;
 pub enum Pipeline<'a> {
   // Only fully opaque texels
   Cutout,
-  // Cutout's texels, then the partly transparent ones over everything else
+  // Cutout's texels, then the partly transparent ones sorted back to front
   Translucent,
-  // Translucent for a player's skin and what they wear, with an enchanted piece's glint
+  // Translucent for a player's skin and what they wear, which sort as one draw, with an
+  // enchanted piece's glint
   Worn(Option<&'a Material>),
 }
 
@@ -273,24 +274,34 @@ impl<T: Backend> Renderer<T> {
 
     let instance_size = size_of::<InstanceRaw>() as wgpu::BufferAddress;
 
-    let translucent: Vec<usize> = (0..items.len())
+    let worn: Vec<usize> = (0..items.len())
+      .filter(|&index| {
+        matches!(items[index].pipeline, Pipeline::Worn(_)) && items[index].material.blends
+      })
+      .collect();
+
+    let groups: Vec<Vec<usize>> = (0..items.len())
       .filter(|&index| {
         matches!(items[index].pipeline, Pipeline::Translucent) && items[index].material.blends
       })
+      .map(|index| vec![index])
+      .chain((!worn.is_empty()).then_some(worn))
       .collect();
 
-    let centers: Vec<Point3<f32>> = translucent
+    let centers: Vec<Point3<f32>> = groups
       .iter()
-      .map(|&index| {
-        items[index]
-          .transform
-          .transform_point(items[index].mesh.center)
+      .map(|group| {
+        let sum: Vector3<f32> = group
+          .iter()
+          .map(|&index| {
+            let item = &items[index];
+            item.transform.transform_point(item.mesh.center).to_vec()
+          })
+          .sum();
+
+        Point3::from_vec(sum / group.len() as f32)
       })
       .collect();
-
-    let worn = (0..items.len()).filter(|&index| {
-      matches!(items[index].pipeline, Pipeline::Worn(_)) && items[index].material.blends
-    });
 
     let pipelines = &self.pipelines;
 
@@ -299,7 +310,7 @@ impl<T: Backend> Renderer<T> {
       _ => (index, &pipelines.blended, None),
     };
 
-    // Blended texels go after the opaque ones, worn first, so each blends over what's behind it
+    // Blended texels go after the opaque ones, farthest first, so each blends over what's behind it
     let draws = items
       .iter()
       .enumerate()
@@ -309,11 +320,11 @@ impl<T: Backend> Renderer<T> {
         }
         Pipeline::Worn(Some(glint)) => (index, &pipelines.enchanted_cutout, Some(glint)),
       })
-      .chain(worn.map(&blended))
       .chain(
         back_to_front(camera.view_projection_matrix(), &centers)
           .into_iter()
-          .map(|order| blended(translucent[order])),
+          .flat_map(|order| &groups[order])
+          .map(|&index| blended(index)),
       );
 
     {
@@ -677,7 +688,7 @@ fn back_to_front(view_projection: Matrix4<f32>, points: &[Point3<f32>]) -> Vec<u
 
 #[cfg(test)]
 mod tests {
-  use cgmath::{perspective, Deg, Vector3};
+  use cgmath::{perspective, Deg};
 
   use super::*;
 
