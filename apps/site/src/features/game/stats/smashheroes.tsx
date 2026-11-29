@@ -32,12 +32,7 @@ function Overview() {
       }
     >
       <Stat path="coins" color="§6" />
-      <Stat
-        path="levelFormatted"
-        label="stats.level"
-        color="§b"
-        session={false}
-      />
+      <Stat path="levelFormatted" label="stats.level" color="§b" />
     </Sidebar>
   );
 }
