@@ -49,11 +49,6 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
   youtube: YouTube,
 };
 
-/**
- * The player page in the general card's order: nametag, then Network Level and the overview cells, then
- * logins, then one panel per game. Phones stack them with the refresh row under the nametag. From `md` the logins join
- * the nametag and the level and overview share a row; from `xl` nametag, level and overview are one row.
- */
 export function PlayerView({ page }: { page: PlayerPage }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -62,7 +57,9 @@ export function PlayerView({ page }: { page: PlayerPage }) {
   const skinId = useId();
   const [sharing, setSharing] = useState(false);
   const [skin, setSkin] = useState(false);
-  const navGames = page.games.flatMap(({ page: key, id, name }) => (key ? [{ key, id, name, played: true }] : []));
+  const navGames = page.games
+    .filter((game): game is GameSummary & { page: string } => game.page !== undefined)
+    .map(({ page: key, id, name }) => ({ key, id, name, played: true }));
 
   useEffect(() => addRecentPlayer({ uuid: page.uuid, name: page.username }), [page.uuid, page.username]);
 
@@ -153,7 +150,6 @@ export function PlayerView({ page }: { page: PlayerPage }) {
   );
 }
 
-/** The skin panel while its chunk loads: its title over the model's room, brought into view as the panel would be. */
 function SkinPanelFrame({ id }: { id: string }) {
   const { t } = useTranslation();
   useRevealOnOpen(id);
@@ -172,7 +168,6 @@ function NametagPanel({
   ref,
 }: {
   page: PlayerPage;
-  /** Buttons after the socials that open panels under the header. */
   actions: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -379,10 +374,6 @@ function LoginPanel({ page, className }: { page: PlayerPage; className?: string 
   );
 }
 
-/**
- * Status and logins as the card's header lists them: in the nametag from `md`, in their own panel on phones. The last
- * game links to its page where the player has one for it.
- */
 function LoginList({ page: { status, games, username, updatedAt, expiresAt }, className }: { page: PlayerPage; className?: string }) {
   const { t } = useTranslation();
   const lastGame = status.lastGame && <MinecraftText>{status.lastGame.name}</MinecraftText>;
@@ -418,10 +409,7 @@ function LoginList({ page: { status, games, username, updatedAt, expiresAt }, cl
   );
 }
 
-/**
- * "Online" while the save is fresh, then how long ago the save saw them online. That part waits for mount: `Intl`'s
- * narrow text differs between engines, so the server's could break hydration.
- */
+// `Intl`'s narrow text differs between engines, so the time ago waits for mount.
 function OnlineStatus({ updatedAt, expiresAt }: { updatedAt: number; expiresAt: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
@@ -437,7 +425,6 @@ function OnlineStatus({ updatedAt, expiresAt }: { updatedAt: number; expiresAt: 
   );
 }
 
-/** Hidden, where the player hides their online status in Hypixel's API settings, which the hint says. */
 function HiddenStatus() {
   const { t } = useTranslation();
   const hidden = t("default:stats.hidden");
@@ -448,10 +435,7 @@ function HiddenStatus() {
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
-/**
- * The card's `LL/dd/yy, hh:mm a` in UTC, from the date's parts rather than `Intl`: ICU versions differ in the space
- * before AM/PM, so the server's text and the browser's could differ and break hydration.
- */
+// Not `Intl`, whose ICU versions differ in the space before AM/PM and break hydration.
 function loginText(ms: number): string {
   const date = new Date(ms);
   const hours = date.getUTCHours();
@@ -459,7 +443,6 @@ function loginText(ms: number): string {
   return `${day}, ${twoDigits(hours % 12 || 12)}:${twoDigits(date.getUTCMinutes())} ${hours < 12 ? "AM" : "PM"}`;
 }
 
-/** A login date as the card prints it. Once the page has mounted, how long ago it was shows on hover, focus or tap. */
 function LoginDate({ ms }: { ms: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
@@ -491,8 +474,7 @@ export function GameGrid({ games, username }: { games: GameSummary[]; username: 
 
 /**
  * A game's headline numbers, each linking to its leaderboard at the player's row, and the rest of the panel to the
- * game's page where it has one. A linked number shows its label's full name and exact number on hover and keyboard
- * focus, as on the game page; a tap elsewhere follows the panel's link, so there they're for screen readers only.
+ * game's page where it has one.
  */
 function GamePanel({ game, username }: { game: GameSummary; username: string }) {
   const { t } = useTranslation();
