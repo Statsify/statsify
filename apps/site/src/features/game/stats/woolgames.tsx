@@ -46,6 +46,13 @@ function Overview({ mode }: { mode: Mode }) {
           <Stat path={`woolwars.${submode}.powerups`} color="§b" />
         </>
       )}
+      {mode === "sheepwars" && (
+        <>
+          <Stat path="sheepwars.magicWool" color="§5" />
+          <Stat path="sheepwars.sheepThrown" color="§c" />
+          <Stat path="sheepwars.sheepKilled" color="§4" />
+        </>
+      )}
     </Sidebar>
   );
 }
@@ -78,31 +85,20 @@ function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
   );
 }
 
-function SheepWarsAside() {
-  return (
-    <>
-      <StatTable title="game.sections.sheep">
-        <StatRow>
-          <Stat path="sheepwars.magicWool" color="§5" />
-          <Stat path="sheepwars.sheepThrown" color="§c" />
-          <Stat path="sheepwars.sheepKilled" color="§4" />
-        </StatRow>
-      </StatTable>
-      <StatTable title="game.sections.kills">
-        <StatRow>
-          <Stat path="sheepwars.explosiveKills" color="§a" />
-          <Stat path="sheepwars.voidKills" color="§a" />
-          <Stat path="sheepwars.bowKills" color="§a" />
-          <Stat path="sheepwars.meleeKills" color="§a" />
-        </StatRow>
-      </StatTable>
-    </>
-  );
-}
-
 function SheepWars() {
+  const kills = (
+    <StatTable title="game.sections.kills">
+      <StatRow>
+        <Stat path="sheepwars.explosiveKills" color="§a" />
+        <Stat path="sheepwars.voidKills" color="§a" />
+        <Stat path="sheepwars.bowKills" color="§a" />
+        <Stat path="sheepwars.meleeKills" color="§a" />
+      </StatRow>
+    </StatTable>
+  );
+
   return (
-    <MainTable aside={<SheepWarsAside />}>
+    <MainTable aside={kills}>
       <StatRow>
         <Stat path="sheepwars.wins" color="§a" />
         <Stat path="sheepwars.losses" color="§c" />
