@@ -24,7 +24,6 @@ import { NotFound } from "~/components/not-found";
 import { SessionNotFound } from "~/features/session/session-not-found";
 import { backgroundFor, preloadBackground } from "~/components/ui/background";
 import { cacheHeaders } from "~/lib/cache";
-import { cacheNotFoundResponse } from "~/lib/response";
 import { createI18n } from "~/i18n/i18n";
 import { getAliasedGameKey } from "~/features/leaderboards/leaderboard-list";
 import {
@@ -116,7 +115,6 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
         queryClient.ensureQueryData(sessionPageQuery(identity.uuid)),
         ["NOT_FOUND"],
       );
-      cacheNotFoundResponse();
       throw notFound({
         data: { missing: session ? "game" : "session" } satisfies Missing,
       });
