@@ -153,7 +153,10 @@ export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
         <div className={cn("grid grid-cols-2", BOX_GAP)}>
           <GuildNametag guild={a} />
           <GuildNametag guild={b} end />
-          <Box as="h1" className={cn(HEADING_BOX, "content:text-mc-2")}>
+          <Box
+            as="h1"
+            className={cn(HEADING_BOX, "content:text-mc-2 content:mc-crisp")}
+          >
             <span className="sr-only">
               {t("compare.versus", { a: a.name, b: b.name })} ·{" "}
             </span>
@@ -214,7 +217,7 @@ function GuildNametag({
       <Link
         to="/{-$locale}/guild/$name"
         params={{ name: guild.name }}
-        className="min-w-0 wrap-anywhere text-mc-1.5 hover:underline"
+        className="mc-crisp min-w-0 wrap-anywhere text-mc-1.5 hover:underline"
       >
         <MinecraftText>{guild.nameFormatted}</MinecraftText>
       </Link>
@@ -224,7 +227,7 @@ function GuildNametag({
 
 function GuildRowName({ guild }: { guild: GuildPage }) {
   return (
-    <h3 className="min-w-0 wrap-anywhere text-mc-1.5">
+    <h3 className="mc-crisp min-w-0 wrap-anywhere text-mc-1.5">
       <MinecraftText>{guild.nameFormatted}</MinecraftText>
     </h3>
   );
@@ -246,7 +249,7 @@ function GuildGexpTable({
   const n = useNumberFormat();
 
   return (
-    <Box title={<h2 className="text-mc-1.5 text-mc-gray">{title}</h2>}>
+    <Box title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{title}</h2>}>
       <table className="w-full table-fixed text-mc-1.5">
         <caption className="sr-only">{title}</caption>
         <thead>
@@ -269,7 +272,10 @@ function GuildGexpTable({
         </thead>
         <tbody>
           {rows.map(({ key, label, firstExp, secondExp }) => (
-            <tr key={key} className="border-t-2 border-black/20 [&>*]:mc-crisp">
+            <tr
+              key={key}
+              className="border-t-2 border-black/20 [&>td]:mc-crisp"
+            >
               <th scope="row" className="px-2 py-1 text-start font-normal">
                 {showGameIcons ? (
                   <span className="flex items-center gap-2">
@@ -278,10 +284,12 @@ function GuildGexpTable({
                         <GameIcon game={key} />
                       </span>
                     )}
-                    <span className="min-w-0 wrap-anywhere">{label}</span>
+                    <span className="mc-crisp min-w-0 wrap-anywhere">
+                      {label}
+                    </span>
                   </span>
                 ) : (
-                  label
+                  <span className="mc-crisp">{label}</span>
                 )}
               </th>
               {[firstExp, secondExp].map((value, index) => (

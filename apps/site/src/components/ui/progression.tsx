@@ -54,11 +54,7 @@ export function Progression({
   // The previews don't wrap, but these lines have to on a narrow phone.
   return (
     <Box
-      className={
-        plain
-          ? className
-          : `text-mc-gray content:whitespace-normal ${className}`
-      }
+      className={`content:mc-crisp ${plain ? "" : "text-mc-gray content:whitespace-normal"} ${className}`}
     >
       <p>
         {label}: <MinecraftText>{currentLevel}</MinecraftText>

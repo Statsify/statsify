@@ -23,12 +23,12 @@ export function NotFound({ back }: { back?: ReactNode }) {
       <div className="flex w-full flex-col items-center gap-4">
         <ErrorText
           heading={
-            <h1 className="text-mc-3 sm:text-mc-4 font-bold text-mc-red">
+            <h1 className="mc-crisp text-mc-3 sm:text-mc-4 font-bold text-mc-red">
               {t("notFound.title", "OOPS!")}
             </h1>
           }
         >
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
             {t(
               "notFound.description",
               "This page doesn't exist. Check the address, or go back home.",
@@ -42,7 +42,7 @@ export function NotFound({ back }: { back?: ReactNode }) {
             </Button>
             <Link
               to="/{-$locale}"
-              className="flex min-h-11 items-center text-mc-1 text-mc-white underline"
+              className="mc-crisp flex min-h-11 items-center text-mc-1 text-mc-white underline"
             >
               {t("error.home", "Home")}
             </Link>

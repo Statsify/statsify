@@ -900,6 +900,9 @@ importers:
       i18next:
         specifier: ^21.10.0
         version: 21.10.0
+      lru-cache:
+        specifier: ^11.5.3
+        version: 11.5.3
       luxon:
         specifier: ^3.5.0
         version: 3.7.2

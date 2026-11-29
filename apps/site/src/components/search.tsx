@@ -493,12 +493,12 @@ export function Search({
             aria-label={label}
           />
           {/* A hidden copy of the typed text puts the gray rest at the caret.
-              */}
+           */}
           {rest !== undefined && (
             <div
               aria-hidden
               className={cn(
-                "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre",
+                "mc-crisp pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre",
                 size.text,
               )}
             >

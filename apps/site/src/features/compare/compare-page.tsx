@@ -69,12 +69,15 @@ export function CompareShell({
           <CompareNametag page={a} level={levels[0]} headEnd />
           <span
             aria-hidden
-            className="me-2 mb-2 self-center text-mc-2 text-mc-gray"
+            className="mc-crisp me-2 mb-2 self-center text-mc-2 text-mc-gray"
           >
             {t("compare.vs")}
           </span>
           <CompareNametag page={b} level={levels[1]} />
-          <Box as="h1" className={cn(HEADING_BOX, "content:text-mc-2")}>
+          <Box
+            as="h1"
+            className={cn(HEADING_BOX, "content:text-mc-2 content:mc-crisp")}
+          >
             <span className="sr-only">
               {t("compare.versus", { a: a.username, b: b.username })}
               {" · "}
@@ -112,12 +115,12 @@ function CompareNametag({
         <Link
           {...gameLink({ kind: "player", name: page.username }, page.game.key)}
           search={pageSearch(page)}
-          className="wrap-break-word text-mc-1.5 hover:underline sm:text-mc-2"
+          className="mc-crisp wrap-break-word text-mc-1.5 hover:underline sm:text-mc-2"
         >
           <MinecraftText>{page.displayName}</MinecraftText>
         </Link>
         {level && (
-          <MinecraftText className="text-mc-1.5 sm:text-mc-2">
+          <MinecraftText className="mc-crisp text-mc-1.5 sm:text-mc-2">
             {level}
           </MinecraftText>
         )}
@@ -130,7 +133,7 @@ export function PlayerRowName({ page }: { page: GameFrame }) {
   return (
     <>
       <SkinHead uuid={page.uuid} size={24} className="shrink-0" />
-      <h3 className="min-w-0 wrap-anywhere text-mc-1.5">
+      <h3 className="mc-crisp min-w-0 wrap-anywhere text-mc-1.5">
         <MinecraftText>{page.displayName}</MinecraftText>
       </h3>
     </>

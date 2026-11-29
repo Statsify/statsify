@@ -84,7 +84,7 @@ export function ArcadePreview({
             }
           />
         </Link>
-        <Box className="row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
+        <Box className="content:mc-crisp row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
           <Link
             to="/{-$locale}/player/$name/$game"
             params={{ name: arcade.uuid, game: "arcade" }}
