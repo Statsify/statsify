@@ -127,7 +127,7 @@ function Overview({ mode }: { mode: Mode }) {
   return (
     <Sidebar>
       <Stat path="tokens" color="§2" />
-      <Stat path="pingRange" color="§a" suffix="ms" />
+      <Stat path="pingRange" color="§a" suffix="ms" session={false} />
       <Stat path="overall.blocksPlaced" color="§9" />
       {shotsFired && <Stat path={shotsFired} color="§6" />}
       {mode === "quake" && <Stat path="quake.headshots" color="§3" />}

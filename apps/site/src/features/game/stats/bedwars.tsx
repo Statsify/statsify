@@ -33,16 +33,7 @@ const { Stat, StatLine } = partsFor<BedWars>();
 
 const hasWallet = ({ slumber }: BedWars) => Boolean(slumber.wallet);
 
-const RESOURCES = [
-  ["iron", undefined, "§7"],
-  ["gold", undefined, "§6"],
-  ["diamond", "stats.diamonds", "§b"],
-  ["emerald", "stats.emeralds", "§2"],
-] as const;
-
 function Overview({ mode }: { mode: Mode }) {
-  const { session } = usePage();
-
   if (mode === "challenges") {
     return (
       <Sidebar>
@@ -55,15 +46,6 @@ function Overview({ mode }: { mode: Mode }) {
   return (
     <Sidebar>
       <Stat path="tokens" color="§2" />
-      {session &&
-        RESOURCES.map(([resource, label, color]) => (
-          <Stat
-            key={resource}
-            path={`${mode}.itemsCollected.${resource}`}
-            label={label}
-            color={color}
-          />
-        ))}
       <Stat
         path="slumber.tickets"
         label="stats.slumberTickets"
@@ -82,20 +64,23 @@ function Overview({ mode }: { mode: Mode }) {
   );
 }
 
-function Headline({ mode }: { mode: TableMode }) {
-  const { session } = usePage();
-  const aside = (
+function Aside({ mode }: { mode: TableMode }) {
+  return (
     <>
-      <StatTable title="game.sections.resources" session={false}>
+      <StatTable title="game.sections.resources">
         <StatRow>
-          {RESOURCES.map(([resource, label, color]) => (
-            <Stat
-              key={resource}
-              path={`${mode}.itemsCollected.${resource}`}
-              label={label}
-              color={color}
-            />
-          ))}
+          <Stat path={`${mode}.itemsCollected.iron`} color="§7" />
+          <Stat path={`${mode}.itemsCollected.gold`} color="§6" />
+          <Stat
+            path={`${mode}.itemsCollected.diamond`}
+            label="stats.diamonds"
+            color="§b"
+          />
+          <Stat
+            path={`${mode}.itemsCollected.emerald`}
+            label="stats.emeralds"
+            color="§2"
+          />
         </StatRow>
       </StatTable>
       <StatTable title="game.sections.games">
@@ -115,9 +100,13 @@ function Headline({ mode }: { mode: TableMode }) {
       </StatTable>
     </>
   );
+}
+
+function Headline({ mode }: { mode: TableMode }) {
+  const { session } = usePage();
 
   return (
-    <MainTable aside={aside}>
+    <MainTable aside={<Aside mode={mode} />}>
       <StatRow>
         <Stat path={`${mode}.wins`} color="§a" />
         <Stat path={`${mode}.losses`} color="§c" />

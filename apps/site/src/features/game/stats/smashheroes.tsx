@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  MainTable,
-  Sidebar,
-  StatRow,
-  type StatsGame,
-  partsFor,
-  usePage,
-} from "./parts";
+import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
 import type {
   ApiModeFromGameModes,
   PlayerStats,
@@ -27,26 +20,24 @@ type Mode = ApiModeFromGameModes<SmashHeroesModes>;
 const { Stat, Selection } = partsFor<SmashHeroes>();
 
 function Overview() {
-  const { session } = usePage();
-
   return (
     <Sidebar
       selections={
-        !session && (
-          <Selection
-            path="kit"
-            label="stats.class"
-            color="§d"
-            format={prettify}
-          />
-        )
+        <Selection
+          path="kit"
+          label="stats.class"
+          color="§d"
+          format={prettify}
+        />
       }
     >
       <Stat path="coins" color="§6" />
-      <Stat path="levelFormatted" label="stats.level" color="§b" />
-      {session && (
-        <Stat path="kit" label="stats.class" color="§d" format={prettify} />
-      )}
+      <Stat
+        path="levelFormatted"
+        label="stats.level"
+        color="§b"
+        session={false}
+      />
     </Sidebar>
   );
 }
