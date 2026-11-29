@@ -52,6 +52,11 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
     SkyBlockIconsService,
     SkyBlockLeaderboardService,
   ],
-  exports: [SkyBlockService, SkyBlockPricesService, SkyBlockLeaderboardService],
+  exports: [
+    SkyBlockService,
+    SkyBlockPricesService,
+    SkyBlockSearchService,
+    SkyBlockLeaderboardService,
+  ],
 })
 export class SkyBlockModule {}
