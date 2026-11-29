@@ -37,7 +37,7 @@ export function LeaderboardPreview({
     <div
       className={cn(
         "grid text-center gap-2 whitespace-nowrap grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--fields),max-content)]",
-        className
+        className,
       )}
       style={{ "--fields": leaderboard.columns.length } as CSSProperties}
     >
