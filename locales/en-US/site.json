@@ -138,7 +138,7 @@
     "unranked": "{{name}} has no rank on this leaderboard.",
     "moved": "{{name}}'s rank changed. Search again to find them.",
     "empty": "Nobody's on this leaderboard yet. Players join it once someone looks them up on Statsify.",
-    "about": "Ranks players looked up on Statsify with a non-zero value. Values are from each player's last lookup.",
+    "about": "{{order}} Ranks players looked up on Statsify with a non-zero value. Values are from each player's last lookup.",
     "highestFirst": "Highest first.",
     "lowestFirst": "Lowest first.",
     "gameTitle": "{{game}} Leaderboards",

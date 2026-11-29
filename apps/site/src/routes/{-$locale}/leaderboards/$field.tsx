@@ -194,7 +194,7 @@ function LeaderboardPage({ view: { page, miss, explanation } }: { view: Leaderbo
             </p>
           )}
           <p className="max-w-200 text-center text-mc-1 text-mc-gray">
-            {t(page.sort === "ASC" ? "leaderboards.lowestFirst" : "leaderboards.highestFirst")} {t("leaderboards.about")}
+            {t("leaderboards.about", { order: t(page.sort === "ASC" ? "leaderboards.lowestFirst" : "leaderboards.highestFirst") })}
           </p>
         </div>
         <FindPlayer field={field} miss={miss} />
