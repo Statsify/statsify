@@ -32,6 +32,7 @@ const GAMES: Record<(typeof STATS_GAMES)[number], () => Promise<AnyStatsGame>> =
     arenabrawl: () =>
       import("./arenabrawl").then(({ ARENA_BRAWL_PAGE }) => ARENA_BRAWL_PAGE),
     bedwars: () => import("./bedwars").then(({ BEDWARS_PAGE }) => BEDWARS_PAGE),
+    blitzsg: () => import("./blitzsg").then(({ BLITZSG_PAGE }) => BLITZSG_PAGE),
     buildbattle: () =>
       import("./buildbattle").then(
         ({ BUILD_BATTLE_PAGE }) => BUILD_BATTLE_PAGE,
