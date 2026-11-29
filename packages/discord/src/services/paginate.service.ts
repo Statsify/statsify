@@ -260,7 +260,7 @@ function withControls(message: Message, rows: ActionRowBuilder[]) {
   return new Message({ ...message, components: [...(message.components ?? []), ...rows] });
 }
 
-// A v2 message is all components, so clearing them would also remove the page itself
+// Resending a v2 page's components without files keeps its uploaded image
 export function withoutControls(message: IMessage): IMessage {
   return isComponentsV2(message) ? { components: message.components } : { components: [] };
 }
