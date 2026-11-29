@@ -8,17 +8,12 @@
 
 import type { Category, Difficulty } from "./boards";
 
-const CATEGORIES: readonly Category[] = ["casual", "pvp", "classic"];
-const DIFFICULTIES: readonly Difficulty[] = ["easy", "hard"];
+export const CATEGORIES = ["casual", "pvp", "classic"] as const;
+export const DIFFICULTIES = ["easy", "hard"] as const;
 
 const known = <T extends string>(values: readonly T[], raw: unknown): T | undefined => values.find((value) => value === raw);
 
-/**
- * `?category=&difficulty=` on the board page. The router parses `?difficulty=1` to a number, so anything
- * that isn't a known value falls back to the defaults instead of failing validation. Its own module, so the
- * route's eager chunk doesn't pull in the board data, and a plain function, not a zod schema: every page's first
- * load carries the routes' search parsing.
- */
+// A bad value such as `?difficulty=1` falls back to the default board, and zod would weigh on every first load.
 export const validateBoardSearch = (search: Record<string, unknown>): { category?: Category; difficulty?: Difficulty } => ({
   category: known(CATEGORIES, search.category),
   difficulty: known(DIFFICULTIES, search.difficulty),

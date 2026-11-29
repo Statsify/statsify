@@ -60,9 +60,7 @@ function toBorderRadius(borderRadius: BoxBorderRadius): {
   };
 }
 
-// The card look from `@statsify/tokens`: the panel color, the renderer's overlay gradient and a shadow at the
-// card's opacity, which the `box` utility (app.css) draws from tokens.css. The tinted variants keep their radial
-// gradients and have no overlay.
+// The default card look is the `box` utility in app.css, so only the tinted variants are here.
 const boxVariants = {
   red: {
     background: `radial-gradient(circle at 50% -10%, rgb(0 0 0 / 0.06) 40%, hsl(0 100% 30% / 0.5) 110%), ${panel.background}`,

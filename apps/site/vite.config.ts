@@ -34,16 +34,14 @@ const STATIC_ASSETS = { headers: { "cache-control": "public, max-age=86400" } };
 // doesn't wait on a 304 on a return visit.
 const FONTS = { headers: { "cache-control": "public, max-age=86400, stale-while-revalidate=604800" } };
 
-// Logs the server bundle can't act on. Its libraries (motion, Radix, TanStack Router) start files with "use client",
-// which only means something to React Server Components, and the site doesn't use them. Nitro names its library chunks
-// with a function, which only leaves a label out of the bundler's timing report.
+// Both are harmless here: "use client" lines and Nitro's unnamed chunks.
 const IGNORED_LOGS = new Set(["MODULE_LEVEL_DIRECTIVE", "MISSING_CODE_SPLITTING_GROUP_DEBUG_NAME"]);
 
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  // Sourcemaps for Sentry, which the deploy uploads, without the comment that would point browsers at them.
+  // The deploy uploads these to Sentry, and browsers never get pointed at them.
   build: {
     sourcemap: "hidden",
   },

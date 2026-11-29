@@ -12,10 +12,9 @@ const PATREON = "https://patreon.com/statsify";
 
 const AUTHORIZE = "https://discord.com/oauth2/authorize?client_id=718827787422793820";
 
-/** The bot in a user's own apps (Discord's user install), so its commands work anywhere, with only `applications.commands`. */
+// Discord's user install, so the bot's commands work anywhere a user is.
 const ADD_APP_URL = `${AUTHORIZE}&integration_type=1&scope=applications.commands`;
 
-/** The vanity redirects, answered with a 301 before routing. */
 const REDIRECTS: Readonly<Record<string, string>> = {
   "/invite": `${AUTHORIZE}&scope=applications.commands%20bot&permissions=412384021568`,
   "/invite-user": ADD_APP_URL,
@@ -33,26 +32,20 @@ const REDIRECTS: Readonly<Record<string, string>> = {
   "/bot/thanks": "/",
 };
 
-/** The Next app's Bingo URLs: `/players` and `/players/:slug[/general[/bingo]]`, in any case, as Next matched them. */
+// Next matched its Bingo URLs in any case, so these still do.
 const LEGACY_PLAYERS = /^\/players(?:\/([^/]+)(?:\/general(?:\/bingo)?)?)?$/i;
 
-/** `/p/:name`, the short alias for `/player/:name`. */
 const SHORT_PLAYER = /^\/p\/([^/]+)$/;
 
-/** The pages with a fixed path, which the router also matches in another case (`/About`). */
+// The router also matches these fixed paths in another case (`/About`).
 const STATIC_PAGES = new Set(["/about", "/bingo", "/glossary", "/leaderboards", "/player", "/prestiges/bedwars", "/privacy", "/terms"]);
 
-/**
- * Where a request redirects to, or `undefined` to route it normally: an absolute URL, or a site path that keeps the
- * query string (`?category=`). A vanity link's target is fixed, so it drops it.
- */
+// A site path keeps the query string (`?category=`), but a vanity link's target is fixed.
 export function redirectFor(pathname: string, search = ""): string | undefined {
-  // The lookbehind starts a match only at a run's first slash; `/\/+$/` retries at every slash of a run, which is
-  // quadratic on a path of thousands of them.
+  // A plain `/\/+$/` is quadratic on a path of thousands of slashes.
   const path = pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
 
-  // English is served unprefixed. Answering here, before the router, takes `/en-US/` there in one hop rather than a
-  // trailing-slash redirect followed by the locale route's.
+  // Answering before the router takes `/en-US/x/` to `/x` in one redirect, not two.
   const english = `/${DEFAULT_LOCALE}`;
   if (path === english || path.startsWith(`${english}/`)) return sitePath(path.slice(english.length)) + search;
 
@@ -74,19 +67,16 @@ export function redirectFor(pathname: string, search = ""): string | undefined {
   return path === pathname ? undefined : sitePath(path) + search;
 }
 
-/**
- * A path on this site, its leading slashes collapsed to one. Backslashes count, as browsers read them as slashes, so a
- * remainder like `//evil.example` can never become a link to another host.
- */
+// Browsers read a backslash as a slash, so `/\evil.example` would leave the site.
 function sitePath(path: string): string {
   return path.replace(/^[\\/]*/, "/");
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
-  describe("redirectFor", () => {
-    it("maps every old Bingo URL", () => {
+  suite("redirectFor", () => {
+    it("should map every old Bingo URL", () => {
       expect(redirectFor("/players")).toBe("/bingo");
       expect(redirectFor("/players/")).toBe("/bingo");
       expect(redirectFor("/players/j4cobi")).toBe("/player/j4cobi/bingo");
@@ -97,14 +87,14 @@ if (import.meta.vitest) {
       expect(redirectFor("/players", "?category=pvp")).toBe("/bingo?category=pvp");
     });
 
-    it("shortens /p/:name to the player page", () => {
+    it("should shorten /p/:name to the player page", () => {
       expect(redirectFor("/p/j4cobi")).toBe("/player/j4cobi");
       expect(redirectFor("/p/j4cobi/")).toBe("/player/j4cobi");
       expect(redirectFor("/p")).toBeUndefined();
       expect(redirectFor("/p/j4cobi/bingo")).toBeUndefined();
     });
 
-    it("answers the vanity links and nothing else", () => {
+    it("should answer the vanity links and nothing else", () => {
       expect(redirectFor("/discord")).toBe("https://discord.gg/5VgxMQY");
       expect(redirectFor("/discord/")).toBe("https://discord.gg/5VgxMQY");
       expect(redirectFor("/")).toBeUndefined();
@@ -113,7 +103,7 @@ if (import.meta.vitest) {
       expect(redirectFor("/bot/thanks", "?code=x&guild_id=1")).toBe("/");
     });
 
-    it("drops the English prefix and a trailing slash without leaving the site", () => {
+    it("should drop the English prefix and a trailing slash without leaving the site", () => {
       expect(redirectFor("/en-US")).toBe("/");
       expect(redirectFor("/en-US/leaderboards/")).toBe("/leaderboards");
       expect(redirectFor("/en-US//evil.example/x")).toBe("/evil.example/x");
