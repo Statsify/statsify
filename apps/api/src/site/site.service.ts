@@ -507,6 +507,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     // `fields` holds the columns' names, the board's own first unless it's hidden.
     const columnFields = [...(metadata.hidden ? [] : [input.field]), ...leaderboard.additionalFields];
+    if (columnFields.length !== leaderboard.fields.length) throw new Error(`Column count mismatch on ${input.field}`);
     const columns = columnFields.map((field, i) => leaderboardColumn(field, leaderboard.fields[i] ?? ""));
     const index = leaderboardIndex(input.field);
 
