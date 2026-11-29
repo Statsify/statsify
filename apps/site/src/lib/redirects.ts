@@ -26,8 +26,10 @@ const REDIRECTS: Readonly<Record<string, string>> = {
   "/github": "https://github.com/Statsify/statsify",
   "/twitter": "https://twitter.com/statsifybot",
   "/youtube": "https://youtube.com/@statsifybot",
-  "/terms": "https://j4cobi.notion.site/Statsify-Terms-of-Service-0482207df97f4f41909594241cd0b381",
-  "/privacy": "https://j4cobi.notion.site/Statsify-Privacy-Policy-2e636dcacf1e4237b35d7d2ce2d53613",
+  "/terms":
+    "https://j4cobi.notion.site/Statsify-Terms-of-Service-0482207df97f4f41909594241cd0b381",
+  "/privacy":
+    "https://j4cobi.notion.site/Statsify-Privacy-Policy-2e636dcacf1e4237b35d7d2ce2d53613",
   "/translate": "https://crowdin.com/project/statsify",
 };
 
@@ -38,11 +40,14 @@ const SHORT_PLAYER = /^\/p\/([^/]+)$/;
 
 export function redirectFor(pathname: string): string | undefined {
   // A plain `/\/+$/` is quadratic on a path of thousands of slashes.
-  const path = pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
+  const path =
+    pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
 
-  // Answering before the router takes `/en-US/x/` to `/x` in one redirect, not two.
+  // Answering before the router takes `/en-US/x/` to `/x` in one redirect, not
+  // two.
   const english = `/${DEFAULT_LOCALE}`;
-  if (path === english || path.startsWith(`${english}/`)) return sitePath(path.slice(english.length));
+  if (path === english || path.startsWith(`${english}/`))
+    return sitePath(path.slice(english.length));
 
   // Next matched the vanity links in any case (`/Discord`), so they still do.
   const vanity = REDIRECTS[path.toLowerCase()];
@@ -58,7 +63,8 @@ export function redirectFor(pathname: string): string | undefined {
   return path === pathname ? undefined : sitePath(path);
 }
 
-// Browsers read a backslash as a slash, so `/\evil.example` would leave the site.
+// Browsers read a backslash as a slash, so `/\evil.example` would leave the
+// site.
 function sitePath(path: string): string {
   return path.replace(/^[\\/]*/, "/");
 }
@@ -71,8 +77,12 @@ if (import.meta.vitest) {
       expect(redirectFor("/players")).toBe("/bingo");
       expect(redirectFor("/players/")).toBe("/bingo");
       expect(redirectFor("/players/j4cobi")).toBe("/player/j4cobi/bingo");
-      expect(redirectFor("/players/j4cobi/general")).toBe("/player/j4cobi/bingo");
-      expect(redirectFor("/players/j4cobi/general/bingo")).toBe("/player/j4cobi/bingo");
+      expect(redirectFor("/players/j4cobi/general")).toBe(
+        "/player/j4cobi/bingo",
+      );
+      expect(redirectFor("/players/j4cobi/general/bingo")).toBe(
+        "/player/j4cobi/bingo",
+      );
       expect(redirectFor("/Players/J4cobi")).toBe("/player/J4cobi/bingo");
       expect(redirectFor("/players/j4cobi/other")).toBeUndefined();
     });

@@ -7,7 +7,13 @@
  */
 
 import appCss from "~/styles/app.css?url";
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+  useRouterState,
+} from "@tanstack/react-router";
 import { colors } from "@statsify/tokens";
 import { localeFromPath } from "~/i18n/locales";
 import type { ReactNode } from "react";
@@ -26,8 +32,20 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/logos/logo_64.png" },
       // Only the routes that use Mona Sans preload it.
-      { rel: "preload", href: "/fonts/Minecraft.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
-      { rel: "preload", href: "/fonts/Minecraft Bold.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
+      {
+        rel: "preload",
+        href: "/fonts/Minecraft.ttf",
+        as: "font",
+        type: "font/ttf",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/Minecraft Bold.ttf",
+        as: "font",
+        type: "font/ttf",
+        crossOrigin: "anonymous",
+      },
     ],
   }),
   shellComponent: RootDocument,
@@ -35,7 +53,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const lang = useRouterState({ select: (state) => localeFromPath(state.location.pathname) });
+  const lang = useRouterState({
+    select: (state) => localeFromPath(state.location.pathname),
+  });
 
   return (
     <html lang={lang}>

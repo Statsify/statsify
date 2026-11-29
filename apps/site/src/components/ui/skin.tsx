@@ -10,9 +10,16 @@ import { Box } from "./box";
 import { cn } from "~/lib/util";
 import type { ComponentProps } from "react";
 
-export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof Box> & { uuid: string }) {
+export function Skin({
+  uuid,
+  className = "",
+  ...props
+}: ComponentProps<typeof Box> & { uuid: string }) {
   return (
-    <Box {...props} className={`content:relative content:flex content:justify-center content:min-w-[180px] content:h-full ${className}`}>
+    <Box
+      {...props}
+      className={`content:relative content:flex content:justify-center content:min-w-[180px] content:h-full ${className}`}
+    >
       <img
         src={`/api/skin/render?uuid=${uuid}`}
         // Decorative: the player's name is always next to it.
@@ -26,7 +33,15 @@ export function Skin({ uuid, className = "", ...props }: ComponentProps<typeof B
 }
 
 // Every size scales the one 8×8 face, so a head is one cached image.
-export function SkinHead({ uuid, size = 32, className }: { uuid: string; size?: number; className?: string }) {
+export function SkinHead({
+  uuid,
+  size = 32,
+  className,
+}: {
+  uuid: string;
+  size?: number;
+  className?: string;
+}) {
   return (
     <img
       height={size}
