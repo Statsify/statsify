@@ -259,7 +259,6 @@ function DropperMaps() {
     medium: useStatList<Arcade>("dropper.medium.completions"),
     easy: useStatList<Arcade>("dropper.easy.completions"),
   };
-  const moved = new Set(useMovedPaths(Object.values(completions).flat()));
 
   return (
     <StatSearch>
@@ -281,11 +280,9 @@ function DropperMaps() {
       <StatList title="game.sections.completions" pairs collapsed>
         {DROPPER_DIFFICULTIES.map(([difficulty, name]) => (
           <ListRow key={difficulty} name={name}>
-            {completions[difficulty]
-              .filter((path) => moved.has(path))
-              .map((path) => (
-                <StatLine key={path} path={path} color="§f" />
-              ))}
+            {completions[difficulty].map((path) => (
+              <StatLine key={path} path={path} color="§f" />
+            ))}
           </ListRow>
         ))}
       </StatList>
