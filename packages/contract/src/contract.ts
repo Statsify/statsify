@@ -179,7 +179,7 @@ const ProgressionSchema = z.object({
   percent: z.number(),
 });
 
-export const StatCellSchema = z.object({
+const StatCellSchema = z.object({
   key: z.string(),
   label: z.string(),
   // The leaderboard keeps the full label when a row shows a shorter one.

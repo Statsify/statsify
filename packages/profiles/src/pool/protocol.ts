@@ -16,7 +16,7 @@ export const IMAGE_VARIANTS = {
 export type ImageVariant = keyof typeof IMAGE_VARIANTS;
 
 // Each size fits the largest version of the card we measured.
-export const GAME_CARD_SIZES = {
+const GAME_CARD_SIZES = {
   bedwars: { width: 870, height: 623 },
   uhc: { width: 773, height: 414 },
   speeduhc: { width: 812, height: 414 },
