@@ -14,7 +14,7 @@ type SentryDsnKey = Extract<
   `sentry.${string}Dsn`
 >;
 
-// Discord's callback and webhook paths carry the interaction token, which can reply as the bot
+// Interaction and webhook paths carry the token, which can reply as the bot
 const INTERACTION_TOKEN = /(?<=\/(?:interactions|webhooks)\/\d+\/)[^/?]+/;
 
 const redactInteractionToken = (url: string) =>

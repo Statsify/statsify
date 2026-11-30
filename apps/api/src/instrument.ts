@@ -12,10 +12,10 @@ import { sentryOptions } from "@statsify/logger/sentry";
 
 const options = await sentryOptions("sentry.apiDsn");
 
-// Init even without a DSN: nothing gets sent, but withIsolationScope then forks instead of sharing one scope
+// Init even without a DSN so withIsolationScope forks instead of sharing one
 Sentry.init({
   ...options,
-  // Redis spans every command, so a player save would get one span per leaderboard
+  // Redis spans each command, so a player save gets one per leaderboard
   integrations: (integrations) => [
     ...integrations.filter((integration) => integration.name !== "Redis"),
     nodeProfilingIntegration(),
