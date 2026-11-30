@@ -78,7 +78,7 @@ interface Generation {
   packs: string[];
 }
 
-export type PackUpdate =
+type PackUpdate =
   | { status: "activated"; failedItems: string[] }
   | { status: "unchanged" | "running" }
   | { status: "held"; license: string };
