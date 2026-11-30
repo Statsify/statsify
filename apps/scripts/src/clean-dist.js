@@ -6,8 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-// swc and turbo cache restores only add files to dist. Deleting just the orphans,
-// not all of dist, keeps dist usable while build:watch runs.
+// Deleting only orphans, not all of dist, keeps dist usable under build:watch
 
 import { existsSync, readdirSync, rmSync, rmdirSync } from "node:fs";
 import { join, relative } from "node:path";
