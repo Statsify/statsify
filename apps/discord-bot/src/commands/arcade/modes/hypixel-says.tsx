@@ -40,7 +40,12 @@ export const HypixelSaysTable = ({ stats, t, time }: HypixelSaysTableProps) => (
         <Table.tr>
           <Table.td title={t("stats.points")} value={t(stats.simonSays.points)} color="§e"size="small" />
           <Historical.exclude time={time}>
-            <Table.td title={t("stats.maxPoints")} value={t(stats.simonSays.maxScore)} color="§6"size="small" />
+            <Table.td
+              title={t("stats.maxPoints")}
+              value={t(stats.simonSays.maxScore)}
+              color="§6"
+              size="small"
+            />
           </Historical.exclude>
         </Table.tr>
       </Table.ts>
@@ -52,7 +57,12 @@ export const HypixelSaysTable = ({ stats, t, time }: HypixelSaysTableProps) => (
         <Table.tr>
           <Table.td title={t("stats.points")} value={t(stats.santaSays.points)} color="§e" size="small" />
           <Historical.exclude time={time}>
-            <Table.td title={t("stats.maxPoints")} value={t(stats.santaSays.maxScore)} color="§6" size="small" />
+            <Table.td
+              title={t("stats.maxPoints")}
+              value={t(stats.santaSays.maxScore)}
+              color="§6"
+              size="small"
+            />
           </Historical.exclude>
         </Table.tr>
       </Table.ts>
