@@ -93,12 +93,7 @@ function subscribeClock(listener: () => void, until: number) {
   };
 }
 
-/**
- * The time from the page's one clock, which ticks each second while a caller's
- * countdown runs to `countdownUntil` and
- * each minute otherwise. `undefined` while hydrating, to match the HTML
- * `ClockScript` writes.
- */
+// It's `undefined` while hydrating, to match the HTML `ClockScript` writes.
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback(
     (listener: () => void) => subscribeClock(listener, countdownUntil),
@@ -265,7 +260,6 @@ export function RefreshBar({
     message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
-  // A minimum width, so the countdown's changing digits don't move the button.
   // `aria-disabled`, not `disabled`, so the button keeps focus while it
   // refreshes and counts down.
   const button = (
@@ -381,11 +375,8 @@ export function RefreshBar({
 export const savedDate = (updatedAt: number, locale: string) =>
   fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
-/**
- * "Updated 17 minutes ago", with the save's full date on hover, focus or tap.
- * Not while hydrating, so the server's HTML
- * carries neither clock nor zone.
- */
+// It's left out while hydrating, so the server's HTML carries neither clock
+// nor zone.
 export function UpdatedAt({
   updatedAt,
   now,
