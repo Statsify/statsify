@@ -15,7 +15,7 @@ const SKYBLOCK_UNAVAILABLE_REASONS = [
   "market",
 ] as const;
 
-export type SkyBlockUnavailableReason =
+type SkyBlockUnavailableReason =
   (typeof SKYBLOCK_UNAVAILABLE_REASONS)[number];
 
 export class SkyBlockUnavailableException extends ServiceUnavailableException {
