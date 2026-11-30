@@ -257,7 +257,7 @@ export class ApiService extends StatsifyApiService {
 
   /**
    *
-   * @param tag Username, UUID, or Discord ID, or nothing. If nothing is provided it will attempt to fall back on the provided user.
+   * @param tag Username, UUID, Discord ID, or nothing to fall back on the user.
    * @param user User to use if no tag is provided.
    * @returns The player's SkyBlock profiles, without any sections
    */
