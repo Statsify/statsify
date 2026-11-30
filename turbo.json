@@ -4,8 +4,11 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "outputs": ["dist/**", ".output/**", "pkg/**", "*.node"],
+      "outputs": ["dist/**", ".output/**"],
       "dependsOn": ["^build"]
+    },
+    "@statsify/skin-renderer#build": {
+      "outputs": ["pkg/**", "*.node"]
     },
     "typecheck": {
       "outputs": [],
