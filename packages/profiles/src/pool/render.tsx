@@ -77,9 +77,8 @@ export async function renderCard(
 
   let image = draw(request.variant === "og" ? canvas : background);
 
-  // A card smaller than the canvas is drawn again over the part of the canvas
-  // it
-  // covers, so its cropped background meets the canvas's without an edge.
+  // A card smaller than the canvas is drawn again over the part it covers, so
+  // its cropped background meets the canvas's without an edge.
   const x = Math.round((width - image.width) / 2);
   const y = Math.round((height - image.height) / 2);
   if (request.variant === "og" && x >= 0 && y >= 0 && (x > 0 || y > 0)) {

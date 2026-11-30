@@ -21,7 +21,7 @@ export class PoolBusyError extends Error {
   }
 }
 
-export interface RenderPoolOptions {
+interface RenderPoolOptions {
   worker?: string;
   size?: number;
   queueLimit?: number;

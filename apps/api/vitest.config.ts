@@ -21,12 +21,8 @@ const { imports } = JSON.parse(
   imports: Record<string, { types: string }>;
 };
 
-/**
- * Resolves the API's own `#module` aliases from `src` instead of `dist`, so
- * tests never run against a
- * stale build. Only for importers under `src`: other packages
- * (`@statsify/schemas`) have a `#player` too.
- */
+// It skips importers outside `src`, since other packages (`@statsify/schemas`)
+// have a `#player` too.
 const sourceAliases: Plugin = {
   name: "statsify:api-source-aliases",
   enforce: "pre",

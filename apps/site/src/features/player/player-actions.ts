@@ -53,11 +53,6 @@ function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
   throw error;
 }
 
-/**
- * Asks the API to refresh a known player from Hypixel once the visitor has
- * passed Turnstile, within the per-address and
- * global budgets.
- */
 export const refreshPlayer = createServerFn({ method: "POST" })
   .validator(
     z.object({
