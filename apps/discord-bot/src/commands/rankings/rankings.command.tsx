@@ -322,7 +322,7 @@ export class RankingsCommand {
 
     const { player, rankings, skin, badge, logo, background } = await all({
       player: () => apiService.getPlayer(tag, user),
-      // Rankings come from the leaderboards the player lookup saves, so they wait on it even for yourself
+      // Rankings read the leaderboards the player lookup saves, so even self lookups wait on it
       async rankings() {
         return apiService.getPlayerRankings(filteredFields, (await this.$.player).uuid);
       },
