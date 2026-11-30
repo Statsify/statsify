@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { mergeConfig } from "vitest/config";
 
 export default mergeConfig(
-  await config(join(import.meta.dirname, "../../.swcrc")),
+  await config(),
   {
     resolve: {
       alias: { "~": join(import.meta.dirname, "src") },
