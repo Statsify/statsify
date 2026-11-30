@@ -55,7 +55,8 @@ export class PlayerService {
    * @param cacheLevel What type of data to return (cached/live)
    * @param selector (optional) A mongo selector to select specific fields
    * @param options.throwOnHypixelError (optional) For a player that isn't stored, reject with
-   * `HypixelUnavailableError` when Hypixel doesn't answer, instead of returning `null` as for an unknown player
+   * `HypixelUnavailableError` when Hypixel doesn't answer, instead of returning `null` as for an
+   * unknown player
    */
   public async get(
     tag: string,

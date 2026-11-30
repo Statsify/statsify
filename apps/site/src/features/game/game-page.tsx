@@ -370,7 +370,6 @@ export function GameHeader({
 }: {
   page: GameFrame;
   heading: Heading;
-  /** Buttons under the title that open panels under the header. */
   actions?: ReactNode;
   /** The refresh bar, or a session's line, after `actions` in their row. */
   refresh?: ReactNode;

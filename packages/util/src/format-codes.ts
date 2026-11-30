@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export type FormatStyle =
+type FormatStyle =
   | "bold"
   | "italic"
   | "underline"
@@ -14,13 +14,13 @@ export type FormatStyle =
   | "obfuscated"
   | "reset";
 
-export type FormatCode =
+type FormatCode =
   | { kind: "color"; code: string }
   | { kind: "hex"; hex: string }
   | { kind: "size"; size: number }
   | { kind: FormatStyle | "unknown" };
 
-export interface FormatPart {
+interface FormatPart {
   code?: FormatCode;
   text: string;
 }

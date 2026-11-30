@@ -59,12 +59,7 @@ function loadTurnstile(): Promise<TurnstileApi> {
   return loading;
 }
 
-/**
- * Cloudflare's Turnstile widget, loaded on demand. `onToken` receives the token
- * once the visitor
- * passes, and `undefined` when it expires or the widget fails. Remount (change
- * `key`) after using a token.
- */
+// Change its `key` to remount it after a token is used.
 export function Turnstile({
   siteKey,
   onToken,
