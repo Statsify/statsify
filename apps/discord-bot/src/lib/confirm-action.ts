@@ -16,7 +16,7 @@ import {
   type LocalizationString,
   Message,
 } from "@statsify/discord";
-import { ButtonStyle } from "discord-api-types/v10";
+import { ButtonStyle, InteractionResponseType } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 
 const logger = new Logger("ConfirmAction");
@@ -69,11 +69,15 @@ export function confirmAction(
 
   const ownerOnly =
     (run: () => Promise<IMessage>) => (interaction: Interaction) => {
+      // Discord rejects follow-ups before the ack, so reply in the response
       if (interaction.getUserId() !== userId)
-        return interaction.sendFollowup({
-          ...new ErrorMessage("errors.notCommandOwner"),
-          ephemeral: true,
-        });
+        return {
+          type: InteractionResponseType.ChannelMessageWithSource,
+          data: interaction.convertToApiData({
+            ...new ErrorMessage("errors.notCommandOwner"),
+            ephemeral: true,
+          }),
+        };
 
       close();
 
