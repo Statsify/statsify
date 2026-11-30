@@ -58,18 +58,15 @@ const savedDraft = () => entryState()?.searchDraft;
  * the history entry's key, under TanStack's name */
 const entryKey = () => entryState()?.__TSR_key;
 
-/**
- * Before React hydrates: `__searchDraft(form)` puts a reloaded entry's draft in
- * the box as its HTML is parsed, and on
- * a touch screen the first tap moves the box to the top, over the keyboard,
- * with room for its suggestions.
- */
+// It runs before React hydrates: `__searchDraft(form)` restores a reloaded
+// draft, and the first tap on a touch screen moves the box to the top.
 export const SEARCH_SCRIPT = `{
   window.__searchDraft = (form) => {
     const draft = history.state?.searchDraft;
     if (draft !== undefined) form.querySelector("input").value = draft;
   };
-  // Again once the keyboard is up: a short page can only scroll that far with it open.
+  // Again once the keyboard is up: a short page can only scroll that far
+  // with it open.
   document.addEventListener("focusin", ({ target }) => {
     if (!target.matches("[data-draft]") || !matchMedia("(pointer: coarse)").matches) return;
     const toTop = () => target.form.scrollIntoView({ block: "start" });
@@ -473,8 +470,7 @@ export function Search({
           disabled={disabled}
           onFocus={() => setFocused(true)}
           // Leaving the box drops the completion, also when focus goes where
-          // the form's blur can't see (Safari's Tab
-          // skips links, so it can leave the page).
+          // the form's blur can't see, as Safari's Tab can leave the page.
           onBlur={() => setCompleting(false)}
           aria-label={label}
         />
