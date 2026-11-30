@@ -84,7 +84,7 @@ export const TROPHY_HUNTER_RANKS = [
   "master",
 ] as const;
 
-export type TrophyHunterRank = (typeof TROPHY_HUNTER_RANKS)[number];
+type TrophyHunterRank = (typeof TROPHY_HUNTER_RANKS)[number];
 
 export const CATCHES = [
   "normal",
