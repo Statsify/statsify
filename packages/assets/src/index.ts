@@ -76,7 +76,9 @@ export function getBackgroundPath(pathOrGame: string, mode?: string, seed?: stri
     const path = `${pathOrGame}_${mode}_`;
     const backgrounds = getBackgroundPaths().filter((p) => p.startsWith(path));
 
-    const index = seed === undefined ? Math.floor(Math.random() * backgrounds.length) : hash(seed) % backgrounds.length;
+    const index = seed === undefined ?
+      Math.floor(Math.random() * backgrounds.length) :
+      hash(seed) % backgrounds.length;
     const background = backgrounds[index];
 
     if (!background) throw new Error(`No background found for ${pathOrGame}_${mode}`);

@@ -6,9 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/* eslint-disable jsx-a11y/prefer-tag-over-role -- a non-modal box floating in a
- * portal; a `<dialog>` element would bring
-   the browser's own position, margins and colors to undo. */
+/* eslint-disable jsx-a11y/prefer-tag-over-role -- a non-modal box in a portal,
+ * where a `<dialog>` would bring the browser's own styles to undo. */
 
 import { Floating, useDismiss } from "~/components/ui/hint";
 import { Link, getRouteApi } from "@tanstack/react-router";
@@ -22,12 +21,7 @@ import { useTranslation } from "react-i18next";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-/**
- * A stat cell's "?" beside its leaderboard link, never on hover, for an
- * abbreviation (FKDR) or a stat that means
- * something else in this game: the full name, the glossary's line (fetched on
- * first open) and a link to the entry.
- */
+// It opens on click, never on hover.
 export function StatInfo({
   glossary,
   label,
@@ -84,8 +78,7 @@ export function StatInfo({
           )
         }
         // In the stat box's top corner, beside its bevel and with its ring
-        // inside, as the box clips anything past its
-        // edge.
+        // inside, as the box clips anything past its edge.
         className="mc-crisp absolute -top-2 end-1 z-10 flex size-11 items-start justify-end p-1 text-mc-1 text-mc-gray hover:text-mc-white focus-visible:focus-ring-inset"
       >
         ?
@@ -98,9 +91,7 @@ export function StatInfo({
           role="dialog"
           aria-label={name}
           tabIndex={-1}
-          // Escape and Shift+Tab go back to the "?". Tab goes to the link, and
-          // past it on from the "?", as if the box sat
-          // right after it.
+          // Tab and Shift+Tab move as if the box sat right after the "?".
           onKeyDown={(event) => {
             const onBox = event.target === event.currentTarget;
             if (

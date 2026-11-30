@@ -18,7 +18,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { cn } from "~/lib/util";
 import { useTranslation } from "react-i18next";
 
-export interface ContentsItem {
+interface ContentsItem {
   id: string;
   label: ReactNode;
   count?: number;

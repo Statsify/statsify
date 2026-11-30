@@ -234,9 +234,8 @@ export function GameShell({
             BOX_GAP,
           )}
         >
-          {/* A session's page has nothing to share or compare, and Update would
-              refresh the totals, not the session, so
-              its row has when the session started instead. */}
+          {/* Update would refresh the totals, not the session, so a session's
+              row shows when the session started instead. */}
           <GameHeader
             ref={nametag}
             page={page}
@@ -370,9 +369,7 @@ export function GameHeader({
 }: {
   page: GameFrame;
   heading: Heading;
-  /** Buttons under the title that open panels under the header. */
   actions?: ReactNode;
-  /** The refresh bar, or a session's line, after `actions` in their row. */
   refresh?: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;

@@ -104,10 +104,8 @@ export function Carousel({
       }
     >
       <div className="flex items-center text-white gap-4 lg:gap-8">
-        {/* The button wraps the panel: a button inside it would lose the
-            beveled corners to the panel's clip, and
-            one that shrinks on press would lose a click that ends past its new
-            edge. */}
+        {/* The button wraps the panel, since one inside it would lose the
+            beveled corners to the panel's clip. */}
         <button
           aria-label={t("carousel.previous")}
           type="button"

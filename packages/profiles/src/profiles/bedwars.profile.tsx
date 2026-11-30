@@ -37,7 +37,8 @@ export const BedWarsProfile = ({
   const { bedwars } = player.stats;
   const stats = bedwars[mode.api];
 
-  // Every stat's color comes from the catalog the site shares, so the card and the site draw each stat alike.
+  // Every stat's color comes from the catalog the site shares, so the card
+  // and the site draw each stat alike.
   const color = cardColors(BEDWARS, mode.api);
 
   const sidebar: SidebarItem[] = [
