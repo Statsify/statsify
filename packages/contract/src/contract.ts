@@ -13,9 +13,7 @@ import { AUTO_UPDATES } from "@statsify/contract/refresh";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
 
-export const UuidSchema = z
-  .string()
-  .regex(UUID_PATTERN, "Expected a Minecraft UUID");
+const UuidSchema = z.string().regex(UUID_PATTERN, "Expected a Minecraft UUID");
 
 export const UsernameSchema = z.string().trim().min(1).max(16);
 
@@ -34,14 +32,14 @@ const Freshness = {
   expiresAt: z.number(),
 };
 
-export const PlayerIdentitySchema = z.object({
+const PlayerIdentitySchema = z.object({
   uuid: z.string(),
   username: z.string(),
   // When the API last fetched the player from Hypixel, in ms.
   updatedAt: z.number(),
 });
 
-export const StatRowSchema = z.object({
+const StatRowSchema = z.object({
   key: z.string(),
   name: z.string().optional(),
   // String values use Minecraft formatting.
@@ -52,7 +50,7 @@ export const StatRowSchema = z.object({
   leaderboard: z.string().nullable(),
 });
 
-export const GameSummarySchema = z.object({
+const GameSummarySchema = z.object({
   id: z.string(),
   name: z.string(),
   level: z.string().optional(),
@@ -61,7 +59,7 @@ export const GameSummarySchema = z.object({
   page: z.string(),
 });
 
-export const PlayerPageSchema = z.object({
+const PlayerPageSchema = z.object({
   ...PlayerName,
   prefixName: z.string(),
   rank: z.string(),
@@ -126,7 +124,7 @@ const isDocument = (value: unknown) =>
 const PlayerDocumentSchema = z.custom<PlayerDocument>(isDocument);
 const GuildDocumentSchema = z.custom<GuildDocument>(isDocument);
 
-export const PlayerFullSchema = z.object({
+const PlayerFullSchema = z.object({
   player: PlayerDocumentSchema,
   guild: GuildDocumentSchema.nullable(),
 });
@@ -136,7 +134,7 @@ export const SuggestionSchema = z.object({
   displayName: z.string().nullable(),
 });
 
-export const ResultCardSchema = z.object({
+const ResultCardSchema = z.object({
   ...PlayerName,
   rank: z.string(),
   guildTag: z.string().nullable(),
@@ -152,7 +150,7 @@ const LeaderboardListEntrySchema = LeaderboardLinkSchema.extend({
   aliases: z.array(z.string()).optional(),
 });
 
-export const LeaderboardGroupSchema = z.object({
+const LeaderboardGroupSchema = z.object({
   key: z.string(),
   game: z.string().nullable(),
   formatted: z.string(),
@@ -160,7 +158,7 @@ export const LeaderboardGroupSchema = z.object({
 });
 
 // Names leave out the game and mode a leaderboard is listed under.
-export const LeaderboardGameSchema = LeaderboardGroupSchema.omit({
+const LeaderboardGameSchema = LeaderboardGroupSchema.omit({
   leaderboards: true,
 }).extend({
   // The game's own leaderboards are the mode with key "" and a null name.
@@ -173,7 +171,7 @@ export const LeaderboardGameSchema = LeaderboardGroupSchema.omit({
   ),
 });
 
-export const LeaderboardRowSchema = z.object({
+const LeaderboardRowSchema = z.object({
   uuid: z.string(),
   username: z.string(),
   position: z.number(),
@@ -183,7 +181,7 @@ export const LeaderboardRowSchema = z.object({
   values: z.array(z.union([z.string(), z.number()])),
 });
 
-export const LeaderboardColumnSchema = z.object({
+const LeaderboardColumnSchema = z.object({
   field: z.string(),
   name: z.string(),
   label: z.string().nullable(),
@@ -191,7 +189,7 @@ export const LeaderboardColumnSchema = z.object({
   color: z.string().nullable(),
 });
 
-export const LeaderboardPageSchema = z.object({
+const LeaderboardPageSchema = z.object({
   field: z.string(),
   formatted: z.string(),
   // Null for a board without a game (Quests, Challenges).
@@ -222,7 +220,7 @@ const BingoBoardsSchema = z.object({
   classic: BingoCounters,
 });
 
-export const BingoPlayerSchema = z.object({
+const BingoPlayerSchema = z.object({
   ...PlayerName,
   bingo: z.object({ easy: BingoBoardsSchema, hard: BingoBoardsSchema }),
   ...Freshness,
@@ -234,7 +232,7 @@ const ProgressionSchema = z.object({
   percent: z.number(),
 });
 
-export const StatCellSchema = z.object({
+const StatCellSchema = z.object({
   key: z.string(),
   label: z.string(),
   // The leaderboard keeps the full label when a row shows a shorter one.
@@ -251,11 +249,8 @@ export const StatCellSchema = z.object({
   leaderboard: z.string().nullable(),
   icon: z.string().optional(),
   inline: z.boolean().optional(),
-  /**
-   * The `glossary.*` key that explains the stat, where it isn't the label's
-   * own: the catalog's entry for a stat that
-   * means something else in this game (Quests' Total).
-   */
+  // A `glossary.*` key, set where the label's own entry doesn't explain the
+  // stat, as for one that means something else in this game (Quests' Total).
   glossary: z.string().optional(),
 });
 
@@ -316,9 +311,9 @@ const GameContentSchema = z.object({
 const PreviewPlayer = { uuid: z.string(), prefixName: z.string() };
 const WinLoss = { wins: Count, losses: Count, wlr: Count };
 
-export const PreviewIdentitySchema = z.object(PreviewPlayer);
+const PreviewIdentitySchema = z.object(PreviewPlayer);
 
-export const BedWarsPreviewSchema = z.object({
+const BedWarsPreviewSchema = z.object({
   ...PreviewPlayer,
   progression: ProgressionSchema,
   naturalLevelFormatted: z.string(),
@@ -336,7 +331,7 @@ export const BedWarsPreviewSchema = z.object({
   }),
 });
 
-export const SkyWarsPreviewSchema = z.object({
+const SkyWarsPreviewSchema = z.object({
   ...PreviewPlayer,
   progression: ProgressionSchema,
   levelFormatted: z.string(),
@@ -351,7 +346,7 @@ export const SkyWarsPreviewSchema = z.object({
   overall: z.object(WinLoss),
 });
 
-export const DuelsPreviewSchema = z.object({
+const DuelsPreviewSchema = z.object({
   ...PreviewPlayer,
   tokens: Count,
   pingRange: Count,
@@ -366,7 +361,7 @@ export const DuelsPreviewSchema = z.object({
   }),
 });
 
-export const ArcadePreviewSchema = z.object({
+const ArcadePreviewSchema = z.object({
   ...PreviewPlayer,
   coins: Count,
   coinConversions: Count,
@@ -374,7 +369,7 @@ export const ArcadePreviewSchema = z.object({
   gameWins: z.record(z.string(), Count),
 });
 
-export const GuildPreviewMemberSchema = z.object({
+const GuildPreviewMemberSchema = z.object({
   uuid: z.string(),
   displayName: z.string(),
   rank: z.string(),
@@ -385,7 +380,7 @@ export const GuildPreviewMemberSchema = z.object({
   monthly: Count,
 });
 
-export const GuildPreviewSchema = z.object({
+const GuildPreviewSchema = z.object({
   name: z.string(),
   nameFormatted: z.string(),
   tagFormatted: z.string(),
@@ -409,7 +404,7 @@ export const GuildPreviewSchema = z.object({
   member: GuildPreviewMemberSchema.nullable(),
 });
 
-export const HomePreviewsSchema = z.object({
+const HomePreviewsSchema = z.object({
   players: z.object({
     bedwars: BedWarsPreviewSchema.nullable(),
     skywars: SkyWarsPreviewSchema.nullable(),
@@ -444,7 +439,7 @@ const GlossaryEntrySchema = z.object({
     .nullable(),
 });
 
-export const GlossarySchema = z.object({
+const GlossarySchema = z.object({
   games: z.record(z.string(), z.string()),
   groups: z.array(
     z.object({
@@ -455,7 +450,7 @@ export const GlossarySchema = z.object({
   ),
 });
 
-export const PrestigeSheetSchema = z.object({
+const PrestigeSheetSchema = z.object({
   prestiges: z.array(
     z.object({
       level: z.number(),
@@ -536,12 +531,7 @@ const errors = site.errors({
   },
 });
 
-/**
- * The site's API contract. GET procedures read Mongo and Redis only and are
- * safe to cache at
- * the edge; the two POST procedures are the only ones that may call Hypixel and
- * stay server-only.
- */
+// GET procedures only read Mongo and Redis, so the edge may cache them.
 export const contract = {
   player: {
     resolve: errors
@@ -692,7 +682,7 @@ export const contract = {
   },
 };
 
-export type SiteContract = typeof contract;
+type SiteContract = typeof contract;
 export type SiteClient = ContractRouterClient<SiteContract>;
 
 export type PlayerIdentity = z.infer<typeof PlayerIdentitySchema>;
@@ -704,7 +694,6 @@ export type Suggestion = z.infer<typeof SuggestionSchema>;
 export type ResultCard = z.infer<typeof ResultCardSchema>;
 export type LeaderboardGroup = z.infer<typeof LeaderboardGroupSchema>;
 export type LeaderboardGame = z.infer<typeof LeaderboardGameSchema>;
-export type LeaderboardRow = z.infer<typeof LeaderboardRowSchema>;
 export type LeaderboardColumn = z.infer<typeof LeaderboardColumnSchema>;
 export type LeaderboardPage = z.infer<typeof LeaderboardPageSchema>;
 

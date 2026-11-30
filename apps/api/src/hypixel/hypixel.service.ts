@@ -43,8 +43,8 @@ export class HypixelService {
   }
 
   /**
-   * `null` when Hypixel has no such player. A failed request is logged and also gives `null`, unless
-   * `throwOnError` is set: then it rejects with `HypixelUnavailableError`, so the caller can tell the two apart.
+   * `null` for an unknown player, and for a failed request unless `throwOnError` is set: then it
+   * rejects with `HypixelUnavailableError`, so the caller can tell the two apart.
    */
   public getPlayer(tag: string, { throwOnError = false } = {}) {
     return lastValueFrom(

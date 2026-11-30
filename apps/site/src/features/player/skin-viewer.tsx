@@ -6,9 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/* eslint-disable jsx-a11y/prefer-tag-over-role -- the turn is a slider on the
- * model itself, which is what's dragged,
-   and it wraps round past 359; a range input can be neither. */
+/* eslint-disable jsx-a11y/prefer-tag-over-role -- the dragged model is the
+ * slider, and it wraps past 359, which a range input can't do. */
 
 import { Box } from "~/components/ui/box";
 import { Button } from "~/components/ui/button";
@@ -237,9 +236,8 @@ export function SkinPanel({
   const drag = useRef<{ x: number; y: number } | null>(null);
   useRevealOnOpen(id);
 
-  // Fetched rather than loaded as an image, for `X-Skin-Model`: the game takes
-  // the arm width from the account, not the
-  // texture.
+  // It's fetched rather than loaded as an image, for `X-Skin-Model`, since the
+  // game takes the arm width from the account, not the texture.
   useEffect(() => {
     const controller = new AbortController();
     let url = "";

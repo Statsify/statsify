@@ -74,7 +74,11 @@ export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   const statName = useStatName();
   return (
     <Hint full={column.label ? statName(column.label) : undefined}>
-      {column.color ? <span {...getColorStyle(column.color)}>{text}</span> : text}
+      {column.color ? (
+        <span {...getColorStyle(column.color)}>{text}</span>
+      ) : (
+        text
+      )}
     </Hint>
   );
 }

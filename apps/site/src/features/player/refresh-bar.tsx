@@ -265,7 +265,6 @@ export function RefreshBar({
     message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
-  // A minimum width, so the countdown's changing digits don't move the button.
   // `aria-disabled`, not `disabled`, so the button keeps focus while it
   // refreshes and counts down.
   const button = (
