@@ -62,7 +62,7 @@ export class ChannelService {
       const oldest = messages.at(-1);
       const before = oldest ? `&before=${oldest.id}` : "";
 
-      // Each page starts before the oldest message of the last one, so they can't be fetched in parallel
+      // Each page starts before the last page's oldest message, so pages run in order
       // oxlint-disable-next-line no-await-in-loop
       const response = await this.rest.get(
         `/channels/${channelId}/messages?limit=${limit}${before}`
