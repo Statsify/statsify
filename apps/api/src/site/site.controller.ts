@@ -13,16 +13,10 @@ import { Implement, implement } from "@orpc/nest";
 import { SiteService } from "./site.service.js";
 import { contract } from "@statsify/contract";
 
-/** Every procedure; `refresh` and `lookup` weigh 2. */
 const SITE_ONLY = { role: AuthRole.SITE, siteUnlimited: true };
 
-/**
- * The site's oRPC procedures under `/rpc`. They need a key with `AuthRole.SITE`
- * or above, so a developer
- * key can't spend the site's Hypixel budget, and the site's key is never rate
- * limited here. Reads answer from Mongo
- * and Redis; `refresh` and `lookup` are the only Hypixel paths.
- */
+// A developer key can't call these, so it can't spend the site's Hypixel
+// budget.
 @Controller("/rpc")
 @ApiExcludeController()
 export class SiteController {

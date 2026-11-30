@@ -18,13 +18,7 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import type { ResultCard } from "@statsify/contract";
 
-/**
- * `?q=` shows result cards for the names the autocomplete suggests. The router
- * parses `?q=123` to a
- * number and anyone can type a long query, so anything is accepted and cut down
- * to a 16-character name, except a
- * pasted UUID, which opens that player's page.
- */
+// The router parses `?q=123` to a number, so `q` accepts any value.
 const SearchSchema = z.object({
   q: z.unknown().transform((q) => {
     const query =

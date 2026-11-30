@@ -15,7 +15,6 @@ import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
-/** The `/player?q=` result grid: one column on phones, two from tablets up. */
 export function ResultCards({
   cards,
   query,
@@ -44,7 +43,6 @@ export function ResultCards({
   );
 }
 
-/** The Minecraft-formatted guild tag as a pill next to the name. */
 export function GuildTag({
   tag,
   className,
@@ -104,8 +102,6 @@ function ResultCardView({ card }: { card: ResultCard }) {
   );
 }
 
-// Phones stack the label over the value in three columns; wider screens show
-// label: value rows.
 function CardStat({
   label,
   value,

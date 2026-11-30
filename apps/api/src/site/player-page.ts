@@ -59,7 +59,7 @@ interface Summary {
   id: GameId;
   level?: (stats: PlayerStats) => string | undefined;
   played: (stats: PlayerStats) => boolean;
-  /** Up to four `[stats.* locale key, value]` rows. */
+  // At most four, since `GameSummarySchema` caps `rows` there.
   rows: [key: string, value: Value, suffix?: string][];
 }
 
@@ -371,12 +371,13 @@ function summarize(
 ): GameSummary | undefined {
   if (!summary.played(stats)) return undefined;
 
-  const rows = summary.rows.flatMap(([key, read, suffix]) => {
+  const rows: GameSummary["rows"] = [];
+
+  for (const [key, read, suffix] of summary.rows) {
     const value = read(stats);
-    return value === undefined
-      ? []
-      : [{ key, value, ...(suffix && { suffix }) }];
-  });
+    if (value !== undefined)
+      rows.push({ key, value, ...(suffix && { suffix }) });
+  }
 
   return {
     id: summary.id,
@@ -386,7 +387,6 @@ function summarize(
   };
 }
 
-/** The `player.page` view model from a deserialized player and their guild. */
 export function buildPlayerPage(
   player: Player,
   guild: PlayerGuild | null,

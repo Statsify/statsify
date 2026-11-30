@@ -42,8 +42,7 @@ export async function proxySkin(
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
   }).catch(() => null);
 
-  // The API refusing (429), failing (5xx) or not answering is a 503 with
-  // `Retry-After`, so it's never cached and
+  // These answer 503 with `Retry-After`, so the edge never caches them and
   // browsers back off.
   if (!upstream || upstream.status === 429 || upstream.status >= 500) {
     await upstream?.body?.cancel();

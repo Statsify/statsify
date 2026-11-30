@@ -37,8 +37,6 @@ const SOCIAL_ICONS: Partial<
   youtube: YouTube,
 };
 
-// Labels are Mona Sans; names, dates and numbers stay Minecraft at 16 px on
-// phones.
 const LABEL = "font-sans text-16 font-medium text-mc-gray";
 const VALUE = "text-mc-1";
 

@@ -11,10 +11,7 @@ import { orpc, rpc } from "~/lib/orpc";
 import { isUuid } from "@statsify/util/util";
 import type { PlayerIdentity } from "@statsify/contract";
 
-/**
- * How long a loaded player page stays fresh in the query cache; matches the
- * page's edge TTL.
- */
+// This matches the player page's edge TTL.
 const PAGE_STALE_MS = 60_000;
 
 export async function resolvePlayer(

@@ -7,9 +7,7 @@
  */
 
 /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role --
- * the APG combobox: the input needs
-   role="combobox", and the suggestions are a styled listbox of links, which
-   <datalist> can't be. */
+ * the input is an APG combobox, and <datalist> can't hold styled links. */
 
 import { Link, useNavigate } from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
@@ -30,7 +28,7 @@ const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
  * Where a submitted name goes: the player page, its Bingo boards, or the
  * `/player?q=` result cards.
  */
-export type SearchTarget = "player" | "bingo" | "results";
+type SearchTarget = "player" | "bingo" | "results";
 
 const SIZES = {
   regular: {
@@ -50,8 +48,6 @@ const SIZES = {
 function usePlayerSuggestions(input: string, focused: boolean) {
   const debouncedInput = useDebounce(input, SEARCH_DEBOUNCE_MS);
 
-  // Through the edge-cached `/api/rpc` proxy; the API answers from RediSearch
-  // alone
   return useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedInput },
@@ -159,8 +155,7 @@ export function Search({
             setQuery(event.target.value);
             setInput(event.target.value);
           }}
-          // Enter submits the form natively; the arrows move through the
-          // suggestions when there are any.
+          // Enter isn't handled here, since it submits the form natively.
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               setSelected(undefined);
@@ -260,8 +255,7 @@ function SearchPlayer({
     compact ? "text-mc-1" : "text-mc-2",
   );
 
-  // Suggestions always open the page they name; only the submitted text goes to
-  // the result cards.
+  // Suggestions always open the page they name, never the result cards.
   if (target === "bingo") {
     return (
       <Link
