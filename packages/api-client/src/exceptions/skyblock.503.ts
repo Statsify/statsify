@@ -15,8 +15,7 @@ const SKYBLOCK_UNAVAILABLE_REASONS = [
   "market",
 ] as const;
 
-type SkyBlockUnavailableReason =
-  (typeof SKYBLOCK_UNAVAILABLE_REASONS)[number];
+type SkyBlockUnavailableReason = (typeof SKYBLOCK_UNAVAILABLE_REASONS)[number];
 
 export class SkyBlockUnavailableException extends ServiceUnavailableException {
   @ApiProperty()
