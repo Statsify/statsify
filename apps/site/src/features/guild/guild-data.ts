@@ -9,4 +9,5 @@
 import { PAGE_STALE_MS } from "~/lib/player-route";
 import { orpc } from "~/lib/orpc";
 
-export const guildPageQuery = (name: string) => orpc.guild.page.queryOptions({ input: { name }, staleTime: PAGE_STALE_MS });
+export const guildPageQuery = (name: string) =>
+  orpc.guild.page.queryOptions({ input: { name }, staleTime: PAGE_STALE_MS });
