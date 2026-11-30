@@ -215,7 +215,7 @@ export const KUUDRA_TIERS = [
   "infernal",
 ] as const;
 
-export interface KuudraTier {
+interface KuudraTier {
   tier: string;
   completions: number;
   // The texture is the tier's key.
@@ -249,7 +249,7 @@ export interface JacobSection {
   perks: { farmingFortune: number; farmingLevelCap: number };
 }
 
-export interface JacobCrop {
+interface JacobCrop {
   // The id is the API's item id, like INK_SACK:3.
   id: string;
   name: string;
