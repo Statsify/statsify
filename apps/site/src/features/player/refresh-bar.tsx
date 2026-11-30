@@ -29,10 +29,7 @@ type RefreshState =
   | { status: "unavailable" }
   | { status: "error" };
 
-/**
- * Ticks once a second after mount; `undefined` during SSR so the HTML never
- * carries a clock value.
- */
+// It's `undefined` during SSR, so the HTML never carries a clock value.
 function useNow(): number | undefined {
   const [now, setNow] = useState<number>();
 
@@ -59,14 +56,8 @@ function relativeTime(then: number, now: number, locale: string): string {
   return format.format(Math.round(seconds / 86_400), "day");
 }
 
-/**
- * "Updated N minutes ago" and the refresh button, disabled with a countdown
- * until `expiresAt`.
- * `refresh` runs the page's refresh action with the visitor's Turnstile token
- * and applies its data itself; the bar
- * shows the outcome. A click shows the Turnstile widget first, since each
- * refresh spends the site's shared Hypixel budget.
- */
+// A click shows Turnstile first, since each refresh spends the site's shared
+// Hypixel budget.
 export function RefreshBar({
   updatedAt,
   expiresAt,

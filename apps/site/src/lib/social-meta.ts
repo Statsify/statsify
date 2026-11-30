@@ -11,7 +11,7 @@ import type { LocaleData } from "~/i18n/locale-data";
 
 export const SITE_NAME = "Statsify";
 
-export interface SocialMetaOptions {
+interface SocialMetaOptions {
   origin: string;
   path: string;
   title?: string;

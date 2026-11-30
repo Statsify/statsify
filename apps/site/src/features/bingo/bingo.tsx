@@ -228,9 +228,8 @@ function BingoBoard({
 
   return (
     <>
-      {/* Below `xl` the 6×6 board doesn't fit, so the 16 tasks are a list (two
-          columns on tablets) followed by the
-          rewards, instead of a grid scrolling sideways. Text is 24 px. */}
+      {/* Below `xl` the 6×6 board doesn't fit, so the tasks are a list instead
+          of a grid scrolling sideways. */}
       <ol className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:hidden **:text-mc-1.5">
         {board.tasks.map((task, index) => (
           <li key={`${keyPrefix}-${String(task.field)}`} className="grid">

@@ -102,11 +102,7 @@ const DEFAULT_HYPIXEL_BUDGET = 15;
 const BUDGET_WINDOW_SECONDS = 5 * 60;
 const BUDGET_KEY = "site:hypixel:budget";
 
-/**
- * Site-initiated Hypixel calls per visitor address in the same 5 minutes,
- * enough for a school or mobile network whose
- * visitors share one address.
- */
+// Enough for a school or mobile network whose visitors share one address.
 const IP_LIMIT = 10;
 const IP_WINDOW_SECONDS = BUDGET_WINDOW_SECONDS;
 
@@ -179,7 +175,6 @@ const gameGroup = (game: GameId) => ({
   name: removeFormatting(FormattedGame[game]),
 });
 
-/** `PlayerStats` keys → the leaderboard group they belong to. */
 const LEADERBOARD_GROUPS: Record<
   string,
   { game: GameId | null; name: string }
@@ -212,10 +207,6 @@ const LEADERBOARD_GROUPS: Record<
   woolgames: gameGroup("WOOLGAMES"),
 };
 
-/**
- * Every enabled player leaderboard, grouped by the `stats.<game>` it lives
- * under. Static metadata.
- */
 function buildLeaderboardGroups(): LeaderboardGroup[] {
   const groups = new Map<string, LeaderboardGroup>();
 
@@ -249,11 +240,7 @@ const GAME_CONTENT = new Map<string, GameContent>(
   GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)]),
 );
 
-/**
- * Strict cache-only reads for the site. Nothing here calls Hypixel except
- * `refresh` and
- * `lookup`, which first pass the per-address and global budgets kept in Redis.
- */
+// Only `refresh` and `lookup` call Hypixel, each after `consumeBudget`.
 @Injectable()
 export class SiteService implements OnApplicationBootstrap {
   private readonly hypixelBudget = config("site.hypixelBudget", {
@@ -711,12 +698,8 @@ export class SiteService implements OnApplicationBootstrap {
     await this.skinService.getSkin(uuid).catch(() => undefined);
   }
 
-  /**
-   * Per-address, then global budget. A rejected call never eats into the global
-   * budget. With
-   * `site.hypixelBudget: 0` every call is rejected here, before `PlayerService`
-   * runs.
-   */
+  // The per-address check runs first, so a rejected call never eats into the
+  // global budget.
   private async consumeBudget(clientIp: string): Promise<void> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
     const [attempts, ipTtl] = await this.hit(key, IP_WINDOW_SECONDS);

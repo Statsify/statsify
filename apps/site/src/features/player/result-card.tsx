@@ -15,7 +15,6 @@ import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
-/** The `/player?q=` result grid: one column on phones, two from tablets up. */
 export function ResultCards({
   cards,
   query,

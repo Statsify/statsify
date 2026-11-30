@@ -124,11 +124,8 @@ function LocaleLayout() {
   );
 }
 
-/**
- * An unknown locale prefix's 404 replaces the layout, so it draws the layout
- * from the data the 404 carries. Every
- * other 404 renders inside the layout, with no data.
- */
+// An unknown locale prefix's 404 replaces the layout, so it draws the layout
+// from the data the 404 carries.
 function LocaleNotFound({ data }: NotFoundRouteProps) {
   if (!data || typeof data !== "object" || !("resources" in data))
     return <NotFound />;
