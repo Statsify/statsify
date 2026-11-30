@@ -70,7 +70,9 @@ export const QUESTS: Game<QuestModes> = {
         modes: [`${period}.${game}`],
         stats: {
           total: {
-            ...(period === "overall" ? { color: "§a" } : questTotal(quests.length)),
+            ...(period === "overall"
+              ? { color: "§a" }
+              : questTotal(quests.length)),
             glossary: "questsTotal",
           },
           ...Object.fromEntries(

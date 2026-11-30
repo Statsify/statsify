@@ -6,10 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/* eslint-disable jsx-a11y/prefer-tag-over-role -- the leaderboard is a CSS grid
- * with rows of `display: contents` from
-   `md` up, which `<table>` elements can't be without losing their table
-   semantics in some browsers. */
+/* eslint-disable jsx-a11y/prefer-tag-over-role -- rows are `display: contents`
+ * from `md` up, which strips a `<table>`'s semantics in some browsers. */
 
 import { Box } from "~/components/ui/box";
 import {
@@ -97,9 +95,8 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
             const tone = row.highlight ? HIGHLIGHT : stripe;
 
             return (
-              // The line height is fixed rather than `normal`, so a level
-              // symbol drawn from a fallback font doesn't make
-              // its card taller.
+              // The line height is fixed, so a level symbol drawn from a
+              // fallback font doesn't make its card taller.
               <div
                 key={row.uuid}
                 role="row"

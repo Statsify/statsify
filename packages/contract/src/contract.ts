@@ -149,7 +149,7 @@ const LeaderboardGroupSchema = z.object({
 });
 
 // Names leave out the game and mode a leaderboard is listed under.
-export const LeaderboardGameSchema = LeaderboardGroupSchema.omit({
+const LeaderboardGameSchema = LeaderboardGroupSchema.omit({
   leaderboards: true,
 }).extend({
   // The game's own leaderboards are the mode with key "" and a null name.
@@ -172,7 +172,7 @@ const LeaderboardRowSchema = z.object({
   values: z.array(z.union([z.string(), z.number()])),
 });
 
-export const LeaderboardColumnSchema = z.object({
+const LeaderboardColumnSchema = z.object({
   field: z.string(),
   name: z.string(),
   label: z.string().nullable(),
@@ -239,11 +239,8 @@ const StatCellSchema = z.object({
   leaderboard: z.string().nullable(),
   icon: z.string().optional(),
   inline: z.boolean().optional(),
-  /**
-   * The `glossary.*` key that explains the stat, where it isn't the label's
-   * own: the catalog's entry for a stat that
-   * means something else in this game (Quests' Total).
-   */
+  // A `glossary.*` key, set where the label's own entry doesn't explain the
+  // stat, as for one that means something else in this game (Quests' Total).
   glossary: z.string().optional(),
 });
 
@@ -432,7 +429,7 @@ const GlossaryEntrySchema = z.object({
     .nullable(),
 });
 
-export const GlossarySchema = z.object({
+const GlossarySchema = z.object({
   games: z.record(z.string(), z.string()),
   groups: z.array(
     z.object({
@@ -443,7 +440,7 @@ export const GlossarySchema = z.object({
   ),
 });
 
-export const PrestigeSheetSchema = z.object({
+const PrestigeSheetSchema = z.object({
   prestiges: z.array(
     z.object({
       level: z.number(),

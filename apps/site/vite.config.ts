@@ -31,9 +31,8 @@ const LICENSE_HEADER = [
 // Files in `public/` are not hashed, so they get a day at the edge and in
 // browsers.
 const STATIC_ASSETS = { headers: { "cache-control": "public, max-age=86400" } };
-// After the day, a browser uses its copy of a font while it revalidates it, so
-// the root's font hold (`FONT_HOLD`)
-// doesn't wait on a 304 on a return visit.
+// After the day, a browser uses its copy of a font while it revalidates it,
+// so the root's `FONT_HOLD` doesn't wait on a 304 on a return visit.
 const FONTS = {
   headers: {
     "cache-control": "public, max-age=86400, stale-while-revalidate=604800",

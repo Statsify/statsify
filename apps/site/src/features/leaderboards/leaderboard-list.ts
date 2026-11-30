@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export interface ListBoard {
+interface ListBoard {
   field: string;
   name: string;
   // The words the filter also matches: the stat's word on the bot's cards and

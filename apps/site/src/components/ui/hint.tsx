@@ -207,8 +207,6 @@ export function Hint({
         type="button"
         // Browsers drop a button's text shadow, so it inherits the text's
         // around it.
-        // The tap area reaches past the text, so a finger can hit a 10 px
-        // abbreviation.
         className="relative cursor-help [text-shadow:inherit] after:absolute after:-inset-x-2 after:-inset-y-4"
         {...props}
         onPointerDown={(event) => (pointer.current = event.pointerType)}

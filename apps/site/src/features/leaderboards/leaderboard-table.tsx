@@ -21,8 +21,7 @@ import type { ReactNode } from "react";
 import type { LeaderboardColumn, LeaderboardPage } from "@statsify/contract";
 
 // From `md` up (`LeaderboardCards`) a row's position, head and name share one
-// element across their three columns, and
-// its values another.
+// element across three columns, and its values another.
 export const HEADER =
   "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray md:text-mc-1.5";
 export const PLAYER = "sticky col-span-3 grid grid-cols-subgrid";
@@ -112,7 +111,11 @@ export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   const statName = useStatName();
   return (
     <Hint full={column.label ? statName(column.label) : undefined}>
-      {column.color ? <span {...getColorStyle(column.color)}>{text}</span> : text}
+      {column.color ? (
+        <span {...getColorStyle(column.color)}>{text}</span>
+      ) : (
+        text
+      )}
     </Hint>
   );
 }

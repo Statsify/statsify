@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 
-export type SearchTarget = "player" | "bingo" | "results" | GameTarget;
+type SearchTarget = "player" | "bingo" | "results" | GameTarget;
 
 interface GameTarget {
   game: string;

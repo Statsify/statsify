@@ -52,13 +52,8 @@ export function PlayerNotFound() {
   return <PlayerNotFoundView name={name} />;
 }
 
-/**
- * The player-not-found page with the Turnstile-gated "Look up on Hypixel"
- * action. The header already has
- * the search, so the page has none of its own. On phones the skin is 160 px, so
- * the button lands
- * mid-screen even when the 24 px copy takes three lines.
- */
+// On phones the skin is 160 px, so the button lands mid-screen even when the
+// copy takes three lines.
 export function PlayerNotFoundView({
   name,
   lookup,
@@ -118,9 +113,8 @@ export function LookupButton({
   const [token, setToken] = useState<string>();
   const [widgetKey, setWidgetKey] = useState(0);
   const [widgetFailed, setWidgetFailed] = useState(false);
-  // The widget's script loads on the first touch, hover or focus of the button,
-  // so a visitor who only reads the page
-  // doesn't fetch it.
+  // The widget's script loads on the first touch, hover or focus of the
+  // button, so a visitor who only reads the page doesn't fetch it.
   const [wanted, setWanted] = useState(false);
   const want = () => setWanted(true);
   const [state, setState] = useState<LookupState>({ status: "idle" });

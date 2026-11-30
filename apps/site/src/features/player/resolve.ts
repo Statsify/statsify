@@ -38,7 +38,7 @@ export const playerPageQuery = (uuid: string) =>
 // The resolve's own edge TTL.
 const RESOLVE_STALE_MS = 60_000;
 
-export type PlayerRef = Pick<PlayerIdentity, "uuid" | "username">;
+type PlayerRef = Pick<PlayerIdentity, "uuid" | "username">;
 
 // Lower case, as the API matches names.
 const resolveKey = (name: string) => ["player-resolve", name.toLowerCase()];
@@ -61,12 +61,8 @@ export const resolveQuery = (name: string) =>
     staleTime: RESOLVE_STALE_MS,
   });
 
-/**
- * `resolvePlayer` through the query cache, for loaders: a name or UUID resolved
- * in the last minute, or a player the
- * site already showed (`rememberPlayer`), needs no request, so a tap on a
- * player is one round trip, not two.
- */
+// A player resolved in the last minute or already shown (`rememberPlayer`)
+// needs no request, so a tap on a player is one round trip, not two.
 export const ensurePlayer = (
   queryClient: QueryClient,
   name: string,

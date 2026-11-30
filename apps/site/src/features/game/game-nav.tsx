@@ -38,11 +38,7 @@ function GameName({ game }: { game: NavGame }) {
   );
 }
 
-/**
- * The player's game pages: a Games button over a grid of them. The button is a
- * `<details>`, so it opens before the page
- * hydrates. The grid takes the width of the nearest positioned ancestor.
- */
+// The button is a `<details>`, so it opens before the page hydrates.
 export function GameNav({
   games,
   username,
@@ -53,7 +49,6 @@ export function GameNav({
 }: {
   games: NavGame[];
   username: string;
-  /** The key of the game page it's on. */
   current?: string;
   open?: boolean;
   /**
@@ -84,10 +79,8 @@ export function GameNav({
       element.open = false;
       element.querySelector("summary")?.focus();
     };
-    // Tabbing out closes it, so it never lies over the element with focus.
-    // Focus going nowhere (a click on the page) is
-    // the pointerdown's to judge, so a click on the grid's padding leaves it
-    // open.
+    // A blur to nowhere (a click on the page) is left to the pointerdown, so a
+    // click on the grid's padding leaves it open.
     const blur = (event: FocusEvent) => {
       if (
         element.open &&

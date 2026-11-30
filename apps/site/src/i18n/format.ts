@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * A moment to the minute in the zone `Intl` runs in, the browser's own after
- * mount: "Saturday, October 24, 2026 at 8:30
- * PM EDT", or with `short` "Sat, Oct 24, 2026, 8:30 PM EDT". Its own fields,
- * since `dateStyle` can't take `timeZoneName`.
- */
+// It spells out its own fields, since `dateStyle` can't take `timeZoneName`.
 export function fullDate(ms: number, locale?: string, short = false): string {
   const name = short ? "short" : "long";
   return new Intl.DateTimeFormat(locale, {
@@ -37,12 +32,7 @@ export function formatCountdown(seconds: number): string {
 
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
 
-/**
- * How long ago `then` was, in the locale's words ("3 hours ago", "last month",
- * "11 years ago"; "3h ago" with `style`
- * narrow). Days up to 25, months up to 10, then years, so it never says "12
- * months ago".
- */
+// Days go up to 25 and months up to 10, so it never says "12 months ago".
 export function relativeTime(
   then: number,
   now: number,

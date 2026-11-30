@@ -389,7 +389,6 @@ export function GameHeader({
 }: {
   page: GameFrame;
   heading: Heading;
-  /** Buttons under the title that open panels under the header. */
   actions?: ReactNode;
   /**
    * The refresh bar, in place of `actions` on phones (it carries them), so the

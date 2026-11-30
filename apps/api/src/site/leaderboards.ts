@@ -73,8 +73,7 @@ function nameBelow(
       .join(" "),
   );
   // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't
-  // repeat them, and name the levels below
-  // for them instead ("BedWars Overall").
+  // repeat them, and name the levels below instead ("BedWars Overall").
   return !names[level] && levelName && below.startsWith(`${levelName} `)
     ? below.slice(levelName.length + 1)
     : below;

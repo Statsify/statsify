@@ -137,11 +137,7 @@ function LocaleNotFound({ data }: NotFoundRouteProps) {
   );
 }
 
-/**
- * The first stop for a keyboard, hidden until it has focus: it skips the
- * header's eight links and the search. Focus
- * moves to `<main>` itself, so the next Tab starts on the page.
- */
+// Focus moves to `<main>` itself, so the next Tab starts on the page.
 function SkipLink() {
   const { t } = useTranslation();
 
@@ -178,10 +174,8 @@ function LocaleShell({
 
   useEffect(() => startClientSentry(router, sentry), [router, sentry]);
 
-  // Landing on another page moves focus to it, as the skip link does, so a
-  // screen reader reads the new page and the
-  // next Tab starts there. A change of search only (a mode, a board's page)
-  // leaves focus where it is.
+  // Landing on another page moves focus to it, so a screen reader reads the new
+  // page and the next Tab starts there.
   useEffect(
     () =>
       router.subscribe("onRendered", ({ pathChanged }) => {
