@@ -74,7 +74,7 @@ export class LeaderboardChoices {
       name: removeFormatting(translateLeaderboardName(t, leaderboard)),
     }));
 
-    // One entry per language, since Fuse ranks a match on two keys above a match on one
+    // One entry per language, since Fuse ranks two matched keys above one
     const names = list.flatMap((choice, index) => [
       { name: choice.name, choice },
       {
