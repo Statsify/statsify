@@ -211,7 +211,8 @@ export interface Config {
      */
     apiKey?: string;
     /**
-     * How many site-initiated Hypixel calls (refresh and lookup) are allowed per 5 minutes across all visitors
+     * How many site-initiated Hypixel calls (refresh and lookup) are allowed per 5 minutes across
+     * all visitors
      * @example 15
      */
     hypixelBudget?: number;
