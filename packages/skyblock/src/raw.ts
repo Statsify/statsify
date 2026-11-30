@@ -62,7 +62,7 @@ export interface RawDungeonType {
   [damage: `most_damage_${string}`]: Record<string, number> | undefined;
 }
 
-export interface RawExperiment {
+interface RawExperiment {
   bonus_clicks?: number;
   [tier: `${"attempts" | "claims" | "best_score"}_${number}`]:
     | number
@@ -426,7 +426,7 @@ export interface RawItem {
   };
 }
 
-export interface RawResourceItem {
+interface RawResourceItem {
   id: string;
   name: string;
   material: string;
