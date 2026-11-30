@@ -245,7 +245,7 @@ export function cardColors(
     if (typeof color === "function" && value !== undefined)
       return color(value, parent as Record<string, unknown>);
     if (typeof color !== "string")
-      throw new Error(`The catalog has no single color for ${game.key} ${key}`);
+      throw new TypeError(`The catalog has no single color for ${game.key} ${key}`);
     return color;
   };
 }
