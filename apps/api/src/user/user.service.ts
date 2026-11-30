@@ -121,7 +121,10 @@ export class UserService {
 
   public async unverifyUser(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
-    const verified = await this.userModel.findOne({ [type]: tag }, { id: true, uuid: true }).lean().exec();
+    const verified = await this.userModel
+      .findOne({ [type]: tag }, { id: true, uuid: true })
+      .lean()
+      .exec();
 
     const user = await this.userModel
       .findOneAndUpdate(

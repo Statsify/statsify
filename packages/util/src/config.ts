@@ -237,11 +237,11 @@ export interface Config {
     };
     discordLogin?: {
       /**
-       * The OAuth2 client ID of the Discord application the site logs in with; empty turns login off
+       * The OAuth2 client ID of the Discord application the site logs in with, or empty for no login
        */
       clientId?: string;
       /**
-       * That application's OAuth2 client secret, read only by the API, which exchanges the login code
+       * The application's OAuth2 client secret, which only the API reads, to exchange login codes
        */
       clientSecret?: string;
     };
