@@ -109,7 +109,8 @@ export class GuildService {
       };
 
       // Add all the days to the guild total exp history
-      for (const [index, [day, exp]] of Object.entries(combinedExpHistory).toSorted(byDayDescending).slice(0, 30).entries()) {
+      const memberDays = Object.entries(combinedExpHistory).toSorted(byDayDescending).slice(0, 30);
+      for (const [index, [day, exp]] of memberDays.entries()) {
         member.expHistory[index] = exp;
         member.expHistoryDays[index] = day;
         guildExpHistory[day] = guildExpHistory[day] ? guildExpHistory[day] + exp : exp;
@@ -129,7 +130,8 @@ export class GuildService {
       .exec();
 
     // Get scaled gexp
-    for (const [index, [day, exp]] of Object.entries(guildExpHistory).toSorted(byDayDescending).slice(0, 30).entries()) {
+    const guildDays = Object.entries(guildExpHistory).toSorted(byDayDescending).slice(0, 30);
+    for (const [index, [day, exp]] of guildDays.entries()) {
       const scaled = this.scaleGexp(exp);
     
       guild.expHistory[index] = exp;
