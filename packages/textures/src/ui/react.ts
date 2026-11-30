@@ -14,7 +14,7 @@ import type { ItemStack } from "../core/item-stack.js";
 import type { McInventory } from "./mc-inventory.js";
 import type { PackStack } from "../core/pack.js";
 
-export interface InventoryProps {
+interface InventoryProps {
   pack: PackStack;
   slots: (ItemStack | undefined)[];
   rows?: number;
