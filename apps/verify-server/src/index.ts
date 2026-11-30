@@ -60,8 +60,7 @@ const server = createServer({
   maxPlayers: 2,
   motd: "§9§lStatsify Verification",
   version: false,
-  // Players are kicked during login, so only the handshake, ping and login packets have to match their version.
-  // Those rarely change, so versions newer than minecraft-protocol use the packets of the newest one it supports.
+  // Players are kicked during login, so newer clients can use the newest version's packets
   fallbackVersion: minecraftProtocol.supportedVersions.at(-1),
   errorHandler: (_, error) => {
     logger.error(error);
@@ -75,8 +74,7 @@ const server = createServer({
     response.favicon = `data:image/png;base64,${serverLogo}`;
   },
   beforeLogin: (client) => {
-    // Mojang has verified the player by now. Later states need registry data for the client's version,
-    // so every packet but compress is dropped and the code is sent in a login disconnect instead.
+    // Later states need each version's registry data, so only compress is sent before the kick
     const { write, end } = client;
 
     client.write = (name, params) => {
@@ -85,7 +83,7 @@ const server = createServer({
 
     client.end = (reason) => {
       client.write = write;
-      // minecraft-protocol moves clients older than 1.20.2 to the play state right after login success
+      // minecraft-protocol moves clients before 1.20.2 to play right after login success
       client.state = states.LOGIN;
       end.call(client, reason);
     };
