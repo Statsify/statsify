@@ -39,10 +39,7 @@ type HexDigit =
 
 export type ColorCode = `§${HexDigit}` | `§#${string}`;
 
-export type ReadValue<T> = (
-  value: unknown,
-  parent: Record<string, unknown>,
-) => T;
+type ReadValue<T> = (value: unknown, parent: Record<string, unknown>) => T;
 
 export interface StatEntry {
   color: ColorCode | ReadValue<ColorCode>;
@@ -245,7 +242,9 @@ export function cardColors(
     if (typeof color === "function" && value !== undefined)
       return color(value, parent as Record<string, unknown>);
     if (typeof color !== "string")
-      throw new TypeError(`The catalog has no single color for ${game.key} ${key}`);
+      throw new TypeError(
+        `The catalog has no single color for ${game.key} ${key}`,
+      );
     return color;
   };
 }

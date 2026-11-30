@@ -25,12 +25,8 @@ const galleryRoute = createRoute({
   component: Gallery,
 });
 
-/**
- * Adds the gallery under the locale layout, with the real header, footer and
- * translations. A code route, not a file in
- * `routes/`, so the generated route tree, the sitemap and production builds
- * never see it.
- */
+// It's a code route, not a file in `routes/`, so the route tree, the sitemap
+// and production builds never see it.
 export function addGalleryRoute(): void {
   const children = (LocaleRoute.children ?? []) as AnyRoute[];
   if (!children.includes(galleryRoute))

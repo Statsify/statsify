@@ -62,12 +62,8 @@ function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
   throw error;
 }
 
-/**
- * Asks the API to refresh a known player from Hypixel once the visitor has
- * passed Turnstile, within the per-address and
- * global budgets. `auto`: the page's own update once it opened, which the API
- * refuses sooner.
- */
+// `auto` marks the page's own update once it opened, which the API refuses
+// sooner.
 export const refreshPlayer = createServerFn({ method: "POST" })
   .validator(
     z.object({

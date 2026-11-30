@@ -30,8 +30,6 @@ const LICENSE_HEADER = [
 
 // Files in `public/` are not hashed, so they get a day at the edge and in
 // browsers.
-// Vite's hashed assets under `/assets/` are already served as immutable by
-// Nitro.
 const STATIC_ASSETS = { headers: { "cache-control": "public, max-age=86400" } };
 // After the day, a browser uses its copy of a font while it revalidates it, so
 // the root's font hold (`FONT_HOLD`)
@@ -56,9 +54,8 @@ export default defineConfig({
   build: {
     sourcemap: "hidden",
   },
-  // The SSR build would inline piscina, which only `@statsify/profiles` depends
-  // on. Left to Nitro's build, the package's
-  // piscina import can stay out of the bundle (`traceDeps` below).
+  // Nitro's build keeps the package's piscina import out of the bundle
+  // (`traceDeps` below), where Vite's SSR build would inline it.
   ssr: {
     external: ["@statsify/profiles"],
   },
@@ -70,9 +67,8 @@ export default defineConfig({
     }),
     viteReact(),
     nitro({
-      // Checks the config and starts the render pool at boot, and closes the
-      // pool, Redis and Sentry on shutdown, so
-      // SIGINT and SIGTERM end the process.
+      // Closing the pool, Redis and Sentry on shutdown lets SIGINT and
+      // SIGTERM end the process.
       plugins: [
         "./src/server/startup.plugin.ts",
         "./src/server/shutdown.plugin.ts",

@@ -70,10 +70,8 @@ export interface QuestProfileProps extends Omit<BaseProfileProps, "time"> {
   gameIcons: Record<GameId, Image>;
   logos: [cross: Image, check: Image];
   time: QuestTime;
-  /**
-   * The dates the period's counts cover (ms), where they aren't the running period's: the site's unfurl, whose counts
-   * are from the last fetch. The bot leaves it out.
-   */
+  // The dates (ms) the counts cover when they aren't the running period's,
+  // as in the site's unfurl, whose counts are from the last fetch.
   window?: { start: number; end: number };
 }
 

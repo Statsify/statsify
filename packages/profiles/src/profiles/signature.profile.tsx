@@ -18,7 +18,7 @@ import type { Guild, Player } from "@statsify/schemas";
 import type { Image } from "skia-canvas";
 import type { LocalizeFunction } from "../types.js";
 
-export interface UpdatedStampProps {
+interface UpdatedStampProps {
   updatedAt: number;
   t: LocalizeFunction;
 }
@@ -64,7 +64,7 @@ const SignatureStat = ({ title, value, color }: SignatureStatProps) => (
   </box>
 );
 
-export interface SignatureProfileProps {
+interface SignatureProfileProps {
   width: number;
   height: number;
   background: Image;

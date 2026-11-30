@@ -48,12 +48,8 @@ export function Background({
   className?: string;
   mask?: string;
   priority?: boolean;
-  /**
-   * Size the image to the viewport instead of the content, for pages whose
-   * content changes height in place (Bingo's
-   * tabs, the leaderboard filter, search results). A content-sized image would
-   * rescale and shift with every change.
-   */
+  // It sizes the image to the viewport, since a content-sized one would shift
+  // on pages whose content changes height in place.
   viewport?: boolean;
 }) {
   // CSS fades the old background out, so every page doesn't load Motion for it.

@@ -31,7 +31,7 @@ import { rpcServerClient } from "./rpc.server";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Redis } from "ioredis";
 
-export interface GameImage {
+interface GameImage {
   game: string;
   mode: string | null;
   submode: string | null;
