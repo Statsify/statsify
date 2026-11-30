@@ -23,7 +23,7 @@ interface SiteConfig {
   sentryDsn?: string;
   turnstileSiteKey: string;
   turnstileSecretKey: string;
-  // The Discord application visitors log in with; empty turns login off.
+  // An empty client ID turns login off.
   discordClientId: string;
   tracesSampleRate: number;
   environment: string;

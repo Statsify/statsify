@@ -8,7 +8,7 @@
 
 import type { AccountPage } from "@statsify/contract";
 
-// Pages are cached for everyone, so only the browser reads it, never the server.
+// Pages are cached for everyone, so only the browser reads this cookie.
 const COOKIE = "statsify_account";
 export const NO_PROFILE = "-";
 const CHANGED = "statsify-account";
