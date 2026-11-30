@@ -183,10 +183,8 @@ export function PlayerView({ page }: { page: PlayerPage }) {
             <SkinPanel id={skinId} uuid={page.uuid} name={page.username} />
           </Suspense>
         )}
-        {/* On phones a Games button heads the games' panels, so a game page is
-            a tap away rather than a long scroll;
-            its grid lies over the panels. From `md` the panels are near enough.
-            */}
+        {/* On phones a Games button heads the panels, so a game page is a tap
+            away rather than a long scroll. */}
         {page.games.length > 0 && (
           <div className="relative md:hidden">
             <GameNav games={navGames} username={page.username} wide />
@@ -503,41 +501,49 @@ function OverviewPanel({
           !overview.guildMember && "xl:grid-cols-snap-2",
         )}
       >
-        {cells.map(([label, value, color, link]) => (
-          <StatCell
-            key={label}
-            label={label}
-            value={
-              link && "page" in link ? (
-                <Link
-                  to="/{-$locale}/player/$name/$game"
-                  params={{ name: username, game: link.page }}
-                  className={STAT_LINK}
-                >
-                  <Spoken full={exact(value)}>{n(value)}</Spoken>
-                  <span className="sr-only">
-                    {" "}
-                    {t("player.page", { name: label })}
-                  </span>
-                </Link>
-              ) : link ? (
-                <LeaderboardLink
-                  field={`stats.general.${link.board}`}
-                  username={username}
-                  stat={label}
-                  exact={exact(value)}
-                >
-                  <Spoken full={exact(value)}>{n(value)}</Spoken>
-                </LeaderboardLink>
-              ) : (
-                <StatNumber value={value} />
-              )
-            }
-            color={color}
-            large
-            className={link && "relative"}
-          />
-        ))}
+        {cells.map(([label, value, color, link]) => {
+          let content: ReactNode;
+
+          if (link && "page" in link) {
+            content = (
+              <Link
+                to="/{-$locale}/player/$name/$game"
+                params={{ name: username, game: link.page }}
+                className={STAT_LINK}
+              >
+                <Spoken full={exact(value)}>{n(value)}</Spoken>
+                <span className="sr-only">
+                  {" "}
+                  {t("player.page", { name: label })}
+                </span>
+              </Link>
+            );
+          } else if (link) {
+            content = (
+              <LeaderboardLink
+                field={`stats.general.${link.board}`}
+                username={username}
+                stat={label}
+                exact={exact(value)}
+              >
+                <Spoken full={exact(value)}>{n(value)}</Spoken>
+              </LeaderboardLink>
+            );
+          } else {
+            content = <StatNumber value={value} />;
+          }
+
+          return (
+            <StatCell
+              key={label}
+              label={label}
+              value={content}
+              color={color}
+              large
+              className={link && "relative"}
+            />
+          );
+        })}
       </dl>
     </Box>
   );
@@ -780,16 +786,21 @@ function GamePanel({
           const full = statName(`stats.${row.key}`);
           const exactValue =
             typeof row.value === "number" ? exact(row.value) : undefined;
-          const value = row.hidden ? (
-            <Hidden />
-          ) : typeof row.value === "number" ? (
-            <>
-              <Spoken full={exactValue}>{n(row.value)}</Spoken>
-              {row.suffix}
-            </>
-          ) : (
-            <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>
-          );
+          let value: ReactNode;
+
+          if (row.hidden) {
+            value = <Hidden />;
+          } else if (typeof row.value === "number") {
+            value = (
+              <>
+                <Spoken full={exactValue}>{n(row.value)}</Spoken>
+                {row.suffix}
+              </>
+            );
+          } else {
+            value = <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>;
+          }
+
           const { className, style } = getColorStyle(row.color);
 
           return (
