@@ -58,14 +58,8 @@ const publicOrigin = createServerOnlyFn(
   async () => new URL((await siteConfig()).publicUrl).origin,
 );
 
-/**
- * Server functions and POST requests are taken from the site's own pages only.
- * Browsers that send
- * `Sec-Fetch-Site` are judged on that; for the rest, `Origin` may also be
- * `site.publicUrl`'s, because behind a proxy or
- * tunnel that ends TLS the request reaches the app as `http://` while the page
- * was `https://`.
- */
+// `Origin` may also be `site.publicUrl`'s, since behind a proxy that ends TLS
+// the request reaches the app as `http://` while the page was `https://`.
 const csrf = createCsrfMiddleware({
   filter: (ctx) =>
     ctx.handlerType === "serverFn" || ctx.request.method === "POST",

@@ -179,9 +179,8 @@ export function Header() {
         {/* A phone's logo row has the search button and no room for it, so
             there it sits in the opened search row. */}
         <AccountLink className={cn(NAV_LINK, showSearch && "max-md:hidden")} />
-        {/* Not held unseen on pages with a search of their own: the account
-            link takes its place there, and a phone's
-            logo row has no room for both. */}
+        {/* It isn't rendered at all on pages with their own search, since the
+            phone's logo row has no room for it and the account link. */}
         {showSearch && (
           <button
             ref={searchButton}

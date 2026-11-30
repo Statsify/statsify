@@ -19,11 +19,7 @@ import { useTranslation } from "react-i18next";
 
 const CELL = "col-start-1 row-start-1";
 
-/**
- * Empty from the server, since pages are cached for everyone; the browser fills
- * it in from the account hint. Every
- * state shares one cell sized to the widest, so the header doesn't move.
- */
+// It's empty from the server, since pages are cached for everyone.
 export function AccountLink({ className }: { className?: string }) {
   const { t } = useTranslation();
   const hint = useSyncExternalStore(

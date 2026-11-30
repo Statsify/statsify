@@ -30,11 +30,8 @@ type PlayerModel = ReturnModelType<typeof Player>;
 const DISCORD_API = "https://discord.com/api/v10";
 const DISCORD_TIMEOUT_MS = 5000;
 
-// Each login asks Discord to check its code. Past Discord's rate limit, every
-// refusal counts toward the limit after
-// which it blocks the server's address, so a script of junk codes could cut the
-// bot off too. Hence a limit per
-// address, and no calls at all while Discord says to wait.
+// Discord blocks the server's address after enough refused codes, so a script
+// of junk codes could cut the bot off too.
 const LOGIN_LIMIT = 10;
 const LOGIN_WINDOW_SECONDS = 5 * 60;
 const loginKey = (clientIp: string) =>
@@ -47,12 +44,8 @@ const loginStateKey = (state: string) => `site:account:login-state:${state}`;
 const sessionKey = (session: string) =>
   `site:account:session:${createHash("sha256").update(session).digest("base64url")}`;
 
-/**
- * Site logins and the Minecraft profiles they own. Each of the site's calls but
- * `login` takes the visitor's session and
- * acts for its account alone, so the site's key can't act for anyone without
- * that visitor's cookie.
- */
+// Every call but `login` takes the visitor's session, so the site's key can't
+// act for anyone without that visitor's cookie.
 @Injectable()
 export class AccountService {
   public constructor(
@@ -63,10 +56,6 @@ export class AccountService {
     @InjectRedis() private readonly redis: Redis,
   ) {}
 
-  /**
-   * The site asks for one only after the visitor passed Turnstile, so each
-   * Discord exchange costs a solved challenge.
-   */
   public async startLogin(): Promise<{ state: string }> {
     const state = randomBytes(32).toString("base64url");
     await this.redis.set(
@@ -196,11 +185,6 @@ export class AccountService {
     return this.page(account.id);
   }
 
-  /**
-   * After the bot's `/verify`, a fresh proof: the Discord user's account claims
-   * the UUID, or without an account, the
-   * account that held it loses it.
-   */
   public async botVerified(discordId: string, uuid: string) {
     const account = await this.accountModel
       .findOne({ discordId })
@@ -219,12 +203,8 @@ export class AccountService {
     if (profile?.accountId) await this.release(profile.accountId, uuid);
   }
 
-  /**
-   * After the bot's `/unverify`, the page is unclaimed. The account is left
-   * with no primary rather than the next
-   * profile, which would verify the user with the bot again straight after they
-   * asked not to be.
-   */
+  // The account keeps no primary rather than its next profile, which would
+  // verify the user with the bot again right after they asked not to be.
   public async botUnverified(discordId: string, uuid: string) {
     const account = await this.accountModel
       .findOne({ discordId })
@@ -255,10 +235,6 @@ export class AccountService {
       throw new ORPCError("NOT_FOUND");
   }
 
-  /**
-   * Moves the bot-verified UUID here as the primary, from any account that
-   * linked it before that `/verify`.
-   */
   private async linkVerified(account: Account) {
     if (!account.discordId) return;
 
@@ -304,10 +280,6 @@ export class AccountService {
         .exec();
   }
 
-  /**
-   * Tells an account a profile moved away from it, and if it was the primary,
-   * hands that to its oldest other profile.
-   */
   private async release(accountId: string, uuid: string) {
     const account = await this.accountModel
       .findOneAndUpdate(
@@ -337,10 +309,6 @@ export class AccountService {
     await this.verifyBot(account.discordId, next?.uuid);
   }
 
-  /**
-   * Points the bot's verification for a Discord user at their account's
-   * primary, as `/verify` and `/unverify` would.
-   */
   private async verifyBot(
     discordId: string | undefined,
     uuid: string | undefined,
@@ -406,7 +374,7 @@ export class AccountService {
   }
 }
 
-/** The access token is used once here and never kept. */
+// The access token is used once here and never kept.
 async function discordUserId(
   redis: Redis,
   code: string,

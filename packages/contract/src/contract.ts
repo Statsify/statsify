@@ -596,17 +596,17 @@ const AccountLoginInputSchema = z.object({
   clientIp: ClientIpSchema,
 });
 
-export const AccountPageProfileSchema = z.object({
+const AccountPageProfileSchema = z.object({
   uuid: z.string(),
-  /** Null for a profile whose player the API hasn't stored. */
+  // It's null for a profile whose player the API hasn't stored.
   username: z.string().nullable(),
   displayName: z.string().nullable(),
   linkedAt: z.number(),
   primary: z.boolean(),
 });
 
-export const AccountPageSchema = z.object({
-  /** Oldest link first, so the first is the next primary. */
+const AccountPageSchema = z.object({
+  // They're oldest link first, so the first is the next primary.
   profiles: z.array(AccountPageProfileSchema),
   /**
    * Profiles another account proved it owns, since this one last dismissed the
@@ -628,9 +628,9 @@ const accountErrors = oc.errors({
    */
   UNAUTHORIZED: { message: "Log in again" },
   NOT_FOUND: { message: "That profile isn't on this account" },
-  /** Unlinking the primary while the account owns another profile. */
+  // It's for unlinking the primary while the account owns another profile.
   CONFLICT: { message: "Pick another primary profile first" },
-  /** Login tries per address, or while Discord says to wait. */
+  // It's for login tries per address, or any while Discord says to wait.
   TOO_MANY_REQUESTS: { message: "Too many login attempts, try again shortly" },
 });
 
@@ -843,11 +843,7 @@ export const contract = {
       .input(GameContentInputSchema)
       .output(GameContentSchema),
   },
-  /**
-   * Server-only, and POST so a session never lands in a URL. Each acts for the
-   * session's account alone; only `login`
-   * makes a session, from a code Discord gave the visitor.
-   */
+  // These are server-only, and POST so a session never lands in a URL.
   account: {
     startLogin: oc
       .route({

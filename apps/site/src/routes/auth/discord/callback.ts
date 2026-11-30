@@ -20,11 +20,8 @@ import { clientIp } from "~/server/client-ip.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { rpcServerClient } from "~/server/rpc.server";
 
-/**
- * Discord's redirect back. The `state` has to match the visitor's cookie, so
- * nobody can log a visitor into another
- * account with a code of their own.
- */
+// The `state` has to match the visitor's cookie, so nobody can log a visitor
+// into another account with a code of their own.
 export const Route = createFileRoute("/auth/discord/callback")({
   server: {
     handlers: {

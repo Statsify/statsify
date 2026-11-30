@@ -19,10 +19,7 @@ const SESSION_COOKIE = "statsify_session";
 const STATE_COOKIE = "statsify_login_state";
 const STATE_PATH = "/auth/discord";
 
-/**
- * The visitor's session token, for the account procedures; the API decides
- * whether it's still live.
- */
+// The API decides whether the session is still live.
 export function sessionToken(): string | undefined {
   return tokenCookie(SESSION_COOKIE);
 }
@@ -43,7 +40,6 @@ export async function discordCallbackUrl(): Promise<string> {
   return `${publicUrl}/auth/discord/callback`;
 }
 
-/** A redirect that's never cached and sets or clears the given cookies. */
 export function redirect(location: string, cookies: string[]): Response {
   const headers = new Headers({ ...NO_STORE_EDGE, Location: location });
   for (const cookie of cookies) headers.append("Set-Cookie", cookie);
@@ -57,12 +53,8 @@ export const stateCookie = (state: string) =>
   cookie(STATE_COOKIE, state, LOGIN_STATE_TTL_SECONDS, STATE_PATH);
 export const clearStateCookie = () => cookie(STATE_COOKIE, "", 0, STATE_PATH);
 
-/**
- * HttpOnly, so page scripts never see it. Lax sends it on the top-level GET
- * back from Discord but not on another
- * site's POST, so nobody can act with it from elsewhere. Values are base64url
- * and need no escaping.
- */
+// Lax sends it on the top-level GET back from Discord but not on another
+// site's POST, so nobody can act with it from elsewhere.
 async function cookie(
   name: string,
   value: string,

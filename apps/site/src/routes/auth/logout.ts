@@ -20,8 +20,8 @@ export const Route = createFileRoute("/auth/logout")({
     handlers: {
       POST: async () => {
         const session = sessionToken();
-        // The cookie goes either way; a session the API couldn't end runs out
-        // on its own TTL.
+        // The cookie goes either way, since a session the API couldn't end
+        // runs out on its own TTL.
         if (session)
           await rpcServerClient.account
             .logout({ session })

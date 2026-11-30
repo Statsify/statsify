@@ -11,10 +11,7 @@ import { AccountService } from "./account.service.js";
 import { Module } from "@nestjs/common";
 import { TypegooseModule } from "@m8a/nestjs-typegoose";
 
-/**
- * Apart from `SiteModule`, so `UserModule` can use it without the rest of the
- * site.
- */
+// It's its own module, so `UserModule` can use it without the whole site.
 @Module({
   imports: [
     TypegooseModule.forFeature([Account, AccountProfile, User, Player]),

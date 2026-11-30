@@ -8,11 +8,8 @@
 
 import { Field } from "#metadata";
 
-/**
- * A profile another account proved it owns, which the account it left hasn't
- * been shown yet.
- */
-export class AccountNotice {
+// A profile another account proved it owns, not yet shown to the one it left.
+class AccountNotice {
   @Field()
   public uuid: string;
 
@@ -20,29 +17,20 @@ export class AccountNotice {
   public movedAt: number;
 }
 
-/**
- * A login on the site. It holds the login identities, one of each kind; the
- * Minecraft profiles it owns point back
- * to it from `AccountProfile.accountId`.
- */
+// The Minecraft profiles it owns point back to it from
+// `AccountProfile.accountId`.
 export class Account {
   @Field({ mongo: { index: true, unique: true } })
   public id: string;
 
-  /**
-   * The Discord user it logs in with, the bot's `User.id`. Bot settings are
-   * that `User`'s.
-   */
+  // The bot's `User.id`, whose `User` holds the bot settings.
   @Field({
     mongo: { index: true, unique: true, sparse: true },
     store: { required: false },
   })
   public discordId?: string;
 
-  /**
-   * One of its profiles: the bot's verified UUID for `discordId`. Unset while
-   * it owns none, or after `/unverify`.
-   */
+  // The bot's verified UUID, unset while it owns none or after `/unverify`.
   @Field({ store: { required: false } })
   public primaryUuid?: string;
 
@@ -53,12 +41,8 @@ export class Account {
   public notices?: AccountNotice[];
 }
 
-/**
- * A Minecraft profile claimed on the site, keyed by UUID; its page options will
- * live here. Unlinking clears
- * `accountId` and keeps the record, so claiming it again brings the options
- * back.
- */
+// Unlinking clears `accountId` and keeps the record, so claiming it again
+// brings the options back.
 export class AccountProfile {
   @Field({ mongo: { index: true, unique: true } })
   public uuid: string;
@@ -66,7 +50,7 @@ export class AccountProfile {
   @Field({ mongo: { index: true, sparse: true }, store: { required: false } })
   public accountId?: string;
 
-  /** When it was last linked; the account's oldest link is its next primary. */
+  // The account's oldest link is its next primary.
   @Field()
   public linkedAt: number;
 }

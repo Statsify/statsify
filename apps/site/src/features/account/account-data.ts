@@ -15,10 +15,6 @@ import { siteConfig } from "~/server/config.server";
 import { z } from "zod";
 import type { AccountPage } from "@statsify/contract";
 
-/**
- * The visitor's account, or null when they aren't logged in or their session
- * ended.
- */
 export const getAccount = createServerFn().handler(
   async (): Promise<{ loginEnabled: boolean; account: AccountPage | null }> => {
     const { discordClientId } = await siteConfig();
@@ -43,10 +39,6 @@ export const getAccount = createServerFn().handler(
   },
 );
 
-/**
- * The account after a change, or null when the API refused it. Anything
- * unexpected is thrown and reaches Sentry.
- */
 async function act(
   call: (session: string) => Promise<AccountPage>,
 ): Promise<AccountPage | null> {

@@ -18,11 +18,6 @@ import { rpcServerClient } from "~/server/rpc.server";
 import { siteConfig } from "~/server/config.server";
 import { verifyTurnstile } from "~/server/turnstile.server";
 
-/**
- * Sends a visitor who passed Turnstile to Discord to log in, with a single-use
- * `state` the callback checks against
- * their cookie and the API spends before asking Discord about the code.
- */
 export const Route = createFileRoute("/auth/discord/")({
   server: {
     handlers: {

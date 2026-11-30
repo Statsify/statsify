@@ -14,10 +14,7 @@ import { createI18n } from "~/i18n/i18n";
 import { getAccount } from "~/features/account/account-data";
 import { localeData } from "~/lib/social-meta";
 
-/**
- * The visitor's own account: never cached anywhere, since every response is one
- * visitor's.
- */
+// It's never cached anywhere, since every response is one visitor's.
 export const Route = createFileRoute("/{-$locale}/account")({
   validateSearch: (search: Record<string, unknown>): { login?: "failed" } =>
     search.login === "failed" ? { login: "failed" } : {},
