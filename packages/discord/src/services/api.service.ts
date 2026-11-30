@@ -78,7 +78,10 @@ export class ApiService extends StatsifyApiService {
 
         throw new ErrorMessage(
           (t) => t("errors.invalidSession.title"),
-          (t) => t("errors.invalidSession.description", { displayName: ApiService.emojiDisplayName(t, displayName) })
+          (t) =>
+            t("errors.invalidSession.description", {
+              displayName: ApiService.emojiDisplayName(t, displayName),
+            })
         );
       }
 

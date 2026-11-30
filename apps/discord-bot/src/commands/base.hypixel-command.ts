@@ -154,9 +154,15 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
 
   public getPreProfileData?(player: Player): K | Promise<K>;
   public filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
-  public filterSubmodes?(player: Player, mode: GameModeWithSubModes<T>): GameModeWithSubModes<T>["submodes"];
+  public filterSubmodes?(
+    player: Player,
+    mode: GameModeWithSubModes<T>
+  ): GameModeWithSubModes<T>["submodes"];
   public getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-  public getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(mode: M, submodes: SubModeForMode<T, M>[]): ModeEmoji[];
+  public getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
+    mode: M,
+    submodes: SubModeForMode<T, M>[]
+  ): ModeEmoji[];
 
   public abstract getProfile(
     base: BaseProfileProps,

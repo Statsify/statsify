@@ -102,7 +102,12 @@ export const getTitleAndProgression = ({
     SCHEME_MAP[schemeKey as keyof typeof SCHEME_MAP] :
     SCHEME_MAP.default;
 
-  const titleFormatted = scheme.title(icon, `${modePrefix}${title}${division > 1 ? ` ${romanNumeral(division)}` : ""}`, bold, defaultColor);
+  const titleFormatted = scheme.title(
+    icon,
+    `${modePrefix}${title}${division > 1 ? ` ${romanNumeral(division)}` : ""}`,
+    bold,
+    defaultColor
+  );
   const titleLevelFormatted = scheme.level(romanNumeral(division), bold, defaultColor);
 
   let nextDivision = division + 1;

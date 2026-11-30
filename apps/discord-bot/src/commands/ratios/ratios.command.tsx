@@ -295,7 +295,10 @@ function getModeStats(game: PlayerStats[keyof PlayerStats], mode: GameModeWithSu
   return mode.api === "overall" ? stats || game : stats;
 }
 
-function getModeClass<T extends GamesWithBackgrounds>(mode: GameModeWithSubModes<T>, gameClass: Constructor<any>) {
+function getModeClass<T extends GamesWithBackgrounds>(
+  mode: GameModeWithSubModes<T>,
+  gameClass: Constructor<any>
+) {
   const apiType = Reflect.getMetadata("design:type", gameClass.prototype, mode.api);
   const modeType = mode.api === "overall" ? apiType || gameClass : apiType;
 
