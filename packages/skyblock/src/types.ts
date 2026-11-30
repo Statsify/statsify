@@ -75,7 +75,7 @@ export type JacobMedal = (typeof JACOB_MEDALS)[number];
 
 export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
 
-export type TrophyTier = (typeof TROPHY_TIERS)[number];
+type TrophyTier = (typeof TROPHY_TIERS)[number];
 
 export const TROPHY_HUNTER_RANKS = [
   "novice",
@@ -106,7 +106,7 @@ export const AUCTION_KEYS = {
   fees: "fees",
 } as const;
 
-export type AuctionStat = keyof typeof AUCTION_KEYS;
+type AuctionStat = keyof typeof AUCTION_KEYS;
 
 export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
 
@@ -192,7 +192,7 @@ export interface ProfileSummary {
   level: number;
   levelColor: string;
   xp: number;
-  // A new profile shows missing data as empty, not as an API setting that's off.
+  // A new profile shows missing data as empty, not as a disabled API setting.
   newProfile: boolean;
   purse: number;
   bank?: number;
@@ -508,7 +508,7 @@ export const KUUDRA_TIERS = [
   "infernal",
 ] as const;
 
-export interface KuudraTier {
+interface KuudraTier {
   tier: string;
   completions: number;
   highestWave?: number;
@@ -560,7 +560,7 @@ export interface JacobContest {
   medal?: JacobBracket;
 }
 
-export interface JacobCrop {
+interface JacobCrop {
   // The id is the API's item id, like INK_SACK:3.
   id: string;
   name: string;
@@ -630,7 +630,7 @@ export interface BestiarySection {
   pages: { category?: string; name: string; families: BestiaryFamilyView[] }[];
 }
 
-export interface BestiaryFamilyView {
+interface BestiaryFamilyView {
   name: string;
   kills: number;
   tier: number;
@@ -727,7 +727,7 @@ export interface ExperimentsSection {
   serums: number;
 }
 
-export interface ExperimentTier {
+interface ExperimentTier {
   // The tier is the API's index, which starts at 1 for Ultrasequencer.
   tier: number;
   // Hypixel doesn't keep attempts for every game.
@@ -1021,7 +1021,7 @@ export interface PriceMap {
   entries: Record<string, PriceEntry>;
 }
 
-export interface BazaarProduct {
+interface BazaarProduct {
   id: string;
   instantBuy?: number;
   instantSell?: number;
