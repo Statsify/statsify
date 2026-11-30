@@ -271,7 +271,7 @@ const getQuestResets = (): QuestResets => {
   return questResets;
 };
 
-export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
+const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
   if (!quest?.completions) return 0;
   if (time === QuestTime.Overall) return quest.completions.length;
 
