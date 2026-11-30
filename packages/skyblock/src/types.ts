@@ -131,7 +131,7 @@ export interface ProfileSummary {
   level: number;
   levelColor: string;
   xp: number;
-  // A new profile shows missing data as empty, not as an API setting that's off.
+  // A new profile shows missing data as empty, not as a disabled API setting.
   newProfile: boolean;
   purse: number;
   bank?: number;
@@ -374,7 +374,7 @@ export const KUUDRA_TIERS = [
   "infernal",
 ] as const;
 
-export interface KuudraTier {
+interface KuudraTier {
   tier: string;
   completions: number;
   // The texture is the tier's key.
@@ -405,7 +405,7 @@ export interface JacobSection {
   perks: { farmingFortune: number; farmingLevelCap: number };
 }
 
-export interface JacobCrop {
+interface JacobCrop {
   // The id is the API's item id, like INK_SACK:3.
   id: string;
   name: string;
@@ -504,7 +504,7 @@ export interface PriceMap {
   entries: Record<string, PriceEntry>;
 }
 
-export interface BazaarProduct {
+interface BazaarProduct {
   id: string;
   instantBuy?: number;
   instantSell?: number;

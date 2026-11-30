@@ -283,7 +283,7 @@ export interface RawItem {
   };
 }
 
-export interface RawResourceItem {
+interface RawResourceItem {
   id: string;
   name: string;
   material: string;
