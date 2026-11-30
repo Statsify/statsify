@@ -63,7 +63,7 @@ import type {
 import type { Circular } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
-export const STORED_FRESH_MS = 300_000;
+const STORED_FRESH_MS = 300_000;
 const LIVE_REUSE_MS = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes, so a deploy never serves old ones.

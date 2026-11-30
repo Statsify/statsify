@@ -47,9 +47,6 @@ export function parseIconKey(key: string): ItemTexture | undefined {
     : { kind: "item", id, damage, color: Number.parseInt(item[3], 16) };
 }
 
-export const isIconSize = (size: number): size is IconSize =>
-  ICON_SIZES.includes(size as IconSize);
-
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
