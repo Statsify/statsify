@@ -214,7 +214,7 @@ export class GuildService {
     }
 
     if (type === GuildQuery.NAME) {
-      // A renamed guild isn't found by its old name either, so a refresh by id stores the new name or drops a disband
+      // A renamed guild misses by name too, so a refresh by id saves its new name or drops it
       await this.get(cachedGuild.id, GuildQuery.ID, CacheLevel.LIVE).catch((error) => {
         if (!(error instanceof GuildNotFoundException)) throw error;
       });
