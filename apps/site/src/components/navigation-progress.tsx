@@ -11,18 +11,11 @@ import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-/**
- * How long a navigation may take before the bar shows; a quicker one just swaps
- * the page.
- */
+// A navigation quicker than this swaps the page without showing the bar.
 export const DELAY_MS = 300;
 
-/**
- * The current page stays up until the next one's data is ready (a player's page
- * puts up its shell instead), so this
- * bar is the sign of a slow navigation: it appears once one has taken longer
- * than `DELAY_MS`.
- */
+// The current page stays up until the next one's data is ready, so this bar
+// is the sign of a slow navigation.
 export function NavigationProgress() {
   const { t } = useTranslation();
   const pending = useRouterState({

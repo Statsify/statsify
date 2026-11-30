@@ -29,7 +29,7 @@ export const selectedMode = (
   return among.find((mode) => mode.toLowerCase() === squashed);
 };
 
-export interface MostPlayedSpec {
+interface MostPlayedSpec {
   skip?: string[];
   among?: string[];
   // Spleef stores a separate total for each submode and none for Overall.
@@ -37,7 +37,7 @@ export interface MostPlayedSpec {
   by?: Counted;
 }
 
-export interface ModeSpec {
+interface ModeSpec {
   key: string;
   submodes?: { key: string; name: string }[];
   selected?: (stats: PlayerStats) => string | undefined;
