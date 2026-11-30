@@ -230,7 +230,8 @@ export interface Config {
     tracesSampleRate?: number;
 
     /**
-     * The percentage of API and Discord Bot processes that profile their sampled transactions, defaults to 1
+     * The percentage of API and Discord Bot processes that profile sampled transactions
+     * @default 1
      */
     profileSessionSampleRate?: number;
   };
