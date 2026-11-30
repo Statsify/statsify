@@ -178,7 +178,7 @@ export interface PriceMap {
   entries: Record<string, PriceEntry>;
 }
 
-export interface BazaarProduct {
+interface BazaarProduct {
   id: string;
   instantBuy?: number;
   instantSell?: number;
