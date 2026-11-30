@@ -15,7 +15,7 @@ import type { McInventory, TooltipChange } from "./mc-inventory.js";
 import type { Atlas } from "../core/atlas.js";
 import type { PackStack } from "../core/pack.js";
 
-export interface InventoryProps {
+interface InventoryProps {
   pack: PackStack | Atlas;
   slots: (ItemStack | undefined)[];
   rows?: number;
