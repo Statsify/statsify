@@ -493,7 +493,7 @@ export interface BestiarySection {
   pages: { category?: string; name: string; families: BestiaryFamilyView[] }[];
 }
 
-export interface BestiaryFamilyView {
+interface BestiaryFamilyView {
   name: string;
   kills: number;
   tier: number;
