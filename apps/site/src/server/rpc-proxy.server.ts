@@ -41,9 +41,6 @@ for (const {
   });
 }
 
-/**
- * How long a browser should wait after the API refused or failed; never cached.
- */
 const RETRY_AFTER_SECONDS = 30;
 
 const json = (

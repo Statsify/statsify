@@ -19,10 +19,7 @@ const NAV = [
   { key: "bot", href: "/invite" },
 ] as const;
 
-/**
- * Inner pages carry a compact search in the header; the search pages have their
- * own.
- */
+// The search pages have their own search box, so they're left out here.
 const SEARCH_PAGES = /^\/player\/[^/]+$|^\/leaderboards(?:\/|$)/;
 
 function pathWithoutLocale(pathname: string) {

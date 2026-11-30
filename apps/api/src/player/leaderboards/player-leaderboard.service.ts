@@ -84,7 +84,9 @@ if (import.meta.vitest) {
       ];
 
       const playerModel = {
-        find: () => ({ select: () => ({ lean: () => ({ exec: () => Promise.resolve(players) }) }) }),
+        find: () => ({
+          select: () => ({ lean: () => ({ exec: () => Promise.resolve(players) }) }),
+        }),
       };
 
       class Exposed extends PlayerLeaderboardService {
