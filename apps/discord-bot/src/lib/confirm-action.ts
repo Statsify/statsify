@@ -21,7 +21,7 @@ import { Logger } from "@statsify/logger";
 
 const logger = new Logger("ConfirmAction");
 
-export interface ConfirmActionOptions {
+interface ConfirmActionOptions {
   prompt: IMessage;
   confirmLabel: LocalizationString;
   confirmStyle?: ButtonStyle;
