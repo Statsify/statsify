@@ -255,12 +255,8 @@ export function PlayerView({
   );
 }
 
-/**
- * A player's page while its data loads, past `DELAY_MS`: the name the link had
- * and the head a search showed for it,
- * where the nametag goes, so picking a player answers at once. A UUID in the
- * URL has no name or head to show yet.
- */
+// It shows the name and head the link already had, so picking a player
+// answers at once.
 export function PlayerShell({ name }: { name: string }) {
   const { t } = useTranslation();
   const known = !isUuid(name);

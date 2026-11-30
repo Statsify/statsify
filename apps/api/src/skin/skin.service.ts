@@ -65,8 +65,8 @@ export class SkinService {
   }
 
   /**
-   * The face of the skin stored for a player however old it is, or Steve's or Alex's: never asks Minecraft's session
-   * server, so the site's traffic doesn't spend its rate limit.
+   * The face of the skin stored for a player however old it is, or Steve's or Alex's: never asks
+   * Minecraft's session server, so the site's traffic doesn't spend its rate limit.
    */
   public async getStoredHead(uuid: string, size: number): Promise<Buffer> {
     const stored = await this.getStoredSkin(uuid);
