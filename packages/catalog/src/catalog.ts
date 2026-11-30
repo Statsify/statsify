@@ -39,10 +39,7 @@ type HexDigit =
 
 export type ColorCode = `§${HexDigit}` | `§#${string}`;
 
-type ReadValue<T> = (
-  value: unknown,
-  parent: Record<string, unknown>,
-) => T;
+type ReadValue<T> = (value: unknown, parent: Record<string, unknown>) => T;
 
 export interface StatEntry {
   color: ColorCode | ReadValue<ColorCode>;
