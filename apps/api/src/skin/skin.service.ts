@@ -93,7 +93,9 @@ export class SkinService {
     await this.requestSkin(uuid).then(
       (skin) => this.save(skin),
       async (error) => {
-        if (error instanceof PlayerNotFoundException) await this.skinModel.deleteOne({ uuid }).exec();
+        if (error instanceof PlayerNotFoundException) {
+          await this.skinModel.deleteOne({ uuid }).exec();
+        }
       }
     );
   }
