@@ -38,7 +38,7 @@ function toPetView(pet: RawPet, items: ItemsResource | undefined): PetView {
 }
 
 // Common scores 1 up to Mythic's 6, and every other tier 0.
-export const petScorePoints = (tier: string) =>
+const petScorePoints = (tier: string) =>
   PET_RARITIES.indexOf(tier as Rarity) + 1;
 
 export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
