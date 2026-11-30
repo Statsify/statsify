@@ -332,7 +332,7 @@ export interface MissingPet {
   texture: ItemTexture;
 }
 
-export interface ValuesSection {
+interface ValuesSection {
   pricesAsOf: number;
   // The inventories are null with the inventory API off.
   inventories: InventoryValues | null;
