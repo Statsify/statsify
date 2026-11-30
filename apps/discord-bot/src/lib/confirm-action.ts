@@ -21,7 +21,7 @@ import { Logger } from "@statsify/logger";
 
 const logger = new Logger("ConfirmAction");
 
-export interface ConfirmActionOptions {
+interface ConfirmActionOptions {
   prompt: IMessage;
   confirmLabel: LocalizationString;
   confirmStyle?: ButtonStyle;
@@ -69,7 +69,7 @@ export function confirmAction(
 
   const ownerOnly =
     (run: () => Promise<IMessage>) => (interaction: Interaction) => {
-      // Discord rejects a follow-up sent before the click is acknowledged, so reply in the click's response
+      // Discord rejects follow-ups before the ack, so reply in the response
       if (interaction.getUserId() !== userId)
         return {
           type: InteractionResponseType.ChannelMessageWithSource,

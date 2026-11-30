@@ -241,7 +241,7 @@ export class ThemeCommand {
   ) {
     if (!user?.uuid) throw new ErrorMessage("errors.unknown");
 
-    // Without a custom badge the API serves the saved footer logo, so draw the previewed one instead
+    // Without a custom badge the API serves the saved footer logo, so draw the previewed one
     const logoIsBadge = user.tier && !User.hasCustomBadge(user);
 
     const [player, skin, badge, logo, background] = await Promise.all([
