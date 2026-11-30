@@ -116,7 +116,7 @@ const isDocument = (value: unknown) =>
 const PlayerDocumentSchema = z.custom<PlayerDocument>(isDocument);
 const GuildDocumentSchema = z.custom<GuildDocument>(isDocument);
 
-export const PlayerFullSchema = z.object({
+const PlayerFullSchema = z.object({
   player: PlayerDocumentSchema,
   guild: GuildDocumentSchema.nullable(),
 });
