@@ -59,7 +59,10 @@ export class SessionService {
 
     const doc = serialize(Player, flatPlayer);
 
-    await this.sessionModel.replaceOne({ uuid: doc.uuid }, unflatten(doc), { upsert: true }).lean().exec();
+    await this.sessionModel
+      .replaceOne({ uuid: doc.uuid }, unflatten(doc), { upsert: true })
+      .lean()
+      .exec();
 
     return deserialize(Player, flatPlayer);
   }
