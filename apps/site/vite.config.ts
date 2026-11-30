@@ -30,8 +30,6 @@ const LICENSE_HEADER = [
 
 // Files in `public/` are not hashed, so they get a day at the edge and in
 // browsers.
-// Vite's hashed assets under `/assets/` are already served as immutable by
-// Nitro.
 const STATIC_ASSETS = { headers: { "cache-control": "public, max-age=86400" } };
 
 // Both are harmless here: "use client" lines and Nitro's unnamed chunks.
