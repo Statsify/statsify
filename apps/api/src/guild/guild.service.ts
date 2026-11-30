@@ -52,7 +52,11 @@ export class GuildService {
     const listsPlayer =
       type !== GuildQuery.PLAYER || cachedGuild?.members.some((member) => member.uuid === tag);
 
-    if (cachedGuild && listsPlayer && this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
+    if (
+      cachedGuild &&
+      listsPlayer &&
+      this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)
+    ) {
       return { guild: this.fromCache(cachedGuild), hypixelUnavailable: false };
     }
 
@@ -80,7 +84,9 @@ export class GuildService {
     }
 
     if (!guild) {
-      if (type === GuildQuery.PLAYER) await this.redis.set(guildlessKey(tag), 1, "PX", GUILD_CACHE_TIME_MS);
+      if (type === GuildQuery.PLAYER) {
+        await this.redis.set(guildlessKey(tag), 1, "PX", GUILD_CACHE_TIME_MS);
+      }
       await this.handleGuildNotFound(cachedGuild, tag, type);
       throw new GuildNotFoundException(displayName);
     }
