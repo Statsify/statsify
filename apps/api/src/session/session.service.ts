@@ -70,8 +70,11 @@ export class SessionService {
     tag: string,
     userUuid?: string
   ): Promise<{ player: Player; hypixelUnavailable: boolean }> {
-    // Fetched before the session is read, so a name whose stored owner renamed finds the new owner's session
-    const { player: newPlayer, hypixelError } = await this.playerService.getWithFallback(tag, CacheLevel.LIVE);
+    // Fetched first, so a name whose stored owner renamed finds the new owner's session
+    const { player: newPlayer, hypixelError } = await this.playerService.getWithFallback(
+      tag,
+      CacheLevel.LIVE
+    );
 
     if (!newPlayer) throw new PlayerNotFoundException();
 
@@ -82,7 +85,9 @@ export class SessionService {
 
     let isNew = false;
 
-    if (!oldPlayer && userUuid !== newPlayer.uuid) throw new SessionNotFoundException(newPlayer.uuid, newPlayer.displayName);
+    if (!oldPlayer && userUuid !== newPlayer.uuid) {
+      throw new SessionNotFoundException(newPlayer.uuid, newPlayer.displayName);
+    }
 
     if (oldPlayer) {
       oldPlayer = deserialize(Player, flatten(oldPlayer));
