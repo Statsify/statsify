@@ -57,7 +57,7 @@ export interface ProfileSummary {
   level: number;
   levelColor: string;
   xp: number;
-  // A new profile shows missing data as empty, not as an API setting that's off.
+  // A new profile shows missing data as empty, not as a disabled API setting.
   newProfile: boolean;
   purse: number;
   bank?: number;
@@ -305,7 +305,7 @@ export interface PriceMap {
   entries: Record<string, PriceEntry>;
 }
 
-export interface BazaarProduct {
+interface BazaarProduct {
   id: string;
   instantBuy?: number;
   instantSell?: number;
