@@ -381,7 +381,11 @@ const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
   const achievementCells = (
     [
       ["Prestige", achievements.prestigeTier, achievements.prestigeProgression],
-      ["Experience Kings", achievements.experienceKingsTier, achievements.experienceKingsProgression],
+      [
+        "Experience Kings",
+        achievements.experienceKingsTier,
+        achievements.experienceKingsProgression,
+      ],
       ["Winners", achievements.winnersTier, achievements.winnersProgression],
       ["Family", achievements.familyTier, achievements.familyProgression],
     ] as const
@@ -394,7 +398,9 @@ const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
   ));
 
   const rankLabels = guild.ranks.map((rank) => `${rank.name}${rank.tag ? ` [${rank.tag}]` : ""}`);
-  const rankWidth = Math.max(...rankLabels.map((label) => useComponentWidth(<box><text>{label}</text></box>)));
+  const rankWidth = Math.max(
+    ...rankLabels.map((label) => useComponentWidth(<box><text>{label}</text></box>))
+  );
   const achievementWidth = Math.max(...achievementCells.map((cell) => useComponentWidth(cell)));
   const nameWidth = useComponentWidth(<box><text>§^4^{guild.nameFormatted}</text></box>);
   const widthWithoutRanks = Math.max(2 * achievementWidth, nameWidth);
