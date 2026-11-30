@@ -446,7 +446,6 @@ export function gameNav(stats: PlayerStats): GameStatsPage["games"] {
   });
 }
 
-/** The `player.page` view model from a deserialized player and their guild. */
 export function buildPlayerPage(
   player: Player,
   guild: PlayerGuild | null,

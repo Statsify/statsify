@@ -54,9 +54,8 @@ export function PanelToggle({
 
 // On a phone a panel opens below the screen, where nothing shows it opened.
 export function useRevealOnOpen(id: string) {
-  // A block, not an expression: newer browsers' scrollIntoView returns a
-  // promise, which React would call as the cleanup
-  // when the panel closes.
+  // A block body, since newer browsers' scrollIntoView returns a promise that
+  // React would call as the cleanup.
   useEffect(() => {
     document
       .querySelector(`#${CSS.escape(id)}`)

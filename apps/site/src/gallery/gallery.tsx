@@ -735,7 +735,6 @@ const answerUnavailable = async (): Promise<ActionResult<never>> => ({
 const failing = async (): Promise<ActionResult<unknown>> => {
   throw new Error("The gallery's refresh always fails");
 };
-const hanging = () => new Promise<ActionResult<unknown>>(() => {});
 
 function RefreshSection() {
   // Built once, so the countdowns run against the clock the page loaded with.
@@ -759,7 +758,10 @@ function RefreshSection() {
       </Demo>
       <Demo label="Updating">
         <AfterClick>
-          <RefreshBar {...expired} refresh={hanging} />
+          <RefreshBar
+            {...expired}
+            refresh={() => new Promise<ActionResult<unknown>>(() => {})}
+          />
         </AfterClick>
       </Demo>
       <Demo label="Over the Hypixel budget">

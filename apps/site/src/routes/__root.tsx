@@ -59,12 +59,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: Outlet,
 });
 
-/**
- * The page's one tab icon: the deepest route's `tabIcon`, else the logo. Only
- * the root adds an icon link, since browsers
- * disagree on which of two icons they show and don't drop one when its link is
- * removed.
- */
+// Only the root adds an icon link, since browsers disagree on which of two
+// icons they show and don't drop one when its link is removed.
 function tabIcon(
   matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[],
 ) {

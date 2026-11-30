@@ -7,9 +7,7 @@
  */
 
 /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role --
- * the APG combobox: the input needs
-   role="combobox", and the suggestions are a styled listbox of links, which
-   <datalist> can't be. */
+ * the input is an APG combobox, and <datalist> can't hold styled links. */
 
 import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
@@ -26,7 +24,7 @@ import { useTranslation } from "react-i18next";
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 
-export type SearchTarget = "player" | "bingo" | "results" | GameTarget;
+type SearchTarget = "player" | "bingo" | "results" | GameTarget;
 
 interface GameTarget {
   game: string;
@@ -274,8 +272,7 @@ export function Search({
             setInput(event.target.value);
             setFocused(true);
           }}
-          // Enter submits the form natively; the arrows move through the
-          // suggestions when there are any.
+          // Enter isn't handled here, since it submits the form natively.
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               close();

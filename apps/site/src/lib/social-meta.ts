@@ -51,7 +51,7 @@ export function statsDescription(
   return lead && text ? `${lead} ${text}` : text;
 }
 
-export interface SocialMetaOptions {
+interface SocialMetaOptions {
   origin: string;
   path: string;
   title?: string;

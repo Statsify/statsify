@@ -164,9 +164,8 @@ export function LookupButton({
   const [token, setToken] = useState<string>();
   const [widgetKey, setWidgetKey] = useState(0);
   const [widgetFailed, setWidgetFailed] = useState(false);
-  // The widget's script loads on the first touch, hover or focus of the button,
-  // so a visitor who only reads the page
-  // doesn't fetch it.
+  // The widget's script loads on the first touch, hover or focus of the
+  // button, so a visitor who only reads the page doesn't fetch it.
   const [wanted, setWanted] = useState(false);
   const want = () => setWanted(true);
   const [state, setState] = useState<LookupState>({ status: "idle" });

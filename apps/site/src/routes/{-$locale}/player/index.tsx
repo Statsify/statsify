@@ -20,15 +20,8 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
-/**
- * `?q=` shows result cards for the names the autocomplete suggests. The router
- * parses `?q=123` to a
- * number and anyone can type a long query, so anything is accepted and cut down
- * to a 16-character name, except a
- * pasted UUID, which opens that player's page. A plain function, not a zod
- * schema: every page's first load carries the
- * routes' search parsing.
- */
+// This is a plain function, not a zod schema, since every page's first load
+// carries the routes' search parsing.
 const validateSearch = (search: Record<string, unknown>): { q?: string } => {
   const q = search.q;
   const query =
