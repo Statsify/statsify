@@ -42,6 +42,10 @@ export class CommandListener extends AbstractCommandListener {
     this.commands.delete(name);
   }
 
+  public hasCommand(name: string) {
+    return this.commands.has(name);
+  }
+
   protected async onCommand(interaction: Interaction): Promise<void> {
     const parentData = interaction.getData();
 
