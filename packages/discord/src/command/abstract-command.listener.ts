@@ -151,18 +151,19 @@ export abstract class AbstractCommandListener {
       if (typeof response !== "object") return;
       transaction?.finish();
 
-      const tip = message?.content;
+      const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
+      const tipContent = tip?.content;
 
       context.reply(
-        tip !== undefined && isComponentsV2(response) ?
+        tipContent !== undefined && isComponentsV2(response) ?
           {
             ...response,
             components: [
               ...response.components,
-              new TextDisplayBuilder((t) => `-# ${translateField(t, tip)}`),
+              new TextDisplayBuilder((t) => `-# ${translateField(t, tipContent)}`),
             ],
           } :
-          { ...message, ...response }
+          { ...tip, ...response, content: response?.content ?? tipContent }
       );
     } catch (err) {
       if (err instanceof Message) {

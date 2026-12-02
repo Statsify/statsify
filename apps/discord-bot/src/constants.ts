@@ -70,7 +70,7 @@ import {
 } from "@statsify/schemas";
 import { ButtonBuilder, STATSIFY_LINKS } from "@statsify/discord";
 import { ButtonStyle } from "discord-api-types/v10";
-import { noop, prettify } from "@statsify/util";
+import { prettify } from "@statsify/util";
 
 export const linkButton = (link: keyof typeof STATSIFY_LINKS, url: string = STATSIFY_LINKS[link]) =>
   new ButtonBuilder()
@@ -403,19 +403,19 @@ const GAME_ID_TO_MODES: Record<GameId, GameModes<any> | null> = {
   WARLORDS: WARLORDS_MODES,
   WOOLGAMES: WOOLGAMES_MODES,
   PIT: PIT_MODES,
-  HOUSING: noop(),
-  PROTOTYPE: noop(),
-  SKYBLOCK: noop(),
-  SKYCLASH: noop(),
-  TOURNAMENT_LOBBY: noop(),
-  MAIN_LOBBY: noop(),
-  CLASSIC: noop(),
-  CRAZY_WALLS: noop(),
-  QUEUE: noop(),
-  REPLAY: noop(),
-  LIMBO: noop(),
-  IDLE: noop(),
-  SMP: noop(),
+  HOUSING: null,
+  PROTOTYPE: null,
+  SKYBLOCK: null,
+  SKYCLASH: null,
+  TOURNAMENT_LOBBY: null,
+  MAIN_LOBBY: null,
+  CLASSIC: null,
+  CRAZY_WALLS: null,
+  QUEUE: null,
+  REPLAY: null,
+  LIMBO: null,
+  IDLE: null,
+  SMP: null,
 };
 
 export const MODES_TO_API = new Map<GameModes<GamesWithBackgrounds>, keyof PlayerStats>([
