@@ -6,13 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
 import { SimpleIntervalJob, Task } from "toad-scheduler";
 
 const logger = new Logger("Redis Limiter");
-const redis = new Redis(process.env.REDIS_URL);
+const redis = new Redis(process.env.REDIS_URL!);
 
 const limit = async () => {
   for (const constructor of [Player, Guild]) {
@@ -23,17 +23,22 @@ const limit = async () => {
     const fields = scanMetadata(constructor);
 
     for (const [key, value] of fields) {
-      if (!value.leaderboard.enabled) oldLeaderboardPipeline.unlink(`${name}.${key}`);
+      if (!value.leaderboard.enabled)
+        oldLeaderboardPipeline.unlink(`${name}.${key}`);
     }
 
     // oxlint-disable-next-line no-await-in-loop
     await oldLeaderboardPipeline.exec();
 
-    const leaderboards = fields.filter(([, value]) => value.leaderboard.enabled);
+    const leaderboards = fields.filter(
+      ([, value]) => value.leaderboard.enabled,
+    );
 
     let memberCount = 0;
 
     for (const [key, value] of leaderboards) {
+      if (!value.leaderboard.enabled) continue;
+
       const path = `${name}.${key}`;
       const { sort, limit } = value.leaderboard;
       if (limit === Number.POSITIVE_INFINITY) continue;
@@ -53,7 +58,7 @@ const limit = async () => {
 
     logger.log(`Limited ${leaderboards.length} ${name} leaderboards`);
     logger.log(
-      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`
+      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`,
     );
   }
 };
