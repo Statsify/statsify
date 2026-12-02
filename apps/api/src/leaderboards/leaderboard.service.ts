@@ -8,22 +8,17 @@
 
 import * as Sentry from "@sentry/node";
 import { Constructor, Flatten } from "@statsify/util";
-import { DateTime } from "luxon";
 import { InjectRedis } from "#redis";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
-import { type LeaderboardEnabledMetadata, getLeaderboardField, getLeaderboardFields } from "@statsify/schemas";
+import {
+  HYPIXEL_TIME_ZONE,
+  type LeaderboardEnabledMetadata,
+  getLeaderboardField,
+  getLeaderboardFields,
+} from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Redis } from "ioredis";
-
-const DAYS_IN_WEEK = {
-  monday: 0,
-  tuesday: 1,
-  wednesday: 2,
-  thursday: 3,
-  friday: 4,
-  saturday: 5,
-  sunday: 6,
-};
+import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
@@ -307,14 +302,12 @@ export abstract class LeaderboardService {
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 
     // Hypixel resets quests at midnight in New York
-    const now = DateTime.now().setZone("America/New_York");
-
     if (leaderboard.resetEvery === "day")
-      return Math.ceil(now.endOf("day").toSeconds());
+      return getUnixTime(startOfTomorrow({ in: HYPIXEL_TIME_ZONE }));
 
-    let reset = now.startOf("week").plus({ days: DAYS_IN_WEEK[leaderboard.resetEvery] });
-    if (reset <= now) reset = reset.plus({ weeks: 1 });
+    const now = new Date();
+    const reset = parse(leaderboard.resetEvery, "EEEE", now, { in: HYPIXEL_TIME_ZONE });
 
-    return Math.ceil(reset.toSeconds());
+    return getUnixTime(reset > now ? reset : addWeeks(reset, 1));
   }
 }
