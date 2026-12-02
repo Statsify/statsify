@@ -64,9 +64,6 @@ export default {
     redirectUri: "http://localhost:3000/linked-roles/callback",
     tokenKey: "",
   },
-  rankEmojis: {
-    botToken: "",
-  },
   sentry: {
     discordBotDsn: "",
     apiDsn: "",

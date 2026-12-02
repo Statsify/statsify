@@ -19,6 +19,7 @@ export const SKYWARS_MODES = new GameModes([
   { api: "solo" },
   { api: "doubles" },
   { api: "mini", hypixel: "mini_normal" },
+  { api: "challenges" },
 
   { hypixel: "solo_insane_lucky", formatted: "Lucky Solo" },
   { hypixel: "teams_insane_lucky", formatted: "Lucky Doubles" },
