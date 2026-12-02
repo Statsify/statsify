@@ -26,7 +26,6 @@
     "close": "This is a test to see if hidden translations get uploaded, hopefully, they do Not!",
     "colors": "Minecraft 색상 코드 목록을 확인해요",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "길드 전적의 요약본을 봐요",
     "guild-top": "길드 경험치에 기여한 사람을 봐요",
     "help": "Statsify가 내 서버에서 무엇을 하는지 확인해요",
-    "historical-command": "{{name}}의 기간 전적을 봐요",
     "session-command": "{{name}}의 세션 전적을 봐요",
     "session-delete": "세션 전적을 삭제해요",
     "hypixel-command": "{{name}}의 전적을 봐요",
     "invite": "Statsify를 초대해요",
     "language": "봇이 사용하는 언어를 변경해요",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}}의 순위표를 봐요",
-    "monthly": "View your monthly stats in various games",
     "ping": "Statsify의 개발자와 기여자를 봐요",
     "rankings": "순위표 순위를 봐요",
     "rankings-command": "{{name}}의 순위표 순위를 봐요",
@@ -76,8 +71,6 @@
     "uuid": "다른 사람의 Minecraft UUID를 확인해요",
     "verify": "Discord와 Minecraft 계정을 연결해요",
     "watchdog": "Hypixel Watchdog이 한 차단 횟수를 봐요",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "세션 전적을 초기화해요"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "이 순위에 속한 순위표 데이터 없음"
     },
     "leaderboardInvalidPosition": {
-      "description": "입력한 순위표 순위가 잘못됐어요. 1보다 큰 숫자를 입력하세요.",
+      "description": "입력한 순위표 순위가 잘못됐어요.",
       "title": "잘못된 순위"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "Statsify에서 **{{displayName}}**님의 세션 전적을 처음으로 확인했어요.",
     "setSessionReset": "세션 전적을 초기화했어요.",
-    "deleteSession": "세션 전적을 삭제했어요.",
-    "disabledWarning": {
-      "title": "기간 전적을 더 이상 사용할 수 없음",
-      "description": "Hypixel의 새 [API 약관](https://developer.hypixel.net/policies/)이 \"플레이어 데이터의 연속적인 동기화\"를 허용하지 않게 되었습니다.\n따라서, Statsify가 플레이어 전적을 더 이상 추적할 수 없게 됩니다.\n\n대신, `/session` 명령어로 세션을 시작해 보세요. 세션을 시작하면, 봇이 다음 번에 명령어를 실행하기 전까지 전적을 추적할 거예요. 세션 전적을 초기화하려면 `/reset session` 명령어를 실행하세요. "
-    }
+    "deleteSession": "세션 전적을 삭제했어요."
   },
   "leaderboard": {
     "guildInput": {
@@ -335,11 +324,6 @@
     "username": "사용자 이름"
   },
   "players": "플레이어",
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} 명령어가 {{newCommandName}} 명령어로 병합됐어요. {{newCommand}} 명령어를 실행하고 드롭다운에서 {{mode}} 모드를 선택해 주세요.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} 명령어가 {{newCommandName}} 명령어로 대체됐어요. {{newCommand}} 명령어를 대신 실행해 주세요.",
-    "command-description": "이 명령어는 {{newCommandName}} 명령어로 대체됐어요."
-  },
   "stats": {
     "achievementPoints": "도전과제 점수",
     "adrenaline": "Adrenaline",

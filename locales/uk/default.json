@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Список кодів кольорів Minecraft",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Перегляньте зведення статистики вашої гільдії",
     "guild-top": "Перегляньте ваших найкращих вкладників GEXP",
     "help": "Основний опис того, що Statsify робить для вас і вашого сервера",
-    "historical-command": "Переглянути вашу історичну статистику {{name}}",
     "session-command": "Перегляньте статистику ваших сеансів {{name}}",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Переглянути вашу статистику {{name}}",
     "invite": "Запросити Statsify",
     "language": "Змінити мову, якою ви бачите відповіді",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Переглянути таблиці лідерів {{name}}",
-    "monthly": "View your monthly stats in various games",
     "ping": "Переглянути творців та учасників Statsify",
     "rankings": "Переглянути свої найкращі позиції в таблицях лідерів",
     "rankings-command": "Переглянути свої найкращі позиції в таблицях лідерів {{name}}",
@@ -76,8 +71,6 @@
     "uuid": "Отримати чийсь Minecraft UUID",
     "verify": "Прив'язати свої облікові записи Discord та Minecraft",
     "watchdog": "Переглянути кількість банів Hypixel Watchdog",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Скинути статистику сеансу"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "Немає даних таблиці лідерів на цій позиції"
     },
     "leaderboardInvalidPosition": {
-      "description": "Введена вами позиція лідерів неправильна. Введіть число більше 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Неприпустима позиція"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "**{{displayName}}** Статистика сесії була вперше перевірена за допомогою Statsify.",
     "setSessionReset": "Успішно скинуто статистику сеансу.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Історичні команди більше не доступні",
-      "description": "Нові [Умови API] Hypixel(https://developer.hypixel.net/policies/) більше не дозволяють \"постійне отримання даних гравця\", що означає, що Statsify більше не зможе відстежувати статистику гравців щодня.\n\nНатомість ви можете спробувати запустити сесію використовуючи `/session`. Коли ви починаєте сесію, бот буде автоматично відстежувати вашу статистику від моменту коли ви використовуєте команду до моменту коли ви використаєте цю команду ще раз. Щоб скинути вашу сесію ви можете використати `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -335,11 +324,6 @@
     "username": "Ім'я користувача"
   },
   "players": "Гравці",
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} було об'єднано в команду {{newCommandName}}. Будь ласка, запустіть {{newCommand}} і виберіть {{mode}} в розкривному списку.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} було видалено на користь {{newCommandName}}. Будь ласка запустіть {{newCommand}} натомість.",
-    "command-description": "Цю команду було видалено на користь {{newCommandName}}."
-  },
   "stats": {
     "achievementPoints": "Очки досягнень",
     "adrenaline": "Адреналін",
