@@ -65,10 +65,12 @@ services:
     restart: unless-stopped
     network_mode: host
     # Reloads twice a day to pick up renewed certificates
-    command: ["/bin/sh", "-c", "while sleep 12h; do nginx -s reload; done & exec nginx -c /etc/nginx/statsify/nginx.conf -g 'daemon off;'"]
+    command: ["/bin/sh", "-c", "while sleep 12h; do nginx -s reload -c /etc/nginx/statsify/nginx.conf; done & exec nginx -c /etc/nginx/statsify/nginx.conf -g 'daemon off;'"]
+    # The live directory links into archive, so both are mounted
     volumes:
       - /var/lib/statsify/edge:/etc/nginx/statsify:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /etc/letsencrypt/live/statsify.net:/etc/letsencrypt/live/statsify.net:ro
+      - /etc/letsencrypt/archive/statsify.net:/etc/letsencrypt/archive/statsify.net:ro
     logging: *logging
 
   # Only one copy can run, so these are replaced after the switch
