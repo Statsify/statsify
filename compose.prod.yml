@@ -66,6 +66,10 @@ services:
     network_mode: host
     # Reloads twice a day to pick up renewed certificates
     command: ["/bin/sh", "-c", "while sleep 12h; do nginx -s reload -c /etc/nginx/statsify/nginx.conf; done & exec nginx -c /etc/nginx/statsify/nginx.conf -g 'daemon off;'"]
+    # A reload needs the PID file, so a fresh edge waits for it
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "test", "-s", "/run/nginx.pid"]
     # The live directory links into archive, so both are mounted
     volumes:
       - /var/lib/statsify/edge:/etc/nginx/statsify:ro
