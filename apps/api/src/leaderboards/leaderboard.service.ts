@@ -8,23 +8,13 @@
 
 import * as Sentry from "@sentry/node";
 import { Constructor, Flatten } from "@statsify/util";
-import { DateTime } from "luxon";
 import { InjectRedis, pipelineValues } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { type LeaderboardEnabledMetadata, getLeaderboardField, getLeaderboardFields } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
-
-const DAYS_IN_WEEK = {
-  monday: 0,
-  tuesday: 1,
-  wednesday: 2,
-  thursday: 3,
-  friday: 4,
-  saturday: 5,
-  sunday: 6,
-};
+import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 const getDepthBucket = (position: number) => {
   let bucket = 10;
@@ -342,16 +332,11 @@ export abstract class LeaderboardService {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 
-    if (leaderboard.resetEvery === "day")
-      return Math.ceil(DateTime.now().endOf("day").toSeconds());
+    if (leaderboard.resetEvery === "day") return getUnixTime(startOfTomorrow());
 
     const now = new Date();
-    const dayIndex = DAYS_IN_WEEK[leaderboard.resetEvery];
+    const reset = parse(leaderboard.resetEvery, "EEEE", now);
 
-    // Reset at 12:00 AM on the next day
-    now.setDate(now.getDate() + ((dayIndex - now.getDay() + 7) % 7) + 1);
-    now.setHours(0, 0, 0, 0);
-
-    return Math.ceil(now.getTime() / 1000);
+    return getUnixTime(reset > now ? reset : addWeeks(reset, 1));
   }
 }
