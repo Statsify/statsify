@@ -60,7 +60,6 @@ const server = createServer({
   maxPlayers: 2,
   motd: "§9§lStatsify Verification",
   version: false,
-  // Players are kicked during login, so newer clients can use the newest version's packets
   fallbackVersion: minecraftProtocol.supportedVersions.at(-1),
   errorHandler: (_, error) => {
     logger.error(error);
