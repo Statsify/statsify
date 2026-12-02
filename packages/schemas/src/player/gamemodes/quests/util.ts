@@ -31,7 +31,6 @@ export type QuestTime = (typeof QuestTime)[keyof typeof QuestTime];
 
 export interface QuestOption<TField extends string> {
   field: string;
-  legacyField?: string;
   propertyKey: TField;
   fieldName?: string;
   name?: string;
@@ -78,7 +77,6 @@ const processQuests = (
     const field = fieldPrefix ? `${fieldPrefix}_${quest.field}` : quest.field;
 
     instance[k] = getQuestCountDuring(time, quests[field]);
-    if (quest.legacyField) instance[k] += getQuestCountDuring(time, quests[quest.legacyField]);
     instance.total += instance[k] ?? 0;
   }
 };
