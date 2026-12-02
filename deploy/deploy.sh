@@ -142,30 +142,39 @@ switch_to() {
   fi
 }
 
-# On a first deploy there's nothing to go back to, and the failed slot stays in the file as live
+# On a first deploy there's nothing to go back to, so no slot stays recorded as live
 restore_edge() {
   local tag="$1" previous="$2"
-  [ -f "$EDGE/previous/upstreams.conf" ] || return 0
+  if [ ! -f "$EDGE/previous/upstreams.conf" ]; then
+    rm -f "$EDGE/upstreams.conf"
+    return 0
+  fi
   cp "$EDGE/previous/nginx.conf" "$EDGE/previous/upstreams.conf" "$EDGE/" \
     && reload_edge "$tag" \
     && probe_edge "$previous" \
     || { log "WARNING: the edge didn't come back to $previous, check it now"; return 1; }
+  log "Draining the requests sent to $tag"
+  drain_edge "$tag"
 }
 
-# Old nginx workers exit once their requests finish, so the old slot stops only after that
-drain_and_stop() {
-  local slot="$1" tag
-  tag="$(slot_tag "$slot")"
-  [ -n "$tag" ] || return 0
-
-  log "Draining $slot"
+# Old nginx workers exit once their requests finish, so a slot stops only after that
+drain_edge() {
+  local tag="$1"
   for _ in $(seq 150); do
     shared_compose "$tag" exec -T edge pgrep -f 'shutting down' > /dev/null || break
     sleep 2
   done
   # Deferred Discord replies keep running after their request has closed
   sleep 30
+}
 
+drain_and_stop() {
+  local slot="$1" tag
+  tag="$(slot_tag "$slot")"
+  [ -n "$tag" ] || return 0
+
+  log "Draining $slot"
+  drain_edge "$tag"
   log "Stopping $slot, kept for a rollback"
   slot_compose "$slot" "$tag" stop
 }
@@ -234,9 +243,10 @@ deploy() {
   }
   # Recorded only after the switch, so a rollback never picks a release that failed
   echo "$tag" > "$STATE/$idle.tag"
-  if [ -n "$live" ]; then drain_and_stop "$live"; fi
+  # The release is live from here, so cleanup only warns
+  if [ -n "$live" ]; then drain_and_stop "$live" || log "WARNING: $live didn't stop"; fi
 
-  prune_images
+  prune_images || log "WARNING: pruning old images failed"
   log "Deployed $tag to $idle"
 }
 
@@ -254,7 +264,7 @@ rollback() {
     [ $? -eq 2 ] || abandon_slot "$previous" "$tag"
     exit 1
   }
-  drain_and_stop "$live"
+  drain_and_stop "$live" || log "WARNING: $live didn't stop"
   log "Rolled back to $tag in $previous"
 }
 
