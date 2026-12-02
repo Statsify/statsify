@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Eine Liste der Minecraft Farbcodes",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Zeigt eine Zusammenfassung deiner Gildenstatistiken an",
     "guild-top": "Zeigt deine besten GEXP-Beiträger an",
     "help": "Eine grundlegende Beschreibung dessen, was Statsify für dich und deinen Server macht",
-    "historical-command": "Zeigt deine {{name}} historischen Statistiken an",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Zeigt deine {{name}} Statistiken an",
     "invite": "Statsify einladen",
     "language": "Ändere die Sprache, in der du Antworten siehst",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Zeigt {{name}} Bestenlisten an",
-    "monthly": "View your monthly stats in various games",
     "ping": "Zeigt Ersteller und Mitwirkende von Statsify an",
     "rankings": "Zeigt deine besten Bestenlisten Positionen an",
     "rankings-command": "Zeigt deine besten {{name}} Bestenlisten Positionen an",
@@ -76,8 +71,6 @@
     "uuid": "Holt die Minecraft UUID von jemandem",
     "verify": "Verknüpft deine Discord und Minecraft Konten",
     "watchdog": "Zeigt Hypixel Watchdog Bannanzahl an",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "Keine Bestenlistendaten an dieser Position"
     },
     "leaderboardInvalidPosition": {
-      "description": "Die von dir eingegebene Bestenlistenposition ist ungültig. Gebe eine Zahl größer als 1 ein.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Ungültige Position"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +328,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Erfolgspunkte",
