@@ -8,7 +8,7 @@
 
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
-import { DateTime } from "luxon";
+import { format } from "date-fns";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockSummaryProfile = ({
@@ -48,9 +48,7 @@ export const SkyBlockSummaryProfile = ({
     ]);
 
   const firstJoin = profile.firstJoin
-    ? DateTime.fromMillis(profile.firstJoin).toFormat("LL/dd/yy", {
-        locale: t.locale,
-      })
+    ? format(profile.firstJoin, "MM/dd/yy")
     : t("skyblock.none");
 
   const { members } = profile;
