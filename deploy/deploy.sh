@@ -174,12 +174,23 @@ drain_and_stop() {
 start_slot() {
   local slot="$1" tag="$2"
   log "Starting $tag in $slot"
-  if ! slot_compose "$slot" "$tag" up -d --wait --wait-timeout 300 --remove-orphans \
-    --force-recreate --no-build --pull never; then
-    log "$tag isn't healthy in $slot, leaving the live slot as it is"
-    slot_compose "$slot" "$tag" stop || true
-    return 1
-  fi
+  slot_compose "$slot" "$tag" up -d --wait --wait-timeout 300 --remove-orphans \
+    --force-recreate --no-build --pull never \
+    || { log "$tag isn't healthy in $slot, leaving the live slot as it is"; return 1; }
+}
+
+# The slot's bot posted its commands as it started, so the live release's bot posts its own again
+abandon_slot() {
+  local slot="$1" tag="$2" live_tag
+  live_tag="$(slot_tag "$(other_slot "$slot")")"
+  slot_compose "$slot" "$tag" stop || true
+  [ -n "$live_tag" ] || return 0
+
+  log "Posting the commands of $live_tag again"
+  slot_compose "$slot" "$live_tag" up -d --wait --wait-timeout 300 --force-recreate \
+    --no-build --pull never discord-bot \
+    || log "WARNING: $live_tag didn't post its commands again, deploy or roll back to fix them"
+  slot_compose "$slot" "$live_tag" stop || true
 }
 
 # Keeps both slots' releases, which covers the singletons a rollback puts back
@@ -216,9 +227,9 @@ deploy() {
   TAG="$tag" API_PORT=unused BOT_PORT=unused \
     docker compose -f compose.prod.yml --profile slot --profile shared build --pull
 
-  start_slot "$idle" "$tag"
+  start_slot "$idle" "$tag" || { abandon_slot "$idle" "$tag"; exit 1; }
   switch_to "$idle" "$tag" "$live" || {
-    [ $? -eq 2 ] || slot_compose "$idle" "$tag" stop || true
+    [ $? -eq 2 ] || abandon_slot "$idle" "$tag"
     exit 1
   }
   # Recorded only after the switch, so a rollback never picks a release that failed
@@ -238,9 +249,9 @@ rollback() {
   tag="$(slot_tag "$previous")"
   [ -n "$tag" ] || { echo "$previous has never run, so there's nothing to roll back to" >&2; exit 1; }
 
-  start_slot "$previous" "$tag"
+  start_slot "$previous" "$tag" || { abandon_slot "$previous" "$tag"; exit 1; }
   switch_to "$previous" "$tag" "$live" || {
-    [ $? -eq 2 ] || slot_compose "$previous" "$tag" stop || true
+    [ $? -eq 2 ] || abandon_slot "$previous" "$tag"
     exit 1
   }
   drain_and_stop "$live"
