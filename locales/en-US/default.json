@@ -40,7 +40,6 @@
     "colors": "A list of Minecraft color codes",
     "commands": "View Statsify command usage",
     "copsandcrims": "$t(commands.hypixel-command, { \"name\": \"Cops and Crims\" })",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "duels": "$t(commands.hypixel-command, { \"name\": \"Duels\" })",
     "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
@@ -56,31 +55,6 @@
     "guild-overall": "View a summary of your guild's stats",
     "guild-top": "View your top GEXP contributors",
     "help": "A basic description of what Statsify does for you and your server",
-    "historical-arcade": "$t(commands.historical-command, { \"name\": \"Arcade\" })",
-    "historical-arenabrawl": "$t(commands.historical-command, { \"name\": \"Arena Brawl\" })",
-    "historical-bedwars": "$t(commands.historical-command, { \"name\": \"BedWars\" })",
-    "historical-blitzsg": "$t(commands.historical-command, { \"name\": \"BlitzSG\" })",
-    "historical-bridge": "$t(commands.historical-command, { \"name\": \"Bridge\" })",
-    "historical-buildbattle": "$t(commands.historical-command, { \"name\": \"Build Battle\" })",
-    "historical-command": "View your {{name}} historical stats",
-    "historical-copsandcrims": "$t(commands.historical-command, { \"name\": \"Cops and Crims\" })",
-    "historical-duels": "$t(commands.historical-command, { \"name\": \"Duels\" })",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
-    "historical-megawalls": "$t(commands.historical-command, { \"name\": \"MegaWalls\" })",
-    "historical-murdermystery": "$t(commands.historical-command, { \"name\": \"Murder Mystery\" })",
-    "historical-paintball": "$t(commands.historical-command, { \"name\": \"Paintball\" })",
-    "historical-pit": "$t(commands.historical-command, { \"name\": \"Pit\" })",
-    "historical-quake": "$t(commands.historical-command, { \"name\": \"Quake\" })",
-    "historical-skywars": "$t(commands.historical-command, { \"name\": \"SkyWars\" })",
-    "historical-smashheroes": "$t(commands.historical-command, { \"name\": \"Smash Heroes\" })",
-    "historical-speeduhc": "$t(commands.historical-command, { \"name\": \"Speed UHC\" })",
-    "historical-tntgames": "$t(commands.historical-command, { \"name\": \"TNT Games\" })",
-    "historical-turbokartracers": "$t(commands.historical-command, { \"name\": \"Turbo Kart Racers\" })",
-    "historical-uhc": "$t(commands.historical-command, { \"name\": \"UHC\" })",
-    "historical-vampirez": "$t(commands.historical-command, { \"name\": \"VampireZ\" })",
-    "historical-walls": "$t(commands.historical-command, { \"name\": \"Walls\" })",
-    "historical-warlords": "$t(commands.historical-command, { \"name\": \"Warlords\" })",
-    "historical-woolgames": "$t(commands.historical-command, { \"name\": \"WoolGames\" })",
     "session-arcade": "$t(commands.session-command, { \"name\": \"Arcade\" })",
     "session-arenabrawl": "$t(commands.session-command, { \"name\": \"Arena Brawl\" })",
     "session-bedwars": "$t(commands.session-command, { \"name\": \"BedWars\" })",
@@ -109,9 +83,6 @@
     "hypixel-command": "View your {{name}} stats",
     "invite": "Invite Statsify",
     "language": "Change the language you see responses in",
-    "last-day": "$t(commands.yesterday)",
-    "last-month": "View your stats from last month in various games",
-    "last-week": "View your stats from last week in various games",
     "leaderboard-arcade": "$t(commands.leaderboard-command, { \"name\": \"Arcade\" })",
     "leaderboard-arenabrawl": "$t(commands.leaderboard-command, { \"name\": \"Arena Brawl\" })",
     "leaderboard-bedwars": "$t(commands.leaderboard-command, { \"name\": \"BedWars\" })",
@@ -140,7 +111,6 @@
     "leaderboard-warlords": "$t(commands.leaderboard-command, { \"name\": \"Warlords\" })",
     "leaderboard-woolgames": "$t(commands.leaderboard-command, { \"name\": \"WoolGames\" })",
     "megawalls": "$t(commands.hypixel-command, { \"name\": \"MegaWalls\" })",
-    "monthly": "View your monthly stats in various games",
     "murdermystery": "$t(commands.hypixel-command, { \"name\": \"Murder Mystery\" })",
     "paintball": "$t(commands.hypixel-command, { \"name\": \"Paintball\" })",
     "parkour": "$t(commands.hypixel-command, { \"name\": \"Parkour\" })",
@@ -231,9 +201,7 @@
     "walls": "$t(commands.hypixel-command, { \"name\": \"Walls\" })",
     "warlords": "$t(commands.hypixel-command, { \"name\": \"Warlords\" })",
     "watchdog": "View Hypixel Watchdog ban counts",
-    "weekly": "View your weekly stats in various games",
     "woolgames": "$t(commands.hypixel-command, { \"name\": \"WoolGames\" })",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -494,11 +462,7 @@
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -532,11 +496,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Achievement Points",
