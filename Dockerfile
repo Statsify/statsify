@@ -82,9 +82,9 @@ RUN groupadd --system --gid 10001 statsify \
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --exclude=*/backgrounds assets /app/assets
 COPY --from=backgrounds /app/assets /app/assets
-COPY locales /app/locales
 
 FROM runtime AS app
+COPY locales /app/locales
 ARG APP
 # Owned by the app user, since the bots write commands.json next to their code
 WORKDIR /app/apps/${APP}
@@ -98,6 +98,7 @@ FROM runtime AS api
 RUN apt-get update \
   && apt-get install -y --no-install-recommends fontconfig libvulkan1 mesa-vulkan-drivers \
   && rm -rf /var/lib/apt/lists/*
+COPY locales /app/locales
 WORKDIR /app/apps/api
 COPY --from=api-deploy /prod .
 USER statsify
