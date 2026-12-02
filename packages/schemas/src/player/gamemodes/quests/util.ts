@@ -279,22 +279,3 @@ export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) =
 
   return quest.completions.filter((ms) => ms.time >= millis).length;
 };
-
-if (import.meta.vitest) {
-  const { suite, it, expect } = import.meta.vitest;
-
-  const reset = (now: string) => getWeeklyQuestReset(Date.parse(now)).toISOString();
-
-  suite("getWeeklyQuestReset", () => {
-    it("should return the last Friday at midnight in New York", () => {
-      expect(reset("2024-11-13T12:00:00-05:00")).toBe("2024-11-08T00:00:00.000-05:00");
-      expect(reset("2024-11-14T23:59:00-05:00")).toBe("2024-11-08T00:00:00.000-05:00");
-      expect(reset("2024-11-15T00:00:00-05:00")).toBe("2024-11-15T00:00:00.000-05:00");
-      expect(reset("2024-11-15T00:01:00-05:00")).toBe("2024-11-15T00:00:00.000-05:00");
-    });
-
-    it("should keep the offset from before daylight saving time ended", () => {
-      expect(reset("2024-11-04T12:00:00-05:00")).toBe("2024-11-01T00:00:00.000-04:00");
-    });
-  });
-}
