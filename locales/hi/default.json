@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "A list of Minecraft color codes",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "अपने गिल्ड के स्टैट्स का सारांश देखें",
     "guild-top": "अपने शीर्ष GEXP योगदानकर्ताओं को देखें",
     "help": "Statsify आपके और आपके सर्वर के लिए क्या करता है, इसका एक विवरण",
-    "historical-command": "अपने {{name}} के हिस्टॉरिकल स्टैट्स देखे",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "अपने {{name}} के स्टैट्स देखे",
     "invite": "Statsify को इन्वाइट करें",
     "language": "आप जिस भाषा में जवाब देखते हैं उसे बदले",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} लीडरबोर्डस देखें",
-    "monthly": "View your monthly stats in various games",
     "ping": "Statsify के निर्माताओं और योगदानकर्ताओं को देखें",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "अपने शीर्ष {{name}} लीडरबोर्ड पोजीशन देखें",
@@ -76,8 +71,6 @@
     "uuid": "Get someone's Minecraft UUID",
     "verify": "Link your Discord and Minecraft accounts",
     "watchdog": "View Hypixel Watchdog ban counts",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "No Leaderboard Data At This Position"
     },
     "leaderboardInvalidPosition": {
-      "description": "आपके द्वारा इंटर की गई लीडरबोर्ड पोजीशन अमान्य है। 1 से बड़ी संख्या इंटर करें।",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "अमान्य पोज़िशन"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +328,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "अचीवमेंट पॉइंट्स",
