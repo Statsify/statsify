@@ -15,12 +15,13 @@ const DIST = "dist";
 const SRC = "src";
 
 // src/a.ts builds to dist/a.js and dist/a.js.map, which all share the stem "a"
-const stem = (path) => path.replace(/\.map$/, "").replace(/\.[^./\\]+$/, "");
+const stem = (path: string) =>
+  path.replace(/\.map$/, "").replace(/\.[^./\\]+$/, "");
 
-const entries = (dir) =>
+const entries = (dir: string) =>
   readdirSync(dir, { recursive: true, withFileTypes: true });
 
-const files = (dir) =>
+const files = (dir: string) =>
   entries(dir)
     .filter((entry) => entry.isFile())
     .map((entry) => relative(dir, join(entry.parentPath, entry.name)));
