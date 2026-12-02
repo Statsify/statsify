@@ -18,11 +18,8 @@ import type { Image } from "skia-canvas";
 import { createCanvas, loadImage } from "@statsify/rendering";
 import type { Skin } from "@statsify/schemas";
 
-// 46x22 and HD capes use the 64x32 layout scaled by the smallest power of two that fits
 function getCapeFront(cape: Image) {
-  let scale = 1;
-  while (64 * scale < cape.width || 32 * scale < cape.height) scale *= 2;
-
+  const scale = 2 ** Math.ceil(Math.log2(Math.max(cape.width / 64, cape.height / 32)));
   return { x: scale, y: scale, width: 10 * scale, height: 16 * scale };
 }
 
