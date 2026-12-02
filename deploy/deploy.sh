@@ -107,7 +107,8 @@ start_shared() {
     && shared_stable "$tag"
 }
 
-# Called where errexit is off (left of ||), so every step checks its own result
+# Called where errexit is off (left of ||), so every step checks its own result.
+# Returns 2 when the edge may still send traffic to $slot, so it has to keep running.
 switch_to() {
   local slot="$1" tag="$2" previous="$3" previous_tag
   previous_tag="$(slot_tag "$previous")"
@@ -124,7 +125,7 @@ switch_to() {
     || ! reload_edge "$tag" \
     || ! probe_edge "$slot"; then
     log "The edge didn't reach $slot, switching back"
-    restore_edge "$tag" "$previous"
+    restore_edge "$tag" "$previous" || return 2
     return 1
   fi
 
@@ -136,7 +137,7 @@ switch_to() {
     else
       shared_compose "$tag" stop "${SHARED_SERVICES[@]}" || true
     fi
-    restore_edge "$tag" "$previous"
+    restore_edge "$tag" "$previous" || return 2
     return 1
   fi
 }
@@ -148,7 +149,7 @@ restore_edge() {
   cp "$EDGE/previous/nginx.conf" "$EDGE/previous/upstreams.conf" "$EDGE/" \
     && reload_edge "$tag" \
     && probe_edge "$previous" \
-    || log "WARNING: the edge didn't come back to $previous, check it now"
+    || { log "WARNING: the edge didn't come back to $previous, check it now"; return 1; }
 }
 
 # Old nginx workers exit once their requests finish, so the old slot stops only after that
@@ -210,7 +211,7 @@ deploy() {
 
   start_slot "$idle" "$tag"
   switch_to "$idle" "$tag" "$live" || {
-    slot_compose "$idle" "$tag" stop || true
+    [ $? -eq 2 ] || slot_compose "$idle" "$tag" stop || true
     exit 1
   }
   # Recorded only after the switch, so a rollback never picks a release that failed
@@ -232,7 +233,7 @@ rollback() {
 
   start_slot "$previous" "$tag"
   switch_to "$previous" "$tag" "$live" || {
-    slot_compose "$previous" "$tag" stop || true
+    [ $? -eq 2 ] || slot_compose "$previous" "$tag" stop || true
     exit 1
   }
   drain_and_stop "$live"
