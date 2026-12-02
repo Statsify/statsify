@@ -13,17 +13,17 @@ import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { type LeaderboardEnabledMetadata, getLeaderboardField, getLeaderboardFields } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Redis } from "ioredis";
-import { endOfDay } from "date-fns";
+import { getUnixTime, nextDay, startOfDay, startOfTomorrow } from "date-fns";
 
 const DAYS_IN_WEEK = {
-  monday: 0,
-  tuesday: 1,
-  wednesday: 2,
-  thursday: 3,
-  friday: 4,
-  saturday: 5,
-  sunday: 6,
-};
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+} as const;
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
@@ -306,16 +306,9 @@ export abstract class LeaderboardService {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 
-    if (leaderboard.resetEvery === "day")
-      return Math.ceil(endOfDay(new Date()).getTime() / 1000);
+    if (leaderboard.resetEvery === "day") return getUnixTime(startOfTomorrow());
 
-    const now = new Date();
-    const dayIndex = DAYS_IN_WEEK[leaderboard.resetEvery];
-
-    // Reset at 12:00 AM on the next day
-    now.setDate(now.getDate() + ((dayIndex - now.getDay() + 7) % 7) + 1);
-    now.setHours(0, 0, 0, 0);
-
-    return Math.ceil(now.getTime() / 1000);
+    const resetDay = nextDay(new Date(), DAYS_IN_WEEK[leaderboard.resetEvery]);
+    return getUnixTime(startOfDay(resetDay));
   }
 }
