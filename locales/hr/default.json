@@ -22,58 +22,39 @@
     "badge-set": "Upload a new profile badge",
     "badge-view": "Pogledajte svoju trenutnu profilnu značku",
     "cape": "View someone's Minecraft and Optifine capes",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "View your {{name}} questing stats",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Lista Minecraft kodova za boje",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Pogledajte broj igrača po igrama na Hypixelu",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Generate a list of possible Guess The Build answers based on the given hint",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "View the member list of your guild",
     "guild-member": "View your guild members' stats",
     "guild-overall": "View a summary of your guild's stats",
     "guild-top": "Pogledajte top listu GEXP pridonositelja",
     "help": "Jednostavan opis onoga što Statsify čini za Vas i Vaš server",
     "historical-command": "Pogledajte povijest Vaše {{name}} statistike",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "Prikaži statistiku svoje sesije {{name}}",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Pogledajte Vašu {{name}} statistiku",
     "invite": "Pozovite Statsify",
     "language": "Promijenite jezik u kojem vidite odgovore",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Pogledajte {{name}} ljestvicu",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Pogledajte Statsifyjeve kreatore i suradnike",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "Pogledajte Vaše najviše pozicije na ljestvicama za {{name}}",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "View your {{name}} milestones and estimations",
     "server": "Pogledajte status Minecraft servera",
     "skin": "Pogledajte nečiji Minecraft skin",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Pogledajte nečije društvene mreže povezane s Hypixelom",
     "status": "Pogledajte nečiji status na Hypixelu",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Poruka koju ste dali predugačka je. Mora imati najviše 50 znakova, ne uključujući kodove boja.",
       "title": "Poruka je predugačka"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "We couldn't find the `guild` you were looking for!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Nema više podataka na ovom mjestu na ljestvici!",
       "title": "No Leaderboard Data At This Position"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "To be able to run commands without supplying your username, you must be verified. To verify run and complete `/verify` and then try again.",
       "title": "Nedostaje verifikacija"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** doesn't have any capes!",

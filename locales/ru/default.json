@@ -22,58 +22,39 @@
     "badge-set": "Загрузите новый значок профиля",
     "badge-view": "Посмотреть текущий значок профиля",
     "cape": "Посмотреть чьи-то Minecraft и Optifine плащи",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Посмотреть свою статистику заданий {{name}}",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Список цветовых кодов Minecraft",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Просмотреть текущее количество игроков в играх Hypixel",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Сгенерировать список возможных ответов Guess The Build на основе заданной подсказки",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Просмотреть список членов вашей гильдии",
     "guild-member": "Просмотреть статистику членов вашей гильдии",
     "guild-overall": "Просмотр сводки статистики вашей гильдии",
     "guild-top": "Посмотреть список лучших вкладчиков GEXP",
     "help": "Основное описание того, что Statsify делает для вас и вашего сервера",
     "historical-command": "Посмотреть свою историческую статистику {{name}}",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Посмотреть свою статистику {{name}}",
     "invite": "Пригласить Statsify",
     "language": "Изменить язык, в котором вы видите ответы",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "View {{name}} leaderboards",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Просмотреть создателей и вкладчиков Statsify",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Просмотреть свои лучшие позиции в таблице лидеров",
     "rankings-command": "Просмотреть свои лучшие позиции в таблице лидеров {{name}}",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Просмотр ваших {{name}} целей и расчётов",
     "server": "Просмотреть состояние сервера Minecraft",
     "skin": "Просмотреть чей-то скин в Minecraft",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Просмотреть чьи-то связанные соцсети Hypxiel",
     "status": "Просмотреть чей-то статус Hypixel",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Сообщение, которое вы предоставили, слишком длинное. Оно должно быть не более 50 символов, исключая цветовые коды.",
       "title": "Сообщение слишком длинное"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Мы не смогли найти гильдию, которую вы искали!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "На этой позиции больше нет данных таблицы лидеров!",
       "title": "Нет данных таблицы лидеров на этой позиции"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Чтобы иметь возможность выполнять команды без имени пользователя, вы должны быть верифицированы. Для проверки выполните команду `/verify` и повторите попытку.",
       "title": "Отсутствующая верификация"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** не имеет плащей!",

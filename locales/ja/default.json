@@ -22,58 +22,39 @@
     "badge-set": "新しいプロフィールバッジをアップロード",
     "badge-view": "View your current profile badge",
     "cape": "View someone's Minecraft and Optifine capes",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "View your {{name}} questing stats",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Minecraft のカラーコード一覧を表示",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "View Hypixel current game counts",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "ヒントに基づいて想定し得る答えを表示します",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "ギルドのメンバー一覧を表示",
     "guild-member": "ギルドメンバーの統計を表示",
     "guild-overall": "ギルドの統計の概要を表示",
     "guild-top": "トップの GEXP貢献者を表示",
     "help": "A basic description of what Statsify does for you and your server",
     "historical-command": "{{name}} の履歴統計を表示",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "View your {{name}} stats",
     "invite": "Statsifyを招待",
     "language": "表示言語を変更",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} のリーダーボードを表示",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Statsifyの製作者や貢献した人達を表示",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "View your top {{name}} leaderboard positions",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "{{name}} のマイルストーンと見積もりを表示",
     "server": "Minecraftサーバーのステータスを表示",
     "skin": "誰かのMinecraftスキンを表示",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "誰かの HypixelにリンクされたSNSを表示",
     "status": "誰かの Hypixelステータスを表示",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "入力されたメッセージが長すぎます。カラーコードを除き50文字未満にする必要があります。",
       "title": "メッセージが長すぎます"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "We couldn't find the `guild` you were looking for!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "There is no more leaderboard data at this position!",
       "title": "No Leaderboard Data At This Position"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "ユーザー名を入力せずにコマンドを実行できるようにするには、認証する必要があります。`/verify`の実行を完了してから、もう一度やり直してください。",
       "title": "Missing Verification"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** doesn't have any capes!",

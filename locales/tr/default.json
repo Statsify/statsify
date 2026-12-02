@@ -22,58 +22,39 @@
     "badge-set": "Yeni bir profil rozeti yükleyin",
     "badge-view": "Mevcut profil rozetinizi görüntüleyin",
     "cape": "Birinin Minecraft ve Optifine pelerinlerini görüntüleyin",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "{{name}} görev istatistiklerinizi görüntüleyin",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Minecraft renk kodlarının listesi",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Hypixel mevcut oyuncu sayılarını görüntüleyin",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Verilen ipucuna göre mümkün olan Guess The Build cevaplarının listesini oluşturun",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Guild'inizin üye listesini görüntüleyin",
     "guild-member": "Guild üyelerinizin istatistiklerini görüntüleyin",
     "guild-overall": "Guild'inizin istatistiklerinin bir özetini görüntüleyin",
     "guild-top": "En yüksek GEXP yardımcılarını görüntüleyin",
     "help": "Statsify'ın sizin ve sunucunuz için yaptıklarının basit bir tasviri",
     "historical-command": "{{name}} geçmiş istatistiklerinizi görüntüleyin",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "{{name}} oturum istatistiklerinizi görüntüleyin",
     "session-delete": "Oturum istatistiklerinizi silin",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "{{name}} istatistiklerinizi görüntüleyin",
     "invite": "Statsify'ı davet edin",
     "language": "Yanıtları gördüğünüz dili değiştirin",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} leaderboardlarını görüntüleyin",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Statsify'ın kurucularını ve yardımcılarını görüntüleyin",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "En yüksek leaderboard pozisyonlarınızı görüntüleyin",
     "rankings-command": "En yüksek {{name}} leaderboard pozisyonlarınızı görüntüleyin",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "{{name}} milestone ve tahminlerinizi görüntüleyin",
     "server": "Minecraft sunucu statüsünü görüntüleyin",
     "skin": "Birinin Minecraft dış görünüşünü görüntüleyin",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Birinin Hypixel'a bağlantılı sosyal medya hesaplarını görüntüleyin",
     "status": "Birinin Hypixel statüsünü görüntüleyin",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Yazdığınız mesaj çok uzun. Renk kodları dışında 50 karakterin altında olmalıdır.",
       "title": "Mesaj Çok Uzun"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Aradığınız `guild`i bulamadık!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Bu pozisyonda başka leaderboard verisi yok!",
       "title": "Bu Pozisyonda Leaderboard Verisi Yok"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Kullanıcı adınızı yazmadan komutları kullanabilmek için doğrulanmış olmanız gerekir. Doğrulanmak için `/verify` komutunu kullanın ve tekrar deneyin.",
       "title": "Eksik Doğrulama"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** adlı oyuncunun herhangi bir pelerini yok!",

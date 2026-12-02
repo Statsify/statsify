@@ -22,58 +22,39 @@
     "badge-set": "Đăng một danh hiệu hồ sơ mới",
     "badge-view": "Xem danh hiệu hồ sơ hiện tại của bạn",
     "cape": "Xem thông tin một ai đó trong Minecraft và Optifine Capes",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Xem thông tin nhiệm vụ {{name}} của bạn",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Một danh sách mã màu của Minecraft",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Xem số trò chơi hiện tại ở Hypixel",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Tạo ra một danh sách về khả năng đưa ra câu trả lời từ những gợi ý đã đưa trong Guess The Build",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Xem danh sách thành viên ở liên đoàn của bạn",
     "guild-member": "Xem thông tin các thành viên trong liên đoàn của bạn",
     "guild-overall": "Xem một bản tóm tắt thông tin về đoàn của bạn",
     "guild-top": "Xem bảng những người đóng góp GEXP của bạn",
     "help": "Một sự miêu tả cơ bản về những gì Statsify làm cho bạn và cho máy chủ của bạn",
     "historical-command": "Xem thông tin lịch sử {{name}} của bạn",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Xem thông tin {{name}} của bạn",
     "invite": "Mời Statsify",
     "language": "Thay đổi ngôn ngữ mà bạn nhìn thấy",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Xem bảng xếp hạng {{name}}",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Xem những người sáng tác và những người đóng góp cho Statsify",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Xem vị trí bảng xếp hạng của bạn",
     "rankings-command": "Xem vị trí {{name}} bảng xếp hạng của bạn",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Xem các cột mốc và ước tính về {{name}} của bạn",
     "server": "Xem trạng thái của máy chủ minecraft",
     "skin": "Xem nhân vật Minecraft của một ai đó",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Xem nền tảng xã hội đã được liên kết vào tài khoản của một ai đó trong Hypixel",
     "status": "Xem trạng thái của một ai đó trong Hypixel",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Tin nhắn mà bạn đưa ra quá dài. Nó chỉ nên dưới 50 chữ cái loại trừ mã màu.",
       "title": "Tin nhắn quá dài"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Chúng tôi không thể tìm thấy `guild` mà bạn đang tìm kiếm!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Không có một dữ liệu về bảng xếp hạng trong vị trí này!",
       "title": "Không có dữ liệu bảng danh sách nào ở thời điểm này"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Để chạy một câu lệnh mà không cần đưa tên tài khoản của bạn, bạn phải xác minh. Để xác minh, chạy và hoàn thành câu lệnh `/verify` và sau đó thử lại.",
       "title": "Thiếu xác minh"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** không có một cái cape nào!",

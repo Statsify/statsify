@@ -22,58 +22,39 @@
     "badge-set": "Nahrát nový profilový odznak",
     "badge-view": "Zobrazit svůj aktuální profilový odznak",
     "cape": "Zobrazit něčí Minecraft a Optifine pláště",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Zobrazit {{name}} statistiky úkolů",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Seznam barevných kódů v Minecraftu",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Zobrazit aktuální počet Hypixel hráčů ve hrách",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Vygenerovat seznam možných odpovědí v Guess The Build sestavených na základě dané nápovědy",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Zobrazit seznam členů guild",
     "guild-member": "Zobrazit statistiky guild člena",
     "guild-overall": "Zobrazit přehled guild statistik",
     "guild-top": "Zobrazit GEXP nejproduktivnějších členů",
     "help": "Základní popis toho co pro tebe a tvůj server dělá Statsify",
     "historical-command": "Zobrazit {{name}} statistiky za určitou dobu",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "Zobrazit {{name}} statistiky za období",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Zobrazit {{name}} statistiky",
     "invite": "Pozvat Statsify",
     "language": "Změnit jazyk, ve kterém vidíš odpovědi",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Zobrazit {{name}} žebříčky",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Zobrazit Statsify tvůrce a přispěvatele",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Zobrazit nejlepší pozice v žebříčku",
     "rankings-command": "Zobrazit nejlepší {{name}} pozice v žebříčku",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Zobrazit {{name}} milníky a odhady",
     "server": "Zobrazit stav Minecraft serveru",
     "skin": "Zobrazit něčí Minecraft skin",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Zobrazit něčí Hypixel propojené sociální sítě",
     "status": "Zobrazit něčí Hypixel stav",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Napsaná zpráva je příliž dlouhá. Musí mít, mimo barevné kódy, méně než 50 znaků.",
       "title": "Zpráva je příliš dlouhá"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Nemohli jsme nalézt `guild`, kterou jsi hledal!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Na této pozici v žebříčku už nejsou žádná data!",
       "title": "Žádná data v žebříčku na této pozici"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Abys mohl spouštět příkazy bez zadání svého jména, musíš být ověřen. Pro ověření spusť příkaz `/verify` a zkus to znovu.",
       "title": "Chybějící ověření"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "Hráč **{{username}}** nemá žádné pláště!",

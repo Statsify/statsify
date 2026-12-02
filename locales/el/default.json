@@ -22,58 +22,39 @@
     "badge-set": "Ανέβασε ένα νέο σήμα προφίλ",
     "badge-view": "Δες το σήμα του τρέχον προφίλ σου",
     "cape": "Δες τις Minecraft και Optifine κάπες κάποιου",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Δες τα στατιστικά αποστολών του {{name}}",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Μια λίστα Minecraft με κωδικούς χρώματος",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Δες τις τρέχον μετρήσεις του Hypixel παιχνιδιού",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Δημιούργησε μια λίστα με πιθανές απαντήσεις Guess The Build με βάση τη δεδομένη υπόδειξη",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Δες τη λίστα μελών τoυ Guild σου",
     "guild-member": "Δες τα στατιστικά μελών της guild σου",
     "guild-overall": "Δες μια περίληψη στατιστικών της guild σου",
     "guild-top": "Δες τους κορυφαίους GEXP συνεισφέροντες",
     "help": "Μια βασική περιγραφή για το τι κάνει για εσένα και για τον διακομιστή σου το Statsify",
     "historical-command": "Δες τα ιστορικά στατιστικά του {{name}}",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "Δες τα στατιστικά συνεδριών του {{name}}",
     "session-delete": "Διέγραψε τα στατιστικά συνεδριών σου",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Δες τα στατιστικά του {{name}}",
     "invite": "Προσκάλεσε το Statsify",
     "language": "Άλλαξε τη γλώσσα στην οποία βλέπεις τις απαντήσεις",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Δες τους {{name}} πίνακες κατατάξεων",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Δες τους δημιουργούς και τους συνεισφέροντες του Statsify",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Δες τις κορυφαίες θέσεις σου στις κατατάξεις",
     "rankings-command": "Δες τις κορυφαίες θέσεις σου στην {{name}} κατάταξη",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Δες τα {{name}} ορόσημα και τις εκτιμήσεις σου",
     "server": "Δες την κατάσταση του Minecraft διακομιστή",
     "skin": "Δες την Minecraft εμφάνιση κάποιου",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Δες τα Hypixel συνδεδεμένα socials κάποιου",
     "status": "Δες την Hypixel κατάσταση κάποιου",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Το μήνυμα που έδωσες είναι πολύ μεγάλο. Θα πρέπει να είναι κάτω από 50 χαρακτήρες εξαιρώντας τους χρωματικούς κωδικούς.",
       "title": "Πολύ Μεγάλο Μήνυμα"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Δεν μπορέσαμε να βρούμε τη `guild` που έψαχνες!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Δεν υπάρχουν άλλα δεδομένα κατατάξεων σε αυτή τη θέση!",
       "title": "Κανένα Δεδομένο Κατάταξης Σε Αυτή Τη Θέση"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Για να μπορείς να γράψεις εντολές χωρίς να παρέχεις το όνομα χρήστη σου, πρέπει να είσαι επαληθευμένος. Για επαλήθευση, γράψε και ολοκλήρωσε '/verify' και μετά δοκίμασε ξανά.",
       "title": "Λείπει Επαλήθευση"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "Ο **{{username}}** δεν έχει καμία κάπα!",

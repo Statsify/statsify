@@ -22,58 +22,39 @@
     "badge-set": "Prześlij nową odznakę profilową",
     "badge-view": "Zobacz aktualną odznakę profilową",
     "cape": "Zobacz czyjeś Peleryny Minecraft oraz Optifine",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Zobacz statystyki zadań {{name}}",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Lista kodów kolorów Minecraft",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Zobacz aktualne ilości graczy na Hypixel",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Wygeneruj listę możliwych odgadnięć na podstawie podpowiedzi",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Zobacz listę członków twojej gildii",
     "guild-member": "Zobacz statystyki członków gildii",
     "guild-overall": "Zobacz podsumowanie statystyk twojej gildii",
     "guild-top": "Zobacz najbardziej produktywnych członków GEXP",
     "help": "Podstawowy opis tego, co Statsify robi dla Ciebie i twojego serwera",
     "historical-command": "Zobacz swoje historyczne statystyki z {{name}}",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "Zobacz swoje statystyki sesji {{name}}",
     "session-delete": "Usuń swoje statystyki sesji",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Zobacz swoje statystyki z {{name}}",
     "invite": "Zaproś Statsify",
     "language": "Zmień język, w którym widzisz odpowiedzi",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Zobacz tablice wyników {{name}}",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Zobacz twórców i współtwórców Statsify",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Zobacz swoje pozycje w rankingu",
     "rankings-command": "Zobacz swoje pozycje w rankingu {{name}}",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Zobacz kamienie milowe i prognozy statystyk {{name}}",
     "server": "Zobacz status serwera Minecraft",
     "skin": "Zobacz czyjąś skórkę Minecraft",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Zobacz czyjeś podłączone Social Media na Hypixel",
     "status": "Zobacz czyjś status na Hypixel",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Wiadomość, którą podałeś, jest zbyt długa. Powinna mieć mniej niż 50 znaków, nie uwzględniając kodów kolorów.",
       "title": "Wiadomość zbyt długa"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Nie mogliśmy znaleźć `gildii`, której szukałeś!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Nie ma więcej danych rankingowych na tej pozycji!",
       "title": "Brak danych tablicy wyników na tej pozycji"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Aby móc wpisywać komendy bez podawania nazwy użytkownika, musisz zostać zweryfikowany. Aby się zweryfikować, wpisz i uzupełnij `/verify` i spróbuj ponownie.",
       "title": "Brak weryfikacji"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** nie ma żadnych peleryn!",

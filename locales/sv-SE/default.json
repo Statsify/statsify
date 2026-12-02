@@ -22,58 +22,39 @@
     "badge-set": "Ladda upp ett nytt profilemblem",
     "badge-view": "Visa ditt nuvarande profilemblem",
     "cape": "Visa någons Minecraft och Optifine mantlar",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Visa din {{name}} questing statistik",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "En lista över Minecrafts färgkoder",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Visa Hypixels aktuella spelnummer",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Generera en lista över möjliga Guess The Build svar baserat på den givna ledtråden",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Visa medlemslistan för ditt guild",
     "guild-member": "Visa dina guild medlemmars statistik",
     "guild-overall": "Visa en sammanfattning av din guilds statistik",
     "guild-top": "Visa dina bästa GEXP bidragsgivare",
     "help": "En grundbeskrivning av vad Statsify gör för dig och din server",
     "historical-command": "Visa din {{name}} historiska statistik",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "Visa din {{name}} sessions statistik",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Visa statistik för {{name}}",
     "invite": "Bjud in Statsify",
     "language": "Ändra språket du ser svar på",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Visa {{name}} rankningslistor",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Visa Statsify's skapare och bidragsgivare",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Visa dina topprankningslistor",
     "rankings-command": "Visa dina toppositioner på {{name}}",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Visa dina {{name}} milstolpar och uppskattningar",
     "server": "Visa Minecraft server status",
     "skin": "Se någons Minecraft skin",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Visa någons Hypixel länkade sociala medier",
     "status": "Visa någons Hypixel status",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Meddelandet du angav är för långt. Det bör vara under 50 tecken exklusive färgkoder.",
       "title": "Meddelande för långt"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Vi kunde inte hitta den `guild` du letade efter!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Det finns inga fler rankningslistor-data i denna position!",
       "title": "Ingen topplista data på denna position"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "För att kunna köra kommandon utan att ange ditt användarnamn måste du verifieras. För att verifiera kör kommandot `/verify` och försök sedan igen.",
       "title": "Verifiering saknas"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** har inga mantlar!",

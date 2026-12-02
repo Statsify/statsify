@@ -22,58 +22,39 @@
     "badge-set": "새 프로필 배지를 업로드해요",
     "badge-view": "내 프로필 배지를 봐요",
     "cape": "다른 사람의 Minecraft 및 Optifine 망토를 봐요",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "{{name}}의 퀘스트 전적을 봐요",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"월간\" })",
     "close": "This is a test to see if hidden translations get uploaded, hopefully, they do Not!",
     "colors": "Minecraft 색상 코드 목록을 확인해요",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Hypixel의 현재 게임 수를 봐요",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "주어진 힌트로 가능한 Guess The Build의 정답 목록을 생성해요",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "길드의 구성원 목록을 봐요",
     "guild-member": "길드 구성원의 전적을 봐요",
     "guild-overall": "길드 전적의 요약본을 봐요",
     "guild-top": "길드 경험치에 기여한 사람을 봐요",
     "help": "Statsify가 내 서버에서 무엇을 하는지 확인해요",
     "historical-command": "{{name}}의 기간 전적을 봐요",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "{{name}}의 세션 전적을 봐요",
     "session-delete": "세션 전적을 삭제해요",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "{{name}}의 전적을 봐요",
     "invite": "Statsify를 초대해요",
     "language": "봇이 사용하는 언어를 변경해요",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}}의 순위표를 봐요",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Statsify의 개발자와 기여자를 봐요",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "순위표 순위를 봐요",
     "rankings-command": "{{name}}의 순위표 순위를 봐요",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "{{name}}의 진행도와 예상 수치를 봐요",
     "server": "Minecraft 서버 상태를 봐요",
     "skin": "다른 사람의 Minecraft 스킨을 봐요",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Hypixel에 연결한 다른 사람의 소셜 미디어 계정을 봐요",
     "status": "다른 사람의 Hypixel 상태를 봐요",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "입력한 메시지가 너무 길어요. 색상 코드를 제외하고 50자 미만이어야 해요.",
       "title": "메시지가 너무 긺"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "찾으시는 `길드`를 제가 찾지 못했어요!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "이 순위에 속한 순위표 데이터가 더 없어요!",
       "title": "이 순위에 속한 순위표 데이터 없음"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "사용자 이름을 입력하지 않고 명령어를 실행하려면, 인증하셔야 해요. 인증하려면 `/verify` 명령어를 실행하고 인증을 완료하고 나서 다시 시도해 주세요.",
       "title": "인증 필요"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}**님은 어떠한 망토도 소유하고 있지 않아요!",

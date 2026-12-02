@@ -9,8 +9,12 @@
     "bedwars": "$t(commands.hypixel-command, { \"name\": \"BedWars\" })",
     "blitzsg": "$t(commands.hypixel-command, { \"name\": \"BlitzSG\" })",
     "buildbattle": "$t(commands.hypixel-command, { \"name\": \"Build Battle\" })",
+    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "copsandcrims": "$t(commands.hypixel-command, { \"name\": \"Cops and Crims\" })",
     "duels": "$t(commands.hypixel-command, { \"name\": \"Duels\" })",
+    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
+    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
+    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "historical-arcade": "$t(commands.historical-command, { \"name\": \"Arcade\" })",
     "historical-arenabrawl": "$t(commands.historical-command, { \"name\": \"Arena Brawl\" })",
     "historical-bedwars": "$t(commands.historical-command, { \"name\": \"BedWars\" })",
@@ -19,6 +23,7 @@
     "historical-buildbattle": "$t(commands.historical-command, { \"name\": \"Build Battle\" })",
     "historical-copsandcrims": "$t(commands.historical-command, { \"name\": \"Cops and Crims\" })",
     "historical-duels": "$t(commands.historical-command, { \"name\": \"Duels\" })",
+    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "historical-megawalls": "$t(commands.historical-command, { \"name\": \"MegaWalls\" })",
     "historical-murdermystery": "$t(commands.historical-command, { \"name\": \"Murder Mystery\" })",
     "historical-paintball": "$t(commands.historical-command, { \"name\": \"Paintball\" })",
@@ -34,6 +39,18 @@
     "historical-walls": "$t(commands.historical-command, { \"name\": \"Walls\" })",
     "historical-warlords": "$t(commands.historical-command, { \"name\": \"Warlords\" })",
     "historical-woolgames": "$t(commands.historical-command, { \"name\": \"WoolGames\" })",
+    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
+    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
+    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
+    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
+    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
+    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
+    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
+    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
+    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
+    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
+    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
+    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "session-arcade": "$t(commands.session-command, { \"name\": \"Arcade\" })",
     "session-arenabrawl": "$t(commands.session-command, { \"name\": \"Arena Brawl\" })",
     "session-bedwars": "$t(commands.session-command, { \"name\": \"BedWars\" })",
@@ -41,6 +58,7 @@
     "session-buildbattle": "$t(commands.session-command, { \"name\": \"Build Battle\" })",
     "session-copsandcrims": "$t(commands.session-command, { \"name\": \"Cops and Crims\" })",
     "session-duels": "$t(commands.session-command, { \"name\": \"Duels\" })",
+    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "session-megawalls": "$t(commands.session-command, { \"name\": \"MegaWalls\" })",
     "session-murdermystery": "$t(commands.session-command, { \"name\": \"Murder Mystery\" })",
     "session-paintball": "$t(commands.session-command, { \"name\": \"Paintball\" })",
@@ -130,6 +148,7 @@
     "ratios-warlords": "$t(commands.ratios-command, { \"name\": \"Warlords\" })",
     "ratios-woolgames": "$t(commands.ratios-command, { \"name\": \"WoolGames\" })",
     "skywars": "$t(commands.hypixel-command, { \"name\": \"SkyWars\" })",
+    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "smashheroes": "$t(commands.hypixel-command, { \"name\": \"Smash Heroes\" })",
     "speeduhc": "$t(commands.hypixel-command, { \"name\": \"Speed UHC\" })",
     "tntgames": "$t(commands.hypixel-command, { \"name\": \"TNT Games\" })",
@@ -147,23 +166,28 @@
     },
     "diamondOnly": {
       "description": "$t(errors.premiumRequired.description)",
-      "preview": "$t(errors.premiumRequired.preview)"
+      "preview": "$t(errors.premiumRequired.preview)",
+      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
     },
     "emeraldOnly": {
       "description": "$t(errors.premiumRequired.description)",
-      "preview": "$t(errors.premiumRequired.preview)"
+      "preview": "$t(errors.premiumRequired.preview)",
+      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
     },
     "goldOnly": {
       "description": "$t(errors.premiumRequired.description)",
-      "preview": "$t(errors.premiumRequired.preview)"
+      "preview": "$t(errors.premiumRequired.preview)",
+      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "ironOnly": {
       "description": "$t(errors.premiumRequired.description)",
-      "preview": "$t(errors.premiumRequired.preview)"
+      "preview": "$t(errors.premiumRequired.preview)",
+      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
     },
     "netheriteOnly": {
       "description": "$t(errors.premiumRequired.description)",
-      "preview": "$t(errors.premiumRequired.preview)"
+      "preview": "$t(errors.premiumRequired.preview)",
+      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     }
   },
   "minecraft": {

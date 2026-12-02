@@ -22,58 +22,39 @@
     "badge-set": "อัปโหลดป้ายโปรไฟล์ใหม่",
     "badge-view": "ดูตราสัญลักษณ์โปรไฟล์ปัจจุบันของคุณ",
     "cape": "ดู Minecraft และเสื้อคลุม Optifine ของใครบางคน",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "ดูสถิติภารกิจของคุณ {{name}}",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "รายการรหัสสี Minecraft",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "ดูจำนวนเกมปัจจุบันของ Hypixel",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "สร้างรายการคำตอบ Guess The Build ที่เป็นไปได้ตามคำใบ้ที่กำหนด",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "ดูรายชื่อสมาชิกกิลด์ของคุณ",
     "guild-member": "ดูสถิติสมาชิกกิลด์ของคุณ",
     "guild-overall": "ดูสรุปสถิติกิลด์ของคุณ",
     "guild-top": "ดูผู้ร่วมสมทบ GEXP อันดับต้น ๆ ของคุณ",
     "help": "คำอธิบายเบื้องต้นเกี่ยวกับสิ่งที่ Statsify ทำเพื่อคุณและเซิร์ฟเวอร์ของคุณ",
     "historical-command": "ดูสถิติย้อนหลัง {{name}} ของคุณ",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "ดูสถิติช่วงเวลาเล่นของคุณ {{name}}",
     "session-delete": "ลบสถิติช่วงเวลาเล่นของคุณ",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "ดูสถิติ {{name}} ของคุณ",
     "invite": "เชิญ Statsify",
     "language": "เปลี่ยนภาษาที่คุณเห็นคำตอบใน",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "ดูตารางผู้นำของ {{name}}",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "ดูผู้สร้างและผู้มีส่วนร่วมของ Statsify",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "ดูตำแหน่งกระดานผู้นำด้านบนของคุณ",
     "rankings-command": "ดูตำแหน่งลีดเดอร์บอร์ด {{name}} อันดับแรกของคุณ",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "ดูเหตุการณ์สำคัญและการประมาณค่า {{name}} ของคุณ",
     "server": "ดูสถานะเซิร์ฟเวอร์ Minecraft",
     "skin": "ดูสกิน Minecraft ของใครบางคน",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "ดู Hypixel ที่เชื่อมโยงโซเชียลของใครบางคน",
     "status": "ดูสถานะ Hypixel ของใครบางคน",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "ข้อความที่คุณให้ยาวเกินไป. ควรมีความยาวไม่เกิน 50 อักขระ ไม่รวมรหัสสี.",
       "title": "ข้อความยาวเกินไป"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "เราไม่พบ `guild` ที่คุณต้องการ!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "ไม่มีข้อมูลลีดเดอร์บอร์ดในตำแหน่งนี้อีกต่อไป!",
       "title": "ไม่มีข้อมูลกระดานผู้นำ ณ จุดนี้"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "เพื่อให้สามารถรันคำสั่งโดยไม่ต้องระบุชื่อผู้ใช้ของคุณ คุณต้องได้รับการยืนยัน. เพื่อตรวจสอบการรันและดำเนินการ `/verify` ให้เสร็จสิ้น จากนั้นลองอีกครั้ง.",
       "title": "ไม่มีการยืนยัน"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** ไม่มีผ้าคลุม!",

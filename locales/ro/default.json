@@ -22,58 +22,39 @@
     "badge-set": "Încărcați o insignă nouă pentru profil",
     "badge-view": "Vezi insigna profilului tău curentă",
     "cape": "Vezi pelerinele Minecraft și Optifine ale unei persoane",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Vezi statisticile tale de misiuni pentru {{name}}",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "O listă de coduri de culori din Minecraft",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Vizualizați numărul de jucători pe jocurile de pe Hypixel",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Generează o listă cu posibile Guess The Build pe baza indiciului dat",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Vezi lista de membri ai guild-ului tău",
     "guild-member": "Vezi statisticile membrilor guild-ului tău",
     "guild-overall": "Vezi un rezumat al statisticilor guild-ului tău",
     "guild-top": "Vezi contribuitorii GEXP de top ai tăi",
     "help": "O descriere de bază a ceea ce Statsify face pentru tine şi serverul tău",
     "historical-command": "Vezi statisticile tale istorice pe {{name}}",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "Vezi statisticile de misiuni pentru {{name}}",
     "session-delete": "Resetează-ți statisticile sesiunii",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Vezi statisticile tale {{name}}",
     "invite": "Invită Statsify",
     "language": "Schimbă limba în care vezi răspunsurile",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Vezi clasamentele la {{name}}",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Vezi creatorii și contribuitorii Statsify-ului",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Vezi pozițiile dumneavoastră de top ale clasamentului",
     "rankings-command": "Vezi pozițiile tale din clasamentul {{name}}",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Vizualizați repelele și estimările dumneavoastră {{name}}",
     "server": "Vezi starea serverului de Minecraft",
     "skin": "Vezi skin-ul unei persoane pe Minecraft",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"Provocări SkyWars\" })",
     "socials": "Vezi socialele conectate pe Hypixel ale unei persoane",
     "status": "Vezi starea pe Hypixel a unei persoane",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Mesajul furnizat este prea lung. Ar trebui să fie sub 50 de caractere, cu excepția codurilor de culoare.",
       "title": "Mesaj Prea Lung"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Nu am putut găsi `Guild-ul` căutat de tine!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Nu mai sunt date în clasament la această poziție!",
       "title": "Nu există date în Clasament la această poziție"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Pentru a putea rula comenzi fără a vă furniza numele de utilizator, trebuie să verificați. Pentru a verifica dacă executați și completați `/verify` și apoi încercați din nou.",
       "title": "Lipsește Verificarea"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** nu are nici o pelerină!",

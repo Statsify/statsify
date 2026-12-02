@@ -22,58 +22,39 @@
     "badge-set": "Lataa uusi profiilimerkki",
     "badge-view": "Katsele nykyistä profiilimerkkiä",
     "cape": "Näytä jonkun Minecraft- ja Optifine-viitat",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "View your {{name}} questing stats",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Lista Minecraft-värikoodeista",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Näytä Hypixelin nykyiset pelimäärät",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Luo luettelo mahdollisista Guess The Build -vastauksista perustuen annettuun vihjeeseen",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Näytä guildisi jäsenluettelo",
     "guild-member": "Tarkastele guild jäsentesi tilastoja",
     "guild-overall": "Näytä yhteenveto guildisi tilastoista",
     "guild-top": "Tarkastele parhaita GEXP-keräiliöitäsi",
     "help": "Peruskuvaus siitä, miten Statsify hyödyttää sinua ja palvelintasi",
     "historical-command": "Näytä historialliset tilastosi pelissä {{name}}",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Näytä tilastosi pelissä {{name}}",
     "invite": "Kutsu Statsify",
     "language": "Vaihda kieltä, jolla näet vastaukset",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "View {{name}} leaderboards",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Näytä Statsifyn kehittäjät ja osallistujat",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Näytä kärkisijasi tulostaulukoilla",
     "rankings-command": "Näytä kärkisijasi {{name}} tulostaulukoilla",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Tarkastele edistymistäsi ja arvioita pelissä {{name}}",
     "server": "Näytä Minecraft-palvelimien status",
     "skin": "Näytä jonkun Minecraft-skini",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Näytä jonkun Hypixel-linketyt sosiaaliset mediat",
     "status": "Näytä jonkun Hypixel-status",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Antamasi viesti on liian pitkä. Sen pitäisi olla alle 50 merkkiä ilman värikoodeja.",
       "title": "Viesti on liian pitkä"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Emme löytäneet `guildia`, jota etsit!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Tällä sijoituksella ei ole dataa!",
       "title": "Tällä sijoituksella ei ole dataa"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Jotta voit suorittaa komentoja ilman käyttäjätunnusta, sinut on vahvistettava. Vahvistaaksesi itsesi, tee `/verify` ja yrität sitten uudelleen.",
       "title": "Puuttuva vahvistus"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** ei omista yhtäkään viittaa!",

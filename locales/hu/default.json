@@ -22,58 +22,39 @@
     "badge-set": "Új Profil Ikon Feltöltése",
     "badge-view": "Jelenlegi Profil Ikon Megtekintése",
     "cape": "Nézd meg valaki Minecraft és Optifine köpenyjeit",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "Nézd meg a {{name}} küldetési statisztikáid",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "Minecraft színkódok listája",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "Nézd meg a Hypixel játékosszámokat",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "Megmutatja milyen megoldások lehetnek a segítség alapján GTB-ben",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "Nézd meg a guilded tagjait",
     "guild-member": "Nézd meg a guilded tagjainak statisztikáit",
     "guild-overall": "Nézd meg a guilded összegzett statisztikáit",
     "guild-top": "Nézd meg a legnagyobb GEXP gyűjtőket",
     "help": "Megmutatja mire képes a Statsify bot",
     "historical-command": "Nézd meg a {{name}} történelmi statisztikáid",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "Nézd meg a {{name}} munkamenet statisztikáid",
     "session-delete": "Munkamenet statisztikák törlése",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "Nézd meg a {{name}} statisztikáid",
     "invite": "Statsify Meghívása",
     "language": "Saját Nyelv Megváltoztatása",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} toplisták megtekintése",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "Nézd meg a Statsify készítőit és támogatóit",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "Nézd meg a legjobb helyezéseid a toplistákon",
     "rankings-command": "Nézd meg a legjobb helyezéseid a {{name}} toplistákon",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Nézd meg a {{name}} mérföldköveid és becsléseid",
     "server": "Nézd meg egy Minecraft szerver státuszát",
     "skin": "Nézd meg valaki Minecraft skinjét",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "Nézd meg valakinek a Hypixelhez kötött közösségi oldalait",
     "status": "Nézd meg valaki Hypixel státuszát",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "Az általad megadott üzenet túl hosszú. A színkódok kivételével legfeljebb 50 karaktert tartalmazhat.",
       "title": "Túl Hosszú Üzenet"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "Nem található `guild`!",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "Ennél a pozíciónál már nincsenek statisztikák!",
       "title": "Nem Találhatóak Toplista Adatok Ennél A Pozíciónál"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "Fiókod igazolása után a játékosneved elhagyásával is futtathatsz parancsokat. Az igazoláshoz használd a /verify parancsot, majd próbáld újra.",
       "title": "Hiányzó Igazolás"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}** nem rendelkezik egy köpennyel sem!",

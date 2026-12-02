@@ -22,58 +22,39 @@
     "badge-set": "上传一个新的徽章",
     "badge-view": "查看您当前个人资料的徽章",
     "cape": "查看玩家我的世界和Optifine的披风",
-    "challenges": "$t(commands.hypixel-command, { \"name\": \"Challenge\" })",
     "quests-command": "查看您的{{name}}任务统计数据",
-    "quests": "$t(commands.hypixel-command, { \"name\": \"Questing\" })",
-    "quests-overall": "$t(commands.quests-command, { \"name\": \"Overall\" })",
-    "quests-daily": "$t(commands.quests-command, { \"name\": \"Daily\" })",
-    "quests-weekly": "$t(commands.quests-command, { \"name\": \"Weekly\" })",
-    "quests-monthly": "$t(commands.quests-command, { \"name\": \"Monthly\" })",
     "close": "Close the current support ticket",
     "colors": "我的世界颜色代码列表",
     "commands": "View Statsify command usage",
     "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
-    "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
     "game-counts": "查看Hypixel所有游戏人数",
-    "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "gtbhelper": "根据给定的提示，生成一个可能的 建筑猜猜乐 的答案列表",
     "guild": "View your guild's stats",
-    "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "guild-list": "查看您的公会的成员名单",
     "guild-member": "查看您的公会成员的数据",
     "guild-overall": "查看你的公会的统计资料摘要",
     "guild-top": "查看公会经验贡献",
     "help": "关于Statsify为你和你的服务器做什么的基本描述",
     "historical-command": "查看您的{{name}}历史统计信息",
-    "historical-general": "$t(commands.historical-command, { \"name\": \"General\" })",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
-    "session-general": "$t(commands.session-command, { \"name\": \"General\" })",
     "hypixel-command": "查看您的{{name}}统计信息",
     "invite": "邀请Statsify",
     "language": "更改您看到回复的语言",
     "last-month": "View your stats from last month's in various games",
     "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "查看{{name}}的排行榜",
-    "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
-    "leaderboard-general": "$t(commands.leaderboard-command, { \"name\": \"General\" })",
-    "leaderboard-quests": "$t(commands.leaderboard-command, { \"name\": \"Quests\" })",
     "monthly": "View your monthly stats in various games",
     "ping": "查看Statsify的创建者和贡献者",
-    "player-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Player\" })",
     "rankings": "查看你在排行榜上的位置",
     "rankings-command": "查看你在{{name}}排行榜上的排名",
-    "rankings-challenges": "$t(commands.rankings-command, { \"name\": \"Challenges\" })",
-    "rankings-general": "$t(commands.rankings-command, { \"name\": \"General\" })",
-    "rankings-quests": "$t(commands.rankings-command, { \"name\": \"Quests\" })",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "查看您的{{name}}里程碑和估计值",
     "server": "查看我的世界服务器状态",
     "skin": "查看玩家的我的世界皮肤",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "socials": "查看玩家绑定Hypixel的社交网站",
     "status": "查看玩家Hypixel的状态",
     "tags": "Manage support tags",
@@ -202,18 +183,9 @@
     }
   },
   "errors": {
-    "diamondOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Diamond\" })"
-    },
-    "emeraldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Emerald\" })"
-    },
     "footerTooLong": {
       "description": "您所提供的信息太长了。它应该在50个字符以下，颜色代码除外。",
       "title": "消息太长"
-    },
-    "goldOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
     "guildLeaderboardNotFound": {
       "description": "我们找不到您所要找的`公会`！",
@@ -255,9 +227,6 @@
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
     },
-    "ironOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
-    },
     "leaderboardEmpty": {
       "description": "在这个位置没有更多的排行榜数据了！",
       "title": "此位置目前没有排行榜数据"
@@ -281,9 +250,6 @@
     "missingSelfVerification": {
       "description": "要想在不提供用户名的情况下执行命令，您必须先经过验证。要验证，请执行并完成`/verify`，然后稍后再试。",
       "title": "没有验证"
-    },
-    "netheriteOnly": {
-      "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     },
     "noCape": {
       "description": "**{{username}}**没有任何披风！",
