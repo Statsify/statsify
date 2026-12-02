@@ -134,4 +134,6 @@ function createCommand(tag: Omit<Tag, "id">) {
 
 function validateName(name: string) {
   if (!TAG_NAME_REGEX.test(name)) throw new ErrorMessage("errors.invalidTagName");
+  if (CommandListener.getInstance().hasCommand(name))
+    throw new ErrorMessage("errors.tagNameTaken");
 }
