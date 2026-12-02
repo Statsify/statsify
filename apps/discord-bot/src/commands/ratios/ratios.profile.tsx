@@ -60,10 +60,10 @@ const Estimation = ({
   const ratioValue = unroundedRatio(numeratorValue, denominatorValue);
   const targetRatio = Math.floor(ratioValue) + 1;
 
-  const newNumerator = Math.ceil(
-    (1 + targetRatio / (targetRatio + 1) - ratioValue / targetRatio) * numeratorValue +
-    denominatorValue
-  );
+  // Assumes the player keeps playing at 1.5x the target ratio
+  const denominator = Math.max(denominatorValue, 1);
+  const needed = targetRatio * denominator - numeratorValue;
+  const newNumerator = targetRatio * denominator + 2 * needed;
 
   return (
     <>
@@ -77,7 +77,7 @@ const Estimation = ({
         </text>
       </box>
       <box border={{ bottomLeft: 0, topLeft: 0, topRight: 4, bottomRight: 4 }}>
-        <text>§a{t(newNumerator === 0 ? 1 : newNumerator)}</text>
+        <text>§a{t(newNumerator)}</text>
       </box>
     </>
   );
