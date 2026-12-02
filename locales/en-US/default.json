@@ -162,7 +162,8 @@
       "core": "Core",
       "pong": "Pong!",
       "title": "Statsify Credits",
-      "translators": "Translators"
+      "translators": "Translators",
+      "version": "Version"
     },
     "tags": {
       "deleted": {

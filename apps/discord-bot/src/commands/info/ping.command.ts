@@ -44,6 +44,9 @@ const TRANSLATORS = (
   .map(([flag, lang, tr]) => `${flag} ${lang}: ${tr.map((t) => `\`${t}\``).join(", ")}`)
   .join("\n");
 
+// Deploys set this to the commit they run, so it's missing when running locally
+const COMMIT = process.env.COMMIT_SHA;
+
 @Command({ description: (t) => t("commands.ping") })
 export class PingCommand {
   public async run(): Promise<IMessage> {
@@ -59,6 +62,13 @@ export class PingCommand {
           "",
           `__**${t("embeds.ping.translators")}**__`,
           TRANSLATORS,
+          ...(COMMIT ?
+            [
+              "",
+              `__**${t("embeds.ping.version")}**__`,
+              `[\`${COMMIT.slice(0, 7)}\`](https://github.com/Statsify/statsify/commit/${COMMIT})`,
+            ] :
+            []),
         ].join("\n")
       )
       .color(STATUS_COLORS.info)

@@ -9,6 +9,7 @@ x-app: &app
     FORCE_COLOR: 3
     NODE_OPTIONS: --unhandled-rejections=warn
     SENTRY_RELEASE: ${TAG:?}
+    COMMIT_SHA: ${TAG:?}
   volumes:
     - /home/config.js:/app/config.js:ro
   logging: &logging
