@@ -133,5 +133,7 @@ export class TagService {
 
   private validateName(name: string) {
     if (!TAG_NAME_REGEX.test(name)) throw new ErrorMessage("errors.invalidTagName");
+    if (CommandListener.getInstance().hasCommand(name))
+      throw new ErrorMessage("errors.tagNameTaken");
   }
 }
