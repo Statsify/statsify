@@ -45,12 +45,17 @@ export class GuildService {
       return this.fromCache(cachedGuild);
     }
 
+    // When we find a cachedGuild by name, query Hypixel by its id instead.
+    // This ensures the guild still exists and handles cases where it was renamed and if no guild is found then we can safely delete it.
+    const [query, queryType] =
+      cachedGuild && type === GuildQuery.NAME ? [cachedGuild.id, GuildQuery.ID] : [tag, type];
+
     let guild: Guild | null;
 
     try {
       guild = await this.hypixelService.getGuild(
-        tag,
-        type.toLowerCase() as Lowercase<GuildQuery>
+        query,
+        queryType.toLowerCase() as Lowercase<GuildQuery>
       );
     } catch {
       if (cachedGuild) return this.fromCache(cachedGuild);
@@ -213,7 +218,10 @@ export class GuildService {
         .exec();
     }
 
-    return await this.guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
+    return await Promise.all([
+      this.guildModel.deleteOne({ id: cachedGuild.id }).lean().exec(),
+      this.guildLeaderboardService.addLeaderboards(Guild, flatten(cachedGuild), "id", true),
+    ]);
   }
 
   private async getMemberName(member: GuildMember, cachedMember?: GuildMember) {
