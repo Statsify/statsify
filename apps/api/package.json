@@ -30,10 +30,10 @@
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.24",
     "@typegoose/typegoose": "^12.22.0",
+    "date-fns": "^4.1.0",
     "fastify": "^5.12.8",
     "handlebars": "^4.7.10",
     "ioredis": "5.11.1",
-    "luxon": "^3.7.2",
     "mongoose": "^8.24.11",
     "nestjs-zod": "^5.6.0",
     "reflect-metadata": "^0.2.2",
@@ -43,8 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.2.11",
-    "@types/luxon": "^3.7.6"
+    "@nestjs/testing": "^11.2.11"
   },
   "imports": {
     "#auth": {
