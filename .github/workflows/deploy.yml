@@ -4,10 +4,18 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      rollback:
+        description: Switch back to the previous release instead of deploying this one
+        type: boolean
+        default: false
 
 permissions:
-  checks: write
-  contents: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -20,18 +28,12 @@ jobs:
         with:
           token: ${{ secrets.REPO_PAT }}
           submodules: recursive
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Deploy
+        if: ${{ !inputs.rollback }}
+        run: deploy/deploy.sh deploy "$GITHUB_SHA"
 
-      - name: Build Code
-        run: pnpm scripts purge-repo --dist && pnpm build --force
-
-      - name: Prepare Assets
-        run: pnpm scripts blur-backgrounds
-
-      - name: Move Config
-        run: cp /home/config.js ./config.js
-
-      - name: Restart PM2
-        run: npx pm2 restart pm2.config.cjs
+      - name: Roll back
+        if: ${{ inputs.rollback }}
+        run: deploy/deploy.sh rollback

@@ -1,61 +1,104 @@
-name: statsify
+# Run through deploy/deploy.sh, which picks the project, slot ports and TAG.
+# Redis (/srv/redis) and Mongo run outside this file, so deploys never restart them.
+
+x-app: &app
+  restart: unless-stopped
+  network_mode: host
+  init: true
+  environment: &env
+    FORCE_COLOR: 3
+    NODE_OPTIONS: --unhandled-rejections=warn
+    SENTRY_RELEASE: ${TAG:?}
+  volumes:
+    - /home/config.js:/app/config.js:ro
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-healthcheck: &healthcheck
+  interval: 10s
+  timeout: 5s
+  start_period: 2m
 
 services:
-  redis:
-    image: redis:8
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - "./data/redis:/data"
-    command: redis-server --requirepass statsify
-  mongodb:
-    image: mongo:latest
-    restart: unless-stopped
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: statsify
-      MONGO_INITDB_ROOT_PASSWORD: statsify
-    volumes:
-      - "./data/mongodb:/data/db"
+  # Two copies run side by side, one per slot, and the edge sends traffic to the live one
   api:
-    image: statsify-api:dev
+    <<: *app
+    profiles: [slot]
+    image: statsify-api:${TAG:?}
     build:
-      context: .
       target: api
-    ports:
-      - "3000:3000"
+      args:
+        APP: api
+    environment:
+      <<: *env
+      PORT: ${API_PORT:?}
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT).then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))"]
     volumes:
-      - ./config.js:/app/config.js:ro
-      - ./media:/app/media
-      - ./assets:/app/assets
+      - /home/config.js:/app/config.js:ro
+      # The same path as api.mediaRoot in the config
+      - /media:/media
+
   discord-bot:
-    image: statsify-discord-bot:dev
+    <<: *app
+    profiles: [slot]
+    image: statsify-discord-bot:${TAG:?}
     build:
-      context: .
-      target: discord-bot
+      target: app
+      args:
+        APP: discord-bot
+    environment:
+      <<: *env
+      PORT: ${BOT_PORT:?}
+    # The interaction server only listens once commands are posted, and answers 401 to unsigned requests
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT).then(() => process.exit(0), () => process.exit(1))"]
+
+  edge:
+    profiles: [shared]
+    image: nginx:1.30-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: unless-stopped
+    network_mode: host
+    # Reloads twice a day to pick up renewed certificates
+    command: ["/bin/sh", "-c", "while sleep 12h; do nginx -s reload; done & exec nginx -c /etc/nginx/statsify/nginx.conf -g 'daemon off;'"]
     volumes:
-      - ./config.js:/app/config.js:ro
-      - ./assets:/app/assets
-      - ./locales:/app/locales
+      - /var/lib/statsify/edge:/etc/nginx/statsify:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    logging: *logging
+
+  # Only one copy can run, so these are replaced after the switch
   support-bot:
-    image: statsify-support-bot:dev
+    <<: *app
+    profiles: [shared]
+    image: statsify-support-bot:${TAG:?}
     build:
-      context: .
-      target: support-bot
-    volumes:
-      - ./config.js:/app/config.js:ro
-      - ./assets:/app/assets
-      - ./locales:/app/locales
+      target: app
+      args:
+        APP: support-bot
+
   verify-server:
-    image: statsify-verify-server:dev
+    <<: *app
+    profiles: [shared]
+    image: statsify-verify-server:${TAG:?}
     build:
-      context: .
-      target: verify-server
-    ports:
-      - "25565:25565"
-    volumes:
-      - ./config.js:/app/config.js:ro
-      - ./assets:/app/assets
-  
+      target: app
+      args:
+        APP: verify-server
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; import { connect } from 'node:net'; const socket = connect(25565, await config('verifyServer.hostIp')); socket.on('connect', () => process.exit(0)).on('error', () => process.exit(1));"]
+
+  leaderboard-limiting:
+    <<: *app
+    profiles: [shared]
+    image: statsify-scripts:${TAG:?}
+    build:
+      target: app
+      args:
+        APP: scripts
+    command: ["node", "--enable-source-maps", "src/limit-redis.js"]

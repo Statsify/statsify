@@ -26,6 +26,5 @@ apps/support-bot/commands.json
 .pnpm-store/
 /target
 /data
-/media
 *.node
 .env
