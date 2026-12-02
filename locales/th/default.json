@@ -135,6 +135,7 @@
       "title": "โซลูชัน GTB ที่เป็นไปได้"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify รองรับเกมส่วนใหญ่ที่นำเสนอบน Hypixel. เพื่อตรวจสอบสถิติของคุณในเกมให้รัน `/[game]`. ตัวอย่างเช่น คุณสามารถเรียกใช้ `/bedwars` เพื่อตรวจสอบสถิติ BedWars ของคุณ.",
         "title": "เกม"
@@ -163,13 +164,16 @@
       "title": "เครดิต Statsify",
       "translators": "นักแปล"
     },
+    "socials": {
+      "author": "Player Socials"
+    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -277,6 +281,10 @@
       "preview": "ด้านล่างนี้คือตัวอย่างเล็กๆ น้อยๆ เกี่ยวกับวิธีการทำงานของคำสั่ง",
       "title": "เฉพาะพนักงานเท่านั้น"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -294,6 +302,7 @@
       "title": "ประเภทไฟล์ที่ไม่รองรับ"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "สถิติช่วงเวลาเล่นของ **{{displayName}}** ถูกตรวจสอบเป็นครั้งแรกบน Statsify แล้ว",
     "setSessionReset": "รีเซ็ตสถิติช่วงเวลาเล่นของคุณเรียบร้อยแล้ว",
@@ -322,6 +331,7 @@
     "unavailable": "ไม่พร้อมใช้งาน",
     "username": "ชื่อผู้ใช้"
   },
+  "overall": "Overall",
   "players": "ผู้เล่น",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -347,7 +357,9 @@
     "bombsPlanted": "วางระเบิด",
     "bounty": "เงินรางวัล",
     "bountyKills": "ค่าหัวฆ่า",
+    "bowHits": "Bow Hits",
     "bowKills": "โบว์ฆ่า",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "กล่องสะสม",
     "bronzeTrophies": "ถ้วยรางวัลทองแดง",
     "candyFound": "พบขนม",
@@ -406,19 +418,26 @@
       "daily": "รายวัน",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "วันที่",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "กิลด์",
       "guildMaster": "หัวหน้ากิลด์",
       "joinedAt": "เข้าร่วมที่",
       "level": "ระดับกิลด์",
       "members": "สมาชิกกิลด์",
+      "misc": "Miscellaneous",
       "monthly": "รายเดือน",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "เควสกิลด์",
       "rank": "อันดับกิลด์",
       "scaledGexp": "สเกล GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "รายสัปดาห์",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "หมวก",
     "heads": "หัว",
