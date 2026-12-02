@@ -59,9 +59,6 @@ export default {
   verifyServer: {
     hostIp: "localhost",
   },
-  rankEmojis: {
-    botToken: "",
-  },
   sentry: {
     discordBotDsn: "",
     apiDsn: "",
