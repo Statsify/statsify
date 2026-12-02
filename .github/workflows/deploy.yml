@@ -20,6 +20,8 @@ concurrency:
 jobs:
   deploy:
     name: Deploy
+    # The box runs whatever ref this checks out, as root
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
     runs-on: core
     environment: production
     steps:
