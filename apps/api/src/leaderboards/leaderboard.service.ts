@@ -10,7 +10,12 @@ import * as Sentry from "@sentry/node";
 import { Constructor, Flatten } from "@statsify/util";
 import { InjectRedis } from "#redis";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
-import { type LeaderboardEnabledMetadata, getLeaderboardField, getLeaderboardFields } from "@statsify/schemas";
+import {
+  HYPIXEL_TIME_ZONE,
+  type LeaderboardEnabledMetadata,
+  getLeaderboardField,
+  getLeaderboardFields,
+} from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Redis } from "ioredis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
@@ -296,10 +301,11 @@ export abstract class LeaderboardService {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 
-    if (leaderboard.resetEvery === "day") return getUnixTime(startOfTomorrow());
+    if (leaderboard.resetEvery === "day")
+      return getUnixTime(startOfTomorrow({ in: HYPIXEL_TIME_ZONE }));
 
     const now = new Date();
-    const reset = parse(leaderboard.resetEvery, "EEEE", now);
+    const reset = parse(leaderboard.resetEvery, "EEEE", now, { in: HYPIXEL_TIME_ZONE });
 
     return getUnixTime(reset > now ? reset : addWeeks(reset, 1));
   }
