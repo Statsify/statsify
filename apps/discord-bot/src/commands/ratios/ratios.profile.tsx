@@ -9,7 +9,7 @@
 import { Container, Footer, Header, List, Table } from "#components";
 import { FormattedGame, type GameMode } from "@statsify/schemas";
 import { LocalizeFunction } from "@statsify/discord";
-import { estimateAtNextRatio, unroundedRatio } from "@statsify/math";
+import { unroundedRatio } from "@statsify/math";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 interface RatioProps {
@@ -60,7 +60,10 @@ const Estimation = ({
   const ratioValue = unroundedRatio(numeratorValue, denominatorValue);
   const targetRatio = Math.floor(ratioValue) + 1;
 
-  const newNumerator = estimateAtNextRatio(numeratorValue, denominatorValue);
+  // Assumes the player keeps playing at 1.5x the target ratio
+  const denominator = Math.max(denominatorValue, 1);
+  const needed = targetRatio * denominator - numeratorValue;
+  const newNumerator = targetRatio * denominator + 2 * needed;
 
   return (
     <>
