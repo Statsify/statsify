@@ -301,7 +301,6 @@ export abstract class LeaderboardService {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 
-    // Hypixel resets quests at midnight in New York
     if (leaderboard.resetEvery === "day")
       return getUnixTime(startOfTomorrow({ in: HYPIXEL_TIME_ZONE }));
 
