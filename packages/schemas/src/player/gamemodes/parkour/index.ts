@@ -21,102 +21,125 @@ const fieldOptions = {
   limit: LARGE_LEADERBOARD_LIMIT,
 };
 
+const store = { required: false, serialize: false, deserialize: false };
+
 export class Parkour {
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.ARCADE} Lobby` },
+    store,
   })
-  public ARCADE: number;
+  public ARCADE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BEDWARS} Lobby` },
+    store,
   })
-  public BEDWARS: number;
+  public BEDWARS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BLITZSG} Lobby` },
+    store,
   })
-  public BLITZSG: number;
+  public BLITZSG?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BUILD_BATTLE} Lobby` },
+    store,
   })
-  public BUILD_BATTLE: number;
+  public BUILD_BATTLE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.CLASSIC} Lobby` },
+    store,
   })
-  public CLASSIC: number;
+  public CLASSIC?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.COPS_AND_CRIMS} Lobby` },
+    store,
   })
-  public COPS_AND_CRIMS: number;
+  public COPS_AND_CRIMS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.DUELS} Lobby` },
+    store,
   })
-  public DUELS: number;
+  public DUELS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.HOUSING} Lobby` },
+    store,
   })
-  public HOUSING: number;
+  public HOUSING?: number;
 
-  @Field({ leaderboard: { ...fieldOptions, name: FormattedGame.MAIN_LOBBY } })
-  public MAIN_LOBBY: number;
+  @Field({
+    leaderboard: { ...fieldOptions, name: FormattedGame.MAIN_LOBBY },
+    store,
+  })
+  public MAIN_LOBBY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.MEGAWALLS} Lobby` },
+    store,
   })
-  public MEGAWALLS: number;
+  public MEGAWALLS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.MURDER_MYSTERY} Lobby` },
+    store,
   })
-  public MURDER_MYSTERY: number;
+  public MURDER_MYSTERY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.PROTOTYPE} Lobby` },
+    store,
   })
-  public PROTOTYPE: number;
+  public PROTOTYPE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.SKYWARS} Lobby` },
+    store,
   })
-  public SKYWARS: number;
+  public SKYWARS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.SMASH_HEROES} Lobby` },
+    store,
   })
-  public SMASH_HEROES: number;
+  public SMASH_HEROES?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.TNT_GAMES} Lobby` },
+    store,
   })
-  public TNT_GAMES: number;
+  public TNT_GAMES?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: FormattedGame.TOURNAMENT_LOBBY },
+    store,
   })
-  public TOURNAMENT_LOBBY: number;
+  public TOURNAMENT_LOBBY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.UHC} Lobby` },
+    store,
   })
-  public UHC: number;
+  public UHC?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.WARLORDS} Lobby` },
+    store,
   })
-  public WARLORDS: number;
+  public WARLORDS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.WOOLGAMES} Lobby` },
+    store,
   })
-  public WOOLGAMES: number;
+  public WOOLGAMES?: number;
 
   public constructor(data: APIData) {
-    const getTime = (key: string): number =>
+    const getTime = (key: string): number | undefined =>
       data[key]?.reduce?.(
         (best: number | undefined, { timeTook }: APIData) =>
           best === undefined || timeTook < best ? timeTook : best,
@@ -134,7 +157,7 @@ export class Parkour {
     this.MAIN_LOBBY = getTime("mainLobby2022");
     this.MEGAWALLS = getTime("MegaWalls");
     this.MURDER_MYSTERY = getTime("MurderMystery");
-    this.PROTOTYPE = getTime("Prototype");
+    this.PROTOTYPE = getTime("Prototype2025");
     this.SKYWARS = getTime("SkywarsStandard2022");
     this.SMASH_HEROES = getTime("SuperSmash");
     this.TNT_GAMES = getTime("tntLobby2024");
