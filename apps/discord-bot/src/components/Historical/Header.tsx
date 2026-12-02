@@ -7,23 +7,13 @@
  */
 
 import {
-  addDays,
-  addHours,
-  addMinutes,
-  addMonths,
-  addSeconds,
-  addYears,
-  differenceInCalendarDays,
-  differenceInCalendarMonths,
-  differenceInCalendarYears,
-  differenceInHours,
-  differenceInMinutes,
-  differenceInSeconds,
   format,
-  getDate,
-  getISODay,
-  sub,
+  formatDistanceToNowStrict,
+  previousSunday,
+  startOfMonth,
   subDays,
+  subMonths,
+  subWeeks,
 } from "date-fns";
 import { ElementNode } from "@statsify/rendering";
 import { HistoricalTimes, HistoricalType } from "@statsify/api-client";
@@ -48,31 +38,6 @@ export interface HistoricalTimeData {
 
 const DATE_FORMAT = "MM/dd/yyyy";
 
-const RELATIVE_TIME_UNITS = [
-  ["year", differenceInCalendarYears, addYears],
-  ["month", differenceInCalendarMonths, addMonths],
-  ["day", differenceInCalendarDays, addDays],
-  ["hour", differenceInHours, addHours],
-  ["minute", differenceInMinutes, addMinutes],
-  ["second", differenceInSeconds, addSeconds],
-] as const;
-
-const relativeTimeFormat = new Intl.RelativeTimeFormat();
-
-// differenceInMonths would count Jan 29 6pm to Feb 28 noon as a whole month
-const formatRelativeTime = (date: Date) => {
-  const now = new Date();
-  const [earlier, later, sign] = date < now ? [date, now, -1] : [now, date, 1];
-
-  for (const [unit, difference, add] of RELATIVE_TIME_UNITS) {
-    let count = difference(later, earlier);
-    if (add(earlier, count) > later) count--;
-    if (count > 0) return relativeTimeFormat.format(sign * count, unit);
-  }
-
-  return relativeTimeFormat.format(sign < 0 ? -0 : 0, "second");
-};
-
 export const HistoricalHeader = ({
   skin,
   nameTag,
@@ -81,8 +46,6 @@ export const HistoricalHeader = ({
   time: { timeType, startTime, endTime, sessionReset },
 }: HistoricalHeaderProps) => {
   const now = new Date();
-  const weekday = getISODay(now);
-  const day = getDate(now);
   let start = now;
   let end = now;
 
@@ -92,11 +55,11 @@ export const HistoricalHeader = ({
       end = now;
       break;
     case HistoricalTimes.WEEKLY:
-      start = subDays(now, weekday);
+      start = previousSunday(now);
       end = now;
       break;
     case HistoricalTimes.MONTHLY:
-      start = subDays(now, day - 1);
+      start = startOfMonth(now);
       end = now;
       break;
     case HistoricalTimes.LAST_DAY:
@@ -104,12 +67,12 @@ export const HistoricalHeader = ({
       end = subDays(now, 1);
       break;
     case HistoricalTimes.LAST_WEEK:
-      start = sub(now, { weeks: 1, days: weekday });
-      end = subDays(now, weekday);
+      end = previousSunday(now);
+      start = subWeeks(end, 1);
       break;
     case HistoricalTimes.LAST_MONTH:
-      start = sub(now, { months: 1, days: day - 2 });
-      end = subDays(now, day);
+      end = startOfMonth(now);
+      start = subMonths(end, 1);
       break;
   }
 
@@ -124,7 +87,10 @@ export const HistoricalHeader = ({
         <box width="100%" height="remaining">
           <text>
             {timeType === HistoricalTimes.SESSION ?
-              `Started ${format(sessionReset!, DATE_FORMAT)} (${formatRelativeTime(sessionReset!)})` :
+              `Started ${format(sessionReset!, DATE_FORMAT)} (${formatDistanceToNowStrict(
+                sessionReset!,
+                { addSuffix: true, roundingMethod: "floor" }
+              )})` :
               `${format(start, DATE_FORMAT)} ➡ ${format(end, DATE_FORMAT)}`}
           </text>
         </box>
