@@ -21,7 +21,6 @@ import {
   ChannelService,
   EmbedBuilder,
   ErrorMessage,
-  IMessage,
   Interaction,
   MessageService,
   ModalBuilder,
@@ -194,8 +193,7 @@ export class TicketService {
 
     if (!ticket) return false;
 
-    // Discord returns the newest messages first, so reverse them to log the ticket in order
-    const messages = (await this.channelService.getMessages(ticket.channel)).toReversed();
+    const messages = await this.channelService.getMessages(ticket.channel);
     await this.channelService.delete(ticket.channel);
 
     const listener = CommandListener.getInstance();
@@ -205,21 +203,8 @@ export class TicketService {
     // A list of people who talked in the ticket
     const participants: Set<string> = new Set([`<@${ticket.owner}>`]);
 
-    const logs: string[] = [];
-
     for (const m of messages) {
       if (!m.author.bot) participants.add(`<@${m.author.id}>`);
-
-      const author = m.author.discriminator === "0" ?
-        m.author.username :
-        `${m.author.username}#${m.author.discriminator}`;
-
-      const message = [
-        `${author}: ${m.content}`,
-        ...m.attachments.map((a) => a.url),
-      ].join("\n");
-
-      logs.push(message);
     }
 
     const embed = new EmbedBuilder()
@@ -236,21 +221,9 @@ export class TicketService {
           .join("\n")
       );
 
-    const message: IMessage = {
+    await this.messageService.send(await config("supportBot.ticketLogsChannel"), {
       embeds: [embed],
-      files: [
-        {
-          name: `${ticket.owner}.txt`,
-          data: Buffer.from(logs.join("\n"), "utf8"),
-          type: "text/plain",
-        },
-      ],
-    };
-
-    await this.messageService.send(await config("supportBot.ticketLogsChannel"), message);
-
-    const dm = await this.channelService.create(ticket.owner);
-    await this.messageService.send(dm.id, message).catch(() => null);
+    });
 
     return true;
   }

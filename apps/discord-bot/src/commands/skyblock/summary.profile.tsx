@@ -8,7 +8,7 @@
 
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
-import { DateTime } from "luxon";
+import { format } from "date-fns";
 import { formatFraction } from "./components/ItemGrid.js";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -62,9 +62,7 @@ export const SkyBlockSummaryProfile = ({
   sidebar.push([t("skyblock.bankTier"), prettify(profile.bankTier), "§6"]);
 
   const firstJoin = profile.firstJoin
-    ? DateTime.fromMillis(profile.firstJoin).toFormat("LL/dd/yy", {
-        locale: t.locale,
-      })
+    ? format(profile.firstJoin, "MM/dd/yy")
     : t("skyblock.none");
 
   const { members } = profile;
