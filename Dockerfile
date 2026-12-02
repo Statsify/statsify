@@ -18,10 +18,11 @@ COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm \
   && pnpm config set store-dir /var/cache/pnpm/store -g
 COPY --from=versions /node-version /turbo /tmp/
-# Not on the store cache: pnpm links global packages from the store
+# Not on the store cache: pnpm links global packages from the store.
+# /pnpm/bin/node is pnpm's shim, so the runtime copies the binary it points to.
 RUN pnpm runtime set node "$(cat /tmp/node-version)" -g \
   && pnpm add -g "$(cat /tmp/turbo)" \
-  && cp /pnpm/bin/node /usr/local/bin/node
+  && cp "$(node -p process.execPath)" /usr/local/bin/node
 
 FROM node AS prune
 RUN --mount=type=bind,target=/src,rw \
@@ -76,7 +77,8 @@ RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 FROM os AS runtime
 LABEL org.opencontainers.image.source=https://github.com/Statsify/statsify
 ENV NODE_ENV=production
-RUN useradd --system --uid 10001 --user-group --no-create-home statsify
+RUN groupadd --system --gid 10001 statsify \
+  && useradd --system --uid 10001 --gid statsify --no-create-home statsify
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --exclude=*/backgrounds assets /app/assets
 COPY --from=backgrounds /app/assets /app/assets
