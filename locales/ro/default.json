@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "O listă de coduri de culori din Minecraft",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Vezi un rezumat al statisticilor guild-ului tău",
     "guild-top": "Vezi contribuitorii GEXP de top ai tăi",
     "help": "O descriere de bază a ceea ce Statsify face pentru tine şi serverul tău",
-    "historical-command": "Vezi statisticile tale istorice pe {{name}}",
     "session-command": "Vezi statisticile de misiuni pentru {{name}}",
     "session-delete": "Resetează-ți statisticile sesiunii",
     "hypixel-command": "Vezi statisticile tale {{name}}",
     "invite": "Invită Statsify",
     "language": "Schimbă limba în care vezi răspunsurile",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Vezi clasamentele la {{name}}",
-    "monthly": "View your monthly stats in various games",
     "ping": "Vezi creatorii și contribuitorii Statsify-ului",
     "rankings": "Vezi pozițiile dumneavoastră de top ale clasamentului",
     "rankings-command": "Vezi pozițiile tale din clasamentul {{name}}",
@@ -76,8 +71,6 @@
     "uuid": "Ia Minecraft UUID-ul al unei persoane",
     "verify": "Conectează conturile tale Discord și Minecraft",
     "watchdog": "Vezi numărul de ban-uri de la Hypixel Watchdog",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Resetează-ți statisticile sesiunii"
   },
   "config": {
@@ -167,7 +160,6 @@
     "ping": {
       "contributors": "Contribuitori",
       "core": "Nucleu",
-      "pong": "Pong!",
       "title": "Credite Statsify",
       "translators": "Traducători"
     },
@@ -232,7 +224,7 @@
       "title": "Nu există date în Clasament la această poziție"
     },
     "leaderboardInvalidPosition": {
-      "description": "Poziția clasamentului introdusă nu este validă. Introduceți un număr mai mare de 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Poziție invalidă"
     },
     "leaderboardNotFound": {
@@ -305,11 +297,7 @@
   "historical": {
     "newSession": "Statisticile sesiunii pentru **{{displayName}}** au fost verificate pentru prima dată pe Statsify.",
     "setSessionReset": "Statisticile sesiunii tale au fost resetate cu succes.",
-    "deleteSession": "Statisticile sesiunii tale au fost resetate cu succes.",
-    "disabledWarning": {
-      "title": "Comenzile istorice nu mai sunt disponibile",
-      "description": "Noul [Termeni API](https://developer.hypixel.net/policies/) al Hypixel nu mai permite \"urmărirea statisticilelor a jucătorilor\", ceea ce înseamnă că Statsify nu mai poate urmări statisticile jucătorului zilnic.\n\nÎn schimb poți încerca să începi o sesiune cu `/session`. Când începeți o sesiune, bot-ul va ține evidența statisticilor dvs. din momentul în care ați rulat inițial comanda până la următoarea dată când o veți executa. Pentru a reseta statisticile sesiunii puteți rula `/reset session`."
-    }
+    "deleteSession": "Statisticile sesiunii tale au fost resetate cu succes."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +327,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} a fost fuzionat în comanda {{newCommandName}}. Vă rugăm să rulați {{newCommand}} și să selectați {{mode}} în derulare.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} a fost eliminat în favoarea {{newCommandName}}. Vă rugăm să rulați{{newCommand}} în schimb.",
-    "command-description": "Această comandă a fost eliminată în favoarea lui {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Puncte de Realizare",

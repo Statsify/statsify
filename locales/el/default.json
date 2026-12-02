@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Μια λίστα Minecraft με κωδικούς χρώματος",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Δες μια περίληψη στατιστικών της guild σου",
     "guild-top": "Δες τους κορυφαίους GEXP συνεισφέροντες",
     "help": "Μια βασική περιγραφή για το τι κάνει για εσένα και για τον διακομιστή σου το Statsify",
-    "historical-command": "Δες τα ιστορικά στατιστικά του {{name}}",
     "session-command": "Δες τα στατιστικά συνεδριών του {{name}}",
     "session-delete": "Διέγραψε τα στατιστικά συνεδριών σου",
     "hypixel-command": "Δες τα στατιστικά του {{name}}",
     "invite": "Προσκάλεσε το Statsify",
     "language": "Άλλαξε τη γλώσσα στην οποία βλέπεις τις απαντήσεις",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Δες τους {{name}} πίνακες κατατάξεων",
-    "monthly": "View your monthly stats in various games",
     "ping": "Δες τους δημιουργούς και τους συνεισφέροντες του Statsify",
     "rankings": "Δες τις κορυφαίες θέσεις σου στις κατατάξεις",
     "rankings-command": "Δες τις κορυφαίες θέσεις σου στην {{name}} κατάταξη",
@@ -76,8 +71,6 @@
     "uuid": "Απόκτησε το Minecraft UUID κάποιου",
     "verify": "Σύνδεσε τους Discord και Minecraft λογαριασμούς",
     "watchdog": "Δες την καταμέτρηση αποκλεισμών του Hypixel Watchdog",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Επανάφερε τα στατιστικά συνεδριών σου"
   },
   "config": {
@@ -167,7 +160,6 @@
     "ping": {
       "contributors": "Συνεισφέροντες",
       "core": "Πυρήνας",
-      "pong": "Pong!",
       "title": "Statsify Εύσημα",
       "translators": "Μεταφραστές"
     },
@@ -232,7 +224,7 @@
       "title": "Κανένα Δεδομένο Κατάταξης Σε Αυτή Τη Θέση"
     },
     "leaderboardInvalidPosition": {
-      "description": "Η θέση της κατάταξης που καταχώρησες δεν είναι έγκυρη. Εισήγε έναν αριθμό μεγαλύτερο από 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Μη Έγκυρη Θέση"
     },
     "leaderboardNotFound": {
@@ -305,11 +297,7 @@
   "historical": {
     "newSession": "Τα στατιστικά συνεδρίας του **{{displayName}}** έχουν ελεγχθεί για πρώτη φορά στο Statsify.",
     "setSessionReset": "Επιτυχής επαναφορά των στατιστικών συνεδρίας σου.",
-    "deleteSession": "Επιτυχής διαγραφή των στατιστικών συνεδρίας σου.",
-    "disabledWarning": {
-      "title": "Οι Ιστορικές Εντολές δεν είναι Πλέον Διαθέσιμες",
-      "description": "Το νέο Hypixel [API Terms](https://developer.hypixel.net/policies/) δεν επιτρέπει \"τη συνεχή έρευνα των δεδομένων παικτών\", που σημαίνει ότι το Statsify δεν μπορεί να παρακολουθήσει τα στατιστικά παικτών καθημερινά πλέον.\n\nΑντί αυτού μπορείς να ξεκινήσεις μια συνεδρία με `/session`. Όταν ξεκινήσεις μια συνεδρία, το bot θα συνεχίσει να παρακολουθεί τα στατιστικά σου από την στιγμή που τρέξεις την εντολή, μέχρι την επόμενη φορά που θα την ξανατρέξεις. Για να επαναφέρεις τα στατιστικά συνεδρίας, που μπορείς να γράψεις `/reset session`."
-    }
+    "deleteSession": "Επιτυχής διαγραφή των στατιστικών συνεδρίας σου."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +327,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning)Η {{oldCommandName}} έχει συγχωνευθεί με την {{newCommandName}} εντολή. Παρακαλώ γράψε {{newCommand}} και επίλεξε {{mode}} στο αναπτυσσόμενο μενού.",
-    "merged-direct": "$t(emojis:icons.warning)Η {{oldCommandName}} έχει αφαιρεθεί υπέρ του {{newCommandName}}. Παρακαλώ γράψε {{newCommand}} αντί αυτού.",
-    "command-description": "Η εντολή έχει αφαιρεθεί υπέρ του {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Πόντοι Επιτευγμάτων",

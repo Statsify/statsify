@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Minecraft színkódok listája",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Nézd meg a guilded összegzett statisztikáit",
     "guild-top": "Nézd meg a legnagyobb GEXP gyűjtőket",
     "help": "Megmutatja mire képes a Statsify bot",
-    "historical-command": "Nézd meg a {{name}} történelmi statisztikáid",
     "session-command": "Nézd meg a {{name}} munkamenet statisztikáid",
     "session-delete": "Munkamenet statisztikák törlése",
     "hypixel-command": "Nézd meg a {{name}} statisztikáid",
     "invite": "Statsify Meghívása",
     "language": "Saját Nyelv Megváltoztatása",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} toplisták megtekintése",
-    "monthly": "View your monthly stats in various games",
     "ping": "Nézd meg a Statsify készítőit és támogatóit",
     "rankings": "Nézd meg a legjobb helyezéseid a toplistákon",
     "rankings-command": "Nézd meg a legjobb helyezéseid a {{name}} toplistákon",
@@ -76,8 +71,6 @@
     "uuid": "Nézd meg valaki Minecraft UUID-ját",
     "verify": "Kapcsold össze a Discord és Minecraft fiókjaid",
     "watchdog": "Nézd meg a Hypixel Watchdog kitiltások számát",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Munkamenet statisztikáid nullázása"
   },
   "config": {
@@ -167,7 +160,6 @@
     "ping": {
       "contributors": "Támogatók",
       "core": "Statsify Csapat",
-      "pong": "Pong!",
       "title": "Statsify Kreditek",
       "translators": "Fordítók"
     },
@@ -232,7 +224,7 @@
       "title": "Nem Találhatóak Toplista Adatok Ennél A Pozíciónál"
     },
     "leaderboardInvalidPosition": {
-      "description": "Az általad megadott toplista pozíció érvénytelen. Írj be egy 1-nél nagyobb számot.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Érvénytelen Pozíció"
     },
     "leaderboardNotFound": {
@@ -305,11 +297,7 @@
   "historical": {
     "newSession": "**{{displayName}}** munkamenet statisztikái most először lettek megtekintve Statsify-on.",
     "setSessionReset": "Sikeresen visszaállítottad a munkamenet statisztikáid.",
-    "deleteSession": "Sikeresen törölted a munkamenet statisztikáid.",
-    "disabledWarning": {
-      "title": "Múltbéli Parancsok már többé Nem Elérhetőek",
-      "description": "A Hypixel új [API Feltételei] (https://developer.hypixel.net/policies/) már nem engedélyezi a \"játékosadatok folyamatos lekérdezését\", tehát a Statsity nem tudja a játékosok napi statisztikáit követni.\n\nEhelyett használhatod a `/session` parancsot, hogy elindíts egy munkamenetet. Amint elindítasz egy munkamenetet, a bot követni fogja a statisztikáid addig, még nem használod a parancsot újra. Munkamenet statisztikáid nullázásához használd a `/reset session` parancsot."
-    }
+    "deleteSession": "Sikeresen törölted a munkamenet statisztikáid."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +327,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) A(z) {{oldCommandName}} parancs össze lett vonva a {{newCommandName}} paranccsal. Kérlek, futtasd a {{newCommand}} parancsot, és válaszd ki a {{mode}} módot a legördülő menüből.",
-    "merged-direct": "$t(emojis:icons.warning) A(z) {{oldCommandName}} parancsot eltávolították, helyette a {{newCommandName}} parancsot használd. Kérlek, futtasd a {{newCommand}} parancsot.",
-    "command-description": "Ezt a parancsot eltávolították helyette használd a {{newCommandName}} parancsot."
   },
   "stats": {
     "achievementPoints": "Teljesítmény Pontok",

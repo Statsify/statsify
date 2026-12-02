@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Seznam barevných kódů v Minecraftu",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Zobrazit přehled guild statistik",
     "guild-top": "Zobrazit GEXP nejproduktivnějších členů",
     "help": "Základní popis toho co pro tebe a tvůj server dělá Statsify",
-    "historical-command": "Zobrazit {{name}} statistiky za určitou dobu",
     "session-command": "Zobrazit {{name}} statistiky za období",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Zobrazit {{name}} statistiky",
     "invite": "Pozvat Statsify",
     "language": "Změnit jazyk, ve kterém vidíš odpovědi",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Zobrazit {{name}} žebříčky",
-    "monthly": "View your monthly stats in various games",
     "ping": "Zobrazit Statsify tvůrce a přispěvatele",
     "rankings": "Zobrazit nejlepší pozice v žebříčku",
     "rankings-command": "Zobrazit nejlepší {{name}} pozice v žebříčku",
@@ -76,8 +71,6 @@
     "uuid": "Získat něčí Minecraft UUID",
     "verify": "Propojit svůj Discord a Minecraft účet",
     "watchdog": "Zobrazit počet Hypixel Watchdog banů",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Vyresetovat statistiky za období"
   },
   "config": {
@@ -167,7 +160,6 @@
     "ping": {
       "contributors": "Přispěvatelé",
       "core": "Základ",
-      "pong": "Pong!",
       "title": "Statsify zásluha",
       "translators": "Překladatelé"
     },
@@ -232,7 +224,7 @@
       "title": "Žádná data v žebříčku na této pozici"
     },
     "leaderboardInvalidPosition": {
-      "description": "Zadaná pozice žebříčku je neplatná. Zadej číslo větší než 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Neplatná pozice"
     },
     "leaderboardNotFound": {
@@ -305,11 +297,7 @@
   "historical": {
     "newSession": "Statistiky hráče **{{displayName}}** byly ve Statsify zkontrolovány poprvé.",
     "setSessionReset": "Tvoje statistiky za období byly úspěšně zrušeny.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +327,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Body úspěchů",
