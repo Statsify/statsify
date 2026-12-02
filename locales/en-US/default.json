@@ -442,7 +442,7 @@
       "joinedAt": "Joined At",
       "level": "Guild Level",
       "members": "Guild Members",
-      "misc": "Misc",
+      "misc": "Miscellaneous",
       "monthly": "Monthly",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Quests",
