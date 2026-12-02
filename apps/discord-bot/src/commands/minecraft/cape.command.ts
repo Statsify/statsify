@@ -14,8 +14,8 @@ import {
   MojangPlayerArgument,
   paginate
 } from "@statsify/discord";
-import { Image, loadImage } from "skia-canvas";
-import { createCanvas } from "@statsify/rendering";
+import type { Image } from "skia-canvas";
+import { createCanvas, loadImage } from "@statsify/rendering";
 import type { Skin } from "@statsify/schemas";
 
 // 46x22 and HD capes use the 64x32 layout scaled by the smallest power of two that fits
