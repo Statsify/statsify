@@ -6,15 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  format,
-  formatDistanceToNowStrict,
-  previousSunday,
-  startOfMonth,
-  subDays,
-  subMonths,
-  subWeeks,
-} from "date-fns";
+import { format, formatDistanceToNowStrict, previousSunday, startOfMonth, subDays } from "date-fns";
 import { ElementNode } from "@statsify/rendering";
 import { HistoricalTimes, HistoricalType } from "@statsify/api-client";
 import { prettify } from "@statsify/util";
@@ -61,18 +53,6 @@ export const HistoricalHeader = ({
     case HistoricalTimes.MONTHLY:
       start = startOfMonth(now);
       end = now;
-      break;
-    case HistoricalTimes.LAST_DAY:
-      start = subDays(now, 2);
-      end = subDays(now, 1);
-      break;
-    case HistoricalTimes.LAST_WEEK:
-      end = previousSunday(now);
-      start = subWeeks(end, 1);
-      break;
-    case HistoricalTimes.LAST_MONTH:
-      end = startOfMonth(now);
-      start = subMonths(end, 1);
       break;
   }
 
