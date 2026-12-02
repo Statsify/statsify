@@ -11,7 +11,6 @@ import { CurrentHistoricalType } from "@statsify/api-client";
 import type { Constructor } from "@statsify/util";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
-import { minutesToMilliseconds } from "date-fns";
 
 const logger = new Logger("Redis Limiter");
 const redis = new Redis(process.env.REDIS_URL!);
@@ -96,4 +95,4 @@ const limit = async () => {
 const runLimits = () => limit().catch((error) => logger.error(error));
 
 runLimits();
-setInterval(runLimits, minutesToMilliseconds(10));
+setInterval(runLimits, 10 * 60 * 1000);
