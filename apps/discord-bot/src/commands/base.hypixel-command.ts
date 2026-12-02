@@ -23,7 +23,6 @@ import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
-import { noop } from "@statsify/util";
 import { render } from "@statsify/rendering";
 import type { ApiModeFromGameModes, ApiSubModeForMode, GameMode, GameModeWithSubModes, GameModes, Player, SubModeForMode, User } from "@statsify/schemas";
 import type { Image } from "skia-canvas";
@@ -86,7 +85,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
         return apiService.getUserBadge(selfUuid ?? (await this.$.player).uuid);
       },
       async data() {
-        return (await getPreProfileData?.(selfUuid ?? (await this.$.player).uuid)) ?? noop<K>();
+        return (await getPreProfileData?.(selfUuid ?? (await this.$.player).uuid)) as K;
       },
     });
 
