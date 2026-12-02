@@ -37,7 +37,7 @@ services:
       PORT: ${API_PORT:?}
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT).then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))"]
     volumes:
       - /home/config.js:/app/config.js:ro
       # The same path as api.mediaRoot in the config
