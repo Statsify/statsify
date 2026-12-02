@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "列出當個創世神的顏色代碼",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "查看您的公會統計數據的摘要",
     "guild-top": "查看最高公會經驗貢獻者",
     "help": "關於Statsify能為您和您的伺服器做什麼的摘要",
-    "historical-command": "查看{{name}}歷史的統計數據",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "查看您{{name}}的統計數據",
     "invite": "邀請Statsify",
     "language": "更改您看的語言",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "查看{{name}}的排行榜",
-    "monthly": "View your monthly stats in various games",
     "ping": "查看Statsify的創作者和貢獻者",
     "rankings": "查看您在所有Hypixel排行榜的最高排名",
     "rankings-command": "查看您在{{name}}的最高排行榜排名",
@@ -76,8 +71,6 @@
     "uuid": "獲取玩家當個創世神的UUID",
     "verify": "連結您的Discord到當個創世神帳戶",
     "watchdog": "查看Hypixel Watchdog查禁總計",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "此排名沒有排行榜數據"
     },
     "leaderboardInvalidPosition": {
-      "description": "您輸入的排行榜排位為無效。請輸入一個大於1的數字。",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "無效的排名"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +328,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "成就點數",
