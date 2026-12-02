@@ -38,7 +38,7 @@ export class I18nLoaderService {
         loadPath: "../../locales/{{lng}}/{{ns}}.json",
       },
       debug: false,
-      fallbackLng: DEFAULT_LANGUAGE,
+      fallbackLng: { "es-419": ["es-ES", DEFAULT_LANGUAGE], default: [DEFAULT_LANGUAGE] },
       lng: DEFAULT_LANGUAGE,
       supportedLngs: this.languages,
       ns: this.namespaces,
@@ -46,6 +46,7 @@ export class I18nLoaderService {
       preload: this.languages,
       initImmediate: false,
       defaultNS: "default",
+      fallbackNS: "untranslated",
       interpolation: {
         format,
         escapeValue: false,
