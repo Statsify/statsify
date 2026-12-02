@@ -27,7 +27,7 @@ import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/util";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
 
@@ -82,8 +82,11 @@ const websocket = new WebsocketShard({
     GatewayIntentBits.GuildMembers,
 });
 
-// The container's healthcheck waits for this, since the gateway has no port to probe
-websocket.once("ready", () => writeFileSync(join(tmpdir(), "support-bot.ready"), ""));
+// The container's healthcheck reads this, since the gateway has no port to probe
+const readyFile = join(tmpdir(), "support-bot.ready");
+rmSync(readyFile, { force: true });
+websocket.on("ready", () => writeFileSync(readyFile, ""));
+websocket.on("close", () => rmSync(readyFile, { force: true }));
 
 await loadEvents(websocket, join(directory, "./events"));
 const listener = CommandListener.create(websocket, rest, commands);
