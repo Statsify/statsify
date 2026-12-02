@@ -8,8 +8,8 @@
 
 import * as Sentry from "@sentry/node";
 import chalk from "chalk";
-import { DateTime } from "luxon";
 import { config } from "@statsify/util";
+import { formatDate } from "date-fns";
 import { inspect } from "node:util";
 import type { RequestAttributes } from "./event.js";
 
@@ -143,7 +143,7 @@ export class Logger {
   }
 
   private static getTimeStamp() {
-    if (isProduction) return DateTime.now().toFormat("h:mma");
+    if (isProduction) return formatDate(new Date(), "h:mma");
 
     const now = Date.now();
 

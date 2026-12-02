@@ -66,7 +66,7 @@ export class CommandListener extends AbstractCommandListener {
 
     this.setCommandOptionsContext(data.options);
 
-    const user = await this.apiService.getUser(id);
+    const user = await this.apiService.getUser(id).catch(() => null);
 
     Sentry.setUser({ id, theme: user?.theme, serverMember: user?.serverMember });
 
