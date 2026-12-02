@@ -227,7 +227,7 @@ const listKeys = async () => {
   for (const key in activeKeys) {
     let currentKey = activeKeys[key];
     inquirerLogger(
-      `${currentKey.name}`,
+      currentKey.name,
       `with ${idToRole[currentKey.role]} role and weighted limit of ${
         currentKey.limit
       } and ${currentKey.requests} lifetime requests.`,
