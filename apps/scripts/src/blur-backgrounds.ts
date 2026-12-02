@@ -21,7 +21,7 @@ const BACKGROUNDS_OUTPUT_PATH = join(ASSETS_PATH, assetsSource, "out/backgrounds
 
 const backgroundPaths = await readdir(BACKGROUNDS_PATH);
 
-const NUM_CLUSTERS = os.availableParallelism();
+const NUM_CLUSTERS = Math.floor(os.cpus().length / 2);
 const backgroundsPerCluster = Math.ceil(backgroundPaths.length / NUM_CLUSTERS);
 
 if (cluster.isPrimary) {
