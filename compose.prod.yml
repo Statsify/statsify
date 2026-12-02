@@ -54,10 +54,10 @@ services:
     environment:
       <<: *env
       PORT: ${BOT_PORT:?}
-    # The interaction server only listens once commands are posted, and answers 401 to unsigned requests
+    # The interaction server listens once commands are posted, and answers 401 to unsigned requests
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT).then(() => process.exit(0), () => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT).then((res) => process.exit(res.status === 401 ? 0 : 1), () => process.exit(1))"]
 
   edge:
     profiles: [shared]

@@ -56,23 +56,33 @@ shared_compose() {
 write_upstreams() {
   local slot="$1"
   slot_ports "$slot"
-  printf '# live: %s\nupstream api { server 127.0.0.1:%s; }\nupstream interactions { server 127.0.0.1:%s; }\n' \
-    "$slot" "$API_PORT" "$BOT_PORT" > "$EDGE/upstreams.conf.new"
-  mv "$EDGE/upstreams.conf.new" "$EDGE/upstreams.conf"
+  printf '# live: %s\nadd_header X-Statsify-Slot %s always;\nupstream api { server 127.0.0.1:%s; }\nupstream interactions { server 127.0.0.1:%s; }\n' \
+    "$slot" "$slot" "$API_PORT" "$BOT_PORT" > "$EDGE/upstreams.conf.new" \
+    && mv "$EDGE/upstreams.conf.new" "$EDGE/upstreams.conf"
 }
 
 reload_edge() {
   local tag="$1"
-  shared_compose "$tag" exec -T edge nginx -t -q -c /etc/nginx/statsify/nginx.conf
-  shared_compose "$tag" exec -T edge nginx -s reload -c /etc/nginx/statsify/nginx.conf
+  shared_compose "$tag" exec -T edge nginx -t -q -c /etc/nginx/statsify/nginx.conf \
+    && shared_compose "$tag" exec -T edge nginx -s reload -c /etc/nginx/statsify/nginx.conf
 }
 
-# Both routes answer through the edge; the bot answers unsigned requests with 401
+# A reload only signals nginx, so this waits until the new workers answer with the slot's header
+edge_answers() {
+  local slot="$1" status="$2" response
+  shift 2
+  response="$(curl -ks -o /dev/null -D - -w 'status: %{http_code}\n' --max-time 5 "$@" | tr -d '\r')"
+  grep -qix "x-statsify-slot: $slot" <<< "$response" && grep -qx "status: $status" <<< "$response"
+}
+
+# The bot answers unsigned requests with 401
 probe_edge() {
+  local slot="$1"
   for _ in $(seq 15); do
-    if curl -fsS -o /dev/null --max-time 5 http://127.0.0.1:3000/ \
-      && [ "$(curl -ks -o /dev/null -w '%{http_code}' --max-time 5 \
-        --resolve interaction.statsify.net:443:127.0.0.1 https://interaction.statsify.net/)" = 401 ]; then
+    if edge_answers "$slot" 200 http://127.0.0.1:3000/ \
+      && edge_answers "$slot" 200 --resolve api2.statsify.net:443:127.0.0.1 https://api2.statsify.net/ \
+      && edge_answers "$slot" 401 --resolve interaction.statsify.net:443:127.0.0.1 \
+        https://interaction.statsify.net/; then
       return 0
     fi
     sleep 2
@@ -91,44 +101,54 @@ shared_stable() {
   done
 }
 
+start_shared() {
+  local tag="$1"
+  shared_compose "$tag" up -d --wait --wait-timeout 300 --no-build --pull never "${SHARED_SERVICES[@]}" \
+    && shared_stable "$tag"
+}
+
+# Called where errexit is off (left of ||), so every step checks its own result
 switch_to() {
-  local slot="$1" tag="$2" previous="$3"
-  local previous_tag
+  local slot="$1" tag="$2" previous="$3" previous_tag
   previous_tag="$(slot_tag "$previous")"
 
   log "Switching the edge to $slot"
-  cp deploy/edge/nginx.conf "$EDGE/nginx.conf"
-  [ -f "$EDGE/upstreams.conf" ] && cp "$EDGE/upstreams.conf" "$EDGE/upstreams.conf.previous"
-  write_upstreams "$slot"
-
-  if [ -z "$(shared_compose "$tag" ps -q edge)" ]; then
-    shared_compose "$tag" up -d --wait edge
+  rm -rf "$EDGE/previous" && mkdir "$EDGE/previous" || return 1
+  if [ -f "$EDGE/upstreams.conf" ]; then
+    cp "$EDGE/nginx.conf" "$EDGE/upstreams.conf" "$EDGE/previous/" || return 1
   fi
 
-  if ! reload_edge "$tag" || ! probe_edge; then
+  if ! cp deploy/edge/nginx.conf "$EDGE/nginx.conf" \
+    || ! write_upstreams "$slot" \
+    || ! shared_compose "$tag" up -d --wait edge \
+    || ! reload_edge "$tag" \
+    || ! probe_edge "$slot"; then
     log "The edge didn't reach $slot, switching back"
-    restore_edge "$tag" "$previous_tag"
+    restore_edge "$tag" "$previous"
     return 1
   fi
 
   log "Replacing ${SHARED_SERVICES[*]} with $tag"
-  if ! shared_compose "$tag" up -d --wait --wait-timeout 300 "${SHARED_SERVICES[@]}" \
-    || ! shared_stable "$tag"; then
-    log "$tag failed to start ${SHARED_SERVICES[*]}, rolling them back"
+  if ! start_shared "$tag"; then
+    log "$tag failed to start ${SHARED_SERVICES[*]}, putting $previous back"
     if [ -n "$previous_tag" ]; then
-      shared_compose "$previous_tag" up -d --wait --wait-timeout 300 "${SHARED_SERVICES[@]}" || true
+      start_shared "$previous_tag" || log "WARNING: ${SHARED_SERVICES[*]} didn't come back on $previous_tag"
+    else
+      shared_compose "$tag" stop "${SHARED_SERVICES[@]}" || true
     fi
-    restore_edge "$tag" "$previous_tag"
+    restore_edge "$tag" "$previous"
     return 1
   fi
 }
 
+# On a first deploy there's nothing to go back to, and the failed slot stays in the file as live
 restore_edge() {
-  local tag="$1" previous_tag="$2"
-  if [ -f "$EDGE/upstreams.conf.previous" ]; then
-    mv "$EDGE/upstreams.conf.previous" "$EDGE/upstreams.conf"
-    reload_edge "${previous_tag:-$tag}" || true
-  fi
+  local tag="$1" previous="$2"
+  [ -f "$EDGE/previous/upstreams.conf" ] || return 0
+  cp "$EDGE/previous/nginx.conf" "$EDGE/previous/upstreams.conf" "$EDGE/" \
+    && reload_edge "$tag" \
+    && probe_edge "$previous" \
+    || log "WARNING: the edge didn't come back to $previous, check it now"
 }
 
 # Old nginx workers exit once their requests finish, so the old slot stops only after that
@@ -149,18 +169,38 @@ drain_and_stop() {
   slot_compose "$slot" "$tag" stop
 }
 
+# Fresh containers, so the bot posts its own commands again even on a rollback
 start_slot() {
   local slot="$1" tag="$2"
   log "Starting $tag in $slot"
-  if ! slot_compose "$slot" "$tag" up -d --wait --wait-timeout 300 --remove-orphans; then
+  if ! slot_compose "$slot" "$tag" up -d --wait --wait-timeout 300 --remove-orphans \
+    --force-recreate --no-build --pull never; then
     log "$tag isn't healthy in $slot, leaving the live slot as it is"
     slot_compose "$slot" "$tag" stop || true
     return 1
   fi
 }
 
+# Keeps both slots' releases, which covers the singletons a rollback puts back
+prune_images() {
+  local keep=" $(slot_tag blue) $(slot_tag green) " image
+  docker images --filter "label=org.opencontainers.image.source=https://github.com/Statsify/statsify" \
+    --format '{{.Repository}}:{{.Tag}}' | while read -r image; do
+    [[ "$keep" == *" ${image##*:} "* ]] || docker rmi "$image" > /dev/null || true
+  done
+  docker image prune -f > /dev/null
+}
+
+# An interrupted run can leave the file ahead of nginx, so nginx catches up first
+reconcile_edge() {
+  if [ -f "$EDGE/upstreams.conf" ] && [ -n "$(shared_compose unused ps -q edge)" ]; then
+    reload_edge unused
+  fi
+}
+
 deploy() {
   local tag="$1" live idle
+  reconcile_edge
   live="$(live_slot)"
   idle="$(other_slot "${live:-green}")"
 
@@ -175,16 +215,15 @@ deploy() {
   }
   # Recorded only after the switch, so a rollback never picks a release that failed
   echo "$tag" > "$STATE/$idle.tag"
-  [ -n "$live" ] && drain_and_stop "$live"
+  if [ -n "$live" ]; then drain_and_stop "$live"; fi
 
-  # Images used by a container, stopped ones included, are kept
-  docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/Statsify/statsify" \
-    --filter "until=336h"
+  prune_images
   log "Deployed $tag to $idle"
 }
 
 rollback() {
   local live previous tag
+  reconcile_edge
   live="$(live_slot)"
   [ -n "$live" ] || { echo "Nothing is deployed" >&2; exit 1; }
   previous="$(other_slot "$live")"
