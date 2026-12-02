@@ -74,7 +74,7 @@ const server = createServer({
     response.favicon = `data:image/png;base64,${serverLogo}`;
   },
   beforeLogin: (client) => {
-    // Later states need each version's registry data, so only compress is sent before the kick
+    // Only perform writes when the name is compress
     const { write, end } = client;
 
     client.write = (name, params) => {
