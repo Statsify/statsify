@@ -57,7 +57,6 @@ import { BedWarsProfile } from "../bedwars/bedwars.profile.js";
 import { BlitzSGProfile } from "../blitzsg/blitzsg.profile.js";
 import { BuildBattleProfile } from "../buildbattle/buildbattle.profile.js";
 import { CopsAndCrimsProfile } from "../copsandcrims/copsandcrims.profile.js";
-import { DateTime } from "luxon";
 import { DuelsProfile } from "../duels/duels.profile.js";
 import { type GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalGeneralProfile } from "../general/historical-general.profile.js";
@@ -81,6 +80,7 @@ import { WoolGamesProfile } from "../woolgames/woolgames.profile.js";
 import { confirmSessionChange } from "#commands/reset.command";
 import { filterBlitzKits } from "../blitzsg/blitzsg.command.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
+import { fromUnixTime } from "date-fns";
 import { getArcadeModeEmojis, getArcadeSubModeEmojis } from "../arcade/arcade.command.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getDuelsModeEmojis } from "../duels/duels.command.js";
@@ -99,6 +99,7 @@ export class SessionCommand {
       context,
       modes: ARCADE_MODES,
       getProfile: (base, mode) => <ArcadeProfile {...base} mode={mode} />,
+      filterModes: (_, modes) => modes.filter((mode) => mode.api !== "creeperAttack"),
       filterSubmodes: (_, mode) => {
         if (mode.api === "dropper") return mode.submodes.filter((submode) => submode.api !== "bestTimes");
         if (mode.api === "partyGames") return mode.submodes.filter((submode) => submode.api !== "roundWins");
@@ -421,8 +422,8 @@ export class SessionCommand {
               time: {
                 timeType: HistoricalTimes.SESSION,
                 sessionReset: player.sessionReset ?
-                  DateTime.fromSeconds(player.sessionReset) :
-                  DateTime.now(),
+                  fromUnixTime(player.sessionReset) :
+                  new Date(),
               },
             },
             { ...mode, submode: undefined } as unknown as GameMode<T>
@@ -459,8 +460,8 @@ export class SessionCommand {
               time: {
                 timeType: HistoricalTimes.SESSION,
                 sessionReset: player.sessionReset ?
-                  DateTime.fromSeconds(player.sessionReset) :
-                  DateTime.now(),
+                  fromUnixTime(player.sessionReset) :
+                  new Date(),
               },
             },
             { api: mode.api, formatted: mode.formatted, hypixel: mode.hypixel, submode } as GameMode<T>
