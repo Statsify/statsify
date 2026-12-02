@@ -90,6 +90,9 @@ ARG APP
 WORKDIR /app/apps/${APP}
 COPY --from=deploy /prod .
 RUN chown statsify:statsify .
+# Last, so a new release only rebuilds this layer
+ARG RELEASE COMMIT_SHA
+ENV RELEASE=${RELEASE} COMMIT_SHA=${COMMIT_SHA}
 USER statsify
 CMD ["node", "--enable-source-maps", "."]
 

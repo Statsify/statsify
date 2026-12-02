@@ -34,6 +34,8 @@ jobs:
 
       - name: Deploy
         if: ${{ !inputs.rollback }}
+        env:
+          RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: deploy/deploy.sh deploy "$GITHUB_SHA"
 
       - name: Roll back
