@@ -148,7 +148,6 @@
     "ratios-warlords": "$t(commands.ratios-command, { \"name\": \"Warlords\" })",
     "ratios-woolgames": "$t(commands.ratios-command, { \"name\": \"WoolGames\" })",
     "skywars": "$t(commands.hypixel-command, { \"name\": \"SkyWars\" })",
-    "skywars-challenges": "$t(commands.hypixel-command, { \"name\": \"SkyWars Challenges\" })",
     "smashheroes": "$t(commands.hypixel-command, { \"name\": \"Smash Heroes\" })",
     "speeduhc": "$t(commands.hypixel-command, { \"name\": \"Speed UHC\" })",
     "tntgames": "$t(commands.hypixel-command, { \"name\": \"TNT Games\" })",
