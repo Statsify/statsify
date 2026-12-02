@@ -12,20 +12,23 @@ import {
   type UnwrapConstructor,
   removeFormatting,
 } from "@statsify/util";
-import { DateTime } from "luxon";
 import { Field } from "#metadata";
 import { FormattedGame } from "#game";
+import { addDays, startOfDay, startOfMonth, startOfWeek } from "date-fns";
+import { tz } from "@date-fns/tz";
 
 interface Quest {
   completions?: { time: number }[];
 }
 
-export enum QuestTime {
-  Daily,
-  Weekly,
-  Monthly,
-  Overall
-}
+export const QuestTime = {
+  Daily: 0,
+  Weekly: 1,
+  Monthly: 2,
+  Overall: 3,
+} as const;
+
+export type QuestTime = (typeof QuestTime)[keyof typeof QuestTime];
 
 export interface QuestOption<TField extends string> {
   field: string;
@@ -245,6 +248,12 @@ export function createQuestsInstance<
   return QuestInstance as unknown as IQuestInstance<Time, GamesWithQuests>;
 }
 
+export const HYPIXEL_TIME_ZONE = tz("America/New_York");
+
+// Weekly quests reset at midnight on Friday, New York time
+export const getWeeklyQuestReset = (now = Date.now()) =>
+  startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
+
 type QuestResets = Record<Exclude<QuestTime, typeof QuestTime.Overall>, number> & {
   expiresAt: number;
 };
@@ -253,19 +262,16 @@ let questResets: QuestResets | undefined;
 
 // Every reset is at a New York midnight, so the cutoffs only change once a day
 const getQuestResets = (): QuestResets => {
-  if (questResets && Date.now() < questResets.expiresAt) return questResets;
+  const now = Date.now();
+  if (questResets && now < questResets.expiresAt) return questResets;
 
-  const now = DateTime.now().setZone("America/New_York");
-  const day = now.startOf("day");
-  const week = now.startOf("week");
-  const friday = week.plus({ days: 4 });
-  const weekly = friday <= now ? friday : week.minus({ days: 3 });
+  const day = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
 
   questResets = {
-    [QuestTime.Daily]: day.toMillis(),
-    [QuestTime.Weekly]: weekly.toMillis(),
-    [QuestTime.Monthly]: now.startOf("month").toMillis(),
-    expiresAt: day.plus({ days: 1 }).toMillis(),
+    [QuestTime.Daily]: day.getTime(),
+    [QuestTime.Weekly]: getWeeklyQuestReset(now).getTime(),
+    [QuestTime.Monthly]: startOfMonth(now, { in: HYPIXEL_TIME_ZONE }).getTime(),
+    expiresAt: addDays(day, 1).getTime(),
   };
 
   return questResets;
