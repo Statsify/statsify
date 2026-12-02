@@ -42,6 +42,10 @@ export class CommandListener extends AbstractCommandListener {
     this.commands.delete(name);
   }
 
+  public hasCommand(name: string) {
+    return this.commands.has(name);
+  }
+
   protected async onCommand(
     interaction: Interaction,
     command: CommandResolvable,
@@ -52,7 +56,7 @@ export class CommandListener extends AbstractCommandListener {
 
     const id = interaction.getUserId();
 
-    const user = await this.apiService.getUser(id);
+    const user = await this.apiService.getUser(id).catch(() => null);
 
     const context = new CommandContext(this, interaction, data);
     context.setUser(user);
