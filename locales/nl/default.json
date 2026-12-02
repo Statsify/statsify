@@ -135,6 +135,7 @@
       "title": "Mogelijke GTB oplossingen"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify ondersteunt de meeste spellen die worden aangeboden op Hypixel. Om je statistieken in een spel te zien, voer je `/[game]` uit. Je kunt bijvoorbeeld `/bedwars` uitvoeren om je BedWars statistieken te bekijken.",
         "title": "Spellen"
@@ -163,13 +164,16 @@
       "title": "Statsify Credits",
       "translators": "Vertalers"
     },
+    "socials": {
+      "author": "Player Socials"
+    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -277,6 +281,10 @@
       "preview": "Hieronder is een klein voorbeeld van hoe het commando functioneert",
       "title": "Alleen Personeel"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -294,6 +302,7 @@
       "title": "Niet Ondersteund Bestandstype"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
@@ -322,6 +331,7 @@
     "unavailable": "Onbeschikbaar",
     "username": "Gebruikersnaam"
   },
+  "overall": "Overall",
   "players": "Spelers",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -347,7 +357,9 @@
     "bombsPlanted": "Bommen geplant",
     "bounty": "Premie",
     "bountyKills": "Premie Moorden",
+    "bowHits": "Bow Hits",
     "bowKills": "Boog Moorden",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Dozen Verzameld",
     "bronzeTrophies": "Bronzen Trofeeën",
     "candyFound": "Snoep Gevonden",
@@ -406,19 +418,26 @@
       "daily": "Dagelijks",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild Meester",
       "joinedAt": "Lid Geworden Op",
       "level": "Guild Level",
       "members": "Guild Leden",
+      "misc": "Miscellaneous",
       "monthly": "Maandelijks",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Opdrachten",
       "rank": "Guild Rang",
       "scaledGexp": "Geschaalde GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Wekelijks",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Hoed",
     "heads": "Hoofden",
