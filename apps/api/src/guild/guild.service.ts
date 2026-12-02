@@ -45,12 +45,16 @@ export class GuildService {
       return this.fromCache(cachedGuild);
     }
 
+    // A renamed guild misses by its old name, so a saved guild is fetched by its id
+    const [query, queryType] =
+      cachedGuild && type === GuildQuery.NAME ? [cachedGuild.id, GuildQuery.ID] : [tag, type];
+
     let guild: Guild | null;
 
     try {
       guild = await this.hypixelService.getGuild(
-        tag,
-        type.toLowerCase() as Lowercase<GuildQuery>
+        query,
+        queryType.toLowerCase() as Lowercase<GuildQuery>
       );
     } catch {
       if (cachedGuild) return this.fromCache(cachedGuild);
@@ -211,15 +215,6 @@ export class GuildService {
         .equals(tag)
         .lean()
         .exec();
-    }
-
-    if (type === GuildQuery.NAME) {
-      // A renamed guild misses by name too, so a refresh by id saves its new name or drops it
-      await this.get(cachedGuild.id, GuildQuery.ID, CacheLevel.LIVE).catch((error) => {
-        if (!(error instanceof GuildNotFoundException)) throw error;
-      });
-
-      return;
     }
 
     return await Promise.all([
