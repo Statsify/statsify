@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Minecraft renk kodlarının listesi",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Guild'inizin istatistiklerinin bir özetini görüntüleyin",
     "guild-top": "En yüksek GEXP yardımcılarını görüntüleyin",
     "help": "Statsify'ın sizin ve sunucunuz için yaptıklarının basit bir tasviri",
-    "historical-command": "{{name}} geçmiş istatistiklerinizi görüntüleyin",
     "session-command": "{{name}} oturum istatistiklerinizi görüntüleyin",
     "session-delete": "Oturum istatistiklerinizi silin",
     "hypixel-command": "{{name}} istatistiklerinizi görüntüleyin",
     "invite": "Statsify'ı davet edin",
     "language": "Yanıtları gördüğünüz dili değiştirin",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} leaderboardlarını görüntüleyin",
-    "monthly": "View your monthly stats in various games",
     "ping": "Statsify'ın kurucularını ve yardımcılarını görüntüleyin",
     "rankings": "En yüksek leaderboard pozisyonlarınızı görüntüleyin",
     "rankings-command": "En yüksek {{name}} leaderboard pozisyonlarınızı görüntüleyin",
@@ -76,8 +71,6 @@
     "uuid": "Birinin Minecraft UUID'sini alın",
     "verify": "Discord ve Minecraft hesaplarınızı bağlayın",
     "watchdog": "Hypixel Watchdog yasaklama sayılarını görüntüleyin",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Oturum istatistiklerinizi sıfırlayın"
   },
   "config": {
@@ -167,7 +160,6 @@
     "ping": {
       "contributors": "Yardımcılar",
       "core": "Çekirdek",
-      "pong": "Pong!",
       "title": "Statsify Credits",
       "translators": "Çevirenler"
     },
@@ -232,7 +224,7 @@
       "title": "Bu Pozisyonda Leaderboard Verisi Yok"
     },
     "leaderboardInvalidPosition": {
-      "description": "Girdiğiniz leaderboard pozisyonu geçersiz. 1'den büyük bir sayı girin.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Geçersiz Pozisyon"
     },
     "leaderboardNotFound": {
@@ -305,11 +297,7 @@
   "historical": {
     "newSession": "**{{displayName}}**'in oturum istatistikleri Statsify'da ilk defa görüntülendi.",
     "setSessionReset": "Oturum istatistikleriniz başarıyla sıfırlandı.",
-    "deleteSession": "Oturum istatistikleriniz başarıyla silindi.",
-    "disabledWarning": {
-      "title": "Geçmiş Komutlar Artık Mevcut Değil",
-      "description": "Hypixel'ın yeni [API Şartları](https://developer.hypixel.net/policies/) artık \"oyuncu verilerinin devamlı yoklanması\"na izin vermiyor, bu yüzden Statsify artık günlük oyuncu istatistiklerini takip edemiyor.\n\nBunun yerine `/session` ile yeni bir oturum başlatmayı deneyebilirsiniz. Bir oturum başlattığınızda bot, komutu ilk çalıştırdığınız andan bir sonraki çalıştırmanıza kadar istatistiklerinizi takip edecektir. Oturum istatistiklerinizi sıfırlamak için `/reset session` komutunu kullanabilirsiniz."
-    }
+    "deleteSession": "Oturum istatistikleriniz başarıyla silindi."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +327,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} komutu {{newCommandName}} komutu ile birleştirildi. Lütfen {{newCommand}} komutunu kullanın ve açılırlistede {{mode}} modunu seçin.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} komutu, {{newCommandName}} komutunun lehine kaldırıldı. Lütfen yerine {{newCommand}} komutunu kullanın.",
-    "command-description": "Bu komut, {{newCommandName}} komutunun lehine kaldırıldı."
   },
   "stats": {
     "achievementPoints": "Başarı Puanı",

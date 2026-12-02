@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Một danh sách mã màu của Minecraft",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Xem một bản tóm tắt thông tin về đoàn của bạn",
     "guild-top": "Xem bảng những người đóng góp GEXP của bạn",
     "help": "Một sự miêu tả cơ bản về những gì Statsify làm cho bạn và cho máy chủ của bạn",
-    "historical-command": "Xem thông tin lịch sử {{name}} của bạn",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Xem thông tin {{name}} của bạn",
     "invite": "Mời Statsify",
     "language": "Thay đổi ngôn ngữ mà bạn nhìn thấy",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Xem bảng xếp hạng {{name}}",
-    "monthly": "View your monthly stats in various games",
     "ping": "Xem những người sáng tác và những người đóng góp cho Statsify",
     "rankings": "Xem vị trí bảng xếp hạng của bạn",
     "rankings-command": "Xem vị trí {{name}} bảng xếp hạng của bạn",
@@ -76,8 +71,6 @@
     "uuid": "Lấy Minecraft UUID của một ai đó",
     "verify": "Liên kết tài khoản Discord và Minecraft của bạn",
     "watchdog": "Xem số lượng mà Hypixel Watchdog đã ban",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -167,7 +160,6 @@
     "ping": {
       "contributors": "Những người đóng góp",
       "core": "Core",
-      "pong": "Pong!",
       "title": "Những người làm Statsify",
       "translators": "Những người phiên dịch"
     },
@@ -232,7 +224,7 @@
       "title": "Không có dữ liệu bảng danh sách nào ở thời điểm này"
     },
     "leaderboardInvalidPosition": {
-      "description": "Vị trị trong bảng xếp hạng mà bạn nhập không hợp lệ. Hãy nhập một số lớn hơn 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Vị trí không hợp lệ"
     },
     "leaderboardNotFound": {
@@ -305,11 +297,7 @@
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +327,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Điểm thành tích",
