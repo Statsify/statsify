@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Uma lista de códigos de cores do Minecraft",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Exibe um resumo das estatísticas da sua guild",
     "guild-top": "Exibe seus melhores colaboradores de GXP",
     "help": "Uma descrição básica do que Statsify faz para você e seu servidor",
-    "historical-command": "Exibe suas estatísticas históricas de {{name}}",
     "session-command": "Exibe as estatísticas da sua sessão de {{name}}",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Exibe as estatísticas de {{name}}",
     "invite": "Convida o Statsify",
     "language": "Altera o idioma em que você vê as respostas",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Ver pódio de {{name}}",
-    "monthly": "View your monthly stats in various games",
     "ping": "Exibe criadores e colaboradores do Statsify",
     "rankings": "Exibe suas posições nos pódios",
     "rankings-command": "Exibe suas melhores posições nos pódios de {{name}}",
@@ -76,8 +71,6 @@
     "uuid": "Exibe o UUID de alguém do Minecraft",
     "verify": "Vincula suas contas do Discord e Minecraft",
     "watchdog": "Exibe a contagem de banimentos do Hypixel Watchdog",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reinicia sua sessão de estatísticas"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "Sem dados de pódio nesta posição"
     },
     "leaderboardInvalidPosition": {
-      "description": "A posição do pódio que você inseriu é inválida. Insira um número maior que 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Posição inválida"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "As estatísticas da sessão de **{{displayName}}** foram verificadas pela primeira vez no Statsify.",
     "setSessionReset": "Você reiniciou sua sessão de estatísticas com sucesso.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Os comandos históricos não estão mais disponíveis",
-      "description": "Os novos [Termos de API do Hypixel](https://developer.hypixel.net/policies/) não permitem mais \"rastreio contínuo de dados de jogadores\", o que significa que Statsify não pode mais rastrear estatísticas diárias dos jogadores.\n\nEm vez disso, você pode tentar iniciar uma sessão com `/session`. Quando você iniciar uma sessão, o bot manterá o controle de suas estatísticas desde o momento em que você inicialmente executou o comando até a próxima vez que você executá-lo. Para redefinir as estatísticas da sua sessão, você pode executar `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +328,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Pontos de conquista",
