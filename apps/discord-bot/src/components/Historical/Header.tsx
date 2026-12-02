@@ -6,7 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { DateTime } from "luxon";
+import {
+  format,
+  formatDistanceToNowStrict,
+  previousSunday,
+  startOfMonth,
+  subDays,
+  subMonths,
+  subWeeks,
+} from "date-fns";
 import { ElementNode } from "@statsify/rendering";
 import { HistoricalTimes, HistoricalType } from "@statsify/api-client";
 import { prettify } from "@statsify/util";
@@ -15,17 +23,17 @@ interface HistoricalHeaderProps {
   skin: JSX.Element;
   nameTag: JSX.Element;
   time: HistoricalTimeData;
-  startTime?: DateTime;
-  endTime?: DateTime;
+  startTime?: Date;
+  endTime?: Date;
   title: string;
   sidebar?: ElementNode;
 }
 
 export interface HistoricalTimeData {
   timeType: HistoricalType;
-  startTime?: DateTime;
-  endTime?: DateTime;
-  sessionReset?: DateTime;
+  startTime?: Date;
+  endTime?: Date;
+  sessionReset?: Date;
 }
 
 const DATE_FORMAT = "MM/dd/yyyy";
@@ -37,34 +45,34 @@ export const HistoricalHeader = ({
   sidebar,
   time: { timeType, startTime, endTime, sessionReset },
 }: HistoricalHeaderProps) => {
-  const now = DateTime.now();
-  let start: DateTime = now;
-  let end: DateTime = now;
+  const now = new Date();
+  let start = now;
+  let end = now;
 
   switch (timeType) {
     case HistoricalTimes.DAILY:
-      start = now.minus({ days: 1 });
+      start = subDays(now, 1);
       end = now;
       break;
     case HistoricalTimes.WEEKLY:
-      start = now.minus({ days: now.weekday });
+      start = previousSunday(now);
       end = now;
       break;
     case HistoricalTimes.MONTHLY:
-      start = now.minus({ days: now.day - 1 });
+      start = startOfMonth(now);
       end = now;
       break;
     case HistoricalTimes.LAST_DAY:
-      start = now.minus({ days: 2 });
-      end = now.minus({ days: 1 });
+      start = subDays(now, 2);
+      end = subDays(now, 1);
       break;
     case HistoricalTimes.LAST_WEEK:
-      start = now.minus({ week: 1, days: now.weekday });
-      end = now.minus({ days: now.weekday });
+      end = previousSunday(now);
+      start = subWeeks(end, 1);
       break;
     case HistoricalTimes.LAST_MONTH:
-      start = now.minus({ months: 1, days: now.day - 2 });
-      end = now.minus({ days: now.day });
+      end = startOfMonth(now);
+      start = subMonths(end, 1);
       break;
     case HistoricalTimes.SESSION:
       break;
@@ -81,10 +89,11 @@ export const HistoricalHeader = ({
         <box width="100%" height="remaining">
           <text>
             {timeType === HistoricalTimes.SESSION ?
-              `Started ${sessionReset?.toFormat(
-                DATE_FORMAT
-              )} (${sessionReset?.toRelative()})` :
-              `${start.toFormat(DATE_FORMAT)} ➡ ${end.toFormat(DATE_FORMAT)}`}
+              `Started ${format(sessionReset!, DATE_FORMAT)} (${formatDistanceToNowStrict(
+                sessionReset!,
+                { addSuffix: true, roundingMethod: "floor" }
+              )})` :
+              `${format(start, DATE_FORMAT)} ➡ ${format(end, DATE_FORMAT)}`}
           </text>
         </box>
         <div width="100%">
