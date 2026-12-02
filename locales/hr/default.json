@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Lista Minecraft kodova za boje",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "View a summary of your guild's stats",
     "guild-top": "Pogledajte top listu GEXP pridonositelja",
     "help": "Jednostavan opis onoga što Statsify čini za Vas i Vaš server",
-    "historical-command": "Pogledajte povijest Vaše {{name}} statistike",
     "session-command": "Prikaži statistiku svoje sesije {{name}}",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Pogledajte Vašu {{name}} statistiku",
     "invite": "Pozovite Statsify",
     "language": "Promijenite jezik u kojem vidite odgovore",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Pogledajte {{name}} ljestvicu",
-    "monthly": "View your monthly stats in various games",
     "ping": "Pogledajte Statsifyjeve kreatore i suradnike",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "Pogledajte Vaše najviše pozicije na ljestvicama za {{name}}",
@@ -76,8 +71,6 @@
     "uuid": "Pogledajte nečiji Minecraft UUID",
     "verify": "Link your Discord and Minecraft accounts",
     "watchdog": "View Hypixel Watchdog ban counts",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Resetirajte statistiku svoje sesije"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "No Leaderboard Data At This Position"
     },
     "leaderboardInvalidPosition": {
-      "description": "Unesena pozicija na ljestvici je nevažeća. Unesite broj veći od 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Nevažeća pozicija"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "Statistika sesije **{{displayName}}** prvi put je provjerena na Statsify.",
     "setSessionReset": "Uspješno resetirana statistika sesije.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Povijesne naredbe više nisu dostupne",
-      "description": "Novi [Uvjeti API-ja](https://developer.hypixel.net/policies/) od Hypixel više ne dopuštaju \"neprekidno dobivanje podataka igrača\", što znači da Statsify više neće moći pratiti statistiku igrača svakodnevno.\n\nUmjesto toga, možete pokušati započeti sesiju pomoću naredbe `/session`. Kada započnete sesiju, bot će automatski pratiti vaše statistike od trenutka kada koristite naredbu do trenutka kada ponovo upotrijebite istu naredbu. Za resetiranje vaše sesije možete koristiti naredbu `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +328,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} je spojen u naredbu {{newCommandName}}. Molimo vas da pokrenete {{newCommand}} i odaberete {{mode}} u padajućem izborniku.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} je uklonjen u korist {{newCommandName}}. Molimo vas da umjesto toga pokrenete {{newCommand}}.",
-    "command-description": "Ova naredba je uklonjena u korist {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Bodovi postignuća",
