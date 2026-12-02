@@ -13,6 +13,7 @@ import {
 } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
 import { SKYWARS_MODES, SkyWarsModes } from "@statsify/schemas";
+import { SkyWarsChallengesProfile } from "./skywars-challenges.profile.js";
 import { SkyWarsProfile } from "./skywars.profile.js";
 
 @Command({ description: (t) => t("commands.skywars") })
@@ -25,6 +26,10 @@ export class SkyWarsCommand extends BaseHypixelCommand<SkyWarsModes> {
     base: BaseProfileProps,
     { mode }: ProfileData<SkyWarsModes, never>
   ): JSX.Element {
+    if (mode.api === "challenges") {
+      return <SkyWarsChallengesProfile {...base} />;
+    }
+
     return <SkyWarsProfile {...base} mode={mode} />;
   }
 }
