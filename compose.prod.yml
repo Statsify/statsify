@@ -101,4 +101,4 @@ services:
       target: app
       args:
         APP: scripts
-    command: ["node", "--enable-source-maps", "src/limit-redis.js"]
+    command: ["node", "--enable-source-maps", "src/limit-redis.ts"]

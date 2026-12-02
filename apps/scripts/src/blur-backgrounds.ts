@@ -30,9 +30,11 @@ if (cluster.isPrimary) {
 
   console.log("Generating backgrounds...");
 
-  // The Docker build would otherwise ship without a crashed worker's backgrounds
-  cluster.on("exit", (_, code) => {
-    if (code !== 0) process.exitCode = 1;
+  cluster.on("exit", (worker, code, signal) => {
+    if (code === 0) return;
+
+    console.error(`Cluster ${worker.id - 1} failed (code ${code}, signal ${signal})`);
+    process.exitCode = 1;
   });
 
   for (let i = 0; i < NUM_CLUSTERS; i++) cluster.fork();

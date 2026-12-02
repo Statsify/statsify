@@ -84,11 +84,11 @@ export class GuildService {
       // Merge the exp history from hypixel and the cached guild
       const combinedExpHistory = {
         ...cacheMember?.expHistoryDays?.reduce(
-          (acc, day, index) => {
+          (acc, day, index) => { 
             acc[day] = cacheMember.expHistory[index];
-            return acc;
+            return acc; 
           },
-          {} as Record<string, number>
+          {} as Record<string, number> 
         ),
         ...Object.fromEntries(
           member.expHistoryDays.map((day, index) => [day, member.expHistory[index]])
