@@ -135,6 +135,7 @@
       "title": "संभव GTB सॉल्यूशंस"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify supports the majority of games offered on Hypixel. To check your stats in a game run `/[game]`. For example you can run `/bedwars` to check your BedWars stats.",
         "title": "गेम्स"
@@ -163,13 +164,16 @@
       "title": "Statsify आभार सूची",
       "translators": "अनुवादक"
     },
+    "socials": {
+      "author": "Player Socials"
+    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -277,6 +281,10 @@
       "preview": "कमांड कैसे काम करता है इसका एक छोटा सा प्रीव्यू नीचे दिया गया है",
       "title": "केवल स्टाफ"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -294,6 +302,7 @@
       "title": "फाइल का प्रकार सपोर्टेड नहीं है"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
@@ -322,6 +331,7 @@
     "unavailable": "अनुपलब्ध है",
     "username": "यूजरनेम"
   },
+  "overall": "Overall",
   "players": "प्लेयर्स",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -347,7 +357,9 @@
     "bombsPlanted": "बम प्लांट किए",
     "bounty": "बाउन्टी",
     "bountyKills": "बाउंटी मारे",
+    "bowHits": "Bow Hits",
     "bowKills": "बो किल्स",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Boxes Collected",
     "bronzeTrophies": "ब्रोंज ट्राफियां",
     "candyFound": "कैंडी खोजे गए",
@@ -406,19 +418,26 @@
       "daily": "दैनिक",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "दिनांक",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "गिल्ड",
       "guildMaster": "गिल्ड मास्टर",
       "joinedAt": "ज्वाइन किया",
       "level": "गिल्ड लेवल",
       "members": "गिल्ड के सदस्य",
+      "misc": "Miscellaneous",
       "monthly": "मासिक",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "गिल्ड क्वेस्टस",
       "rank": "गिल्ड रैंक",
       "scaledGexp": "Scaled GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "साप्ताहिक",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "हैट",
     "heads": "हेड्स",
