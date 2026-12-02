@@ -7,12 +7,17 @@
  */
 
 import { ApiExcludeEndpoint } from "@nestjs/swagger";
-import { type Connection, STATES } from "mongoose";
-import { Controller, Get, Header, Render, ServiceUnavailableException } from "@nestjs/common";
+import type { Connection } from "mongoose";
+import { Controller, Get, Header, Render } from "@nestjs/common";
+import {
+  HealthCheck,
+  HealthCheckService,
+  HealthIndicatorService,
+  MongooseHealthIndicator,
+} from "@nestjs/terminus";
 import { InjectConnection } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
 import type { Redis } from "ioredis";
-import { setTimeout } from "node:timers/promises";
 
 const PING_TIMEOUT = 2000;
 
@@ -20,24 +25,25 @@ const PING_TIMEOUT = 2000;
 export class AppController {
   public constructor(
     @InjectConnection() private readonly connection: Connection,
-    @InjectRedis() private readonly redis: Redis
+    @InjectRedis() private readonly redis: Redis,
+    private readonly health: HealthCheckService,
+    private readonly healthIndicator: HealthIndicatorService,
+    private readonly mongoose: MongooseHealthIndicator
   ) {}
 
   @Get("healthz")
+  @HealthCheck({ swaggerDocumentation: false })
   @ApiExcludeEndpoint()
-  public async healthz() {
-    if (this.connection.readyState !== STATES.connected || this.redis.status !== "ready")
-      throw new ServiceUnavailableException();
-
-    // A stalled server can keep its socket open, so the status alone can look healthy
-    const pings = Promise.all([this.redis.ping(), this.connection.db?.admin().ping()]);
-    const timeout = setTimeout(PING_TIMEOUT, undefined, { ref: false }).then(() => {
-      throw new Error("Ping timed out");
-    });
-
-    await Promise.race([pings, timeout]).catch(() => {
-      throw new ServiceUnavailableException();
-    });
+  public healthz() {
+    return this.health.check([
+      () =>
+        this.mongoose.pingCheck("mongo", { connection: this.connection, timeout: PING_TIMEOUT }),
+      () =>
+        this.healthIndicator
+          .check("redis")
+          .attempt(() => this.redis.ping())
+          .withTimeout(PING_TIMEOUT),
+    ]);
   }
 
   @Get()
