@@ -11,7 +11,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     projects: ["./apps/*/vitest.config.ts", "./packages/*/vitest.config.ts"],
-    // Tests never import these, so `--changed` can't tell which tests they affect
     forceRerunTriggers: [
       "**/package.json",
       "**/{vitest,vite}.config.*",
