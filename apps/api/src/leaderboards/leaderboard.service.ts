@@ -13,17 +13,7 @@ import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { type LeaderboardEnabledMetadata, getLeaderboardField, getLeaderboardFields } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Redis } from "ioredis";
-import { getUnixTime, nextDay, startOfDay, startOfTomorrow } from "date-fns";
-
-const DAYS_IN_WEEK = {
-  sunday: 0,
-  monday: 1,
-  tuesday: 2,
-  wednesday: 3,
-  thursday: 4,
-  friday: 5,
-  saturday: 6,
-} as const;
+import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
@@ -308,7 +298,9 @@ export abstract class LeaderboardService {
 
     if (leaderboard.resetEvery === "day") return getUnixTime(startOfTomorrow());
 
-    const resetDay = nextDay(new Date(), DAYS_IN_WEEK[leaderboard.resetEvery]);
-    return getUnixTime(startOfDay(resetDay));
+    const now = new Date();
+    const reset = parse(leaderboard.resetEvery, "EEEE", now);
+
+    return getUnixTime(reset > now ? reset : addWeeks(reset, 1));
   }
 }
