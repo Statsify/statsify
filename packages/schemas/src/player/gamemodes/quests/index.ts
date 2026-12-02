@@ -164,4 +164,9 @@ export class Quests {
   }
 }
 
-export { QUEST_TARGETS, QuestTime } from "./util.js";
+export {
+  HYPIXEL_TIME_ZONE,
+  QUEST_TARGETS,
+  QuestTime,
+  getWeeklyQuestReset,
+} from "./util.js";
