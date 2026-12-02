@@ -82,6 +82,10 @@ services:
       target: app
       args:
         APP: support-bot
+    # Written once Discord's gateway sends READY
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "test", "-f", "/tmp/support-bot.ready"]
 
   verify-server:
     <<: *app
