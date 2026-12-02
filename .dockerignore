@@ -13,3 +13,5 @@
 /target
 packages/skin-renderer/pkg
 **/*.node
+assets/*/out
+assets/public/resource-packs
