@@ -45,7 +45,8 @@ export class GuildService {
       return this.fromCache(cachedGuild);
     }
 
-    // A renamed guild misses by its old name, so a saved guild is fetched by its id
+    // When we find a cachedGuild by name, query Hypixel by its id instead.
+    // This ensures the guild still exists and handles cases where it was renamed and if no guild is found then we can safely delete it.
     const [query, queryType] =
       cachedGuild && type === GuildQuery.NAME ? [cachedGuild.id, GuildQuery.ID] : [tag, type];
 
