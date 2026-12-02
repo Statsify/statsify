@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "รายการรหัสสี Minecraft",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "ดูสรุปสถิติกิลด์ของคุณ",
     "guild-top": "ดูผู้ร่วมสมทบ GEXP อันดับต้น ๆ ของคุณ",
     "help": "คำอธิบายเบื้องต้นเกี่ยวกับสิ่งที่ Statsify ทำเพื่อคุณและเซิร์ฟเวอร์ของคุณ",
-    "historical-command": "ดูสถิติย้อนหลัง {{name}} ของคุณ",
     "session-command": "ดูสถิติช่วงเวลาเล่นของคุณ {{name}}",
     "session-delete": "ลบสถิติช่วงเวลาเล่นของคุณ",
     "hypixel-command": "ดูสถิติ {{name}} ของคุณ",
     "invite": "เชิญ Statsify",
     "language": "เปลี่ยนภาษาที่คุณเห็นคำตอบใน",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "ดูตารางผู้นำของ {{name}}",
-    "monthly": "View your monthly stats in various games",
     "ping": "ดูผู้สร้างและผู้มีส่วนร่วมของ Statsify",
     "rankings": "ดูตำแหน่งกระดานผู้นำด้านบนของคุณ",
     "rankings-command": "ดูตำแหน่งลีดเดอร์บอร์ด {{name}} อันดับแรกของคุณ",
@@ -76,8 +71,6 @@
     "uuid": "รับ Minecraft UUID ของใครบางคน",
     "verify": "เชื่อมโยงบัญชี Discord และ Minecraft ของคุณ",
     "watchdog": "ดูจำนวนการแบน Hypixel Watchdog",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "รีเซ็ตสถิติช่วงเวลาเล่นของคุณ"
   },
   "config": {
@@ -232,7 +225,7 @@
       "title": "ไม่มีข้อมูลกระดานผู้นำ ณ จุดนี้"
     },
     "leaderboardInvalidPosition": {
-      "description": "ตำแหน่งกระดานผู้นำที่คุณป้อนไม่ถูกต้อง. ป้อนตัวเลขที่มากกว่า 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "ตำแหน่งไม่ถูกต้อง"
     },
     "leaderboardNotFound": {
@@ -305,11 +298,7 @@
   "historical": {
     "newSession": "สถิติช่วงเวลาเล่นของ **{{displayName}}** ถูกตรวจสอบเป็นครั้งแรกบน Statsify แล้ว",
     "setSessionReset": "รีเซ็ตสถิติช่วงเวลาเล่นของคุณเรียบร้อยแล้ว",
-    "deleteSession": "ลบสถิติช่วงเวลาเล่นของคุณเรียบร้อยแล้ว",
-    "disabledWarning": {
-      "title": "ไม่สามารถใช้คำสั่งย้อนหลังได้อีกต่อไป",
-      "description": "[ข้อกำหนด API ใหม่ของ Hypixel](https://developer.hypixel.net/policies/) ไม่อนุญาตให้มีการ “ดึงข้อมูลผู้เล่นอย่างต่อเนื่อง” อีกต่อไป ซึ่งหมายความว่า Statsify ไม่สามารถติดตามสถิติผู้เล่นรายวันได้แล้ว\n\nคุณสามารถเริ่มช่วงเวลาเล่นได้ด้วยคำสั่ง `/session` เมื่อคุณเริ่มช่วงเวลา ระบบจะติดตามสถิติตั้งแต่เวลาที่คุณรันคำสั่งครั้งแรกจนถึงครั้งถัดไปที่คุณรันมัน หากต้องการรีเซ็ตสถิติช่วงเวลาเล่น ให้ใช้คำสั่ง `/reset session`"
-    }
+    "deleteSession": "ลบสถิติช่วงเวลาเล่นของคุณเรียบร้อยแล้ว"
   },
   "leaderboard": {
     "guildInput": {
@@ -339,11 +328,6 @@
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) คำสั่ง {{oldCommandName}} ถูกรวมเข้ากับคำสั่ง {{newCommandName}} แล้ว กรุณารันคำสั่ง {{newCommand}} และเลือก {{mode}} จากเมนูแบบเลื่อนลง",
-    "merged-direct": "$t(emojis:icons.warning) คำสั่ง {{oldCommandName}} ถูกลบออกแล้วและแทนที่ด้วย {{newCommandName}} กรุณาใช้คำสั่ง {{newCommand}} แทน",
-    "command-description": "คำสั่งนี้ถูกลบออกแล้วและแทนที่ด้วย {{newCommandName}}"
   },
   "stats": {
     "achievementPoints": "คะแนนความสำเร็จ",
