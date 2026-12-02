@@ -8,12 +8,25 @@
 
 import { writeFileSync } from "node:fs";
 
+interface QuestObjective {
+  id: string;
+  type: string;
+  integer?: number;
+}
+
+interface Quest {
+  id: string;
+  objectives: QuestObjective[];
+}
+
 const response = await fetch("https://api.hypixel.net/v2/resources/quests", {
   signal: AbortSignal.timeout(30_000),
 });
 if (!response.ok) throw new Error(`Failed to fetch quests: ${response.status}`);
 
-const { quests } = await response.json();
+const { quests } = (await response.json()) as {
+  quests: Record<string, Quest[]>;
+};
 
 const targets = Object.values(quests)
   .flat()
@@ -21,10 +34,10 @@ const targets = Object.values(quests)
     ({ objectives }) =>
       objectives.length === 1 && objectives[0].type === "IntegerObjective",
   )
-  .map(({ id, objectives: [objective] }) => [
-    id,
-    { objective: objective.id, target: objective.integer },
-  ])
+  .map(
+    ({ id, objectives: [objective] }) =>
+      [id, { objective: objective.id, target: objective.integer }] as const,
+  )
   .sort(([a], [b]) => a.localeCompare(b));
 
 writeFileSync(
