@@ -12,6 +12,9 @@ import { Controller, Get, Header, Render, ServiceUnavailableException } from "@n
 import { InjectConnection } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
 import type { Redis } from "ioredis";
+import { setTimeout } from "node:timers/promises";
+
+const PING_TIMEOUT = 2000;
 
 @Controller("/")
 export class AppController {
@@ -22,9 +25,19 @@ export class AppController {
 
   @Get("healthz")
   @ApiExcludeEndpoint()
-  public healthz() {
+  public async healthz() {
     if (this.connection.readyState !== STATES.connected || this.redis.status !== "ready")
       throw new ServiceUnavailableException();
+
+    // A stalled server can keep its socket open, so the status alone can look healthy
+    const pings = Promise.all([this.redis.ping(), this.connection.db?.admin().ping()]);
+    const timeout = setTimeout(PING_TIMEOUT, undefined, { ref: false }).then(() => {
+      throw new Error("Ping timed out");
+    });
+
+    await Promise.race([pings, timeout]).catch(() => {
+      throw new ServiceUnavailableException();
+    });
   }
 
   @Get()
