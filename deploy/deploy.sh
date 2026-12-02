@@ -190,6 +190,7 @@ prune_images() {
     [[ "$keep" == *" ${image##*:} "* ]] || docker rmi "$image" > /dev/null || true
   done
   docker image prune -f > /dev/null
+  docker builder prune -f --filter until=168h > /dev/null
 }
 
 # An interrupted run can leave the file ahead of nginx, so nginx catches up first
@@ -204,6 +205,12 @@ deploy() {
   reconcile_edge
   live="$(live_slot)"
   idle="$(other_slot "${live:-green}")"
+
+  # Deploying it again would put the same release in both slots and prune the rollback target
+  if [ -n "$live" ] && [ "$(slot_tag "$live")" = "$tag" ]; then
+    log "$tag is already live in $live"
+    return 0
+  fi
 
   log "Building $tag"
   TAG="$tag" API_PORT=unused BOT_PORT=unused \
