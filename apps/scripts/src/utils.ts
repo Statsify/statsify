@@ -10,6 +10,7 @@ import chalk from "chalk";
 import inquirer from "inquirer";
 import { join } from "node:path";
 import { readdir } from "node:fs/promises";
+
 export const inquirerLogger = (
   title: string,
   message: string,

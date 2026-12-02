@@ -62,7 +62,6 @@ type CountedOption = Pick<
   "name" | "description_localizations" | "choices"
 >;
 
-// The bot writes this file at runtime, so typecheck can't import it
 const commands: { commands: Record<string, Command> } = JSON.parse(
   await readFile(
     new URL(import.meta.resolve("discord-bot/commands.json")),
