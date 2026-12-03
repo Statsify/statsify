@@ -11,7 +11,6 @@ import { s } from "#definition/s";
 
 export const ExpSchema = s.number().leaderboard({ fieldName: "EXP", limit: 100_000 });
 export const CoinsSchema = s.number().leaderboard({ limit: 100_000 });
-export const TokensSchema = s.number().leaderboard({ limit: 50_000 });
 export const AssistsSchema = s.number().leaderboard({ limit: 10_000 });
 
 /** Wins or kills on their own, without the rest of their ratio beside them */

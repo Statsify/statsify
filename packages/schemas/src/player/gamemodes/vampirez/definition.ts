@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsStats, TokensSchema, WinsSchema } from "../common.js";
+import { CoinsSchema, KillsStats, WinsSchema } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { GamePrefix } from "#prefixes";
 import { add } from "@statsify/math";
@@ -53,7 +53,7 @@ const VampireZVampireSchema = vampireZLifeSchema("Humans Killed", vampirePrefixe
 export const VampireZSchema = s
   .object({
     coins: CoinsSchema.color("§6"),
-    tokens: TokensSchema.color("§e"),
+    tokens: s.number().color("§e").leaderboard({ limit: 50_000 }),
     overallWins: s.number().color("§a"),
     mostVampireKills: s.number().color("§c").leaderboard({ limit: 50_000 }),
     zombieKills: s.number().color("§2"),

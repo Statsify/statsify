@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsStats, TokensSchema, WinsStats } from "../common.js";
+import { CoinsSchema, KillsStats, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GamePrefix, rainbow } from "#prefixes";
 import type { APIData } from "@statsify/util";
@@ -74,7 +74,7 @@ export const ArenaBrawlSchema = s
     rune: s.string().default("none"),
     coins: CoinsSchema.color("§6"),
     keys: s.number().color("§b").leaderboard({ limit: 50_000 }),
-    tokens: TokensSchema.color("§e"),
+    tokens: s.number().color("§e").leaderboard({ limit: 50_000 }),
   })
   .leaderboard((arenabrawl) => ({
     fieldName: FormattedGame.ARENA_BRAWL,

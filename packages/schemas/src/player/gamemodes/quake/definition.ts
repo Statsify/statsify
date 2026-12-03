@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsStats, TokensSchema, WinsSchema } from "../common.js";
+import { CoinsSchema, KillsStats, WinsSchema } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { GamePrefix } from "#prefixes";
 import { deepAdd, ratio } from "@statsify/math";
@@ -90,7 +90,7 @@ export const QuakeSchema = s
     coins: CoinsSchema.color("§6"),
     highestKillstreak: s.number().color("§4").leaderboard({ limit: 50_000 }),
     godlikes: s.number().color("§3"),
-    tokens: TokensSchema.color("§e"),
+    tokens: s.number().color("§e").leaderboard({ limit: 50_000 }),
     trigger: s.number().color("§b").default(1.3).leaderboard(false),
   })
   .leaderboard((quake) => ({

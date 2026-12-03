@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BedsStats, FinalKillsStats, KillsStats, TokensSchema, WinsStats } from "../common.js";
+import { BedsStats, FinalKillsStats, KillsStats, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, type Ref, type Refs, type StringSchema, s } from "#definition/s";
 import { type TitleRequirement, getTitles, prefixRequirementScores } from "./util.js";
@@ -293,7 +293,10 @@ export const DuelsSchema = s
   .object({
     pingRange: s.number().color("§a").default(300).leaderboard(false),
     tokens() {
-      return TokensSchema.color("§2").leaderboard({ extraDisplay: this.overall.titleFormatted });
+      return s
+        .number()
+        .color("§2")
+        .leaderboard({ extraDisplay: this.overall.titleFormatted, limit: 50_000 });
     },
     // Each mode is built in a method so its titles can read the prefix icon and scheme below
     overall() {

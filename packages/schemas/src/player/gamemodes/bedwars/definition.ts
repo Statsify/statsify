@@ -19,14 +19,7 @@ import {
   STAR_MAP,
   warnMissingCosmetic,
 } from "./util.js";
-import {
-  BedsStats,
-  ExpSchema,
-  FinalKillsStats,
-  KillsStats,
-  TokensSchema,
-  WinsStats,
-} from "../common.js";
+import { BedsStats, ExpSchema, FinalKillsStats, KillsStats, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, expProgression } from "../../../progression.definition.js";
 import { type APIData, findScore } from "@statsify/util";
@@ -146,7 +139,6 @@ const PracticeModeSchema = s.object({
         (successes, fails) => ratio(successes, add(successes, fails), 100),
         [this.successes, this.fails]
       )
-      .subtractInSessions()
       .color("§6")
       .leaderboard(false);
   },
@@ -254,7 +246,7 @@ const formatLevel = (
 
 export const BedWarsSchema = s
   .object({
-    tokens: TokensSchema.color("§2"),
+    tokens: s.number().color("§2").leaderboard({ limit: 50_000 }),
     selectedScheme: s.string(),
     selectedStar: s.string(),
     selectedBrackets: s.string(),

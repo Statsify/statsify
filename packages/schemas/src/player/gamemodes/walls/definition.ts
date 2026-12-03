@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, KillsStats, TokensSchema, WinsStats } from "../common.js";
+import { AssistsSchema, CoinsSchema, KillsStats, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GamePrefix, rainbow } from "#prefixes";
 import type { APIData } from "@statsify/util";
@@ -40,7 +40,7 @@ export const WallsSchema = s
     ...WinsStats,
     ...KillsStats,
     assists: AssistsSchema.color("§e"),
-    tokens: TokensSchema.color("§e"),
+    tokens: s.number().color("§e").leaderboard({ limit: 50_000 }),
     progression() {
       return prefix.progression(this.wins);
     },

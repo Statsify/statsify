@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  AssistsSchema,
-  CoinsSchema,
-  ExpSchema,
-  KillsStats,
-  TokensSchema,
-  WinsStats,
-} from "../common.js";
+import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, s } from "#definition/s";
 import { ProgressionSchema, progression } from "../../../progression.definition.js";
@@ -124,7 +117,7 @@ export const SkyWarsSchema = s
         .leaderboard({ additionalFields: [this.souls], limit: 50_000 });
     },
     heads: s.number().color("§5"),
-    tokens: TokensSchema.color("§2"),
+    tokens: s.number().color("§2").leaderboard({ limit: 50_000 }),
     potionsBrewed: s.number().color("§d"),
     level() {
       return s.number().computed(getLevel, [this.exp]).subtractInSessions().leaderboard(false);
