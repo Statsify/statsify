@@ -23,7 +23,7 @@ export function getLevel(
   xp: number,
   table: number[],
   maxLevel: number,
-  { overflow = false }: LevelOptions = {},
+  { overflow = false }: LevelOptions = {}
 ): Level {
   const cap = overflow ? table.length : Math.min(maxLevel, table.length);
   let level = 0;
@@ -75,13 +75,9 @@ export function boostedRarity(pet: RawPet): Rarity {
 // Custom tables add levels past 100, like Golden Dragon's to 200.
 export function getPetLevel(pet: RawPet, rarity: Rarity): Level {
   const custom = PETS.custom_pet_leveling[pet.type] ?? {};
-  const offset =
-    custom.rarity_offset?.[rarity] ?? PETS.pet_rarity_offset[rarity];
+  const offset = custom.rarity_offset?.[rarity] ?? PETS.pet_rarity_offset[rarity];
   const maxLevel = custom.max_level ?? 100;
-  const table = [
-    ...PETS.pet_levels.slice(offset, offset + 99),
-    ...(custom.pet_levels ?? []),
-  ];
+  const table = [...PETS.pet_levels.slice(offset, offset + 99), ...(custom.pet_levels ?? [])];
   const level = getLevel(pet.exp, table, maxLevel - 1);
   return { ...level, level: level.level + 1, maxLevel };
 }
@@ -123,9 +119,7 @@ if (import.meta.vitest) {
     });
 
     it("should keep going at the last cost with overflow", () => {
-      expect(
-        getLevel(10_000, [50, 125, 200], 2, { overflow: true }),
-      ).toMatchObject({
+      expect(getLevel(10_000, [50, 125, 200], 2, { overflow: true })).toMatchObject({
         level: 51,
         maxLevel: 2,
         xpCurrent: 25,

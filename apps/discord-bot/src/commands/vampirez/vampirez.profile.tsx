@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Container,
-  Footer,
-  Header,
-  SidebarItem,
-  Table,
-  formatProgression,
-} from "#components";
+import { Container, Footer, Header, SidebarItem, Table, formatProgression } from "#components";
 import { FormattedGame, type GameMode, VampireZModes } from "@statsify/schemas";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
@@ -53,12 +46,9 @@ export const VampireZProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.VAMPIREZ} §fStats §r(${mode.formatted})`}
-        description={`§7${t("stats.prefix")}: ${
-          vampirez[api].naturalPrefix
-        }\n${formatProgression({
+        description={`§7${t("stats.prefix")}: ${vampirez[api].naturalPrefix}\n${formatProgression({
           t,
-          label:
-            api === "human" ? t("stats.progression.win") : t("stats.progression.kill"),
+          label: api === "human" ? t("stats.progression.win") : t("stats.progression.kill"),
           progression: vampirez[api].progression,
           currentLevel: vampirez[api].currentPrefix,
           nextLevel: vampirez[api].nextPrefix,
@@ -70,17 +60,11 @@ export const VampireZProfile = ({
         <Table.tr>
           <Table.td title={t("stats.wins")} value={t(vampirez[api].wins)} color="§e" />
           <Table.td
-            title={
-              api === "human" ? t("stats.vampires-killed") : t("stats.humans-killed")
-            }
+            title={api === "human" ? t("stats.vampires-killed") : t("stats.humans-killed")}
             value={t(vampirez[api].kills)}
             color="§a"
           />
-          <Table.td
-            title={t("stats.deaths")}
-            value={t(vampirez[api].deaths)}
-            color="§c"
-          />
+          <Table.td title={t("stats.deaths")} value={t(vampirez[api].deaths)} color="§c" />
           <Table.td title={t("stats.kdr")} value={t(vampirez[api].kdr)} color="§6" />
         </Table.tr>
       </Table.table>

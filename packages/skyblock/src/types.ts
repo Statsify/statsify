@@ -60,8 +60,7 @@ export interface ProfileSummary {
   firstJoin?: number;
 }
 
-export interface SkyBlockProfileView
-  extends PlayerRef, Freshness, ProfileSummary {
+export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummary {
   member: MemberView;
   museumFetchedAt?: number;
 }

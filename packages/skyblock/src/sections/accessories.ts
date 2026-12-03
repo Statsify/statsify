@@ -46,18 +46,10 @@ const getUpgrades = (id: string) => ACCESSORY_UPGRADES[id] ?? [];
 const isVariant = (a: string, b: string) => getUpgrades(b).includes(a);
 
 // Of two variants, the one with more accessory power counts, then the first id.
-const isPreferredVariant = (
-  variant: string,
-  id: string,
-  power: (id: string) => number,
-) =>
+const isPreferredVariant = (variant: string, id: string, power: (id: string) => number) =>
   power(variant) > power(id) || (power(variant) === power(id) && variant < id);
 
-function getAccessoryPower(
-  id: string,
-  rarity: Rarity | undefined,
-  contacts: number,
-) {
+function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: number) {
   const power = (rarity && ACCESSORY_POWER[rarity]) ?? 0;
   if (id === "HEGEMONY_ARTIFACT") return power * 2;
   if (id === "ABICASE") return power + Math.floor(contacts / 2);
@@ -66,17 +58,11 @@ function getAccessoryPower(
 
 // Rift-only and ignored accessories can't go in the bag.
 const isCandidate = (id: string, item: ItemsResource["items"][string]) =>
-  item.category === "ACCESSORY" &&
-  !item.riftOnly &&
-  !IGNORED_ACCESSORIES.has(id);
+  item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
 function getStoredAccessories(member: RawMember, items: ItemsResource) {
-  const {
-    inv_contents,
-    ender_chest_contents,
-    personal_vault_contents,
-    backpack_contents,
-  } = member.inventory ?? {};
+  const { inv_contents, ender_chest_contents, personal_vault_contents, backpack_contents } =
+    member.inventory ?? {};
   const blobs = [
     inv_contents,
     ender_chest_contents,
@@ -103,13 +89,12 @@ function getStoredAccessories(member: RawMember, items: ItemsResource) {
 export function getAccessories(
   member: RawMember,
   items: ItemsResource,
-  prices: PriceMap,
+  prices: PriceMap
 ): AccessoriesSection | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
-  const contacts =
-    member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
+  const contacts = member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
   const power = ({ id, rarity }: { id: string; rarity?: Rarity }) =>
     getAccessoryPower(id, rarity, contacts);
 
@@ -130,7 +115,7 @@ export function getAccessories(
     const replaced =
       counted.has(view.id) ||
       getUpgrades(view.id).some(
-        (id) => counted.has(id) || (owned.has(id) && !isVariant(view.id, id)),
+        (id) => counted.has(id) || (owned.has(id) && !isVariant(view.id, id))
       );
 
     if (replaced) {
@@ -148,7 +133,7 @@ export function getAccessories(
     // A consumed Rift Prism comes back to the bag as a Rare.
     accessoryPower: add(
       ...active.map(power),
-      prism.length * getAccessoryPower("RIFT_PRISM", "RARE", 0),
+      prism.length * getAccessoryPower("RIFT_PRISM", "RARE", 0)
     ),
     highestAccessoryPower: storage?.highest_magical_power,
     selectedPower: storage?.selected_power,
@@ -166,7 +151,7 @@ function getMissing(
   active: ItemView[],
   contacts: number,
   items: ItemsResource,
-  prices: PriceMap,
+  prices: PriceMap
 ) {
   const bestStored = new Map<string, ItemView>();
   for (const view of stored) {
@@ -177,8 +162,7 @@ function getMissing(
     }
   }
 
-  const storedPower = (id: string) =>
-    getAccessoryPower(id, bestStored.get(id)?.rarity, contacts);
+  const storedPower = (id: string) => getAccessoryPower(id, bestStored.get(id)?.rarity, contacts);
   const outsideBag = new Map(
     [...bestStored].filter(
       ([id]) =>
@@ -186,9 +170,9 @@ function getMissing(
           (upgrade) =>
             bestStored.has(upgrade) &&
             isVariant(id, upgrade) &&
-            isPreferredVariant(upgrade, id, storedPower),
-        ),
-    ),
+            isPreferredVariant(upgrade, id, storedPower)
+        )
+    )
   );
 
   const unowned = new Map(
@@ -197,18 +181,12 @@ function getMissing(
         item.tier !== undefined &&
         isCandidate(id, item) &&
         !owned.has(id) &&
-        !getUpgrades(id).some(
-          (upgrade) => owned.has(upgrade) || outsideBag.has(upgrade),
-        ),
-    ),
+        !getUpgrades(id).some((upgrade) => owned.has(upgrade) || outsideBag.has(upgrade))
+    )
   );
 
   const power = (id: string) =>
-    getAccessoryPower(
-      id,
-      outsideBag.get(id)?.rarity ?? unowned.get(id)?.tier,
-      contacts,
-    );
+    getAccessoryPower(id, outsideBag.get(id)?.rarity ?? unowned.get(id)?.tier, contacts);
 
   // A chain offers its top unowned tier, and any tier kept outside the bag.
   const supersedes = (upgrade: string, id: string) =>
@@ -255,6 +233,6 @@ function getMissing(
     (a, b) =>
       Number(b.outsideBag) - Number(a.outsideBag) ||
       b.accessoryPower - a.accessoryPower ||
-      a.name.localeCompare(b.name),
+      a.name.localeCompare(b.name)
   );
 }

@@ -6,41 +6,28 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  RARITIES,
-  type ItemView,
-  type ItemsResource,
-  type Rarity,
-} from "#types";
+import { RARITIES, type ItemView, type ItemsResource, type Rarity } from "#types";
 import { getItemTexture, skinHash } from "#textures";
 import { removeFormatting } from "@statsify/util";
 import type { RawItem, RawItemsResource } from "#raw";
 
 // Longest first, so "VERY SPECIAL" wins over "SPECIAL".
-const RARITY_NAMES = RARITIES.map((rarity) =>
-  rarity.replace("_", " "),
-).toSorted((a, b) => b.length - a.length);
-
-// Recombobulated items open the rarity line with an obfuscated "a".
-const RARITY_LINE = new RegExp(
-  `^(?:a )?(?:SHINY )?(${RARITY_NAMES.join("|")})\\b`,
+const RARITY_NAMES = RARITIES.map((rarity) => rarity.replace("_", " ")).toSorted(
+  (a, b) => b.length - a.length
 );
 
+// Recombobulated items open the rarity line with an obfuscated "a".
+const RARITY_LINE = new RegExp(`^(?:a )?(?:SHINY )?(${RARITY_NAMES.join("|")})\\b`);
+
 function getLoreRarity(lore: string[]): Rarity | undefined {
-  const rarity = RARITY_LINE.exec(
-    removeFormatting(lore.at(-1) ?? "").trim(),
-  )?.[1];
+  const rarity = RARITY_LINE.exec(removeFormatting(lore.at(-1) ?? "").trim())?.[1];
   return rarity?.replace(" ", "_") as Rarity | undefined;
 }
 
 // The decode leaves an NBT long as [high, low], with the low half signed.
 function nbtNumber(value: unknown): number | undefined {
   if (typeof value === "number") return value;
-  if (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    value.every(Number.isInteger)
-  )
+  if (Array.isArray(value) && value.length === 2 && value.every(Number.isInteger))
     return value[0] * 2 ** 32 + (value[1] >>> 0);
   return undefined;
 }
@@ -89,18 +76,14 @@ export function parseItemsResource(raw: RawItemsResource): ItemsResource {
             name,
             material,
             durability,
-            tier:
-              tier === "SUPREME"
-                ? "DIVINE"
-                : RARITIES.find((rarity) => rarity === tier),
+            tier: tier === "SUPREME" ? "DIVINE" : RARITIES.find((rarity) => rarity === tier),
             category,
             color,
             skin: skin && skinHash(skin.value),
-            riftOnly:
-              origin === "RIFT" && !rift_transferrable ? true : undefined,
+            riftOnly: origin === "RIFT" && !rift_transferrable ? true : undefined,
           },
-        ],
-      ),
+        ]
+      )
     ),
   };
 }
@@ -110,22 +93,14 @@ if (import.meta.vitest) {
 
   suite("getLoreRarity", () => {
     it("should read the last lore line", () => {
-      expect(getLoreRarity(["§7Stuff", "§6§lLEGENDARY DUNGEON BOOTS"])).toBe(
-        "LEGENDARY",
-      );
+      expect(getLoreRarity(["§7Stuff", "§6§lLEGENDARY DUNGEON BOOTS"])).toBe("LEGENDARY");
       expect(getLoreRarity(["§a§lUNCOMMON"])).toBe("UNCOMMON");
-      expect(getLoreRarity(["§c§lVERY SPECIAL HATCESSORY"])).toBe(
-        "VERY_SPECIAL",
-      );
+      expect(getLoreRarity(["§c§lVERY SPECIAL HATCESSORY"])).toBe("VERY_SPECIAL");
     });
 
     it("should read a recombobulated or shiny line", () => {
-      expect(getLoreRarity(["§d§l§ka§r §d§lMYTHIC ACCESSORY §d§l§ka"])).toBe(
-        "MYTHIC",
-      );
-      expect(
-        getLoreRarity(["§d§l§ka§r §d§lSHINY MYTHIC DUNGEON SWORD §d§l§ka"]),
-      ).toBe("MYTHIC");
+      expect(getLoreRarity(["§d§l§ka§r §d§lMYTHIC ACCESSORY §d§l§ka"])).toBe("MYTHIC");
+      expect(getLoreRarity(["§d§l§ka§r §d§lSHINY MYTHIC DUNGEON SWORD §d§l§ka"])).toBe("MYTHIC");
     });
 
     it("should skip lore with no rarity", () => {
