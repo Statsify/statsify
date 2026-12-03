@@ -108,15 +108,15 @@ export class SkinService {
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    return this.renderSkinTexture(uuid, await this.getSkin(uuid), extruded);
+    return this.#renderSkinTexture(uuid, await this.getSkin(uuid), extruded);
   }
 
   async getStoredRender(uuid: string): Promise<Buffer> {
-    return this.renderSkinTexture(uuid, await this.#getStoredSkin(uuid), false);
+    return this.#renderSkinTexture(uuid, await this.#getStoredSkin(uuid), false);
   }
 
   async getStoredTexture(uuid: string): Promise<{ texture: Buffer; slim: boolean }> {
-    return this.getSkinTexture(uuid, await this.#getStoredSkin(uuid));
+    return this.#getSkinTexture(uuid, await this.#getStoredSkin(uuid));
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -149,7 +149,7 @@ export class SkinService {
     return skin;
   }
 
-  private async getSkinTexture(
+  async #getSkinTexture(
     uuid: string,
     skin: Skin | null
   ): Promise<{ texture: Buffer; slim: boolean }> {
@@ -159,12 +159,12 @@ export class SkinService {
     return { texture, slim };
   }
 
-  private async renderSkinTexture(
+  async #renderSkinTexture(
     uuid: string,
     skin: Skin | null,
     extruded: boolean
   ): Promise<Buffer> {
-    const { texture, slim } = await this.getSkinTexture(uuid, skin);
+    const { texture, slim } = await this.#getSkinTexture(uuid, skin);
     return renderSkin(texture, slim, extruded);
   }
 
