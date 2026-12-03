@@ -6,14 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HttpService } from "@nestjs/axios";
+import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
 import { InjectRedis } from "#redis";
 import { Injectable, type OnModuleInit } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
 import { SKIN_URL, getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
-import { lastValueFrom } from "rxjs";
-import { loadImage } from "@statsify/rendering";
+import { fetch } from "undici";
+import { keepAliveAgent } from "#hypixel";
 import type { IconSize } from "@statsify/skyblock/icon-key";
 import type { Image } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
@@ -34,11 +34,9 @@ export interface Icon {
 export class SkyBlockIconsService implements OnModuleInit {
   readonly #logger = new Logger("SkyBlockIconsService");
 
-  readonly #httpService: HttpService;
   readonly #redis: Redis;
 
-  constructor(httpService: HttpService, @InjectRedis() redis: Redis) {
-    this.#httpService = httpService;
+  constructor(@InjectRedis() redis: Redis) {
     this.#redis = redis;
   }
 
@@ -62,16 +60,19 @@ export class SkyBlockIconsService implements OnModuleInit {
     if (stored) return loadImage(stored);
     if (failed) return undefined;
 
-    const response = await lastValueFrom(
-      this.#httpService.get<ArrayBuffer>(`${SKIN_URL}${hash}`, {
-        responseType: "arraybuffer",
+    const skin = await fetch(`${SKIN_URL}${hash}`, {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
+        return Buffer.from(await response.arrayBuffer());
       })
-    ).catch((error) => {
-      this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
-      return undefined;
-    });
+      .catch((error) => {
+        this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
+        return undefined;
+      });
 
-    const skin = response && Buffer.from(response.data);
     const image = skin && (await loadImage(skin).catch(() => undefined));
     if (!skin || !image) {
       await this.#redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
