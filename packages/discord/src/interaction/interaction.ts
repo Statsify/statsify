@@ -15,10 +15,7 @@ import {
 } from "discord-api-types/v10";
 import { DiscordAPIError, parseDiscordResponse } from "#util/parse-discord-error";
 import { type IMessage, Message, getLocalizeFunction } from "#messages";
-import type {
-  InteractionServer,
-  RestClient,
-} from "tiny-discord";
+import type { InteractionServer, RestClient } from "tiny-discord";
 
 const DELETED_REPLY_ERROR_CODES: number[] = [
   RESTJSONErrorCodes.UnknownMessage,
@@ -68,8 +65,7 @@ export class Interaction {
 
   isButtonInteraction() {
     return (
-      this.isMessageComponentInteraction() &&
-      this.getData().component_type === ComponentType.Button
+      this.isMessageComponentInteraction() && this.getData().component_type === ComponentType.Button
     );
   }
 
