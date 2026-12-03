@@ -21,14 +21,18 @@ import { GuildLeaderboardService } from "./guild-leaderboard.service.js";
 
 @Controller("/guild/leaderboards")
 export class GuildLeaderboardController {
-  public constructor(private readonly guildLeaderboardService: GuildLeaderboardService) {}
+  readonly #guildLeaderboardService: GuildLeaderboardService;
+
+  constructor(guildLeaderboardService: GuildLeaderboardService) {
+    this.#guildLeaderboardService = guildLeaderboardService;
+  }
 
   @Post()
   @ApiOperation({ summary: "Get a Guild Leaderboard", tags: ["Guild Leaderboards"] })
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 10 })
-  public async getGuildLeaderboard(
+  async getGuildLeaderboard(
     @Body() { field, page, guild, position, value }: GuildLeaderboardDto
   ) {
     let input: number | string;
@@ -48,7 +52,7 @@ export class GuildLeaderboardController {
       type = LeaderboardQuery.PAGE;
     }
 
-    const leaderboard = await this.guildLeaderboardService.getLeaderboard(
+    const leaderboard = await this.#guildLeaderboardService.getLeaderboard(
       Guild,
       field,
       input,
@@ -63,7 +67,7 @@ export class GuildLeaderboardController {
   @ApiOkResponse({ type: [PostLeaderboardRankingsResponse] })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
-  public async getGuildRanking(@Body() { fields, id }: GuildRankingDto) {
-    return this.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);
+  async getGuildRanking(@Body() { fields, id }: GuildRankingDto) {
+    return this.#guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);
   }
 }
