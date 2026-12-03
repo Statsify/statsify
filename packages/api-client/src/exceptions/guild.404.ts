@@ -11,9 +11,9 @@ import { NotFoundException } from "./base.404.js";
 
 export class GuildNotFoundException extends NotFoundException {
   @ApiProperty()
-  public displayName?: string;
+  displayName?: string;
 
-  public constructor(displayName?: string) {
+  constructor(displayName?: string) {
     super({ message: "guild", displayName });
   }
 }
