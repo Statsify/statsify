@@ -6,19 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  MainTable,
-  Sidebar,
-  StatRow,
-  type StatsGame,
-  StatTable,
-  partsFor,
-} from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PaintballModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import { MainTable, Sidebar, StatRow, type StatsGame, StatTable, partsFor } from "./parts";
+import type { ApiModeFromGameModes, PaintballModes, PlayerStats } from "@statsify/schemas";
 import { formatTime, prettify } from "@statsify/util/util";
 
 type Paintball = PlayerStats["paintball"];

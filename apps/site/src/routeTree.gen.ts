@@ -14,646 +14,628 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as GlossaryChar123hashChar125DotjsonRouteImport } from './routes/glossary-{$hash}[.]json'
-import { Route as LeaderboardsChar123hashChar125DotjsonRouteImport } from './routes/leaderboards-{$hash}[.]json'
-import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
-import { Route as OembedRouteImport } from './routes/oembed'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as SitemapChar123nameChar125DotxmlRouteImport } from './routes/sitemap-{$name}[.]xml'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as Char123LocaleChar125RouteImport } from './routes/{-$locale}'
-import { Route as CardChar123uuidChar125DotpngRouteImport } from './routes/card/{$uuid}[.]png'
-import { Route as OgChar123uuidChar125DotpngRouteImport } from './routes/og/{$uuid}[.]png'
-import { Route as SigChar123uuidChar125DotpngRouteImport } from './routes/sig/{$uuid}[.]png'
-import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
-import { Route as Char123LocaleChar125AboutRouteImport } from './routes/{-$locale}/about'
-import { Route as Char123LocaleChar125BingoRouteImport } from './routes/{-$locale}/bingo'
-import { Route as Char123LocaleChar125GlossaryRouteImport } from './routes/{-$locale}/glossary'
-import { Route as Char123LocaleChar125PrivacyRouteImport } from './routes/{-$locale}/privacy'
-import { Route as Char123LocaleChar125TermsRouteImport } from './routes/{-$locale}/terms'
-import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc/$'
-import { Route as ApiSkinHeadRouteImport } from './routes/api/skin/head'
-import { Route as ApiSkinRenderRouteImport } from './routes/api/skin/render'
-import { Route as ApiSkinTextureRouteImport } from './routes/api/skin/texture'
-import { Route as Char123LocaleChar125LeaderboardsIndexRouteImport } from './routes/{-$locale}/leaderboards/index'
-import { Route as Char123LocaleChar125LeaderboardsFieldRouteImport } from './routes/{-$locale}/leaderboards/$field'
-import { Route as Char123LocaleChar125PlayerIndexRouteImport } from './routes/{-$locale}/player/index'
-import { Route as Char123LocaleChar125PlayerNameRouteImport } from './routes/{-$locale}/player/$name'
-import { Route as Char123LocaleChar125PrestigesBedwarsRouteImport } from './routes/{-$locale}/prestiges/bedwars'
-import { Route as Char123LocaleChar125PlayerNameIndexRouteImport } from './routes/{-$locale}/player/$name/index'
-import { Route as Char123LocaleChar125PlayerNameGameRouteImport } from './routes/{-$locale}/player/$name/$game'
-import { Route as Char123LocaleChar125PlayerNameBingoRouteImport } from './routes/{-$locale}/player/$name_/bingo'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as GlossaryChar123hashChar125DotjsonRouteImport } from "./routes/glossary-{$hash}[.]json";
+import { Route as LeaderboardsChar123hashChar125DotjsonRouteImport } from "./routes/leaderboards-{$hash}[.]json";
+import { Route as ManifestDotwebmanifestRouteImport } from "./routes/manifest[.]webmanifest";
+import { Route as OembedRouteImport } from "./routes/oembed";
+import { Route as RobotsDottxtRouteImport } from "./routes/robots[.]txt";
+import { Route as SitemapChar123nameChar125DotxmlRouteImport } from "./routes/sitemap-{$name}[.]xml";
+import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml";
+import { Route as Char123LocaleChar125RouteImport } from "./routes/{-$locale}";
+import { Route as CardChar123uuidChar125DotpngRouteImport } from "./routes/card/{$uuid}[.]png";
+import { Route as OgChar123uuidChar125DotpngRouteImport } from "./routes/og/{$uuid}[.]png";
+import { Route as SigChar123uuidChar125DotpngRouteImport } from "./routes/sig/{$uuid}[.]png";
+import { Route as Char123LocaleChar125IndexRouteImport } from "./routes/{-$locale}/index";
+import { Route as Char123LocaleChar125AboutRouteImport } from "./routes/{-$locale}/about";
+import { Route as Char123LocaleChar125BingoRouteImport } from "./routes/{-$locale}/bingo";
+import { Route as Char123LocaleChar125GlossaryRouteImport } from "./routes/{-$locale}/glossary";
+import { Route as Char123LocaleChar125PrivacyRouteImport } from "./routes/{-$locale}/privacy";
+import { Route as Char123LocaleChar125TermsRouteImport } from "./routes/{-$locale}/terms";
+import { Route as ApiRpcSplatRouteImport } from "./routes/api/rpc/$";
+import { Route as ApiSkinHeadRouteImport } from "./routes/api/skin/head";
+import { Route as ApiSkinRenderRouteImport } from "./routes/api/skin/render";
+import { Route as ApiSkinTextureRouteImport } from "./routes/api/skin/texture";
+import { Route as Char123LocaleChar125LeaderboardsIndexRouteImport } from "./routes/{-$locale}/leaderboards/index";
+import { Route as Char123LocaleChar125LeaderboardsFieldRouteImport } from "./routes/{-$locale}/leaderboards/$field";
+import { Route as Char123LocaleChar125PlayerIndexRouteImport } from "./routes/{-$locale}/player/index";
+import { Route as Char123LocaleChar125PlayerNameRouteImport } from "./routes/{-$locale}/player/$name";
+import { Route as Char123LocaleChar125PrestigesBedwarsRouteImport } from "./routes/{-$locale}/prestiges/bedwars";
+import { Route as Char123LocaleChar125PlayerNameIndexRouteImport } from "./routes/{-$locale}/player/$name/index";
+import { Route as Char123LocaleChar125PlayerNameGameRouteImport } from "./routes/{-$locale}/player/$name/$game";
+import { Route as Char123LocaleChar125PlayerNameBingoRouteImport } from "./routes/{-$locale}/player/$name_/bingo";
 
-const GlossaryChar123hashChar125DotjsonRoute =
-  GlossaryChar123hashChar125DotjsonRouteImport.update({
-    id: '/glossary-{$hash}.json',
-    path: '/glossary-{$hash}.json',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const GlossaryChar123hashChar125DotjsonRoute = GlossaryChar123hashChar125DotjsonRouteImport.update({
+  id: "/glossary-{$hash}.json",
+  path: "/glossary-{$hash}.json",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const LeaderboardsChar123hashChar125DotjsonRoute =
   LeaderboardsChar123hashChar125DotjsonRouteImport.update({
-    id: '/leaderboards-{$hash}.json',
-    path: '/leaderboards-{$hash}.json',
+    id: "/leaderboards-{$hash}.json",
+    path: "/leaderboards-{$hash}.json",
     getParentRoute: () => rootRouteImport,
-  } as any)
+  } as any);
 const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
-  id: '/manifest.webmanifest',
-  path: '/manifest.webmanifest',
+  id: "/manifest.webmanifest",
+  path: "/manifest.webmanifest",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const OembedRoute = OembedRouteImport.update({
-  id: '/oembed',
-  path: '/oembed',
+  id: "/oembed",
+  path: "/oembed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
+  id: "/robots.txt",
+  path: "/robots.txt",
   getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapChar123nameChar125DotxmlRoute =
-  SitemapChar123nameChar125DotxmlRouteImport.update({
-    id: '/sitemap-{$name}.xml',
-    path: '/sitemap-{$name}.xml',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+} as any);
+const SitemapChar123nameChar125DotxmlRoute = SitemapChar123nameChar125DotxmlRouteImport.update({
+  id: "/sitemap-{$name}.xml",
+  path: "/sitemap-{$name}.xml",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+  id: "/sitemap.xml",
+  path: "/sitemap.xml",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const Char123LocaleChar125Route = Char123LocaleChar125RouteImport.update({
-  id: '/{-$locale}',
-  path: '/{-$locale}',
+  id: "/{-$locale}",
+  path: "/{-$locale}",
   getParentRoute: () => rootRouteImport,
-} as any)
-const CardChar123uuidChar125DotpngRoute =
-  CardChar123uuidChar125DotpngRouteImport.update({
-    id: '/card/{$uuid}.png',
-    path: '/card/{$uuid}.png',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const OgChar123uuidChar125DotpngRoute =
-  OgChar123uuidChar125DotpngRouteImport.update({
-    id: '/og/{$uuid}.png',
-    path: '/og/{$uuid}.png',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const SigChar123uuidChar125DotpngRoute =
-  SigChar123uuidChar125DotpngRouteImport.update({
-    id: '/sig/{$uuid}.png',
-    path: '/sig/{$uuid}.png',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char123LocaleChar125IndexRoute =
-  Char123LocaleChar125IndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
-const Char123LocaleChar125AboutRoute =
-  Char123LocaleChar125AboutRouteImport.update({
-    id: '/about',
-    path: '/about',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
-const Char123LocaleChar125BingoRoute =
-  Char123LocaleChar125BingoRouteImport.update({
-    id: '/bingo',
-    path: '/bingo',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
-const Char123LocaleChar125GlossaryRoute =
-  Char123LocaleChar125GlossaryRouteImport.update({
-    id: '/glossary',
-    path: '/glossary',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
-const Char123LocaleChar125PrivacyRoute =
-  Char123LocaleChar125PrivacyRouteImport.update({
-    id: '/privacy',
-    path: '/privacy',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
-const Char123LocaleChar125TermsRoute =
-  Char123LocaleChar125TermsRouteImport.update({
-    id: '/terms',
-    path: '/terms',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
+} as any);
+const CardChar123uuidChar125DotpngRoute = CardChar123uuidChar125DotpngRouteImport.update({
+  id: "/card/{$uuid}.png",
+  path: "/card/{$uuid}.png",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const OgChar123uuidChar125DotpngRoute = OgChar123uuidChar125DotpngRouteImport.update({
+  id: "/og/{$uuid}.png",
+  path: "/og/{$uuid}.png",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SigChar123uuidChar125DotpngRoute = SigChar123uuidChar125DotpngRouteImport.update({
+  id: "/sig/{$uuid}.png",
+  path: "/sig/{$uuid}.png",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const Char123LocaleChar125IndexRoute = Char123LocaleChar125IndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
+const Char123LocaleChar125AboutRoute = Char123LocaleChar125AboutRouteImport.update({
+  id: "/about",
+  path: "/about",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
+const Char123LocaleChar125BingoRoute = Char123LocaleChar125BingoRouteImport.update({
+  id: "/bingo",
+  path: "/bingo",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
+const Char123LocaleChar125GlossaryRoute = Char123LocaleChar125GlossaryRouteImport.update({
+  id: "/glossary",
+  path: "/glossary",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
+const Char123LocaleChar125PrivacyRoute = Char123LocaleChar125PrivacyRouteImport.update({
+  id: "/privacy",
+  path: "/privacy",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
+const Char123LocaleChar125TermsRoute = Char123LocaleChar125TermsRouteImport.update({
+  id: "/terms",
+  path: "/terms",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
 const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
-  id: '/api/rpc/$',
-  path: '/api/rpc/$',
+  id: "/api/rpc/$",
+  path: "/api/rpc/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSkinHeadRoute = ApiSkinHeadRouteImport.update({
-  id: '/api/skin/head',
-  path: '/api/skin/head',
+  id: "/api/skin/head",
+  path: "/api/skin/head",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSkinRenderRoute = ApiSkinRenderRouteImport.update({
-  id: '/api/skin/render',
-  path: '/api/skin/render',
+  id: "/api/skin/render",
+  path: "/api/skin/render",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSkinTextureRoute = ApiSkinTextureRouteImport.update({
-  id: '/api/skin/texture',
-  path: '/api/skin/texture',
+  id: "/api/skin/texture",
+  path: "/api/skin/texture",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const Char123LocaleChar125LeaderboardsIndexRoute =
   Char123LocaleChar125LeaderboardsIndexRouteImport.update({
-    id: '/leaderboards/',
-    path: '/leaderboards/',
+    id: "/leaderboards/",
+    path: "/leaderboards/",
     getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
+  } as any);
 const Char123LocaleChar125LeaderboardsFieldRoute =
   Char123LocaleChar125LeaderboardsFieldRouteImport.update({
-    id: '/leaderboards/$field',
-    path: '/leaderboards/$field',
+    id: "/leaderboards/$field",
+    path: "/leaderboards/$field",
     getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
-const Char123LocaleChar125PlayerIndexRoute =
-  Char123LocaleChar125PlayerIndexRouteImport.update({
-    id: '/player/',
-    path: '/player/',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
-const Char123LocaleChar125PlayerNameRoute =
-  Char123LocaleChar125PlayerNameRouteImport.update({
-    id: '/player/$name',
-    path: '/player/$name',
-    getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
+  } as any);
+const Char123LocaleChar125PlayerIndexRoute = Char123LocaleChar125PlayerIndexRouteImport.update({
+  id: "/player/",
+  path: "/player/",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
+const Char123LocaleChar125PlayerNameRoute = Char123LocaleChar125PlayerNameRouteImport.update({
+  id: "/player/$name",
+  path: "/player/$name",
+  getParentRoute: () => Char123LocaleChar125Route,
+} as any);
 const Char123LocaleChar125PrestigesBedwarsRoute =
   Char123LocaleChar125PrestigesBedwarsRouteImport.update({
-    id: '/prestiges/bedwars',
-    path: '/prestiges/bedwars',
+    id: "/prestiges/bedwars",
+    path: "/prestiges/bedwars",
     getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
+  } as any);
 const Char123LocaleChar125PlayerNameIndexRoute =
   Char123LocaleChar125PlayerNameIndexRouteImport.update({
-    id: '/',
-    path: '/',
+    id: "/",
+    path: "/",
     getParentRoute: () => Char123LocaleChar125PlayerNameRoute,
-  } as any)
+  } as any);
 const Char123LocaleChar125PlayerNameGameRoute =
   Char123LocaleChar125PlayerNameGameRouteImport.update({
-    id: '/$game',
-    path: '/$game',
+    id: "/$game",
+    path: "/$game",
     getParentRoute: () => Char123LocaleChar125PlayerNameRoute,
-  } as any)
+  } as any);
 const Char123LocaleChar125PlayerNameBingoRoute =
   Char123LocaleChar125PlayerNameBingoRouteImport.update({
-    id: '/player/$name_/bingo',
-    path: '/player/$name/bingo',
+    id: "/player/$name_/bingo",
+    path: "/player/$name/bingo",
     getParentRoute: () => Char123LocaleChar125Route,
-  } as any)
+  } as any);
 
 export interface FileRoutesByFullPath {
-  '/glossary-{$hash}.json': typeof GlossaryChar123hashChar125DotjsonRoute
-  '/leaderboards-{$hash}.json': typeof LeaderboardsChar123hashChar125DotjsonRoute
-  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
-  '/oembed': typeof OembedRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap-{$name}.xml': typeof SitemapChar123nameChar125DotxmlRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
-  '/card/{$uuid}.png': typeof CardChar123uuidChar125DotpngRoute
-  '/og/{$uuid}.png': typeof OgChar123uuidChar125DotpngRoute
-  '/sig/{$uuid}.png': typeof SigChar123uuidChar125DotpngRoute
-  '/{-$locale}/about': typeof Char123LocaleChar125AboutRoute
-  '/{-$locale}/bingo': typeof Char123LocaleChar125BingoRoute
-  '/{-$locale}/glossary': typeof Char123LocaleChar125GlossaryRoute
-  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
-  '/{-$locale}/terms': typeof Char123LocaleChar125TermsRoute
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
-  '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/api/skin/head': typeof ApiSkinHeadRoute
-  '/api/skin/render': typeof ApiSkinRenderRoute
-  '/api/skin/texture': typeof ApiSkinTextureRoute
-  '/{-$locale}/leaderboards/$field': typeof Char123LocaleChar125LeaderboardsFieldRoute
-  '/{-$locale}/player/$name': typeof Char123LocaleChar125PlayerNameRouteWithChildren
-  '/{-$locale}/prestiges/bedwars': typeof Char123LocaleChar125PrestigesBedwarsRoute
-  '/{-$locale}/leaderboards/': typeof Char123LocaleChar125LeaderboardsIndexRoute
-  '/{-$locale}/player/': typeof Char123LocaleChar125PlayerIndexRoute
-  '/{-$locale}/player/$name/$game': typeof Char123LocaleChar125PlayerNameGameRoute
-  '/{-$locale}/player/$name/bingo': typeof Char123LocaleChar125PlayerNameBingoRoute
-  '/{-$locale}/player/$name/': typeof Char123LocaleChar125PlayerNameIndexRoute
+  "/glossary-{$hash}.json": typeof GlossaryChar123hashChar125DotjsonRoute;
+  "/leaderboards-{$hash}.json": typeof LeaderboardsChar123hashChar125DotjsonRoute;
+  "/manifest.webmanifest": typeof ManifestDotwebmanifestRoute;
+  "/oembed": typeof OembedRoute;
+  "/robots.txt": typeof RobotsDottxtRoute;
+  "/sitemap-{$name}.xml": typeof SitemapChar123nameChar125DotxmlRoute;
+  "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/{-$locale}": typeof Char123LocaleChar125RouteWithChildren;
+  "/card/{$uuid}.png": typeof CardChar123uuidChar125DotpngRoute;
+  "/og/{$uuid}.png": typeof OgChar123uuidChar125DotpngRoute;
+  "/sig/{$uuid}.png": typeof SigChar123uuidChar125DotpngRoute;
+  "/{-$locale}/about": typeof Char123LocaleChar125AboutRoute;
+  "/{-$locale}/bingo": typeof Char123LocaleChar125BingoRoute;
+  "/{-$locale}/glossary": typeof Char123LocaleChar125GlossaryRoute;
+  "/{-$locale}/privacy": typeof Char123LocaleChar125PrivacyRoute;
+  "/{-$locale}/terms": typeof Char123LocaleChar125TermsRoute;
+  "/{-$locale}/": typeof Char123LocaleChar125IndexRoute;
+  "/api/rpc/$": typeof ApiRpcSplatRoute;
+  "/api/skin/head": typeof ApiSkinHeadRoute;
+  "/api/skin/render": typeof ApiSkinRenderRoute;
+  "/api/skin/texture": typeof ApiSkinTextureRoute;
+  "/{-$locale}/leaderboards/$field": typeof Char123LocaleChar125LeaderboardsFieldRoute;
+  "/{-$locale}/player/$name": typeof Char123LocaleChar125PlayerNameRouteWithChildren;
+  "/{-$locale}/prestiges/bedwars": typeof Char123LocaleChar125PrestigesBedwarsRoute;
+  "/{-$locale}/leaderboards/": typeof Char123LocaleChar125LeaderboardsIndexRoute;
+  "/{-$locale}/player/": typeof Char123LocaleChar125PlayerIndexRoute;
+  "/{-$locale}/player/$name/$game": typeof Char123LocaleChar125PlayerNameGameRoute;
+  "/{-$locale}/player/$name/bingo": typeof Char123LocaleChar125PlayerNameBingoRoute;
+  "/{-$locale}/player/$name/": typeof Char123LocaleChar125PlayerNameIndexRoute;
 }
 export interface FileRoutesByTo {
-  '/glossary-{$hash}.json': typeof GlossaryChar123hashChar125DotjsonRoute
-  '/leaderboards-{$hash}.json': typeof LeaderboardsChar123hashChar125DotjsonRoute
-  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
-  '/oembed': typeof OembedRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap-{$name}.xml': typeof SitemapChar123nameChar125DotxmlRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/card/{$uuid}.png': typeof CardChar123uuidChar125DotpngRoute
-  '/og/{$uuid}.png': typeof OgChar123uuidChar125DotpngRoute
-  '/sig/{$uuid}.png': typeof SigChar123uuidChar125DotpngRoute
-  '/{-$locale}/about': typeof Char123LocaleChar125AboutRoute
-  '/{-$locale}/bingo': typeof Char123LocaleChar125BingoRoute
-  '/{-$locale}/glossary': typeof Char123LocaleChar125GlossaryRoute
-  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
-  '/{-$locale}/terms': typeof Char123LocaleChar125TermsRoute
-  '/{-$locale}': typeof Char123LocaleChar125IndexRoute
-  '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/api/skin/head': typeof ApiSkinHeadRoute
-  '/api/skin/render': typeof ApiSkinRenderRoute
-  '/api/skin/texture': typeof ApiSkinTextureRoute
-  '/{-$locale}/leaderboards/$field': typeof Char123LocaleChar125LeaderboardsFieldRoute
-  '/{-$locale}/prestiges/bedwars': typeof Char123LocaleChar125PrestigesBedwarsRoute
-  '/{-$locale}/leaderboards': typeof Char123LocaleChar125LeaderboardsIndexRoute
-  '/{-$locale}/player': typeof Char123LocaleChar125PlayerIndexRoute
-  '/{-$locale}/player/$name/$game': typeof Char123LocaleChar125PlayerNameGameRoute
-  '/{-$locale}/player/$name/bingo': typeof Char123LocaleChar125PlayerNameBingoRoute
-  '/{-$locale}/player/$name': typeof Char123LocaleChar125PlayerNameIndexRoute
+  "/glossary-{$hash}.json": typeof GlossaryChar123hashChar125DotjsonRoute;
+  "/leaderboards-{$hash}.json": typeof LeaderboardsChar123hashChar125DotjsonRoute;
+  "/manifest.webmanifest": typeof ManifestDotwebmanifestRoute;
+  "/oembed": typeof OembedRoute;
+  "/robots.txt": typeof RobotsDottxtRoute;
+  "/sitemap-{$name}.xml": typeof SitemapChar123nameChar125DotxmlRoute;
+  "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/card/{$uuid}.png": typeof CardChar123uuidChar125DotpngRoute;
+  "/og/{$uuid}.png": typeof OgChar123uuidChar125DotpngRoute;
+  "/sig/{$uuid}.png": typeof SigChar123uuidChar125DotpngRoute;
+  "/{-$locale}/about": typeof Char123LocaleChar125AboutRoute;
+  "/{-$locale}/bingo": typeof Char123LocaleChar125BingoRoute;
+  "/{-$locale}/glossary": typeof Char123LocaleChar125GlossaryRoute;
+  "/{-$locale}/privacy": typeof Char123LocaleChar125PrivacyRoute;
+  "/{-$locale}/terms": typeof Char123LocaleChar125TermsRoute;
+  "/{-$locale}": typeof Char123LocaleChar125IndexRoute;
+  "/api/rpc/$": typeof ApiRpcSplatRoute;
+  "/api/skin/head": typeof ApiSkinHeadRoute;
+  "/api/skin/render": typeof ApiSkinRenderRoute;
+  "/api/skin/texture": typeof ApiSkinTextureRoute;
+  "/{-$locale}/leaderboards/$field": typeof Char123LocaleChar125LeaderboardsFieldRoute;
+  "/{-$locale}/prestiges/bedwars": typeof Char123LocaleChar125PrestigesBedwarsRoute;
+  "/{-$locale}/leaderboards": typeof Char123LocaleChar125LeaderboardsIndexRoute;
+  "/{-$locale}/player": typeof Char123LocaleChar125PlayerIndexRoute;
+  "/{-$locale}/player/$name/$game": typeof Char123LocaleChar125PlayerNameGameRoute;
+  "/{-$locale}/player/$name/bingo": typeof Char123LocaleChar125PlayerNameBingoRoute;
+  "/{-$locale}/player/$name": typeof Char123LocaleChar125PlayerNameIndexRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/glossary-{$hash}.json': typeof GlossaryChar123hashChar125DotjsonRoute
-  '/leaderboards-{$hash}.json': typeof LeaderboardsChar123hashChar125DotjsonRoute
-  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
-  '/oembed': typeof OembedRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap-{$name}.xml': typeof SitemapChar123nameChar125DotxmlRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
-  '/card/{$uuid}.png': typeof CardChar123uuidChar125DotpngRoute
-  '/og/{$uuid}.png': typeof OgChar123uuidChar125DotpngRoute
-  '/sig/{$uuid}.png': typeof SigChar123uuidChar125DotpngRoute
-  '/{-$locale}/about': typeof Char123LocaleChar125AboutRoute
-  '/{-$locale}/bingo': typeof Char123LocaleChar125BingoRoute
-  '/{-$locale}/glossary': typeof Char123LocaleChar125GlossaryRoute
-  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
-  '/{-$locale}/terms': typeof Char123LocaleChar125TermsRoute
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
-  '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/api/skin/head': typeof ApiSkinHeadRoute
-  '/api/skin/render': typeof ApiSkinRenderRoute
-  '/api/skin/texture': typeof ApiSkinTextureRoute
-  '/{-$locale}/leaderboards/$field': typeof Char123LocaleChar125LeaderboardsFieldRoute
-  '/{-$locale}/player/$name': typeof Char123LocaleChar125PlayerNameRouteWithChildren
-  '/{-$locale}/prestiges/bedwars': typeof Char123LocaleChar125PrestigesBedwarsRoute
-  '/{-$locale}/leaderboards/': typeof Char123LocaleChar125LeaderboardsIndexRoute
-  '/{-$locale}/player/': typeof Char123LocaleChar125PlayerIndexRoute
-  '/{-$locale}/player/$name/$game': typeof Char123LocaleChar125PlayerNameGameRoute
-  '/{-$locale}/player/$name_/bingo': typeof Char123LocaleChar125PlayerNameBingoRoute
-  '/{-$locale}/player/$name/': typeof Char123LocaleChar125PlayerNameIndexRoute
+  __root__: typeof rootRouteImport;
+  "/glossary-{$hash}.json": typeof GlossaryChar123hashChar125DotjsonRoute;
+  "/leaderboards-{$hash}.json": typeof LeaderboardsChar123hashChar125DotjsonRoute;
+  "/manifest.webmanifest": typeof ManifestDotwebmanifestRoute;
+  "/oembed": typeof OembedRoute;
+  "/robots.txt": typeof RobotsDottxtRoute;
+  "/sitemap-{$name}.xml": typeof SitemapChar123nameChar125DotxmlRoute;
+  "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/{-$locale}": typeof Char123LocaleChar125RouteWithChildren;
+  "/card/{$uuid}.png": typeof CardChar123uuidChar125DotpngRoute;
+  "/og/{$uuid}.png": typeof OgChar123uuidChar125DotpngRoute;
+  "/sig/{$uuid}.png": typeof SigChar123uuidChar125DotpngRoute;
+  "/{-$locale}/about": typeof Char123LocaleChar125AboutRoute;
+  "/{-$locale}/bingo": typeof Char123LocaleChar125BingoRoute;
+  "/{-$locale}/glossary": typeof Char123LocaleChar125GlossaryRoute;
+  "/{-$locale}/privacy": typeof Char123LocaleChar125PrivacyRoute;
+  "/{-$locale}/terms": typeof Char123LocaleChar125TermsRoute;
+  "/{-$locale}/": typeof Char123LocaleChar125IndexRoute;
+  "/api/rpc/$": typeof ApiRpcSplatRoute;
+  "/api/skin/head": typeof ApiSkinHeadRoute;
+  "/api/skin/render": typeof ApiSkinRenderRoute;
+  "/api/skin/texture": typeof ApiSkinTextureRoute;
+  "/{-$locale}/leaderboards/$field": typeof Char123LocaleChar125LeaderboardsFieldRoute;
+  "/{-$locale}/player/$name": typeof Char123LocaleChar125PlayerNameRouteWithChildren;
+  "/{-$locale}/prestiges/bedwars": typeof Char123LocaleChar125PrestigesBedwarsRoute;
+  "/{-$locale}/leaderboards/": typeof Char123LocaleChar125LeaderboardsIndexRoute;
+  "/{-$locale}/player/": typeof Char123LocaleChar125PlayerIndexRoute;
+  "/{-$locale}/player/$name/$game": typeof Char123LocaleChar125PlayerNameGameRoute;
+  "/{-$locale}/player/$name_/bingo": typeof Char123LocaleChar125PlayerNameBingoRoute;
+  "/{-$locale}/player/$name/": typeof Char123LocaleChar125PlayerNameIndexRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/glossary-{$hash}.json'
-    | '/leaderboards-{$hash}.json'
-    | '/manifest.webmanifest'
-    | '/oembed'
-    | '/robots.txt'
-    | '/sitemap-{$name}.xml'
-    | '/sitemap.xml'
-    | '/{-$locale}'
-    | '/card/{$uuid}.png'
-    | '/og/{$uuid}.png'
-    | '/sig/{$uuid}.png'
-    | '/{-$locale}/about'
-    | '/{-$locale}/bingo'
-    | '/{-$locale}/glossary'
-    | '/{-$locale}/privacy'
-    | '/{-$locale}/terms'
-    | '/{-$locale}/'
-    | '/api/rpc/$'
-    | '/api/skin/head'
-    | '/api/skin/render'
-    | '/api/skin/texture'
-    | '/{-$locale}/leaderboards/$field'
-    | '/{-$locale}/player/$name'
-    | '/{-$locale}/prestiges/bedwars'
-    | '/{-$locale}/leaderboards/'
-    | '/{-$locale}/player/'
-    | '/{-$locale}/player/$name/$game'
-    | '/{-$locale}/player/$name/bingo'
-    | '/{-$locale}/player/$name/'
-  fileRoutesByTo: FileRoutesByTo
+    | "/glossary-{$hash}.json"
+    | "/leaderboards-{$hash}.json"
+    | "/manifest.webmanifest"
+    | "/oembed"
+    | "/robots.txt"
+    | "/sitemap-{$name}.xml"
+    | "/sitemap.xml"
+    | "/{-$locale}"
+    | "/card/{$uuid}.png"
+    | "/og/{$uuid}.png"
+    | "/sig/{$uuid}.png"
+    | "/{-$locale}/about"
+    | "/{-$locale}/bingo"
+    | "/{-$locale}/glossary"
+    | "/{-$locale}/privacy"
+    | "/{-$locale}/terms"
+    | "/{-$locale}/"
+    | "/api/rpc/$"
+    | "/api/skin/head"
+    | "/api/skin/render"
+    | "/api/skin/texture"
+    | "/{-$locale}/leaderboards/$field"
+    | "/{-$locale}/player/$name"
+    | "/{-$locale}/prestiges/bedwars"
+    | "/{-$locale}/leaderboards/"
+    | "/{-$locale}/player/"
+    | "/{-$locale}/player/$name/$game"
+    | "/{-$locale}/player/$name/bingo"
+    | "/{-$locale}/player/$name/";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/glossary-{$hash}.json'
-    | '/leaderboards-{$hash}.json'
-    | '/manifest.webmanifest'
-    | '/oembed'
-    | '/robots.txt'
-    | '/sitemap-{$name}.xml'
-    | '/sitemap.xml'
-    | '/card/{$uuid}.png'
-    | '/og/{$uuid}.png'
-    | '/sig/{$uuid}.png'
-    | '/{-$locale}/about'
-    | '/{-$locale}/bingo'
-    | '/{-$locale}/glossary'
-    | '/{-$locale}/privacy'
-    | '/{-$locale}/terms'
-    | '/{-$locale}'
-    | '/api/rpc/$'
-    | '/api/skin/head'
-    | '/api/skin/render'
-    | '/api/skin/texture'
-    | '/{-$locale}/leaderboards/$field'
-    | '/{-$locale}/prestiges/bedwars'
-    | '/{-$locale}/leaderboards'
-    | '/{-$locale}/player'
-    | '/{-$locale}/player/$name/$game'
-    | '/{-$locale}/player/$name/bingo'
-    | '/{-$locale}/player/$name'
+    | "/glossary-{$hash}.json"
+    | "/leaderboards-{$hash}.json"
+    | "/manifest.webmanifest"
+    | "/oembed"
+    | "/robots.txt"
+    | "/sitemap-{$name}.xml"
+    | "/sitemap.xml"
+    | "/card/{$uuid}.png"
+    | "/og/{$uuid}.png"
+    | "/sig/{$uuid}.png"
+    | "/{-$locale}/about"
+    | "/{-$locale}/bingo"
+    | "/{-$locale}/glossary"
+    | "/{-$locale}/privacy"
+    | "/{-$locale}/terms"
+    | "/{-$locale}"
+    | "/api/rpc/$"
+    | "/api/skin/head"
+    | "/api/skin/render"
+    | "/api/skin/texture"
+    | "/{-$locale}/leaderboards/$field"
+    | "/{-$locale}/prestiges/bedwars"
+    | "/{-$locale}/leaderboards"
+    | "/{-$locale}/player"
+    | "/{-$locale}/player/$name/$game"
+    | "/{-$locale}/player/$name/bingo"
+    | "/{-$locale}/player/$name";
   id:
-    | '__root__'
-    | '/glossary-{$hash}.json'
-    | '/leaderboards-{$hash}.json'
-    | '/manifest.webmanifest'
-    | '/oembed'
-    | '/robots.txt'
-    | '/sitemap-{$name}.xml'
-    | '/sitemap.xml'
-    | '/{-$locale}'
-    | '/card/{$uuid}.png'
-    | '/og/{$uuid}.png'
-    | '/sig/{$uuid}.png'
-    | '/{-$locale}/about'
-    | '/{-$locale}/bingo'
-    | '/{-$locale}/glossary'
-    | '/{-$locale}/privacy'
-    | '/{-$locale}/terms'
-    | '/{-$locale}/'
-    | '/api/rpc/$'
-    | '/api/skin/head'
-    | '/api/skin/render'
-    | '/api/skin/texture'
-    | '/{-$locale}/leaderboards/$field'
-    | '/{-$locale}/player/$name'
-    | '/{-$locale}/prestiges/bedwars'
-    | '/{-$locale}/leaderboards/'
-    | '/{-$locale}/player/'
-    | '/{-$locale}/player/$name/$game'
-    | '/{-$locale}/player/$name_/bingo'
-    | '/{-$locale}/player/$name/'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/glossary-{$hash}.json"
+    | "/leaderboards-{$hash}.json"
+    | "/manifest.webmanifest"
+    | "/oembed"
+    | "/robots.txt"
+    | "/sitemap-{$name}.xml"
+    | "/sitemap.xml"
+    | "/{-$locale}"
+    | "/card/{$uuid}.png"
+    | "/og/{$uuid}.png"
+    | "/sig/{$uuid}.png"
+    | "/{-$locale}/about"
+    | "/{-$locale}/bingo"
+    | "/{-$locale}/glossary"
+    | "/{-$locale}/privacy"
+    | "/{-$locale}/terms"
+    | "/{-$locale}/"
+    | "/api/rpc/$"
+    | "/api/skin/head"
+    | "/api/skin/render"
+    | "/api/skin/texture"
+    | "/{-$locale}/leaderboards/$field"
+    | "/{-$locale}/player/$name"
+    | "/{-$locale}/prestiges/bedwars"
+    | "/{-$locale}/leaderboards/"
+    | "/{-$locale}/player/"
+    | "/{-$locale}/player/$name/$game"
+    | "/{-$locale}/player/$name_/bingo"
+    | "/{-$locale}/player/$name/";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  GlossaryChar123hashChar125DotjsonRoute: typeof GlossaryChar123hashChar125DotjsonRoute
-  LeaderboardsChar123hashChar125DotjsonRoute: typeof LeaderboardsChar123hashChar125DotjsonRoute
-  ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
-  OembedRoute: typeof OembedRoute
-  RobotsDottxtRoute: typeof RobotsDottxtRoute
-  SitemapChar123nameChar125DotxmlRoute: typeof SitemapChar123nameChar125DotxmlRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  Char123LocaleChar125Route: typeof Char123LocaleChar125RouteWithChildren
-  CardChar123uuidChar125DotpngRoute: typeof CardChar123uuidChar125DotpngRoute
-  OgChar123uuidChar125DotpngRoute: typeof OgChar123uuidChar125DotpngRoute
-  SigChar123uuidChar125DotpngRoute: typeof SigChar123uuidChar125DotpngRoute
-  ApiRpcSplatRoute: typeof ApiRpcSplatRoute
-  ApiSkinHeadRoute: typeof ApiSkinHeadRoute
-  ApiSkinRenderRoute: typeof ApiSkinRenderRoute
-  ApiSkinTextureRoute: typeof ApiSkinTextureRoute
+  GlossaryChar123hashChar125DotjsonRoute: typeof GlossaryChar123hashChar125DotjsonRoute;
+  LeaderboardsChar123hashChar125DotjsonRoute: typeof LeaderboardsChar123hashChar125DotjsonRoute;
+  ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute;
+  OembedRoute: typeof OembedRoute;
+  RobotsDottxtRoute: typeof RobotsDottxtRoute;
+  SitemapChar123nameChar125DotxmlRoute: typeof SitemapChar123nameChar125DotxmlRoute;
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
+  Char123LocaleChar125Route: typeof Char123LocaleChar125RouteWithChildren;
+  CardChar123uuidChar125DotpngRoute: typeof CardChar123uuidChar125DotpngRoute;
+  OgChar123uuidChar125DotpngRoute: typeof OgChar123uuidChar125DotpngRoute;
+  SigChar123uuidChar125DotpngRoute: typeof SigChar123uuidChar125DotpngRoute;
+  ApiRpcSplatRoute: typeof ApiRpcSplatRoute;
+  ApiSkinHeadRoute: typeof ApiSkinHeadRoute;
+  ApiSkinRenderRoute: typeof ApiSkinRenderRoute;
+  ApiSkinTextureRoute: typeof ApiSkinTextureRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/glossary-{$hash}.json': {
-      id: '/glossary-{$hash}.json'
-      path: '/glossary-{$hash}.json'
-      fullPath: '/glossary-{$hash}.json'
-      preLoaderRoute: typeof GlossaryChar123hashChar125DotjsonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/leaderboards-{$hash}.json': {
-      id: '/leaderboards-{$hash}.json'
-      path: '/leaderboards-{$hash}.json'
-      fullPath: '/leaderboards-{$hash}.json'
-      preLoaderRoute: typeof LeaderboardsChar123hashChar125DotjsonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manifest.webmanifest': {
-      id: '/manifest.webmanifest'
-      path: '/manifest.webmanifest'
-      fullPath: '/manifest.webmanifest'
-      preLoaderRoute: typeof ManifestDotwebmanifestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oembed': {
-      id: '/oembed'
-      path: '/oembed'
-      fullPath: '/oembed'
-      preLoaderRoute: typeof OembedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap-{$name}.xml': {
-      id: '/sitemap-{$name}.xml'
-      path: '/sitemap-{$name}.xml'
-      fullPath: '/sitemap-{$name}.xml'
-      preLoaderRoute: typeof SitemapChar123nameChar125DotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/{-$locale}': {
-      id: '/{-$locale}'
-      path: '/{-$locale}'
-      fullPath: '/{-$locale}'
-      preLoaderRoute: typeof Char123LocaleChar125RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/card/{$uuid}.png': {
-      id: '/card/{$uuid}.png'
-      path: '/card/{$uuid}.png'
-      fullPath: '/card/{$uuid}.png'
-      preLoaderRoute: typeof CardChar123uuidChar125DotpngRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/og/{$uuid}.png': {
-      id: '/og/{$uuid}.png'
-      path: '/og/{$uuid}.png'
-      fullPath: '/og/{$uuid}.png'
-      preLoaderRoute: typeof OgChar123uuidChar125DotpngRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sig/{$uuid}.png': {
-      id: '/sig/{$uuid}.png'
-      path: '/sig/{$uuid}.png'
-      fullPath: '/sig/{$uuid}.png'
-      preLoaderRoute: typeof SigChar123uuidChar125DotpngRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/{-$locale}/': {
-      id: '/{-$locale}/'
-      path: '/'
-      fullPath: '/{-$locale}/'
-      preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/about': {
-      id: '/{-$locale}/about'
-      path: '/about'
-      fullPath: '/{-$locale}/about'
-      preLoaderRoute: typeof Char123LocaleChar125AboutRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/bingo': {
-      id: '/{-$locale}/bingo'
-      path: '/bingo'
-      fullPath: '/{-$locale}/bingo'
-      preLoaderRoute: typeof Char123LocaleChar125BingoRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/glossary': {
-      id: '/{-$locale}/glossary'
-      path: '/glossary'
-      fullPath: '/{-$locale}/glossary'
-      preLoaderRoute: typeof Char123LocaleChar125GlossaryRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/privacy': {
-      id: '/{-$locale}/privacy'
-      path: '/privacy'
-      fullPath: '/{-$locale}/privacy'
-      preLoaderRoute: typeof Char123LocaleChar125PrivacyRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/terms': {
-      id: '/{-$locale}/terms'
-      path: '/terms'
-      fullPath: '/{-$locale}/terms'
-      preLoaderRoute: typeof Char123LocaleChar125TermsRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/api/rpc/$': {
-      id: '/api/rpc/$'
-      path: '/api/rpc/$'
-      fullPath: '/api/rpc/$'
-      preLoaderRoute: typeof ApiRpcSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/skin/head': {
-      id: '/api/skin/head'
-      path: '/api/skin/head'
-      fullPath: '/api/skin/head'
-      preLoaderRoute: typeof ApiSkinHeadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/skin/render': {
-      id: '/api/skin/render'
-      path: '/api/skin/render'
-      fullPath: '/api/skin/render'
-      preLoaderRoute: typeof ApiSkinRenderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/skin/texture': {
-      id: '/api/skin/texture'
-      path: '/api/skin/texture'
-      fullPath: '/api/skin/texture'
-      preLoaderRoute: typeof ApiSkinTextureRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/{-$locale}/leaderboards/': {
-      id: '/{-$locale}/leaderboards/'
-      path: '/leaderboards'
-      fullPath: '/{-$locale}/leaderboards/'
-      preLoaderRoute: typeof Char123LocaleChar125LeaderboardsIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/leaderboards/$field': {
-      id: '/{-$locale}/leaderboards/$field'
-      path: '/leaderboards/$field'
-      fullPath: '/{-$locale}/leaderboards/$field'
-      preLoaderRoute: typeof Char123LocaleChar125LeaderboardsFieldRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/player/': {
-      id: '/{-$locale}/player/'
-      path: '/player'
-      fullPath: '/{-$locale}/player/'
-      preLoaderRoute: typeof Char123LocaleChar125PlayerIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/player/$name': {
-      id: '/{-$locale}/player/$name'
-      path: '/player/$name'
-      fullPath: '/{-$locale}/player/$name'
-      preLoaderRoute: typeof Char123LocaleChar125PlayerNameRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/prestiges/bedwars': {
-      id: '/{-$locale}/prestiges/bedwars'
-      path: '/prestiges/bedwars'
-      fullPath: '/{-$locale}/prestiges/bedwars'
-      preLoaderRoute: typeof Char123LocaleChar125PrestigesBedwarsRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
-    '/{-$locale}/player/$name/': {
-      id: '/{-$locale}/player/$name/'
-      path: '/'
-      fullPath: '/{-$locale}/player/$name/'
-      preLoaderRoute: typeof Char123LocaleChar125PlayerNameIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125PlayerNameRoute
-    }
-    '/{-$locale}/player/$name/$game': {
-      id: '/{-$locale}/player/$name/$game'
-      path: '/$game'
-      fullPath: '/{-$locale}/player/$name/$game'
-      preLoaderRoute: typeof Char123LocaleChar125PlayerNameGameRouteImport
-      parentRoute: typeof Char123LocaleChar125PlayerNameRoute
-    }
-    '/{-$locale}/player/$name_/bingo': {
-      id: '/{-$locale}/player/$name_/bingo'
-      path: '/player/$name/bingo'
-      fullPath: '/{-$locale}/player/$name/bingo'
-      preLoaderRoute: typeof Char123LocaleChar125PlayerNameBingoRouteImport
-      parentRoute: typeof Char123LocaleChar125Route
-    }
+    "/glossary-{$hash}.json": {
+      id: "/glossary-{$hash}.json";
+      path: "/glossary-{$hash}.json";
+      fullPath: "/glossary-{$hash}.json";
+      preLoaderRoute: typeof GlossaryChar123hashChar125DotjsonRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/leaderboards-{$hash}.json": {
+      id: "/leaderboards-{$hash}.json";
+      path: "/leaderboards-{$hash}.json";
+      fullPath: "/leaderboards-{$hash}.json";
+      preLoaderRoute: typeof LeaderboardsChar123hashChar125DotjsonRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/manifest.webmanifest": {
+      id: "/manifest.webmanifest";
+      path: "/manifest.webmanifest";
+      fullPath: "/manifest.webmanifest";
+      preLoaderRoute: typeof ManifestDotwebmanifestRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/oembed": {
+      id: "/oembed";
+      path: "/oembed";
+      fullPath: "/oembed";
+      preLoaderRoute: typeof OembedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/robots.txt": {
+      id: "/robots.txt";
+      path: "/robots.txt";
+      fullPath: "/robots.txt";
+      preLoaderRoute: typeof RobotsDottxtRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sitemap-{$name}.xml": {
+      id: "/sitemap-{$name}.xml";
+      path: "/sitemap-{$name}.xml";
+      fullPath: "/sitemap-{$name}.xml";
+      preLoaderRoute: typeof SitemapChar123nameChar125DotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sitemap.xml": {
+      id: "/sitemap.xml";
+      path: "/sitemap.xml";
+      fullPath: "/sitemap.xml";
+      preLoaderRoute: typeof SitemapDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/{-$locale}": {
+      id: "/{-$locale}";
+      path: "/{-$locale}";
+      fullPath: "/{-$locale}";
+      preLoaderRoute: typeof Char123LocaleChar125RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/card/{$uuid}.png": {
+      id: "/card/{$uuid}.png";
+      path: "/card/{$uuid}.png";
+      fullPath: "/card/{$uuid}.png";
+      preLoaderRoute: typeof CardChar123uuidChar125DotpngRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/og/{$uuid}.png": {
+      id: "/og/{$uuid}.png";
+      path: "/og/{$uuid}.png";
+      fullPath: "/og/{$uuid}.png";
+      preLoaderRoute: typeof OgChar123uuidChar125DotpngRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sig/{$uuid}.png": {
+      id: "/sig/{$uuid}.png";
+      path: "/sig/{$uuid}.png";
+      fullPath: "/sig/{$uuid}.png";
+      preLoaderRoute: typeof SigChar123uuidChar125DotpngRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/{-$locale}/": {
+      id: "/{-$locale}/";
+      path: "/";
+      fullPath: "/{-$locale}/";
+      preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/about": {
+      id: "/{-$locale}/about";
+      path: "/about";
+      fullPath: "/{-$locale}/about";
+      preLoaderRoute: typeof Char123LocaleChar125AboutRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/bingo": {
+      id: "/{-$locale}/bingo";
+      path: "/bingo";
+      fullPath: "/{-$locale}/bingo";
+      preLoaderRoute: typeof Char123LocaleChar125BingoRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/glossary": {
+      id: "/{-$locale}/glossary";
+      path: "/glossary";
+      fullPath: "/{-$locale}/glossary";
+      preLoaderRoute: typeof Char123LocaleChar125GlossaryRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/privacy": {
+      id: "/{-$locale}/privacy";
+      path: "/privacy";
+      fullPath: "/{-$locale}/privacy";
+      preLoaderRoute: typeof Char123LocaleChar125PrivacyRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/terms": {
+      id: "/{-$locale}/terms";
+      path: "/terms";
+      fullPath: "/{-$locale}/terms";
+      preLoaderRoute: typeof Char123LocaleChar125TermsRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/api/rpc/$": {
+      id: "/api/rpc/$";
+      path: "/api/rpc/$";
+      fullPath: "/api/rpc/$";
+      preLoaderRoute: typeof ApiRpcSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/skin/head": {
+      id: "/api/skin/head";
+      path: "/api/skin/head";
+      fullPath: "/api/skin/head";
+      preLoaderRoute: typeof ApiSkinHeadRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/skin/render": {
+      id: "/api/skin/render";
+      path: "/api/skin/render";
+      fullPath: "/api/skin/render";
+      preLoaderRoute: typeof ApiSkinRenderRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/skin/texture": {
+      id: "/api/skin/texture";
+      path: "/api/skin/texture";
+      fullPath: "/api/skin/texture";
+      preLoaderRoute: typeof ApiSkinTextureRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/{-$locale}/leaderboards/": {
+      id: "/{-$locale}/leaderboards/";
+      path: "/leaderboards";
+      fullPath: "/{-$locale}/leaderboards/";
+      preLoaderRoute: typeof Char123LocaleChar125LeaderboardsIndexRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/leaderboards/$field": {
+      id: "/{-$locale}/leaderboards/$field";
+      path: "/leaderboards/$field";
+      fullPath: "/{-$locale}/leaderboards/$field";
+      preLoaderRoute: typeof Char123LocaleChar125LeaderboardsFieldRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/player/": {
+      id: "/{-$locale}/player/";
+      path: "/player";
+      fullPath: "/{-$locale}/player/";
+      preLoaderRoute: typeof Char123LocaleChar125PlayerIndexRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/player/$name": {
+      id: "/{-$locale}/player/$name";
+      path: "/player/$name";
+      fullPath: "/{-$locale}/player/$name";
+      preLoaderRoute: typeof Char123LocaleChar125PlayerNameRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/prestiges/bedwars": {
+      id: "/{-$locale}/prestiges/bedwars";
+      path: "/prestiges/bedwars";
+      fullPath: "/{-$locale}/prestiges/bedwars";
+      preLoaderRoute: typeof Char123LocaleChar125PrestigesBedwarsRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
+    "/{-$locale}/player/$name/": {
+      id: "/{-$locale}/player/$name/";
+      path: "/";
+      fullPath: "/{-$locale}/player/$name/";
+      preLoaderRoute: typeof Char123LocaleChar125PlayerNameIndexRouteImport;
+      parentRoute: typeof Char123LocaleChar125PlayerNameRoute;
+    };
+    "/{-$locale}/player/$name/$game": {
+      id: "/{-$locale}/player/$name/$game";
+      path: "/$game";
+      fullPath: "/{-$locale}/player/$name/$game";
+      preLoaderRoute: typeof Char123LocaleChar125PlayerNameGameRouteImport;
+      parentRoute: typeof Char123LocaleChar125PlayerNameRoute;
+    };
+    "/{-$locale}/player/$name_/bingo": {
+      id: "/{-$locale}/player/$name_/bingo";
+      path: "/player/$name/bingo";
+      fullPath: "/{-$locale}/player/$name/bingo";
+      preLoaderRoute: typeof Char123LocaleChar125PlayerNameBingoRouteImport;
+      parentRoute: typeof Char123LocaleChar125Route;
+    };
   }
 }
 
 interface Char123LocaleChar125PlayerNameRouteChildren {
-  Char123LocaleChar125PlayerNameGameRoute: typeof Char123LocaleChar125PlayerNameGameRoute
-  Char123LocaleChar125PlayerNameIndexRoute: typeof Char123LocaleChar125PlayerNameIndexRoute
+  Char123LocaleChar125PlayerNameGameRoute: typeof Char123LocaleChar125PlayerNameGameRoute;
+  Char123LocaleChar125PlayerNameIndexRoute: typeof Char123LocaleChar125PlayerNameIndexRoute;
 }
 
-const Char123LocaleChar125PlayerNameRouteChildren: Char123LocaleChar125PlayerNameRouteChildren =
-  {
-    Char123LocaleChar125PlayerNameGameRoute:
-      Char123LocaleChar125PlayerNameGameRoute,
-    Char123LocaleChar125PlayerNameIndexRoute:
-      Char123LocaleChar125PlayerNameIndexRoute,
-  }
+const Char123LocaleChar125PlayerNameRouteChildren: Char123LocaleChar125PlayerNameRouteChildren = {
+  Char123LocaleChar125PlayerNameGameRoute: Char123LocaleChar125PlayerNameGameRoute,
+  Char123LocaleChar125PlayerNameIndexRoute: Char123LocaleChar125PlayerNameIndexRoute,
+};
 
 const Char123LocaleChar125PlayerNameRouteWithChildren =
-  Char123LocaleChar125PlayerNameRoute._addFileChildren(
-    Char123LocaleChar125PlayerNameRouteChildren,
-  )
+  Char123LocaleChar125PlayerNameRoute._addFileChildren(Char123LocaleChar125PlayerNameRouteChildren);
 
 interface Char123LocaleChar125RouteChildren {
-  Char123LocaleChar125AboutRoute: typeof Char123LocaleChar125AboutRoute
-  Char123LocaleChar125BingoRoute: typeof Char123LocaleChar125BingoRoute
-  Char123LocaleChar125GlossaryRoute: typeof Char123LocaleChar125GlossaryRoute
-  Char123LocaleChar125PrivacyRoute: typeof Char123LocaleChar125PrivacyRoute
-  Char123LocaleChar125TermsRoute: typeof Char123LocaleChar125TermsRoute
-  Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
-  Char123LocaleChar125LeaderboardsFieldRoute: typeof Char123LocaleChar125LeaderboardsFieldRoute
-  Char123LocaleChar125PlayerNameRoute: typeof Char123LocaleChar125PlayerNameRouteWithChildren
-  Char123LocaleChar125PrestigesBedwarsRoute: typeof Char123LocaleChar125PrestigesBedwarsRoute
-  Char123LocaleChar125LeaderboardsIndexRoute: typeof Char123LocaleChar125LeaderboardsIndexRoute
-  Char123LocaleChar125PlayerIndexRoute: typeof Char123LocaleChar125PlayerIndexRoute
-  Char123LocaleChar125PlayerNameBingoRoute: typeof Char123LocaleChar125PlayerNameBingoRoute
+  Char123LocaleChar125AboutRoute: typeof Char123LocaleChar125AboutRoute;
+  Char123LocaleChar125BingoRoute: typeof Char123LocaleChar125BingoRoute;
+  Char123LocaleChar125GlossaryRoute: typeof Char123LocaleChar125GlossaryRoute;
+  Char123LocaleChar125PrivacyRoute: typeof Char123LocaleChar125PrivacyRoute;
+  Char123LocaleChar125TermsRoute: typeof Char123LocaleChar125TermsRoute;
+  Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute;
+  Char123LocaleChar125LeaderboardsFieldRoute: typeof Char123LocaleChar125LeaderboardsFieldRoute;
+  Char123LocaleChar125PlayerNameRoute: typeof Char123LocaleChar125PlayerNameRouteWithChildren;
+  Char123LocaleChar125PrestigesBedwarsRoute: typeof Char123LocaleChar125PrestigesBedwarsRoute;
+  Char123LocaleChar125LeaderboardsIndexRoute: typeof Char123LocaleChar125LeaderboardsIndexRoute;
+  Char123LocaleChar125PlayerIndexRoute: typeof Char123LocaleChar125PlayerIndexRoute;
+  Char123LocaleChar125PlayerNameBingoRoute: typeof Char123LocaleChar125PlayerNameBingoRoute;
 }
 
 const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
@@ -663,27 +645,21 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125PrivacyRoute: Char123LocaleChar125PrivacyRoute,
   Char123LocaleChar125TermsRoute: Char123LocaleChar125TermsRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
-  Char123LocaleChar125LeaderboardsFieldRoute:
-    Char123LocaleChar125LeaderboardsFieldRoute,
-  Char123LocaleChar125PlayerNameRoute:
-    Char123LocaleChar125PlayerNameRouteWithChildren,
-  Char123LocaleChar125PrestigesBedwarsRoute:
-    Char123LocaleChar125PrestigesBedwarsRoute,
-  Char123LocaleChar125LeaderboardsIndexRoute:
-    Char123LocaleChar125LeaderboardsIndexRoute,
+  Char123LocaleChar125LeaderboardsFieldRoute: Char123LocaleChar125LeaderboardsFieldRoute,
+  Char123LocaleChar125PlayerNameRoute: Char123LocaleChar125PlayerNameRouteWithChildren,
+  Char123LocaleChar125PrestigesBedwarsRoute: Char123LocaleChar125PrestigesBedwarsRoute,
+  Char123LocaleChar125LeaderboardsIndexRoute: Char123LocaleChar125LeaderboardsIndexRoute,
   Char123LocaleChar125PlayerIndexRoute: Char123LocaleChar125PlayerIndexRoute,
-  Char123LocaleChar125PlayerNameBingoRoute:
-    Char123LocaleChar125PlayerNameBingoRoute,
-}
+  Char123LocaleChar125PlayerNameBingoRoute: Char123LocaleChar125PlayerNameBingoRoute,
+};
 
-const Char123LocaleChar125RouteWithChildren =
-  Char123LocaleChar125Route._addFileChildren(Char123LocaleChar125RouteChildren)
+const Char123LocaleChar125RouteWithChildren = Char123LocaleChar125Route._addFileChildren(
+  Char123LocaleChar125RouteChildren
+);
 
 const rootRouteChildren: RootRouteChildren = {
-  GlossaryChar123hashChar125DotjsonRoute:
-    GlossaryChar123hashChar125DotjsonRoute,
-  LeaderboardsChar123hashChar125DotjsonRoute:
-    LeaderboardsChar123hashChar125DotjsonRoute,
+  GlossaryChar123hashChar125DotjsonRoute: GlossaryChar123hashChar125DotjsonRoute,
+  LeaderboardsChar123hashChar125DotjsonRoute: LeaderboardsChar123hashChar125DotjsonRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   OembedRoute: OembedRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -697,17 +673,17 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSkinHeadRoute: ApiSkinHeadRoute,
   ApiSkinRenderRoute: ApiSkinRenderRoute,
   ApiSkinTextureRoute: ApiSkinTextureRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }

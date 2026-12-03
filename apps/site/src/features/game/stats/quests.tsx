@@ -24,11 +24,7 @@ import {
   useStatList,
   useStats,
 } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  QuestModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, QuestModes } from "@statsify/schemas";
 
 type Quests = PlayerStats["quests"];
 type Mode = ApiModeFromGameModes<QuestModes>;
@@ -68,11 +64,7 @@ function Overview({ mode, period }: { mode: Mode; period?: string }) {
   return (
     <Sidebar>
       <Stat path="total" color="§b" glossary="questsTotal" />
-      <ComputedStat
-        label="stats.monthlyTotal"
-        color="§b"
-        value={monthlyTotal}
-      />
+      <ComputedStat label="stats.monthlyTotal" color="§b" value={monthlyTotal} />
       <Stat path="weeklyTotal" color="§b" />
       <Stat path="dailyTotal" color="§b" />
       {mode !== "overall" && (
@@ -110,8 +102,7 @@ function Games({ period }: { period: Period }) {
     );
   }
 
-  const share = (path: Path) =>
-    countAt(quests, path) / countQuests(page, period, getGame(path));
+  const share = (path: Path) => countAt(quests, path) / countQuests(page, period, getGame(path));
 
   return (
     <StatList>

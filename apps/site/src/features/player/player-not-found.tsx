@@ -16,17 +16,8 @@ import { PLACEHOLDER_UUID, isPlayerTag } from "~/lib/uuid";
 import { HOLD_SCRIPT } from "./recent";
 import { RecentPlayers } from "./recent-players";
 import { cn } from "~/lib/util";
-import {
-  getRouteApi,
-  useHydrated,
-  useNavigate,
-  useParams,
-} from "@tanstack/react-router";
-import {
-  type ActionResult,
-  BROWSER_TIMEOUT_MS,
-  lookupPlayer,
-} from "./player-actions";
+import { getRouteApi, useHydrated, useNavigate, useParams } from "@tanstack/react-router";
+import { type ActionResult, BROWSER_TIMEOUT_MS, lookupPlayer } from "./player-actions";
 import { type ReactNode, useState } from "react";
 import { rememberPlayer } from "./resolve";
 import { useNow } from "./refresh-bar";
@@ -52,7 +43,7 @@ export function UnknownPlayer({ name }: { name: string }) {
 type Lookup = (
   name: string,
   token: string | undefined,
-  deadline: AbortSignal,
+  deadline: AbortSignal
 ) => Promise<ActionResult<PlayerIdentity>>;
 
 export function PlayerNotFound() {
@@ -87,12 +78,7 @@ export function PlayerNotFoundView({
 
   // `gap-8` is the gap `RecentPlayers` takes back while it holds nothing.
   return (
-    <Error
-      className={cn(
-        search && "flex-col-reverse md:flex-col",
-        recent && "gap-8",
-      )}
-    >
+    <Error className={cn(search && "flex-col-reverse md:flex-col", recent && "gap-8")}>
       {recent && <HoldScript />}
       {search}
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
@@ -105,19 +91,12 @@ export function PlayerNotFoundView({
           }
         >
           <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(
-              valid ? "player.notFound.description" : "player.notFound.invalid",
-              { name },
-            )}
+            {t(valid ? "player.notFound.description" : "player.notFound.invalid", { name })}
           </p>
         </ErrorText>
         {valid &&
           (children ?? (
-            <LookupButton
-              name={name}
-              lookup={lookup}
-              turnstileSiteKey={turnstileSiteKey}
-            />
+            <LookupButton name={name} lookup={lookup} turnstileSiteKey={turnstileSiteKey} />
           ))}
       </div>
       {recent && <RecentPlayers />}
@@ -130,10 +109,7 @@ function HoldScript() {
   const hydrated = useHydrated();
   return (
     !hydrated && (
-      <script
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }}
-      />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }} />
     )
   );
 }
@@ -171,13 +147,11 @@ export function LookupButton({
   const [state, setState] = useState<LookupState>({ status: "idle" });
   const until = state.status === "limited" ? state.until : 0;
   const now = useNow(until);
-  const remaining =
-    now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
+  const remaining = now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
   const needsToken = turnstileSiteKey !== "" && token === undefined;
   // Until the widget is wanted the button takes focus and presses, which load
   // it.
-  const disabled =
-    state.status === "pending" || (wanted && needsToken) || remaining > 0;
+  const disabled = state.status === "pending" || (wanted && needsToken) || remaining > 0;
 
   async function run() {
     setState({ status: "pending" });
@@ -229,12 +203,9 @@ export function LookupButton({
   // Without Cloudflare's script there's no token, so the button can't be
   // pressed at all.
   if (widgetFailed) message = t("player.notFound.verifyFailed");
-  else if (state.status === "unknown")
-    message = t("player.notFound.unknown", { name });
-  else if (state.status === "unavailable")
-    message = t("player.notFound.unavailable");
-  else if (state.status === "verification")
-    message = t("player.notFound.verify");
+  else if (state.status === "unknown") message = t("player.notFound.unknown", { name });
+  else if (state.status === "unavailable") message = t("player.notFound.unavailable");
+  else if (state.status === "verification") message = t("player.notFound.verify");
   else if (state.status === "error") message = t("player.notFound.error");
   else if (state.status === "limited" && remaining > 0)
     message = t("player.notFound.limited", {
@@ -269,9 +240,7 @@ export function LookupButton({
             : t("player.notFound.lookup")}
         </button>
       </Button>
-      <output className="block text-mc-1 text-mc-red text-center empty:hidden">
-        {message}
-      </output>
+      <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>
     </div>
   );
 }

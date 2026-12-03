@@ -18,9 +18,7 @@ export function Command({ command }: { command: string }) {
       <button
         type="button"
         className="bg-discord-500/50 hover:bg-discord-500/80 transition-colors px-1.5 border-2 border-discord-500/50 text-[oklab(0.870541_0.00545415_-0.0617369)] cursor-pointer"
-        onClick={(event) =>
-          void copy(command, event.currentTarget.getBoundingClientRect())
-        }
+        onClick={(event) => void copy(command, event.currentTarget.getBoundingClientRect())}
       >
         {command}
       </button>

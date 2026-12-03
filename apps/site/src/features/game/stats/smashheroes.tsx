@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  SmashHeroesModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, SmashHeroesModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util/util";
 
 type SmashHeroes = PlayerStats["smashheroes"];
@@ -21,16 +17,7 @@ const { Stat, Selection } = partsFor<SmashHeroes>();
 
 function Overview() {
   return (
-    <Sidebar
-      selections={
-        <Selection
-          path="kit"
-          label="stats.class"
-          color="§d"
-          format={prettify}
-        />
-      }
-    >
+    <Sidebar selections={<Selection path="kit" label="stats.class" color="§d" format={prettify} />}>
       <Stat path="coins" color="§6" />
       <Stat path="levelFormatted" label="stats.level" color="§b" />
     </Sidebar>

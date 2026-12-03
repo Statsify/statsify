@@ -6,13 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type ColorCode,
-  GAMES,
-  type Game,
-  cardColors,
-  statAt,
-} from "@statsify/catalog";
+import { type ColorCode, GAMES, type Game, cardColors, statAt } from "@statsify/catalog";
 import {
   FormattedGame,
   type GameId,
@@ -20,12 +14,7 @@ import {
   type PlayerStats,
   getNetworkExp,
 } from "@statsify/schemas";
-import type {
-  GameStatsPage,
-  GameSummary,
-  PlayerPage,
-  StatRow,
-} from "@statsify/contract";
+import type { GameStatsPage, GameSummary, PlayerPage, StatRow } from "@statsify/contract";
 import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.js";
 import { gameName } from "./names.js";
@@ -96,13 +85,10 @@ interface Summary {
 
 const anyCount = (...counts: number[]) => counts.some((count) => count > 0);
 
-const formatTimeIfSet = (ms: number | undefined) =>
-  ms ? formatTime(ms) : undefined;
+const formatTimeIfSet = (ms: number | undefined) => (ms ? formatTime(ms) : undefined);
 
 const courseTimes = ({ parkour }: PlayerStats) =>
-  Object.values(parkour).filter(
-    (ms): ms is number => typeof ms === "number" && ms > 0,
-  );
+  Object.values(parkour).filter((ms): ms is number => typeof ms === "number" && ms > 0);
 
 const GAME_SUMMARIES: Summary[] = [
   {
@@ -148,7 +134,7 @@ const GAME_SUMMARIES: Summary[] = [
         arcade.miniWalls.deaths,
         arcade.pixelParty.overall.gamesPlayed,
         arcade.throwOut.deaths,
-        arcade.zombies.overall.deaths,
+        arcade.zombies.overall.deaths
       ),
     rows: [
       "wins",
@@ -169,8 +155,7 @@ const GAME_SUMMARIES: Summary[] = [
     id: "BLITZSG",
     level: (s) => s.blitzsg.naturalPrefix,
     at: "overall",
-    played: ({ blitzsg: { overall } }) =>
-      anyCount(overall.wins, overall.kills, overall.deaths),
+    played: ({ blitzsg: { overall } }) => anyCount(overall.wins, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", { key: "coins", at: "" }],
   },
   {
@@ -179,17 +164,8 @@ const GAME_SUMMARIES: Summary[] = [
     // It stores no games played or losses, so score and correct guesses count a
     // player who never won.
     played: ({ buildbattle }) =>
-      anyCount(
-        buildbattle.overall.wins,
-        buildbattle.score,
-        buildbattle.correctGuesses,
-      ),
-    rows: [
-      { key: "overall.wins", label: "wins" },
-      "score",
-      "correctGuesses",
-      "votes",
-    ],
+      anyCount(buildbattle.overall.wins, buildbattle.score, buildbattle.correctGuesses),
+    rows: [{ key: "overall.wins", label: "wins" }, "score", "correctGuesses", "votes"],
   },
   {
     id: "COPS_AND_CRIMS",
@@ -215,8 +191,7 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "PAINTBALL",
     level: (s) => s.paintball.naturalPrefix,
-    played: ({ paintball }) =>
-      anyCount(paintball.wins, paintball.kills, paintball.deaths),
+    played: ({ paintball }) => anyCount(paintball.wins, paintball.kills, paintball.deaths),
     rows: ["wins", "kills", "kdr", "shotAccuracy"],
   },
   {
@@ -237,8 +212,7 @@ const GAME_SUMMARIES: Summary[] = [
       {
         label: "bestTime",
         color: "§d",
-        compute: (s) =>
-          formatTimeIfSet(courseTimes(s).toSorted((a, b) => a - b)[0]),
+        compute: (s) => formatTimeIfSet(courseTimes(s).toSorted((a, b) => a - b)[0]),
       },
       {
         key: "MAIN_LOBBY",
@@ -250,8 +224,7 @@ const GAME_SUMMARIES: Summary[] = [
       {
         label: "combinedTime",
         color: "§e",
-        compute: (s) =>
-          formatTimeIfSet(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
+        compute: (s) => formatTimeIfSet(courseTimes(s).reduce((sum, ms) => sum + ms, 0)),
       },
     ],
   },
@@ -259,8 +232,7 @@ const GAME_SUMMARIES: Summary[] = [
     id: "QUAKE",
     level: (s) => s.quake.naturalPrefix,
     at: "overall",
-    played: ({ quake: { overall } }) =>
-      anyCount(overall.wins, overall.kills, overall.deaths),
+    played: ({ quake: { overall } }) => anyCount(overall.wins, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "headshots"],
   },
   {
@@ -282,9 +254,7 @@ const GAME_SUMMARIES: Summary[] = [
   {
     id: "TNT_GAMES",
     // Only its modes store losses, kills and deaths.
-    played: ({
-      tntgames: { wins, tntRun, bowSpleef, pvpRun, wizards, tntTag },
-    }) =>
+    played: ({ tntgames: { wins, tntRun, bowSpleef, pvpRun, wizards, tntTag } }) =>
       anyCount(
         wins,
         tntRun.losses,
@@ -294,7 +264,7 @@ const GAME_SUMMARIES: Summary[] = [
         wizards.kills,
         wizards.deaths,
         tntTag.kills,
-        tntTag.deaths,
+        tntTag.deaths
       ),
     rows: [
       "wins",
@@ -317,8 +287,7 @@ const GAME_SUMMARIES: Summary[] = [
     id: "UHC",
     level: (s) => s.uhc.levelFormatted,
     at: "overall",
-    played: ({ uhc: { overall } }) =>
-      anyCount(overall.wins, overall.kills, overall.deaths),
+    played: ({ uhc: { overall } }) => anyCount(overall.wins, overall.kills, overall.deaths),
     rows: ["wins", "kills", "kdr", "headsEaten"],
   },
   {
@@ -331,15 +300,14 @@ const GAME_SUMMARIES: Summary[] = [
         vampire.wins,
         vampire.kills,
         vampire.deaths,
-        zombieKills,
+        zombieKills
       ),
     rows: ["overallWins", "zombieKills", "mostVampireKills", "coins"],
   },
   {
     id: "WALLS",
     level: (s) => s.walls.naturalPrefix,
-    played: ({ walls }) =>
-      anyCount(walls.wins, walls.losses, walls.kills, walls.deaths),
+    played: ({ walls }) => anyCount(walls.wins, walls.losses, walls.kills, walls.deaths),
     rows: ["wins", "kills", "kdr", "wlr"],
   },
   {
@@ -359,7 +327,7 @@ const GAME_SUMMARIES: Summary[] = [
         captureTheWool.wins,
         captureTheWool.losses,
         captureTheWool.kills,
-        captureTheWool.deaths,
+        captureTheWool.deaths
       ),
     rows: [
       "wins",
@@ -380,7 +348,7 @@ function panelRow(
   stats: PlayerStats,
   game: Game,
   at: string,
-  row: RowSpec | ComputedRow,
+  row: RowSpec | ComputedRow
 ): StatRow | undefined {
   if (isComputed(row)) {
     const value = row.compute(stats);
@@ -389,14 +357,11 @@ function panelRow(
       : { key: row.label, value, color: row.color, leaderboard: null };
   }
 
-  const spec: Exclude<RowSpec, string> =
-    typeof row === "string" ? { key: row } : row;
+  const spec: Exclude<RowSpec, string> = typeof row === "string" ? { key: row } : row;
   const place = spec.at ?? at;
   const stat = statAt(game, place, spec.key);
   const hidden = spec.hidden?.(stats) ?? false;
-  const value = spec.value
-    ? spec.value(stats)
-    : Number(read({ stats }, stat.path));
+  const value = spec.value ? spec.value(stats) : Number(read({ stats }, stat.path));
   if (value === undefined) return undefined;
 
   return {
@@ -410,16 +375,11 @@ function panelRow(
   };
 }
 
-function summarize(
-  stats: PlayerStats,
-  summary: Summary,
-): GameSummary | undefined {
+function summarize(stats: PlayerStats, summary: Summary): GameSummary | undefined {
   if (!summary.played(stats)) return undefined;
 
   const game = catalogGame(summary.id);
-  const rows = summary.rows.flatMap(
-    (row) => panelRow(stats, game, summary.at ?? "", row) ?? [],
-  );
+  const rows = summary.rows.flatMap((row) => panelRow(stats, game, summary.at ?? "", row) ?? []);
 
   return {
     id: summary.id,
@@ -433,8 +393,7 @@ function summarize(
 export function gameNav(stats: PlayerStats): GameStatsPage["games"] {
   return GAME_PAGES.map((layout) => {
     const { key, id } = layout.game;
-    if (layout.played)
-      return { key, id, name: pageName(layout), played: layout.played(stats) };
+    if (layout.played) return { key, id, name: pageName(layout), played: layout.played(stats) };
     const summary = GAME_SUMMARIES.find((entry) => entry.id === id);
     if (!summary) throw new Error(`${key} has no player-page panel`);
     return {
@@ -446,10 +405,7 @@ export function gameNav(stats: PlayerStats): GameStatsPage["games"] {
   });
 }
 
-export function buildPlayerPage(
-  player: Player,
-  guild: PlayerGuild | null,
-): PlayerPage {
+export function buildPlayerPage(player: Player, guild: PlayerGuild | null): PlayerPage {
   const { general, quests, challenges } = player.stats;
   const { status, socials } = player;
   const lastGame = status.lastGame?.id;
@@ -518,9 +474,7 @@ export function buildPlayerPage(
       twitter: socials.twitter,
       youtube: socials.youtube,
     },
-    games: GAME_SUMMARIES.flatMap(
-      (summary) => summarize(player.stats, summary) ?? [],
-    ),
+    games: GAME_SUMMARIES.flatMap((summary) => summarize(player.stats, summary) ?? []),
     ...freshness(player),
   };
 }

@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  SpeedUHCModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, SpeedUHCModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util/util";
 
 type SpeedUHC = PlayerStats["speeduhc"];
@@ -25,12 +21,7 @@ function Overview() {
       selections={
         <>
           <Selection path="title" color="§e" />
-          <Selection
-            path="activeMastery"
-            label="stats.mastery"
-            color="§a"
-            format={prettify}
-          />
+          <Selection path="activeMastery" label="stats.mastery" color="§a" format={prettify} />
         </>
       }
     >

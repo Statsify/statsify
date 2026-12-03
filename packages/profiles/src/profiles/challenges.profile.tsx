@@ -156,13 +156,7 @@ export const ChallengesProfile = ({
       break;
 
     default:
-      table = (
-        <GameTable
-          gameChallenges={challenges[api]}
-          mode={api}
-          t={t}
-        />
-      );
+      table = <GameTable gameChallenges={challenges[api]} mode={api} t={t} />;
       break;
   }
 
@@ -177,9 +171,7 @@ export const ChallengesProfile = ({
   }
 
   const title =
-    api in FormattedGame ?
-      `§l${FormattedGame[api as keyof typeof FormattedGame]}` :
-      formatted;
+    api in FormattedGame ? `§l${FormattedGame[api as keyof typeof FormattedGame]}` : formatted;
 
   return (
     <Container background={background}>

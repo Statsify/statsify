@@ -71,13 +71,7 @@ export function SkinHead({
   );
 }
 
-export function SkinBust({
-  uuid,
-  className,
-}: {
-  uuid: string;
-  className?: string;
-}) {
+export function SkinBust({ uuid, className }: { uuid: string; className?: string }) {
   return (
     <div className={cn("relative overflow-hidden", className)}>
       <img

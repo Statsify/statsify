@@ -19,6 +19,7 @@
     "lint": "turbo run lint",
     "lint:ci": "turbo run lint:ci",
     "fmt": "turbo run fmt",
+    "fmt:ci": "turbo run fmt:ci",
     "api": "pnpm --filter api",
     "discord-bot": "pnpm --filter discord-bot",
     "support-bot": "pnpm --filter support-bot",

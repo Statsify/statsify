@@ -23,10 +23,7 @@ function localesDirectory() {
 const namespaces = new Map<string, Promise<Namespace | undefined>>();
 
 // Every request shares the parsed file, so callers must not change it.
-export function readNamespace(
-  locale: string,
-  namespace: string,
-): Promise<Namespace | undefined> {
+export function readNamespace(locale: string, namespace: string): Promise<Namespace | undefined> {
   const key = `${locale}/${namespace}`;
   let parsed = namespaces.get(key);
 
@@ -41,10 +38,7 @@ export function readNamespace(
 
 async function parseNamespace(key: string): Promise<Namespace | undefined> {
   try {
-    const file = await readFile(
-      join(localesDirectory(), `${key}.json`),
-      "utf8",
-    );
+    const file = await readFile(join(localesDirectory(), `${key}.json`), "utf8");
     return JSON.parse(file) as Namespace;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
@@ -56,14 +50,12 @@ async function parseNamespace(key: string): Promise<Namespace | undefined> {
 // `glossary.*` key.
 export type GlossaryWords = Record<string, { name?: string; text?: string }>;
 
-const getGlossaryWords = (defaults?: Namespace) =>
-  (defaults?.glossary ?? {}) as GlossaryWords;
+const getGlossaryWords = (defaults?: Namespace) => (defaults?.glossary ?? {}) as GlossaryWords;
 
 // The browser only needs the bot's `stats` labels and the glossary's full
 // names, not its whole namespace.
 export async function loadResources(locale: string): Promise<Resource> {
-  const locales =
-    locale === DEFAULT_LOCALE ? [locale] : [locale, DEFAULT_LOCALE];
+  const locales = locale === DEFAULT_LOCALE ? [locale] : [locale, DEFAULT_LOCALE];
 
   const entries = await Promise.all(
     locales.map(async (lng) => {
@@ -85,7 +77,7 @@ export async function loadResources(locale: string): Promise<Resource> {
           },
         },
       ] as const;
-    }),
+    })
   );
 
   return Object.fromEntries(entries);
@@ -101,31 +93,23 @@ export async function readGlossary(locale: string): Promise<GlossaryWords> {
 
   const own = getGlossaryWords(localized);
   return Object.fromEntries(
-    Object.entries(english).map(([key, words]) => [
-      key,
-      { ...words, ...own[key] },
-    ]),
+    Object.entries(english).map(([key, words]) => [key, { ...words, ...own[key] }])
   );
 }
 
-function* leaves(
-  value: unknown,
-  path: string[] = [],
-): Generator<[key: string, value: string]> {
+function* leaves(value: unknown, path: string[] = []): Generator<[key: string, value: string]> {
   if (typeof value === "string") {
     yield [path.join("."), value];
     return;
   }
 
   if (Array.isArray(value)) {
-    for (const [index, item] of value.entries())
-      yield* leaves(item, [...path, String(index)]);
+    for (const [index, item] of value.entries()) yield* leaves(item, [...path, String(index)]);
     return;
   }
 
   if (value && typeof value === "object") {
-    for (const [key, item] of Object.entries(value))
-      yield* leaves(item, [...path, key]);
+    for (const [key, item] of Object.entries(value)) yield* leaves(item, [...path, key]);
   }
 }
 
@@ -141,9 +125,7 @@ if (import.meta.vitest) {
       const entries = await readdir(localesDirectory(), {
         withFileTypes: true,
       });
-      const locales = entries
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name);
+      const locales = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
       expect(locales).toContain(DEFAULT_LOCALE);
 
       const files = await Promise.all(
@@ -151,7 +133,7 @@ if (import.meta.vitest) {
           locale,
           defaults: await readNamespace(locale, "default"),
           site: await readNamespace(locale, "site"),
-        })),
+        }))
       );
 
       for (const { locale, defaults, site } of files) {

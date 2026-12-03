@@ -6,7 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ARCADE_MODES, ApiModeFromGameModes, ArcadeModes, GameModeWithSubModes, SubModeForMode } from "@statsify/schemas";
+import {
+  ARCADE_MODES,
+  ApiModeFromGameModes,
+  ArcadeModes,
+  GameModeWithSubModes,
+  SubModeForMode,
+} from "@statsify/schemas";
 import { ArcadeProfile } from "@statsify/profiles";
 import {
   BaseHypixelCommand,
@@ -33,10 +39,7 @@ export class ArcadeCommand extends BaseHypixelCommand<ArcadeModes> {
     return getArcadeSubModeEmojis(mode, submodes);
   }
 
-  getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<ArcadeModes>
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<ArcadeModes>): JSX.Element {
     return <ArcadeProfile {...base} mode={mode} />;
   }
 }

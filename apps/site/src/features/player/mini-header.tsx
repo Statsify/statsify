@@ -30,7 +30,7 @@ export function MiniHeader({
     if (!nametag) return;
 
     const observer = new IntersectionObserver(([entry]) =>
-      setShown(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0),
+      setShown(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0)
     );
     observer.observe(nametag);
     return () => observer.disconnect();
@@ -41,7 +41,7 @@ export function MiniHeader({
       aria-hidden
       className={cn(
         "fixed inset-x-0 top-0 z-50 flex h-11 items-center gap-4 bg-blackify-800 px-4 text-mc-1 text-mc-white shadow-[0_4px_0_rgb(0_0_0/0.84)] md:hidden",
-        !shown && "hidden",
+        !shown && "hidden"
       )}
     >
       <span className="flex min-w-0 items-center gap-2">

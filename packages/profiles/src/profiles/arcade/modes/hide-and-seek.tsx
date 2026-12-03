@@ -66,11 +66,7 @@ export const HideAndSeekTable = ({ stats, t }: HideAndSeekTableProps) => {
             value={t(objectivesCompleted)}
             color={color("objectivesCompleted")}
           />
-          <Table.td
-            title={t("stats.kills")}
-            value={t(kills)}
-            color={color("kills")}
-          />
+          <Table.td title={t("stats.kills")} value={t(kills)} color={color("kills")} />
         </Table.tr>
       </Table.ts>
       <Table.ts title="§6Prop Hunt">

@@ -62,31 +62,18 @@ export function LeaderboardBoxes({
   }, [chunks, queryClient]);
 
   if (chunks.every((chunk) => chunk.rows.length === 0)) {
-    return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
-        {t("leaderboards.empty")}
-      </p>
-    );
+    return <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.empty")}</p>;
   }
 
   return (
-    <section
-      aria-label={removeFormatting(page.formatted)}
-      aria-busy={busy || undefined}
-    >
+    <section aria-label={removeFormatting(page.formatted)} aria-busy={busy || undefined}>
       <BoxTable page={page} chunks={chunks} />
       <PhoneRows page={page} chunks={chunks} />
     </section>
   );
 }
 
-function BoxTable({
-  page,
-  chunks,
-}: {
-  page: LeaderboardPage;
-  chunks: LeaderboardPage[];
-}) {
+function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: LeaderboardPage[] }) {
   const { t } = useTranslation();
 
   return (
@@ -96,20 +83,16 @@ function BoxTable({
       aria-label={removeFormatting(page.formatted)}
       className={cn(
         "grid grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--columns),max-content)] max-md:hidden",
-        BOX_GAP,
+        BOX_GAP
       )}
       style={{ "--columns": page.columns.length } as CSSProperties}
     >
       <div role="row" className="contents">
         <Box role="columnheader" className={CELL}>
-          <span className={cn(TEXT, "font-bold")}>
-            {t("leaderboards.position")}
-          </span>
+          <span className={cn(TEXT, "font-bold")}>{t("leaderboards.position")}</span>
         </Box>
         <Box role="columnheader" className={cn(CELL, "col-span-2")}>
-          <span className={cn(TEXT, "font-bold")}>
-            {t("leaderboards.player")}
-          </span>
+          <span className={cn(TEXT, "font-bold")}>{t("leaderboards.player")}</span>
         </Box>
         {page.columns.map((column) => (
           <Box key={column.field} role="columnheader" className={CELL}>
@@ -151,21 +134,12 @@ const BoxChunk = memo(function BoxChunk({
             aria-current={row.highlight || undefined}
             className="contents"
           >
-            <Box
-              role="cell"
-              data-row={row.uuid}
-              variant={variant}
-              className={cn(CELL, tone)}
-            >
+            <Box role="cell" data-row={row.uuid} variant={variant} className={cn(CELL, tone)}>
               <span className={TEXT}>
                 <Position position={row.position} className={TEXT} />
               </span>
             </Box>
-            <Box
-              role="none"
-              variant={variant}
-              className={cn(CELL, "content:px-2", tone)}
-            >
+            <Box role="none" variant={variant} className={cn(CELL, "content:px-2", tone)}>
               <SkinHead uuid={row.uuid} size={24} className="lg:size-8" />
             </Box>
             <Box
@@ -179,7 +153,7 @@ const BoxChunk = memo(function BoxChunk({
                 // Its ring inside the edge: the box clips anything past it.
                 className={cn(
                   TEXT,
-                  "flex h-full min-h-11 min-w-0 items-center px-3 py-1 hover:underline active:bg-white/10 focus-visible:focus-ring-inset",
+                  "flex h-full min-h-11 min-w-0 items-center px-3 py-1 hover:underline active:bg-white/10 focus-visible:focus-ring-inset"
                 )}
               >
                 <span className="min-w-0 truncate">
@@ -215,11 +189,7 @@ function ChunkHeading({ page }: { page: LeaderboardPage }) {
   });
 
   return (
-    <div
-      role="row"
-      aria-label={label}
-      className="col-span-full flex justify-center"
-    >
+    <div role="row" aria-label={label} className="col-span-full flex justify-center">
       <div role="cell">
         <h2 className="text-mc-1.5 text-mc-gray">
           <Link
@@ -237,13 +207,7 @@ function ChunkHeading({ page }: { page: LeaderboardPage }) {
   );
 }
 
-export function PhoneRows({
-  page,
-  chunks,
-}: {
-  page: LeaderboardPage;
-  chunks?: LeaderboardPage[];
-}) {
+export function PhoneRows({ page, chunks }: { page: LeaderboardPage; chunks?: LeaderboardPage[] }) {
   return (
     <div
       role="table"
@@ -284,7 +248,7 @@ const PhoneChunk = memo(function PhoneChunk({
             className={cn(
               "grid scroll-mt-10",
               BOX_GAP,
-              PHONE_COLUMNS[page.columns.length] ?? "grid-cols-2",
+              PHONE_COLUMNS[page.columns.length] ?? "grid-cols-2"
             )}
           >
             <Box
@@ -294,17 +258,14 @@ const PhoneChunk = memo(function PhoneChunk({
                 CELL,
                 "content:justify-start content:gap-2 content:px-2",
                 !single && "col-span-full",
-                tone,
+                tone
               )}
             >
               <span role="cell" className="shrink-0">
                 <Position position={row.position} className="text-mc-1.5" />
               </span>
               <SkinHead uuid={row.uuid} size={24} className="shrink-0" />
-              <span
-                role="rowheader"
-                className="min-w-0 [overflow-wrap:anywhere]"
-              >
+              <span role="rowheader" className="min-w-0 [overflow-wrap:anywhere]">
                 {/* Its `::after` covers the box, so the whole box opens the
                     player; its ring inside the edge. */}
                 <PlayerLink
@@ -312,9 +273,7 @@ const PhoneChunk = memo(function PhoneChunk({
                   name={row.username}
                   className="focus-ring-none hover:underline after:absolute after:inset-0 active:after:bg-white/10 focus-visible:after:focus-ring-inset"
                 >
-                  <MinecraftText className="text-mc-1.5">
-                    {row.name}
-                  </MinecraftText>
+                  <MinecraftText className="text-mc-1.5">{row.name}</MinecraftText>
                 </PlayerLink>
               </span>
             </Box>
@@ -326,7 +285,7 @@ const PhoneChunk = memo(function PhoneChunk({
                 className={cn(
                   STAT_BOX,
                   "content:flex-col content:justify-end content:gap-1 content:text-center",
-                  tone,
+                  tone
                 )}
               >
                 <span className="text-mc-gray">

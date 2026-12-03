@@ -22,29 +22,17 @@ interface EnderSpleefTableProps {
 export const EnderSpleefTable = ({ stats, t }: EnderSpleefTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td
-        title={t("stats.wins")}
-        value={t(stats.wins)}
-        color={color("wins")}
-      />
+      <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
       <Table.td
         title={t("stats.blocksBroken")}
         value={t(stats.blocksBroken)}
         color={color("blocksBroken")}
       />
-      <Table.td
-        title={t("stats.trail")}
-        value={prettify(stats.trail)}
-        color={color("trail")}
-      />
+      <Table.td title={t("stats.trail")} value={prettify(stats.trail)} color={color("trail")} />
     </Table.tr>
     <Table.ts title={`§b${t("stats.powerupActivations")}`}>
       <Table.tr>
-        <Table.td
-          title={t("stats.bigShot")}
-          value={t(stats.bigShot)}
-          color={color("bigShot")}
-        />
+        <Table.td title={t("stats.bigShot")} value={t(stats.bigShot)} color={color("bigShot")} />
         <Table.td
           title={t("stats.tripleShot")}
           value={t(stats.tripleShot)}

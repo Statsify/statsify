@@ -25,14 +25,7 @@ import { useDebounce } from "~/hooks/use-debounce";
 import { useRecentPlayers } from "~/features/player/recent";
 import { useOutsideClick } from "~/hooks/use-outside-click";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import {
-  useEffect,
-  useEffectEvent,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryState } from "~/features/leaderboards/leaderboard-data";
 
@@ -43,11 +36,7 @@ const DRAFT_DEBOUNCE_MS = 500;
 
 // TanStack's patched `replaceState` would run a navigation.
 function saveDraft(draft: string | undefined) {
-  History.prototype.replaceState.call(
-    history,
-    { ...history.state, searchDraft: draft },
-    "",
-  );
+  History.prototype.replaceState.call(history, { ...history.state, searchDraft: draft }, "");
 }
 
 const entryState = () => history.state as EntryState | null;
@@ -158,8 +147,7 @@ const isTyping = (event: KeyboardEvent) =>
   event.metaKey ||
   event.altKey ||
   (event.target instanceof HTMLElement &&
-    (event.target.isContentEditable ||
-      event.target.matches("input, textarea, select")));
+    (event.target.isContentEditable || event.target.matches("input, textarea, select")));
 
 type SearchProps = {
   className?: string;
@@ -205,8 +193,7 @@ export function Search({
   // While hydrating, the box as it is: text typed before React took over, or a
   // reloaded draft (`SEARCH_SCRIPT`).
   const [initial] = useState(() => {
-    if (typeof document === "undefined")
-      return { value: defaultValue ?? "", focused: false };
+    if (typeof document === "undefined") return { value: defaultValue ?? "", focused: false };
     const element = hydrated
       ? null
       : document.querySelector<HTMLInputElement>(`#${CSS.escape(inputId)}`);
@@ -231,7 +218,7 @@ export function Search({
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
       placeholderData: queryLength > 0 ? keepPreviousData : undefined,
-    }),
+    })
   );
   const recentPlayers = useRecentPlayers();
   // Arrow-key selection leaves the typed query empty, so the recent players
@@ -255,16 +242,12 @@ export function Search({
     completing &&
     query.trim() &&
     !suggestions.data?.some(({ name }) => name.toLowerCase() === typed)
-      ? suggestions.data?.find(({ name }) =>
-          name.toLowerCase().startsWith(typed),
-        )?.name
+      ? suggestions.data?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name
       : undefined;
-  const completion =
-    match === undefined ? undefined : query + match.slice(query.length);
+  const completion = match === undefined ? undefined : query + match.slice(query.length);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const go =
-    onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
+  const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
   const optionId = (index: number) => `${listId}-${index}`;
   const count = players?.length ?? 0;
   const open = focused && count > 0;
@@ -306,8 +289,7 @@ export function Search({
   if (!open && firstRow !== 0) setFirstRow(0);
 
   useLayoutEffect(() => {
-    if (completion)
-      inputRef.current?.setSelectionRange(query.length, completion.length);
+    if (completion) inputRef.current?.setSelectionRange(query.length, completion.length);
   }, [completion, query]);
 
   const close = () => {
@@ -341,8 +323,7 @@ export function Search({
     if (!shortcut) return;
 
     const focus = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented || isTyping(event))
-        return;
+      if (event.key !== "/" || event.defaultPrevented || isTyping(event)) return;
       event.preventDefault();
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -359,8 +340,7 @@ export function Search({
     const visible = containerRef.current?.clientHeight ?? 0;
     const maxScroll = count * size.itemHeight - visible;
     const halfVisible = Math.floor(visible / 2);
-    let scrollTop =
-      selected * size.itemHeight - halfVisible + size.itemHeight / 2;
+    let scrollTop = selected * size.itemHeight - halfVisible + size.itemHeight / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({
@@ -396,10 +376,7 @@ export function Search({
       }}
     >
       <div
-        className={cn(
-          "flex items-center bg-blackify-800 focus-within:focus-ring-inset",
-          size.bar,
-        )}
+        className={cn("flex items-center bg-blackify-800 focus-within:focus-ring-inset", size.bar)}
       >
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
@@ -413,7 +390,7 @@ export function Search({
           placeholder={placeholder ?? t("search.placeholder")}
           className={cn(
             "placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
-            size.text,
+            size.text
           )}
           value={selected ?? completion ?? query}
           onChange={(event) => {
@@ -424,7 +401,7 @@ export function Search({
             setCompleting(
               (event.nativeEvent as InputEvent).inputType === "insertText" &&
                 selectionEnd === value.length &&
-                matchMedia("(pointer: fine)").matches,
+                matchMedia("(pointer: fine)").matches
             );
             save(value);
           }}
@@ -432,8 +409,7 @@ export function Search({
             const { selectionStart, selectionEnd } = event.currentTarget;
             if (
               !completion ||
-              (selectionStart === query.length &&
-                selectionEnd === completion.length)
+              (selectionStart === query.length && selectionEnd === completion.length)
             )
               return;
             setQuery(completion);
@@ -482,13 +458,11 @@ export function Search({
         aria-label={label}
         hidden={!open}
         onScroll={(event) =>
-          setFirstRow(
-            Math.floor(event.currentTarget.scrollTop / size.itemHeight),
-          )
+          setFirstRow(Math.floor(event.currentTarget.scrollTop / size.itemHeight))
         }
         className={cn(
           "absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]",
-          size.sheet,
+          size.sheet
         )}
       >
         {players?.map((player, index) => (
@@ -540,7 +514,7 @@ function SearchPlayer({
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
     "relative flex items-center w-full hover:bg-white/10 active:bg-white/5 aria-selected:bg-white/10 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-1 aria-selected:before:left-0",
-    size.item,
+    size.item
   );
   const content = (
     <>
@@ -551,7 +525,7 @@ function SearchPlayer({
         className={cn(
           player.color ? colorClass(player.color) : "text-white",
           "selection:bg-white/50",
-          size.text,
+          size.text
         )}
       >
         {player.name}

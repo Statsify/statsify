@@ -47,9 +47,7 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
   .validator(z.object({ q: z.string().max(MAX_QUERY_LENGTH).optional() }))
   .handler(async ({ data }): Promise<IndexData> => {
     const list = await leaderboardList();
-    const matches = data.q?.trim()
-      ? { matches: summaries(filterGroups(list.groups, data.q)) }
-      : {};
+    const matches = data.q?.trim() ? { matches: summaries(filterGroups(list.groups, data.q)) } : {};
     return { groups: summaries(list.groups), hash: list.hash, ...matches };
   });
 
@@ -57,7 +55,7 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
 // data.
 export const listForClient = (
   queryClient: QueryClient,
-  hash: string,
+  hash: string
 ): Promise<ListGroup[] | undefined> =>
   import.meta.env.SSR
     ? Promise.resolve(undefined)
@@ -66,21 +64,18 @@ export const listForClient = (
 // Every leaderboard's field has a dot, so a key without one is a game's index.
 export const isGameKey = (field: string): boolean => !field.includes(".");
 
-export async function loadLeaderboardGame(
-  key: string,
-): Promise<LeaderboardGame> {
-  const game =
-    key.length <= 32 ? await orNull(rpc.leaderboard.game({ key })) : null;
+export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame> {
+  const game = key.length <= 32 ? await orNull(rpc.leaderboard.game({ key })) : null;
   if (game) return game;
 
   // Another case, or a short name the player URLs take too (`bw`, `tnt`), lands
   // on the game's own key.
   const lower = key.toLowerCase();
-  const aliases = [
-    ...new Set([lower, getAliasedGameKey(lower) ?? lower]),
-  ].filter((alias) => alias !== key && alias.length <= 32);
+  const aliases = [...new Set([lower, getAliasedGameKey(lower) ?? lower])].filter(
+    (alias) => alias !== key && alias.length <= 32
+  );
   const found = await Promise.all(
-    aliases.map((alias) => orNull(rpc.leaderboard.game({ key: alias }))),
+    aliases.map((alias) => orNull(rpc.leaderboard.game({ key: alias })))
   );
   const alias = aliases.find((_, index) => found[index]);
   if (alias)
@@ -130,46 +125,31 @@ export const streamKey = (field: string, key: string) =>
 export type EntryState = HistoryState & { __TSR_key?: string };
 
 // An entry the stream hasn't replaced yet is still on its opening page.
-export const leaderboardVisitKey = (
-  state: EntryState,
-  field: string,
-): string | undefined =>
+export const leaderboardVisitKey = (state: EntryState, field: string): string | undefined =>
   state.leaderboardStream?.field === field
     ? state.leaderboardStream.key
     : // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
       state.__TSR_key;
 
 // One input shape and order, so the edge caches one copy of each page.
-export const fetchStreamPage = (
-  field: string,
-  page: number,
-  signal?: AbortSignal,
-) => rpc.leaderboard.page({ field, page, size: PAGE_SIZE }, { signal });
+export const fetchStreamPage = (field: string, page: number, signal?: AbortSignal) =>
+  rpc.leaderboard.page({ field, page, size: PAGE_SIZE }, { signal });
 
 // A page the visit's stream already holds costs no request.
 export function streamView(
   queryClient: QueryClient,
   field: string,
   visitKey: string | undefined,
-  {
-    page,
-    around,
-    position,
-  }: { page: number; around?: string; position?: number },
+  { page, around, position }: { page: number; around?: string; position?: number }
 ): LeaderboardView | undefined {
-  if (visitKey === undefined || around !== undefined || position !== undefined)
-    return;
+  if (visitKey === undefined || around !== undefined || position !== undefined) return;
 
   const chunks = queryClient.getQueryData<InfiniteData<StreamChunk, number>>(
-    streamKey(field, visitKey),
+    streamKey(field, visitKey)
   )?.pages;
   const chunk = chunks?.find((chunk) => chunk.page.page === page);
   // The router's cached result can serve another visit to the same URL.
-  if (
-    !chunk?.page.rows.length ||
-    chunk.miss ||
-    chunk.page.rows.some((row) => row.highlight)
-  )
+  if (!chunk?.page.rows.length || chunk.miss || chunk.page.rows.some((row) => row.highlight))
     return;
   return { page: chunk.page, noindex: page > 0 };
 }
@@ -177,17 +157,10 @@ export function streamView(
 export async function loadLeaderboardPage(
   queryClient: QueryClient,
   field: string,
-  {
-    page,
-    around,
-    position,
-  }: { page: number; around?: string; position?: number },
+  { page, around, position }: { page: number; around?: string; position?: number }
 ): Promise<LeaderboardView> {
   if (!around && position) {
-    const held = await requireShownPage(
-      field,
-      Math.floor((position - 1) / PAGE_SIZE),
-    );
+    const held = await requireShownPage(field, Math.floor((position - 1) / PAGE_SIZE));
     return {
       page: {
         ...held,
@@ -200,8 +173,7 @@ export async function loadLeaderboardPage(
     };
   }
 
-  if (!around)
-    return { page: await requireShownPage(field, page), noindex: page > 0 };
+  if (!around) return { page: await requireShownPage(field, page), noindex: page > 0 };
 
   const identity = await ensurePlayer(queryClient, around);
   if (!identity)
@@ -238,10 +210,7 @@ export async function loadLeaderboardPage(
  * only, since the board can grow. The
  * redirect drops `around` and `position`, which led past the end too.
  */
-async function requireShownPage(
-  field: string,
-  page: number,
-): Promise<LeaderboardPage> {
+async function requireShownPage(field: string, page: number): Promise<LeaderboardPage> {
   const shown = await requirePage({ field, page });
   if (shown.rows.length === 0 && shown.pages > 0 && page >= shown.pages) {
     throw redirect({
@@ -270,8 +239,5 @@ async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
 
 // The API answers BAD_REQUEST for a page number past 2^53.
 async function fetchPage(input: PageQuery): Promise<LeaderboardPage | null> {
-  return orNull(rpc.leaderboard.page({ ...input, size: PAGE_SIZE }), [
-    "NOT_FOUND",
-    "BAD_REQUEST",
-  ]);
+  return orNull(rpc.leaderboard.page({ ...input, size: PAGE_SIZE }), ["NOT_FOUND", "BAD_REQUEST"]);
 }

@@ -13,14 +13,14 @@ const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 // Production lookups must fail closed if the secret is missing.
 export async function verifyTurnstile(
   token: string | undefined,
-  clientIp: string,
+  clientIp: string
 ): Promise<boolean> {
   const { turnstileSecretKey, environment, publicUrl } = await siteConfig();
 
   if (!turnstileSecretKey) {
     if (environment === "dev") return true;
     console.error(
-      "site.turnstile.secretKey is missing from config.js; refusing the Hypixel lookup",
+      "site.turnstile.secretKey is missing from config.js; refusing the Hypixel lookup"
     );
     return false;
   }
@@ -47,7 +47,5 @@ export async function verifyTurnstile(
   };
   if (result.success !== true) return false;
   // Development skips the hostname check since test keys report localhost.
-  return (
-    environment === "dev" || result.hostname === new URL(publicUrl).hostname
-  );
+  return environment === "dev" || result.hostname === new URL(publicUrl).hostname;
 }

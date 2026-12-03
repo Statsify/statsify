@@ -6,20 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type GameId,
-  Player,
-  getLeaderboardFields,
-  getLeaderboardNames,
-} from "@statsify/schemas";
+import { type GameId, Player, getLeaderboardFields, getLeaderboardNames } from "@statsify/schemas";
 import { GAMES, type Stat, allStats, modeName } from "@statsify/catalog";
 import { gameName, spaceJoinedNames } from "./names.js";
 import { prettify, removeFormatting } from "@statsify/util";
-import type {
-  LeaderboardColumn,
-  LeaderboardGame,
-  LeaderboardGroup,
-} from "@statsify/contract";
+import type { LeaderboardColumn, LeaderboardGame, LeaderboardGroup } from "@statsify/contract";
 
 let catalog: Map<string, Stat> | undefined;
 
@@ -27,16 +18,13 @@ export function catalogStats(): Map<string, Stat> {
   catalog ??= new Map(
     Object.values(GAMES)
       .flatMap((game) => allStats(game))
-      .map((stat) => [stat.path, stat]),
+      .map((stat) => [stat.path, stat])
   );
 
   return catalog;
 }
 
-export function leaderboardColumn(
-  field: string,
-  name: string,
-): LeaderboardColumn {
+export function leaderboardColumn(field: string, name: string): LeaderboardColumn {
   const stat = catalogStats().get(field);
   return {
     field,
@@ -49,19 +37,15 @@ export function leaderboardColumn(
 export const catalogGlossary = (field: string): string | null =>
   catalogStats().get(field)?.glossary ?? null;
 
-function nameBelow(
-  field: string,
-  level: number,
-  levelName: string | null,
-): string {
+function nameBelow(field: string, level: number, levelName: string | null): string {
   const names = getLeaderboardNames(Player, field);
   const below = removeFormatting(
     spaceJoinedNames(
       names
         .slice(level + 1)
         .filter(Boolean)
-        .join(" "),
-    ),
+        .join(" ")
+    )
   );
   // Duels leave BedWars and Spleef unnamed so Bed Rush and Bow Spleef don't
   // repeat them, and name the levels below instead ("BedWars Overall").
@@ -70,10 +54,7 @@ function nameBelow(
     : below;
 }
 
-export function leaderboardGame({
-  leaderboards,
-  ...group
-}: LeaderboardGroup): LeaderboardGame {
+export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): LeaderboardGame {
   const game = GAMES[group.key];
   const modes = new Map<string, LeaderboardGame["modes"][number]>([
     ["", { key: "", name: null, leaderboards: [] }],
@@ -107,9 +88,7 @@ function modeKey(field: string, isMode: (key: string) => boolean): string {
   return key && isMode(key) ? key : "";
 }
 
-export function leaderboardIndex(
-  field: string,
-): { key: string; mode: string } | undefined {
+export function leaderboardIndex(field: string): { key: string; mode: string } | undefined {
   const [root, key] = field.split(".");
   if (root !== "stats" || !key) return;
   const modes = new Set(GAMES[key]?.modes.getModes().map(({ api }) => api));
@@ -131,10 +110,7 @@ const otherGroup = (name: string): GroupNames => ({
 export const LEADERBOARD_GROUPS: Record<string, GroupNames> = {
   general: gameGroup("GENERAL"),
   ...Object.fromEntries(
-    Object.values(GAMES).map(({ key, id }) => [
-      key,
-      id ? gameGroup(id) : otherGroup(prettify(key)),
-    ]),
+    Object.values(GAMES).map(({ key, id }) => [key, id ? gameGroup(id) : otherGroup(prettify(key))])
   ),
 };
 

@@ -38,7 +38,7 @@ export function LeaderboardPreview({
     <div
       className={cn(
         "grid text-center gap-2 whitespace-nowrap grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--fields),max-content)]",
-        className,
+        className
       )}
       style={{ "--fields": leaderboard.columns.length } as CSSProperties}
     >
@@ -82,9 +82,7 @@ export function LeaderboardPreview({
                 params={{ name: row.username }}
                 className="hover:underline"
               >
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">
-                  {row.name}
-                </MinecraftText>
+                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{row.name}</MinecraftText>
               </Link>
             </span>
           </Box>
@@ -96,9 +94,7 @@ export function LeaderboardPreview({
               {typeof value === "number" ? (
                 <span className="text-mc-1.5 lg:text-mc-2">{n(value)}</span>
               ) : (
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">
-                  {value}
-                </MinecraftText>
+                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{value}</MinecraftText>
               )}
             </Box>
           ))}
