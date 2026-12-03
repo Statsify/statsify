@@ -7,7 +7,7 @@
  */
 
 import { type APIData, formatTime, prettify } from "@statsify/util";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { ratio } from "@statsify/math";
 
@@ -101,7 +101,7 @@ export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
     leaderboard: {
       sort: "ASC",
       formatter: formatTime,
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public fastestDetectiveWin: number;
@@ -110,7 +110,7 @@ export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
     leaderboard: {
       sort: "ASC",
       formatter: formatTime,
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public fastestMurdererWin: number;

@@ -15,7 +15,7 @@ import {
 } from "./mode.js";
 import { Color } from "#color";
 import { type ExtractGameModes, GameModes } from "#game";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import {
   GameTitle,
   createPrefixProgression,
@@ -90,7 +90,7 @@ export class BuildBattle {
   @Field()
   public votes: number;
 
-  @Field({ leaderboard: { limit: LARGE_LEADERBOARD_LIMIT } })
+  @Field({ leaderboard: { limit: 50_000 } })
   public superVotes: number;
 
   @Field({ store: { default: defaultPrefix(titles) } })

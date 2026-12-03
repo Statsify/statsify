@@ -7,7 +7,7 @@
  */
 
 import { type APIData, formatTime } from "@statsify/util";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import { ratio } from "@statsify/math";
 
 export class CaptureTheWool {
@@ -46,7 +46,7 @@ export class CaptureTheWool {
       sort: "ASC",
       formatter: formatTime,
       additionalFields: ["this.wins"],
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public fastestWin: number;
@@ -56,13 +56,13 @@ export class CaptureTheWool {
       sort: "ASC",
       formatter: formatTime,
       additionalFields: ["this.woolCaptured"],
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public fastestWoolCapture: number;
 
   @Field({
-    leaderboard: { formatter: formatTime, limit: LARGE_LEADERBOARD_LIMIT },
+    leaderboard: { formatter: formatTime, limit: 50_000 },
   })
   public longestGame: number;
 

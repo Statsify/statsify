@@ -9,7 +9,7 @@
 import { Bingo } from "./bingo.js";
 import { Events } from "./events.js";
 import { type ExtractGameModes, GameModes } from "#game";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import { getNetworkLevel } from "./util.js";
 import type { APIData } from "@statsify/util";
 
@@ -52,7 +52,7 @@ export class General {
   @Field({
     leaderboard: {
       additionalFields: ["this.highestRewardStreak"],
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public currentRewardStreak: number;
@@ -60,12 +60,12 @@ export class General {
   @Field({
     leaderboard: {
       additionalFields: ["this.currentRewardStreak"],
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public highestRewardStreak: number;
 
-  @Field({ leaderboard: { limit: LARGE_LEADERBOARD_LIMIT } })
+  @Field({ leaderboard: { limit: 50_000 } })
   public tournamentTributes: number;
 
   @Field()
@@ -75,7 +75,7 @@ export class General {
     leaderboard: {
       fieldName: "Tokens",
       name: "Classic Tokens",
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public classicTokens: number;

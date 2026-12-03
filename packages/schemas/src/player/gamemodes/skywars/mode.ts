@@ -7,7 +7,7 @@
  */
 
 import { type APIData, formatTime } from "@statsify/util";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import { add, ratio, sub } from "@statsify/math";
 
 export class SkyWarsMini implements SkyWarsMode {
@@ -36,7 +36,7 @@ export class SkyWarsMini implements SkyWarsMode {
   public assists: number;
 
   @Field({
-    leaderboard: { formatter: formatTime, limit: LARGE_LEADERBOARD_LIMIT },
+    leaderboard: { formatter: formatTime, limit: 50_000 },
   })
   public playtime: number;
 
@@ -92,7 +92,7 @@ export class SkyWarsMode {
   public assists: number;
 
   @Field({
-    leaderboard: { formatter: formatTime, limit: LARGE_LEADERBOARD_LIMIT },
+    leaderboard: { formatter: formatTime, limit: 50_000 },
   })
   public playtime: number;
 

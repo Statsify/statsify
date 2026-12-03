@@ -12,7 +12,7 @@ import {
   type UnwrapConstructor,
   removeFormatting,
 } from "@statsify/util";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import { FormattedGame } from "#game";
 import { startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { tz } from "@date-fns/tz";
@@ -111,7 +111,7 @@ const questTotalFieldData = (game: FormattedGame, enabled = false) => ({
     name: "Total",
     fieldName: `${removeFormatting(game)} Total`,
     enabled,
-    limit: LARGE_LEADERBOARD_LIMIT,
+    limit: 50_000,
   },
 });
 

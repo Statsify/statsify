@@ -7,7 +7,7 @@
  */
 
 import { type ExtractGameModes, GameModes } from "#game";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import { MegaWallsKit, MegaWallsOverall } from "./kit.js";
 import type { APIData } from "@statsify/util";
 
@@ -48,7 +48,7 @@ export class MegaWalls {
   @Field()
   public coins: number;
 
-  @Field({ leaderboard: { limit: LARGE_LEADERBOARD_LIMIT } })
+  @Field({ leaderboard: { limit: 50_000 } })
   public mythicFavor: number;
 
   @Field({ store: { default: "none" } })

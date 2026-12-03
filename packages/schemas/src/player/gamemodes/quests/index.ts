@@ -32,7 +32,7 @@ import {
   WoolGamesQuests,
 } from "./modes/index.js";
 import { ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { Field, LARGE_LEADERBOARD_LIMIT } from "#metadata";
+import { Field } from "#metadata";
 import { QuestTime, createQuestsInstance } from "./util.js";
 
 export const QUEST_MODES = new GameModes([
@@ -103,7 +103,7 @@ export type GenericQuestInstance = {
 
 export class Quests {
   @Field({
-    leaderboard: { name: "Total Quests", fieldName: "Quests", limit: LARGE_LEADERBOARD_LIMIT },
+    leaderboard: { name: "Total Quests", fieldName: "Quests", limit: 50_000 },
   })
   public total: number;
 
@@ -112,7 +112,7 @@ export class Quests {
       name: "Weekly Quests",
       fieldName: "Quests",
       resetEvery: "friday",
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public weeklyTotal: number;
@@ -122,7 +122,7 @@ export class Quests {
       name: "Daily Quests",
       fieldName: "Quests",
       resetEvery: "day",
-      limit: LARGE_LEADERBOARD_LIMIT,
+      limit: 50_000,
     },
   })
   public dailyTotal: number;
