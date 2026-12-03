@@ -59,7 +59,7 @@ export class Player {
   status: PlayerStatus;
 
   @Field()
-  public skyblock: PlayerSkyBlock;
+  skyblock: PlayerSkyBlock;
 
   @Field({
     leaderboard: { enabled: false },

@@ -177,8 +177,8 @@ export class SkyBlockService {
     ]);
   }
 
-  public async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    const { uuid, username, displayName } = await this.getPlayer(tag);
+  async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
+    const { uuid, username, displayName } = await this.#getPlayer(tag);
     return this.getProfilesFor({ uuid, username, displayName }, cache);
   }
 
@@ -198,11 +198,11 @@ export class SkyBlockService {
     return this.getProfileFor(player, sections, cache, profileName);
   }
 
-  public async findStoredPlayer(
+  async findStoredPlayer(
     tag: string,
     { withDefaults = false } = {}
   ): Promise<SkyBlockPlayer | null> {
-    const document = await this.playerService.findMongoDocument(tag, {
+    const document = await this.#playerService.findMongoDocument(tag, {
       uuid: true,
       username: true,
       displayName: true,
@@ -217,7 +217,7 @@ export class SkyBlockService {
   }
 
   // With requireGarden, a Garden Hypixel can't send throws like the profiles.
-  public async getProfileFor(
+  async getProfileFor(
     { ranked, extras, ...player }: SkyBlockPlayer,
     sections: SkyBlockSection[],
     cache: CacheLevel,
@@ -331,11 +331,11 @@ export class SkyBlockService {
     return { profiles, fetchedAt, stale };
   }
 
-  private async getPlayer(tag: string): Promise<SkyBlockPlayer> {
+  async #getPlayer(tag: string): Promise<SkyBlockPlayer> {
     const stored = await this.findStoredPlayer(tag, { withDefaults: true });
     if (stored) return stored;
 
-    const player = await this.playerService.refresh(tag);
+    const player = await this.#playerService.refresh(tag);
     if (!player) throw new PlayerNotFoundException();
     return toSkyBlockPlayer(player);
   }

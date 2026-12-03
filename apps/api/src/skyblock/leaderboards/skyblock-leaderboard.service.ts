@@ -56,8 +56,8 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
   }
 
   // Only a member with a player record has a name to show on a row.
-  public async getKnownPlayers(uuids: string[]): Promise<Map<string, string | undefined>> {
-    const players = await this.playerModel
+  async getKnownPlayers(uuids: string[]): Promise<Map<string, string | undefined>> {
+    const players = await this.#playerModel
       .find({ uuid: { $in: uuids } })
       .select({ uuid: true, rank: true })
       .lean()
