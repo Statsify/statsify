@@ -237,7 +237,7 @@ export class BaseLeaderboardCommand {
       listener.removeHook(documentModal.getCustomId());
       listener.removeHook(positionModal.getCustomId());
 
-      context.replyOnTimeout({ embeds: [], components: [] });
+      context.reply({ embeds: [], components: [] });
       cache.clear();
     }, 300_000);
 

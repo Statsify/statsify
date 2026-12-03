@@ -9,17 +9,11 @@
 import {
   type APIApplicationCommandInteractionDataBasicOption,
   ApplicationCommandOptionType,
-  RESTJSONErrorCodes,
 } from "discord-api-types/v10";
 import { User } from "@statsify/schemas";
 import type { AbstractCommandListener } from "./abstract-command.listener.js";
 import type { IMessage, LocalizeFunction, Message } from "#messages";
 import type { Interaction } from "#interaction";
-
-const DELETED_REPLY_ERROR_CODES = new Set([
-  RESTJSONErrorCodes.UnknownMessage,
-  RESTJSONErrorCodes.UnknownWebhook,
-]);
 
 export class CommandContext {
   private user: User | null = null;
@@ -65,12 +59,6 @@ export class CommandContext {
 
   public reply(data: Message | IMessage) {
     return this.interaction.editReply(data);
-  }
-
-  public replyOnTimeout(data: Message | IMessage) {
-    return this.reply(data).catch((error) => {
-      if (!DELETED_REPLY_ERROR_CODES.has(error.code)) throw error;
-    });
   }
 
   public getInteraction() {

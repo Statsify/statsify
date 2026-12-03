@@ -151,7 +151,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     );
 
     setTimeout(() => {
-      context.replyOnTimeout({ components: [] });
+      context.reply({ components: [] });
       cache.clear();
 
       listener.removeHook(up.getCustomId());

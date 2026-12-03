@@ -161,7 +161,7 @@ export async function paginate(
     mainController.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
-    return context.replyOnTimeout({ components: [] });
+    return context.reply({ components: [] });
   }
 
   setTimeout(onTimeout, timeout);
@@ -255,7 +255,7 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
-    context.replyOnTimeout({ components: [] });
+    context.reply({ components: [] });
     cache.clear();
   }
 
