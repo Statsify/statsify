@@ -46,7 +46,7 @@ const TRANSLATORS = (
 
 @Command({ description: (t) => t("commands.ping") })
 export class PingCommand {
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const embed = new EmbedBuilder()
       .title((t) => t("embeds.ping.title"))
       .description((t) =>

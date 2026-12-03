@@ -41,59 +41,59 @@ const prefixes: GamePrefix[] = [
 
 export class TurboKartRacers {
   @Field()
-  public coins: number;
+  coins: number;
 
   @Field()
-  public tokens: number;
+  tokens: number;
 
   @Field()
-  public grandPrixTokens: number;
+  grandPrixTokens: number;
 
   @Field()
-  public lapsCompleted: number;
+  lapsCompleted: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public boxesPickedUp: number;
+  boxesPickedUp: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public coinsPickedUp: number;
+  coinsPickedUp: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field({ leaderboard: { additionalFields: ["this.total"] } })
-  public gold: number;
+  gold: number;
 
   @Field({ leaderboard: { additionalFields: ["this.total"] } })
-  public silver: number;
+  silver: number;
 
   @Field({ leaderboard: { additionalFields: ["this.total"] } })
-  public bronze: number;
+  bronze: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.gold", "this.silver", "this.bronze"] },
   })
-  public total: number;
+  total: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public trophyRate: number;
+  trophyRate: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public goldRate: number;
+  goldRate: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
-  public constructor(data: APIData, legacy: APIData) {
+  constructor(data: APIData, legacy: APIData) {
     this.coins = data.coins;
     this.tokens = legacy.gingerbread_tokens;
 
