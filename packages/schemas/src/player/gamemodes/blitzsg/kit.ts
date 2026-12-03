@@ -10,7 +10,7 @@ import { type APIData, findScoreIndex, formatTime, parseTime } from "@statsify/u
 import { Field } from "#metadata";
 import { add, ratio, sub } from "@statsify/math";
 
-const limit = 10_000;
+const limit = 1_000;
 
 export class BlitzSGKit {
   @Field({ leaderboard: { limit } })
@@ -45,8 +45,7 @@ export class BlitzSGKit {
 
   @Field({
     store: { required: false },
-    leaderboard: { formatter: formatTime, parser: parseTime },
-    historical: { enabled: false },
+    leaderboard: { formatter: formatTime, parser: parseTime, limit: 50_000 },
   })
   public playtime: number;
 

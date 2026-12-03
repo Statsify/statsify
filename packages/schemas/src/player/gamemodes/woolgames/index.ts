@@ -39,7 +39,7 @@ export const WOOLGAMES_MODES = new GameModes([
 export type WoolGamesModes = ExtractGameModes<typeof WOOLGAMES_MODES>;
 
 export class WoolGames {
-  @Field({ historical: { enabled: false } })
+  @Field()
   public coins: number;
 
   @Field({ leaderboard: { enabled: false } })
@@ -74,10 +74,7 @@ export class WoolGames {
   @Field()
   public nextLevelFormatted: string;
 
-  @Field({
-    leaderboard: { formatter: formatTime, parser: parseTime },
-    historical: { enabled: false },
-  })
+  @Field({ leaderboard: { formatter: formatTime, parser: parseTime, limit: 50_000 } })
   public playtime: number;
 
   @Field()

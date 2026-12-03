@@ -91,7 +91,9 @@ export class Guild {
   @Field({ type: () => [Number], leaderboard: { enabled: false } })
   public scaledExpHistory: number[];
 
-  @Field({ leaderboard: { limit, name: "Daily GEXP", fieldName: "GEXP" } })
+  @Field({
+    leaderboard: { limit, name: "Daily GEXP", fieldName: "GEXP", resetEvery: "day" },
+  })
   public daily: number;
 
   @Field({ leaderboard: { limit, name: "Weekly GEXP", fieldName: "GEXP" } })
@@ -100,7 +102,9 @@ export class Guild {
   @Field({ leaderboard: { limit, name: "Monthly GEXP", fieldName: "GEXP" } })
   public monthly: number;
 
-  @Field({ leaderboard: { limit, name: "Scaled Daily GEXP", fieldName: "GEXP" } })
+  @Field({
+    leaderboard: { limit, name: "Scaled Daily GEXP", fieldName: "GEXP", resetEvery: "day" },
+  })
   public scaledDaily: number;
 
   @Field({ leaderboard: { limit, name: "Scaled Weekly GEXP", fieldName: "GEXP" } })

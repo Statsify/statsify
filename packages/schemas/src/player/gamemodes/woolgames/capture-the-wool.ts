@@ -47,8 +47,8 @@ export class CaptureTheWool {
       formatter: formatTime,
       parser: parseTime,
       additionalFields: ["this.wins"],
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
   public fastestWin: number;
 
@@ -58,14 +58,13 @@ export class CaptureTheWool {
       formatter: formatTime,
       parser: parseTime,
       additionalFields: ["this.woolCaptured"],
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
   public fastestWoolCapture: number;
 
   @Field({
-    leaderboard: { formatter: formatTime, parser: parseTime },
-    historical: { enabled: false },
+    leaderboard: { formatter: formatTime, parser: parseTime, limit: 50_000 },
   })
   public longestGame: number;
 
