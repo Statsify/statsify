@@ -7,10 +7,45 @@
  */
 
 import { ApiExcludeEndpoint } from "@nestjs/swagger";
+import type { Connection } from "mongoose";
 import { Controller, Get, Header, Render } from "@nestjs/common";
+import {
+  HealthCheck,
+  HealthCheckService,
+  HealthIndicatorService,
+  MongooseHealthIndicator,
+} from "@nestjs/terminus";
+import { InjectConnection } from "@m8a/nestjs-typegoose";
+import { InjectRedis } from "#redis";
+import type { Redis } from "ioredis";
+
+const PING_TIMEOUT = 2000;
 
 @Controller("/")
 export class AppController {
+  public constructor(
+    @InjectConnection() private readonly connection: Connection,
+    @InjectRedis() private readonly redis: Redis,
+    private readonly health: HealthCheckService,
+    private readonly healthIndicator: HealthIndicatorService,
+    private readonly mongoose: MongooseHealthIndicator
+  ) {}
+
+  @Get("healthz")
+  @HealthCheck({ swaggerDocumentation: false })
+  @ApiExcludeEndpoint()
+  public healthz() {
+    return this.health.check([
+      () =>
+        this.mongoose.pingCheck("mongo", { connection: this.connection, timeout: PING_TIMEOUT }),
+      () =>
+        this.healthIndicator
+          .check("redis")
+          .attempt(() => this.redis.ping())
+          .withTimeout(PING_TIMEOUT),
+    ]);
+  }
+
   @Get()
   @Render("redoc.handlebars")
   @Header(
