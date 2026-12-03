@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class BlitzSGChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public star: number;
+  star: number;
 
   @Field(challengeFieldData)
-  public ironMan: number;
+  ironMan: number;
 
   @Field(challengeFieldData)
-  public blitz: number;
+  blitz: number;
 
   @Field(challengeFieldData)
-  public resistance: number;
+  resistance: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class BlitzSGChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.star = challenges.SURVIVAL_GAMES__star_challenge;
     this.ironMan = challenges.SURVIVAL_GAMES__iron_man_challenge;
     this.blitz = challenges.SURVIVAL_GAMES__blitz_challenge;

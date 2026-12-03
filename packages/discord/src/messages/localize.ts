@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import i18next, { type TFunctionResult } from "i18next";
+import i18next from "i18next";
 // Not the package index, which registers font renderers that would race the support bot's own.
 import { type LocalizeFunction, createLocalizeFunction } from "@statsify/profiles/localize";
 
@@ -18,7 +18,7 @@ export const getLocalizeFunction = (locale: string): LocalizeFunction =>
 export type LocalizationString =
   | string |
   number |
-  ((t: LocalizeFunction) => TFunctionResult);
+  ((t: LocalizeFunction) => string);
 
 const shouldTranslate = (str: LocalizationString): boolean => {
   const type = typeof str;
@@ -52,7 +52,7 @@ export const translateObject = <T extends Record<string, LocalizationString | an
 export const translateToAllLanguages = (
   key: LocalizationString
 ): Record<string, string> => {
-  const { options } = i18next as unknown as i18next.i18n;
+  const { options } = i18next;
 
   if (!Array.isArray(options.preload)) return {};
 

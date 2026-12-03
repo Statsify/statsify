@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class SpeedUHCChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public alchemist: number;
+  alchemist: number;
 
   @Field(challengeFieldData)
-  public wizard: number;
+  wizard: number;
 
   @Field(challengeFieldData)
-  public marksman: number;
+  marksman: number;
 
   @Field(challengeFieldData)
-  public nether: number;
+  nether: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class SpeedUHCChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.alchemist = challenges.SPEED_UHC__alchemist_challenge;
     this.wizard = challenges.SPEED_UHC__wizard_challenge;
     this.marksman = challenges.SPEED_UHC__marksman_challenge;
