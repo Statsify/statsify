@@ -68,20 +68,28 @@ interface MarketReads {
 export class SkyBlockPricesService implements OnModuleDestroy {
   readonly #logger = new Logger("SkyBlockPricesService");
   // A process keeps what it unzipped, since unzipping per request is slow.
-  private map?: PriceMap;
-  private bazaar?: Copy<Bazaar>;
-  private items?: Copy<RawItemsResource>;
-  private loadedItems?: LoadedItems;
-  private worker?: Worker;
+  #map?: PriceMap;
+  #bazaar?: Copy<Bazaar>;
+  #items?: Copy<RawItemsResource>;
+  #loadedItems?: LoadedItems;
+  #worker?: Worker;
 
-  public constructor(
-    private readonly hypixelService: HypixelService,
-    private readonly searchService: SkyBlockSearchService,
-    @InjectRedis() private readonly redis: Redis
-  ) {}
+  readonly #hypixelService: HypixelService;
+  readonly #searchService: SkyBlockSearchService;
+  readonly #redis: Redis;
 
-  public async onModuleDestroy() {
-    await this.worker?.terminate();
+  constructor(
+    hypixelService: HypixelService,
+    searchService: SkyBlockSearchService,
+    @InjectRedis() redis: Redis
+  ) {
+    this.#hypixelService = hypixelService;
+    this.#searchService = searchService;
+    this.#redis = redis;
+  }
+
+  async onModuleDestroy() {
+    await this.#worker?.terminate();
   }
 
   // A rebuild reuses the bazaar and items reads a caller already started.
@@ -99,20 +107,20 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     return this.#map;
   }
 
-  public async getItems(): Promise<LoadedItems | undefined> {
-    this.items = await this.getCopy(
+  async getItems(): Promise<LoadedItems | undefined> {
+    this.#items = await this.#getCopy(
       ITEMS_KEY,
       ITEMS_REFRESH_MS,
-      () => this.fetchItems(),
-      this.items
+      () => this.#fetchItems(),
+      this.#items
     );
 
-    const raw = this.items?.value;
-    if (raw && raw !== this.loadedItems?.raw) {
-      this.loadedItems = { raw, parsed: parseItemsResource(raw) };
+    const raw = this.#items?.value;
+    if (raw && raw !== this.#loadedItems?.raw) {
+      this.#loadedItems = { raw, parsed: parseItemsResource(raw) };
     }
 
-    return this.loadedItems;
+    return this.#loadedItems;
   }
 
   async getPrice(id: string): Promise<PriceView> {
@@ -133,20 +141,20 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     throw new SkyBlockNotFoundException(described ? "price" : "item", described?.name);
   }
 
-  private async getBazaar(): Promise<Bazaar | undefined> {
-    this.bazaar = await this.getCopy(
+  async #getBazaar(): Promise<Bazaar | undefined> {
+    this.#bazaar = await this.#getCopy(
       BAZAAR_KEY,
       BAZAAR_REFRESH_MS,
-      () => this.hypixelService.getSkyBlockBazaar().then(parseBazaar),
-      this.bazaar
+      () => this.#hypixelService.getSkyBlockBazaar().then(parseBazaar),
+      this.#bazaar
     );
 
-    return this.bazaar?.value;
+    return this.#bazaar?.value;
   }
 
   // A response that doesn't parse is never stored, so the last good one stays.
-  private async fetchItems() {
-    const raw = await this.hypixelService.getSkyBlockItems();
+  async #fetchItems() {
+    const raw = await this.#hypixelService.getSkyBlockItems();
     parseItemsResource(raw);
     return raw;
   }
@@ -227,7 +235,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     await this.#redis.hset(key, { data: await gzipJson(value), fetchedAt });
   }
 
-  private async getCopy<T>(
+  async #getCopy<T>(
     key: string,
     maxAgeMs: number,
     fetch: () => Promise<T>,
@@ -235,28 +243,28 @@ export class SkyBlockPricesService implements OnModuleDestroy {
   ): Promise<Copy<T> | undefined> {
     let copy = last;
     if (!isCurrent(copy, maxAgeMs)) {
-      copy = (await this.readStored<T>(key, copy?.fetchedAt)) ?? copy;
+      copy = (await this.#readStored<T>(key, copy?.fetchedAt)) ?? copy;
     }
 
     if (isCurrent(copy, maxAgeMs)) return copy;
-    if (await this.redis.exists(getFailureKey(key))) return copy;
+    if (await this.#redis.exists(getFailureKey(key))) return copy;
 
     // Only a failed request backs off, not a failed write to Redis.
     const refetch = fetch().then(
       async (value) => {
         const fetched = { value, fetchedAt: Date.now() };
-        await this.store(key, fetched);
+        await this.#store(key, fetched);
         return fetched;
       },
       async (error) => {
-        await this.redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
+        await this.#redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
         throw error;
       }
     );
 
     // A stale copy answers at once, since a Hypixel timeout outlasts the bot's.
     if (copy) {
-      void refetch.catch((error) => this.logger.error(error));
+      void refetch.catch((error) => this.#logger.error(error));
       return copy;
     }
 
