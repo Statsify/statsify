@@ -32,8 +32,6 @@ interface Sizes {
   unicode: CharacterSizes;
 }
 
-// Runs are flat x, y, length triples because an object per run would take
-// over 100 MB per font once every glyph is loaded.
 const addGlyphRuns = (
   runs: number[],
   page: ImageData,
@@ -113,8 +111,6 @@ export class FontRenderer {
     return glyph && { glyph, isAscii: false };
   }
 
-  // Decoding every page at load keeps about 50 MB per font that Skia never
-  // gives back, so a page is read when one of its characters is first drawn.
   private readPage(unicode: string) {
     if (this.unreadPages.size === 0) return;
 
@@ -157,8 +153,6 @@ export class FontRenderer {
       glyphs.push([set, unicode, width * scale, runsStart, runs.length]);
     }
 
-    // Glyphs share one buffer per page since a typed array per glyph
-    // costs more than most glyphs' runs.
     const pageRuns = Uint8Array.from(runs);
 
     for (const [set, unicode, width, start, end] of glyphs) {
