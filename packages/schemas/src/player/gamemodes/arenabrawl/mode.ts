@@ -12,24 +12,24 @@ import type { APIData } from "@statsify/util";
 
 export class ArenaBrawlMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     this.kills = data[`kills_${mode}`];
     this.deaths = data[`deaths_${mode}`];
     this.wins = data[`wins_${mode}`];
@@ -38,7 +38,7 @@ export class ArenaBrawlMode {
     ArenaBrawlMode.applyRatios(this);
   }
 
-  public static applyRatios(data: ArenaBrawlMode) {
+  static applyRatios(data: ArenaBrawlMode) {
     data.kdr = ratio(data.kills, data.deaths);
     data.wlr = ratio(data.wins, data.losses);
   }
@@ -49,9 +49,9 @@ export class ArenaBrawlMode {
  */
 export class ArenaBrawlModeExt extends ArenaBrawlMode {
   @Field()
-  public winstreak: number;
+  winstreak: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     this.winstreak = data[`win_streaks_${mode}`];
   }
