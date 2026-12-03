@@ -13,10 +13,7 @@ import {
   MemberService,
   MessageService,
 } from "@statsify/discord";
-import {
-  GatewayDispatchEvents,
-  GatewayGuildMemberUpdateDispatchData,
-} from "discord-api-types/v10";
+import { GatewayDispatchEvents, GatewayGuildMemberUpdateDispatchData } from "discord-api-types/v10";
 import { Logger, STATUS_COLORS } from "@statsify/logger";
 import { Service } from "typedi";
 import { User, UserTier } from "@statsify/schemas";
@@ -124,8 +121,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     if (hasPatreonRole) return;
 
     // They were nitro boosting but stopped boosting
-    if (isServerBooster && !hasServerBoosterRole)
-      return this.#serverBoosterRemove(memberId);
+    if (isServerBooster && !hasServerBoosterRole) return this.#serverBoosterRemove(memberId);
 
     // Has the nitro boosting role but isn't registered as a booster
     if (hasServerBoosterRole && !isServerBooster) return this.#serverBoosterAdd(memberId);
@@ -189,10 +185,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     const user = await this.#userService.removePatreon(memberId);
 
-    await this.#handlePremiumRemove(
-      memberId,
-      (user?.tier as PremiumTier) ?? UserTier.IRON
-    );
+    await this.#handlePremiumRemove(memberId, (user?.tier as PremiumTier) ?? UserTier.IRON);
     if (user?.serverBooster) await this.#handlePremiumAdd(memberId, UserTier.IRON);
   }
 
@@ -252,9 +245,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.success)
-      .title(
-        (t) => `Thank you for purchasing ${t(emoji)} Statsify ${User.getTierName(tier)}!`
-      )
+      .title((t) => `Thank you for purchasing ${t(emoji)} Statsify ${User.getTierName(tier)}!`)
       .description(
         (t) =>
           `We are very excited to have you as a ${tierName} member. Enjoy your perks! ${t(

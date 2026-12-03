@@ -11,6 +11,9 @@ import { z } from "zod";
 import type { Constructor } from "@statsify/util";
 
 export const leaderboardField = (constructor: Constructor<unknown>) =>
-  z.enum(getLeaderboardFields(constructor).map(([key]) => key), {
-    error: "Invalid leaderboard field",
-  });
+  z.enum(
+    getLeaderboardFields(constructor).map(([key]) => key),
+    {
+      error: "Invalid leaderboard field",
+    }
+  );

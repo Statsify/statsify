@@ -7,10 +7,7 @@
  */
 
 import { AbstractEventListener, ApiService } from "@statsify/discord";
-import {
-  GatewayDispatchEvents,
-  GatewayGuildMemberRemoveDispatchData,
-} from "discord-api-types/v10";
+import { GatewayDispatchEvents, GatewayGuildMemberRemoveDispatchData } from "discord-api-types/v10";
 import { GuildMemberUpdateEventListener } from "./guild-member-update.event.js";
 import { Service } from "typedi";
 import { TicketService, UserService } from "#services";
