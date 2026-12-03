@@ -30,12 +30,7 @@ interface ConfirmActionOptions {
 
 export function confirmAction(
   context: CommandContext,
-  {
-    prompt,
-    confirmLabel,
-    confirmStyle = ButtonStyle.Success,
-    onConfirm,
-  }: ConfirmActionOptions,
+  { prompt, confirmLabel, confirmStyle = ButtonStyle.Success, onConfirm }: ConfirmActionOptions
 ): IMessage {
   const t = context.t();
   const userId = context.getInteraction().getUserId();
@@ -67,31 +62,27 @@ export function confirmAction(
     listener.removeHook(cancelButton.getCustomId());
   }
 
-  const ownerOnly =
-    (run: () => Promise<IMessage>) => (interaction: Interaction) => {
-      // Discord rejects follow-ups before the ack, so reply in the response
-      if (interaction.getUserId() !== userId)
-        return {
-          type: InteractionResponseType.ChannelMessageWithSource,
-          data: interaction.convertToApiData({
-            ...new ErrorMessage("errors.notCommandOwner"),
-            ephemeral: true,
-          }),
-        };
+  const ownerOnly = (run: () => Promise<IMessage>) => (interaction: Interaction) => {
+    // Discord rejects follow-ups before the ack, so reply in the response
+    if (interaction.getUserId() !== userId)
+      return {
+        type: InteractionResponseType.ChannelMessageWithSource,
+        data: interaction.convertToApiData({
+          ...new ErrorMessage("errors.notCommandOwner"),
+          ephemeral: true,
+        }),
+      };
 
-      close();
+    close();
 
-      return run()
-        .catch((error): IMessage => {
-          if (!(error instanceof Message)) logger.error(error);
-          const errorMessage =
-            error instanceof Message
-              ? error
-              : new ErrorMessage("errors.unknown");
-          return { ...errorMessage, content: "", attachments: [] };
-        })
-        .then((message) => context.reply({ ...message, components: [] }));
-    };
+    return run()
+      .catch((error): IMessage => {
+        if (!(error instanceof Message)) logger.error(error);
+        const errorMessage = error instanceof Message ? error : new ErrorMessage("errors.unknown");
+        return { ...errorMessage, content: "", attachments: [] };
+      })
+      .then((message) => context.reply({ ...message, components: [] }));
+  };
 
   listener.addHook(confirmButton.getCustomId(), ownerOnly(onConfirm));
 
@@ -101,7 +92,7 @@ export function confirmAction(
       content: (t) => t("confirm.canceled"),
       embeds: [],
       attachments: [],
-    })),
+    }))
   );
 
   return {

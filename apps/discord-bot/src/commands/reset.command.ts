@@ -33,9 +33,7 @@ export function confirmSessionChange(
   const uuid = context.getUser()?.uuid;
   if (!uuid) throw new ErrorMessage("verification.requiredVerification");
 
-  const embed = new EmbedBuilder()
-    .color(STATUS_COLORS.warn)
-    .description((t) => t(warning));
+  const embed = new EmbedBuilder().color(STATUS_COLORS.warn).description((t) => t(warning));
 
   return confirmAction(context, {
     prompt: { embeds: [embed] },

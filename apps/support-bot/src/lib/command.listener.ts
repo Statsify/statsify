@@ -52,7 +52,7 @@ export class CommandListener extends AbstractCommandListener {
     data: any,
     commandName: string
   ): Promise<void> {
-    if (interaction.getGuildId() !== await config("supportBot.guild")) return;
+    if (interaction.getGuildId() !== (await config("supportBot.guild"))) return;
 
     const id = interaction.getUserId();
 
