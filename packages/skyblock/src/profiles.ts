@@ -41,8 +41,7 @@ function isNew(member: RawMember) {
   return member.leveling !== undefined && !member.leveling.experience && !skillXp && !inventoryOff;
 }
 
-const isPending = (member: RawMember) =>
-  member.profile?.coop_invitation?.confirmed === false;
+const isPending = (member: RawMember) => member.profile?.coop_invitation?.confirmed === false;
 
 // Co-op sums count ex-members too, so this keeps everyone who accepted.
 export const getCoopMembers = (profile: RawProfile) =>

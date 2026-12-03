@@ -88,8 +88,7 @@ export const SECTIONS: {
   },
   collections: {
     needs: ["items"],
-    compute: async ({ profile, member, items }) =>
-      getCollections(profile, member, items),
+    compute: async ({ profile, member, items }) => getCollections(profile, member, items),
   },
   crimson: { needs: [], compute: async ({ member }) => getCrimson(member) },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },

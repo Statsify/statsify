@@ -23,10 +23,7 @@ const BESTIARY_MOBS = new Set(FAMILIES.flatMap(({ ids }) => ids.map(toMobId)));
 type BestiaryCounts = Record<string, number | string | undefined>;
 
 // The bestiary counts the mobs it lists, and player_stats counts the rest.
-function getTopCounts(
-  bestiary: BestiaryCounts | undefined,
-  counts: Record<string, number> = {},
-) {
+function getTopCounts(bestiary: BestiaryCounts | undefined, counts: Record<string, number> = {}) {
   const tracked = bestiary !== undefined && Object.keys(bestiary).length > 0;
   // Two families on different pages share a name, so counts add up by name.
   const byName = new Map<string, number>();

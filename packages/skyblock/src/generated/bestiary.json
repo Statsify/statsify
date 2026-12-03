@@ -1,281 +1,42 @@
 {
   "brackets": {
     "1": [
-      20,
-      40,
-      60,
-      100,
-      200,
-      400,
-      800,
-      1400,
-      2000,
-      3000,
-      6000,
-      12000,
-      20000,
-      30000,
-      40000,
-      50000,
-      60000,
-      72000,
-      86000,
-      100000,
-      200000,
-      400000,
-      600000,
-      800000,
-      1000000
+      20, 40, 60, 100, 200, 400, 800, 1400, 2000, 3000, 6000, 12000, 20000, 30000, 40000, 50000,
+      60000, 72000, 86000, 100000, 200000, 400000, 600000, 800000, 1000000
     ],
     "2": [
-      5,
-      10,
-      15,
-      25,
-      50,
-      100,
-      200,
-      350,
-      500,
-      750,
-      1500,
-      3000,
-      5000,
-      7500,
-      10000,
-      12500,
-      15000,
-      18000,
-      21500,
-      25000,
-      50000,
-      100000,
-      150000,
-      200000,
-      250000
+      5, 10, 15, 25, 50, 100, 200, 350, 500, 750, 1500, 3000, 5000, 7500, 10000, 12500, 15000,
+      18000, 21500, 25000, 50000, 100000, 150000, 200000, 250000
     ],
     "3": [
-      4,
-      8,
-      12,
-      16,
-      20,
-      40,
-      80,
-      140,
-      200,
-      300,
-      600,
-      1200,
-      2000,
-      3000,
-      4000,
-      5000,
-      6000,
-      7200,
-      8600,
-      10000,
-      20000,
-      40000,
-      60000,
-      80000,
-      100000
+      4, 8, 12, 16, 20, 40, 80, 140, 200, 300, 600, 1200, 2000, 3000, 4000, 5000, 6000, 7200, 8600,
+      10000, 20000, 40000, 60000, 80000, 100000
     ],
     "4": [
-      2,
-      4,
-      6,
-      10,
-      15,
-      20,
-      25,
-      35,
-      50,
-      75,
-      150,
-      300,
-      500,
-      750,
-      1000,
-      1350,
-      1650,
-      2000,
-      2500,
-      3000,
-      5000,
-      10000,
-      15000,
-      20000,
-      25000
+      2, 4, 6, 10, 15, 20, 25, 35, 50, 75, 150, 300, 500, 750, 1000, 1350, 1650, 2000, 2500, 3000,
+      5000, 10000, 15000, 20000, 25000
     ],
     "5": [
-      1,
-      2,
-      3,
-      5,
-      7,
-      10,
-      15,
-      20,
-      25,
-      30,
-      60,
-      120,
-      200,
-      300,
-      400,
-      500,
-      600,
-      720,
-      860,
-      1000,
-      2000,
-      4000,
-      6000,
-      8000,
-      10000
+      1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 60, 120, 200, 300, 400, 500, 600, 720, 860, 1000, 2000,
+      4000, 6000, 8000, 10000
     ],
     "6": [
-      1,
-      2,
-      3,
-      5,
-      7,
-      9,
-      12,
-      16,
-      20,
-      25,
-      50,
-      80,
-      125,
-      175,
-      250,
-      325,
-      425,
-      525,
-      625,
-      750,
-      1500,
-      3000,
-      4500,
-      6000,
-      7500
+      1, 2, 3, 5, 7, 9, 12, 16, 20, 25, 50, 80, 125, 175, 250, 325, 425, 525, 625, 750, 1500, 3000,
+      4500, 6000, 7500
     ],
     "7": [
-      1,
-      2,
-      3,
-      5,
-      7,
-      9,
-      11,
-      14,
-      17,
-      20,
-      30,
-      40,
-      55,
-      75,
-      100,
-      150,
-      200,
-      275,
-      375,
-      500,
-      1000,
-      1500,
-      2000,
-      2500,
-      3000
+      1, 2, 3, 5, 7, 9, 11, 14, 17, 20, 30, 40, 55, 75, 100, 150, 200, 275, 375, 500, 1000, 1500,
+      2000, 2500, 3000
     ],
     "8": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      8,
-      11,
-      14,
-      17,
-      20,
-      25,
-      30,
-      35,
-      40,
-      50,
-      60,
-      70,
-      80,
-      90,
-      100,
-      120,
-      140,
-      160,
-      180,
+      1, 2, 3, 4, 5, 8, 11, 14, 17, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180,
       200
     ],
-    "CRITTERS_1": [
-      1,
-      5,
-      10,
-      20,
-      35,
-      50,
-      65,
-      85,
-      105,
-      125
-    ],
-    "CRITTERS_2": [
-      1,
-      5,
-      10,
-      15,
-      25,
-      40,
-      55,
-      70,
-      85,
-      100
-    ],
-    "CRITTERS_3": [
-      1,
-      5,
-      10,
-      15,
-      20,
-      25,
-      35,
-      45,
-      60,
-      75
-    ],
-    "CRITTERS_4": [
-      1,
-      3,
-      6,
-      10,
-      15,
-      20,
-      25,
-      30,
-      40,
-      50
-    ],
-    "CRITTERS_5": [
-      1,
-      2,
-      3,
-      4,
-      6,
-      8,
-      10,
-      15,
-      20,
-      25
-    ]
+    "CRITTERS_1": [1, 5, 10, 20, 35, 50, 65, 85, 105, 125],
+    "CRITTERS_2": [1, 5, 10, 15, 25, 40, 55, 70, 85, 100],
+    "CRITTERS_3": [1, 5, 10, 15, 20, 25, 35, 45, 60, 75],
+    "CRITTERS_4": [1, 3, 6, 10, 15, 20, 25, 30, 40, 50],
+    "CRITTERS_5": [1, 2, 3, 4, 6, 8, 10, 15, 20, 25]
   },
   "pages": [
     {
@@ -283,17 +44,13 @@
         {
           "bracket": "2",
           "cap": 50,
-          "ids": [
-            "forest_island_bat_3"
-          ],
+          "ids": ["forest_island_bat_3"],
           "name": "Bat"
         },
         {
           "bracket": "2",
           "cap": 50,
-          "ids": [
-            "creeper_1"
-          ],
+          "ids": ["creeper_1"],
           "name": "Creeper"
         },
         {
@@ -436,57 +193,43 @@
         {
           "bracket": "2",
           "cap": 25000,
-          "ids": [
-            "unburried_zombie_30"
-          ],
+          "ids": ["unburried_zombie_30"],
           "name": "Crypt Ghoul"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "unburried_zombie_60"
-          ],
+          "ids": ["unburried_zombie_60"],
           "name": "Golden Ghoul"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "graveyard_zombie_1"
-          ],
+          "ids": ["graveyard_zombie_1"],
           "name": "Graveyard Zombie"
         },
         {
           "bracket": "5",
           "cap": 400,
-          "ids": [
-            "old_wolf_50"
-          ],
+          "ids": ["old_wolf_50"],
           "name": "Old Wolf"
         },
         {
           "bracket": "5",
           "cap": 400,
-          "ids": [
-            "shiny_pig_1"
-          ],
+          "ids": ["shiny_pig_1"],
           "name": "Shiny Pig"
         },
         {
           "bracket": "3",
           "cap": 4000,
-          "ids": [
-            "ruin_wolf_15"
-          ],
+          "ids": ["ruin_wolf_15"],
           "name": "Wolf"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "zombie_villager_1"
-          ],
+          "ids": ["zombie_villager_1"],
           "name": "Zombie Villager"
         }
       ],
@@ -497,49 +240,37 @@
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "farming_chicken_1"
-          ],
+          "ids": ["farming_chicken_1"],
           "name": "Chicken"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "farming_cow_1"
-          ],
+          "ids": ["farming_cow_1"],
           "name": "Cow"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "mushroom_cow_1"
-          ],
+          "ids": ["mushroom_cow_1"],
           "name": "Mushroom Cow"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "farming_pig_1"
-          ],
+          "ids": ["farming_pig_1"],
           "name": "Pig"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "farming_rabbit_1"
-          ],
+          "ids": ["farming_rabbit_1"],
           "name": "Rabbit"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "farming_sheep_1"
-          ],
+          "ids": ["farming_sheep_1"],
           "name": "Sheep"
         }
       ],
@@ -550,35 +281,25 @@
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "arachne_500",
-            "arachne_300"
-          ],
+          "ids": ["arachne_500", "arachne_300"],
           "name": "Arachne"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "arachne_brood_200",
-            "arachne_brood_100"
-          ],
+          "ids": ["arachne_brood_200", "arachne_brood_100"],
           "name": "Arachne's Brood"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "arachne_keeper_100"
-          ],
+          "ids": ["arachne_keeper_100"],
           "name": "Arachne's Keeper"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "brood_mother_spider_12"
-          ],
+          "ids": ["brood_mother_spider_12"],
           "name": "Broodmother"
         },
         {
@@ -596,19 +317,13 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "respawning_skeleton_2"
-          ],
+          "ids": ["respawning_skeleton_2"],
           "name": "Flint Skeleton"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "random_slime_8",
-            "random_slime_20",
-            "slimey_slime_50"
-          ],
+          "ids": ["random_slime_8", "random_slime_20", "slimey_slime_50"],
           "name": "Rain Slime"
         },
         {
@@ -627,11 +342,7 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "spider_jockey_3",
-            "spider_jockey_42",
-            "spider_jockey_5"
-          ],
+          "ids": ["spider_jockey_3", "spider_jockey_42", "spider_jockey_5"],
           "name": "Spider Jockey"
         },
         {
@@ -694,71 +405,49 @@
         {
           "bracket": "7",
           "cap": 3000,
-          "ids": [
-            "enderman_50",
-            "enderman_45",
-            "enderman_42"
-          ],
+          "ids": ["enderman_50", "enderman_45", "enderman_42"],
           "name": "Enderman"
         },
         {
           "bracket": "7",
           "cap": 3000,
-          "ids": [
-            "nest_endermite_50",
-            "endermite_37",
-            "endermite_40"
-          ],
+          "ids": ["nest_endermite_50", "endermite_37", "endermite_40"],
           "name": "Endermite"
         },
         {
           "bracket": "8",
           "cap": 100,
-          "ids": [
-            "corrupted_protector_100"
-          ],
+          "ids": ["corrupted_protector_100"],
           "name": "End Stone Protector"
         },
         {
           "bracket": "7",
           "cap": 3000,
-          "ids": [
-            "obsidian_wither_55"
-          ],
+          "ids": ["obsidian_wither_55"],
           "name": "Obsidian Defender"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "voidling_extremist_100"
-          ],
+          "ids": ["voidling_extremist_100"],
           "name": "Voidling Extremist"
         },
         {
           "bracket": "5",
           "cap": 10000,
-          "ids": [
-            "voidling_fanatic_85"
-          ],
+          "ids": ["voidling_fanatic_85"],
           "name": "Voidling Fanatic"
         },
         {
           "bracket": "7",
           "cap": 3000,
-          "ids": [
-            "watcher_55"
-          ],
+          "ids": ["watcher_55"],
           "name": "Seer"
         },
         {
           "bracket": "5",
           "cap": 10000,
-          "ids": [
-            "zealot_bruiser_100",
-            "zealot_enderman_55",
-            "zealot_special_enderman_55"
-          ],
+          "ids": ["zealot_bruiser_100", "zealot_enderman_55", "zealot_special_enderman_55"],
           "name": "Zealot"
         }
       ],
@@ -769,167 +458,121 @@
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "ashfang_200"
-          ],
+          "ids": ["ashfang_200"],
           "name": "Ashfang"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "barbarian_duke_x_200"
-          ],
+          "ids": ["barbarian_duke_x_200"],
           "name": "Barbarian Duke X"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "bladesoul_200"
-          ],
+          "ids": ["bladesoul_200"],
           "name": "Bladesoul"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "blaze_25",
-            "blaze_70",
-            "bezal_80",
-            "mutated_blaze_70"
-          ],
+          "ids": ["blaze_25", "blaze_70", "bezal_80", "mutated_blaze_70"],
           "name": "Blaze"
         },
         {
           "bracket": "3",
           "cap": 10000,
-          "ids": [
-            "flaming_spider_80"
-          ],
+          "ids": ["flaming_spider_80"],
           "name": "Flaming Spider"
         },
         {
           "bracket": "3",
           "cap": 10000,
-          "ids": [
-            "flare_90"
-          ],
+          "ids": ["flare_90"],
           "name": "Flare"
         },
         {
           "bracket": "5",
           "cap": 1000,
-          "ids": [
-            "ghast_85",
-            "dive_ghast_90"
-          ],
+          "ids": ["ghast_85", "dive_ghast_90"],
           "name": "Ghast"
         },
         {
           "bracket": "4",
           "cap": 3000,
-          "ids": [
-            "kada_knight_90"
-          ],
+          "ids": ["kada_knight_90"],
           "name": "Kada Knight"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "mage_outlaw_200"
-          ],
+          "ids": ["mage_outlaw_200"],
           "name": "Mage Outlaw"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "magma_boss_500"
-          ],
+          "ids": ["magma_boss_500"],
           "name": "Magma Boss"
         },
         {
           "bracket": "4",
           "cap": 3000,
-          "ids": [
-            "pack_magma_cube_90",
-            "magma_cube_75",
-            "fireball_magma_cube_75"
-          ],
+          "ids": ["pack_magma_cube_90", "magma_cube_75", "fireball_magma_cube_75"],
           "name": "Magma Cube"
         },
         {
           "bracket": "4",
           "cap": 3000,
-          "ids": [
-            "magma_cube_rider_90"
-          ],
+          "ids": ["magma_cube_rider_90"],
           "name": "Magma Cube Rider"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "matcho_100"
-          ],
+          "ids": ["matcho_100"],
           "name": "Matcho"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "old_blaze_110"
-          ],
+          "ids": ["old_blaze_110"],
           "name": "Millennia-Aged Blaze"
         },
         {
           "bracket": "4",
           "cap": 3000,
-          "ids": [
-            "charging_mushroom_cow_80"
-          ],
+          "ids": ["charging_mushroom_cow_80"],
           "name": "Mushroom Bull"
         },
         {
           "bracket": "3",
           "cap": 10000,
-          "ids": [
-            "smoldering_blaze_95"
-          ],
+          "ids": ["smoldering_blaze_95"],
           "name": "Smoldering Blaze"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "hellwisp_100"
-          ],
+          "ids": ["hellwisp_100"],
           "name": "Tentacle"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "vanquisher_100"
-          ],
+          "ids": ["vanquisher_100"],
           "name": "Vanquisher"
         },
         {
           "bracket": "5",
           "cap": 1000,
-          "ids": [
-            "wither_skeleton_70"
-          ],
+          "ids": ["wither_skeleton_70"],
           "name": "Wither Skeleton"
         },
         {
           "bracket": "4",
           "cap": 3000,
-          "ids": [
-            "wither_spectre_70"
-          ],
+          "ids": ["wither_spectre_70"],
           "name": "Wither Spectre"
         }
       ],
@@ -940,53 +583,37 @@
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "emerald_slime_5",
-            "emerald_slime_10",
-            "emerald_slime_15"
-          ],
+          "ids": ["emerald_slime_5", "emerald_slime_10", "emerald_slime_15"],
           "name": "Emerald Slime"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "lapis_zombie_7"
-          ],
+          "ids": ["lapis_zombie_7"],
           "name": "Lapis Zombie"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "diamond_skeleton_15",
-            "diamond_skeleton_20"
-          ],
+          "ids": ["diamond_skeleton_15", "diamond_skeleton_20"],
           "name": "Miner Skeleton"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "diamond_zombie_15",
-            "diamond_zombie_20"
-          ],
+          "ids": ["diamond_zombie_15", "diamond_zombie_20"],
           "name": "Miner Zombie"
         },
         {
           "bracket": "1",
           "cap": 200,
-          "ids": [
-            "redstone_pigman_10"
-          ],
+          "ids": ["redstone_pigman_10"],
           "name": "Redstone Pigman"
         },
         {
           "bracket": "2",
           "cap": 50,
-          "ids": [
-            "invisible_creeper_3"
-          ],
+          "ids": ["invisible_creeper_3"],
           "name": "Sneaky Creeper"
         }
       ],
@@ -997,57 +624,43 @@
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "goblin_500"
-          ],
+          "ids": ["goblin_500"],
           "name": "Diamond Goblin"
         },
         {
           "bracket": "2",
           "cap": 25000,
-          "ids": [
-            "caverns_ghost_250"
-          ],
+          "ids": ["caverns_ghost_250"],
           "name": "Ghost"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "glacite_bowman_165"
-          ],
+          "ids": ["glacite_bowman_165"],
           "name": "Glacite Bowman"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "glacite_caver_200"
-          ],
+          "ids": ["glacite_caver_200"],
           "name": "Glacite Caver"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "glacite_mage_155"
-          ],
+          "ids": ["glacite_mage_155"],
           "name": "Glacite Mage"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "glacite_mutt_180"
-          ],
+          "ids": ["glacite_mutt_180"],
           "name": "Glacite Mutt"
         },
         {
           "bracket": "1",
           "cap": 3000,
-          "ids": [
-            "ice_walker_45"
-          ],
+          "ids": ["ice_walker_45"],
           "name": "Glacite Walker"
         },
         {
@@ -1084,41 +697,31 @@
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "goblin_50"
-          ],
+          "ids": ["goblin_50"],
           "name": "Golden Goblin"
         },
         {
           "bracket": "2",
           "cap": 50,
-          "ids": [
-            "littlefoot_533"
-          ],
+          "ids": ["littlefoot_533"],
           "name": "Littlefoot"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "powder_ghast_1"
-          ],
+          "ids": ["powder_ghast_1"],
           "name": "Powder Ghast"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "crystal_sentry_50"
-          ],
+          "ids": ["crystal_sentry_50"],
           "name": "Star Sentry"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "treasure_hoarder_70"
-          ],
+          "ids": ["treasure_hoarder_70"],
           "name": "Treasure Hoarder"
         }
       ],
@@ -1129,34 +732,25 @@
         {
           "bracket": "1",
           "cap": 3000,
-          "ids": [
-            "automaton_100",
-            "automaton_150"
-          ],
+          "ids": ["automaton_100", "automaton_150"],
           "name": "Automaton"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "bal_boss_100"
-          ],
+          "ids": ["bal_boss_100"],
           "name": "Bal"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "team_treasurite_corleone_200"
-          ],
+          "ids": ["team_treasurite_corleone_200"],
           "name": "Boss Corleone"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "butterfly_100"
-          ],
+          "ids": ["butterfly_100"],
           "name": "Butterfly"
         },
         {
@@ -1173,44 +767,31 @@
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "key_guardian_100"
-          ],
+          "ids": ["key_guardian_100"],
           "name": "Key Guardian"
         },
         {
           "bracket": "1",
           "cap": 3000,
-          "ids": [
-            "sludge_5",
-            "sludge_10",
-            "sludge_100"
-          ],
+          "ids": ["sludge_5", "sludge_10", "sludge_100"],
           "name": "Sludge"
         },
         {
           "bracket": "5",
           "cap": 400,
-          "ids": [
-            "thyst_20"
-          ],
+          "ids": ["thyst_20"],
           "name": "Thyst"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "worm_5",
-            "scatha_10"
-          ],
+          "ids": ["worm_5", "scatha_10"],
           "name": "Stoneworm"
         },
         {
           "bracket": "1",
           "cap": 3000,
-          "ids": [
-            "yog_100"
-          ],
+          "ids": ["yog_100"],
           "name": "Yog"
         }
       ],
@@ -1221,25 +802,19 @@
         {
           "bracket": "3",
           "cap": 4000,
-          "ids": [
-            "howling_spirit_35"
-          ],
+          "ids": ["howling_spirit_35"],
           "name": "Howling Spirit"
         },
         {
           "bracket": "3",
           "cap": 4000,
-          "ids": [
-            "pack_spirit_30"
-          ],
+          "ids": ["pack_spirit_30"],
           "name": "Pack Spirit"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "soul_of_the_alpha_55"
-          ],
+          "ids": ["soul_of_the_alpha_55"],
           "name": "Soul of the Alpha"
         }
       ],
@@ -1250,273 +825,199 @@
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "azure_2"
-          ],
+          "ids": ["azure_2"],
           "name": "Azure"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "bambuleaf_5"
-          ],
+          "ids": ["bambuleaf_5"],
           "name": "Bambuleaf"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "birries_10"
-          ],
+          "ids": ["birries_10"],
           "name": "Birries"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "bogged_10"
-          ],
+          "ids": ["bogged_10"],
           "name": "Bogged"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "chillblade_31",
-            "chillshot_31"
-          ],
+          "ids": ["chillblade_31", "chillshot_31"],
           "name": "Chill"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "cod_2"
-          ],
+          "ids": ["cod_2"],
           "name": "Cod"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "coralot_1"
-          ],
+          "ids": ["coralot_1"],
           "name": "Coralot"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "dreadwing_10"
-          ],
+          "ids": ["dreadwing_10"],
           "name": "Dreadwing"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "ent_14"
-          ],
+          "ids": ["ent_14"],
           "name": "Ent"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "hewver_69"
-          ],
+          "ids": ["hewver_69"],
           "name": "Hewver"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "hideonleaf_12"
-          ],
+          "ids": ["hideonleaf_12"],
           "name": "Hideonleaf"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "honeyhog_32"
-          ],
+          "ids": ["honeyhog_32"],
           "name": "Honeyhog"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "honeymite_52"
-          ],
+          "ids": ["honeymite_52"],
           "name": "Honeymite"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "invisibug_4"
-          ],
+          "ids": ["invisibug_4"],
           "name": "Invisibug"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "joydive_5"
-          ],
+          "ids": ["joydive_5"],
           "name": "Joydive"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "lumisquid_10"
-          ],
+          "ids": ["lumisquid_10"],
           "name": "Lumisquid"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "mochibear_5"
-          ],
+          "ids": ["mochibear_5"],
           "name": "Mochibear"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "mossybit_9"
-          ],
+          "ids": ["mossybit_9"],
           "name": "Mossybit"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "murkbat_58"
-          ],
+          "ids": ["murkbat_58"],
           "name": "Murkbat"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "nessie_302"
-          ],
+          "ids": ["nessie_302"],
           "name": "Nessie"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "phanflare_10"
-          ],
+          "ids": ["phanflare_10"],
           "name": "Phanflare"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "phanpyre_10"
-          ],
+          "ids": ["phanpyre_10"],
           "name": "Phanpyre"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "salmon_2"
-          ],
+          "ids": ["salmon_2"],
           "name": "Salmon"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "shellwise_10",
-            "shellwise_12",
-            "shellwise_14"
-          ],
+          "ids": ["shellwise_10", "shellwise_12", "shellwise_14"],
           "name": "Shellwise"
         },
         {
           "bracket": "CRITTERS_5",
           "cap": 25,
-          "ids": [
-            "spike_pufferfish_5"
-          ],
+          "ids": ["spike_pufferfish_5"],
           "name": "Spike"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "stag_beetle_29"
-          ],
+          "ids": ["stag_beetle_29"],
           "name": "Stag Beetle"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "strider_20",
-            "strider_21"
-          ],
+          "ids": ["strider_20", "strider_21"],
           "name": "Stridersurfer"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "tadgang_frog_8",
-            "tadgang_frog_10"
-          ],
+          "ids": ["tadgang_frog_8", "tadgang_frog_10"],
           "name": "Tadgang"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "skeleton_emperor_150",
-            "guardian_emperor_150"
-          ],
+          "ids": ["skeleton_emperor_150", "guardian_emperor_150"],
           "name": "The Loch Emperor"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "tidetot_10",
-            "seacurse_15",
-            "hydrospear_25"
-          ],
+          "ids": ["tidetot_10", "seacurse_15", "hydrospear_25"],
           "name": "Tidetot"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "verdant_2"
-          ],
+          "ids": ["verdant_2"],
           "name": "Verdant"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "wetwing_chicken_18"
-          ],
+          "ids": ["wetwing_chicken_18"],
           "name": "Wetwing"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "woodlouse_1"
-          ],
+          "ids": ["woodlouse_1"],
           "name": "Woodlouse"
         }
       ],
@@ -1527,57 +1028,43 @@
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "batty_witch_60"
-          ],
+          "ids": ["batty_witch_60"],
           "name": "Crazy Witch"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "horseman_horse_100"
-          ],
+          "ids": ["horseman_horse_100"],
           "name": "Headless Horseman"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "phantom_spirit_35"
-          ],
+          "ids": ["phantom_spirit_35"],
           "name": "Phantom Spirit"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "scary_jerry_30"
-          ],
+          "ids": ["scary_jerry_30"],
           "name": "Scary Jerry"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "trick_or_treater_30"
-          ],
+          "ids": ["trick_or_treater_30"],
           "name": "Trick or Treater"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "wither_gourd_40"
-          ],
+          "ids": ["wither_gourd_40"],
           "name": "Wither Gourd"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "wraith_50"
-          ],
+          "ids": ["wraith_50"],
           "name": "Wraith"
         }
       ],
@@ -1599,11 +1086,7 @@
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "minos_champion_175",
-            "minos_champion_310",
-            "minos_champion_550"
-          ],
+          "ids": ["minos_champion_175", "minos_champion_310", "minos_champion_550"],
           "name": "Minos Champion"
         },
         {
@@ -1622,20 +1105,13 @@
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "minos_inquisitor_750",
-            "minos_inquisitor_1250"
-          ],
+          "ids": ["minos_inquisitor_750", "minos_inquisitor_1250"],
           "name": "Minos Inquisitor"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "minotaur_45",
-            "minotaur_120",
-            "minotaur_210"
-          ],
+          "ids": ["minotaur_45", "minotaur_120", "minotaur_210"],
           "name": "Minotaur"
         },
         {
@@ -1666,37 +1142,25 @@
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "harpy_85",
-            "harpy_110",
-            "harpy_175",
-            "harpy_325"
-          ],
+          "ids": ["harpy_85", "harpy_110", "harpy_175", "harpy_325"],
           "name": "Harpy"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "king_minos_1750"
-          ],
+          "ids": ["king_minos_1750"],
           "name": "King Minos"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "manticore_1750"
-          ],
+          "ids": ["manticore_1750"],
           "name": "Manticore"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "sphinx_750",
-            "sphinx_1250"
-          ],
+          "ids": ["sphinx_750", "sphinx_1250"],
           "name": "Sphinx"
         },
         {
@@ -1719,33 +1183,25 @@
         {
           "bracket": "5",
           "cap": 30,
-          "ids": [
-            "mayor_jerry_blue_2"
-          ],
+          "ids": ["mayor_jerry_blue_2"],
           "name": "Blue Jerry"
         },
         {
           "bracket": "7",
           "cap": 20,
-          "ids": [
-            "mayor_jerry_golden_5"
-          ],
+          "ids": ["mayor_jerry_golden_5"],
           "name": "Golden Jerry"
         },
         {
           "bracket": "4",
           "cap": 75,
-          "ids": [
-            "mayor_jerry_green_1"
-          ],
+          "ids": ["mayor_jerry_green_1"],
           "name": "Green Jerry"
         },
         {
           "bracket": "6",
           "cap": 25,
-          "ids": [
-            "mayor_jerry_purple_3"
-          ],
+          "ids": ["mayor_jerry_purple_3"],
           "name": "Purple Jerry"
         }
       ],
@@ -1768,25 +1224,13 @@
         {
           "bracket": "3",
           "cap": 10000,
-          "ids": [
-            "blight_100",
-            "blight_200",
-            "blight_300",
-            "blight_400",
-            "blight_500"
-          ],
+          "ids": ["blight_100", "blight_200", "blight_300", "blight_400", "blight_500"],
           "name": "Blight"
         },
         {
           "bracket": "6",
           "cap": 25,
-          "ids": [
-            "dropship_100",
-            "dropship_200",
-            "dropship_300",
-            "dropship_400",
-            "dropship_500"
-          ],
+          "ids": ["dropship_100", "dropship_200", "dropship_300", "dropship_400", "dropship_500"],
           "name": "Dropship"
         },
         {
@@ -1918,73 +1362,55 @@
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "zombie_miner_150"
-          ],
+          "ids": ["zombie_miner_150"],
           "name": "Abyssal Miner"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "agarimoo_35"
-          ],
+          "ids": ["agarimoo_35"],
           "name": "Agarimoo"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "blue_ringed_octopus_275"
-          ],
+          "ids": ["blue_ringed_octopus_275"],
           "name": "Blue Ringed Octopus"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "carrot_king_25"
-          ],
+          "ids": ["carrot_king_25"],
           "name": "Carrot King"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "catfish_23"
-          ],
+          "ids": ["catfish_23"],
           "name": "Catfish"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "deep_sea_protector_60"
-          ],
+          "ids": ["deep_sea_protector_60"],
           "name": "Deep Sea Protector"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "frog_man_10"
-          ],
+          "ids": ["frog_man_10"],
           "name": "Frog Man"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "guardian_defender_45"
-          ],
+          "ids": ["guardian_defender_45"],
           "name": "Guardian Defender"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "manta_ray_124"
-          ],
+          "ids": ["manta_ray_124"],
           "name": "Manta Ray"
         },
         {
@@ -2001,114 +1427,85 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "night_squid_6"
-          ],
+          "ids": ["night_squid_6"],
           "name": "Inkling"
         },
         {
           "bracket": "3",
           "cap": 300,
-          "ids": [
-            "oasis_rabbit_10"
-          ],
+          "ids": ["oasis_rabbit_10"],
           "name": "Oasis Rabbit"
         },
         {
           "bracket": "3",
           "cap": 300,
-          "ids": [
-            "oasis_sheep_10"
-          ],
+          "ids": ["oasis_sheep_10"],
           "name": "Oasis Sheep"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "poisoned_water_worm_25"
-          ],
+          "ids": ["poisoned_water_worm_25"],
           "name": "Poisoned Water Worm"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "zombie_deep_20",
-            "chicken_deep_20"
-          ],
+          "ids": ["zombie_deep_20", "chicken_deep_20"],
           "name": "Rider of the Deep"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "sea_archer_15"
-          ],
+          "ids": ["sea_archer_15"],
           "name": "Sea Archer"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "sea_leech_30"
-          ],
+          "ids": ["sea_leech_30"],
           "name": "Sea Leech"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "sea_walker_4"
-          ],
+          "ids": ["sea_walker_4"],
           "name": "Sea Walker"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "sea_witch_15"
-          ],
+          "ids": ["sea_witch_15"],
           "name": "Sea Witch"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "snapping_turtle_30"
-          ],
+          "ids": ["snapping_turtle_30"],
           "name": "Snapping Turtle"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "pond_squid_1"
-          ],
+          "ids": ["pond_squid_1"],
           "name": "Squid"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "water_hydra_100"
-          ],
+          "ids": ["water_hydra_100"],
           "name": "Water Hydra"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "water_worm_20"
-          ],
+          "ids": ["water_worm_20"],
           "name": "Water Worm"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "wiki_tiki_400"
-          ],
+          "ids": ["wiki_tiki_400"],
           "name": "Wiki Tiki"
         }
       ],
@@ -2120,153 +1517,115 @@
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "fiery_scuttler_475"
-          ],
+          "ids": ["fiery_scuttler_475"],
           "name": "Fiery Scuttler"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "fire_eel_240"
-          ],
+          "ids": ["fire_eel_240"],
           "name": "Fire Eel"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "fireproof_witch_75"
-          ],
+          "ids": ["fireproof_witch_75"],
           "name": "Fireproof Witch"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "flaming_worm_50"
-          ],
+          "ids": ["flaming_worm_50"],
           "name": "Flaming Worm"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "fried_chicken_30"
-          ],
+          "ids": ["fried_chicken_30"],
           "name": "Fried Chicken"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "lava_blaze_100"
-          ],
+          "ids": ["lava_blaze_100"],
           "name": "Lava Blaze"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "lava_flame_230"
-          ],
+          "ids": ["lava_flame_230"],
           "name": "Lava Flame"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "lava_leech_220"
-          ],
+          "ids": ["lava_leech_220"],
           "name": "Lava Leech"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "lava_pigman_100"
-          ],
+          "ids": ["lava_pigman_100"],
           "name": "Lava Pigman"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "lord_jawbus_600"
-          ],
+          "ids": ["lord_jawbus_600"],
           "name": "Lord Jawbus"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "magma_pillar_220"
-          ],
+          "ids": ["magma_pillar_220"],
           "name": "Magma Pillar"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "magma_slug_200"
-          ],
+          "ids": ["magma_slug_200"],
           "name": "Magma Slug"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "moogma_210"
-          ],
+          "ids": ["moogma_210"],
           "name": "Moogma"
         },
         {
           "bracket": "7",
           "cap": 7,
-          "ids": [
-            "pond_squid_300"
-          ],
+          "ids": ["pond_squid_300"],
           "name": "Plhlegblast"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "pyroclastic_worm_240"
-          ],
+          "ids": ["pyroclastic_worm_240"],
           "name": "Pyroclastic Worm"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "ragnarok_666"
-          ],
+          "ids": ["ragnarok_666"],
           "name": "Ragnarok"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "pig_rider_250"
-          ],
+          "ids": ["pig_rider_250"],
           "name": "Taurus"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "thunder_400"
-          ],
+          "ids": ["thunder_400"],
           "name": "Thunder"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "volcanic_snail_90"
-          ],
+          "ids": ["volcanic_snail_90"],
           "name": "Volcanic Snail"
         }
       ],
@@ -2278,49 +1637,37 @@
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "grim_reaper_190"
-          ],
+          "ids": ["grim_reaper_190"],
           "name": "Grim Reaper"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "sea_guardian_10"
-          ],
+          "ids": ["sea_guardian_10"],
           "name": "Jumpin' Jack"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "nightmare_24"
-          ],
+          "ids": ["nightmare_24"],
           "name": "Nightmare"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "phantom_fisherman_160"
-          ],
+          "ids": ["phantom_fisherman_160"],
           "name": "Phantom Fisher"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "scarecrow_9"
-          ],
+          "ids": ["scarecrow_9"],
           "name": "Scarecrow"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "werewolf_50"
-          ],
+          "ids": ["werewolf_50"],
           "name": "Werewolf"
         }
       ],
@@ -2332,33 +1679,25 @@
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "blue_shark_20"
-          ],
+          "ids": ["blue_shark_20"],
           "name": "Blue Shark"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "great_white_shark_180"
-          ],
+          "ids": ["great_white_shark_180"],
           "name": "Great White Shark"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "nurse_shark_6"
-          ],
+          "ids": ["nurse_shark_6"],
           "name": "Nurse Shark"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "tiger_shark_50"
-          ],
+          "ids": ["tiger_shark_50"],
           "name": "Tiger Shark"
         }
       ],
@@ -2370,49 +1709,37 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "frosty_the_snowman_13"
-          ],
+          "ids": ["frosty_the_snowman_13"],
           "name": "Frosty"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "frozen_steve_7"
-          ],
+          "ids": ["frozen_steve_7"],
           "name": "Frozen Steve"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "grinch_21"
-          ],
+          "ids": ["grinch_21"],
           "name": "Grinch"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "nutcracker_50"
-          ],
+          "ids": ["nutcracker_50"],
           "name": "Nutcracker"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "reindrake_100"
-          ],
+          "ids": ["reindrake_100"],
           "name": "Reindrake"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "yeti_175"
-          ],
+          "ids": ["yeti_175"],
           "name": "Yeti"
         }
       ],
@@ -2424,49 +1751,37 @@
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "alligator_120"
-          ],
+          "ids": ["alligator_120"],
           "name": "Alligator"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "banshee_10"
-          ],
+          "ids": ["banshee_10"],
           "name": "Banshee"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "bayou_sludge_25"
-          ],
+          "ids": ["bayou_sludge_25"],
           "name": "Bayou Sludge"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "dumpster_diver_15"
-          ],
+          "ids": ["dumpster_diver_15"],
           "name": "Dumpster Diver"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "titanoboa_240"
-          ],
+          "ids": ["titanoboa_240"],
           "name": "Titanoboa"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "trash_gobbler_8"
-          ],
+          "ids": ["trash_gobbler_8"],
           "name": "Trash Gobbler"
         }
       ],
@@ -2504,9 +1819,7 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "dungeon_secret_bat_1"
-          ],
+          "ids": ["dungeon_secret_bat_1"],
           "name": "Bat"
         },
         {
@@ -2640,10 +1953,7 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "sadan_golem_1",
-            "master_sadan_golem_1"
-          ],
+          "ids": ["sadan_golem_1", "master_sadan_golem_1"],
           "name": "Golem"
         },
         {
@@ -2763,12 +2073,7 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "mimic_115",
-            "mimic_125",
-            "master_mimic_115",
-            "master_mimic_125"
-          ],
+          "ids": ["mimic_115", "mimic_125", "master_mimic_115", "master_mimic_125"],
           "name": "Mimic"
         },
         {
@@ -2823,10 +2128,7 @@
         {
           "bracket": "5",
           "cap": 1000,
-          "ids": [
-            "skeleton_lord_150",
-            "master_skeleton_lord_150"
-          ],
+          "ids": ["skeleton_lord_150", "master_skeleton_lord_150"],
           "name": "Skeleton Lord"
         },
         {
@@ -2973,10 +2275,7 @@
         {
           "bracket": "2",
           "cap": 10000,
-          "ids": [
-            "sadan_statue_1",
-            "master_sadan_statue_1"
-          ],
+          "ids": ["sadan_statue_1", "master_sadan_statue_1"],
           "name": "Terracotta"
         },
         {
@@ -3029,27 +2328,19 @@
         {
           "bracket": "5",
           "cap": 10000,
-          "ids": [
-            "wither_guard_100",
-            "master_wither_guard_100"
-          ],
+          "ids": ["wither_guard_100", "master_wither_guard_100"],
           "name": "Wither Guard"
         },
         {
           "bracket": "5",
           "cap": 10000,
-          "ids": [
-            "master_wither_husk_100"
-          ],
+          "ids": ["master_wither_husk_100"],
           "name": "Wither Husk"
         },
         {
           "bracket": "4",
           "cap": 25000,
-          "ids": [
-            "wither_miner_100",
-            "master_wither_miner_100"
-          ],
+          "ids": ["wither_miner_100", "master_wither_miner_100"],
           "name": "Wither Miner"
         },
         {
@@ -3113,10 +2404,7 @@
         {
           "bracket": "5",
           "cap": 1000,
-          "ids": [
-            "zombie_lord_150",
-            "master_zombie_lord_150"
-          ],
+          "ids": ["zombie_lord_150", "master_zombie_lord_150"],
           "name": "Zombie Lord"
         },
         {
@@ -3144,137 +2432,103 @@
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_beetle_1"
-          ],
+          "ids": ["pest_beetle_1"],
           "name": "Beetle"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_cricket_1"
-          ],
+          "ids": ["pest_cricket_1"],
           "name": "Cricket"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_worm_1"
-          ],
+          "ids": ["pest_worm_1"],
           "name": "Earthworm"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_dragonfly_1"
-          ],
+          "ids": ["pest_dragonfly_1"],
           "name": "Dragonfly"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "pest_mouse_1"
-          ],
+          "ids": ["pest_mouse_1"],
           "name": "Field Mouse"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_fly_1"
-          ],
+          "ids": ["pest_fly_1"],
           "name": "Fly"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_locust_1"
-          ],
+          "ids": ["pest_locust_1"],
           "name": "Locust"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "pest_lunar_moth_1"
-          ],
+          "ids": ["pest_lunar_moth_1"],
           "name": "Lunar Moth"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_mite_1"
-          ],
+          "ids": ["pest_mite_1"],
           "name": "Mite"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_mosquito_1"
-          ],
+          "ids": ["pest_mosquito_1"],
           "name": "Mosquito"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_moth_1"
-          ],
+          "ids": ["pest_moth_1"],
           "name": "Moth"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_praying_mantis_1"
-          ],
+          "ids": ["pest_praying_mantis_1"],
           "name": "Praying Mantis"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_firefly_1"
-          ],
+          "ids": ["pest_firefly_1"],
           "name": "Firefly"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_rat_1"
-          ],
+          "ids": ["pest_rat_1"],
           "name": "Rat"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "pest_slug_1"
-          ],
+          "ids": ["pest_slug_1"],
           "name": "Slug"
         },
         {
           "bracket": "7",
           "cap": 20,
-          "ids": [
-            "timestalk_clone_100"
-          ],
+          "ids": ["timestalk_clone_100"],
           "name": "Timestalk Clone"
         },
         {
           "bracket": "7",
           "cap": 100,
-          "ids": [
-            "zombuddy_1"
-          ],
+          "ids": ["zombuddy_1"],
           "name": "Zombuddy"
         }
       ],
@@ -3285,89 +2539,67 @@
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "atoll_croaker_45"
-          ],
+          "ids": ["atoll_croaker_45"],
           "name": "Atoll Croaker"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "drowned_captain_74"
-          ],
+          "ids": ["drowned_captain_74"],
           "name": "Drowned Captain"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "flip_flopper_10"
-          ],
+          "ids": ["flip_flopper_10"],
           "name": "Flipflopper"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "frog_prince_132"
-          ],
+          "ids": ["frog_prince_132"],
           "name": "Frog Prince"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "lotus_jumping_frog_5"
-          ],
+          "ids": ["lotus_jumping_frog_5"],
           "name": "Lotum"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "lotus_guardian_55"
-          ],
+          "ids": ["lotus_guardian_55"],
           "name": "Lotus Guardian"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "lotus_fish_1"
-          ],
+          "ids": ["lotus_fish_1"],
           "name": "Lotusfish"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "puddle_jumper_85"
-          ],
+          "ids": ["puddle_jumper_85"],
           "name": "Puddle Jumper"
         },
         {
           "bracket": "2",
           "cap": 50,
-          "ids": [
-            "sea_shine_12"
-          ],
+          "ids": ["sea_shine_12"],
           "name": "Seashine"
         },
         {
           "bracket": "2",
           "cap": 50,
-          "ids": [
-            "tewtil_10"
-          ],
+          "ids": ["tewtil_10"],
           "name": "Tewtil"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "gorf_65"
-          ],
+          "ids": ["gorf_65"],
           "name": "gorF"
         }
       ],
@@ -3378,244 +2610,181 @@
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "ant_32"
-          ],
+          "ids": ["ant_32"],
           "name": "Ant"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "beeheemoth_158"
-          ],
+          "ids": ["beeheemoth_158"],
           "name": "Beeheemoth"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "blue_jay_9"
-          ],
+          "ids": ["blue_jay_9"],
           "name": "Blue Jay"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "brineling_58"
-          ],
+          "ids": ["brineling_58"],
           "name": "Brineling"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "bunbun_4"
-          ],
+          "ids": ["bunbun_4"],
           "name": "Bunbun"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "drybark_80"
-          ],
+          "ids": ["drybark_80"],
           "name": "Drybark"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "dustybit_9"
-          ],
+          "ids": ["dustybit_9"],
           "name": "Dustybit"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "ember_4"
-          ],
+          "ids": ["ember_4"],
           "name": "Ember"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "firefox_32"
-          ],
+          "ids": ["firefox_32"],
           "name": "Firefox"
         },
         {
           "bracket": "8",
           "cap": 50,
-          "ids": [
-            "giant_isopod_186"
-          ],
+          "ids": ["giant_isopod_186"],
           "name": "Giant Isopod"
         },
         {
           "bracket": "CRITTERS_5",
           "cap": 25,
-          "ids": [
-            "grizzly_bear_101"
-          ],
+          "ids": ["grizzly_bear_101"],
           "name": "Grizzly Bear"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "groundhog_42"
-          ],
+          "ids": ["groundhog_42"],
           "name": "Groundhog"
         },
         {
           "bracket": "4",
           "cap": 1000,
-          "ids": [
-            "haggard_44"
-          ],
+          "ids": ["haggard_44"],
           "name": "Haggard"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "hideonsun_24"
-          ],
+          "ids": ["hideonsun_24"],
           "name": "Hideonsun"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "hivethief_80"
-          ],
+          "ids": ["hivethief_80"],
           "name": "Hivethief"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "honeybuzz_9"
-          ],
+          "ids": ["honeybuzz_9"],
           "name": "Honeybuzz"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "mountain_goat_55"
-          ],
+          "ids": ["mountain_goat_55"],
           "name": "Mountain Goat"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "pangolin_14"
-          ],
+          "ids": ["pangolin_14"],
           "name": "Pangolin"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "parched_58"
-          ],
+          "ids": ["parched_58"],
           "name": "Parched"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "pollendart_24"
-          ],
+          "ids": ["pollendart_24"],
           "name": "Pollendart"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "puck_58"
-          ],
+          "ids": ["puck_58"],
           "name": "Puck"
         },
         {
           "bracket": "2",
           "cap": 50,
-          "ids": [
-            "queen_ant_69"
-          ],
+          "ids": ["queen_ant_69"],
           "name": "Queen Ant"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "sepialot_9",
-            "goldolot_13"
-          ],
+          "ids": ["sepialot_9", "goldolot_13"],
           "name": "Sepialot"
         },
         {
           "bracket": "6",
           "cap": 250,
-          "ids": [
-            "silkbreeze_105"
-          ],
+          "ids": ["silkbreeze_105"],
           "name": "Silkbreeze"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "solar_2"
-          ],
+          "ids": ["solar_2"],
           "name": "Solar"
         },
         {
           "bracket": "6",
           "cap": 750,
-          "ids": [
-            "sprawl_71"
-          ],
+          "ids": ["sprawl_71"],
           "name": "Sprawl"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "sneaky_tiki_71",
-            "shrieky_tiki_71",
-            "cheeky_tiki_71"
-          ],
+          "ids": ["sneaky_tiki_71", "shrieky_tiki_71", "cheeky_tiki_71"],
           "name": "Tiki"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "timil_1"
-          ],
+          "ids": ["timil_1"],
           "name": "Timil"
         },
         {
           "bracket": "7",
           "cap": 500,
-          "ids": [
-            "torrid_85"
-          ],
+          "ids": ["torrid_85"],
           "name": "Torrid"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "water_snake_35"
-          ],
+          "ids": ["water_snake_35"],
           "name": "Water Snake"
         }
       ],
@@ -3627,73 +2796,55 @@
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "cavernfish_1"
-          ],
+          "ids": ["cavernfish_1"],
           "name": "Cavernfish"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "chuckwalla_1"
-          ],
+          "ids": ["chuckwalla_1"],
           "name": "Chuckwalla"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "driftling_1"
-          ],
+          "ids": ["driftling_1"],
           "name": "Driftling"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "flitter_1"
-          ],
+          "ids": ["flitter_1"],
           "name": "Flitter"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "gemzie_1"
-          ],
+          "ids": ["gemzie_1"],
           "name": "Gemzie"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "rockmite_1"
-          ],
+          "ids": ["rockmite_1"],
           "name": "Rockmite"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "scrappy_1"
-          ],
+          "ids": ["scrappy_1"],
           "name": "Scrappy"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "shyworm_1"
-          ],
+          "ids": ["shyworm_1"],
           "name": "Shyworm"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "snoozle_1"
-          ],
+          "ids": ["snoozle_1"],
           "name": "Snoozle"
         }
       ],
@@ -3705,73 +2856,55 @@
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "bluebird_1"
-          ],
+          "ids": ["bluebird_1"],
           "name": "Bluebird"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "fluffling_1"
-          ],
+          "ids": ["fluffling_1"],
           "name": "Fluffling"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "foxtrot_1"
-          ],
+          "ids": ["foxtrot_1"],
           "name": "Foxtrot"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "hideonfloor_1"
-          ],
+          "ids": ["hideonfloor_1"],
           "name": "Hideonfloor"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "honeybug_1"
-          ],
+          "ids": ["honeybug_1"],
           "name": "Honeybug"
         },
         {
           "bracket": "CRITTERS_5",
           "cap": 25,
-          "ids": [
-            "macaw_1"
-          ],
+          "ids": ["macaw_1"],
           "name": "Macaw"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "parakeet_1"
-          ],
+          "ids": ["parakeet_1"],
           "name": "Parakeet"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "treefrog_1"
-          ],
+          "ids": ["treefrog_1"],
           "name": "Treefrog"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "woodchucker_1"
-          ],
+          "ids": ["woodchucker_1"],
           "name": "Woodchucker"
         }
       ],
@@ -3783,81 +2916,61 @@
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "areita_1"
-          ],
+          "ids": ["areita_1"],
           "name": "Areita"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "bloodbat_1"
-          ],
+          "ids": ["bloodbat_1"],
           "name": "Bloodbat"
         },
         {
           "bracket": "CRITTERS_5",
           "cap": 25,
-          "ids": [
-            "doomspiral_1"
-          ],
+          "ids": ["doomspiral_1"],
           "name": "Doomspiral"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "duplico_1"
-          ],
+          "ids": ["duplico_1"],
           "name": "Duplico"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "gazer_1"
-          ],
+          "ids": ["gazer_1"],
           "name": "Gazer"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "gimmiegold_1"
-          ],
+          "ids": ["gimmiegold_1"],
           "name": "Gimmiegold"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "hideonwall_1"
-          ],
+          "ids": ["hideonwall_1"],
           "name": "Hideonwall"
         },
         {
           "bracket": "CRITTERS_4",
           "cap": 50,
-          "ids": [
-            "hideyho_1"
-          ],
+          "ids": ["hideyho_1"],
           "name": "Hideyho"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "litterbug_1"
-          ],
+          "ids": ["litterbug_1"],
           "name": "Litterbug"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "solsnatcher_1"
-          ],
+          "ids": ["solsnatcher_1"],
           "name": "Solsnatcher"
         }
       ],
@@ -3869,73 +2982,55 @@
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "billygoat_1"
-          ],
+          "ids": ["billygoat_1"],
           "name": "Billygoat"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "mantis_shrimp_1"
-          ],
+          "ids": ["mantis_shrimp_1"],
           "name": "Mantis Shrimp"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "nozzlenose_1"
-          ],
+          "ids": ["nozzlenose_1"],
           "name": "Nozzlenose"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "polaris_1"
-          ],
+          "ids": ["polaris_1"],
           "name": "Polaris"
         },
         {
           "bracket": "CRITTERS_2",
           "cap": 100,
-          "ids": [
-            "shuddersquid_1"
-          ],
+          "ids": ["shuddersquid_1"],
           "name": "Shuddersquid"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "strongarm_1"
-          ],
+          "ids": ["strongarm_1"],
           "name": "Strongarm"
         },
         {
           "bracket": "CRITTERS_1",
           "cap": 125,
-          "ids": [
-            "tepid_1"
-          ],
+          "ids": ["tepid_1"],
           "name": "Tepid"
         },
         {
           "bracket": "CRITTERS_3",
           "cap": 75,
-          "ids": [
-            "troodon_1"
-          ],
+          "ids": ["troodon_1"],
           "name": "Troodon"
         },
         {
           "bracket": "CRITTERS_5",
           "cap": 25,
-          "ids": [
-            "wumpa_1"
-          ],
+          "ids": ["wumpa_1"],
           "name": "Wumpa"
         }
       ],

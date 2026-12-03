@@ -35,7 +35,7 @@ interface SavedSets<Piece extends string> {
 function getSavedSets<Piece extends string>(
   { equipped_set: wornSlot, ...saved }: SavedSets<Piece>,
   pieces: Piece[],
-  worn: Slots,
+  worn: Slots
 ) {
   const sets = Object.entries(saved)
     .map(([slot, set]) => ({
@@ -86,12 +86,12 @@ function getWardrobe(
 
 function getEquipmentSets(
   member: RawMember,
-  worn: Slots,
+  worn: Slots
 ): Pick<GearSection, "equipmentSets" | "equipmentSlot"> {
   const { sets, wornSlot } = getSavedSets(
     member.loadout?.equipment ?? {},
     [...EQUIPMENT_PIECES],
-    worn,
+    worn
   );
   const equipmentSets = sets.map(({ slot, items }) => ({
     slot,
@@ -105,7 +105,7 @@ function getLoadoutTuning(points: unknown) {
 
   // A tuning slot keeps its purchase_ts beside the points.
   const stats = Object.entries(points as Record<string, number>).filter(
-    ([key, value]) => key in TUNING && value > 0,
+    ([key, value]) => key in TUNING && value > 0
   );
   return stats.length > 0 ? Object.fromEntries(stats) : undefined;
 }
@@ -128,9 +128,7 @@ function getLoadouts(member: RawMember): Loadout[] {
       };
     })
     .filter(({ armorSet, equipmentSet, pet, power, tuning }) =>
-      [armorSet, equipmentSet, pet, power, tuning].some(
-        (value) => value !== undefined,
-      ),
+      [armorSet, equipmentSet, pet, power, tuning].some((value) => value !== undefined)
     )
     .toSorted((a, b) => a.id - b.id);
 }

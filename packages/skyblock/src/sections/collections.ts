@@ -30,7 +30,7 @@ function getUnlockedTiers(unlocked: string[]) {
 export function getCollections(
   profile: RawProfile,
   member: RawMember,
-  items?: ItemsResource,
+  items?: ItemsResource
 ): CollectionsSection | null {
   if (!member.collection) return null;
 
@@ -72,9 +72,7 @@ export function getCollections(
     categories,
     maxed: all.filter(({ tier, maxTier }) => tier === maxTier).length,
     total: all.length,
-    hidden: members
-      .filter(([, other]) => !other.collection)
-      .map(([uuid]) => uuid),
+    hidden: members.filter(([, other]) => !other.collection).map(([uuid]) => uuid),
   };
 }
 
@@ -84,19 +82,13 @@ if (import.meta.vitest) {
   suite("getUnlockedTiers", () => {
     it("should keep each collection's highest tier", () => {
       expect(
-        getUnlockedTiers([
-          "BONE_-1",
-          "INK_SACK:3_2",
-          "INK_SACK:3_9",
-          "INK_SACK:3_8",
-          "MUTTON_1",
-        ]),
+        getUnlockedTiers(["BONE_-1", "INK_SACK:3_2", "INK_SACK:3_9", "INK_SACK:3_8", "MUTTON_1"])
       ).toEqual(
         new Map([
           ["BONE", 0],
           ["INK_SACK:3", 9],
           ["MUTTON", 1],
-        ]),
+        ])
       );
     });
   });
