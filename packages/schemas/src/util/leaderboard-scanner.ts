@@ -28,17 +28,17 @@ export function getLeaderboardFields<T>(constructor: Constructor<T>) {
 export function getLeaderboardField<T>(
   constructor: Constructor<T>,
   key: string,
-  leaderboardMustBeEnabled?: true,
+  leaderboardMustBeEnabled?: true
 ): LeaderboardEnabledMetadata;
 export function getLeaderboardField<T>(
   constructor: Constructor<T>,
   key: string,
-  leaderboardMustBeEnabled: false,
+  leaderboardMustBeEnabled: false
 ): LeaderboardMetadata;
 export function getLeaderboardField<T>(
   constructor: Constructor<T>,
   key: string,
-  leaderboardMustBeEnabled = true,
+  leaderboardMustBeEnabled = true
 ): LeaderboardMetadata {
   let fields = fieldMaps.get(constructor);
 
@@ -54,23 +54,18 @@ export function getLeaderboardField<T>(
   const { store, leaderboard } = field;
 
   if (!leaderboard.enabled && leaderboardMustBeEnabled)
-    throw new Error(
-      `${key} is not a leaderboard field for ${constructor.name}`,
-    );
+    throw new Error(`${key} is not a leaderboard field for ${constructor.name}`);
 
   leaderboard.default = store.default;
 
   if (Array.isArray(leaderboard.additionalFields)) {
     leaderboard.additionalFields = leaderboard.additionalFields.map(
-      parseAdditionalFields.bind(null, key),
+      parseAdditionalFields.bind(null, key)
     );
   }
 
   if (leaderboard.extraDisplay)
-    leaderboard.extraDisplay = parseAdditionalFields(
-      key,
-      leaderboard.extraDisplay,
-    );
+    leaderboard.extraDisplay = parseAdditionalFields(key, leaderboard.extraDisplay);
 
   return leaderboard;
 }

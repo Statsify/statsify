@@ -21,13 +21,33 @@ export interface WarlordsDominationTableProps {
 export const WarlordsDominationTable = ({ warlords, t }: WarlordsDominationTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td title={t("stats.wins")} value={t(warlords.domination.wins)} color={color("domination.wins")} />
-      <Table.td title={t("stats.kills")} value={t(warlords.domination.kills)} color={color("domination.kills")} />
-      <Table.td title={t("stats.score")} value={t(warlords.domination.score)} color={color("domination.score")} />
+      <Table.td
+        title={t("stats.wins")}
+        value={t(warlords.domination.wins)}
+        color={color("domination.wins")}
+      />
+      <Table.td
+        title={t("stats.kills")}
+        value={t(warlords.domination.kills)}
+        color={color("domination.kills")}
+      />
+      <Table.td
+        title={t("stats.score")}
+        value={t(warlords.domination.score)}
+        color={color("domination.score")}
+      />
     </Table.tr>
     <Table.tr>
-      <Table.td title={t("stats.capturePoints")} value={t(warlords.domination.capturePoints)} color={color("domination.capturePoints")} />
-      <Table.td title={t("stats.defendPoints")} value={t(warlords.domination.defendPoints)} color={color("domination.defendPoints")} />
+      <Table.td
+        title={t("stats.capturePoints")}
+        value={t(warlords.domination.capturePoints)}
+        color={color("domination.capturePoints")}
+      />
+      <Table.td
+        title={t("stats.defendPoints")}
+        value={t(warlords.domination.defendPoints)}
+        color={color("domination.defendPoints")}
+      />
     </Table.tr>
   </Table.table>
 );

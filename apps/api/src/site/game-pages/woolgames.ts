@@ -18,13 +18,9 @@ export const WOOL_GAMES_PAGE: PageEntry = {
           submodes: submodeOptions(submodes),
           // A player who never chose a class can have an unset or 'none' value.
           selected: ({ woolgames }) =>
-            selectedMode(
-              WOOL_GAMES,
-              woolgames.woolwars.class ?? "",
-              WOOL_WARS_CLASSES,
-            ),
+            selectedMode(WOOL_GAMES, woolgames.woolwars.class ?? "", WOOL_WARS_CLASSES),
         }
-      : { key: api },
+      : { key: api }
   ),
   // Capture The Wool stores wins and losses but no games played.
   mostPlayed: {

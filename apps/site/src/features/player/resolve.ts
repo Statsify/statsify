@@ -13,9 +13,7 @@ import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { isUuid } from "@statsify/util/util";
 import type { PlayerIdentity } from "@statsify/contract";
 
-export async function resolvePlayer(
-  name: string,
-): Promise<PlayerIdentity | null> {
+export async function resolvePlayer(name: string): Promise<PlayerIdentity | null> {
   if (!isPlayerTag(name)) return null;
   return orNull(rpc.player.resolve(isUuid(name) ? { uuid: name } : { name }), [
     "NOT_FOUND",
@@ -43,10 +41,7 @@ export const resolveQuery = (name: string) =>
 
       const player = { uuid: identity.uuid, username: identity.username };
       // The answer by name is the answer by UUID too, and the other way round.
-      client.setQueryData(
-        resolveKey(isUuid(name) ? player.username : player.uuid),
-        player,
-      );
+      client.setQueryData(resolveKey(isUuid(name) ? player.username : player.uuid), player);
       return player;
     },
     staleTime: RESOLVE_STALE_MS,
@@ -54,15 +49,9 @@ export const resolveQuery = (name: string) =>
 
 // A player resolved in the last minute or already shown (`rememberPlayer`)
 // needs no request, so a tap on a player is one round trip, not two.
-export const ensurePlayer = (
-  queryClient: QueryClient,
-  name: string,
-): Promise<PlayerRef | null> => queryClient.fetchQuery(resolveQuery(name));
+export const ensurePlayer = (queryClient: QueryClient, name: string): Promise<PlayerRef | null> =>
+  queryClient.fetchQuery(resolveQuery(name));
 
-export function rememberPlayer(
-  queryClient: QueryClient,
-  { uuid, username }: PlayerRef,
-) {
-  for (const key of [uuid, username])
-    queryClient.setQueryData(resolveKey(key), { uuid, username });
+export function rememberPlayer(queryClient: QueryClient, { uuid, username }: PlayerRef) {
+  for (const key of [uuid, username]) queryClient.setQueryData(resolveKey(key), { uuid, username });
 }

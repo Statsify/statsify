@@ -17,13 +17,9 @@ export const TNT_GAMES_PAGE: PageEntry = {
           key: api,
           submodes: submodeOptions(submodes),
           selected: ({ tntgames }) =>
-            selectedMode(
-              TNT_GAMES,
-              tntgames.wizards.class,
-              TNT_WIZARDS_CLASSES,
-            ),
+            selectedMode(TNT_GAMES, tntgames.wizards.class, TNT_WIZARDS_CLASSES),
         }
-      : { key: api },
+      : { key: api }
   ),
   // Only TNT Run and Bow Spleef store losses.
   mostPlayed: { by: "wins" },

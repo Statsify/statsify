@@ -39,10 +39,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
           }
         >
           <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(
-              "error.description",
-              "Statsify couldn't load this page. Try again in a moment.",
-            )}
+            {t("error.description", "Statsify couldn't load this page. Try again in a moment.")}
           </p>
         </ErrorText>
         {/* One primary action; home is a plain link. */}

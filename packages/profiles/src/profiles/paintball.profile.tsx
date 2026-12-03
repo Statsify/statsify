@@ -49,9 +49,7 @@ export const PaintballProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.PAINTBALL} §fStats`}
-        description={`§7${t("stats.prefix")}: ${
-          paintball.naturalPrefix
-        }\n${formatProgression({
+        description={`§7${t("stats.prefix")}: ${paintball.naturalPrefix}\n${formatProgression({
           t,
           label: t("stats.progression.kill"),
           progression: paintball.progression,

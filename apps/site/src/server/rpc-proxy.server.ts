@@ -17,14 +17,11 @@ import { contract } from "@statsify/contract";
 import { z } from "zod";
 
 const procedures = (router: AnyContractRouter): AnyContractProcedure[] =>
-  isContractProcedure(router)
-    ? [router]
-    : Object.values(router).flatMap(procedures);
+  isContractProcedure(router) ? [router] : Object.values(router).flatMap(procedures);
 
 function inputKeys(schema: unknown): string[] {
   if (schema instanceof z.ZodObject) return Object.keys(schema.shape);
-  if (schema instanceof z.ZodUnion)
-    return [...new Set(schema.options.flatMap(inputKeys))];
+  if (schema instanceof z.ZodUnion) return [...new Set(schema.options.flatMap(inputKeys))];
   return [];
 }
 
@@ -33,8 +30,7 @@ const RPC_PROCEDURES = new Map<string, { ttl: number; params: string[] }>();
 for (const {
   "~orpc": { route, meta, inputSchema },
 } of procedures(contract)) {
-  if (route.method !== "GET" || !route.path || typeof meta.edgeTtl !== "number")
-    continue;
+  if (route.method !== "GET" || !route.path || typeof meta.edgeTtl !== "number") continue;
   RPC_PROCEDURES.set(route.path.slice(1), {
     ttl: meta.edgeTtl,
     params: inputKeys(inputSchema),
@@ -44,12 +40,8 @@ for (const {
 const json = (
   status: number,
   body: Record<string, unknown>,
-  headers: Record<string, string> = {},
-) =>
-  Response.json(
-    { status, ...body },
-    { status, headers: { ...NO_STORE, ...headers } },
-  );
+  headers: Record<string, string> = {}
+) => Response.json({ status, ...body }, { status, headers: { ...NO_STORE, ...headers } });
 
 // Extra parameters could bypass the edge cache for the same API request.
 function upstreamSearch(search: string, params: string[]): string | null {
@@ -67,13 +59,9 @@ function upstreamSearch(search: string, params: string[]): string | null {
   return query ? `?${query}` : "";
 }
 
-export async function proxyRpc(
-  procedure: string,
-  search: string,
-): Promise<Response> {
+export async function proxyRpc(procedure: string, search: string): Promise<Response> {
   const entry = RPC_PROCEDURES.get(procedure);
-  if (!entry)
-    return json(404, { code: "NOT_FOUND", message: "Unknown procedure" });
+  if (!entry) return json(404, { code: "NOT_FOUND", message: "Unknown procedure" });
 
   const query = upstreamSearch(search, entry.params);
   if (query === null)
@@ -91,12 +79,9 @@ export async function proxyRpc(
     });
 
   const headers = new Headers(
-    upstream.status === 200 ? cacheHeaders(`max-age=${entry.ttl}`) : NO_STORE,
+    upstream.status === 200 ? cacheHeaders(`max-age=${entry.ttl}`) : NO_STORE
   );
-  headers.set(
-    "content-type",
-    upstream.headers.get("content-type") ?? "application/json",
-  );
+  headers.set("content-type", upstream.headers.get("content-type") ?? "application/json");
 
   return new Response(upstream.body, { status: upstream.status, headers });
 }
@@ -106,11 +91,9 @@ if (import.meta.vitest) {
 
   describe("upstreamSearch", () => {
     it("keeps only the procedure's parameters, in a fixed order, and refuses anything else", () => {
-      expect(upstreamSearch("?page=2&field=wins", ["field", "page"])).toBe(
-        "?field=wins&page=2",
-      );
+      expect(upstreamSearch("?page=2&field=wins", ["field", "page"])).toBe("?field=wins&page=2");
       expect(upstreamSearch("?names[1]=b&names[0]=a", ["names"])).toBe(
-        "?names%5B0%5D=a&names%5B1%5D=b",
+        "?names%5B0%5D=a&names%5B1%5D=b"
       );
       expect(upstreamSearch("?field=wins&cb=1", ["field", "page"])).toBeNull();
       expect(upstreamSearch("", ["field"])).toBe("");

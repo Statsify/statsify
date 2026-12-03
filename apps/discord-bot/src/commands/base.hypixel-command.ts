@@ -21,7 +21,15 @@ import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
-import type { ApiModeFromGameModes, ApiSubModeForMode, GameMode, GameModeWithSubModes, GameModes, Player, SubModeForMode } from "@statsify/schemas";
+import type {
+  ApiModeFromGameModes,
+  ApiSubModeForMode,
+  GameMode,
+  GameModeWithSubModes,
+  GameModes,
+  Player,
+  SubModeForMode,
+} from "@statsify/schemas";
 import type { BaseProfileProps } from "@statsify/profiles";
 
 export type { BaseProfileProps } from "@statsify/profiles";
@@ -36,9 +44,15 @@ export type ModeEmoji = LocalizationString | false | undefined;
 export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   getPreProfileData?(player: Player): K | Promise<K>;
   filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
-  filterSubmodes?(player: Player, mode: GameModeWithSubModes<T>): GameModeWithSubModes<T>["submodes"];
+  filterSubmodes?(
+    player: Player,
+    mode: GameModeWithSubModes<T>
+  ): GameModeWithSubModes<T>["submodes"];
   getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-  getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(mode: M, submodes: SubModeForMode<T, M>[]): ModeEmoji[];
+  getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
+    mode: M,
+    submodes: SubModeForMode<T, M>[]
+  ): ModeEmoji[];
 }
 
 @Command({
@@ -81,10 +95,11 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       };
 
       const filteredSubmodes = this.filterSubmodes?.(player, mode) ?? mode.submodes;
-      const submodeEmojis = this.getSubModeEmojis?.(
-        mode.api,
-        filteredSubmodes as SubModeForMode<T, (typeof mode)["api"]>[]
-      ) ?? [];
+      const submodeEmojis =
+        this.getSubModeEmojis?.(
+          mode.api,
+          filteredSubmodes as SubModeForMode<T, (typeof mode)["api"]>[]
+        ) ?? [];
 
       if (filteredSubmodes.length === 0) {
         const gameMode = { ...mode, submode: undefined } as unknown as GameMode<T>;
@@ -113,36 +128,44 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
         };
       }
 
-      const subPages = filteredSubmodes.map((submode, index): SubPage => ({
-        label: submode.formatted,
-        emoji: submodeEmojis[index],
-        generator: async (t) => {
-          const background = await getBackground(...mapBackground(this.modes, mode.api, submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>));
+      const subPages = filteredSubmodes.map(
+        (submode, index): SubPage => ({
+          label: submode.formatted,
+          emoji: submodeEmojis[index],
+          generator: async (t) => {
+            const background = await getBackground(
+              ...mapBackground(
+                this.modes,
+                mode.api,
+                submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>
+              )
+            );
 
-          const gameMode = {
-            api: mode.api,
-            formatted: mode.formatted,
-            hypixel: mode.hypixel,
-            submode,
-          } as GameMode<T>;
+            const gameMode = {
+              api: mode.api,
+              formatted: mode.formatted,
+              hypixel: mode.hypixel,
+              submode,
+            } as GameMode<T>;
 
-          const profile = this.getProfile(
-            {
-              player,
-              skin,
-              background,
-              logo,
-              t,
-              user,
-              badge,
-              time: "LIVE",
-            },
-            { mode: gameMode, data }
-          );
+            const profile = this.getProfile(
+              {
+                player,
+                skin,
+                background,
+                logo,
+                t,
+                user,
+                badge,
+                time: "LIVE",
+              },
+              { mode: gameMode, data }
+            );
 
-          return render(profile, getTheme(user));
-        },
-      }));
+            return render(profile, getTheme(user));
+          },
+        })
+      );
 
       return { ...pageInput, subPages };
     });
@@ -150,8 +173,5 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     return paginate(context, pages);
   }
 
-  abstract getProfile(
-    base: BaseProfileProps,
-    extra: ProfileData<T, K>
-  ): JSX.Element;
+  abstract getProfile(base: BaseProfileProps, extra: ProfileData<T, K>): JSX.Element;
 }

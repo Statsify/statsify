@@ -34,9 +34,9 @@ export class PlayerLeaderboardService extends LeaderboardService {
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    const uuid = isUuid(input) ?
-      normalizeUuid(input) :
-      (await this.#playerService.get(input, CacheLevel.CACHE_ONLY, { uuid: true }))?.uuid;
+    const uuid = isUuid(input)
+      ? normalizeUuid(input)
+      : (await this.#playerService.get(input, CacheLevel.CACHE_ONLY, { uuid: true }))?.uuid;
 
     if (!uuid) throw new PlayerNotFoundException();
 
@@ -51,10 +51,13 @@ export class PlayerLeaderboardService extends LeaderboardService {
     ids: string[],
     fields: string[]
   ): Promise<Map<string, LeaderboardAdditionalStats>> {
-    const selector = fields.reduce((acc, key) => {
-      acc[key] = true;
-      return acc;
-    }, {} as Record<string, boolean>);
+    const selector = fields.reduce(
+      (acc, key) => {
+        acc[key] = true;
+        return acc;
+      },
+      {} as Record<string, boolean>
+    );
 
     selector.displayName = true;
     selector.username = true;

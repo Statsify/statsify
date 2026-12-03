@@ -6,33 +6,24 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ARCADE,
-  DROPPER_DIFFICULTIES,
-  shapeAt,
-  shapeKeys,
-} from "@statsify/catalog";
+import { ARCADE, DROPPER_DIFFICULTIES, shapeAt, shapeKeys } from "@statsify/catalog";
 import { type PageEntry, submodeOptions } from "./layout.js";
 import { removeFormatting } from "@statsify/util";
 
-const listStats = (
-  place: string,
-  filter: (key: string) => boolean = () => true,
-) =>
+const listStats = (place: string, filter: (key: string) => boolean = () => true) =>
   shapeKeys(ARCADE, place)
     .filter(filter)
     .map((key) => `${place}.${key}`);
 
-const listRounds = (suffix: string) =>
-  listStats("partyGames", (key) => key.endsWith(suffix));
+const listRounds = (suffix: string) => listStats("partyGames", (key) => key.endsWith(suffix));
 
 const DROPPER_LISTS = Object.fromEntries(
   DROPPER_DIFFICULTIES.flatMap(({ name, maps }) =>
     ["bestTime", "completions"].map((stat) => [
       `dropper.${removeFormatting(name).toLowerCase()}.${stat}`,
       maps.map(([map]) => `dropper.maps.${map}.${stat}`),
-    ]),
-  ),
+    ])
+  )
 );
 
 const SEASONAL_GAMES = ARCADE.shapes
@@ -45,9 +36,7 @@ export const ARCADE_PAGE: PageEntry = {
   modes: ARCADE.modes
     .getModes()
     .map(({ api, submodes }) =>
-      api === "zombies"
-        ? { key: api, submodes: submodeOptions(submodes) }
-        : { key: api },
+      api === "zombies" ? { key: api, submodes: submodeOptions(submodes) } : { key: api }
     ),
   mostPlayed: {
     by: "wins",
