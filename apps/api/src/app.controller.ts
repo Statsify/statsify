@@ -7,10 +7,57 @@
  */
 
 import { ApiExcludeEndpoint } from "@nestjs/swagger";
+import type { Connection } from "mongoose";
 import { Controller, Get, Header, Render } from "@nestjs/common";
+import {
+  HealthCheck,
+  HealthCheckService,
+  HealthIndicatorService,
+  MongooseHealthIndicator,
+} from "@nestjs/terminus";
+import { InjectConnection } from "@m8a/nestjs-typegoose";
+import { InjectRedis } from "#redis";
+import type { Redis } from "ioredis";
+
+const PING_TIMEOUT = 2000;
 
 @Controller("/")
 export class AppController {
+  readonly #connection: Connection;
+  readonly #redis: Redis;
+  readonly #health: HealthCheckService;
+  readonly #healthIndicator: HealthIndicatorService;
+  readonly #mongoose: MongooseHealthIndicator;
+
+  constructor(
+    @InjectConnection() connection: Connection,
+    @InjectRedis() redis: Redis,
+    health: HealthCheckService,
+    healthIndicator: HealthIndicatorService,
+    mongoose: MongooseHealthIndicator
+  ) {
+    this.#connection = connection;
+    this.#redis = redis;
+    this.#health = health;
+    this.#healthIndicator = healthIndicator;
+    this.#mongoose = mongoose;
+  }
+
+  @Get("healthz")
+  @HealthCheck({ swaggerDocumentation: false })
+  @ApiExcludeEndpoint()
+  healthz() {
+    return this.#health.check([
+      () =>
+        this.#mongoose.pingCheck("mongo", { connection: this.#connection, timeout: PING_TIMEOUT }),
+      () =>
+        this.#healthIndicator
+          .check("redis")
+          .attempt(() => this.#redis.ping())
+          .withTimeout(PING_TIMEOUT),
+    ]);
+  }
+
   @Get()
   @Render("redoc.handlebars")
   @Header(
@@ -21,7 +68,7 @@ export class AppController {
   /**
    * Redoc docs
    */
-  public get() {
+  get() {
     return {
       data: {
         docUrl: "/swagger-json",

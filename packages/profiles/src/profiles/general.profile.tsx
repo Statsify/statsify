@@ -7,8 +7,8 @@
  */
 
 import { Container, Footer, Header, If, Table } from "../components/index.js";
-import { DateTime } from "luxon";
 import { FormattedGame, Guild, PlayerStatus } from "@statsify/schemas";
+import { formatDateTime } from "../format-date-time.js";
 import type { BaseProfileProps, LocalizeFunction } from "../types.js";
 
 interface GeneralProfileHeaderBodyProps {
@@ -24,14 +24,8 @@ const GeneralProfileHeaderBody = ({
 }: GeneralProfileHeaderBodyProps) => {
   const online = status.online ? `§a${t("stats.online")}` : `§c${t("stats.offline")}`;
 
-  const format = "LL/dd/yy',' hh:mm a";
-  const firstLogin = DateTime.fromMillis(status.firstLogin).toFormat(format, {
-    locale: t.locale,
-  });
-
-  const lastLogin = status.lastLogin ?
-    DateTime.fromMillis(status.lastLogin).toFormat(format, { locale: t.locale }) :
-    "N/A";
+  const firstLogin = formatDateTime(t, status.firstLogin);
+  const lastLogin = status.lastLogin ? formatDateTime(t, status.lastLogin) : "N/A";
 
   return (
     <div height="remaining" width="remaining" direction="row">

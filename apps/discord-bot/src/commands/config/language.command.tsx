@@ -54,16 +54,20 @@ import { STATUS_COLORS } from "@statsify/logger";
   ],
 })
 export class LanguageCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     let locale = context.option<string | null>("language");
     if (locale === "reset") locale = null;
 
-    await this.apiService.updateUser(user.id, { locale });
+    await this.#apiService.updateUser(user.id, { locale });
 
     const interaction = context.getInteraction();
     interaction.setLocale(locale);

@@ -13,7 +13,8 @@ import {
   Skin,
   Table,
 } from "../components/index.js";
-import { DateTime } from "luxon";
+import { format } from "date-fns";
+import { tz } from "@date-fns/tz";
 import type { Guild, Player } from "@statsify/schemas";
 import type { Image } from "skia-canvas";
 import type { LocalizeFunction } from "../types.js";
@@ -25,9 +26,7 @@ interface UpdatedStampProps {
 
 // A signature's URL never changes, so the image says how old its stats are.
 export const UpdatedStamp = ({ updatedAt, t }: UpdatedStampProps) => {
-  const date = DateTime.fromMillis(updatedAt, { zone: "utc" }).toFormat(
-    "yyyy-LL-dd HH:mm",
-  );
+  const date = format(updatedAt, "yyyy-MM-dd HH:mm", { in: tz("UTC") });
 
   return (
     <div direction="column" location="center">
