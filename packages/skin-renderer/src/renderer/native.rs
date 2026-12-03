@@ -1,4 +1,5 @@
 use std::io::{BufWriter, Cursor};
+use std::time::Duration;
 
 use futures_intrusive::channel;
 use image::{ImageBuffer, Rgba};
@@ -70,6 +71,7 @@ impl Backend for NativeBackend {
         label: None,
         required_features: wgpu::Features::empty(),
         required_limits: wgpu::Limits::downlevel_defaults(),
+        experimental_features: wgpu::ExperimentalFeatures::disabled(),
         memory_hints: Default::default(),
         trace: wgpu::Trace::Off,
       })
@@ -84,6 +86,7 @@ impl Backend for NativeBackend {
       height: self.dimensions.height,
       present_mode: wgpu::PresentMode::default(),
       alpha_mode: wgpu::CompositeAlphaMode::default(),
+      color_space: wgpu::SurfaceColorSpace::Auto,
       view_formats: vec![],
       desired_maximum_frame_latency: 2,
     }
@@ -127,12 +130,13 @@ impl Backend for NativeBackend {
     let (sender, receiver) = channel::shared::oneshot_channel();
     buffer_slice.map_async(wgpu::MapMode::Read, move |v| sender.send(v).unwrap());
 
-    self
-      .device
-      .poll(wgpu::PollType::WaitForSubmissionIndex(index))?;
+    self.device.poll(wgpu::PollType::Wait {
+      submission_index: Some(index),
+      timeout: Some(Duration::from_secs(60)),
+    })?;
 
     if let Some(Ok(())) = receiver.receive().await {
-      let padded_buffer = buffer_slice.get_mapped_range();
+      let padded_buffer = buffer_slice.get_mapped_range()?;
 
       let buffer = padded_buffer
         .chunks(self.dimensions.padded_bytes_per_row as usize)

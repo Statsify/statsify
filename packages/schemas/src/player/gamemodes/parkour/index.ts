@@ -14,123 +14,132 @@ export const PARKOUR_MODES = new GameModes([{ api: "overall" }] as const);
 
 export type ParkourModes = ExtractGameModes<typeof PARKOUR_MODES>;
 
-const fieldOptions = { sort: "ASC", formatter: formatTime, fieldName: "Time" };
-const historical = { enabled: false };
+const fieldOptions = {
+  sort: "ASC",
+  formatter: formatTime,
+  fieldName: "Time",
+  limit: 50_000,
+};
+
+const store = { required: false, serialize: false, deserialize: false };
 
 export class Parkour {
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.ARCADE} Lobby` },
-    historical,
+    store,
   })
-  public ARCADE: number;
+  ARCADE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BEDWARS} Lobby` },
-    historical,
+    store,
   })
-  public BEDWARS: number;
+  BEDWARS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BLITZSG} Lobby` },
-    historical,
+    store,
   })
-  public BLITZSG: number;
+  BLITZSG?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BUILD_BATTLE} Lobby` },
-    historical,
+    store,
   })
-  public BUILD_BATTLE: number;
+  BUILD_BATTLE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.CLASSIC} Lobby` },
-    historical,
+    store,
   })
-  public CLASSIC: number;
+  CLASSIC?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.COPS_AND_CRIMS} Lobby` },
-    historical,
+    store,
   })
-  public COPS_AND_CRIMS: number;
+  COPS_AND_CRIMS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.DUELS} Lobby` },
-    historical,
+    store,
   })
-  public DUELS: number;
+  DUELS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.HOUSING} Lobby` },
-    historical,
+    store,
   })
-  public HOUSING: number;
+  HOUSING?: number;
 
-  @Field({ leaderboard: { ...fieldOptions, name: FormattedGame.MAIN_LOBBY }, historical })
-  public MAIN_LOBBY: number;
+  @Field({
+    leaderboard: { ...fieldOptions, name: FormattedGame.MAIN_LOBBY },
+    store,
+  })
+  MAIN_LOBBY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.MEGAWALLS} Lobby` },
-    historical,
+    store,
   })
-  public MEGAWALLS: number;
+  MEGAWALLS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.MURDER_MYSTERY} Lobby` },
-    historical,
+    store,
   })
-  public MURDER_MYSTERY: number;
+  MURDER_MYSTERY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.PROTOTYPE} Lobby` },
-    historical,
+    store,
   })
-  public PROTOTYPE: number;
+  PROTOTYPE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.SKYWARS} Lobby` },
-    historical,
+    store,
   })
-  public SKYWARS: number;
+  SKYWARS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.SMASH_HEROES} Lobby` },
-    historical,
+    store,
   })
-  public SMASH_HEROES: number;
+  SMASH_HEROES?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.TNT_GAMES} Lobby` },
-    historical,
+    store,
   })
-  public TNT_GAMES: number;
+  TNT_GAMES?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: FormattedGame.TOURNAMENT_LOBBY },
-    historical,
+    store,
   })
-  public TOURNAMENT_LOBBY: number;
+  TOURNAMENT_LOBBY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.UHC} Lobby` },
-    historical,
+    store,
   })
-  public UHC: number;
+  UHC?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.WARLORDS} Lobby` },
-    historical,
+    store,
   })
-  public WARLORDS: number;
+  WARLORDS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.WOOLGAMES} Lobby` },
-    historical,
+    store,
   })
-  public WOOLGAMES: number;
+  WOOLGAMES?: number;
 
-  public constructor(data: APIData) {
-    const getTime = (key: string): number =>
+  constructor(data: APIData) {
+    const getTime = (key: string): number | undefined =>
       data[key]?.reduce?.(
         (best: number | undefined, { timeTook }: APIData) =>
           best === undefined || timeTook < best ? timeTook : best,
@@ -148,7 +157,7 @@ export class Parkour {
     this.MAIN_LOBBY = getTime("mainLobby2022");
     this.MEGAWALLS = getTime("MegaWalls");
     this.MURDER_MYSTERY = getTime("MurderMystery");
-    this.PROTOTYPE = getTime("Prototype");
+    this.PROTOTYPE = getTime("Prototype2025");
     this.SKYWARS = getTime("SkywarsStandard2022");
     this.SMASH_HEROES = getTime("SuperSmash");
     this.TNT_GAMES = getTime("tntLobby2024");
