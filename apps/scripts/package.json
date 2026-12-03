@@ -21,7 +21,6 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
     "chalk": "^6.0.1",
     "discord-bot": "workspace:^",
     "inquirer": "^14.3.0",

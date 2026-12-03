@@ -12,7 +12,7 @@ import { Logger } from "@statsify/logger";
 import { UserLogo, VerifyCode } from "@statsify/schemas";
 import { config, formatTime } from "@statsify/util";
 import { connect } from "mongoose";
-import { generateCode } from "./generate-code.js";
+import { generateCode } from "./generate-code.ts";
 import { getLogoPath } from "@statsify/assets";
 import { getModelForClass } from "@typegoose/typegoose";
 import { readFileSync } from "node:fs";
