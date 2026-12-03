@@ -22,11 +22,11 @@ interface PreProfileData {
 
 @Command({ description: (t) => t("commands.general") })
 export class GeneralCommand extends BaseHypixelCommand<GeneralModes, PreProfileData> {
-  public constructor() {
+  constructor() {
     super(GENERAL_MODES);
   }
 
-  public async getPreProfileData(player: Player): Promise<PreProfileData> {
+  async getPreProfileData(player: Player): Promise<PreProfileData> {
     const guild = await this.apiService
       .getGuild(player.uuid, GuildQuery.PLAYER)
       .catch(() => undefined);
@@ -36,7 +36,7 @@ export class GeneralCommand extends BaseHypixelCommand<GeneralModes, PreProfileD
     };
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { data }: ProfileData<GeneralModes, PreProfileData>
   ): JSX.Element {

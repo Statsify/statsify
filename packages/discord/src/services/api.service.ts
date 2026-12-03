@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AxiosError } from "axios";
 import { ButtonBuilder, LocalizeFunction } from "#messages";
 import { ButtonStyle } from "discord-api-types/v10";
 import {
+  ApiRequestError,
   CacheLevel,
   GUILD_ID_REGEX,
   GuildNotFoundException,
@@ -40,7 +40,7 @@ const apiClientKey = await config("apiClient.key");
 export class ApiService extends StatsifyApiService {
   private readonly logger = new Logger("ApiService");
 
-  public constructor() {
+  constructor() {
     super(apiClientRoute, apiClientKey);
   }
 
@@ -50,7 +50,7 @@ export class ApiService extends StatsifyApiService {
    * @param user User to use if no tag is provided.
    * @returns a Player
    */
-  public async getPlayer(tag: string, user: User | null = null) {
+  async getPlayer(tag: string, user: User | null = null) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
@@ -66,7 +66,7 @@ export class ApiService extends StatsifyApiService {
       });
   }
 
-  public override async getPlayerSession(
+  override async getPlayerSession(
     tag: string,
     userUuid?: string,
     user: User | null = null
@@ -99,7 +99,7 @@ export class ApiService extends StatsifyApiService {
    * @param user User to use if no tag is provided.
    * @returns The player's status
    */
-  public override async getStatus(tag: string, user: User | null = null) {
+  override async getStatus(tag: string, user: User | null = null) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
@@ -127,7 +127,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override async getGuild(
+  override async getGuild(
     tag: string,
     type?: GuildQuery,
     user: User | null = null
@@ -139,7 +139,7 @@ export class ApiService extends StatsifyApiService {
 
     if (type) {
       resolvedType = type;
-    } else if (!tag || this.isDiscordId(tag)) {
+    } else if (!tag || this.#isDiscordId(tag)) {
       resolvedType = GuildQuery.PLAYER;
     } else if (GUILD_ID_REGEX.test(tag)) {
       resolvedType = GuildQuery.ID;
@@ -191,23 +191,23 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override getPlayerLeaderboard(
+  override getPlayerLeaderboard(
     field: string,
     input: string | number,
     type: LeaderboardQuery
   ) {
-    return super.getPlayerLeaderboard(field, input, type).catch((err: AxiosError) => {
+    return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       if ((err.response?.data as PlayerNotFoundException).statusCode === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
   }
 
-  public override getGuildLeaderboard(
+  override getGuildLeaderboard(
     field: string,
     input: string | number,
     type: LeaderboardQuery
   ) {
-    return super.getGuildLeaderboard(field, input, type).catch((err: AxiosError) => {
+    return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       if ((err.response?.data as GuildNotFoundException).statusCode === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
@@ -236,7 +236,7 @@ export class ApiService extends StatsifyApiService {
    * @param user User to use if no tag is provided.
    * @returns a Skin
   */
-  public override async getPlayerSkinTextures(tag: string, user: User | null = null) {
+  override async getPlayerSkinTextures(tag: string, user: User | null = null) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
@@ -250,13 +250,13 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override async deletePlayerSession(id: string): Promise<SuccessResponse> {
+  override async deletePlayerSession(id: string): Promise<SuccessResponse> {
     return super.deletePlayerSession(id).catch(() => {
       throw new ErrorMessage("verification.requiredVerification");
     });
   }
 
-  public emojiDisplayName(t: LocalizeFunction, displayName: string, space = true) {
+  emojiDisplayName(t: LocalizeFunction, displayName: string, space = true) {
     const escapedDisplayName = displayName.replaceAll("_", String.raw`\_`);
 
     const [rank, name] = escapedDisplayName.replaceAll(/\[|\]/g, "").split(" ");
@@ -282,7 +282,7 @@ export class ApiService extends StatsifyApiService {
     return `${space ? " " : ""}${emoji}${removeFormatting(name)}`;
   }
 
-  public parseTag(tag: string): [input: string, type: PlayerTag] {
+  parseTag(tag: string): [input: string, type: PlayerTag] {
     if (!tag) return ["", "none"];
     if (tag.includes(" ")) throw new ErrorMessage("errors.invalidSearch");
 
@@ -291,12 +291,12 @@ export class ApiService extends StatsifyApiService {
     if (length >= 32 && length <= 36) return [tag.replaceAll("-", ""), "uuid"];
     if (length <= 16) return [tag, "username"];
 
-    if (this.isDiscordId(tag)) return [tag.replaceAll(/<@|!|>/g, ""), "discordId"];
+    if (this.#isDiscordId(tag)) return [tag.replaceAll(/<@|!|>/g, ""), "discordId"];
 
     throw new ErrorMessage("errors.invalidSearch");
   }
 
-  public async resolveTag(tag: string, type: PlayerTag, user: User | null) {
+  async resolveTag(tag: string, type: PlayerTag, user: User | null) {
     if (type === "discordId") {
       const searchedUser = await this.getUser(tag);
       if (searchedUser?.uuid) return searchedUser.uuid;
@@ -315,7 +315,7 @@ export class ApiService extends StatsifyApiService {
     return tag;
   }
 
-  public missingPlayer(type: PlayerTag, tag: string) {
+  missingPlayer(type: PlayerTag, tag: string) {
     const buttons: ButtonBuilder[] = [];
 
     if (type !== "discordId") {
@@ -334,11 +334,11 @@ export class ApiService extends StatsifyApiService {
     );
   }
 
-  public unknownError() {
+  unknownError() {
     return new ErrorMessage("errors.unknown");
   }
 
-  private isDiscordId(tag: string) {
+  #isDiscordId(tag: string) {
     return Boolean(/^<@!?(\d{17,19})>$/.test(tag)) || Boolean(/^\d{17,19}$/m.test(tag));
   }
 }
