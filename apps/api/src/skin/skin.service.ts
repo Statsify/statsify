@@ -64,7 +64,7 @@ export class SkinService {
     });
 
     // Cache for 3 hours
-    skin.expiresAt = Date.now() + (1000 * 60 * 60 * 3);
+    skin.expiresAt = Date.now() + 1000 * 60 * 60 * 3;
 
     await this.#skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
 
@@ -109,20 +109,23 @@ export class SkinService {
     if (response.status === 404) throw new PlayerNotFoundException();
     if (!response.ok) throw new InternalServerErrorException();
 
-    const body = await response.json() as MojangProfile;
+    const body = (await response.json()) as MojangProfile;
     return body.id;
   }
 
   async #requestSkin(uuid: string) {
-    const response = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
-    });
+    const response = await fetch(
+      `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
+      {
+        dispatcher: keepAliveAgent,
+        signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
+      }
+    );
 
     if (response.status === 204) throw new PlayerNotFoundException();
     if (response.status !== 200) throw new InternalServerErrorException();
 
-    const body = await response.json() as APIData;
+    const body = (await response.json()) as APIData;
 
     return new Skin(body);
   }
