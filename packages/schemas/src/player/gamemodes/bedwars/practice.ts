@@ -19,8 +19,8 @@ class BedWarsPracticeMode {
   @Field(countOptions)
   public fails: number;
 
-  @Field(countOptions)
-  public successRatio: number;
+  @Field({ leaderboard: { enabled: false } })
+  public successRate: number;
 
   public constructor(data: APIData = {}) {
     this.successes = data.successful_attempts;
@@ -29,7 +29,11 @@ class BedWarsPracticeMode {
   }
 
   public static applyRatios(data: BedWarsPracticeMode) {
-    data.successRatio = ratio(data.successes, data.fails);
+    data.successRate = ratio(
+      data.successes,
+      add(data.successes, data.fails),
+      100,
+    );
   }
 }
 

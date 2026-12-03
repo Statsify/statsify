@@ -51,7 +51,7 @@ export const BedWarsPracticeProfile = ({
   const sidebar: SidebarItem[] = [
     [t("stats.successes"), t(practice.overall.successes), "§a"],
     [t("stats.fails"), t(practice.overall.fails), "§c"],
-    [t("stats.successRatio"), t(practice.overall.successRatio), "§6"],
+    [t("stats.successRate"), `${t(practice.overall.successRate)}%`, "§6"],
     [t("stats.blocksPlaced"), t(practice.blocksPlaced), "§e"],
   ];
 
@@ -85,8 +85,8 @@ export const BedWarsPracticeProfile = ({
                       size="small"
                     />
                     <Table.td
-                      title={t("stats.successRatio")}
-                      value={t(practice[practiceMode].successRatio)}
+                      title={t("stats.successRate")}
+                      value={`${t(practice[practiceMode].successRate)}%`}
                       color="§6"
                       size="small"
                     />
