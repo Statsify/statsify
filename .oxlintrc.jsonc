@@ -93,7 +93,7 @@
     ],
     "eqeqeq": "error",
     "class-methods-use-this": [
-      "error",
+      "warn",
       { "ignoreOverrideMethods": true, "exceptMethods": ["run", "init", "intercept"] },
     ],
     "symbol-description": "error",
