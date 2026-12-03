@@ -12,12 +12,7 @@ import {
   SessionNotFoundException,
 } from "@statsify/api-client";
 import { type Circular, flatten } from "@statsify/util";
-import {
-  Inject,
-  Injectable,
-  UnauthorizedException,
-  forwardRef,
-} from "@nestjs/common";
+import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import {
   Player,
@@ -72,10 +67,7 @@ export class SessionService {
     return deserialize(Player, flatPlayer);
   }
 
-  async get(
-    tag: string,
-    userUuid?: string
-  ): Promise<Player | null> {
+  async get(tag: string, userUuid?: string): Promise<Player | null> {
     const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
       uuid: true,
       displayName: true,
@@ -83,14 +75,15 @@ export class SessionService {
 
     if (!player) throw new PlayerNotFoundException();
 
-    let oldPlayer = await this.#sessionModel
+    let oldPlayer = (await this.#sessionModel
       .findOne({ uuid: player.uuid })
       .lean()
-      .exec() as Player;
+      .exec()) as Player;
 
     let isNew = false;
 
-    if (!oldPlayer && userUuid !== player.uuid) throw new SessionNotFoundException(player.uuid, player.displayName);
+    if (!oldPlayer && userUuid !== player.uuid)
+      throw new SessionNotFoundException(player.uuid, player.displayName);
 
     const newPlayer = await this.#playerService.get(player.uuid, CacheLevel.LIVE);
 
@@ -112,20 +105,10 @@ export class SessionService {
   }
 
   async delete(discordId: string) {
-    const user = await this.#userModel
-      .findOne()
-      .where("id")
-      .equals(discordId)
-      .lean()
-      .exec();
+    const user = await this.#userModel.findOne().where("id").equals(discordId).lean().exec();
 
     if (!user || !user.uuid) throw new UnauthorizedException();
 
-    await this.#sessionModel
-      .deleteOne()
-      .where("uuid")
-      .equals(user.uuid)
-      .lean()
-      .exec();
+    await this.#sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
   }
 }

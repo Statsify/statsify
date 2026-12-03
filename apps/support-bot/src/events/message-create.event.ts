@@ -8,10 +8,7 @@
 
 import { AbstractEventListener, ApiService, MemberService } from "@statsify/discord";
 import { CacheLevel } from "@statsify/api-client";
-import {
-  GatewayDispatchEvents,
-  GatewayMessageCreateDispatchData,
-} from "discord-api-types/v10";
+import { GatewayDispatchEvents, GatewayMessageCreateDispatchData } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { Service } from "typedi";
 import { config } from "@statsify/util";
@@ -28,10 +25,7 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
   readonly #apiService: ApiService;
   readonly #memberService: MemberService;
 
-  constructor(
-    apiService: ApiService,
-    memberService: MemberService
-  ) {
+  constructor(apiService: ApiService, memberService: MemberService) {
     super();
     this.#apiService = apiService;
     this.#memberService = memberService;
@@ -64,9 +58,7 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
     }
 
     if (data.member.nick !== player.username) {
-      await this.#memberService
-        .changeNickname(GUILD_ID, userId, player.username)
-        .catch(() => null);
+      await this.#memberService.changeNickname(GUILD_ID, userId, player.username).catch(() => null);
     }
 
     this.#cache.add(userId);

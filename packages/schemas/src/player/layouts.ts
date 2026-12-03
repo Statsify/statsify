@@ -19,35 +19,29 @@ interface LayoutShape<T> {
 }
 
 export const LIST_LAYOUT: LayoutShape<string> = {
-  slots: (list) =>
-    list.split(",").map((slot) => (slot === "null" ? undefined : slot)),
+  slots: (list) => list.split(",").map((slot) => (slot === "null" ? undefined : slot)),
   layout: (slots) => slots.map((slot) => slot || "null").join(","),
 };
 
 export const SLOT_LAYOUT: LayoutShape<Record<string, string>> = {
   slots(layout) {
     const slots: Slots = [];
-    for (const [slot, token] of Object.entries(layout))
-      slots[Number(slot)] = String(token);
+    for (const [slot, token] of Object.entries(layout)) slots[Number(slot)] = String(token);
     return slots;
   },
   layout(slots) {
     const layout: Record<string, string> = {};
-    for (const [slot, token] of slots.entries())
-      if (token) layout[slot] = token;
+    for (const [slot, token] of slots.entries()) if (token) layout[slot] = token;
     return layout;
   },
 };
 
 export const LEGACY_LAYOUT: LayoutShape<Record<string, string>> = {
   slots: (layout) =>
-    SLOT_LAYOUT.slots(layout).map((token) =>
-      token?.replace(/,0$/, "").replace(",", ":"),
-    ),
+    SLOT_LAYOUT.slots(layout).map((token) => token?.replace(/,0$/, "").replace(",", ":")),
   layout(slots) {
     const legacy = slots.map(
-      (token) =>
-        token && (token.includes(":") ? token.replace(":", ",") : `${token},0`),
+      (token) => token && (token.includes(":") ? token.replace(":", ",") : `${token},0`)
     );
     return SLOT_LAYOUT.layout(legacy);
   },
@@ -73,10 +67,8 @@ export const ITEM_LAYOUT: LayoutShape<Record<string, string | number[]>> = {
       tokens
         ? tokens
             .split("+")
-            .map((token) =>
-              (token.includes(":") ? token : `${token}:0`).replaceAll("/", ","),
-            )
-        : [],
+            .map((token) => (token.includes(":") ? token : `${token}:0`).replaceAll("/", ","))
+        : []
     );
     const layout: Record<string, number[]> = {};
 
@@ -86,11 +78,7 @@ export const ITEM_LAYOUT: LayoutShape<Record<string, string | number[]>> = {
       const item = stacks
         .map((stack) => stack[0])
         .find(
-          (first) =>
-            first &&
-            stacks.every(
-              (stack) => stack[0] === first || !stack.includes(first),
-            ),
+          (first) => first && stacks.every((stack) => stack[0] === first || !stack.includes(first))
         );
       if (!item) return layout;
 
@@ -129,16 +117,10 @@ function packSlots(slots: Slots) {
 
 // An emptied layout is kept as `name=`, since a missing one means the default
 function encodeLayouts(layouts: [name: string, slots: Slots][]) {
-  return layouts
-    .map(([name, slots]) => `${name}=${packSlots(slots)}`)
-    .join(";");
+  return layouts.map(([name, slots]) => `${name}=${packSlots(slots)}`).join(";");
 }
 
-function collectLayouts<T>(
-  data: APIData,
-  pattern: RegExp,
-  shape: LayoutShape<T>,
-) {
+function collectLayouts<T>(data: APIData, pattern: RegExp, shape: LayoutShape<T>) {
   const layouts: [string, Slots][] = [];
 
   for (const [key, layout] of Object.entries(data)) {
@@ -158,13 +140,11 @@ export function decodeLayouts<T>(layouts: string, shape: LayoutShape<T>) {
       const slots = packed
         .split(",")
         .flatMap((slot) =>
-          slot.startsWith("*")
-            ? Array.from({ length: Number(slot.slice(1)) }, () => "")
-            : [slot],
+          slot.startsWith("*") ? Array.from({ length: Number(slot.slice(1)) }, () => "") : [slot]
         );
 
       return [name, shape.layout(slots)];
-    }),
+    })
   );
 }
 
@@ -195,33 +175,16 @@ export class PlayerLayouts {
   public pitArmor: string;
 
   public constructor(stats: APIData) {
-    const { favourites_2: quickBuy, favorite_slots: hotbar } =
-      stats.Bedwars ?? {};
+    const { favourites_2: quickBuy, favorite_slots: hotbar } = stats.Bedwars ?? {};
     const lists: [string, Slots][] = [];
     for (const [name, list] of Object.entries({ quickBuy, hotbar }))
       if (typeof list === "string") lists.push([name, LIST_LAYOUT.slots(list)]);
     this.bedwars = encodeLayouts(lists);
 
-    this.duels = collectLayouts(
-      stats.Duels ?? {},
-      /^layout_(.+)$/,
-      SLOT_LAYOUT,
-    );
-    this.skywars = collectLayouts(
-      stats.SkyWars ?? {},
-      /^kit_(.+)_inventory$/,
-      ITEM_LAYOUT,
-    );
-    this.blitzsg = collectLayouts(
-      stats.HungerGames ?? {},
-      /^(.+)Inventory$/,
-      LEGACY_LAYOUT,
-    );
-    this.megawalls = collectLayouts(
-      stats.Walls3 ?? {},
-      /^(.+)Inventory$/,
-      LEGACY_LAYOUT,
-    );
+    this.duels = collectLayouts(stats.Duels ?? {}, /^layout_(.+)$/, SLOT_LAYOUT);
+    this.skywars = collectLayouts(stats.SkyWars ?? {}, /^kit_(.+)_inventory$/, ITEM_LAYOUT);
+    this.blitzsg = collectLayouts(stats.HungerGames ?? {}, /^(.+)Inventory$/, LEGACY_LAYOUT);
+    this.megawalls = collectLayouts(stats.Walls3 ?? {}, /^(.+)Inventory$/, LEGACY_LAYOUT);
 
     this.pitInventory = encodeNbt(stats.Pit?.profile?.inv_contents);
     this.pitArmor = encodeNbt(stats.Pit?.profile?.inv_armor);
