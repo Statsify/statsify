@@ -17,11 +17,11 @@ import { VampireZProfile } from "./vampirez.profile.js";
 
 @Command({ description: (t) => t("commands.vampirez") })
 export class VampireZCommand extends BaseHypixelCommand<VampireZModes> {
-  public constructor() {
+  constructor() {
     super(VAMPIREZ_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<VampireZModes, never>
   ): JSX.Element {

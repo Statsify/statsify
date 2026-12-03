@@ -20,9 +20,13 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
   args: [new MojangPlayerArgument(true)],
 })
 export class AvailableCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const name = context.option<string>("player");
 
     const base = new EmbedBuilder().field(
@@ -45,18 +49,18 @@ export class AvailableCommand {
       return { embeds: [base] };
     }
 
-    const uuid = await this.apiService.getPlayerSkinTextures(name.trim())
+    const uuid = await this.#apiService.getPlayerSkinTextures(name.trim())
       .then((player) => player.uuid.replaceAll("-", ""))
       .catch(() => undefined);
 
     if (uuid) {
-      const head = await minecraftHeadAttachment(this.apiService, uuid);
+      const head = await minecraftHeadAttachment(this.#apiService, uuid);
 
       base
         .field((t) => t("minecraft.uuid"), `\`${uuid}\``)
         .field(
           "NameMC",
-          `[\`Here\`](https://namemc.com/profile/${uuid})`
+          (t) => `[\`${t("here")}\`](https://namemc.com/profile/${uuid})`
         )
         .field(
           (t) => t("stats.status"),
@@ -69,7 +73,7 @@ export class AvailableCommand {
     }
 
     base
-      .field("NameMC", `[\`Here\`](https://namemc.com/profile/${name})`)
+      .field("NameMC", (t) => `[\`${t("here")}\`](https://namemc.com/profile/${name})`)
       .field(
         (t) => t("stats.status"),
         (t) => `\`${t("minecraft.available")}*\``
