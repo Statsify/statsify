@@ -11,27 +11,27 @@ import type { APIData } from "@statsify/util";
 
 export class Skin {
   @Field({ mongo: { index: true, unique: true } })
-  public uuid: string;
+  uuid: string;
 
   @Field()
-  public username: string;
+  username: string;
 
   @Field({ mongo: { index: true, lowercase: true } })
   public usernameToLower: string;
 
   @Field()
-  public skinUrl: string;
+  skinUrl: string;
 
   @Field({ store: { required: false } })
-  public slim?: boolean;
+  slim?: boolean;
 
   @Field({ store: { required: false } })
-  public capeUrl?: string;
+  capeUrl?: string;
 
   @Field()
-  public expiresAt: number;
+  expiresAt: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.uuid = data.id;
     this.username = data.name;
     this.usernameToLower = this.username.toLowerCase();
