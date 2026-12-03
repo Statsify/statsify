@@ -21,7 +21,7 @@ const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
 export class HypixelUnavailableError extends Error {
-  public constructor(cause: unknown) {
+  constructor(cause: unknown) {
     super("Hypixel did not answer", { cause });
   }
 }
@@ -39,7 +39,7 @@ export class HypixelService {
    * `null` for an unknown player, and for a failed request unless `throwOnError` is set: then it
    * rejects with `HypixelUnavailableError`, so the caller can tell the two apart.
    */
-  public getPlayer(tag: string, { throwOnError = false } = {}) {
+  getPlayer(tag: string, { throwOnError = false } = {}) {
     return this.#request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
       .then((data) => {
         if (data.player) return new Player(data.player);

@@ -204,21 +204,21 @@ const LEADERBOARD_LIST = buildLeaderboardGroups();
 // Only `refresh` and `lookup` call Hypixel, each after `consumeBudget`.
 @Injectable()
 export class SiteService implements OnApplicationBootstrap {
-  private readonly hypixelBudget = config("site.hypixelBudget", {
+  readonly #hypixelBudget = config("site.hypixelBudget", {
     required: false,
     default: DEFAULT_HYPIXEL_BUDGET,
   });
 
-  private readonly playerService: PlayerService;
-  private readonly playerLeaderboardService: PlayerLeaderboardService;
-  private readonly playerSearchService: PlayerSearchService;
-  private readonly guildService: GuildService;
-  private readonly skinService: SkinService;
-  private readonly playerModel: PlayerModel;
-  private readonly guildModel: GuildModel;
-  private readonly redis: Redis;
+  readonly #playerService: PlayerService;
+  readonly #playerLeaderboardService: PlayerLeaderboardService;
+  readonly #playerSearchService: PlayerSearchService;
+  readonly #guildService: GuildService;
+  readonly #skinService: SkinService;
+  readonly #playerModel: PlayerModel;
+  readonly #guildModel: GuildModel;
+  readonly #redis: Redis;
 
-  public constructor(
+  constructor(
     playerService: PlayerService,
     playerLeaderboardService: PlayerLeaderboardService,
     playerSearchService: PlayerSearchService,
@@ -228,96 +228,96 @@ export class SiteService implements OnApplicationBootstrap {
     @InjectModel(Guild) guildModel: GuildModel,
     @InjectRedis() redis: Redis
   ) {
-    this.playerService = playerService;
-    this.playerLeaderboardService = playerLeaderboardService;
-    this.playerSearchService = playerSearchService;
-    this.guildService = guildService;
-    this.skinService = skinService;
-    this.playerModel = playerModel;
-    this.guildModel = guildModel;
-    this.redis = redis;
+    this.#playerService = playerService;
+    this.#playerLeaderboardService = playerLeaderboardService;
+    this.#playerSearchService = playerSearchService;
+    this.#guildService = guildService;
+    this.#skinService = skinService;
+    this.#playerModel = playerModel;
+    this.#guildModel = guildModel;
+    this.#redis = redis;
   }
 
-  public onApplicationBootstrap() {
+  onApplicationBootstrap() {
     this.homePreviews().catch((error) => Sentry.captureException(error));
   }
 
-  public async resolve(input: ResolveInput): Promise<PlayerIdentity> {
+  async resolve(input: ResolveInput): Promise<PlayerIdentity> {
     if ("uuid" in input) {
-      const player = await this.findIdentity("uuid", normalizeUuid(input.uuid));
+      const player = await this.#findIdentity("uuid", normalizeUuid(input.uuid));
       if (!player) throw notFound();
       return player;
     }
 
-    const player = await this.findIdentity("usernameToLower", input.name.toLowerCase());
+    const player = await this.#findIdentity("usernameToLower", input.name.toLowerCase());
 
     if (!player) throw notFound();
     return player;
   }
 
-  public async page(uuid: string): Promise<PlayerPage> {
-    const player = await this.playerService.getStored(uuid);
+  async page(uuid: string): Promise<PlayerPage> {
+    const player = await this.#playerService.getStored(uuid);
     if (!player) throw notFound();
-    return this.toPage(player);
+    return this.#toPage(player);
   }
 
-  public async full(uuid: string): Promise<PlayerDocument> {
-    const player = await this.playerService.getStored(uuid);
+  async full(uuid: string): Promise<PlayerDocument> {
+    const player = await this.#playerService.getStored(uuid);
     if (!player) throw notFound();
     return { ...player };
   }
 
-  public async refresh(uuid: string, clientIp: string): Promise<PlayerPage> {
+  async refresh(uuid: string, clientIp: string): Promise<PlayerPage> {
     const tag = normalizeUuid(uuid);
-    const cached = await this.playerService.getStored(tag);
+    const cached = await this.#playerService.getStored(tag);
     if (!cached) throw notFound();
 
     // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so
     // it costs no budget.
-    if (Date.now() < cached.expiresAt) return this.toPage(cached);
+    if (Date.now() < cached.expiresAt) return this.#toPage(cached);
 
-    await this.consumeBudget(clientIp);
+    await this.#consumeBudget(clientIp);
     const [player] = await Promise.all([
-      this.playerService.get(tag, CacheLevel.CACHE),
-      this.refreshSkin(tag),
+      this.#playerService.get(tag, CacheLevel.CACHE),
+      this.#refreshSkin(tag),
     ]);
 
     // PlayerService can return the expired snapshot when Hypixel fails.
     if (!player || player.expiresAt <= Date.now()) throw hypixelUnavailable();
 
-    return this.toPage(player);
+    return this.#toPage(player);
   }
 
-  public async lookup(name: string, clientIp: string): Promise<PlayerIdentity> {
+  async lookup(name: string, clientIp: string): Promise<PlayerIdentity> {
     const byUuid = isUuid(name);
     const tag = byUuid ? normalizeUuid(name) : name;
     const key = tag.toLowerCase();
-    const known = await this.findIdentity(byUuid ? "uuid" : "usernameToLower", key);
+    const known = await this.#findIdentity(byUuid ? "uuid" : "usernameToLower", key);
 
     if (known) {
-      await this.redis.del(missKey(key));
+      await this.#redis.del(missKey(key));
       return known;
     }
 
-    if ((await this.redis.get(missKey(key))) === "absent") throw notFound();
+    if ((await this.#redis.get(missKey(key))) === "absent") throw notFound();
 
-    const uuid = byUuid ? tag : await this.accountUuid(tag);
+    const uuid = byUuid ? tag : await this.#accountUuid(tag);
 
     if (!uuid) {
-      await this.rememberMiss(key);
+      await this.#rememberMiss(key);
       throw notFound();
     }
 
-    await this.consumeBudget(clientIp);
+    await this.#consumeBudget(clientIp);
 
     let player: Player | null;
 
     try {
       [player] = await Promise.all([
-        this.playerService.get(uuid, CacheLevel.CACHE, undefined, {
+        this.#playerService.get(uuid, CacheLevel.CACHE, undefined, {
           throwOnHypixelError: true,
         }),
-        this.refreshSkin(uuid),
+        this.#refreshSkin(uuid),
       ]);
     } catch (error) {
       if (error instanceof HypixelUnavailableError) throw hypixelUnavailable();
@@ -325,34 +325,34 @@ export class SiteService implements OnApplicationBootstrap {
     }
 
     if (!player) {
-      await this.rememberMiss(key);
+      await this.#rememberMiss(key);
       throw notFound();
     }
 
-    await this.redis.del(missKey(key));
+    await this.#redis.del(missKey(key));
 
     return { uuid: player.uuid, username: player.username };
   }
 
   // Hypixel's username lookup is deprecated.
-  private async accountUuid(name: string): Promise<string | null> {
+  async #accountUuid(name: string): Promise<string | null> {
     try {
-      return await this.playerService.getUuid(name);
+      return await this.#playerService.getUuid(name);
     } catch (error) {
       if (error instanceof PlayerNotFoundException) return null;
       throw hypixelUnavailable();
     }
   }
 
-  public async suggest(query: string): Promise<string[]> {
+  async suggest(query: string): Promise<string[]> {
     if (!query) return [];
-    return await this.playerSearchService.get(query);
+    return await this.#playerSearchService.get(query);
   }
 
-  public async cards(names: string[]): Promise<ResultCard[]> {
+  async cards(names: string[]): Promise<ResultCard[]> {
     const namesLower = [...new Set(names.map((name) => name.toLowerCase()))];
 
-    const documents: Player[] = await this.playerModel
+    const documents: Player[] = await this.#playerModel
       .find({ usernameToLower: { $in: namesLower } })
       .select(CARD_FIELDS)
       .lean()
@@ -364,7 +364,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     const guilds: Pick<Guild, "id" | "tagFormatted">[] =
       guildIds.length > 0
-        ? await this.guildModel
+        ? await this.#guildModel
             .find({ id: { $in: guildIds } })
             .select({ id: true, tagFormatted: true })
             .lean()
@@ -395,8 +395,8 @@ export class SiteService implements OnApplicationBootstrap {
     return cards;
   }
 
-  public async bingo(uuid: string): Promise<BingoPlayer> {
-    const player = await this.playerService.getStored(uuid);
+  async bingo(uuid: string): Promise<BingoPlayer> {
+    const player = await this.#playerService.getStored(uuid);
     if (!player) throw notFound();
 
     const { easy, hard } = player.stats.general.bingo;
@@ -422,31 +422,31 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public async homePreviews(): Promise<HomePreviews> {
-    const cached = await this.redis.get(HOME_PREVIEWS_KEY);
+  async homePreviews(): Promise<HomePreviews> {
+    const cached = await this.#redis.get(HOME_PREVIEWS_KEY);
     if (cached) return JSON.parse(cached) as HomePreviews;
 
-    const previews = await this.buildHomePreviews();
+    const previews = await this.#buildHomePreviews();
     const complete = [
       ...Object.values(previews.players),
       previews.guild,
       previews.leaderboard,
     ].every(Boolean);
     const ttl = complete ? HOME_PREVIEWS_TTL_SECONDS : HOME_PREVIEWS_RETRY_SECONDS;
-    await this.redis.set(HOME_PREVIEWS_KEY, JSON.stringify(previews), "EX", ttl);
+    await this.#redis.set(HOME_PREVIEWS_KEY, JSON.stringify(previews), "EX", ttl);
 
     return previews;
   }
 
-  private async buildHomePreviews(): Promise<HomePreviews> {
+  async #buildHomePreviews(): Promise<HomePreviews> {
     const [bedwars, skywars, duels, arcade, session, guild, leaderboard] = await Promise.all([
-      this.preview(HOME_PREVIEWS.bedwars, bedwarsPreview),
-      this.preview(HOME_PREVIEWS.skywars, skywarsPreview),
-      this.preview(HOME_PREVIEWS.duels, duelsPreview),
-      this.preview(HOME_PREVIEWS.arcade, arcadePreview),
-      this.preview(HOME_PREVIEWS.session, previewIdentity),
-      this.attempt(() => this.guildPreview(HOME_PREVIEWS.guildMember)),
-      this.attempt(() =>
+      this.#preview(HOME_PREVIEWS.bedwars, bedwarsPreview),
+      this.#preview(HOME_PREVIEWS.skywars, skywarsPreview),
+      this.#preview(HOME_PREVIEWS.duels, duelsPreview),
+      this.#preview(HOME_PREVIEWS.arcade, arcadePreview),
+      this.#preview(HOME_PREVIEWS.session, previewIdentity),
+      this.#attempt(() => this.#guildPreview(HOME_PREVIEWS.guildMember)),
+      this.#attempt(() =>
         this.leaderboardPage({
           field: HOME_PREVIEWS.leaderboard,
           page: 0,
@@ -462,23 +462,23 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public leaderboardList(): LeaderboardGroup[] {
+  leaderboardList(): LeaderboardGroup[] {
     return LEADERBOARD_LIST;
   }
 
-  public async leaderboardPage(input: LeaderboardPageInput): Promise<LeaderboardPage> {
-    const metadata = this.leaderboardMetadata(input.field);
+  async leaderboardPage(input: LeaderboardPageInput): Promise<LeaderboardPage> {
+    const metadata = this.#leaderboardMetadata(input.field);
 
     const leaderboard = await (
       input.around
-        ? this.playerLeaderboardService.getLeaderboard(
+        ? this.#playerLeaderboardService.getLeaderboard(
             Player,
             input.field,
             input.around,
             LeaderboardQuery.INPUT,
             input.size
           )
-        : this.playerLeaderboardService.getLeaderboard(
+        : this.#playerLeaderboardService.getLeaderboard(
             Player,
             input.field,
             input.page,
@@ -515,7 +515,7 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  private leaderboardMetadata(field: string): LeaderboardEnabledMetadata {
+  #leaderboardMetadata(field: string): LeaderboardEnabledMetadata {
     try {
       return getLeaderboardField(Player, field);
     } catch {
@@ -523,11 +523,11 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  private async findIdentity(
+  async #findIdentity(
     field: "uuid" | "usernameToLower",
     value: string
   ): Promise<PlayerIdentity | null> {
-    const player: PlayerIdentity | null = await this.playerModel
+    const player: PlayerIdentity | null = await this.#playerModel
       .findOne()
       .where(field)
       .equals(value)
@@ -538,34 +538,34 @@ export class SiteService implements OnApplicationBootstrap {
     return player && { uuid: player.uuid, username: player.username };
   }
 
-  private async toPage(player: Player): Promise<PlayerPage> {
-    const guild = player.guildId ? await this.findGuild(player.guildId) : null;
+  async #toPage(player: Player): Promise<PlayerPage> {
+    const guild = player.guildId ? await this.#findGuild(player.guildId) : null;
     return buildPlayerPage(player, guild);
   }
 
-  private findGuild(id: string): Promise<PlayerGuild | null> {
-    return this.guildService.getStored(id, GuildQuery.ID, GUILD_FIELDS);
+  #findGuild(id: string): Promise<PlayerGuild | null> {
+    return this.#guildService.getStored(id, GuildQuery.ID, GUILD_FIELDS);
   }
 
-  private preview<T>(uuid: string, build: (player: Player) => T): Promise<T | null> {
-    return this.attempt(async () => {
-      const player = await this.playerService.getStored(uuid);
+  #preview<T>(uuid: string, build: (player: Player) => T): Promise<T | null> {
+    return this.#attempt(async () => {
+      const player = await this.#playerService.getStored(uuid);
       if (!player) throw new Error(`Home preview player ${uuid} is not stored`);
       return build(player);
     });
   }
 
-  private async guildPreview(memberUuid: string): Promise<GuildPreview | null> {
-    const member = await this.playerService.getStored(memberUuid, {
+  async #guildPreview(memberUuid: string): Promise<GuildPreview | null> {
+    const member = await this.#playerService.getStored(memberUuid, {
       guildId: true,
     });
     if (!member?.guildId) return null;
 
-    const guild = await this.guildService.getStored(member.guildId, GuildQuery.ID);
+    const guild = await this.#guildService.getStored(member.guildId, GuildQuery.ID);
     return guild && guildPreview(guild, memberUuid);
   }
 
-  private async attempt<T>(load: () => Promise<T | null>): Promise<T | null> {
+  async #attempt<T>(load: () => Promise<T | null>): Promise<T | null> {
     try {
       return await load();
     } catch (error) {
@@ -574,38 +574,34 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  private rememberMiss(nameLower: string) {
-    return this.redis.set(missKey(nameLower), "absent", "EX", MISS_TTL_SECONDS);
+  #rememberMiss(nameLower: string) {
+    return this.#redis.set(missKey(nameLower), "absent", "EX", MISS_TTL_SECONDS);
   }
 
   // Skin refreshes must run within the same budget as player refreshes.
-  private async refreshSkin(uuid: string): Promise<void> {
-    await this.skinService.getSkin(uuid).catch(() => undefined);
+  async #refreshSkin(uuid: string): Promise<void> {
+    await this.#skinService.getSkin(uuid).catch(() => undefined);
   }
 
   // The per-address check runs first, so a rejected call never eats into the
   // global budget.
-  private async consumeBudget(clientIp: string): Promise<void> {
+  async #consumeBudget(clientIp: string): Promise<void> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
-    const [attempts, ipTtl] = await this.hit(key, IP_WINDOW_SECONDS);
+    const [attempts, ipTtl] = await this.#hit(key, IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
-    const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
-    const [calls, budgetTtl] = await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
+    const budget = (await this.#hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
+    const [calls, budgetTtl] = await this.#hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
 
     if (calls > budget) {
-      await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+      await this.#hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
       throw tooManyRequests(budgetTtl);
     }
   }
 
   // Creating the counter and setting its expiry must be atomic.
-  private async hit(
-    key: string,
-    windowSeconds: number,
-    by = 1
-  ): Promise<[count: number, ttl: number]> {
-    const results = await this.redis
+  async #hit(key: string, windowSeconds: number, by = 1): Promise<[count: number, ttl: number]> {
+    const results = await this.#redis
       .multi()
       .set(key, 0, "EX", windowSeconds, "NX")
       .incrby(key, by)

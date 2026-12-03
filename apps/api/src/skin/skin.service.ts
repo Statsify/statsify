@@ -62,28 +62,28 @@ export class SkinService {
    * The face of the skin stored for a player however old it is, or Steve's: never asks Minecraft's
    * session server, so the site's traffic doesn't spend its rate limit.
    */
-  public async getStoredHead(uuid: string, size: number): Promise<Buffer> {
-    const stored = await this.getStoredSkin(uuid);
+  async getStoredHead(uuid: string, size: number): Promise<Buffer> {
+    const stored = await this.#getStoredSkin(uuid);
     const { skin } = await this.#resolveSkin(stored?.skinUrl, stored?.slim);
     return drawHead(skin, size);
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    return this.render(await this.getSkin(uuid), extruded);
+    return this.#render(await this.getSkin(uuid), extruded);
   }
 
-  public async getStoredRender(uuid: string): Promise<Buffer> {
-    return this.render(await this.getStoredSkin(uuid), false);
+  async getStoredRender(uuid: string): Promise<Buffer> {
+    return this.#render(await this.#getStoredSkin(uuid), false);
   }
 
-  private async render(skin: Skin | null, extruded: boolean): Promise<Buffer> {
+  async #render(skin: Skin | null, extruded: boolean): Promise<Buffer> {
     const { skin: image, slim } = await this.#resolveSkin(skin?.skinUrl, skin?.slim);
     // This field is set by loadImage from `@statsify/rendering`
     const { _data: buffer } = image as unknown as { _data: Buffer };
     return renderSkin(buffer, slim, extruded);
   }
 
-  private getStoredSkin(uuid: string): Promise<Skin | null> {
+  #getStoredSkin(uuid: string): Promise<Skin | null> {
     return this.#skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
   }
 

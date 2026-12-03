@@ -169,7 +169,7 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
-  public async getStored(
+  async getStored(
     tag: string,
     type: Exclude<GuildQuery, typeof GuildQuery.PLAYER>,
     selector: Record<string, boolean> = {}

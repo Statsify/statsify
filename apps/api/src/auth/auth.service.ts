@@ -30,7 +30,7 @@ export class AuthService {
     this.#redis = redis;
   }
 
-  public async limited(apiKey: string, weight: number, role: AuthRole, siteUnlimited: boolean) {
+  async limited(apiKey: string, weight: number, role: AuthRole, siteUnlimited: boolean) {
     const hash = this.#hash(apiKey);
 
     const [name, ...keyInfo] = await this.#redis.hmget(`key:${hash}`, "name", "role", "limit");

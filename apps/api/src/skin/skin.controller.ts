@@ -46,7 +46,7 @@ export class SkinController {
   @Get("/head/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
-  public async getStoredHead(@Query() { uuid, size }: HeadDto) {
+  async getStoredHead(@Query() { uuid, size }: HeadDto) {
     const head = await this.#skinService.getStoredHead(uuid, size);
     return new StreamableFile(head, { type: "image/png" });
   }
@@ -63,7 +63,7 @@ export class SkinController {
   @Get("/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
-  public async getStoredRender(@Query() { uuid }: UuidDto) {
+  async getStoredRender(@Query() { uuid }: UuidDto) {
     const render = await this.#skinService.getStoredRender(uuid);
     return new StreamableFile(render, { type: "image/png" });
   }

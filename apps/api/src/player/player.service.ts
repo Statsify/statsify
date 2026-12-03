@@ -110,7 +110,7 @@ export class PlayerService {
   }
 
   // CacheLevel.CACHE_ONLY can still fetch a player who has never been stored.
-  public async getStored(tag: string, selector?: Record<string, boolean>): Promise<Player | null> {
+  async getStored(tag: string, selector?: Record<string, boolean>): Promise<Player | null> {
     const player = await this.#findMongoDocument(tag, selector);
     return player && deserialize(Player, player);
   }
@@ -205,7 +205,7 @@ export class PlayerService {
     return flatPlayer;
   }
 
-  public async getUuid(username: string): Promise<string> {
+  async getUuid(username: string): Promise<string> {
     const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
