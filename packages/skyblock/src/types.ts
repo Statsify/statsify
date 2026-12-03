@@ -180,10 +180,7 @@ export interface TreeNode {
   enabled: boolean;
 }
 
-export type TreeLayout = Record<
-  string,
-  { name: string; x: number; y: number; maxLevel: number }
->;
+export type TreeLayout = Record<string, { name: string; x: number; y: number; maxLevel: number }>;
 
 export interface HotfSection {
   level: Level;
@@ -206,13 +203,7 @@ export interface CrimsonSection {
 }
 
 // The API calls the basic tier "none".
-export const KUUDRA_TIERS = [
-  "none",
-  "hot",
-  "burning",
-  "fiery",
-  "infernal",
-] as const;
+export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as const;
 
 interface KuudraTier {
   tier: string;
@@ -224,10 +215,7 @@ interface KuudraTier {
 export interface FishingSection {
   trophyFish: TrophyFish[];
   trophyFishCaught: number;
-  itemsFished: Record<
-    "total" | "normal" | "treasure" | "largeTreasure" | "outstanding",
-    number
-  >;
+  itemsFished: Record<"total" | "normal" | "treasure" | "largeTreasure" | "outstanding", number>;
   seaCreatureKills: number;
   // Sea creatures sort by the most kills first.
   seaCreatures: { name: string; kills: number }[];

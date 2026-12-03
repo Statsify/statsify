@@ -31,7 +31,7 @@ export function getChocolate(member: RawMember): ChocolateSection | null {
   const found = new Set(
     Object.entries(easter?.rabbits ?? {})
       .filter(([, count]) => typeof count === "number")
-      .map(([rabbit]) => rabbit),
+      .map(([rabbit]) => rabbit)
   );
 
   // Hypixel sends the record with only its egg objects before any chocolate.

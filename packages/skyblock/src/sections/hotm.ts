@@ -18,7 +18,7 @@ export type Powder = (typeof POWDERS)[number];
 
 export function getTreeNodes(
   layout: TreeLayout,
-  nodes: Record<string, number | boolean>,
+  nodes: Record<string, number | boolean>
 ): TreeNode[] {
   return Object.entries(layout).map(([id, { name, x, y, maxLevel }]) => {
     const level = Number(nodes[id] ?? 0);
