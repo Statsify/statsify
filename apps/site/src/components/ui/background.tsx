@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { cn } from "~/lib/util";
 import { useEffect, useRef } from "react";
 
@@ -30,8 +25,7 @@ const BACKGROUNDS = [
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
-const getBackgroundSrc = (background: BackgroundName) =>
-  `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function Background({
   background,
@@ -70,7 +64,7 @@ export function Background({
       className={cn(
         "absolute w-full pointer-events-none -z-50",
         viewport && "overflow-hidden",
-        className,
+        className
       )}
     >
       <img

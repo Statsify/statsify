@@ -35,8 +35,7 @@ export const Route = createFileRoute("/{-$locale}")({
     if (locale === undefined) return { locale: DEFAULT_LOCALE };
 
     if (locale === DEFAULT_LOCALE) {
-      const pathname =
-        location.pathname.slice(`/${DEFAULT_LOCALE}`.length) || "/";
+      const pathname = location.pathname.slice(`/${DEFAULT_LOCALE}`.length) || "/";
       throw redirect({
         href: `${pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`,
         statusCode: 301,
@@ -71,17 +70,14 @@ export const Route = createFileRoute("/{-$locale}")({
       };
     }
     // In English like every page's head, from the server's `site.json`.
-    const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t(
-      "meta.description",
-    );
+    const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t("meta.description");
     // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
     // A leaderboard that loaded adds its own canonical link, with the page it
     // shows.
     const hasOwnCanonical =
-      leaf?.routeId === "/{-$locale}/leaderboards/$field" &&
-      leaf.loaderData !== undefined;
+      leaf?.routeId === "/{-$locale}/leaderboards/$field" && leaf.loaderData !== undefined;
     return {
       meta: [
         { name: "description", content: description },
@@ -116,8 +112,7 @@ function LocaleLayout() {
 // An unknown locale prefix's 404 replaces the layout, so it draws the layout
 // from the data the 404 carries.
 function LocaleNotFound({ data }: NotFoundRouteProps) {
-  if (!data || typeof data !== "object" || !("resources" in data))
-    return <NotFound />;
+  if (!data || typeof data !== "object" || !("resources" in data)) return <NotFound />;
 
   return (
     <LocaleShell locale={DEFAULT_LOCALE} data={data as LocaleData}>
@@ -138,10 +133,7 @@ function LocaleShell({
   const { resources, sentry } = data;
   const router = useRouter();
 
-  const i18n = useMemo(
-    () => createI18n(locale, resources),
-    [locale, resources],
-  );
+  const i18n = useMemo(() => createI18n(locale, resources), [locale, resources]);
 
   useEffect(() => startClientSentry(router, sentry), [router, sentry]);
 

@@ -12,8 +12,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/og/{$uuid}.png")({
   server: {
     handlers: {
-      GET: ({ params, request }) =>
-        playerImageResponse(request, params.uuid, "og"),
+      GET: ({ params, request }) => playerImageResponse(request, params.uuid, "og"),
     },
   },
 });

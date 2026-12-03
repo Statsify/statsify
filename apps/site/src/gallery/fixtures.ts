@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type {
-  LeaderboardPage,
-  PlayerPage,
-  ResultCard,
-} from "@statsify/contract";
+import type { LeaderboardPage, PlayerPage, ResultCard } from "@statsify/contract";
 
 // The local run seeds these two, so their skins and signatures resolve.
 export const ANRIE_UUID = "3abe2f6bd45a4e2282d4f9014569db25";
@@ -105,18 +101,8 @@ export const PLAYER_PAGE: PlayerPage = {
 const rows = [
   [ANRIE_UUID, "§6[2,904✫] §b[MVP§c+§b] anrie", 28_419, 7.42],
   [OJAKEY_UUID, "§d[2,611✫] §6[MVP§2++§6] oJakey", 26_607, 6.9],
-  [
-    "618a96fec8b0493fa89427891049550b",
-    "§f[1,980✫] §a[VIP] Preview_BedWars",
-    22_120,
-    5.01,
-  ],
-  [
-    "96f645ba026b4e45bc34dd8f0531334c",
-    `§7[412✫] §7${LONG_NAME}`,
-    999_999_999,
-    0.5,
-  ],
+  ["618a96fec8b0493fa89427891049550b", "§f[1,980✫] §a[VIP] Preview_BedWars", 22_120, 5.01],
+  ["96f645ba026b4e45bc34dd8f0531334c", `§7[412✫] §7${LONG_NAME}`, 999_999_999, 0.5],
   ["20aa2cf67b7443a093b5f3666c160f5f", "§7[38✫] §7Steve", 12, 0.25],
 ] as const;
 

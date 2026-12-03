@@ -71,10 +71,8 @@ export function canonicalLink(origin: string, path: string) {
 }
 
 export function localeData(
-  matches: { routeId: string; loaderData?: unknown }[],
+  matches: { routeId: string; loaderData?: unknown }[]
 ): LocaleData | undefined {
-  const match = matches.find(
-    (candidate) => candidate.routeId === "/{-$locale}",
-  );
+  const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
   return match?.loaderData as LocaleData | undefined;
 }

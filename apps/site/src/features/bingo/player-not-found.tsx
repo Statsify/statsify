@@ -41,16 +41,8 @@ export function PlayerNotFound() {
           {t("bingo.notFound.description", { name })}
         </p>
         {name && (
-          <Button
-            asChild
-            variant="primary"
-            className="w-full self-center sm:w-auto sm:min-w-64"
-          >
-            <Link
-              to="/{-$locale}/player/$name"
-              params={{ name }}
-              activeOptions={{ exact: true }}
-            >
+          <Button asChild variant="primary" className="w-full self-center sm:w-auto sm:min-w-64">
+            <Link to="/{-$locale}/player/$name" params={{ name }} activeOptions={{ exact: true }}>
               {t("bingo.notFound.lookup", { name })}
             </Link>
           </Button>

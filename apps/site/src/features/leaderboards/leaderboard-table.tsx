@@ -24,8 +24,7 @@ import type { LeaderboardPage } from "@statsify/contract";
 
 const HEADER =
   "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray";
-const PLAYER =
-  "sticky start-0 col-span-3 grid grid-cols-subgrid border-black/30 max-md:border-e-2";
+const PLAYER = "sticky start-0 col-span-3 grid grid-cols-subgrid border-black/30 max-md:border-e-2";
 const VALUES = "col-span-(--columns) grid grid-cols-subgrid";
 // Phone rows scroll under the frozen cells, so both need an opaque base.
 const BASE = "max-md:bg-blackify-800";
@@ -59,9 +58,7 @@ const subscribePhone = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 
-export function useHighlightScroll<T extends HTMLElement>(
-  page: LeaderboardPage,
-) {
+export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage) {
   const ref = useRef<T>(null);
   const router = useRouter();
 
@@ -69,8 +66,7 @@ export function useHighlightScroll<T extends HTMLElement>(
     const row = ref.current;
     if (!row) return;
 
-    const scroll = () =>
-      row.scrollIntoView({ block: "center", inline: "nearest" });
+    const scroll = () => row.scrollIntoView({ block: "center", inline: "nearest" });
     scroll();
     // A client navigation scrolls the window to the top once the page renders.
     const unsubscribe = router.subscribe("onRendered", () => {
@@ -91,25 +87,19 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   const phone = useSyncExternalStore(
     subscribePhone,
     () => matchMedia(PHONE).matches,
-    () => true,
+    () => true
   );
 
   const highlightRef = useHighlightScroll<HTMLDivElement>(page);
 
   if (page.rows.length === 0) {
-    return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
-        {t("leaderboards.empty")}
-      </p>
-    );
+    return <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.empty")}</p>;
   }
 
-  const format = (value: string | number) =>
-    typeof value === "number" ? n(value) : value;
+  const format = (value: string | number) => (typeof value === "number" ? n(value) : value);
 
   // The phone name column cedes room to a long position for a value column.
-  const positionLength = `#${n(page.rows[page.rows.length - 1].position)}`
-    .length;
+  const positionLength = `#${n(page.rows[page.rows.length - 1].position)}`.length;
   const cap = Math.min(90, Math.max(40, 108 - 6 * positionLength)) / 10 + 2.5;
   const shortName = `clamp(4rem, ${cap}rem + 100cqw - 307px, ${cap}rem)`;
 
@@ -125,7 +115,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
         <div
           className={cn(
             "grid w-max min-w-full grid-cols-[max-content_max-content_minmax(var(--name),1fr)_repeat(var(--columns),max-content)] [--name:var(--short-name)] md:w-auto md:min-w-0 md:grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--columns),max-content)]",
-            FULL_NAME_COLUMN,
+            FULL_NAME_COLUMN
           )}
           style={
             {
@@ -137,18 +127,11 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
           {/* The corner is frozen both ways, above the header row and the
               player columns. */}
           <div className={cn(PLAYER, "top-0 z-20 bg-blackify-800")}>
-            <div className={cn(HEADER, "justify-end")}>
-              {t("leaderboards.position")}
-            </div>
-            <div className={cn(HEADER, "col-span-2")}>
-              {t("leaderboards.player")}
-            </div>
+            <div className={cn(HEADER, "justify-end")}>{t("leaderboards.position")}</div>
+            <div className={cn(HEADER, "col-span-2")}>{t("leaderboards.player")}</div>
           </div>
           {page.fields.map((field) => (
-            <div
-              key={field}
-              className={cn(HEADER, "sticky top-0 z-10 justify-end")}
-            >
+            <div key={field} className={cn(HEADER, "sticky top-0 z-10 justify-end")}>
               {field}
             </div>
           ))}
@@ -172,12 +155,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
                   <div className={cn(CELL, "justify-center", WIDE_ONLY)}>
                     <SkinHead uuid={row.uuid} size={24} />
                   </div>
-                  <div
-                    className={cn(
-                      CELL,
-                      "col-start-3 min-w-0 contain-inline-size",
-                    )}
-                  >
+                  <div className={cn(CELL, "col-start-3 min-w-0 contain-inline-size")}>
                     {/* `MinecraftText` puts its class on every segment, so a
                         wrapper truncates. */}
                     <Link
@@ -200,10 +178,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
                   {row.values.map((value, column) => (
                     <div
                       key={page.fields[column]}
-                      className={cn(
-                        CELL,
-                        "justify-end text-mc-1.5 md:text-mc-2",
-                      )}
+                      className={cn(CELL, "justify-end text-mc-1.5 md:text-mc-2")}
                     >
                       {format(value)}
                     </div>
@@ -218,15 +193,7 @@ export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
   );
 }
 
-export function PageNav({
-  field,
-  page,
-  pages,
-}: {
-  field: string;
-  page: number;
-  pages: number;
-}) {
+export function PageNav({ field, page, pages }: { field: string; page: number; pages: number }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
@@ -287,13 +254,7 @@ function PageLink({
   );
 }
 
-export function FindPlayer({
-  field,
-  miss,
-}: {
-  field: string;
-  miss?: AroundMiss;
-}) {
+export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 

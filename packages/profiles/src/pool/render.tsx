@@ -6,18 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Canvas,
-  type CanvasRenderingContext2D,
-  type Image,
-  loadImage,
-} from "skia-canvas";
+import { Canvas, type CanvasRenderingContext2D, type Image, loadImage } from "skia-canvas";
 import { GeneralProfile } from "../profiles/general.profile.js";
 import { IMAGE_VARIANTS, type RenderRequest } from "./protocol.js";
-import {
-  SignatureProfile,
-  UpdatedStamp,
-} from "../profiles/signature.profile.js";
+import { SignatureProfile, UpdatedStamp } from "../profiles/signature.profile.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getLocalizeFunction } from "./localize.js";
 import { render } from "@statsify/rendering";
@@ -25,9 +17,7 @@ import type { Guild, Player } from "@statsify/schemas";
 
 const STAMP_INSET = 18;
 
-export async function renderCard(
-  request: RenderRequest,
-): Promise<Uint8Array<ArrayBuffer>> {
+export async function renderCard(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
   const { width, height } = IMAGE_VARIANTS[request.variant];
 
   const [t, background, logo, skin] = await Promise.all([
@@ -67,7 +57,7 @@ export async function renderCard(
           t={t}
           time="LIVE"
         />
-      ),
+      )
     );
 
   const canvas = new Canvas(width, height);
@@ -99,27 +89,18 @@ export async function renderCard(
     Math.round((width - imageWidth) / 2),
     Math.round((height - imageHeight) / 2),
     imageWidth,
-    imageHeight,
+    imageHeight
   );
 
   if (request.variant === "card") {
     const stamp = render(<UpdatedStamp updatedAt={request.updatedAt} t={t} />);
-    ctx.drawImage(
-      stamp,
-      width - stamp.width - STAMP_INSET,
-      height - stamp.height - STAMP_INSET,
-    );
+    ctx.drawImage(stamp, width - stamp.width - STAMP_INSET, height - stamp.height - STAMP_INSET);
   }
 
   return new Uint8Array(await canvas.toBuffer("png"));
 }
 
-function drawCover(
-  ctx: CanvasRenderingContext2D,
-  image: Image,
-  width: number,
-  height: number,
-) {
+function drawCover(ctx: CanvasRenderingContext2D, image: Image, width: number, height: number) {
   const cover = Math.max(width / image.width, height / image.height);
   const coverWidth = image.width * cover;
   const coverHeight = image.height * cover;
@@ -128,6 +109,6 @@ function drawCover(
     (width - coverWidth) / 2,
     (height - coverHeight) / 2,
     coverWidth,
-    coverHeight,
+    coverHeight
   );
 }

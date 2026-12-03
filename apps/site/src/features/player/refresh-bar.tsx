@@ -46,10 +46,8 @@ function relativeTime(then: number, now: number, locale: string): string {
   const magnitude = Math.abs(seconds);
 
   if (magnitude < 60) return format.format(seconds, "second");
-  if (magnitude < 3600)
-    return format.format(Math.round(seconds / 60), "minute");
-  if (magnitude < 86_400)
-    return format.format(Math.round(seconds / 3600), "hour");
+  if (magnitude < 3600) return format.format(Math.round(seconds / 60), "minute");
+  if (magnitude < 86_400) return format.format(Math.round(seconds / 3600), "hour");
   return format.format(Math.round(seconds / 86_400), "day");
 }
 
@@ -74,14 +72,9 @@ export function RefreshBar({
 
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
   const remaining =
-    now === undefined
-      ? undefined
-      : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+    now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   const disabled =
-    verifying ||
-    state.status === "pending" ||
-    remaining === undefined ||
-    remaining > 0;
+    verifying || state.status === "pending" || remaining === undefined || remaining > 0;
 
   async function run(token?: string) {
     setVerifying(false);
@@ -118,14 +111,11 @@ export function RefreshBar({
 
   let label = t("player.refresh");
   if (state.status === "pending") label = t("player.refreshing");
-  else if (remaining)
-    label = t("player.refreshIn", { time: formatCountdown(remaining) });
+  else if (remaining) label = t("player.refreshIn", { time: formatCountdown(remaining) });
 
   let message: string | undefined;
-  if (state.status === "limited" && remaining)
-    message = t("player.refreshLimited");
-  else if (state.status === "unavailable")
-    message = t("player.refreshUnavailable");
+  if (state.status === "limited" && remaining) message = t("player.refreshLimited");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("error.description");
 
   return (
@@ -138,12 +128,7 @@ export function RefreshBar({
                 time: relativeTime(updatedAt, now, i18n.language),
               })}
         </p>
-        <Button
-          asChild
-          variant="primary"
-          size="small"
-          className="w-full sm:w-auto sm:min-w-48"
-        >
+        <Button asChild variant="primary" size="small" className="w-full sm:w-auto sm:min-w-48">
           <button
             type="button"
             disabled={disabled}
@@ -166,9 +151,7 @@ export function RefreshBar({
           className="w-full"
         />
       )}
-      <output className="block text-mc-1 text-mc-red empty:hidden">
-        {message}
-      </output>
+      <output className="block text-mc-1 text-mc-red empty:hidden">{message}</output>
     </div>
   );
 }

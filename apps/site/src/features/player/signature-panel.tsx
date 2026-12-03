@@ -67,13 +67,10 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
         <summary
           className={cn(
             LABEL,
-            "flex min-h-11 cursor-pointer list-none items-center gap-2 select-none [&::-webkit-details-marker]:hidden",
+            "flex min-h-11 cursor-pointer list-none items-center gap-2 select-none [&::-webkit-details-marker]:hidden"
           )}
         >
-          <span
-            aria-hidden
-            className="text-mc-1 text-mc-gray group-open:rotate-90"
-          >
+          <span aria-hidden className="text-mc-1 text-mc-gray group-open:rotate-90">
             {">"}
           </span>
           {t("player.signature.more")}
@@ -103,7 +100,7 @@ function Snippet({ label, text }: { label: string; text: string }) {
   const copy = () =>
     navigator.clipboard.writeText(text).then(
       () => setCopied(true),
-      () => undefined,
+      () => undefined
     );
 
   return (

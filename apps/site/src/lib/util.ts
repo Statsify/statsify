@@ -13,10 +13,7 @@ export const cn = extendTailwindMerge({
     classGroups: {
       // Without the plain `text-<n>` entry, tailwind-merge reads `text-16` as a
       // color and drops it next to `text-mc-gray`.
-      "font-size": [
-        { "text-mc": [validators.isNumber] },
-        { text: [validators.isNumber] },
-      ],
+      "font-size": [{ "text-mc": [validators.isNumber] }, { text: [validators.isNumber] }],
     },
   },
 });

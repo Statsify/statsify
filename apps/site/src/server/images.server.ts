@@ -64,8 +64,11 @@ const POLICIES: Record<ImageVariant, ImagePolicy> = {
 };
 
 class SkinUnavailableError extends Error {
-  public constructor(public readonly status: number) {
+  readonly status: number;
+
+  constructor(status: number) {
     super(`Skin render responded with ${status}`);
+    this.status = status;
     this.name = "SkinUnavailableError";
   }
 }
@@ -81,16 +84,14 @@ const placeholders = new Map<ImageVariant, Promise<Uint8Array<ArrayBuffer>>>();
 const formatImageEtag = (updatedAt: number) => `"${updatedAt}"`;
 
 const matchesEtag = (ifNoneMatch: string, etag: string) =>
-  ifNoneMatch
-    .split(",")
-    .some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
+  ifNoneMatch.split(",").some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
 
 // Some forum image proxies don't follow redirects, so no UUID spelling
 // redirects.
 export async function playerImageResponse(
   request: Request,
   uuidParam: string,
-  variant: ImageVariant,
+  variant: ImageVariant
 ): Promise<Response> {
   if (!isUuid(uuidParam)) return new Response(null, { status: 404 });
   const uuid = normalizeUuid(uuidParam);
@@ -143,8 +144,7 @@ async function renderPlayerImage({
   ifNoneMatch: string | null;
 }): Promise<PlayerImage> {
   const identity = await resolvePlayer(uuid);
-  if (!identity)
-    return { kind: "placeholder", png: await placeholderImage(variant) };
+  if (!identity) return { kind: "placeholder", png: await placeholderImage(variant) };
 
   const { updatedAt } = identity;
   if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt)))
@@ -157,8 +157,7 @@ async function renderPlayerImage({
   const cached = await client.getBuffer(key);
   if (cached) return { kind: "card", png: new Uint8Array(cached), updatedAt };
 
-  const locked =
-    (await client.set(lock, "1", "PX", LOCK_TTL_MS, "NX")) === "OK";
+  const locked = (await client.set(lock, "1", "PX", LOCK_TTL_MS, "NX")) === "OK";
 
   if (!locked) {
     const waited = await waitForImage(client, key, lock);
@@ -178,8 +177,7 @@ async function renderPlayerImage({
 export async function playerImageByName(name: string): Promise<Response> {
   const identity = await resolvePlayer(name);
 
-  if (!identity)
-    return png(await placeholderImage("og"), UNFURL_POLICY.placeholder);
+  if (!identity) return png(await placeholderImage("og"), UNFURL_POLICY.placeholder);
 
   return new Response(null, {
     status: 301,
@@ -190,15 +188,13 @@ export async function playerImageByName(name: string): Promise<Response> {
   });
 }
 
-function placeholderImage(
-  variant: ImageVariant,
-): Promise<Uint8Array<ArrayBuffer>> {
+function placeholderImage(variant: ImageVariant): Promise<Uint8Array<ArrayBuffer>> {
   let image = placeholders.get(variant);
 
   if (!image) {
-    image = readFile(
-      join(repoRoot(), "apps/site/public/images", PLACEHOLDERS[variant]),
-    ).then((file) => new Uint8Array(file));
+    image = readFile(join(repoRoot(), "apps/site/public/images", PLACEHOLDERS[variant])).then(
+      (file) => new Uint8Array(file)
+    );
     placeholders.set(variant, image);
   }
 
@@ -212,7 +208,7 @@ async function waitForImage(
   client: Redis,
   key: string,
   lock: string,
-  deadline = Date.now() + LOCK_TTL_MS,
+  deadline = Date.now() + LOCK_TTL_MS
 ): Promise<Buffer | null> {
   if (Date.now() >= deadline) return null;
   await sleep(LOCK_POLL_MS);
@@ -220,21 +216,18 @@ async function waitForImage(
   const image = await client.getBuffer(key);
   if (image) return image;
 
-  return (await client.exists(lock))
-    ? waitForImage(client, key, lock, deadline)
-    : null;
+  return (await client.exists(lock)) ? waitForImage(client, key, lock, deadline) : null;
 }
 
 async function renderCard(
   uuid: string,
   variant: ImageVariant,
-  updatedAt: number,
+  updatedAt: number
 ): Promise<Uint8Array<ArrayBuffer>> {
   // Loading the player and skin takes a while, so a full queue answers busy
   // first.
   const renders = await renderPool();
-  if (renders.pending + loading >= RENDER_QUEUE_LIMIT)
-    throw new PoolBusyError();
+  if (renders.pending + loading >= RENDER_QUEUE_LIMIT) throw new PoolBusyError();
 
   loading++;
   const [full, skin] = await Promise.all([
@@ -253,10 +246,7 @@ async function renderCard(
 }
 
 async function fetchSkin(uuid: string): Promise<Uint8Array> {
-  const response = await proxySkin(
-    "/skin/stored",
-    new URLSearchParams({ uuid }),
-  );
+  const response = await proxySkin("/skin/stored", new URLSearchParams({ uuid }));
   if (!response.ok) throw new SkinUnavailableError(response.status);
   return new Uint8Array(await response.arrayBuffer());
 }

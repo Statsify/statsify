@@ -29,18 +29,10 @@ export function BedWarsPreview({
   const stats = bedwars.overall;
 
   return (
-    <div
-      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
-    >
+    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
-        <Skin
-          uuid={bedwars.uuid}
-          className="xl:row-start-1 xl:row-end-4 hidden xl:block"
-        />
-        <Nametag
-          prefixName={bedwars.prefixName}
-          className="row-start-1 xl:col-start-2"
-        />
+        <Skin uuid={bedwars.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
+        <Nametag prefixName={bedwars.prefixName} className="row-start-1 xl:col-start-2" />
         <Progression
           // The smaller phone size keeps the level bar on one line.
           className="row-start-2 xl:col-start-2 max-sm:content:text-mc-1.5"
@@ -57,21 +49,9 @@ export function BedWarsPreview({
           (Overall)
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">
-          <SidebarItem
-            color="text-mc-dark-green"
-            name="Tokens"
-            value={n(bedwars.tokens)}
-          />
-          <SidebarItem
-            color="text-mc-gray"
-            name="Iron"
-            value={n(stats.itemsCollected.iron)}
-          />
-          <SidebarItem
-            color="text-mc-gold"
-            name="Gold"
-            value={n(stats.itemsCollected.gold)}
-          />
+          <SidebarItem color="text-mc-dark-green" name="Tokens" value={n(bedwars.tokens)} />
+          <SidebarItem color="text-mc-gray" name="Iron" value={n(stats.itemsCollected.iron)} />
+          <SidebarItem color="text-mc-gold" name="Gold" value={n(stats.itemsCollected.gold)} />
           <SidebarItem
             color="text-mc-aqua"
             name="Diamonds"
@@ -82,23 +62,11 @@ export function BedWarsPreview({
             name="Emeralds"
             value={n(stats.itemsCollected.emerald)}
           />
-          <SidebarItem
-            color="text-mc-green"
-            name="Winstreak"
-            value={n(stats.winstreak)}
-          />
+          <SidebarItem color="text-mc-green" name="Winstreak" value={n(stats.winstreak)} />
         </Sidebar>
       </div>
-      <TableData
-        title={t("default:stats.wins")}
-        value={n(stats.wins)}
-        color="text-mc-green"
-      />
-      <TableData
-        title={t("default:stats.losses")}
-        value={n(stats.losses)}
-        color="text-mc-red"
-      />
+      <TableData title={t("default:stats.wins")} value={n(stats.wins)} color="text-mc-green" />
+      <TableData title={t("default:stats.losses")} value={n(stats.losses)} color="text-mc-red" />
       <TableData title="WLR" value={n(stats.wlr)} color="text-mc-gold" />
     </div>
   );

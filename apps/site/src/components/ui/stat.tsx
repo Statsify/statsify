@@ -26,12 +26,10 @@ export function StatCell({
       className={cn(
         "flex min-w-0 flex-col items-center justify-end gap-1 text-center",
         color,
-        className,
+        className
       )}
     >
-      <dt className="line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word">
-        {label}
-      </dt>
+      <dt className="line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word">{label}</dt>
       <dd className="max-w-full text-mc-2">{value}</dd>
     </div>
   );
@@ -49,9 +47,7 @@ export function InlineStat({
   className?: string;
 }) {
   return (
-    <div
-      className={cn("flex min-w-0 items-baseline gap-1 text-mc-1", className)}
-    >
+    <div className={cn("flex min-w-0 items-baseline gap-1 text-mc-1", className)}>
       <dt className="shrink-0 text-mc-gray after:content-[':']">{label}</dt>
       <dd className={cn("min-w-0 truncate", color)}>{value}</dd>
     </div>

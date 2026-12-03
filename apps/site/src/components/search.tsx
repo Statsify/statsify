@@ -58,7 +58,7 @@ function usePlayerSuggestions(input: string, focused: boolean) {
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
       placeholderData: keepPreviousData,
-    }),
+    })
   );
 }
 
@@ -124,11 +124,9 @@ export function Search({
     if (suggestions.data) setInput(suggestions.data[selected]);
 
     const visible = containerRef.current?.clientHeight ?? 0;
-    const maxScroll =
-      (suggestions.data?.length ?? 0) * size.itemHeight - visible;
+    const maxScroll = (suggestions.data?.length ?? 0) * size.itemHeight - visible;
     const halfVisible = Math.floor(visible / 2);
-    let scrollTop =
-      selected * size.itemHeight - halfVisible + size.itemHeight / 2;
+    let scrollTop = selected * size.itemHeight - halfVisible + size.itemHeight / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({
@@ -152,7 +150,7 @@ export function Search({
       <div
         className={cn(
           "flex items-center bg-blackify-800 -outline-offset-2 focus-within:outline-2 focus-within:outline-white/60",
-          size.bar,
+          size.bar
         )}
       >
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
@@ -161,7 +159,7 @@ export function Search({
           placeholder={placeholder ?? t("search.placeholder")}
           className={cn(
             "placeholder:text-mc-gray text-white outline-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
-            size.text,
+            size.text
           )}
           value={input}
           onChange={(event) => {
@@ -189,9 +187,7 @@ export function Search({
           aria-autocomplete="list"
           aria-expanded={focused && count > 0}
           aria-controls={listId}
-          aria-activedescendant={
-            selected === undefined ? undefined : optionId(selected)
-          }
+          aria-activedescendant={selected === undefined ? undefined : optionId(selected)}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -210,7 +206,7 @@ export function Search({
         hidden={!focused || count === 0}
         className={cn(
           "absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]",
-          size.sheet,
+          size.sheet
         )}
       >
         {suggestions.data?.map((suggestion, index) => (
@@ -247,7 +243,7 @@ function SearchPlayer({
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
     "relative flex items-center gap-4 w-full hover:bg-white/10 active:bg-white/5 aria-selected:bg-white/10 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-1 aria-selected:before:left-0",
-    size.item,
+    size.item
   );
   const text = cn("text-white selection:bg-white/50", size.text);
 

@@ -39,17 +39,14 @@ export function Tabs<T extends string | number>({
         {...props}
         className={cn(
           "grid auto-cols-[1fr] grid-flow-col gap-4 items-center justify-center text-center",
-          className,
+          className
         )}
       />
     </TabsContext>
   );
 }
 
-type BoxButtonProps = Omit<
-  ComponentProps<typeof Box<"button">>,
-  "borderRadius"
->;
+type BoxButtonProps = Omit<ComponentProps<typeof Box<"button">>, "borderRadius">;
 
 type TabProps = { tab: string | number } & BoxButtonProps;
 

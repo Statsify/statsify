@@ -33,7 +33,7 @@ export interface LeaderboardView {
 
 export async function loadLeaderboardPage(
   field: string,
-  { page, around }: { page: number; around?: string },
+  { page, around }: { page: number; around?: string }
 ): Promise<LeaderboardView> {
   if (!around) {
     const shown = await requirePage({ field, page });
@@ -87,15 +87,11 @@ export async function loadLeaderboardPage(
 }
 
 // "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading.
-export function shortenLeaderboardNames(
-  groups: LeaderboardGroup[],
-): LeaderboardGroup[] {
+export function shortenLeaderboardNames(groups: LeaderboardGroup[]): LeaderboardGroup[] {
   return groups.map((group) => ({
     ...group,
     leaderboards: group.leaderboards.map((leaderboard) => {
-      const short = /^ ?-? (.+)$/.exec(
-        leaderboard.name.slice(group.name.length),
-      );
+      const short = /^ ?-? (.+)$/.exec(leaderboard.name.slice(group.name.length));
       return leaderboard.name.startsWith(group.name) && short
         ? { ...leaderboard, name: short[1] }
         : leaderboard;
@@ -114,10 +110,7 @@ async function fetchPage(input: PageQuery): Promise<LeaderboardPage | null> {
   try {
     return await rpc.leaderboard.page({ ...input, size: PAGE_SIZE });
   } catch (error) {
-    if (
-      error instanceof ORPCError &&
-      (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
-    )
+    if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST"))
       return null;
     throw error;
   }

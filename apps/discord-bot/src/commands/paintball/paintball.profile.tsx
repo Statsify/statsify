@@ -47,9 +47,7 @@ export const PaintballProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.PAINTBALL} §fStats`}
-        description={`§7${t("stats.prefix")}: ${
-          paintball.naturalPrefix
-        }\n${formatProgression({
+        description={`§7${t("stats.prefix")}: ${paintball.naturalPrefix}\n${formatProgression({
           t,
           label: t("stats.progression.kill"),
           progression: paintball.progression,
@@ -61,11 +59,7 @@ export const PaintballProfile = ({
       <Table.table>
         <Table.tr>
           <Table.td title={t("stats.wins")} value={t(paintball.wins)} color="§a" />
-          <Table.td
-            title={t("stats.shotsFired")}
-            value={t(paintball.shotsFired)}
-            color="§c"
-          />
+          <Table.td title={t("stats.shotsFired")} value={t(paintball.shotsFired)} color="§c" />
           <Table.td
             title={t("stats.shotAccuracy")}
             value={`${t(paintball.shotAccuracy)}%`}

@@ -24,10 +24,7 @@ export function NotFound() {
           {t("notFound.title", "OOPS!")}
         </h1>
         <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">
-          {t(
-            "notFound.description",
-            "Looks like the page you're trying to reach does not exist",
-          )}
+          {t("notFound.description", "Looks like the page you're trying to reach does not exist")}
         </p>
         <Button asChild variant="primary" className="mt-2 min-w-48">
           <Link to="/{-$locale}">{t("error.home", "Home")}</Link>

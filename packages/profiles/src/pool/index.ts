@@ -13,9 +13,9 @@ export { IMAGE_VARIANTS } from "./protocol.js";
 export type { ImageVariant, RenderRequest } from "./protocol.js";
 
 export class PoolBusyError extends Error {
-  public readonly retryAfter = 2;
+  readonly retryAfter = 2;
 
-  public constructor() {
+  constructor() {
     super("The render queue is full");
     this.name = "PoolBusyError";
   }
@@ -30,18 +30,18 @@ interface RenderPoolOptions {
 }
 
 export class RenderPool {
-  private readonly pool: Piscina<RenderRequest, Uint8Array<ArrayBuffer>>;
-  private readonly queueLimit: number;
-  private readonly timeoutMs: number;
-  private broken?: Error;
-  private rendered = false;
+  readonly #pool: Piscina<RenderRequest, Uint8Array<ArrayBuffer>>;
+  readonly #queueLimit: number;
+  readonly #timeoutMs: number;
+  #broken?: Error;
+  #rendered = false;
 
-  public constructor(options: RenderPoolOptions = {}) {
+  constructor(options: RenderPoolOptions = {}) {
     const size = options.size ?? 2;
-    this.queueLimit = options.queueLimit ?? 16;
-    this.timeoutMs = options.timeoutMs ?? 14_000;
+    this.#queueLimit = options.queueLimit ?? 16;
+    this.#timeoutMs = options.timeoutMs ?? 14_000;
 
-    this.pool = new Piscina({
+    this.#pool = new Piscina({
       filename: options.worker ?? new URL("./worker.js", import.meta.url).href,
       minThreads: size,
       maxThreads: size,
@@ -49,37 +49,35 @@ export class RenderPool {
 
     // Unhandled, this event would crash the site, and before any render works
     // it means workers can't start (missing fonts, say).
-    this.pool.on("error", (error: Error) => {
-      if (!this.rendered) this.broken = error;
+    this.#pool.on("error", (error: Error) => {
+      if (!this.#rendered) this.#broken = error;
     });
   }
 
-  public get pending(): number {
-    return this.pool.queueSize;
+  get pending(): number {
+    return this.#pool.queueSize;
   }
 
-  public render(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
-    if (this.broken) return Promise.reject(this.broken);
+  render(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
+    if (this.#broken) return Promise.reject(this.#broken);
     // Piscina's `maxQueue` rejects with a plain Error callers can't tell apart.
-    if (this.pool.queueSize >= this.queueLimit)
-      return Promise.reject(new PoolBusyError());
+    if (this.#pool.queueSize >= this.#queueLimit) return Promise.reject(new PoolBusyError());
 
-    return this.pool
-      .run(request, { signal: AbortSignal.timeout(this.timeoutMs) })
+    return this.#pool
+      .run(request, { signal: AbortSignal.timeout(this.#timeoutMs) })
       .then((image) => {
-        this.rendered = true;
+        this.#rendered = true;
         return image;
       });
   }
 
-  public close(): Promise<void> {
-    return this.pool.destroy();
+  close(): Promise<void> {
+    return this.#pool.destroy();
   }
 }
 
 if (import.meta.vitest) {
-  const { afterAll, afterEach, beforeAll, describe, expect, it, vi } =
-    import.meta.vitest;
+  const { afterAll, afterEach, beforeAll, describe, expect, it, vi } = import.meta.vitest;
   const { mkdtemp, rm, writeFile } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
@@ -137,10 +135,7 @@ if (import.meta.vitest) {
     it("runs as many renders at once as it has workers", async () => {
       const pool = create({ size: 2 });
 
-      const threads = await Promise.all([
-        pool.render(request()),
-        pool.render(request()),
-      ]);
+      const threads = await Promise.all([pool.render(request()), pool.render(request())]);
 
       expect(new Set(threads.map(([thread]) => thread)).size).toBe(2);
     });
@@ -152,9 +147,7 @@ if (import.meta.vitest) {
       const queued = pool.render(request());
       expect(pool.pending).toBe(1);
 
-      await expect(pool.render(request())).rejects.toBeInstanceOf(
-        PoolBusyError,
-      );
+      await expect(pool.render(request())).rejects.toBeInstanceOf(PoolBusyError);
       await expect(Promise.all([running, queued])).resolves.toHaveLength(2);
     });
 
@@ -164,12 +157,10 @@ if (import.meta.vitest) {
       // machine.
       await vi.waitFor(() => pool.render(request()), { timeout: 5000 });
 
-      await expect(pool.render(request({ behavior: "fail" }))).rejects.toThrow(
-        "boom",
-      );
-      await expect(
-        pool.render(request({ behavior: "hang" })),
-      ).rejects.toMatchObject({ name: "AbortError" });
+      await expect(pool.render(request({ behavior: "fail" }))).rejects.toThrow("boom");
+      await expect(pool.render(request({ behavior: "hang" }))).rejects.toMatchObject({
+        name: "AbortError",
+      });
       await vi.waitFor(() => pool.render(request()), { timeout: 5000 });
     });
 
@@ -178,10 +169,9 @@ if (import.meta.vitest) {
       await expect(pool.render(request())).rejects.toThrow("no fonts");
 
       // A render queued for the replacement worker waits out the timeout first.
-      await vi.waitFor(
-        () => expect(pool.render(request())).rejects.toThrow("no fonts"),
-        { timeout: 5000 },
-      );
+      await vi.waitFor(() => expect(pool.render(request())).rejects.toThrow("no fonts"), {
+        timeout: 5000,
+      });
     });
   });
 }

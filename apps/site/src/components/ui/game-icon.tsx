@@ -49,16 +49,9 @@ type GameIconCode = (typeof GAME_ICONS)[number];
 
 const GAME_ICON_SET = new Set<string>(GAME_ICONS);
 
-export const hasGameIcon = (game: string): game is GameIconCode =>
-  GAME_ICON_SET.has(game);
+export const hasGameIcon = (game: string): game is GameIconCode => GAME_ICON_SET.has(game);
 
-export function GameIcon({
-  game,
-  alt = "",
-}: {
-  game: GameIconCode;
-  alt?: string;
-}) {
+export function GameIcon({ game, alt = "" }: { game: GameIconCode; alt?: string }) {
   return (
     <img
       src={`/games/${game}.png`}

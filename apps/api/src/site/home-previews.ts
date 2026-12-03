@@ -173,9 +173,7 @@ export function guildPreview(guild: Guild, memberUuid: string): GuildPreview {
     })),
     memberCount: members.length,
     topDaily: members.toSorted((a, b) => b.daily - a.daily).slice(0, 6),
-    master:
-      guild.members.find((member) => GuildMember.isGuildMaster(member))
-        ?.displayName || null,
+    master: guild.members.find((member) => GuildMember.isGuildMaster(member))?.displayName || null,
     member: members.find((member) => member.uuid === memberUuid) ?? null,
   };
 }
