@@ -45,10 +45,13 @@ export class Atlas implements ItemSource {
     },
   };
 
-  public constructor(
-    private data: AtlasData,
-    private image: OffscreenCanvas
-  ) {}
+  private data: AtlasData;
+  private image: OffscreenCanvas;
+
+  public constructor(data: AtlasData, image: OffscreenCanvas) {
+    this.data = data;
+    this.image = image;
+  }
 
   public get hash() {
     return this.data.hash;
