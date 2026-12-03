@@ -87,7 +87,6 @@ probe_edge() {
   return 1
 }
 
-# A crash after startup only shows up as an exit or a restart
 shared_stable() {
   local tag="$1" id
   sleep 30
@@ -199,7 +198,6 @@ abandon_slot() {
   slot_compose "$slot" "$live_tag" stop || true
 }
 
-# Keeps both slots' releases, which covers the singletons a rollback puts back
 prune_images() {
   local keep=" $(slot_tag blue) $(slot_tag green) " image
   docker images --filter "label=org.opencontainers.image.source=https://github.com/Statsify/statsify" \

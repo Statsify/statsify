@@ -51,7 +51,6 @@ await poster.post(
   await config("discordBot.testingGuild", { required: false })
 );
 
-// Blue-green deploys run two copies at once, so each slot sets its own port
 const port = process.env.PORT ?
   Number(process.env.PORT) :
   await config("discordBot.port", { required: false });
