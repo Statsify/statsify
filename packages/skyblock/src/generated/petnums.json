@@ -1260,10 +1260,7 @@
         "magic_find": 10,
         "strength": 50
       },
-      "levels": [
-        101,
-        200
-      ]
+      "levels": [101, 200]
     }
   },
   "GOLEM": {
@@ -1670,10 +1667,7 @@
         "magic_find": 10,
         "strength": 50
       },
-      "levels": [
-        101,
-        200
-      ]
+      "levels": [101, 200]
     }
   },
   "JELLYFISH": {
@@ -2668,10 +2662,7 @@
         "farming_fortune": 40,
         "speed": 100
       },
-      "levels": [
-        101,
-        200
-      ]
+      "levels": [101, 200]
     }
   },
   "SCATHA": {

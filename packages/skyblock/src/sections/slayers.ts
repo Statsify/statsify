@@ -19,7 +19,7 @@ export function getSlayers(member: RawMember): SlayersSection {
     const xp = raw?.xp ?? 0;
     const kills = Array.from(
       { length: LEVELING.slayer_to_highest_tier[boss] },
-      (_, i) => raw?.[`boss_kills_tier_${i}`] ?? 0,
+      (_, i) => raw?.[`boss_kills_tier_${i}`] ?? 0
     );
     return [
       boss,

@@ -6,27 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type APIData,
-  type Circular,
-  type Flatten,
-  flatten,
-} from "@statsify/util";
+import { type APIData, type Circular, type Flatten, flatten } from "@statsify/util";
 import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
 import { HypixelService } from "#hypixel";
-import {
-  Inject,
-  Injectable,
-  NotFoundException,
-  forwardRef,
-} from "@nestjs/common";
+import { Inject, Injectable, NotFoundException, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
-import {
-  PlayerSearchService,
-  RedisPlayer,
-} from "./search/player-search.service.js";
+import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
 import { SkyBlockService } from "#skyblock";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
@@ -39,15 +26,19 @@ export class PlayerService {
   readonly #playerSearchService: PlayerSearchService;
   readonly #playerModel: PlayerModel;
 
+  readonly #skyblockService: Circular<SkyBlockService>;
+
   constructor(
     hypixelService: HypixelService,
     @Inject(forwardRef(() => PlayerLeaderboardService))
     playerLeaderboardService: Circular<PlayerLeaderboardService>,
     playerSearchService: PlayerSearchService,
     @Inject(forwardRef(() => SkyBlockService))
-    private readonly skyblockService: Circular<SkyBlockService>,
+    skyblockService: Circular<SkyBlockService>,
     @InjectModel(Player) playerModel: PlayerModel
   ) {
+    this.#skyblockService = skyblockService;
+
     this.#hypixelService = hypixelService;
     this.#playerLeaderboardService = playerLeaderboardService;
     this.#playerSearchService = playerSearchService;
@@ -74,18 +65,13 @@ export class PlayerService {
       selector.expiresAt = true;
     }
 
-    const mongoPlayer = await this.#findMongoDocument(tag, selector);
+    const mongoPlayer = await this.findMongoDocument(tag, selector);
 
-    if (
-      mongoPlayer &&
-      this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)
-    ) {
+    if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
       return deserialize(Player, mongoPlayer);
     }
 
-    const player = await this.#hypixelService.getPlayer(
-      mongoPlayer?.uuid ?? tag
-    );
+    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
 
     if (player) {
       player.expiresAt = Date.now() + 120_000;
@@ -110,7 +96,7 @@ export class PlayerService {
   async update(data: APIData) {
     const player = new Player(data);
 
-    const mongoPlayer = await this.#findMongoDocument(player.uuid, {
+    const mongoPlayer = await this.findMongoDocument(player.uuid, {
       username: true,
       guildId: true,
     });
@@ -165,20 +151,15 @@ export class PlayerService {
    * @description Deletes a player from mongo and redis
    */
   async delete(tag: string) {
-    const player = await this.#findMongoDocument(tag, {});
+    const player = await this.findMongoDocument(tag, {});
 
     if (!player) return false;
 
     await Promise.all([
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
-      this.#playerLeaderboardService.addLeaderboards(
-        Player,
-        player,
-        "uuid",
-        true
-      ),
-      this.skyblockService.deletePlayer(player.uuid),
+      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.#skyblockService.deletePlayer(player.uuid),
     ]);
 
     return true;
@@ -193,12 +174,7 @@ export class PlayerService {
       this.#playerModel
         .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
         .exec(),
-      this.#playerLeaderboardService.addLeaderboards(
-        Player,
-        flatPlayer,
-        "uuid",
-        false
-      ),
+      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 
     if (registerAutocomplete)
@@ -208,7 +184,7 @@ export class PlayerService {
     return flatPlayer;
   }
 
-  public async findMongoDocument(
+  async findMongoDocument(
     tag: string,
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {

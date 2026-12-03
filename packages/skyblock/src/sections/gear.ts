@@ -56,7 +56,7 @@ function getSavedSets<Piece extends string>(
 
 function getWardrobe(
   member: RawMember,
-  worn: Slots,
+  worn: Slots
 ): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
   const loadout = member.loadout?.armor;
 
@@ -67,8 +67,7 @@ function getWardrobe(
   }
 
   const equipped = member.inventory?.wardrobe_equipped_slot;
-  const wardrobeSlot =
-    equipped !== undefined && equipped > 0 ? equipped : undefined;
+  const wardrobeSlot = equipped !== undefined && equipped > 0 ? equipped : undefined;
 
   const contents = member.inventory?.wardrobe_contents;
   if (!contents) return { wardrobe: [], wardrobeSlot };
@@ -78,11 +77,8 @@ function getWardrobe(
   const wardrobe: GearSection["wardrobe"] = [];
   for (let page = 0; page * 36 < slots.length; page++) {
     for (let column = 0; column < 9; column++) {
-      const armor = ARMOR_PIECES.map(
-        (_, row) => slots[page * 36 + row * 9 + column] ?? null,
-      );
-      if (armor.some(Boolean))
-        wardrobe.push({ slot: page * 9 + column + 1, armor });
+      const armor = ARMOR_PIECES.map((_, row) => slots[page * 36 + row * 9 + column] ?? null);
+      if (armor.some(Boolean)) wardrobe.push({ slot: page * 9 + column + 1, armor });
     }
   }
   return { wardrobe, wardrobeSlot };
@@ -158,7 +154,7 @@ export function getGear(member: RawMember): GearSection | null {
     ...getWardrobe(member, armor),
     ...getEquipmentSets(member, equipment),
     weapons: decodeSlots(inventory.inv_contents).filter(
-      (item): item is ItemView => item !== null && isWeapon(item),
+      (item): item is ItemView => item !== null && isWeapon(item)
     ),
     loadouts: getLoadouts(member),
   };

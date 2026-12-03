@@ -10,17 +10,11 @@ import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const SkyBlockSummaryProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { skills, dungeons, slayers, accessories, networth } = profile.member;
 
   const missing = (color: string) =>
-    profile.newProfile
-      ? { value: t(0), color }
-      : { value: t("skyblock.apiOff"), color: "§c" };
+    profile.newProfile ? { value: t(0), color } : { value: t("skyblock.apiOff"), color: "§c" };
   const notReady = { value: t("skyblock.notReady"), color: "§7" };
 
   const getAccessoryPower = () => {
@@ -40,11 +34,7 @@ export const SkyBlockSummaryProfile = ({
   ];
 
   if (profile.personalBank !== undefined)
-    sidebar.push([
-      t("skyblock.personalBank"),
-      t(Math.floor(profile.personalBank)),
-      "§6",
-    ]);
+    sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§6"]);
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
@@ -52,9 +42,7 @@ export const SkyBlockSummaryProfile = ({
         <Table.tr>
           <Table.td
             title={t("skyblock.networth")}
-            {...(networth
-              ? { value: t(Math.floor(networth.total)), color: "§6" }
-              : notReady)}
+            {...(networth ? { value: t(Math.floor(networth.total)), color: "§6" } : notReady)}
           />
           <Table.td
             title={t("skyblock.nonCosmeticNetworth")}
@@ -69,9 +57,7 @@ export const SkyBlockSummaryProfile = ({
         <Table.tr>
           <Table.td
             title={t("skyblock.skillAverage")}
-            {...(skills
-              ? { value: t(skills.average), color: "§a" }
-              : missing("§a"))}
+            {...(skills ? { value: t(skills.average), color: "§a" } : missing("§a"))}
           />
           <Table.td
             title={t("skyblock.catacombs")}
@@ -85,20 +71,9 @@ export const SkyBlockSummaryProfile = ({
           />
         </Table.tr>
         <Table.tr>
-          <Table.td
-            title={t("skyblock.slayerXp")}
-            value={t(slayers!.xp)}
-            color="§5"
-          />
-          <Table.td
-            title={t("skyblock.accessoryPower")}
-            {...getAccessoryPower()}
-          />
-          <Table.td
-            title={t("skyblock.fairySouls")}
-            value={t(profile.fairySouls)}
-            color="§d"
-          />
+          <Table.td title={t("skyblock.slayerXp")} value={t(slayers!.xp)} color="§5" />
+          <Table.td title={t("skyblock.accessoryPower")} {...getAccessoryPower()} />
+          <Table.td title={t("skyblock.fairySouls")} value={t(profile.fairySouls)} color="§d" />
         </Table.tr>
       </Table.table>
     </Card>
