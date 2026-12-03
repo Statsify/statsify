@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type CardChoice, type ImageVariant, PoolBusyError } from "@statsify/profiles/pool";
-import { ORPCError } from "@orpc/client";
-import { unfurlCard } from "~/features/game/game-data";
-import { cacheHeaders } from "~/lib/cache";
+import { type CardChoice, type ImageVariant, pageCard } from "@statsify/profiles/protocol";
+import { NO_STORE, cacheHeaders } from "~/lib/cache";
+import { PoolBusyError } from "@statsify/profiles/pool";
 import { isUuid, normalizeUuid } from "@statsify/util/util";
+import { orNull } from "~/lib/orpc";
 import { join } from "node:path";
 import { proxySkin } from "./skin.server";
 import { randomUUID } from "node:crypto";
@@ -67,8 +67,6 @@ const LOCK_POLL_MS = 100;
 // Frees the lock only while it holds the owner's token, so a late owner can't
 // free the next one's.
 const RELEASE_LOCK = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) end return 0`;
-
-const NO_STORE = { "Cache-Control": "no-store" };
 
 interface ImagePolicy {
   image: Record<string, string>;
@@ -275,26 +273,19 @@ async function gameCard(
   uuid: string,
   { game, mode, submode, period }: GameImage
 ): Promise<CardChoice> {
-  const page = await rpcServerClient.player
-    .game({
+  const page = await orNull(
+    rpcServerClient.player.game({
       uuid,
       game,
       mode: mode ?? undefined,
       submode: submode ?? undefined,
       period: period ?? undefined,
-    })
-    .catch((error: unknown) => {
-      if (
-        error instanceof ORPCError &&
-        (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
-      ) {
-        throw new GameImageNotFoundError();
-      }
+    }),
+    ["NOT_FOUND", "BAD_REQUEST"]
+  );
+  if (!page) throw new GameImageNotFoundError();
 
-      throw error;
-    });
-
-  return unfurlCard(page);
+  return pageCard(page);
 }
 
 async function renderCard(

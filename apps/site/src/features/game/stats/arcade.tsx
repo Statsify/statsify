@@ -246,7 +246,7 @@ function DropperMaps() {
 
   return (
     <StatSearch>
-      <StatList title="game.sections.bestTimes" collapsed>
+      <StatList title="game.sections.bestTimes" pairs collapsed>
         {DROPPER_DIFFICULTIES.map(([difficulty, name]) => (
           <ListRow key={difficulty} name={name}>
             {bestTimes[difficulty].map((path) => (
@@ -255,7 +255,7 @@ function DropperMaps() {
           </ListRow>
         ))}
       </StatList>
-      <StatList title="game.sections.completions" collapsed>
+      <StatList title="game.sections.completions" pairs collapsed>
         {DROPPER_DIFFICULTIES.map(([difficulty, name]) => (
           <ListRow key={difficulty} name={name}>
             {completions[difficulty].map((path) => (
@@ -514,12 +514,12 @@ function PartyGames() {
           <StatLine key={path} path={path} color="§a" format={raceTime} unset />
         ))}
       </StatList>
-      <StatList title="game.sections.bestScores">
+      <StatList title="game.sections.bestScores" pairs>
         {bestScores.map((path) => (
           <StatLine key={path} path={path} color="§a" />
         ))}
       </StatList>
-      <StatList title="stats.roundWins" collapsed>
+      <StatList title="stats.roundWins" pairs collapsed>
         {roundWins.map((path) => (
           <StatLine key={path} path={path} color="§a" />
         ))}
@@ -738,9 +738,19 @@ function Page({ mode, submode }: { mode: Mode; submode: string | null }) {
   return <ModePage />;
 }
 
+const record: StatsGame<Arcade, Mode>["record"] = (mode, submode) => {
+  if (mode === "overall") return "";
+  if (mode === "creeperAttack" || mode === "seasonal") return null;
+  if (mode === "hideAndSeek" || mode === "pixelParty") return `${mode}.overall`;
+  if (mode !== "zombies") return mode;
+  if (submode === "alienArcadium") return "zombies.alienArcadium";
+  return isZombiesMap(submode) ? `zombies.${submode}.overall` : "zombies.overall";
+};
+
 export const ARCADE_PAGE: StatsGame<Arcade, Mode> = {
   Overview,
   Page,
   heading: ({ mode }) => (mode === "overall" ? { word: "game.wins" } : {}),
   level: () => null,
+  record,
 };

@@ -17,7 +17,7 @@ import {
   getIntendedFormattedLevel,
 } from "@statsify/schemas";
 import { catalogStats } from "./leaderboards.js";
-import { findScore, prettify } from "@statsify/util";
+import { findScore, prettify, removeFormatting } from "@statsify/util";
 import type { Glossary, GlossaryEntry, LeaderboardGroup, PrestigeSheet } from "@statsify/contract";
 import type { Stat } from "@statsify/catalog";
 
@@ -36,8 +36,10 @@ const RATIO_PARTS = Object.fromEntries(
 );
 
 export function buildGlossary(groups: LeaderboardGroup[]): Glossary {
-  const shown = [...catalogStats().values()].filter((stat) => stat.name === undefined);
-  const names = new Map(groups.map(({ key, name }) => [key, name]));
+  const shown = [...catalogStats().values()].filter(
+    (stat): stat is Stat & { glossary: string } => stat.glossary !== undefined
+  );
+  const names = new Map(groups.map(({ key, formatted }) => [key, removeFormatting(formatted)]));
   const games = Object.fromEntries(
     [...new Set(shown.map(getStatGame))].map((game) => [game, names.get(game) ?? prettify(game)])
   );
@@ -140,8 +142,6 @@ export function buildPrestigeSheet(): PrestigeSheet {
   const levelExp = Array.from({ length: PRESTIGE_LEVELS }, (_, level) => getBedWarsExpReq(level));
   // The API doesn't depend on `@statsify/math`, so no `add` here.
   const prestigeExp = levelExp.reduce((sum, exp) => sum + exp, 0);
-  // Every level from this one on takes the same EXP.
-  const steadyLevel = levelExp.indexOf(levelExp.at(-1)!);
 
   return {
     prestiges: PRESTIGE_SCHEMES.map(({ req, scheme }) => ({
@@ -151,7 +151,6 @@ export function buildPrestigeSheet(): PrestigeSheet {
       star: STAR_MAP[findScore(PRESTIGE_STARS, req).star],
       exp: (req / PRESTIGE_LEVELS) * prestigeExp,
     })),
-    levelExp: levelExp.slice(0, steadyLevel + 1),
     stars: Object.entries(STAR_MAP).map(([key, glyph]) => ({
       key,
       name: prettify(key),

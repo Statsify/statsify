@@ -82,16 +82,12 @@ export interface Stat {
   // The player document path is also the leaderboard key.
   path: string;
   label: string;
-  glossary: string;
+  // None for a stat shown under its card's name.
+  glossary?: string;
   name?: string;
   color: StatEntry["color"];
   of?: string | number;
-  leaderboard: {
-    name: string;
-    fieldName: string;
-    sort: "ASC" | "DESC";
-    hidden: boolean;
-  } | null;
+  leaderboard: { hidden: boolean } | null;
   // A catalog formatter overrides the field's leaderboard formatter.
   format?: ReadValue<string>;
   unset?: string;
@@ -115,12 +111,12 @@ export const numberFields = (prefix: string): string[] =>
     .map(([path]) => path);
 
 // Keep declaration order for cards that preserve it when values tie.
-export const childClasses = (ctor: Constructor) =>
+export const getChildClasses = (parent: Constructor): [string, Constructor][] =>
   Object.entries(
-    Reflect.getMetadata(METADATA_KEY, ctor.prototype) as ClassMetadata,
+    Reflect.getMetadata(METADATA_KEY, parent.prototype) as ClassMetadata,
   )
-    .filter(([, { type }]) => !type.primitive)
-    .map(([key, { type }]) => [key, type.type] as const);
+    .filter(([, { type }]) => !type.primitive && !type.array)
+    .map(([key, { type }]) => [key, type.type as Constructor]);
 
 function field(path: string): FieldMetadata {
   const metadata = playerFields().get(path);
@@ -143,17 +139,14 @@ function resolve(key: string, base: string, entry: StatEntry): Stat {
     key,
     path,
     label,
-    glossary: entry.glossary ?? label.slice(label.lastIndexOf(".") + 1),
+    ...(entry.name === undefined && {
+      glossary: entry.glossary ?? label.slice(label.lastIndexOf(".") + 1),
+    }),
     name: entry.name,
     color: entry.color,
     of,
     leaderboard: leaderboard.enabled
-      ? {
-          name: leaderboard.name,
-          fieldName: leaderboard.fieldName ?? "",
-          sort: leaderboard.sort,
-          hidden: leaderboard.hidden ?? false,
-        }
+      ? { hidden: leaderboard.hidden ?? false }
       : null,
     format: entry.format ?? (formatter && ((value) => formatter(value))),
     unset: entry.unset,

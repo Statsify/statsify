@@ -13,6 +13,7 @@ import {
   createServerOnlyFn,
   createStart,
 } from "@tanstack/react-start";
+import { NO_STORE_EDGE, RETRY_AFTER_SECONDS } from "~/lib/cache";
 import { captureServerError, ensureServerSentry } from "~/server/sentry.server";
 import { redirectFor } from "~/lib/redirects";
 import {
@@ -36,26 +37,17 @@ const sentryInit = createMiddleware({ type: "request" }).server(async ({ next })
 
 const redirects = createMiddleware({ type: "request" }).server(({ request, next }) => {
   const url = new URL(request.url);
-  const target = redirectFor(url.pathname);
+  const target = redirectFor(url.pathname, url.search);
   if (!target) return next();
 
   return new Response(null, {
     status: 301,
     headers: {
-      // Site paths keep the query string (`?category=`), external links do
-      // not.
-      Location: target.startsWith("/") ? `${target}${url.search}` : target,
+      Location: target,
       "Cache-Control": "public, max-age=3600",
       "CDN-Cache-Control": "max-age=86400",
     },
   });
-});
-
-// Static files skip this, so the proxy in front adds the header for them.
-const robotsTag = createMiddleware({ type: "request" }).server(async ({ next }) => {
-  const [{ indexable }, result] = await Promise.all([siteConfig(), next()]);
-  if (!indexable) result.response.headers.set("X-Robots-Tag", "noindex");
-  return result;
 });
 
 const publicOrigin = createServerOnlyFn(async () => new URL((await siteConfig()).publicUrl).origin);
@@ -72,8 +64,6 @@ const SECURITY_HEADERS = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Content-Security-Policy": "frame-ancestors 'none'",
 };
-
-const RETRY_AFTER_SECONDS = 30;
 
 const responseHeaders = createMiddleware({ type: "request" }).server(
   async ({ next, handlerType }) => {
@@ -102,8 +92,7 @@ const responseHeaders = createMiddleware({ type: "request" }).server(
       response.status === 404 ||
       handlerType === "serverFn"
     ) {
-      response.headers.set("Cache-Control", "no-store");
-      response.headers.set("CDN-Cache-Control", "no-store");
+      for (const [name, value] of Object.entries(NO_STORE_EDGE)) response.headers.set(name, value);
     }
 
     return result ? { ...result, response } : response;
@@ -125,12 +114,9 @@ export const startInstance = createStart(() => {
   const sentry = sentryMiddleware();
 
   return {
-    // robotsTag sits outside responseHeaders, which hands it a response with
-    // mutable headers.
     requestMiddleware: [
       sentryInit,
       ...sentry.request,
-      robotsTag,
       responseHeaders,
       redirects,
       csrf,

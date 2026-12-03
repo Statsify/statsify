@@ -93,4 +93,5 @@ export const CHALLENGES_PAGE: StatsGame<Challenges, Mode> = {
   Page,
   heading: gameHeading,
   level: () => null,
+  record: () => null,
 };

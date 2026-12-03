@@ -70,4 +70,5 @@ export const QUAKE_PAGE: StatsGame<Quake, Mode> = {
     progression: quake.progression,
     progress: "stats.progression.kill",
   }),
+  record: (mode) => mode,
 };

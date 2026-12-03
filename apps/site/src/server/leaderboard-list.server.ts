@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { IMMUTABLE_HEADERS, cacheHeaders } from "~/lib/cache";
 import { createHash } from "node:crypto";
 import { readNamespace } from "~/i18n/i18n.server";
+import { removeFormatting } from "@statsify/util/util";
 import { rpcServerClient } from "./rpc.server";
 import type { ListGroup } from "~/features/leaderboards/leaderboard-list";
 
@@ -64,25 +65,30 @@ async function build(): Promise<BuiltList> {
     return typeof text === "string" && !text.includes("{{") ? text : undefined;
   };
 
-  const list = groups.map(({ key, game, name, leaderboards }) => ({
-    key,
-    game,
-    name,
-    leaderboards: leaderboards.map(({ field, name: fullName, label, aliases }) => {
-      const board = getShortName(fullName, name);
-      // The words the filter should also match where the short name lacks
-      // them.
-      const extra = [label && word(label), ...(aliases ?? [])].filter(
-        (term): term is string =>
-          Boolean(term) && !board.toLowerCase().includes(term!.toLowerCase())
-      );
-      return {
-        field,
-        name: board,
-        ...(extra.length > 0 && { terms: extra.join(" ") }),
-      };
-    }),
-  }));
+  const list = groups.map(({ key, game, formatted, leaderboards }) => {
+    const name = removeFormatting(formatted);
+
+    return {
+      key,
+      game,
+      name,
+      formatted,
+      leaderboards: leaderboards.map(({ field, name: fullName, label, aliases }) => {
+        const board = getShortName(fullName, name);
+        // The words the filter should also match where the short name lacks
+        // them.
+        const extra = [label && word(label), ...(aliases ?? [])].filter(
+          (term): term is string =>
+            Boolean(term) && !board.toLowerCase().includes(term!.toLowerCase())
+        );
+        return {
+          field,
+          name: board,
+          ...(extra.length > 0 && { terms: extra.join(" ") }),
+        };
+      }),
+    };
+  });
 
   const json = JSON.stringify(list);
   return {

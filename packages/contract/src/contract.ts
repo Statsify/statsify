@@ -7,6 +7,9 @@
  */
 
 import { type ContractRouterClient, oc } from "@orpc/contract";
+// By its export, not `./refresh.js`: `scripts/minify-contract.ts` runs this
+// file in Node, where that path doesn't exist.
+import { AUTO_UPDATES } from "@statsify/contract/refresh";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
 
@@ -52,7 +55,8 @@ const GameSummarySchema = z.object({
   name: z.string(),
   level: z.string().optional(),
   rows: z.array(StatRowSchema).max(4),
-  page: z.string().optional(),
+  // Every game with a panel has a page.
+  page: z.string(),
 });
 
 const PlayerPageSchema = z.object({
@@ -141,7 +145,7 @@ const LeaderboardListEntrySchema = LeaderboardLinkSchema.extend({
 const LeaderboardGroupSchema = z.object({
   key: z.string(),
   game: z.string().nullable(),
-  name: z.string(),
+  formatted: z.string(),
   leaderboards: z.array(LeaderboardListEntrySchema),
 });
 
@@ -179,11 +183,12 @@ const LeaderboardColumnSchema = z.object({
 
 const LeaderboardPageSchema = z.object({
   field: z.string(),
-  name: z.string(),
+  formatted: z.string(),
+  // Null for a board without a game (Quests, Challenges).
+  game: z.string().nullable(),
   glossary: z.string().nullable(),
   // The columns match `rows[].values`.
   columns: z.array(LeaderboardColumnSchema),
-  sort: z.enum(["ASC", "DESC"]),
   page: z.number(),
   pages: z.number(),
   rows: z.array(LeaderboardRowSchema),
@@ -447,8 +452,6 @@ const PrestigeSheetSchema = z.object({
       exp: z.number(),
     }),
   ),
-  // Every level after the last one listed takes as much EXP as it.
-  levelExp: z.array(z.number()),
   stars: z.array(
     z.object({ key: z.string(), name: z.string(), glyph: z.string() }),
   ),
@@ -481,7 +484,8 @@ const GameContentInputSchema = z.object({
 const RefreshInputSchema = z.object({
   uuid: UuidSchema,
   clientIp: ClientIpSchema,
-  auto: z.boolean().optional(),
+  // Updates a page makes by itself stop at two-thirds of the global budget.
+  auto: z.enum(AUTO_UPDATES).optional(),
 });
 const LookupInputSchema = z.object({
   name: z.union([UsernameSchema, UuidSchema]),
@@ -510,10 +514,6 @@ const site = oc.$meta<{ edgeTtl?: number }>({});
 
 const errors = site.errors({
   NOT_FOUND: { message: "Player not found" },
-  /**
-   * `lookup` only: Hypixel didn't answer, so nothing is known about the name
-   * yet.
-   */
   SERVICE_UNAVAILABLE: { message: "Hypixel didn't answer, try again shortly" },
   TOO_MANY_REQUESTS: {
     message: "Too many Hypixel lookups right now, try again shortly",

@@ -42,4 +42,5 @@ export const PARKOUR_PAGE: StatsGame<Parkour, Mode> = {
   Page,
   heading: () => ({ word: "game.times" }),
   level: () => null,
+  record: () => null,
 };

@@ -45,6 +45,7 @@
     "@swc/helpers": "^0.5.23",
     "date-fns": "^4.1.0",
     "i18next": "^27.2.1",
+    "lru-cache": "^11.5.3",
     "piscina": "4.9.4",
     "skia-canvas": "4.0.0",
     "typedi": "^0.10.0"
