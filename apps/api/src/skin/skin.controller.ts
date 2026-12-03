@@ -54,7 +54,7 @@ export class SkinController {
   @Auth()
   @ApiOperation({ summary: "Get a Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getRender(@Query() { uuid, ...options }: SkinRenderDto) {
+  async getRender(@Query() { uuid, ...options }: SkinRenderDto) {
     const render = await this.#skinService.getRender(uuid, false, options);
     return new StreamableFile(render, { type: "image/png" });
   }
@@ -63,7 +63,7 @@ export class SkinController {
   @Auth()
   @ApiOperation({ summary: "Get an Extruded Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
+  async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
     const render = await this.#skinService.getRender(uuid, true, options);
     return new StreamableFile(render, { type: "image/png" });
   }
@@ -73,7 +73,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Turbo Kart Racers Kart Render, with the Player Seated in It" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
-  public async getKartRender(@Query() options: KartRenderDto) {
+  async getKartRender(@Query() options: KartRenderDto) {
     const render = await this.#skinService.getKartRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
@@ -86,7 +86,7 @@ export class SkinController {
   })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
-  public async getWarlordsRender(@Query() options: WarlordsRenderDto) {
+  async getWarlordsRender(@Query() options: WarlordsRenderDto) {
     const render = await this.#skinService.getWarlordsRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
@@ -96,7 +96,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Smash Heroes Render of a Hero as Its Lobby Stand Shows It" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
-  public async getSmashRender(@Query() options: SmashRenderDto) {
+  async getSmashRender(@Query() options: SmashRenderDto) {
     const render = await this.#skinService.getSmashRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
