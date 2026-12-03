@@ -30,14 +30,14 @@ interface Sizes {
 }
 
 export class FontRenderer {
-  private images: Map<string, Canvas>;
+  #images: Map<string, Canvas>;
 
   #gradient: boolean;
 
   constructor(gradient: boolean) {
     this.#gradient = gradient;
 
-    this.images = new Map();
+    this.#images = new Map();
   }
 
   async loadImages(fontPath: string) {
@@ -61,7 +61,7 @@ export class FontRenderer {
 
       ctx.drawImage(image, 0, 0);
 
-      this.images.set(id, canvas);
+      this.#images.set(id, canvas);
     }
   }
 
@@ -192,8 +192,8 @@ export class FontRenderer {
   
   #getCharacterImage(unicode: string, isAscii: boolean) {
     return isAscii ?
-      this.images.get("ascii") :
-      this.images.get(`${unicode[0]}${unicode[1]}`);
+      this.#images.get("ascii") :
+      this.#images.get(`${unicode[0]}${unicode[1]}`);
   }
 
   #getCharacterIndexLocation(unicode: string, isAscii: boolean) {
