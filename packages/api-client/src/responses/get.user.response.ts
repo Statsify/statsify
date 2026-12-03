@@ -12,5 +12,5 @@ import { User } from "@statsify/schemas";
 
 export class GetUserResponse extends SuccessResponse {
   @ApiProperty()
-  public user: User;
+  user: User;
 }

@@ -134,6 +134,11 @@
     "warlords": "$t(commands.hypixel-command, { \"name\": \"Warlords\" })",
     "woolgames": "$t(commands.hypixel-command, { \"name\": \"WoolGames\" })"
   },
+  "embeds": {
+    "ping": {
+      "pong": "Pong!"
+    }
+  },
   "errors": {
     "coreOnly": {
       "description": "$t(errors.staffOnly.description)",

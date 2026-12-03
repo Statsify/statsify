@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import axios from "axios";
 import { Image } from "skia-canvas";
 import { readFile } from "node:fs/promises";
 
@@ -20,11 +19,10 @@ const bufferToImage = (buffer: Buffer): Image => {
 };
 
 export const downloadImage = async (url: string): Promise<Buffer> => {
-  const data = await axios
-    .get(url, { responseType: "arraybuffer", timeout: IMAGE_DOWNLOAD_TIMEOUT })
-    .then((res) => res.data);
+  const response = await fetch(url, { signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT) });
+  if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
 
-  return Buffer.from(data);
+  return Buffer.from(await response.arrayBuffer());
 };
 
 export const loadImage = async (url: string | Buffer): Promise<Image> => {
