@@ -30,7 +30,7 @@ export function getMisc(member: RawMember): MiscSection {
     highestDamage: stats.highest_damage,
     highestCriticalDamage: stats.highest_critical_damage,
     auctions: Object.fromEntries(
-      AUCTION_STATS.map((stat) => [stat, auctions[AUCTION_KEYS[stat]] ?? 0]),
+      AUCTION_STATS.map((stat) => [stat, auctions[AUCTION_KEYS[stat]] ?? 0])
     ) as MiscSection["auctions"],
     gifts: {
       given: stats.gifts?.total_given ?? 0,

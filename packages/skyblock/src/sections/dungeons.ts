@@ -37,10 +37,7 @@ function getGrade(score: number) {
   return GRADES.find(([, lowest]) => score >= lowest)![0];
 }
 
-function getFloors(
-  type: RawDungeonType | undefined,
-  first: number,
-): DungeonFloor[] {
+function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloor[] {
   return Array.from({ length: 8 - first }, (_, i) => {
     const key = String(first + i);
     const completions = type?.tier_completions?.[key] ?? 0;
@@ -67,15 +64,13 @@ function getMostDamage(type: RawDungeonType | undefined) {
     DUNGEON_CLASSES.map((name) => [
       name,
       Math.max(0, ...Object.values(type?.[`most_damage_${name}`] ?? {})),
-    ]),
+    ])
   ) as Record<DungeonClass, number>;
 }
 
 function getWatcherKills(type: RawDungeonType | undefined) {
   // Hypixel's "total" often falls short of the floors' sum.
-  const floors = Object.entries(type?.watcher_kills ?? {}).filter(
-    ([floor]) => floor !== "total",
-  );
+  const floors = Object.entries(type?.watcher_kills ?? {}).filter(([floor]) => floor !== "total");
   return add(...floors.map(([, kills]) => kills));
 }
 
@@ -107,13 +102,10 @@ export function getDungeons(member: RawMember): DungeonsSection {
   const classes = Object.fromEntries(
     DUNGEON_CLASSES.map((name) => [
       name,
-      getLevel(
-        dungeons?.player_classes?.[name]?.experience ?? 0,
-        LEVELING.catacombs,
-        MAX_LEVEL,
-        { overflow: true },
-      ),
-    ]),
+      getLevel(dungeons?.player_classes?.[name]?.experience ?? 0, LEVELING.catacombs, MAX_LEVEL, {
+        overflow: true,
+      }),
+    ])
   ) as DungeonsSection["classes"];
 
   const floors = {
@@ -121,22 +113,15 @@ export function getDungeons(member: RawMember): DungeonsSection {
     normal: getFloors(types?.catacombs, 0),
     master: getFloors(types?.master_catacombs, 1),
   };
-  const completions = [...floors.normal, ...floors.master].map(
-    ({ completions }) => completions,
-  );
+  const completions = [...floors.normal, ...floors.master].map(({ completions }) => completions);
   const secrets = dungeons?.secrets ?? 0;
 
   return {
-    catacombs: getLevel(
-      types?.catacombs?.experience ?? 0,
-      LEVELING.catacombs,
-      MAX_LEVEL,
-      { overflow: true },
-    ),
+    catacombs: getLevel(types?.catacombs?.experience ?? 0, LEVELING.catacombs, MAX_LEVEL, {
+      overflow: true,
+    }),
     classes,
-    classAverage:
-      add(...Object.values(classes).map(fractionalLevel)) /
-      DUNGEON_CLASSES.length,
+    classAverage: add(...Object.values(classes).map(fractionalLevel)) / DUNGEON_CLASSES.length,
     classXp: add(...Object.values(classes).map(({ xp }) => xp)),
     selectedClass: dungeons?.selected_dungeon_class,
     secrets,
