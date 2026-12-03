@@ -13,11 +13,11 @@ import { PaintballProfile } from "@statsify/profiles";
 
 @Command({ description: (t) => t("commands.paintball") })
 export class PaintballCommand extends BaseHypixelCommand<PaintballModes> {
-  public constructor() {
+  constructor() {
     super(PAINTBALL_MODES);
   }
 
-  public getProfile(base: BaseProfileProps): JSX.Element {
+  getProfile(base: BaseProfileProps): JSX.Element {
     return <PaintballProfile {...base} />;
   }
 }

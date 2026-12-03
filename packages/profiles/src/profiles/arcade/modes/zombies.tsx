@@ -169,28 +169,28 @@ export const ZombiesMapDifficultyTable = ({
         color={color("deaths")}
       />
     </Table.tr>
-    <Historical.exclude time={time}>
-      <Table.tr>
+    <Table.tr>
+      <Historical.exclude time={time}>
         <Table.td
           title={t("stats.fastestWin")}
           value={formatRecordTime(stats.fastestWin)}
           color={color("fastestWin")}
           size="small"
         />
-        <Table.td
-          title={t("stats.totalRounds")}
-          value={t(stats.totalRounds)}
-          color={color("totalRounds")}
-          size="small"
-        />
-        <Table.td
-          title={t("stats.doorsOpened")}
-          value={t(stats.doorsOpened)}
-          color={color("doorsOpened")}
-          size="small"
-        />
-      </Table.tr>
-    </Historical.exclude>
+      </Historical.exclude>
+      <Table.td
+        title={t("stats.totalRounds")}
+        value={t(stats.totalRounds)}
+        color={color("totalRounds")}
+        size="small"
+      />
+      <Table.td
+        title={t("stats.doorsOpened")}
+        value={t(stats.doorsOpened)}
+        color={color("doorsOpened")}
+        size="small"
+      />
+    </Table.tr>
   </>
 );
 

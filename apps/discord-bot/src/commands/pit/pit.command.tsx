@@ -13,11 +13,11 @@ import { PitProfile } from "@statsify/profiles";
 
 @Command({ description: (t) => t("commands.pit"), args: [PlayerArgument] })
 export class PitCommand extends BaseHypixelCommand<PitModes> {
-  public constructor() {
+  constructor() {
     super(PIT_MODES);
   }
 
-  public getProfile(base: BaseProfileProps): JSX.Element {
+  getProfile(base: BaseProfileProps): JSX.Element {
     return <PitProfile {...base} />;
   }
 }

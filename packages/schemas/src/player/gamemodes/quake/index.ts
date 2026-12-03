@@ -58,42 +58,42 @@ const prefixes: GamePrefix[] = [
 
 export class Quake {
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
   @Field()
-  public overall: QuakeMode;
+  overall: QuakeMode;
 
   @Field()
-  public solo: QuakeMode;
+  solo: QuakeMode;
 
   @Field()
-  public teams: QuakeMode;
-
-  @Field({ historical: { enabled: false } })
-  public coins: number;
-
-  @Field({ historical: { enabled: false } })
-  public highestKillstreak: number;
+  teams: QuakeMode;
 
   @Field()
-  public godlikes: number;
+  coins: number;
 
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  @Field({ leaderboard: { limit: 50_000 } })
+  highestKillstreak: number;
+
+  @Field()
+  godlikes: number;
+
+  @Field()
+  tokens: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1.3 } })
-  public trigger: number;
+  trigger: number;
 
-  public constructor(data: APIData, ap: APIData, legacy: APIData) {
+  constructor(data: APIData, ap: APIData, legacy: APIData) {
     this.solo = new QuakeMode(data, "");
     this.teams = new QuakeMode(data, "teams");
 

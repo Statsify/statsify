@@ -59,9 +59,6 @@ export default {
   verifyServer: {
     hostIp: "localhost",
   },
-  rankEmojis: {
-    botToken: "",
-  },
   site: {
     apiKey: "",
     publicUrl: "https://statsify.net",

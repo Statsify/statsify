@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
 import { PlayerModule } from "#player";
 import { Skin } from "@statsify/schemas";
@@ -18,7 +17,6 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
   imports: [
     PlayerModule,
     TypegooseModule.forFeature([Skin]),
-    HttpModule.register({ timeout: 5000 }),
   ],
   controllers: [SkinController],
   providers: [SkinService],
