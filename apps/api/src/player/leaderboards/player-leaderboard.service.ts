@@ -54,10 +54,13 @@ export class PlayerLeaderboardService extends LeaderboardService {
     ids: string[],
     fields: string[]
   ): Promise<Map<string, LeaderboardAdditionalStats>> {
-    const selector = fields.reduce((acc, key) => {
-      acc[key] = true;
-      return acc;
-    }, {} as Record<string, boolean>);
+    const selector = fields.reduce(
+      (acc, key) => {
+        acc[key] = true;
+        return acc;
+      },
+      {} as Record<string, boolean>
+    );
 
     selector.displayName = true;
     selector.uuid = true;

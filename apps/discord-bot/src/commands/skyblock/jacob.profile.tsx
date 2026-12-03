@@ -15,26 +15,13 @@ import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const getJacobIcons = ({ jacob }: MemberView) =>
-  jacob?.crops
-    .map(({ texture }) => texture)
-    .filter((texture) => texture !== undefined) ?? [];
+  jacob?.crops.map(({ texture }) => texture).filter((texture) => texture !== undefined) ?? [];
 
-export const SkyBlockJacobProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockJacobProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const jacob = profile.member.jacob;
 
   if (!jacob) {
-    return (
-      <EmptyCard
-        {...card}
-        name={profile.displayName}
-        text={t("skyblock.noJacob")}
-      />
-    );
+    return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noJacob")} />;
   }
 
   const sidebar: SidebarItem[] = [
@@ -44,13 +31,9 @@ export const SkyBlockJacobProfile = ({
         t(`skyblock.medals.${medal}`),
         t(jacob.medals[medal]),
         MEDAL_COLORS[medal],
-      ],
+      ]
     ),
-    [
-      t("skyblock.extraFarmingFortune"),
-      `+${t(jacob.perks.farmingFortune)}`,
-      "§a",
-    ],
+    [t("skyblock.extraFarmingFortune"), `+${t(jacob.perks.farmingFortune)}`, "§a"],
     [t("skyblock.farmingLevelCap"), `+${t(jacob.perks.farmingLevelCap)}`, "§a"],
   ];
 

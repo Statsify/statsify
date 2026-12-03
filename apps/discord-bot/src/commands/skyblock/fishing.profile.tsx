@@ -32,13 +32,7 @@ export const SkyBlockFishingProfile = ({
   const fishing = profile.member.fishing;
 
   if (!fishing) {
-    return (
-      <EmptyCard
-        {...card}
-        name={profile.displayName}
-        text={t("skyblock.noFishing")}
-      />
-    );
+    return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noFishing")} />;
   }
 
   const sidebar: SidebarItem[] = [
@@ -90,15 +84,11 @@ const TrophyFishTable = ({ fishing, t }: FishingTableProps) => {
   const fish = fishing.trophyFish.map(({ name, tiers }) => (
     <StackedCell
       name={`${TROPHY_TIERS.some((tier) => tiers[tier] > 0) ? "§f" : "§8"}${name}`}
-      value={TROPHY_TIERS.map(
-        (tier) => `${MEDAL_COLORS[tier]}${t(tiers[tier])}`,
-      ).join(" §8• ")}
+      value={TROPHY_TIERS.map((tier) => `${MEDAL_COLORS[tier]}${t(tiers[tier])}`).join(" §8• ")}
     />
   ));
 
-  const legend = TROPHY_TIERS.map(
-    (tier) => `${MEDAL_COLORS[tier]}${prettify(tier)}`,
-  ).join(" §8• ");
+  const legend = TROPHY_TIERS.map((tier) => `${MEDAL_COLORS[tier]}${prettify(tier)}`).join(" §8• ");
 
   return (
     <Table.table>
@@ -124,12 +114,9 @@ const TrophyFishTable = ({ fishing, t }: FishingTableProps) => {
 const SeaCreatureTable = ({ fishing, t }: FishingTableProps) => {
   const creatures = fishing.seaCreatures
     .slice(0, SEA_CREATURES_SHOWN)
-    .map(({ name, kills }) => (
-      <Cell name={`§3${name}`} value={`§f${t(kills)}`} />
-    ));
+    .map(({ name, kills }) => <Cell name={`§3${name}`} value={`§f${t(kills)}`} />);
 
-  if (creatures.length === 0)
-    return <Empty text={t("skyblock.noSeaCreatures")} />;
+  if (creatures.length === 0) return <Empty text={t("skyblock.noSeaCreatures")} />;
 
   return <Table.table>{getGridRows(creatures, 3)}</Table.table>;
 };

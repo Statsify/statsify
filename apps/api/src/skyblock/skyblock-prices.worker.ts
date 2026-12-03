@@ -23,9 +23,7 @@ export interface RebuildRequest {
   items: ItemsResource;
 }
 
-export type RebuildResult =
-  | { data: Uint8Array; asOf: number }
-  | { error: string };
+export type RebuildResult = { data: Uint8Array; asOf: number } | { error: string };
 
 const AUCTIONS_URL = "https://api.hypixel.net/v2/skyblock/auctions";
 const PAGES_IN_FLIGHT = 4;
@@ -46,36 +44,29 @@ async function getPage(page: number, timeout: number) {
 async function* getPages(timeout: number): AsyncGenerator<RawAuctionsPage> {
   const first = await getPage(0, timeout);
   if (!Number.isInteger(first.totalPages)) {
-    throw new TypeError(
-      `auctions page 0 has no totalPages (${first.totalPages})`,
-    );
+    throw new TypeError(`auctions page 0 has no totalPages (${first.totalPages})`);
   }
 
   yield first;
 
   for (let start = 1; start < first.totalPages; start += PAGES_IN_FLIGHT) {
     const count = Math.min(PAGES_IN_FLIGHT, first.totalPages - start);
-    const pages = Array.from({ length: count }, (_, i) =>
-      getPage(start + i, timeout),
-    );
+    const pages = Array.from({ length: count }, (_, i) => getPage(start + i, timeout));
     // oxlint-disable-next-line no-await-in-loop -- decode a batch before the next
     yield* await Promise.all(pages);
   }
 }
 
-parentPort?.on(
-  "message",
-  async ({ timeout, bazaar, items }: RebuildRequest) => {
-    try {
-      const built = await buildPriceMap(getPages(timeout), bazaar, items, seen);
-      seen = built.seen;
+parentPort?.on("message", async ({ timeout, bazaar, items }: RebuildRequest) => {
+  try {
+    const built = await buildPriceMap(getPages(timeout), bazaar, items, seen);
+    seen = built.seen;
 
-      const data = gzipSync(JSON.stringify(built.map));
-      const result: RebuildResult = { data, asOf: built.map.asOf };
-      parentPort?.postMessage(result);
-    } catch (error) {
-      const result: RebuildResult = { error: String(error) };
-      parentPort?.postMessage(result);
-    }
-  },
-);
+    const data = gzipSync(JSON.stringify(built.map));
+    const result: RebuildResult = { data, asOf: built.map.asOf };
+    parentPort?.postMessage(result);
+  } catch (error) {
+    const result: RebuildResult = { error: String(error) };
+    parentPort?.postMessage(result);
+  }
+});

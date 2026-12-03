@@ -29,11 +29,7 @@ const SKILL_COLORS: Record<Skill, string> = {
   social: "§a",
 };
 
-export const SkyBlockSkillsProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { skills } = profile.member;
 
   const sidebar: SidebarItem[] = skills
@@ -51,10 +47,7 @@ export const SkyBlockSkillsProfile = ({
           level,
           color: SKILL_COLORS[name],
           t,
-          notes:
-            maxed && level.xpCurrent > 0
-              ? [`§7${t("skyblock.xpPastMax", { xp })}`]
-              : [],
+          notes: maxed && level.xpCurrent > 0 ? [`§7${t("skyblock.xpPastMax", { xp })}`] : [],
         };
       })
     : [];

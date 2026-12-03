@@ -15,11 +15,7 @@ import {
 } from "@statsify/skyblock";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
-import {
-  LevelBar,
-  type LevelBarProps,
-  getLevelBarRows,
-} from "./components/LevelBar.js";
+import { LevelBar, type LevelBarProps, getLevelBarRows } from "./components/LevelBar.js";
 import { arrayGroup, formatTime, prettify } from "@statsify/util";
 import { getGridRows } from "./components/ItemGrid.js";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -54,8 +50,7 @@ export const SkyBlockDungeonsProfile = ({
   const dungeons = profile.member.dungeons!;
   const none = t("skyblock.none");
 
-  const floorKey =
-    mode === "master" ? "skyblock.masterFloor" : "skyblock.floor";
+  const floorKey = mode === "master" ? "skyblock.masterFloor" : "skyblock.floor";
   const floorName = (floor: number) =>
     floor === 0 ? t("skyblock.entrance") : t(floorKey, { floor });
   const highest = dungeons.highestFloor[mode];
@@ -63,16 +58,8 @@ export const SkyBlockDungeonsProfile = ({
   const sidebar: SidebarItem[] = [
     [t("skyblock.classAverage"), t(dungeons.classAverage), "§2"],
     [t("skyblock.secrets"), t(dungeons.secrets), "§b"],
-    [
-      t("stats.class"),
-      dungeons.selectedClass ? prettify(dungeons.selectedClass) : none,
-      "§e",
-    ],
-    [
-      t("skyblock.highestFloor"),
-      highest === undefined ? none : floorName(highest),
-      "§c",
-    ],
+    [t("stats.class"), dungeons.selectedClass ? prettify(dungeons.selectedClass) : none, "§e"],
+    [t("skyblock.highestFloor"), highest === undefined ? none : floorName(highest), "§c"],
   ];
 
   if (mode === "normal") {
@@ -101,9 +88,7 @@ export const SkyBlockDungeonsProfile = ({
     .filter(({ played }) => played > 0)
     .map(({ floor, completions, best, fastest, fastestS, fastestSPlus }) => (
       <box direction="column" location="center" width="100%">
-        <text
-          margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
-        >{`§l§c${floorName(floor)}`}</text>
+        <text margin={{ top: 8, bottom: 4, left: 6, right: 6 }}>{`§l§c${floorName(floor)}`}</text>
         <text
           margin={{ top: 0, bottom: 2 }}
         >{`§7${t("skyblock.completions")}: §a${t(completions)}`}</text>
@@ -127,12 +112,7 @@ export const SkyBlockDungeonsProfile = ({
       <Table.table>
         {[
           <Table.tr>
-            <LevelBar
-              title={t("skyblock.catacombs")}
-              level={dungeons.catacombs}
-              color="§c"
-              t={t}
-            />
+            <LevelBar title={t("skyblock.catacombs")} level={dungeons.catacombs} color="§c" t={t} />
           </Table.tr>,
           // Five classes in one row set the card's width, so they wrap.
           ...getLevelBarRows(classes, 3),
@@ -149,22 +129,14 @@ export const SkyBlockDungeonsProfile = ({
   );
 };
 
-export const SkyBlockEssenceProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockEssenceProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { essence } = profile.member.dungeons!;
 
   const cells = essence.map(({ type, amount, perks, maxPerks }) => (
     <box direction="column" location="center" width="100%">
-      <text
-        margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
-      >{`§d${prettify(type)}`}</text>
+      <text margin={{ top: 8, bottom: 4, left: 6, right: 6 }}>{`§d${prettify(type)}`}</text>
       <text margin={{ top: 0, bottom: 4, left: 10, right: 10 }}>
-        {amount === undefined
-          ? `§^3^§7${t("skyblock.notAvailable")}`
-          : `§^3^§f${t(amount)}`}
+        {amount === undefined ? `§^3^§7${t("skyblock.notAvailable")}` : `§^3^§f${t(amount)}`}
       </text>
       <text margin={{ top: 0, bottom: 8, left: 10, right: 10 }}>
         {`§7${t("skyblock.perksBought", { bought: t(perks), total: t(maxPerks) })}`}

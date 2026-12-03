@@ -12,14 +12,14 @@ import { modelOptions as ModelOptions, prop } from "@typegoose/typegoose";
 @ModelOptions({ schemaOptions: { collection: "skyblock", versionKey: false } })
 export class SkyBlockProfiles {
   @prop({ required: true, unique: true })
-  public uuid: string;
+  uuid: string;
 
   @prop({ required: true })
-  public fetchedAt: number;
+  fetchedAt: number;
 
   // The gzipped profiles are null for a player who never played SkyBlock.
   @prop({ required: true })
-  public data: Buffer;
+  data: Buffer;
 }
 
 @ModelOptions({
@@ -27,11 +27,11 @@ export class SkyBlockProfiles {
 })
 export class SkyBlockMuseum {
   @prop({ required: true, unique: true })
-  public profileId: string;
+  profileId: string;
 
   @prop({ required: true })
-  public fetchedAt: number;
+  fetchedAt: number;
 
   @prop({ required: true })
-  public data: Buffer;
+  data: Buffer;
 }

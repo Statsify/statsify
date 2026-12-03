@@ -19,42 +19,23 @@ const WHISPER_COLORS: Record<Whisper, string> = {
   desert: "§e",
 };
 
-export const SkyBlockHotfProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockHotfProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const hotf = profile.member.hotf;
 
   if (!hotf) {
-    return (
-      <EmptyCard
-        {...card}
-        name={profile.displayName}
-        text={t("skyblock.noHotf")}
-      />
-    );
+    return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noHotf")} />;
   }
 
-  const { level, centerLevel, loadout, tokens, ability, whispers, nodes } =
-    hotf;
+  const { level, centerLevel, loadout, tokens, ability, whispers, nodes } = hotf;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.tokensSpent"), t(tokens.spent), "§a"],
     [t("skyblock.centerOfTheForest"), t(centerLevel), "§6"],
-    [
-      t("skyblock.ability"),
-      ability ? prettify(ability) : t("skyblock.none"),
-      "§e",
-    ],
+    [t("skyblock.ability"), ability ? prettify(ability) : t("skyblock.none"), "§e"],
   ];
 
   if (loadout.total > 1)
-    sidebar.unshift([
-      t("skyblock.loadout"),
-      t("skyblock.loadoutOf", loadout),
-      "§b",
-    ]);
+    sidebar.unshift([t("skyblock.loadout"), t("skyblock.loadoutOf", loadout), "§b"]);
 
   const pools = WHISPERS.map((type) => (
     <PerkCurrency
@@ -70,24 +51,14 @@ export const SkyBlockHotfProfile = ({
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
         <Table.tr>
-          <LevelBar
-            title={t("skyblock.hotfLevel")}
-            level={level}
-            color="§a"
-            t={t}
-          />
+          <LevelBar title={t("skyblock.hotfLevel")} level={level} color="§a" t={t} />
         </Table.tr>
         {/* A Table.tr won't stretch the tree's box to the whispers' height. */}
         <div width="100%">
           <div direction="column" width="1/2">
             {pools}
           </div>
-          <box
-            direction="column"
-            width="1/2"
-            height="remaining"
-            location="center"
-          >
+          <box direction="column" width="1/2" height="remaining" location="center">
             <text
               margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
             >{`§a${t("skyblock.perkTree")}`}</text>

@@ -27,16 +27,8 @@ export {
 export { getAccessories } from "./sections/accessories.js";
 export { getChocolate } from "./sections/chocolate.js";
 export { getCrimson, type Faction } from "./sections/crimson.js";
-export {
-  DUNGEON_CLASSES,
-  getDungeons,
-  type DungeonClass,
-} from "./sections/dungeons.js";
-export {
-  TROPHY_TIERS,
-  getFishing,
-  type TrophyTier,
-} from "./sections/fishing.js";
+export { DUNGEON_CLASSES, getDungeons, type DungeonClass } from "./sections/dungeons.js";
+export { TROPHY_TIERS, getFishing, type TrophyTier } from "./sections/fishing.js";
 export { WHISPERS, getHotf, type Whisper } from "./sections/hotf.js";
 export { POWDERS, getHotm, type Powder } from "./sections/hotm.js";
 export {
@@ -49,8 +41,4 @@ export {
 export { getSkyBlockLevel } from "./sections/level.js";
 export { getPets } from "./sections/pets.js";
 export { SKILLS, getSkills, type Skill } from "./sections/skills.js";
-export {
-  SLAYER_BOSSES,
-  getSlayers,
-  type SlayerBoss,
-} from "./sections/slayers.js";
+export { SLAYER_BOSSES, getSlayers, type SlayerBoss } from "./sections/slayers.js";

@@ -47,16 +47,13 @@ interface GridRowsOptions {
 export const getGridRows = (
   cells: JSX.Element[],
   columns: number,
-  { spreadLastRow = false }: GridRowsOptions = {},
+  { spreadLastRow = false }: GridRowsOptions = {}
 ) =>
   arrayGroup(cells, columns).map((row) => (
     <Table.tr>
       {spreadLastRow
         ? row
-        : [
-            ...row,
-            ...Array.from({ length: columns - row.length }, () => <div />),
-          ]}
+        : [...row, ...Array.from({ length: columns - row.length }, () => <div />)]}
     </Table.tr>
   ));
 
@@ -87,12 +84,7 @@ export const ItemGrid = ({
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
       <ItemSlot icon={texture && icons.get(texture)} />
       {badge && icons.has(badge) ? (
-        <img
-          image={icons.get(badge)!}
-          width={16}
-          height={16}
-          margin={{ left: -14, top: 18 }}
-        />
+        <img image={icons.get(badge)!} width={16} height={16} margin={{ left: -14, top: 18 }} />
       ) : (
         <></>
       )}
@@ -119,7 +111,5 @@ export const ItemGrid = ({
     </box>
   ));
 
-  return (
-    <Table.table>{getGridRows(cells, columns, { spreadLastRow })}</Table.table>
-  );
+  return <Table.table>{getGridRows(cells, columns, { spreadLastRow })}</Table.table>;
 };

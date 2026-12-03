@@ -7,25 +7,16 @@
  */
 
 import { FormattedGame } from "@statsify/schemas";
-import {
-  SkyBlockAccessoriesProfile,
-  getAccessoryIcons,
-} from "./accessories.profile.js";
+import { SkyBlockAccessoriesProfile, getAccessoryIcons } from "./accessories.profile.js";
 import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
 import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
-import {
-  SkyBlockDungeonsProfile,
-  SkyBlockEssenceProfile,
-} from "./dungeons.profile.js";
+import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
 import { SkyBlockFishingProfile } from "./fishing.profile.js";
 import { SkyBlockHotfProfile } from "./hotf.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockJacobProfile, getJacobIcons } from "./jacob.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
-import {
-  SkyBlockNetworthProfile,
-  getNetworthIcons,
-} from "./networth.profile.js";
+import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
 import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
@@ -42,10 +33,7 @@ import type {
 import type { LocalizationString, LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const GAME_MODES: Record<
-  GameMode,
-  { emoji: string | false; badge: string }
-> = {
+export const GAME_MODES: Record<GameMode, { emoji: string | false; badge: string }> = {
   normal: { emoji: false, badge: "" },
   ironman: { emoji: "♻️", badge: " §7♲" },
   stranded: { emoji: "🏝️", badge: " §a☀" },
@@ -131,15 +119,11 @@ export const SKYBLOCK_CARDS = {
     profile: [
       {
         label: (t) => t("skyblock.catacombs"),
-        profile: (props) => (
-          <SkyBlockDungeonsProfile {...props} mode="normal" />
-        ),
+        profile: (props) => <SkyBlockDungeonsProfile {...props} mode="normal" />,
       },
       {
         label: (t) => t("skyblock.masterMode"),
-        profile: (props) => (
-          <SkyBlockDungeonsProfile {...props} mode="master" />
-        ),
+        profile: (props) => <SkyBlockDungeonsProfile {...props} mode="master" />,
       },
       { label: (t) => t("skyblock.essence"), profile: SkyBlockEssenceProfile },
     ],
@@ -150,16 +134,12 @@ export const SKYBLOCK_CARDS = {
     profile: [
       {
         label: (t) => t("skyblock.accessories"),
-        profile: (props) => (
-          <SkyBlockAccessoriesProfile {...props} page="missing" />
-        ),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="missing" />,
         icons: getAccessoryIcons("missing"),
       },
       {
         label: (t) => t("skyblock.inactive"),
-        profile: (props) => (
-          <SkyBlockAccessoriesProfile {...props} page="inactive" />
-        ),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="inactive" />,
         icons: getAccessoryIcons("inactive"),
       },
     ],
@@ -182,15 +162,11 @@ export const SKYBLOCK_CARDS = {
     profile: [
       {
         label: (t) => t("skyblock.trophyFish"),
-        profile: (props) => (
-          <SkyBlockFishingProfile {...props} page="trophyFish" />
-        ),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFish" />,
       },
       {
         label: (t) => t("skyblock.seaCreatures"),
-        profile: (props) => (
-          <SkyBlockFishingProfile {...props} page="seaCreatures" />
-        ),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="seaCreatures" />,
       },
     ],
   },
@@ -217,7 +193,7 @@ export type SkyBlockCardName = keyof typeof SKYBLOCK_CARDS;
 export function getSkyBlockTitle(
   t: LocalizeFunction,
   profile: SkyBlockProfileView,
-  name: SkyBlockCardName,
+  name: SkyBlockCardName
 ) {
   const cuteName = FORMATTED_PROFILES[profile.cuteName] ?? profile.cuteName;
   const { badge } = GAME_MODES[profile.gameMode];
