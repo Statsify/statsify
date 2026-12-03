@@ -812,13 +812,14 @@ export class SiteService implements OnApplicationBootstrap {
 
   async #consumeBudget(clientIp: string, { auto = false, calls = 1 } = {}): Promise<number> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
-    const [attempts, ipTtl] = await this.#hit(key, IP_WINDOW_SECONDS);
+    const [attempts, ipTtl] = await hitWindow(this.#redis, key, IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.#hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
     // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
-    const [spent, budgetTtl, budgetExpiresAt] = await this.#hit(
+    const [spent, budgetTtl, budgetExpiresAt] = await hitWindow(
+      this.#redis,
       BUDGET_KEY,
       BUDGET_WINDOW_SECONDS,
       calls
@@ -836,23 +837,24 @@ export class SiteService implements OnApplicationBootstrap {
   async #refundBudget(budgetExpiresAt: number, calls = 1): Promise<void> {
     await this.#redis.eval(REFUND_BUDGET, 1, BUDGET_KEY, budgetExpiresAt, calls);
   }
+}
 
-  // Creating the counter and setting its expiry must be atomic.
-  async #hit(
-    key: string,
-    windowSeconds: number,
-    by = 1
-  ): Promise<[count: number, ttl: number, expiresAt: number]> {
-    const results = await this.#redis
-      .multi()
-      .set(key, 0, "EX", windowSeconds, "NX")
-      .incrby(key, by)
-      .ttl(key)
-      .pexpiretime(key)
-      .exec();
-    if (!results || results.some(([error]) => error)) throw new InternalServerErrorException();
-    return [Number(results[1][1]), Number(results[2][1]), Number(results[3][1])];
-  }
+// Creating the counter and setting its expiry must be atomic.
+export async function hitWindow(
+  redis: Redis,
+  key: string,
+  windowSeconds: number,
+  by = 1
+): Promise<[count: number, ttl: number, expiresAt: number]> {
+  const results = await redis
+    .multi()
+    .set(key, 0, "EX", windowSeconds, "NX")
+    .incrby(key, by)
+    .ttl(key)
+    .pexpiretime(key)
+    .exec();
+  if (!results || results.some(([error]) => error)) throw new InternalServerErrorException();
+  return [Number(results[1][1]), Number(results[2][1]), Number(results[3][1])];
 }
 
 if (import.meta.vitest) {

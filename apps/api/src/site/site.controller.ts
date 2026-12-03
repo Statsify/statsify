@@ -13,8 +13,7 @@ import { Implement, implement } from "@orpc/nest";
 import { SiteService } from "./site.service.js";
 import { contract } from "@statsify/contract";
 
-// The site has its own budget for refreshes and lookups.
-const SITE_ONLY = { role: AuthRole.SITE, siteUnlimited: true };
+export const SITE_ONLY = { role: AuthRole.SITE, siteUnlimited: true };
 
 @Controller("/rpc")
 @ApiExcludeController()

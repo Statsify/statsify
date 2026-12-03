@@ -10,8 +10,8 @@ import { AUTO_UPDATES } from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/client";
 import { GuildInputSchema } from "@statsify/contract";
 import { UUID_PATTERN } from "@statsify/util/util";
+import { clientIp } from "~/server/client-ip.server";
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { rpcServerClient } from "~/server/rpc.server";
 import { verifyTurnstile } from "~/server/turnstile.server";
 import { z } from "zod";
@@ -32,11 +32,6 @@ const ACTION_TIMEOUT_MS = 10_000;
 export const BROWSER_TIMEOUT_MS = 12_000;
 
 const RETRY_MARGIN_S = 5;
-
-// nginx must pass Cloudflare's CF-Connecting-IP through.
-function clientIp(): string {
-  return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
-}
 
 function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
   if (deadline.aborted) return { ok: false, code: "UNAVAILABLE" };
