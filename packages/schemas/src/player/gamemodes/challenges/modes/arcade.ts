@@ -15,58 +15,58 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class ArcadeChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public farmHunt: number;
+  farmHunt: number;
 
   @Field(challengeFieldData)
-  public blockingDead: number;
+  blockingDead: number;
 
   @Field(challengeFieldData)
-  public bountyHunters: number;
+  bountyHunters: number;
 
   @Field(challengeFieldData)
-  public creeperAttack: number;
+  creeperAttack: number;
 
   @Field(challengeFieldData)
-  public dragonWars: number;
+  dragonWars: number;
 
   @Field(challengeFieldData)
-  public dropper: number;
+  dropper: number;
 
   @Field(challengeFieldData)
-  public enderSpleef: number;
+  enderSpleef: number;
 
   @Field(challengeFieldData)
-  public galaxyWars: number;
+  galaxyWars: number;
 
   @Field(challengeFieldData)
-  public throwOut: number;
+  throwOut: number;
 
   @Field(challengeFieldData)
-  public holeInTheWall: number;
+  holeInTheWall: number;
 
   @Field(challengeFieldData)
-  public hypixelSays: number;
+  hypixelSays: number;
 
   @Field(challengeFieldData)
-  public pixelPainters: number;
+  pixelPainters: number;
 
   @Field(challengeFieldData)
-  public partyGames: number;
+  partyGames: number;
 
   @Field(challengeFieldData)
-  public football: number;
+  football: number;
 
   @Field(challengeFieldData)
-  public miniWalls: number;
+  miniWalls: number;
 
   @Field(challengeFieldData)
-  public zombies: number;
+  zombies: number;
 
   @Field(challengeFieldData)
-  public hideAndSeek: number;
+  hideAndSeek: number;
 
   @Field(challengeFieldData)
-  public pixelParty: number;
+  pixelParty: number;
 
   @Field({
     leaderboard: {
@@ -74,9 +74,9 @@ export class ArcadeChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.farmHunt = challenges.ARCADE__farm_hunt_challenge;
     this.blockingDead = challenges.ARCADE__blocking_dead_challenge;
     this.bountyHunters = challenges.ARCADE__bounty_hunter_challenge;
