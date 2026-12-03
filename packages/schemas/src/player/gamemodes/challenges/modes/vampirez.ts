@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class VampireZChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public fang: number;
+  fang: number;
 
   @Field(challengeFieldData)
-  public gold: number;
+  gold: number;
 
   @Field(challengeFieldData)
-  public purifying: number;
+  purifying: number;
 
   @Field(challengeFieldData)
-  public lastStand: number;
+  lastStand: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class VampireZChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.fang = challenges.VAMPIREZ__fang_challenge;
     this.gold = challenges.VAMPIREZ__gold_challenge;
     this.purifying = challenges.VAMPIREZ__purifying_challenge;
