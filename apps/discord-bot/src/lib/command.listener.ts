@@ -29,9 +29,9 @@ const isDevelopment = await config("environment") === "dev";
 const applicationId = await config("discordBot.applicationId");
 
 export class CommandListener extends AbstractCommandListener {
-  private cooldowns: Map<string, Map<string, number>>;
-  private readonly apiService: ApiService;
-  private static instance: CommandListener;
+  #cooldowns: Map<string, Map<string, number>>;
+  readonly #apiService: ApiService;
+  static #instance: CommandListener;
 
   private constructor(
     client: WebsocketShard | InteractionServer,
@@ -47,8 +47,8 @@ export class CommandListener extends AbstractCommandListener {
       port!
     );
 
-    this.apiService = Container.get(ApiService);
-    this.cooldowns = new Map();
+    this.#apiService = Container.get(ApiService);
+    this.#cooldowns = new Map();
   }
 
   protected async onCommand(interaction: Interaction): Promise<void> {
@@ -75,7 +75,7 @@ export class CommandListener extends AbstractCommandListener {
       guild: interaction.getGuildId() ?? null,
     });
 
-    const user = await this.apiService.getUser(id).catch(() => null);
+    const user = await this.#apiService.getUser(id).catch(() => null);
 
     Sentry.setUser({
       id,
@@ -92,28 +92,28 @@ export class CommandListener extends AbstractCommandListener {
 
     const preconditions = [
       this.tierPrecondition.bind(this, command, user),
-      this.cooldownPrecondition.bind(this, parentCommand, user, id),
+      this.#cooldownPrecondition.bind(this, parentCommand, user, id),
     ];
 
-    this.apiService.incrementCommand(commandName);
+    this.#apiService.incrementCommand(commandName);
 
     return this.executeCommand({
       commandName,
       command,
       context,
       preconditions,
-      message: this.getTipResponse(commandName, user),
+      message: this.#getTipResponse(commandName, user),
     });
   }
 
-  private cooldownPrecondition(
+  #cooldownPrecondition(
     command: CommandResolvable,
     user: User | null,
     userId: string
   ) {
     if (isDevelopment) return true;
 
-    const cooldownForCommand = this.cooldowns.get(command.name);
+    const cooldownForCommand = this.#cooldowns.get(command.name);
 
     let reduction = 1;
 
@@ -128,7 +128,7 @@ export class CommandListener extends AbstractCommandListener {
 
     if (!cooldownForCommand) {
       const cooldownForCommand = new Map([[userId, newCooldown]]);
-      this.cooldowns.set(command.name, cooldownForCommand);
+      this.#cooldowns.set(command.name, cooldownForCommand);
 
       return;
     }
@@ -158,7 +158,7 @@ export class CommandListener extends AbstractCommandListener {
     );
   }
 
-  private getTipResponse(commandName: string, user: User | null): IMessage | undefined {
+  #getTipResponse(commandName: string, user: User | null): IMessage | undefined {
     const TIP_CHANCE = 0.2;
 
     if (User.isIron(user) || Math.random() > TIP_CHANCE) return undefined;
@@ -176,18 +176,18 @@ export class CommandListener extends AbstractCommandListener {
     return tip.message;
   }
 
-  public static create(
+  static create(
     client: WebsocketShard | InteractionServer,
     rest: RestClient,
     commands: Map<string, CommandResolvable>,
     port: number | undefined
   ) {
-    this.instance = new CommandListener(client, rest, commands, port);
-    return this.instance;
+    CommandListener.#instance = new CommandListener(client, rest, commands, port);
+    return CommandListener.#instance;
   }
 
-  public static getInstance() {
-    if (!this.instance) throw new Error("CommandListener has not been initialized");
-    return this.instance;
+  static getInstance() {
+    if (!CommandListener.#instance) throw new Error("CommandListener has not been initialized");
+    return CommandListener.#instance;
   }
 }

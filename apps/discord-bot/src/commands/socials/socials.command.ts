@@ -20,56 +20,60 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
 
 @Command({ description: (t) => t("commands.socials"), args: [PlayerArgument] })
 export class SocialsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
 
-    const { socials, uuid, displayName } = await this.apiService.getPlayer(
+    const { socials, uuid, displayName } = await this.#apiService.getPlayer(
       context.option("player"),
       user
     );
 
-    const head = await minecraftHeadAttachment(this.apiService, uuid);
+    const head = await minecraftHeadAttachment(this.#apiService, uuid);
 
     const embed = new EmbedBuilder()
-      .title((t) => this.apiService.emojiDisplayName(t, displayName))
+      .title((t) => this.#apiService.emojiDisplayName(t, displayName))
       .author((t) => t("embeds.socials.author"))
       .thumbnail(`attachment://${head.name}`)
       .color(STATUS_COLORS.info)
       .field(
         (t) => `${t("emojis:socials.embed.discord")} Discord`,
-        this.formatSocial(socials.discord, false)
+        this.#formatSocial(socials.discord, false)
       )
       .field(
         (t) => `${t("emojis:socials.embed.forums")} Forums`,
-        this.formatSocial(socials.forums)
+        this.#formatSocial(socials.forums)
       )
       .field(
         (t) => `${t("emojis:socials.embed.instagram")} Instagram`,
-        this.formatSocial(socials.instagram)
+        this.#formatSocial(socials.instagram)
       )
       .field(
         (t) => `${t("emojis:socials.embed.tiktok")} TikTok`,
-        this.formatSocial(socials.tiktok)
+        this.#formatSocial(socials.tiktok)
       )
       .field(
         (t) => `${t("emojis:socials.embed.twitch")} Twitch`,
-        this.formatSocial(socials.twitch)
+        this.#formatSocial(socials.twitch)
       )
       .field(
         (t) => `${t("emojis:socials.embed.twitter")} X`,
-        this.formatSocial(socials.twitter)
+        this.#formatSocial(socials.twitter)
       )
       .field(
         (t) => `${t("emojis:socials.embed.youtube")} YouTube`,
-        this.formatSocial(socials.youtube)
+        this.#formatSocial(socials.youtube)
       );
 
     return { embeds: [embed], files: [head] };
   }
 
-  private formatSocial(social?: string, link = true): LocalizationString {
+  #formatSocial(social?: string, link = true): LocalizationString {
     const url = link && social ? parseSocialLink(social) : undefined;
     if (url) return (t) => `[\`${t("here")}\`](${url})`;
 
