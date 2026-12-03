@@ -135,6 +135,7 @@
       "title": "Mulige GTB-løsninger"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify støtter flertallet av spillene som tilbys på Hypixel. For å sjekke din statistikk for et spill, utfør `/[game]`. For eksempel kan du utføre `/bedwars` for å sjekke din statistikk for BedWars.",
         "title": "Spill"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Bidragsytere",
       "core": "Team",
-      "pong": "Pong!",
       "title": "Statsifys bidragsytere",
       "translators": "Oversettere"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Nedenfor finner du en liten forhåndsvisning av hvordan kommandoen fungerer",
       "title": "Kun ansatte"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Filtype støttes ikke"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Øktstatistikken din er nullstilt.",
@@ -323,6 +331,7 @@
     "unavailable": "Utilgjengelig",
     "username": "Brukernavn"
   },
+  "overall": "Overall",
   "players": "Spillere",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "Bomber plassert",
     "bounty": "Dusør",
     "bountyKills": "Dusørdrap",
+    "bowHits": "Bow Hits",
     "bowKills": "Buedrap",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Bokser samlet",
     "bronzeTrophies": "Bronsetrofeer",
     "candyFound": "Godteri funnet",
@@ -407,19 +418,26 @@
       "daily": "Daglig",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Dato",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild-mester",
       "joinedAt": "Ble medlem",
       "level": "Guild-level",
       "members": "Guild-medlemmer",
+      "misc": "Miscellaneous",
       "monthly": "Månedlig",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild-oppdrag",
       "rank": "Guild-rank",
       "scaledGexp": "Skalert GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Ukentlig",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Hatt",
     "heads": "Hoder",
