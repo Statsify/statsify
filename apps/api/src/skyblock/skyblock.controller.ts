@@ -25,12 +25,7 @@ import {
   Res,
   StreamableFile,
 } from "@nestjs/common";
-import {
-  CachedPlayerDto,
-  SkyBlockIconDto,
-  SkyBlockPriceDto,
-  SkyBlockProfileDto,
-} from "#dtos";
+import { CachedPlayerDto, SkyBlockIconDto, SkyBlockPriceDto, SkyBlockProfileDto } from "#dtos";
 import {
   ErrorResponse,
   GetSkyBlockPriceResponse,
@@ -39,10 +34,7 @@ import {
   SkyBlockNotFoundException,
   SkyBlockUnavailableException,
 } from "@statsify/api-client";
-import {
-  FAILED_HEAD_SECONDS,
-  SkyBlockIconsService,
-} from "./skyblock-icons.service.js";
+import { FAILED_HEAD_SECONDS, SkyBlockIconsService } from "./skyblock-icons.service.js";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
 import { SkyBlockService } from "./skyblock.service.js";
 import { parseIconKey } from "@statsify/skyblock/icon-key";
@@ -51,11 +43,19 @@ import type { FastifyReply } from "fastify";
 @Controller("/skyblock")
 @ApiTags("SkyBlock")
 export class SkyBlockController {
-  public constructor(
-    private readonly skyblockService: SkyBlockService,
-    private readonly pricesService: SkyBlockPricesService,
-    private readonly iconsService: SkyBlockIconsService,
-  ) {}
+  readonly #skyblockService: SkyBlockService;
+  readonly #pricesService: SkyBlockPricesService;
+  readonly #iconsService: SkyBlockIconsService;
+
+  constructor(
+    skyblockService: SkyBlockService,
+    pricesService: SkyBlockPricesService,
+    iconsService: SkyBlockIconsService
+  ) {
+    this.#skyblockService = skyblockService;
+    this.#pricesService = pricesService;
+    this.#iconsService = iconsService;
+  }
 
   @ApiOperation({
     summary: "Get a Player's SkyBlock Profiles",
@@ -71,10 +71,10 @@ export class SkyBlockController {
   @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 2 })
   @Get("/profiles")
-  public async getProfiles(@Query() { player, cache }: CachedPlayerDto) {
+  async getProfiles(@Query() { player, cache }: CachedPlayerDto) {
     return {
       success: true,
-      player: await this.skyblockService.getProfiles(player, cache),
+      player: await this.#skyblockService.getProfiles(player, cache),
     };
   }
 
@@ -92,15 +92,8 @@ export class SkyBlockController {
   @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 3 })
   @Get("/profile")
-  public async getProfile(
-    @Query() { player, profile: name, sections, cache }: SkyBlockProfileDto,
-  ) {
-    const profile = await this.skyblockService.getProfile(
-      player,
-      sections,
-      cache,
-      name,
-    );
+  async getProfile(@Query() { player, profile: name, sections, cache }: SkyBlockProfileDto) {
+    const profile = await this.#skyblockService.getProfile(player, sections, cache, name);
 
     return {
       success: true,
@@ -111,21 +104,21 @@ export class SkyBlockController {
   @Get("/icons")
   @Auth({ role: AuthRole.WORKER, weight: 0 })
   @ApiExcludeEndpoint()
-  public async getIcon(
+  async getIcon(
     @Query() { texture: key, size, glint }: SkyBlockIconDto,
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Res({ passthrough: true }) reply: FastifyReply
   ) {
     const texture = parseIconKey(key);
     if (!texture) throw new BadRequestException("texture must be an icon key");
 
-    const icon = await this.iconsService.getIcon(texture, size, glint === 1);
+    const icon = await this.#iconsService.getIcon(texture, size, glint === 1);
     if (!icon) throw new NotFoundException("no texture");
 
     reply.header(
       "Cache-Control",
       icon.standIn
         ? `public, max-age=${FAILED_HEAD_SECONDS}`
-        : "public, max-age=31536000, immutable",
+        : "public, max-age=31536000, immutable"
     );
     return new StreamableFile(icon.png, { type: "image/png" });
   }
@@ -143,8 +136,8 @@ export class SkyBlockController {
   })
   @Auth({ role: AuthRole.WORKER, weight: 1 })
   @Get("/price")
-  public async getPrice(@Query() { item }: SkyBlockPriceDto) {
-    const price = await this.pricesService.getPrice(item);
+  async getPrice(@Query() { item }: SkyBlockPriceDto) {
+    const price = await this.#pricesService.getPrice(item);
 
     return {
       success: true,

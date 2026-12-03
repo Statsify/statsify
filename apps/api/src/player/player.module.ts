@@ -19,11 +19,7 @@ import { SkyBlockModule } from "#skyblock";
 import { TypegooseModule } from "@m8a/nestjs-typegoose";
 
 @Module({
-  imports: [
-    HypixelModule,
-    forwardRef(() => SkyBlockModule),
-    TypegooseModule.forFeature([Player]),
-  ],
+  imports: [HypixelModule, forwardRef(() => SkyBlockModule), TypegooseModule.forFeature([Player])],
   controllers: [PlayerController, PlayerLeaderboardsController, PlayerSearchController],
   providers: [PlayerService, PlayerLeaderboardService, PlayerSearchService],
   exports: [PlayerService],

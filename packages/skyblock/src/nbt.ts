@@ -24,15 +24,13 @@ function decodeItems(buffer: Buffer): (RawItem | null)[] {
   };
 
   // Garden and hunting toolkit blobs are one bare compound, not a slot list.
-  if (!i)
-    throw new TypeError("not an inventory blob: its NBT has no item list");
+  if (!i) throw new TypeError("not an inventory blob: its NBT has no item list");
 
   // An empty slot simplifies to {}.
   return i.map((slot) => ("id" in slot ? (slot as RawItem) : null));
 }
 
-export const decodeInventory = (data: string | { data: string }) =>
-  decodeItems(fromBase64(data));
+export const decodeInventory = (data: string | { data: string }) => decodeItems(fromBase64(data));
 
 // An item's nested blob, like a cake bag's cakes, is a gzipped byte array.
 export const decodeNestedInventory = (bytes: number[]) =>
@@ -54,7 +52,7 @@ if (import.meta.vitest) {
         value: {
           i: { type: "list", value: { type: "compound", value: items } },
         },
-      } as nbt.NBT),
+      } as nbt.NBT)
     );
 
   const slot = {

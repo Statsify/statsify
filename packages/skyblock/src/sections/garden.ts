@@ -69,49 +69,34 @@ const ITEMLESS_SKIN_NAMES: Record<string, string> = {
   end: "The End",
 };
 
-const byName = <T extends { name: string }>(a: T, b: T) =>
-  a.name.localeCompare(b.name);
+const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name);
 
-const getRarityIndex = (rarity?: Rarity) =>
-  rarity ? RARITIES.indexOf(rarity) : -1;
+const getRarityIndex = (rarity?: Rarity) => (rarity ? RARITIES.indexOf(rarity) : -1);
 
 // spring_barn's item is "Spring Barn Skin", so its name keeps the kind.
-const getSkinItemName = (
-  items: ItemsResource,
-  id: string,
-  kind: "Barn" | "Greenhouse",
-) => {
-  const suffix = id.endsWith(`_${kind.toLowerCase()}`)
-    ? " Skin"
-    : ` ${kind} Skin`;
-  return items.items[
-    `${id.toUpperCase()}_${kind.toUpperCase()}_SKIN`
-  ]?.name.replace(suffix, "");
+const getSkinItemName = (items: ItemsResource, id: string, kind: "Barn" | "Greenhouse") => {
+  const suffix = id.endsWith(`_${kind.toLowerCase()}`) ? " Skin" : ` ${kind} Skin`;
+  return items.items[`${id.toUpperCase()}_${kind.toUpperCase()}_SKIN`]?.name.replace(suffix, "");
 };
 
 // Hypixel lists the greenhouse skins among the barn skins.
 const isGreenhouseSkin = (items: ItemsResource, id: string) =>
-  ITEMLESS_GREENHOUSE_SKINS.has(id) ||
-  getSkinItemName(items, id, "Greenhouse") !== undefined;
+  ITEMLESS_GREENHOUSE_SKINS.has(id) || getSkinItemName(items, id, "Greenhouse") !== undefined;
 
-const getSkinName = (
-  items: ItemsResource,
-  id: string,
-  kind: "Barn" | "Greenhouse",
-) =>
+const getSkinName = (items: ItemsResource, id: string, kind: "Barn" | "Greenhouse") =>
   getSkinItemName(items, id, kind) ?? ITEMLESS_SKIN_NAMES[id] ?? prettify(id);
 
 export function getGarden(
   member: RawMember,
   garden: RawGarden | null | undefined,
-  items: ItemsResource,
+  items: ItemsResource
 ): GardenSection {
   const player = member.garden_player_data;
   const analyzed = new Set(player?.analyzed_greenhouse_crops);
 
   // The list also holds plants that aren't mutations, like a Dead Plant.
   const mutations = (player?.discovered_greenhouse_crops ?? []).filter(
-    (id) => items.items[id.toUpperCase()]?.category === "MUTATION",
+    (id) => items.items[id.toUpperCase()]?.category === "MUTATION"
   );
 
   return {
@@ -129,17 +114,10 @@ export function getGarden(
 
 function toGardenView(garden: RawGarden, items: ItemsResource): GardenView {
   const commissions = garden.commission_data;
-  const {
-    selected_barn_skin: selected,
-    unlocked_barn_skins: unlockedSkins = [],
-  } = garden;
+  const { selected_barn_skin: selected, unlocked_barn_skins: unlockedSkins = [] } = garden;
 
   return {
-    level: getLevel(
-      garden.garden_experience ?? 0,
-      GARDEN.garden_exp,
-      GARDEN.garden_exp.length,
-    ),
+    level: getLevel(garden.garden_experience ?? 0, GARDEN.garden_exp, GARDEN.garden_exp.length),
     plots: {
       unlocked: garden.unlocked_plots_ids?.length ?? 0,
       total: GARDEN.plots.length,
@@ -176,10 +154,7 @@ function toGardenView(garden: RawGarden, items: ItemsResource): GardenView {
           visits,
           completed: commissions?.completed?.[id] ?? 0,
         }))
-        .toSorted(
-          (a, b) =>
-            getRarityIndex(b.rarity) - getRarityIndex(a.rarity) || byName(a, b),
-        ),
+        .toSorted((a, b) => getRarityIndex(b.rarity) - getRarityIndex(a.rarity) || byName(a, b)),
     },
     // Hypixel doesn't list a skin from a Garden level until it's selected.
     barnSkins: {
@@ -201,11 +176,8 @@ if (import.meta.vitest) {
   const wheat = GARDEN.crop_milestones.WHEAT;
 
   const getView = (xp: number, collected: number) =>
-    getGarden(
-      {},
-      { garden_experience: xp, resources_collected: { WHEAT: collected } },
-      items,
-    ).garden!;
+    getGarden({}, { garden_experience: xp, resources_collected: { WHEAT: collected } }, items)
+      .garden!;
 
   const getWheatMilestone = (collected: number) =>
     getView(0, collected).crops.find(({ id }) => id === "WHEAT")!.milestone;

@@ -8,12 +8,7 @@
 
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
-import {
-  type FishingSection,
-  TROPHY_HUNTER_RANKS,
-  TROPHY_TIERS,
-  type TrophyFish,
-} from "#types";
+import { type FishingSection, TROPHY_HUNTER_RANKS, TROPHY_TIERS, type TrophyFish } from "#types";
 import type { RawMember } from "#raw";
 
 // Odger's rewards list the ranks claimed from 1, and a stray 99 isn't one.
@@ -43,10 +38,7 @@ export function getFishing(member: RawMember): FishingSection | null {
       id,
       name,
       tiers: Object.fromEntries(
-        TROPHY_TIERS.map((tier) => [
-          tier,
-          caught(`${id.toLowerCase()}_${tier}`),
-        ]),
+        TROPHY_TIERS.map((tier) => [tier, caught(`${id.toLowerCase()}_${tier}`)])
       ) as TrophyFish["tiers"],
     })),
     trophyFishCaught: caught("total_caught"),
