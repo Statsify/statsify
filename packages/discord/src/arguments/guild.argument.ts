@@ -25,21 +25,19 @@ class GuildQueryArgument extends AbstractArgument {
   name = "query";
   type = ApplicationCommandOptionType.String;
   required = false;
-  public autocomplete = true;
+  autocomplete = true;
 
-  private playerArgument = new PlayerArgument(this.name);
+  #playerArgument = new PlayerArgument(this.name);
 
   constructor() {
     super();
     this.description = (t) => t("arguments.guild-query");
   }
 
-  public async autocompleteHandler(
-    context: CommandContext
-  ): Promise<APIApplicationCommandOptionChoice[]> {
+  async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
     const type = context.option<GuildQuery>("type");
 
-    if (type === GuildQuery.PLAYER) return this.playerArgument.autocompleteHandler(context);
+    if (type === GuildQuery.PLAYER) return this.#playerArgument.autocompleteHandler(context);
     if (type === GuildQuery.ID) return [];
 
     const query = context.option<string>(this.name);
