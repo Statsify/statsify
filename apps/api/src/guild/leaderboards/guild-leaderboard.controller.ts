@@ -32,9 +32,7 @@ export class GuildLeaderboardController {
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 10 })
-  async getGuildLeaderboard(
-    @Body() { field, page, guild, position }: GuildLeaderboardDto
-  ) {
+  async getGuildLeaderboard(@Body() { field, page, guild, position }: GuildLeaderboardDto) {
     let input: number | string;
     let type: LeaderboardQuery;
 

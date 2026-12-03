@@ -33,12 +33,7 @@ export class AuthService {
   async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.#hash(apiKey);
 
-    const [name, ...keyInfo] = await this.#redis.hmget(
-      `key:${hash}`,
-      "name",
-      "role",
-      "limit"
-    );
+    const [name, ...keyInfo] = await this.#redis.hmget(`key:${hash}`, "name", "role", "limit");
 
     if (name === null) throw new UnauthorizedException();
 
@@ -130,8 +125,7 @@ export class AuthService {
 
     const time = Date.now();
 
-    const resetTime =
-      60_000 - (time - Number((requests[1] as [Error | null, number])[1]));
+    const resetTime = 60_000 - (time - Number((requests[1] as [Error | null, number])[1]));
 
     return {
       name,
