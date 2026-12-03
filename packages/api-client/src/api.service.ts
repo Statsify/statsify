@@ -196,7 +196,7 @@ export class ApiService {
   }
 
   // The cosmetics are the player's stored Warlords values
-  public getWarlordsRender(
+  getWarlordsRender(
     uuid: string | undefined,
     user: User | null,
     cosmetics: {

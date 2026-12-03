@@ -57,7 +57,7 @@ const MOJANG_REQUEST_TIMEOUT = 5_000;
 @Injectable()
 export class SkinService {
   // oxlint-disable-next-line statsify-style/no-process-state -- GPU resources can't be shared
-  private readonly libraries = new Map<ResourcePack, Promise<ModelLibrary>>();
+  readonly #libraries = new Map<ResourcePack, Promise<ModelLibrary>>();
 
   readonly #skinModel: ReturnModelType<typeof Skin>;
   readonly #redis: Redis;
@@ -115,10 +115,10 @@ export class SkinService {
   async getKartRender({ uuid, ...options }: KartRenderDto): Promise<Buffer> {
     const kart = resolveKart(options, uuid !== undefined);
 
-    const library = this.getLibrary(KART_PACK);
+    const library = this.#getLibrary(KART_PACK);
     const [loaded, player, armor] = await Promise.all([
       library,
-      uuid ? this.getScenePlayer(uuid) : undefined,
+      uuid ? this.#getScenePlayer(uuid) : undefined,
       // The armor waits on the library so a missing pack answers 503, not ENOENT
       library.then(() => resolvePackArmor(KART_PACK, kart.suit)),
     ]);
@@ -129,15 +129,15 @@ export class SkinService {
     });
   }
 
-  public async getWarlordsRender({ uuid, ...options }: WarlordsRenderDto): Promise<Buffer> {
+  async getWarlordsRender({ uuid, ...options }: WarlordsRenderDto): Promise<Buffer> {
     const warlords = resolveWarlords(options, uuid !== undefined);
     const { armor: piece } = warlords;
     const suit = { chestplate: piece, leggings: piece, boots: piece };
 
-    const library = this.getLibrary(WARLORDS_PACK);
+    const library = this.#getLibrary(WARLORDS_PACK);
     const [loaded, player, armor] = await Promise.all([
       library,
-      uuid ? this.getScenePlayer(uuid) : undefined,
+      uuid ? this.#getScenePlayer(uuid) : undefined,
       // The armor waits on the library so a missing pack answers 503, not ENOENT
       library.then(() => resolvePackArmor(WARLORDS_PACK, suit)),
     ]);
@@ -231,23 +231,23 @@ export class SkinService {
     return { texture: head, enchanted: false, skull: true };
   }
 
-  private async getScenePlayer(uuid: string): Promise<PlayerSkin> {
+  async #getScenePlayer(uuid: string): Promise<PlayerSkin> {
     const { skinUrl, slim } = await this.getSkin(uuid);
     const player = await this.#resolveSkin(skinUrl, slim);
     return { skin: imageData(player.skin), slim: player.slim };
   }
 
   // Forgets a failed load, so a pack copied in after startup is picked up without a restart
-  private getLibrary(pack: ResourcePack) {
-    let library = this.libraries.get(pack);
+  #getLibrary(pack: ResourcePack) {
+    let library = this.#libraries.get(pack);
 
     if (!library) {
       library = loadPackLibrary(pack).catch((error) => {
-        this.libraries.delete(pack);
+        this.#libraries.delete(pack);
         throw error;
       });
 
-      this.libraries.set(pack, library);
+      this.#libraries.set(pack, library);
     }
 
     return library;
