@@ -135,6 +135,7 @@
       "title": "想定し得るgtbの答え"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify は Hypixel で提供されるゲームの大半をサポートしています。そのゲームでのあなたの統計情報を確認するには `/[game]` を実行します。 例えば、`/bedwars`を実行してBedWarsの統計を確認することができます。",
         "title": "ゲーム"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "貢献者",
       "core": "コア",
-      "pong": "Pong!",
       "title": "Statsifyクレジット",
       "translators": "翻訳者"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "以下は、コマンドの機能の簡単なプレビューです。",
       "title": "スタッフ専用"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "サポートされていないファイル形式"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
@@ -323,6 +331,7 @@
     "unavailable": "利用不可",
     "username": "ユーザー名"
   },
+  "overall": "Overall",
   "players": "プレイヤー",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "設置した爆弾",
     "bounty": "報奨金",
     "bountyKills": "懸賞首のキル",
+    "bowHits": "Bow Hits",
     "bowKills": "弓のキル",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "収集された箱",
     "bronzeTrophies": "銅トロフィー",
     "candyFound": "見つけたキャンディ",
@@ -407,19 +418,26 @@
       "daily": "デイリー",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "日付",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "ギルド",
       "guildMaster": "ギルドマスター",
       "joinedAt": "参加日時",
       "level": "ギルドレベル",
       "members": "ギルドメンバー",
+      "misc": "Miscellaneous",
       "monthly": "マンスリー",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "ギルドクエスト",
       "rank": "ギルドランク",
       "scaledGexp": "スケーリングされたGEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "ウィークリー",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "帽子",
     "heads": "Heads",

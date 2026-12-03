@@ -30,13 +30,17 @@ interface Sizes {
 }
 
 export class FontRenderer {
-  private images: Map<string, Canvas>;
+  #images: Map<string, Canvas>;
 
-  public constructor(private gradient: boolean) {
-    this.images = new Map();
+  #gradient: boolean;
+
+  constructor(gradient: boolean) {
+    this.#gradient = gradient;
+
+    this.#images = new Map();
   }
 
-  public async loadImages(fontPath: string) {
+  async loadImages(fontPath: string) {
     const files = await readdir(fontPath);
 
     const pictures = await Promise.all(
@@ -57,11 +61,11 @@ export class FontRenderer {
 
       ctx.drawImage(image, 0, 0);
 
-      this.images.set(id, canvas);
+      this.#images.set(id, canvas);
     }
   }
 
-  public measureText(nodes: TextNode[]): { width: number; height: number } {
+  measureText(nodes: TextNode[]): { width: number; height: number } {
     if (nodes.length === 0) return { width: 0, height: 0 };
 
     let width = 0;
@@ -71,7 +75,7 @@ export class FontRenderer {
       if (size > largestSize) largestSize = size;
 
       for (const char of text) {
-        width += this.measureCharacter(char, size, bold);
+        width += this.#measureCharacter(char, size, bold);
       }
     }
 
@@ -80,7 +84,7 @@ export class FontRenderer {
     return { width, height };
   }
 
-  public fillText(
+  fillText(
     ctx: CanvasRenderingContext2D,
     nodes: TextNode[],
     x: number,
@@ -100,7 +104,7 @@ export class FontRenderer {
       const adjustY = y + size + (largestSize - size) * 5;
 
       for (const char of text) {
-        x += this.fillCharacter(
+        x += this.#fillCharacter(
           ctx,
           char,
           Math.round(x),
@@ -116,7 +120,7 @@ export class FontRenderer {
     }
   }
 
-  public lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
+  lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
     const defaultState: Omit<TextNode, "text"> = {
       bold: false,
       italic: false,
@@ -173,26 +177,26 @@ export class FontRenderer {
     return nodes;
   }
 
-  private getUnicode(char: string) {
+  #getUnicode(char: string) {
     const hex = (char.codePointAt(0) ?? 0).toString(16);
     return `${"0000".slice(0, Math.max(0, 4 - hex.length))}${hex}`;
   }
 
-  private isAscii(unicode: string) {
+  #isAscii(unicode: string) {
     return unicode.toUpperCase() in sizes.ascii;
   }
 
-  private getTextureScale(canvas: Canvas) {
+  #getTextureScale(canvas: Canvas) {
     return canvas.width / 256;
   }
   
-  private getCharacterImage(unicode: string, isAscii: boolean) {
+  #getCharacterImage(unicode: string, isAscii: boolean) {
     return isAscii ?
-      this.images.get("ascii") :
-      this.images.get(`${unicode[0]}${unicode[1]}`);
+      this.#images.get("ascii") :
+      this.#images.get(`${unicode[0]}${unicode[1]}`);
   }
 
-  private getCharacterIndexLocation(unicode: string, isAscii: boolean) {
+  #getCharacterIndexLocation(unicode: string, isAscii: boolean) {
     if (isAscii) {
       const y = positions.findIndex((row) => row.includes(unicode));
       const x = positions[y].indexOf(unicode);
@@ -209,16 +213,16 @@ export class FontRenderer {
     };
   }
 
-  private getCharacterMetadata(char: string, size: number) {
-    const unicode = this.getUnicode(char);
-    const isAscii = this.isAscii(unicode);
-    const image = this.getCharacterImage(unicode, isAscii);
+  #getCharacterMetadata(char: string, size: number) {
+    const unicode = this.#getUnicode(char);
+    const isAscii = this.#isAscii(unicode);
+    const image = this.#getCharacterImage(unicode, isAscii);
 
     if (!image) return null;
 
-    const { x, y } = this.getCharacterIndexLocation(unicode, isAscii);
+    const { x, y } = this.#getCharacterIndexLocation(unicode, isAscii);
 
-    const scale = this.getTextureScale(image);
+    const scale = this.#getTextureScale(image);
 
     const characterSize =
       sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()];
@@ -240,7 +244,7 @@ export class FontRenderer {
     };
   }
 
-  private getCharacterSpacing(
+  #getCharacterSpacing(
     char: string,
     isAscii: boolean,
     size: number,
@@ -262,16 +266,16 @@ export class FontRenderer {
     return gap;
   }
 
-  private measureCharacter(
+  #measureCharacter(
     char: string,
     textSize: number,
     bold: boolean
   ): number {
-    const metadata = this.getCharacterMetadata(char, textSize);
+    const metadata = this.#getCharacterMetadata(char, textSize);
 
     if (!metadata) return 0;
 
-    return this.getCharacterSpacing(
+    return this.#getCharacterSpacing(
       char,
       metadata.isAscii,
       metadata.size,
@@ -281,7 +285,7 @@ export class FontRenderer {
     );
   }
 
-  private fillCharacter(
+  #fillCharacter(
     ctx: CanvasRenderingContext2D,
     char: string,
     x: number,
@@ -293,7 +297,7 @@ export class FontRenderer {
     strikethrough: boolean,
     color: Fill
   ): number {
-    const metadata = this.getCharacterMetadata(char, textSize);
+    const metadata = this.#getCharacterMetadata(char, textSize);
 
     if (!metadata) return 0;
 
@@ -312,9 +316,9 @@ export class FontRenderer {
       .getContext("2d")
       .getImageData(charX, charY, width, height);
 
-    ctx.filter = this.gradient ? "brightness(15%)" : "brightness(25%)";
+    ctx.filter = this.#gradient ? "brightness(15%)" : "brightness(25%)";
 
-    this.fillFormattedCharacter(
+    this.#fillFormattedCharacter(
       ctx,
       imageData,
       x,
@@ -333,7 +337,7 @@ export class FontRenderer {
 
     ctx.filter = "brightness(100%)";
 
-    this.fillFormattedCharacter(
+    this.#fillFormattedCharacter(
       ctx,
       imageData,
       x,
@@ -350,10 +354,10 @@ export class FontRenderer {
       false
     );
 
-    return this.getCharacterSpacing(char, isAscii, size, scale, width, bold);
+    return this.#getCharacterSpacing(char, isAscii, size, scale, width, bold);
   }
 
-  private fillFormattedCharacter(
+  #fillFormattedCharacter(
     ctx: CanvasRenderingContext2D,
     imageData: ImageData,
     x: number,
@@ -381,7 +385,7 @@ export class FontRenderer {
       y += 2 * scale * size;
     }
 
-    this.fillPlainCharacter(
+    this.#fillPlainCharacter(
       ctx,
       imageData,
       characterX,
@@ -393,12 +397,12 @@ export class FontRenderer {
       italic
     );
 
-    if (underline) this.fillUnderline(ctx, x, y, width, scale, size, color);
+    if (underline) this.#fillUnderline(ctx, x, y, width, scale, size, color);
     if (strikethrough)
-      this.fillStrikethrough(ctx, x, y, width, scale, size, color);
+      this.#fillStrikethrough(ctx, x, y, width, scale, size, color);
 
     if (bold) {
-      this.fillPlainCharacter(
+      this.#fillPlainCharacter(
         ctx,
         imageData,
         characterX + scale * size,
@@ -413,7 +417,7 @@ export class FontRenderer {
       const boldOffset = 2 * scale * size;
 
       if (isAscii)
-        this.fillPlainCharacter(
+        this.#fillPlainCharacter(
           ctx,
           imageData,
           characterX + boldOffset,
@@ -426,9 +430,9 @@ export class FontRenderer {
         );
 
       if (underline)
-        this.fillUnderline(ctx, x + boldOffset, y, width, scale, size, color);
+        this.#fillUnderline(ctx, x + boldOffset, y, width, scale, size, color);
       if (strikethrough)
-        this.fillStrikethrough(
+        this.#fillStrikethrough(
           ctx,
           x + boldOffset,
           y,
@@ -440,7 +444,7 @@ export class FontRenderer {
     }
   }
 
-  private fillPlainCharacter(
+  #fillPlainCharacter(
     ctx: CanvasRenderingContext2D,
     imageData: ImageData,
     x: number,
@@ -490,7 +494,7 @@ export class FontRenderer {
     ctx.fillStyle = color;
     ctx.fill();
 
-    if (!this.gradient) return;
+    if (!this.#gradient) return;
 
     ctx.globalCompositeOperation = "soft-light";
 
@@ -505,7 +509,7 @@ export class FontRenderer {
     ctx.globalCompositeOperation = "source-over";
   }
 
-  private fillUnderline(
+  #fillUnderline(
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
@@ -523,7 +527,7 @@ export class FontRenderer {
       2 * scale * size
     );
 
-    if (this.gradient) {
+    if (this.#gradient) {
       ctx.globalCompositeOperation = "soft-light";
       ctx.fillStyle = GRADIENT_BOTTOM_OVERLAY;
       ctx.fillRect(
@@ -536,7 +540,7 @@ export class FontRenderer {
     }
   }
 
-  private fillStrikethrough(
+  #fillStrikethrough(
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
