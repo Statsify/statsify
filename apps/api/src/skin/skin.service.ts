@@ -107,10 +107,6 @@ export class SkinService {
         map((data) => data.id),
         catchError((error) => {
           if (error.response?.status === 404) throw new PlayerNotFoundException();
-          // Ratelimited
-          if (error.response?.status === 429) throw new InternalServerErrorException();
-
-          // Unknown
           throw new InternalServerErrorException();
         })
       )
