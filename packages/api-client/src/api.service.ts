@@ -39,7 +39,6 @@ interface ExtraData {
   headers?: AxiosRequestHeaders;
   body?: Record<string, any> | Buffer | string;
   responseType?: ResponseType;
-  timeout?: number;
 }
 
 // TODO: Move dtos in api to @statsify/api-client
@@ -299,7 +298,7 @@ export class ApiService {
     url: string,
     params: Record<string, unknown> | undefined,
     method: Method = "GET",
-    { body, headers, responseType, timeout }: ExtraData = {}
+    { body, headers, responseType }: ExtraData = {}
   ): Promise<T> {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
 
@@ -315,7 +314,6 @@ export class ApiService {
       headers,
       data: body,
       responseType,
-      timeout,
     });
 
     child?.setHttpStatus(res.status);
