@@ -8,7 +8,7 @@
 
 import _positions from "../../positions.json" with { type: "json" };
 import _sizes from "../../sizes.json" with { type: "json" };
-import type { Canvas, CanvasRenderingContext2D, ImageData } from "skia-canvas";
+import type { CanvasRenderingContext2D, ImageData } from "skia-canvas";
 import { type TextNode, type Token, tokens } from "./tokens.js";
 import { createCanvas } from "../canvas.js";
 import { join } from "node:path";
@@ -29,17 +29,19 @@ interface Sizes {
   unicode: CharacterSizes;
 }
 
-interface GlyphRun {
-  x: number;
-  y: number;
-  length: number;
-}
-
-const getGlyphRuns = ({ data, width, height }: ImageData) => {
-  const runs: GlyphRun[] = [];
+// Runs are flat x, y, length triples because an object per run would take
+// over 100 MB per font once every glyph is loaded.
+const getGlyphRuns = (
+  page: ImageData,
+  left: number,
+  top: number,
+  width: number,
+  height: number
+) => {
+  const runs: number[] = [];
 
   const isOpaque = (x: number, y: number) =>
-    data[(y * width + x) * 4 + 3] !== 0;
+    page.data[((top + y) * page.width + left + x) * 4 + 3] !== 0;
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -48,20 +50,25 @@ const getGlyphRuns = ({ data, width, height }: ImageData) => {
       const start = x;
       while (x < width && isOpaque(x, y)) x++;
 
-      runs.push({ x: start, y, length: x - start });
+      runs.push(start, y, x - start);
     }
   }
 
-  return runs;
+  return Uint16Array.from(runs);
 };
 
+interface Glyph {
+  isAscii: boolean;
+  width: number;
+  scale: number;
+  runs: Uint16Array;
+}
+
 export class FontRenderer {
-  private images: Map<string, Canvas>;
-  private glyphRuns: Map<string, GlyphRun[]>;
+  private glyphs: Map<string, Glyph>;
 
   public constructor(private gradient: boolean) {
-    this.images = new Map();
-    this.glyphRuns = new Map();
+    this.glyphs = new Map();
   }
 
   public async loadImages(fontPath: string) {
@@ -77,6 +84,8 @@ export class FontRenderer {
         }),
     );
 
+    const pages = new Map<string, ImageData>();
+
     for (const [id, image] of pictures) {
       const canvas = createCanvas(image.width, image.height);
       const ctx = canvas.getContext("2d");
@@ -85,7 +94,33 @@ export class FontRenderer {
 
       ctx.drawImage(image, 0, 0);
 
-      this.images.set(id, canvas);
+      pages.set(id, ctx.getImageData(0, 0, image.width, image.height));
+    }
+
+    for (const upperUnicode of Object.keys(sizes.unicode)) {
+      const isAscii = upperUnicode in sizes.ascii;
+      const { start = 0, width } =
+        sizes[isAscii ? "ascii" : "unicode"][upperUnicode];
+
+      if (!width) continue;
+
+      const unicode = upperUnicode.toLowerCase();
+      const page = pages.get(isAscii ? "ascii" : unicode.slice(0, 2));
+
+      if (!page) continue;
+
+      const { x, y } = this.getCharacterIndexLocation(unicode, isAscii);
+      const scale = page.width / 256;
+
+      const runs = getGlyphRuns(
+        page,
+        (start + x * 16) * scale,
+        y * 16 * scale,
+        width * scale,
+        16 * scale
+      );
+
+      this.glyphs.set(unicode, { isAscii, width: width * scale, scale, runs });
     }
   }
 
@@ -208,20 +243,6 @@ export class FontRenderer {
     return `${"0000".slice(0, Math.max(0, 4 - hex.length))}${hex}`;
   }
 
-  private isAscii(unicode: string) {
-    return unicode.toUpperCase() in sizes.ascii;
-  }
-
-  private getTextureScale(canvas: Canvas) {
-    return canvas.width / 256;
-  }
-  
-  private getCharacterImage(unicode: string, isAscii: boolean) {
-    return isAscii ?
-      this.images.get("ascii") :
-      this.images.get(`${unicode[0]}${unicode[1]}`);
-  }
-
   private getCharacterIndexLocation(unicode: string, isAscii: boolean) {
     if (isAscii) {
       const y = positions.findIndex((row) => row.includes(unicode));
@@ -240,34 +261,11 @@ export class FontRenderer {
   }
 
   private getCharacterMetadata(char: string, size: number) {
-    const unicode = this.getUnicode(char);
-    const isAscii = this.isAscii(unicode);
-    const image = this.getCharacterImage(unicode, isAscii);
+    const glyph = this.glyphs.get(this.getUnicode(char));
 
-    if (!image) return null;
+    if (!glyph) return null;
 
-    const { x, y } = this.getCharacterIndexLocation(unicode, isAscii);
-
-    const scale = this.getTextureScale(image);
-
-    const characterSize =
-      sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()];
-
-    if (!characterSize?.width) return null;
-
-    const startOffset = characterSize.start ?? 0;
-    const width = characterSize.width;
-
-    return {
-      x: (startOffset + x * 16) * scale,
-      y: y * 16 * scale,
-      width: width * scale,
-      height: 16 * scale,
-      scale,
-      isAscii,
-      image,
-      size: scale === 1 ? size / 2 : size,
-    };
+    return { ...glyph, size: glyph.scale === 1 ? size / 2 : size };
   }
 
   private getCharacterSpacing(
@@ -327,25 +325,7 @@ export class FontRenderer {
 
     if (!metadata) return 0;
 
-    const {
-      x: charX,
-      y: charY,
-      width,
-      height,
-      scale,
-      isAscii,
-      image,
-      size,
-    } = metadata;
-
-    let runs = this.glyphRuns.get(char);
-
-    if (!runs) {
-      runs = getGlyphRuns(
-        image.getContext("2d").getImageData(charX, charY, width, height)
-      );
-      this.glyphRuns.set(char, runs);
-    }
+    const { width, scale, isAscii, runs, size } = metadata;
 
     ctx.filter = this.gradient ? "brightness(15%)" : "brightness(25%)";
 
@@ -390,7 +370,7 @@ export class FontRenderer {
 
   private fillFormattedCharacter(
     ctx: CanvasRenderingContext2D,
-    runs: GlyphRun[],
+    runs: Uint16Array,
     x: number,
     y: number,
     width: number,
@@ -474,7 +454,7 @@ export class FontRenderer {
 
   private fillPlainCharacter(
     ctx: CanvasRenderingContext2D,
-    runs: GlyphRun[],
+    runs: Uint16Array,
     x: number,
     y: number,
     scale: number,
@@ -485,25 +465,29 @@ export class FontRenderer {
     function createLetterPath(filter?: (y: number) => boolean) {
       ctx.beginPath();
 
-      for (const run of runs) {
-        if (filter && !filter(run.y)) continue;
+      for (let i = 0; i < runs.length; i += 3) {
+        const runX = runs[i];
+        const runY = runs[i + 1];
+        const length = runs[i + 2];
+
+        if (filter && !filter(runY)) continue;
 
         let offset = 0;
 
         if (italic) {
-          if (run.y < 2 * scale) offset = 2;
-          else if (run.y < 6 * scale) offset = 1;
-          else if (run.y < 10 * scale) offset = 0;
-          else if (run.y < 14 * scale) offset = -1;
-          else if (run.y < 16 * scale) offset = -2;
+          if (runY < 2 * scale) offset = 2;
+          else if (runY < 6 * scale) offset = 1;
+          else if (runY < 10 * scale) offset = 0;
+          else if (runY < 14 * scale) offset = -1;
+          else if (runY < 16 * scale) offset = -2;
 
           offset *= scale * size;
         }
 
         ctx.rect(
-          x + offset + run.x * size,
-          y + run.y * size,
-          run.length * size,
+          x + offset + runX * size,
+          y + runY * size,
+          length * size,
           size
         );
       }
