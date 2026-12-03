@@ -32,14 +32,28 @@ interface Sizes {
   unicode: CharacterSizes;
 }
 
-const addGlyphRuns = (
-  runs: number[],
+type GlyphSet = keyof Sizes;
+
+interface Glyph {
+  width: number;
+  runs: Uint8Array;
+}
+
+const getPageId = (unicode: string, isAscii: boolean) =>
+  isAscii ? "ascii" : unicode.slice(0, 2).toLowerCase();
+
+const CHARACTERS_BY_PAGE = Map.groupBy(Object.keys(sizes.unicode), (unicode) =>
+  getPageId(unicode, unicode in sizes.ascii)
+);
+
+const getGlyphRuns = (
   page: ImageData,
   left: number,
   top: number,
   width: number,
   height: number
 ) => {
+  const runs: number[] = [];
   const isOpaque = (x: number, y: number) =>
     page.data[((top + y) * page.width + left + x) * 4 + 3] !== 0;
 
@@ -53,27 +67,16 @@ const addGlyphRuns = (
       runs.push(start, y, x - start);
     }
   }
+
+  return runs;
 };
-
-interface Glyph {
-  width: number;
-  runs: Uint8Array;
-}
-
-type GlyphSet = "ascii" | "unicode";
-
-interface Page {
-  image: Image;
-  characters: string[];
-}
-
-const getPageId = (upperUnicode: string) =>
-  upperUnicode in sizes.ascii ? "ascii" : upperUnicode.slice(0, 2).toLowerCase();
 
 export class FontRenderer {
   #glyphs: Record<GlyphSet, Map<string, Glyph>>;
+
   #scales: Record<GlyphSet, number>;
-  #unreadPages: Map<string, Page>;
+
+  #pages: Map<string, Image>;
 
   #gradient: boolean;
 
@@ -82,86 +85,22 @@ export class FontRenderer {
 
     this.#glyphs = { ascii: new Map(), unicode: new Map() };
     this.#scales = { ascii: 1, unicode: 1 };
-    this.#unreadPages = new Map();
+    this.#pages = new Map();
   }
 
   async loadImages(fontPath: string) {
     const files = await readdir(fontPath);
-    const charactersByPage = Map.groupBy(Object.keys(sizes.unicode), getPageId);
 
-    const pages = await Promise.all(
+    await Promise.all(
       files
         .filter((file) => file.endsWith(".png"))
         .map(async (file) => {
           const id = file.replace("unicode_page_", "").replace(".png", "");
-          const characters = charactersByPage.get(id);
-          if (!characters) return;
+          if (!CHARACTERS_BY_PAGE.has(id)) return;
 
-          const image = await loadImage(join(fontPath, file));
-          return [id, { image, characters }] as const;
-        })
+          this.#pages.set(id, await loadImage(join(fontPath, file)));
+        }),
     );
-
-    for (const page of pages) {
-      if (page) this.#unreadPages.set(...page);
-    }
-  }
-
-  #findGlyph(unicode: string) {
-    const asciiGlyph = this.#glyphs.ascii.get(unicode);
-    if (asciiGlyph) return { glyph: asciiGlyph, isAscii: true };
-
-    const glyph = this.#glyphs.unicode.get(unicode);
-    return glyph && { glyph, isAscii: false };
-  }
-
-  #readPage(unicode: string) {
-    if (this.#unreadPages.size === 0) return;
-
-    const id = getPageId(unicode.toUpperCase());
-    const page = this.#unreadPages.get(id);
-
-    if (!page) return;
-
-    this.#unreadPages.delete(id);
-    this.#addGlyphs(new ImageData(page.image), page.characters);
-  }
-
-  #addGlyphs(page: ImageData, characters: string[]) {
-    const scale = page.width / 256;
-    const runs: number[] = [];
-    const glyphs: [GlyphSet, string, number, number, number][] = [];
-
-    for (const upperUnicode of characters) {
-      const isAscii = upperUnicode in sizes.ascii;
-      const set: GlyphSet = isAscii ? "ascii" : "unicode";
-      const { start = 0, width } = sizes[set][upperUnicode];
-
-      if (!width) continue;
-
-      const unicode = upperUnicode.toLowerCase();
-      const { x, y } = this.#getCharacterIndexLocation(unicode, isAscii);
-      this.#scales[set] = scale;
-
-      const runsStart = runs.length;
-
-      addGlyphRuns(
-        runs,
-        page,
-        (start + x * 16) * scale,
-        y * 16 * scale,
-        width * scale,
-        16 * scale
-      );
-
-      glyphs.push([set, unicode, width * scale, runsStart, runs.length]);
-    }
-
-    const pageRuns = Uint8Array.from(runs);
-
-    for (const [set, unicode, width, start, end] of glyphs) {
-      this.#glyphs[set].set(unicode, { width, runs: pageRuns.subarray(start, end) });
-    }
   }
 
   measureText(nodes: TextNode[]): { width: number; height: number } {
@@ -283,6 +222,63 @@ export class FontRenderer {
     return `${"0000".slice(0, Math.max(0, 4 - hex.length))}${hex}`;
   }
 
+  #isAscii(unicode: string) {
+    return unicode.toUpperCase() in sizes.ascii;
+  }
+
+  #readPage(id: string) {
+    const image = this.#pages.get(id);
+    if (!image) return;
+
+    this.#pages.delete(id);
+
+    const page = new ImageData(image);
+    const scale = page.width / 256;
+    const isAscii = id === "ascii";
+    const set = isAscii ? "ascii" : "unicode";
+    const runs: number[] = [];
+    const glyphs = new Map<
+      string,
+      { width: number; start: number; end: number }
+    >();
+
+    for (const upperUnicode of CHARACTERS_BY_PAGE.get(id)!) {
+      const { start = 0, width } = sizes[set][upperUnicode];
+      if (!width) continue;
+
+      const unicode = upperUnicode.toLowerCase();
+      const { x, y } = this.#getCharacterIndexLocation(unicode, isAscii);
+      const runsStart = runs.length;
+
+      runs.push(
+        ...getGlyphRuns(
+          page,
+          (start + x * 16) * scale,
+          y * 16 * scale,
+          width * scale,
+          16 * scale
+        )
+      );
+
+      glyphs.set(unicode, {
+        width: width * scale,
+        start: runsStart,
+        end: runs.length,
+      });
+    }
+
+    const pageRuns = Uint8Array.from(runs);
+
+    for (const [unicode, { width, start, end }] of glyphs) {
+      this.#glyphs[set].set(unicode, {
+        width,
+        runs: pageRuns.subarray(start, end),
+      });
+    }
+
+    this.#scales[set] = scale;
+  }
+
   #getCharacterIndexLocation(unicode: string, isAscii: boolean) {
     if (isAscii) {
       const y = positions.findIndex((row) => row.includes(unicode));
@@ -302,17 +298,15 @@ export class FontRenderer {
 
   #getCharacterMetadata(char: string, size: number) {
     const unicode = this.#getUnicode(char);
-    let found = this.#findGlyph(unicode);
+    const isAscii = this.#isAscii(unicode);
+    const set = isAscii ? "ascii" : "unicode";
 
-    if (!found) {
-      this.#readPage(unicode);
-      found = this.#findGlyph(unicode);
-    }
+    this.#readPage(getPageId(unicode, isAscii));
 
-    if (!found) return null;
+    const glyph = this.#glyphs[set].get(unicode);
+    if (!glyph) return null;
 
-    const { glyph, isAscii } = found;
-    const scale = this.#scales[isAscii ? "ascii" : "unicode"];
+    const scale = this.#scales[set];
 
     return { ...glyph, isAscii, scale, size: scale === 1 ? size / 2 : size };
   }
