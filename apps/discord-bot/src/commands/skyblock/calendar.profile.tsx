@@ -7,11 +7,7 @@
  */
 
 import { Container, Footer, Table } from "#components";
-import {
-  SKYBLOCK_MONTHS,
-  getNextEvents,
-  toSkyBlockDate,
-} from "@statsify/skyblock/display";
+import { SKYBLOCK_MONTHS, getNextEvents, toSkyBlockDate } from "@statsify/skyblock/display";
 import { formatTime } from "@statsify/util";
 import { getGridRows } from "./components/ItemGrid.js";
 import type { Image } from "skia-canvas";
@@ -42,9 +38,7 @@ export const SkyBlockCalendarProfile = ({
 
   const perks = [
     ...mayor.mayor.perks.map((perk) => ({ ...perk, holder: mayor.mayor.name })),
-    ...(mayor.minister
-      ? [{ ...mayor.minister.perk, holder: mayor.minister.name }]
-      : []),
+    ...(mayor.minister ? [{ ...mayor.minister.perk, holder: mayor.minister.name }] : []),
   ];
 
   const events = getNextEvents(now, mayor).map(({ key, start, end }) => {
@@ -67,18 +61,11 @@ export const SkyBlockCalendarProfile = ({
         <text>{`§e${t(`skyblock.months.${SKYBLOCK_MONTHS[month]}`)} ${t(day)}§7, ${t("skyblock.year", { year })}`}</text>
       </box>
       <Table.table>
-        <Table.ts title={`§b${t("skyblock.upcomingEvents")}`}>
-          {getGridRows(events, 3)}
-        </Table.ts>
+        <Table.ts title={`§b${t("skyblock.upcomingEvents")}`}>{getGridRows(events, 3)}</Table.ts>
         <Table.ts title={`§6${t("skyblock.mayorPerks")}`}>
           {perks.map(({ name, holder }) => (
             <Table.tr>
-              <Table.td
-                title={`§e${name}`}
-                value={`§7${holder}`}
-                color="§7"
-                size="small"
-              />
+              <Table.td title={`§e${name}`} value={`§7${holder}`} color="§7" size="small" />
             </Table.tr>
           ))}
         </Table.ts>

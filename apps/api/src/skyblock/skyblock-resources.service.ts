@@ -9,11 +9,7 @@
 import { type Copy, SkyBlockCopiesService } from "./skyblock-copies.service.js";
 import { HypixelService } from "#hypixel";
 import { Injectable } from "@nestjs/common";
-import {
-  type MayorView,
-  type RawBingoResource,
-  toMayorView,
-} from "@statsify/skyblock";
+import { type MayorView, type RawBingoResource, toMayorView } from "@statsify/skyblock";
 import { getTerm } from "@statsify/skyblock/display";
 
 const ELECTION_KEY = "skyblock:resource:election";
@@ -25,8 +21,7 @@ const BINGO_REFRESH_MS = 30 * 60_000;
 // Hypixel can still send the last mayor after a term ends, so only a copy
 // fetched during its term goes out of date when it ends.
 const isOutdated = ({ value, fetchedAt }: Copy<MayorView>) =>
-  getTerm(value, fetchedAt) !== undefined &&
-  getTerm(value, Date.now()) === undefined;
+  getTerm(value, fetchedAt) !== undefined && getTerm(value, Date.now()) === undefined;
 
 @Injectable()
 export class SkyBlockResourcesService {
@@ -36,7 +31,7 @@ export class SkyBlockResourcesService {
 
   public constructor(
     private readonly hypixelService: HypixelService,
-    private readonly copiesService: SkyBlockCopiesService,
+    private readonly copiesService: SkyBlockCopiesService
   ) {}
 
   public async getMayor(): Promise<MayorView | undefined> {
@@ -45,7 +40,7 @@ export class SkyBlockResourcesService {
       ELECTION_REFRESH_MS,
       () => this.hypixelService.getSkyBlockElection().then(toMayorView),
       this.mayor,
-      isOutdated,
+      isOutdated
     );
 
     return this.mayor?.value;
@@ -56,7 +51,7 @@ export class SkyBlockResourcesService {
       BINGO_KEY,
       BINGO_REFRESH_MS,
       () => this.hypixelService.getSkyBlockBingoResource(),
-      this.bingo,
+      this.bingo
     );
 
     return this.bingo?.value;

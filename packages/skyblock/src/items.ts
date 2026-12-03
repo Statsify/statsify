@@ -6,24 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  RARITIES,
-  type ItemView,
-  type ItemsResource,
-  type Rarity,
-  type Slots,
-} from "#types";
+import { RARITIES, type ItemView, type ItemsResource, type Rarity, type Slots } from "#types";
 import { decodeInventory } from "#nbt";
 import { getItemTexture, resourceTexture, skinHash } from "#textures";
 import { RARITY_COLORS } from "./display.js";
 import { normalizeItemText } from "#lore";
 import { removeFormatting } from "@statsify/util";
-import type {
-  RawItem,
-  RawItemAttributes,
-  RawItemsResource,
-  RawNbt,
-} from "#raw";
+import type { RawItem, RawItemAttributes, RawItemsResource, RawNbt } from "#raw";
 
 const RARITY_NAMES = new Map<string, Rarity>([
   ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
@@ -31,25 +20,17 @@ const RARITY_NAMES = new Map<string, Rarity>([
   ["LEGENJERRY", "LEGENDARY"],
 ]);
 
-const RARITY_LINE = new RegExp(
-  `^(?:SHINY )?(${[...RARITY_NAMES.keys()].join("|")})\\b`,
-);
+const RARITY_LINE = new RegExp(`^(?:SHINY )?(${[...RARITY_NAMES.keys()].join("|")})\\b`);
 
 function getLoreRarity(lore: string[]): Rarity | undefined {
-  const name = RARITY_LINE.exec(
-    removeFormatting(lore.at(-1) ?? "").trim(),
-  )?.[1];
+  const name = RARITY_LINE.exec(removeFormatting(lore.at(-1) ?? "").trim())?.[1];
   return name === undefined ? undefined : RARITY_NAMES.get(name);
 }
 
 // The decode leaves an NBT long as [high, low], with the low half signed.
 function nbtNumber(value: unknown): number | undefined {
   if (typeof value === "number") return value;
-  if (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    value.every(Number.isInteger)
-  )
+  if (Array.isArray(value) && value.length === 2 && value.every(Number.isInteger))
     return value[0] * 2 ** 32 + (value[1] >>> 0);
   return undefined;
 }
@@ -91,9 +72,7 @@ function getGems(raw: unknown): ItemView["gems"] {
     if (key === "unlocked_slots" || key.endsWith("_gem")) continue;
 
     const quality =
-      typeof value === "string"
-        ? value
-        : (value as { quality?: unknown } | null)?.quality;
+      typeof value === "string" ? value : (value as { quality?: unknown } | null)?.quality;
     if (typeof quality !== "string") continue;
 
     const slot = key.replace(/_\d+$/, "");
@@ -154,7 +133,7 @@ export function toItemView(item: RawItem): ItemView {
 // A toolkit's tool has no name or lore, so the items resource draws it.
 export function toToolkitItemView(
   attributes: RawItemAttributes,
-  items: ItemsResource,
+  items: ItemsResource
 ): ItemView | null {
   const resource = attributes.id ? items.items[attributes.id] : undefined;
   const texture = resource && resourceTexture(resource);
@@ -162,9 +141,7 @@ export function toToolkitItemView(
 
   const rarity =
     resource.tier &&
-    RARITIES[
-      RARITIES.indexOf(resource.tier) + (attributes.rarity_upgrades ? 1 : 0)
-    ];
+    RARITIES[RARITIES.indexOf(resource.tier) + (attributes.rarity_upgrades ? 1 : 0)];
 
   return {
     id: attributes.id,
@@ -172,9 +149,7 @@ export function toToolkitItemView(
     lore: [],
     rarity,
     count: 1,
-    glint:
-      Object.keys(attributes.enchantments ?? {}).length > 0 ||
-      Boolean(resource.glowing),
+    glint: Object.keys(attributes.enchantments ?? {}).length > 0 || Boolean(resource.glowing),
     texture,
     ...getItemDetails(attributes),
   };
@@ -190,8 +165,7 @@ export function parseItemsResource(raw: RawItemsResource): ItemsResource {
   for (const { id, museum_data: data } of raw.items) {
     if (!data?.category) continue;
     if (data.donation_xp !== undefined) museum[id] = data.category;
-    for (const set of Object.keys(data.armor_set_donation_xp ?? {}))
-      museum[set] = data.category;
+    for (const set of Object.keys(data.armor_set_donation_xp ?? {})) museum[set] = data.category;
   }
 
   return {
@@ -221,22 +195,18 @@ export function parseItemsResource(raw: RawItemsResource): ItemsResource {
             name,
             material,
             durability,
-            tier:
-              tier === "SUPREME"
-                ? "DIVINE"
-                : RARITIES.find((rarity) => rarity === tier),
+            tier: tier === "SUPREME" ? "DIVINE" : RARITIES.find((rarity) => rarity === tier),
             category,
             color,
             skin: skin && skinHash(skin.value),
-            riftOnly:
-              origin === "RIFT" && !rift_transferrable ? true : undefined,
+            riftOnly: origin === "RIFT" && !rift_transferrable ? true : undefined,
             npcPrice: npc_sell_price,
             glowing,
             generator,
             generatorTier: generator_tier,
           },
-        ],
-      ),
+        ]
+      )
     ),
   };
 }
@@ -246,22 +216,14 @@ if (import.meta.vitest) {
 
   suite("getLoreRarity", () => {
     it("should read the last lore line", () => {
-      expect(getLoreRarity(["§7Stuff", "§6§lLEGENDARY DUNGEON BOOTS"])).toBe(
-        "LEGENDARY",
-      );
+      expect(getLoreRarity(["§7Stuff", "§6§lLEGENDARY DUNGEON BOOTS"])).toBe("LEGENDARY");
       expect(getLoreRarity(["§a§lUNCOMMON"])).toBe("UNCOMMON");
-      expect(getLoreRarity(["§c§lVERY SPECIAL HATCESSORY"])).toBe(
-        "VERY_SPECIAL",
-      );
+      expect(getLoreRarity(["§c§lVERY SPECIAL HATCESSORY"])).toBe("VERY_SPECIAL");
     });
 
     it("should read a recombobulated or shiny line", () => {
-      expect(getLoreRarity(["§d§l§r §d§lMYTHIC ACCESSORY §r§d§l"])).toBe(
-        "MYTHIC",
-      );
-      expect(
-        getLoreRarity(["§d§l§r §d§lSHINY MYTHIC DUNGEON SWORD §r§d§l"]),
-      ).toBe("MYTHIC");
+      expect(getLoreRarity(["§d§l§r §d§lMYTHIC ACCESSORY §r§d§l"])).toBe("MYTHIC");
+      expect(getLoreRarity(["§d§l§r §d§lSHINY MYTHIC DUNGEON SWORD §r§d§l"])).toBe("MYTHIC");
     });
 
     it("should skip lore with no rarity", () => {
@@ -279,7 +241,7 @@ if (import.meta.vitest) {
           JADE_0: { uuid: "x", quality: "PERFECT" },
           COMBAT_0: "FLAWLESS",
           COMBAT_0_gem: "SAPPHIRE",
-        }),
+        })
       ).toEqual([
         { slot: "RUBY", gem: "RUBY", quality: "FINE" },
         { slot: "JADE", gem: "JADE", quality: "PERFECT" },

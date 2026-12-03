@@ -11,18 +11,12 @@ import { type SidebarItem, Table } from "#components";
 import { EmptySection } from "./components/EmptySection.js";
 import { ItemGrid, getGridRows } from "./components/ItemGrid.js";
 import { prettify } from "@statsify/util";
-import type {
-  GearSection,
-  ItemView,
-  MemberView,
-  Slots,
-} from "@statsify/skyblock";
+import type { GearSection, ItemView, MemberView, Slots } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const WEAPONS = 4;
 
-const getFilledSlots = (slots: Slots) =>
-  slots.filter((item): item is ItemView => item !== null);
+const getFilledSlots = (slots: Slots) => slots.filter((item): item is ItemView => item !== null);
 
 const getGearKinds = (gear: GearSection) => [
   getFilledSlots(gear.armor),
@@ -37,12 +31,7 @@ export const getGearIcons = ({ gear }: MemberView) =>
         .map(({ texture }) => texture)
     : [];
 
-export const SkyBlockGearProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockGearProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const { gear } = profile.member;
 
   const sidebar: SidebarItem[] = gear
@@ -55,9 +44,7 @@ export const SkyBlockGearProfile = ({
 
   // Each kind starts a row
   const items = gear
-    ? getGearKinds(gear).flatMap((kind) =>
-        kind.length % 2 === 0 ? kind : [...kind, undefined],
-      )
+    ? getGearKinds(gear).flatMap((kind) => (kind.length % 2 === 0 ? kind : [...kind, undefined]))
     : [];
 
   return (
@@ -65,9 +52,7 @@ export const SkyBlockGearProfile = ({
       {gear ? (
         <ItemGrid
           items={items.map((item) =>
-            item
-              ? { texture: item.texture, name: item.name, value: "" }
-              : { name: "", value: "" },
+            item ? { texture: item.texture, name: item.name, value: "" } : { name: "", value: "" }
           )}
           icons={icons}
           columns={2}
@@ -84,21 +69,11 @@ export const SkyBlockGearProfile = ({
   );
 };
 
-export const SkyBlockMuseumProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockMuseumProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { museum } = profile.member;
 
   if (!museum) {
-    return (
-      <EmptyCard
-        {...card}
-        name={profile.displayName}
-        text={t("skyblock.noMuseum")}
-      />
-    );
+    return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noMuseum")} />;
   }
 
   const sidebar: SidebarItem[] = [
@@ -113,19 +88,12 @@ export const SkyBlockMuseumProfile = ({
   ];
 
   const categories = museum.donated.map(({ category, count }) => (
-    <Table.td
-      title={prettify(category)}
-      value={t(count)}
-      color="§a"
-      size="small"
-    />
+    <Table.td title={prettify(category)} value={t(count)} color="§a" size="small" />
   ));
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
-      <Table.table>
-        {getGridRows(categories, 3, { spreadLastRow: true })}
-      </Table.table>
+      <Table.table>{getGridRows(categories, 3, { spreadLastRow: true })}</Table.table>
     </Card>
   );
 };

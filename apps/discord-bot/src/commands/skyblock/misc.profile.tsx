@@ -10,11 +10,7 @@ import { AUCTION_STATS, RIFT_TOTALS } from "@statsify/skyblock/display";
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
-import {
-  ItemGrid,
-  getGridRows,
-  formatProgress,
-} from "./components/ItemGrid.js";
+import { ItemGrid, getGridRows, formatProgress } from "./components/ItemGrid.js";
 import { add } from "@statsify/math";
 import { formatTime } from "@statsify/util";
 import type { MemberView } from "@statsify/skyblock";
@@ -23,16 +19,9 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 const TOP = 9;
 
 export const getConsumableIcons = ({ misc }: MemberView) =>
-  misc?.consumables
-    .map(({ texture }) => texture)
-    .filter((texture) => texture !== undefined) ?? [];
+  misc?.consumables.map(({ texture }) => texture).filter((texture) => texture !== undefined) ?? [];
 
-export const SkyBlockMiscProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockMiscProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const misc = profile.member.misc!;
   const none = t("skyblock.none");
 
@@ -41,9 +30,7 @@ export const SkyBlockMiscProfile = ({
     [t("stats.deaths"), t(misc.deaths), "§c"],
     [
       t("skyblock.highestDamage"),
-      misc.highestCriticalDamage
-        ? t(Math.floor(misc.highestCriticalDamage))
-        : none,
+      misc.highestCriticalDamage ? t(Math.floor(misc.highestCriticalDamage)) : none,
       "§6",
     ],
     [t("skyblock.giftsGiven"), t(misc.gifts.given), "§d"],
@@ -102,12 +89,8 @@ export const SkyBlockMiscProfile = ({
         <Table.ts title={`§c${t("skyblock.topDeaths")}`}>
           {getGridRows(top(misc.topDeaths, "§c"), 3, { spreadLastRow: true })}
         </Table.ts>
-        <Table.ts title={`§6${t("skyblock.auctionHouse")}`}>
-          {getGridRows(auctions, 4)}
-        </Table.ts>
-        <Table.ts title={`§5${t("skyblock.dragons")}`}>
-          {getGridRows(dragonCells, 4)}
-        </Table.ts>
+        <Table.ts title={`§6${t("skyblock.auctionHouse")}`}>{getGridRows(auctions, 4)}</Table.ts>
+        <Table.ts title={`§5${t("skyblock.dragons")}`}>{getGridRows(dragonCells, 4)}</Table.ts>
       </Table.table>
       {misc.consumables.length > 0 ? (
         <ItemGrid
@@ -127,11 +110,7 @@ export const SkyBlockMiscProfile = ({
   );
 };
 
-export const SkyBlockRiftProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockRiftProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const rift = profile.member.rift;
 
   return (
@@ -139,30 +118,18 @@ export const SkyBlockRiftProfile = ({
       {rift ? (
         <Table.table>
           <Table.tr>
-            <Table.td
-              title={t("skyblock.motes")}
-              value={t(Math.floor(rift.motes))}
-              color="§d"
-            />
+            <Table.td title={t("skyblock.motes")} value={t(Math.floor(rift.motes))} color="§d" />
             <Table.td
               title={t("skyblock.lifetimeMotes")}
               value={t(Math.floor(rift.lifetimeMotes))}
               color="§d"
             />
-            <Table.td
-              title={t("skyblock.visits")}
-              value={t(rift.visits)}
-              color="§a"
-            />
+            <Table.td title={t("skyblock.visits")} value={t(rift.visits)} color="§a" />
           </Table.tr>
           <Table.tr>
             <Table.td
               title={t("skyblock.enigmaSouls")}
-              value={formatProgress(
-                t,
-                rift.enigmaSouls,
-                RIFT_TOTALS.enigmaSouls,
-              )}
+              value={formatProgress(t, rift.enigmaSouls, RIFT_TOTALS.enigmaSouls)}
               color="§5"
             />
             <Table.td
@@ -184,44 +151,36 @@ export const SkyBlockRiftProfile = ({
   );
 };
 
-export const SkyBlockExperimentsProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockExperimentsProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const experiments = profile.member.experiments;
   const sidebar: SidebarItem[] = experiments
     ? [[t("skyblock.serumsDrunk"), t(experiments.serums), "§d"]]
     : [];
 
-  const games = (experiments?.games ?? []).map(
-    ({ game, bonusClicks, tiers }) => (
-      <Table.ts title={`§b${t(`skyblock.experiments.${game}`)}`}>
-        <Table.tr>
-          <Table.td
-            title={t("skyblock.claims")}
-            value={t(add(...tiers.map(({ claims }) => claims)))}
-            color="§a"
-            size="small"
-          />
-          <Table.td
-            title={t("skyblock.bestScore")}
-            value={t(
-              Math.max(0, ...tiers.map(({ bestScore }) => bestScore ?? 0)),
-            )}
-            color="§e"
-            size="small"
-          />
-          <Table.td
-            title={t("skyblock.bonusClicks")}
-            value={t(bonusClicks)}
-            color="§d"
-            size="small"
-          />
-        </Table.tr>
-      </Table.ts>
-    ),
-  );
+  const games = (experiments?.games ?? []).map(({ game, bonusClicks, tiers }) => (
+    <Table.ts title={`§b${t(`skyblock.experiments.${game}`)}`}>
+      <Table.tr>
+        <Table.td
+          title={t("skyblock.claims")}
+          value={t(add(...tiers.map(({ claims }) => claims)))}
+          color="§a"
+          size="small"
+        />
+        <Table.td
+          title={t("skyblock.bestScore")}
+          value={t(Math.max(0, ...tiers.map(({ bestScore }) => bestScore ?? 0)))}
+          color="§e"
+          size="small"
+        />
+        <Table.td
+          title={t("skyblock.bonusClicks")}
+          value={t(bonusClicks)}
+          color="§d"
+          size="small"
+        />
+      </Table.tr>
+    </Table.ts>
+  ));
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>

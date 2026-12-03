@@ -34,12 +34,10 @@ export class SkyBlockCopiesService {
     maxAgeMs: number,
     fetch: () => Promise<T>,
     last?: Copy<T>,
-    isOutdated: (copy: Copy<T>) => boolean = () => false,
+    isOutdated: (copy: Copy<T>) => boolean = () => false
   ): Promise<Copy<T> | undefined> {
     const isCurrent = (copy: Copy<T> | undefined) =>
-      copy !== undefined &&
-      Date.now() - copy.fetchedAt <= maxAgeMs &&
-      !isOutdated(copy);
+      copy !== undefined && Date.now() - copy.fetchedAt <= maxAgeMs && !isOutdated(copy);
 
     let copy = last;
     if (!isCurrent(copy)) {
@@ -59,7 +57,7 @@ export class SkyBlockCopiesService {
       async (error) => {
         await this.redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
         throw error;
-      },
+      }
     );
 
     // A stale copy answers at once, since a Hypixel timeout outlasts the bot's.
@@ -78,15 +76,8 @@ export class SkyBlockCopiesService {
     }
   }
 
-  private async readStored<T>(
-    key: string,
-    since = 0,
-  ): Promise<Copy<T> | undefined> {
-    const [data, storedAt] = await this.redis.hmgetBuffer(
-      key,
-      "data",
-      "fetchedAt",
-    );
+  private async readStored<T>(key: string, since = 0): Promise<Copy<T> | undefined> {
+    const [data, storedAt] = await this.redis.hmgetBuffer(key, "data", "fetchedAt");
     const fetchedAt = Number(storedAt?.toString());
     if (!data || !(fetchedAt > since)) return;
 

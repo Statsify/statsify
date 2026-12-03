@@ -156,8 +156,7 @@ export const GAME_MODE_BADGES: Record<GameMode, string> = {
   bingo: "§6Ⓑ",
 };
 
-export const hasMuseum = (gameMode: GameMode) =>
-  gameMode !== "bingo" && gameMode !== "stranded";
+export const hasMuseum = (gameMode: GameMode) => gameMode !== "bingo" && gameMode !== "stranded";
 
 const NETWORTH_TOP_ITEMS = 10;
 

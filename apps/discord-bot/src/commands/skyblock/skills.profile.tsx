@@ -14,11 +14,7 @@ import { SKILLS, SKILL_COLORS } from "@statsify/skyblock/display";
 import { arrayGroup, prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const SkyBlockSkillsProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { skills } = profile.member;
 
   const sidebar: SidebarItem[] = skills
@@ -36,30 +32,20 @@ export const SkyBlockSkillsProfile = ({
           level,
           color: SKILL_COLORS[name],
           t,
-          notes:
-            maxed && level.xpCurrent > 0
-              ? [`§7${t("skyblock.xpPastMax", { xp })}`]
-              : [],
+          notes: maxed && level.xpCurrent > 0 ? [`§7${t("skyblock.xpPastMax", { xp })}`] : [],
         };
       })
     : [];
 
   // A new profile has no skills of its own yet.
-  const highestSkills = profile.newProfile
-    ? undefined
-    : profile.player?.highestSkills;
+  const highestSkills = profile.newProfile ? undefined : profile.player?.highestSkills;
   const highest: JSX.Element[] = [];
   for (const name of SKILLS) {
     const level = highestSkills?.[name];
     if (level === undefined) continue;
 
     highest.push(
-      <Table.td
-        title={prettify(name)}
-        value={t(level)}
-        color={SKILL_COLORS[name]}
-        size="small"
-      />,
+      <Table.td title={prettify(name)} value={t(level)} color={SKILL_COLORS[name]} size="small" />
     );
   }
 

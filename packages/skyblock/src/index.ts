@@ -11,12 +11,7 @@ export * from "./raw.js";
 export { toBingoView, type BingoGoal, type BingoView } from "./bingo.js";
 export { toMayorView, type MayorView, type Perk } from "./election.js";
 export { buildPriceMap, type SeenIndex } from "./auctions.js";
-export {
-  describeKey,
-  labelVariants,
-  parseBazaar,
-  toPriceView,
-} from "./prices.js";
+export { describeKey, labelVariants, parseBazaar, toPriceView } from "./prices.js";
 export { decodeInventory } from "./nbt.js";
 export { getLevel } from "./leveling.js";
 export {
@@ -56,11 +51,7 @@ export { getGear } from "./sections/gear.js";
 export { getHotf } from "./sections/hotf.js";
 export { getHotm } from "./sections/hotm.js";
 export { getInventories } from "./sections/inventories.js";
-export {
-  JACOB_BRACKETS,
-  getJacob,
-  type JacobBracket,
-} from "./sections/jacob.js";
+export { JACOB_BRACKETS, getJacob, type JacobBracket } from "./sections/jacob.js";
 export { getSkyBlockLevel } from "./sections/level.js";
 export { getMuseum } from "./sections/museum.js";
 export { getPets } from "./sections/pets.js";

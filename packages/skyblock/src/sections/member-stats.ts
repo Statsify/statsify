@@ -53,9 +53,7 @@ const KUUDRA_STATS = {
 
 // The page's Social is the co-op's, so its board ranks the member's own XP.
 type LeveledSkill = Exclude<Skill, "social">;
-const LEVELED_SKILLS = SKILLS.filter(
-  (skill): skill is LeveledSkill => skill !== "social",
-);
+const LEVELED_SKILLS = SKILLS.filter((skill): skill is LeveledSkill => skill !== "social");
 
 export type MemberStat =
   | "xp"
@@ -126,11 +124,9 @@ const CROP_BOARDS = {
 type CropBoard = (typeof CROP_BOARDS)[keyof typeof CROP_BOARDS];
 
 // LOG:2 and LOG_2 are both logs, so the key changes only the colon.
-export const getCollectionBoards = (
-  collections: { items: { id: string; name: string }[] }[],
-) =>
+export const getCollectionBoards = (collections: { items: { id: string; name: string }[] }[]) =>
   collections.flatMap(({ items }) =>
-    items.map(({ id, name }) => ({ key: id.replace(":", "-"), id, name })),
+    items.map(({ id, name }) => ({ key: id.replace(":", "-"), id, name }))
   );
 
 const toSlug = (text: string) =>
@@ -140,8 +136,7 @@ const toSlug = (text: string) =>
     .replaceAll(/^_|_$/g, "");
 
 // Two bestiary pages can share a family name, so the key has the page too.
-const getBestiaryKey = (page: string, family: string) =>
-  `${toSlug(page)}_${toSlug(family)}`;
+const getBestiaryKey = (page: string, family: string) => `${toSlug(page)}_${toSlug(family)}`;
 
 export const getBestiaryBoards = (bestiary: {
   pages: { name: string; families: { name: string }[] }[];
@@ -150,7 +145,7 @@ export const getBestiaryBoards = (bestiary: {
     page.families.map((family) => ({
       key: getBestiaryKey(page.name, family.name),
       name: `${family.name} (${page.name})`,
-    })),
+    }))
   );
 
 const COLLECTION_BOARDS = getCollectionBoards(COLLECTIONS);
@@ -170,8 +165,7 @@ const getSkillAverageOrder = (average: number, xp: number) =>
   Math.round(average * 100) * XP_SPAN + Math.min(Math.floor(xp), XP_SPAN - 1);
 
 // The page counts Catacombs and class levels past 50, but the boards don't.
-const getCappedLevel = ({ level, maxLevel }: Level) =>
-  Math.min(level, maxLevel);
+const getCappedLevel = ({ level, maxLevel }: Level) => Math.min(level, maxLevel);
 
 // A section left out of the view leaves its stats out, so stored ones stay.
 export function toMemberStats(
@@ -182,7 +176,7 @@ export function toMemberStats(
     items,
     prices,
   }: Pick<SectionInput, "uuid" | "profile" | "member" | "items" | "prices">,
-  view: MemberView,
+  view: MemberView
 ): Partial<MemberStats> {
   const {
     bestiary,
@@ -206,14 +200,10 @@ export function toMemberStats(
   };
 
   if (networth) {
-    const members = Object.keys(profile.members).filter((other) =>
-      isMember(profile, other),
-    ).length;
+    const members = Object.keys(profile.members).filter((other) => isMember(profile, other)).length;
     // The bank is the co-op's, so a member's networth counts only their share.
     const othersBank = networth.bank - networth.bank / members;
-    stats.networth = networth.noInventory
-      ? 0
-      : Math.floor(networth.total - othersBank);
+    stats.networth = networth.noInventory ? 0 : Math.floor(networth.total - othersBank);
     stats.nonCosmeticNetworth = networth.noInventory
       ? 0
       : Math.floor(networth.nonCosmetic.total - othersBank);
@@ -223,14 +213,9 @@ export function toMemberStats(
   }
 
   if (skills !== undefined) {
-    const averagedXp = skills
-      ? add(...AVERAGED.map((skill) => skills.skills[skill].xp))
-      : 0;
+    const averagedXp = skills ? add(...AVERAGED.map((skill) => skills.skills[skill].xp)) : 0;
     stats.skillAverage = skills?.average ?? 0;
-    stats.skillAverageOrder = getSkillAverageOrder(
-      stats.skillAverage,
-      averagedXp,
-    );
+    stats.skillAverageOrder = getSkillAverageOrder(stats.skillAverage, averagedXp);
 
     for (const skill of LEVELED_SKILLS) {
       stats[`${skill}Xp`] = Math.floor(skills?.skills[skill].xp ?? 0);
@@ -259,7 +244,7 @@ export function toMemberStats(
           completions: floors[index].completions,
           fastestSPlus: floors[index].fastestSPlus ?? 0,
         },
-      ]),
+      ])
     ) as MemberStats["floors"];
   }
 
@@ -300,14 +285,9 @@ export function toMemberStats(
   if (chocolate !== undefined) stats.chocolate = chocolate?.total ?? 0;
 
   if (jacob !== undefined) {
-    const bests = new Map(
-      jacob?.crops.map(({ id, personalBest }) => [id, personalBest ?? 0]),
-    );
+    const bests = new Map(jacob?.crops.map(({ id, personalBest }) => [id, personalBest ?? 0]));
     stats.crops = Object.fromEntries(
-      Object.entries(CROP_BOARDS).map(([id, board]) => [
-        board,
-        bests.get(id) ?? 0,
-      ]),
+      Object.entries(CROP_BOARDS).map(([id, board]) => [board, bests.get(id) ?? 0])
     ) as MemberStats["crops"];
   }
 
@@ -322,18 +302,15 @@ export function toMemberStats(
     }
 
     stats.collections = Object.fromEntries(
-      COLLECTION_BOARDS.map(({ key, id }) => [key, amounts.get(id) ?? 0]),
+      COLLECTION_BOARDS.map(({ key, id }) => [key, amounts.get(id) ?? 0])
     );
   }
 
   if (bestiary) {
     stats.bestiary = Object.fromEntries(
       bestiary.pages.flatMap((page) =>
-        page.families.map(({ name, kills }) => [
-          getBestiaryKey(page.name, name),
-          kills,
-        ]),
-      ),
+        page.families.map(({ name, kills }) => [getBestiaryKey(page.name, name), kills])
+      )
     );
   }
 
@@ -345,18 +322,12 @@ if (import.meta.vitest) {
 
   suite("getSkillAverageOrder", () => {
     it("should rank by the shown average first", () => {
-      expect(getSkillAverageOrder(55.7, 0)).toBeGreaterThan(
-        getSkillAverageOrder(55.69, 1e11),
-      );
-      expect(getSkillAverageOrder(55.704, 2)).toBeGreaterThan(
-        getSkillAverageOrder(55.696, 1),
-      );
+      expect(getSkillAverageOrder(55.7, 0)).toBeGreaterThan(getSkillAverageOrder(55.69, 1e11));
+      expect(getSkillAverageOrder(55.704, 2)).toBeGreaterThan(getSkillAverageOrder(55.696, 1));
     });
 
     it("should cap the XP so the score stays an exact integer", () => {
-      expect(getSkillAverageOrder(55.7, 1e13)).toBe(
-        getSkillAverageOrder(55.7, 2 ** 40),
-      );
+      expect(getSkillAverageOrder(55.7, 1e13)).toBe(getSkillAverageOrder(55.7, 2 ** 40));
       expect(Number.isSafeInteger(getSkillAverageOrder(60, 1e13))).toBe(true);
     });
   });
