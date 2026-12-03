@@ -61,12 +61,15 @@ export function Turnstile({
   siteKey,
   onToken,
   onLoadError,
+  size = "flexible",
   invisible = false,
   className,
 }: {
   siteKey: string;
   onToken: (token: string | undefined) => void;
   onLoadError?: () => void;
+  // `flexible` needs at least 300 px.
+  size?: "flexible" | "compact";
   invisible?: boolean;
   className?: string;
 }) {
@@ -94,7 +97,7 @@ export function Turnstile({
         widgetId = turnstile.render(target, {
           sitekey: siteKey,
           theme: "dark",
-          size: "flexible",
+          size,
           ...(invisible && {
             appearance: "interaction-only",
             "before-interactive-callback": () => callback.current(undefined),
@@ -115,7 +118,7 @@ export function Turnstile({
       canceled = true;
       if (widgetId) window.turnstile?.remove(widgetId);
     };
-  }, [siteKey, invisible]);
+  }, [siteKey, size, invisible]);
 
   return <div ref={container} className={className} />;
 }

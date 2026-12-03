@@ -55,6 +55,18 @@ module.exports = {
       env,
     },
     {
+      name: "site",
+      args: `site start ${with_color}`,
+      script,
+      // Five minutes after the API's restart, so the site's first requests find the API up.
+      cron_restart: "5 20 * * *",
+      exp_backoff_restart_delay,
+      interpreter,
+      // Keep it above SERVER_SHUTDOWN_TIMEOUT plus a second, or pm2 kills the site mid-shutdown.
+      kill_timeout: 5000,
+      env: { ...env, PORT: 3100, HOST: "127.0.0.1", SERVER_SHUTDOWN_TIMEOUT: 3 },
+    },
+    {
       name: "leaderboard-limiting",
       args: `scripts limit-redis start ${with_color}`,
       script,

@@ -52,7 +52,7 @@ export function DuelsPreview({
           naturalLevel={stats.titleLevelFormatted}
           nextLevel={stats.nextTitleLevelFormatted}
         />
-        <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
+        <Box className="content:mc-crisp row-start-4 xl:row-start-3 xl:col-start-2">
           <Link
             to="/{-$locale}/player/$name/$game"
             params={{ name: duels.uuid, game: "duels" }}

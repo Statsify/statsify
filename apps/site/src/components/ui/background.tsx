@@ -7,9 +7,10 @@
  */
 
 import { cn } from "~/lib/util";
-import { type ComponentProps, useState } from "react";
+import { useState } from "react";
 
 // These are blurred already, so nothing needs a backdrop filter over them.
+// Their 2.4 px blur at 480 px matches an 8 px blur on a 900 px tall screen.
 const BACKGROUNDS = [
   "general",
   "guilds",
@@ -26,6 +27,8 @@ export type BackgroundName = (typeof BACKGROUNDS)[number];
 
 export const backgroundFor = (name: string): BackgroundName =>
   BACKGROUNDS.find((background) => background === name) ?? "general";
+
+const IMAGE = "absolute inset-0 size-full object-cover object-top";
 
 const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
@@ -47,8 +50,7 @@ export function Background({
   className?: string;
   mask?: string;
   priority?: boolean;
-  // It sizes the image to the viewport, since a content-sized one would shift
-  // on pages whose content changes height in place.
+  // At the screen's largest height, so neither page nor toolbar rescales it.
   viewport?: boolean;
 }) {
   // CSS fades the old background out, so every page doesn't load Motion for it.
@@ -58,15 +60,11 @@ export function Background({
   }>({ background });
   if (shown.background !== background) setShown({ background, old: shown.background });
 
-  const image = viewport
-    ? "absolute inset-x-0 top-0 h-svh w-full object-cover object-top"
-    : "absolute inset-0 size-full object-cover object-top";
-
   return (
     <div
       className={cn(
-        "absolute w-full pointer-events-none -z-50",
-        viewport && "overflow-hidden",
+        viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full",
+        "pointer-events-none -z-50",
         className
       )}
     >
@@ -76,7 +74,7 @@ export function Background({
         fetchPriority={priority ? "high" : undefined}
         loading={priority ? undefined : "lazy"}
         decoding="async"
-        className={image}
+        className={IMAGE}
         style={{ mask }}
       />
       {shown.old && (
@@ -84,7 +82,7 @@ export function Background({
           key={`${shown.old}:${background}`}
           src={getBackgroundSrc(shown.old)}
           alt=""
-          className={cn(image, "animate-fade-out")}
+          className={cn(IMAGE, "animate-fade-out")}
           style={{ mask }}
           onAnimationEnd={() => setShown({ background })}
         />
@@ -93,14 +91,12 @@ export function Background({
   );
 }
 
-export function PageBackground({
-  className = "h-full",
-  ...props
-}: Omit<ComponentProps<typeof Background>, "priority">) {
+// The header and footer are opaque, so it shows only between them.
+export function PageBackground({ background }: { background: BackgroundName }) {
   return (
     <>
-      <Background {...props} priority className={className} />
-      <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
+      <Background background={background} priority viewport />
+      <div className="fixed inset-x-0 top-0 h-lvh bg-[rgb(17_17_17_/0.7)] -z-10" />
     </>
   );
 }

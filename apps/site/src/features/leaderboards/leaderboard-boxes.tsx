@@ -18,7 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
 import { rememberPlayer } from "~/features/player/resolve";
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { removeFormatting } from "@statsify/util/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
@@ -62,7 +62,9 @@ export function LeaderboardBoxes({
   }, [chunks, queryClient]);
 
   if (chunks.every((chunk) => chunk.rows.length === 0)) {
-    return <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.empty")}</p>;
+    return (
+      <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">{t("leaderboards.empty")}</p>
+    );
   }
 
   return (
@@ -75,6 +77,21 @@ export function LeaderboardBoxes({
 
 function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: LeaderboardPage[] }) {
   const { t } = useTranslation();
+  const header = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+
+  useEffect(() => {
+    const row = header.current;
+    if (!row) return;
+
+    // The window's top moved 1 px down, so the stuck row reads as cut off.
+    const observer = new IntersectionObserver(
+      ([entry]) => setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.top < 1),
+      { rootMargin: "-1px 0px 0px 0px", threshold: 1 }
+    );
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
@@ -87,16 +104,26 @@ function BoxTable({ page, chunks }: { page: LeaderboardPage; chunks: Leaderboard
       )}
       style={{ "--columns": page.columns.length } as CSSProperties}
     >
-      <div role="row" className="contents">
+      {/* Once stuck, the row sits on an opaque band, as its boxes are
+          see-through. */}
+      <div
+        ref={header}
+        role="row"
+        data-stuck={stuck || undefined}
+        className={cn(
+          "sticky top-0 z-10 col-span-full -mb-1 grid grid-cols-subgrid pb-1 data-stuck:[border-image:linear-gradient(var(--color-blackify-950)_calc(100%_-_4px),rgb(0_0_0/0.84)_0)_fill_0//0_100vmax_4px]",
+          BOX_GAP
+        )}
+      >
         <Box role="columnheader" className={CELL}>
-          <span className={cn(TEXT, "font-bold")}>{t("leaderboards.position")}</span>
+          <span className={cn(TEXT, "mc-crisp font-bold")}>{t("leaderboards.position")}</span>
         </Box>
         <Box role="columnheader" className={cn(CELL, "col-span-2")}>
-          <span className={cn(TEXT, "font-bold")}>{t("leaderboards.player")}</span>
+          <span className={cn(TEXT, "mc-crisp font-bold")}>{t("leaderboards.player")}</span>
         </Box>
         {page.columns.map((column) => (
           <Box key={column.field} role="columnheader" className={CELL}>
-            <span className={cn(TEXT, "font-bold")}>
+            <span className={cn(TEXT, "mc-crisp font-bold")}>
               <ColumnLabel column={column} />
             </span>
           </Box>
@@ -136,7 +163,7 @@ const BoxChunk = memo(function BoxChunk({
           >
             <Box role="cell" data-row={row.uuid} variant={variant} className={cn(CELL, tone)}>
               <span className={TEXT}>
-                <Position position={row.position} className={TEXT} />
+                <Position position={row.position} className={cn(TEXT, "mc-crisp")} />
               </span>
             </Box>
             <Box role="none" variant={variant} className={cn(CELL, "content:px-2", tone)}>
@@ -157,7 +184,7 @@ const BoxChunk = memo(function BoxChunk({
                 )}
               >
                 <span className="min-w-0 truncate">
-                  <MinecraftText className={TEXT}>{row.name}</MinecraftText>
+                  <MinecraftText className={cn(TEXT, "mc-crisp")}>{row.name}</MinecraftText>
                 </span>
               </PlayerLink>
             </Box>
@@ -168,7 +195,7 @@ const BoxChunk = memo(function BoxChunk({
                 variant={variant}
                 className={cn(CELL, tone)}
               >
-                <span className={TEXT}>
+                <span className={cn(TEXT, "mc-crisp")}>
                   <Value value={value} />
                 </span>
               </Box>
@@ -191,7 +218,7 @@ function ChunkHeading({ page }: { page: LeaderboardPage }) {
   return (
     <div role="row" aria-label={label} className="col-span-full flex justify-center">
       <div role="cell">
-        <h2 className="text-mc-1.5 text-mc-gray">
+        <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
           <Link
             to="/{-$locale}/leaderboards/$field"
             params={{ field: page.field }}
@@ -262,7 +289,7 @@ const PhoneChunk = memo(function PhoneChunk({
               )}
             >
               <span role="cell" className="shrink-0">
-                <Position position={row.position} className="text-mc-1.5" />
+                <Position position={row.position} className="mc-crisp text-mc-1.5" />
               </span>
               <SkinHead uuid={row.uuid} size={24} className="shrink-0" />
               <span role="rowheader" className="min-w-0 [overflow-wrap:anywhere]">
@@ -273,7 +300,7 @@ const PhoneChunk = memo(function PhoneChunk({
                   name={row.username}
                   className="focus-ring-none hover:underline after:absolute after:inset-0 active:after:bg-white/10 focus-visible:after:focus-ring-inset"
                 >
-                  <MinecraftText className="text-mc-1.5">{row.name}</MinecraftText>
+                  <MinecraftText className="mc-crisp text-mc-1.5">{row.name}</MinecraftText>
                 </PlayerLink>
               </span>
             </Box>
@@ -284,7 +311,7 @@ const PhoneChunk = memo(function PhoneChunk({
                 variant={variant}
                 className={cn(
                   STAT_BOX,
-                  "content:flex-col content:justify-end content:gap-1 content:text-center",
+                  "content:mc-crisp content:flex-col content:justify-end content:gap-1 content:text-center",
                   tone
                 )}
               >
