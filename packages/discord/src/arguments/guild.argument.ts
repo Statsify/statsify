@@ -21,15 +21,15 @@ import { autocompleteNames } from "./autocomplete.js";
 const apiClient = Container.get(ApiService);
 
 class GuildQueryArgument extends AbstractArgument {
-  public description: LocalizationString;
-  public name = "query";
-  public type = ApplicationCommandOptionType.String;
-  public required = false;
+  description: LocalizationString;
+  name = "query";
+  type = ApplicationCommandOptionType.String;
+  required = false;
   public autocomplete = true;
 
   private playerArgument = new PlayerArgument(this.name);
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.guild-query");
   }
@@ -52,7 +52,7 @@ class GuildQueryArgument extends AbstractArgument {
 }
 
 class GuildTypeArgument extends ChoiceArgument {
-  public constructor() {
+  constructor() {
     super({
       name: "type",
       required: false,

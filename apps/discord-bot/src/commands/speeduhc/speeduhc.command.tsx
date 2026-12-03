@@ -17,11 +17,11 @@ import { SpeedUHCProfile } from "./speeduhc.profile.js";
 
 @Command({ description: (t) => t("commands.speeduhc") })
 export class SpeedUHCCommand extends BaseHypixelCommand<SpeedUHCModes> {
-  public constructor() {
+  constructor() {
     super(SPEED_UHC_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<SpeedUHCModes, never>
   ): JSX.Element {

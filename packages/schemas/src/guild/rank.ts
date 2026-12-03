@@ -11,18 +11,18 @@ import type { APIData } from "@statsify/util";
 
 export class GuildRank {
   @Field()
-  public name: string;
+  name: string;
 
   @Field({ store: { required: false } })
-  public tag?: string;
+  tag?: string;
 
   @Field({ leaderboard: { enabled: false } })
-  public priority: number;
+  priority: number;
 
   @Field({ store: { default: false } })
-  public default: boolean;
+  default: boolean;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.name = data.name;
     this.default = data.default;
     this.tag = data.tag;
