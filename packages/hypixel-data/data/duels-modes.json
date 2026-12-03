@@ -3,12 +3,7 @@
     "uhc_duel": {
       "diamond_sword": {
         "id": "minecraft:diamond_sword",
-        "tooltip": [
-          "Sharpness III",
-          "",
-          "§9+10.75 Attack Damage",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Sharpness III", "", "§9+10.75 Attack Damage", "§9Unbreakable"],
         "enchanted": true
       },
       "fishing_rod": {
@@ -16,19 +11,12 @@
       },
       "bow": {
         "id": "minecraft:bow",
-        "tooltip": [
-          "Power II",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Power II", "§9Unbreakable"],
         "enchanted": true
       },
       "diamond_axe": {
         "id": "minecraft:diamond_axe",
-        "tooltip": [
-          "",
-          "§9+6 Attack Damage",
-          "§9Unbreakable"
-        ]
+        "tooltip": ["", "§9+6 Attack Damage", "§9Unbreakable"]
       },
       "golden_apple": {
         "id": "minecraft:golden_apple",
@@ -58,20 +46,11 @@
     "bridge_duel": {
       "iron_sword": {
         "id": "minecraft:iron_sword",
-        "tooltip": [
-          "",
-          "§9+6 Attack Damage",
-          "§9Unbreakable"
-        ]
+        "tooltip": ["", "§9+6 Attack Damage", "§9Unbreakable"]
       },
       "diamond_pickaxe": {
         "id": "minecraft:diamond_pickaxe",
-        "tooltip": [
-          "Efficiency II",
-          "",
-          "§9+5 Attack Damage",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Efficiency II", "", "§9+5 Attack Damage", "§9Unbreakable"],
         "enchanted": true
       },
       "bow": {
@@ -89,10 +68,7 @@
         "id": "minecraft:white_terracotta",
         "count": 64,
         "name": "§fStained Clay",
-        "tooltip": [
-          "§5§o§7§8§oThese blocks will be colored based",
-          "§5§o§8§oon your team in-game."
-        ]
+        "tooltip": ["§5§o§7§8§oThese blocks will be colored based", "§5§o§8§oon your team in-game."]
       },
       "golden_apple": {
         "id": "minecraft:golden_apple",
@@ -129,13 +105,7 @@
     "potion_duel": {
       "diamond_sword": {
         "id": "minecraft:diamond_sword",
-        "tooltip": [
-          "Sharpness I",
-          "Fire Aspect I",
-          "",
-          "§9+8.25 Attack Damage",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Sharpness I", "Fire Aspect I", "", "§9+8.25 Attack Damage", "§9Unbreakable"],
         "enchanted": true
       },
       "ender_pearl": {
@@ -155,9 +125,7 @@
           }
         ],
         "name": "§fSplash Potion of Heal",
-        "tooltip": [
-          "§7Instant Health II"
-        ]
+        "tooltip": ["§7Instant Health II"]
       },
       "fire_resistance_potion": {
         "id": "minecraft:potion",
@@ -168,9 +136,7 @@
           }
         ],
         "name": "§fPotion of Fire Resistance",
-        "tooltip": [
-          "§7Fire Resistance (8:00)"
-        ]
+        "tooltip": ["§7Fire Resistance (8:00)"]
       },
       "speed_potion": {
         "id": "minecraft:potion",
@@ -181,23 +147,13 @@
           }
         ],
         "name": "§fPotion of Speed",
-        "tooltip": [
-          "§7Speed II (1:30)",
-          "",
-          "§5When Applied:",
-          "§9+40% Speed"
-        ]
+        "tooltip": ["§7Speed II (1:30)", "", "§5When Applied:", "§9+40% Speed"]
       }
     },
     "combo_duel": {
       "diamond_sword": {
         "id": "minecraft:diamond_sword",
-        "tooltip": [
-          "Sharpness II",
-          "",
-          "§9+9.5 Attack Damage",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Sharpness II", "", "§9+9.5 Attack Damage", "§9Unbreakable"],
         "enchanted": true
       },
       "golden_apple": {
@@ -229,12 +185,7 @@
     "op_duel": {
       "diamond_sword": {
         "id": "minecraft:diamond_sword",
-        "tooltip": [
-          "Sharpness V",
-          "",
-          "§9+13.25 Attack Damage",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Sharpness V", "", "§9+13.25 Attack Damage", "§9Unbreakable"],
         "enchanted": true
       },
       "fishing_rod": {
@@ -242,10 +193,7 @@
       },
       "bow": {
         "id": "minecraft:bow",
-        "tooltip": [
-          "Power IV",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Power IV", "§9Unbreakable"],
         "enchanted": true
       },
       "flint_and_steel": {
@@ -265,12 +213,7 @@
           }
         ],
         "name": "§fSplash Potion of Speed",
-        "tooltip": [
-          "§7Speed II (1:00)",
-          "",
-          "§5When Applied:",
-          "§9+40% Speed"
-        ]
+        "tooltip": ["§7Speed II (1:00)", "", "§5When Applied:", "§9+40% Speed"]
       },
       "speed_potion2": {
         "id": "minecraft:splash_potion",
@@ -281,12 +224,7 @@
           }
         ],
         "name": "§fSplash Potion of Speed",
-        "tooltip": [
-          "§7Speed II (1:00)",
-          "",
-          "§5When Applied:",
-          "§9+40% Speed"
-        ]
+        "tooltip": ["§7Speed II (1:00)", "", "§5When Applied:", "§9+40% Speed"]
       },
       "regen_potion": {
         "id": "minecraft:splash_potion",
@@ -297,9 +235,7 @@
           }
         ],
         "name": "§fSplash Potion of Regeneration",
-        "tooltip": [
-          "§7Regeneration (0:30)"
-        ]
+        "tooltip": ["§7Regeneration (0:30)"]
       },
       "regen_potion2": {
         "id": "minecraft:splash_potion",
@@ -310,9 +246,7 @@
           }
         ],
         "name": "§fSplash Potion of Regeneration",
-        "tooltip": [
-          "§7Regeneration (0:30)"
-        ]
+        "tooltip": ["§7Regeneration (0:30)"]
       },
       "arrow": {
         "id": "minecraft:arrow",
@@ -322,20 +256,14 @@
     "classic_duel": {
       "iron_sword": {
         "id": "minecraft:iron_sword",
-        "tooltip": [
-          "",
-          "§9+6 Attack Damage",
-          "§9Unbreakable"
-        ]
+        "tooltip": ["", "§9+6 Attack Damage", "§9Unbreakable"]
       },
       "fishing_rod": {
         "id": "minecraft:fishing_rod"
       },
       "bow": {
         "id": "minecraft:bow",
-        "tooltip": [
-          "§9Unbreakable"
-        ]
+        "tooltip": ["§9Unbreakable"]
       },
       "arrow": {
         "id": "minecraft:arrow",
@@ -345,20 +273,14 @@
     "classic_doubles": {
       "iron_sword": {
         "id": "minecraft:iron_sword",
-        "tooltip": [
-          "",
-          "§9+6 Attack Damage",
-          "§9Unbreakable"
-        ]
+        "tooltip": ["", "§9+6 Attack Damage", "§9Unbreakable"]
       },
       "fishing_rod": {
         "id": "minecraft:fishing_rod"
       },
       "bow": {
         "id": "minecraft:bow",
-        "tooltip": [
-          "§9Unbreakable"
-        ]
+        "tooltip": ["§9Unbreakable"]
       },
       "arrow": {
         "id": "minecraft:arrow",
@@ -368,11 +290,7 @@
     "bow_duel": {
       "bow": {
         "id": "minecraft:bow",
-        "tooltip": [
-          "Punch I",
-          "Infinity I",
-          "§9Unbreakable"
-        ],
+        "tooltip": ["Punch I", "Infinity I", "§9Unbreakable"],
         "enchanted": true
       },
       "ender_pearl": {
@@ -386,10 +304,7 @@
     "bedwars_two_one_duels_rush": {
       "sword": {
         "id": "minecraft:wooden_sword",
-        "tooltip": [
-          "",
-          "§9+4 Attack Damage"
-        ]
+        "tooltip": ["", "§9+4 Attack Damage"]
       },
       "wool": {
         "id": "minecraft:white_wool",
@@ -400,20 +315,12 @@
       },
       "wood_pickaxe": {
         "id": "minecraft:wooden_pickaxe",
-        "tooltip": [
-          "Efficiency I",
-          "",
-          "§9+2 Attack Damage"
-        ],
+        "tooltip": ["Efficiency I", "", "§9+2 Attack Damage"],
         "enchanted": true
       },
       "wood_axe": {
         "id": "minecraft:wooden_axe",
-        "tooltip": [
-          "Efficiency I",
-          "",
-          "§9+3 Attack Damage"
-        ],
+        "tooltip": ["Efficiency I", "", "§9+3 Attack Damage"],
         "enchanted": true
       }
     },
@@ -425,9 +332,7 @@
       "layout_compass": {
         "id": "minecraft:compass",
         "name": "§aTracking Device",
-        "tooltip": [
-          "§5§o§7Points to closest enemy!"
-        ]
+        "tooltip": ["§5§o§7Points to closest enemy!"]
       }
     }
   },
@@ -554,12 +459,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -569,10 +469,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fCreepertamer's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -629,11 +526,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -642,11 +535,7 @@
             "item": {
               "id": "minecraft:diamond_axe",
               "name": "§fHorsetamer's Diamond Axe §7(X)",
-              "tooltip": [
-                "Infinity I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Infinity I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -717,11 +606,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -730,12 +615,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -745,10 +625,7 @@
             "item": {
               "id": "minecraft:bow",
               "name": "§fRanger's Bow §7(X)",
-              "tooltip": [
-                "Power I",
-                "Punch I"
-              ],
+              "tooltip": ["Power I", "Punch I"],
               "enchanted": true
             }
           },
@@ -800,11 +677,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -813,12 +686,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -828,9 +696,7 @@
             "item": {
               "id": "minecraft:bow",
               "name": "§fArcher's Bow §7(X)",
-              "tooltip": [
-                "Power II"
-              ],
+              "tooltip": ["Power II"],
               "enchanted": true
             }
           },
@@ -887,12 +753,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -902,10 +763,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fAstronaut's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -920,9 +778,7 @@
                 }
               ],
               "count": 4,
-              "tooltip": [
-                "§5§o§7Damage Resistance I (0:14)"
-              ]
+              "tooltip": ["§5§o§7Damage Resistance I (0:14)"]
             }
           },
           {
@@ -970,11 +826,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -983,12 +835,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1004,9 +851,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§5§o§7Invisibility II (0:20)"
-              ]
+              "tooltip": ["§5§o§7Invisibility II (0:20)"]
             }
           },
           {
@@ -1020,9 +865,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§5§o§7Confusion I (0:10)"
-              ]
+              "tooltip": ["§5§o§7Confusion I (0:10)"]
             }
           },
           {
@@ -1056,11 +899,7 @@
             "material": "stick",
             "item": {
               "id": "minecraft:stick",
-              "tooltip": [
-                "Sharpness V",
-                "Smite V",
-                "Bane of Arthropods V"
-              ],
+              "tooltip": ["Sharpness V", "Smite V", "Bane of Arthropods V"],
               "enchanted": true
             }
           },
@@ -1116,12 +955,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1131,11 +965,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fMeatmaster's Iron Sword §7(X)",
-              "tooltip": [
-                "Looting III",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Looting III", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -1178,9 +1008,7 @@
             "item": {
               "id": "minecraft:carrot_on_a_stick",
               "name": "§fMeatmaster's Carrot Stick §7(X)",
-              "tooltip": [
-                "§9Unbreakable"
-              ]
+              "tooltip": ["§9Unbreakable"]
             }
           },
           {
@@ -1209,11 +1037,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -1222,12 +1046,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1243,9 +1062,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Wither III (0:04)"
-              ]
+              "tooltip": ["§5§o§7Wither III (0:04)"]
             }
           },
           {
@@ -1272,9 +1089,7 @@
             "item": {
               "id": "minecraft:diamond_hoe",
               "name": "§fReaper's Diamond Scythe §7(X)",
-              "tooltip": [
-                "Sharpness V"
-              ],
+              "tooltip": ["Sharpness V"],
               "enchanted": true
             }
           }
@@ -1304,11 +1119,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -1317,12 +1128,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1337,9 +1143,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§5§o§7Saturation I (20:00)"
-              ]
+              "tooltip": ["§5§o§7Saturation I (20:00)"]
             }
           },
           {
@@ -1354,10 +1158,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Hunger XX (0:08)",
-                "§5§o§7Slow I (0:08)"
-              ]
+              "tooltip": ["§5§o§7Hunger XX (0:08)", "§5§o§7Slow I (0:08)"]
             }
           },
           {
@@ -1384,9 +1185,7 @@
             "item": {
               "id": "minecraft:ghast_tear",
               "name": "§fShark Tooth",
-              "tooltip": [
-                "Sharpness V"
-              ],
+              "tooltip": ["Sharpness V"],
               "enchanted": true
             }
           }
@@ -1418,12 +1217,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1433,10 +1227,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fRedDragon's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -1460,9 +1251,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Fire Resistance II (0:17)"
-              ]
+              "tooltip": ["§5§o§7Fire Resistance II (0:17)"]
             }
           },
           {
@@ -1520,12 +1309,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1535,10 +1319,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fToxicologist's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -1553,9 +1334,7 @@
                 }
               ],
               "count": 4,
-              "tooltip": [
-                "§5§o§7Poison II (0:05)"
-              ]
+              "tooltip": ["§5§o§7Poison II (0:05)"]
             }
           },
           {
@@ -1570,9 +1349,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§5§o§7Regeneration II (0:08)"
-              ]
+              "tooltip": ["§5§o§7Regeneration II (0:08)"]
             }
           },
           {
@@ -1618,12 +1395,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1633,10 +1405,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fDonkeytamer's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -1702,12 +1471,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1717,11 +1481,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fRogue's Iron Sword §7(X)",
-              "tooltip": [
-                "Knockback I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Knockback I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -1731,10 +1491,7 @@
             "item": {
               "id": "minecraft:bow",
               "damage": 381,
-              "tooltip": [
-                "Power III",
-                "Punch III"
-              ],
+              "tooltip": ["Power III", "Punch III"],
               "enchanted": true
             }
           },
@@ -1750,9 +1507,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Weakness III (0:10)"
-              ]
+              "tooltip": ["§5§o§7Weakness III (0:10)"]
             }
           },
           {
@@ -1767,10 +1522,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Invisibility II (0:15)",
-                "§5§o§7Speed I (0:09)"
-              ]
+              "tooltip": ["§5§o§7Invisibility II (0:15)", "§5§o§7Speed I (0:09)"]
             }
           },
           {
@@ -1825,12 +1577,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -1840,10 +1587,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fWarlock's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -1858,10 +1602,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Increase Damage I (0:07)",
-                "§5§o§7Slow I (0:07)"
-              ]
+              "tooltip": ["§5§o§7Increase Damage I (0:07)", "§5§o§7Slow I (0:07)"]
             }
           },
           {
@@ -1907,11 +1648,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -1920,11 +1657,7 @@
             "item": {
               "id": "minecraft:diamond_axe",
               "name": "§fSlimeySlime's Diamond Axe §7(X)",
-              "tooltip": [
-                "Knockback I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Knockback I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -1940,9 +1673,7 @@
                 }
               ],
               "count": 4,
-              "tooltip": [
-                "§5§o§7Slow II (0:08)"
-              ]
+              "tooltip": ["§5§o§7Slow II (0:08)"]
             }
           },
           {
@@ -1998,12 +1729,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2013,12 +1739,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fJockey's Iron Sword §7(X)",
-              "tooltip": [
-                "Smite X",
-                "Bane of Arthropods X",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Smite X", "Bane of Arthropods X", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2069,11 +1790,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -2082,11 +1799,7 @@
             "item": {
               "id": "minecraft:iron_axe",
               "name": "§fGolem's Iron Axe §7(X)",
-              "tooltip": [
-                "Sharpness I",
-                "",
-                "§9+6.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "", "§9+6.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2102,9 +1815,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§5§o§7Absorption I (0:07)"
-              ]
+              "tooltip": ["§5§o§7Absorption I (0:07)"]
             }
           },
           {
@@ -2152,11 +1863,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -2165,10 +1872,7 @@
             "item": {
               "id": "minecraft:diamond_axe",
               "name": "§fViking's Diamond Axe §7(X)",
-              "tooltip": [
-                "",
-                "§9+6 Attack Damage"
-              ]
+              "tooltip": ["", "§9+6 Attack Damage"]
             }
           },
           {
@@ -2231,11 +1935,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -2244,12 +1944,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2259,11 +1954,7 @@
             "item": {
               "id": "minecraft:diamond_pickaxe",
               "name": "§fSpeleologist's Diamond Pickaxe §7(X)",
-              "tooltip": [
-                "Sharpness I",
-                "",
-                "§9+6.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "", "§9+6.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2329,12 +2020,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2344,11 +2030,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fShadow Knight's Iron Sword §7(X)",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2364,9 +2046,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Blindness I (0:07)"
-              ]
+              "tooltip": ["§5§o§7Blindness I (0:07)"]
             }
           },
           {
@@ -2413,12 +2093,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2428,11 +2103,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fBaker's Iron Sword §7(X)",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2448,9 +2119,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Damage Resistance I (0:10)"
-              ]
+              "tooltip": ["§5§o§7Damage Resistance I (0:10)"]
             }
           },
           {
@@ -2520,12 +2189,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2535,11 +2199,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fKnight's Iron Sword §7(X)",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2598,12 +2258,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2613,12 +2268,7 @@
             "item": {
               "id": "minecraft:golden_sword",
               "name": "§fPigman's Gold Sword §7(X)",
-              "tooltip": [
-                "Sharpness II",
-                "Unbreaking X",
-                "",
-                "§9+6.5 Attack Damage"
-              ],
+              "tooltip": ["Sharpness II", "Unbreaking X", "", "§9+6.5 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2634,9 +2284,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§5§o§7Harm I (0:01)"
-              ]
+              "tooltip": ["§5§o§7Harm I (0:01)"]
             }
           },
           {
@@ -2692,11 +2340,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -2705,12 +2349,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2725,9 +2364,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§5§o§7Health Boost I (20:00)"
-              ]
+              "tooltip": ["§5§o§7Health Boost I (20:00)"]
             }
           },
           {
@@ -2742,9 +2379,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§5§o§7Heal II (0:00)"
-              ]
+              "tooltip": ["§5§o§7Heal II (0:00)"]
             }
           },
           {
@@ -2790,12 +2425,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2805,12 +2435,7 @@
             "item": {
               "id": "minecraft:golden_sword",
               "name": "§fPhoenix's Gold Sword §7(X)",
-              "tooltip": [
-                "Sharpness I",
-                "Unbreaking I",
-                "",
-                "§9+5.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "Unbreaking I", "", "§9+5.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2821,9 +2446,7 @@
               "id": "minecraft:bow",
               "damage": 374,
               "name": "§fPhoenix's Bow §7(X)",
-              "tooltip": [
-                "Flame I"
-              ],
+              "tooltip": ["Flame I"],
               "enchanted": true
             }
           },
@@ -2882,12 +2505,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2897,11 +2515,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fPaladin's Iron Sword §7(X)",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -2917,9 +2531,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Heal I (0:00)"
-              ]
+              "tooltip": ["§5§o§7Heal I (0:00)"]
             }
           },
           {
@@ -2960,11 +2572,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -2973,12 +2581,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -2989,9 +2592,7 @@
               "id": "minecraft:bow",
               "damage": 366,
               "name": "§fNecromancer's Bow §7(X)",
-              "tooltip": [
-                "Punch I"
-              ],
+              "tooltip": ["Punch I"],
               "enchanted": true
             }
           },
@@ -3001,11 +2602,7 @@
             "item": {
               "id": "minecraft:diamond_shovel",
               "name": "§fNecromancer's Diamond Spade §7(X)",
-              "tooltip": [
-                "Sharpness I",
-                "",
-                "§9+5.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "", "§9+5.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -3079,11 +2676,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -3092,12 +2685,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3113,9 +2701,7 @@
                 }
               ],
               "count": 5,
-              "tooltip": [
-                "§5§o§7Speed II (0:20)"
-              ]
+              "tooltip": ["§5§o§7Speed II (0:20)"]
             }
           },
           {
@@ -3130,9 +2716,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Slow II (0:08)"
-              ]
+              "tooltip": ["§5§o§7Slow II (0:08)"]
             }
           },
           {
@@ -3146,9 +2730,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§5§o§7Invisibility II (0:10)"
-              ]
+              "tooltip": ["§5§o§7Invisibility II (0:10)"]
             }
           },
           {
@@ -3164,9 +2746,7 @@
               ],
               "count": 2,
               "name": "§fPotion of Regen II",
-              "tooltip": [
-                "§5§o§7Regeneration II (0:10)"
-              ]
+              "tooltip": ["§5§o§7Regeneration II (0:10)"]
             }
           },
           {
@@ -3213,12 +2793,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3228,10 +2803,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fHunter's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -3240,9 +2812,7 @@
             "item": {
               "id": "minecraft:bow",
               "name": "§fHunter's Bow §7(X)",
-              "tooltip": [
-                "Power I"
-              ],
+              "tooltip": ["Power I"],
               "enchanted": true
             }
           },
@@ -3258,9 +2828,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Speed II (0:10)"
-              ]
+              "tooltip": ["§5§o§7Speed II (0:10)"]
             }
           },
           {
@@ -3310,12 +2878,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3325,11 +2888,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fWarrior's Stone Sword §7(X)",
-              "tooltip": [
-                "Sharpness I",
-                "",
-                "§9+6.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "", "§9+6.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -3345,10 +2904,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§5§o§7Speed I (0:10)",
-                "§5§o§7Regeneration I (0:10)"
-              ]
+              "tooltip": ["§5§o§7Speed I (0:10)", "§5§o§7Regeneration I (0:10)"]
             }
           },
           {
@@ -3388,12 +2944,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3403,10 +2954,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fHype Train's Iron Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+6 Attack Damage"
-              ]
+              "tooltip": ["", "§9+6 Attack Damage"]
             }
           },
           {
@@ -3481,10 +3029,7 @@
             "item": {
               "id": "minecraft:fishing_rod",
               "name": "§fHype Train's Fishing Rod §7(X)",
-              "tooltip": [
-                "Silk Touch I",
-                "Unbreaking II"
-              ],
+              "tooltip": ["Silk Touch I", "Unbreaking II"],
               "enchanted": true
             }
           }
@@ -3516,11 +3061,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -3529,12 +3070,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3562,11 +3098,7 @@
             "item": {
               "id": "minecraft:fishing_rod",
               "name": "§fFisherman's Fishing Rod §7(X)",
-              "tooltip": [
-                "Sharpness V",
-                "Luck of the Sea III",
-                "Unbreaking X"
-              ],
+              "tooltip": ["Sharpness V", "Luck of the Sea III", "Unbreaking X"],
               "enchanted": true
             }
           },
@@ -3602,11 +3134,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -3615,12 +3143,7 @@
             "item": {
               "id": "minecraft:iron_axe",
               "name": "§fMilkman's Iron Axe §7(X)",
-              "tooltip": [
-                "Sharpness I",
-                "Looting I",
-                "",
-                "§9+6.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "Looting I", "", "§9+6.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -3637,9 +3160,7 @@
               ],
               "count": 4,
               "name": "§fSplash Potion of Milk",
-              "tooltip": [
-                "§5§o§7Heal I (0:00)"
-              ]
+              "tooltip": ["§5§o§7Heal I (0:00)"]
             }
           },
           {
@@ -3696,11 +3217,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -3709,11 +3226,7 @@
             "item": {
               "id": "minecraft:diamond_axe",
               "name": "§fFlorist's Diamond Axe §7(X)",
-              "tooltip": [
-                "Thorns II",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Thorns II", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -3740,9 +3253,7 @@
             "material": "red_rose",
             "item": {
               "id": "minecraft:poppy",
-              "tooltip": [
-                "Knockback I"
-              ],
+              "tooltip": ["Knockback I"],
               "enchanted": true
             }
           },
@@ -3783,12 +3294,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3798,10 +3304,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fDiver's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -3849,12 +3352,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3864,11 +3362,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fArachnologist's Iron Sword §7(X)",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -3924,11 +3418,7 @@
             "item": {
               "id": "minecraft:stone_axe",
               "damage": 127,
-              "tooltip": [
-                "Fire Aspect I",
-                "",
-                "§9+4 Attack Damage"
-              ],
+              "tooltip": ["Fire Aspect I", "", "§9+4 Attack Damage"],
               "enchanted": true
             }
           },
@@ -3938,12 +3428,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -3953,11 +3438,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fBlaze's Iron Sword §7(X)",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -4015,11 +3496,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -4028,12 +3505,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4097,12 +3569,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4112,10 +3579,7 @@
             "item": {
               "id": "minecraft:stone_sword",
               "name": "§fTim's Stone Sword §7(X)",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -4180,11 +3644,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -4193,10 +3653,7 @@
             "item": {
               "id": "minecraft:diamond_axe",
               "name": "§fSnowman's Diamond Axe §7(X)",
-              "tooltip": [
-                "",
-                "§9+6 Attack Damage"
-              ]
+              "tooltip": ["", "§9+6 Attack Damage"]
             }
           },
           {
@@ -4270,12 +3727,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4285,11 +3737,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§fFarmer's Iron Sword §7(X)",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage"],
               "enchanted": true
             }
           },
@@ -4359,11 +3807,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -4372,12 +3816,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:stone_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4439,12 +3878,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4530,9 +3964,7 @@
               ],
               "count": 2,
               "name": "§bSnowman Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -4604,12 +4036,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4668,9 +4095,7 @@
               ],
               "count": 2,
               "name": "§cArcanist Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -4686,12 +4111,7 @@
               ],
               "count": 2,
               "name": "§cArcanist Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -4741,12 +4161,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4804,9 +4219,7 @@
                 }
               ],
               "name": "§dCow Potion of Health (10 Hearts)",
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -4822,12 +4235,7 @@
               ],
               "count": 2,
               "name": "§dCow Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -4886,12 +4294,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -4945,9 +4348,7 @@
               ],
               "count": 2,
               "name": "§4Dreadlord Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -4963,12 +4364,7 @@
               ],
               "count": 2,
               "name": "§4Dreadlord Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -5018,12 +4414,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5082,9 +4473,7 @@
               ],
               "count": 2,
               "name": "§bGolem Potion of Regeneration III (10 Hearts / 0:12s)",
-              "tooltip": [
-                "§7Regeneration III (0:12)"
-              ]
+              "tooltip": ["§7Regeneration III (0:12)"]
             }
           },
           {
@@ -5157,12 +4546,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5219,10 +4603,7 @@
               ],
               "count": 2,
               "name": "§eHerobrine Potion of Health (7 Hearts)",
-              "tooltip": [
-                "§7Instant Health",
-                "§7Regeneration potion.potency.4"
-              ]
+              "tooltip": ["§7Instant Health", "§7Regeneration potion.potency.4"]
             }
           },
           {
@@ -5238,12 +4619,7 @@
               ],
               "count": 2,
               "name": "§eHerobrine Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -5293,12 +4669,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5360,9 +4731,7 @@
                 }
               ],
               "name": "§dPigman Potion of Health (10 Hearts)",
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -5378,12 +4747,7 @@
               ],
               "count": 2,
               "name": "§dPigman Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -5433,12 +4797,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5490,9 +4849,7 @@
                 }
               ],
               "name": "§2Zombie Potion of Health (10 Hearts)",
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -5508,12 +4865,7 @@
               ],
               "count": 2,
               "name": "§2Zombie Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -5563,12 +4915,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5623,9 +4970,7 @@
               ],
               "count": 2,
               "name": "§cBlaze Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -5641,12 +4986,7 @@
               ],
               "count": 2,
               "name": "§cBlaze Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -5714,12 +5054,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5780,9 +5115,7 @@
               ],
               "count": 2,
               "name": "§5Enderman Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -5798,12 +5131,7 @@
               ],
               "count": 2,
               "name": "§5Enderman Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -5853,12 +5181,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5868,12 +5191,7 @@
             "item": {
               "id": "minecraft:iron_sword",
               "name": "§aHunter Sword",
-              "tooltip": [
-                "Sharpness I",
-                "",
-                "§9+7.25 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Sharpness I", "", "§9+7.25 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -5958,9 +5276,7 @@
             "item": {
               "id": "minecraft:carrot_on_a_stick",
               "name": "§aHunter's Pig Lure (Spawns Pig)",
-              "tooltip": [
-                "§9Unbreakable"
-              ]
+              "tooltip": ["§9Unbreakable"]
             }
           }
         ]
@@ -5974,12 +5290,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -6042,9 +5353,7 @@
               ],
               "count": 2,
               "name": "§aShaman Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -6060,12 +5369,7 @@
               ],
               "count": 2,
               "name": "§aShaman Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -6115,12 +5419,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -6179,9 +5478,7 @@
               ],
               "count": 3,
               "name": "§9Squid Potion of Health (6 Hearts)",
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -6196,12 +5493,7 @@
                 }
               ],
               "name": "§9Squid Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -6251,12 +5543,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -6326,9 +5613,7 @@
                 }
               ],
               "name": "§2Werewolf Potion of Health (10 Hearts)",
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -6400,12 +5685,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -6484,9 +5764,7 @@
               ],
               "count": 2,
               "name": "§6Angel Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -6502,12 +5780,7 @@
               ],
               "count": 2,
               "name": "§6Angel Potion of Speed (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -6557,12 +5830,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -6684,12 +5952,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -6754,10 +6017,7 @@
               ],
               "count": 3,
               "name": "§eAutomaton Gasoline Can (6.5 Hearts)",
-              "tooltip": [
-                "§7Instant Health",
-                "§7Regeneration potion.potency.4"
-              ]
+              "tooltip": ["§7Instant Health", "§7Regeneration potion.potency.4"]
             }
           },
           {
@@ -6773,12 +6033,7 @@
               ],
               "count": 2,
               "name": "§eAutomaton Motor Oil of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -6828,12 +6083,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -6890,9 +6140,7 @@
               ],
               "count": 2,
               "name": "§aCreeper Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -6908,12 +6156,7 @@
               ],
               "count": 2,
               "name": "§aCreeper Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -6971,11 +6214,7 @@
             "material": "iron_sword",
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ]
+              "tooltip": ["", "§9+6 Attack Damage", "§9Unbreakable"]
             }
           },
           {
@@ -6984,12 +6223,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7048,10 +6282,7 @@
               ],
               "count": 2,
               "name": "§eMoleman Potion of Health (9 Hearts)",
-              "tooltip": [
-                "§7Instant Health III",
-                "§7Regeneration potion.potency.4"
-              ]
+              "tooltip": ["§7Instant Health III", "§7Regeneration potion.potency.4"]
             }
           },
           {
@@ -7101,12 +6332,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7179,9 +6405,7 @@
               ],
               "count": 2,
               "name": "§cPhoenix Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -7197,12 +6421,7 @@
               ],
               "count": 2,
               "name": "§cPhoenix Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -7260,12 +6479,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7329,10 +6543,7 @@
               ],
               "count": 2,
               "name": "§6Pirate Rum of Regeneration III & Absorption I (7.5 Hearts / 0:09s + 2 Temp Hearts)",
-              "tooltip": [
-                "§7Regeneration III (0:09)",
-                "§7Absorption (0:09)"
-              ]
+              "tooltip": ["§7Regeneration III (0:09)", "§7Absorption (0:09)"]
             }
           },
           {
@@ -7382,12 +6593,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7458,9 +6664,7 @@
               ],
               "count": 2,
               "name": "§3Shark Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -7476,12 +6680,7 @@
               ],
               "count": 2,
               "name": "§3Shark Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -7531,12 +6730,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7595,10 +6789,7 @@
             "item": {
               "id": "minecraft:shears",
               "name": "§fSheep Shears",
-              "tooltip": [
-                "Efficiency V",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7615,9 +6806,7 @@
               ],
               "count": 2,
               "name": "§fSheep Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -7633,12 +6822,7 @@
               ],
               "count": 2,
               "name": "§fSheep Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -7688,12 +6872,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7748,9 +6927,7 @@
               ],
               "count": 2,
               "name": "§bSkeleton Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -7766,12 +6943,7 @@
               ],
               "count": 2,
               "name": "§bSkeleton Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -7830,12 +7002,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -7938,9 +7105,7 @@
               ],
               "count": 2,
               "name": "§5Spider Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -7956,12 +7121,7 @@
               ],
               "count": 2,
               "name": "§5Spider Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -8011,12 +7171,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8074,9 +7229,7 @@
               ],
               "count": 2,
               "name": "§cDragon Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -8092,12 +7245,7 @@
               ],
               "count": 2,
               "name": "§cDragon Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -8156,12 +7304,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency V",
-                "",
-                "§9+5 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Efficiency V", "", "§9+5 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8236,9 +7379,7 @@
               ],
               "count": 2,
               "name": "§6Renegade Potion of Health (8 Hearts)",
-              "tooltip": [
-                "§7Instant Health III"
-              ]
+              "tooltip": ["§7Instant Health III"]
             }
           },
           {
@@ -8254,12 +7395,7 @@
               ],
               "count": 2,
               "name": "§6Renegade Potion of Speed II (0:15s)",
-              "tooltip": [
-                "§7Speed II (0:15)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:15)", "", "§5When Applied:", "§9+40% Speed"]
             }
           },
           {
@@ -8320,12 +7456,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8335,12 +7466,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8355,9 +7481,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§cPoison II (0:05)"
-              ]
+              "tooltip": ["§cPoison II (0:05)"]
             }
           },
           {
@@ -8372,12 +7496,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§cSlowness II (0:05)",
-                "",
-                "§5When Applied:",
-                "§c-30% Speed"
-              ]
+              "tooltip": ["§cSlowness II (0:05)", "", "§5When Applied:", "§c-30% Speed"]
             }
           },
           {
@@ -8425,11 +7544,7 @@
             "item": {
               "id": "minecraft:diamond_sword",
               "name": "§fChampion's Diamond Sword",
-              "tooltip": [
-                "Sharpness II",
-                "",
-                "§9+9.5 Attack Damage"
-              ],
+              "tooltip": ["Sharpness II", "", "§9+9.5 Attack Damage"],
               "enchanted": true
             }
           },
@@ -8438,10 +7553,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8450,12 +7562,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8471,9 +7578,7 @@
             "material": "enchanted_book",
             "item": {
               "id": "minecraft:enchanted_book",
-              "tooltip": [
-                "Sharpness I"
-              ]
+              "tooltip": ["Sharpness I"]
             }
           },
           {
@@ -8481,9 +7586,7 @@
             "material": "enchanted_book",
             "item": {
               "id": "minecraft:enchanted_book",
-              "tooltip": [
-                "Sharpness I"
-              ]
+              "tooltip": ["Sharpness I"]
             }
           },
           {
@@ -8491,9 +7594,7 @@
             "material": "enchanted_book",
             "item": {
               "id": "minecraft:enchanted_book",
-              "tooltip": [
-                "Sharpness I"
-              ]
+              "tooltip": ["Sharpness I"]
             }
           }
         ],
@@ -8521,12 +7622,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8535,10 +7631,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8547,12 +7640,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           }
@@ -8581,10 +7669,7 @@
             "material": "diamond_sword",
             "item": {
               "id": "minecraft:diamond_sword",
-              "tooltip": [
-                "",
-                "§9+7 Attack Damage"
-              ]
+              "tooltip": ["", "§9+7 Attack Damage"]
             }
           },
           {
@@ -8592,10 +7677,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8604,12 +7686,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8626,12 +7703,7 @@
               ],
               "count": 2,
               "name": "Splash Potion of Speed III (0:04)",
-              "tooltip": [
-                "§7Speed III (0:04)",
-                "",
-                "§5When Applied:",
-                "§9+60% Speed"
-              ]
+              "tooltip": ["§7Speed III (0:04)", "", "§5When Applied:", "§9+60% Speed"]
             }
           },
           {
@@ -8691,12 +7763,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8705,10 +7772,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8716,10 +7780,7 @@
             "material": "diamond_pickaxe",
             "item": {
               "id": "minecraft:diamond_pickaxe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8785,12 +7846,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8799,10 +7855,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8811,9 +7864,7 @@
             "item": {
               "id": "minecraft:bow",
               "name": "§fBowman's Bow",
-              "tooltip": [
-                "Power III"
-              ],
+              "tooltip": ["Power III"],
               "enchanted": true
             }
           },
@@ -8823,12 +7874,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8865,10 +7911,7 @@
             "material": "diamond_sword",
             "item": {
               "id": "minecraft:diamond_sword",
-              "tooltip": [
-                "",
-                "§9+7 Attack Damage"
-              ]
+              "tooltip": ["", "§9+7 Attack Damage"]
             }
           },
           {
@@ -8876,10 +7919,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8888,12 +7928,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -8909,9 +7944,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§7Regeneration II (0:12)"
-              ]
+              "tooltip": ["§7Regeneration II (0:12)"]
             }
           },
           {
@@ -8927,9 +7960,7 @@
               ],
               "count": 2,
               "name": "Splash Potion of Healing (2❤)",
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -8964,10 +7995,7 @@
             "material": "diamond_sword",
             "item": {
               "id": "minecraft:diamond_sword",
-              "tooltip": [
-                "",
-                "§9+7 Attack Damage"
-              ]
+              "tooltip": ["", "§9+7 Attack Damage"]
             }
           },
           {
@@ -8975,10 +8003,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -8987,12 +8012,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9029,10 +8049,7 @@
             "material": "diamond_sword",
             "item": {
               "id": "minecraft:diamond_sword",
-              "tooltip": [
-                "",
-                "§9+7 Attack Damage"
-              ]
+              "tooltip": ["", "§9+7 Attack Damage"]
             }
           },
           {
@@ -9040,10 +8057,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -9052,12 +8066,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9095,9 +8104,7 @@
               ],
               "count": 3,
               "name": "Splash Potion of Harming (2❤)",
-              "tooltip": [
-                "§cInstant Damage"
-              ]
+              "tooltip": ["§cInstant Damage"]
             }
           },
           {
@@ -9139,10 +8146,7 @@
             "material": "diamond_sword",
             "item": {
               "id": "minecraft:diamond_sword",
-              "tooltip": [
-                "",
-                "§9+7 Attack Damage"
-              ]
+              "tooltip": ["", "§9+7 Attack Damage"]
             }
           },
           {
@@ -9150,10 +8154,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -9162,12 +8163,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9183,10 +8179,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§7Resistance (0:15)",
-                "§7Regeneration (0:08)"
-              ]
+              "tooltip": ["§7Resistance (0:15)", "§7Regeneration (0:08)"]
             }
           }
         ],
@@ -9214,11 +8207,7 @@
             "material": "diamond_sword",
             "item": {
               "id": "minecraft:diamond_sword",
-              "tooltip": [
-                "Fire Aspect I",
-                "",
-                "§9+7 Attack Damage"
-              ],
+              "tooltip": ["Fire Aspect I", "", "§9+7 Attack Damage"],
               "enchanted": true
             }
           },
@@ -9227,10 +8216,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -9239,12 +8225,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9259,9 +8240,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§7Fire Resistance (1:30)"
-              ]
+              "tooltip": ["§7Fire Resistance (1:30)"]
             }
           },
           {
@@ -9303,11 +8282,7 @@
             "material": "diamond_axe",
             "item": {
               "id": "minecraft:diamond_axe",
-              "tooltip": [
-                "Sharpness I",
-                "",
-                "§9+7.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "", "§9+7.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -9317,12 +8292,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9331,11 +8301,7 @@
             "material": "diamond_pickaxe",
             "item": {
               "id": "minecraft:diamond_pickaxe",
-              "tooltip": [
-                "Efficiency II",
-                "",
-                "§9+5 Attack Damage"
-              ],
+              "tooltip": ["Efficiency II", "", "§9+5 Attack Damage"],
               "enchanted": true
             }
           },
@@ -9352,12 +8318,7 @@
               ],
               "count": 3,
               "name": "Splash Potion of Speed II (0:20)",
-              "tooltip": [
-                "§7Speed II (0:20)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (0:20)", "", "§5When Applied:", "§9+40% Speed"]
             }
           }
         ],
@@ -9385,10 +8346,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "",
-                "§9+5 Attack Damage"
-              ]
+              "tooltip": ["", "§9+5 Attack Damage"]
             }
           },
           {
@@ -9397,12 +8355,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9412,12 +8365,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9426,10 +8374,7 @@
             "material": "iron_spade",
             "item": {
               "id": "minecraft:iron_shovel",
-              "tooltip": [
-                "",
-                "§9+3 Attack Damage"
-              ]
+              "tooltip": ["", "§9+3 Attack Damage"]
             }
           }
         ],
@@ -9448,12 +8393,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9463,12 +8403,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9484,9 +8419,7 @@
                 }
               ],
               "name": "§fSplash Potion of Resistance",
-              "tooltip": [
-                "§7Resistance (0:10)"
-              ]
+              "tooltip": ["§7Resistance (0:10)"]
             }
           }
         ],
@@ -9511,12 +8444,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9526,12 +8454,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9569,9 +8492,7 @@
             "material": "enchanted_book",
             "item": {
               "id": "minecraft:enchanted_book",
-              "tooltip": [
-                "Power I"
-              ]
+              "tooltip": ["Power I"]
             }
           }
         ],
@@ -9590,12 +8511,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9604,11 +8520,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "Knockback I",
-                "",
-                "§9+5 Attack Damage"
-              ],
+              "tooltip": ["Knockback I", "", "§9+5 Attack Damage"],
               "enchanted": true
             }
           },
@@ -9618,12 +8530,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           }
@@ -9644,12 +8551,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9659,12 +8561,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9715,12 +8612,7 @@
             "material": "iron_axe",
             "item": {
               "id": "minecraft:iron_axe",
-              "tooltip": [
-                "Efficiency II",
-                "Sharpness I",
-                "",
-                "§9+6.25 Attack Damage"
-              ],
+              "tooltip": ["Efficiency II", "Sharpness I", "", "§9+6.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -9730,12 +8622,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9745,12 +8632,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9779,12 +8661,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9794,12 +8671,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9851,12 +8723,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9866,12 +8733,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9881,10 +8743,7 @@
             "item": {
               "id": "minecraft:ender_pearl",
               "name": "§d§lCorrupted Pearl",
-              "tooltip": [
-                "§5§oInflicts Slowness IV for 4s upon",
-                "§5§olanding."
-              ],
+              "tooltip": ["§5§oInflicts Slowness IV for 4s upon", "§5§olanding."],
               "enchanted": true
             }
           }
@@ -9909,12 +8768,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9924,12 +8778,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -9945,9 +8794,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§7Resistance (0:10)"
-              ]
+              "tooltip": ["§7Resistance (0:10)"]
             }
           },
           {
@@ -9995,12 +8842,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10010,12 +8852,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10031,9 +8868,7 @@
                 }
               ],
               "count": 3,
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -10048,9 +8883,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§7Regeneration II (0:16)"
-              ]
+              "tooltip": ["§7Regeneration II (0:16)"]
             }
           },
           {
@@ -10072,12 +8905,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10086,9 +8914,7 @@
             "material": "bow",
             "item": {
               "id": "minecraft:bow",
-              "tooltip": [
-                "Power II"
-              ],
+              "tooltip": ["Power II"],
               "enchanted": true
             }
           },
@@ -10098,12 +8924,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10125,11 +8946,7 @@
             "material": "iron_sword",
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Sharpness II",
-                "",
-                "§9+8.5 Attack Damage"
-              ],
+              "tooltip": ["Sharpness II", "", "§9+8.5 Attack Damage"],
               "enchanted": true
             }
           },
@@ -10139,12 +8956,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           }
@@ -10165,12 +8977,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10180,12 +8987,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10248,11 +9050,7 @@
             "material": "stone_sword",
             "item": {
               "id": "minecraft:stone_sword",
-              "tooltip": [
-                "Sharpness I",
-                "",
-                "§9+6.25 Attack Damage"
-              ],
+              "tooltip": ["Sharpness I", "", "§9+6.25 Attack Damage"],
               "enchanted": true
             }
           },
@@ -10262,12 +9060,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10304,10 +9097,7 @@
             "material": "diamond_sword",
             "item": {
               "id": "minecraft:diamond_sword",
-              "tooltip": [
-                "",
-                "§9+7 Attack Damage"
-              ]
+              "tooltip": ["", "§9+7 Attack Damage"]
             }
           },
           {
@@ -10316,12 +9106,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10337,12 +9122,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§7Speed II (1:00)",
-                "",
-                "§5When Applied:",
-                "§9+40% Speed"
-              ]
+              "tooltip": ["§7Speed II (1:00)", "", "§5When Applied:", "§9+40% Speed"]
             }
           }
         ],
@@ -10361,12 +9141,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10376,12 +9151,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10390,11 +9160,7 @@
             "material": "diamond_spade",
             "item": {
               "id": "minecraft:diamond_shovel",
-              "tooltip": [
-                "Sharpness III",
-                "",
-                "§9+7.75 Attack Damage"
-              ],
+              "tooltip": ["Sharpness III", "", "§9+7.75 Attack Damage"],
               "enchanted": true
             }
           },
@@ -10458,12 +9224,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10507,12 +9268,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10522,12 +9278,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10543,9 +9294,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§cBlindness (0:11)"
-              ]
+              "tooltip": ["§cBlindness (0:11)"]
             }
           },
           {
@@ -10584,12 +9333,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10599,12 +9343,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10629,9 +9368,7 @@
             "item": {
               "id": "minecraft:music_disc_13",
               "name": "§fRandom Music Disc",
-              "tooltip": [
-                "C418 - 13"
-              ]
+              "tooltip": ["C418 - 13"]
             }
           }
         ],
@@ -10663,12 +9400,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10678,12 +9410,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10698,12 +9425,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§7Strength (0:07)",
-                "",
-                "§5When Applied:",
-                "§9+130% Attack Damage"
-              ]
+              "tooltip": ["§7Strength (0:07)", "", "§5When Applied:", "§9+130% Attack Damage"]
             }
           }
         ],
@@ -10723,12 +9445,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10738,12 +9455,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10796,12 +9508,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10811,12 +9518,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10853,9 +9555,7 @@
                 }
               ],
               "name": "§dPotion of Hearts",
-              "tooltip": [
-                "§7Instant Health"
-              ]
+              "tooltip": ["§7Instant Health"]
             }
           },
           {
@@ -10864,10 +9564,7 @@
             "item": {
               "id": "minecraft:fishing_rod",
               "name": "§fSimple Fishing Rod",
-              "tooltip": [
-                "Unbreaking X",
-                "Luck of the Sea III"
-              ],
+              "tooltip": ["Unbreaking X", "Luck of the Sea III"],
               "enchanted": true
             }
           }
@@ -10882,12 +9579,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10897,12 +9589,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -10918,9 +9605,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§cInstant Damage"
-              ]
+              "tooltip": ["§cInstant Damage"]
             }
           },
           {
@@ -10935,12 +9620,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§cWeakness III (0:10)",
-                "",
-                "§5When Applied:",
-                "§c-1.5 Attack Damage"
-              ]
+              "tooltip": ["§cWeakness III (0:10)", "", "§5When Applied:", "§c-1.5 Attack Damage"]
             }
           },
           {
@@ -10954,9 +9634,7 @@
                   "amplifier": 0
                 }
               ],
-              "tooltip": [
-                "§cPoison (0:10)"
-              ]
+              "tooltip": ["§cPoison (0:10)"]
             }
           },
           {
@@ -10988,12 +9666,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11003,12 +9676,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11072,12 +9740,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11087,12 +9750,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11129,12 +9787,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11144,12 +9797,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11265,11 +9913,7 @@
             "material": "gold_sword",
             "item": {
               "id": "minecraft:golden_sword",
-              "tooltip": [
-                "Sharpness II",
-                "",
-                "§9+6.5 Attack Damage"
-              ],
+              "tooltip": ["Sharpness II", "", "§9+6.5 Attack Damage"],
               "enchanted": true
             }
           },
@@ -11279,12 +9923,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11346,12 +9985,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11361,12 +9995,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11375,10 +10004,7 @@
             "material": "raw_fish",
             "item": {
               "id": "minecraft:salmon",
-              "tooltip": [
-                "Sharpness III",
-                "Knockback I"
-              ],
+              "tooltip": ["Sharpness III", "Knockback I"],
               "enchanted": true
             }
           },
@@ -11411,12 +10037,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11426,12 +10047,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11460,12 +10076,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11475,12 +10086,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11496,9 +10102,7 @@
                 }
               ],
               "count": 2,
-              "tooltip": [
-                "§7Regeneration II (0:10)"
-              ]
+              "tooltip": ["§7Regeneration II (0:10)"]
             }
           },
           {
@@ -11520,12 +10124,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11535,12 +10134,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           }
@@ -11555,12 +10149,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11570,12 +10159,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11592,12 +10176,7 @@
               ],
               "count": 5,
               "name": "§7Sloth Potion",
-              "tooltip": [
-                "§cSlowness II (0:05)",
-                "",
-                "§5When Applied:",
-                "§c-30% Speed"
-              ]
+              "tooltip": ["§cSlowness II (0:05)", "", "§5When Applied:", "§c-30% Speed"]
             }
           },
           {
@@ -11613,9 +10192,7 @@
             "material": "ghast_tear",
             "item": {
               "id": "minecraft:ghast_tear",
-              "tooltip": [
-                "Sharpness V"
-              ],
+              "tooltip": ["Sharpness V"],
               "enchanted": true
             }
           }
@@ -11648,12 +10225,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11663,12 +10235,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11685,9 +10252,7 @@
               ],
               "count": 2,
               "name": "§7Magician Potion",
-              "tooltip": [
-                "§7Invisibility (0:10)"
-              ]
+              "tooltip": ["§7Invisibility (0:10)"]
             }
           },
           {
@@ -11703,9 +10268,7 @@
             "item": {
               "id": "minecraft:stick",
               "name": "§7The Wand",
-              "tooltip": [
-                "Sharpness VII"
-              ],
+              "tooltip": ["Sharpness VII"],
               "enchanted": true
             }
           }
@@ -11725,12 +10288,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11740,12 +10298,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11768,12 +10321,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11783,12 +10331,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11824,12 +10367,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11839,12 +10377,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11853,11 +10386,7 @@
             "material": "fishing_rod",
             "item": {
               "id": "minecraft:fishing_rod",
-              "tooltip": [
-                "Unbreaking X",
-                "Luck of the Sea X",
-                "Lure X"
-              ],
+              "tooltip": ["Unbreaking X", "Luck of the Sea X", "Lure X"],
               "enchanted": true
             }
           }
@@ -11882,12 +10411,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11897,12 +10421,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11912,9 +10431,7 @@
             "item": {
               "id": "minecraft:bow",
               "damage": 370,
-              "tooltip": [
-                "Power I"
-              ],
+              "tooltip": ["Power I"],
               "enchanted": true
             }
           },
@@ -11943,12 +10460,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11965,12 +10477,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -11986,9 +10493,7 @@
                 }
               ],
               "name": "§fPotion of Fire Resistance",
-              "tooltip": [
-                "§7Fire Resistance (2:00)"
-              ]
+              "tooltip": ["§7Fire Resistance (2:00)"]
             }
           },
           {
@@ -12042,12 +10547,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_sword",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+6 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+6 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -12057,12 +10557,7 @@
             "shared": true,
             "item": {
               "id": "minecraft:iron_pickaxe",
-              "tooltip": [
-                "Unbreaking I",
-                "",
-                "§9+4 Attack Damage",
-                "§9Unbreakable"
-              ],
+              "tooltip": ["Unbreaking I", "", "§9+4 Attack Damage", "§9Unbreakable"],
               "enchanted": true
             }
           },
@@ -12072,9 +10567,7 @@
             "item": {
               "id": "minecraft:baked_potato",
               "name": "§e§lMy Precious",
-              "tooltip": [
-                "§5§oGives a boost of health!"
-              ]
+              "tooltip": ["§5§oGives a boost of health!"]
             }
           },
           {
@@ -12083,9 +10576,7 @@
             "item": {
               "id": "minecraft:poppy",
               "name": "§f§lGolem's Poppy",
-              "tooltip": [
-                "Sharpness I"
-              ],
+              "tooltip": ["Sharpness I"],
               "enchanted": true
             }
           }

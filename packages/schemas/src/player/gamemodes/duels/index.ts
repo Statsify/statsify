@@ -28,10 +28,7 @@ import type { APIData } from "@statsify/util";
 export const DUELS_MODES = new GameModes([
   {
     api: "overall",
-    submodes: [
-      { api: "stats" },
-      { api: "titles" },
-    ],
+    submodes: [{ api: "stats" }, { api: "titles" }],
   },
   { api: "arena", hypixel: "DUELS_DUEL_ARENA" },
   {
@@ -66,10 +63,7 @@ export const DUELS_MODES = new GameModes([
   { api: "skywars", formatted: "SkyWars" },
   {
     api: "spleef",
-    submodes: [
-      { api: "spleef" },
-      { api: "bowSpleef" },
-    ],
+    submodes: [{ api: "spleef" }, { api: "bowSpleef" }],
   },
   { api: "sumo", hypixel: "DUELS_SUMO_DUEL" },
   {

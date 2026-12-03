@@ -32,8 +32,7 @@ const resources = new WeakMap<PackStack, Resources>();
 // The texture server allows cross-origin reads
 async function fetchSkin(url: string) {
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok)
-    throw new Error(`${url}: ${response.status} ${response.statusText}`);
+  if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
   return new Uint8Array(await response.arrayBuffer());
 }
 
@@ -42,10 +41,7 @@ function resourcesFor(pack: PackStack) {
 
   if (!shared) {
     shared = {
-      renderer: InventoryRenderer.load(
-        pack,
-        new ItemRenderer(pack, cache, fetchSkin),
-      ),
+      renderer: InventoryRenderer.load(pack, new ItemRenderer(pack, cache, fetchSkin)),
       tooltips: new WeakMap(),
     };
     resources.set(pack, shared);
@@ -65,14 +61,7 @@ interface View {
 }
 
 export class McInventory extends HTMLElement {
-  public static observedAttributes = [
-    "rows",
-    "cols",
-    "scale",
-    "label",
-    "layout",
-    "freeze",
-  ];
+  public static observedAttributes = ["rows", "cols", "scale", "label", "layout", "freeze"];
 
   // Moving inventories share one clock, so their animations stay in step
   private static playing = new Set<McInventory>();
@@ -104,9 +93,7 @@ export class McInventory extends HTMLElement {
     }
 
     McInventory.frame =
-      McInventory.playing.size > 0
-        ? requestAnimationFrame(McInventory.run)
-        : undefined;
+      McInventory.playing.size > 0 ? requestAnimationFrame(McInventory.run) : undefined;
   }
 
   public constructor() {
@@ -175,8 +162,7 @@ export class McInventory extends HTMLElement {
   }
 
   private get size(): InventorySize {
-    const layout =
-      LAYOUTS[this.getAttribute("layout") as InventoryLayout] ?? LAYOUTS.chest;
+    const layout = LAYOUTS[this.getAttribute("layout") as InventoryLayout] ?? LAYOUTS.chest;
     return {
       rows: Number(this.getAttribute("rows") ?? layout.rows),
       cols: Number(this.getAttribute("cols") ?? layout.cols),
@@ -196,10 +182,8 @@ export class McInventory extends HTMLElement {
     const bounds = this.canvas.getBoundingClientRect();
     const slot = slotAt(
       size,
-      (event.clientX - bounds.left) /
-        (size.scale * (bounds.width / this.canvas.width)),
-      (event.clientY - bounds.top) /
-        (size.scale * (bounds.height / this.canvas.height)),
+      (event.clientX - bounds.left) / (size.scale * (bounds.width / this.canvas.width)),
+      (event.clientY - bounds.top) / (size.scale * (bounds.height / this.canvas.height))
     );
     const overlay = tooltipOverlay();
 
@@ -251,11 +235,9 @@ export class McInventory extends HTMLElement {
       renderer.draw(
         shown.map((item, slot) => (moving.includes(slot) ? undefined : item)),
         size,
-        tick,
+        tick
       ),
-      Promise.all(
-        moving.map((slot) => renderer.icon(shown[slot]!, size.scale, tick)),
-      ),
+      Promise.all(moving.map((slot) => renderer.icon(shown[slot]!, size.scale, tick))),
     ]);
 
     if (drawing !== this.drawing) return;
@@ -285,9 +267,7 @@ export class McInventory extends HTMLElement {
 
     try {
       const icons = await Promise.all(
-        this.moving.map((slot) =>
-          renderer.icon(items[slot]!, size.scale, this.tick),
-        ),
+        this.moving.map((slot) => renderer.icon(items[slot]!, size.scale, this.tick))
       );
 
       if (view === this.view) {
@@ -314,12 +294,7 @@ export class McInventory extends HTMLElement {
     if (this.hovered >= 0) {
       const [x, y] = slotOrigin(size, this.hovered);
       ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
-      ctx.fillRect(
-        (x + 1) * size.scale,
-        (y + 1) * size.scale,
-        16 * size.scale,
-        16 * size.scale,
-      );
+      ctx.fillRect((x + 1) * size.scale, (y + 1) * size.scale, 16 * size.scale, 16 * size.scale);
     }
 
     const screen = this.canvas.getContext("2d")!;
@@ -337,5 +312,4 @@ export class McInventory extends HTMLElement {
   }
 }
 
-if (!customElements.get("mc-inventory"))
-  customElements.define("mc-inventory", McInventory);
+if (!customElements.get("mc-inventory")) customElements.define("mc-inventory", McInventory);

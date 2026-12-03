@@ -51,20 +51,14 @@ export function skinUrl(value: string) {
   if (url === undefined) return undefined;
 
   const skin = new URL(url);
-  if (skin.hostname !== SKIN_HOST)
-    throw new Error(`${url} isn't on ${SKIN_HOST}`);
+  if (skin.hostname !== SKIN_HOST) throw new Error(`${url} isn't on ${SKIN_HOST}`);
 
   // An https page can't fetch the texture server's http URLs
   skin.protocol = "https:";
   return skin.href;
 }
 
-function itemStack({
-  id,
-  Count,
-  Damage,
-  tag,
-}: LegacyItem): ItemStack | undefined {
+function itemStack({ id, Count, Damage, tag }: LegacyItem): ItemStack | undefined {
   if (id === undefined) return;
 
   const item = hypixelItem(id, Damage);
@@ -86,10 +80,7 @@ function itemStack({
   return {
     ...item,
     // 1.8 colors a banner by its Base before its Damage
-    id:
-      banner?.Base === undefined
-        ? item.id
-        : namespaced(`${legacyDye(banner.Base)}_banner`),
+    id: banner?.Base === undefined ? item.id : namespaced(`${legacyDye(banner.Base)}_banner`),
     patterns: patterns?.length ? patterns : undefined,
     count: Count,
     name: tag?.display?.Name,
@@ -104,15 +95,10 @@ function itemStack({
   };
 }
 
-export function fromHypixelNBT({
-  data,
-}: {
-  data: number[];
-}): (ItemStack | undefined)[] {
+export function fromHypixelNBT({ data }: { data: number[] }): (ItemStack | undefined)[] {
   const root = readNbt(gunzipSync(Uint8Array.from(data)));
   const items = root.i;
-  if (!Array.isArray(items))
-    throw new TypeError("Hypixel's inventory NBT should have an i list");
+  if (!Array.isArray(items)) throw new TypeError("Hypixel's inventory NBT should have an i list");
 
   return (items as LegacyItem[]).map(itemStack);
 }
