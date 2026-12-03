@@ -1,0 +1,450 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { type ContractRouterClient, oc } from "@orpc/contract";
+import { UUID_PATTERN } from "@statsify/util/util";
+import { z } from "zod";
+
+const UuidSchema = z.string().regex(UUID_PATTERN, "Expected a Minecraft UUID");
+
+export const UsernameSchema = z.string().trim().min(1).max(16);
+
+const ClientIpSchema = z.string().trim().min(1).max(45);
+
+const Count = z.number();
+
+const PlayerName = {
+  uuid: z.string(),
+  username: z.string(),
+  displayName: z.string(),
+};
+
+const Freshness = {
+  updatedAt: z.number(),
+  expiresAt: z.number(),
+};
+
+const PlayerIdentitySchema = z.object({
+  uuid: z.string(),
+  username: z.string(),
+});
+
+const StatRowSchema = z.object({
+  // This is a `stats.*` key in `locales/<lng>/default.json`.
+  key: z.string(),
+  // String values use Minecraft formatting.
+  value: z.union([z.number(), z.string()]),
+  suffix: z.string().optional(),
+});
+
+const GameSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  level: z.string().optional(),
+  rows: z.array(StatRowSchema).max(4),
+});
+
+const PlayerPageSchema = z.object({
+  ...PlayerName,
+  prefixName: z.string(),
+  rank: z.string(),
+  guild: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      tag: z.string().optional(),
+      tagFormatted: z.string().optional(),
+    })
+    .nullable(),
+  overview: z.object({
+    achievementPoints: Count,
+    karma: Count,
+    quests: Count,
+    challenges: Count,
+    giftsSent: Count,
+    ranksGifted: Count,
+    currentRewardStreak: Count,
+    highestRewardStreak: Count,
+    guildMember: z.object({ questParticipation: Count, daily: Count, weekly: Count }).nullable(),
+  }),
+  level: z.object({
+    level: z.number(),
+    exp: Count,
+    current: Count,
+    max: Count,
+    percent: z.number().min(0).max(1),
+    multiplier: z.number(),
+  }),
+  status: z.object({
+    online: z.boolean(),
+    statusHidden: z.boolean(),
+    firstLogin: z.number(),
+    lastLogin: z.number(),
+    lastLogout: z.number(),
+    lastGame: z.object({ id: z.string(), name: z.string() }).nullable(),
+  }),
+  socials: z
+    .object({
+      discord: z.string(),
+      forums: z.string(),
+      instagram: z.string(),
+      tiktok: z.string(),
+      twitch: z.string(),
+      twitter: z.string(),
+      youtube: z.string(),
+    })
+    .partial(),
+  games: z.array(GameSummarySchema),
+  ...Freshness,
+});
+
+// The full player document is only for server-side card rendering.
+export type PlayerDocument = Record<string, unknown>;
+
+const PlayerDocumentSchema = z.custom<PlayerDocument>(
+  (value) => typeof value === "object" && value !== null
+);
+
+const ResultCardSchema = z.object({
+  ...PlayerName,
+  rank: z.string(),
+  guildTag: z.string().nullable(),
+  achievementPoints: Count,
+  quests: Count,
+  karma: Count,
+});
+
+const LeaderboardGroupSchema = z.object({
+  game: z.string().nullable(),
+  name: z.string(),
+  leaderboards: z.array(z.object({ field: z.string(), name: z.string() })),
+});
+
+const LeaderboardRowSchema = z.object({
+  uuid: z.string(),
+  username: z.string(),
+  position: z.number(),
+  // The display name includes the leaderboard's level or rank prefix.
+  name: z.string(),
+  highlight: z.boolean(),
+  values: z.array(z.union([z.string(), z.number()])),
+});
+
+const LeaderboardPageSchema = z.object({
+  field: z.string(),
+  name: z.string(),
+  // Each header matches the same index in `rows[].values`.
+  fields: z.array(z.string()),
+  page: z.number(),
+  pages: z.number(),
+  rows: z.array(LeaderboardRowSchema),
+});
+
+const BingoCounters = z.record(z.string(), z.number());
+const BingoBoardsSchema = z.object({
+  casual: BingoCounters,
+  pvp: BingoCounters,
+  classic: BingoCounters,
+});
+
+const BingoPlayerSchema = z.object({
+  ...PlayerName,
+  bingo: z.object({ easy: BingoBoardsSchema, hard: BingoBoardsSchema }),
+  ...Freshness,
+});
+
+const ProgressionSchema = z.object({
+  current: z.number(),
+  max: z.number().optional(),
+  percent: z.number(),
+});
+
+const PreviewPlayer = { uuid: z.string(), prefixName: z.string() };
+const WinLoss = { wins: Count, losses: Count, wlr: Count };
+
+const PreviewIdentitySchema = z.object(PreviewPlayer);
+
+const BedWarsPreviewSchema = z.object({
+  ...PreviewPlayer,
+  progression: ProgressionSchema,
+  naturalLevelFormatted: z.string(),
+  nextLevelFormatted: z.string(),
+  tokens: Count,
+  overall: z.object({
+    ...WinLoss,
+    winstreak: Count,
+    itemsCollected: z.object({
+      iron: Count,
+      gold: Count,
+      diamond: Count,
+      emerald: Count,
+    }),
+  }),
+});
+
+const SkyWarsPreviewSchema = z.object({
+  ...PreviewPlayer,
+  progression: ProgressionSchema,
+  levelFormatted: z.string(),
+  naturalLevelFormatted: z.string(),
+  nextLevelFormatted: z.string(),
+  coins: Count,
+  tokens: Count,
+  souls: Count,
+  opals: Count,
+  heads: Count,
+  potionsBrewed: Count,
+  overall: z.object(WinLoss),
+});
+
+const DuelsPreviewSchema = z.object({
+  ...PreviewPlayer,
+  tokens: Count,
+  pingRange: Count,
+  overall: z.object({
+    ...WinLoss,
+    progression: ProgressionSchema,
+    titleFormatted: z.string(),
+    titleLevelFormatted: z.string(),
+    nextTitleLevelFormatted: z.string(),
+    blocksPlaced: Count,
+    shotsFired: Count,
+  }),
+});
+
+const ArcadePreviewSchema = z.object({
+  ...PreviewPlayer,
+  coins: Count,
+  coinConversions: Count,
+  wins: Count,
+  gameWins: z.record(z.string(), Count),
+});
+
+const GuildPreviewMemberSchema = z.object({
+  uuid: z.string(),
+  displayName: z.string(),
+  rank: z.string(),
+  joinTime: z.number(),
+  questParticipation: Count,
+  daily: Count,
+  weekly: Count,
+  monthly: Count,
+});
+
+const GuildPreviewSchema = z.object({
+  name: z.string(),
+  nameFormatted: z.string(),
+  tagFormatted: z.string(),
+  tagColor: z.string(),
+  description: z.string(),
+  createdAt: z.number(),
+  exp: Count,
+  level: z.number(),
+  progression: ProgressionSchema,
+  daily: Count,
+  weekly: Count,
+  monthly: Count,
+  preferredGames: z.array(z.object({ id: z.string(), name: z.string() })),
+  memberCount: z.number(),
+  topDaily: z.array(GuildPreviewMemberSchema),
+  /**
+   * The guild master's Minecraft-formatted name, or null when no member on
+   * record has the rank or a name.
+   */
+  master: z.string().nullable(),
+  member: GuildPreviewMemberSchema.nullable(),
+});
+
+const HomePreviewsSchema = z.object({
+  players: z.object({
+    bedwars: BedWarsPreviewSchema.nullable(),
+    skywars: SkyWarsPreviewSchema.nullable(),
+    duels: DuelsPreviewSchema.nullable(),
+    arcade: ArcadePreviewSchema.nullable(),
+    session: PreviewIdentitySchema.nullable(),
+  }),
+  guild: GuildPreviewSchema.nullable(),
+  leaderboard: LeaderboardPageSchema.nullable(),
+});
+
+const ResolveInputSchema = z.union([
+  z.object({ name: UsernameSchema }),
+  z.object({ uuid: UuidSchema }),
+]);
+const PlayerInputSchema = z.object({ uuid: UuidSchema });
+const RefreshInputSchema = z.object({
+  uuid: UuidSchema,
+  clientIp: ClientIpSchema,
+});
+const LookupInputSchema = z.object({
+  name: z.union([UsernameSchema, UuidSchema]),
+  clientIp: ClientIpSchema,
+});
+const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
+const CardsInputSchema = z.object({
+  names: z.array(UsernameSchema).min(1).max(25),
+});
+
+const PageNumber = z
+  .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
+  .pipe(z.number().int());
+
+const LeaderboardPageInputSchema = z.object({
+  field: z.string().min(1).max(120),
+  page: PageNumber.pipe(z.number().min(0)).default(0),
+  size: PageNumber.pipe(z.number().min(1).max(50)).default(25),
+  around: UuidSchema.optional(),
+});
+
+// Only GET procedures with an edge TTL are exposed to browsers.
+const site = oc.$meta<{ edgeTtl?: number }>({});
+
+const errors = site.errors({
+  NOT_FOUND: { message: "Player not found" },
+  /**
+   * `lookup` only: Hypixel didn't answer, so nothing is known about the name
+   * yet.
+   */
+  SERVICE_UNAVAILABLE: { message: "Hypixel didn't answer, try again shortly" },
+  TOO_MANY_REQUESTS: {
+    message: "Too many Hypixel lookups right now, try again shortly",
+    data: z.object({
+      retryAfter: z.number(),
+    }),
+  },
+});
+
+// GET procedures only read Mongo and Redis, so the edge may cache them.
+export const contract = {
+  player: {
+    resolve: errors
+      .route({
+        method: "GET",
+        path: "/player/resolve",
+        summary: "Resolve a username or UUID",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(ResolveInputSchema)
+      .output(PlayerIdentitySchema),
+    page: errors
+      .route({
+        method: "GET",
+        path: "/player/page",
+        summary: "The player page view model",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(PlayerInputSchema)
+      .output(PlayerPageSchema),
+    full: errors
+      .route({
+        method: "GET",
+        path: "/player/full",
+        summary: "The stored player document",
+      })
+      .input(PlayerInputSchema)
+      .output(PlayerDocumentSchema),
+    refresh: errors
+      .route({
+        method: "POST",
+        path: "/player/refresh",
+        summary: "Refresh a known player from Hypixel",
+      })
+      .input(RefreshInputSchema)
+      .output(PlayerPageSchema),
+    lookup: errors
+      .route({
+        method: "POST",
+        path: "/player/lookup",
+        summary: "Look an unknown username or UUID up on Hypixel",
+      })
+      .input(LookupInputSchema)
+      .output(PlayerIdentitySchema),
+    bingo: errors
+      .route({
+        method: "GET",
+        path: "/player/bingo",
+        summary: "The player's Bingo boards",
+      })
+      .meta({ edgeTtl: 300 })
+      .input(PlayerInputSchema)
+      .output(BingoPlayerSchema),
+  },
+  search: {
+    suggest: site
+      .route({
+        method: "GET",
+        path: "/search/suggest",
+        summary: "Username autocomplete",
+      })
+      .meta({ edgeTtl: 30 })
+      .input(SuggestInputSchema)
+      .output(z.array(z.string()).max(25)),
+    cards: site
+      .route({
+        method: "GET",
+        path: "/search/cards",
+        summary: "Result cards for a list of usernames",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(CardsInputSchema)
+      .output(z.array(ResultCardSchema)),
+  },
+  leaderboard: {
+    list: site
+      .route({
+        method: "GET",
+        path: "/leaderboard/list",
+        summary: "Every player leaderboard, grouped by game",
+      })
+      .meta({ edgeTtl: 3600 })
+      .output(z.array(LeaderboardGroupSchema)),
+    page: errors
+      .route({
+        method: "GET",
+        path: "/leaderboard/page",
+        summary: "One page of a player leaderboard",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(LeaderboardPageInputSchema)
+      .output(LeaderboardPageSchema),
+  },
+  home: {
+    previews: site
+      .route({
+        method: "GET",
+        path: "/home/previews",
+        summary: "The sample players, guild and leaderboard on the home page",
+      })
+      .meta({ edgeTtl: 600 })
+      .output(HomePreviewsSchema),
+  },
+};
+
+type SiteContract = typeof contract;
+export type SiteClient = ContractRouterClient<SiteContract>;
+
+export type PlayerIdentity = z.infer<typeof PlayerIdentitySchema>;
+export type PlayerPage = z.infer<typeof PlayerPageSchema>;
+export type GameSummary = z.infer<typeof GameSummarySchema>;
+export type StatRow = z.infer<typeof StatRowSchema>;
+export type ResultCard = z.infer<typeof ResultCardSchema>;
+export type LeaderboardGroup = z.infer<typeof LeaderboardGroupSchema>;
+export type LeaderboardPage = z.infer<typeof LeaderboardPageSchema>;
+
+export type ResolveInput = z.infer<typeof ResolveInputSchema>;
+export type LeaderboardPageInput = z.infer<typeof LeaderboardPageInputSchema>;
+
+export type BingoPlayer = z.infer<typeof BingoPlayerSchema>;
+export type HomePreviews = z.infer<typeof HomePreviewsSchema>;
+export type PreviewIdentity = z.infer<typeof PreviewIdentitySchema>;
+export type BedWarsPreview = z.infer<typeof BedWarsPreviewSchema>;
+export type SkyWarsPreview = z.infer<typeof SkyWarsPreviewSchema>;
+export type DuelsPreview = z.infer<typeof DuelsPreviewSchema>;
+export type ArcadePreview = z.infer<typeof ArcadePreviewSchema>;
+export type GuildPreview = z.infer<typeof GuildPreviewSchema>;
+export type GuildPreviewMember = z.infer<typeof GuildPreviewMemberSchema>;

@@ -6,17 +6,33 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, type Circular, type Flatten, flatten } from "@statsify/util";
-import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
-import { HypixelService } from "#hypixel";
-import { Inject, Injectable, NotFoundException, forwardRef } from "@nestjs/common";
+import {
+  type APIData,
+  type Circular,
+  type Flatten,
+  flatten,
+  isUuid,
+  normalizeUuid,
+} from "@statsify/util";
+import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
+import { HypixelService, keepAliveAgent } from "#hypixel";
+import {
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+  forwardRef,
+} from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
 import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
+import { fetch } from "undici";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
+
+const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 @Injectable()
 export class PlayerService {
@@ -43,11 +59,15 @@ export class PlayerService {
    * @param tag UUID or username
    * @param cacheLevel What type of data to return (cached/live)
    * @param selector (optional) A mongo selector to select specific fields
+   * @param options.throwOnHypixelError (optional) For a player that isn't stored, reject with
+   * `HypixelUnavailableError` when Hypixel doesn't answer, instead of returning `null` as for an
+   * unknown player
    */
   async get(
     tag: string,
     cacheLevel: CacheLevel,
-    selector?: Record<string, boolean>
+    selector?: Record<string, boolean>,
+    { throwOnHypixelError = false }: { throwOnHypixelError?: boolean } = {}
   ): Promise<Player | null> {
     // ensure we have all the necessary data to replace the player document if we don't do a cache only request
     if (selector && Object.keys(selector).length > 0) {
@@ -64,7 +84,10 @@ export class PlayerService {
       return deserialize(Player, mongoPlayer);
     }
 
-    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
+    // Stored players still fall back to Mongo when Hypixel fails.
+    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag, {
+      throwOnError: throwOnHypixelError && !mongoPlayer,
+    });
 
     if (player) {
       player.expiresAt = Date.now() + 120_000;
@@ -84,6 +107,12 @@ export class PlayerService {
     }
 
     return null;
+  }
+
+  // CacheLevel.CACHE_ONLY can still fetch a player who has never been stored.
+  async getStored(tag: string, selector?: Record<string, boolean>): Promise<Player | null> {
+    const player = await this.#findMongoDocument(tag, selector);
+    return player && deserialize(Player, player);
   }
 
   async update(data: APIData) {
@@ -176,16 +205,29 @@ export class PlayerService {
     return flatPlayer;
   }
 
+  async getUuid(username: string): Promise<string> {
+    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
+    });
+
+    if (response.status === 404) throw new PlayerNotFoundException();
+    if (!response.ok) throw new InternalServerErrorException();
+
+    const body = (await response.json()) as AccountProfile;
+    return body.id;
+  }
+
   async #findMongoDocument(
     tag: string,
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {
-    const type = tag.length > 16 ? "uuid" : "usernameToLower";
+    const byUuid = isUuid(tag);
 
     const mongoPlayer: Player | null = await this.#playerModel
       .findOne()
-      .where(type)
-      .equals(tag.replaceAll("-", "").toLowerCase())
+      .where(byUuid ? "uuid" : "usernameToLower")
+      .equals(byUuid ? normalizeUuid(tag) : tag.toLowerCase())
       .select(selector)
       .lean()
       .exec();
@@ -196,4 +238,11 @@ export class PlayerService {
 
     return flatten(mongoPlayer);
   }
+}
+
+interface AccountProfile {
+  id: string;
+  name: string;
+  legacy?: true;
+  demo?: true;
 }

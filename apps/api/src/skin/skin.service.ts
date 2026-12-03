@@ -11,21 +11,42 @@ import type { Image } from "skia-canvas";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { PlayerNotFoundException } from "@statsify/api-client";
+import { PlayerService } from "#player";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
+import { isUuid, normalizeUuid } from "@statsify/util";
 import { keepAliveAgent } from "#hypixel";
 import { renderSkin } from "@statsify/skin-renderer";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
+function drawHead(skin: Image, size: number): Promise<Buffer> {
+  const canvas = createCanvas(size, size);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.drawImage(skin, 8, 8, 8, 8, 0, 0, size, size);
+  ctx.drawImage(skin, 40, 8, 8, 8, 0, 0, size, size);
+
+  return canvas.toBuffer("png");
+}
+
 @Injectable()
 export class SkinService {
+  readonly #playerService: PlayerService;
   readonly #skinModel: ReturnModelType<typeof Skin>;
 
-  constructor(@InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>) {
+  constructor(
+    playerService: PlayerService,
+    @InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>
+  ) {
+    this.#playerService = playerService;
     this.#skinModel = skinModel;
   }
 
@@ -34,35 +55,46 @@ export class SkinService {
       .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
       .catch(() => this.#resolveSkin(undefined, false));
 
-    const canvas = createCanvas(size, size);
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
+    return drawHead(skin, size);
+  }
 
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.drawImage(skin, 8, 8, 8, 8, 0, 0, size, size);
-    ctx.drawImage(skin, 40, 8, 8, 8, 0, 0, size, size);
-
-    return canvas.toBuffer("png");
+  /**
+   * The face of the skin stored for a player however old it is, or Steve's: never asks Minecraft's
+   * session server, so the site's traffic doesn't spend its rate limit.
+   */
+  async getStoredHead(uuid: string, size: number): Promise<Buffer> {
+    const stored = await this.#getStoredSkin(uuid);
+    const { skin } = await this.#resolveSkin(stored?.skinUrl, stored?.slim);
+    return drawHead(skin, size);
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    const skin = await this.getSkin(uuid);
-    const { skin: image } = await this.#resolveSkin(skin.skinUrl, skin.slim);
+    return this.#render(await this.getSkin(uuid), extruded);
+  }
+
+  async getStoredRender(uuid: string): Promise<Buffer> {
+    return this.#render(await this.#getStoredSkin(uuid), false);
+  }
+
+  async #render(skin: Skin | null, extruded: boolean): Promise<Buffer> {
+    const { skin: image, slim } = await this.#resolveSkin(skin?.skinUrl, skin?.slim);
     // This field is set by loadImage from `@statsify/rendering`
     const { _data: buffer } = image as unknown as { _data: Buffer };
-    return renderSkin(buffer, skin.slim ?? false, extruded);
+    return renderSkin(buffer, slim, extruded);
+  }
+
+  #getStoredSkin(uuid: string): Promise<Skin | null> {
+    return this.#skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
   }
 
   async getSkin(tag: string): Promise<Skin> {
-    tag = tag.replaceAll("-", "").toLowerCase();
-    const isUsername = tag.length <= 16;
+    const isUsername = !isUuid(tag);
+    const key = isUsername ? tag.toLowerCase() : normalizeUuid(tag);
 
     const cachedSkin = await this.#skinModel
       .findOne()
       .where(isUsername ? "usernameToLower" : "uuid")
-      .equals(tag)
+      .equals(key)
       .lean()
       .exec();
 
@@ -70,7 +102,7 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.#getUuid(tag) : tag;
+    const uuid = isUsername ? await this.#playerService.getUuid(key) : key;
 
     const skin = await this.#requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;
@@ -112,19 +144,6 @@ export class SkinService {
     return Buffer.from(await response.arrayBuffer());
   }
 
-  async #getUuid(username: string): Promise<string> {
-    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
-    });
-
-    if (response.status === 404) throw new PlayerNotFoundException();
-    if (!response.ok) throw new InternalServerErrorException();
-
-    const body = (await response.json()) as MojangProfile;
-    return body.id;
-  }
-
   async #requestSkin(uuid: string) {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
@@ -141,11 +160,4 @@ export class SkinService {
 
     return new Skin(body);
   }
-}
-
-interface MojangProfile {
-  id: string;
-  name: string;
-  legacy?: true;
-  demo?: true;
 }

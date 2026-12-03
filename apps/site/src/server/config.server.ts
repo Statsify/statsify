@@ -17,13 +17,18 @@ interface SiteConfig {
   // The site's own Statsify API key, never the bot's.
   apiKey: string;
   sentryDsn?: string;
+  turnstileSiteKey: string;
+  turnstileSecretKey: string;
   tracesSampleRate: number;
   environment: string;
 }
 
 interface RawConfig {
   apiClient?: { route?: string };
-  site?: { apiKey?: string };
+  site?: {
+    apiKey?: string;
+    turnstile?: { siteKey?: string; secretKey?: string };
+  };
   sentry?: { siteDsn?: string; tracesSampleRate?: number };
   environment?: string;
 }
@@ -31,6 +36,8 @@ interface RawConfig {
 const TEST_CONFIG: SiteConfig = {
   apiRoute: "http://localhost:3000",
   apiKey: "",
+  turnstileSiteKey: "",
+  turnstileSecretKey: "",
   tracesSampleRate: 1,
   environment: "dev",
 };
@@ -46,10 +53,14 @@ async function load(): Promise<SiteConfig> {
   if (process.env.VITEST) return TEST_CONFIG;
 
   const raw = await readRawConfig();
+  if (!raw.site?.apiKey && raw.environment !== "dev")
+    throw new Error("[site] site.apiKey must be set outside dev");
 
   return {
     apiRoute: raw.apiClient?.route || "http://localhost:3000",
     apiKey: raw.site?.apiKey ?? "",
+    turnstileSiteKey: raw.site?.turnstile?.siteKey ?? "",
+    turnstileSecretKey: raw.site?.turnstile?.secretKey ?? "",
     sentryDsn: raw.sentry?.siteDsn || undefined,
     tracesSampleRate: raw.sentry?.tracesSampleRate ?? 0.1,
     environment: raw.environment ?? "prod",

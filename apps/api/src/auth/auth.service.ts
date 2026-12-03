@@ -30,7 +30,7 @@ export class AuthService {
     this.#redis = redis;
   }
 
-  async limited(apiKey: string, weight: number, role: AuthRole) {
+  async limited(apiKey: string, weight: number, role: AuthRole, siteUnlimited: boolean) {
     const hash = this.#hash(apiKey);
 
     const [name, ...keyInfo] = await this.#redis.hmget(`key:${hash}`, "name", "role", "limit");
@@ -40,6 +40,11 @@ export class AuthService {
     const [apiKeyRole, apiKeyLimit] = keyInfo.map(Number);
 
     if (apiKeyRole < role) throw new ForbiddenException();
+
+    if (siteUnlimited && apiKeyRole === AuthRole.SITE) {
+      await this.#redis.hincrby(`key:${hash}`, "requests", weight);
+      return { canActivate: true, used: 0, limit: apiKeyLimit, resetTime: 0 };
+    }
 
     const pipeline = this.#redis.pipeline();
 

@@ -21,6 +21,6 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
   imports: [HypixelModule, TypegooseModule.forFeature([Player])],
   controllers: [PlayerController, PlayerLeaderboardsController, PlayerSearchController],
   providers: [PlayerService, PlayerLeaderboardService, PlayerSearchService],
-  exports: [PlayerService],
+  exports: [PlayerService, PlayerLeaderboardService, PlayerSearchService],
 })
 export class PlayerModule {}

@@ -21,12 +21,20 @@ export interface AuthDecoratorOptions {
    * @description The required roles for the request
    */
   role?: AuthRole;
+
+  // The site's edge limit and Hypixel budget apply when its key skips this limit.
+  siteUnlimited?: boolean;
 }
 
-export function Auth({ weight = 1, role = AuthRole.MEMBER }: AuthDecoratorOptions = {}) {
+export function Auth({
+  weight = 1,
+  role = AuthRole.MEMBER,
+  siteUnlimited = false,
+}: AuthDecoratorOptions = {}) {
   return applyDecorators(
     SetMetadata("auth-weight", weight),
     SetMetadata("auth-role", role),
+    SetMetadata("auth-site-unlimited", siteUnlimited),
     UseGuards(AuthGuard),
     ApiSecurity("ApiKey")
   );

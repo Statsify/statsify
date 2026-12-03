@@ -169,6 +169,22 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
+  async getStored(
+    tag: string,
+    type: Exclude<GuildQuery, typeof GuildQuery.PLAYER>,
+    selector: Record<string, boolean> = {}
+  ): Promise<Guild | null> {
+    const guild: Guild | null = await this.#guildModel
+      .findOne()
+      .where(type === GuildQuery.ID ? "id" : "nameToLower")
+      .equals(tag.toLowerCase())
+      .select(selector)
+      .lean()
+      .exec();
+
+    return guild && deserialize(Guild, flatten(guild));
+  }
+
   async #getCachedGuild(
     tag: string,
     type: GuildQuery

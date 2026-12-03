@@ -20,6 +20,12 @@ const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
+export class HypixelUnavailableError extends Error {
+  constructor(cause: unknown) {
+    super("Hypixel did not answer", { cause });
+  }
+}
+
 @Injectable()
 export class HypixelService {
   readonly #logger = new Logger("HypixelService");
@@ -29,7 +35,11 @@ export class HypixelService {
     return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
   }
 
-  getPlayer(tag: string) {
+  /**
+   * `null` for an unknown player, and for a failed request unless `throwOnError` is set: then it
+   * rejects with `HypixelUnavailableError`, so the caller can tell the two apart.
+   */
+  getPlayer(tag: string, { throwOnError = false } = {}) {
     return this.#request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
       .then((data) => {
         if (data.player) return new Player(data.player);
@@ -37,6 +47,7 @@ export class HypixelService {
       })
       .catch((err) => {
         this.#logger.error(err);
+        if (throwOnError) throw new HypixelUnavailableError(err);
         return null;
       });
   }
