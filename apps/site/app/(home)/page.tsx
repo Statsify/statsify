@@ -46,7 +46,7 @@ export default async function Home() {
   ]);
 
   return (
-    <div className="relative">
+    <div className="relative overflow-x-clip">
       <div className="relative">
         <Background background="general" className="h-full" />
         <div
