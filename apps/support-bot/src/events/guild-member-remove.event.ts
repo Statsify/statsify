@@ -19,26 +19,33 @@ const GUILD_ID = await config("supportBot.guild");
 
 @Service()
 export class GuildMemberRemoveEventListener extends AbstractEventListener<GatewayDispatchEvents.GuildMemberRemove> {
-  public event = GatewayDispatchEvents.GuildMemberRemove as const;
+  event = GatewayDispatchEvents.GuildMemberRemove as const;
 
-  public constructor(
-    private readonly ticketService: TicketService,
-    private readonly apiService: ApiService,
-    private readonly userService: UserService
+  readonly #ticketService: TicketService;
+  readonly #apiService: ApiService;
+  readonly #userService: UserService;
+
+  constructor(
+    ticketService: TicketService,
+    apiService: ApiService,
+    userService: UserService
   ) {
     super();
+    this.#ticketService = ticketService;
+    this.#apiService = apiService;
+    this.#userService = userService;
   }
 
-  public async onEvent(data: GatewayGuildMemberRemoveDispatchData): Promise<void> {
+  async onEvent(data: GatewayGuildMemberRemoveDispatchData): Promise<void> {
     const guildId = data.guild_id;
     if (guildId !== GUILD_ID) return;
 
     const memberId = data.user.id;
 
     await Promise.all([
-      this.apiService.updateUser(memberId, { serverMember: false }),
-      this.userService.removeAllPremium(memberId),
-      this.ticketService.close(
+      this.#apiService.updateUser(memberId, { serverMember: false }),
+      this.#userService.removeAllPremium(memberId),
+      this.#ticketService.close(
         memberId,
         "owner",
         await config("supportBot.applicationId"),

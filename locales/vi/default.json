@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Một danh sách mã màu của Minecraft",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Xem một bản tóm tắt thông tin về đoàn của bạn",
     "guild-top": "Xem bảng những người đóng góp GEXP của bạn",
     "help": "Một sự miêu tả cơ bản về những gì Statsify làm cho bạn và cho máy chủ của bạn",
-    "historical-command": "Xem thông tin lịch sử {{name}} của bạn",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Xem thông tin {{name}} của bạn",
     "invite": "Mời Statsify",
     "language": "Thay đổi ngôn ngữ mà bạn nhìn thấy",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Xem bảng xếp hạng {{name}}",
-    "monthly": "View your monthly stats in various games",
     "ping": "Xem những người sáng tác và những người đóng góp cho Statsify",
     "rankings": "Xem vị trí bảng xếp hạng của bạn",
     "rankings-command": "Xem vị trí {{name}} bảng xếp hạng của bạn",
@@ -76,8 +71,6 @@
     "uuid": "Lấy Minecraft UUID của một ai đó",
     "verify": "Liên kết tài khoản Discord và Minecraft của bạn",
     "watchdog": "Xem số lượng mà Hypixel Watchdog đã ban",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "Có thể có giải pháp cho GTB"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify hỗ trợ hầu hết các trò chơi có trên Hypixel. Để kiểm tra thông tin của bạn trong một trò chơi, sài lệnh `/[game]`. Ví dụ bạn có thể sài `/bedwars` để kiểm tra thông tin về trò chơi BedWars của bạn.",
         "title": "Những trò chơi"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "Những người đóng góp",
       "core": "Core",
-      "pong": "Pong!",
       "title": "Những người làm Statsify",
       "translators": "Những người phiên dịch"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "Không có dữ liệu bảng danh sách nào ở thời điểm này"
     },
     "leaderboardInvalidPosition": {
-      "description": "Vị trị trong bảng xếp hạng mà bạn nhập không hợp lệ. Hãy nhập một số lớn hơn 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Vị trí không hợp lệ"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "Ở dưới là một số nhỏ phần xem trước về các chức năng của câu lệnh",
       "title": "Chỉ dành cho nhân viên"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "Kiểu tệp không được hỗ trợ"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "Không hợp lệ",
     "username": "Tên người chơi"
   },
+  "overall": "Overall",
   "players": "Người chơi",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Điểm thành tích",
@@ -364,7 +357,9 @@
     "bombsPlanted": "Các bom đã được đặt",
     "bounty": "Tiền thưởng",
     "bountyKills": "Số tiền thưởng khi giết chết",
+    "bowHits": "Bow Hits",
     "bowKills": "Số lần giết chết bởi cung",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Số hộp đã thu thập được",
     "bronzeTrophies": "Số cúp đồng",
     "candyFound": "Số kẹo được tìm thấy",
@@ -423,19 +418,26 @@
       "daily": "Hằng ngày",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Ngày",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Đoàn",
       "guildMaster": "Chủ đoàn",
       "joinedAt": "Vào lúc",
       "level": "Cấp đoàn",
       "members": "Thành viên đoàn",
+      "misc": "Miscellaneous",
       "monthly": "Hằng tháng",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Nhiệm vụ Đoàn",
       "rank": "Cấp bậc Đoàn",
       "scaledGexp": "Tỷ lệ GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Hằng tuần",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Mũ",
     "heads": "Đầu",
