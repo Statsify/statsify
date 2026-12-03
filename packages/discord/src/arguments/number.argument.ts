@@ -16,8 +16,6 @@ export class NumberArgument extends AbstractArgument {
   required = false;
 
   name: string;
-  min_value?: number;
-  max_value?: number;
 
   constructor(
     name = "count",
