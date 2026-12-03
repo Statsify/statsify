@@ -21,11 +21,11 @@ import { MegaWallsProfile } from "./megawalls.profile.js";
   args: [PlayerArgument, new KitArgument(MEGAWALLS_MODES)],
 })
 export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
-  public constructor() {
+  constructor() {
     super(MEGAWALLS_MODES);
   }
 
-  public filterModes(
+  filterModes(
     player: Player,
     modes: GameModeWithSubModes<MegaWallsModes>[],
     context: CommandContext
@@ -33,7 +33,7 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
     return filterMegaWallsKits(player, modes, context.option<string | null>("kit"));
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<MegaWallsModes, never>
   ): JSX.Element {

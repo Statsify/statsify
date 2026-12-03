@@ -21,11 +21,11 @@ import { KitArgument, filterKits } from "#commands/kit.argument";
   args: [PlayerArgument, new KitArgument(BLITZSG_MODES)],
 })
 export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
-  public constructor() {
+  constructor() {
     super(BLITZSG_MODES);
   }
 
-  public filterModes(
+  filterModes(
     player: Player,
     modes: GameModeWithSubModes<BlitzSGModes>[],
     context: CommandContext
@@ -33,7 +33,7 @@ export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
     return filterBlitzKits(player, modes, context.option<string | null>("kit"));
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<BlitzSGModes, never>
   ): JSX.Element {

@@ -22,7 +22,6 @@ import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
-import { noop } from "@statsify/util";
 import { render } from "@statsify/rendering";
 import type { ApiModeFromGameModes, ApiSubModeForMode, GameMode, GameModeWithSubModes, GameModes, Player, SubModeForMode, User } from "@statsify/schemas";
 import type { Image } from "skia-canvas";
@@ -67,11 +66,15 @@ export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
 export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   protected readonly apiService: ApiService;
 
-  public constructor(protected readonly modes: GameModes<T>) {
+  protected readonly modes: GameModes<T>;
+
+  constructor(modes: GameModes<T>) {
+    this.modes = modes;
+
     this.apiService = Container.get(ApiService);
   }
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const user = context.getUser();
 
     const player = await this.apiService.getPlayer(context.option("player"), user);
@@ -82,7 +85,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       this.apiService.getUserBadge(player.uuid),
     ]);
 
-    const data: K = (await this.getPreProfileData?.(player)) ?? noop();
+    const data = (await this.getPreProfileData?.(player)) as K;
 
     const allModes = this.modes.getModes();
     const filteredModes = this.filterModes?.(player, allModes, context) ?? allModes;
@@ -164,7 +167,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     return paginate(context, pages);
   }
 
-  public abstract getProfile(
+  abstract getProfile(
     base: BaseProfileProps,
     extra: ProfileData<T, K>
   ): JSX.Element;
