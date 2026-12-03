@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1.29@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
+# The API sets these to its stages with the skin renderer
+ARG BUILD=build RUNTIME=runtime
+
 FROM ghcr.io/pnpm/pnpm:12.16.1@sha256:33081d3d2c96ba582d316cfd630f0f43961d9c60ff919b50edd1835a1462976b AS pnpm
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
@@ -21,8 +24,8 @@ COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm \
   && pnpm config set store-dir /var/cache/pnpm/store -g
 COPY --from=versions /node-version /turbo /tmp/
-# Not on the store cache, since pnpm links global packages from the store.
-# /pnpm/bin/node is pnpm's shim, so this copies the binary it points to.
+# Not on the store cache, since pnpm links global packages from the store
+# /pnpm/bin/node is pnpm's shim, so this copies the binary it points to
 RUN pnpm runtime set node "$(cat /tmp/node-version)" -g \
   && pnpm add -g "$(cat /tmp/turbo)" \
   && cp "$(node -p process.execPath)" /usr/local/bin/node
@@ -57,12 +60,10 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm pnpm install --frozen-lock
 COPY --from=prune /prune/${APP}/full/ .
 RUN pnpm --filter "${APP}..." --filter "!@statsify/skin-renderer" run build
 
-FROM build AS deploy
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-  pnpm deploy --filter "${APP}" --prod --prefer-offline /prod
-
-FROM build AS api-deploy
+FROM build AS api-build
 COPY --from=skin-renderer /out/ packages/skin-renderer/
+
+FROM ${BUILD} AS deploy
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
   pnpm deploy --filter "${APP}" --prod --prefer-offline /prod
 
@@ -80,11 +81,17 @@ LABEL org.opencontainers.image.source=https://github.com/Statsify/statsify
 ENV NODE_ENV=production
 RUN groupadd --system --gid 10001 statsify \
   && useradd --system --uid 10001 --gid statsify --no-create-home statsify
+
+FROM runtime AS api-runtime
+# Skins render on lavapipe, Mesa's software Vulkan driver
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends fontconfig libvulkan1 mesa-vulkan-drivers \
+  && rm -rf /var/lib/apt/lists/*
+
+FROM ${RUNTIME}
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --exclude=*/backgrounds assets /app/assets
 COPY --from=backgrounds /app/assets /app/assets
-
-FROM runtime AS app
 COPY locales /app/locales
 ARG APP
 # Owned by the app user, since the bots write commands.json next to their code
@@ -92,19 +99,6 @@ WORKDIR /app/apps/${APP}
 COPY --from=deploy /prod .
 RUN chown statsify:statsify .
 # Last, so a new release only rebuilds this layer
-ARG RELEASE COMMIT_SHA
-ENV RELEASE=${RELEASE} COMMIT_SHA=${COMMIT_SHA} SENTRY_RELEASE=${RELEASE:-${COMMIT_SHA}}
-USER statsify
-CMD ["node", "--enable-source-maps", "."]
-
-FROM runtime AS api
-# Skins render on lavapipe, Mesa's software Vulkan driver
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends fontconfig libvulkan1 mesa-vulkan-drivers \
-  && rm -rf /var/lib/apt/lists/*
-COPY locales /app/locales
-WORKDIR /app/apps/api
-COPY --from=api-deploy /prod .
 ARG RELEASE COMMIT_SHA
 ENV RELEASE=${RELEASE} COMMIT_SHA=${COMMIT_SHA} SENTRY_RELEASE=${RELEASE:-${COMMIT_SHA}}
 USER statsify

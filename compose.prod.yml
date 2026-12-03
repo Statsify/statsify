@@ -28,10 +28,11 @@ services:
     profiles: [slot]
     image: statsify-api:${TAG:?}
     build:
-      target: api
       args:
         <<: *release
         APP: api
+        BUILD: api-build
+        RUNTIME: api-runtime
     environment:
       <<: *env
       PORT: ${API_PORT:?}
@@ -48,7 +49,6 @@ services:
     profiles: [slot]
     image: statsify-discord-bot:${TAG:?}
     build:
-      target: app
       args:
         <<: *release
         APP: discord-bot
@@ -83,7 +83,6 @@ services:
     profiles: [shared]
     image: statsify-support-bot:${TAG:?}
     build:
-      target: app
       args:
         <<: *release
         APP: support-bot
@@ -96,7 +95,6 @@ services:
     profiles: [shared]
     image: statsify-verify-server:${TAG:?}
     build:
-      target: app
       args:
         <<: *release
         APP: verify-server
@@ -109,7 +107,6 @@ services:
     profiles: [shared]
     image: statsify-scripts:${TAG:?}
     build:
-      target: app
       args:
         <<: *release
         APP: scripts
