@@ -1,8 +1,8 @@
 {
   "name": "site",
   "version": "0.1.0",
-  "license": "AGPL-3.0-or-later",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "dev": "vite dev --host 127.0.0.1 --port 7828 --strictPort",
@@ -10,7 +10,9 @@
     "start": "PORT=${PORT:-7828} HOST=${HOST:-127.0.0.1} node .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@orpc/client": "1.15.7",
