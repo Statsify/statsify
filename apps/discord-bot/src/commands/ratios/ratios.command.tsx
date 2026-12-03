@@ -253,7 +253,7 @@ export class RatiosCommand {
       const subPages: SubPage[] = [];
 
       for (const submode of mode.submodes) {
-        const ratios = this.getRatios(
+        const ratios = this.#getRatios(
           Reflect.getMetadata("design:type", modeClass.prototype, submode.api),
           modeStats[submode.api]
         );
@@ -266,7 +266,7 @@ export class RatiosCommand {
         continue;
       }
 
-      const ratios = this.getRatios(modeClass, modeStats);
+      const ratios = this.#getRatios(modeClass, modeStats);
       if (ratios.length > 0) pages.push(getPage(mode, ratios));
     }
 
@@ -286,11 +286,11 @@ export class RatiosCommand {
     return mode.api === "overall" ? apiType || gameClass : apiType;
   }
 
-  private getRatios(modeClass: Constructor<any> | undefined, stats: any): RatioWithStats[] {
+  #getRatios(modeClass: Constructor<any> | undefined, stats: any): RatioWithStats[] {
     if (!modeClass) return [];
 
     const overallClass = Reflect.getMetadata("design:type", modeClass.prototype, "overall");
-    if (overallClass) return this.getRatios(overallClass, stats.overall);
+    if (overallClass) return this.#getRatios(overallClass, stats.overall);
 
     return LEADERBOARD_RATIOS.filter(([numerator, denominator]) => {
       const numeratorType = Reflect.getMetadata("design:type", modeClass.prototype, numerator);
