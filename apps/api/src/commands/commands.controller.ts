@@ -15,13 +15,17 @@ import { Controller, Get, Patch, Query } from "@nestjs/common";
 @Controller("/commands")
 @ApiTags("Commands")
 export class CommandsController {
-  public constructor(private readonly commandService: CommandsService) {}
+  readonly #commandService: CommandsService;
+
+  constructor(commandService: CommandsService) {
+    this.#commandService = commandService;
+  }
 
   @Get()
   @ApiOperation({ summary: "Get Command Usage" })
   @Auth({ role: AuthRole.ADMIN })
-  public async getCommandUsage() {
-    const usage = await this.commandService.getCommandUsage();
+  async getCommandUsage() {
+    const usage = await this.#commandService.getCommandUsage();
 
     return {
       success: true,
@@ -32,8 +36,8 @@ export class CommandsController {
   @Patch()
   @ApiOperation({ summary: "Increment Command Usage" })
   @Auth({ role: AuthRole.ADMIN })
-  public async patchCommandRun(@Query() { command }: CommandDto) {
-    await this.commandService.incrementCommandRun(command);
+  async patchCommandRun(@Query() { command }: CommandDto) {
+    await this.#commandService.incrementCommandRun(command);
 
     return { success: true };
   }
