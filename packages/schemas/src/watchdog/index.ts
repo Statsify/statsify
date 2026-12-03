@@ -13,15 +13,15 @@ import type { APIData } from "@statsify/util";
 
 export class Watchdog {
   @Field()
-  public overall: WatchdogMode;
+  overall: WatchdogMode;
 
   @Field()
-  public watchdog: WatchdogMode;
+  watchdog: WatchdogMode;
 
   @Field()
-  public staff: WatchdogMode;
+  staff: WatchdogMode;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.watchdog = new WatchdogMode(data, "watchdog");
     this.staff = new WatchdogMode(data, "staff");
     this.overall = deepAdd(this.watchdog, this.staff);

@@ -13,19 +13,19 @@ import { GuildQuery } from "@statsify/api-client";
 import { LocalizationString } from "#messages";
 
 class GuildQueryArgument extends AbstractArgument {
-  public description: LocalizationString;
-  public name = "query";
-  public type = ApplicationCommandOptionType.String;
-  public required = false;
+  description: LocalizationString;
+  name = "query";
+  type = ApplicationCommandOptionType.String;
+  required = false;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.guild-query");
   }
 }
 
 class GuildTypeArgument extends ChoiceArgument {
-  public constructor() {
+  constructor() {
     super({
       name: "type",
       required: false,

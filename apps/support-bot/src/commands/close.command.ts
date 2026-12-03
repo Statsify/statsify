@@ -15,12 +15,16 @@ import { TicketService } from "#services";
   userCommand: false,
 })
 export class CloseCommand {
-  public constructor(private readonly ticketService: TicketService) {}
+  readonly #ticketService: TicketService;
 
-  public async run(context: CommandContext) {
+  constructor(ticketService: TicketService) {
+    this.#ticketService = ticketService;
+  }
+
+  async run(context: CommandContext) {
     const interaction = context.getInteraction();
 
-    const deleted = await this.ticketService.close(
+    const deleted = await this.#ticketService.close(
       interaction.getChannelId()!,
       "channel",
       interaction.getUserId(),

@@ -10,14 +10,14 @@ import { Field } from "#metadata";
 
 export class Tag {
   @Field({ mongo: { unique: true } })
-  public name: string;
+  name: string;
 
   @Field({ mongo: { unique: true } })
-  public id: string;
+  id: string;
 
   @Field()
-  public content: string;
+  content: string;
 
   @Field({ store: { required: false } })
-  public attachment?: string;
+  attachment?: string;
 }

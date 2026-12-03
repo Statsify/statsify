@@ -12,24 +12,24 @@ import type { APIData } from "@statsify/util";
 
 export class SpeedUHCMastery {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
-  public constructor(data: APIData, mastery: string) {
+  constructor(data: APIData, mastery: string) {
     mastery = `_mastery_${mastery}`;
 
     this.wins = data[`wins${mastery}`];

@@ -103,46 +103,45 @@ export type GenericQuestInstance = {
 
 export class Quests {
   @Field({
-    leaderboard: { name: "Total Quests", fieldName: "Quests" },
-    historical: { enabled: false },
+    leaderboard: { name: "Total Quests", fieldName: "Quests", limit: 50_000 },
   })
-  public total: number;
+  total: number;
 
   @Field({
     leaderboard: {
       name: "Weekly Quests",
       fieldName: "Quests",
       resetEvery: "friday",
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
-  public weeklyTotal: number;
+  weeklyTotal: number;
 
   @Field({
     leaderboard: {
       name: "Daily Quests",
       fieldName: "Quests",
       resetEvery: "day",
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
-  public dailyTotal: number;
+  dailyTotal: number;
 
   // TODO: add monthlyTotal
 
   @Field({ type: () => OverallQuests, leaderboard: { fieldName: "" } })
-  public overall: UnwrapConstructor<typeof OverallQuests>;
+  overall: UnwrapConstructor<typeof OverallQuests>;
 
   @Field({ type: () => MonthlyQuests })
-  public monthly: UnwrapConstructor<typeof MonthlyQuests>;
+  monthly: UnwrapConstructor<typeof MonthlyQuests>;
 
   @Field({ type: () => WeeklyQuests })
-  public weekly: UnwrapConstructor<typeof WeeklyQuests>;
+  weekly: UnwrapConstructor<typeof WeeklyQuests>;
 
   @Field({ type: () => DailyQuests })
-  public daily: UnwrapConstructor<typeof DailyQuests>;
+  daily: UnwrapConstructor<typeof DailyQuests>;
 
-  public constructor(quests: APIData) {
+  constructor(quests: APIData) {
     this.overall = new OverallQuests(quests);
     this.monthly = new MonthlyQuests(quests);
     this.weekly = new WeeklyQuests(quests);
@@ -154,13 +153,13 @@ export class Quests {
       0
     );
 
-    this.weeklyTotal = Quests.getTotal(this.weekly);
-    this.dailyTotal = Quests.getTotal(this.daily);
+    this.weeklyTotal = Quests.#getTotal(this.weekly);
+    this.dailyTotal = Quests.#getTotal(this.daily);
   }
 
-  private static getTotal<T extends GenericQuestInstance>(quests: T): number {
+  static #getTotal<T extends GenericQuestInstance>(quests: T): number {
     return Object.values(quests).reduce((total, game) => total + game.total, 0);
   }
 }
 
-export { QuestTime } from "./util.js";
+export { HYPIXEL_TIME_ZONE, QuestTime, getWeeklyQuestReset } from "./util.js";

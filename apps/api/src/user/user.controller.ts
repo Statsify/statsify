@@ -36,15 +36,19 @@ import { UserService } from "./user.service.js";
 @Controller("/user")
 @ApiTags("User")
 export class UserController {
-  public constructor(private readonly userService: UserService) {}
+  readonly #userService: UserService;
+
+  constructor(userService: UserService) {
+    this.#userService = userService;
+  }
 
   @Get()
   @ApiOperation({ summary: "Get a User" })
   @ApiOkResponse({ type: GetUserResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
-  public async getUser(@Query() { tag }: UserDto) {
-    const user = await this.userService.get(tag);
+  async getUser(@Query() { tag }: UserDto) {
+    const user = await this.#userService.get(tag);
 
     return {
       success: !!user,
@@ -57,8 +61,8 @@ export class UserController {
   @ApiOkResponse({ type: GetUserResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
-  public async updateUser(@Query() { tag }: UserDto, @Body() body: UpdateUserDto) {
-    const user = await this.userService.update(tag, body as Partial<User>);
+  async updateUser(@Query() { tag }: UserDto, @Body() body: UpdateUserDto) {
+    const user = await this.#userService.update(tag, body as Partial<User>);
 
     return {
       success: !!user,
@@ -70,8 +74,8 @@ export class UserController {
   @ApiOperation({ summary: "Get a User Badge" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
-  public async getUserBadge(@Query() { tag }: UserDto) {
-    const badge = await this.userService.getBadge(tag);
+  async getUserBadge(@Query() { tag }: UserDto) {
+    const badge = await this.#userService.getBadge(tag);
 
     return new StreamableFile(badge, { type: "image/png" });
   }
@@ -81,8 +85,8 @@ export class UserController {
   @ApiOperation({ summary: "Set a User Badge" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
-  public async setUserBadge(@Query() { tag }: UserDto, @Body() body: Buffer) {
-    await this.userService.updateBadge(tag, body);
+  async setUserBadge(@Query() { tag }: UserDto, @Body() body: Buffer) {
+    await this.#userService.updateBadge(tag, body);
     return { success: true };
   }
 
@@ -91,8 +95,8 @@ export class UserController {
   @ApiOperation({ summary: "Reset a User Badge" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
-  public async deleteUserBadge(@Query() { tag }: UserDto) {
-    await this.userService.deleteBadge(tag);
+  async deleteUserBadge(@Query() { tag }: UserDto) {
+    await this.#userService.deleteBadge(tag);
     return { success: true };
   }
 
@@ -101,7 +105,7 @@ export class UserController {
   @ApiOperation({ summary: "Verify a user" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
-  public async verifyUser(@Query() { code, uuid, id }: VerifyCodeDto) {
+  async verifyUser(@Query() { code, uuid, id }: VerifyCodeDto) {
     let input: string;
 
     if (uuid) {
@@ -112,7 +116,7 @@ export class UserController {
       throw new BadRequestException("No code or uuid provided");
     }
 
-    const user = await this.userService.verifyUser(input, id);
+    const user = await this.#userService.verifyUser(input, id);
 
     return {
       success: !!user,
@@ -125,8 +129,8 @@ export class UserController {
   @ApiOkResponse({ type: GetUserResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
-  public async unverifyUser(@Query() { tag }: UserDto) {
-    const user = await this.userService.unverifyUser(tag);
+  async unverifyUser(@Query() { tag }: UserDto) {
+    const user = await this.#userService.unverifyUser(tag);
 
     return {
       success: !!user,

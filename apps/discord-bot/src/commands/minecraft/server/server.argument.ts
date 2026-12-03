@@ -15,22 +15,22 @@ import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/
 import { type ServerMappingsServer, getServerMappings } from "./server.util.js";
 
 export class ServerArgument extends AbstractArgument {
-  public name = "server";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "server";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
-  private servers: ServerMappingsServer[];
-  private fuse: Fuse<ServerMappingsServer>;
+  #servers: ServerMappingsServer[];
+  #fuse: Fuse<ServerMappingsServer>;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.server");
 
     getServerMappings().then((servers) => {
-      this.servers = servers;
-      this.fuse = new Fuse(this.servers, {
+      this.#servers = servers;
+      this.#fuse = new Fuse(this.#servers, {
         keys: ["id", "name", "addresses", "primaryAddress"],
         includeScore: false,
         shouldSort: true,
@@ -43,18 +43,18 @@ export class ServerArgument extends AbstractArgument {
     });
   }
 
-  public autocompleteHandler(
+  autocompleteHandler(
     context: CommandContext
   ): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) {
-      return this.servers
+      return this.#servers
         .map((result) => ({ name: result.name, value: result.primaryAddress }))
         .slice(0, 25);
     }
 
-    return this.fuse
+    return this.#fuse
       .search(currentValue)
       .map((result) => ({ name: result.item.name, value: result.item.primaryAddress }))
       .slice(0, 25);

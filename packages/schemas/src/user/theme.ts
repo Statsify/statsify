@@ -35,11 +35,11 @@ export type UserBoxes = (typeof UserBoxes)[keyof typeof UserBoxes];
 
 export class UserTheme {
   @Field({ store: { required: false }, type: () => String })
-  public font?: UserFont;
+  font?: UserFont;
 
   @Field({ store: { required: false }, type: () => String })
-  public palette?: UserPalette;
+  palette?: UserPalette;
 
   @Field({ store: { required: false }, type: () => String })
-  public boxes?: UserBoxes;
+  boxes?: UserBoxes;
 }

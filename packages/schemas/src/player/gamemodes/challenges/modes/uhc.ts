@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class UHCChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public longshot: number;
+  longshot: number;
 
   @Field(challengeFieldData)
-  public perfectStart: number;
+  perfectStart: number;
 
   @Field(challengeFieldData)
-  public hunter: number;
+  hunter: number;
 
   @Field(challengeFieldData)
-  public threat: number;
+  threat: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class UHCChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.longshot = challenges.UHC__longshot_challenge;
     this.perfectStart = challenges.UHC__perfect_start_challenge;
     this.hunter = challenges.UHC__hunter_challenge;

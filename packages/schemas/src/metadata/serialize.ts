@@ -52,26 +52,26 @@ if (import.meta.vitest) {
   suite("serialize", () => {
     class TesterB {
       @Field()
-      public field1: number;
+      field1: number;
     }
 
     class Tester {
       @Field()
-      public field1: string = "field1";
+      field1: string = "field1";
 
       @Field()
-      public field2: number = 0;
+      field2: number = 0;
 
       @Field({ leaderboard: { enabled: false } })
-      public field3: number = 3;
+      field3: number = 3;
 
       @Field({ store: { store: false } })
-      public field4: number;
+      field4: number;
 
       @Field()
-      public field5: TesterB;
+      field5: TesterB;
 
-      public constructor() {
+      constructor() {
         this.field5 = new TesterB();
       }
     }

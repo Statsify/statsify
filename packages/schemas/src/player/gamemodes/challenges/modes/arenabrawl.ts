@@ -18,16 +18,16 @@ export class ArenaBrawlChallenges implements GameChallenges {
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "WHERE IS IT" },
   })
-  public whereIsIt: number;
+  whereIsIt: number;
 
   @Field(challengeFieldData)
-  public tripleKill: number;
+  tripleKill: number;
 
   @Field(challengeFieldData)
-  public noUltimate: number;
+  noUltimate: number;
 
   @Field(challengeFieldData)
-  public cooperation: number;
+  cooperation: number;
 
   @Field({
     leaderboard: {
@@ -35,9 +35,9 @@ export class ArenaBrawlChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.whereIsIt = challenges.ARENA__where_is_it_challenge;
     this.tripleKill = challenges.ARENA__triple_kill_challenge;
     this.noUltimate = challenges.ARENA__no_ultimate_challenge;

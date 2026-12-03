@@ -6,42 +6,46 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import axios, { AxiosInstance } from "axios";
 import { Command, CommandContext, ErrorMessage, IMessage } from "@statsify/discord";
-import { type Server, type ServerMappingsServer, getServerBackground, getServerMappings } from "./server.util.js";
+import {
+  SERVER_REQUEST_TIMEOUT,
+  type Server,
+  type ServerMappingsServer,
+  getServerBackground,
+  getServerMappings,
+} from "./server.util.js";
 import { ServerArgument } from "./server.argument.js";
 import { ServerProfile } from "./server.profile.js";
 import { getTheme } from "#themes";
 import { loadImage } from "skia-canvas";
 import { render } from "@statsify/rendering";
 
+const SERVER_STATUS_API_URL = "https://api.mcsrvstat.us/3/";
+
 @Command({
   description: (t) => t("commands.server"),
   args: [ServerArgument],
 })
 export class ServerCommand {
-  private readonly axios: AxiosInstance;
-  private mappings: ServerMappingsServer[];
+  #mappings: ServerMappingsServer[];
 
-  public constructor() {
-    this.axios = axios.create({
-      baseURL: "https://api.mcsrvstat.us/2/",
-    });
-
+  constructor() {
     getServerMappings().then((mappings) => {
-      this.mappings = mappings;
+      this.#mappings = mappings;
       return undefined;
     });
   }
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  async run(context: CommandContext): Promise<IMessage> {
     const t = context.t();
     const user = context.getUser();
 
-    const server = await this.getServer(context.option<string>("server"));
+    const server = await this.#getServer(context.option<string>("server"));
 
     const [serverLogo, background] = await Promise.all([
-      server.icon ? loadImage(server.icon) : undefined,
+      server.icon?.startsWith("data:image/png;base64,") ?
+        loadImage(server.icon) :
+        undefined,
       getServerBackground(server.mapping),
     ]);
 
@@ -60,11 +64,11 @@ export class ServerCommand {
     return { files: [{ name: "server.png", data: buffer, type: "image/png" }] };
   }
 
-  private async getServer(tag: string) {
+  async #getServer(tag: string) {
     tag = tag.toLowerCase();
     const [hostname] = tag.split(":");
 
-    const mappedServer = this.mappings.find(
+    const mappedServer = this.#mappings.find(
       (s) =>
         s.name.toLowerCase() === tag ||
         s.addresses.some(
@@ -72,9 +76,11 @@ export class ServerCommand {
         )
     );
 
-    const server = await this.axios
-      .get<Server>(mappedServer?.primaryAddress ?? tag)
-      .then((res) => res.data)
+    const server: Server | null = await fetch(
+      `${SERVER_STATUS_API_URL}${mappedServer?.primaryAddress ?? tag}`,
+      { signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT) }
+    )
+      .then((res) => (res.ok ? res.json() : null))
       .catch(() => null);
 
     if (!server || !server.online) throw new ErrorMessage("errors.invalidServer");

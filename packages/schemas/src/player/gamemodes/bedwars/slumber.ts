@@ -10,16 +10,16 @@ import { APIData } from "@statsify/util";
 import { Field } from "#metadata";
 
 export class Slumber {
-  @Field({ historical: { enabled: false }, leaderboard: { enabled: false } })
-  public tickets: number;
+  @Field({ leaderboard: { enabled: false } })
+  tickets: number;
 
   @Field({ leaderboard: { fieldName: "Total Slumber Tickets" } })
-  public totalTickets: number;
+  totalTickets: number;
 
-  @Field({ historical: { enabled: false }, leaderboard: { enabled: false } })
-  public wallet: number;
+  @Field({ leaderboard: { enabled: false } })
+  wallet: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.tickets = data.tickets;
     this.totalTickets = data.total_tickets_earned;
 
