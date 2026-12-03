@@ -11,11 +11,11 @@ import { type APIThumbnailComponent, ComponentType } from "discord-api-types/v10
 export class ThumbnailBuilder {
   #name: string;
 
-  public constructor(name: string) {
+  constructor(name: string) {
     this.#name = name;
   }
 
-  public build(): APIThumbnailComponent {
+  build(): APIThumbnailComponent {
     return {
       type: ComponentType.Thumbnail,
       media: { url: `attachment://${this.#name}` },

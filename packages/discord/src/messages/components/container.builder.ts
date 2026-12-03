@@ -27,21 +27,21 @@ export class ContainerBuilder {
   #components: ContainerComponent[];
   #accentColor?: number;
 
-  public constructor(components: ContainerComponent[] = []) {
+  constructor(components: ContainerComponent[] = []) {
     this.#components = components;
   }
 
-  public component(component: ContainerComponent): this {
+  component(component: ContainerComponent): this {
     this.#components.push(component);
     return this;
   }
 
-  public accentColor(color: number): this {
+  accentColor(color: number): this {
     this.#accentColor = color;
     return this;
   }
 
-  public build(locale: LocalizeFunction): Omit<APIContainerComponent, "components"> & {
+  build(locale: LocalizeFunction): Omit<APIContainerComponent, "components"> & {
     components: ReturnType<ContainerComponent["build"]>[];
   } {
     return {

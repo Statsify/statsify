@@ -30,7 +30,7 @@ export const isComponentsV2 = (
 
 export class Message {
   attachments?: APIAttachment[];
-  public components?: MessageComponent[];
+  components?: MessageComponent[];
   content?: LocalizationString;
   embeds?: EmbedBuilder[];
   ephemeral?: boolean;

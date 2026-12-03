@@ -11,11 +11,11 @@ import { type APIMediaGalleryComponent, ComponentType } from "discord-api-types/
 export class MediaGalleryBuilder {
   #names: string[];
 
-  public constructor(names: string[]) {
+  constructor(names: string[]) {
     this.#names = names;
   }
 
-  public build(): APIMediaGalleryComponent {
+  build(): APIMediaGalleryComponent {
     return {
       type: ComponentType.MediaGallery,
       items: this.#names.map((name) => ({

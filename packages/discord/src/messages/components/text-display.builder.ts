@@ -12,11 +12,11 @@ import { type LocalizationString, type LocalizeFunction, translateField } from "
 export class TextDisplayBuilder {
   #content: LocalizationString;
 
-  public constructor(content: LocalizationString) {
+  constructor(content: LocalizationString) {
     this.#content = content;
   }
 
-  public build(locale: LocalizeFunction): APITextDisplayComponent {
+  build(locale: LocalizeFunction): APITextDisplayComponent {
     return {
       type: ComponentType.TextDisplay,
       content: translateField(locale, this.#content),

@@ -150,7 +150,7 @@ export class Interaction {
       await this.#api.interactions.editReply(
         this.#applicationId,
         this.#data.token,
-        this.convertToEditData(data)
+        this.#convertToEditData(data)
       );
     } catch (error) {
       // Users can delete the reply before the bot edits it on its own
@@ -179,7 +179,7 @@ export class Interaction {
     await this.#api.interactions.editReply(
       this.#applicationId,
       this.#data.token,
-      this.convertToEditData(data),
+      this.#convertToEditData(data),
       messageId
     );
   }
@@ -195,7 +195,7 @@ export class Interaction {
   }
 
   // An edit's flags only accept SUPPRESS_EMBEDS and IS_COMPONENTS_V2
-  private convertToEditData(data: Message | IMessage) {
+  #convertToEditData(data: Message | IMessage) {
     return this.convertToApiData({ ...data, ephemeral: undefined });
   }
 }

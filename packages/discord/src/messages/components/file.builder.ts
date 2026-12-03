@@ -11,11 +11,11 @@ import { type APIFileComponent, ComponentType } from "discord-api-types/v10";
 export class FileBuilder {
   #name: string;
 
-  public constructor(name: string) {
+  constructor(name: string) {
     this.#name = name;
   }
 
-  public build(): APIFileComponent {
+  build(): APIFileComponent {
     return {
       type: ComponentType.File,
       file: { url: `attachment://${this.#name}` },

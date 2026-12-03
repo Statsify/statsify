@@ -9,7 +9,7 @@
 import { type APISeparatorComponent, ComponentType } from "discord-api-types/v10";
 
 export class SeparatorBuilder {
-  public build(): APISeparatorComponent {
+  build(): APISeparatorComponent {
     return { type: ComponentType.Separator };
   }
 }
