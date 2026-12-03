@@ -2,7 +2,6 @@
   "name": "@statsify/rendering",
   "version": "0.0.0",
   "type": "module",
-  "types": "./src/index.ts",
   "imports": {
     "#colors": "./src/colors/index.ts",
     "#intrinsics": "./src/intrinsics/index.ts",

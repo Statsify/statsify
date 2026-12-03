@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { FontRenderer, createInstructions } from "../src/index.js";
+import { FontRenderer, createInstructions } from "../src/index.ts";
 import { expect, it, suite } from "vitest";
 
 suite("createInstructions with no relative sizes", () => {
