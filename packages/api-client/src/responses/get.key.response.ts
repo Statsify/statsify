@@ -12,5 +12,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetKeyResponse extends SuccessResponse {
   @ApiProperty()
-  public key: Key;
+  key: Key;
 }

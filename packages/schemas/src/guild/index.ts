@@ -21,102 +21,102 @@ const limit = 100_000;
 
 export class Guild {
   @Field({ mongo: { index: true, unique: true }, store: { required: true } })
-  public id: string;
+  id: string;
 
   @Field()
-  public name: string;
+  name: string;
 
   @Field({ mongo: { index: true, lowercase: true }, store: { required: true } })
-  public nameToLower: string;
+  nameToLower: string;
 
   @Field()
-  public nameFormatted: string;
+  nameFormatted: string;
 
   @Field({ store: { required: false } })
-  public description?: string;
+  description?: string;
 
   @Field({ leaderboard: { enabled: false } })
-  public createdAt: number;
+  createdAt: number;
 
   @Field({
     leaderboard: { fieldName: "Level", hidden: true, additionalFields: ["level"], limit },
   })
-  public exp: number;
+  exp: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public level: number;
+  level: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field({ type: () => [GuildMember] })
-  public members: GuildMember[];
+  members: GuildMember[];
 
   @Field({ type: () => [GuildRank] })
-  public ranks: GuildRank[];
+  ranks: GuildRank[];
 
   @Field({ leaderboard: { fieldName: "Achievements -" } })
-  public achievements: GuildAchievements;
+  achievements: GuildAchievements;
 
   @Field({ type: () => [String] })
-  public preferredGames: GameCode[];
+  preferredGames: GameCode[];
 
   @Field({ store: { default: true } })
-  public publiclyListed: boolean;
+  publiclyListed: boolean;
 
   @Field()
-  public tag: string;
+  tag: string;
 
   @Field()
-  public tagColor: Color;
+  tagColor: Color;
 
   @Field()
-  public tagFormatted: string;
+  tagFormatted: string;
 
   @Field({ leaderboard: { fieldName: "GEXP -" } })
-  public expByGame: ExpByGame;
+  expByGame: ExpByGame;
 
   @Field({ type: () => [Number], leaderboard: { enabled: false } })
-  public expHistory: number[];
+  expHistory: number[];
 
   @Field({ type: () => [String] })
-  public expHistoryDays: string[];
+  expHistoryDays: string[];
 
   @Field({ type: () => [Number], leaderboard: { enabled: false } })
-  public scaledExpHistory: number[];
+  scaledExpHistory: number[];
 
   @Field({
     leaderboard: { limit, name: "Daily GEXP", fieldName: "GEXP", resetEvery: "day" },
   })
-  public daily: number;
+  daily: number;
 
   @Field({ leaderboard: { limit, name: "Weekly GEXP", fieldName: "GEXP" } })
-  public weekly: number;
+  weekly: number;
 
   @Field({ leaderboard: { limit, name: "Monthly GEXP", fieldName: "GEXP" } })
-  public monthly: number;
+  monthly: number;
 
   @Field({
     leaderboard: { limit, name: "Scaled Daily GEXP", fieldName: "GEXP", resetEvery: "day" },
   })
-  public scaledDaily: number;
+  scaledDaily: number;
 
   @Field({ leaderboard: { limit, name: "Scaled Weekly GEXP", fieldName: "GEXP" } })
-  public scaledWeekly: number;
+  scaledWeekly: number;
 
   @Field({ leaderboard: { limit, name: "Scaled Monthly GEXP", fieldName: "GEXP" } })
-  public scaledMonthly: number;
+  scaledMonthly: number;
 
   @Field({ leaderboard: { limit } })
-  public questParticipation: number;
+  questParticipation: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public expiresAt: number;
+  expiresAt: number;
 
   @Field({ store: { store: false } })
-  public cached?: boolean;
+  cached?: boolean;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     // oxlint-disable-next-line no-underscore-dangle
     this.id = data._id; // Hypixel uses MongoDB which has object id fields that start with an underscore
     this.name = data.name;
