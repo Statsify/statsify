@@ -20,7 +20,7 @@ export type GameMode<Modes extends Mode[]> = {
     formatted: string;
     hypixel?: string;
     submode: [SubModeForMode<Modes, Key>] extends [never] ? undefined : SubModeForMode<Modes, Key>;
-  }
+  };
 }[ApiModeFromGameModes<Modes>];
 
 export type GameModeWithSubModes<Modes extends Mode[]> = {
@@ -29,18 +29,22 @@ export type GameModeWithSubModes<Modes extends Mode[]> = {
     formatted: string;
     hypixel?: string;
     submodes: SubModeForMode<Modes, Key>[];
-  } & ModeMetadata
+  } & ModeMetadata;
 }[ApiModeFromGameModes<Modes>];
 
-export type Mode = ({
-  hypixel: string;
-  formatted: string;
-} | {
-  hypixel?: string;
-  api: string;
-  formatted?: string;
-  submodes?: SubMode[];
-}) & ModeMetadata;
+export type Mode = (
+  | {
+      hypixel: string;
+      formatted: string;
+    }
+  | {
+      hypixel?: string;
+      api: string;
+      formatted?: string;
+      submodes?: SubMode[];
+    }
+) &
+  ModeMetadata;
 
 type SubMode = { api: string; formatted?: string } & ModeMetadata;
 
@@ -49,12 +53,14 @@ export class GameModes<Modes extends Mode[]> {
   #hypixelModes: Record<string, string>;
 
   constructor(modes: Modes) {
-    this.#modes = modes.filter((m) => "api" in m).map((m) => ({
-      ...m,
-      formatted: m.formatted ?? prettify(m.api),
-      submodes:
-        m.submodes?.map((sm) => ({ ...sm, formatted: sm.formatted ?? prettify(sm.api) })) ?? [],
-    })) as GameModeWithSubModes<Modes>[];
+    this.#modes = modes
+      .filter((m) => "api" in m)
+      .map((m) => ({
+        ...m,
+        formatted: m.formatted ?? prettify(m.api),
+        submodes:
+          m.submodes?.map((sm) => ({ ...sm, formatted: sm.formatted ?? prettify(sm.api) })) ?? [],
+      })) as GameModeWithSubModes<Modes>[];
 
     this.#hypixelModes = Object.fromEntries(
       modes
@@ -62,7 +68,8 @@ export class GameModes<Modes extends Mode[]> {
           if (typeof m.hypixel !== "string") return;
           const formatted = m.formatted ?? prettify((m as { api: string }).api);
           return [m.hypixel, formatted] as const;
-        }).filter((entry) => entry !== undefined)
+        })
+        .filter((entry) => entry !== undefined)
     );
   }
 
@@ -87,13 +94,20 @@ export type ExtractGameModes<T> = T extends GameModes<infer U> ? U : never;
 export type ModeFromGameModes<T extends Mode[]> = Extract<T[number], { api: string }>;
 export type ApiModeFromGameModes<T extends Mode[]> = ModeFromGameModes<T>["api"];
 
-type ExtractSubModes<T extends Mode[], M extends ApiModeFromGameModes<T>> = Extract<T[number], { api: M; submodes: SubMode[] }>["submodes"][number];
+type ExtractSubModes<T extends Mode[], M extends ApiModeFromGameModes<T>> = Extract<
+  T[number],
+  { api: M; submodes: SubMode[] }
+>["submodes"][number];
 
-export type SubModeForMode<T extends Mode[], M extends ApiModeFromGameModes<T>> =
-  [ExtractSubModes<T, M>] extends [never] ?
-    never :
-    ExtractSubModes<T, M> & ModeMetadata & { formatted: string };
+export type SubModeForMode<T extends Mode[], M extends ApiModeFromGameModes<T>> = [
+  ExtractSubModes<T, M>,
+] extends [never]
+  ? never
+  : ExtractSubModes<T, M> & ModeMetadata & { formatted: string };
 
-export type ApiSubModeForMode<T extends Mode[], M extends ApiModeFromGameModes<T>> = NeverToUndefined<ExtractSubModes<T, M>["api"]>;
+export type ApiSubModeForMode<
+  T extends Mode[],
+  M extends ApiModeFromGameModes<T>,
+> = NeverToUndefined<ExtractSubModes<T, M>["api"]>;
 
 type NeverToUndefined<T> = [T] extends [never] ? undefined : T;

@@ -36,16 +36,20 @@ const FUSE_OPTIONS = {
   ignoreLocation: true,
 };
 
-const fields = entries.reduce((acc, [prefix, value]) => {
-  const list = getLeaderboardFields(value.type.type).map(
-    ([key, { leaderboard }]) => ({ value: key, name: removeFormatting(leaderboard.name) })
-  );
+const fields = entries.reduce(
+  (acc, [prefix, value]) => {
+    const list = getLeaderboardFields(value.type.type).map(([key, { leaderboard }]) => ({
+      value: key,
+      name: removeFormatting(leaderboard.name),
+    }));
 
-  const fuse = new Fuse(list, FUSE_OPTIONS);
-  acc[prefix as keyof PlayerStats] = [fuse, list];
+    const fuse = new Fuse(list, FUSE_OPTIONS);
+    acc[prefix as keyof PlayerStats] = [fuse, list];
 
-  return acc;
-}, {} as Record<keyof PlayerStats, [Fuse<LeaderboardChoice>, LeaderboardChoice[]]>);
+    return acc;
+  },
+  {} as Record<keyof PlayerStats, [Fuse<LeaderboardChoice>, LeaderboardChoice[]]>
+);
 
 export class PlayerLeaderboardArgument extends AbstractArgument {
   name = "leaderboard";
@@ -72,9 +76,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     }
   }
 
-  autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const words = context.option<string>(this.name, "").toLowerCase().split(/\s+/).filter(Boolean);
     let choices = this.list;
 
@@ -103,7 +105,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     const mode = modes.getModes().find(({ api }) => api === modeKey);
     const submode = mode?.submodes.find(({ api }) => api === submodeKey);
 
-    return [...mode?.aliases ?? [], ...submode?.aliases ?? []];
+    return [...(mode?.aliases ?? []), ...(submode?.aliases ?? [])];
   }
 
   private toChoices(choices: LeaderboardChoice[]): APIApplicationCommandOptionChoice[] {

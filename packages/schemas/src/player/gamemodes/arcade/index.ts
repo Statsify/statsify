@@ -79,11 +79,7 @@ export const ARCADE_MODES = new GameModes([
     hypixel: "DROPPER",
     description: "commands.options.arcade.dropper",
     emoji: "emojis:arcade.dropper",
-    submodes: [
-      { api: "overall" },
-      { api: "bestTimes" },
-      { api: "completions" },
-    ],
+    submodes: [{ api: "overall" }, { api: "bestTimes" }, { api: "completions" }],
   },
   {
     api: "enderSpleef",
