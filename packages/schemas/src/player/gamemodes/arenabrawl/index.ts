@@ -44,57 +44,57 @@ export type ArenaBrawlModes = ExtractGameModes<typeof ARENA_BRAWL_MODES>;
 
 export class ArenaBrawl {
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
   @Field()
-  public overall: ArenaBrawlMode;
+  overall: ArenaBrawlMode;
 
   @Field()
-  public solo: ArenaBrawlModeExt;
+  solo: ArenaBrawlModeExt;
 
   @Field()
-  public doubles: ArenaBrawlModeExt;
+  doubles: ArenaBrawlModeExt;
 
   @Field()
-  public fours: ArenaBrawlModeExt;
+  fours: ArenaBrawlModeExt;
 
   @Field()
-  public magicalChests: number;
+  magicalChests: number;
 
   @Field({ store: { default: "none" } })
-  public offensive: string;
+  offensive: string;
 
   @Field({ store: { default: "none" } })
-  public utility: string;
+  utility: string;
 
   @Field({ store: { default: "none" } })
-  public ultimate: string;
+  ultimate: string;
 
   @Field({ store: { default: "none" } })
-  public support: string;
+  support: string;
 
   @Field({ store: { default: "none" } })
-  public rune: string;
+  rune: string;
 
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
-  @Field({ historical: { enabled: false } })
-  public keys: number;
+  @Field({ leaderboard: { limit: 50_000 } })
+  keys: number;
 
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  @Field()
+  tokens: number;
 
-  public constructor(data: APIData, legacy: APIData) {
+  constructor(data: APIData, legacy: APIData) {
     this.solo = new ArenaBrawlModeExt(data, "1v1");
     this.doubles = new ArenaBrawlModeExt(data, "2v2");
     this.fours = new ArenaBrawlModeExt(data, "4v4");
