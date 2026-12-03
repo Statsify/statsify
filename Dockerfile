@@ -96,7 +96,7 @@ COPY --from=deploy /prod .
 RUN chown statsify:statsify .
 # Last, so a new release only rebuilds this layer
 ARG RELEASE COMMIT_SHA
-ENV RELEASE=${RELEASE} COMMIT_SHA=${COMMIT_SHA}
+ENV RELEASE=${RELEASE} COMMIT_SHA=${COMMIT_SHA} SENTRY_RELEASE=${RELEASE:-${COMMIT_SHA}}
 USER statsify
 CMD ["node", "--enable-source-maps", "."]
 
@@ -108,5 +108,7 @@ RUN apt-get update \
 COPY locales /app/locales
 WORKDIR /app/apps/api
 COPY --from=api-deploy /prod .
+ARG RELEASE COMMIT_SHA
+ENV RELEASE=${RELEASE} COMMIT_SHA=${COMMIT_SHA} SENTRY_RELEASE=${RELEASE:-${COMMIT_SHA}}
 USER statsify
 CMD ["node", "--enable-source-maps", "."]
