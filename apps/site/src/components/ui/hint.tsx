@@ -33,14 +33,10 @@ export function Floating({
   const [place, setPlace] = useState<{ left: number; above: boolean }>();
 
   useLayoutEffect(() => {
-    const { offsetWidth: width = 0, offsetHeight: height = 0 } =
-      ref.current ?? {};
+    const { offsetWidth: width = 0, offsetHeight: height = 0 } = ref.current ?? {};
     const room = document.documentElement.clientWidth - width - GAP;
     setPlace({
-      left: Math.max(
-        GAP,
-        Math.min(anchor.left + anchor.width / 2 - width / 2, room),
-      ),
+      left: Math.max(GAP, Math.min(anchor.left + anchor.width / 2 - width / 2, room)),
       above: anchor.top - height - GAP >= GAP,
     });
   }, [anchor]);
@@ -57,7 +53,7 @@ export function Floating({
       }}
       className={cn(
         "fixed z-100 px-3 bg-[rgb(16_0_16/0.94)] shadow-[inset_0_0_0_2px_rgb(16_0_16),inset_0_0_0_4px_rgb(80_0_255/0.5)]",
-        className,
+        className
       )}
       style={{
         ...style,
@@ -67,7 +63,7 @@ export function Floating({
         visibility: place ? undefined : "hidden",
       }}
     />,
-    document.body,
+    document.body
   );
 }
 
@@ -92,11 +88,7 @@ function Tooltip({
   );
 }
 
-export function useDismiss(
-  open: unknown,
-  inside: (target: Node) => boolean,
-  close: () => void,
-) {
+export function useDismiss(open: unknown, inside: (target: Node) => boolean, close: () => void) {
   const onClose = useEffectEvent(close);
   const onPress = useEffectEvent((event: globalThis.PointerEvent) => {
     if (!inside(event.target as Node)) close();
@@ -131,7 +123,7 @@ let closeCurrent: (() => void) | undefined;
 
 export function useHint(
   text: string | undefined,
-  anchor: (element: HTMLElement) => Element = (element) => element,
+  anchor: (element: HTMLElement) => Element = (element) => element
 ) {
   const [shown, setShown] = useState<{
     element: Element;
@@ -144,7 +136,7 @@ export function useHint(
         clearTimeout(leaving.current);
         if (closeCurrent === close) closeCurrent = undefined;
         setShown(null);
-      },
+      }
   );
   const show = (target: HTMLElement) => {
     clearTimeout(leaving.current);
@@ -172,8 +164,7 @@ export function useHint(
             onPointerLeave: (event: PointerEvent<HTMLElement>) =>
               event.pointerType === "mouse" && leave(),
             onFocus: (event: FocusEvent<HTMLElement>) =>
-              event.currentTarget.matches(":focus-visible") &&
-              show(event.currentTarget),
+              event.currentTarget.matches(":focus-visible") && show(event.currentTarget),
             onBlur: close,
           },
     tooltip: text !== undefined && shown && (
@@ -189,13 +180,7 @@ export function useHint(
 }
 
 // Both wordings are in the HTML, so the server's render agrees.
-export function PointerText({
-  mouse,
-  touch,
-}: {
-  mouse: ReactNode;
-  touch: ReactNode;
-}) {
+export function PointerText({ mouse, touch }: { mouse: ReactNode; touch: ReactNode }) {
   return (
     <>
       <span className="pointer-coarse:hidden">{mouse}</span>
@@ -204,13 +189,7 @@ export function PointerText({
   );
 }
 
-export function Spoken({
-  full,
-  children,
-}: {
-  full?: string;
-  children: ReactNode;
-}) {
+export function Spoken({ full, children }: { full?: string; children: ReactNode }) {
   if (full === undefined) return children;
 
   return (

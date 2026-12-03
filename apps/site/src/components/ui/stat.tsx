@@ -13,8 +13,7 @@ import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 
-export const glossaryKey = (label: string) =>
-  label.slice(label.lastIndexOf(".") + 1);
+export const glossaryKey = (label: string) => label.slice(label.lastIndexOf(".") + 1);
 
 export function useStatName(): (label: string) => string | undefined {
   const { t, i18n } = useTranslation();
@@ -41,7 +40,7 @@ export function Difference({
       className={cn(
         "mc-crisp ms-2 text-mc-1",
         value > 0 ? "text-mc-green" : "text-mc-red",
-        className,
+        className
       )}
     >
       {value > 0 ? "+" : "-"}
@@ -76,8 +75,7 @@ export function Hidden() {
 }
 
 // Even widths keep centered Minecraft 24 text off half pixels, which blur.
-export const SNAP_LARGE =
-  "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-start";
+export const SNAP_LARGE = "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-start";
 
 // Each word gets its own even box, so a wrapped title stays on whole pixels.
 function SnappedLabel({ label }: { label: string }) {
@@ -114,31 +112,21 @@ export function StatCell({
       className={cn(
         "flex min-w-0 flex-col items-center justify-end gap-1 text-center",
         color,
-        className,
+        className
       )}
       style={style}
     >
       <dt
         className={cn(
           "mc-crisp line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word",
-          large &&
-            "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5",
+          large && "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5"
         )}
       >
-        {large && typeof label === "string" ? (
-          <SnappedLabel label={label} />
-        ) : (
-          label
-        )}
+        {large && typeof label === "string" ? <SnappedLabel label={label} /> : label}
       </dt>
       {/* A `<dl>` holds only terms and details, so the control goes in the
           `<dd>`. */}
-      <dd
-        className={cn(
-          "max-w-full text-mc-2",
-          large && cn("lg:text-mc-3", SNAP_LARGE),
-        )}
-      >
+      <dd className={cn("max-w-full text-mc-2", large && cn("lg:text-mc-3", SNAP_LARGE))}>
         <span className={crispValue ? "mc-crisp" : undefined}>{value}</span>
         {info}
       </dd>
@@ -172,17 +160,10 @@ export function InlineStat({
       className={cn(
         "flex min-w-0 items-baseline gap-1 text-mc-1",
         large && cn("lg:max-w-full lg:text-mc-1.5", SNAP_LARGE),
-        className,
+        className
       )}
     >
-      <dt
-        className={cn(
-          "mc-crisp shrink-0 text-mc-gray after:content-[':']",
-          snap,
-        )}
-      >
-        {label}
-      </dt>
+      <dt className={cn("mc-crisp shrink-0 text-mc-gray after:content-[':']", snap)}>{label}</dt>
       {/* Room inside the clip for a Hint's focus ring, its hard shadow and its
           44 px tap area: 10 px past a short value
           and 18 px over and under a 10 px line. */}
@@ -191,7 +172,7 @@ export function InlineStat({
           "-mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5",
           crispValue ? "mc-crisp" : "mc-shadow",
           snap,
-          color,
+          color
         )}
         style={style}
       >
@@ -222,7 +203,7 @@ export function LeaderboardLink({
   // Over the whole cell the link covers, not just its text.
   const { props, tooltip } = useHint(
     [full, exact].filter(Boolean).join(": ") || undefined,
-    (link) => link.closest(".relative") ?? link,
+    (link) => link.closest(".relative") ?? link
   );
 
   return (
@@ -234,13 +215,8 @@ export function LeaderboardLink({
         className={STAT_LINK}
         {...props}
       >
-        <span className={crispValue ? "mc-crisp" : "mc-shadow"}>
-          {children}
-        </span>
-        <span className="sr-only">
-          {" "}
-          {t("game.leaderboard", { stat: full ?? stat })}
-        </span>
+        <span className={crispValue ? "mc-crisp" : "mc-shadow"}>{children}</span>
+        <span className="sr-only"> {t("game.leaderboard", { stat: full ?? stat })}</span>
       </Link>
       {tooltip}
     </>

@@ -37,11 +37,7 @@ function GuildSearchPage() {
           {t("guild.search.heading")}
         </h1>
         <div className="w-full max-w-200">
-          <Search
-            target="guild"
-            placeholder={t("guild.search.placeholder")}
-            shortcut
-          />
+          <Search target="guild" placeholder={t("guild.search.placeholder")} shortcut />
         </div>
       </div>
     </div>

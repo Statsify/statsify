@@ -13,7 +13,13 @@ import {
   SingleDuelsGameModeTable,
   TitlesTable,
 } from "./tables/index.js";
-import { Container, Footer, Header, SidebarItem, formatProgression } from "../../components/index.js";
+import {
+  Container,
+  Footer,
+  Header,
+  SidebarItem,
+  formatProgression,
+} from "../../components/index.js";
 import { DUELS, cardColors } from "@statsify/catalog";
 import { DuelsModes, FormattedGame, type GameMode } from "@statsify/schemas";
 import { formatRecordTime, prettify } from "@statsify/util";
@@ -67,14 +73,21 @@ export const DuelsProfile = <T extends ProfileTime>({
     );
   }
 
-  if ("kit" in stats)
-    sidebar.push([t("stats.kit"), prettify(stats.kit), color(`${mode.api}.kit`)]);
+  if ("kit" in stats) sidebar.push([t("stats.kit"), prettify(stats.kit), color(`${mode.api}.kit`)]);
 
   if (mode.api === "parkour") {
     if (time === "LIVE")
-      sidebar.push([t("stats.bestTime"), formatRecordTime(duels.parkour.bestTime), color("parkour.bestTime")]);
+      sidebar.push([
+        t("stats.bestTime"),
+        formatRecordTime(duels.parkour.bestTime),
+        color("parkour.bestTime"),
+      ]);
 
-    sidebar.push([t("stats.checkpoints"), t(duels.parkour.checkpoints), color("parkour.checkpoints")]);
+    sidebar.push([
+      t("stats.checkpoints"),
+      t(duels.parkour.checkpoints),
+      color("parkour.checkpoints"),
+    ]);
   }
 
   const isTitles = time === "LIVE" && mode.api === "overall" && mode.submode.api === "titles";
@@ -83,39 +96,85 @@ export const DuelsProfile = <T extends ProfileTime>({
 
   switch (mode.api) {
     case "bridge":
-      table = <BridgeDuelsTable stats={duels[mode.api][mode.submode.api]} place={`${mode.api}.${mode.submode.api}`} t={t} time={time} />;
+      table = (
+        <BridgeDuelsTable
+          stats={duels[mode.api][mode.submode.api]}
+          place={`${mode.api}.${mode.submode.api}`}
+          t={t}
+          time={time}
+        />
+      );
       break;
 
     case "uhc":
-      table = <SingleDuelsGameModeTable stats={duels[mode.api][mode.submode.api]} place={`${mode.api}.${mode.submode.api}`} t={t} time={time} />;
+      table = (
+        <SingleDuelsGameModeTable
+          stats={duels[mode.api][mode.submode.api]}
+          place={`${mode.api}.${mode.submode.api}`}
+          t={t}
+          time={time}
+        />
+      );
       break;
 
     case "bedwars":
-      sidebar.push([t("stats.itemsPurchased"), t(duels.bedwars.overall.itemsPurchased), color("bedwars.overall.itemsPurchased")]);
-      table = mode.submode.api === "overall" ? <BedWarsDuelsTable stats={duels[mode.api][mode.submode.api]} t={t} time={time} /> : <SingleDuelsGameModeTable stats={duels[mode.api][mode.submode.api]} place={`${mode.api}.${mode.submode.api}`} t={t} time={time} />;
+      sidebar.push([
+        t("stats.itemsPurchased"),
+        t(duels.bedwars.overall.itemsPurchased),
+        color("bedwars.overall.itemsPurchased"),
+      ]);
+      table =
+        mode.submode.api === "overall" ? (
+          <BedWarsDuelsTable stats={duels[mode.api][mode.submode.api]} t={t} time={time} />
+        ) : (
+          <SingleDuelsGameModeTable
+            stats={duels[mode.api][mode.submode.api]}
+            place={`${mode.api}.${mode.submode.api}`}
+            t={t}
+            time={time}
+          />
+        );
       break;
 
     case "skywars":
     case "op":
     case "classic":
-      table = <MultiDuelsGameModeTable stats={duels[mode.api]} place={mode.api} t={t} time={time} />;
+      table = (
+        <MultiDuelsGameModeTable stats={duels[mode.api]} place={mode.api} t={t} time={time} />
+      );
       break;
 
     case "spleef":
-      if (mode.submode.api === "spleef") sidebar.push([t("stats.blocksBroken"), t(duels.spleef.spleef.blocksBroken), color("spleef.spleef.blocksBroken")]);
+      if (mode.submode.api === "spleef")
+        sidebar.push([
+          t("stats.blocksBroken"),
+          t(duels.spleef.spleef.blocksBroken),
+          color("spleef.spleef.blocksBroken"),
+        ]);
       else sidebar.push([t("stats.bowShots"), t(duels.spleef.bowSpleef.shotsFired), "§6"]);
-      table = <SingleDuelsGameModeTable stats={duels[mode.api][mode.submode.api]} place={`${mode.api}.${mode.submode.api}`} t={t} time={time} />;
+      table = (
+        <SingleDuelsGameModeTable
+          stats={duels[mode.api][mode.submode.api]}
+          place={`${mode.api}.${mode.submode.api}`}
+          t={t}
+          time={time}
+        />
+      );
       break;
 
     case "overall":
       // ensures the profile is not a historical one so modeIcons is defined
-      table = isTitles ?
-        <TitlesTable duels={duels} t={t} modeIcons={modeIcons!} /> :
-        <SingleDuelsGameModeTable stats={duels[mode.api]} place={mode.api} t={t} time={time} />;
+      table = isTitles ? (
+        <TitlesTable duels={duels} t={t} modeIcons={modeIcons!} />
+      ) : (
+        <SingleDuelsGameModeTable stats={duels[mode.api]} place={mode.api} t={t} time={time} />
+      );
       break;
 
     default:
-      table = <SingleDuelsGameModeTable stats={duels[mode.api]} place={mode.api} t={t} time={time} />;
+      table = (
+        <SingleDuelsGameModeTable stats={duels[mode.api]} place={mode.api} t={t} time={time} />
+      );
       break;
   }
 
@@ -137,17 +196,17 @@ export const DuelsProfile = <T extends ProfileTime>({
         badge={badge}
         sidebar={isTitles ? [] : sidebar}
         title={`§l${FormattedGame.DUELS} §fStats §r(${formattedMode})`}
-        description={isTitles ?
-          undefined :
-          `§7${t("stats.title")}: ${
-            duels[mode.api].titleFormatted
-          }\n${formatProgression({
-            t,
-            label: t("stats.progression.win"),
-            progression: duels[mode.api].progression,
-            currentLevel: duels[mode.api].titleLevelFormatted,
-            nextLevel: duels[mode.api].nextTitleLevelFormatted,
-          })}`}
+        description={
+          isTitles
+            ? undefined
+            : `§7${t("stats.title")}: ${duels[mode.api].titleFormatted}\n${formatProgression({
+                t,
+                label: t("stats.progression.win"),
+                progression: duels[mode.api].progression,
+                currentLevel: duels[mode.api].titleLevelFormatted,
+                nextLevel: duels[mode.api].nextTitleLevelFormatted,
+              })}`
+        }
         time={time}
       />
       {table}

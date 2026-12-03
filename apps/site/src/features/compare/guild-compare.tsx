@@ -24,11 +24,9 @@ const MAX_MEMBERS = 125;
 function getGuildPairs(
   a: GuildPage,
   b: GuildPage,
-  date: Intl.DateTimeFormat,
+  date: Intl.DateTimeFormat
 ): { title?: string; pairs: Pair[] }[] {
-  const pair = (
-    cell: (guild: GuildPage) => Omit<Stat, "leaderboard">,
-  ): Pair => ({
+  const pair = (cell: (guild: GuildPage) => Omit<Stat, "leaderboard">): Pair => ({
     a: { ...cell(a), leaderboard: null },
     b: { ...cell(b), leaderboard: null },
   });
@@ -79,7 +77,7 @@ function getGuildPairs(
     ...GUILD_GEXP_SECTIONS.map(({ title, periods }) => ({
       title,
       pairs: periods.map(({ key, label }) =>
-        pair((guild) => ({ key, label, color: "§2", value: guild[key] })),
+        pair((guild) => ({ key, label, color: "§2", value: guild[key] }))
       ),
     })),
   ];
@@ -92,11 +90,7 @@ type GexpRow = {
   secondExp: number;
 };
 
-function getHistoryRows(
-  a: GuildPage,
-  b: GuildPage,
-  date: Intl.DateTimeFormat,
-): GexpRow[] {
+function getHistoryRows(a: GuildPage, b: GuildPage, date: Intl.DateTimeFormat): GexpRow[] {
   const days = new Map(b.history.map(({ day, exp }) => [day, exp]));
   const rows: GexpRow[] = [];
   for (const { day, exp } of a.history) {
@@ -139,10 +133,7 @@ function getGameRows(a: GuildPage, b: GuildPage): GexpRow[] {
 export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
   const { t, i18n } = useTranslation();
   const date = getUtcDateFormat(i18n.language);
-  const sides: Sides = [
-    <GuildRowName key="a" guild={a} />,
-    <GuildRowName key="b" guild={b} />,
-  ];
+  const sides: Sides = [<GuildRowName key="a" guild={a} />, <GuildRowName key="b" guild={b} />];
   const history = getHistoryRows(a, b, date);
   const byGame = getGameRows(a, b);
 
@@ -153,13 +144,8 @@ export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
         <div className={cn("grid grid-cols-2", BOX_GAP)}>
           <GuildNametag guild={a} />
           <GuildNametag guild={b} end />
-          <Box
-            as="h1"
-            className={cn(HEADING_BOX, "content:text-mc-2 content:mc-crisp")}
-          >
-            <span className="sr-only">
-              {t("compare.versus", { a: a.name, b: b.name })} ·{" "}
-            </span>
+          <Box as="h1" className={cn(HEADING_BOX, "content:text-mc-2 content:mc-crisp")}>
+            <span className="sr-only">{t("compare.versus", { a: a.name, b: b.name })} · </span>
             {t("compare.guildHeading")}
           </Box>
         </div>
@@ -172,10 +158,7 @@ export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
           />
         ))}
         <div
-          className={cn(
-            "grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2",
-            BOX_GAP,
-          )}
+          className={cn("grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2", BOX_GAP)}
         >
           {history.length > 0 && (
             <GuildGexpTable
@@ -200,18 +183,12 @@ export function GuildCompareView({ a, b }: { a: GuildPage; b: GuildPage }) {
   );
 }
 
-function GuildNametag({
-  guild,
-  end = false,
-}: {
-  guild: GuildPage;
-  end?: boolean;
-}) {
+function GuildNametag({ guild, end = false }: { guild: GuildPage; end?: boolean }) {
   return (
     <Box
       className={cn(
         "content:flex content:items-center",
-        end && "content:justify-end content:text-end",
+        end && "content:justify-end content:text-end"
       )}
     >
       <Link
@@ -258,24 +235,15 @@ function GuildGexpTable({
               <span className="mc-crisp">{heading}</span>
             </th>
             {guilds.map((guild, index) => (
-              <th
-                key={index}
-                scope="col"
-                className="px-2 pb-2 text-end font-normal wrap-anywhere"
-              >
-                <MinecraftText className="mc-crisp">
-                  {guild.nameFormatted}
-                </MinecraftText>
+              <th key={index} scope="col" className="px-2 pb-2 text-end font-normal wrap-anywhere">
+                <MinecraftText className="mc-crisp">{guild.nameFormatted}</MinecraftText>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map(({ key, label, firstExp, secondExp }) => (
-            <tr
-              key={key}
-              className="border-t-2 border-black/20 [&>td]:mc-crisp"
-            >
+            <tr key={key} className="border-t-2 border-black/20 [&>td]:mc-crisp">
               <th scope="row" className="px-2 py-1 text-start font-normal">
                 {showGameIcons ? (
                   <span className="flex items-center gap-2">
@@ -284,9 +252,7 @@ function GuildGexpTable({
                         <GameIcon game={key} />
                       </span>
                     )}
-                    <span className="mc-crisp min-w-0 wrap-anywhere">
-                      {label}
-                    </span>
+                    <span className="mc-crisp min-w-0 wrap-anywhere">{label}</span>
                   </span>
                 ) : (
                   <span className="mc-crisp">{label}</span>
@@ -297,9 +263,7 @@ function GuildGexpTable({
                   key={index}
                   className={cn(
                     "px-2 py-1 text-end",
-                    value > Math.min(firstExp, secondExp)
-                      ? "text-mc-green"
-                      : "text-mc-dark-green",
+                    value > Math.min(firstExp, secondExp) ? "text-mc-green" : "text-mc-dark-green"
                   )}
                 >
                   {n(value)}

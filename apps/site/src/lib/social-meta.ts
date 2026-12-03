@@ -23,9 +23,7 @@ const DESCRIPTION_MAX = 200;
 export const SEARCH_DESCRIPTION_MAX = 155;
 
 export const valueText = (value: number | string) =>
-  typeof value === "number"
-    ? formatNumber(value, DEFAULT_LOCALE)
-    : removeFormatting(value);
+  typeof value === "number" ? formatNumber(value, DEFAULT_LOCALE) : removeFormatting(value);
 
 export const statText = (label: string, value: number | string, suffix = "") =>
   `${label} ${valueText(value)}${suffix}`;
@@ -38,7 +36,7 @@ export const statText = (label: string, value: number | string, suffix = "") =>
  */
 export function statsDescription(
   parts: string[],
-  { lead, max = DESCRIPTION_MAX }: { lead?: string; max?: number } = {},
+  { lead, max = DESCRIPTION_MAX }: { lead?: string; max?: number } = {}
 ): string {
   let text = "";
 
@@ -95,14 +93,7 @@ export function socialMeta({
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
     { name: "twitter:image", content: imageUrl },
-    ...(trail
-      ? [
-          breadcrumbs(origin, [
-            ...(trail.above ?? []),
-            { name: trail.name, path },
-          ]),
-        ]
-      : []),
+    ...(trail ? [breadcrumbs(origin, [...(trail.above ?? []), { name: trail.name, path }])] : []),
   ];
 }
 
@@ -146,24 +137,20 @@ function breadcrumbs(origin: string, trail: Crumb[]): Meta[number] {
     "script:ld+json": {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [{ name: SITE_NAME, path: "/" }, ...trail].map(
-        ({ name, path }, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name,
-          item: new URL(path, origin).href,
-        }),
-      ),
+      itemListElement: [{ name: SITE_NAME, path: "/" }, ...trail].map(({ name, path }, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name,
+        item: new URL(path, origin).href,
+      })),
     },
   } as Meta[number];
 }
 
 export function localeData(
-  matches: { routeId: string; loaderData?: unknown }[],
+  matches: { routeId: string; loaderData?: unknown }[]
 ): LocaleData | undefined {
-  const match = matches.find(
-    (candidate) => candidate.routeId === "/{-$locale}",
-  );
+  const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
   return match?.loaderData as LocaleData | undefined;
 }
 
@@ -187,16 +174,12 @@ export function pageMeta(
     image: string;
     trail?: string;
     noindex?: boolean;
-  } & PageText,
+  } & PageText
 ) {
   const locale = localeData(matches);
   const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-  const title =
-    "key" in text
-      ? words.t(`meta.${text.key}.title`)
-      : `${text.title} | ${SITE_NAME}`;
-  const description =
-    "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
+  const title = "key" in text ? words.t(`meta.${text.key}.title`) : `${text.title} | ${SITE_NAME}`;
+  const description = "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
   const heading = "key" in text ? words.t(`${text.key}.title`) : text.title;
   const name = trail ? words.t(trail) : heading;
   const origin = locale?.origin;
@@ -205,8 +188,6 @@ export function pageMeta(
     { title },
     { name: "description", content: description },
     ...(noindex ? [{ name: "robots", content: "noindex" }] : []),
-    ...(origin
-      ? socialMeta({ origin, path, title, description, image, trail: { name } })
-      : []),
+    ...(origin ? socialMeta({ origin, path, title, description, image, trail: { name } }) : []),
   ];
 }

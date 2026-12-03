@@ -26,10 +26,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name/")({
   loader: async ({ params, context }) => {
-    const guild = await orNull(
-      context.queryClient.ensureQueryData(guildPageQuery(params.name)),
-      ["NOT_FOUND", "BAD_REQUEST"],
-    );
+    const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), [
+      "NOT_FOUND",
+      "BAD_REQUEST",
+    ]);
 
     if (!guild) {
       throw notFound();
@@ -64,8 +64,7 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/")({
 
     const { name, headline } = loaderData;
     const title = words.t("meta.guild.title", { name });
-    const label = (key: string) =>
-      words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
+    const label = (key: string) => words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
     const parts = [
       statText(label("level"), headline.level),
       statText(label("members"), headline.members),

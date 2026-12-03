@@ -38,7 +38,7 @@ export function LeaderboardPreview({
     <div
       className={cn(
         "grid text-center gap-2 whitespace-nowrap grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--fields),max-content)]",
-        className,
+        className
       )}
       style={{ "--fields": leaderboard.columns.length } as CSSProperties}
     >
@@ -59,14 +59,9 @@ export function LeaderboardPreview({
         <PhoneRows page={leaderboard} />
       </div>
       <Box className={`max-md:hidden content:mc-crisp ${HEADER}`}>Pos</Box>
-      <Box className={`max-md:hidden col-span-2 content:mc-crisp ${HEADER}`}>
-        Player
-      </Box>
+      <Box className={`max-md:hidden col-span-2 content:mc-crisp ${HEADER}`}>Player</Box>
       {leaderboard.columns.map((column) => (
-        <Box
-          key={column.field}
-          className={`max-md:hidden content:mc-crisp ${HEADER}`}
-        >
+        <Box key={column.field} className={`max-md:hidden content:mc-crisp ${HEADER}`}>
           {label(column)}
         </Box>
       ))}
@@ -99,13 +94,9 @@ export function LeaderboardPreview({
               className="max-md:hidden content:flex content:justify-center content:items-center"
             >
               {typeof value === "number" ? (
-                <span className="mc-crisp text-mc-1.5 lg:text-mc-2">
-                  {n(value)}
-                </span>
+                <span className="mc-crisp text-mc-1.5 lg:text-mc-2">{n(value)}</span>
               ) : (
-                <MinecraftText className="mc-crisp text-mc-1.5 lg:text-mc-2">
-                  {value}
-                </MinecraftText>
+                <MinecraftText className="mc-crisp text-mc-1.5 lg:text-mc-2">{value}</MinecraftText>
               )}
             </Box>
           ))}

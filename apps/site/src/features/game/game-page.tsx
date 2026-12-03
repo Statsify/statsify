@@ -10,15 +10,7 @@ import { PageBackground, backgroundFor } from "~/components/ui/background";
 import { BOX_GAP, Box } from "~/components/ui/box";
 import { Command } from "~/components/ui/command";
 import { ComparePanel } from "~/features/compare/compare-form";
-import {
-  Children,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { Children, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
 import { HeadlineAlone, OverviewPlace } from "./stat-panel";
 import { Hint, PointerText, Spoken } from "~/components/ui/hint";
 import {
@@ -73,13 +65,7 @@ export interface Level {
   leaderboard: string | null;
 }
 
-const BOX_COLUMNS = [
-  "",
-  "",
-  "lg:grid-cols-snap-2",
-  "lg:grid-cols-snap-3",
-  "lg:grid-cols-snap-2",
-];
+const BOX_COLUMNS = ["", "", "lg:grid-cols-snap-2", "lg:grid-cols-snap-3", "lg:grid-cols-snap-2"];
 
 export function BoxPanels({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).length;
@@ -88,7 +74,7 @@ export function BoxPanels({ children }: { children: ReactNode }) {
       className={cn(
         "grid grid-cols-1",
         BOX_GAP,
-        BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)],
+        BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)]
       )}
     >
       {children}
@@ -96,18 +82,12 @@ export function BoxPanels({ children }: { children: ReactNode }) {
   );
 }
 
-export function HeadlinePanels({
-  aside,
-  children,
-}: {
-  aside?: ReactNode;
-  children: ReactNode;
-}) {
+export function HeadlinePanels({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
   return (
     <div
       className={cn(
         "grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_round(down,40%,8px)] lg:items-start",
-        BOX_GAP,
+        BOX_GAP
       )}
     >
       <HeadlineAlone value={!aside}>{children}</HeadlineAlone>
@@ -149,7 +129,7 @@ export function GameShell({
         name: page.username,
         color: nameColor(page.displayName),
       }),
-    [page.uuid, page.username, page.displayName],
+    [page.uuid, page.username, page.displayName]
   );
 
   const { mode, submode, period } = pageSearch(page);
@@ -166,7 +146,7 @@ export function GameShell({
   const refresh = async (
     deadline: AbortSignal,
     auto: AutoUpdate | undefined,
-    token: string | undefined,
+    token: string | undefined
   ) => {
     const result = await refreshGame({
       data: {
@@ -188,7 +168,7 @@ export function GameShell({
       });
       queryClient.setQueryData(
         gamePageQuery(page.uuid, page.game.key, mode, submode, period).queryKey,
-        result.data,
+        result.data
       );
     }
 
@@ -197,18 +177,10 @@ export function GameShell({
 
   const toggles = (
     <>
-      <PanelToggle
-        open={sharing}
-        controls={shareId}
-        onToggle={() => setSharing(!sharing)}
-      >
+      <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
         {t("player.share.open")}
       </PanelToggle>
-      <PanelToggle
-        open={comparing}
-        controls={compareId}
-        onToggle={() => setComparing(!comparing)}
-      >
+      <PanelToggle open={comparing} controls={compareId} onToggle={() => setComparing(!comparing)}>
         {t("compare.open")}
       </PanelToggle>
     </>
@@ -229,10 +201,7 @@ export function GameShell({
             overview under both; from `lg` the overview goes under the level.
             */}
         <div
-          className={cn(
-            "grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]",
-            BOX_GAP,
-          )}
+          className={cn("grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]", BOX_GAP)}
         >
           {/* Update would refresh the totals, not the session, so a session's
               row shows when the session started instead. */}
@@ -255,13 +224,11 @@ export function GameShell({
             }
             className={cn(
               level && overview && "lg:row-span-2",
-              !level && !overview && "md:col-span-2 md:w-fit",
+              !level && !overview && "md:col-span-2 md:w-fit"
             )}
           />
           {level && <LevelPanel level={level} username={page.username} />}
-          <OverviewPlace
-            value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}
-          >
+          <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>
             {overview}
           </OverviewPlace>
         </div>
@@ -276,8 +243,7 @@ export function GameShell({
         {comparing && <ComparePanel id={compareId} page={page} />}
         <GameSwitchers page={page} scope={scope} />
         {page.window && <PeriodDates {...page.window} />}
-        {page.games.find(({ key }) => key === page.game.key)?.played ===
-          false && (
+        {page.games.find(({ key }) => key === page.game.key)?.played === false && (
           <NeverPlayed
             name={page.username}
             game={removeFormatting(page.game.name)}
@@ -379,15 +345,9 @@ export function GameHeader({
   return (
     <Box
       ref={ref}
-      className={cn(
-        "content:flex content:h-full content:items-center content:gap-4",
-        className,
-      )}
+      className={cn("content:flex content:h-full content:items-center content:gap-4", className)}
     >
-      <SkinBust
-        uuid={page.uuid}
-        className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
-      />
+      <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
       <div className="flex min-w-0 grow flex-col">
         <h1 className="flex flex-col gap-2 text-balance">
           <Link
@@ -414,13 +374,7 @@ export function GameHeader({
   );
 }
 
-export function LevelPanel({
-  level,
-  username,
-}: {
-  level: Level;
-  username: string;
-}) {
+export function LevelPanel({ level, username }: { level: Level; username: string }) {
   const { t } = useTranslation();
   const statName = useStatName();
   const { current, max, percent } = level.progression;
@@ -473,16 +427,10 @@ export function LevelPanel({
       )}
       <dl>
         <InlineStat
-          label={
-            <Hint full={statName(level.progress)}>
-              {t(`default:${level.progress}`)}
-            </Hint>
-          }
+          label={<Hint full={statName(level.progress)}>{t(`default:${level.progress}`)}</Hint>}
           value={
             max === undefined ? (
-              <span
-                className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}
-              >
+              <span className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}>
                 {t(`game.${level.maxedWord ?? "maxed"}`)}
               </span>
             ) : (
@@ -490,11 +438,7 @@ export function LevelPanel({
                 <span className={colorClass(colors?.current ?? "§b")}>
                   <StatNumber value={current} />
                 </span>
-                {colors ? (
-                  <span className={colorClass(colors.slash)}>/</span>
-                ) : (
-                  "/"
-                )}
+                {colors ? <span className={colorClass(colors.slash)}>/</span> : "/"}
                 <span className={colorClass(colors?.max ?? "§a")}>
                   <StatNumber value={max} />
                 </span>

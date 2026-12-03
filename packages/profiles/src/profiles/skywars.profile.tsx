@@ -56,9 +56,7 @@ export const SkyWarsProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.SKYWARS} Stats §r(${mode.formatted})`}
-        description={`§7${t("stats.level")}: ${
-          skywars.levelFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.level")}: ${skywars.levelFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.exp"),
           progression: skywars.progression,

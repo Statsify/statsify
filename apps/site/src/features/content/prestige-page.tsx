@@ -41,9 +41,7 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
   }
 
   const range = (from: number) =>
-    from === top
-      ? n(from)
-      : `${n(from)}–${n(Math.min(from + PANEL_LEVELS - 1, top))}`;
+    from === top ? n(from) : `${n(from)}–${n(Math.min(from + PANEL_LEVELS - 1, top))}`;
   const sections = [...panels].map(([from, group]) => ({
     id: `stars-${from}`,
     heading: `${group[0].star} ${range(from)}`,
@@ -68,41 +66,21 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
       background="bedwars"
     >
       <Article>
-        <Paragraph>
-          {t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}
-        </Paragraph>
+        <Paragraph>{t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}</Paragraph>
       </Article>
       {sections.map(({ id, heading, group }) => (
-        <Panel
-          key={id}
-          id={id}
-          heading={heading}
-          count={group.length}
-          className="md:grid-cols-5"
-        >
+        <Panel key={id} id={id} heading={heading} count={group.length} className="md:grid-cols-5">
           {group.map((prestige) => (
             <PrestigeCell key={prestige.level} prestige={prestige} />
           ))}
         </Panel>
       ))}
-      <Panel
-        id="stars"
-        heading={t("prestiges.stars")}
-        className="md:grid-cols-4 lg:grid-cols-5"
-      >
+      <Panel id="stars" heading={t("prestiges.stars")} className="md:grid-cols-4 lg:grid-cols-5">
         {stars.map(({ key, name, glyph }) => (
-          <Cell
-            key={key}
-            name={name}
-            level={`§7[§f${SAMPLE_LEVEL}${glyph}§7]`}
-          />
+          <Cell key={key} name={name} level={`§7[§f${SAMPLE_LEVEL}${glyph}§7]`} />
         ))}
       </Panel>
-      <Panel
-        id="brackets"
-        heading={t("prestiges.brackets")}
-        className="md:grid-cols-4"
-      >
+      <Panel id="brackets" heading={t("prestiges.brackets")} className="md:grid-cols-4">
         {brackets.map(({ key, name, open, close }) => (
           <Cell
             key={key}
@@ -135,14 +113,9 @@ function Panel({
       className={cn("grid scroll-mt-6 grid-cols-2", BOX_GAP, className)}
     >
       <Box className={HEADING_BOX}>
-        <h2
-          id={`${id}-heading`}
-          className="mc-crisp text-mc-1.5 lg:text-mc-2 font-bold"
-        >
+        <h2 id={`${id}-heading`} className="mc-crisp text-mc-1.5 lg:text-mc-2 font-bold">
           {heading}{" "}
-          {count !== undefined && (
-            <span className="font-normal text-mc-gray">{count}</span>
-          )}
+          {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
         </h2>
       </Box>
       {children}
@@ -150,36 +123,18 @@ function Panel({
   );
 }
 
-function PrestigeCell({
-  prestige: { name, formatted, exp },
-}: {
-  prestige: Prestige;
-}) {
+function PrestigeCell({ prestige: { name, formatted, exp } }: { prestige: Prestige }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
-  return (
-    <Cell
-      name={name}
-      level={formatted}
-      exp={t("prestiges.exp", { exp: n(exp) })}
-    />
-  );
+  return <Cell name={name} level={formatted} exp={t("prestiges.exp", { exp: n(exp) })} />;
 }
 
-function Cell({
-  name,
-  level,
-  exp,
-}: {
-  name: string;
-  level: string;
-  exp?: string;
-}) {
+function Cell({ name, level, exp }: { name: string; level: string; exp?: string }) {
   return (
     <Box
       className={cn(
         CELL,
-        "content:flex-col content:gap-1 content:px-2 content:py-3 content:text-center",
+        "content:flex-col content:gap-1 content:px-2 content:py-3 content:text-center"
       )}
     >
       <span className="mc-crisp text-mc-1">{name}</span>

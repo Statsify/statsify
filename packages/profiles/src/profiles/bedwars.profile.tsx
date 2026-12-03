@@ -56,7 +56,11 @@ export const BedWarsProfile = ({
         `${t(bedwars.slumber.tickets)}§7/${t(bedwars.slumber.wallet)}`,
         color("slumber.tickets"),
       ],
-      [t("stats.totalSlumberTickets"), t(bedwars.slumber.totalTickets), color("slumber.totalTickets")],
+      [
+        t("stats.totalSlumberTickets"),
+        t(bedwars.slumber.totalTickets),
+        color("slumber.totalTickets"),
+      ]
     );
 
   if (time === "LIVE" && stats.winstreak)
@@ -70,9 +74,7 @@ export const BedWarsProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.BEDWARS} §fStats §r(${mode.formatted})`}
-        description={`§7${t("stats.level")}: ${
-          bedwars.levelFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.level")}: ${bedwars.levelFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.exp"),
           progression: bedwars.progression,
@@ -84,11 +86,7 @@ export const BedWarsProfile = ({
       <Table.table>
         <Table.tr>
           <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-          <Table.td
-            title={t("stats.losses")}
-            value={t(stats.losses)}
-            color={color("losses")}
-          />
+          <Table.td title={t("stats.losses")} value={t(stats.losses)} color={color("losses")} />
           <Table.td title={t("stats.wlr")} value={t(stats.wlr)} color={color("wlr")} />
         </Table.tr>
         <Table.tr>
@@ -105,16 +103,8 @@ export const BedWarsProfile = ({
           <Table.td title={t("stats.fkdr")} value={t(stats.fkdr)} color={color("fkdr")} />
         </Table.tr>
         <Table.tr>
-          <Table.td
-            title={t("stats.kills")}
-            value={t(stats.kills)}
-            color={color("kills")}
-          />
-          <Table.td
-            title={t("stats.deaths")}
-            value={t(stats.deaths)}
-            color={color("deaths")}
-          />
+          <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
+          <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
           <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
         </Table.tr>
         <Table.tr>
@@ -144,4 +134,3 @@ export const BedWarsProfile = ({
     </Container>
   );
 };
-

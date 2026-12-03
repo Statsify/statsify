@@ -60,13 +60,10 @@ export function PlayerSection({ players }: { players: Players }) {
       className="flex-col lg:flex-row justify-between items-center"
     >
       <div className="flex flex-col gap-4 max-w-100 xl:max-w-120 text-mc-white">
-        <h2 className="mc-crisp text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">
-          Players
-        </h2>
+        <h2 className="mc-crisp text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">Players</h2>
         <p className="mc-crisp text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
-          Statsify has a profile for every Hypixel game. Run{" "}
-          <Command command="/bedwars" /> to see your BedWars stats. Use{" "}
-          <Command command="/verify" /> to link your Minecraft account, so
+          Statsify has a profile for every Hypixel game. Run <Command command="/bedwars" /> to see
+          your BedWars stats. Use <Command command="/verify" /> to link your Minecraft account, so
           commands show your stats without typing your name.
         </p>
       </div>
@@ -98,7 +95,7 @@ export function PlayerSection({ players }: { players: Players }) {
                 player={bedwars}
                 className={cn(
                   "grid-area-stack invisible",
-                  selected?.tab === "bedwars" && "visible",
+                  selected?.tab === "bedwars" && "visible"
                 )}
               />
             )}
@@ -107,26 +104,20 @@ export function PlayerSection({ players }: { players: Players }) {
                 player={skywars}
                 className={cn(
                   "grid-area-stack invisible",
-                  selected?.tab === "skywars" && "visible",
+                  selected?.tab === "skywars" && "visible"
                 )}
               />
             )}
             {duels && (
               <DuelsPreview
                 player={duels}
-                className={cn(
-                  "grid-area-stack invisible",
-                  selected?.tab === "duels" && "visible",
-                )}
+                className={cn("grid-area-stack invisible", selected?.tab === "duels" && "visible")}
               />
             )}
             {arcade && (
               <ArcadePreview
                 player={arcade}
-                className={cn(
-                  "grid-area-stack invisible",
-                  selected?.tab === "arcade" && "visible",
-                )}
+                className={cn("grid-area-stack invisible", selected?.tab === "arcade" && "visible")}
               />
             )}
           </div>

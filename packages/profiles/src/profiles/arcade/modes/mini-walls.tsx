@@ -27,33 +27,13 @@ export const MiniWallsTable = ({ stats, t }: MiniWallsTableProps) => (
         value={t(stats.finalKills)}
         color={color("finalKills")}
       />
-      <Table.td
-        title={t("stats.wins")}
-        value={t(stats.wins)}
-        color={color("wins")}
-      />
-      <Table.td
-        title={t("stats.kit")}
-        value={prettify(stats.kit)}
-        color={color("kit")}
-      />
+      <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
+      <Table.td title={t("stats.kit")} value={prettify(stats.kit)} color={color("kit")} />
     </Table.tr>
     <Table.tr>
-      <Table.td
-        title={t("stats.kills")}
-        value={t(stats.kills)}
-        color={color("kills")}
-      />
-      <Table.td
-        title={t("stats.deaths")}
-        value={t(stats.deaths)}
-        color={color("deaths")}
-      />
-      <Table.td
-        title={t("stats.kdr")}
-        value={t(stats.kdr)}
-        color={color("kdr")}
-      />
+      <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
+      <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
+      <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
     </Table.tr>
     <Table.tr>
       <Table.td

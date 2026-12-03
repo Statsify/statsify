@@ -14,9 +14,7 @@ import { type PageEntry, submodeOptions } from "./layout.js";
 const getDuelsSubmodes = (mode: string) =>
   mode === "overall"
     ? []
-    : submodeOptions(
-        DUELS_MODES.getModes().find(({ api }) => api === mode)?.submodes ?? [],
-      );
+    : submodeOptions(DUELS_MODES.getModes().find(({ api }) => api === mode)?.submodes ?? []);
 
 export const DUELS_PAGE: PageEntry = {
   game: DUELS,
@@ -28,9 +26,7 @@ export const DUELS_PAGE: PageEntry = {
   mostPlayed: {
     place: (mode) => {
       if (shapeAt(DUELS, `${mode}.overall`)) return `${mode}.overall`;
-      const submodes = getDuelsSubmodes(mode).map(
-        ({ key }) => `${mode}.${key}`,
-      );
+      const submodes = getDuelsSubmodes(mode).map(({ key }) => `${mode}.${key}`);
       return submodes.length > 0 ? submodes : mode;
     },
   },

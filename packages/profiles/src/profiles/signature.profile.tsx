@@ -6,13 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Background,
-  Footer,
-  HeaderNametag,
-  Skin,
-  Table,
-} from "../components/index.js";
+import { Background, Footer, HeaderNametag, Skin, Table } from "../components/index.js";
 import { format } from "date-fns";
 import { tz } from "@date-fns/tz";
 import type { Guild, Player } from "@statsify/schemas";
@@ -50,15 +44,8 @@ interface SignatureStatProps {
 
 // `Table.td`'s cell with half the spacing, so two rows fit in 200 px.
 const SignatureStat = ({ title, value, color }: SignatureStatProps) => (
-  <box
-    direction="column"
-    location="center"
-    width="100%"
-    padding={{ left: 5, right: 5 }}
-  >
-    <text
-      margin={{ top: 2, bottom: 0, left: 1, right: 1 }}
-    >{`${color}${title}`}</text>
+  <box direction="column" location="center" width="100%" padding={{ left: 5, right: 5 }}>
+    <text margin={{ top: 2, bottom: 0, left: 1, right: 1 }}>{`${color}${title}`}</text>
     <text margin={{ top: 0, bottom: 2 }}>{`${color}${value}`}</text>
   </box>
 );
@@ -112,16 +99,8 @@ export const SignatureProfile = ({
                 />
               </Table.tr>
               <Table.tr>
-                <SignatureStat
-                  title={t("stats.karma")}
-                  value={t(general.karma)}
-                  color="§d"
-                />
-                <SignatureStat
-                  title={t("stats.quests")}
-                  value={t(quests.total)}
-                  color="§a"
-                />
+                <SignatureStat title={t("stats.karma")} value={t(general.karma)} color="§d" />
+                <SignatureStat title={t("stats.quests")} value={t(quests.total)} color="§a" />
               </Table.tr>
             </Table.table>
             {/* The footer takes the two-line stamp's height, so the row's boxes

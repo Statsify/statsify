@@ -7,11 +7,7 @@
  */
 
 import { Box } from "~/components/ui/box";
-import {
-  type GameFrame,
-  gameLink,
-  pageSearch,
-} from "~/features/game/game-data";
+import { type GameFrame, gameLink, pageSearch } from "~/features/game/game-data";
 import { useEffect, useId, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useRevealOnOpen } from "~/features/player/share-panel";
@@ -23,19 +19,13 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
   const search = pageSearch(page);
 
   return (
-    <Box
-      id={id}
-      title={<h2 className="mc-crisp text-mc-1.5">{t("compare.title")}</h2>}
-    >
+    <Box id={id} title={<h2 className="mc-crisp text-mc-1.5">{t("compare.title")}</h2>}>
       <CompareForm
         panelId={id}
         label={t("compare.player")}
         onCompare={(b) =>
           navigate({
-            ...gameLink(
-              { kind: "compare", a: page.username, b },
-              page.game.key,
-            ),
+            ...gameLink({ kind: "compare", a: page.username, b }, page.game.key),
             search,
           })
         }
@@ -66,16 +56,11 @@ export function CompareForm({
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        void onCompare(
-          String(new FormData(event.currentTarget).get("b")).trim(),
-        );
+        void onCompare(String(new FormData(event.currentTarget).get("b")).trim());
       }}
       className="flex flex-wrap items-center gap-3"
     >
-      <label
-        htmlFor={inputId}
-        className="mc-crisp shrink-0 text-mc-1 text-mc-gray"
-      >
+      <label htmlFor={inputId} className="mc-crisp shrink-0 text-mc-1 text-mc-gray">
         {label}
       </label>
       <input

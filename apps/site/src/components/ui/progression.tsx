@@ -60,11 +60,7 @@ export function Progression({
         {label}: <MinecraftText>{currentLevel}</MinecraftText>
       </p>
       <p>
-        {progressLabel === undefined ? (
-          <>{metric} Progress: </>
-        ) : (
-          <>{progressLabel}: </>
-        )}
+        {progressLabel === undefined ? <>{metric} Progress: </> : <>{progressLabel}: </>}
         <span className="text-mc-aqua">{n(progression.current)}</span>/
         <span className="text-mc-green">{n(progression.max ?? 0)}</span>
       </p>

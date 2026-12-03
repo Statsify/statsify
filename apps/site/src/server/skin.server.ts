@@ -17,27 +17,21 @@ import { siteConfig } from "./config.server";
 export async function proxySkin(
   path: "/skin/stored" | "/skin/head/stored" | "/skin/texture",
   search: URLSearchParams,
-  fixed: Record<string, string> = {},
+  fixed: Record<string, string> = {}
 ): Promise<Response> {
   const uuid = search.get("uuid");
   if (!uuid || !isPageQuery(uuid, search, fixed)) {
     return new Response(null, { status: 404, headers: NO_STORE });
   }
   // Guild rosters need heads for players without a stored profile.
-  if (
-    path !== "/skin/head/stored" &&
-    uuid !== PLACEHOLDER_UUID &&
-    !(await resolvePlayer(uuid))
-  ) {
+  if (path !== "/skin/head/stored" && uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid))) {
     return new Response(null, { status: 404, headers: NO_STORE });
   }
 
   return proxy(path, { uuid, ...fixed });
 }
 
-export async function proxyStoredHead(
-  search: URLSearchParams,
-): Promise<Response> {
+export async function proxyStoredHead(search: URLSearchParams): Promise<Response> {
   const name = UsernameSchema.safeParse(search.get("name"));
   if (!name.success) return new Response("name is required", { status: 400 });
 
@@ -47,17 +41,12 @@ export async function proxyStoredHead(
   return proxy("/skin/head/stored", { uuid: player.uuid, size: "8" });
 }
 
-async function proxy(
-  path: string,
-  params: Record<string, string>,
-): Promise<Response> {
+async function proxy(path: string, params: Record<string, string>): Promise<Response> {
   const { apiRoute, apiKey } = await siteConfig();
-  if (!apiKey)
-    return new Response("site.apiKey is not configured", { status: 503 });
+  if (!apiKey) return new Response("site.apiKey is not configured", { status: 503 });
 
   const url = new URL(path, apiRoute);
-  for (const [key, value] of Object.entries(params))
-    url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
 
   const upstream = await fetchApi(url);
   if (!upstream) return unavailable();
@@ -85,7 +74,7 @@ async function proxy(
 function isPageQuery(
   uuid: string,
   search: URLSearchParams,
-  fixed: Record<string, string>,
+  fixed: Record<string, string>
 ): boolean {
   const keys = [...search.keys()];
   return (

@@ -24,7 +24,7 @@ export const CHALLENGES_PAGE: PageEntry = {
         shapeKeys(CHALLENGES, game)
           .filter((key) => key !== "total")
           .map((key) => `${game}.${key}`),
-      ]),
+      ])
     ),
   },
 };

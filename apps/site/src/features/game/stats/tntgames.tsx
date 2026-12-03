@@ -26,10 +26,7 @@ import { formatRecordTime, formatTime, prettify } from "@statsify/util/util";
 
 type TNTGames = PlayerStats["tntgames"];
 type Mode = ApiModeFromGameModes<TNTGamesModes>;
-type WizardsClass = Exclude<
-  ApiSubModeForMode<TNTGamesModes, "wizards">,
-  "overall"
->;
+type WizardsClass = Exclude<ApiSubModeForMode<TNTGamesModes, "wizards">, "overall">;
 
 const { Stat } = partsFor<TNTGames>();
 

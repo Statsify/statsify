@@ -20,7 +20,7 @@ export const Route = createFileRoute("/{-$locale}/")({
     loaderData?.unavailable
       ? NO_STORE_EDGE
       : cacheHeaders(
-          `max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400, stale-if-error=86400`,
+          `max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400, stale-if-error=86400`
         ),
   component: HomePage,
 });

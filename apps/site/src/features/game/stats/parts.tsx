@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BoxPanels,
-  HeadlinePanels,
-  type Level,
-  NoStatMatches,
-} from "~/features/game/game-page";
+import { BoxPanels, HeadlinePanels, type Level, NoStatMatches } from "~/features/game/game-page";
 import {
   Children,
   Fragment,
@@ -23,23 +18,10 @@ import {
   useState,
 } from "react";
 import { FilterBox, wordMatcher } from "~/components/filter-box";
-import {
-  CompareSide,
-  CompareSides,
-  CompareStat,
-} from "~/features/compare/compare-section";
+import { CompareSide, CompareSides, CompareStat } from "~/features/compare/compare-section";
 import { PlayerRowName } from "~/features/compare/compare-page";
-import type {
-  GameContent,
-  GameFrame,
-  GameStatsPage,
-  Heading,
-} from "~/features/game/game-data";
-import {
-  type LevelProgression,
-  arrayGroup,
-  toFinite,
-} from "@statsify/util/util";
+import type { GameContent, GameFrame, GameStatsPage, Heading } from "~/features/game/game-data";
+import { type LevelProgression, arrayGroup, formatRaceTime, toFinite } from "@statsify/util/util";
 import type { StatCell } from "@statsify/contract";
 import {
   FoldedList,
@@ -193,18 +175,14 @@ function useSource(): StatsSource {
 
 function usePlayerPage() {
   const source = useSource();
-  if (source.kind === "compare")
-    throw new Error("A comparison shows no lists or selections");
+  if (source.kind === "compare") throw new Error("A comparison shows no lists or selections");
   return { page: source.page, session: source.kind === "session" };
 }
 
 export const readStat = (stats: object, path: string): unknown =>
   path
     .split(".")
-    .reduce<unknown>(
-      (value, key) => (value as Record<string, unknown> | undefined)?.[key],
-      stats,
-    );
+    .reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], stats);
 
 function readValue(stat: AnyRead, stats: object) {
   const stored = readStat(stats, stat.path);
@@ -222,27 +200,21 @@ type ValueOptions = { session?: boolean; selection?: boolean };
 export function getStatValue(
   stat: AnyRead,
   page: StatsPage,
-  { session = false, selection = false }: ValueOptions = {},
+  { session = false, selection = false }: ValueOptions = {}
 ): Omit<StatCell, "key" | "color"> {
   const { stats } = page;
   const raw = readValue(stat, stats);
   const hidden = stat.hidden?.(stats) ?? false;
   const unset = stat.unset === true && !raw;
-  const ranked =
-    !session && !selection && !hidden && !unset && page.ranked.has(stat.path);
-  const name =
-    stat.name ?? (stat.label === undefined ? page.names[stat.path] : undefined);
+  const ranked = !session && !selection && !hidden && !unset && page.ranked.has(stat.path);
+  const name = stat.name ?? (stat.label === undefined ? page.names[stat.path] : undefined);
   let of: number | undefined;
   if (stat.of !== undefined && (!session || stat.ofInSession)) {
-    of =
-      typeof stat.of === "number"
-        ? stat.of
-        : toFinite(Number(readStat(stats, stat.of) ?? 0));
+    of = typeof stat.of === "number" ? stat.of : toFinite(Number(readStat(stats, stat.of) ?? 0));
   }
 
   return {
-    label:
-      stat.label ?? `stats.${stat.path.slice(stat.path.lastIndexOf(".") + 1)}`,
+    label: stat.label ?? `stats.${stat.path.slice(stat.path.lastIndexOf(".") + 1)}`,
     ...(name !== undefined && { name }),
     ...(stat.params && { params: stat.params }),
     value: formatValue(stat, raw, stats),
@@ -255,21 +227,14 @@ export function getStatValue(
   };
 }
 
-function getCell(
-  stat: AnyStat,
-  page: StatsPage,
-  options: ValueOptions = {},
-): StatCell {
+function getCell(stat: AnyStat, page: StatsPage, options: ValueOptions = {}): StatCell {
   const value = Number(readValue(stat, page.stats));
 
   return {
     key: stat.path,
     ...getStatValue(stat, page, options),
     ...(stat.short && { short: stat.short }),
-    color:
-      typeof stat.color === "function"
-        ? stat.color(value, page.stats)
-        : stat.color,
+    color: typeof stat.color === "function" ? stat.color(value, page.stats) : stat.color,
     ...(stat.icon && { icon: stat.icon }),
     ...(options.selection && { inline: true }),
   };
@@ -287,9 +252,7 @@ type Shown = Pick<AnyStat, "session" | "shown">;
 
 function isShown(stat: Shown, source: StatsSource) {
   if (source.kind === "compare")
-    return (
-      !stat.shown || (stat.shown(source.a.stats) && stat.shown(source.b.stats))
-    );
+    return !stat.shown || (stat.shown(source.a.stats) && stat.shown(source.b.stats));
   if (source.kind === "session" && stat.session === false) return false;
   return !stat.shown || stat.shown(source.page.stats);
 }
@@ -316,16 +279,14 @@ export function useStatList<G>(name: string): StatPath<G>[] {
 export function useMovedPaths<P extends string>(paths: P[]): P[] {
   const source = useSource();
   if (source.kind !== "session") return paths;
-  return paths.filter(
-    (path) =>
-      getStatValue({ path }, source.page, { session: true }).value !== 0,
-  );
+  return paths.filter((path) => getStatValue({ path }, source.page, { session: true }).value !== 0);
 }
 
 export const doneColor = (value: number) => (value > 0 ? "§a" : "§c");
 
-export const countAt = (stats: object, path: string) =>
-  Number(readStat(stats, path)) || 0;
+export const raceTime = (time: number) => (time ? formatRaceTime(time) : "§7N/A");
+
+export const countAt = (stats: object, path: string) => Number(readStat(stats, path)) || 0;
 
 // A tie keeps the given order, as the card's ranking does.
 export const rankPaths = <P extends string>(stats: object, paths: P[]) =>
@@ -346,9 +307,7 @@ export function gameName(page: GameFrame, id: string) {
 
 // A page with a mode per game (Quests) titles each with the game's own name.
 export const gameHeading = (page: GameFrame): Partial<Heading> =>
-  page.mode === "overall"
-    ? { word: null }
-    : { word: null, mode: `§l${gameName(page, page.mode)}` };
+  page.mode === "overall" ? { word: null } : { word: null, mode: `§l${gameName(page, page.mode)}` };
 
 function Stat(stat: AnyStat) {
   const source = useSource();
@@ -356,11 +315,8 @@ function Stat(stat: AnyStat) {
   if (!isShown(stat, source)) return null;
 
   if (source.kind === "compare") {
-    const [page, other] =
-      side === 0 ? [source.a, source.b] : [source.b, source.a];
-    return (
-      <CompareStat cell={getCell(stat, page)} other={getCell(stat, other)} />
-    );
+    const [page, other] = side === 0 ? [source.a, source.b] : [source.b, source.a];
+    return <CompareStat cell={getCell(stat, page)} other={getCell(stat, other)} />;
   }
 
   const { page } = source;
@@ -378,29 +334,19 @@ function ComputedStat(stat: AnyComputed) {
   if (!isShown(stat, source)) return null;
 
   if (source.kind === "compare") {
-    const [page, other] =
-      side === 0 ? [source.a, source.b] : [source.b, source.a];
-    return (
-      <CompareStat
-        cell={getComputedCell(stat, page)}
-        other={getComputedCell(stat, other)}
-      />
-    );
+    const [page, other] = side === 0 ? [source.a, source.b] : [source.b, source.a];
+    return <CompareStat cell={getComputedCell(stat, page)} other={getComputedCell(stat, other)} />;
   }
 
   const { page } = source;
-  return (
-    <GameStat cell={getComputedCell(stat, page)} username={page.username} />
-  );
+  return <GameStat cell={getComputedCell(stat, page)} username={page.username} />;
 }
 
 function Selection(props: AnyStat) {
   const source = useSource();
   const { page, session } = usePlayerPage();
   if (!isShown(props, source)) return null;
-  return (
-    <SelectionStat cell={getCell(props, page, { session, selection: true })} />
-  );
+  return <SelectionStat cell={getCell(props, page, { session, selection: true })} />;
 }
 
 const PlainLines = createContext(false);
@@ -420,9 +366,7 @@ function StatLine(props: AnyStat) {
   );
 }
 
-type GamePart<G> = <P extends StatPath<G> & string>(
-  props: StatProps<G, P>,
-) => ReactNode;
+type GamePart<G> = <P extends StatPath<G> & string>(props: StatProps<G, P>) => ReactNode;
 
 // Each game's copy of the parts checks its paths against its own stats.
 export const partsFor = <G extends object>() =>
@@ -457,22 +401,18 @@ function countStats(children: ReactNode, source: StatsSource): number {
 const tableRows = (children: ReactNode): ReactElement<Parent>[] =>
   Children.toArray(children)
     .filter((child) => isValidElement<Parent>(child))
-    .flatMap((child) =>
-      child.type === Fragment ? tableRows(child.props.children) : [child],
-    );
+    .flatMap((child) => (child.type === Fragment ? tableRows(child.props.children) : [child]));
 
 function measureRows(children: ReactNode, source: StatsSource) {
   const rows = tableRows(children);
   const counts = rows.map((row) =>
-    row.type === StatRow ? countStats(row.props.children, source) : 0,
+    row.type === StatRow ? countStats(row.props.children, source) : 0
   );
 
   return {
     widest: Math.max(0, ...counts),
     count: counts.reduce((sum, stats) => sum + stats, 0),
-    shown:
-      counts.some((count) => count > 0) ||
-      rows.some((row) => row.type === Selections),
+    shown: counts.some((count) => count > 0) || rows.some((row) => row.type === Selections),
   };
 }
 
@@ -481,22 +421,14 @@ function measureRows(children: ReactNode, source: StatsSource) {
 function asideShown(aside: ReactNode, source: StatsSource): boolean {
   return Children.toArray(aside).some((child) => {
     if (!isValidElement<Parent & { session?: false }>(child)) return false;
-    if (child.type === Fragment)
-      return asideShown(child.props.children, source);
+    if (child.type === Fragment) return asideShown(child.props.children, source);
     if (child.type !== StatTable) return true;
-    if (source.kind === "session" && child.props.session === false)
-      return false;
+    if (source.kind === "session" && child.props.session === false) return false;
     return measureRows(child.props.children, source).shown;
   });
 }
 
-export function StatRow({
-  title,
-  children,
-}: {
-  title?: string;
-  children: ReactNode;
-}) {
+export function StatRow({ title, children }: { title?: string; children: ReactNode }) {
   const source = useSource();
   if (source.kind === "compare") return children;
   const count = countStats(children, source);
@@ -524,9 +456,7 @@ export function SessionLevelBar({ level }: { level: Level }) {
             </MinecraftText>
           </span>
           <span className="sr-only">
-            <MinecraftText>
-              {t("game.levelBar", { current, next })}
-            </MinecraftText>
+            <MinecraftText>{t("game.levelBar", { current, next })}</MinecraftText>
           </span>
         </>
       )}
@@ -581,24 +511,13 @@ function TableGrid({
   if (!shown) return null;
 
   return (
-    <StatGrid
-      heading={section}
-      widest={widest}
-      headline={headline}
-      overview={overview}
-    >
+    <StatGrid heading={section} widest={widest} headline={headline} overview={overview}>
       {children}
     </StatGrid>
   );
 }
 
-export function Sidebar({
-  selections,
-  children,
-}: {
-  selections?: ReactNode;
-  children: ReactNode;
-}) {
+export function Sidebar({ selections, children }: { selections?: ReactNode; children: ReactNode }) {
   return (
     <TableGrid heading={{}} overview>
       <StatRow>{children}</StatRow>
@@ -666,12 +585,7 @@ function Ranking({ paths, size, colors, name }: RankingProps<string>) {
       {arrayGroup(rankPaths(stats, paths), size).map((row, index) => (
         <StatRow key={index}>
           {row.map((path) => (
-            <Stat
-              key={path}
-              path={path}
-              color={color(path)}
-              name={name?.(path)}
-            />
+            <Stat key={path} path={path} color={color(path)} name={name?.(path)} />
           ))}
         </StatRow>
       ))}
@@ -705,8 +619,7 @@ function collectLines(children: ReactNode): Line[] {
 
   for (const child of Children.toArray(children)) {
     if (!isValidElement<Parent>(child)) continue;
-    if (child.type === ListRow)
-      lines.push(...collectLines(child.props.children));
+    if (child.type === ListRow) lines.push(...collectLines(child.props.children));
     else if (child.type === StatLine) lines.push(child as Line);
     else throw new Error("A stats list holds only lines and rows of them");
   }
@@ -720,20 +633,12 @@ function useLineFilter() {
 
   return (lines: Line[], filter: string) => {
     const matches = wordMatcher(filter);
-    return lines.filter((line) =>
-      matches(labelText(getCell(line.props, page, { session }))),
-    );
+    return lines.filter((line) => matches(labelText(getCell(line.props, page, { session }))));
   };
 }
 
 // A row of a list under the card's own heading for it (Dropper's §cHard).
-export function ListRow({
-  name,
-  children,
-}: {
-  name: string;
-  children: ReactNode;
-}) {
+export function ListRow({ name, children }: { name: string; children: ReactNode }) {
   const filterLines = useLineFilter();
   const lines = filterLines(collectLines(children), use(ListFilter));
   const pairs = use(PairedLines);
@@ -763,7 +668,7 @@ function ShownList({
 
   const heading = { title: title ?? null };
   const rows = Children.toArray(children).some(
-    (child) => isValidElement(child) && child.type === ListRow,
+    (child) => isValidElement(child) && child.type === ListRow
   );
   const shown = rows ? (
     <div className={cn("flex flex-col", BOX_GAP)}>{children}</div>
@@ -795,8 +700,7 @@ function ShownList({
 
 export function StatList({ session, ...list }: ListProps) {
   const { kind } = useSource();
-  if (kind === "compare" || (kind === "session" && session === false))
-    return null;
+  if (kind === "compare" || (kind === "session" && session === false)) return null;
   return <ShownList {...list} />;
 }
 

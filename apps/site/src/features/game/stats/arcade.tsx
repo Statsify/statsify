@@ -20,22 +20,14 @@ import {
   countAt,
   modeName,
   partsFor,
+  raceTime,
   rankPaths,
   usePage,
   useStatList,
   useStats,
 } from "./parts";
-import {
-  formatRaceTime,
-  formatRecordTime,
-  formatTime,
-  prettify,
-} from "@statsify/util/util";
-import type {
-  ApiModeFromGameModes,
-  ArcadeModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import { formatRecordTime, formatTime, prettify } from "@statsify/util/util";
+import type { ApiModeFromGameModes, ArcadeModes, PlayerStats } from "@statsify/schemas";
 import type { GameFrame } from "~/features/game/game-data";
 import type { ReactNode } from "react";
 
@@ -98,8 +90,7 @@ const isZombiesMap = (submode: string | null): submode is ZombiesMap =>
 const zombiesWon = (place: ZombiesPlace) => (arcade: Arcade) =>
   countAt(arcade, `${place}.wins`) > 0;
 
-const zombiesUnwon = (place: ZombiesPlace) => (arcade: Arcade) =>
-  !zombiesWon(place)(arcade);
+const zombiesUnwon = (place: ZombiesPlace) => (arcade: Arcade) => !zombiesWon(place)(arcade);
 
 const SEASONAL_NAMES = {
   easterSimulator:
@@ -119,8 +110,6 @@ const DROPPER_DIFFICULTIES = [
 ] as const;
 
 const hasBestTime = ({ dropper }: Arcade) => dropper.bestTime > 0;
-
-const raceTime = (time: number) => (time ? formatRaceTime(time) : "§7N/A");
 
 function Overview({ mode }: { mode: Mode }) {
   return (
@@ -222,11 +211,7 @@ function Disasters() {
         <StatRow>
           <Stat path="disasters.gamesPlayed" color="§e" />
           <Stat path="disasters.playtime" color="§b" format={formatTime} />
-          <Stat
-            path="disasters.survivals.overall"
-            label="stats.survivals"
-            color="§d"
-          />
+          <Stat path="disasters.survivals.overall" label="stats.survivals" color="§d" />
         </StatRow>
       </MainTable>
       <DisastersList title="stats.survivals" list="disasters.survivals" />
@@ -265,13 +250,7 @@ function DropperMaps() {
         {DROPPER_DIFFICULTIES.map(([difficulty, name]) => (
           <ListRow key={difficulty} name={name}>
             {bestTimes[difficulty].map((path) => (
-              <StatLine
-                key={path}
-                path={path}
-                color="§f"
-                format={raceTime}
-                unset
-              />
+              <StatLine key={path} path={path} color="§f" format={raceTime} unset />
             ))}
           </ListRow>
         ))}
@@ -355,21 +334,13 @@ function FarmHunt() {
           <StatTable name="§6Animal">
             <StatRow>
               <Stat path="farmHunt.animalWins" label="stats.wins" color="§e" />
-              <Stat
-                path="farmHunt.animalKills"
-                label="stats.kills"
-                color="§a"
-              />
+              <Stat path="farmHunt.animalKills" label="stats.kills" color="§a" />
             </StatRow>
           </StatTable>
           <StatTable name="§6Hunter">
             <StatRow>
               <Stat path="farmHunt.hunterWins" label="stats.wins" color="§e" />
-              <Stat
-                path="farmHunt.hunterKills"
-                label="stats.kills"
-                color="§a"
-              />
+              <Stat path="farmHunt.hunterKills" label="stats.kills" color="§a" />
             </StatRow>
           </StatTable>
         </>
@@ -430,11 +401,7 @@ function HideAndSeek() {
               <Stat path="hideAndSeek.partyPooper.seekerWins" color="§b" />
             </StatRow>
             <StatRow>
-              <Stat
-                path="hideAndSeek.objectivesCompleted"
-                label="stats.objectives"
-                color="§a"
-              />
+              <Stat path="hideAndSeek.objectivesCompleted" label="stats.objectives" color="§a" />
               <Stat path="hideAndSeek.kills" color="§b" />
             </StatRow>
           </StatTable>
@@ -465,45 +432,23 @@ function HoleInTheWall() {
         <Stat path="holeInTheWall.wallsFaced" color="§c" />
       </StatRow>
       <StatRow>
-        <Stat
-          path="holeInTheWall.highestScoreQualifications"
-          color="§b"
-          session={false}
-        />
-        <Stat
-          path="holeInTheWall.highestScoreFinals"
-          color="§6"
-          session={false}
-        />
+        <Stat path="holeInTheWall.highestScoreQualifications" color="§b" session={false} />
+        <Stat path="holeInTheWall.highestScoreFinals" color="§6" session={false} />
       </StatRow>
     </MainTable>
   );
 }
 
-function SaysTable({
-  place,
-  name,
-}: {
-  place: "simonSays" | "santaSays";
-  name: string;
-}) {
+function SaysTable({ place, name }: { place: "simonSays" | "santaSays"; name: string }) {
   return (
     <StatTable name={name}>
       <StatRow>
         <Stat path={`hypixelSays.${place}.wins`} color="§a" />
-        <Stat
-          path={`hypixelSays.${place}.roundsWon`}
-          label="stats.roundWins"
-          color="§b"
-        />
+        <Stat path={`hypixelSays.${place}.roundsWon`} label="stats.roundWins" color="§b" />
       </StatRow>
       <StatRow>
         <Stat path={`hypixelSays.${place}.points`} color="§e" />
-        <Stat
-          path={`hypixelSays.${place}.maxScore`}
-          label="stats.maxPoints"
-          color="§6"
-        />
+        <Stat path={`hypixelSays.${place}.maxScore`} label="stats.maxPoints" color="§6" />
       </StatRow>
     </StatTable>
   );
@@ -515,19 +460,11 @@ function HypixelSays() {
       <MainTable name="§6Hypixel Says">
         <StatRow>
           <Stat path="hypixelSays.wins" color="§a" />
-          <Stat
-            path="hypixelSays.roundsWon"
-            label="stats.roundWins"
-            color="§b"
-          />
+          <Stat path="hypixelSays.roundsWon" label="stats.roundWins" color="§b" />
         </StatRow>
         <StatRow>
           <Stat path="hypixelSays.points" color="§e" />
-          <Stat
-            path="hypixelSays.maxScore"
-            label="stats.maxPoints"
-            color="§6"
-          />
+          <Stat path="hypixelSays.maxScore" label="stats.maxPoints" color="§6" />
         </StatRow>
       </MainTable>
       <SubTables>
@@ -569,11 +506,7 @@ function PartyGames() {
       <MainTable>
         <StatRow>
           <Stat path="partyGames.wins" color="§a" />
-          <Stat
-            path="partyGames.roundsWon"
-            label="stats.roundWins"
-            color="§e"
-          />
+          <Stat path="partyGames.roundsWon" label="stats.roundWins" color="§e" />
           <Stat path="partyGames.starsEarned" color="§6" />
         </StatRow>
       </MainTable>
@@ -606,13 +539,7 @@ function PixelPainters() {
   );
 }
 
-function PixelPartyTable({
-  place,
-  name,
-}: {
-  place: "normal" | "hyper";
-  name: string;
-}) {
+function PixelPartyTable({ place, name }: { place: "normal" | "hyper"; name: string }) {
   return (
     <StatTable name={name}>
       <StatRow>
@@ -709,17 +636,8 @@ function ZombiesTable({
   return (
     <Table name={name}>
       <StatRow>
-        <Stat
-          path={`${place}.wins`}
-          color="§a"
-          shown={session ? undefined : zombiesWon(place)}
-        />
-        <Stat
-          path={`${place}.bestRound`}
-          color="§a"
-          session={false}
-          shown={zombiesUnwon(place)}
-        />
+        <Stat path={`${place}.wins`} color="§a" shown={session ? undefined : zombiesWon(place)} />
+        <Stat path={`${place}.bestRound`} color="§a" session={false} shown={zombiesUnwon(place)} />
         <Stat path={`${place}.kills`} color="§e" />
         <Stat path={`${place}.deaths`} color="§c" />
       </StatRow>
@@ -738,17 +656,9 @@ function ZombiesTable({
   );
 }
 
-function ZombiesMapTable({
-  map,
-  name,
-}: {
-  map: (typeof ZOMBIES_MAPS)[number][0];
-  name: string;
-}) {
+function ZombiesMapTable({ map, name }: { map: (typeof ZOMBIES_MAPS)[number][0]; name: string }) {
   const place: ZombiesPlace =
-    map === "alienArcadium"
-      ? "zombies.alienArcadium"
-      : `zombies.${map}.overall`;
+    map === "alienArcadium" ? "zombies.alienArcadium" : `zombies.${map}.overall`;
 
   return (
     <StatTable name={name}>
@@ -762,30 +672,20 @@ function ZombiesMapTable({
           session={false}
           shown={zombiesWon(place)}
         />
-        <Stat
-          path={`${place}.bestRound`}
-          color="§e"
-          session={false}
-          shown={zombiesUnwon(place)}
-        />
+        <Stat path={`${place}.bestRound`} color="§e" session={false} shown={zombiesUnwon(place)} />
       </StatRow>
     </StatTable>
   );
 }
 
 function Zombies({ submode }: { submode: string | null }) {
-  if (submode === "alienArcadium")
-    return <ZombiesTable place="zombies.alienArcadium" headline />;
+  if (submode === "alienArcadium") return <ZombiesTable place="zombies.alienArcadium" headline />;
 
   if (isZombiesMap(submode)) {
     return (
       <SubTables>
         {ZOMBIES_DIFFICULTIES.map(([difficulty, name]) => (
-          <ZombiesTable
-            key={difficulty}
-            place={`zombies.${submode}.${difficulty}`}
-            name={name}
-          />
+          <ZombiesTable key={difficulty} place={`zombies.${submode}.${difficulty}`} name={name} />
         ))}
       </SubTables>
     );
@@ -856,9 +756,7 @@ const record: StatsGame<Arcade, Mode>["record"] = (mode, submode) => {
   if (mode === "hideAndSeek" || mode === "pixelParty") return `${mode}.overall`;
   if (mode !== "zombies") return mode;
   if (submode === "alienArcadium") return "zombies.alienArcadium";
-  return isZombiesMap(submode)
-    ? `zombies.${submode}.overall`
-    : "zombies.overall";
+  return isZombiesMap(submode) ? `zombies.${submode}.overall` : "zombies.overall";
 };
 
 export const ARCADE_PAGE: StatsGame<Arcade, Mode> = {

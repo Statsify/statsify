@@ -11,14 +11,7 @@
 
 import { Box } from "~/components/ui/box";
 import { Button } from "~/components/ui/button";
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { cn } from "~/lib/util";
 import { useRevealOnOpen } from "./share-panel";
 import { useTranslation } from "react-i18next";
@@ -62,7 +55,7 @@ function loadMessenger() {
       (error: unknown) => {
         messenger = undefined;
         throw error;
-      },
+      }
     );
 
   return messenger;
@@ -72,19 +65,13 @@ function loadMessenger() {
 async function canDraw3d() {
   if (typeof WebAssembly !== "object") return false;
   const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
-  return (
-    !!adapter || document.createElement("canvas").getContext("webgl2") !== null
-  );
+  return !!adapter || document.createElement("canvas").getContext("webgl2") !== null;
 }
 
 // The camera turns the opposite way to the model.
 const cameraYaw = (yaw: number) => (-yaw * Math.PI) / 180;
 
-function useRenderer(
-  canvasId: string,
-  texture: Texture | undefined,
-  yaw: number,
-) {
+function useRenderer(canvasId: string, texture: Texture | undefined, yaw: number) {
   const [renderer, setRenderer] = useState<typeof SkinMessenger>();
   const [drawn, setDrawn] = useState(false);
   const latestYaw = useRef(yaw);
@@ -100,7 +87,7 @@ function useRenderer(
         (messenger) => active && setRenderer(() => messenger),
         (error: unknown) => {
           if (active) throw error;
-        },
+        }
       );
 
     return () => {
@@ -122,7 +109,7 @@ function useRenderer(
         (error: unknown) => {
           // Unmounting unregisters the canvas, which fails its render.
           if (active) throw error;
-        },
+        }
       );
 
     return () => {
@@ -158,9 +145,7 @@ function Part({
   mirror?: boolean;
 }) {
   const [u, v, w, h, d] = cuboid;
-  const [width, height, depth] = [w, h, d].map(
-    (size) => (size + 2 * inflate) * SCALE,
-  );
+  const [width, height, depth] = [w, h, d].map((size) => (size + 2 * inflate) * SCALE);
   const rows = texture.legacy ? 32 : 64;
   const faces: [
     x: number,
@@ -172,51 +157,11 @@ function Part({
     transform: string,
   ][] = [
     [u + d, v + d, w, h, width, height, `translateZ(${depth / 2}px)`],
-    [
-      u + 2 * d + w,
-      v + d,
-      w,
-      h,
-      width,
-      height,
-      `rotateY(180deg) translateZ(${depth / 2}px)`,
-    ],
-    [
-      u,
-      v + d,
-      d,
-      h,
-      depth,
-      height,
-      `rotateY(-90deg) translateZ(${width / 2}px)`,
-    ],
-    [
-      u + d + w,
-      v + d,
-      d,
-      h,
-      depth,
-      height,
-      `rotateY(90deg) translateZ(${width / 2}px)`,
-    ],
-    [
-      u + d,
-      v,
-      w,
-      d,
-      width,
-      depth,
-      `rotateX(90deg) translateZ(${height / 2}px)`,
-    ],
-    [
-      u + d + w,
-      v,
-      w,
-      d,
-      width,
-      depth,
-      `rotateX(-90deg) translateZ(${height / 2}px)`,
-    ],
+    [u + 2 * d + w, v + d, w, h, width, height, `rotateY(180deg) translateZ(${depth / 2}px)`],
+    [u, v + d, d, h, depth, height, `rotateY(-90deg) translateZ(${width / 2}px)`],
+    [u + d + w, v + d, d, h, depth, height, `rotateY(90deg) translateZ(${width / 2}px)`],
+    [u + d, v, w, d, width, depth, `rotateX(90deg) translateZ(${height / 2}px)`],
+    [u + d + w, v, w, d, width, depth, `rotateX(-90deg) translateZ(${height / 2}px)`],
   ];
 
   return (
@@ -260,11 +205,7 @@ function Model({ texture }: { texture: Texture }) {
     <>
       <Part cuboid={[0, 0, 8, 8, 8]} at={[0, -12, 0]} texture={texture} />
       <Part cuboid={[16, 16, 8, 12, 4]} at={[0, -2, 0]} texture={texture} />
-      <Part
-        cuboid={[40, 16, arm, 12, 4]}
-        at={[-side, -2, 0]}
-        texture={texture}
-      />
+      <Part cuboid={[40, 16, arm, 12, 4]} at={[-side, -2, 0]} texture={texture} />
       <Part
         cuboid={legacy ? [40, 16, arm, 12, 4] : [32, 48, arm, 12, 4]}
         at={[side, -2, 0]}
@@ -278,70 +219,33 @@ function Model({ texture }: { texture: Texture }) {
         texture={texture}
         mirror={legacy}
       />
-      <Part
-        cuboid={[32, 0, 8, 8, 8]}
-        at={[0, -12, 0]}
-        texture={texture}
-        inflate={0.5}
-      />
+      <Part cuboid={[32, 0, 8, 8, 8]} at={[0, -12, 0]} texture={texture} inflate={0.5} />
       {!legacy && (
         <>
-          <Part
-            cuboid={[16, 32, 8, 12, 4]}
-            at={[0, -2, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
+          <Part cuboid={[16, 32, 8, 12, 4]} at={[0, -2, 0]} texture={texture} inflate={0.25} />
           <Part
             cuboid={[40, 32, arm, 12, 4]}
             at={[-side, -2, 0]}
             texture={texture}
             inflate={0.25}
           />
-          <Part
-            cuboid={[48, 48, arm, 12, 4]}
-            at={[side, -2, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
-          <Part
-            cuboid={[0, 32, 4, 12, 4]}
-            at={[-2, 10, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
-          <Part
-            cuboid={[0, 48, 4, 12, 4]}
-            at={[2, 10, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
+          <Part cuboid={[48, 48, arm, 12, 4]} at={[side, -2, 0]} texture={texture} inflate={0.25} />
+          <Part cuboid={[0, 32, 4, 12, 4]} at={[-2, 10, 0]} texture={texture} inflate={0.25} />
+          <Part cuboid={[0, 48, 4, 12, 4]} at={[2, 10, 0]} texture={texture} inflate={0.25} />
         </>
       )}
     </>
   );
 }
 
-export function SkinPanel({
-  id,
-  uuid,
-  name,
-}: {
-  id: string;
-  uuid: string;
-  name: string;
-}) {
+export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: string }) {
   const { t } = useTranslation();
   const canvasId = useId();
   const src = `/api/skin/texture?uuid=${uuid}`;
   const [texture, setTexture] = useState<Texture | "error">();
   const [yaw, setYaw] = useState(-30);
   const dragX = useRef<number | null>(null);
-  const drawn = useRenderer(
-    canvasId,
-    texture === "error" ? undefined : texture,
-    yaw,
-  );
+  const drawn = useRenderer(canvasId, texture === "error" ? undefined : texture, yaw);
   useRevealOnOpen(id);
 
   // It's fetched rather than loaded as an image, for `X-Skin-Model`, since the
@@ -352,8 +256,7 @@ export function SkinPanel({
 
     const load = async () => {
       const response = await fetch(src, { signal: controller.signal });
-      if (!response.ok)
-        throw new Error(`The skin texture answered ${response.status}`);
+      if (!response.ok) throw new Error(`The skin texture answered ${response.status}`);
       const blob = await response.blob();
       url = URL.createObjectURL(blob);
       const image = new Image();
@@ -402,9 +305,7 @@ export function SkinPanel({
       className="content:flex content:flex-col content:gap-4"
     >
       {texture === "error" ? (
-        <p className="mc-crisp self-center text-mc-1 text-mc-red">
-          {t("player.skin.error")}
-        </p>
+        <p className="mc-crisp self-center text-mc-1 text-mc-red">{t("player.skin.error")}</p>
       ) : (
         <div className="flex flex-col items-center gap-6 self-center sm:flex-row sm:items-end">
           <div
@@ -440,10 +341,7 @@ export function SkinPanel({
                 width={CANVAS_WIDTH}
                 height={CANVAS_HEIGHT}
                 aria-hidden
-                className={cn(
-                  "pointer-events-none absolute inset-0",
-                  !drawn && "invisible",
-                )}
+                className={cn("pointer-events-none absolute inset-0", !drawn && "invisible")}
               />
             )}
           </div>
@@ -455,9 +353,7 @@ export function SkinPanel({
             width={128}
             height={texture?.legacy ? 64 : 128}
             className={
-              texture
-                ? "[image-rendering:pixelated]"
-                : "invisible [image-rendering:pixelated]"
+              texture ? "[image-rendering:pixelated]" : "invisible [image-rendering:pixelated]"
             }
           />
         </div>
