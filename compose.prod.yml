@@ -1,5 +1,5 @@
-# Run through deploy/deploy.sh, which picks the project, slot ports and TAG.
-# Redis (/srv/redis) and Mongo run outside this file, so deploys never restart them.
+# Run through deploy/deploy.sh, which picks the project, slot ports and TAG
+name: statsify
 
 x-app: &app
   restart: unless-stopped
@@ -16,7 +16,6 @@ x-app: &app
       max-size: 10m
       max-file: "3"
 
-# Built into each image, so a rollback reports the release it brought back
 x-release: &release
   RELEASE: ${RELEASE:-}
   COMMIT_SHA: ${TAG:?}
@@ -27,7 +26,6 @@ x-healthcheck: &healthcheck
   start_period: 2m
 
 services:
-  # Two copies run side by side, one per slot, and the edge sends traffic to the live one
   api:
     <<: *app
     profiles: [slot]
@@ -60,7 +58,7 @@ services:
     environment:
       <<: *env
       PORT: ${BOT_PORT:?}
-    # The interaction server listens once commands are posted, and answers 401 to unsigned requests
+    # The interaction server answers unsigned requests with 401 once commands are posted
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT).then((res) => process.exit(res.status === 401 ? 0 : 1), () => process.exit(1))"]
@@ -83,7 +81,6 @@ services:
       - /etc/letsencrypt/archive/statsify.net:/etc/letsencrypt/archive/statsify.net:ro
     logging: *logging
 
-  # Only one copy can run, so these are replaced after the switch
   support-bot:
     <<: *app
     profiles: [shared]
@@ -93,7 +90,6 @@ services:
       args:
         <<: *release
         APP: support-bot
-    # Written once Discord's gateway sends READY
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "test", "-f", "/tmp/support-bot.ready"]
@@ -109,7 +105,7 @@ services:
         APP: verify-server
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; import { connect } from 'node:net'; const socket = connect(25565, await config('verifyServer.hostIp')); socket.on('connect', () => process.exit(0)).on('error', () => process.exit(1));"]
+      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; import { connect } from 'node:net'; connect(25565, await config('verifyServer.hostIp')).on('connect', () => process.exit(0)).on('error', () => process.exit(1));"]
 
   leaderboard-limiting:
     <<: *app

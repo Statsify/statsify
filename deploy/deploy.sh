@@ -6,9 +6,7 @@
 # LICENSE file in the root directory of this source tree.
 # https://github.com/Statsify/statsify/blob/main/LICENSE
 #
-# Blue-green deploys on the box. The API and the Discord bot run in two slots
-# (compose projects statsify-blue and statsify-green) and the edge nginx sends
-# traffic to the live one. The rest run once, in the statsify project.
+# The API and bot run in two slots behind the edge nginx; the rest run once.
 #
 #   deploy/deploy.sh deploy <tag>   build <tag>, start it in the idle slot and switch to it
 #   deploy/deploy.sh rollback       switch back to the previous slot, which is kept stopped
@@ -75,7 +73,6 @@ edge_answers() {
   grep -qix "x-statsify-slot: $slot" <<< "$response" && grep -qx "status: $status" <<< "$response"
 }
 
-# The bot answers unsigned requests with 401
 probe_edge() {
   local slot="$1"
   for _ in $(seq 15); do
@@ -90,7 +87,7 @@ probe_edge() {
   return 1
 }
 
-# Without healthchecks, a failed start shows up as an exit or a restart soon after
+# A crash after startup only shows up as an exit or a restart
 shared_stable() {
   local tag="$1" id
   sleep 30
@@ -234,7 +231,7 @@ deploy() {
 
   log "Building $tag"
   TAG="$tag" API_PORT=unused BOT_PORT=unused \
-    docker compose -f compose.prod.yml --profile slot --profile shared build --pull
+    docker compose -f compose.prod.yml --profile slot --profile shared build
 
   start_slot "$idle" "$tag" || { abandon_slot "$idle" "$tag"; exit 1; }
   switch_to "$idle" "$tag" "$live" || {
@@ -243,7 +240,6 @@ deploy() {
   }
   # Recorded only after the switch, so a rollback never picks a release that failed
   echo "$tag" > "$STATE/$idle.tag"
-  # The release is live from here, so cleanup only warns
   if [ -n "$live" ]; then drain_and_stop "$live" || log "WARNING: $live didn't stop"; fi
 
   prune_images || log "WARNING: pruning old images failed"
