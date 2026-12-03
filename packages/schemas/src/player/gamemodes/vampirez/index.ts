@@ -16,20 +16,20 @@ export const VAMPIREZ_MODES = new GameModes([{ api: "human" }, { api: "vampire" 
 export type VampireZModes = ExtractGameModes<typeof VAMPIREZ_MODES>;
 
 export class VampireZ {
-  @Field({ historical: { enabled: false } })
-  public coins: number;
-
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  @Field()
+  coins: number;
 
   @Field()
-  public overallWins: number;
-
-  @Field({ historical: { enabled: false } })
-  public mostVampireKills: number;
+  tokens: number;
 
   @Field()
-  public zombieKills: number;
+  overallWins: number;
+
+  @Field({ leaderboard: { limit: 50_000 } })
+  mostVampireKills: number;
+
+  @Field()
+  zombieKills: number;
 
   @Field({
     leaderboard: {
@@ -37,7 +37,7 @@ export class VampireZ {
       fieldName: "Human -",
     },
   })
-  public human: VampireZHuman;
+  human: VampireZHuman;
 
   @Field({
     leaderboard: {
@@ -45,9 +45,9 @@ export class VampireZ {
       fieldName: "Vampire -",
     },
   })
-  public vampire: VampireZVampire;
+  vampire: VampireZVampire;
 
-  public constructor(data: APIData, legacy: APIData) {
+  constructor(data: APIData, legacy: APIData) {
     this.coins = data.coins;
     this.tokens = legacy.vampirez_tokens;
 
