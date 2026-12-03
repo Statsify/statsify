@@ -61,11 +61,7 @@ export class ApiService extends StatsifyApiService {
       });
   }
 
-  override async getPlayerSession(
-    tag: string,
-    userUuid?: string,
-    user: User | null = null
-  ) {
+  override async getPlayerSession(tag: string, userUuid?: string, user: User | null = null) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
@@ -81,7 +77,10 @@ export class ApiService extends StatsifyApiService {
 
         throw new ErrorMessage(
           (t) => t("errors.invalidSession.title"),
-          (t) => t("errors.invalidSession.description", { displayName: this.emojiDisplayName(t, displayName) })
+          (t) =>
+            t("errors.invalidSession.description", {
+              displayName: this.emojiDisplayName(t, displayName),
+            })
         );
       }
 
@@ -101,9 +100,7 @@ export class ApiService extends StatsifyApiService {
 
     return super.getStatus(input).catch((err) => {
       if (!err.response || !err.response.data) throw this.unknownError();
-      const error = err.response.data as
-        | StatusNotFoundException |
-        PlayerNotFoundException;
+      const error = err.response.data as StatusNotFoundException | PlayerNotFoundException;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
       if (error.message === "hypixel") throw this.hypixelUnavailable(error);
@@ -124,11 +121,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  override async getGuild(
-    tag: string,
-    type?: GuildQuery,
-    user: User | null = null
-  ) {
+  override async getGuild(tag: string, type?: GuildQuery, user: User | null = null) {
     let input: string;
     let playerType: PlayerTag;
 
@@ -189,11 +182,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  override getPlayerLeaderboard(
-    field: string,
-    input: string | number,
-    type: LeaderboardQuery
-  ) {
+  override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
     return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       if (!err.response || !err.response.data) throw this.unknownError();
 
@@ -205,11 +194,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  override getGuildLeaderboard(
-    field: string,
-    input: string | number,
-    type: LeaderboardQuery
-  ) {
+  override getGuildLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
     return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       if (!err.response || !err.response.data) throw this.unknownError();
       if ((err.response.data as GuildNotFoundException).statusCode === 404) return null;
@@ -222,7 +207,7 @@ export class ApiService extends StatsifyApiService {
    * @param tag Username, UUID, or Discord ID, or nothing. If nothing is provided it will attempt to fall back on the provided user.
    * @param user User to use if no tag is provided.
    * @returns a Skin
-  */
+   */
   override async getPlayerSkinTextures(tag: string, user: User | null = null) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
@@ -237,7 +222,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override resetPlayerSession(tag: string) {
+  override resetPlayerSession(tag: string) {
     return super.resetPlayerSession(tag).catch((err: ApiRequestError) => {
       const error = err.response?.data as HypixelUnavailableException | undefined;
       if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
@@ -334,7 +319,7 @@ export class ApiService extends StatsifyApiService {
     return new ErrorMessage("errors.unknown");
   }
 
-  public hypixelUnavailable({ retryAfter }: HypixelUnavailableException) {
+  hypixelUnavailable({ retryAfter }: HypixelUnavailableException) {
     if (!retryAfter) return new ErrorMessage("errors.hypixelUnavailable");
 
     const seconds = retryAfter > 60 ? Math.ceil(retryAfter / 60) * 60 : retryAfter;
@@ -346,7 +331,7 @@ export class ApiService extends StatsifyApiService {
   }
 
   // Sessions leave cacheTimeMs out because their expiresAt is a difference
-  public hypixelBusyNotice(
+  hypixelBusyNotice(
     { hypixelUnavailable, expiresAt }: { hypixelUnavailable?: boolean; expiresAt: number },
     cacheTimeMs?: number
   ): IMessage | undefined {

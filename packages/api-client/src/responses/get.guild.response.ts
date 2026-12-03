@@ -16,5 +16,5 @@ export class GetGuildResponse extends SuccessResponse {
   guild: Guild;
 
   @ApiProperty(HYPIXEL_UNAVAILABLE_PROPERTY)
-  public hypixelUnavailable?: boolean;
+  hypixelUnavailable?: boolean;
 }

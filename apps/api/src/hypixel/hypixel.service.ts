@@ -9,14 +9,7 @@
 import * as Sentry from "@sentry/node";
 import { Agent, type Headers, type Response, fetch } from "undici";
 import { CacheLevel, HypixelUnavailableException } from "@statsify/api-client";
-import {
-  GameCounts,
-  Guild,
-  Player,
-  RecentGame,
-  Status,
-  Watchdog,
-} from "@statsify/schemas";
+import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { InjectRedis } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
@@ -64,10 +57,7 @@ export class HypixelService {
   }
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
-    return (
-      cache !== CacheLevel.LIVE &&
-      (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey)
-    );
+    return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
   }
 
   // Not by name: Hypixel answers a name looked up again soon after with a 429
@@ -162,7 +152,8 @@ export class HypixelService {
     const seconds = Math.max(1, resetSeconds);
 
     const started = await this.#redis.set(RATE_LIMIT_KEY, 1, "PX", seconds * 1000, "NX");
-    if (started) this.#logger.warn(`Hypixel is rate limiting requests for the next ${seconds} seconds`);
+    if (started)
+      this.#logger.warn(`Hypixel is rate limiting requests for the next ${seconds} seconds`);
 
     return seconds;
   }
@@ -204,7 +195,7 @@ export class HypixelService {
 
       if (!response.ok) throw new HypixelRequestError(response);
 
-      body = await response.json() as T;
+      body = (await response.json()) as T;
     } catch (err) {
       const outOfRequests =
         err instanceof HypixelRequestError &&
