@@ -29,6 +29,7 @@ const BASE: Record<string, StatEntry> = {
 };
 const PVP: Record<string, StatEntry> = { ...BASE, ...KILLS };
 const SHOTS: Record<string, StatEntry> = { shotsFired: { color: "§6" } };
+const BOW: Record<string, StatEntry> = { ...SHOTS, shotsHit: { color: "§c" } };
 const KIT: Record<string, StatEntry> = { kit: selection("§e") };
 
 export const DUELS: Game<DuelsModes> = {
@@ -58,14 +59,14 @@ export const DUELS: Game<DuelsModes> = {
         "uhc.doubles",
         "uhc.fours",
         "uhc.deathmatch",
+        "megawalls",
       ],
-      stats: { ...PVP, ...SHOTS },
+      stats: { ...PVP, ...BOW },
     },
     {
       modes: [
         "boxing",
         "combo",
-        "megawalls",
         "nodebuff",
         "sumo",
         "bedwars.bedwars",
@@ -73,8 +74,9 @@ export const DUELS: Game<DuelsModes> = {
       ],
       stats: PVP,
     },
-    { modes: ["arena", "spleef.bowSpleef"], stats: { ...BASE, ...SHOTS } },
-    { modes: ["blitzsg"], stats: { ...PVP, ...SHOTS, ...KIT } },
+    { modes: ["arena"], stats: { ...BASE, ...BOW } },
+    { modes: ["spleef.bowSpleef"], stats: { ...BASE, ...SHOTS } },
+    { modes: ["blitzsg"], stats: { ...PVP, ...BOW, ...KIT } },
     {
       modes: ["quake"],
       stats: { ...PVP, headshots: { color: "§3" }, ...SHOTS },
@@ -87,7 +89,7 @@ export const DUELS: Game<DuelsModes> = {
         "bridge.threes",
         "bridge.fours",
       ],
-      stats: { ...PVP, ...SHOTS, goals: { color: "§e" } },
+      stats: { ...PVP, ...BOW, goals: { color: "§e" } },
     },
     {
       modes: ["bedwars.overall"],
