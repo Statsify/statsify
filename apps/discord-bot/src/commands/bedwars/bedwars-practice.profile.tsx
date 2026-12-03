@@ -22,13 +22,27 @@ import { formatBestTime } from "#lib/format-best-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 const PRACTICE_MODES = [
-  ["bridging", "fireballJumping"],
-  ["mlg", "pearlClutching"],
+  [
+    { field: "bridging", key: "stats.bridging" },
+    { field: "fireballJumping", key: "stats.fireballJumping" },
+  ],
+  [
+    { field: "mlg", key: "stats.mlg" },
+    { field: "pearlClutching", key: "stats.pearlClutching" },
+  ],
 ] as const;
 
 const BRIDGING_RECORDS = [
-  ["straightShort", "straightMedium", "straightLong"],
-  ["diagonalShort", "diagonalMedium", "diagonalLong"],
+  [
+    { field: "straightShort", key: "stats.straightShort" },
+    { field: "straightMedium", key: "stats.straightMedium" },
+    { field: "straightLong", key: "stats.straightLong" },
+  ],
+  [
+    { field: "diagonalShort", key: "stats.diagonalShort" },
+    { field: "diagonalMedium", key: "stats.diagonalMedium" },
+    { field: "diagonalLong", key: "stats.diagonalLong" },
+  ],
 ] as const;
 
 interface BedWarsPracticeProfileProps extends BaseProfileProps {
@@ -69,24 +83,24 @@ export const BedWarsPracticeProfile = ({
         <>
           {PRACTICE_MODES.map((row) => (
             <Table.tr>
-              {row.map((practiceMode) => (
-                <Table.ts title={`§6${t(`stats.${practiceMode}`)}`}>
+              {row.map(({ field, key }) => (
+                <Table.ts title={`§6${t(key)}`}>
                   <Table.tr>
                     <Table.td
                       title={t("stats.successes")}
-                      value={t(practice[practiceMode].successes)}
+                      value={t(practice[field].successes)}
                       color="§a"
                       size="small"
                     />
                     <Table.td
                       title={t("stats.fails")}
-                      value={t(practice[practiceMode].fails)}
+                      value={t(practice[field].fails)}
                       color="§c"
                       size="small"
                     />
                     <Table.td
                       title={t("stats.successRate")}
-                      value={`${t(practice[practiceMode].successRate)}%`}
+                      value={`${t(practice[field].successRate)}%`}
                       color="§6"
                       size="small"
                     />
@@ -99,11 +113,11 @@ export const BedWarsPracticeProfile = ({
         <Table.ts title={`§6${t("stats.bridgingRecords")}`}>
           {BRIDGING_RECORDS.map((row) => (
             <Table.tr>
-              {row.map((record) => (
+              {row.map(({ field, key }) => (
                 <Table.td
-                  title={t(`stats.${record}`)}
-                  value={formatBestTime(t, practice.bridgingRecords[record])}
-                  color={record.startsWith("straight") ? "§e" : "§d"}
+                  title={t(key)}
+                  value={formatBestTime(t, practice.bridgingRecords[field])}
+                  color={field.startsWith("straight") ? "§e" : "§d"}
                   size="small"
                 />
               ))}
