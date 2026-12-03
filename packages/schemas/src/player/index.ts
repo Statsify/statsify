@@ -24,19 +24,19 @@ import type { APIData } from "@statsify/util";
 @ModelOptions({ options: { allowMixed: Severity.ALLOW } })
 export class Player {
   @Field({ mongo: { unique: true, index: true }, store: { required: true } })
-  public uuid: string;
+  uuid: string;
 
   @Field()
-  public username: string;
+  username: string;
 
   @Field({ mongo: { index: true, lowercase: true }, store: { required: true } })
-  public usernameToLower: string;
+  usernameToLower: string;
 
   @Field({ store: { default: "DEFAULT" } })
-  public rank: string;
+  rank: string;
 
   @Field()
-  public plusColor: Color;
+  plusColor: Color;
 
   @Field({
     docs: {
@@ -45,7 +45,7 @@ export class Player {
       examples: ["§bj4cobi"],
     },
   })
-  public prefixName: string;
+  prefixName: string;
 
   @Field({
     docs: {
@@ -53,16 +53,16 @@ export class Player {
       examples: ["§b[MVP§c+] j4cobi"],
     },
   })
-  public displayName: string;
+  displayName: string;
 
   @Field()
-  public socials: PlayerSocials;
+  socials: PlayerSocials;
 
   @Field({ leaderboard: { fieldName: "" } })
-  public stats: PlayerStats;
+  stats: PlayerStats;
 
   @Field()
-  public status: PlayerStatus;
+  status: PlayerStatus;
 
   @Field()
   public skyblock: PlayerSkyBlock;
@@ -71,25 +71,25 @@ export class Player {
     leaderboard: { enabled: false },
     docs: { description: "The time the player's cache expires" },
   })
-  public expiresAt: number;
+  expiresAt: number;
 
   @Field({
     leaderboard: { enabled: false },
     store: { required: false, serialize: false, deserialize: false },
     docs: { description: "The time the player's session stats last reset" },
   })
-  public sessionReset?: number;
+  sessionReset?: number;
 
   @Field({ store: { required: false, store: false } })
-  public cached?: boolean;
+  cached?: boolean;
 
   @Field({ store: { required: false, store: false } })
-  public isNew?: boolean;
+  isNew?: boolean;
 
   @Field({ store: { required: false } })
-  public guildId?: string;
+  guildId?: string;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.uuid = data.uuid;
     this.username = data.displayname;
     this.usernameToLower = this.username?.toLowerCase();
