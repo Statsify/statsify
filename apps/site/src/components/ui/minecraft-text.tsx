@@ -33,9 +33,7 @@ const COLOR_CLASSES: Record<string, string> = {
 export const colorClass = (code: string): string =>
   COLOR_CLASSES[code.replace(/^§/, "")] ?? "text-mc-white";
 
-export const getColorStyle = (
-  code: string,
-): { className?: string; style?: CSSProperties } => {
+export const getColorStyle = (code: string): { className?: string; style?: CSSProperties } => {
   const hex = /^§(#[\dA-Fa-f]{6})$/.exec(code)?.[1];
   return hex ? { style: { color: hex } } : { className: colorClass(code) };
 };
@@ -47,9 +45,7 @@ export const leadingColorClass = (text: string): string => {
 };
 
 export const nameColor = (displayName: string): string | undefined => {
-  const color = parseFormatting(displayName).findLast(
-    ({ code }) => code?.kind === "color",
-  )?.code;
+  const color = parseFormatting(displayName).findLast(({ code }) => code?.kind === "color")?.code;
   return color?.kind === "color" ? `§${color.code}` : undefined;
 };
 
@@ -90,12 +86,12 @@ export function MinecraftText({
           underline && "underline",
           strike && "line-through",
           hex ? undefined : colorClass,
-          className,
+          className
         )}
         style={style}
       >
         {text}
-      </span>,
+      </span>
     );
   };
 

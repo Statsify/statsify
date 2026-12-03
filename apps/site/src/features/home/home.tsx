@@ -45,16 +45,13 @@ export function Home({ players, guild, leaderboard }: HomeData) {
               <div className="flex flex-col gap-3">
                 <Wordmark as="h1" className="text-mc-4 xl:text-mc-7" />
                 <p className="mc-crisp text-mc-1.5 md:text-mc-2">
-                  The largest Hypixel Discord bot to view stats from any game on
-                  the Hypixel Network.
+                  The largest Hypixel Discord bot to view stats from any game on the Hypixel
+                  Network.
                 </p>
               </div>
               <div className="flex flex-col lg:flex-row lg:items-center flex-wrap gap-4 w-full">
                 <DiscordInvite className="grow" />
-                <Divider
-                  orientation="vertical"
-                  className="h-[32px] hidden lg:block opacity-15"
-                />
+                <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
                 <BingoInvite />
               </div>
             </div>
@@ -74,9 +71,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
             <p className="mc-crisp text-center text-mc-3 text-mc-white font-bold">
               <AnimatedNumber value={110_000} />+
             </p>
-            <p className="mc-crisp text-center text-mc-2 text-mc-white">
-              Servers
-            </p>
+            <p className="mc-crisp text-center text-mc-2 text-mc-white">Servers</p>
           </Box>
           <Box className="content:flex content:items-center content:flex-col content:gap-1 w-[60%] sm:w-[40%] lg:w-[20%]">
             <img
@@ -90,9 +85,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
             <p className="mc-crisp text-center text-mc-3 text-mc-white font-bold">
               <AnimatedNumber value={70_000_000} trim />+
             </p>
-            <p className="mc-crisp text-center text-mc-2 text-mc-white">
-              Commands Run
-            </p>
+            <p className="mc-crisp text-center text-mc-2 text-mc-white">Commands Run</p>
           </Box>
         </div>
         <div>

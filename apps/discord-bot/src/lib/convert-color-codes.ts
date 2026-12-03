@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export const convertColorCodes = (content: string) => content
-  .replaceAll(String.raw`\&`, "󰀀")
-  .replaceAll(/&(?=[\da-fk-oru]|#[\dA-Fa-f]{6}|\^\d\^)/g, "§")
-  .replaceAll("󰀀", "&");
-
+export const convertColorCodes = (content: string) =>
+  content
+    .replaceAll(String.raw`\&`, "󰀀")
+    .replaceAll(/&(?=[\da-fk-oru]|#[\dA-Fa-f]{6}|\^\d\^)/g, "§")
+    .replaceAll("󰀀", "&");

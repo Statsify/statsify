@@ -8,10 +8,7 @@
 
 import { Box } from "~/components/ui/box";
 import { Error, ErrorText } from "~/components/ui/error";
-import {
-  type HypixelLookupAction,
-  HypixelLookup,
-} from "~/components/hypixel-lookup";
+import { type HypixelLookupAction, HypixelLookup } from "~/components/hypixel-lookup";
 import { Skin } from "~/components/ui/skin";
 import { PLACEHOLDER_UUID, isPlayerTag } from "~/lib/uuid";
 import { HOLD_SCRIPT } from "./recent";
@@ -72,12 +69,7 @@ export function PlayerNotFoundView({
 
   // `gap-8` is the gap `RecentPlayers` takes back while it holds nothing.
   return (
-    <Error
-      className={cn(
-        search && "flex-col-reverse md:flex-col",
-        recent && "gap-8",
-      )}
-    >
+    <Error className={cn(search && "flex-col-reverse md:flex-col", recent && "gap-8")}>
       {recent && <HoldScript />}
       {search}
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
@@ -90,10 +82,7 @@ export function PlayerNotFoundView({
           }
         >
           <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(
-              valid ? "player.notFound.description" : "player.notFound.invalid",
-              { name },
-            )}
+            {t(valid ? "player.notFound.description" : "player.notFound.invalid", { name })}
           </p>
         </ErrorText>
         {valid &&
@@ -116,10 +105,7 @@ function HoldScript() {
   const hydrated = useHydrated();
   return (
     !hydrated && (
-      <script
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }}
-      />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: HOLD_SCRIPT }} />
     )
   );
 }

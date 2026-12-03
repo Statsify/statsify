@@ -95,36 +95,31 @@ function getPublicUrl(raw: RawConfig): string {
   const url = raw.site?.publicUrl;
   if (url) return url.replace(/\/$/, "");
   if (raw.environment !== "dev")
-    throw new Error(
-      "[site] site.publicUrl must be set outside dev, e.g. https://statsify.net",
-    );
+    throw new Error("[site] site.publicUrl must be set outside dev, e.g. https://statsify.net");
   return "http://localhost:7828";
 }
 
 function parseRenderWorkers(value: unknown): number {
   if (value === undefined) return DEFAULT_RENDER_WORKERS;
   if (value === 1 || value === 2 || value === 3) return value;
-  throw new Error(
-    `[site] site.renderWorkers must be 1, 2 or 3, not ${JSON.stringify(value)}`,
-  );
+  throw new Error(`[site] site.renderWorkers must be 1, 2 or 3, not ${JSON.stringify(value)}`);
 }
 
 async function readRawConfig(): Promise<RawConfig> {
   const root = repoRoot();
 
   const json = join(root, "config.json");
-  if (existsSync(json))
-    return JSON.parse(await readFile(json, "utf8")) as RawConfig;
+  if (existsSync(json)) return JSON.parse(await readFile(json, "utf8")) as RawConfig;
 
   const js = join(root, "config.js");
   if (existsSync(js)) {
-    const module = (await import(
-      /* @vite-ignore */ pathToFileURL(js).href
-    )) as { default: RawConfig };
+    const module = (await import(/* @vite-ignore */ pathToFileURL(js).href)) as {
+      default: RawConfig;
+    };
     return module.default;
   }
 
   throw new Error(
-    "No config file detected! Copy config.schema.js to config.js in the repository root.",
+    "No config file detected! Copy config.schema.js to config.js in the repository root."
   );
 }

@@ -45,19 +45,13 @@ export const Route = createFileRoute("/auth/discord/callback")({
 
           const previous = sessionToken();
           if (previous)
-            await rpcServerClient.account
-              .logout({ session: previous })
-              .catch(captureServerError);
+            await rpcServerClient.account.logout({ session: previous }).catch(captureServerError);
 
-          return redirect("/account", [
-            await clearStateCookie(),
-            await sessionCookie(session),
-          ]);
+          return redirect("/account", [await clearStateCookie(), await sessionCookie(session)]);
         } catch (error) {
           // A refused code or too many tries is the visitor's to retry;
           // anything else (Discord or the API down) is ours.
-          if (!(error instanceof ORPCError && error.defined))
-            captureServerError(error);
+          if (!(error instanceof ORPCError && error.defined)) captureServerError(error);
           return redirect("/account?login=failed", [await clearStateCookie()]);
         }
       },

@@ -67,8 +67,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/")({
       ],
     };
   },
-  headers: () =>
-    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
+  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
   component: LeaderboardsPage,
 });
 

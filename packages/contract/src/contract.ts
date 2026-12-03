@@ -83,9 +83,7 @@ const PlayerPageSchema = z.object({
     ranksGifted: Count,
     currentRewardStreak: Count,
     highestRewardStreak: Count,
-    guildMember: z
-      .object({ questParticipation: Count, daily: Count, weekly: Count })
-      .nullable(),
+    guildMember: z.object({ questParticipation: Count, daily: Count, weekly: Count }).nullable(),
   }),
   level: z.object({
     level: z.number(),
@@ -123,8 +121,7 @@ const PlayerPageSchema = z.object({
 export type PlayerDocument = Record<string, unknown>;
 export type GuildDocument = Record<string, unknown>;
 
-const isDocument = (value: unknown) =>
-  typeof value === "object" && value !== null;
+const isDocument = (value: unknown) => typeof value === "object" && value !== null;
 const PlayerDocumentSchema = z.custom<PlayerDocument>(isDocument);
 const GuildDocumentSchema = z.custom<GuildDocument>(isDocument);
 

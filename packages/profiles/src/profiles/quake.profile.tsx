@@ -53,15 +53,13 @@ export const QuakeProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.QUAKE} §fStats §r(${mode.formatted})`}
-        description={`§7${t("stats.prefix")}: ${quake.naturalPrefix}\n${formatProgression(
-          {
-            t,
-            label: t("stats.progression.kill"),
-            progression: quake.progression,
-            currentLevel: quake.currentPrefix,
-            nextLevel: quake.nextPrefix,
-          }
-        )}`}
+        description={`§7${t("stats.prefix")}: ${quake.naturalPrefix}\n${formatProgression({
+          t,
+          label: t("stats.progression.kill"),
+          progression: quake.progression,
+          currentLevel: quake.currentPrefix,
+          nextLevel: quake.nextPrefix,
+        })}`}
         time={time}
       />
       <Table.table>
@@ -80,7 +78,11 @@ export const QuakeProfile = ({
             value={t(stats.shotsFired)}
             color={color("shotsFired")}
           />
-          <Table.td title={t("stats.headshots")} value={t(stats.headshots)} color={color("headshots")} />
+          <Table.td
+            title={t("stats.headshots")}
+            value={t(stats.headshots)}
+            color={color("headshots")}
+          />
           <Table.td
             title={t("stats.shotAccuracy")}
             value={`${t(stats.quakeShotAccuracy)}%`}

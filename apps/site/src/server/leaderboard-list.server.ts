@@ -33,7 +33,7 @@ export function leaderboardList(): Promise<BuiltList> {
     (error: unknown) => {
       building = undefined;
       throw error;
-    },
+    }
   );
 
   return building;
@@ -41,8 +41,7 @@ export function leaderboardList(): Promise<BuiltList> {
 
 // The loader of `/leaderboards` awaits `leaderboardList` before the server
 // renders this.
-export const builtLeaderboardList = (): ListGroup[] | undefined =>
-  current?.groups;
+export const builtLeaderboardList = (): ListGroup[] | undefined => current?.groups;
 
 // "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading.
 function getShortName(board: string, group: string) {
@@ -61,7 +60,7 @@ async function build(): Promise<BuiltList> {
       .split(".")
       .reduce<unknown>(
         (node, part) => (node as Record<string, unknown> | undefined)?.[part],
-        defaults,
+        defaults
       );
     return typeof text === "string" && !text.includes("{{") ? text : undefined;
   };
@@ -74,23 +73,20 @@ async function build(): Promise<BuiltList> {
       game,
       name,
       formatted,
-      leaderboards: leaderboards.map(
-        ({ field, name: fullName, label, aliases }) => {
-          const board = getShortName(fullName, name);
-          // The words the filter should also match where the short name lacks
-          // them.
-          const extra = [label && word(label), ...(aliases ?? [])].filter(
-            (term): term is string =>
-              Boolean(term) &&
-              !board.toLowerCase().includes(term!.toLowerCase()),
-          );
-          return {
-            field,
-            name: board,
-            ...(extra.length > 0 && { terms: extra.join(" ") }),
-          };
-        },
-      ),
+      leaderboards: leaderboards.map(({ field, name: fullName, label, aliases }) => {
+        const board = getShortName(fullName, name);
+        // The words the filter should also match where the short name lacks
+        // them.
+        const extra = [label && word(label), ...(aliases ?? [])].filter(
+          (term): term is string =>
+            Boolean(term) && !board.toLowerCase().includes(term!.toLowerCase())
+        );
+        return {
+          field,
+          name: board,
+          ...(extra.length > 0 && { terms: extra.join(" ") }),
+        };
+      }),
     };
   });
 
@@ -106,8 +102,7 @@ async function build(): Promise<BuiltList> {
 // cached briefly.
 export async function leaderboardListResponse(hash: string): Promise<Response> {
   const list = await leaderboardList();
-  const cache =
-    hash === list.hash ? IMMUTABLE_HEADERS : cacheHeaders("max-age=60");
+  const cache = hash === list.hash ? IMMUTABLE_HEADERS : cacheHeaders("max-age=60");
   return new Response(list.json, {
     headers: { "Content-Type": "application/json; charset=utf-8", ...cache },
   });

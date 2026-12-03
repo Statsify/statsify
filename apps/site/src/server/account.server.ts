@@ -7,11 +7,7 @@
  */
 
 import { NO_STORE_EDGE } from "~/lib/cache";
-import {
-  LOGIN_STATE_TTL_SECONDS,
-  SESSION_TTL_SECONDS,
-  SessionSchema,
-} from "@statsify/contract";
+import { LOGIN_STATE_TTL_SECONDS, SESSION_TTL_SECONDS, SessionSchema } from "@statsify/contract";
 import { getCookie } from "@tanstack/react-start/server";
 import { siteConfig } from "./config.server";
 
@@ -55,12 +51,7 @@ export const clearStateCookie = () => cookie(STATE_COOKIE, "", 0, STATE_PATH);
 
 // Lax sends it on the top-level GET back from Discord but not on another
 // site's POST, so nobody can act with it from elsewhere.
-async function cookie(
-  name: string,
-  value: string,
-  maxAge: number,
-  path: string,
-): Promise<string> {
+async function cookie(name: string, value: string, maxAge: number, path: string): Promise<string> {
   const { publicUrl } = await siteConfig();
   const attributes = [
     `${name}=${value}`,

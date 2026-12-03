@@ -16,11 +16,7 @@ const MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 // A string, so `useSyncExternalStore` sees the same snapshot until it changes.
 export function readAccountHint(): string {
-  return (
-    /(?:^|; )statsify_account=([\da-f]{32}|-)(?:;|$)/.exec(
-      document.cookie,
-    )?.[1] ?? ""
-  );
+  return /(?:^|; )statsify_account=([\da-f]{32}|-)(?:;|$)/.exec(document.cookie)?.[1] ?? "";
 }
 
 export function onAccountHintChange(listener: () => void) {
@@ -30,8 +26,7 @@ export function onAccountHintChange(listener: () => void) {
 
 export function rememberAccount(account: AccountPage | null) {
   const profile =
-    account &&
-    (account.profiles.find(({ primary }) => primary) ?? account.profiles[0]);
+    account && (account.profiles.find(({ primary }) => primary) ?? account.profiles[0]);
   const value = account ? (profile?.uuid ?? NO_PROFILE) : "";
   const secure = location.protocol === "https:" ? "; Secure" : "";
 

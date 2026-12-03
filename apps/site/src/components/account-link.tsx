@@ -7,11 +7,7 @@
  */
 
 import { Link } from "@tanstack/react-router";
-import {
-  NO_PROFILE,
-  onAccountHintChange,
-  readAccountHint,
-} from "~/lib/account-hint";
+import { NO_PROFILE, onAccountHintChange, readAccountHint } from "~/lib/account-hint";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
 import { useSyncExternalStore } from "react";
@@ -22,11 +18,7 @@ const CELL = "col-start-1 row-start-1";
 // It's empty from the server, since pages are cached for everyone.
 export function AccountLink({ className }: { className?: string }) {
   const { t } = useTranslation();
-  const hint = useSyncExternalStore(
-    onAccountHintChange,
-    readAccountHint,
-    () => undefined,
-  );
+  const hint = useSyncExternalStore(onAccountHintChange, readAccountHint, () => undefined);
   const label = hint === "" ? t("nav.login") : t("nav.account");
 
   return (

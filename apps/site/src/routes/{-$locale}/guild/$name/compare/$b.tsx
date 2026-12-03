@@ -76,7 +76,7 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
     const title = words.t("meta.compareGuilds.title", { a, b });
     const parts = headline.map(
       ({ key, values }) =>
-        `${words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES })} ${values.map((value) => valueText(value)).join(" / ")}`,
+        `${words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES })} ${values.map((value) => valueText(value)).join(" / ")}`
     );
     const description = statsDescription(parts, {
       lead: words.t("meta.compareGuilds.lead", { a, b }),
@@ -105,11 +105,7 @@ export const Route = createFileRoute("/{-$locale}/guild/$name/compare/$b")({
   headers: () => cacheHeaders(EDGE_CACHE),
   notFoundComponent: ({ data }) => {
     const missing = data as MissingGuild | undefined;
-    return missing ? (
-      <GuildCompareNotFound param={missing.param} />
-    ) : (
-      <NotFound />
-    );
+    return missing ? <GuildCompareNotFound param={missing.param} /> : <NotFound />;
   },
   component: GuildComparePage,
 });

@@ -20,15 +20,9 @@ export const Route = createFileRoute("/{-$locale}/account")({
     search.login === "failed" ? { login: "failed" } : {},
   loader: () => getAccount(),
   head: ({ matches }) => {
-    const words = createI18n(
-      DEFAULT_LOCALE,
-      localeData(matches)?.resources ?? {},
-    );
+    const words = createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {});
     return {
-      meta: [
-        { title: words.t("meta.account.title") },
-        { name: "robots", content: "noindex" },
-      ],
+      meta: [{ title: words.t("meta.account.title") }, { name: "robots", content: "noindex" }],
     };
   },
   headers: () => NO_STORE_EDGE,
@@ -39,10 +33,6 @@ function AccountRoute() {
   const { loginEnabled, account } = Route.useLoaderData();
   const { login } = Route.useSearch();
   return (
-    <AccountPage
-      loginEnabled={loginEnabled}
-      account={account}
-      loginFailed={login === "failed"}
-    />
+    <AccountPage loginEnabled={loginEnabled} account={account} loginFailed={login === "failed"} />
   );
 }

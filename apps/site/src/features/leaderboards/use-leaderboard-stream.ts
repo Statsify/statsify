@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type InfiniteData,
-  useInfiniteQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { type InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type LeaderboardView,
   type StreamChunk,
@@ -18,18 +14,8 @@ import {
   streamKey,
 } from "./leaderboard-data";
 import { ORPCError } from "@orpc/client";
-import {
-  getRouteApi,
-  useElementScrollRestoration,
-  useRouter,
-} from "@tanstack/react-router";
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { getRouteApi, useElementScrollRestoration, useRouter } from "@tanstack/react-router";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 
@@ -50,7 +36,7 @@ export type StreamError = "failed" | "busy" | "gone";
 // Both layouts are mounted, and CSS hides one.
 const visibleTable = (root: HTMLElement | null) =>
   [...(root?.querySelectorAll<HTMLElement>("[data-layout]") ?? [])].find(
-    (table) => table.getClientRects().length > 0,
+    (table) => table.getClientRects().length > 0
   );
 
 function errorKind(error: unknown): StreamError {
@@ -77,7 +63,7 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
       const shown = new Set(
         queryClient
           .getQueryData<InfiniteData<StreamChunk, number>>(queryKey)
-          ?.pages.flatMap((chunk) => chunk.shownRows.map((row) => row.uuid)),
+          ?.pages.flatMap((chunk) => chunk.shownRows.map((row) => row.uuid))
       );
       return {
         page: fetched,
@@ -97,9 +83,7 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
       pageParams: [view.page.page],
     }),
     getNextPageParam: ({ page }) =>
-      page.rows.length > 0 && page.page + 1 < page.pages
-        ? page.page + 1
-        : undefined,
+      page.rows.length > 0 && page.page + 1 < page.pages ? page.page + 1 : undefined,
     getPreviousPageParam: ({ page }) =>
       page.rows.length > 0 && page.page > 0 ? page.page - 1 : undefined,
     // A failed page makes `Infinity` stale, and a refetch would fetch every
@@ -114,14 +98,9 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
   const last = chunks.at(-1)!.page.page;
   const openingPage = chunks.find((chunk) => chunk.openingPage)!;
   const capped = chunks.length >= MAX_PAGES;
-  const {
-    hasNextPage: hasNext,
-    hasPreviousPage: hasPrevious,
-    isFetching,
-  } = query;
+  const { hasNextPage: hasNext, hasPreviousPage: hasPrevious, isFetching } = query;
   const auto = hasNext && !capped && last - openingPage.page.page < AUTO_PAGES;
-  const failed =
-    !isFetching && query.error ? errorKind(query.error) : undefined;
+  const failed = !isFetching && query.error ? errorKind(query.error) : undefined;
   let loading: Direction | undefined;
   if (query.isFetchingNextPage) loading = "next";
   else if (query.isFetchingPreviousPage) loading = "previous";
@@ -140,8 +119,7 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
   }, [view.page.page]);
 
   async function load(direction: Direction) {
-    if (isFetching || capped || !(direction === "next" ? hasNext : hasPrevious))
-      return;
+    if (isFetching || capped || !(direction === "next" ? hasNext : hasPrevious)) return;
     const target = direction === "next" ? last + 1 : first - 1;
     refocus.current = !!rootRef.current?.contains(document.activeElement);
     // Cleared first, so the same words twice in a row are still announced.
@@ -158,41 +136,25 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
       setStatus(
         t(`leaderboards.stream.${errorKind(result.error)}`, {
           page: n(target + 1),
-        }),
+        })
       );
       return;
     }
 
     const pages = result.data?.pages ?? [];
-    const added =
-      (direction === "next" ? pages.at(-1) : pages[0])?.shownRows.length ?? 0;
+    const added = (direction === "next" ? pages.at(-1) : pages[0])?.shownRows.length ?? 0;
     const said =
       added === 1
         ? t("leaderboards.stream.loadedOne")
         : t("leaderboards.stream.loaded", { players: n(added) });
-    const ended =
-      direction === "next" ? !result.hasNextPage : !result.hasPreviousPage;
-    const edge = t(
-      direction === "next"
-        ? "leaderboards.stream.end"
-        : "leaderboards.stream.start",
-    );
+    const ended = direction === "next" ? !result.hasNextPage : !result.hasPreviousPage;
+    const edge = t(direction === "next" ? "leaderboards.stream.end" : "leaderboards.stream.start");
     setStatus(ended ? `${said} ${edge}` : said);
   }
 
   const loadNear = useEffectEvent(() => {
-    if (
-      !auto ||
-      isFetching ||
-      query.isFetchNextPageError ||
-      scrollY <= settledAt.current
-    )
-      return;
-    if (
-      (bottomRef.current?.getBoundingClientRect().top ?? Infinity) >
-      2 * innerHeight
-    )
-      return;
+    if (!auto || isFetching || query.isFetchNextPageError || scrollY <= settledAt.current) return;
+    if ((bottomRef.current?.getBoundingClientRect().top ?? Infinity) > 2 * innerHeight) return;
     // An automatic load can move the footer away from keyboard users.
     if (document.activeElement?.closest("[data-stream-edge], footer")) return;
     void load("next");
@@ -204,11 +166,10 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
     if (router.state.status === "pending") return;
     const line = innerHeight * READING_LINE;
     let page = first;
-    for (const chunk of visibleTable(
-      rootRef.current,
-    )?.querySelectorAll<HTMLElement>("[data-page]") ?? []) {
-      if (chunk.getBoundingClientRect().top <= line)
-        page = Number(chunk.dataset.page);
+    for (const chunk of visibleTable(rootRef.current)?.querySelectorAll<HTMLElement>(
+      "[data-page]"
+    ) ?? []) {
+      if (chunk.getBoundingClientRect().top <= line) page = Number(chunk.dataset.page);
     }
     if (page === reading.current) return;
     reading.current = page;
@@ -247,8 +208,7 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
   useLayoutEffect(() => {
     if (!refocus.current || isFetching) return;
     refocus.current = false;
-    if (document.activeElement === document.body)
-      rootRef.current?.focus({ preventScroll: true });
+    if (document.activeElement === document.body) rootRef.current?.focus({ preventScroll: true });
   }, [isFetching]);
 
   // Router scroll restoration takes precedence over centering the highlighted
@@ -257,7 +217,7 @@ export function useLeaderboardStream(view: LeaderboardView, visitKey: string) {
     const highlighted =
       !restored &&
       visibleTable(rootRef.current)?.querySelector<HTMLElement>(
-        "[aria-current] [data-row], [data-row][aria-current]",
+        "[aria-current] [data-row], [data-row][aria-current]"
       );
     if (!highlighted) return;
     const scroll = () => {

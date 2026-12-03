@@ -37,8 +37,7 @@ const NAV_LINK =
   "relative flex min-h-11 items-center text-mc-1.5 max-[22.5rem]:text-mc-1 opacity-80 transition-opacity hover:opacity-100 hover:underline after:absolute after:inset-y-0 after:left-1/2 after:w-full after:min-w-11 after:-translate-x-1/2";
 
 // Pages with their own search hide the header search.
-const OWN_SEARCH =
-  /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
+const OWN_SEARCH = /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
 
 function pathWithoutLocale(pathname: string) {
   const [, first = "", ...rest] = pathname.split("/");
@@ -50,8 +49,7 @@ export function Header() {
   // The page on screen, not the one loading, so the header's search and the
   // page's own never show at once.
   const pathname = useRouterState({
-    select: ({ matches, location }) =>
-      matches.at(-1)?.pathname ?? location.pathname,
+    select: ({ matches, location }) => matches.at(-1)?.pathname ?? location.pathname,
   });
   const showSearch = !OWN_SEARCH.test(pathWithoutLocale(pathname));
   // A player's board sits under Players' path but belongs to Bingo in the nav.
@@ -72,8 +70,7 @@ export function Header() {
   const searching = searchedOn === pathname;
   const searchButton = useRef<HTMLButtonElement>(null);
   const hide = useCallback((event: PointerEvent) => {
-    if (!searchButton.current?.contains(event.target as Node))
-      setSearchedOn(undefined);
+    if (!searchButton.current?.contains(event.target as Node)) setSearchedOn(undefined);
   }, []);
   const searchRow = useOutsideClick<HTMLDivElement>(hide);
 
@@ -117,19 +114,14 @@ export function Header() {
                     aria-current={bingoActive ? "page" : undefined}
                     className={cn(
                       NAV_LINK,
-                      "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100",
+                      "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100"
                     )}
                   >
                     {/* Each name holds its bold width, so the links after it
                         don't move when it becomes the page's. */}
                     <span className="grid justify-items-start">
-                      <span className="col-start-1 row-start-1">
-                        {t(`nav.${key}`)}
-                      </span>
-                      <span
-                        aria-hidden
-                        className="invisible col-start-1 row-start-1 font-bold"
-                      >
+                      <span className="col-start-1 row-start-1">{t(`nav.${key}`)}</span>
+                      <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">
                         {t(`nav.${key}`)}
                       </span>
                     </span>
@@ -146,16 +138,10 @@ export function Header() {
             ref={searchRow}
             className={cn(
               "order-last flex basis-full items-center gap-4 lg:order-none lg:max-w-96 lg:min-w-0 lg:flex-1",
-              !searching && "max-md:hidden",
+              !searching && "max-md:hidden"
             )}
           >
-            <Search
-              compact
-              shortcut
-              recent
-              target={gameTarget}
-              className="min-w-0 flex-1"
-            />
+            <Search compact shortcut recent target={gameTarget} className="min-w-0 flex-1" />
             <AccountLink className={cn(NAV_LINK, "md:hidden")} />
           </div>
         )}
@@ -163,12 +149,7 @@ export function Header() {
           <ul className="flex items-center gap-4 sm:gap-6">
             {LINKS.map(({ key, href }) => (
               <li key={key}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={NAV_LINK}
-                >
+                <a href={href} target="_blank" rel="noreferrer" className={NAV_LINK}>
                   {t(`nav.${key}`)}
                   <span className="sr-only"> {t("nav.newTab")}</span>
                 </a>

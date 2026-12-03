@@ -31,9 +31,7 @@ const isRecentPlayer = (value: unknown): value is RecentPlayer =>
 function parse(raw: string | null): Record<string, unknown> {
   try {
     const viewer: unknown = raw === null ? null : JSON.parse(raw);
-    return typeof viewer === "object" &&
-      viewer !== null &&
-      (viewer as { v?: unknown }).v === 1
+    return typeof viewer === "object" && viewer !== null && (viewer as { v?: unknown }).v === 1
       ? (viewer as Record<string, unknown>)
       : {};
   } catch {
@@ -59,9 +57,7 @@ function read(): RecentPlayer[] {
     const { recent } = parse(raw);
     last = {
       raw,
-      recent: Array.isArray(recent)
-        ? recent.filter(isRecentPlayer).slice(0, RECENT_LIMIT)
-        : NONE,
+      recent: Array.isArray(recent) ? recent.filter(isRecentPlayer).slice(0, RECENT_LIMIT) : NONE,
     };
   }
 
@@ -78,7 +74,7 @@ function write(recent: RecentPlayer[]) {
         ...parse(localStorage.getItem(VIEWER_KEY)),
         v: 1,
         recent,
-      }),
+      })
     );
   } catch {
     // Off or full: the list stays as it was.
@@ -89,12 +85,7 @@ function write(recent: RecentPlayer[]) {
 }
 
 export const addRecentPlayer = (player: RecentPlayer) =>
-  write(
-    [player, ...read().filter(({ uuid }) => uuid !== player.uuid)].slice(
-      0,
-      RECENT_LIMIT,
-    ),
-  );
+  write([player, ...read().filter(({ uuid }) => uuid !== player.uuid)].slice(0, RECENT_LIMIT));
 
 // A `null` name drops a player who no longer exists.
 export function updatePlayer(uuid: string, name: string | null) {
@@ -112,8 +103,7 @@ export const clearPlayers = () => write(NONE);
 
 function subscribe(listener: () => void) {
   // Another tab's changes arrive as storage events.
-  const onStorage = (event: StorageEvent) =>
-    event.key === VIEWER_KEY && listener();
+  const onStorage = (event: StorageEvent) => event.key === VIEWER_KEY && listener();
   listeners.add(listener);
   addEventListener("storage", onStorage);
 

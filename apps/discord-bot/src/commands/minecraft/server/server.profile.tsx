@@ -29,12 +29,7 @@ export interface ServerProfileProps {
   t: LocalizeFunction;
 }
 
-export const ServerProfile = ({
-  background,
-  server,
-  serverLogo,
-  t,
-}: ServerProfileProps) => (
+export const ServerProfile = ({ background, server, serverLogo, t }: ServerProfileProps) => (
   <Container background={background}>
     <box direction="column" width="100%">
       <text>
@@ -42,14 +37,8 @@ export const ServerProfile = ({
       </text>
     </box>
     <div width="100%">
-      <If condition={serverLogo}>
-        {(logo) => <ServerLogo serverLogo={logo} />}
-      </If>
-      <box
-        width="remaining"
-        height="100%"
-        padding={{ left: 8, right: 4, top: 4, bottom: 4 }}
-      >
+      <If condition={serverLogo}>{(logo) => <ServerLogo serverLogo={logo} />}</If>
+      <box width="remaining" height="100%" padding={{ left: 8, right: 4, top: 4, bottom: 4 }}>
         <div height="100%" direction="column">
           <Multiline margin={2}>
             {server.motd.raw.map((m) => m.replaceAll(/\s{2,}/g, " ").trim()).join("\n")}

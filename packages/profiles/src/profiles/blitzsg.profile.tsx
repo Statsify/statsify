@@ -7,13 +7,7 @@
  */
 
 import { BLITZSG, cardColors } from "@statsify/catalog";
-import {
-  BlitzSG,
-  BlitzSGKit,
-  BlitzSGModes,
-  FormattedGame,
-  type GameMode,
-} from "@statsify/schemas";
+import { BlitzSG, BlitzSGKit, BlitzSGModes, FormattedGame, type GameMode } from "@statsify/schemas";
 import {
   Container,
   Footer,
@@ -105,38 +99,14 @@ const KitBlitzSGTable = ({ stats, color, t }: KitBlitzSGTableProps) => {
   return (
     <Table.table>
       <Table.tr>
-        <Table.td
-          title={t("stats.wins")}
-          value={t(stats.wins)}
-          color={color("wins")}
-        />
-        <Table.td
-          title={t("stats.losses")}
-          value={t(stats.losses)}
-          color={color("losses")}
-        />
-        <Table.td
-          title={t("stats.wlr")}
-          value={t(stats.wlr)}
-          color={color("wlr")}
-        />
+        <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
+        <Table.td title={t("stats.losses")} value={t(stats.losses)} color={color("losses")} />
+        <Table.td title={t("stats.wlr")} value={t(stats.wlr)} color={color("wlr")} />
       </Table.tr>
       <Table.tr>
-        <Table.td
-          title={t("stats.kills")}
-          value={t(stats.kills)}
-          color={color("kills")}
-        />
-        <Table.td
-          title={t("stats.deaths")}
-          value={t(stats.deaths)}
-          color={color("deaths")}
-        />
-        <Table.td
-          title={t("stats.kdr")}
-          value={t(stats.kdr)}
-          color={color("kdr")}
-        />
+        <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
+        <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
+        <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
       </Table.tr>
       <Table.tr>
         <Table.td
@@ -171,9 +141,7 @@ export const BlitzSGProfile = ({
 }: BlitzSGProfileProps) => {
   const { blitzsg } = player.stats;
 
-  const sidebar: SidebarItem[] = [
-    [t("stats.coins"), t(blitzsg.coins), color("coins")],
-  ];
+  const sidebar: SidebarItem[] = [[t("stats.coins"), t(blitzsg.coins), color("coins")]];
 
   let table: JSX.Element;
 
@@ -197,7 +165,7 @@ export const BlitzSGProfile = ({
 
         sidebar.push(
           [t("stats.level"), level, kitColor("level", stats.level, stats)],
-          [t("stats.exp"), t(stats.exp), kitColor("exp")],
+          [t("stats.exp"), t(stats.exp), kitColor("exp")]
         );
       }
 
@@ -216,15 +184,13 @@ export const BlitzSGProfile = ({
         title={`§l${FormattedGame.BLITZSG} §fStats §r(${mode.formatted})`}
         description={
           mode.api === "overall"
-            ? `§7${t("stats.prefix")}: ${blitzsg.naturalPrefix}\n${formatProgression(
-                {
-                  t,
-                  label: t("stats.progression.kill"),
-                  progression: blitzsg.progression,
-                  currentLevel: blitzsg.currentPrefix,
-                  nextLevel: blitzsg.nextPrefix,
-                },
-              )}`
+            ? `§7${t("stats.prefix")}: ${blitzsg.naturalPrefix}\n${formatProgression({
+                t,
+                label: t("stats.progression.kill"),
+                progression: blitzsg.progression,
+                currentLevel: blitzsg.currentPrefix,
+                nextLevel: blitzsg.nextPrefix,
+              })}`
             : ""
         }
         time={time}

@@ -6,10 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  AUTO_UPDATE_AGE_MS,
-  type AutoUpdate,
-} from "@statsify/contract/refresh";
+import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
 import { ClockScript, TIME_SLOT } from "~/lib/clock";
 import { FLAT_BUTTON } from "~/components/ui/button";
 import { Hint, useHint } from "~/components/ui/hint";
@@ -101,12 +98,12 @@ function subscribeClock(listener: () => void, until: number) {
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback(
     (listener: () => void) => subscribeClock(listener, countdownUntil),
-    [countdownUntil],
+    [countdownUntil]
   );
   return useSyncExternalStore(
     subscribe,
     () => (clockNow ??= Date.now()),
-    () => undefined,
+    () => undefined
   );
 }
 
@@ -116,7 +113,7 @@ interface RefreshOptions {
   refresh: (
     deadline: AbortSignal,
     auto: AutoUpdate | undefined,
-    token: string | undefined,
+    token: string | undefined
   ) => Promise<ActionResult<unknown>>;
   /**
    * Once per page view, update a save older than 15 minutes (or past its
@@ -130,12 +127,7 @@ interface RefreshOptions {
 type Refresh = ReturnType<typeof useRefresh>;
 
 // A refresh spends the shared Hypixel budget, so a click asks Turnstile first.
-export function useRefresh({
-  updatedAt,
-  expiresAt,
-  refresh,
-  auto = false,
-}: RefreshOptions) {
+export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: RefreshOptions) {
   const { turnstileSiteKey } = localeRoute.useLoaderData();
   const [state, setState] = useState<RefreshState>({ status: "idle" });
   const [verifying, setVerifying] = useState(false);
@@ -170,11 +162,7 @@ export function useRefresh({
     } catch {
       // A hung request reads as Hypixel not answering, as when the server's own
       // deadline runs out.
-      setState(
-        auto
-          ? { status: "idle" }
-          : { status: deadline.aborted ? "unavailable" : "error" },
-      );
+      setState(auto ? { status: "idle" } : { status: deadline.aborted ? "unavailable" : "error" });
       return;
     }
 
@@ -195,7 +183,7 @@ export function useRefresh({
     setState(
       auto
         ? { status: "idle" }
-        : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" },
+        : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" }
     );
   }
 
@@ -205,16 +193,9 @@ export function useRefresh({
     // command. A reload keeps history state,
     // so only a search made since this document loaded counts.
     const update: AutoUpdate =
-      searchedAt !== undefined && searchedAt > performance.timeOrigin
-        ? "searched"
-        : "stale";
+      searchedAt !== undefined && searchedAt > performance.timeOrigin ? "searched" : "stale";
     const age = update === "searched" ? 0 : AUTO_UPDATE_AGE_MS;
-    if (
-      state.status === "pending" ||
-      now < lockedUntil ||
-      now - updatedAt < age
-    )
-      return;
+    if (state.status === "pending" || now < lockedUntil || now - updatedAt < age) return;
     if (navigator.webdriver || BOT_AGENT.test(navigator.userAgent)) return;
     if (!turnstileSiteKey) return void run(update);
     setState({ status: "pending", auto: true });
@@ -270,37 +251,19 @@ export function useRefresh({
 function useCountdown(lockedUntil: number) {
   const now = useNow(lockedUntil);
   const remaining =
-    now === undefined
-      ? undefined
-      : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+    now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   return { now, remaining };
 }
 
 // Its parent must wrap, as a failure and the widget each take a line.
-export function RefreshBar({
-  className,
-  ...options
-}: RefreshOptions & { className?: string }) {
+export function RefreshBar({ className, ...options }: RefreshOptions & { className?: string }) {
   const refresh = useRefresh(options);
   return <SharedRefreshBar refresh={refresh} className={className} />;
 }
 
-export function SharedRefreshBar({
-  refresh,
-  className,
-}: {
-  refresh: Refresh;
-  className?: string;
-}) {
+export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; className?: string }) {
   const { t, i18n } = useTranslation();
-  const {
-    updatedAt,
-    lockedUntil,
-    state,
-    widgetFailed,
-    verification,
-    autoVerification,
-  } = refresh;
+  const { updatedAt, lockedUntil, state, widgetFailed, verification, autoVerification } = refresh;
   const { now, remaining } = useCountdown(lockedUntil);
   const button = useRef<HTMLButtonElement>(null);
   const clockId = useId();
@@ -309,32 +272,19 @@ export function SharedRefreshBar({
   if (widgetFailed) message = t("player.notFound.verifyFailed");
   else if (state.status === "limited" && !state.auto && remaining)
     message = t("player.refreshLimited");
-  else if (state.status === "unavailable")
-    message = t("player.refreshUnavailable");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
   return (
     <>
-      <div
-        className={cn("flex flex-wrap items-center gap-x-2 gap-y-3", className)}
-      >
-        <p
-          id={`${clockId}-updated`}
-          className={cn(META, "min-w-0")}
-          suppressHydrationWarning
-        >
-          {now === undefined ? (
-            " "
-          ) : (
-            <UpdatedAt updatedAt={updatedAt} now={now} />
-          )}
+      <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-3", className)}>
+        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
+          {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
         <RefreshButton ref={button} refresh={refresh} />
       </div>
       {verification && <Verification {...verification} button={button} />}
-      {autoVerification && (
-        <Turnstile {...autoVerification} invisible className="absolute" />
-      )}
+      {autoVerification && <Turnstile {...autoVerification} invisible className="absolute" />}
       <ClockScript
         run="updated"
         args={{
@@ -381,9 +331,7 @@ export function RefreshButton({
     label = t("player.refreshIn", { time: countdown });
   }
 
-  const { props: hint, tooltip } = useHint(
-    countdown === undefined ? undefined : label,
-  );
+  const { props: hint, tooltip } = useHint(countdown === undefined ? undefined : label);
 
   return (
     <>
@@ -399,7 +347,7 @@ export function RefreshButton({
         className={cn(
           FLAT_BUTTON,
           "gap-2 px-2 text-mc-green aria-disabled:text-mc-gray aria-disabled:hover:bg-blackify-800",
-          className,
+          className
         )}
       >
         <RefreshIcon className="size-4 shrink-0" />
@@ -448,13 +396,7 @@ export const savedDate = (updatedAt: number, locale: string) =>
 
 // It's left out while hydrating, so the server's HTML carries neither clock
 // nor zone.
-export function UpdatedAt({
-  updatedAt,
-  now,
-}: {
-  updatedAt: number;
-  now: number;
-}) {
+export function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();
   const text = t("player.updated", {
     time: relativeTime(updatedAt, now, i18n.language),

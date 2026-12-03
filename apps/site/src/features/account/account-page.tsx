@@ -6,16 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  claimVerified,
-  dismissMoved,
-  setPrimaryProfile,
-  unlinkProfile,
-} from "./account-data";
-import type {
-  AccountPage as AccountData,
-  AccountPageProfile,
-} from "@statsify/contract";
+import { claimVerified, dismissMoved, setPrimaryProfile, unlinkProfile } from "./account-data";
+import type { AccountPage as AccountData, AccountPageProfile } from "@statsify/contract";
 import { BOX_GAP, Box, CELL, HEADING_BOX } from "~/components/ui/box";
 import { Button } from "~/components/ui/button";
 import { Discord } from "~/components/icons/discord";
@@ -50,9 +42,7 @@ export function AccountPage({
       <div className="w-container flex flex-col items-center px-4 py-8 text-mc-white md:px-8 md:py-12">
         <div className={cn("flex w-full max-w-200 flex-col", BOX_GAP)}>
           <Box className={HEADING_BOX}>
-            <h1 className="mc-crisp text-mc-2 lg:text-mc-3 font-bold">
-              {t("account.title")}
-            </h1>
+            <h1 className="mc-crisp text-mc-2 lg:text-mc-3 font-bold">{t("account.title")}</h1>
           </Box>
           {account ? (
             <LoggedIn initial={account} />
@@ -65,13 +55,7 @@ export function AccountPage({
   );
 }
 
-function LoggedOut({
-  loginEnabled,
-  failed,
-}: {
-  loginEnabled: boolean;
-  failed: boolean;
-}) {
+function LoggedOut({ loginEnabled, failed }: { loginEnabled: boolean; failed: boolean }) {
   const { t } = useTranslation();
   const { turnstileSiteKey } = localeRoute.useLoaderData();
   const form = useRef<HTMLFormElement>(null);
@@ -90,19 +74,12 @@ function LoggedOut({
   };
 
   return (
-    <Box
-      className={cn(
-        CELL,
-        "content:flex-col content:gap-4 content:py-6 content:text-center",
-      )}
-    >
+    <Box className={cn(CELL, "content:flex-col content:gap-4 content:py-6 content:text-center")}>
       <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray">
         {t("account.loggedOut.description")}
       </p>
       {failed && (
-        <p className="mc-crisp text-mc-1.5 text-mc-red">
-          {t("account.loggedOut.failed")}
-        </p>
+        <p className="mc-crisp text-mc-1.5 text-mc-red">{t("account.loggedOut.failed")}</p>
       )}
       {loginEnabled ? (
         // A server route that redirects to Discord, so a plain form rather than
@@ -148,9 +125,7 @@ function LoggedOut({
           )}
         </form>
       ) : (
-        <p className="mc-crisp text-mc-1.5 text-mc-gray">
-          {t("account.loggedOut.unavailable")}
-        </p>
+        <p className="mc-crisp text-mc-1.5 text-mc-gray">{t("account.loggedOut.unavailable")}</p>
       )}
     </Box>
   );
@@ -173,9 +148,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
 
   const primary = account.profiles.find((profile) => profile.primary);
   const selected =
-    account.profiles.find((profile) => profile.uuid === chosen) ??
-    primary ??
-    account.profiles[0];
+    account.profiles.find((profile) => profile.uuid === chosen) ?? primary ?? account.profiles[0];
 
   const run = async (action: () => Promise<AccountData | null>) => {
     setPending(true);
@@ -195,11 +168,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
     <>
       {account.moved.length > 0 && (
         <Box
-          title={
-            <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
-              {t("account.moved.title")}
-            </h2>
-          }
+          title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("account.moved.title")}</h2>}
         >
           <ul className="flex flex-col gap-1 text-mc-1.5 [&>li]:mc-crisp">
             {account.moved.map((move) => (
@@ -212,11 +181,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
             ))}
           </ul>
           <Button size="small" className="mx-auto mt-3 sm:w-40" asChild>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => run(() => dismissMoved())}
-            >
+            <button type="button" disabled={pending} onClick={() => run(() => dismissMoved())}>
               {t("account.moved.dismiss")}
             </button>
           </Button>
@@ -226,9 +191,7 @@ function LoggedIn({ initial }: { initial: AccountData }) {
       {selected ? (
         <Box
           title={
-            <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
-              {t("account.profiles.title")}
-            </h2>
+            <h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("account.profiles.title")}</h2>
           }
         >
           {account.profiles.length > 1 && (
@@ -242,42 +205,24 @@ function LoggedIn({ initial }: { initial: AccountData }) {
             profile={selected}
             canUnlink={!selected.primary || account.profiles.length === 1}
             pending={pending}
-            onPrimary={() =>
-              run(() => setPrimaryProfile({ data: { uuid: selected.uuid } }))
-            }
-            onUnlink={() =>
-              run(() => unlinkProfile({ data: { uuid: selected.uuid } }))
-            }
+            onPrimary={() => run(() => setPrimaryProfile({ data: { uuid: selected.uuid } }))}
+            onUnlink={() => run(() => unlinkProfile({ data: { uuid: selected.uuid } }))}
           />
         </Box>
       ) : (
         <Box
-          className={cn(
-            CELL,
-            "content:flex-col content:gap-2 content:py-6 content:text-center",
-          )}
+          className={cn(CELL, "content:flex-col content:gap-2 content:py-6 content:text-center")}
         >
-          <p className="mc-crisp text-mc-1.5 sm:text-mc-2">
-            {t("account.profiles.none")}
-          </p>
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2">{t("account.profiles.none")}</p>
         </Box>
       )}
 
-      <Box
-        className={cn(
-          CELL,
-          "content:flex-col content:gap-3 content:py-4 content:text-center",
-        )}
-      >
+      <Box className={cn(CELL, "content:flex-col content:gap-3 content:py-4 content:text-center")}>
         <p className="mc-crisp text-mc-1.5 text-mc-gray">
           {t(selected ? "account.verify.another" : "account.verify.first")}
         </p>
         <Button size="small" className="w-full sm:w-48" asChild>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => run(() => claimVerified())}
-          >
+          <button type="button" disabled={pending} onClick={() => run(() => claimVerified())}>
             {t("account.verify.check")}
           </button>
         </Button>
@@ -316,9 +261,7 @@ function ProfileSwitcher({
           className="flex min-h-11 items-center gap-2 bg-black/20 px-3 text-mc-1.5 hover:bg-white/10 focus-visible:focus-ring-inset aria-pressed:bg-white/15 aria-pressed:font-bold"
         >
           <SkinHead uuid={profile.uuid} size={20} className="shrink-0" />
-          <span className="mc-crisp">
-            {profile.username ?? dashedUuid(profile.uuid)}
-          </span>
+          <span className="mc-crisp">{profile.username ?? dashedUuid(profile.uuid)}</span>
         </button>
       ))}
     </fieldset>
@@ -353,17 +296,8 @@ function ProfilePanel({
             dashedUuid(profile.uuid)
           )}
         </p>
-        <p
-          className={cn(
-            "mc-crisp",
-            profile.primary ? "text-mc-green" : "text-mc-gray",
-          )}
-        >
-          {t(
-            profile.primary
-              ? "account.profiles.primary"
-              : "account.profiles.secondary",
-          )}
+        <p className={cn("mc-crisp", profile.primary ? "text-mc-green" : "text-mc-gray")}>
+          {t(profile.primary ? "account.profiles.primary" : "account.profiles.secondary")}
         </p>
         <p className="mc-crisp text-mc-gray">
           {t("account.profiles.linked", {
@@ -372,26 +306,14 @@ function ProfilePanel({
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           {profile.username && (
-            <Button
-              size="small"
-              className="w-full sm:w-auto sm:min-w-40"
-              asChild
-            >
-              <Link
-                to="/{-$locale}/player/$name"
-                params={{ name: profile.username }}
-              >
+            <Button size="small" className="w-full sm:w-auto sm:min-w-40" asChild>
+              <Link to="/{-$locale}/player/$name" params={{ name: profile.username }}>
                 {t("account.profiles.view")}
               </Link>
             </Button>
           )}
           {!profile.primary && (
-            <Button
-              size="small"
-              variant="primary"
-              className="w-full sm:w-auto sm:min-w-40"
-              asChild
-            >
+            <Button size="small" variant="primary" className="w-full sm:w-auto sm:min-w-40" asChild>
               <button type="button" disabled={pending} onClick={onPrimary}>
                 {t("account.profiles.makePrimary")}
               </button>
@@ -407,18 +329,12 @@ function ProfilePanel({
                 onUnlink();
               }}
             >
-              {t(
-                confirm
-                  ? "account.profiles.confirmUnlink"
-                  : "account.profiles.unlink",
-              )}
+              {t(confirm ? "account.profiles.confirmUnlink" : "account.profiles.unlink")}
             </button>
           </Button>
         </div>
         {!canUnlink && (
-          <p className="mc-crisp text-mc-1 text-mc-gray">
-            {t("account.profiles.primaryLocked")}
-          </p>
+          <p className="mc-crisp text-mc-1 text-mc-gray">{t("account.profiles.primaryLocked")}</p>
         )}
       </div>
     </div>
