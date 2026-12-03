@@ -313,7 +313,9 @@ export class ApiService {
     const requestUrl = new URL(url.replace(/^\//, ""), baseUrl);
 
     for (const [key, value] of Object.entries(params ?? {})) {
-      if (value !== undefined && value !== null) requestUrl.searchParams.set(key, String(value));
+      if (value !== undefined && value !== null) {
+        requestUrl.searchParams.set(key, String(value));
+      }
     }
 
     const isJson = body !== undefined && !Buffer.isBuffer(body);
@@ -323,7 +325,7 @@ export class ApiService {
         cause: error,
       });
 
-    const res = await fetch(requestUrl, {
+    const response = await fetch(requestUrl, {
       method,
       headers: {
         "x-api-key": this.apiKey,
@@ -336,21 +338,22 @@ export class ApiService {
       throw toRequestError(error);
     });
 
-    child?.setHttpStatus(res.status);
+    child?.setHttpStatus(response.status);
     child?.finish();
 
-    if (!res.ok) {
-      const data = await res.json().catch(() => undefined);
-      throw new ApiRequestError(`${method} ${url} failed with status code ${res.status}`, {
-        status: res.status,
+    if (!response.ok) {
+      const data = await response.json().catch(() => undefined);
+
+      throw new ApiRequestError(`${method} ${url} failed with status code ${response.status}`, {
+        status: response.status,
         data,
       });
     }
 
     const data = await (
       responseType === "arraybuffer"
-        ? res.arrayBuffer().then((buffer) => Buffer.from(buffer))
-        : res.json()
+        ? response.arrayBuffer().then((buffer) => Buffer.from(buffer))
+        : response.json()
     ).catch((error) => {
       throw toRequestError(error);
     });

@@ -103,28 +103,30 @@ export class SkinService {
   }
 
   private async getUuid(username: string): Promise<string> {
-    const res = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
+    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
     });
 
-    if (res.status === 404) throw new PlayerNotFoundException();
-    if (!res.ok) throw new InternalServerErrorException();
+    if (response.status === 404) throw new PlayerNotFoundException();
+    if (!response.ok) throw new InternalServerErrorException();
 
-    const data = (await res.json()) as MojangProfile;
-    return data.id;
+    const body = await response.json() as MojangProfile;
+    return body.id;
   }
 
   private async requestSkin(uuid: string) {
-    const res = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
+    const response = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
     });
 
-    if (res.status === 204) throw new PlayerNotFoundException();
-    if (res.status !== 200) throw new InternalServerErrorException();
+    if (response.status === 204) throw new PlayerNotFoundException();
+    if (response.status !== 200) throw new InternalServerErrorException();
 
-    return new Skin((await res.json()) as APIData);
+    const body = await response.json() as APIData;
+
+    return new Skin(body);
   }
 }
 
