@@ -17,18 +17,18 @@ import { Command } from "@statsify/discord";
 
 @Command({ description: (t) => t("commands.blitzsg") })
 export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
-  public constructor() {
+  constructor() {
     super(BLITZSG_MODES);
   }
 
-  public filterModes(
+  filterModes(
     player: Player,
     modes: GameModeWithSubModes<BlitzSGModes>[]
   ): GameModeWithSubModes<BlitzSGModes>[] {
     return filterBlitzKits(player, modes);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<BlitzSGModes, never>
   ): JSX.Element {

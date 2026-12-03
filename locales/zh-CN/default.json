@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "我的世界颜色代码列表",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "查看你的公会的统计资料摘要",
     "guild-top": "查看公会经验贡献",
     "help": "关于Statsify为你和你的服务器做什么的基本描述",
-    "historical-command": "查看您的{{name}}历史统计信息",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "查看您的{{name}}统计信息",
     "invite": "邀请Statsify",
     "language": "更改您看到回复的语言",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "查看{{name}}的排行榜",
-    "monthly": "View your monthly stats in various games",
     "ping": "查看Statsify的创建者和贡献者",
     "rankings": "查看你在排行榜上的位置",
     "rankings-command": "查看你在{{name}}排行榜上的排名",
@@ -76,8 +71,6 @@
     "uuid": "获取玩家的我的世界UUID",
     "verify": "绑定您的Discord到您的我的世界账户",
     "watchdog": "查看Hypixel看门狗封禁次数",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "可能是 建筑猜猜乐 的解决方案"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify支持Hypixel上提供的大多数游戏。要查看您在游戏中的统计数据，请执行`/[游戏名]`。例如：您可以执行`/bedwars`来查看您的起床战争的统计数据。",
         "title": "游戏"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "贡献者",
       "core": "主要开发人员",
-      "pong": "Pong!",
       "title": "Statsify贡献者",
       "translators": "翻译人员"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "此位置目前没有排行榜数据"
     },
     "leaderboardInvalidPosition": {
-      "description": "你输入的排行榜位置是无效的。输入一个大于1的数字。",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "无效的位置"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "下面是对该命令功能的一个小预览",
       "title": "仅限工作人员"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "不支持的文件类型"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "无法获得",
     "username": "帐号名称"
   },
+  "overall": "Overall",
   "players": "玩家",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "成就点数",
@@ -364,7 +357,9 @@
     "bombsPlanted": "炸弹放置数",
     "bounty": "赏金",
     "bountyKills": "目标击杀数",
+    "bowHits": "Bow Hits",
     "bowKills": "弓箭击杀",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "箱子收集数",
     "bronzeTrophies": "青铜奖杯",
     "candyFound": "找到的糖果数",
@@ -423,19 +418,26 @@
       "daily": "每日",
       "daily-gexp": "$t(stats.guild.daily)$t(stats.guild.gexp)",
       "date": "日期",
+      "daysAgo": "{{days}} days ago",
       "gexp": "公会经验",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "公会",
       "guildMaster": "公会会长",
       "joinedAt": "加入时间",
       "level": "公会等级",
       "members": "公会成员",
+      "misc": "Miscellaneous",
       "monthly": "每月",
       "monthly-gexp": "$t(stats.guild.monthly)$t(stats.guild.gexp)",
       "quests": "公会任务",
       "rank": "公会Rank",
       "scaledGexp": "按比例的公会经验",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "每周",
-      "weekly-gexp": "$t(stats.guild.weekly)$t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly)$t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "头饰",
     "heads": "头颅",

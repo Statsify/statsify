@@ -6,22 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HttpModule } from "@nestjs/axios";
 import { HypixelService } from "./hypixel.service.js";
 import { Module } from "@nestjs/common";
-import { config } from "@statsify/util";
 
 @Module({
-  imports: [
-    HttpModule.register({
-      baseURL: "https://api.hypixel.net/",
-      headers: {
-        "API-Key": await config("hypixelApi.key"),
-        "accept-encoding": "*",
-      },
-      timeout: await config("hypixelApi.timeout", { default: 5000 }),
-    }),
-  ],
   providers: [HypixelService],
   exports: [HypixelService],
 })

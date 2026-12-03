@@ -14,7 +14,7 @@ import { findSolutions } from "./find-solutions.js";
 
 @Command({ description: (t) => t("commands.gtbhelper"), args: [GTBHelperArgument] })
 export class GTBHelperCommand {
-  public run(context: CommandContext) {
+  run(context: CommandContext) {
     const hint = context.option<string>("hint");
     const words = findSolutions(hint);
 
