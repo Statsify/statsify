@@ -153,17 +153,12 @@ const SUIT_MATERIALS = {
 type SuitPiece = "JACKET" | "PANTS" | "SHOES";
 
 // An index would also find prototype keys like "constructor"
-function lookup<T extends object>(
-  registry: T,
-  key: string,
-  error: string,
-): T[keyof T] {
+function lookup<T extends object>(registry: T, key: string, error: string): T[keyof T] {
   if (!Object.hasOwn(registry, key)) throw new BadRequestException(error);
   return registry[key as keyof T];
 }
 
-export const getKartModel = (kart: string) =>
-  lookup(KARTS, kart, `Unknown kart ${kart}`);
+export const getKartModel = (kart: string) => lookup(KARTS, kart, `Unknown kart ${kart}`);
 
 export const getHelmetModel = (helmet?: string) =>
   helmet === undefined || helmet === "NO_HELMET"
@@ -172,20 +167,15 @@ export const getHelmetModel = (helmet?: string) =>
 
 export function parseSuitPiece(
   value: string | undefined,
-  piece: SuitPiece,
+  piece: SuitPiece
 ): ArmorPieceDto | undefined {
   if (value === undefined || value === `NO_${piece}`) return;
 
   const error = `Unknown ${piece.toLowerCase()} ${value}`;
   const [item, dye, ...rest] = value.split(":");
-  if (!item.endsWith(`_${piece}`) || rest.length > 0)
-    throw new BadRequestException(error);
+  if (!item.endsWith(`_${piece}`) || rest.length > 0) throw new BadRequestException(error);
 
-  const material = lookup(
-    SUIT_MATERIALS,
-    item.slice(0, -piece.length - 1),
-    error,
-  );
+  const material = lookup(SUIT_MATERIALS, item.slice(0, -piece.length - 1), error);
   if (dye === undefined) return { material };
   if (material !== "leather") throw new BadRequestException(error);
 
@@ -209,21 +199,11 @@ if (import.meta.vitest) {
         color: 0x66_99_d8,
       });
 
-      expect(() => parseSuitPiece("GOLD_PANTS", "JACKET")).toThrow(
-        BadRequestException,
-      );
-      expect(() => parseSuitPiece("GOLD_JACKET:RED", "JACKET")).toThrow(
-        BadRequestException,
-      );
-      expect(() => parseSuitPiece("LEATHER_JACKET:TEAL", "JACKET")).toThrow(
-        BadRequestException,
-      );
-      expect(() => parseSuitPiece("constructor_JACKET", "JACKET")).toThrow(
-        BadRequestException,
-      );
-      expect(() => parseSuitPiece("_JACKET", "JACKET")).toThrow(
-        BadRequestException,
-      );
+      expect(() => parseSuitPiece("GOLD_PANTS", "JACKET")).toThrow(BadRequestException);
+      expect(() => parseSuitPiece("GOLD_JACKET:RED", "JACKET")).toThrow(BadRequestException);
+      expect(() => parseSuitPiece("LEATHER_JACKET:TEAL", "JACKET")).toThrow(BadRequestException);
+      expect(() => parseSuitPiece("constructor_JACKET", "JACKET")).toThrow(BadRequestException);
+      expect(() => parseSuitPiece("_JACKET", "JACKET")).toThrow(BadRequestException);
     });
   });
 }
