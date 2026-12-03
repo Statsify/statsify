@@ -17,24 +17,32 @@ import type { IMessage, LocalizeFunction, Message } from "#messages";
 import type { Interaction } from "#interaction";
 
 export class CommandContext {
-  private user: User | null = null;
+  #user: User | null = null;
 
-  public constructor(
-    private readonly listener: AbstractCommandListener,
-    private readonly interaction: Interaction,
-    private readonly data: any
-  ) {}
+  readonly #listener: AbstractCommandListener;
+  readonly #interaction: Interaction;
+  readonly #data: any;
 
-  public getListener() {
-    return this.listener;
+  constructor(
+    listener: AbstractCommandListener,
+    interaction: Interaction,
+    data: any
+  ) {
+    this.#listener = listener;
+    this.#interaction = interaction;
+    this.#data = data;
   }
 
-  public getUser() {
-    return this.user;
+  getListener() {
+    return this.#listener;
+  }
+
+  getUser() {
+    return this.#user;
   }
 
   public getCommandName(): string {
-    return this.data.name;
+    return this.#data.name;
   }
 
   // A button re-runs its command, so a click reads the stats it just cached
@@ -42,14 +50,14 @@ export class CommandContext {
     return this.interaction.isCommandInteraction() ? undefined : CacheLevel.CACHE_ONLY;
   }
 
-  public setUser(user: User | null) {
-    this.user = user;
-    if (user?.locale) this.interaction.setLocale(user?.locale);
+  setUser(user: User | null) {
+    this.#user = user;
+    if (user?.locale) this.#interaction.setLocale(user?.locale);
   }
 
-  public option<T>(name: string, defaultValue?: T): T {
+  option<T>(name: string, defaultValue?: T): T {
     const data = (
-      this.data.options as APIApplicationCommandInteractionDataBasicOption[]
+      this.#data.options as APIApplicationCommandInteractionDataBasicOption[]
     )?.find((o) => o.name === name);
 
     if (!data) {
@@ -63,15 +71,15 @@ export class CommandContext {
     return data.value as unknown as T;
   }
 
-  public t(): LocalizeFunction {
-    return this.interaction.t();
+  t(): LocalizeFunction {
+    return this.#interaction.t();
   }
 
-  public reply(data: Message | IMessage) {
-    return this.interaction.editReply(data);
+  reply(data: Message | IMessage) {
+    return this.#interaction.editReply(data);
   }
 
-  public getInteraction() {
-    return this.interaction;
+  getInteraction() {
+    return this.#interaction;
   }
 }

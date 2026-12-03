@@ -74,22 +74,26 @@ const options: Partial<SubCommandOptions> = {
   preview: "rankings.png",
 })
 export class RankingsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-all"),
   })
-  public all(context: CommandContext) {
-    return this.run(context, "all", GENERAL_MODES);
+  all(context: CommandContext) {
+    return this.#run(context, "all", GENERAL_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-arcade"),
   })
-  public arcade(context: CommandContext) {
-    return this.run(context, "arcade", ARCADE_MODES);
+  arcade(context: CommandContext) {
+    return this.#run(context, "arcade", ARCADE_MODES);
   }
 
   @SubCommand({
@@ -97,80 +101,80 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-arenabrawl"),
     group: "classic",
   })
-  public arenabrawl(context: CommandContext) {
-    return this.run(context, "arenabrawl", ARENA_BRAWL_MODES);
+  arenabrawl(context: CommandContext) {
+    return this.#run(context, "arenabrawl", ARENA_BRAWL_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-bedwars"),
   })
-  public bedwars(context: CommandContext) {
-    return this.run(context, "bedwars", BEDWARS_MODES);
+  bedwars(context: CommandContext) {
+    return this.#run(context, "bedwars", BEDWARS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-blitzsg"),
   })
-  public blitzsg(context: CommandContext) {
-    return this.run(context, "blitzsg", BLITZSG_MODES);
+  blitzsg(context: CommandContext) {
+    return this.#run(context, "blitzsg", BLITZSG_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-buildbattle"),
   })
-  public buildbattle(context: CommandContext) {
-    return this.run(context, "buildbattle", BUILD_BATTLE_MODES);
+  buildbattle(context: CommandContext) {
+    return this.#run(context, "buildbattle", BUILD_BATTLE_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-challenges"),
   })
-  public challenges(context: CommandContext) {
-    return this.run(context, "challenges", CHALLENGE_MODES);
+  challenges(context: CommandContext) {
+    return this.#run(context, "challenges", CHALLENGE_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-copsandcrims"),
   })
-  public copsandcrims(context: CommandContext) {
-    return this.run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
+  copsandcrims(context: CommandContext) {
+    return this.#run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-duels"),
   })
-  public duels(context: CommandContext) {
-    return this.run(context, "duels", DUELS_MODES);
+  duels(context: CommandContext) {
+    return this.#run(context, "duels", DUELS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-general"),
   })
-  public general(context: CommandContext) {
-    return this.run(context, "general", GENERAL_MODES);
+  general(context: CommandContext) {
+    return this.#run(context, "general", GENERAL_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-megawalls"),
   })
-  public megawalls(context: CommandContext) {
-    return this.run(context, "megawalls", MEGAWALLS_MODES);
+  megawalls(context: CommandContext) {
+    return this.#run(context, "megawalls", MEGAWALLS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-murdermystery"),
   })
-  public murdermystery(context: CommandContext) {
-    return this.run(context, "murdermystery", MURDER_MYSTERY_MODES);
+  murdermystery(context: CommandContext) {
+    return this.#run(context, "murdermystery", MURDER_MYSTERY_MODES);
   }
 
   @SubCommand({
@@ -178,24 +182,24 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-paintball"),
     group: "classic",
   })
-  public paintball(context: CommandContext) {
-    return this.run(context, "paintball", PAINTBALL_MODES);
+  paintball(context: CommandContext) {
+    return this.#run(context, "paintball", PAINTBALL_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-parkour"),
   })
-  public parkour(context: CommandContext) {
-    return this.run(context, "parkour", PARKOUR_MODES);
+  parkour(context: CommandContext) {
+    return this.#run(context, "parkour", PARKOUR_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-pit"),
   })
-  public pit(context: CommandContext) {
-    return this.run(context, "pit", PIT_MODES);
+  pit(context: CommandContext) {
+    return this.#run(context, "pit", PIT_MODES);
   }
 
   @SubCommand({
@@ -203,48 +207,48 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-quake"),
     group: "classic",
   })
-  public quake(context: CommandContext) {
-    return this.run(context, "quake", QUAKE_MODES);
+  quake(context: CommandContext) {
+    return this.#run(context, "quake", QUAKE_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-quests"),
   })
-  public quests(context: CommandContext) {
-    return this.run(context, "quests", QUEST_MODES);
+  quests(context: CommandContext) {
+    return this.#run(context, "quests", QUEST_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-skywars"),
   })
-  public skywars(context: CommandContext) {
-    return this.run(context, "skywars", SKYWARS_MODES);
+  skywars(context: CommandContext) {
+    return this.#run(context, "skywars", SKYWARS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-smashheroes"),
   })
-  public smashheroes(context: CommandContext) {
-    return this.run(context, "smashheroes", SMASH_HEROES_MODES);
+  smashheroes(context: CommandContext) {
+    return this.#run(context, "smashheroes", SMASH_HEROES_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-speeduhc"),
   })
-  public speeduhc(context: CommandContext) {
-    return this.run(context, "speeduhc", SPEED_UHC_MODES);
+  speeduhc(context: CommandContext) {
+    return this.#run(context, "speeduhc", SPEED_UHC_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-tntgames"),
   })
-  public tntgames(context: CommandContext) {
-    return this.run(context, "tntgames", TNT_GAMES_MODES);
+  tntgames(context: CommandContext) {
+    return this.#run(context, "tntgames", TNT_GAMES_MODES);
   }
 
   @SubCommand({
@@ -252,16 +256,16 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-turbokartracers"),
     group: "classic",
   })
-  public turbokartracers(context: CommandContext) {
-    return this.run(context, "turbokartracers", TURBO_KART_RACERS_MODES);
+  turbokartracers(context: CommandContext) {
+    return this.#run(context, "turbokartracers", TURBO_KART_RACERS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-uhc"),
   })
-  public uhc(context: CommandContext) {
-    return this.run(context, "uhc", UHC_MODES);
+  uhc(context: CommandContext) {
+    return this.#run(context, "uhc", UHC_MODES);
   }
 
   @SubCommand({
@@ -269,8 +273,8 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-vampirez"),
     group: "classic",
   })
-  public vampirez(context: CommandContext) {
-    return this.run(context, "vampirez", VAMPIREZ_MODES);
+  vampirez(context: CommandContext) {
+    return this.#run(context, "vampirez", VAMPIREZ_MODES);
   }
 
   @SubCommand({
@@ -278,27 +282,27 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-walls"),
     group: "classic",
   })
-  public walls(context: CommandContext) {
-    return this.run(context, "walls", WALLS_MODES);
+  walls(context: CommandContext) {
+    return this.#run(context, "walls", WALLS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-warlords"),
   })
-  public warlords(context: CommandContext) {
-    return this.run(context, "warlords", WARLORDS_MODES);
+  warlords(context: CommandContext) {
+    return this.#run(context, "warlords", WARLORDS_MODES);
   }
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-woolgames"),
   })
-  public woolgames(context: CommandContext) {
-    return this.run(context, "woolgames", WOOLGAMES_MODES);
+  woolgames(context: CommandContext) {
+    return this.#run(context, "woolgames", WOOLGAMES_MODES);
   }
 
-  private async run<T extends GamesWithBackgrounds>(
+  async #run<T extends GamesWithBackgrounds>(
     context: CommandContext,
     game: keyof PlayerStats | "all",
     modes: GameModes<T>
@@ -306,7 +310,7 @@ export class RankingsCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.apiService.getPlayer(
+    const player = await this.#apiService.getPlayer(
       context.option("player"),
       user,
       context.getCacheLevel()
@@ -318,20 +322,20 @@ export class RankingsCommand {
       fields.filter((f) => f.startsWith(`stats.${game}`)) :
       fields;
 
-    const rankings = await this.apiService.getPlayerRankings(filteredFields, player.uuid);
+    const rankings = await this.#apiService.getPlayerRankings(filteredFields, player.uuid);
 
     if (rankings.length === 0)
       throw new ErrorMessage(
         (t) => t("errors.noRankings.title"),
         (t) =>
           t("errors.noRankings.description", {
-            displayName: this.apiService.emojiDisplayName(t, player.displayName),
+            displayName: this.#apiService.emojiDisplayName(t, player.displayName),
           })
       );
 
     const [skin, badge, logo, background] = await Promise.all([
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
       getLogo(user),
       getBackground(...mapBackground(modes, modes.getApiModes()[0])),
     ]);

@@ -81,7 +81,7 @@ export class BaseLeaderboardCommand {
       type,
     };
 
-    const [message, page] = await this.renderLeaderboardMessage(
+    const [message, page] = await this.#renderLeaderboardMessage(
       user,
       type,
       getLeaderboard,
@@ -144,7 +144,7 @@ export class BaseLeaderboardCommand {
     return { input: position, type: LeaderboardQuery.POSITION };
   }
 
-  private async renderLeaderboardMessage(
+  async #renderLeaderboardMessage(
     user: User | null,
     type: LeaderboardType,
     getLeaderboard: GetLeaderboard,

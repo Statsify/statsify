@@ -47,12 +47,15 @@ interface ExtraData {
 }
 
 export class ApiRequestError extends Error {
-  public constructor(
+  readonly response?: { status: number; data: unknown };
+
+  constructor(
     message: string,
-    public readonly response?: { status: number; data: unknown },
+    response?: { status: number; data: unknown },
     options?: ErrorOptions
   ) {
     super(message, options);
+    this.response = response;
   }
 }
 
@@ -67,33 +70,39 @@ interface UpdateUser {
 const isProduction = await config("environment") === "prod";
 
 export class ApiService {
-  public constructor(private apiRoute: string, private apiKey: string) {}
+  #apiRoute: string;
+  #apiKey: string;
 
-  public getCachedPlayer(tag: string, cache: CacheLevel) {
-    return this.requestKey<GetPlayerResponse, "player">("/player", "player", {
+  constructor(apiRoute: string, apiKey: string) {
+    this.#apiRoute = apiRoute;
+    this.#apiKey = apiKey;
+  }
+
+  getCachedPlayer(tag: string, cache: CacheLevel) {
+    return this.#requestKey<GetPlayerResponse, "player">("/player", "player", {
       player: tag,
       cache,
     });
   }
 
-  public deletePlayer(tag: string) {
-    return this.request<DeletePlayerResponse>("/player", { player: tag }, "DELETE")
+  deletePlayer(tag: string) {
+    return this.#request<DeletePlayerResponse>("/player", { player: tag }, "DELETE")
       .then(() => true)
       .catch(() => false);
   }
 
-  public getStatus(tag: string) {
-    return this.requestKey<GetStatusResponse, "status">("/player/status", "status", {
+  getStatus(tag: string) {
+    return this.#requestKey<GetStatusResponse, "status">("/player/status", "status", {
       player: tag,
     });
   }
 
-  public getPlayerLeaderboard(
+  getPlayerLeaderboard(
     field: string,
     input: string | number,
     type: LeaderboardQuery
   ): Promise<PostLeaderboardResponse | null> {
-    return this.request<PostLeaderboardResponse>("/player/leaderboards", {}, "POST", {
+    return this.#request<PostLeaderboardResponse>("/player/leaderboards", {}, "POST", {
       body: {
         field,
         [type === LeaderboardQuery.INPUT ? "player" : type]: input,
@@ -101,8 +110,8 @@ export class ApiService {
     });
   }
 
-  public getPlayerRankings(fields: string[], uuid: string) {
-    return this.request<PostLeaderboardRankingsResponse[]>(
+  getPlayerRankings(fields: string[], uuid: string) {
+    return this.#request<PostLeaderboardRankingsResponse[]>(
       "/player/leaderboards/rankings",
       {},
       "POST",
@@ -110,8 +119,8 @@ export class ApiService {
     );
   }
 
-  public getPlayerAutocomplete(query: string) {
-    return this.requestKey<GetPlayerSearchResponse, "players">(
+  getPlayerAutocomplete(query: string) {
+    return this.#requestKey<GetPlayerSearchResponse, "players">(
       "/player/search",
       "players",
       { query }
@@ -119,19 +128,19 @@ export class ApiService {
   }
 
   public getCachedGuild(tag: string, type: GuildQuery, cache: CacheLevel) {
-    return this.requestKey<GetGuildResponse, "guild">("/guild", "guild", {
+    return this.#requestKey<GetGuildResponse, "guild">("/guild", "guild", {
       guild: tag,
       type,
       cache,
     });
   }
 
-  public getGuildLeaderboard(
+  getGuildLeaderboard(
     field: string,
     input: string | number,
     type: LeaderboardQuery
   ): Promise<PostLeaderboardResponse | null> {
-    return this.request<PostLeaderboardResponse>("/guild/leaderboards", {}, "POST", {
+    return this.#request<PostLeaderboardResponse>("/guild/leaderboards", {}, "POST", {
       body: {
         field,
         [type === LeaderboardQuery.INPUT ? "guild" : type]: input,
@@ -139,8 +148,8 @@ export class ApiService {
     });
   }
 
-  public getGuildRankings(fields: string[], id: string) {
-    return this.request<PostLeaderboardRankingsResponse[]>(
+  getGuildRankings(fields: string[], id: string) {
+    return this.#request<PostLeaderboardRankingsResponse[]>(
       "/guild/leaderboards/rankings",
       {},
       "POST",
@@ -150,22 +159,22 @@ export class ApiService {
     );
   }
 
-  public async getWatchdog() {
-    return this.requestKey<GetWatchdogResponse, "watchdog">(
+  async getWatchdog() {
+    return this.#requestKey<GetWatchdogResponse, "watchdog">(
       "/hypixelresources/watchdog",
       "watchdog"
     );
   }
 
-  public async getGamecounts() {
-    return this.requestKey<GetGamecountsResponse, "gamecounts">(
+  async getGamecounts() {
+    return this.#requestKey<GetGamecountsResponse, "gamecounts">(
       "/hypixelresources/gamecounts",
       "gamecounts"
     );
   }
 
-  public async getPlayerHead(uuid: string, size?: number) {
-    return this.requestImage(
+  async getPlayerHead(uuid: string, size?: number) {
+    return this.#requestImage(
       isProduction ? "https://api.statsify.net/skin/head" : "/skin/head",
       {
         uuid,
@@ -174,52 +183,52 @@ export class ApiService {
     );
   }
 
-  public getPlayerSkin(uuid: string, user: User | null) {
+  getPlayerSkin(uuid: string, user: User | null) {
     const route = User.hasExtrudedSkins(user) ? "skin/extruded" : "skin";
-    return this.requestImage(isProduction ? `https://api.statsify.net/${route}` : `/${route}`, {
+    return this.#requestImage(isProduction ? `https://api.statsify.net/${route}` : `/${route}`, {
       uuid,
     });
   }
 
-  public getPlayerSkinTextures(tag: string) {
-    return this.requestKey<GetSkinTexturesResponse, "skin">("/skin/textures", "skin", {
+  getPlayerSkinTextures(tag: string) {
+    return this.#requestKey<GetSkinTexturesResponse, "skin">("/skin/textures", "skin", {
       player: tag,
     });
   }
 
-  public getPlayerSession(tag: string, userUuid?: string) {
-    return this.requestKey<GetSessionResponse, "player">("/session", "player", {
+  getPlayerSession(tag: string, userUuid?: string) {
+    return this.#requestKey<GetSessionResponse, "player">("/session", "player", {
       player: tag,
       userUuid,
     });
   }
 
-  public resetPlayerSession(
+  resetPlayerSession(
     tag: string
   ) {
-    return this.request<GetPlayerResponse>(
+    return this.#request<GetPlayerResponse>(
       "/session",
       { player: tag },
       "PATCH"
     );
   }
 
-  public deletePlayerSession(
+  deletePlayerSession(
     id: string
   ) {
-    return this.request<SuccessResponse>(
+    return this.#request<SuccessResponse>(
       "/session",
       { id },
       "DELETE"
     );
   }
 
-  public getKey() {
-    return this.requestKey<GetKeyResponse, "key">("/auth/key", "key");
+  getKey() {
+    return this.#requestKey<GetKeyResponse, "key">("/auth/key", "key");
   }
 
-  public getUser(tag: string) {
-    return this.request<GetUserResponse>("/user", { tag })
+  getUser(tag: string) {
+    return this.#request<GetUserResponse>("/user", { tag })
       .then((data) => data.user ?? null)
       .catch((err) => {
         if (err instanceof ApiRequestError) throw err;
@@ -227,8 +236,8 @@ export class ApiService {
       });
   }
 
-  public updateUser(tag: string, update: UpdateUser) {
-    return this.request<GetUserResponse>("/user", { tag }, "PATCH", { body: update })
+  updateUser(tag: string, update: UpdateUser) {
+    return this.#request<GetUserResponse>("/user", { tag }, "PATCH", { body: update })
       .then((data) => data.user ?? null)
       .catch((err) => {
         if (err instanceof ApiRequestError) throw err;
@@ -236,23 +245,23 @@ export class ApiService {
       });
   }
 
-  public getUserBadge(tag: string) {
-    return this.requestImage("/user/badge", { tag }).catch(() => undefined);
+  getUserBadge(tag: string) {
+    return this.#requestImage("/user/badge", { tag }).catch(() => undefined);
   }
 
-  public updateUserBadge(tag: string, badge: Buffer) {
-    return this.request<PutUserBadgeResponse>("user/badge", { tag }, "PUT", {
+  updateUserBadge(tag: string, badge: Buffer) {
+    return this.#request<PutUserBadgeResponse>("user/badge", { tag }, "PUT", {
       body: badge,
       headers: { "Content-Type": "image/png" },
     });
   }
 
-  public deleteUserBadge(tag: string) {
-    return this.request<PutUserBadgeResponse>("user/badge", { tag }, "DELETE");
+  deleteUserBadge(tag: string) {
+    return this.#request<PutUserBadgeResponse>("user/badge", { tag }, "DELETE");
   }
 
-  public verifyUser(codeOrUuid: string, id: string) {
-    return this.request<GetUserResponse>(
+  verifyUser(codeOrUuid: string, id: string) {
+    return this.#request<GetUserResponse>(
       "/user",
       { [codeOrUuid.length >= 32 ? "uuid" : "code"]: codeOrUuid, id },
       "PUT"
@@ -264,8 +273,8 @@ export class ApiService {
       });
   }
 
-  public unverifyUser(tag: string) {
-    return this.request<GetUserResponse>("/user", { tag }, "DELETE")
+  unverifyUser(tag: string) {
+    return this.#request<GetUserResponse>("/user", { tag }, "DELETE")
       .then((data) => data.user ?? null)
       .catch((err) => {
         if (err instanceof ApiRequestError) throw err;
@@ -273,25 +282,25 @@ export class ApiService {
       });
   }
 
-  public getCommandUsage() {
-    return this.requestKey<GetCommandUsageResponse, "usage">(
+  getCommandUsage() {
+    return this.#requestKey<GetCommandUsageResponse, "usage">(
       "/commands",
       "usage",
       {}
     ).catch(() => null);
   }
 
-  public incrementCommand(command: string) {
-    return this.request("/commands", { command }, "PATCH");
+  incrementCommand(command: string) {
+    return this.#request("/commands", { command }, "PATCH");
   }
 
-  private async requestKey<T, K extends keyof T>(
+  async #requestKey<T, K extends keyof T>(
     url: string,
     key: K,
     params?: Record<string, unknown>,
     method: Method = "GET"
   ) {
-    const data = await this.request<T>(url, params, method);
+    const data = await this.#request<T>(url, params, method);
 
     if (data[key] === undefined || data[key] === null) {
       throw new Error(`Key not found: ${String(key)}`);
@@ -300,7 +309,7 @@ export class ApiService {
     return data[key];
   }
 
-  private async request<T>(
+  async #request<T>(
     url: string,
     params: Record<string, unknown> | undefined,
     method: Method = "GET",
@@ -313,7 +322,7 @@ export class ApiService {
       description: `${method} ${url}`,
     });
 
-    const baseUrl = this.apiRoute.endsWith("/") ? this.apiRoute : `${this.apiRoute}/`;
+    const baseUrl = this.#apiRoute.endsWith("/") ? this.#apiRoute : `${this.#apiRoute}/`;
     const requestUrl = new URL(url.replace(/^\//, ""), baseUrl);
 
     for (const [key, value] of Object.entries(params ?? {})) {
@@ -332,7 +341,7 @@ export class ApiService {
     const response = await fetch(requestUrl, {
       method,
       headers: {
-        "x-api-key": this.apiKey,
+        "x-api-key": this.#apiKey,
         ...(isJson && { "Content-Type": "application/json" }),
         ...headers,
       },
@@ -368,8 +377,8 @@ export class ApiService {
     return data;
   }
 
-  private async requestImage(url: string, params?: Record<string, unknown>) {
-    const buffer = await this.request<Buffer>(url, params, "GET", {
+  async #requestImage(url: string, params?: Record<string, unknown>) {
+    const buffer = await this.#request<Buffer>(url, params, "GET", {
       responseType: "arraybuffer",
       timeout: IMAGE_DOWNLOAD_TIMEOUT,
     });

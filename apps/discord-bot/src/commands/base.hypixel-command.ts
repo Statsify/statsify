@@ -81,11 +81,15 @@ export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
 export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   protected readonly apiService: ApiService;
 
-  public constructor(protected readonly modes: GameModes<T>) {
+  protected readonly modes: GameModes<T>;
+
+  constructor(modes: GameModes<T>) {
+    this.modes = modes;
+
     this.apiService = Container.get(ApiService);
   }
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const user = context.getUser();
 
     const player = await this.apiService.getPlayer(
@@ -182,7 +186,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     return paginate(context, pages, getProfileCustomId(context, player.uuid));
   }
 
-  public abstract getProfile(
+  abstract getProfile(
     base: BaseProfileProps,
     extra: ProfileData<T, K>
   ): JSX.Element;

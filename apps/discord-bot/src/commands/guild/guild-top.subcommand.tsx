@@ -54,7 +54,7 @@ const findModeIndex = (key: string) => GUILD_TOP_MODES.findIndex(([mode]) => `${
 
 export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
   @SubCommand({ description: (t) => t("commands.guild-top"), args: GuildArgument })
-  public async top(context: CommandContext) {
+  async top(context: CommandContext) {
     const interaction = context.getInteraction();
     const user = context.getUser();
     const t = context.t();
@@ -112,7 +112,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
           )
       );
 
-    const image = await this.generateGuildTopPage(props, title(t), key, page, getTheme(user));
+    const image = await this.#generateGuildTopPage(props, title(t), key, page, getTheme(user));
 
     return {
       files: [{ name: "guild-top.png", data: image, type: "image/png" }],
@@ -145,7 +145,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     return [findModeIndex(key), getScrolledPage(target, pageCount)];
   }
 
-  private async generateGuildTopPage(
+  async #generateGuildTopPage(
     props: BaseGuildTopProfileProps,
     title: string,
     key: GuildTopKey,

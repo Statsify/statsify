@@ -24,13 +24,17 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.events"), args: [PlayerArgument] })
 export class EventsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.apiService.getPlayer(
+    const player = await this.#apiService.getPlayer(
       context.option("player"),
       user,
       context.getCacheLevel()
@@ -38,8 +42,8 @@ export class EventsCommand {
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
     ]);
 
     return scrollingPagination(

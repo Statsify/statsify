@@ -30,115 +30,125 @@ export type InteractionResponder = (
 ) => Promise<unknown>;
 
 export class Interaction {
-  private locale: string | null = null;
-  private readonly acknowledged = Promise.withResolvers<void>();
+  #locale: string | null = null;
+  readonly #acknowledged = Promise.withResolvers<void>();
 
-  public constructor(
-    private readonly rest: RestClient,
-    private readonly data: InteractionServer.InteractionData,
-    private readonly applicationId: string,
-    private readonly respond?: InteractionResponder
-  ) {}
+  readonly #rest: RestClient;
+  readonly #data: InteractionServer.InteractionData;
+  readonly #applicationId: string;
+  readonly #respond?: InteractionResponder;
 
-  public isGuildInteraction() {
-    return this.data.guild_id !== null;
+  constructor(
+    rest: RestClient,
+    data: InteractionServer.InteractionData,
+    applicationId: string,
+    respond?: InteractionResponder
+  ) {
+    this.#rest = rest;
+    this.#data = data;
+    this.#applicationId = applicationId;
+    this.#respond = respond;
   }
 
-  public isCommandInteraction() {
-    return this.data.type === InteractionType.ApplicationCommand;
+  isGuildInteraction() {
+    return this.#data.guild_id !== null;
   }
 
-  public isAutocompleteInteraction() {
-    return this.data.type === InteractionType.ApplicationCommandAutocomplete;
+  isCommandInteraction() {
+    return this.#data.type === InteractionType.ApplicationCommand;
   }
 
-  public isMessageComponentInteraction() {
-    return this.data.type === InteractionType.MessageComponent;
+  isAutocompleteInteraction() {
+    return this.#data.type === InteractionType.ApplicationCommandAutocomplete;
   }
 
-  public isButtonInteraction() {
+  isMessageComponentInteraction() {
+    return this.#data.type === InteractionType.MessageComponent;
+  }
+
+  isButtonInteraction() {
     return (
       this.isMessageComponentInteraction() &&
       this.getData().component_type === ComponentType.Button
     );
   }
 
-  public isSelectMenuInteraction() {
+  isSelectMenuInteraction() {
     return (
       this.isMessageComponentInteraction() &&
       this.getData().component_type === ComponentType.SelectMenu
     );
   }
 
-  public isModalInteraction() {
-    return this.data.type === InteractionType.ModalSubmit;
+  isModalInteraction() {
+    return this.#data.type === InteractionType.ModalSubmit;
   }
 
-  public isPingInteraction() {
-    return this.data.type === InteractionType.Ping;
+  isPingInteraction() {
+    return this.#data.type === InteractionType.Ping;
   }
 
-  public getData(): any {
-    return this.data.data;
+  getData(): any {
+    return this.#data.data;
   }
 
-  public getChannelId() {
-    return this.data.channel_id;
+  getChannelId() {
+    return this.#data.channel_id;
   }
 
-  public getGuildId() {
-    return this.data.guild_id;
+  getGuildId() {
+    return this.#data.guild_id;
   }
 
-  public getUserId() {
+  getUserId() {
     return this.getUser().id;
   }
 
-  public getUser() {
-    return (this.data.user as APIUser) ?? (this.data.member as APIGuildMember).user;
+  getUser() {
+    return (this.#data.user as APIUser) ?? (this.#data.member as APIGuildMember).user;
   }
 
-  public getLocale() {
-    return this.locale ?? this.data.locale ?? "en-US";
+  getLocale() {
+    return this.#locale ?? this.#data.locale ?? "en-US";
   }
 
-  public setLocale(locale: string | null) {
-    this.locale = locale;
+  setLocale(locale: string | null) {
+    this.#locale = locale;
   }
 
-  public t() {
+  t() {
     return getLocalizeFunction(this.getLocale());
   }
 
-  public getCustomId(): string {
+  getCustomId(): string {
     return this.getData().custom_id;
   }
 
   public getMessageId() {
-    return this.data.message?.id;
+    return this.#data.message?.id;
   }
 
-  public async reply(data: InteractionServer.InteractionReply) {
+  async reply(data: InteractionServer.InteractionReply) {
     try {
-      if (this.respond !== undefined) {
-        await this.respond(data);
+      if (this.#respond !== undefined) {
+        await this.#respond(data);
       } else {
-        await this.send({
+        await this.#send({
           method: "post",
-          path: `/interactions/${this.data.id}/${this.data.token}/callback`,
+          path: `/interactions/${this.#data.id}/${this.#data.token}/callback`,
           body: data,
         });
       }
     } finally {
-      this.acknowledged.resolve();
+      this.#acknowledged.resolve();
     }
   }
 
-  public async editReply(data: Message | IMessage) {
+  async editReply(data: Message | IMessage) {
     try {
-      await this.request({
+      await this.#request({
         method: "patch",
-        path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
+        path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
         body: this.convertToApiData(data),
       });
     } catch (error) {
@@ -149,49 +159,49 @@ export class Interaction {
     }
   }
 
-  public async deleteReply() {
-    await this.request({
+  async deleteReply() {
+    await this.#request({
       method: "delete",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
     });
   }
 
-  public async sendFollowup(data: Message | IMessage) {
-    await this.request({
+  async sendFollowup(data: Message | IMessage) {
+    await this.#request({
       method: "post",
-      path: `/webhooks/${this.applicationId}/${this.data.token}`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}`,
       body: this.convertToApiData(data),
     });
   }
 
-  public async editFollowup(messageId: string, data: Message | IMessage) {
-    await this.request({
+  async editFollowup(messageId: string, data: Message | IMessage) {
+    await this.#request({
       method: "patch",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/${messageId}`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/${messageId}`,
       body: this.convertToApiData(data),
     });
   }
 
-  public async deleteFollowup(messageId: string) {
-    await this.request({
+  async deleteFollowup(messageId: string) {
+    await this.#request({
       method: "delete",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/${messageId}`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/${messageId}`,
     });
   }
 
-  public convertToApiData(m: Message | IMessage) {
+  convertToApiData(m: Message | IMessage) {
     const message = m instanceof Message ? m : new Message(m);
     return message.toAPI(getLocalizeFunction(this.getLocale()));
   }
 
-  private async request(options: RestClient.RequestOptions) {
+  async #request(options: RestClient.RequestOptions) {
     // Webhook edits and followups fail if they reach Discord before the initial reply like a defer
-    await this.acknowledged.promise;
-    return this.send(options);
+    await this.#acknowledged.promise;
+    return this.#send(options);
   }
 
-  private async send(options: RestClient.RequestOptions) {
-    const response = await this.rest.request(options);
+  async #send(options: RestClient.RequestOptions) {
+    const response = await this.#rest.request(options);
     return parseDiscordResponse(response);
   }
 }
