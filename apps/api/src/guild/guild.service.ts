@@ -53,11 +53,7 @@ export class GuildService {
     this.#playerModel = playerModel;
   }
 
-  async get(
-    inputtedTag: string,
-    type: GuildQuery,
-    cache: CacheLevel
-  ): Promise<Guild | null> {
+  async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
     let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
@@ -109,11 +105,11 @@ export class GuildService {
       // Merge the exp history from hypixel and the cached guild
       const combinedExpHistory = {
         ...cacheMember?.expHistoryDays?.reduce(
-          (acc, day, index) => { 
+          (acc, day, index) => {
             acc[day] = cacheMember.expHistory[index];
-            return acc; 
+            return acc;
           },
-          {} as Record<string, number> 
+          {} as Record<string, number>
         ),
         ...Object.fromEntries(
           member.expHistoryDays.map((day, index) => [day, member.expHistory[index]])
@@ -145,21 +141,21 @@ export class GuildService {
     const guildDays = Object.entries(guildExpHistory).toSorted(byDayDescending).slice(0, 30);
     for (const [index, [day, exp]] of guildDays.entries()) {
       const scaled = this.#scaleGexp(exp);
-    
+
       guild.expHistory[index] = exp;
       guild.expHistoryDays[index] = day;
       guild.scaledExpHistory[index] = scaled;
-    
+
       if (index === 0) {
         guild.daily = exp;
         guild.scaledDaily = scaled;
       }
-    
+
       if (index < 7) {
         guild.weekly += exp;
         guild.scaledWeekly += scaled;
       }
-    
+
       guild.monthly += exp;
       guild.scaledMonthly += scaled;
     }
@@ -217,11 +213,7 @@ export class GuildService {
     return [guild, tag];
   }
 
-  async #handleGuildNotFound(
-    cachedGuild: Guild | null,
-    tag: string,
-    type: GuildQuery
-  ) {
+  async #handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
     // There is nothing to delete so just escape
     if (!cachedGuild) return;
 
@@ -250,11 +242,7 @@ export class GuildService {
     return new Map(players.map((player) => [player.uuid, player]));
   }
 
-  async #getMemberName(
-    member: GuildMember,
-    cachedMember?: GuildMember,
-    memberName?: MemberName
-  ) {
+  async #getMemberName(member: GuildMember, cachedMember?: GuildMember, memberName?: MemberName) {
     if (isNameCached(cachedMember)) {
       member.displayName = cachedMember.displayName;
       member.username = cachedMember.username;
