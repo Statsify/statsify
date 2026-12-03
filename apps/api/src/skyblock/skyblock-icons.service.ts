@@ -52,7 +52,7 @@ export function iconCacheControl(icon: Icon, legacy: boolean) {
 @Injectable()
 export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
   readonly #logger = new Logger("SkyBlockIconsService");
-  private packCheck?: NodeJS.Timeout;
+  #packCheck?: NodeJS.Timeout;
 
   readonly #redis: Redis;
 
@@ -60,17 +60,17 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
     this.#redis = redis;
   }
 
-  public async onModuleInit() {
-    setHeadSource((hash, decode) => this.getHead(hash, decode));
-    await this.refreshPacks();
-    this.packCheck = setInterval(() => void this.refreshPacks(), PACK_CHECK_MS);
+  async onModuleInit() {
+    setHeadSource((hash, decode) => this.#getHead(hash, decode));
+    await this.#refreshPacks();
+    this.#packCheck = setInterval(() => void this.#refreshPacks(), PACK_CHECK_MS);
   }
 
-  public onModuleDestroy() {
-    clearInterval(this.packCheck);
+  onModuleDestroy() {
+    clearInterval(this.#packCheck);
   }
 
-  public async getIcon(
+  async getIcon(
     texture: ItemTexture,
     size: IconSize,
     glint: boolean,
@@ -84,11 +84,11 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
     return { png, standIn: icon.standIn, packs };
   }
 
-  private refreshPacks() {
-    return refreshResourcePacks().catch((error) => this.logger.error(error));
+  #refreshPacks() {
+    return refreshResourcePacks().catch((error) => this.#logger.error(error));
   }
 
-  private async getHead(
+  async #getHead(
     hash: string,
     decode: (skin: Buffer) => Promise<Image>
   ): Promise<Image | undefined> {

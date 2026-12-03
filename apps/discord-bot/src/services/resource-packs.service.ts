@@ -15,27 +15,27 @@ const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 @Service()
 export class ResourcePacksService {
-  private readonly logger = new Logger("ResourcePacksService");
+  readonly #logger = new Logger("ResourcePacksService");
 
-  public async init() {
+  async init() {
     // Startup doesn't wait on a download, since icons fall back to 1.8's.
-    await refreshResourcePacks().catch((error) => this.logger.error(error));
-    void this.update();
-    setInterval(() => void this.update(), UPDATE_INTERVAL_MS);
+    await refreshResourcePacks().catch((error) => this.#logger.error(error));
+    void this.#update();
+    setInterval(() => void this.#update(), UPDATE_INTERVAL_MS);
   }
 
-  private async update() {
+  async #update() {
     try {
       const update = await updateResourcePacks();
 
       if (update.status === "held") {
-        this.logger.warn(
+        this.#logger.warn(
           `Hypixel's new pack has a changed license (${update.license}), so it waits for a review`
         );
       }
 
       if (update.status === "activated" && update.failedItems.length > 0) {
-        this.logger.warn(
+        this.#logger.warn(
           `The new packs can't draw ${update.failedItems.length} items: ${update.failedItems.join(", ")}`
         );
       }
@@ -43,7 +43,7 @@ export class ResourcePacksService {
       // Another process may have activated packs too.
       await refreshResourcePacks();
     } catch (error) {
-      this.logger.error(error);
+      this.#logger.error(error);
     }
   }
 }

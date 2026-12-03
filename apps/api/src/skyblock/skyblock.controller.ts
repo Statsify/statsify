@@ -164,7 +164,7 @@ export class SkyBlockController {
     if (!parsed) throw new BadRequestException("texture must be an icon key");
 
     const { texture, legacy } = parsed;
-    const icon = await this.iconsService.getIcon(texture, size, glint === 1, legacy);
+    const icon = await this.#iconsService.getIcon(texture, size, glint === 1, legacy);
     if (!icon) throw new NotFoundException("no texture");
 
     reply.header("Cache-Control", iconCacheControl(icon, legacy));
