@@ -11,13 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  KUUDRA_TIERS,
-  RARITIES,
-  type PlayerStat,
-  type PowerStat,
-  type StatValue,
-} from "#types";
+import { KUUDRA_TIERS, RARITIES, type PlayerStat, type PowerStat, type StatValue } from "#types";
 import { add, roundTo } from "@statsify/math";
 import { normalizeItemText, parseStatName, parseStatRewards } from "#lore";
 import { prettify, removeFormatting } from "@statsify/util";
@@ -34,7 +28,7 @@ const MINECRAFT_DATA = "PrismarineJS/minecraft-data";
 const MINECRAFT_DATA_SHA = "15411f050f040e4c5df09352a75a9912ad8c3eeb";
 const PACK = new URL(
   "../../../assets/public/minecraft-textures/default/assets/minecraft/textures/",
-  import.meta.url,
+  import.meta.url
 );
 
 const COLORS = [
@@ -55,14 +49,7 @@ const COLORS = [
   "red",
   "black",
 ] as const;
-const WOODS = [
-  "oak",
-  "spruce",
-  "birch",
-  "jungle",
-  "acacia",
-  "big_oak",
-] as const;
+const WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "big_oak"] as const;
 const blockPaths = (names: Iterable<string>, prefix = "") =>
   Array.from(names, (name) => `blocks/${prefix}${name}`);
 
@@ -80,10 +67,7 @@ const TEXTURES: Record<string, string | string[]> = {
   grass: "blocks/grass_side",
   dirt: blockPaths(["dirt", "coarse_dirt", "dirt_podzol_side"]),
   planks: blockPaths(WOODS, "planks_"),
-  sapling: blockPaths(
-    ["oak", "spruce", "birch", "jungle", "acacia", "roofed_oak"],
-    "sapling_",
-  ),
+  sapling: blockPaths(["oak", "spruce", "birch", "jungle", "acacia", "roofed_oak"], "sapling_"),
   sand: blockPaths(["sand", "red_sand"]),
   log: blockPaths(WOODS, "log_"),
   leaves: blockPaths(WOODS.slice(0, 4), "leaves_"),
@@ -109,7 +93,7 @@ const TEXTURES: Record<string, string | string[]> = {
       "tulip_pink",
       "oxeye_daisy",
     ],
-    "flower_",
+    "flower_"
   ),
   brown_mushroom: "blocks/mushroom_brown",
   red_mushroom: "blocks/mushroom_red",
@@ -198,15 +182,8 @@ const TEXTURES: Record<string, string | string[]> = {
   carpet: blockPaths(COLORS, "wool_colored_"),
   packed_ice: "blocks/ice_packed",
   double_plant: blockPaths(
-    [
-      "sunflower_front",
-      "syringa_top",
-      "grass_top",
-      "fern_top",
-      "rose_top",
-      "paeonia_top",
-    ],
-    "double_plant_",
+    ["sunflower_front", "syringa_top", "grass_top", "fern_top", "rose_top", "paeonia_top"],
+    "double_plant_"
   ),
   red_sandstone: blockPaths(["normal", "carved", "smooth"], "red_sandstone_"),
   red_sandstone_stairs: "blocks/red_sandstone_normal",
@@ -264,9 +241,7 @@ const TEXTURES: Record<string, string | string[]> = {
   cooked_fish: ["items/fish_cod_cooked", "items/fish_salmon_cooked"],
   // The pack has 1.14's red and yellow dye in place of 1.8's dye powders.
   dye: COLORS.toReversed().map((color) =>
-    color === "red" || color === "yellow"
-      ? `items/${color}_dye`
-      : `items/dye_powder_${color}`,
+    color === "red" || color === "yellow" ? `items/${color}_dye` : `items/dye_powder_${color}`
   ),
   melon: "items/melon_slice",
   pumpkin_seeds: "items/seeds_pumpkin",
@@ -519,7 +494,7 @@ function sumStatValues(values: StatValue[]) {
   return Object.fromEntries(
     Object.entries(totals)
       .filter(([, value]) => value !== 0)
-      .map(([stat, value]) => [stat, roundTo(value, 4)]),
+      .map(([stat, value]) => [stat, roundTo(value, 4)])
   );
 }
 
@@ -536,11 +511,7 @@ function readNeuStats(stats: Record<string, number>) {
 
 // NEU writes a perk's stat as an expression like (+ 5 (* level 0.1)).
 function evaluatePerkExpression(expression: string, level: number): number {
-  const tokens = expression
-    .replaceAll("(", " ( ")
-    .replaceAll(")", " ) ")
-    .trim()
-    .split(/\s+/);
+  const tokens = expression.replaceAll("(", " ( ").replaceAll(")", " ) ").trim().split(/\s+/);
 
   const read = (): unknown => {
     const token = tokens.shift()!;
@@ -570,9 +541,7 @@ function evaluatePerkExpression(expression: string, level: number): number {
 // The patterns are anchored, so a perk that grants a stat "when mining" fails.
 function readPerkStats({ lore = [], stat: expression, maxLevel }: NeuPerk) {
   const text = removeFormatting(
-    normalizeItemText(
-      lore.filter((line) => typeof line === "string").join(" "),
-    ),
+    normalizeItemText(lore.filter((line) => typeof line === "string").join(" "))
   )
     .replaceAll(/[^\w{}+.' ]/g, "")
     .replaceAll(/\s+/g, " ")
@@ -621,9 +590,7 @@ function readNamedStats(text: string, pattern: RegExp, sign: 1 | -1) {
 
 // A sentence with a condition, like "while mining Titanium", gives no stats.
 function readPetItem(lore: string[]) {
-  const text = removeFormatting(
-    lore.map(normalizeItemText).join(" "),
-  ).replaceAll(/\s+/g, " ");
+  const text = removeFormatting(lore.map(normalizeItemText).join(" ")).replaceAll(/\s+/g, " ");
   const sentences = text.split(/(?<=[.!]) /);
 
   const flat: StatValue[] = [];
@@ -633,11 +600,7 @@ function readPetItem(lore: string[]) {
 
     flat.push(
       ...parseStatRewards(sentence),
-      ...readNamedStats(
-        sentence,
-        /reduces your \W*([A-Z][\w ]+?) by ([\d.]+)/g,
-        -1,
-      ),
+      ...readNamedStats(sentence, /reduces your \W*([A-Z][\w ]+?) by ([\d.]+)/g, -1)
     );
   }
 
@@ -675,7 +638,7 @@ const sorted = (value: unknown): unknown => {
   return Object.fromEntries(
     Object.entries(value)
       .toSorted(([a], [b]) => a.localeCompare(b))
-      .map(([key, child]) => [key, sorted(child)]),
+      .map(([key, child]) => [key, sorted(child)])
   );
 };
 
@@ -698,16 +661,14 @@ const toTreeLayout = (perks: Record<string, NeuPerk>) =>
         maxLevel: perk.maxLevel,
         stats: readPerkStats(perk),
       },
-    ]),
+    ])
   );
 
 // A power stone's lore lists its Power's stats at a set accessory power.
 function readPowerStone(lore: string[]) {
   const text = lore.map(removeFormatting);
   const name = /unlock the (.+?) power\./.exec(text.join(" "))?.[1];
-  const statsAt = text.findIndex((line) =>
-    /^At \d+ Accessory Power:$/.test(line),
-  );
+  const statsAt = text.findIndex((line) => /^At \d+ Accessory Power:$/.test(line));
   if (!name || statsAt === -1) return;
 
   const bonusAt = text.indexOf("Unique Power Bonus:");
@@ -734,28 +695,20 @@ try {
     fetch(HYPIXEL_SKILLS, { signal: AbortSignal.timeout(SYNC_TIMEOUT) }),
   ]);
   if (!response.ok) throw new Error(`codeload answered ${response.status}`);
-  await writeFile(
-    join(dir, "repo.tar.gz"),
-    Buffer.from(await response.arrayBuffer()),
-  );
+  await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await response.arrayBuffer()));
   execFileSync("tar", ["-xzf", "repo.tar.gz", "--strip-components=1"], {
     cwd: dir,
   });
 
-  if (!skillsResponse.ok)
-    throw new Error(`${HYPIXEL_SKILLS} answered ${skillsResponse.status}`);
+  if (!skillsResponse.ok) throw new Error(`${HYPIXEL_SKILLS} answered ${skillsResponse.status}`);
   const { skills, version: skillsVersion } = (await skillsResponse.json()) as {
     skills: Record<string, HypixelSkill>;
     version: string;
   };
   const xpTable = (skill: string) =>
-    toLevelCosts(
-      skills[skill].levels.map(({ totalExpRequired }) => totalExpRequired),
-    );
+    toLevelCosts(skills[skill].levels.map(({ totalExpRequired }) => totalExpRequired));
 
-  const leveling = await readJson<Record<string, unknown>>(
-    "constants/leveling.json",
-  );
+  const leveling = await readJson<Record<string, unknown>>("constants/leveling.json");
   const slayerXp = leveling.slayer_xp as Record<string, number[]>;
   const { core_task, sblevel_colours } = await readJson<{
     core_task: Record<string, unknown>;
@@ -768,10 +721,7 @@ try {
     leveling_caps: leveling.leveling_caps,
     leveling_xp: xpTable("COMBAT"),
     max_levels: Object.fromEntries(
-      Object.entries(skills).map(([id, { maxLevel }]) => [
-        id.toLowerCase(),
-        maxLevel,
-      ]),
+      Object.entries(skills).map(([id, { maxLevel }]) => [id.toLowerCase(), maxLevel])
     ),
     runecrafting_xp: xpTable("RUNECRAFTING"),
     sblevel_colours,
@@ -789,12 +739,8 @@ try {
   });
 
   const [{ hotm }, { hotf }] = await Promise.all([
-    readJson<{ hotm: { perks: Record<string, NeuPerk> } }>(
-      "constants/hotmlayout.json",
-    ),
-    readJson<{ hotf: { perks: Record<string, NeuPerk> } }>(
-      "constants/hotflayout.json",
-    ),
+    readJson<{ hotm: { perks: Record<string, NeuPerk> } }>("constants/hotmlayout.json"),
+    readJson<{ hotf: { perks: Record<string, NeuPerk> } }>("constants/hotflayout.json"),
   ]);
   await write("hotmlayout.json", toTreeLayout(hotm.perks));
   await write("hotflayout.json", toTreeLayout(hotf.perks));
@@ -805,11 +751,8 @@ try {
   await write(
     "hoppity.json",
     Object.fromEntries(
-      Object.entries(hoppity.rarities).map(([rarity, { rabbits }]) => [
-        rarity,
-        rabbits,
-      ]),
-    ),
+      Object.entries(hoppity.rarities).map(([rarity, { rabbits }]) => [rarity, rabbits])
+    )
   );
 
   const bestiary = await readJson<{
@@ -819,27 +762,24 @@ try {
     "sea-creatures.json",
     Object.values(bestiary.fishing)
       .flatMap((page) => page.mobs ?? [])
-      .map(({ name, mobs }) => ({ name: removeFormatting(name), ids: mobs })),
+      .map(({ name, mobs }) => ({ name: removeFormatting(name), ids: mobs }))
   );
 
   // player_data.perks spells NEU's eagle_advantage as eagles_advantage.
   const apiPerkIds: Record<string, string> = {
     eagle_advantage: "eagles_advantage",
   };
-  const shops = await readJson<
-    Record<string, Record<string, { costs: number[] }>>
-  >("constants/essenceshops.json");
+  const shops = await readJson<Record<string, Record<string, { costs: number[] }>>>(
+    "constants/essenceshops.json"
+  );
   await write("essenceshops.json", {
     ...Object.fromEntries(
       Object.entries(shops).map(([shop, perks]) => [
         shop.replace("ESSENCE_", ""),
         Object.fromEntries(
-          Object.entries(perks).map(([id, { costs }]) => [
-            apiPerkIds[id] ?? id,
-            costs.length,
-          ]),
+          Object.entries(perks).map(([id, { costs }]) => [apiPerkIds[id] ?? id, costs.length])
         ),
-      ]),
+      ])
     ),
     // NEU lacks the Rift's Sun Gecko shop, so its one perk is from the wiki.
     SUN_GECKO: { blessing_of_time: 3 },
@@ -908,7 +848,7 @@ try {
       Object.entries(garden.crop_milestones).map(([crop, tiers]) => [
         gardenCrops[crop] ?? crop,
         tiers.map((amount, i) => milestoneFixes[crop]?.[i + 1] ?? amount),
-      ]),
+      ])
     ),
     visitors: {
       ...garden.visitors,
@@ -921,7 +861,7 @@ try {
       Object.entries(garden.composter_upgrades).map(([id, levels]) => [
         id,
         Object.keys(levels).length,
-      ]),
+      ])
     ),
   });
 
@@ -933,37 +873,23 @@ try {
   const skinTextures: Record<string, string> = {};
   const kuudraKeys: Record<string, string> = {};
   const trophyFish = new Set(
-    Object.keys(
-      await readJson<Record<string, number[]>>("constants/trophyfish.json"),
-    ),
+    Object.keys(await readJson<Record<string, number[]>>("constants/trophyfish.json"))
   );
   const trophyNames: Record<string, string> = {};
-  const petItems: Record<
-    string,
-    NonNullable<ReturnType<typeof readPetItem>>
-  > = {};
-  const files = (await readdir(join(dir, "items"))).filter((file) =>
-    file.endsWith(".json"),
-  );
-  const items = await Promise.all(
-    files.map((file) => readJson<NeuItem>(join("items", file))),
-  );
+  const petItems: Record<string, NonNullable<ReturnType<typeof readPetItem>>> = {};
+  const files = (await readdir(join(dir, "items"))).filter((file) => file.endsWith(".json"));
+  const items = await Promise.all(files.map((file) => readJson<NeuItem>(join("items", file))));
 
   for (const item of items) {
     // A pet's internal name is "<TYPE>;<index in RARITIES>".
-    const pet = item.nbttag.includes("petInfo")
-      ? /^(.+);(\d)$/.exec(item.internalname)
-      : null;
+    const pet = item.nbttag.includes("petInfo") ? /^(.+);(\d)$/.exec(item.internalname) : null;
     const hash = pet && skullHash(item.nbttag);
     if (pet && hash) {
       (petTextures[pet[1]] ??= {})[RARITIES[Number(pet[2])]] = hash;
     }
 
     if (pet) {
-      const name = removeFormatting(item.displayname).replace(
-        /^\[Lvl [^\]]+\] /,
-        "",
-      );
+      const name = removeFormatting(item.displayname).replace(/^\[Lvl [^\]]+\] /, "");
       // Keep only the names prettify gets wrong, like Montezuma's.
       if (name !== prettify(pet[1])) petNames[pet[1]] ??= name;
     }
@@ -978,40 +904,30 @@ try {
     // For example "§fSulphur Skitter §8§lBRONZE" for SULPHUR_SKITTER_BRONZE.
     const trophy = /^(\w+)_BRONZE$/.exec(item.internalname);
     if (trophy && trophyFish.has(trophy[1])) {
-      trophyNames[trophy[1]] = removeFormatting(item.displayname).replace(
-        / BRONZE$/,
-        "",
-      );
+      trophyNames[trophy[1]] = removeFormatting(item.displayname).replace(/ BRONZE$/, "");
     }
 
-    const skin =
-      item.internalname.startsWith("PET_SKIN_") && skullHash(item.nbttag);
+    const skin = item.internalname.startsWith("PET_SKIN_") && skullHash(item.nbttag);
     if (skin) skinTextures[item.internalname.slice("PET_SKIN_".length)] = skin;
 
     // For example "§a§lUNCOMMON PET ITEM".
     const rarityLine = removeFormatting(item.lore?.at(-1) ?? "");
-    const petItem =
-      rarityLine.endsWith("PET ITEM") && readPetItem(item.lore ?? []);
+    const petItem = rarityLine.endsWith("PET ITEM") && readPetItem(item.lore ?? []);
     if (petItem) petItems[item.internalname] = petItem;
 
     // For example "§9§lRARE DUNGEON ACCESSORY" or "§5§lEPIC HATCESSORY".
     const kind = /^(.+?)(?: DUNGEON)? (?:ACCESSORY|HATCESSORY)$/.exec(
-      removeFormatting(item.lore?.at(-1) ?? "").trim(),
+      removeFormatting(item.lore?.at(-1) ?? "").trim()
     );
     if (!kind) continue;
 
     accessoryRanks.set(
       item.internalname,
-      RARITIES.findIndex((rarity) => rarity === kind[1].replaceAll(" ", "_")),
+      RARITIES.findIndex((rarity) => rarity === kind[1].replaceAll(" ", "_"))
     );
-    const variant = /(?:model|party_hat_color|party_hat_emoji):"([^"]+)"/.exec(
-      item.nbttag,
-    )?.[1];
+    const variant = /(?:model|party_hat_color|party_hat_emoji):"([^"]+)"/.exec(item.nbttag)?.[1];
     if (variant) {
-      apiIds.set(
-        item.internalname,
-        item.internalname.replace(`_${variant.toUpperCase()}`, ""),
-      );
+      apiIds.set(item.internalname, item.internalname.replace(`_${variant.toUpperCase()}`, ""));
     }
   }
 
@@ -1064,9 +980,7 @@ try {
   }
 
   // talisman_upgrades misses some steps, like Pesthunter Artifact to Relic.
-  const parents = await readJson<Record<string, string[]>>(
-    "constants/parents.json",
-  );
+  const parents = await readJson<Record<string, string[]>>("constants/parents.json");
   for (const [parent, children] of Object.entries(parents)) {
     const family = [parent, ...children].filter((id) => accessoryRanks.has(id));
     for (const id of family) {
@@ -1080,9 +994,7 @@ try {
 
   await write("accessories.json", {
     ignored: [...new Set(misc.ignored_talisman.map(api))].toSorted(),
-    upgrades: Object.fromEntries(
-      [...upgrades].map(([id, ids]) => [id, [...ids].toSorted()]),
-    ),
+    upgrades: Object.fromEntries([...upgrades].map(([id, ids]) => [id, [...ids].toSorted()])),
   });
 
   const bonuses = await readJson<{
@@ -1091,10 +1003,7 @@ try {
   }>("constants/bonuses.json");
 
   // A slayer level gives the stats of the highest bonus key at or under it.
-  const toLevelStats = (
-    table: Record<string, Record<string, number>>,
-    levels: number,
-  ) => {
+  const toLevelStats = (table: Record<string, Record<string, number>>, levels: number) => {
     const stats: Record<string, number>[] = [];
     let current: Record<string, number> = {};
     for (let level = 1; level <= levels; level++) {
@@ -1111,13 +1020,9 @@ try {
       Object.entries(skills).map(([id, { levels }]) => [
         id.toLowerCase(),
         levels.map(({ unlocks = [] }) =>
-          sumStatValues(
-            unlocks.flatMap((line) =>
-              parseStatRewards(normalizeItemText(line)),
-            ),
-          ),
+          sumStatValues(unlocks.flatMap((line) => parseStatRewards(normalizeItemText(line))))
         ),
-      ]),
+      ])
     ),
     slayers: Object.fromEntries(
       Object.entries(bonuses.bonus_stats)
@@ -1125,12 +1030,12 @@ try {
         .map(([id, table]) => {
           const boss = id.slice("slayer_".length);
           return [boss, toLevelStats(table, slayerXp[boss].length)];
-        }),
+        })
     ),
     pet_score: Object.fromEntries(
       Object.entries(bonuses.pet_rewards)
         .filter(([, { magic_find }]) => magic_find)
-        .map(([score, { magic_find }]) => [score, magic_find]),
+        .map(([score, { magic_find }]) => [score, magic_find])
     ),
   });
 
@@ -1153,21 +1058,18 @@ try {
         type,
         Object.fromEntries(
           Object.entries(rarities).map(
-            ([
-              rarity,
-              { 1: first, 100: last, stats_levelling_curve: curve },
-            ]) => [
+            ([rarity, { 1: first, 100: last, stats_levelling_curve: curve }]) => [
               rarity,
               {
                 first: readNeuStats(first.statNums),
                 last: readNeuStats(last.statNums),
                 levels: curve?.split(":").slice(0, 2).map(Number),
               },
-            ],
-          ),
+            ]
+          )
         ),
-      ]),
-    ),
+      ])
+    )
   );
 
   const minecraftData = async (file: "blocks" | "items") => {
@@ -1209,10 +1111,7 @@ try {
     ]),
     ...minecraftItems
       .filter(({ id }) => !blockIds.has(id))
-      .map(({ id, name }) => [
-        MATERIAL_NAMES.items[name] ?? name.toUpperCase(),
-        id,
-      ]),
+      .map(({ id, name }) => [MATERIAL_NAMES.items[name] ?? name.toUpperCase(), id]),
   ]);
 
   await write("textures-1.8.json", { materials, textures });
@@ -1230,11 +1129,11 @@ try {
   const license = await readFile(join(dir, "LICENSE"), "utf8");
   await writeFile(
     new URL("NOTICE.md", out),
-    `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe other JSON files here, and the base, slayer and pet score tables in stats.json, are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`,
+    `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe other JSON files here, and the base, slayer and pet score tables in stats.json, are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
   );
 
   console.log(
-    `synced ${sha}: ${upgrades.size} upgradable accessories, ${Object.keys(petTextures).length} pet textures, ${Object.keys(skinTextures).length} pet skins, ${Object.keys(textures).length} item textures, ${Object.keys(materials).length} materials`,
+    `synced ${sha}: ${upgrades.size} upgradable accessories, ${Object.keys(petTextures).length} pet textures, ${Object.keys(skinTextures).length} pet skins, ${Object.keys(textures).length} item textures, ${Object.keys(materials).length} materials`
   );
   console.log(`no texture in the 1.8 pack: ${unmapped.join(" ")}`);
 } finally {

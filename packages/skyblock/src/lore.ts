@@ -69,8 +69,7 @@ const OBFUSCATED = /§k(?:[^§]|§[k-o])*/gi;
 const FORMATTING_BEFORE_COLOR = /§[k-o](?:[^§]|§[k-o])*(?=§[\da-f])/gi;
 
 // A dropped glyph takes the space after it, or before it ahead of punctuation.
-const UNMAPPED_GLYPH =
-  /(?<=(?:^|\s)(?:§.)*)\p{Co} | \p{Co}(?=(?!§)\p{P})|\p{Co}/gu;
+const UNMAPPED_GLYPH = /(?<=(?:^|\s)(?:§.)*)\p{Co} | \p{Co}(?=(?!§)\p{P})|\p{Co}/gu;
 
 const NEEDS_NORMALIZING = /§[k-o]|\p{Co}/iu;
 
@@ -125,7 +124,7 @@ export function parsePieceBonuses(lore: string[]): StatValue[] {
     if (!match) continue;
 
     const start = lines.findLastIndex(
-      (other, at) => at < index && other.startsWith("Piece Bonus:"),
+      (other, at) => at < index && other.startsWith("Piece Bonus:")
     );
     const description = lines.slice(start + 1, index).join(" ");
 
@@ -145,16 +144,11 @@ export function parsePieceBonuses(lore: string[]): StatValue[] {
 export function parseStatRewards(text: string): StatValue[] {
   const rewards: StatValue[] = [];
 
-  for (const [, from, to, name] of removeFormatting(text).matchAll(
-    STAT_REWARD,
-  )) {
+  for (const [, from, to, name] of removeFormatting(text).matchAll(STAT_REWARD)) {
     const stat = parseStatName(name);
     if (!stat) continue;
 
-    const value =
-      to === undefined
-        ? parseAmount(from)
-        : parseAmount(to) - parseAmount(from);
+    const value = to === undefined ? parseAmount(from) : parseAmount(to) - parseAmount(from);
     rewards.push({ stat, value });
   }
 
@@ -166,35 +160,31 @@ if (import.meta.vitest) {
 
   suite("normalizeItemText", () => {
     it("should draw stat glyphs as their 1.8 symbols", () => {
-      expect(
-        normalizeItemText(
-          "§7Grants §c+5\uE010 Health §7and §a\uE008 Defense§7.",
-        ),
-      ).toBe("§7Grants §c+5❤ Health §7and §a❈ Defense§7.");
+      expect(normalizeItemText("§7Grants §c+5\uE010 Health §7and §a\uE008 Defense§7.")).toBe(
+        "§7Grants §c+5❤ Health §7and §a❈ Defense§7."
+      );
     });
 
     it("should drop a glyph with no symbol and its space", () => {
       expect(normalizeItemText("§7Grants §d+3\uE05B Hunting Fortune§7.")).toBe(
-        "§7Grants §d+3 Hunting Fortune§7.",
+        "§7Grants §d+3 Hunting Fortune§7."
       );
       expect(normalizeItemText("§7taken from §2\uE084 Undead §7mobs")).toBe(
-        "§7taken from §2Undead §7mobs",
+        "§7taken from §2Undead §7mobs"
       );
     });
 
     it("should reset formatting before a color code", () => {
       expect(normalizeItemText("§d§lUltimate Wise V§9, §9Champion X")).toBe(
-        "§d§lUltimate Wise V§r§9, §9Champion X",
+        "§d§lUltimate Wise V§r§9, §9Champion X"
       );
     });
 
     it("should drop obfuscated text", () => {
       expect(normalizeItemText("§d§l§ka§r §d§lMYTHIC ACCESSORY §d§l§ka")).toBe(
-        "§d§l§r §d§lMYTHIC ACCESSORY §r§d§l",
+        "§d§l§r §d§lMYTHIC ACCESSORY §r§d§l"
       );
-      expect(normalizeItemText("§6§LEPIC §9§KX§9 Shard")).toBe(
-        "§6§LEPIC §r§9§9 Shard",
-      );
+      expect(normalizeItemText("§6§LEPIC §9§KX§9 Shard")).toBe("§6§LEPIC §r§9§9 Shard");
     });
   });
 
@@ -204,9 +194,10 @@ if (import.meta.vitest) {
         stat: "health",
         value: 125,
       });
-      expect(
-        parseStatLine("§7Intelligence: §b+1,124 §9(+100) §d(+24)"),
-      ).toEqual({ stat: "intelligence", value: 1124 });
+      expect(parseStatLine("§7Intelligence: §b+1,124 §9(+100) §d(+24)")).toEqual({
+        stat: "intelligence",
+        value: 1124,
+      });
       expect(parseStatLine("§7Speed: §c-5")).toEqual({
         stat: "speed",
         value: -5,
@@ -214,9 +205,10 @@ if (import.meta.vitest) {
     });
 
     it("should read percents and older names", () => {
-      expect(
-        parseStatLine("§7Sea Creature Chance: §3+0.25% §9(+0.25%)"),
-      ).toEqual({ stat: "sea_creature_chance", value: 0.25 });
+      expect(parseStatLine("§7Sea Creature Chance: §3+0.25% §9(+0.25%)")).toEqual({
+        stat: "sea_creature_chance",
+        value: 0.25,
+      });
       expect(parseStatLine("§7Bonus Attack Speed: §c+3%")).toEqual({
         stat: "attack_speed",
         value: 3,
@@ -225,9 +217,7 @@ if (import.meta.vitest) {
 
     it("should skip stats a player doesn't have and other lines", () => {
       expect(parseStatLine("§7Damage: §c+120")).toBeUndefined();
-      expect(
-        parseStatLine("§7Grants §c+5❤ Health §7and §a+2❈ Defense§7."),
-      ).toBeUndefined();
+      expect(parseStatLine("§7Grants §c+5❤ Health §7and §a+2❈ Defense§7.")).toBeUndefined();
     });
   });
 
@@ -239,39 +229,27 @@ if (import.meta.vitest) {
         "§7gain §6☘ Farming Fortune§7.",
         "§7Piece Bonus: §6+15☘",
       ];
-      expect(parsePieceBonuses(salesperson)).toEqual([
-        { stat: "farming_fortune", value: 15 },
-      ]);
+      expect(parsePieceBonuses(salesperson)).toEqual([{ stat: "farming_fortune", value: 15 }]);
     });
 
     it("should skip a bonus against some mobs", () => {
-      const lore = [
-        "§7Kill Spiders to accumulate defense against them",
-        "§7Piece Bonus: §a+215❈",
-      ];
+      const lore = ["§7Kill Spiders to accumulate defense against them", "§7Piece Bonus: §a+215❈"];
       expect(parsePieceBonuses(lore)).toEqual([]);
     });
   });
 
   suite("parseStatRewards", () => {
     it("should read every stat in the text", () => {
-      expect(
-        parseStatRewards("§7Grants §c+30❁ Strength§7 and §f+20✦ Speed§7."),
-      ).toEqual([
+      expect(parseStatRewards("§7Grants §c+30❁ Strength§7 and §f+20✦ Speed§7.")).toEqual([
         { stat: "strength", value: 30 },
         { stat: "speed", value: 20 },
       ]);
-      expect(parseStatRewards("+0.5%☣ Crit Chance")).toEqual([
-        { stat: "crit_chance", value: 0.5 },
-      ]);
+      expect(parseStatRewards("+0.5%☣ Crit Chance")).toEqual([{ stat: "crit_chance", value: 0.5 }]);
     });
 
     it("should give what a running total's step adds", () => {
-      const text =
-        "Farmhand XV   Grants +56➜60 ☘ Farming Fortune, which increases";
-      expect(parseStatRewards(text)).toEqual([
-        { stat: "farming_fortune", value: 4 },
-      ]);
+      const text = "Farmhand XV   Grants +56➜60 ☘ Farming Fortune, which increases";
+      expect(parseStatRewards(text)).toEqual([{ stat: "farming_fortune", value: 4 }]);
     });
 
     it("should skip rewards that aren't stats", () => {

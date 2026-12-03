@@ -21,15 +21,10 @@ const getTopPets = ({ pets }: MemberView) => pets!.pets.slice(0, PETS_SHOWN);
 
 export const getPetIcons = (member: MemberView) =>
   getTopPets(member).flatMap(({ texture, heldItemTexture }) =>
-    heldItemTexture ? [texture, heldItemTexture] : [texture],
+    heldItemTexture ? [texture, heldItemTexture] : [texture]
   );
 
-export const SkyBlockPetsProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockPetsProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const { score, active, pets, totalXp } = profile.member.pets!;
 
   const sidebar: SidebarItem[] = [
@@ -38,9 +33,7 @@ export const SkyBlockPetsProfile = ({
     [t("skyblock.totalPetXp"), t(Math.floor(totalXp)), "§d"],
     [
       t("skyblock.activePet"),
-      active
-        ? `${RARITY_COLORS[active.rarity]}${active.name}`
-        : t("skyblock.none"),
+      active ? `${RARITY_COLORS[active.rarity]}${active.name}` : t("skyblock.none"),
       "§e",
     ],
   ];

@@ -411,12 +411,7 @@ export class SkyBlockBoards {
   public chocolate: number;
 }
 
-export const SKYBLOCK_BOARD_MODES = [
-  "overall",
-  "ironman",
-  "stranded",
-  "bingo",
-] as const;
+export const SKYBLOCK_BOARD_MODES = ["overall", "ironman", "stranded", "bingo"] as const;
 
 export interface SkyBlockStatsRow {
   uuid: string;
@@ -428,8 +423,7 @@ export interface SkyBlockStatsRow {
   boards: Partial<SkyBlockBoards>;
 }
 
-export const skyblockStatsId = (uuid: string, profileId: string) =>
-  `${uuid}:${profileId}`;
+export const skyblockStatsId = (uuid: string, profileId: string) => `${uuid}:${profileId}`;
 export const skyblockStatsUuid = (id: string) => id.split(":")[0];
 
 @ModelOptions({
@@ -482,10 +476,7 @@ export class SkyBlockStats {
 
     for (const mode of SKYBLOCK_BOARD_MODES) {
       const ranked = mode === "overall" || mode === row.gameMode;
-      this[mode] = Object.assign(
-        new SkyBlockBoards(),
-        ranked ? row.boards : {},
-      );
+      this[mode] = Object.assign(new SkyBlockBoards(), ranked ? row.boards : {});
     }
   }
 }

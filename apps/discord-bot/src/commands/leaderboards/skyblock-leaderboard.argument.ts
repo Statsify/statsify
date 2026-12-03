@@ -11,21 +11,15 @@ import {
   type APIApplicationCommandOptionChoice,
   ApplicationCommandOptionType,
 } from "discord-api-types/v10";
-import {
-  AbstractArgument,
-  type CommandContext,
-  type LocalizationString,
-} from "@statsify/discord";
+import { AbstractArgument, type CommandContext, type LocalizationString } from "@statsify/discord";
 import { FUSE_OPTIONS } from "./player-leaderboard.argument.js";
 import { SkyBlockStats, getLeaderboardFields } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
-const list = getLeaderboardFields(SkyBlockStats).map(
-  ([key, { leaderboard }]) => ({
-    value: key,
-    name: removeFormatting(leaderboard.name),
-  }),
-);
+const list = getLeaderboardFields(SkyBlockStats).map(([key, { leaderboard }]) => ({
+  value: key,
+  name: removeFormatting(leaderboard.name),
+}));
 
 const fuse = new Fuse(list, FUSE_OPTIONS);
 
@@ -41,9 +35,7 @@ export class SkyBlockLeaderboardArgument extends AbstractArgument {
     this.description = (t) => t("arguments.skyblock-leaderboard");
   }
 
-  public autocompleteHandler(
-    context: CommandContext,
-  ): APIApplicationCommandOptionChoice[] {
+  public autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) return list.slice(0, 25);

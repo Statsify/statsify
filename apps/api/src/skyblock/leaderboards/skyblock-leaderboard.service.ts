@@ -6,19 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type Circular,
-  type Constructor,
-  type Flatten,
-  flatten,
-} from "@statsify/util";
+import { type Circular, type Constructor, type Flatten, flatten } from "@statsify/util";
 import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
-import {
-  type LeaderboardAdditionalStats,
-  LeaderboardService,
-} from "#leaderboards";
+import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import {
   Player,
   SkyBlockStats,
@@ -28,10 +20,7 @@ import {
   skyblockStatsId,
   skyblockStatsUuid,
 } from "@statsify/schemas";
-import {
-  type LeaderboardQuery,
-  PlayerNotFoundException,
-} from "@statsify/api-client";
+import { type LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
 import { PlayerService } from "#player";
 import { Redis } from "ioredis";
 import { formatProfileName } from "@statsify/skyblock/display";
@@ -39,7 +28,7 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 const formatMemberName = (
   displayName: string,
-  row: Pick<SkyBlockStatsRow, "cuteName" | "gameMode">,
+  row: Pick<SkyBlockStatsRow, "cuteName" | "gameMode">
 ) => `${displayName}§r §7(${formatProfileName(row)}§7)`;
 
 const getBoardKey = (field: string) => `skyblockstats.${field}`;
@@ -50,15 +39,11 @@ const toRemovedRow = (id: string) => ({ id }) as Flatten<SkyBlockStats>;
 export class SkyBlockLeaderboardService extends LeaderboardService {
   // Without its own decorator, the first parameter takes the base's Redis.
   public constructor(
-    @InjectModel(SkyBlockStats) private readonly statsModel: ReturnModelType<
-      typeof SkyBlockStats
-    >,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<
-      typeof Player
-    >,
+    @InjectModel(SkyBlockStats) private readonly statsModel: ReturnModelType<typeof SkyBlockStats>,
+    @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>,
     @Inject(forwardRef(() => PlayerService))
     private readonly playerService: Circular<PlayerService>,
-    @InjectRedis() redis: Redis,
+    @InjectRedis() redis: Redis
   ) {
     super(redis);
   }
@@ -78,7 +63,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     uuid: string,
     profileIds: string[],
     rows: SkyBlockStatsRow[],
-    removed: string[],
+    removed: string[]
   ) {
     const [stored, gone] = await Promise.all([
       this.statsModel
@@ -108,7 +93,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
           ...row,
           networthAsOf: row.networthAsOf ?? old?.networthAsOf,
           boards,
-        }),
+        })
       );
     });
 
@@ -120,14 +105,10 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
           .replaceOne({ id: member.id }, serialize(SkyBlockStats, member), {
             upsert: true,
           })
-          .exec(),
+          .exec()
       ),
-      ...members.map((member) =>
-        this.addLeaderboards(SkyBlockStats, member, "id"),
-      ),
-      ...dropped.map((id) =>
-        this.addLeaderboards(SkyBlockStats, toRemovedRow(id), "id", true),
-      ),
+      ...members.map((member) => this.addLeaderboards(SkyBlockStats, member, "id")),
+      ...dropped.map((id) => this.addLeaderboards(SkyBlockStats, toRemovedRow(id), "id", true)),
     ];
 
     if (dropped.length > 0) {
@@ -138,17 +119,11 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
   }
 
   public async removePlayer(uuid: string) {
-    const rows = await this.statsModel
-      .find({ uuid })
-      .select({ id: true })
-      .lean()
-      .exec();
+    const rows = await this.statsModel.find({ uuid }).select({ id: true }).lean().exec();
 
     await Promise.all([
       this.statsModel.deleteMany({ uuid }).exec(),
-      ...rows.map(({ id }) =>
-        this.addLeaderboards(SkyBlockStats, toRemovedRow(id), "id", true),
-      ),
+      ...rows.map(({ id }) => this.addLeaderboards(SkyBlockStats, toRemovedRow(id), "id", true)),
     ]);
   }
 
@@ -157,14 +132,9 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     constructor: Constructor<T>,
     field: string,
     input: number | string,
-    type: LeaderboardQuery,
+    type: LeaderboardQuery
   ) {
-    const leaderboard = await super.getLeaderboard(
-      constructor,
-      field,
-      input,
-      type,
-    );
+    const leaderboard = await super.getLeaderboard(constructor, field, input, type);
 
     // A board can keep a member whose player record is gone, with no name.
     const data = leaderboard.data.filter((row) => row.name);
@@ -172,7 +142,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
 
     const scores = await this.redis.zmscore(
       getBoardKey(field),
-      data.map(({ id }) => id),
+      data.map(({ id }) => id)
     );
     const ranks = await this.getSharedRanks(field, scores.map(Number));
     return {
@@ -181,10 +151,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     };
   }
 
-  protected async searchLeaderboardInput(
-    input: string,
-    field: string,
-  ): Promise<number> {
+  protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     const player = await this.playerService.findMongoDocument(input, {
       uuid: true,
     });
@@ -201,7 +168,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
 
   protected async getAdditionalStats(
     ids: string[],
-    fields: string[],
+    fields: string[]
   ): Promise<LeaderboardAdditionalStats[]> {
     const selector: Record<string, boolean> = {
       id: true,
@@ -225,9 +192,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     ]);
 
     const rowsById = new Map(rows.map((row) => [row.id, row]));
-    const namesByUuid = new Map(
-      players.map((player) => [player.uuid, player.displayName]),
-    );
+    const namesByUuid = new Map(players.map((player) => [player.uuid, player.displayName]));
 
     return ids.map((id) => {
       const row = rowsById.get(id);
@@ -247,8 +212,8 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
       distinct.map((score) =>
         ascending
           ? this.redis.zcount(key, "-inf", `(${score}`)
-          : this.redis.zcount(key, `(${score}`, "+inf"),
-      ),
+          : this.redis.zcount(key, `(${score}`, "+inf")
+      )
     );
 
     return scores.map((score) => ahead[distinct.indexOf(score)] + 1);
@@ -256,18 +221,12 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
 
   // Ranks count from 0, like Redis's, and undefined means no profile ranks.
   private async getBestRank(uuid: string, field: string) {
-    const rows = await this.statsModel
-      .find({ uuid })
-      .select({ id: true })
-      .lean()
-      .exec();
+    const rows = await this.statsModel.find({ uuid }).select({ id: true }).lean().exec();
     const key = getBoardKey(field);
     const ascending = getLeaderboardField(SkyBlockStats, field).sort === "ASC";
 
     const ranks = await Promise.all(
-      rows.map(({ id }) =>
-        ascending ? this.redis.zrank(key, id) : this.redis.zrevrank(key, id),
-      ),
+      rows.map(({ id }) => (ascending ? this.redis.zrank(key, id) : this.redis.zrevrank(key, id)))
     );
     const ranked = ranks.filter((rank) => rank !== null);
     return ranked.length > 0 ? Math.min(...ranked) : undefined;

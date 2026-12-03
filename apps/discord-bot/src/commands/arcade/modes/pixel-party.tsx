@@ -24,16 +24,8 @@ export const PixelPartyTable = ({ stats, t }: PixelPartyTableProps) => (
         <Table.td title={t("stats.wlr")} value={t(stats.overall.wlr)} color="§6" />
       </Table.tr>
       <Table.tr>
-        <Table.td
-          title={t("stats.gamesPlayed")}
-          value={t(stats.overall.gamesPlayed)}
-          color="§b"
-        />
-        <Table.td
-          title={t("stats.roundsCompleted")}
-          value={t(stats.roundsCompleted)}
-          color="§e"
-        />
+        <Table.td title={t("stats.gamesPlayed")} value={t(stats.overall.gamesPlayed)} color="§b" />
+        <Table.td title={t("stats.roundsCompleted")} value={t(stats.roundsCompleted)} color="§e" />
         <Table.td
           title={t("stats.powerupsCollected")}
           value={t(stats.powerupsCollected)}
@@ -44,12 +36,7 @@ export const PixelPartyTable = ({ stats, t }: PixelPartyTableProps) => (
     <Table.tr>
       <Table.ts title="§eNormal">
         <Table.tr>
-          <Table.td
-            title={t("stats.wins")}
-            value={t(stats.normal.wins)}
-            color="§a"
-            size="small"
-          />
+          <Table.td title={t("stats.wins")} value={t(stats.normal.wins)} color="§a" size="small" />
           <Table.td
             title={t("stats.losses")}
             value={t(stats.normal.losses)}
@@ -60,12 +47,7 @@ export const PixelPartyTable = ({ stats, t }: PixelPartyTableProps) => (
       </Table.ts>
       <Table.ts title="§dHyper">
         <Table.tr>
-          <Table.td
-            title={t("stats.wins")}
-            value={t(stats.hyper.wins)}
-            color="§a"
-            size="small"
-          />
+          <Table.td title={t("stats.wins")} value={t(stats.hyper.wins)} color="§a" size="small" />
           <Table.td
             title={t("stats.losses")}
             value={t(stats.hyper.losses)}

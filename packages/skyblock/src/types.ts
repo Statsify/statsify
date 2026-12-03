@@ -29,24 +29,11 @@ export const SKILLS = [
 
 export type Skill = (typeof SKILLS)[number];
 
-export const DUNGEON_CLASSES = [
-  "healer",
-  "mage",
-  "berserk",
-  "archer",
-  "tank",
-] as const;
+export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
 
 export type DungeonClass = (typeof DUNGEON_CLASSES)[number];
 
-export const SLAYER_BOSSES = [
-  "zombie",
-  "spider",
-  "wolf",
-  "enderman",
-  "blaze",
-  "vampire",
-] as const;
+export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "vampire"] as const;
 
 export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
 
@@ -66,12 +53,7 @@ export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
 
 type TrophyTier = (typeof TROPHY_TIERS)[number];
 
-export const CATCHES = [
-  "normal",
-  "treasure",
-  "largeTreasure",
-  "outstanding",
-] as const;
+export const CATCHES = ["normal", "treasure", "largeTreasure", "outstanding"] as const;
 
 export type Catch = (typeof CATCHES)[number];
 
@@ -141,8 +123,7 @@ export interface ProfileSummary {
   fairySouls: number;
 }
 
-export interface SkyBlockProfileView
-  extends PlayerRef, Freshness, ProfileSummary {
+export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummary {
   member: MemberView;
   museumFetchedAt?: number;
   gardenFetchedAt?: number;
@@ -376,13 +357,7 @@ export interface CrimsonSection {
 }
 
 // The API calls the basic tier "none".
-export const KUUDRA_TIERS = [
-  "none",
-  "hot",
-  "burning",
-  "fiery",
-  "infernal",
-] as const;
+export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as const;
 
 interface KuudraTier {
   tier: string;
@@ -807,10 +782,7 @@ export interface PowerStat {
 }
 
 export type InactiveAccessory = ItemView &
-  (
-    | { reason: "duplicate" }
-    | { reason: "replaced"; replacedBy: { id: string; name: string } }
-  );
+  ({ reason: "duplicate" } | { reason: "replaced"; replacedBy: { id: string; name: string } });
 
 export interface NetworthSection {
   total: number;
@@ -823,10 +795,7 @@ export interface NetworthSection {
   noInventory: boolean;
   museumIncluded: boolean;
   pricesAsOf: number;
-  categories: Record<
-    string,
-    { total: number; unsoulbound: number; top: NetworthItem[] }
-  >;
+  categories: Record<string, { total: number; unsoulbound: number; top: NetworthItem[] }>;
   // Pet prices are keyed by pet uuid.
   petPrices: Record<string, number>;
   unpriced: { key: string; name: string; count: number }[];

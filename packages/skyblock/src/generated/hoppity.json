@@ -245,13 +245,7 @@
     "zack",
     "zea"
   ],
-  "divine": [
-    "aurora",
-    "celestia",
-    "orion",
-    "starfire",
-    "vega"
-  ],
+  "divine": ["aurora", "celestia", "orion", "starfire", "vega"],
   "epic": [
     "ace",
     "achilles",
