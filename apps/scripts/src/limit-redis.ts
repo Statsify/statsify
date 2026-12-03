@@ -11,7 +11,6 @@ import { CurrentHistoricalType } from "@statsify/api-client";
 import type { Constructor } from "@statsify/util";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
-import { SimpleIntervalJob, Task } from "toad-scheduler";
 
 const logger = new Logger("Redis Limiter");
 const redis = new Redis(process.env.REDIS_URL!);
@@ -93,6 +92,7 @@ const limit = async () => {
   ]);
 };
 
-const task = new Task("leaderboard limiting", limit);
-const job = new SimpleIntervalJob({ minutes: 10, runImmediately: true }, task);
-job.start();
+const runLimits = () => limit().catch((error) => logger.error(error));
+
+runLimits();
+setInterval(runLimits, 10 * 60 * 1000);
