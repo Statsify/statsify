@@ -135,6 +135,7 @@
       "title": "Mahdolliset GTB-ratkaisut"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify tukee suurinta osaa Hypixelin peleistä. Voit tarkistaa tilastosi pelissä komennolla `/[game]`. Voit esimerkiksi suorittaa `/bedwars` tarkistaaksesi BedWars tilastosi.",
         "title": "Pelit"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Avustajat",
       "core": "Ydinmiehistö",
-      "pong": "Pong!",
       "title": "Statsifyn tekijät",
       "translators": "Kääntäjät"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Alla on pieni esikatselu siitä, miten komento toimii",
       "title": "Vain henkilökunnalle"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Tiedostotyyppiä ei tueta"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
@@ -323,6 +331,7 @@
     "unavailable": "Ei saatavilla",
     "username": "Käyttäjänimi"
   },
+  "overall": "Overall",
   "players": "Pelaajat",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "Pommia asetettu",
     "bounty": "Nykyinen palkkio",
     "bountyKills": "Palkkiota kerätty",
+    "bowHits": "Bow Hits",
     "bowKills": "Jousitapot",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Laatikkoa kerätty",
     "bronzeTrophies": "Pronssipokaaleja",
     "candyFound": "Karkkia löydetty",
@@ -407,19 +418,26 @@
       "daily": "Päivittäinen",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Päivämäärä",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guildin johtaja",
       "joinedAt": "Liittyi",
       "level": "Guildin taso",
       "members": "Guildin jäsenet",
+      "misc": "Miscellaneous",
       "monthly": "Kuukausittaiset",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guildin tehtävät",
       "rank": "Guildin sijoitus",
       "scaledGexp": "Skaalattu GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Viikottaiset",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Hattu",
     "heads": "Päitä",

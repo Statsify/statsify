@@ -135,6 +135,7 @@
       "title": "Lehetséges GTB megoldások"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "A Statsify támogatja a legtöbb Hypixel játékot. Statisztikáid megtekintéséhez használd a `/[játék]` parancsot. Például `/bedwars` a BedWars statisztikáid megtekintéséhez.",
         "title": "Játékok"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Támogatók",
       "core": "Statsify Csapat",
-      "pong": "Pong!",
       "title": "Statsify Kreditek",
       "translators": "Fordítók"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Alább látható egy demonstráció, a parancs működéséről",
       "title": "Csak Staff"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Nem Támogatott Fájlformátum"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}** munkamenet statisztikái most először lettek megtekintve Statsify-on.",
     "setSessionReset": "Sikeresen visszaállítottad a munkamenet statisztikáid.",
@@ -323,6 +331,7 @@
     "unavailable": "Nem elérhető",
     "username": "Felhasználónév"
   },
+  "overall": "Overall",
   "players": "Játékosok",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "Elhelyezett Bombák",
     "bounty": "Vérdíj",
     "bountyKills": "Vérdíjasok Megölve",
+    "bowHits": "Bow Hits",
     "bowKills": "Íj Ölések",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Felvett Szerencsedobozok",
     "bronzeTrophies": "Bronz Trófeák",
     "candyFound": "Megtalált Cukorkák",
@@ -407,19 +418,26 @@
       "daily": "Napi",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Dátum",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild Mester",
       "joinedAt": "Csatlakozás",
       "level": "Guild Szint",
       "members": "Guild Tagok",
+      "misc": "Miscellaneous",
       "monthly": "Havi",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Küldetések",
       "rank": "Guild Rang",
       "scaledGexp": "Csökkentett GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Heti",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Sapka",
     "heads": "Fejek",
