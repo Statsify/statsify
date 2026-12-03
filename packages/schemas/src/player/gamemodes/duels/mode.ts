@@ -14,24 +14,24 @@ import { add, deepAdd, ratio } from "@statsify/math";
 
 export class BaseDuelsGameMode {
   @Field()
-  public bestWinstreak: number;
+  bestWinstreak: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public winstreak: number;
+  winstreak: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public blocksPlaced: number;
+  blocksPlaced: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     const prefix = mode ? `${mode}_` : mode;
 
     this.wins = data[`${prefix}wins`];
@@ -48,22 +48,22 @@ export class BaseDuelsGameMode {
     BaseDuelsGameMode.applyRatios(this);
   }
 
-  public static applyRatios(data: BaseDuelsGameMode) {
+  static applyRatios(data: BaseDuelsGameMode) {
     data.wlr = ratio(data.wins, data.losses);
   }
 }
 
 export class PVPBaseDuelsGameMode extends BaseDuelsGameMode {
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     const prefix = mode ? `${mode}_` : mode;
 
@@ -74,7 +74,7 @@ export class PVPBaseDuelsGameMode extends BaseDuelsGameMode {
     PVPBaseDuelsGameMode.applyRatios(this);
   }
 
-  public static applyRatios(data: PVPBaseDuelsGameMode) {
+  static applyRatios(data: PVPBaseDuelsGameMode) {
     BaseDuelsGameMode.applyRatios(data);
     data.kdr = ratio(data.kills, data.deaths);
   }
@@ -82,29 +82,37 @@ export class PVPBaseDuelsGameMode extends BaseDuelsGameMode {
 
 export class BowPVPBaseDuelsGameMode extends PVPBaseDuelsGameMode {
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
-  public constructor(data: APIData, mode: string) {
+  @Field()
+  shotsHit: number;
+
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     this.shotsFired = data[`${mode}_bow_shots`];
+    this.shotsHit = data[`${mode}_bow_hits`];
   }
 }
 
 export class BowBaseDuelsGameMode extends PVPBaseDuelsGameMode {
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
-  public constructor(data: APIData, mode: string) {
+  @Field()
+  shotsHit: number;
+
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     this.shotsFired = data[`${mode}_bow_shots`];
+    this.shotsHit = data[`${mode}_bow_hits`];
   }
 }
 
 export class BridgeDuelsMode extends BowPVPBaseDuelsGameMode {
   @Field()
-  public goals: number;
+  goals: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
 
     this.kills = data[`${mode}_bridge_kills`];
@@ -117,33 +125,33 @@ export class BridgeDuelsMode extends BowPVPBaseDuelsGameMode {
 
 export class BridgeDuels {
   @Field()
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public titleLevelFormatted: string;
+  titleLevelFormatted: string;
 
   @Field()
-  public nextTitleLevelFormatted: string;
+  nextTitleLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public overall: BridgeDuelsMode;
+  overall: BridgeDuelsMode;
 
   @Field()
-  public solo: BridgeDuelsMode;
+  solo: BridgeDuelsMode;
 
   @Field()
-  public doubles: BridgeDuelsMode;
+  doubles: BridgeDuelsMode;
 
   @Field()
-  public threes: BridgeDuelsMode;
+  threes: BridgeDuelsMode;
 
   @Field()
-  public fours: BridgeDuelsMode;
+  fours: BridgeDuelsMode;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.solo = new BridgeDuelsMode(data, "bridge_duel");
     this.doubles = new BridgeDuelsMode(data, "bridge_doubles");
     this.threes = new BridgeDuelsMode(data, "bridge_threes");
@@ -184,27 +192,27 @@ export class BridgeDuels {
 
 export class MultiPVPDuelsGameMode {
   @Field()
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public titleLevelFormatted: string;
+  titleLevelFormatted: string;
 
   @Field()
-  public nextTitleLevelFormatted: string;
+  nextTitleLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public overall: BowPVPBaseDuelsGameMode;
+  overall: BowPVPBaseDuelsGameMode;
 
   @Field()
-  public solo: BowPVPBaseDuelsGameMode;
+  solo: BowPVPBaseDuelsGameMode;
 
   @Field()
-  public doubles: BowPVPBaseDuelsGameMode;
+  doubles: BowPVPBaseDuelsGameMode;
 
-  public constructor(
+  constructor(
     data: APIData,
     title: DuelsTitle,
     short: string,
@@ -239,18 +247,18 @@ export class MultiPVPDuelsGameMode {
 
 export class SinglePVPDuelsGameMode extends PVPBaseDuelsGameMode {
   @Field({ store: { default: "§7None§r" } })
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public titleLevelFormatted: string;
+  titleLevelFormatted: string;
 
   @Field()
-  public nextTitleLevelFormatted: string;
+  nextTitleLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
-  public constructor(
+  constructor(
     data: APIData,
     title: DuelsTitle,
     mode: string,
@@ -277,9 +285,12 @@ export class SinglePVPDuelsGameMode extends PVPBaseDuelsGameMode {
 
 export class SingleBowPVPDuelsGameMode extends SinglePVPDuelsGameMode {
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
-  public constructor(
+  @Field()
+  shotsHit: number;
+
+  constructor(
     data: APIData,
     title: DuelsTitle,
     mode: string,
@@ -287,23 +298,24 @@ export class SingleBowPVPDuelsGameMode extends SinglePVPDuelsGameMode {
     super(data, title, mode);
     mode = mode ? `${mode}_` : mode;
     this.shotsFired = data[`${mode}bow_shots`];
+    this.shotsHit = data[`${mode}bow_hits`];
   }
 }
 
 export class SingleDuelsGameMode extends BaseDuelsGameMode {
   @Field({ store: { default: "§7None§r" } })
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public titleLevelFormatted: string;
+  titleLevelFormatted: string;
 
   @Field()
-  public nextTitleLevelFormatted: string;
+  nextTitleLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
-  public constructor(
+  constructor(
     data: APIData,
     title: DuelsTitle,
     mode: string,
@@ -330,46 +342,50 @@ export class SingleDuelsGameMode extends BaseDuelsGameMode {
 
 export class ArenaDuels extends SinglePVPDuelsGameMode {
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
-  public constructor(data: APIData) {
+  @Field()
+  shotsHit: number;
+
+  constructor(data: APIData) {
     super(data, "arena", "duel_arena");
     this.shotsFired = data[`duel_arena_bow_shots`];
+    this.shotsHit = data[`duel_arena_bow_hits`];
   }
 }
 
 export class UHCDuels {
   @Field()
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public titleLevelFormatted: string;
+  titleLevelFormatted: string;
 
   @Field()
-  public nextTitleLevelFormatted: string;
+  nextTitleLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public overall: BowPVPBaseDuelsGameMode;
+  overall: BowPVPBaseDuelsGameMode;
 
   @Field()
-  public solo: BowPVPBaseDuelsGameMode;
+  solo: BowPVPBaseDuelsGameMode;
 
   @Field()
-  public doubles: BowPVPBaseDuelsGameMode;
+  doubles: BowPVPBaseDuelsGameMode;
 
   @Field()
-  public fours: BowPVPBaseDuelsGameMode;
+  fours: BowPVPBaseDuelsGameMode;
 
   @Field()
-  public deathmatch: BowPVPBaseDuelsGameMode;
+  deathmatch: BowPVPBaseDuelsGameMode;
 
   @Field()
-  public gapplesEaten: number;
+  gapplesEaten: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.solo = new BowPVPBaseDuelsGameMode(data, "uhc_duel");
     this.doubles = new BowPVPBaseDuelsGameMode(data, "uhc_doubles");
     this.fours = new BowPVPBaseDuelsGameMode(data, "uhc_four");
@@ -411,9 +427,9 @@ export class UHCDuels {
 
 export class SkyWarsDuels extends MultiPVPDuelsGameMode {
   @Field({ store: { default: "none" } })
-  public kit: string;
+  kit: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "skywars", "sw", "skywars");
 
     const kit =
@@ -431,9 +447,9 @@ export class SkyWarsDuels extends MultiPVPDuelsGameMode {
 
 export class BlitzSGDuels extends SingleBowPVPDuelsGameMode {
   @Field({ store: { default: "none" } })
-  public kit: string;
+  kit: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "blitzsg", "blitz_duel");
     this.kit = data.blitz_duels_kit ?? "none";
   }
@@ -441,12 +457,12 @@ export class BlitzSGDuels extends SingleBowPVPDuelsGameMode {
 
 export class QuakeDuels extends SinglePVPDuelsGameMode {
   @Field()
-  public headshots: number;
+  headshots: number;
 
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "quake", "quake_duel");
     this.headshots = data.quake_duel_quake_headshots;
     this.shotsFired = data.quake_duel_quake_shots_taken;
@@ -455,51 +471,51 @@ export class QuakeDuels extends SinglePVPDuelsGameMode {
 
 export class BedWarsDuelsOverallMode {
   @Field()
-  public bestWinstreak: number;
+  bestWinstreak: number;
 
   @Field()
-  public winstreak: number;
+  winstreak: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public finalKills: number;
+  finalKills: number;
 
   @Field()
-  public finalDeaths: number;
+  finalDeaths: number;
 
   @Field()
-  public fkdr: number;
+  fkdr: number;
 
   @Field()
-  public bedsBroken: number;
+  bedsBroken: number;
 
   @Field()
-  public bedsLost: number;
+  bedsLost: number;
 
   @Field()
-  public bblr: number;
+  bblr: number;
 
   @Field()
-  public itemsPurchased: number;
+  itemsPurchased: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.bestWinstreak = data.best_bedwars_winstreak;
     this.winstreak = data.current_bedwars_winstreak;
 
@@ -525,27 +541,27 @@ export class BedWarsDuelsOverallMode {
 
 export class BedwarsDuels {
   @Field()
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public titleLevelFormatted: string;
+  titleLevelFormatted: string;
 
   @Field()
-  public nextTitleLevelFormatted: string;
+  nextTitleLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field({ leaderboard: { name: "BedWars Overall" } })
-  public overall: BedWarsDuelsOverallMode;
+  overall: BedWarsDuelsOverallMode;
 
   @Field({ leaderboard: { name: "BedWars Duel" } })
-  public bedwars: PVPBaseDuelsGameMode;
+  bedwars: PVPBaseDuelsGameMode;
 
   @Field({ leaderboard: { name: "Bed Rush" } })
-  public rush: PVPBaseDuelsGameMode;
+  rush: PVPBaseDuelsGameMode;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.bedwars = new PVPBaseDuelsGameMode(data, "bedwars_two_one_duels");
     this.rush = new PVPBaseDuelsGameMode(data, "bedwars_two_one_duels_rush");
     this.overall = new BedWarsDuelsOverallMode(data);
@@ -570,9 +586,9 @@ export class BedwarsDuels {
 
 export class SpleefDuelMode extends BaseDuelsGameMode {
   @Field()
-  public blocksBroken: number;
+  blocksBroken: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "spleef_duel");
     this.blocksBroken = data.spleef_duel_blocks_broken;
   }
@@ -580,9 +596,9 @@ export class SpleefDuelMode extends BaseDuelsGameMode {
 
 export class BowSpleefDuelMode extends BaseDuelsGameMode {
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "bowspleef_duel");
     this.shotsFired = data.bowspleef_duel_bow_shots;
   }
@@ -590,27 +606,27 @@ export class BowSpleefDuelMode extends BaseDuelsGameMode {
 
 export class SpleefDuels {
   @Field()
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public titleLevelFormatted: string;
+  titleLevelFormatted: string;
 
   @Field()
-  public nextTitleLevelFormatted: string;
+  nextTitleLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field({ leaderboard: { name: "Spleef Overall Wins", fieldName: "Wins" } })
-  public overallWins: number;
+  overallWins: number;
 
   @Field({ leaderboard: { fieldName: "Spleef" } })
-  public spleef: SpleefDuelMode;
+  spleef: SpleefDuelMode;
 
   @Field()
-  public bowSpleef: BowSpleefDuelMode;
+  bowSpleef: BowSpleefDuelMode;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.spleef = new SpleefDuelMode(data);
     this.bowSpleef = new BowSpleefDuelMode(data);
     this.overallWins = add(this.spleef.wins, this.bowSpleef.wins);
@@ -635,24 +651,26 @@ export class SpleefDuels {
 
 export class ParkourDuels extends SingleDuelsGameMode {
   @Field()
-  public checkpoints: number;
+  checkpoints: number;
 
   @Field({ leaderboard: { formatter: formatTime, sort: "ASC" } })
-  public bestTime: number;
+  bestTime: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "parkour", "parkour_eight");
     this.checkpoints = data.parkour_checkpoints_reached;
     this.bestTime = data.parkour_personal_best;
   }
 }
 
-export class MegaWallsDuels extends SinglePVPDuelsGameMode {
-  public constructor(data: APIData) {
+export class MegaWallsDuels extends SingleBowPVPDuelsGameMode {
+  constructor(data: APIData) {
     super(data, "megawalls", "mw_duel");
 
     // add back doubles stats
-    const doubles = new PVPBaseDuelsGameMode(data, "mw_doubles");
+    const doubles = new BowPVPBaseDuelsGameMode(data, "mw_doubles");
+    this.shotsFired = add(this.shotsFired, doubles.shotsFired);
+    this.shotsHit = add(this.shotsHit, doubles.shotsHit);
     this.wins = add(this.wins, doubles.wins);
     this.losses = add(this.losses, doubles.losses);
     this.kills = add(this.kills, doubles.kills);
