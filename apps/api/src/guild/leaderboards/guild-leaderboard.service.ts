@@ -18,16 +18,19 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class GuildLeaderboardService extends LeaderboardService {
-  public constructor(
-    @InjectModel(Guild) private readonly guildModel: ReturnModelType<typeof Guild>,
+  readonly #guildModel: ReturnModelType<typeof Guild>;
+
+  constructor(
+    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
     @InjectRedis() redis: Redis
   ) {
     super(redis);
+    this.#guildModel = guildModel;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (!GUILD_ID_REGEX.test(input)) {
-      const guild = await this.guildModel
+      const guild = await this.#guildModel
         .findOne()
         .where("nameToLower")
         .equals(input.toLowerCase())
@@ -41,36 +44,36 @@ export class GuildLeaderboardService extends LeaderboardService {
 
     const ranking = await this.getLeaderboardRankings(Guild, [field], input);
 
-    if (!ranking?.[0].rank) throw new GuildNotFoundException();
+    const rank = ranking?.[0]?.rank;
+    if (!rank) throw new GuildNotFoundException();
 
-    return ranking[0].rank;
+    return rank;
   }
 
   protected async getAdditionalStats(
     ids: string[],
     fields: string[]
-  ): Promise<LeaderboardAdditionalStats[]> {
+  ): Promise<Map<string, LeaderboardAdditionalStats>> {
     const selector = fields.reduce((acc, key) => {
       acc[key] = true;
       return acc;
     }, {} as Record<string, boolean>);
 
+    selector.id = true;
     selector.nameFormatted = true;
 
-    return await Promise.all(
-      ids.map(async (id) => {
-        const guild = await this.guildModel
-          .findOne()
-          .where("id")
-          .equals(id)
-          .select(selector)
-          .lean()
-          .exec();
+    const guilds = await this.#guildModel
+      .find({ id: { $in: ids } })
+      .select(selector)
+      .lean()
+      .exec();
 
+    return new Map(
+      guilds.map((guild) => {
         const additionalStats = flatten(guild) as LeaderboardAdditionalStats;
         additionalStats.name = additionalStats.nameFormatted;
 
-        return additionalStats;
+        return [guild.id, additionalStats];
       })
     );
   }

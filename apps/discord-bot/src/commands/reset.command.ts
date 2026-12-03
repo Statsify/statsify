@@ -19,14 +19,18 @@ import { STATUS_COLORS } from "@statsify/logger";
 
 @Command({ description: "Reset" })
 export class ResetCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({ description: (t) => t("commands.reset-session") })
-  public async session(context: CommandContext): Promise<IMessage> {
+  async session(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
-    await this.apiService.resetPlayerSession(
+    await this.#apiService.resetPlayerSession(
       user.uuid
     );
 

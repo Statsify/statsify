@@ -16,12 +16,12 @@ const DEFAULT_LANGUAGE = "en-US";
 
 @Service()
 export class I18nLoaderService {
-  private languages: string[] = [];
-  private namespaces: string[] = [];
+  #languages: string[] = [];
+  #namespaces: string[] = [];
 
-  public async init() {
+  async init() {
     const languageEntries = await readdir("../../locales", { withFileTypes: true });
-    this.languages = languageEntries
+    this.#languages = languageEntries
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
 
@@ -29,7 +29,7 @@ export class I18nLoaderService {
       withFileTypes: true,
     });
 
-    this.namespaces = namespaceEntries
+    this.#namespaces = namespaceEntries
       .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
       .map((entry) => entry.name.replace(".json", ""));
 
@@ -40,18 +40,19 @@ export class I18nLoaderService {
       debug: false,
       fallbackLng: { "es-419": ["es-ES", DEFAULT_LANGUAGE], default: [DEFAULT_LANGUAGE] },
       lng: DEFAULT_LANGUAGE,
-      supportedLngs: this.languages,
-      ns: this.namespaces,
+      supportedLngs: this.#languages,
+      ns: this.#namespaces,
       load: "all",
-      preload: this.languages,
-      initImmediate: false,
+      preload: this.#languages,
+      initAsync: false,
       defaultNS: "default",
       fallbackNS: "untranslated",
       interpolation: {
-        format,
         escapeValue: false,
       },
     });
+
+    i18next.services.formatter!.add("number", formatNumber);
   }
 }
 
@@ -73,18 +74,14 @@ function getNumberFormat(lng: string | undefined, digits: number) {
   return numberFormat;
 }
 
-function format(value: any, format?: string | undefined, lng?: string): string {
-  if (format === "number") {
-    const hasDecimals = value >= 1_000_000 || !Number.isInteger(+value);
-    const numberFormat = getNumberFormat(lng, hasDecimals ? 2 : 0);
+function formatNumber(value: number, lng: string | undefined): string {
+  const hasDecimals = value >= 1_000_000 || !Number.isInteger(value);
+  const numberFormat = getNumberFormat(lng, hasDecimals ? 2 : 0);
 
-    if ((value as number) >= 1_000_000) {
-      const [number, suffix] = abbreviationNumber(value);
-      return `${numberFormat.format(number)}${suffix}`;
-    }
-
-    return numberFormat.format(value as number);
+  if (value >= 1_000_000) {
+    const [number, suffix] = abbreviationNumber(value);
+    return `${numberFormat.format(number)}${suffix}`;
   }
 
-  return value;
+  return numberFormat.format(value);
 }

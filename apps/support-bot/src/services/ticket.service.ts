@@ -35,13 +35,21 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Service()
 export class TicketService {
-  public constructor(
-    private readonly channelService: ChannelService,
-    private readonly messageService: MessageService,
-    @Inject(() => Ticket) private readonly ticketModel: ReturnModelType<typeof Ticket>
-  ) {}
+  readonly #channelService: ChannelService;
+  readonly #messageService: MessageService;
+  readonly #ticketModel: ReturnModelType<typeof Ticket>;
 
-  public async init() {
+  constructor(
+    channelService: ChannelService,
+    messageService: MessageService,
+    @Inject(() => Ticket) ticketModel: ReturnModelType<typeof Ticket>
+  ) {
+    this.#channelService = channelService;
+    this.#messageService = messageService;
+    this.#ticketModel = ticketModel;
+  }
+
+  async init() {
     const modal = new ModalBuilder()
       .title("Create Ticket")
       .component(
@@ -74,7 +82,7 @@ export class TicketService {
 
     listener.addHook(modal.getCustomId(), async (interaction) => {
       const user = interaction.getUser();
-      const hasTicket = await this.checkExistingTickets(user.id);
+      const hasTicket = await this.#checkExistingTickets(user.id);
       if (hasTicket) return;
 
       const data = interaction.getData();
@@ -85,7 +93,7 @@ export class TicketService {
     });
 
     // Add hooks for all tickets in the database since they may have been created before the bot was started
-    const tickets = await this.ticketModel.find().select({ channel: true }).lean().exec();
+    const tickets = await this.#ticketModel.find().select({ channel: true }).lean().exec();
 
     for (const ticket of tickets) {
       listener.addHook(ticket.channel, (interaction) =>
@@ -93,14 +101,14 @@ export class TicketService {
       );
 
       listener.addHook(
-        this.copyUsernameButtonId(ticket.channel),
-        this.copyUsername.bind(this)
+        this.#copyUsernameButtonId(ticket.channel),
+        this.#copyUsername.bind(this)
       );
     }
   }
 
-  public async create(guildId: string, user: APIUser, username: string, issue: string) {
-    const channel = await this.channelService.create(await config("supportBot.guild"), {
+  async create(guildId: string, user: APIUser, username: string, issue: string) {
+    const channel = await this.#channelService.create(await config("supportBot.guild"), {
       name: user.username,
       parent_id: await config("supportBot.ticketCategory"),
       type: ChannelType.GuildText,
@@ -124,7 +132,7 @@ export class TicketService {
       ],
     });
 
-    await this.ticketModel.replaceOne(
+    await this.#ticketModel.replaceOne(
       { owner: user.id },
       {
         owner: user.id,
@@ -151,7 +159,7 @@ export class TicketService {
     const copyUsernameButton = new ButtonBuilder()
       .label("Copy Username")
       .style(ButtonStyle.Secondary)
-      .customId(this.copyUsernameButtonId(channel.id));
+      .customId(this.#copyUsernameButtonId(channel.id));
 
     const listener = CommandListener.getInstance();
 
@@ -159,9 +167,9 @@ export class TicketService {
       this.close(interaction.getChannelId()!, "channel", interaction.getUserId())
     );
 
-    listener.addHook(copyUsernameButton.getCustomId(), this.copyUsername.bind(this));
+    listener.addHook(copyUsernameButton.getCustomId(), this.#copyUsername.bind(this));
 
-    await this.messageService.send(channel.id, {
+    await this.#messageService.send(channel.id, {
       content: `<@${user.id}>`,
       embeds: [embed],
       components: [
@@ -178,13 +186,13 @@ export class TicketService {
    * @param reason Why the ticket was closed
    * @returns whether or not the ticket was closed
    */
-  public async close(
+  async close(
     channelIdOrOwnerId: string,
     type: "channel" | "owner",
     userId: string,
     reason = "N/A"
   ) {
-    const ticket = await this.ticketModel
+    const ticket = await this.#ticketModel
       .findOneAndDelete()
       .where(type)
       .equals(channelIdOrOwnerId)
@@ -193,12 +201,12 @@ export class TicketService {
 
     if (!ticket) return false;
 
-    const messages = await this.channelService.getMessages(ticket.channel);
-    await this.channelService.delete(ticket.channel);
+    const messages = await this.#channelService.getMessages(ticket.channel);
+    await this.#channelService.delete(ticket.channel);
 
     const listener = CommandListener.getInstance();
     listener.removeHook(ticket.channel);
-    listener.removeHook(this.copyUsernameButtonId(ticket.channel));
+    listener.removeHook(this.#copyUsernameButtonId(ticket.channel));
 
     // A list of people who talked in the ticket
     const participants: Set<string> = new Set([`<@${ticket.owner}>`]);
@@ -221,15 +229,15 @@ export class TicketService {
           .join("\n")
       );
 
-    await this.messageService.send(await config("supportBot.ticketLogsChannel"), {
+    await this.#messageService.send(await config("supportBot.ticketLogsChannel"), {
       embeds: [embed],
     });
 
     return true;
   }
 
-  private async checkExistingTickets(userId: string) {
-    const ticket = await this.ticketModel
+  async #checkExistingTickets(userId: string) {
+    const ticket = await this.#ticketModel
       .findOne()
       .where("owner")
       .equals(userId)
@@ -240,7 +248,7 @@ export class TicketService {
 
     const error = new ErrorMessage("errors.ticketAlreadyExists");
 
-    await this.messageService.send(ticket.channel, {
+    await this.#messageService.send(ticket.channel, {
       content: `<@${userId}>`,
       ...error,
     });
@@ -248,12 +256,12 @@ export class TicketService {
     return true;
   }
 
-  private copyUsernameButtonId(channelId: string) {
+  #copyUsernameButtonId(channelId: string) {
     return `${channelId}-copy-username`;
   }
 
-  private async copyUsername(interaction: Interaction) {
-    const ticket = await this.ticketModel
+  async #copyUsername(interaction: Interaction) {
+    const ticket = await this.#ticketModel
       .findOne()
       .where("channel")
       .equals(interaction.getChannelId())

@@ -25,26 +25,30 @@ function getCapeFront(cape: Image) {
 
 @Command({ description: (t) => t("commands.cape"), args: [MojangPlayerArgument] })
 export class CapeCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayerSkinTextures(
+    const player = await this.#apiService.getPlayerSkinTextures(
       context.option<string>("player"),
       user
     );
 
     const capes = await Promise.all([
-      this.getOptifineCape(player.username),
-      this.getMojangCape(player),
+      this.#getOptifineCape(player.username),
+      this.#getMojangCape(player),
     ]);
 
     const pages = capes
       .filter((c) => !!c.image)
       .map((c) => ({
         label: c.label,
-        generator: () => this.renderCape(c.image!),
+        generator: () => this.#renderCape(c.image!),
       }));
 
     if (pages.length === 0)
@@ -56,7 +60,7 @@ export class CapeCommand {
     return paginate(context, pages);
   }
 
-  private async getOptifineCape(username: string) {
+  async #getOptifineCape(username: string) {
     return {
       label: "Optifine",
       image: await loadImage(`http://s.optifine.net/capes/${username}.png`).catch(
@@ -65,7 +69,7 @@ export class CapeCommand {
     };
   }
 
-  private async getMojangCape(player: Skin) {
+  async #getMojangCape(player: Skin) {
     const image = player.capeUrl ?
       await loadImage(player.capeUrl).catch(() => null) :
       null;
@@ -73,7 +77,7 @@ export class CapeCommand {
     return { label: "Mojang", image };
   }
 
-  private renderCape(cape: Image) {
+  #renderCape(cape: Image) {
     const front = getCapeFront(cape);
     const canvas = createCanvas(640, 1024);
     const ctx = canvas.getContext("2d");
