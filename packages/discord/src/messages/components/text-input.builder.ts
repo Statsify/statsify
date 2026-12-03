@@ -24,56 +24,56 @@ export class TextInputBuilder {
   #style: TextInputStyle;
   #value?: LocalizationString;
 
-  public constructor() {
+  constructor() {
     this.style(TextInputStyle.Short);
     this.customId(randomUUID());
   }
 
-  public customId(customId: string): this {
+  customId(customId: string): this {
     this.#custom_id = customId;
     return this;
   }
 
-  public label(label: LocalizationString): this {
+  label(label: LocalizationString): this {
     this.#label = label;
     return this;
   }
 
-  public minLength(minLength: number): this {
+  minLength(minLength: number): this {
     this.#min_length = minLength;
     return this;
   }
 
-  public maxLength(maxLength: number): this {
+  maxLength(maxLength: number): this {
     this.#max_length = maxLength;
     return this;
   }
 
-  public placeholder(placeholder: LocalizationString): this {
+  placeholder(placeholder: LocalizationString): this {
     this.#placeholder = placeholder;
     return this;
   }
 
-  public required(required: boolean): this {
+  required(required: boolean): this {
     this.#required = required;
     return this;
   }
 
-  public style(style: TextInputStyle): this {
+  style(style: TextInputStyle): this {
     this.#style = style;
     return this;
   }
 
-  public value(value: LocalizationString): this {
+  value(value: LocalizationString): this {
     this.#value = value;
     return this;
   }
 
-  public getCustomId() {
+  getCustomId() {
     return this.#custom_id;
   }
 
-  public build(locale: LocalizeFunction): APITextInputComponent {
+  build(locale: LocalizeFunction): APITextInputComponent {
     return {
       custom_id: this.#custom_id,
       label: translateField(locale, this.#label),

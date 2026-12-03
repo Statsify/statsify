@@ -12,12 +12,12 @@ import type { APIData } from "@statsify/util";
 
 export class GamePlayers {
   @Field()
-  public players: number;
+  players: number;
 
   @Field()
-  public modes?: Record<string, number>;
+  modes?: Record<string, number>;
 
-  public constructor(game: APIData) {
+  constructor(game: APIData) {
     this.players = game?.players;
     this.modes = game?.modes;
   }
@@ -25,102 +25,102 @@ export class GamePlayers {
 
 export class GameCounts {
   @Field()
-  public ARCADE: GamePlayers;
+  ARCADE: GamePlayers;
 
   @Field()
-  public ARENA_BRAWL: GamePlayers;
+  ARENA_BRAWL: GamePlayers;
 
   @Field()
-  public BEDWARS: GamePlayers;
+  BEDWARS: GamePlayers;
 
   @Field()
-  public BLITZSG: GamePlayers;
+  BLITZSG: GamePlayers;
 
   @Field()
-  public BUILD_BATTLE: GamePlayers;
+  BUILD_BATTLE: GamePlayers;
 
   @Field()
-  public COPS_AND_CRIMS: GamePlayers;
+  COPS_AND_CRIMS: GamePlayers;
 
   @Field()
-  public DUELS: GamePlayers;
+  DUELS: GamePlayers;
 
   @Field()
-  public HOUSING: GamePlayers;
+  HOUSING: GamePlayers;
 
   @Field()
-  public IDLE: GamePlayers;
+  IDLE: GamePlayers;
 
   @Field()
-  public LIMBO: GamePlayers;
+  LIMBO: GamePlayers;
 
   @Field()
-  public MAIN_LOBBY: GamePlayers;
+  MAIN_LOBBY: GamePlayers;
 
   @Field()
-  public MEGAWALLS: GamePlayers;
+  MEGAWALLS: GamePlayers;
 
   @Field()
-  public MURDER_MYSTERY: GamePlayers;
+  MURDER_MYSTERY: GamePlayers;
 
   @Field()
-  public PAINTBALL: GamePlayers;
+  PAINTBALL: GamePlayers;
 
   @Field()
-  public PIT: GamePlayers;
+  PIT: GamePlayers;
 
   @Field()
-  public PROTOTYPE: GamePlayers;
+  PROTOTYPE: GamePlayers;
 
   @Field()
-  public QUAKE: GamePlayers;
+  QUAKE: GamePlayers;
 
   @Field()
-  public QUEUE: GamePlayers;
+  QUEUE: GamePlayers;
 
   @Field()
-  public REPLAY: GamePlayers;
+  REPLAY: GamePlayers;
 
   @Field()
-  public SKYBLOCK: GamePlayers;
+  SKYBLOCK: GamePlayers;
 
   @Field()
-  public SKYWARS: GamePlayers;
+  SKYWARS: GamePlayers;
 
   @Field()
-  public SMASH_HEROES: GamePlayers;
+  SMASH_HEROES: GamePlayers;
 
   @Field()
-  public SMP: GamePlayers;
+  SMP: GamePlayers;
 
   @Field()
-  public SPEED_UHC: GamePlayers;
+  SPEED_UHC: GamePlayers;
 
   @Field()
-  public TNT_GAMES: GamePlayers;
+  TNT_GAMES: GamePlayers;
 
   @Field()
-  public TOURNAMENT_LOBBY: GamePlayers;
+  TOURNAMENT_LOBBY: GamePlayers;
 
   @Field()
-  public TURBO_KART_RACERS: GamePlayers;
+  TURBO_KART_RACERS: GamePlayers;
 
   @Field()
-  public UHC: GamePlayers;
+  UHC: GamePlayers;
 
   @Field()
-  public VAMPIREZ: GamePlayers;
+  VAMPIREZ: GamePlayers;
 
   @Field()
-  public WALLS: GamePlayers;
+  WALLS: GamePlayers;
 
   @Field()
-  public WARLORDS: GamePlayers;
+  WARLORDS: GamePlayers;
 
   @Field()
-  public WOOLGAMES: GamePlayers;
+  WOOLGAMES: GamePlayers;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.ARCADE = new GamePlayers(data[GameCodeMapping.ARCADE]);
     this.ARENA_BRAWL = new GamePlayers({
       players: data[GameCodeMapping.CLASSIC]?.modes?.[GameCodeMapping.ARENA_BRAWL],

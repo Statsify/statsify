@@ -12,12 +12,12 @@ import type { APIData } from "@statsify/util";
 
 export class BlitzSGMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.wins = data[`wins${mode || "_solo_normal"}`];
@@ -27,18 +27,18 @@ export class BlitzSGMode {
 
 export class BlitzSGOverall {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = add(data.wins_solo_normal, data.wins_teams_normal);
     this.kills = data.kills;
     this.deaths = data.deaths;
