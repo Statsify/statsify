@@ -13,28 +13,30 @@ import {
 } from "discord-api-types/v10";
 import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/discord";
 import { FUSE_OPTIONS } from "#constants";
-import {
-  ClassMetadata,
-  METADATA_KEY,
-  PlayerStats,
-  getLeaderboardFields,
-} from "@statsify/schemas";
+import { ClassMetadata, METADATA_KEY, PlayerStats, getLeaderboardFields } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
 const entries = Object.entries(
   Reflect.getMetadata(METADATA_KEY, PlayerStats.prototype) as ClassMetadata
 );
 
-const fields = entries.reduce((acc, [prefix, value]) => {
-  const list = getLeaderboardFields(value.type.type).map(
-    ([key, { leaderboard }]) => ({ value: key, name: removeFormatting(leaderboard.name) })
-  );
+const fields = entries.reduce(
+  (acc, [prefix, value]) => {
+    const list = getLeaderboardFields(value.type.type).map(([key, { leaderboard }]) => ({
+      value: key,
+      name: removeFormatting(leaderboard.name),
+    }));
 
-  const fuse = new Fuse(list, { ...FUSE_OPTIONS, keys: ["name", "value"] });
-  acc[prefix as keyof PlayerStats] = [fuse, list];
+    const fuse = new Fuse(list, { ...FUSE_OPTIONS, keys: ["name", "value"] });
+    acc[prefix as keyof PlayerStats] = [fuse, list];
 
-  return acc;
-}, {} as Record<keyof PlayerStats, [Fuse<APIApplicationCommandOptionChoice<string>>, APIApplicationCommandOptionChoice[]]>);
+    return acc;
+  },
+  {} as Record<
+    keyof PlayerStats,
+    [Fuse<APIApplicationCommandOptionChoice<string>>, APIApplicationCommandOptionChoice[]]
+  >
+);
 
 export class PlayerLeaderboardArgument extends AbstractArgument {
   name = "leaderboard";
@@ -52,9 +54,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     this.description = (t) => t("arguments.player-leaderboard");
   }
 
-  autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     const [fuse, list] = fields[this.#prefix];

@@ -16,12 +16,10 @@ import { FUSE_OPTIONS } from "#constants";
 import { Guild, getLeaderboardFields } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
-const list = getLeaderboardFields(Guild).map(
-  ([key, { leaderboard }]) => ({
-    value: key,
-    name: removeFormatting(leaderboard.name),
-  })
-);
+const list = getLeaderboardFields(Guild).map(([key, { leaderboard }]) => ({
+  value: key,
+  name: removeFormatting(leaderboard.name),
+}));
 
 const fuse = new Fuse(list, { ...FUSE_OPTIONS, keys: ["name", "value"] });
 
@@ -37,9 +35,7 @@ export class GuildLeaderboardArgument extends AbstractArgument {
     this.description = (t) => t("arguments.guild-leaderboard");
   }
 
-  autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) return list.slice(0, 25);

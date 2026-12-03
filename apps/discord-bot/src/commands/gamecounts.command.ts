@@ -69,9 +69,7 @@ export class GameCountsCommand {
     const overall = new EmbedBuilder()
       .title((t) => t("embeds.gameCounts.title"))
       .color(STATUS_COLORS.info)
-      .description(
-        (t) => `${this.#formatGameCount(t("stats.total"), t(total))}\n\n${list}`
-      );
+      .description((t) => `${this.#formatGameCount(t("stats.total"), t(total))}\n\n${list}`);
 
     const pages: Page[] = [
       {
