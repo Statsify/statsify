@@ -8,9 +8,12 @@
 
 import _positions from "../../positions.json" with { type: "json" };
 import _sizes from "../../sizes.json" with { type: "json" };
-import type { CanvasRenderingContext2D, ImageData } from "skia-canvas";
+import {
+  type CanvasRenderingContext2D,
+  type Image,
+  ImageData,
+} from "skia-canvas";
 import { type TextNode, type Token, tokens } from "./tokens.js";
-import { createCanvas } from "../canvas.js";
 import { join } from "node:path";
 import { loadImage } from "#hooks";
 import { readdir } from "node:fs/promises";
@@ -31,15 +34,14 @@ interface Sizes {
 
 // Runs are flat x, y, length triples because an object per run would take
 // over 100 MB per font once every glyph is loaded.
-const getGlyphRuns = (
+const addGlyphRuns = (
+  runs: number[],
   page: ImageData,
   left: number,
   top: number,
   width: number,
   height: number
 ) => {
-  const runs: number[] = [];
-
   const isOpaque = (x: number, y: number) =>
     page.data[((top + y) * page.width + left + x) * 4 + 3] !== 0;
 
@@ -53,8 +55,6 @@ const getGlyphRuns = (
       runs.push(start, y, x - start);
     }
   }
-
-  return Uint8Array.from(runs);
 };
 
 interface Glyph {
@@ -64,42 +64,75 @@ interface Glyph {
 
 type GlyphSet = "ascii" | "unicode";
 
+interface Page {
+  image: Image;
+  characters: string[];
+}
+
+const getPageId = (upperUnicode: string) =>
+  upperUnicode in sizes.ascii ? "ascii" : upperUnicode.slice(0, 2).toLowerCase();
+
 export class FontRenderer {
   private glyphs: Record<GlyphSet, Map<string, Glyph>>;
   private scales: Record<GlyphSet, number>;
+  private unreadPages: Map<string, Page>;
 
   public constructor(private gradient: boolean) {
     this.glyphs = { ascii: new Map(), unicode: new Map() };
     this.scales = { ascii: 1, unicode: 1 };
+    this.unreadPages = new Map();
   }
 
   public async loadImages(fontPath: string) {
     const files = await readdir(fontPath);
+    const charactersByPage = Map.groupBy(Object.keys(sizes.unicode), getPageId);
 
-    const pictures = await Promise.all(
+    const pages = await Promise.all(
       files
         .filter((file) => file.endsWith(".png"))
         .map(async (file) => {
-          const image = await loadImage(join(fontPath, file));
           const id = file.replace("unicode_page_", "").replace(".png", "");
-          return [id, image] as const;
-        }),
+          const characters = charactersByPage.get(id);
+          if (!characters) return;
+
+          const image = await loadImage(join(fontPath, file));
+          return [id, { image, characters }] as const;
+        })
     );
 
-    const pages = new Map<string, ImageData>();
-
-    for (const [id, image] of pictures) {
-      const canvas = createCanvas(image.width, image.height);
-      const ctx = canvas.getContext("2d");
-
-      ctx.imageSmoothingEnabled = false;
-
-      ctx.drawImage(image, 0, 0);
-
-      pages.set(id, ctx.getImageData(0, 0, image.width, image.height));
+    for (const page of pages) {
+      if (page) this.unreadPages.set(...page);
     }
+  }
 
-    for (const upperUnicode of Object.keys(sizes.unicode)) {
+  private findGlyph(unicode: string) {
+    const asciiGlyph = this.glyphs.ascii.get(unicode);
+    if (asciiGlyph) return { glyph: asciiGlyph, isAscii: true };
+
+    const glyph = this.glyphs.unicode.get(unicode);
+    return glyph && { glyph, isAscii: false };
+  }
+
+  // Decoding every page at load keeps about 50 MB per font that Skia never
+  // gives back, so a page is read when one of its characters is first drawn.
+  private readPage(unicode: string) {
+    if (this.unreadPages.size === 0) return;
+
+    const id = getPageId(unicode.toUpperCase());
+    const page = this.unreadPages.get(id);
+
+    if (!page) return;
+
+    this.unreadPages.delete(id);
+    this.addGlyphs(new ImageData(page.image), page.characters);
+  }
+
+  private addGlyphs(page: ImageData, characters: string[]) {
+    const scale = page.width / 256;
+    const runs: number[] = [];
+    const glyphs: [GlyphSet, string, number, number, number][] = [];
+
+    for (const upperUnicode of characters) {
       const isAscii = upperUnicode in sizes.ascii;
       const set: GlyphSet = isAscii ? "ascii" : "unicode";
       const { start = 0, width } = sizes[set][upperUnicode];
@@ -107,15 +140,13 @@ export class FontRenderer {
       if (!width) continue;
 
       const unicode = upperUnicode.toLowerCase();
-      const page = pages.get(isAscii ? "ascii" : unicode.slice(0, 2));
-
-      if (!page) continue;
-
       const { x, y } = this.getCharacterIndexLocation(unicode, isAscii);
-      const scale = page.width / 256;
       this.scales[set] = scale;
 
-      const runs = getGlyphRuns(
+      const runsStart = runs.length;
+
+      addGlyphRuns(
+        runs,
         page,
         (start + x * 16) * scale,
         y * 16 * scale,
@@ -123,7 +154,15 @@ export class FontRenderer {
         16 * scale
       );
 
-      this.glyphs[set].set(unicode, { width: width * scale, runs });
+      glyphs.push([set, unicode, width * scale, runsStart, runs.length]);
+    }
+
+    // Glyphs share one buffer per page since a typed array per glyph
+    // costs more than most glyphs' runs.
+    const pageRuns = Uint8Array.from(runs);
+
+    for (const [set, unicode, width, start, end] of glyphs) {
+      this.glyphs[set].set(unicode, { width, runs: pageRuns.subarray(start, end) });
     }
   }
 
@@ -265,12 +304,16 @@ export class FontRenderer {
 
   private getCharacterMetadata(char: string, size: number) {
     const unicode = this.getUnicode(char);
-    const asciiGlyph = this.glyphs.ascii.get(unicode);
-    const isAscii = asciiGlyph !== undefined;
-    const glyph = asciiGlyph ?? this.glyphs.unicode.get(unicode);
+    let found = this.findGlyph(unicode);
 
-    if (!glyph) return null;
+    if (!found) {
+      this.readPage(unicode);
+      found = this.findGlyph(unicode);
+    }
 
+    if (!found) return null;
+
+    const { glyph, isAscii } = found;
     const scale = this.scales[isAscii ? "ascii" : "unicode"];
 
     return { ...glyph, isAscii, scale, size: scale === 1 ? size / 2 : size };
