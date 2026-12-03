@@ -73,44 +73,44 @@ export const captureError = (error: unknown) => {
 export class Logger {
   private static lastTimeStampAt?: number;
 
-  public constructor(private readonly context = "Default") {}
+  readonly #context: string;
 
-  public log(message: unknown, attributes?: RequestAttributes) {
-    this.write("log", message, attributes);
+  constructor(context = "Default") {
+    this.#context = context;
   }
 
-  public error(message: unknown, attributes?: RequestAttributes) {
-    this.write("error", message, attributes);
+  log(message: unknown, attributes?: RequestAttributes) {
+    this.#write("log", message, attributes);
   }
 
-  public warn(message: unknown, attributes?: RequestAttributes) {
-    this.write("warn", message, attributes);
+  error(message: unknown, attributes?: RequestAttributes) {
+    this.#write("error", message, attributes);
   }
 
-  public debug(message: unknown, attributes?: RequestAttributes) {
-    this.write("debug", message, attributes);
+  warn(message: unknown, attributes?: RequestAttributes) {
+    this.#write("warn", message, attributes);
   }
 
-  public verbose(message: unknown, attributes?: RequestAttributes) {
-    this.write("verbose", message, attributes);
+  debug(message: unknown, attributes?: RequestAttributes) {
+    this.#write("debug", message, attributes);
   }
 
-  public fatal(message: unknown, attributes?: RequestAttributes) {
-    this.write("fatal", message, attributes);
+  verbose(message: unknown, attributes?: RequestAttributes) {
+    this.#write("verbose", message, attributes);
+  }
+
+  fatal(message: unknown, attributes?: RequestAttributes) {
+    this.#write("fatal", message, attributes);
   }
 
   // Unlike the level methods, print doesn't send to Sentry Logs
-  public print(
-    level: LogLevel,
-    message: unknown,
-    attributes: RequestAttributes = {},
-  ) {
+  print(level: LogLevel, message: unknown, attributes: RequestAttributes = {}) {
     const icon = chalk.bold(isErrorLevel(level) ? "📉" : "📈");
     const context = chalk.hex(ColorByLogLevel[level].toString(16))(
-      this.context,
+      this.#context,
     );
     const time = chalk.gray(
-      `${Logger.getTimeStamp()}${isProduction ? "" : "ms"}`,
+      `${Logger.#getTimeStamp()}${isProduction ? "" : "ms"}`,
     );
 
     const fields = Object.entries(attributes)
@@ -123,11 +123,7 @@ export class Logger {
     );
   }
 
-  private write(
-    level: LogLevel,
-    message: unknown,
-    attributes?: RequestAttributes,
-  ) {
+  #write(level: LogLevel, message: unknown, attributes?: RequestAttributes) {
     if (isErrorLevel(level) && message instanceof Error) captureError(message);
 
     this.print(level, message, attributes);
@@ -135,14 +131,14 @@ export class Logger {
     SentryLogByLogLevel[level](
       message instanceof Error ? message.message : format(message),
       {
-        context: this.context,
+        context: this.#context,
         ...(message instanceof Error && { "error.type": message.name }),
         ...attributes,
       },
     );
   }
 
-  private static getTimeStamp() {
+  static #getTimeStamp() {
     if (isProduction) return formatDate(new Date(), "h:mma");
 
     const now = Date.now();

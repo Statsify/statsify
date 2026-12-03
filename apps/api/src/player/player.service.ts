@@ -71,7 +71,7 @@ export class PlayerService {
     return player;
   }
 
-  public async lookup(
+  async lookup(
     tag: string,
     cacheLevel: CacheLevel,
     selector?: Record<string, boolean>
