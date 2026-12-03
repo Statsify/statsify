@@ -24,7 +24,7 @@ export interface Token {
   effect: (
     part: string,
     matches: RegExpMatchArray,
-    defaultState: Omit<TextNode, "text">,
+    defaultState: Omit<TextNode, "text">
   ) => Partial<TextNode>;
 }
 
@@ -55,24 +55,16 @@ const reset: Token = {
   effect: (_, __, defaultState) => defaultState,
 };
 
-const minecraftColorList = minecraftColors.map((color) => [
-  color.code.replace("§", ""),
-  color.hex,
-]);
+const minecraftColorList = minecraftColors.map((color) => [color.code.replace("§", ""), color.hex]);
 
 const textColors = Object.fromEntries(minecraftColorList);
 
-const colorRegex = new RegExp(
-  `^${Object.keys(textColors).join("|^")}|^#([A-Fa-f0-9]{6})`,
-  "i"
-);
+const colorRegex = new RegExp(`^${Object.keys(textColors).join("|^")}|^#([A-Fa-f0-9]{6})`, "i");
 
 const color: Token = {
   regex: colorRegex,
   effect: (part) => ({
-    color: part.startsWith("#")
-      ? part.slice(0, 7)
-      : textColors[part[0].toLowerCase()],
+    color: part.startsWith("#") ? part.slice(0, 7) : textColors[part[0].toLowerCase()],
   }),
 };
 

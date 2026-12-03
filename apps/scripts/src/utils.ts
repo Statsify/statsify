@@ -11,22 +11,13 @@ import inquirer from "inquirer";
 import { join } from "node:path";
 import { readdir } from "node:fs/promises";
 
-export const inquirerLogger = (
-  title: string,
-  message: string,
-  newLine = true,
-) => {
+export const inquirerLogger = (title: string, message: string, newLine = true) => {
   console.log(
-    `${newLine ? "\n" : ""}${chalk.magenta("!")} ${chalk.bold(title)} ${chalk.magenta(
-      message,
-    )}`,
+    `${newLine ? "\n" : ""}${chalk.magenta("!")} ${chalk.bold(title)} ${chalk.magenta(message)}`
   );
 };
 
-export const inquirerConfirmation = async (
-  message = "Are you sure?",
-  selected = true,
-) =>
+export const inquirerConfirmation = async (message = "Are you sure?", selected = true) =>
   (
     await inquirer.prompt([
       {
@@ -42,10 +33,7 @@ export const ROOT = "../../";
 export const FILE_ENDINGS = [".tsx", ".mts", ".cts", ".ts"];
 export const FILE_ENDING_REGEX = new RegExp(/\.tsx|\.mts|\.cts|\.ts/);
 
-export async function fetchWorkspaces(
-  path: string,
-  ignoredWorkspaces: string[] = [],
-) {
+export async function fetchWorkspaces(path: string, ignoredWorkspaces: string[] = []) {
   const workspaces = await readdir(join(ROOT, path));
 
   return workspaces

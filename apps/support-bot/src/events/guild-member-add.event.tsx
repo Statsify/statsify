@@ -74,9 +74,9 @@ export class GuildMemberAddEventListener extends AbstractEventListener<GatewayDi
 
     const user = await this.#apiService.getUser(memberId);
 
-    const message = user?.uuid ?
-      await this.#sendVerifiedMessage(data) :
-      await this.#sendUnverifiedMessage(data);
+    const message = user?.uuid
+      ? await this.#sendVerifiedMessage(data)
+      : await this.#sendUnverifiedMessage(data);
 
     const [avatar, background] = await Promise.all([
       getDiscordAvatar(data),
@@ -133,9 +133,7 @@ function getDiscordAvatar(member: APIGuildMember): Promise<Image> {
   const avatar = member.user?.avatar ?? member.avatar;
 
   if (avatar)
-    return loadImage(
-      `https://cdn.discordapp.com/avatars/${member.user!.id}/${avatar}.png?size=96`
-    );
+    return loadImage(`https://cdn.discordapp.com/avatars/${member.user!.id}/${avatar}.png?size=96`);
 
   // choose the proper default Discord avatar for the user
   const { id, discriminator } = member.user!;

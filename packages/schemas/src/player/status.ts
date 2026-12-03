@@ -29,17 +29,14 @@ function findLastAction(data: APIData): { action: string; time: number } {
       lastQuestStart = quest.active.started;
     }
 
-    if (
-      quest.completions?.length &&
-      quest.completions.at(-1)?.time > lastQuestEnd
-    ) {
+    if (quest.completions?.length && quest.completions.at(-1)?.time > lastQuestEnd) {
       lastQuestEnd = quest.completions.at(-1).time;
     }
   }
 
   actions.push(
     { action: "QUEST_START", time: lastQuestStart },
-    { action: "QUEST_COMPLETED", time: lastQuestEnd },
+    { action: "QUEST_COMPLETED", time: lastQuestEnd }
   );
 
   const allPets = data?.petStats ?? {};
@@ -52,7 +49,7 @@ function findLastAction(data: APIData): { action: string; time: number } {
     const thisPetTime = Math.max(
       pet?.THIRST?.timestamp ?? 0,
       pet?.EXERCISE?.timestamp ?? 0,
-      pet?.HUNGER?.timestamp ?? 0,
+      pet?.HUNGER?.timestamp ?? 0
     );
 
     if (thisPetTime > lastPetTime) {
@@ -68,14 +65,14 @@ function findLastAction(data: APIData): { action: string; time: number } {
     {
       action: "PET_JOURNEY",
       time: data?.petJourneyTimestamp ?? 0,
-    },
+    }
   );
 
   if (data?.stats?.SkyWars) {
     // Lab modes are explained each first time any player enters the game
     // as well as when they click the book while in queue.
     const explains = Object.entries(data?.stats?.SkyWars).filter((e) =>
-      e[0].endsWith("explained_last"),
+      e[0].endsWith("explained_last")
     );
 
     if (explains.length > 0) {
@@ -124,7 +121,7 @@ function findLastAction(data: APIData): { action: string; time: number } {
       {
         action: "PIT_TRADE",
         time: Math.max(...(pitProfile.trade_timestamps ?? [0])),
-      },
+      }
     );
   }
 
@@ -146,15 +143,13 @@ function findLastAction(data: APIData): { action: string; time: number } {
     {
       action: "LOGOUT",
       time: data?.lastLogout ?? 0,
-    },
+    }
   );
 
   // This is good for tracking ap hunters who are playing games with very
   // little in the way of time stats in the game they are playing.
   if (data?.achievementRewardsNew) {
-    const rewardsArr: number[] = Object.values(
-      data?.achievementRewardsNew ?? {},
-    );
+    const rewardsArr: number[] = Object.values(data?.achievementRewardsNew ?? {});
     actions.push({
       action: "ACHIEVEMENT_REWARD",
       time: Math.max(...rewardsArr),
@@ -168,16 +163,14 @@ function findLastAction(data: APIData): { action: string; time: number } {
 
     // The latest run in any lobby, since Hypixel doesn't guarantee the order of completions
     const starts = lobbies.flatMap((completions: any) =>
-      completions.map((completion: any) => completion.timeStart),
+      completions.map((completion: any) => completion.timeStart)
     );
     actions.push({ action: "LOBBY_PARKOUR", time: Math.max(...starts) });
   }
 
   if (data.stats) {
     const games = Object.values(data.stats);
-    const tourneyAds = games
-      .map((g: any) => g.lastTourneyAd)
-      .filter((v) => !!v);
+    const tourneyAds = games.map((g: any) => g.lastTourneyAd).filter((v) => !!v);
     actions.push({
       action: "TOURNAMENT_ADVERTISEMENT",
       time: Math.max(...tourneyAds),

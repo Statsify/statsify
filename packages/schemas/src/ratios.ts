@@ -11,7 +11,7 @@ export type Ratio = [
   denominator: string,
   name: string,
   prettyName: string,
-  multiplier?: number
+  multiplier?: number,
 ];
 
 export const LEADERBOARD_RATIOS: Ratio[] = [
@@ -21,9 +21,7 @@ export const LEADERBOARD_RATIOS: Ratio[] = [
   ["bedsBroken", "bedsLost", "bblr", "BBLR"],
 ];
 
-export const LEADERBOARD_RATIO_KEYS = LEADERBOARD_RATIOS.map(
-  (r) => [r[0], r[1], r[2]] as const
-);
+export const LEADERBOARD_RATIO_KEYS = LEADERBOARD_RATIOS.map((r) => [r[0], r[1], r[2]] as const);
 
 const EXTRA_RATIOS: Ratio[] = [
   ["kills", "wins", "kwr", "KWR"],

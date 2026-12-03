@@ -57,7 +57,7 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
   const [[page, direction], setPage] = useState([0, 1]);
   const cards = Children.toArray(children) as ReactNode[];
 
-  const cardIndex = (((page % cards.length) + cards.length) % cards.length);
+  const cardIndex = ((page % cards.length) + cards.length) % cards.length;
 
   function paginate(newDirection: number) {
     setPage(([page]) => [page + newDirection, newDirection]);
@@ -74,10 +74,21 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
         {/* TODO: investigate why clicking the very edges of the button doesn't work */}
         <Box className="hidden lg:block has-[button:active]:scale-[0.8] transition-transform z-10 content:backdrop-blur-2xl content:relative">
           <Chevron className="rotate-180" />
-          <button aria-label="Previous Card" type="button" className="absolute inset-0" onClick={() => paginate(-1)} />
+          <button
+            aria-label="Previous Card"
+            type="button"
+            className="absolute inset-0"
+            onClick={() => paginate(-1)}
+          />
         </Box>
         <div className={cn("relative flex overflow-visible", "cursor-pointer")}>
-          <div className="grid grid-areas-stack">{cards.map((card, index) => <div key={index} className="grid-area-stack invisible">{card}</div>)}</div>
+          <div className="grid grid-areas-stack">
+            {cards.map((card, index) => (
+              <div key={index} className="grid-area-stack invisible">
+                {card}
+              </div>
+            ))}
+          </div>
           <div className="absolute w-full h-full">
             <AnimatePresence initial={false} custom={direction}>
               <motion.div
@@ -100,7 +111,10 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
                     paginate(-1);
                   }
                 }}
-                className={cn("w-fit absolute top-1/2 -translate-y-1/2 left-0 right-0 mx-auto select-none", className)}
+                className={cn(
+                  "w-fit absolute top-1/2 -translate-y-1/2 left-0 right-0 mx-auto select-none",
+                  className
+                )}
               >
                 {cards[cardIndex] as ReactNode}
               </motion.div>
@@ -108,7 +122,12 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
           </div>
         </div>
         <Box className="hidden lg:block has-[button:active]:scale-[0.8] transition-transform content:backdrop-blur-2xl content:relative">
-          <button aria-label="Next Card" type="button" className="z-10 absolute inset-0" onClick={() => paginate(1)} />
+          <button
+            aria-label="Next Card"
+            type="button"
+            className="z-10 absolute inset-0"
+            onClick={() => paginate(1)}
+          />
           <Chevron />
         </Box>
       </div>
@@ -128,4 +147,3 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
     </div>
   );
 }
-

@@ -7,12 +7,7 @@
  */
 
 import inquirer from "inquirer";
-import {
-  ROOT,
-  fetchWorkspaces,
-  inquirerConfirmation,
-  inquirerLogger,
-} from "./utils.ts";
+import { ROOT, fetchWorkspaces, inquirerConfirmation, inquirerLogger } from "./utils.ts";
 import { join, resolve } from "node:path";
 import { once } from "node:events";
 import { rm } from "node:fs/promises";
@@ -31,16 +26,11 @@ const exec = async (script: string) => {
   if (code !== 0) throw new Error(`${script} exited with code ${code}`);
 };
 
-const workspaces = [
-  ...(await fetchWorkspaces("apps")),
-  ...(await fetchWorkspaces("packages")),
-];
+const workspaces = [...(await fetchWorkspaces("apps")), ...(await fetchWorkspaces("packages"))];
 
 function deleteFromWorkspaces(path: string, _workspaces = workspaces) {
   return Promise.all(
-    _workspaces.map((workspace) =>
-      rm(join(workspace, path), { recursive: true, force: true }),
-    ),
+    _workspaces.map((workspace) => rm(join(workspace, path), { recursive: true, force: true }))
   );
 }
 
