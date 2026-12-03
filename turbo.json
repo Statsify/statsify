@@ -5,8 +5,11 @@
   "tasks": {
     "build": {
       "env": ["API_URL", "API_KEY"],
-      "outputs": ["dist/**", ".next/**", "pkg/**"],
+      "outputs": ["dist/**", ".next/**"],
       "dependsOn": ["^build"]
+    },
+    "@statsify/skin-renderer#build": {
+      "outputs": ["pkg/**", "*.node"]
     },
     "typecheck": {
       "outputs": [],
@@ -15,10 +18,6 @@
     "test": {
       "outputs": [],
       "dependsOn": ["build", "^test"]
-    },
-    "test:coverage": {
-      "outputs": ["coverage"],
-      "dependsOn": ["build", "^test:coverage"]
     },
     "lint": {
       "outputs": [],
