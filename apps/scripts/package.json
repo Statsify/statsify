@@ -23,9 +23,9 @@
     "@swc/helpers": "^0.5.24",
     "chalk": "^5.6.2",
     "discord-bot": "workspace:^",
-    "inquirer": "^14.3.0",
+    "inquirer": "^14.3.1",
     "ioredis": "^5.11.1",
-    "skia-canvas": "4.0.1",
+    "skia-canvas": "4.0.2",
     "tiny-discord": "https://github.com/timotejroiko/tiny-discord.git#f6d020085ea88e33ebaf6ce323930deffe74fb0d",
     "zod": "^4.6.7"
   }

@@ -16,10 +16,10 @@
     "@fastify/view": "^12.0.1",
     "@m8a/nestjs-typegoose": "^12.0.1",
     "@nestjs/axios": "^4.0.1",
-    "@nestjs/common": "^11.2.11",
-    "@nestjs/core": "^11.2.11",
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
     "@nestjs/mongoose": "^11.0.4",
-    "@nestjs/platform-fastify": "^11.2.11",
+    "@nestjs/platform-fastify": "^11.2.12",
     "@nestjs/swagger": "^11.4.8",
     "@nestjs/terminus": "^12.2.0",
     "@sentry/node": "^7.120.4",
@@ -32,19 +32,19 @@
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.24",
     "@typegoose/typegoose": "^12.22.0",
-    "date-fns": "^4.1.0",
+    "date-fns": "^4.4.0",
     "fastify": "^5.12.8",
     "handlebars": "^4.7.10",
     "ioredis": "5.11.1",
-    "mongoose": "^8.24.11",
+    "mongoose": "^8.24.12",
     "nestjs-zod": "^5.6.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "skia-canvas": "4.0.1",
+    "skia-canvas": "4.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.2.11"
+    "@nestjs/testing": "^11.2.12"
   },
   "imports": {
     "#auth": {

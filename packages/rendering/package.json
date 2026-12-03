@@ -25,7 +25,7 @@
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.24",
     "axios": "1.21.1",
-    "skia-canvas": "4.0.1",
+    "skia-canvas": "4.0.2",
     "typedi": "^0.10.0"
   },
   "imports": {

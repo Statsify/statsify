@@ -18,7 +18,7 @@
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.24",
     "@typegoose/typegoose": "^12.22.0",
-    "date-fns": "^4.1.0"
+    "date-fns": "^4.4.0"
   },
   "imports": {
     "#metadata": {
