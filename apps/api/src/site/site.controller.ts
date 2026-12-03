@@ -68,7 +68,7 @@ export class SiteController {
   @Implement(contract.player.refresh)
   refreshPlayer() {
     return implement(contract.player.refresh).handler(({ input }) =>
-      this.#siteService.refresh(input.uuid, input.clientIp)
+      this.#siteService.refresh(input.uuid, input.clientIp, input.auto)
     );
   }
 
@@ -103,6 +103,14 @@ export class SiteController {
   }
 
   @Auth(SITE_ONLY)
+  @Implement(contract.leaderboard.game)
+  leaderboardGame() {
+    return implement(contract.leaderboard.game).handler(({ input }) =>
+      this.#siteService.leaderboardGame(input)
+    );
+  }
+
+  @Auth(SITE_ONLY)
   @Implement(contract.leaderboard.page)
   leaderboardPage() {
     return implement(contract.leaderboard.page).handler(({ input }) =>
@@ -114,6 +122,18 @@ export class SiteController {
   @Implement(contract.home.previews)
   homePreviews() {
     return implement(contract.home.previews).handler(() => this.#siteService.homePreviews());
+  }
+
+  @Auth(SITE_ONLY)
+  @Implement(contract.content.glossary)
+  glossary() {
+    return implement(contract.content.glossary).handler(() => this.#siteService.glossary());
+  }
+
+  @Auth(SITE_ONLY)
+  @Implement(contract.content.prestiges)
+  prestiges() {
+    return implement(contract.content.prestiges).handler(() => this.#siteService.prestiges());
   }
 
   @Auth(SITE_ONLY)

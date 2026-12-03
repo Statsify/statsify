@@ -233,6 +233,9 @@ export const formatNumber = (value: number, locale?: string, trim = false): stri
   return numberFormat.format(value);
 };
 
+export const exactNumber = (value: number, locale?: string): string | undefined =>
+  value < 1_000_000 ? undefined : getNumberFormat(locale, 2, 0).format(value);
+
 export const ordinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
@@ -361,6 +364,14 @@ if (import.meta.vitest) {
       expect(formatNumber(1234, "de")).toBe("1.234");
       expect(formatNumber(1.3, "en-US", true)).toBe("1.3");
       expect(formatNumber(0.85, "en-US", true)).toBe("0.85");
+    });
+  });
+
+  suite("exactNumber", () => {
+    it("should spell out exactly the numbers formatNumber shortens", () => {
+      expect(exactNumber(999_999, "en-US")).toBeUndefined();
+      expect(exactNumber(1_000_000, "en-US")).toBe("1,000,000");
+      expect(exactNumber(1_234_567.891, "en-US")).toBe("1,234,567.89");
     });
   });
 

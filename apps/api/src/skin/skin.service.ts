@@ -76,11 +76,20 @@ export class SkinService {
     return this.#render(await this.#getStoredSkin(uuid), false);
   }
 
+  async getStoredTexture(uuid: string): Promise<{ texture: Buffer; slim: boolean }> {
+    return this.#resolveTexture(await this.#getStoredSkin(uuid));
+  }
+
   async #render(skin: Skin | null, extruded: boolean): Promise<Buffer> {
+    const { texture, slim } = await this.#resolveTexture(skin);
+    return renderSkin(texture, slim, extruded);
+  }
+
+  async #resolveTexture(skin: Skin | null): Promise<{ texture: Buffer; slim: boolean }> {
     const { skin: image, slim } = await this.#resolveSkin(skin?.skinUrl, skin?.slim);
     // This field is set by loadImage from `@statsify/rendering`
-    const { _data: buffer } = image as unknown as { _data: Buffer };
-    return renderSkin(buffer, slim, extruded);
+    const { _data: texture } = image as unknown as { _data: Buffer };
+    return { texture, slim };
   }
 
   #getStoredSkin(uuid: string): Promise<Skin | null> {

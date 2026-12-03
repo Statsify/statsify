@@ -47,8 +47,11 @@ import type {
   GameContentInput,
   GameInput,
   GameStatsPage,
+  Glossary,
   GuildPreview,
   HomePreviews,
+  LeaderboardGame,
+  LeaderboardGameInput,
   LeaderboardGroup,
   LeaderboardPage,
   LeaderboardPageInput,
@@ -56,14 +59,25 @@ import type {
   PlayerFull,
   PlayerIdentity,
   PlayerPage,
+  PrestigeSheet,
   ResolveInput,
   ResultCard,
 } from "@statsify/contract";
+import { AUTO_UPDATE_AGE_MS } from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/nest";
 import { freshness } from "./cooldown.js";
+import { buildGlossary, buildPrestigeSheet } from "./content.js";
+import {
+  catalogGlossary,
+  catalogLabel,
+  leaderboardColumn,
+  leaderboardGame,
+  leaderboardIndex,
+} from "./leaderboards.js";
 import { type PlayerGuild, buildPlayerPage, gameNav } from "./player-page.js";
 import {
   GAME_PAGES,
+  boardGamePage,
   buildGameContent,
   buildStatsPage,
   findGamePage,
@@ -201,15 +215,20 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
 
     if (!group) {
       group = {
+        key: statsKey,
         ...(LEADERBOARD_GROUPS[statsKey] ?? { game: null, name: statsKey }),
         leaderboards: [],
       };
       groups.set(statsKey, group);
     }
 
+    const label = catalogLabel(field);
     group.leaderboards.push({
       field,
       name: removeFormatting(leaderboard.name),
+      ...(label && { label }),
+      ...(leaderboard.enabled &&
+        leaderboard.aliases.length > 0 && { aliases: leaderboard.aliases }),
     });
   }
 
@@ -217,6 +236,8 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
 }
 
 const LEADERBOARD_LIST = buildLeaderboardGroups();
+const GLOSSARY = buildGlossary(LEADERBOARD_LIST);
+const PRESTIGE_SHEET = buildPrestigeSheet();
 /* oxlint-disable-next-line statsify-style/no-process-state --
  * a lookup built once from code, like the list above */
 const GAME_CONTENT = new Map<string, GameContent>(
@@ -293,7 +314,7 @@ export class SiteService implements OnApplicationBootstrap {
     return { player: { ...player }, guild };
   }
 
-  async refresh(uuid: string, clientIp: string): Promise<PlayerPage> {
+  async refresh(uuid: string, clientIp: string, auto = false): Promise<PlayerPage> {
     const tag = normalizeUuid(uuid);
     const cached = await this.#playerService.getStored(tag);
     if (!cached) throw notFound();
@@ -301,8 +322,12 @@ export class SiteService implements OnApplicationBootstrap {
     // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so
     // it costs no budget.
     if (Date.now() < cached.expiresAt) return this.#toPage(cached);
+    // An automatic update can come from a cached page older than the stored
+    // save.
+    if (auto && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS)
+      return this.#toPage(cached);
 
-    await this.#consumeBudget(clientIp);
+    await this.#consumeBudget(clientIp, auto);
     const [player] = await Promise.all([
       this.#playerService.get(tag, CacheLevel.CACHE),
       this.#refreshSkin(tag),
@@ -529,6 +554,20 @@ export class SiteService implements OnApplicationBootstrap {
     return LEADERBOARD_LIST;
   }
 
+  glossary(): Glossary {
+    return GLOSSARY;
+  }
+
+  prestiges(): PrestigeSheet {
+    return PRESTIGE_SHEET;
+  }
+
+  leaderboardGame({ key }: LeaderboardGameInput): LeaderboardGame {
+    const group = this.leaderboardList().find((group) => group.key === key);
+    if (!group) throw notFound("Leaderboard not found");
+    return leaderboardGame(group);
+  }
+
   async leaderboardPage(input: LeaderboardPageInput): Promise<LeaderboardPage> {
     const metadata = this.#leaderboardMetadata(input.field);
 
@@ -568,13 +607,33 @@ export class SiteService implements OnApplicationBootstrap {
       });
     }
 
+    // `fields` holds the columns' names, the board's own first unless it's
+    // hidden.
+    const columnFields = [
+      ...(metadata.hidden ? [] : [input.field]),
+      ...leaderboard.additionalFields,
+    ];
+    if (columnFields.length !== leaderboard.fields.length)
+      throw new Error(`Column count mismatch on ${input.field}`);
+    const columns = columnFields.map((field, i) =>
+      leaderboardColumn(field, leaderboard.fields[i] ?? "")
+    );
+    const index = leaderboardIndex(input.field);
+
     return {
       field: input.field,
       name: removeFormatting(metadata.name),
-      fields: leaderboard.fields.map((name) => name ?? ""),
+      glossary: catalogGlossary(input.field),
+      columns,
+      sort: metadata.sort,
       page: leaderboard.page,
       pages: leaderboard.pages,
       rows,
+      gamePage: boardGamePage(input.field),
+      index: index && {
+        ...index,
+        name: this.leaderboardList().find(({ key }) => key === index.key)!.name,
+      },
     };
   }
 
@@ -654,15 +713,17 @@ export class SiteService implements OnApplicationBootstrap {
 
   // The per-address check runs first, so a rejected call never eats into the
   // global budget.
-  async #consumeBudget(clientIp: string): Promise<void> {
+  async #consumeBudget(clientIp: string, auto = false): Promise<void> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
     const [attempts, ipTtl] = await this.#hit(key, IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.#hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
+    // Automatic updates leave a third of the budget for clicks and new names.
+    const limit = auto ? Math.floor((budget * 2) / 3) : budget;
     const [calls, budgetTtl] = await this.#hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
 
-    if (calls > budget) {
+    if (calls > limit) {
       await this.#hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
       throw tooManyRequests(budgetTtl);
     }

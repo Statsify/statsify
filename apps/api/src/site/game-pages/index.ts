@@ -79,6 +79,29 @@ export const pageSubmodes = (layout: PageEntry, mode: string): string[] | undefi
     .find(({ key }) => key === mode)
     ?.submodes?.map(({ key }) => key);
 
+// The page URL omits the first mode and submode.
+export function boardGamePage(
+  field: string
+): { game: string; mode?: string; submode?: string } | undefined {
+  const [, game = "", ...below] = field.split(".");
+  const layout = findGamePage(game);
+  if (!layout) return undefined;
+  const modes = pageModes(layout);
+  const isMode = (key = "") => modes.some((spec) => spec.key === key);
+  // Quests keep each game's boards below the period
+  // (`stats.quests.overall.ARCADE.total`).
+  const [mode = "", submode = ""] =
+    below[0] === "overall" && isMode(below[1]) ? below.slice(1) : below;
+  if (!isMode(mode)) return { game: layout.game.key };
+  const submodes = pageSubmodes(layout, mode) ?? [];
+
+  return {
+    game: layout.game.key,
+    ...(mode !== modes[0].key && { mode }),
+    ...(submodes.includes(submode) && submode !== submodes[0] && { submode }),
+  };
+}
+
 export const pagePeriods = (layout: PageEntry): string[] => [
   ...new Set(pageModes(layout).flatMap(({ key }) => layout.periods?.(key) ?? [])),
 ];
@@ -103,6 +126,21 @@ if (import.meta.vitest) {
       player.stats.duels.spleef.spleef.wins = 3;
       player.stats.duels.spleef.bowSpleef.losses = 2;
       expect(marked()?.key).toBe("spleef");
+    });
+
+    it("links a board's rows without the first mode or submode, as the game page's URL has them", () => {
+      expect(boardGamePage("stats.duels.overall.wins")).toEqual({
+        game: "duels",
+      });
+      expect(boardGamePage("stats.duels.bridge.overall.wins")).toEqual({
+        game: "duels",
+        mode: "bridge",
+      });
+      expect(boardGamePage("stats.duels.bridge.doubles.wins")).toEqual({
+        game: "duels",
+        mode: "bridge",
+        submode: "doubles",
+      });
     });
 
     for (const entry of GAME_PAGES) {

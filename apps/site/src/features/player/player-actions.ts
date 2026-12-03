@@ -25,6 +25,10 @@ export type ActionResult<T> =
 // The API keeps its budget slot even if the site times out.
 const ACTION_TIMEOUT_MS = 10_000;
 
+// It's past the server's limit, so a hung connection ends in "Hypixel didn't
+// answer" with the button back, not a spinner for good.
+export const BROWSER_TIMEOUT_MS = 12_000;
+
 // nginx must pass Cloudflare's CF-Connecting-IP through.
 function clientIp(): string {
   return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
@@ -46,10 +50,13 @@ function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
   throw error;
 }
 
+// `auto` marks the page's own update once it opened, which the API refuses
+// sooner.
 export const refreshPlayer = createServerFn({ method: "POST" })
   .validator(
     z.object({
       uuid: z.string().regex(UUID_PATTERN),
+      auto: z.boolean().optional(),
       token: z.string().max(4096).optional(),
     })
   )
@@ -62,7 +69,10 @@ export const refreshPlayer = createServerFn({ method: "POST" })
     try {
       return {
         ok: true,
-        data: await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal }),
+        data: await rpcServerClient.player.refresh(
+          { uuid: data.uuid, clientIp: ip, auto: data.auto },
+          { signal }
+        ),
       };
     } catch (error) {
       return failure(error, signal);
@@ -73,6 +83,7 @@ export const refreshBingo = createServerFn({ method: "POST" })
   .validator(
     z.object({
       uuid: z.string().regex(UUID_PATTERN),
+      auto: z.boolean().optional(),
       token: z.string().max(4096).optional(),
     })
   )
@@ -83,7 +94,10 @@ export const refreshBingo = createServerFn({ method: "POST" })
     if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
 
     try {
-      await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal });
+      await rpcServerClient.player.refresh(
+        { uuid: data.uuid, clientIp: ip, auto: data.auto },
+        { signal }
+      );
       return {
         ok: true,
         data: await rpcServerClient.player.bingo({ uuid: data.uuid }, { signal }),
@@ -105,6 +119,7 @@ export const refreshGame = createServerFn({ method: "POST" })
       mode: z.string().min(1).max(32).optional(),
       submode: z.string().min(1).max(32).optional(),
       period: z.string().min(1).max(32).optional(),
+      auto: z.boolean().optional(),
       token: z.string().max(4096).optional(),
     })
   )
@@ -115,7 +130,10 @@ export const refreshGame = createServerFn({ method: "POST" })
     if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
 
     try {
-      await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal });
+      await rpcServerClient.player.refresh(
+        { uuid: data.uuid, clientIp: ip, auto: data.auto },
+        { signal }
+      );
       const { uuid, game, mode, submode, period } = data;
       return {
         ok: true,

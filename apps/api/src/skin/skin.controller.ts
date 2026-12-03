@@ -15,7 +15,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
-import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
+import { Controller, Get, Query, Res, StreamableFile } from "@nestjs/common";
 import {
   ErrorResponse,
   GetSkinTexturesResponse,
@@ -23,6 +23,7 @@ import {
 } from "@statsify/api-client";
 import { HeadDto, PlayerDto, UuidDto } from "#dtos";
 import { SkinService } from "./skin.service.js";
+import type { FastifyReply } from "fastify";
 
 @Controller("/skin")
 @ApiTags("Skins")
@@ -66,6 +67,19 @@ export class SkinController {
   async getStoredRender(@Query() { uuid }: UuidDto) {
     const render = await this.#skinService.getStoredRender(uuid);
     return new StreamableFile(render, { type: "image/png" });
+  }
+
+  @Get("/texture")
+  @Auth({ role: AuthRole.SITE, siteUnlimited: true })
+  @ApiExcludeEndpoint()
+  async getTexture(
+    @Query() { uuid }: UuidDto,
+    @Res({ passthrough: true }) reply: FastifyReply
+  ) {
+    const { texture, slim } = await this.#skinService.getStoredTexture(uuid);
+    // The texture doesn't carry its arm width.
+    reply.header("X-Skin-Model", slim ? "slim" : "classic");
+    return new StreamableFile(texture, { type: "image/png" });
   }
 
   @Get("/extruded")

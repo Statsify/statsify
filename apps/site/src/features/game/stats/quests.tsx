@@ -63,7 +63,7 @@ function Overview({ mode, period }: { mode: Mode; period?: string }) {
 
   return (
     <Sidebar>
-      <Stat path="total" color="§b" />
+      <Stat path="total" color="§b" glossary="questsTotal" />
       <ComputedStat label="stats.monthlyTotal" color="§b" value={monthlyTotal} />
       <Stat path="weeklyTotal" color="§b" />
       <Stat path="dailyTotal" color="§b" />
@@ -73,6 +73,7 @@ function Overview({ mode, period }: { mode: Mode; period?: string }) {
           label="stats.game-total"
           params={{ game: modeName(page, mode) }}
           color="§a"
+          glossary="questsTotal"
           of={at === "overall" ? undefined : countQuests(page, at, mode)}
         />
       )}
