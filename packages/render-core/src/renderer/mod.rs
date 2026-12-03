@@ -97,7 +97,7 @@ impl<T: Backend> Renderer<T> {
       address_mode_w: wgpu::AddressMode::ClampToEdge,
       mag_filter: wgpu::FilterMode::Nearest,
       min_filter: wgpu::FilterMode::Nearest,
-      mipmap_filter: wgpu::FilterMode::Nearest,
+      mipmap_filter: wgpu::MipmapFilterMode::Nearest,
       ..Default::default()
     });
 
@@ -121,9 +121,9 @@ impl<T: Backend> Renderer<T> {
     );
 
     let bind_group_layouts = [
-      &texture_bind_group_layout,
-      &camera_bind_group_layout,
-      &light_bind_group_layout,
+      Some(&texture_bind_group_layout),
+      Some(&camera_bind_group_layout),
+      Some(&light_bind_group_layout),
     ];
 
     let render_pipeline =
@@ -135,10 +135,10 @@ impl<T: Backend> Renderer<T> {
     let enchanted_pipeline = Self::create_render_pipeline(
       device,
       &[
-        &texture_bind_group_layout,
-        &camera_bind_group_layout,
-        &light_bind_group_layout,
-        &texture_bind_group_layout,
+        Some(&texture_bind_group_layout),
+        Some(&camera_bind_group_layout),
+        Some(&light_bind_group_layout),
+        Some(&texture_bind_group_layout),
       ],
       &config,
       "fs_enchanted",
@@ -172,7 +172,7 @@ impl<T: Backend> Renderer<T> {
 
   fn create_render_pipeline(
     device: &wgpu::Device,
-    bind_group_layouts: &[&wgpu::BindGroupLayout],
+    bind_group_layouts: &[Option<&wgpu::BindGroupLayout>],
     config: &wgpu::SurfaceConfiguration,
     fragment_entry_point: &str,
   ) -> wgpu::RenderPipeline {
@@ -184,7 +184,7 @@ impl<T: Backend> Renderer<T> {
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
       label: Some("Render Pipeline Layout"),
       bind_group_layouts,
-      push_constant_ranges: &[],
+      immediate_size: 0,
     });
 
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -193,7 +193,7 @@ impl<T: Backend> Renderer<T> {
       vertex: wgpu::VertexState {
         module: &shader,
         entry_point: Some("vs_main"),
-        buffers: &[Vertex::descriptor(), InstanceRaw::descriptor()],
+        buffers: &[Some(Vertex::descriptor()), Some(InstanceRaw::descriptor())],
         compilation_options: wgpu::PipelineCompilationOptions::default(),
       },
       fragment: Some(wgpu::FragmentState {
@@ -217,8 +217,8 @@ impl<T: Backend> Renderer<T> {
       },
       depth_stencil: Some(wgpu::DepthStencilState {
         format: Texture::DEPTH_FORMAT,
-        depth_write_enabled: true,
-        depth_compare: wgpu::CompareFunction::LessEqual,
+        depth_write_enabled: Some(true),
+        depth_compare: Some(wgpu::CompareFunction::LessEqual),
         stencil: wgpu::StencilState::default(),
         bias: wgpu::DepthBiasState::default(),
       }),
@@ -227,7 +227,7 @@ impl<T: Backend> Renderer<T> {
         mask: !0,
         alpha_to_coverage_enabled: false,
       },
-      multiview: None,
+      multiview_mask: None,
       cache: None,
     })
   }
@@ -268,6 +268,7 @@ impl<T: Backend> Renderer<T> {
         }),
         occlusion_query_set: None,
         timestamp_writes: None,
+        multiview_mask: None,
       });
 
       render_pass.set_vertex_buffer(1, self.instance_buffer.slice(..));

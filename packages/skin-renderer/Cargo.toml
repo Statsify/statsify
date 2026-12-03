@@ -15,7 +15,7 @@ strum = { version = "0.27.1", features = ["derive"] }
 statsify-render-core = { path = "../render-core" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wgpu = { version = "26.0.1", features = ["webgl"] }
+wgpu = { version = "30.0.0", features = ["webgl"] }
 wasm-bindgen = "0.2.100"
 wasm-bindgen-futures = "0.4.50"
 web-sys = { version = "0.3.77", features = ["Document", "Window", "Element", "HtmlCanvasElement"] }
@@ -28,7 +28,7 @@ tracing-wasm = "0.2.1"
 tokio = { version = "1.45.1", features = ["sync"] }
 napi = { version = "3.2.4", features = ["async"] }
 napi-derive = "3.2.4"
-wgpu = "26.0.1"
+wgpu = "30.0.0"
 
 [build-dependencies]
 napi-build = "2.2.0"
