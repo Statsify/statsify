@@ -15,15 +15,7 @@ declare module "mojangson" {
   type Tag =
     | Compound
     | {
-        type:
-          | "boolean"
-          | "byte"
-          | "short"
-          | "int"
-          | "long"
-          | "float"
-          | "double"
-          | "string";
+        type: "boolean" | "byte" | "short" | "int" | "long" | "float" | "double" | "string";
         value: unknown;
       }
     | {
