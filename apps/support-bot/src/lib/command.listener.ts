@@ -21,8 +21,8 @@ const apiClientRoute = await config("apiClient.route");
 const apiClientKey = await config("apiClient.key");
 
 export class CommandListener extends AbstractCommandListener {
-  private readonly apiService: ApiService;
-  private static instance: CommandListener;
+  readonly #apiService: ApiService;
+  static #instance: CommandListener;
 
   private constructor(
     client: WebsocketShard,
@@ -31,18 +31,18 @@ export class CommandListener extends AbstractCommandListener {
   ) {
     super(client, rest, commands, applicationId);
 
-    this.apiService = new ApiService(apiClientRoute, apiClientKey);
+    this.#apiService = new ApiService(apiClientRoute, apiClientKey);
   }
 
-  public addCommand(command: CommandResolvable) {
+  addCommand(command: CommandResolvable) {
     this.commands.set(command.name, command);
   }
 
-  public removeCommand(name: string) {
+  removeCommand(name: string) {
     this.commands.delete(name);
   }
 
-  public hasCommand(name: string) {
+  hasCommand(name: string) {
     return this.commands.has(name);
   }
 
@@ -56,7 +56,7 @@ export class CommandListener extends AbstractCommandListener {
 
     const id = interaction.getUserId();
 
-    const user = await this.apiService.getUser(id).catch(() => null);
+    const user = await this.#apiService.getUser(id).catch(() => null);
 
     const context = new CommandContext(this, interaction, data);
     context.setUser(user);
@@ -66,17 +66,17 @@ export class CommandListener extends AbstractCommandListener {
     return this.executeCommand({ commandName, command, context, preconditions });
   }
 
-  public static create(
+  static create(
     client: WebsocketShard,
     rest: RestClient,
     commands: Map<string, CommandResolvable>
   ) {
-    this.instance = new CommandListener(client, rest, commands);
-    return this.instance;
+    CommandListener.#instance = new CommandListener(client, rest, commands);
+    return CommandListener.#instance;
   }
 
-  public static getInstance() {
-    if (!this.instance) throw new Error("CommandListener has not been initialized");
-    return this.instance;
+  static getInstance() {
+    if (!CommandListener.#instance) throw new Error("CommandListener has not been initialized");
+    return CommandListener.#instance;
   }
 }

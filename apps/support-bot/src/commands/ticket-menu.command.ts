@@ -26,9 +26,13 @@ import { config } from "@statsify/util";
   ephemeral: true,
 })
 export class TicketMenuCommand {
-  public constructor(private readonly messageService: MessageService) {}
+  readonly #messageService: MessageService;
 
-  public async run(): Promise<IMessage> {
+  constructor(messageService: MessageService) {
+    this.#messageService = messageService;
+  }
+
+  async run(): Promise<IMessage> {
     const rules = [
       "Support is in **English only**, please use a translator if necessary.",
       "Abuse of the ticket system will lead to **punishment(s)**",
@@ -48,7 +52,7 @@ export class TicketMenuCommand {
       .style(ButtonStyle.Primary)
       .customId("create-ticket");
 
-    await this.messageService.send(await config("supportBot.createTicketChannel"), {
+    await this.#messageService.send(await config("supportBot.createTicketChannel"), {
       embeds: [embed],
       components: [new ActionRowBuilder().component(button)],
     });
