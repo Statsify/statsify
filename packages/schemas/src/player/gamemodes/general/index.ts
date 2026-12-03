@@ -44,7 +44,7 @@ export class General {
 
   @Field({
     leaderboard: { enabled: false },
-    historical: { enabled: false, fieldName: "Levels Gained" },
+    historical: { fieldName: "Levels Gained" },
     store: { default: 1 },
   })
   networkLevel: number;

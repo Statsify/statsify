@@ -95,7 +95,7 @@ export class BedWars {
 
   @Field({
     leaderboard: { enabled: false },
-    historical: { enabled: false, fieldName: "Levels Gained" },
+    historical: { fieldName: "Levels Gained" },
   })
   level: number;
 

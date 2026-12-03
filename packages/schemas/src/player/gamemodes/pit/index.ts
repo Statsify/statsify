@@ -55,7 +55,7 @@ export class Pit {
    */
   @Field({
     leaderboard: { enabled: false },
-    historical: { enabled: false, fieldName: "Levels Gained" },
+    historical: { fieldName: "Levels Gained" },
   })
   trueLevel: number;
 
