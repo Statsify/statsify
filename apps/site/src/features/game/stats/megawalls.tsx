@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  MegaWallsModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, MegaWallsModes, PlayerStats } from "@statsify/schemas";
 import { formatTime, prettify } from "@statsify/util/util";
 
 type MegaWalls = PlayerStats["megawalls"];
@@ -21,9 +17,7 @@ const { Stat, Selection } = partsFor<MegaWalls>();
 
 function Overview() {
   return (
-    <Sidebar
-      selections={<Selection path="class" color="§9" format={prettify} />}
-    >
+    <Sidebar selections={<Selection path="class" color="§9" format={prettify} />}>
       <Stat path="coins" color="§6" />
       <Stat path="mythicFavor" label="stats.mythic-favor" color="§e" />
     </Sidebar>

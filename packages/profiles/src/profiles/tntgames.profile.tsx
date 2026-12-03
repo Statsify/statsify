@@ -6,7 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Container, Footer, Header, Historical, SidebarItem, Table, formatProgression } from "../components/index.js";
+import {
+  Container,
+  Footer,
+  Header,
+  Historical,
+  SidebarItem,
+  Table,
+  formatProgression,
+} from "../components/index.js";
 import { FormattedGame, type GameMode, type TNTGamesModes } from "@statsify/schemas";
 import { TNT_GAMES, cardColors } from "@statsify/catalog";
 import { formatRecordTime, formatTime, prettify } from "@statsify/util";
@@ -39,23 +47,22 @@ export const TNTGamesProfile = ({
 
   switch (mode.api) {
     case "overall":
-
       table = (
         <Table.tr>
           <OverallColumn
             title="TNT Run"
             stats={
-              time === "LIVE" ?
-                [
-                  [t("stats.wins"), t(tntgames.tntRun.wins)],
-                  [t("stats.wlr"), t(tntgames.tntRun.wlr)],
-                  [t("stats.bestTime"), formatRecordTime(tntgames.tntRun.record)],
-                ] :
-                [
-                  [t("stats.wins"), t(tntgames.tntRun.wins)],
-                  [t("stats.losses"), t(tntgames.tntRun.losses)],
-                  [t("stats.wlr"), t(tntgames.tntRun.wlr)],
-                ]
+              time === "LIVE"
+                ? [
+                    [t("stats.wins"), t(tntgames.tntRun.wins)],
+                    [t("stats.wlr"), t(tntgames.tntRun.wlr)],
+                    [t("stats.bestTime"), formatRecordTime(tntgames.tntRun.record)],
+                  ]
+                : [
+                    [t("stats.wins"), t(tntgames.tntRun.wins)],
+                    [t("stats.losses"), t(tntgames.tntRun.losses)],
+                    [t("stats.wlr"), t(tntgames.tntRun.wlr)],
+                  ]
             }
           />
           <OverallColumn
@@ -98,15 +105,39 @@ export const TNTGamesProfile = ({
       table = (
         <>
           <Table.tr>
-            <Table.td title={t("stats.wins")} value={t(tntgames.tntRun.wins)} color={color("tntRun.wins")} />
-            <Table.td title={t("stats.losses")} value={t(tntgames.tntRun.losses)} color={color("tntRun.losses")} />
-            <Table.td title={t("stats.wlr")} value={t(tntgames.tntRun.wlr)} color={color("tntRun.wlr")} />
+            <Table.td
+              title={t("stats.wins")}
+              value={t(tntgames.tntRun.wins)}
+              color={color("tntRun.wins")}
+            />
+            <Table.td
+              title={t("stats.losses")}
+              value={t(tntgames.tntRun.losses)}
+              color={color("tntRun.losses")}
+            />
+            <Table.td
+              title={t("stats.wlr")}
+              value={t(tntgames.tntRun.wlr)}
+              color={color("tntRun.wlr")}
+            />
           </Table.tr>
           <Table.tr>
-            <Table.td title={t("stats.potionsSplashed")} value={t(tntgames.tntRun.potionsSplashed)} color={color("tntRun.potionsSplashed")} />
-            <Table.td title={t("stats.blocksRan")} value={t(tntgames.tntRun.blocksRan)} color={color("tntRun.blocksRan")} />
+            <Table.td
+              title={t("stats.potionsSplashed")}
+              value={t(tntgames.tntRun.potionsSplashed)}
+              color={color("tntRun.potionsSplashed")}
+            />
+            <Table.td
+              title={t("stats.blocksRan")}
+              value={t(tntgames.tntRun.blocksRan)}
+              color={color("tntRun.blocksRan")}
+            />
             <Historical.exclude time={time}>
-              <Table.td title={t("stats.bestTime")} value={formatRecordTime(tntgames.tntRun.record)} color={color("tntRun.record")} />
+              <Table.td
+                title={t("stats.bestTime")}
+                value={formatRecordTime(tntgames.tntRun.record)}
+                color={color("tntRun.record")}
+              />
             </Historical.exclude>
           </Table.tr>
         </>
@@ -116,9 +147,21 @@ export const TNTGamesProfile = ({
       table = (
         <>
           <Table.tr>
-            <Table.td title={t("stats.kills")} value={t(tntgames.pvpRun.kills)} color={color("pvpRun.kills")} />
-            <Table.td title={t("stats.deaths")} value={t(tntgames.pvpRun.deaths)} color={color("pvpRun.deaths")} />
-            <Table.td title={t("stats.kdr")} value={t(tntgames.pvpRun.kdr)} color={color("pvpRun.kdr")} />
+            <Table.td
+              title={t("stats.kills")}
+              value={t(tntgames.pvpRun.kills)}
+              color={color("pvpRun.kills")}
+            />
+            <Table.td
+              title={t("stats.deaths")}
+              value={t(tntgames.pvpRun.deaths)}
+              color={color("pvpRun.deaths")}
+            />
+            <Table.td
+              title={t("stats.kdr")}
+              value={t(tntgames.pvpRun.kdr)}
+              color={color("pvpRun.kdr")}
+            />
             <Historical.include time={time}>
               <Table.td
                 title={t("stats.wins")}
@@ -130,8 +173,16 @@ export const TNTGamesProfile = ({
           </Table.tr>
           <Historical.exclude time={time}>
             <Table.tr>
-              <Table.td title={t("stats.wins")} value={t(tntgames.pvpRun.wins)} color={color("pvpRun.wins")} />
-              <Table.td title={t("stats.bestTime")} value={formatRecordTime(tntgames.pvpRun.record)} color={color("pvpRun.record")} />
+              <Table.td
+                title={t("stats.wins")}
+                value={t(tntgames.pvpRun.wins)}
+                color={color("pvpRun.wins")}
+              />
+              <Table.td
+                title={t("stats.bestTime")}
+                value={formatRecordTime(tntgames.pvpRun.record)}
+                color={color("pvpRun.record")}
+              />
             </Table.tr>
           </Historical.exclude>
         </>
@@ -140,10 +191,26 @@ export const TNTGamesProfile = ({
     case "bowSpleef":
       table = (
         <Table.tr>
-          <Table.td title={t("stats.wins")} value={t(tntgames.bowSpleef.wins)} color={color("bowSpleef.wins")} />
-          <Table.td title={t("stats.losses")} value={t(tntgames.bowSpleef.losses)} color={color("bowSpleef.losses")} />
-          <Table.td title={t("stats.wlr")} value={t(tntgames.bowSpleef.wlr)} color={color("bowSpleef.wlr")} />
-          <Table.td title={t("stats.shotsFired")} value={t(tntgames.bowSpleef.hits)} color={color("bowSpleef.hits")} />
+          <Table.td
+            title={t("stats.wins")}
+            value={t(tntgames.bowSpleef.wins)}
+            color={color("bowSpleef.wins")}
+          />
+          <Table.td
+            title={t("stats.losses")}
+            value={t(tntgames.bowSpleef.losses)}
+            color={color("bowSpleef.losses")}
+          />
+          <Table.td
+            title={t("stats.wlr")}
+            value={t(tntgames.bowSpleef.wlr)}
+            color={color("bowSpleef.wlr")}
+          />
+          <Table.td
+            title={t("stats.shotsFired")}
+            value={t(tntgames.bowSpleef.hits)}
+            color={color("bowSpleef.hits")}
+          />
         </Table.tr>
       );
       break;
@@ -153,13 +220,33 @@ export const TNTGamesProfile = ({
       table = (
         <>
           <Table.tr>
-            <Table.td title={t("stats.kills")} value={t(tntgames.tntTag.kills)} color={color("tntTag.kills")} />
-            <Table.td title={t("stats.deaths")} value={t(tntgames.tntTag.deaths)} color={color("tntTag.deaths")} />
-            <Table.td title={t("stats.kdr")} value={t(tntgames.tntTag.kdr)} color={color("tntTag.kdr")} />
+            <Table.td
+              title={t("stats.kills")}
+              value={t(tntgames.tntTag.kills)}
+              color={color("tntTag.kills")}
+            />
+            <Table.td
+              title={t("stats.deaths")}
+              value={t(tntgames.tntTag.deaths)}
+              color={color("tntTag.deaths")}
+            />
+            <Table.td
+              title={t("stats.kdr")}
+              value={t(tntgames.tntTag.kdr)}
+              color={color("tntTag.kdr")}
+            />
           </Table.tr>
           <Table.tr>
-            <Table.td title={t("stats.wins")} value={t(tntgames.tntTag.wins)} color={color("tntTag.wins")} />
-            <Table.td title={t("stats.tags")} value={t(tntgames.tntTag.tags)} color={color("tntTag.tags")} />
+            <Table.td
+              title={t("stats.wins")}
+              value={t(tntgames.tntTag.wins)}
+              color={color("tntTag.wins")}
+            />
+            <Table.td
+              title={t("stats.tags")}
+              value={t(tntgames.tntTag.tags)}
+              color={color("tntTag.tags")}
+            />
           </Table.tr>
         </>
       );
@@ -175,15 +262,43 @@ export const TNTGamesProfile = ({
           table = (
             <>
               <Table.tr>
-                <Table.td title={t("stats.kills")} value={t(tntgames.wizards.kills)} color={color("wizards.kills")} />
-                <Table.td title={t("stats.deaths")} value={t(tntgames.wizards.deaths)} color={color("wizards.deaths")} />
-                <Table.td title={t("stats.kdr")} value={t(tntgames.wizards.kdr)} color={color("wizards.kdr")} />
-                <Table.td title={t("stats.assists")} value={t(tntgames.wizards.assists)} color={color("wizards.assists")} />
+                <Table.td
+                  title={t("stats.kills")}
+                  value={t(tntgames.wizards.kills)}
+                  color={color("wizards.kills")}
+                />
+                <Table.td
+                  title={t("stats.deaths")}
+                  value={t(tntgames.wizards.deaths)}
+                  color={color("wizards.deaths")}
+                />
+                <Table.td
+                  title={t("stats.kdr")}
+                  value={t(tntgames.wizards.kdr)}
+                  color={color("wizards.kdr")}
+                />
+                <Table.td
+                  title={t("stats.assists")}
+                  value={t(tntgames.wizards.assists)}
+                  color={color("wizards.assists")}
+                />
               </Table.tr>
               <Table.tr>
-                <Table.td title={t("stats.wins")} value={t(tntgames.wizards.wins)} color={color("wizards.wins")} />
-                <Table.td title={t("stats.points")} value={t(tntgames.wizards.points)} color={color("wizards.points")} />
-                <Table.td title={t("stats.airTime")} value={formatTime(tntgames.wizards.airTime)} color={color("wizards.airTime")} />
+                <Table.td
+                  title={t("stats.wins")}
+                  value={t(tntgames.wizards.wins)}
+                  color={color("wizards.wins")}
+                />
+                <Table.td
+                  title={t("stats.points")}
+                  value={t(tntgames.wizards.points)}
+                  color={color("wizards.points")}
+                />
+                <Table.td
+                  title={t("stats.airTime")}
+                  value={formatTime(tntgames.wizards.airTime)}
+                  color={color("wizards.airTime")}
+                />
               </Table.tr>
             </>
           );
@@ -194,10 +309,22 @@ export const TNTGamesProfile = ({
 
           table = (
             <Table.tr>
-              <Table.td title={t("stats.kills")} value={t(stats.kills)} color={classColor("kills")} />
-              <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={classColor("deaths")} />
+              <Table.td
+                title={t("stats.kills")}
+                value={t(stats.kills)}
+                color={classColor("kills")}
+              />
+              <Table.td
+                title={t("stats.deaths")}
+                value={t(stats.deaths)}
+                color={classColor("deaths")}
+              />
               <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={classColor("kdr")} />
-              <Table.td title={t("stats.assists")} value={t(stats.assists)} color={classColor("assists")} />
+              <Table.td
+                title={t("stats.assists")}
+                value={t(stats.assists)}
+                color={classColor("assists")}
+              />
             </Table.tr>
           );
           break;
@@ -214,22 +341,20 @@ export const TNTGamesProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.TNT_GAMES} §fStats §r(${mode.formatted}${mode.submode ? ` ${mode.submode.formatted}` : ""})`}
-        description={mode.api === "overall" ?
-          undefined :
-          `§7${t("stats.prefix")}: ${
-            tntgames[mode.api].naturalPrefix
-          }\n${formatProgression({
-            t,
-            label: t("stats.progression.win"),
-            progression: tntgames[mode.api].progression,
-            currentLevel: tntgames[mode.api].currentPrefix,
-            nextLevel: tntgames[mode.api].nextPrefix,
-          })}`}
+        description={
+          mode.api === "overall"
+            ? undefined
+            : `§7${t("stats.prefix")}: ${tntgames[mode.api].naturalPrefix}\n${formatProgression({
+                t,
+                label: t("stats.progression.win"),
+                progression: tntgames[mode.api].progression,
+                currentLevel: tntgames[mode.api].currentPrefix,
+                nextLevel: tntgames[mode.api].nextPrefix,
+              })}`
+        }
         time={time}
       />
-      <Table.table>
-        {table}
-      </Table.table>
+      <Table.table>{table}</Table.table>
       <Footer logo={logo} user={user} />
     </Container>
   );

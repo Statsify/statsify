@@ -6,10 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type BackgroundName,
-  PageBackground,
-} from "~/components/ui/background";
+import { type BackgroundName, PageBackground } from "~/components/ui/background";
 import { Chevron } from "~/components/icons/chevron";
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
 import { EmailLink } from "~/components/ui/email-link";
@@ -54,20 +51,14 @@ export function TextPage({
         <div
           className={cn(
             "grid items-start gap-6 lg:justify-center lg:gap-8",
-            listed
-              ? "lg:grid-cols-[280px_minmax(0,768px)]"
-              : "lg:grid-cols-[minmax(0,768px)]",
+            listed ? "lg:grid-cols-[280px_minmax(0,768px)]" : "lg:grid-cols-[minmax(0,768px)]"
           )}
         >
           {listed && <Rail contents={contents} />}
           <div className="flex min-w-0 flex-col gap-6">
             <header className="flex flex-col items-center gap-2 text-center">
-              <h1 className="mc-crisp text-mc-2 lg:text-mc-3 font-bold">
-                {title}
-              </h1>
-              {meta && (
-                <p className="mc-crisp text-mc-1 text-mc-gray">{meta}</p>
-              )}
+              <h1 className="mc-crisp text-mc-2 lg:text-mc-3 font-bold">{title}</h1>
+              {meta && <p className="mc-crisp text-mc-1 text-mc-gray">{meta}</p>}
             </header>
             {listed && <FoldedContents contents={contents} />}
             {children}
@@ -90,9 +81,7 @@ function Rail({ contents }: { contents: ContentsItem[] }) {
       aria-label={t("content.contents")}
       className="sticky top-6 hidden lg:block content:max-h-[calc(100dvh-3rem)] content:overflow-y-auto content:py-3"
     >
-      <p className="mc-crisp mb-1 px-2 text-mc-1 text-mc-gray">
-        {t("content.contents")}
-      </p>
+      <p className="mc-crisp mb-1 px-2 text-mc-1 text-mc-gray">{t("content.contents")}</p>
       <ContentsList contents={contents} current={current} />
     </Box>
   );
@@ -102,18 +91,12 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
 
   return (
-    <Box
-      as="nav"
-      aria-label={t("content.contents")}
-      className="lg:hidden content:py-2"
-    >
+    <Box as="nav" aria-label={t("content.contents")} className="lg:hidden content:py-2">
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
           <span className="mc-crisp grow">
             {t("content.contents")}{" "}
-            <span className="font-normal text-mc-gray">
-              ({contents.length})
-            </span>
+            <span className="font-normal text-mc-gray">({contents.length})</span>
           </span>
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         </summary>
@@ -123,13 +106,7 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   );
 }
 
-function ContentsList({
-  contents,
-  current,
-}: {
-  contents: ContentsItem[];
-  current?: string;
-}) {
+function ContentsList({ contents, current }: { contents: ContentsItem[]; current?: string }) {
   return (
     <ol>
       {contents.map(({ id, label, count }) => (
@@ -162,9 +139,7 @@ function useCurrentSection(contents: ContentsItem[]): string | undefined {
     const update = () => {
       frame = 0;
       const line = window.innerHeight / 4;
-      const passed = headings.filter(
-        (heading) => heading.getBoundingClientRect().top <= line,
-      );
+      const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
       setCurrent(passed.at(-1)?.id ?? contents[0]?.id);
     };
 
@@ -248,19 +223,10 @@ export function Article({
   className?: string;
 }) {
   return (
-    <Box
-      className={cn(
-        "content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10",
-        className,
-      )}
-    >
+    <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
       <div
         lang={lang}
-        className={cn(
-          READING_SIZE,
-          "text-mc-gray [--measure:68ch]",
-          READING_LEADING,
-        )}
+        className={cn(READING_SIZE, "text-mc-gray [--measure:68ch]", READING_LEADING)}
       >
         {children}
       </div>
@@ -282,10 +248,7 @@ export function Section({
   return (
     <section lang={lang} className={cn("flex flex-col", BOX_GAP)}>
       <Box className={HEADING_BOX}>
-        <h2
-          id={id}
-          className="mc-crisp scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white"
-        >
+        <h2 id={id} className="mc-crisp scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
           {title}
         </h2>
       </Box>
@@ -298,11 +261,7 @@ export function Section({
 
 export function Subheading({ children }: { children: ReactNode }) {
   return (
-    <h3
-      className={cn("mc-crisp mt-4 -mb-2 font-bold text-white", READING_SIZE)}
-    >
-      {children}
-    </h3>
+    <h3 className={cn("mc-crisp mt-4 -mb-2 font-bold text-white", READING_SIZE)}>{children}</h3>
   );
 }
 
@@ -325,13 +284,9 @@ export const TAP_AREA =
 const TEXT_LINK =
   "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
 
-export const TextEmail = ({
-  email,
-  className,
-}: {
-  email: string;
-  className?: string;
-}) => <EmailLink email={email} className={cn(TEXT_LINK, className)} />;
+export const TextEmail = ({ email, className }: { email: string; className?: string }) => (
+  <EmailLink email={email} className={cn(TEXT_LINK, className)} />
+);
 
 /**
  * A link in reading text: to a page of the site, or anywhere by `href` (vanity
@@ -379,15 +334,8 @@ export function Callout({
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
   return (
-    <div
-      className={cn(
-        "flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4",
-        rule,
-      )}
-    >
-      <span className={cn("mc-crisp text-mc-1 font-bold", labelColor)}>
-        {label}
-      </span>
+    <div className={cn("flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4", rule)}>
+      <span className={cn("mc-crisp text-mc-1 font-bold", labelColor)}>{label}</span>
       {children}
     </div>
   );
@@ -417,10 +365,7 @@ export function KeyTable({
         </thead>
         <tbody>
           {rows.map(([label, value], index) => (
-            <tr
-              key={index}
-              className="max-sm:block not-first:border-t-2 border-black/20"
-            >
+            <tr key={index} className="max-sm:block not-first:border-t-2 border-black/20">
               <td className="mc-crisp px-4 py-3 align-top text-mc-1 lg:text-mc-1.5 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
                 {label}
               </td>

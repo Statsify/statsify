@@ -11,11 +11,7 @@ import { Command } from "~/components/ui/command";
 import { LeaderboardPreview } from "../previews/leaderboard";
 import type { LeaderboardPage } from "@statsify/contract";
 
-export function LeaderboardSection({
-  leaderboard,
-}: {
-  leaderboard: LeaderboardPage;
-}) {
+export function LeaderboardSection({ leaderboard }: { leaderboard: LeaderboardPage }) {
   return (
     <BaseSection
       background="uhc"
@@ -31,11 +27,9 @@ export function LeaderboardSection({
           boards
         </h2>
         <p className="mc-crisp text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
-          Explore more than 2,000 Hypixel game leaderboards with Statsify!
-          Leaderboards can be viewed by using the{" "}
-          <Command command="/leaderboard" /> command followed by the desired
-          game and stat. Try{" "}
-          <Command command="/leaderboard uhc leaderboard: score" /> for an
+          Explore more than 2,000 Hypixel game leaderboards with Statsify! Leaderboards can be
+          viewed by using the <Command command="/leaderboard" /> command followed by the desired
+          game and stat. Try <Command command="/leaderboard uhc leaderboard: score" /> for an
           example.
         </p>
       </div>

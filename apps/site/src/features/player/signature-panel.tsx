@@ -41,9 +41,7 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
 
   return (
     <Box
-      title={
-        <h2 className="mc-crisp text-mc-1.5">{t("player.signature.title")}</h2>
-      }
+      title={<h2 className="mc-crisp text-mc-1.5">{t("player.signature.title")}</h2>}
       className="content:flex content:flex-col content:gap-4"
     >
       <p className={HELP}>{t("player.signature.description")}</p>
@@ -63,13 +61,10 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
         <summary
           className={cn(
             LABEL,
-            "flex min-h-11 cursor-pointer list-none items-center gap-2 select-none [&::-webkit-details-marker]:hidden",
+            "flex min-h-11 cursor-pointer list-none items-center gap-2 select-none [&::-webkit-details-marker]:hidden"
           )}
         >
-          <span
-            aria-hidden
-            className="mc-crisp text-mc-1 text-mc-gray group-open:rotate-90"
-          >
+          <span aria-hidden className="mc-crisp text-mc-1 text-mc-gray group-open:rotate-90">
             {">"}
           </span>
           {t("player.signature.more")}

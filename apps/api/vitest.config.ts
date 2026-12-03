@@ -15,9 +15,7 @@ import type { Plugin } from "vite";
 const directory = import.meta.dirname;
 const source = join(directory, "src");
 
-const { imports } = JSON.parse(
-  await readFile(join(directory, "package.json"), "utf8"),
-) as {
+const { imports } = JSON.parse(await readFile(join(directory, "package.json"), "utf8")) as {
   imports: Record<string, { types: string }>;
 };
 
@@ -28,9 +26,7 @@ const sourceAliases: Plugin = {
   enforce: "pre",
   resolveId(id, importer) {
     const alias = imports[id];
-    return alias && importer?.startsWith(source)
-      ? join(directory, alias.types)
-      : null;
+    return alias && importer?.startsWith(source) ? join(directory, alias.types) : null;
   },
 };
 

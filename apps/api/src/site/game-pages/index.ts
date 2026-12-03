@@ -34,12 +34,7 @@ import { WOOL_GAMES_PAGE } from "./woolgames.js";
 import { type GameId, GameIdMapping } from "@statsify/schemas";
 import { type PageEntry, pageModes } from "./layout.js";
 
-export {
-  buildGameContent,
-  buildStatsPage,
-  pageModes,
-  pageName,
-} from "./layout.js";
+export { buildGameContent, buildStatsPage, pageModes, pageName } from "./layout.js";
 
 const REGISTRY = [...new Set(Object.values(GameIdMapping))];
 const registryIndex = ({ game }: PageEntry) =>
@@ -83,17 +78,14 @@ export const getGamePageKey = (id: GameId): string => {
   return page;
 };
 
-export const pageSubmodes = (
-  layout: PageEntry,
-  mode: string,
-): string[] | undefined =>
+export const pageSubmodes = (layout: PageEntry, mode: string): string[] | undefined =>
   pageModes(layout)
     .find(({ key }) => key === mode)
     ?.submodes?.map(({ key }) => key);
 
 // The page URL omits the first mode and submode.
 export function boardGamePage(
-  field: string,
+  field: string
 ): { game: string; mode?: string; submode?: string } | undefined {
   const [, game = "", ...below] = field.split(".");
   const layout = findGamePage(game);
@@ -115,9 +107,7 @@ export function boardGamePage(
 }
 
 export const pagePeriods = (layout: PageEntry): string[] => [
-  ...new Set(
-    pageModes(layout).flatMap(({ key }) => layout.periods?.(key) ?? []),
-  ),
+  ...new Set(pageModes(layout).flatMap(({ key }) => layout.periods?.(key) ?? [])),
 ];
 
 if (import.meta.vitest) {
@@ -130,9 +120,7 @@ if (import.meta.vitest) {
     it("marks no mode when nothing was played, the first of a tie, and a mode by where it's stored", () => {
       const player = new Player({ uuid: "0", displayname: "test" });
       const marked = () =>
-        buildStatsPage(player, DUELS_PAGE, "overall").modes.find(
-          ({ mostPlayed }) => mostPlayed,
-        );
+        buildStatsPage(player, DUELS_PAGE, "overall").modes.find(({ mostPlayed }) => mostPlayed);
       expect(marked()).toBeUndefined();
       player.stats.duels.sumo.wins = 3;
       player.stats.duels.bow.losses = 3;
@@ -163,16 +151,14 @@ if (import.meta.vitest) {
       it(`${entry.game.key}: every mode's stats page fits the contract, for a player who never played`, () => {
         const player = new Player({ uuid: "0", displayname: "test" });
         for (const { key: mode, submodes } of pageModes(entry)) {
-          for (const submode of submodes?.map(({ key }) => key) ?? [
-            undefined,
-          ]) {
+          for (const submode of submodes?.map(({ key }) => key) ?? [undefined]) {
             expect(
               () =>
                 GameStatsPageSchema.parse({
                   ...buildStatsPage(player, entry, mode, submode),
                   games: [],
                 }),
-              mode,
+              mode
             ).not.toThrow();
           }
         }

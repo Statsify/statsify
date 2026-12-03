@@ -12,12 +12,7 @@ import { index as Index, modelOptions as ModelOptions, Severity } from "@typegoo
 import { PlayerSocials } from "./socials.js";
 import { PlayerStats } from "./stats.js";
 import { PlayerStatus } from "./status.js";
-import {
-  getDisplayName,
-  getPlayerRank,
-  getPlusColor,
-  getRankColor,
-} from "./util.js";
+import { getDisplayName, getPlayerRank, getPlusColor, getRankColor } from "./util.js";
 import type { APIData } from "@statsify/util";
 
 @ModelOptions({ options: { allowMixed: Severity.ALLOW } })
@@ -41,8 +36,7 @@ export class Player {
 
   @Field({
     docs: {
-      description:
-        "The player's name with their rank color as seen in game lobbies",
+      description: "The player's name with their rank color as seen in game lobbies",
       examples: ["§bj4cobi"],
     },
   })
@@ -95,11 +89,7 @@ export class Player {
     this.rank = getPlayerRank(data);
     this.plusColor = getPlusColor(this.rank, data?.rankPlusColor);
     this.prefixName = `${getRankColor(this.rank).toString()}${this.username}`;
-    this.displayName = getDisplayName(
-      this.username,
-      this.rank,
-      this.plusColor.code,
-    );
+    this.displayName = getDisplayName(this.username, this.rank, this.plusColor.code);
 
     this.socials = new PlayerSocials(data?.socialMedia?.links ?? {});
     this.stats = new PlayerStats(data);

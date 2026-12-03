@@ -7,19 +7,8 @@
  */
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
-import {
-  EDGE_CACHE,
-  REDIRECT_HEADERS,
-  notFoundHead,
-  possessive,
-} from "~/lib/player-route";
-import {
-  Link,
-  createFileRoute,
-  isNotFound,
-  notFound,
-  redirect,
-} from "@tanstack/react-router";
+import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead, possessive } from "~/lib/player-route";
+import { Link, createFileRoute, isNotFound, notFound, redirect } from "@tanstack/react-router";
 import { NotFound } from "~/components/not-found";
 import { SessionNotFound } from "~/features/session/session-not-found";
 import { backgroundFor, preloadBackground } from "~/components/ui/background";
@@ -38,16 +27,11 @@ import { localeData, socialMeta } from "~/lib/social-meta";
 import { orNull } from "~/lib/orpc";
 import { playerTabIcon } from "~/lib/tab-icon";
 import { removeFormatting } from "@statsify/util/util";
-import {
-  sessionGameQuery,
-  sessionPageQuery,
-} from "~/features/session/session-data";
+import { sessionGameQuery, sessionPageQuery } from "~/features/session/session-data";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-const sessionSearch = (
-  search: Record<string, unknown>,
-): { mode?: string; submode?: string } => ({
+const sessionSearch = (search: Record<string, unknown>): { mode?: string; submode?: string } => ({
   mode: searchParam(search.mode),
   submode: searchParam(search.submode),
 });
@@ -57,11 +41,7 @@ type Missing = { missing: "session" | "game" };
 export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
   validateSearch: sessionSearch,
   loaderDeps: ({ search }) => ({ mode: search.mode, submode: search.submode }),
-  loader: async ({
-    params,
-    deps,
-    context: { player: identity, queryClient },
-  }) => {
+  loader: async ({ params, deps, context: { player: identity, queryClient } }) => {
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
@@ -90,10 +70,8 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
     prefetchStatsGame(queryClient, game);
     const load = (key: string) =>
       orNull(
-        queryClient.ensureQueryData(
-          sessionGameQuery(identity.uuid, key, deps.mode, deps.submode),
-        ),
-        ["NOT_FOUND", "BAD_REQUEST"],
+        queryClient.ensureQueryData(sessionGameQuery(identity.uuid, key, deps.mode, deps.submode)),
+        ["NOT_FOUND", "BAD_REQUEST"]
       );
     const page = await load(game);
 
@@ -111,10 +89,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
         });
       }
 
-      const session = await orNull(
-        queryClient.ensureQueryData(sessionPageQuery(identity.uuid)),
-        ["NOT_FOUND"],
-      );
+      const session = await orNull(queryClient.ensureQueryData(sessionPageQuery(identity.uuid)), [
+        "NOT_FOUND",
+      ]);
       throw notFound({
         data: { missing: session ? "game" : "session" } satisfies Missing,
       });
@@ -135,9 +112,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
     }
 
     const [heading] = await Promise.all([
-      import("~/features/game/stats").then(({ statsHeading }) =>
-        statsHeading(page),
-      ),
+      import("~/features/game/stats").then(({ statsHeading }) => statsHeading(page)),
       queryClient.ensureQueryData(gameContentQuery(game)),
     ]);
 
@@ -163,11 +138,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/session/$game")({
         ? (match.error.data as Missing | undefined)?.missing
         : undefined;
       return notFoundHead(
-        words.t(
-          missing === "session"
-            ? "meta.notFound.session"
-            : "meta.notFound.page",
-        ),
+        words.t(missing === "session" ? "meta.notFound.session" : "meta.notFound.page")
       );
     }
 
@@ -242,9 +213,7 @@ function SessionGameNotFound() {
 function SessionGamePage() {
   const { uuid, game } = Route.useLoaderData();
   const { mode, submode } = Route.useSearch();
-  const { data: page } = useSuspenseQuery(
-    sessionGameQuery(uuid, game, mode, submode),
-  );
+  const { data: page } = useSuspenseQuery(sessionGameQuery(uuid, game, mode, submode));
 
   return <StatsView page={page} />;
 }

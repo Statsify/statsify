@@ -46,21 +46,14 @@ export function GuildView({ guild }: { guild: GuildPage }) {
         <div className={cn("grid grid-cols-1 lg:grid-cols-2", BOX_GAP)}>
           <Box
             as="h1"
-            className={cn(
-              HEADING_BOX,
-              "content:mc-crisp content:text-mc-3 md:content:text-mc-4",
-            )}
+            className={cn(HEADING_BOX, "content:mc-crisp content:text-mc-3 md:content:text-mc-4")}
           >
             <span className="min-w-0 wrap-anywhere text-center">
               <MinecraftText>{guild.nameFormatted}</MinecraftText>
             </span>
           </Box>
           <Box
-            title={
-              <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
-                {t("guild.info")}
-              </h2>
-            }
+            title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>}
             className="content:leading-[24px]"
           >
             {guild.master && (
@@ -71,9 +64,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             )}
             <p className="text-mc-dark-aqua">
               {t("default:stats.guild.createdOn")}:{" "}
-              <span className="text-mc-gray">
-                {date.format(guild.createdAt)}
-              </span>
+              <span className="text-mc-gray">{date.format(guild.createdAt)}</span>
             </p>
             <p className="text-mc-blue">
               {t("default:stats.guild.members")}:{" "}
@@ -82,8 +73,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
               </span>
             </p>
             <p className="text-mc-dark-green">
-              {t("default:stats.guild.gexp")}:{" "}
-              <span className="text-mc-white">{n(guild.exp)}</span>
+              {t("default:stats.guild.gexp")}: <span className="text-mc-white">{n(guild.exp)}</span>
             </p>
           </Box>
           <Progression
@@ -101,9 +91,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           {guild.description && (
             <Box
               title={
-                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
-                  {t("guild.description")}
-                </h2>
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("guild.description")}</h2>
               }
               className="lg:col-span-2 content:break-words"
             >
@@ -113,9 +101,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           {guild.preferredGames.some(({ id }) => hasGameIcon(id)) && (
             <Box
               title={
-                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
-                  {t("guild.preferredGames")}
-                </h2>
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("guild.preferredGames")}</h2>
               }
               className="lg:col-span-2"
             >
@@ -126,7 +112,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
                       <Hint key={id} full={name}>
                         <GameIcon game={id} />
                       </Hint>
-                    ),
+                    )
                 )}
               </div>
             </Box>
@@ -148,11 +134,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             monthly: guild.scaledMonthly,
           },
         ].map(({ id, title, daily, weekly, monthly }) => (
-          <section
-            key={id}
-            aria-labelledby={id}
-            className={cn("grid grid-cols-3", BOX_GAP)}
-          >
+          <section key={id} aria-labelledby={id} className={cn("grid grid-cols-3", BOX_GAP)}>
             <Box className={cn(HEADING_BOX, "content:text-mc-gray")}>
               <h2 id={id} className="mc-crisp text-mc-1.5">
                 {title}
@@ -176,10 +158,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           </section>
         ))}
         <div
-          className={cn(
-            "grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2",
-            BOX_GAP,
-          )}
+          className={cn("grid grid-cols-1 lg:grid-cols-2 lg:[&>:only-child]:col-span-2", BOX_GAP)}
         >
           {guild.history.length > 0 && (
             <BarList
@@ -229,10 +208,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
     <Box title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{title}</h2>}>
       <ul className="flex flex-col gap-1.5 text-mc-1.5">
         {rows.map(({ key, label, value, icon }) => (
-          <li
-            key={key}
-            className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3"
-          >
+          <li key={key} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3">
             <span className="flex min-w-0 items-center gap-2">
               {icon && hasGameIcon(icon) && (
                 <span className="shrink-0">
@@ -247,9 +223,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
                 style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }}
               />
             </span>
-            <span className="mc-crisp text-end text-mc-dark-green">
-              {n(value)}
-            </span>
+            <span className="mc-crisp text-end text-mc-dark-green">{n(value)}</span>
           </li>
         ))}
       </ul>
@@ -260,8 +234,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
 const SORTS = {
   rank: (a: GuildMemberRow, b: GuildMemberRow) =>
     b.rankPriority - a.rankPriority || a.joinTime - b.joinTime,
-  name: (a: GuildMemberRow, b: GuildMemberRow) =>
-    a.username.localeCompare(b.username),
+  name: (a: GuildMemberRow, b: GuildMemberRow) => a.username.localeCompare(b.username),
   joinTime: (a: GuildMemberRow, b: GuildMemberRow) => a.joinTime - b.joinTime,
 } as const;
 
@@ -290,13 +263,7 @@ const NUMERIC_COLUMNS = [
 
 type SortKey = keyof typeof SORTS | (typeof NUMERIC_COLUMNS)[number]["key"];
 
-function MemberTable({
-  members,
-  total,
-}: {
-  members: GuildMemberRow[];
-  total: number;
-}) {
+function MemberTable({ members, total }: { members: GuildMemberRow[]; total: number }) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
   const date = dateFormat(i18n.language);
@@ -350,73 +317,55 @@ function MemberTable({
             <caption className="sr-only">{t("guild.members")}</caption>
             <thead>
               <tr className="text-mc-gray">
-                {columns.map(
-                  ({ key, label, numeric, highestFirst = false }) => {
-                    const active = sort.key === key;
-                    const ascending = highestFirst === sort.reversed;
-                    const direction = ascending ? "ascending" : "descending";
+                {columns.map(({ key, label, numeric, highestFirst = false }) => {
+                  const active = sort.key === key;
+                  const ascending = highestFirst === sort.reversed;
+                  const direction = ascending ? "ascending" : "descending";
 
-                    return (
-                      <th
-                        key={key}
-                        scope="col"
-                        aria-sort={active ? direction : undefined}
+                  return (
+                    <th
+                      key={key}
+                      scope="col"
+                      aria-sort={active ? direction : undefined}
+                      className={cn(
+                        "px-2 pb-2 font-normal whitespace-nowrap",
+                        numeric ? "text-end" : "text-start"
+                      )}
+                    >
+                      <button
+                        type="button"
                         className={cn(
-                          "px-2 pb-2 font-normal whitespace-nowrap",
-                          numeric ? "text-end" : "text-start",
+                          "inline-flex min-h-11 cursor-pointer items-center hover:text-mc-white focus-visible:focus-ring-inset",
+                          active && "text-mc-yellow"
                         )}
+                        onClick={() => setSort({ key, reversed: active && !sort.reversed })}
                       >
-                        <button
-                          type="button"
-                          className={cn(
-                            "inline-flex min-h-11 cursor-pointer items-center hover:text-mc-white focus-visible:focus-ring-inset",
-                            active && "text-mc-yellow",
-                          )}
-                          onClick={() =>
-                            setSort({ key, reversed: active && !sort.reversed })
-                          }
-                        >
-                          <span className="mc-crisp">{label}</span>
-                          {active && (
-                            <Chevron
-                              className={cn(
-                                "size-6",
-                                ascending ? "-rotate-90" : "rotate-90",
-                              )}
-                            />
-                          )}
-                        </button>
-                      </th>
-                    );
-                  },
-                )}
+                        <span className="mc-crisp">{label}</span>
+                        {active && (
+                          <Chevron
+                            className={cn("size-6", ascending ? "-rotate-90" : "rotate-90")}
+                          />
+                        )}
+                      </button>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
               {sorted.map((member) => (
-                <tr
-                  key={member.uuid}
-                  className="border-t-2 border-black/20 [&>td]:mc-crisp"
-                >
+                <tr key={member.uuid} className="border-t-2 border-black/20 [&>td]:mc-crisp">
                   <th scope="row" className="px-2 py-1 text-start font-normal">
                     <Link
                       to="/{-$locale}/player/$name"
                       params={{ name: member.uuid }}
                       className="flex items-center gap-2 whitespace-nowrap hover:underline"
                     >
-                      <SkinHead
-                        uuid={member.uuid}
-                        size={20}
-                        className="shrink-0"
-                      />
-                      <MinecraftText className="mc-crisp">
-                        {member.displayName}
-                      </MinecraftText>
+                      <SkinHead uuid={member.uuid} size={20} className="shrink-0" />
+                      <MinecraftText className="mc-crisp">{member.displayName}</MinecraftText>
                     </Link>
                   </th>
-                  <td className="px-2 py-1 whitespace-nowrap text-mc-yellow">
-                    {member.rank}
-                  </td>
+                  <td className="px-2 py-1 whitespace-nowrap text-mc-yellow">{member.rank}</td>
                   <td className="px-2 py-1 whitespace-nowrap text-mc-dark-aqua">
                     {date.format(member.joinTime)}
                   </td>
@@ -432,16 +381,10 @@ function MemberTable({
         </section>
       )}
       {unlisted > 0 && (
-        <p
-          className={cn(
-            "mc-crisp text-mc-1.5 text-mc-gray",
-            members.length > 0 && "mt-2",
-          )}
-        >
-          {t(
-            unlisted === 1 ? "guild.unlistedMember" : "guild.unlistedMembers",
-            { count: unlisted },
-          )}
+        <p className={cn("mc-crisp text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>
+          {t(unlisted === 1 ? "guild.unlistedMember" : "guild.unlistedMembers", {
+            count: unlisted,
+          })}
         </p>
       )}
     </Box>

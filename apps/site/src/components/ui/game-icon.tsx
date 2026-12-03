@@ -51,29 +51,19 @@ type GameIconCode = (typeof GAME_ICONS)[number];
 
 const GAME_ICON_SET = new Set<string>(GAME_ICONS);
 
-export const hasGameIcon = (game: string): game is GameIconCode =>
-  GAME_ICON_SET.has(game);
+export const hasGameIcon = (game: string): game is GameIconCode => GAME_ICON_SET.has(game);
 
 const PAGE_ICONS = new Map<string, GameIconCode>([
   ["challenges", "CHALLENGES"],
   ["quests", "QUESTS"],
 ]);
 
-export function pageIcon(
-  game: string | null,
-  key: string,
-): GameIconCode | undefined {
+export function pageIcon(game: string | null, key: string): GameIconCode | undefined {
   const icon = game ?? PAGE_ICONS.get(key);
   return icon && hasGameIcon(icon) ? icon : undefined;
 }
 
-export function GameIcon({
-  game,
-  alt = "",
-}: {
-  game: GameIconCode;
-  alt?: string;
-}) {
+export function GameIcon({ game, alt = "" }: { game: GameIconCode; alt?: string }) {
   return (
     <img
       src={`/games/${game}.png`}

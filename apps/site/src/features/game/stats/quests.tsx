@@ -25,11 +25,7 @@ import {
   useStatList,
   useStats,
 } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  QuestModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, QuestModes } from "@statsify/schemas";
 
 type Quests = PlayerStats["quests"];
 type Mode = ApiModeFromGameModes<QuestModes>;
@@ -69,12 +65,7 @@ function Overview({ mode, period }: { mode: Mode; period?: string }) {
   return (
     <Sidebar>
       <Stat path="total" color="§b" glossary="questsTotal" />
-      <ComputedStat
-        label="stats.monthlyTotal"
-        color="§b"
-        value={monthlyTotal}
-        session={false}
-      />
+      <ComputedStat label="stats.monthlyTotal" color="§b" value={monthlyTotal} session={false} />
       <Stat path="weeklyTotal" color="§b" session={false} />
       <Stat path="dailyTotal" color="§b" session={false} />
       {mode !== "overall" && (
@@ -112,8 +103,7 @@ function Games({ period }: { period: Period }) {
     );
   }
 
-  const share = (path: Path) =>
-    countAt(quests, path) / countQuests(page, period, getGame(path));
+  const share = (path: Path) => countAt(quests, path) / countQuests(page, period, getGame(path));
 
   return (
     <StatList>
@@ -139,10 +129,7 @@ function Games({ period }: { period: Period }) {
 function GameQuests({ mode, period }: { mode: Game; period: Period }) {
   const quests = useStats<Quests>();
   const { names } = usePage();
-  const paths = rankPaths(
-    quests,
-    useMovedPaths(useStatList<Quests>(`${period}.${mode}`)),
-  );
+  const paths = rankPaths(quests, useMovedPaths(useStatList<Quests>(`${period}.${mode}`)));
 
   if (period !== "overall") {
     return (

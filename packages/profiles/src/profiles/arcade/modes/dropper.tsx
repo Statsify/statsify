@@ -22,32 +22,56 @@ interface DropperTableProps {
 }
 
 export const DropperTable = ({ stats, submode, t, time }: DropperTableProps) => {
-  if (submode.api === "overall") return (
-    <Table.table>
-      <Table.tr>
-        <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-        <Table.td title={t("stats.fails")} value={t(stats.fails)} color={color("fails")} />
-        <Table.td title={t("stats.mapsCompleted")} value={t(stats.mapsCompleted)} color={color("mapsCompleted")} />
-      </Table.tr>
-      <Table.tr>
-        <Table.td title={t("stats.gamesPlayed")} value={t(stats.gamesPlayed)} color={color("gamesPlayed")} />
-        <Table.td title={t("stats.gamesFinished")} value={t(stats.gamesFinished)} color={color("gamesFinished")} />
-      </Table.tr>
-      <If condition={stats.bestTime > 0}>
+  if (submode.api === "overall")
+    return (
+      <Table.table>
         <Table.tr>
-          <Historical.exclude time={time}>
-            <Table.td title={t("stats.bestTime")} value={formatTime(stats.bestTime)} color={color("bestTime")} />
-          </Historical.exclude>
-          <Table.td title={t("stats.flawlessGames")} value={t(stats.flawlessGames)} color={color("flawlessGames")} />
+          <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
+          <Table.td title={t("stats.fails")} value={t(stats.fails)} color={color("fails")} />
+          <Table.td
+            title={t("stats.mapsCompleted")}
+            value={t(stats.mapsCompleted)}
+            color={color("mapsCompleted")}
+          />
         </Table.tr>
-      </If>
-    </Table.table>
-  );
+        <Table.tr>
+          <Table.td
+            title={t("stats.gamesPlayed")}
+            value={t(stats.gamesPlayed)}
+            color={color("gamesPlayed")}
+          />
+          <Table.td
+            title={t("stats.gamesFinished")}
+            value={t(stats.gamesFinished)}
+            color={color("gamesFinished")}
+          />
+        </Table.tr>
+        <If condition={stats.bestTime > 0}>
+          <Table.tr>
+            <Historical.exclude time={time}>
+              <Table.td
+                title={t("stats.bestTime")}
+                value={formatTime(stats.bestTime)}
+                color={color("bestTime")}
+              />
+            </Historical.exclude>
+            <Table.td
+              title={t("stats.flawlessGames")}
+              value={t(stats.flawlessGames)}
+              color={color("flawlessGames")}
+            />
+          </Table.tr>
+        </If>
+      </Table.table>
+    );
 
   return <DropperMapsTable dropper={stats} t={t} stat={submode.api} />;
 };
 
-const DIFFICULTIES = DROPPER_DIFFICULTIES.map(({ name, maps }) => ({ name, groups: arrayGroup(maps, 4) }));
+const DIFFICULTIES = DROPPER_DIFFICULTIES.map(({ name, maps }) => ({
+  name,
+  groups: arrayGroup(maps, 4),
+}));
 
 interface DropperMapsTableProps {
   dropper: Dropper;
@@ -59,7 +83,9 @@ const DropperMapsTable = ({ dropper, t, stat }: DropperMapsTableProps) => (
   <Table.table>
     {DIFFICULTIES.map(({ name, groups }) => (
       <Table.ts title={name}>
-        {groups.map((group) => <DropperMapGroup dropper={dropper} group={group} stat={stat} t={t} />)}
+        {groups.map((group) => (
+          <DropperMapGroup dropper={dropper} group={group} stat={stat} t={t} />
+        ))}
       </Table.ts>
     ))}
   </Table.table>
@@ -71,22 +97,28 @@ interface DropperMapGroupProps extends DropperMapsTableProps {
 
 const DropperMapGroup = ({ dropper, group, stat, t }: DropperMapGroupProps) => (
   <Table.tr>
-    {group
-      .map(([key, mapName]) => {
-        const map = dropper.maps[key];
-        let value;
+    {group.map(([key, mapName]) => {
+      const map = dropper.maps[key];
+      let value;
 
-        switch (stat) {
-          case "bestTimes":
-            value = map.bestTime === 0 ? "§7N/A" : formatRaceTime(map.bestTime);
-            break;
-          case "completions":
-            value = t(map.completions);
-            break;
-        }
+      switch (stat) {
+        case "bestTimes":
+          value = map.bestTime === 0 ? "§7N/A" : formatRaceTime(map.bestTime);
+          break;
+        case "completions":
+          value = t(map.completions);
+          break;
+      }
 
-        const field = stat === "bestTimes" ? "bestTime" : "completions";
-        return <Table.td title={mapName} value={value} size="inline" color={color(`maps.${key}.${field}`)} />;
-      })}
+      const field = stat === "bestTimes" ? "bestTime" : "completions";
+      return (
+        <Table.td
+          title={mapName}
+          value={value}
+          size="inline"
+          color={color(`maps.${key}.${field}`)}
+        />
+      );
+    })}
   </Table.tr>
 );

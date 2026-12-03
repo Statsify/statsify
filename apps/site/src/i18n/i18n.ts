@@ -37,9 +37,7 @@ export function createI18n(locale: string, resources: Resource): i18n {
 
   // The locale files' `{{value, number}}` uses the bot's abbreviated number
   // format.
-  instance.services.formatter?.add("number", (value: number, lng) =>
-    formatNumber(value, lng),
-  );
+  instance.services.formatter?.add("number", (value: number, lng) => formatNumber(value, lng));
 
   return instance;
 }

@@ -68,9 +68,7 @@ export const BuildBattleProfile = ({
         sidebar={sidebar}
         historicalSidebar
         title={`§l${FormattedGame.BUILD_BATTLE} §fStats`}
-        description={`§7${t("stats.title")}: ${
-          buildbattle.titleFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.title")}: ${buildbattle.titleFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.score"),
           progression: buildbattle.progression,
@@ -87,7 +85,12 @@ export const BuildBattleProfile = ({
             color={color("overall.wins")}
             t={t}
           />
-          <BuildBattleModeTable title="Pro" stats={buildbattle.pro} color={color("pro.wins")} t={t} />
+          <BuildBattleModeTable
+            title="Pro"
+            stats={buildbattle.pro}
+            color={color("pro.wins")}
+            t={t}
+          />
           <BuildBattleModeTable
             title="Speed Builders"
             stats={{ wins: buildbattle.speedBuilders.wins }}
@@ -96,7 +99,12 @@ export const BuildBattleProfile = ({
           />
         </Table.tr>
         <Table.tr>
-          <BuildBattleModeTable title="Solo" stats={buildbattle.solo} color={color("solo.wins")} t={t} />
+          <BuildBattleModeTable
+            title="Solo"
+            stats={buildbattle.solo}
+            color={color("solo.wins")}
+            t={t}
+          />
           <BuildBattleModeTable
             title="Teams"
             stats={buildbattle.teams}

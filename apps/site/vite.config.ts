@@ -40,10 +40,7 @@ const FONTS = {
 };
 
 // Both are harmless here: "use client" lines and Nitro's unnamed chunks.
-const IGNORED_LOGS = new Set([
-  "MODULE_LEVEL_DIRECTIVE",
-  "MISSING_CODE_SPLITTING_GROUP_DEBUG_NAME",
-]);
+const IGNORED_LOGS = new Set(["MODULE_LEVEL_DIRECTIVE", "MISSING_CODE_SPLITTING_GROUP_DEBUG_NAME"]);
 
 export default defineConfig({
   resolve: {

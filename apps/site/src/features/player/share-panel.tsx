@@ -57,9 +57,7 @@ export function useRevealOnOpen(id: string) {
   // A block body, since newer browsers' scrollIntoView returns a promise that
   // React would call as the cleanup.
   useEffect(() => {
-    document
-      .querySelector(`#${CSS.escape(id)}`)
-      ?.scrollIntoView({ block: "nearest" });
+    document.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ block: "nearest" });
   }, [id]);
 }
 
@@ -91,9 +89,7 @@ export function SharePanel({
   return (
     <Box
       id={id}
-      title={
-        <h2 className="mc-crisp text-mc-1.5">{t("player.share.title")}</h2>
-      }
+      title={<h2 className="mc-crisp text-mc-1.5">{t("player.share.title")}</h2>}
       className="content:flex content:flex-col content:gap-4"
     >
       <dl className="flex flex-col gap-3">
@@ -142,8 +138,7 @@ function useShareableCard(src: string, file: string) {
       if (!response.ok) return;
       const blob = await response.blob();
       const cardFile = new File([blob], file, { type: blob.type });
-      if (current && navigator.canShare({ files: [cardFile] }))
-        setShareable(cardFile);
+      if (current && navigator.canShare({ files: [cardFile] })) setShareable(cardFile);
     };
     load().catch(() => undefined);
     return () => {
@@ -178,9 +173,7 @@ export function Snippet({ label, text }: { label: string; text: string }) {
             {copied ? t("player.signature.copied") : t("player.signature.copy")}
           </button>
         </Button>
-        <output className="sr-only">
-          {copied && t("player.signature.copied")}
-        </output>
+        <output className="sr-only">{copied && t("player.signature.copied")}</output>
       </dd>
     </div>
   );

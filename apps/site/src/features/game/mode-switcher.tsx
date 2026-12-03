@@ -28,9 +28,8 @@ import { useTranslation } from "react-i18next";
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-const markWords = (
-  counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>,
-) => (counted === "wins" ? "game.mostWins" : "game.mostPlayed");
+const markWords = (counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>) =>
+  counted === "wins" ? "game.mostWins" : "game.mostPlayed";
 
 const SWITCHER_WORDS = {
   mode: { nav: "game.modes", select: "game.mode" },
@@ -68,10 +67,8 @@ export function ModeSwitcher({
   const { mode, submode, period } = pageSearch(page);
   // A new mode starts on its first submode, in the period shown.
   const search = (key: string) => {
-    if (kind === "mode")
-      return { mode: modeSearch(page, key), submode: undefined, period };
-    if (kind === "submode")
-      return { mode, submode: submodeSearch(page, key), period };
+    if (kind === "mode") return { mode: modeSearch(page, key), submode: undefined, period };
+    if (kind === "submode") return { mode, submode: submodeSearch(page, key), period };
     return { mode, submode, period: periodSearch(page, key) };
   };
   const name = (option: (typeof options)[number]) =>
@@ -95,8 +92,7 @@ export function ModeSwitcher({
   // mode played most, and the first.
   const preload = () => {
     for (const option of new Set([mostPlayed, options[0]])) {
-      if (option && option.key !== current)
-        void router.preloadRoute(to(option.key));
+      if (option && option.key !== current) void router.preloadRoute(to(option.key));
     }
   };
 
@@ -107,28 +103,20 @@ export function ModeSwitcher({
         kind === "mode"
           ? cn(
               phoneTabs ? "min-w-0 grow basis-0" : "min-w-0 grow basis-48",
-              desktopTabs && "md:basis-full",
+              desktopTabs && "md:basis-full"
             )
           : undefined
       }
     >
       {!phoneTabs && (
         // A form, so the select works without the page's scripts.
-        <form
-          method="get"
-          className={cn("flex items-center gap-3", desktopTabs && "md:hidden")}
-        >
+        <form method="get" className={cn("flex items-center gap-3", desktopTabs && "md:hidden")}>
           {Object.entries(search(current ?? "")).map(
             ([key, value]) =>
               key !== kind &&
-              value !== undefined && (
-                <input key={key} type="hidden" name={key} value={value} />
-              ),
+              value !== undefined && <input key={key} type="hidden" name={key} value={value} />
           )}
-          <label
-            htmlFor={id}
-            className="mc-crisp shrink-0 text-mc-1 text-mc-gray"
-          >
+          <label htmlFor={id} className="mc-crisp shrink-0 text-mc-1 text-mc-gray">
             {t(SWITCHER_WORDS[kind].select)}
           </label>
           <div className="relative min-w-0 grow md:max-w-sm">
@@ -152,7 +140,7 @@ export function ModeSwitcher({
                   {option.mostPlayed
                     ? t(
                         `${markWords(option.mostPlayed)}.${option.selected ? "optionSelected" : "option"}`,
-                        { name: option.name },
+                        { name: option.name }
                       )
                     : name(option)}
                 </option>
@@ -172,7 +160,7 @@ export function ModeSwitcher({
           className={cn(
             "md:flex md:flex-wrap md:gap-x-1 md:gap-y-2",
             // Segments share a phone's width equally.
-            phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden",
+            phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden"
           )}
         >
           {options.map((option) => (
@@ -182,8 +170,7 @@ export function ModeSwitcher({
                 resetScroll={false}
                 activeOptions={{ exact: true, includeSearch: true }}
                 title={
-                  option.mostPlayed &&
-                  t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
+                  option.mostPlayed && t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
                 }
                 // A column, so the box grows and segments in one row are the
                 // same height when a name wraps.
@@ -192,7 +179,7 @@ export function ModeSwitcher({
                 <Box
                   className={cn(
                     CELL,
-                    "grow text-mc-white/60 group-hover:text-mc-white group-aria-[current=page]:font-bold group-aria-[current=page]:text-mc-white content:gap-2 content:px-2 content:text-center content:text-mc-1 content:text-balance md:content:justify-start md:content:px-3 md:content:py-0 md:content:text-start",
+                    "grow text-mc-white/60 group-hover:text-mc-white group-aria-[current=page]:font-bold group-aria-[current=page]:text-mc-white content:gap-2 content:px-2 content:text-center content:text-mc-1 content:text-balance md:content:justify-start md:content:px-3 md:content:py-0 md:content:text-start"
                   )}
                 >
                   {option.mostPlayed && (
@@ -201,14 +188,9 @@ export function ModeSwitcher({
                       className="size-2 shrink-0 bg-mc-gold forced-color-adjust-none"
                     />
                   )}
-                  <span className="min-w-0 wrap-break-word">
-                    {name(option)}
-                  </span>
+                  <span className="min-w-0 wrap-break-word">{name(option)}</span>
                   {option.mostPlayed && (
-                    <span className="sr-only">
-                      {" "}
-                      {t(`${markWords(option.mostPlayed)}.mark`)}
-                    </span>
+                    <span className="sr-only"> {t(`${markWords(option.mostPlayed)}.mark`)}</span>
                   )}
                 </Box>
               </Link>
@@ -222,7 +204,7 @@ export function ModeSwitcher({
           aria-hidden
           className={cn(
             "mt-2 flex items-center gap-2 text-mc-1 text-mc-gray",
-            !phoneTabs && "hidden md:flex",
+            !phoneTabs && "hidden md:flex"
           )}
         >
           <span className="size-2 shrink-0 bg-current text-mc-gold drop-shadow-mc-1 forced-color-adjust-none" />
@@ -233,32 +215,17 @@ export function ModeSwitcher({
   );
 }
 
-export function GameSwitchers({
-  page,
-  scope,
-}: {
-  page: GameFrame;
-  scope: GameScope;
-}) {
+export function GameSwitchers({ page, scope }: { page: GameFrame; scope: GameScope }) {
   return (
     <>
       <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
         {page.games.length > 1 && (
-          <GameNav
-            games={page.games}
-            scope={scope}
-            current={page.game.key}
-            className="shrink-0"
-          />
+          <GameNav games={page.games} scope={scope} current={page.game.key} className="shrink-0" />
         )}
         {page.modes.length > 1 && <ModeSwitcher page={page} scope={scope} />}
       </div>
-      {page.submodes.length > 1 && (
-        <ModeSwitcher page={page} scope={scope} kind="submode" />
-      )}
-      {(page.periods?.length ?? 0) > 1 && (
-        <ModeSwitcher page={page} scope={scope} kind="period" />
-      )}
+      {page.submodes.length > 1 && <ModeSwitcher page={page} scope={scope} kind="submode" />}
+      {(page.periods?.length ?? 0) > 1 && <ModeSwitcher page={page} scope={scope} kind="period" />}
     </>
   );
 }

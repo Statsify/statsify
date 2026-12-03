@@ -6,7 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BaseHypixelCommand, type BaseProfileProps, type ProfileData } from "#commands/base.hypixel-command";
+import {
+  BaseHypixelCommand,
+  type BaseProfileProps,
+  type ProfileData,
+} from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
 import { type TNTGamesModes, TNT_GAMES_MODES } from "@statsify/schemas";
 import { TNTGamesProfile } from "@statsify/profiles";

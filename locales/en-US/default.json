@@ -364,6 +364,9 @@
     "bountyKills": {
       "text": "Kills on the player's target in Bounty Hunters."
     },
+    "bowHits": {
+      "text": "Arrows the player shot that hit an opponent."
+    },
     "bowKills": {
       "text": "Kills with a bow."
     },
@@ -417,6 +420,15 @@
     },
     "detectiveWins": {
       "text": "Games won as the detective."
+    },
+    "diagonalLong": {
+      "text": "The fastest diagonal 100-block bridge in BedWars Practice."
+    },
+    "diagonalMedium": {
+      "text": "The fastest diagonal 50-block bridge in BedWars Practice."
+    },
+    "diagonalShort": {
+      "text": "The fastest diagonal 30-block bridge in BedWars Practice."
     },
     "diamonds": {
       "text": "Diamonds collected from generators."
@@ -762,6 +774,9 @@
     "powerupsCollected": {
       "text": "Power-ups collected in Pixel Party."
     },
+    "practiceFails": {
+      "text": "BedWars Practice attempts the player failed."
+    },
     "prefix": {
       "text": "The chat prefix the player has selected."
     },
@@ -831,6 +846,21 @@
     },
     "starsEarned": {
       "text": "Stars earned in Party Games."
+    },
+    "straightLong": {
+      "text": "The fastest straight 100-block bridge in BedWars Practice."
+    },
+    "straightMedium": {
+      "text": "The fastest straight 50-block bridge in BedWars Practice."
+    },
+    "straightShort": {
+      "text": "The fastest straight 30-block bridge in BedWars Practice."
+    },
+    "successRate": {
+      "text": "Successes as a percentage of all BedWars Practice attempts, rounded to two decimal places."
+    },
+    "successes": {
+      "text": "BedWars Practice attempts the player completed."
     },
     "suicides": {
       "text": "Deaths the player caused themselves."

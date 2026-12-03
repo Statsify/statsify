@@ -21,14 +21,8 @@ Container.set(FontRenderer, renderers[UserFont.DEFAULT]);
 Container.set("HDFontRenderer", renderers[UserFont.HD]);
 Container.set("FPackFontRenderer", renderers[UserFont.FPACK]);
 
-export async function loadFonts(
-  fonts: UserFont[] = Object.values(UserFont),
-): Promise<void> {
+export async function loadFonts(fonts: UserFont[] = Object.values(UserFont)): Promise<void> {
   await Promise.all(
-    fonts.map((font) =>
-      renderers[font].loadImages(
-        getMinecraftTexturePath("textures/font", font),
-      ),
-    ),
+    fonts.map((font) => renderers[font].loadImages(getMinecraftTexturePath("textures/font", font)))
   );
 }

@@ -13,10 +13,8 @@ export const DIFFICULTIES = ["easy", "hard"] as const;
 
 // A hand check, since zod would weigh on every first load.
 export const validateBoardSearch = (
-  search: Record<string, unknown>,
+  search: Record<string, unknown>
 ): { category?: Category; difficulty?: Difficulty } => ({
   category: CATEGORIES.find((category) => category === search.category),
-  difficulty: DIFFICULTIES.find(
-    (difficulty) => difficulty === search.difficulty,
-  ),
+  difficulty: DIFFICULTIES.find((difficulty) => difficulty === search.difficulty),
 });

@@ -17,16 +17,13 @@ function createClock(
   relativeTime: ReturnType<typeof createRelativeTime>,
   countdown: typeof formatCountdown,
   date: typeof shortDate,
-  slot: string,
+  slot: string
 ) {
   const fill = (template: string, time: string) => template.replace(slot, time);
 
   return {
     login({ id, at, locale }: { id: string; at: number; locale: string }) {
-      document.querySelector(`#${CSS.escape(id)}`)!.textContent = date(
-        at,
-        locale,
-      );
+      document.querySelector(`#${CSS.escape(id)}`)!.textContent = date(at, locale);
     },
     status({
       id,
@@ -56,10 +53,7 @@ function createClock(
       updated: string;
     }) {
       const time = relativeTime(updatedAt, Date.now(), locale);
-      document.querySelector(`#${CSS.escape(id)}-updated`)!.textContent = fill(
-        updated,
-        time,
-      );
+      document.querySelector(`#${CSS.escape(id)}-updated`)!.textContent = fill(updated, time);
     },
     refresh({
       id,
@@ -72,17 +66,11 @@ function createClock(
       refresh: string;
       refreshIn: string;
     }) {
-      const remaining = Math.max(
-        0,
-        Math.ceil((lockedUntil - Date.now()) / 1000),
-      );
+      const remaining = Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
       const text = remaining ? countdown(remaining) : refresh;
       const button = document.querySelector(`#${CSS.escape(id)}-button`)!;
       button.querySelector("[data-clock=countdown]")!.textContent = text;
-      button.setAttribute(
-        "aria-label",
-        remaining ? fill(refreshIn, text) : refresh,
-      );
+      button.setAttribute("aria-label", remaining ? fill(refreshIn, text) : refresh);
       button.setAttribute("aria-disabled", String(remaining > 0));
     },
   };

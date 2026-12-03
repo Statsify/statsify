@@ -30,8 +30,7 @@ export const backgroundFor = (name: string): BackgroundName =>
 
 const IMAGE = "absolute inset-0 size-full object-cover object-top";
 
-const getBackgroundSrc = (background: BackgroundName) =>
-  `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function preloadBackground(background: BackgroundName) {
   // The server's HTML already asks for the image early.
@@ -59,15 +58,14 @@ export function Background({
     background: BackgroundName;
     old?: BackgroundName;
   }>({ background });
-  if (shown.background !== background)
-    setShown({ background, old: shown.background });
+  if (shown.background !== background) setShown({ background, old: shown.background });
 
   return (
     <div
       className={cn(
         viewport ? "fixed inset-x-0 top-0 h-lvh" : "absolute w-full",
         "pointer-events-none -z-50",
-        className,
+        className
       )}
     >
       <img
