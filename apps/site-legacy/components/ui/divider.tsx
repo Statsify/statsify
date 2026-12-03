@@ -27,5 +27,9 @@ export function Divider({
   variant?: keyof typeof dividerVariants;
   orientation?: keyof typeof dividerOrientation;
 }) {
-  return <div className={cn(`${dividerOrientation[orientation]} ${dividerVariants[variant]}`, className)} />;
+  return (
+    <div
+      className={cn(`${dividerOrientation[orientation]} ${dividerVariants[variant]}`, className)}
+    />
+  );
 }

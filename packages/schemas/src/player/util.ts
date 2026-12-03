@@ -129,11 +129,7 @@ export function getRankColor(rank: string): Color {
   }
 }
 
-export function getDisplayName(
-  username: string,
-  rank: string,
-  plusColor: ColorCode,
-) {
+export function getDisplayName(username: string, rank: string, plusColor: ColorCode) {
   const rankFormatter = rank in RANK_MAP ? RANK_MAP[rank] : RANK_MAP.DEFAULT;
   const coloredRank = rankFormatter(plusColor);
   return `${coloredRank}${coloredRank === "§7" ? "" : " "}${username}`;

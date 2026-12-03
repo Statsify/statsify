@@ -39,6 +39,4 @@ const SearchInput = z.object({ query: z.string().trim().max(16) });
 
 export const getPlayerSuggestions = createServerFn({ method: "GET" })
   .validator(SearchInput)
-  .handler(({ data }) =>
-    data.query ? searchPlayers(data.query) : Promise.resolve([]),
-  );
+  .handler(({ data }) => (data.query ? searchPlayers(data.query) : Promise.resolve([])));

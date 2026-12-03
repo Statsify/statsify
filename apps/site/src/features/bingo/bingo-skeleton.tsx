@@ -46,21 +46,13 @@ export function BingoSkeleton() {
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4 **:text-mc-1.5 **:lg:text-mc-2">
           <div className={SKELETON_TABS}>
             {CATEGORIES.map((category) => (
-              <SkeletonTab key={category}>
-                {FormattedCategories[category]}
-              </SkeletonTab>
+              <SkeletonTab key={category}>{FormattedCategories[category]}</SkeletonTab>
             ))}
           </div>
-          <Divider
-            orientation="vertical"
-            className="h-[32px] hidden lg:block opacity-15"
-          />
+          <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
           <div className={SKELETON_TABS}>
             {DIFFICULTIES.map((difficulty) => (
-              <SkeletonTab
-                key={difficulty}
-                className={DIFFICULTY_COLORS[difficulty].tab}
-              >
+              <SkeletonTab key={difficulty} className={DIFFICULTY_COLORS[difficulty].tab}>
                 {prettify(difficulty)}
               </SkeletonTab>
             ))}
@@ -76,7 +68,7 @@ export function BingoSkeleton() {
               </SkeletonBox>
             ) : (
               <div key={index} />
-            ),
+            )
           )}
         </div>
       </div>
@@ -96,17 +88,13 @@ function SkeletonCategoryOverview({ category }: { category: Category }) {
           style={{ imageRendering: "pixelated" }}
           className="w-6 h-6 lg:w-8 lg:h-8"
         />
-        <p className="font-bold text-mc-yellow">
-          {FormattedCategories[category]} Bingo Cards
-        </p>
+        <p className="font-bold text-mc-yellow">{FormattedCategories[category]} Bingo Cards</p>
       </div>
       <div className="flex flex-col justify-center gap-1">
         {DIFFICULTIES.map((difficulty) => (
           <p key={difficulty} className="text-mc-gray">
-            <span className={DIFFICULTY_COLORS[difficulty].text}>
-              {prettify(difficulty)}
-            </span>
-            : <span>0</span>
+            <span className={DIFFICULTY_COLORS[difficulty].text}>{prettify(difficulty)}</span>:{" "}
+            <span>0</span>
             <span className="text-mc-gray">/16</span> completed
           </p>
         ))}

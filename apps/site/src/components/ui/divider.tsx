@@ -29,10 +29,7 @@ export function Divider({
 }) {
   return (
     <div
-      className={cn(
-        `${dividerOrientation[orientation]} ${dividerVariants[variant]}`,
-        className,
-      )}
+      className={cn(`${dividerOrientation[orientation]} ${dividerVariants[variant]}`, className)}
     />
   );
 }

@@ -1,16 +1,18 @@
 {
   "name": "verify-server",
   "version": "0.0.0",
-  "license": "AGPL-3.0-or-later",
   "private": true,
-  "main": "dist/index.js",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
+  "main": "dist/index.js",
   "scripts": {
     "start": "node --enable-source-maps .",
     "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@sentry/node": "^7.118.0",

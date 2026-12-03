@@ -34,7 +34,7 @@ const afterLoadAndIdle = () =>
 // Waiting for idle keeps the SDK off the page's first requests and taps.
 export function startClientSentry(
   router: AnyRouter,
-  { dsn, environment, tracesSampleRate }: SentryPublicConfig,
+  { dsn, environment, tracesSampleRate }: SentryPublicConfig
 ) {
   if (sdk || !dsn) return;
 

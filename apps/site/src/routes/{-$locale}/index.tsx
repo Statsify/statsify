@@ -16,8 +16,7 @@ const EDGE_TTL_SECONDS = 600;
 export const Route = createFileRoute("/{-$locale}/")({
   loader: () => getHomeData(),
   staleTime: EDGE_TTL_SECONDS * 1000,
-  headers: () =>
-    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
+  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=86400`),
   component: HomePage,
 });
 

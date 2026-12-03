@@ -28,15 +28,13 @@ export function Button({
         data-slot="content"
         className={cn(
           "w-full relative flex justify-center items-center gap-1 text-mc-2 select-none",
-          styles.button,
+          styles.button
         )}
       >
         <div className={`absolute top-0 left-0 w-full ${styles.topShadow}`} />
         <div className={`absolute inset-0 ${styles.buttonOverlay}`} />
         <Slottable>{children}</Slottable>
-        <div
-          className={`absolute bottom-0 left-0 w-full ${styles.bottomShadow}`}
-        />
+        <div className={`absolute bottom-0 left-0 w-full ${styles.bottomShadow}`} />
       </Component>
     </div>
   );

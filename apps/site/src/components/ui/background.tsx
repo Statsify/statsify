@@ -25,8 +25,7 @@ const BACKGROUNDS = [
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
-const getBackgroundSrc = (background: BackgroundName) =>
-  `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function Background({
   background,

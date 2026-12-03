@@ -1,23 +1,13 @@
 /**
  * Copyright (c) Statsify
  *
- * This source code is licensed under the GNU GPL v3 license found in the
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
  * LICENSE file in the root directory of this source tree.
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Container,
-  Footer,
-  Header,
-  type SidebarItem,
-  Table,
-} from "#components";
-import {
-  type BedWarsModes,
-  FormattedGame,
-  type GameMode,
-} from "@statsify/schemas";
+import { Container, Footer, Header, type SidebarItem, Table } from "#components";
+import { type BedWarsModes, FormattedGame, type GameMode } from "@statsify/schemas";
 import { formatRaceTime } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 

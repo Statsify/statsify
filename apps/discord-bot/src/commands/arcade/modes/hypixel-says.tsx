@@ -34,11 +34,26 @@ export const HypixelSaysTable = ({ stats, t, time }: HypixelSaysTableProps) => (
     <Table.tr>
       <Table.ts title="§6Simon Says">
         <Table.tr>
-          <Table.td title={t("stats.wins")} value={t(stats.simonSays.wins)} color="§a" size="small" />
-          <Table.td title={t("stats.roundWins")} value={t(stats.simonSays.roundsWon)} color="§b"size="small" />
+          <Table.td
+            title={t("stats.wins")}
+            value={t(stats.simonSays.wins)}
+            color="§a"
+            size="small"
+          />
+          <Table.td
+            title={t("stats.roundWins")}
+            value={t(stats.simonSays.roundsWon)}
+            color="§b"
+            size="small"
+          />
         </Table.tr>
         <Table.tr>
-          <Table.td title={t("stats.points")} value={t(stats.simonSays.points)} color="§e"size="small" />
+          <Table.td
+            title={t("stats.points")}
+            value={t(stats.simonSays.points)}
+            color="§e"
+            size="small"
+          />
           <Historical.exclude time={time}>
             <Table.td
               title={t("stats.maxPoints")}
@@ -51,11 +66,26 @@ export const HypixelSaysTable = ({ stats, t, time }: HypixelSaysTableProps) => (
       </Table.ts>
       <Table.ts title="§6Santa Says">
         <Table.tr>
-          <Table.td title={t("stats.wins")} value={t(stats.santaSays.wins)} color="§a" size="small" />
-          <Table.td title={t("stats.roundWins")} value={t(stats.santaSays.roundsWon)} color="§b" size="small" />
+          <Table.td
+            title={t("stats.wins")}
+            value={t(stats.santaSays.wins)}
+            color="§a"
+            size="small"
+          />
+          <Table.td
+            title={t("stats.roundWins")}
+            value={t(stats.santaSays.roundsWon)}
+            color="§b"
+            size="small"
+          />
         </Table.tr>
         <Table.tr>
-          <Table.td title={t("stats.points")} value={t(stats.santaSays.points)} color="§e" size="small" />
+          <Table.td
+            title={t("stats.points")}
+            value={t(stats.santaSays.points)}
+            color="§e"
+            size="small"
+          />
           <Historical.exclude time={time}>
             <Table.td
               title={t("stats.maxPoints")}

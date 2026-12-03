@@ -1,7 +1,7 @@
 /**
  * Copyright (c) Statsify
  *
- * This source code is licensed under the GNU GPL v3 license found in the
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
  * LICENSE file in the root directory of this source tree.
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
@@ -22,16 +22,13 @@ const limit = async () => {
     const fields = scanMetadata(constructor);
 
     for (const [key, value] of fields) {
-      if (!value.leaderboard.enabled)
-        oldLeaderboardPipeline.unlink(`${name}.${key}`);
+      if (!value.leaderboard.enabled) oldLeaderboardPipeline.unlink(`${name}.${key}`);
     }
 
     // oxlint-disable-next-line no-await-in-loop
     await oldLeaderboardPipeline.exec();
 
-    const leaderboards = fields.filter(
-      ([, value]) => value.leaderboard.enabled,
-    );
+    const leaderboards = fields.filter(([, value]) => value.leaderboard.enabled);
 
     let memberCount = 0;
 
@@ -57,7 +54,7 @@ const limit = async () => {
 
     logger.log(`Limited ${leaderboards.length} ${name} leaderboards`);
     logger.log(
-      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`,
+      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`
     );
   }
 };

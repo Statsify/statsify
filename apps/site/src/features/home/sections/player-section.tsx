@@ -55,13 +55,10 @@ export function PlayerSection({ players }: { players: Json<Player>[] }) {
       className="flex-col lg:flex-row justify-between items-center lg:py-0"
     >
       <div className="mx-4 lg:mx-0 flex flex-col gap-4 max-w-100 xl:max-w-120 text-mc-white text-center lg:text-start ">
-        <h1 className="text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">
-          Players
-        </h1>
+        <h1 className="text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">Players</h1>
         <p className="text-mc-1.75 lg:text-mc-2 leading-6">
-          Statsify has a profile for every Hypixel game. Run{" "}
-          <Command command="/bedwars" /> to see your BedWars stats. Use{" "}
-          <Command command="/verify" /> to link your Minecraft account, so
+          Statsify has a profile for every Hypixel game. Run <Command command="/bedwars" /> to see
+          your BedWars stats. Use <Command command="/verify" /> to link your Minecraft account, so
           commands show your stats without typing your name.
         </p>
       </div>
@@ -92,10 +89,7 @@ export function PlayerSection({ players }: { players: Json<Player>[] }) {
               <GamePreview
                 key={tab}
                 player={players[index]}
-                className={cn(
-                  "grid-area-stack invisible",
-                  index === gameIndex && "visible",
-                )}
+                className={cn("grid-area-stack invisible", index === gameIndex && "visible")}
               />
             ))}
           </div>

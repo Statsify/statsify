@@ -24,26 +24,23 @@ async function previewPlayer(uuid: string) {
   return player;
 }
 
-export const getHomeData = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const [bedwars, skywars, duels, arcade, session, guild, leaderboard] =
-      await Promise.all([
-        previewPlayer(BEDWARS_PREVIEW),
-        previewPlayer(SKYWARS_PREVIEW),
-        previewPlayer(DUELS_PREVIEW),
-        previewPlayer(ARCADE_PREVIEW),
-        previewPlayer(SESSION_PREVIEW),
-        getGuild(GUILD_MEMBER_PREVIEW),
-        getLeaderboard(LEADERBOARD_PREVIEW),
-      ]);
+export const getHomeData = createServerFn({ method: "GET" }).handler(async () => {
+  const [bedwars, skywars, duels, arcade, session, guild, leaderboard] = await Promise.all([
+    previewPlayer(BEDWARS_PREVIEW),
+    previewPlayer(SKYWARS_PREVIEW),
+    previewPlayer(DUELS_PREVIEW),
+    previewPlayer(ARCADE_PREVIEW),
+    previewPlayer(SESSION_PREVIEW),
+    getGuild(GUILD_MEMBER_PREVIEW),
+    getLeaderboard(LEADERBOARD_PREVIEW),
+  ]);
 
-    return {
-      players: [bedwars, skywars, duels, arcade],
-      sessionPlayer: session,
-      guild,
-      leaderboard,
-    };
-  },
-);
+  return {
+    players: [bedwars, skywars, duels, arcade],
+    sessionPlayer: session,
+    guild,
+    leaderboard,
+  };
+});
 
 export type HomeData = Awaited<ReturnType<typeof getHomeData>>;

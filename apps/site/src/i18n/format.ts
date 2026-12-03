@@ -14,7 +14,7 @@ const numberFormats = new Map<string, Intl.NumberFormat>();
 function numberFormat(
   locale: string | undefined,
   maximumFractionDigits: number,
-  minimumFractionDigits?: number,
+  minimumFractionDigits?: number
 ) {
   const key = `${locale}|${maximumFractionDigits}|${minimumFractionDigits}`;
   let format = numberFormats.get(key);
@@ -24,7 +24,7 @@ function numberFormat(
       (format = Intl.NumberFormat(locale, {
         maximumFractionDigits,
         minimumFractionDigits,
-      })),
+      }))
     );
   return format;
 }

@@ -12,7 +12,7 @@ import {
   CommandContext,
   ErrorMessage,
   MojangPlayerArgument,
-  paginate
+  paginate,
 } from "@statsify/discord";
 import type { Image } from "skia-canvas";
 import { createCanvas, loadImage } from "@statsify/rendering";
@@ -63,16 +63,12 @@ export class CapeCommand {
   async #getOptifineCape(username: string) {
     return {
       label: "Optifine",
-      image: await loadImage(`http://s.optifine.net/capes/${username}.png`).catch(
-        () => null
-      ),
+      image: await loadImage(`http://s.optifine.net/capes/${username}.png`).catch(() => null),
     };
   }
 
   async #getMojangCape(player: Skin) {
-    const image = player.capeUrl ?
-      await loadImage(player.capeUrl).catch(() => null) :
-      null;
+    const image = player.capeUrl ? await loadImage(player.capeUrl).catch(() => null) : null;
 
     return { label: "Mojang", image };
   }

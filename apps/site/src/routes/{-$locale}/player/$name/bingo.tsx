@@ -18,8 +18,7 @@ import { getBingoPlayer } from "~/features/bingo/bingo-data";
 
 const EDGE_TTL_SECONDS = 300;
 
-const formatPossessive = (username: string) =>
-  `${username}'${username.endsWith("s") ? "" : "s"}`;
+const formatPossessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
 
 export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
   validateSearch: BoardSearchSchema,
@@ -53,8 +52,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
           meta: [{ title: "Player Not Found | Statsify" }],
           links: [SANS_PRELOAD],
         },
-  headers: () =>
-    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
+  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
   notFoundComponent: PlayerNotFound,
   pendingComponent: BingoPending,
   component: BingoPage,

@@ -27,31 +27,27 @@ const sentryMiddleware = createIsomorphicFn()
   }))
   .client(() => ({ request: [], function: [] }));
 
-const sentryInit = createMiddleware({ type: "request" }).server(
-  async ({ next }) => {
-    await ensureServerSentry();
-    return next();
-  },
-);
+const sentryInit = createMiddleware({ type: "request" }).server(async ({ next }) => {
+  await ensureServerSentry();
+  return next();
+});
 
-const redirects = createMiddleware({ type: "request" }).server(
-  ({ request, next }) => {
-    const url = new URL(request.url);
-    const target = redirectFor(url.pathname);
-    if (!target) return next();
+const redirects = createMiddleware({ type: "request" }).server(({ request, next }) => {
+  const url = new URL(request.url);
+  const target = redirectFor(url.pathname);
+  if (!target) return next();
 
-    return new Response(null, {
-      status: 301,
-      headers: {
-        // Site paths keep the query string (`?category=`), external links do
-        // not.
-        Location: target.startsWith("/") ? `${target}${url.search}` : target,
-        "Cache-Control": "public, max-age=3600",
-        "CDN-Cache-Control": "max-age=86400",
-      },
-    });
-  },
-);
+  return new Response(null, {
+    status: 301,
+    headers: {
+      // Site paths keep the query string (`?category=`), external links do
+      // not.
+      Location: target.startsWith("/") ? `${target}${url.search}` : target,
+      "Cache-Control": "public, max-age=3600",
+      "CDN-Cache-Control": "max-age=86400",
+    },
+  });
+});
 
 const csrf = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
@@ -86,33 +82,22 @@ const responseHeaders = createMiddleware({ type: "request" }).server(
       });
     }
 
-    for (const [name, value] of Object.entries(SECURITY_HEADERS))
-      response.headers.set(name, value);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
 
-    if (
-      response.status >= 500 ||
-      response.status === 429 ||
-      handlerType === "serverFn"
-    ) {
+    if (response.status >= 500 || response.status === 429 || handlerType === "serverFn") {
       response.headers.set("Cache-Control", "no-store");
       response.headers.set("CDN-Cache-Control", "no-store");
     }
 
     return result ? { ...result, response } : response;
-  },
+  }
 );
 
 export const startInstance = createStart(() => {
   const sentry = sentryMiddleware();
 
   return {
-    requestMiddleware: [
-      sentryInit,
-      ...sentry.request,
-      responseHeaders,
-      redirects,
-      csrf,
-    ],
+    requestMiddleware: [sentryInit, ...sentry.request, responseHeaders, redirects, csrf],
     functionMiddleware: sentry.function,
   };
 });

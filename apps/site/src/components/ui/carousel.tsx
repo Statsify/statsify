@@ -52,13 +52,7 @@ const variants: Variants = {
   }),
 };
 
-export function Carousel({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function Carousel({ children, className }: { children: ReactNode; className?: string }) {
   const [[page, direction], setPage] = useState([0, 1]);
   const cards = Children.toArray(children) as ReactNode[];
 
@@ -117,7 +111,7 @@ export function Carousel({
                 }}
                 className={cn(
                   "w-fit absolute top-1/2 -translate-y-1/2 left-0 right-0 mx-auto select-none",
-                  className,
+                  className
                 )}
               >
                 {cards[cardIndex] as ReactNode}

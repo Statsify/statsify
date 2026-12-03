@@ -32,9 +32,7 @@ export function BaseSection({
       />
       <div className="min-h-1" />
       <div className="flex justify-center w-container">
-        <div className={cn("w-full flex gap-8 py-24", className)}>
-          {children}
-        </div>
+        <div className={cn("w-full flex gap-8 py-24", className)}>{children}</div>
       </div>
       <div className="min-h-1" />
     </section>

@@ -33,10 +33,7 @@ export class AuthController {
   @Get("/key")
   @Auth()
   @ApiOkResponse({ type: GetKeyResponse })
-  async getKey(
-    @Query() { key }: KeyParamDto,
-    @Headers() { "x-api-key": keyHeader }: KeyHeaderDto
-  ) {
+  async getKey(@Query() { key }: KeyParamDto, @Headers() { "x-api-key": keyHeader }: KeyHeaderDto) {
     const keyData = await this.#authService.getKey((key ?? keyHeader)!);
 
     return {

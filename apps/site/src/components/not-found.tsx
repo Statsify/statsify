@@ -36,10 +36,7 @@ export function NotFound() {
           ))}
         </h1>
         <p className="text-20 font-medium text-mc-gray text-center">
-          {t(
-            "notFound.description",
-            "Looks like the page you're trying to reach does not exist",
-          )}
+          {t("notFound.description", "Looks like the page you're trying to reach does not exist")}
         </p>
       </div>
     </Error>

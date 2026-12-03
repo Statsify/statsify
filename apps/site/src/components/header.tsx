@@ -23,11 +23,7 @@ export function Header() {
   return (
     <header className="text-mc-white flex justify-center px-4 py-4 md:px-8">
       <div className="w-container flex items-center justify-between gap-4">
-        <Link
-          to="/{-$locale}"
-          aria-label="Statsify"
-          className="flex items-center gap-3"
-        >
+        <Link to="/{-$locale}" aria-label="Statsify" className="flex items-center gap-3">
           <Logo className="size-8 shrink-0" />
           <Wordmark className="hidden text-mc-1.5 sm:block" />
         </Link>

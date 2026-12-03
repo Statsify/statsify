@@ -17,10 +17,7 @@ export function AnimatedNumber({ value }: { value: number }) {
   });
 
   const spring = useSpring(value, { mass: 0.8, stiffness: 75, damping: 15 });
-  const displayText = useTransform(
-    spring,
-    numberFormat.format.bind(numberFormat),
-  );
+  const displayText = useTransform(spring, numberFormat.format.bind(numberFormat));
 
   useEffect(() => {
     spring.set(value);

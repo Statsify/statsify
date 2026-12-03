@@ -54,11 +54,9 @@ export function Search({
     setSelected(selected);
     if (suggestions.data) setInput(suggestions.data[selected]);
 
-    const maxScroll =
-      (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT - SEARCH_MAX_HEIGHT;
+    const maxScroll = (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT - SEARCH_MAX_HEIGHT;
     const halfVisible = Math.floor(SEARCH_MAX_HEIGHT / 2);
-    let scrollTop =
-      selected * SEARCH_ITEM_HEIGHT - halfVisible + SEARCH_ITEM_HEIGHT / 2;
+    let scrollTop = selected * SEARCH_ITEM_HEIGHT - halfVisible + SEARCH_ITEM_HEIGHT / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({
@@ -99,16 +97,13 @@ export function Search({
                 break;
 
               case "ArrowDown": {
-                const newSelected =
-                  ((selected ?? -1) + 1) % suggestions.data.length;
+                const newSelected = ((selected ?? -1) + 1) % suggestions.data.length;
                 onSelectionChange(newSelected);
                 break;
               }
 
               case "ArrowUp": {
-                const newSelected = selected
-                  ? selected - 1
-                  : suggestions.data.length - 1;
+                const newSelected = selected ? selected - 1 : suggestions.data.length - 1;
                 onSelectionChange(newSelected);
                 break;
               }
@@ -131,7 +126,7 @@ export function Search({
               SEARCH_MAX_HEIGHT,
               suggestions.isPending
                 ? 3 * SEARCH_ITEM_HEIGHT
-                : (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT,
+                : (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT
             ),
         }}
       >
@@ -143,10 +138,7 @@ export function Search({
           </>
         )}
         {suggestions.data?.map((suggestion, index) => (
-          <div
-            key={suggestion}
-            className="w-full flex flex-col items-center p-2"
-          >
+          <div key={suggestion} className="w-full flex flex-col items-center p-2">
             <SearchPlayer player={suggestion} selected={selected === index} />
           </div>
         ))}
@@ -155,13 +147,7 @@ export function Search({
   );
 }
 
-function SearchPlayer({
-  player,
-  selected = false,
-}: {
-  player: string;
-  selected?: boolean;
-}) {
+function SearchPlayer({ player, selected = false }: { player: string; selected?: boolean }) {
   return (
     <Link
       to="/{-$locale}/player/$name/bingo"

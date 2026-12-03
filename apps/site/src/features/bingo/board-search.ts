@@ -25,10 +25,7 @@ export const CATEGORY_ICONS: Record<Category, string> = {
   classic: "/icons/snowball.png",
 };
 
-export const DIFFICULTY_COLORS: Record<
-  Difficulty,
-  { text: string; tab: string }
-> = {
+export const DIFFICULTY_COLORS: Record<Difficulty, { text: string; tab: string }> = {
   easy: {
     text: "text-mc-green",
     tab: "text-mc-green/50 aria-pressed:text-mc-green",
@@ -38,8 +35,7 @@ export const DIFFICULTY_COLORS: Record<
 
 /* eslint-disable-next-line unicorn/prefer-top-level-await --
  * zod's fallback value, not a promise */
-const knownOrUndefined = <T extends z.ZodType>(schema: T) =>
-  schema.optional().catch(undefined);
+const knownOrUndefined = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
 // A bad value such as `?difficulty=1` falls back to the default board.
 export const BoardSearchSchema = z.object({

@@ -8,9 +8,7 @@
 
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 
-const COLORS = new Map(
-  minecraftColors.map(({ code, hex }) => [code.slice(1), hex]),
-);
+const COLORS = new Map(minecraftColors.map(({ code, hex }) => [code.slice(1), hex]));
 const WHITE = COLORS.get("f")!;
 
 export function MinecraftText({

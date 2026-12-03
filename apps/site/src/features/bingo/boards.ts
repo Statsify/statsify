@@ -24,10 +24,7 @@ export type Board<D extends Difficulty, C extends Category> = {
   tasks: Task<D, C>[];
 };
 
-export type Task<
-  D extends Difficulty = Difficulty,
-  C extends Category = Category,
-> = {
+export type Task<D extends Difficulty = Difficulty, C extends Category = Category> = {
   game: string;
   name: string;
   description: string;
@@ -98,24 +95,21 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "I Survived Anniversary Bingo",
           field: "iSurvivedAnniversaryBingo",
           game: "Arcade Games",
-          description:
-            "Survive 5 Disasters in games of Disasters in the Arcade Games",
+          description: "Survive 5 Disasters in games of Disasters in the Arcade Games",
           progress: 5,
         },
         {
           name: "The Evil Dead",
           field: "theEvilDead",
           game: "Arcade Games",
-          description:
-            "Kill 100 Zombies in games of The Blocking Dead in the Arcade Games",
+          description: "Kill 100 Zombies in games of The Blocking Dead in the Arcade Games",
           progress: 100,
         },
         {
           name: "Festive Spirit",
           field: "festiveSpirit",
           game: "Build Battle",
-          description:
-            'Receive a "Good" or higher vote in a game of Build Battle',
+          description: 'Receive a "Good" or higher vote in a game of Build Battle',
           progress: 1,
         },
         {
@@ -129,16 +123,14 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "NAILED IT!",
           field: "nailedIt",
           game: "Build Battle",
-          description:
-            "Guess a build correctly in the Guess the Build mode of Build Battle",
+          description: "Guess a build correctly in the Guess the Build mode of Build Battle",
           progress: 1,
         },
         {
           name: "Ready, aim...",
           field: "readyAim",
           game: "Murder Mystery",
-          description:
-            "Obtain a bow as an Innocent by collecting gold in Murder Mystery",
+          description: "Obtain a bow as an Innocent by collecting gold in Murder Mystery",
           progress: 1,
         },
         {
@@ -152,16 +144,14 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Beginner Egg Hunter",
           field: "beginnerEggHunter",
           game: "Arcade Games",
-          description:
-            "Find 10 eggs in a game of Easter Simulator in the Arcade Games",
+          description: "Find 10 eggs in a game of Easter Simulator in the Arcade Games",
           progress: 1,
         },
         {
           name: "Seasonal Star",
           field: "seasonalStar",
           game: "Arcade Games",
-          description:
-            "Finish a game of Hypixel Says in the Arcade Games with at least 10 points",
+          description: "Finish a game of Hypixel Says in the Arcade Games with at least 10 points",
           progress: 1,
         },
         {
@@ -198,8 +188,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Creep Show",
           field: "creepShow",
           game: "Arcade Games",
-          description:
-            "Survive 30 rounds in games of Creeper Attack in the Arcade Games",
+          description: "Survive 30 rounds in games of Creeper Attack in the Arcade Games",
           progress: 30,
         },
         {
@@ -280,16 +269,14 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Counting Down",
           field: "countingDown",
           game: "Blitz SG",
-          description:
-            "Kill a player within the first minute in a game of Blitz Survival Games",
+          description: "Kill a player within the first minute in a game of Blitz Survival Games",
           progress: 1,
         },
         {
           name: "A Dashing Fellow",
           field: "aDashingFellow",
           game: "Quakecraft",
-          description:
-            "Use your Dash ability in a game of Quakecraft in the Classic Games Lobby",
+          description: "Use your Dash ability in a game of Quakecraft in the Classic Games Lobby",
           progress: 1,
         },
         {
@@ -320,8 +307,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "BRAIIIINS",
           field: "braiiiins",
           game: "Cops and Crims",
-          description:
-            "Kill a player with a headshot in a game of Cops and Crims",
+          description: "Kill a player with a headshot in a game of Cops and Crims",
           progress: 1,
         },
         {
@@ -336,8 +322,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Free Food",
           field: "freeFood",
           game: "Mega Walls",
-          description:
-            "Kill a player in a game of Mega Walls or SkyWars Solo Insane mode",
+          description: "Kill a player in a game of Mega Walls or SkyWars Solo Insane mode",
           progress: 1,
         },
         {
@@ -359,16 +344,14 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Hot Spell",
           field: "hotSpell",
           game: "Warlords",
-          description:
-            "Kill an enemy while using the Pyromancer class in a game of Warlords",
+          description: "Kill an enemy while using the Pyromancer class in a game of Warlords",
           progress: 1,
         },
         {
           name: "Mutant",
           field: "mutant",
           game: "The TNT Games",
-          description:
-            "Pick up a powerup in a game of TNT Tag in the TNT Games Lobby",
+          description: "Pick up a powerup in a game of TNT Tag in the TNT Games Lobby",
           progress: 1,
         },
         {
@@ -389,8 +372,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "You're It!",
           field: "youreIt",
           game: "The TNT Games",
-          description:
-            "Tag a player in a game of TNT Tag in the TNT Games Lobby",
+          description: "Tag a player in a game of TNT Tag in the TNT Games Lobby",
           progress: 1,
         },
         {
@@ -505,24 +487,21 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Suit Up!",
           field: "suitUp",
           game: "Wool Games",
-          description:
-            "Purchase a Kit in a game of Capture the Wool in the Wool Games Lobby",
+          description: "Purchase a Kit in a game of Capture the Wool in the Wool Games Lobby",
           progress: 1,
         },
         {
           name: "Feeling Light",
           field: "feelingLight",
           game: "Duels",
-          description:
-            "Use your Boost Ability in a game of Parkour Duels in the Duels Lobby",
+          description: "Use your Boost Ability in a game of Parkour Duels in the Duels Lobby",
           progress: 1,
         },
         {
           name: "Bright and Early",
           field: "brightAndEarly",
           game: "SkyWars",
-          description:
-            "Kill a player within 10 seconds of a game of SkyWars starting",
+          description: "Kill a player within 10 seconds of a game of SkyWars starting",
           progress: 1,
         },
         {
@@ -544,24 +523,21 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Shiny!",
           field: "shiny",
           game: "Bed Wars",
-          description:
-            "Collect 4 diamonds from generators in a game of Bed Wars",
+          description: "Collect 4 diamonds from generators in a game of Bed Wars",
           progress: 1,
         },
         {
           name: "Flowing Defense",
           field: "flowingDefense",
           game: "Bed Wars",
-          description:
-            "Place a Water Bucket on your island in a game of Bed Wars",
+          description: "Place a Water Bucket on your island in a game of Bed Wars",
           progress: 1,
         },
         {
           name: "Eggstraterrestrial",
           field: "eggstraterrestrial",
           game: "Duels",
-          description:
-            "Win a game of Blitz Duels in the Duels Lobby while using the Farmer Kit",
+          description: "Win a game of Blitz Duels in the Duels Lobby while using the Farmer Kit",
           progress: 1,
         },
         {
@@ -651,8 +627,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "The Purger",
           field: "thePurger",
           game: "Arcade Games",
-          description:
-            "Kill 3 players during a Purge in Disasters in the Arcade Games",
+          description: "Kill 3 players during a Purge in Disasters in the Arcade Games",
           progress: 1,
         },
         {
@@ -666,24 +641,21 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Life of the Party",
           field: "lifeOfTheParty",
           game: "Arcade Games",
-          description:
-            "Win a game of Party Games in the Arcade Lobby with 15 or more stars",
+          description: "Win a game of Party Games in the Arcade Lobby with 15 or more stars",
           progress: 1,
         },
         {
           name: "Warming Up",
           field: "warmingUp",
           game: "Arcade Games",
-          description:
-            "Finish a game of Dropper in the Arcade Games with 5 fails or less",
+          description: "Finish a game of Dropper in the Arcade Games with 5 fails or less",
           progress: 1,
         },
         {
           name: "Undisputed Masterpiece",
           field: "undisputedMasterpiece",
           game: "Build Battle",
-          description:
-            "Place in the top 3 in a game of Solo or Teams Build Battle",
+          description: "Place in the top 3 in a game of Solo or Teams Build Battle",
           progress: 1,
         },
         {
@@ -697,24 +669,21 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "No Help Needed",
           field: "noHelpNeeded",
           game: "Arcade Games",
-          description:
-            "Win a game of Ender Spleef in Arcade Games without using any powerups",
+          description: "Win a game of Ender Spleef in Arcade Games without using any powerups",
           progress: 1,
         },
         {
           name: "Bloodthirsty",
           field: "bloodthirsty",
           game: "Murder Mystery",
-          description:
-            "Kill 10 players as the Murderer in games of Murder Mystery",
+          description: "Kill 10 players as the Murderer in games of Murder Mystery",
           progress: 10,
         },
         {
           name: "Here's Steve!",
           field: "heresSteve",
           game: "Arcade Games",
-          description:
-            "Make it to the finals in a game of Hole in the Wall in the Arcade Games",
+          description: "Make it to the finals in a game of Hole in the Wall in the Arcade Games",
           progress: 1,
         },
         {
@@ -728,16 +697,14 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Fast AND Accurate",
           field: "fastAndAccurate",
           game: "Build Battle",
-          description:
-            "Finish a build first in a game of Speed Builders in the Build Battle Lobby",
+          description: "Finish a build first in a game of Speed Builders in the Build Battle Lobby",
           progress: 1,
         },
         {
           name: "Boss Builder",
           field: "bossBuilder",
           game: "Build Battle",
-          description:
-            "Score 40 points in games of Build Battle: Guess the Build",
+          description: "Score 40 points in games of Build Battle: Guess the Build",
           progress: 40,
         },
         {
@@ -752,16 +719,14 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Survivor Streak",
           field: "survivorStreak",
           game: "Arcade Games",
-          description:
-            "Survive 4 games in a row of Disasters in the Arcade Games",
+          description: "Survive 4 games in a row of Disasters in the Arcade Games",
           progress: 4,
         },
         {
           name: "Moonlit Escape",
           field: "moonlitEscape",
           game: "Arcade Games",
-          description:
-            "Wear a full set of Diamond Armor on Zombies: Prison in the Arcade Games",
+          description: "Wear a full set of Diamond Armor on Zombies: Prison in the Arcade Games",
           progress: 1,
         },
       ],
@@ -857,8 +822,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Grave Consequences",
           field: "graveConsequences",
           game: "Warlords",
-          description:
-            "Kill an enemy carrying your flag in a game of Capture the Flag in Warlords",
+          description: "Kill an enemy carrying your flag in a game of Capture the Flag in Warlords",
           progress: 1,
         },
         {
@@ -887,24 +851,21 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Overkill",
           field: "overkill",
           game: "Paintball Warfare",
-          description:
-            "Activate a Nuke in a game of Paintball Warfare in the Classic Games Lobby",
+          description: "Activate a Nuke in a game of Paintball Warfare in the Classic Games Lobby",
           progress: 1,
         },
         {
           name: "Til Death Do Us Part",
           field: "tilDeathDoUsPart",
           game: "The TNT Games",
-          description:
-            "Reach deathmatch in a game of TNT Tag in the TNT Games Lobby",
+          description: "Reach deathmatch in a game of TNT Tag in the TNT Games Lobby",
           progress: 1,
         },
         {
           name: "Safety is an Illusion",
           field: "safetyIsAnIllusion",
           game: "Blitz SG",
-          description:
-            "Kill the player who found the Blitz Star in a game of Blitz Survival Games",
+          description: "Kill the player who found the Blitz Star in a game of Blitz Survival Games",
           progress: 1,
         },
         {
@@ -925,24 +886,21 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Not So Close",
           field: "notSoClose",
           game: "Smash Heroes",
-          description:
-            "Win a game of Smash Heroes with at least two lives remaining",
+          description: "Win a game of Smash Heroes with at least two lives remaining",
           progress: 1,
         },
         {
           name: "Catch Me If You Can",
           field: "catchMeIfYouCan",
           game: "Warlords",
-          description:
-            "Capture a flag in a game of Capture the Flag in Warlords",
+          description: "Capture a flag in a game of Capture the Flag in Warlords",
           progress: 1,
         },
         {
           name: "Soul Siphoner",
           field: "soulSiphoner",
           game: "Arena Brawl",
-          description:
-            "Heal 1500 health in a single game of Arena Brawl in the Classic Lobby",
+          description: "Heal 1500 health in a single game of Arena Brawl in the Classic Lobby",
           progress: 1,
         },
       ],
@@ -1008,8 +966,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Sneaky",
           field: "sneaky",
           game: "Bed Wars",
-          description:
-            "Break a bed while you have Invisibility in a game of Bed Wars",
+          description: "Break a bed while you have Invisibility in a game of Bed Wars",
           progress: 1,
         },
         {
@@ -1046,8 +1003,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Child's Play",
           field: "childsPlay",
           game: "Bed Wars",
-          description:
-            "Win a game of Bed Wars with your entire team still alive",
+          description: "Win a game of Bed Wars with your entire team still alive",
           progress: 1,
         },
         {
@@ -1069,8 +1025,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Prizefighter",
           field: "prizefighter",
           game: "Duels",
-          description:
-            "Win a game of Boxing Duels in the Duels Lobby by more than 10 hits",
+          description: "Win a game of Boxing Duels in the Duels Lobby by more than 10 hits",
           progress: 1,
         },
         {
@@ -1112,8 +1067,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Head in the Clouds",
           field: "headInTheClouds",
           game: "Duels",
-          description:
-            "Finish 1st in a game of Parkour Duels in the Duels Lobby",
+          description: "Finish 1st in a game of Parkour Duels in the Duels Lobby",
           progress: 1,
         },
         {

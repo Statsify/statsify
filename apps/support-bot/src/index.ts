@@ -8,19 +8,9 @@
 
 import * as Sentry from "@sentry/node";
 import { CommandListener } from "#lib";
-import {
-  CommandPoster,
-  I18nLoaderService,
-  loadCommands,
-  loadEvents,
-} from "@statsify/discord";
+import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@statsify/discord";
 import { Container } from "typedi";
-import {
-  FontLoaderService,
-  MongoLoaderService,
-  TagService,
-  TicketService,
-} from "#services";
+import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
 import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { RestClient, WebsocketShard } from "tiny-discord";
@@ -78,9 +68,7 @@ await poster.post(
 const websocket = new WebsocketShard({
   token: await config("supportBot.token"),
   intents:
-    GatewayIntentBits.Guilds |
-    GatewayIntentBits.GuildMessages |
-    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.Guilds | GatewayIntentBits.GuildMessages | GatewayIntentBits.GuildMembers,
 });
 
 await loadEvents(websocket, join(directory, "./events"));

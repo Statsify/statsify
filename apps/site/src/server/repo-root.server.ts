@@ -19,9 +19,7 @@ export function repoRoot(): string {
   while (!existsSync(join(directory, "pnpm-workspace.yaml"))) {
     const parent = dirname(directory);
     if (parent === directory)
-      throw new Error(
-        `Could not find the repository root from ${process.cwd()}`,
-      );
+      throw new Error(`Could not find the repository root from ${process.cwd()}`);
     directory = parent;
   }
 
