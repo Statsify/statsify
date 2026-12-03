@@ -2,8 +2,10 @@
   "name": "@statsify/render-core",
   "version": "0.0.0",
   "scripts": {
-    "lint": "cargo fmt && cargo clippy --fix --allow-dirty",
-    "lint:ci": "cargo fmt --check && cargo clippy -- -D warnings",
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy -- -D warnings",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check",
     "test": "cargo test"
   }
 }
