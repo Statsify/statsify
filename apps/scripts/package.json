@@ -7,6 +7,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check",
     "api-key": "node src/api-key.ts",
     "limit-redis": "node src/limit-redis.ts",
     "linked-roles": "node src/linked-roles.ts",

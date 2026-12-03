@@ -53,15 +53,14 @@ export const refreshTokens = (refreshToken: string) =>
 export const revokeToken = async (token: string) => {
   const response = await oauthRequest("/oauth2/token/revoke", { token });
 
-  if (!response.ok)
-    throw new Error(`Discord token revoke failed with ${response.status}`);
+  if (!response.ok) throw new Error(`Discord token revoke failed with ${response.status}`);
 };
 
 export const discordRequest = async (
   method: "GET" | "PUT" | "DELETE",
   path: string,
   accessToken: string,
-  body?: string,
+  body?: string
 ) => {
   const response = await fetch(`${DISCORD_API}${path}`, {
     method,
@@ -73,8 +72,7 @@ export const discordRequest = async (
     signal: AbortSignal.timeout(DISCORD_TIMEOUT_MS),
   });
 
-  if (!response.ok)
-    throw new DiscordRequestError(method, path, response.status);
+  if (!response.ok) throw new DiscordRequestError(method, path, response.status);
 
   return response;
 };
@@ -83,21 +81,18 @@ export class DiscordRequestError extends Error {
   public constructor(
     method: string,
     path: string,
-    public readonly status: number,
+    public readonly status: number
   ) {
     super(`Discord ${method} ${path} failed with ${status}`);
   }
 }
 
-const requestTokens = async (
-  grant: Record<string, string>,
-): Promise<DiscordTokens | undefined> => {
+const requestTokens = async (grant: Record<string, string>): Promise<DiscordTokens | undefined> => {
   const response = await oauthRequest("/oauth2/token", grant);
 
   // Discord answers invalid_grant for a spent code or a revoked token
   if (response.status === 400) return;
-  if (!response.ok)
-    throw new Error(`Discord token request failed with ${response.status}`);
+  if (!response.ok) throw new Error(`Discord token request failed with ${response.status}`);
 
   return response.json();
 };

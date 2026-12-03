@@ -14,10 +14,7 @@ import { RoleConnection, User } from "@statsify/schemas";
 import { TypegooseModule } from "@m8a/nestjs-typegoose";
 
 @Module({
-  imports: [
-    forwardRef(() => PlayerModule),
-    TypegooseModule.forFeature([RoleConnection, User]),
-  ],
+  imports: [forwardRef(() => PlayerModule), TypegooseModule.forFeature([RoleConnection, User])],
   controllers: [LinkedRolesController],
   providers: [LinkedRolesService],
   exports: [LinkedRolesService],

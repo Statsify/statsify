@@ -27,9 +27,7 @@ const RANK_TIERS = [
 ] as const;
 
 const RANK_TO_TIER = new Map<string, number>(
-  RANK_TIERS.flatMap(([, ranks], tier) =>
-    ranks.map((rank) => [rank, tier] as const),
-  ),
+  RANK_TIERS.flatMap(([, ranks], tier) => ranks.map((rank) => [rank, tier] as const))
 );
 
 // Discord allows 5 records per app, shared by every server
@@ -137,9 +135,7 @@ if (import.meta.vitest) {
 
     it("should leave out a one-off prefix", () => {
       const player = { rank: "PIG+++", stats } as Player;
-      expect(getRoleConnectionMetadata(player)).not.toHaveProperty(
-        "hypixel_rank",
-      );
+      expect(getRoleConnectionMetadata(player)).not.toHaveProperty("hypixel_rank");
     });
   });
 }
