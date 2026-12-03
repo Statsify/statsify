@@ -111,7 +111,7 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Festive Spirit",
           field: "festiveSpirit",
           game: "Build Battle",
-          description: "Receive a \"Good\" or higher vote in a game of Build Battle",
+          description: 'Receive a "Good" or higher vote in a game of Build Battle',
           progress: 1,
         },
         {
@@ -167,7 +167,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Shopping Run",
           field: "shoppingRun",
           game: "Arcade Games",
-          description: "Buy 3 different items on the Melon Mall map in Disasters in the Arcade Games",
+          description:
+            "Buy 3 different items on the Melon Mall map in Disasters in the Arcade Games",
           progress: 1,
         },
         {
@@ -181,7 +182,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Ready or Not",
           field: "readyOrNot",
           game: "Murder Mystery",
-          description: "Within 25 seconds of a Murder Mystery game, kill the Murderer or get a kill as the Murderer",
+          description:
+            "Within 25 seconds of a Murder Mystery game, kill the Murderer or get a kill as the Murderer",
           progress: 1,
         },
         {
@@ -195,7 +197,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "The Thing!",
           field: "theThing",
           game: "Build Battle",
-          description: "Have 5 players correctly guess your build in a game of Guess the Build in Build Battle",
+          description:
+            "Have 5 players correctly guess your build in a game of Guess the Build in Build Battle",
           progress: 1,
         },
         {
@@ -283,7 +286,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "It Follows!",
           field: "itFollows",
           game: "Turbo Kart Racers",
-          description: "Hit a player with a Red Missile in a game of Turbo Kart Racers in the Classic Lobby",
+          description:
+            "Hit a player with a Red Missile in a game of Turbo Kart Racers in the Classic Lobby",
           progress: 1,
         },
         {
@@ -298,7 +302,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Powering Up",
           field: "poweringUp",
           game: "Paintball Warfare",
-          description: "Activate a killstreak in a game of Paintball Warfare in the Classic Games Lobby",
+          description:
+            "Activate a killstreak in a game of Paintball Warfare in the Classic Games Lobby",
           progress: 1,
         },
         {
@@ -312,7 +317,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Explosive Ending",
           field: "explosiveEnding",
           game: "Cops and Crims",
-          description: "Throw a grenade in a game of Cops and Crims  This cannot be completed in Challenge Mode",
+          description:
+            "Throw a grenade in a game of Cops and Crims  This cannot be completed in Challenge Mode",
           progress: 1,
         },
         {
@@ -333,7 +339,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Leaf Me Alone!",
           field: "leafMeAlone",
           game: "The TNT Games",
-          description: "Damage other players 10 times in a single game of PVP Run in the TNT Games lobby",
+          description:
+            "Damage other players 10 times in a single game of PVP Run in the TNT Games lobby",
           progress: 1,
         },
         {
@@ -617,7 +624,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Death, Destruction, Dragons!",
           field: "deathDestructionDragons",
           game: "Arcade Games",
-          description: "Kill 3 players while on your Dragon in games of Dragon Wars in the Arcade Games",
+          description:
+            "Kill 3 players while on your Dragon in games of Dragon Wars in the Arcade Games",
           progress: 3,
         },
         {
@@ -708,7 +716,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Vengeance",
           field: "vengeance",
           game: "Murder Mystery",
-          description: "Kill the Murderer when there are less than 6 innocents alive in a game of Murder Mystery",
+          description:
+            "Kill the Murderer when there are less than 6 innocents alive in a game of Murder Mystery",
           progress: 1,
         },
         {
@@ -804,7 +813,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Deathmatch Madness",
           field: "deathmatchMadness",
           game: "Mega Walls",
-          description: "Survive until deathmatch begins in a game of Mega Walls or Blitz Survival Games",
+          description:
+            "Survive until deathmatch begins in a game of Mega Walls or Blitz Survival Games",
           progress: 1,
         },
         {
@@ -832,7 +842,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Pursuit",
           field: "pursuit",
           game: "The Walls",
-          description: "Kill a player with a bow and arrow in a game of The Walls in the Classic Lobby",
+          description:
+            "Kill a player with a bow and arrow in a game of The Walls in the Classic Lobby",
           progress: 1,
         },
         {
@@ -976,7 +987,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Technicolor Murder",
           field: "technicolorMurder",
           game: "Wool Games",
-          description: "Win a game of Sheep Wars in the Wool Games Lobby after using one of every sheep",
+          description:
+            "Win a game of Sheep Wars in the Wool Games Lobby after using one of every sheep",
           progress: 1,
         },
         {
@@ -990,7 +1002,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Clean Sheet",
           field: "cleanSheet",
           game: "Duels",
-          description: "Win a game of The Bridge in the Duels Lobby without the enemy team scoring.",
+          description:
+            "Win a game of The Bridge in the Duels Lobby without the enemy team scoring.",
           progress: 1,
         },
         {
@@ -1011,7 +1024,8 @@ export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {
           name: "Give That Back!",
           field: "giveThatBack",
           game: "Wool Games",
-          description: "Kill a player carrying your team's wool in a game of Capture the Wool in the Wool Games Lobby",
+          description:
+            "Kill a player carrying your team's wool in a game of Capture the Wool in the Wool Games Lobby",
           progress: 1,
         },
         {

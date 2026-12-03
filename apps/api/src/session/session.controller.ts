@@ -56,9 +56,7 @@ export class SessionController {
   @ApiServiceUnavailableResponse({ type: HypixelUnavailableException })
   @Patch()
   @Auth({ role: AuthRole.MEMBER })
-  async resetSession(
-    @Query() { player: tag }: PlayerDto
-  ) {
+  async resetSession(@Query() { player: tag }: PlayerDto) {
     const player = await this.#sessionService.getAndReset(tag);
     return { success: !!player, player };
   }
@@ -68,9 +66,7 @@ export class SessionController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Delete()
   @Auth({ role: AuthRole.MEMBER })
-  async deleteSession(
-    @Query() { id }: UserIdDto
-  ) {
+  async deleteSession(@Query() { id }: UserIdDto) {
     await this.#sessionService.delete(id);
     return { success: true };
   }

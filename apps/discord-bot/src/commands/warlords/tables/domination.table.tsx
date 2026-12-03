@@ -23,8 +23,16 @@ export const WarlordsDominationTable = ({ warlords, t }: WarlordsDominationTable
       <Table.td title={t("stats.score")} value={t(warlords.domination.score)} color="§6" />
     </Table.tr>
     <Table.tr>
-      <Table.td title={t("stats.capturePoints")} value={t(warlords.domination.capturePoints)} color="§2" />
-      <Table.td title={t("stats.defendPoints")} value={t(warlords.domination.defendPoints)} color="§b" />
+      <Table.td
+        title={t("stats.capturePoints")}
+        value={t(warlords.domination.capturePoints)}
+        color="§2"
+      />
+      <Table.td
+        title={t("stats.defendPoints")}
+        value={t(warlords.domination.defendPoints)}
+        color="§b"
+      />
     </Table.tr>
   </Table.table>
 );

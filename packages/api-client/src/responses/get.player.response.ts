@@ -12,7 +12,8 @@ import { SuccessResponse } from "./success.response.js";
 
 export const HYPIXEL_UNAVAILABLE_PROPERTY = {
   required: false,
-  description: "True when Hypixel failed or rate limited Statsify, so cached data was returned instead",
+  description:
+    "True when Hypixel failed or rate limited Statsify, so cached data was returned instead",
 };
 
 export class GetPlayerResponse extends SuccessResponse {
