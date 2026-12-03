@@ -26,40 +26,40 @@ export const COPS_AND_CRIMS_MODES = new GameModes([
 export type CopsAndCrimsModes = ExtractGameModes<typeof COPS_AND_CRIMS_MODES>;
 
 export class CopsAndCrims {
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field()
-  public score: number;
+  score: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: getIntendedLevelFormatted(0) } })
-  public naturalLevelFormatted: string;
+  naturalLevelFormatted: string;
 
   @Field()
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public overall: CopsAndCrimsOverall;
+  overall: CopsAndCrimsOverall;
 
   @Field()
-  public defusal: Defusal;
+  defusal: Defusal;
 
   @Field()
-  public deathmatch: Deathmatch;
+  deathmatch: Deathmatch;
 
   @Field()
-  public gunGame: GunGame;
+  gunGame: GunGame;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.coins = data.coins;
 
     this.defusal = new Defusal(data);

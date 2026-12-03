@@ -61,51 +61,51 @@ export type BuildBattleModes = ExtractGameModes<typeof BUILD_BATTLE_MODES>;
 
 export class BuildBattle {
   @Field()
-  public overall: BuildBattleOverall;
+  overall: BuildBattleOverall;
 
   @Field()
-  public solo: BuildBattleMultiplayerMode;
+  solo: BuildBattleMultiplayerMode;
 
   @Field()
-  public teams: BuildBattleMultiplayerMode;
+  teams: BuildBattleMultiplayerMode;
 
   @Field()
-  public pro: BuildBattlePro;
+  pro: BuildBattlePro;
 
   @Field()
-  public guessTheBuild: BuildBattleGuessTheBuild;
+  guessTheBuild: BuildBattleGuessTheBuild;
 
   @Field()
-  public speedBuilders: BuildBattleSpeedBuilders;
-
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  speedBuilders: BuildBattleSpeedBuilders;
 
   @Field()
-  public score: number;
+  coins: number;
 
   @Field()
-  public correctGuesses: number;
+  score: number;
 
   @Field()
-  public votes: number;
+  correctGuesses: number;
 
-  @Field({ historical: { enabled: false } })
-  public superVotes: number;
+  @Field()
+  votes: number;
+
+  @Field({ leaderboard: { limit: 50_000 } })
+  superVotes: number;
 
   @Field({ store: { default: defaultPrefix(titles) } })
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field({ store: { default: defaultPrefix(titles) } })
-  public naturalTitleFormatted: string;
+  naturalTitleFormatted: string;
 
   @Field()
-  public nextTitleFormatted: string;
+  nextTitleFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
-  public constructor(data: APIData, achievements: APIData) {
+  constructor(data: APIData, achievements: APIData) {
     this.overall = new BuildBattleOverall(data);
 
     this.solo = new BuildBattleMultiplayerMode(data, "solo");

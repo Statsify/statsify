@@ -24,11 +24,15 @@ import { UserTier } from "@statsify/schemas";
   userCommand: false,
 })
 export class DeletePlayerCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
-    const player = await this.apiService.getPlayer(context.option("player"));
-    const deleted = await this.apiService.deletePlayer(player.uuid);
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
+    const player = await this.#apiService.getPlayer(context.option("player"));
+    const deleted = await this.#apiService.deletePlayer(player.uuid);
 
     if (!deleted)
       throw new ErrorMessage(
@@ -45,7 +49,7 @@ export class DeletePlayerCommand {
       .title((t) => t("embeds.deletePlayer.title"))
       .description((t) =>
         t("embeds.deletePlayer.description", {
-          displayName: this.apiService.emojiDisplayName(t, player.displayName),
+          displayName: this.#apiService.emojiDisplayName(t, player.displayName),
         })
       );
 

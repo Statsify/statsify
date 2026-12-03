@@ -12,18 +12,18 @@ import { Player, PlayerStatus } from "@statsify/schemas";
 
 export class StatusNotFoundException extends NotFoundException {
   @ApiProperty()
-  public uuid: string;
+  uuid: string;
 
   @ApiProperty()
-  public displayName: string;
+  displayName: string;
 
   @ApiProperty()
-  public prefixName: string;
+  prefixName: string;
 
   @ApiProperty()
-  public actions: PlayerStatus;
+  actions: PlayerStatus;
 
-  public constructor(player: Player) {
+  constructor(player: Player) {
     super({
       message: "status",
       uuid: player.uuid,
