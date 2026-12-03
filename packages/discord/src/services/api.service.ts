@@ -370,7 +370,7 @@ export class ApiService extends StatsifyApiService {
     return new ErrorMessage("errors.unknown");
   }
 
-  #skyBlockError(err: AxiosError, type?: PlayerTag, tag = "") {
+  #skyBlockError(err: ApiRequestError, type?: PlayerTag, tag = "") {
     if (!err.response?.data) return this.unknownError();
 
     const error = err.response.data as
