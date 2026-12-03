@@ -6,7 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Container, Footer, Header, Historical, SidebarItem, Table, formatProgression } from "#components";
+import {
+  Container,
+  Footer,
+  Header,
+  Historical,
+  SidebarItem,
+  Table,
+  formatProgression,
+} from "#components";
 import { FormattedGame, type GameMode, type TNTGamesModes } from "@statsify/schemas";
 import { formatRecordTime, formatTime, prettify } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
@@ -37,23 +45,22 @@ export const TNTGamesProfile = ({
 
   switch (mode.api) {
     case "overall":
-
       table = (
         <Table.tr>
           <OverallColumn
             title="TNT Run"
             stats={
-              time === "LIVE" ?
-                [
-                  [t("stats.wins"), t(tntgames.tntRun.wins)],
-                  [t("stats.wlr"), t(tntgames.tntRun.wlr)],
-                  [t("stats.bestTime"), formatRecordTime(tntgames.tntRun.record)],
-                ] :
-                [
-                  [t("stats.wins"), t(tntgames.tntRun.wins)],
-                  [t("stats.losses"), t(tntgames.tntRun.losses)],
-                  [t("stats.wlr"), t(tntgames.tntRun.wlr)],
-                ]
+              time === "LIVE"
+                ? [
+                    [t("stats.wins"), t(tntgames.tntRun.wins)],
+                    [t("stats.wlr"), t(tntgames.tntRun.wlr)],
+                    [t("stats.bestTime"), formatRecordTime(tntgames.tntRun.record)],
+                  ]
+                : [
+                    [t("stats.wins"), t(tntgames.tntRun.wins)],
+                    [t("stats.losses"), t(tntgames.tntRun.losses)],
+                    [t("stats.wlr"), t(tntgames.tntRun.wlr)],
+                  ]
             }
           />
           <OverallColumn
@@ -101,10 +108,22 @@ export const TNTGamesProfile = ({
             <Table.td title={t("stats.wlr")} value={t(tntgames.tntRun.wlr)} color="§6" />
           </Table.tr>
           <Table.tr>
-            <Table.td title={t("stats.potionsSplashed")} value={t(tntgames.tntRun.potionsSplashed)} color="§5" />
-            <Table.td title={t("stats.blocksRan")} value={t(tntgames.tntRun.blocksRan)} color="§b" />
+            <Table.td
+              title={t("stats.potionsSplashed")}
+              value={t(tntgames.tntRun.potionsSplashed)}
+              color="§5"
+            />
+            <Table.td
+              title={t("stats.blocksRan")}
+              value={t(tntgames.tntRun.blocksRan)}
+              color="§b"
+            />
             <Historical.exclude time={time}>
-              <Table.td title={t("stats.bestTime")} value={formatRecordTime(tntgames.tntRun.record)} color="§e" />
+              <Table.td
+                title={t("stats.bestTime")}
+                value={formatRecordTime(tntgames.tntRun.record)}
+                color="§e"
+              />
             </Historical.exclude>
           </Table.tr>
         </>
@@ -124,7 +143,11 @@ export const TNTGamesProfile = ({
           <Historical.exclude time={time}>
             <Table.tr>
               <Table.td title={t("stats.wins")} value={t(tntgames.pvpRun.wins)} color="§a" />
-              <Table.td title={t("stats.bestTime")} value={formatRecordTime(tntgames.pvpRun.record)} color="§e" />
+              <Table.td
+                title={t("stats.bestTime")}
+                value={formatRecordTime(tntgames.pvpRun.record)}
+                color="§e"
+              />
             </Table.tr>
           </Historical.exclude>
         </>
@@ -171,12 +194,20 @@ export const TNTGamesProfile = ({
                 <Table.td title={t("stats.kills")} value={t(tntgames.wizards.kills)} color="§a" />
                 <Table.td title={t("stats.deaths")} value={t(tntgames.wizards.deaths)} color="§c" />
                 <Table.td title={t("stats.kdr")} value={t(tntgames.wizards.kdr)} color="§6" />
-                <Table.td title={t("stats.assists")} value={t(tntgames.wizards.assists)} color="§e" />
+                <Table.td
+                  title={t("stats.assists")}
+                  value={t(tntgames.wizards.assists)}
+                  color="§e"
+                />
               </Table.tr>
               <Table.tr>
                 <Table.td title={t("stats.wins")} value={t(tntgames.wizards.wins)} color="§a" />
                 <Table.td title={t("stats.points")} value={t(tntgames.wizards.points)} color="§5" />
-                <Table.td title={t("stats.airTime")} value={formatTime(tntgames.wizards.airTime)} color="§b" />
+                <Table.td
+                  title={t("stats.airTime")}
+                  value={formatTime(tntgames.wizards.airTime)}
+                  color="§b"
+                />
               </Table.tr>
             </>
           );
@@ -198,9 +229,10 @@ export const TNTGamesProfile = ({
       break;
   }
 
-  const modeTitle = mode.submode?.api === "overall" ?
-    `${mode.formatted} ${mode.submode.formatted}` :
-    mode.submode?.formatted ?? mode.formatted;
+  const modeTitle =
+    mode.submode?.api === "overall"
+      ? `${mode.formatted} ${mode.submode.formatted}`
+      : (mode.submode?.formatted ?? mode.formatted);
 
   return (
     <Container background={background}>
@@ -210,22 +242,20 @@ export const TNTGamesProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.TNT_GAMES} §fStats §r(${modeTitle})`}
-        description={mode.api === "overall" ?
-          undefined :
-          `§7${t("stats.prefix")}: ${
-            tntgames[mode.api].naturalPrefix
-          }\n${formatProgression({
-            t,
-            label: t("stats.progression.win"),
-            progression: tntgames[mode.api].progression,
-            currentLevel: tntgames[mode.api].currentPrefix,
-            nextLevel: tntgames[mode.api].nextPrefix,
-          })}`}
+        description={
+          mode.api === "overall"
+            ? undefined
+            : `§7${t("stats.prefix")}: ${tntgames[mode.api].naturalPrefix}\n${formatProgression({
+                t,
+                label: t("stats.progression.win"),
+                progression: tntgames[mode.api].progression,
+                currentLevel: tntgames[mode.api].currentPrefix,
+                nextLevel: tntgames[mode.api].nextPrefix,
+              })}`
+        }
         time={time}
       />
-      <Table.table>
-        {table}
-      </Table.table>
+      <Table.table>{table}</Table.table>
       <Footer logo={logo} user={user} />
     </Container>
   );
