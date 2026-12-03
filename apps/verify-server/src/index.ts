@@ -88,9 +88,7 @@ server.on("login", (client) =>
 
       if (previousVerifyCode) {
         setRequestAttributes({ "statsify.verify.code": "existing" });
-        return client.end(
-          codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt)
-        );
+        return client.end(codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt));
       }
 
       const code = await generateCode(verifyCodesModel);

@@ -33,7 +33,7 @@ export class PlayerSearchService {
         "FT.SUGGET",
         "player:autocomplete",
         query,
-        "FUZZY",
+        ...(query.length > 2 ? ["FUZZY"] : []),
         "MAX",
         "25"
       )) as string[];
@@ -48,13 +48,7 @@ export class PlayerSearchService {
     if (player.username.length < 3 || player.username.length > 16) return;
 
     try {
-      await this.#redis.call(
-        "FT.SUGADD",
-        "player:autocomplete",
-        player.username,
-        "1",
-        "INCR"
-      );
+      await this.#redis.call("FT.SUGADD", "player:autocomplete", player.username, "1", "INCR");
     } catch (e) {
       setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));
     }

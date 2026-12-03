@@ -8,14 +8,7 @@
 
 import { Agent, type Response, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
-import {
-  GameCounts,
-  Guild,
-  Player,
-  RecentGame,
-  Status,
-  Watchdog,
-} from "@statsify/schemas";
+import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
 import { type APIData, config } from "@statsify/util";
 import {
@@ -32,26 +25,25 @@ const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
-const recover = <F>(fallback: F) => (error: Error & { cause?: { status?: number } }) => {
-  const status = error.cause?.status;
+const recover =
+  <F>(fallback: F) =>
+  (error: Error & { cause?: { status?: number } }) => {
+    const status = error.cause?.status;
 
-  setRequestError(error, {
-    code: status,
-    retryable: error.cause !== undefined && isRetryableStatus(status),
-  });
+    setRequestError(error, {
+      code: status,
+      retryable: error.cause !== undefined && isRetryableStatus(status),
+    });
 
-  return fallback;
-};
+    return fallback;
+  };
 
 @Injectable()
 export class HypixelService {
   #resources = new Map<string, APIData>();
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
-    return (
-      cache !== CacheLevel.LIVE &&
-      (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey)
-    );
+    return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
   }
 
   getPlayer(tag: string) {
@@ -137,7 +129,7 @@ export class HypixelService {
         });
       }
 
-      const body = await response.json() as T;
+      const body = (await response.json()) as T;
       return body;
     } catch (err) {
       throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {

@@ -24,7 +24,7 @@ export async function loadEvents(websocket: WebsocketShard, dir: string) {
   const files = await getEventFileUrls(dir);
   const events = await Promise.all(files.map(importEvent));
   const eventsMap = new Map<GatewayDispatchEvents, AbstractEventListener<any>>(
-    events.flat().map((event) => [event.event, event]),
+    events.flat().map((event) => [event.event, event])
   );
 
   websocket.on("event", (event) => {
@@ -41,9 +41,7 @@ export async function loadEvents(websocket: WebsocketShard, dir: string) {
   });
 }
 
-async function importEvent(
-  file: string,
-): Promise<AbstractEventListener<any>[]> {
+async function importEvent(file: string): Promise<AbstractEventListener<any>[]> {
   const event = await import(file);
 
   return Object.keys(event)
@@ -76,7 +74,7 @@ async function getEventFileUrls(dir: string): Promise<string[]> {
       } else if (file.endsWith(".event.js")) {
         toLoad.push(pathToFileURL(path).href);
       }
-    }),
+    })
   );
 
   return toLoad;

@@ -15,12 +15,7 @@ import {
 } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Body, Controller, Delete, Get, Post, Query } from "@nestjs/common";
-import {
-  CachedPlayerDto,
-  PlayerDto,
-  PlayerGroupDto,
-  UpdatePlayerDto,
-} from "#dtos";
+import { CachedPlayerDto, PlayerDto, PlayerGroupDto, UpdatePlayerDto } from "#dtos";
 import {
   DeletePlayerResponse,
   ErrorResponse,

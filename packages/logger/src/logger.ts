@@ -13,14 +13,7 @@ import { formatDate } from "date-fns";
 import { inspect } from "node:util";
 import type { RequestAttributes } from "./event.js";
 
-const LOG_LEVELS = [
-  "log",
-  "error",
-  "warn",
-  "debug",
-  "verbose",
-  "fatal",
-] as const;
+const LOG_LEVELS = ["log", "error", "warn", "debug", "verbose", "fatal"] as const;
 
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
@@ -53,8 +46,7 @@ const SentryLogByLogLevel: Record<LogLevel, typeof Sentry.logger.info> = {
 
 export const isProduction = (await config("environment")) === "prod";
 
-const isErrorLevel = (level: LogLevel) =>
-  level === "error" || level === "fatal";
+const isErrorLevel = (level: LogLevel) => level === "error" || level === "fatal";
 
 const format = (message: unknown) => {
   if (typeof message === "string") return message;
@@ -64,8 +56,7 @@ const format = (message: unknown) => {
 
 export const captureError = (error: unknown) => {
   const span = Sentry.getActiveSpan();
-  if (span)
-    Sentry.getRootSpan(span).setStatus({ code: 2, message: "internal_error" });
+  if (span) Sentry.getRootSpan(span).setStatus({ code: 2, message: "internal_error" });
 
   Sentry.captureException(error);
 };
@@ -106,12 +97,8 @@ export class Logger {
   // Unlike the level methods, print doesn't send to Sentry Logs
   print(level: LogLevel, message: unknown, attributes: RequestAttributes = {}) {
     const icon = chalk.bold(isErrorLevel(level) ? "📉" : "📈");
-    const context = chalk.hex(ColorByLogLevel[level].toString(16))(
-      this.#context,
-    );
-    const time = chalk.gray(
-      `${Logger.#getTimeStamp()}${isProduction ? "" : "ms"}`,
-    );
+    const context = chalk.hex(ColorByLogLevel[level].toString(16))(this.#context);
+    const time = chalk.gray(`${Logger.#getTimeStamp()}${isProduction ? "" : "ms"}`);
 
     const fields = Object.entries(attributes)
       .filter(([, value]) => value !== undefined)
@@ -119,7 +106,7 @@ export class Logger {
       .join("");
 
     process[isErrorLevel(level) ? "stderr" : "stdout"].write(
-      `${icon} ${context} ${time} ${format(message)}${chalk.gray(fields)}\n`,
+      `${icon} ${context} ${time} ${format(message)}${chalk.gray(fields)}\n`
     );
   }
 
@@ -128,14 +115,11 @@ export class Logger {
 
     this.print(level, message, attributes);
 
-    SentryLogByLogLevel[level](
-      message instanceof Error ? message.message : format(message),
-      {
-        context: this.#context,
-        ...(message instanceof Error && { "error.type": message.name }),
-        ...attributes,
-      },
-    );
+    SentryLogByLogLevel[level](message instanceof Error ? message.message : format(message), {
+      context: this.#context,
+      ...(message instanceof Error && { "error.type": message.name }),
+      ...attributes,
+    });
   }
 
   static #getTimeStamp() {

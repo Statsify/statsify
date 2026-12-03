@@ -21,16 +21,13 @@ const limit = async () => {
     const fields = scanMetadata(constructor);
 
     for (const [key, value] of fields) {
-      if (!value.leaderboard.enabled)
-        oldLeaderboardPipeline.unlink(`${name}.${key}`);
+      if (!value.leaderboard.enabled) oldLeaderboardPipeline.unlink(`${name}.${key}`);
     }
 
     // oxlint-disable-next-line no-await-in-loop
     await oldLeaderboardPipeline.exec();
 
-    const leaderboards = fields.filter(
-      ([, value]) => value.leaderboard.enabled,
-    );
+    const leaderboards = fields.filter(([, value]) => value.leaderboard.enabled);
 
     let memberCount = 0;
 

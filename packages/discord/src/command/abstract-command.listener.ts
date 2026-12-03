@@ -29,11 +29,7 @@ import { User, UserTier } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { CommandResolvable } from "./command.resolvable.js";
-import type {
-  InteractionServer,
-  RestClient,
-  WebsocketShard,
-} from "tiny-discord";
+import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 
 export type InteractionHook = (
   interaction: Interaction
@@ -258,14 +254,16 @@ export abstract class AbstractCommandListener {
   protected onMessageComponent(interaction: Interaction): InteractionHandling {
     const hook = this.hooks.get(interaction.getCustomId());
 
-    const res = hook && Sentry.startSpan(
-      {
-        op: "component",
-        name: interaction.isModalInteraction() ? "modal" : "component",
-        parentSpan: null,
-      },
-      () => hook(interaction)
-    );
+    const res =
+      hook &&
+      Sentry.startSpan(
+        {
+          op: "component",
+          name: interaction.isModalInteraction() ? "modal" : "component",
+          parentSpan: null,
+        },
+        () => hook(interaction)
+      );
 
     if (res && !(res instanceof Promise)) return [res];
 
@@ -282,7 +280,9 @@ export abstract class AbstractCommandListener {
     return this.onMessageComponent(interaction);
   }
 
-  protected async onAutocomplete(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
+  protected async onAutocomplete(
+    interaction: Interaction
+  ): Promise<InteractionServer.InteractionReply> {
     const defaultResponse = {
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
       data: { choices: [] },
@@ -416,9 +416,7 @@ export abstract class AbstractCommandListener {
       const data = event.data as WebsocketShard.ShardReady;
       const user = data.user as APIUser;
 
-      this.logger.log(
-        `Connected to gateway with WebsocketShard on ${user.username}`
-      );
+      this.logger.log(`Connected to gateway with WebsocketShard on ${user.username}`);
     });
 
     client.on("event", async (event) => {

@@ -60,16 +60,14 @@ const adapter = new FastifyAdapter({ bodyLimit: 5e6 });
 // This parses the content for when PNGs are sent to the API
 adapter
   .getInstance()
-  .addContentTypeParser("image/png", { parseAs: "buffer" }, (_, body, done) =>
-    done(null, body)
-  );
+  .addContentTypeParser("image/png", { parseAs: "buffer" }, (_, body, done) => done(null, body));
 
 // A Nest interceptor would miss requests the guards reject
 adapter.getInstance().addHook("onRequest", (request, reply, done) => {
   // Sentry's http integration gives each request its own scope, but only when a DSN is set
-  const scope = Sentry.isEnabled() ?
-    Sentry.getIsolationScope() :
-    Sentry.getIsolationScope().clone();
+  const scope = Sentry.isEnabled()
+    ? Sentry.getIsolationScope()
+    : Sentry.getIsolationScope().clone();
 
   Sentry.withIsolationScope(scope, () => {
     // reply.elapsedTime stays 0 unless something registers an onResponse hook
@@ -91,12 +89,12 @@ adapter.getInstance().addHook("onRequest", (request, reply, done) => {
         const { "statsify.outcome": outcome } = getRequestAttributes();
 
         setRequestAttributes(
-          reply.raw.writableFinished ?
-            {
-              "http.response.status_code": status,
-              "statsify.outcome": outcome ?? getOutcome(status),
-            } :
-            { "statsify.outcome": "error", "error.type": "RequestAborted" }
+          reply.raw.writableFinished
+            ? {
+                "http.response.status_code": status,
+                "statsify.outcome": outcome ?? getOutcome(status),
+              }
+            : { "statsify.outcome": "error", "error.type": "RequestAborted" }
         );
 
         emitRequestEvent({
