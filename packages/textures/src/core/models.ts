@@ -15,11 +15,7 @@ import type { TintSource } from "./tints.js";
 import { maxDamage } from "./legacy-items.js";
 import mojangson from "mojangson";
 import { LRUCache } from "lru-cache";
-import {
-  type Transformation,
-  type Vec3,
-  composeTransforms,
-} from "./geometry.js";
+import { type Transformation, type Vec3, composeTransforms } from "./geometry.js";
 
 export interface Transform {
   rotation?: Vec3;
@@ -126,15 +122,14 @@ function parseSnbt(snbt: string) {
   if (cached) return cached;
 
   const tag = mojangson.parse(snbt);
-  if (tag.type !== "compound")
-    throw new Error(`${snbt} isn't an SNBT compound`);
+  if (tag.type !== "compound") throw new Error(`${snbt} isn't an SNBT compound`);
 
   // SNBT stores booleans as the bytes 1 and 0
   const parsed = Object.fromEntries(
     Object.entries(mojangson.simplify(tag)).map(([key, value]) => [
       key,
       typeof value === "boolean" ? Number(value) : value,
-    ]),
+    ])
   );
 
   snbtCache.set(snbt, parsed);
@@ -142,28 +137,21 @@ function parseSnbt(snbt: string) {
 }
 
 // Every condition without a case is false for an item sitting in a slot
-function condition(
-  model: Extract<ItemModel, { type: "minecraft:condition" }>,
-  item: ItemStack,
-) {
+function condition(model: Extract<ItemModel, { type: "minecraft:condition" }>, item: ItemStack) {
   switch (model.property) {
     case "minecraft:has_component":
-      return (
-        model.component === "minecraft:dyed_color" && item.color !== undefined
-      );
+      return model.component === "minecraft:dyed_color" && item.color !== undefined;
 
     case "minecraft:component": {
       if (model.predicate !== "minecraft:custom_data") return false;
       if (typeof model.value !== "string") {
-        throw new TypeError(
-          `${item.itemModel ?? item.id}'s custom_data condition isn't SNBT`,
-        );
+        throw new TypeError(`${item.itemModel ?? item.id}'s custom_data condition isn't SNBT`);
       }
 
       const expected = Object.entries(parseSnbt(model.value));
       if (expected.some(([, value]) => typeof value === "object")) {
         throw new TypeError(
-          `${item.itemModel ?? item.id}'s custom_data condition compares a nested value`,
+          `${item.itemModel ?? item.id}'s custom_data condition compares a nested value`
         );
       }
 
@@ -172,11 +160,7 @@ function condition(
 
     case "minecraft:broken": {
       const durability = maxDamage(item.id);
-      return (
-        durability !== undefined &&
-        !item.unbreakable &&
-        (item.damage ?? 0) >= durability - 1
-      );
+      return durability !== undefined && !item.unbreakable && (item.damage ?? 0) >= durability - 1;
     }
 
     default:
@@ -196,33 +180,32 @@ const LEGACY_TURN: Transform = {
 };
 
 export class ModelResolver {
-  private models = new Map<string, Model>();
-  private definitions = new Map<string, ItemModel>();
+  #stack: PackStack;
+  #models = new Map<string, Model>();
+  #definitions = new Map<string, ItemModel>();
 
-  public constructor(private stack: PackStack) {}
-
-  public resolve(item: ItemStack): ItemLayer[] {
-    return this.layers(this.definition(item.itemModel ?? item.id), item);
+  constructor(stack: PackStack) {
+    this.#stack = stack;
   }
 
-  private definition(id: string) {
+  resolve(item: ItemStack): ItemLayer[] {
+    return this.#layers(this.#definition(item.itemModel ?? item.id), item);
+  }
+
+  #definition(id: string) {
     const path = assetPath(id, "items", ".json");
-    const cached = this.definitions.get(path);
+    const cached = this.#definitions.get(path);
     if (cached) return cached;
 
-    const definition = this.stack.json<{ model: ItemModel }>(
-      path,
-      namespaceIds,
-    );
-    if (!definition)
-      throw new Error(`${id} has no item model definition (${path})`);
+    const definition = this.#stack.json<{ model: ItemModel }>(path, namespaceIds);
+    if (!definition) throw new Error(`${id} has no item model definition (${path})`);
 
-    this.definitions.set(path, definition.model);
+    this.#definitions.set(path, definition.model);
     return definition.model;
   }
 
-  private model(id: string): Model {
-    const cached = this.models.get(namespaced(id));
+  #model(id: string): Model {
+    const cached = this.#models.get(namespaced(id));
     if (cached) return cached;
 
     const chain: ModelFile[] = [];
@@ -236,17 +219,11 @@ export class ModelResolver {
       }
 
       const path = assetPath(next, "models", ".json");
-      const file: ModelFile | undefined = this.stack.json(path);
-      if (!file)
-        throw new Error(
-          `${id} needs the model ${next}, which isn't in the pack`,
-        );
+      const file: ModelFile | undefined = this.#stack.json(path);
+      if (!file) throw new Error(`${id} needs the model ${next}, which isn't in the pack`);
 
       chain.push(file);
-      legacy.push(
-        this.stack.packs.findLast(({ files }) => files.has(path))?.layout ===
-          "legacy",
-      );
+      legacy.push(this.#stack.packs.findLast(({ files }) => files.has(path))?.layout === "legacy");
       next = file.parent;
     }
 
@@ -256,9 +233,7 @@ export class ModelResolver {
     const model: Model = {
       id: namespaced(id),
       generated,
-      textures: resolveTextures(
-        Object.assign({}, ...root.map((file) => file.textures)),
-      ),
+      textures: resolveTextures(Object.assign({}, ...root.map((file) => file.textures))),
       elements: chain.find((file) => file.elements)?.elements ?? [],
       display: Object.assign({}, ...root.map((file) => file.display)),
       guiLight: chain.find((file) => file.gui_light)?.gui_light ?? "side",
@@ -267,84 +242,70 @@ export class ModelResolver {
     // 1.8.9 turned every 3D item like a block before its gui transform
     const gui = chain.findIndex((file) => file.display?.gui);
     if (!generated && (gui === -1 ? legacy.includes(true) : legacy[gui])) {
-      model.display.gui = composeTransforms(
-        LEGACY_TURN,
-        model.display.gui ?? {},
-      );
+      model.display.gui = composeTransforms(LEGACY_TURN, model.display.gui ?? {});
     }
 
-    this.models.set(model.id, model);
+    this.#models.set(model.id, model);
     return model;
   }
 
   // 1.8.9 drew block items through their own item model and gui transform
-  private itemModel(item: ItemStack, selected: string) {
-    if (!namespaced(selected).split(":")[1].startsWith("block/"))
-      return selected;
+  #itemModel(item: ItemStack, selected: string) {
+    if (!namespaced(selected).split(":")[1].startsWith("block/")) return selected;
 
     const [namespace, name] = namespaced(item.itemModel ?? item.id).split(":");
     const legacy = `${namespace}:item/${name}`;
     const legacyPath = assetPath(legacy, "models", ".json");
     const selectedPath = assetPath(selected, "models", ".json");
 
-    const pack = this.stack.packs.findLast(
-      ({ files }) => files.has(legacyPath) || files.has(selectedPath),
+    const pack = this.#stack.packs.findLast(
+      ({ files }) => files.has(legacyPath) || files.has(selectedPath)
     );
-    return pack?.layout === "legacy" && pack.files.has(legacyPath)
-      ? legacy
-      : selected;
+    return pack?.layout === "legacy" && pack.files.has(legacyPath) ? legacy : selected;
   }
 
-  private layers(model: ItemModel, item: ItemStack): ItemLayer[] {
+  #layers(model: ItemModel, item: ItemStack): ItemLayer[] {
     switch (model.type) {
       case "minecraft:model":
         return [
           {
-            model: this.model(this.itemModel(item, model.model)),
+            model: this.#model(this.#itemModel(item, model.model)),
             tints: model.tints ?? [],
           },
         ];
 
       case "minecraft:composite":
-        return model.models.flatMap((child) => this.layers(child, item));
+        return model.models.flatMap((child) => this.#layers(child, item));
 
       case "minecraft:condition":
-        return this.layers(
-          condition(model, item) ? model.on_true : model.on_false,
-          item,
-        );
+        return this.#layers(condition(model, item) ? model.on_true : model.on_false, item);
 
       case "minecraft:select": {
         const value = select(model);
 
         const match = model.cases.find(({ when }) =>
-          Array.isArray(when) ? when.includes(value ?? "") : when === value,
+          Array.isArray(when) ? when.includes(value ?? "") : when === value
         );
 
         const next = match?.model ?? model.fallback;
-        if (!next)
-          throw new Error(
-            `${item.id} has no model for ${model.property} ${value}`,
-          );
+        if (!next) throw new Error(`${item.id} has no model for ${model.property} ${value}`);
 
-        return this.layers(next, item);
+        return this.#layers(next, item);
       }
 
       // Compasses, clocks and bows sit at their first frame
       case "minecraft:range_dispatch": {
         const next =
-          model.entries.findLast(({ threshold }) => threshold <= 0)?.model ??
-          model.fallback;
-        if (!next)
-          throw new Error(`${item.id} has no model for ${model.property} 0`);
+          model.entries.findLast(({ threshold }) => threshold <= 0)?.model ?? model.fallback;
+        if (!next) throw new Error(`${item.id} has no model for ${model.property} 0`);
 
-        return this.layers(next, item);
+        return this.#layers(next, item);
       }
 
       case "minecraft:special":
         return [
           {
-            model: this.model(model.base),
+            model: this.#model(model.base),
             tints: [],
             special: { ...model.model, transformation: model.transformation },
           },
@@ -391,10 +352,7 @@ if (import.meta.vitest) {
         hash: "test",
         layout: "modern",
         files: new Map(
-          Object.entries(files).map(([path, json]) => [
-            path,
-            encoder.encode(JSON.stringify(json)),
-          ]),
+          Object.entries(files).map(([path, json]) => [path, encoder.encode(JSON.stringify(json))])
         ),
       },
     ]);
@@ -424,7 +382,7 @@ if (import.meta.vitest) {
             textures: { layer0: "item/base", layer2: "#missing" },
             gui_light: "front",
           },
-        }),
+        })
       );
 
       const [layer] = resolver.resolve({
@@ -463,7 +421,7 @@ if (import.meta.vitest) {
           "assets/pack/models/item/dagger.json": {
             parent: "builtin/generated",
           },
-        }),
+        })
       );
 
       const [layer] = resolver.resolve({
@@ -475,10 +433,7 @@ if (import.meta.vitest) {
   });
 
   it("reads conditions from an item's custom data and wear", () => {
-    const when = (
-      property: string,
-      fields?: Partial<Parameters<typeof condition>[0]>,
-    ) =>
+    const when = (property: string, fields?: Partial<Parameters<typeof condition>[0]>) =>
       ({
         type: "minecraft:condition",
         property,
@@ -496,24 +451,18 @@ if (import.meta.vitest) {
     const can = { id: "minecraft:carrot_on_a_stick" };
 
     expect(condition(mode, dagger)).toBe(false);
-    expect(
-      condition(mode, { ...dagger, customData: { id: "DAGGER", mode: 1 } }),
-    ).toBe(true);
+    expect(condition(mode, { ...dagger, customData: { id: "DAGGER", mode: 1 } })).toBe(true);
     expect(condition(mode, { ...dagger, customData: { mode: 3 } })).toBe(false);
     expect(condition(broken, { ...can, damage: 23 })).toBe(false);
     expect(condition(broken, { ...can, damage: 24 })).toBe(true);
-    expect(condition(broken, { ...can, damage: 24, unbreakable: true })).toBe(
-      false,
-    );
+    expect(condition(broken, { ...can, damage: 24, unbreakable: true })).toBe(false);
   });
 
   it("reads SNBT compounds of plain values", () => {
     expect(parseSnbt("{ }")).toEqual({});
     expect(parseSnbt("{active:true, }")).toEqual({ active: 1 });
     expect(parseSnbt("{td_attune_mode:1}")).toEqual({ td_attune_mode: 1 });
-    expect(
-      parseSnbt('{ active:true, "a key":"b,c", level:2.5f, tier:-3b }'),
-    ).toEqual({
+    expect(parseSnbt('{ active:true, "a key":"b,c", level:2.5f, tier:-3b }')).toEqual({
       active: 1,
       "a key": "b,c",
       level: 2.5,

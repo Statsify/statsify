@@ -6,28 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type {
-  Direction,
-  Model,
-  ModelElement,
-  ModelFace,
-  Transform,
-} from "./models.js";
+import type { Direction, Model, ModelElement, ModelFace, Transform } from "./models.js";
 import { createImageData } from "./canvas.js";
 
 export type Vec3 = [number, number, number];
 type Vec2 = [number, number];
-type Mat3 = [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-];
+type Mat3 = [number, number, number, number, number, number, number, number, number];
 
 export interface Quad {
   corners: [Vec3, Vec3, Vec3, Vec3];
@@ -43,11 +27,7 @@ function multiply(a: Mat3, b: Mat3): Mat3 {
   const out = Array.from({ length: 9 }, (_, i) => {
     const row = Math.floor(i / 3);
     const column = i % 3;
-    return (
-      a[row * 3] * b[column] +
-      a[row * 3 + 1] * b[3 + column] +
-      a[row * 3 + 2] * b[6 + column]
-    );
+    return a[row * 3] * b[column] + a[row * 3 + 1] * b[3 + column] + a[row * 3 + 2] * b[6 + column];
   });
 
   return out as Mat3;
@@ -93,20 +73,11 @@ function quaternion([x, y, z, w]: Quaternion): Mat3 {
   ];
 }
 
-const subtractVectors = (a: Vec3, b: Vec3): Vec3 => [
-  a[0] - b[0],
-  a[1] - b[1],
-  a[2] - b[2],
-];
-const dotProduct = (a: Vec3, b: Vec3) =>
-  a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const subtractVectors = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dotProduct = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 function cross(a: Vec3, b: Vec3): Vec3 {
-  return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
-  ];
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
 export interface Transformation {
@@ -116,10 +87,7 @@ export interface Transformation {
   translation?: Vec3;
 }
 
-export function transformQuads(
-  quads: Quad[],
-  transformation: Transformation = {},
-): Quad[] {
+export function transformQuads(quads: Quad[], transformation: Transformation = {}): Quad[] {
   const [sx, sy, sz] = transformation.scale ?? [1, 1, 1];
   const matrix = multiply(
     multiply(quaternion(transformation.left_rotation ?? [0, 0, 0, 1]), [
@@ -133,7 +101,7 @@ export function transformQuads(
       0,
       sz,
     ]),
-    quaternion(transformation.right_rotation ?? [0, 0, 0, 1]),
+    quaternion(transformation.right_rotation ?? [0, 0, 0, 1])
   );
   const [tx, ty, tz] = transformation.translation ?? [0, 0, 0];
 
@@ -187,10 +155,7 @@ const FACE_CORNERS: Record<Direction, (from: Vec3, to: Vec3) => Vec3[]> = {
 };
 
 // The uvs a face gets from its element's position when it lists none
-const DEFAULT_UVS: Record<
-  Direction,
-  (from: Vec3, to: Vec3) => [number, number, number, number]
-> = {
+const DEFAULT_UVS: Record<Direction, (from: Vec3, to: Vec3) => [number, number, number, number]> = {
   down: (f, t) => [f[0], 16 - t[2], t[0], 16 - f[2]],
   up: (f, t) => [f[0], f[2], t[0], t[2]],
   north: (f, t) => [16 - t[0], 16 - t[1], 16 - f[0], 16 - f[1]],
@@ -201,7 +166,7 @@ const DEFAULT_UVS: Record<
 
 export function elementQuads(
   element: ModelElement,
-  look: (face: ModelFace) => { texture: ImageData; tint?: number },
+  look: (face: ModelFace) => { texture: ImageData; tint?: number }
 ): Quad[] {
   let matrix = IDENTITY;
   let scale: Vec3 = [1, 1, 1];
@@ -212,11 +177,7 @@ export function elementQuads(
 
     if (rescale) {
       const factor = 1 / Math.cos((angle * Math.PI) / 180);
-      scale = [
-        axis === "x" ? 1 : factor,
-        axis === "y" ? 1 : factor,
-        axis === "z" ? 1 : factor,
-      ];
+      scale = [axis === "x" ? 1 : factor, axis === "y" ? 1 : factor, axis === "z" ? 1 : factor];
     }
   } else if (element.rotation) {
     const { x = 0, y = 0, z = 0 } = element.rotation;
@@ -235,31 +196,26 @@ export function elementQuads(
     ];
   };
 
-  return (Object.entries(element.faces) as [Direction, ModelFace][]).map(
-    ([direction, face]) => {
-      const [u1, v1, u2, v2] =
-        face.uv ?? DEFAULT_UVS[direction](element.from, element.to);
-      const uvCorners: Vec2[] = [
-        [u1, v1],
-        [u1, v2],
-        [u2, v2],
-        [u2, v1],
-      ];
-      const shift = Math.round((face.rotation ?? 0) / 90);
+  return (Object.entries(element.faces) as [Direction, ModelFace][]).map(([direction, face]) => {
+    const [u1, v1, u2, v2] = face.uv ?? DEFAULT_UVS[direction](element.from, element.to);
+    const uvCorners: Vec2[] = [
+      [u1, v1],
+      [u1, v2],
+      [u2, v2],
+      [u2, v1],
+    ];
+    const shift = Math.round((face.rotation ?? 0) / 90);
 
-      return {
-        corners: FACE_CORNERS[direction](element.from, element.to).map(
-          place,
-        ) as Quad["corners"],
-        uvs: [0, 1, 2, 3].map((i) => {
-          const [u, v] = uvCorners[(i + shift) % 4];
-          return [u / 16, v / 16];
-        }) as Quad["uvs"],
-        ...look(face),
-        shade: element.shade ?? true,
-      };
-    },
-  );
+    return {
+      corners: FACE_CORNERS[direction](element.from, element.to).map(place) as Quad["corners"],
+      uvs: [0, 1, 2, 3].map((i) => {
+        const [u, v] = uvCorners[(i + shift) % 4];
+        return [u / 16, v / 16];
+      }) as Quad["uvs"],
+      ...look(face),
+      shade: element.shade ?? true,
+    };
+  });
 }
 
 export function boxQuads(
@@ -267,7 +223,7 @@ export function boxQuads(
   size: Vec3,
   [u, v]: Vec2,
   texture: ImageData,
-  inflate = 0,
+  inflate = 0
 ): Quad[] {
   const [w, h, d] = size;
   const [x1, y1, z1] = origin.map((value) => value - inflate);
@@ -287,7 +243,7 @@ export function boxQuads(
     pu1: number,
     pv1: number,
     pu2: number,
-    pv2: number,
+    pv2: number
   ): Quad => ({
     corners,
     uvs: [
@@ -318,21 +274,15 @@ const brightness = (normal: Vec3) =>
   Math.min(
     1,
     0.4 +
-      0.6 *
-        (Math.max(0, dotProduct(normal, LIGHT_0)) +
-          Math.max(0, dotProduct(normal, LIGHT_1))),
+      0.6 * (Math.max(0, dotProduct(normal, LIGHT_0)) + Math.max(0, dotProduct(normal, LIGHT_1)))
   );
 
-const displayMatrix = (display?: Transform) =>
-  eulerMatrix(display?.rotation ?? [0, 0, 0]);
+const displayMatrix = (display?: Transform) => eulerMatrix(display?.rotation ?? [0, 0, 0]);
 
 const toDegrees = (radians: number) => (radians * 180) / Math.PI;
 
 // The outer transform's scale must be uniform
-export function composeTransforms(
-  outer: Transform,
-  inner: Transform,
-): Transform {
+export function composeTransforms(outer: Transform, inner: Transform): Transform {
   const outerMatrix = displayMatrix(outer);
   const matrix = multiply(outerMatrix, displayMatrix(inner));
   const [scale] = outer.scale ?? [1, 1, 1];
@@ -359,7 +309,7 @@ export function rasterize(
   quads: Quad[],
   display: Transform | undefined,
   light: Model["guiLight"],
-  scale: number,
+  scale: number
 ) {
   const size = 16 * scale;
   const pixels = createImageData(size, size);
@@ -382,16 +332,14 @@ export function rasterize(
 
       const normal = cross(
         subtractVectors(points[1], points[0]),
-        subtractVectors(points[3], points[0]),
+        subtractVectors(points[3], points[0])
       );
       const length = Math.hypot(...normal);
 
       return {
         quad,
         normal: normal.map((value) => value / length) as Vec3,
-        screen: points.map(
-          ([x, y, z]) => [(8 + x) * scale, (8 - y) * scale, z] as Vec3,
-        ),
+        screen: points.map(([x, y, z]) => [(8 + x) * scale, (8 - y) * scale, z] as Vec3),
         depth: points.reduce((total, point) => total + point[2], 0) / 4,
       };
     })
@@ -431,23 +379,14 @@ export function rasterize(
         const t = (ax * dy - ay * dx) / determinant;
         if (s < 0 || s >= 1 || t < 0 || t >= 1) continue;
 
-        const z =
-          p0[2] + s * (screen[1][2] - p0[2]) + t * (screen[3][2] - p0[2]);
+        const z = p0[2] + s * (screen[1][2] - p0[2]) + t * (screen[3][2] - p0[2]);
         const index = y * size + x;
         if (z < depth[index]) continue;
 
-        const u =
-          uvs[0][0] + s * (uvs[1][0] - uvs[0][0]) + t * (uvs[3][0] - uvs[0][0]);
-        const v =
-          uvs[0][1] + s * (uvs[1][1] - uvs[0][1]) + t * (uvs[3][1] - uvs[0][1]);
-        const texelX = Math.min(
-          texture.width - 1,
-          Math.max(0, Math.floor(u * texture.width)),
-        );
-        const texelY = Math.min(
-          texture.height - 1,
-          Math.max(0, Math.floor(v * texture.height)),
-        );
+        const u = uvs[0][0] + s * (uvs[1][0] - uvs[0][0]) + t * (uvs[3][0] - uvs[0][0]);
+        const v = uvs[0][1] + s * (uvs[1][1] - uvs[0][1]) + t * (uvs[3][1] - uvs[0][1]);
+        const texelX = Math.min(texture.width - 1, Math.max(0, Math.floor(u * texture.width)));
+        const texelY = Math.min(texture.height - 1, Math.max(0, Math.floor(v * texture.height)));
         const texel = (texelY * texture.width + texelX) * 4;
 
         const alpha = texture.data[texel + 3];
@@ -469,12 +408,9 @@ export function rasterize(
           const below = pixels.data[out + 3] / 255;
           const total = a + below * (1 - a);
 
-          pixels.data[out] =
-            (r * a + pixels.data[out] * below * (1 - a)) / total;
-          pixels.data[out + 1] =
-            (g * a + pixels.data[out + 1] * below * (1 - a)) / total;
-          pixels.data[out + 2] =
-            (b * a + pixels.data[out + 2] * below * (1 - a)) / total;
+          pixels.data[out] = (r * a + pixels.data[out] * below * (1 - a)) / total;
+          pixels.data[out + 1] = (g * a + pixels.data[out + 1] * below * (1 - a)) / total;
+          pixels.data[out + 2] = (b * a + pixels.data[out + 2] * below * (1 - a)) / total;
           pixels.data[out + 3] = total * 255;
         }
       }
@@ -497,20 +433,16 @@ if (import.meta.vitest) {
       },
       () => ({
         texture: {} as ImageData,
-      }),
-    )[0].corners.map((corner) =>
-      corner.map((value) => Math.round(value * 1e6) / 1e6 + 0),
-    );
+      })
+    )[0].corners.map((corner) => corner.map((value) => Math.round(value * 1e6) / 1e6 + 0));
 
   it("turns an element by x, y and z as by an axis and angle", () => {
     const origin: Vec3 = [8, 8, 8];
 
     expect(corners({ origin, x: 0, y: -90, z: 0 })).toEqual(
-      corners({ origin, axis: "y", angle: -90 }),
+      corners({ origin, axis: "y", angle: -90 })
     );
-    expect(corners({ origin, z: 45 })).toEqual(
-      corners({ origin, axis: "z", angle: 45 }),
-    );
+    expect(corners({ origin, z: 45 })).toEqual(corners({ origin, axis: "z", angle: 45 }));
     expect(corners({ origin, y: -90 })).toEqual([
       [0, 16, 8],
       [0, 0, 8],

@@ -78,21 +78,12 @@ function overlayApplies(entry: OverlayEntry) {
     return false;
   }
 
-  return (
-    compareFormats(min, TARGET_FORMAT) <= 0 &&
-    compareFormats(TARGET_FORMAT, max) <= 0
-  );
+  return compareFormats(min, TARGET_FORMAT) <= 0 && compareFormats(TARGET_FORMAT, max) <= 0;
 }
 
-function detectLayout(
-  meta: PackMeta | undefined,
-  files: Map<string, Uint8Array>,
-): PackLayout {
+function detectLayout(meta: PackMeta | undefined, files: Map<string, Uint8Array>): PackLayout {
   const pack = meta?.pack;
-  const format =
-    pack?.min_format === undefined
-      ? pack?.pack_format
-      : toFormat(pack.min_format)[0];
+  const format = pack?.min_format === undefined ? pack?.pack_format : toFormat(pack.min_format)[0];
 
   if (format !== undefined) {
     if (format >= MODERN_FORMAT) return "modern";
@@ -102,10 +93,8 @@ function detectLayout(
 
   // Client jars have no pack.mcmeta
   const paths = [...files.keys()];
-  if (paths.some((path) => path.startsWith("assets/minecraft/items/")))
-    return "modern";
-  if (paths.some((path) => path.startsWith("assets/minecraft/textures/items/")))
-    return "legacy";
+  if (paths.some((path) => path.startsWith("assets/minecraft/items/"))) return "modern";
+  if (paths.some((path) => path.startsWith("assets/minecraft/textures/items/"))) return "legacy";
   return "flattened";
 }
 
@@ -114,29 +103,23 @@ const unzipAssets = (data: Uint8Array) =>
     unzip(
       data,
       {
-        filter: ({ name }) =>
-          name.includes("assets/") || name.endsWith("pack.mcmeta"),
+        filter: ({ name }) => name.includes("assets/") || name.endsWith("pack.mcmeta"),
       },
       (error, files) => {
         if (error) reject(error);
         else resolve(files);
-      },
+      }
     );
   });
 
 const decoder = new TextDecoder();
 
-const parseJson = <T>(
-  file: Uint8Array,
-  reviver?: (key: string, value: unknown) => unknown,
-) => JSON.parse(decoder.decode(file), reviver) as T;
+const parseJson = <T>(file: Uint8Array, reviver?: (key: string, value: unknown) => unknown) =>
+  JSON.parse(decoder.decode(file), reviver) as T;
 
 const encoder = new TextEncoder();
 
-export type LegacyTexture =
-  | string
-  | null
-  | { texture: string; position: number };
+export type LegacyTexture = string | null | { texture: string; position: number };
 
 interface Upgrade {
   textures: Record<string, LegacyTexture>;
@@ -171,8 +154,7 @@ function upgradeModel(file: Uint8Array, { textures, models }: Upgrade) {
 
   for (const [key, value] of Object.entries(model.textures ?? {})) {
     const id = withoutNamespace(value);
-    const target =
-      value.startsWith("#") || !(id in textures) ? value : textures[id];
+    const target = value.startsWith("#") || !(id in textures) ? value : textures[id];
     if (target === null) return;
 
     renamed[key] = typeof target === "string" ? target : target.texture;
@@ -183,7 +165,7 @@ function upgradeModel(file: Uint8Array, { textures, models }: Upgrade) {
       ...model,
       parent: parent && (models[parent] ?? parent),
       textures: renamed,
-    }),
+    })
   );
 }
 
@@ -199,10 +181,7 @@ function upgrade(files: Map<string, Uint8Array>, layoutUpgrade: Upgrade) {
     if (model) {
       const upgradedModel = upgradeModel(file, layoutUpgrade);
       if (upgradedModel)
-        upgraded.set(
-          assetPath(models[model[1]] ?? model[1], "models", ".json"),
-          upgradedModel,
-        );
+        upgraded.set(assetPath(models[model[1]] ?? model[1], "models", ".json"), upgradedModel);
       continue;
     }
 
@@ -216,10 +195,7 @@ function upgrade(files: Map<string, Uint8Array>, layoutUpgrade: Upgrade) {
     const target = texture[1] in textures ? textures[texture[1]] : texture[1];
 
     if (typeof target === "string") {
-      upgraded.set(
-        assetPath(target, "textures", `.png${texture[2] ?? ""}`),
-        file,
-      );
+      upgraded.set(assetPath(target, "textures", `.png${texture[2] ?? ""}`), file);
     } else if (target && !texture[2]) {
       // This mcmeta holds the one frame a slot shows
       const { width, height } = pngSize(file);
@@ -230,7 +206,7 @@ function upgrade(files: Map<string, Uint8Array>, layoutUpgrade: Upgrade) {
       upgraded.set(assetPath(target.texture, "textures", ".png"), file);
       upgraded.set(
         assetPath(target.texture, "textures", ".png.mcmeta"),
-        encoder.encode(JSON.stringify(animation)),
+        encoder.encode(JSON.stringify(animation))
       );
     }
   }
@@ -245,8 +221,7 @@ async function readSource(source: PackSource): Promise<Uint8Array> {
     const response = await fetch(source, {
       signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT),
     });
-    if (!response.ok)
-      throw new Error(`${source}: ${response.status} ${response.statusText}`);
+    if (!response.ok) throw new Error(`${source}: ${response.status} ${response.statusText}`);
     return new Uint8Array(await response.arrayBuffer());
   }
 
@@ -255,23 +230,17 @@ async function readSource(source: PackSource): Promise<Uint8Array> {
 }
 
 function sourceName(source: PackSource) {
-  if (typeof source === "string")
-    return decodeURIComponent(source.split("/").at(-1) ?? source);
+  if (typeof source === "string") return decodeURIComponent(source.split("/").at(-1) ?? source);
   if (source instanceof File) return source.name;
   return "pack";
 }
 
 async function sha256(data: Uint8Array<ArrayBuffer>) {
   const digest = await crypto.subtle.digest("SHA-256", data);
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function loadPack(
-  source: PackSource,
-  name = sourceName(source),
-): Promise<Pack> {
+export async function loadPack(source: PackSource, name = sourceName(source)): Promise<Pack> {
   const data = (await readSource(source)) as Uint8Array<ArrayBuffer>;
   const [hash, entries] = await Promise.all([sha256(data), unzipAssets(data)]);
 
@@ -283,25 +252,20 @@ export async function loadPack(
     // A pack can keep all its assets in overlays, one directory down
     .filter((root) =>
       paths.some(
-        (path) =>
-          path.startsWith(root) &&
-          /^([^/]+\/)?assets\//.test(path.slice(root.length)),
-      ),
+        (path) => path.startsWith(root) && /^([^/]+\/)?assets\//.test(path.slice(root.length))
+      )
     )
     .toSorted((a, b) => a.length - b.length)
     .at(0);
 
   const root = metaRoot ?? "";
   const meta =
-    metaRoot === undefined
-      ? undefined
-      : parseJson<PackMeta>(entries[`${root}pack.mcmeta`]);
+    metaRoot === undefined ? undefined : parseJson<PackMeta>(entries[`${root}pack.mcmeta`]);
 
   const directories = [
     "",
-    ...(meta?.overlays?.entries
-      .filter(overlayApplies)
-      .map(({ directory }) => `${directory}/`) ?? []),
+    ...(meta?.overlays?.entries.filter(overlayApplies).map(({ directory }) => `${directory}/`) ??
+      []),
   ];
 
   const files = new Map<string, Uint8Array>();
@@ -332,34 +296,31 @@ export async function loadPack(
 
 // Packs are layered as the game layers them, lowest priority first
 export class PackStack {
-  public readonly hash: string;
+  readonly packs: Pack[];
+  readonly hash: string;
 
-  public constructor(public readonly packs: Pack[]) {
+  constructor(packs: Pack[]) {
+    this.packs = packs;
+
     // Only 26.3 packs have item model definitions, so older ones only retexture
     if (!packs.some((pack) => pack.layout === "modern")) {
-      throw new Error(
-        `${packs.map((pack) => pack.name).join(", ")} need a 26.3 pack in the stack`,
-      );
+      throw new Error(`${packs.map((pack) => pack.name).join(", ")} need a 26.3 pack in the stack`);
     }
 
     this.hash = packs.map((pack) => pack.hash.slice(0, 16)).join("+");
   }
 
-  public get(path: string) {
+  get(path: string) {
     return this.packs.findLast((pack) => pack.files.has(path))?.files.get(path);
   }
 
-  public json<T>(
-    path: string,
-    reviver?: (key: string, value: unknown) => unknown,
-  ) {
+  json<T>(path: string, reviver?: (key: string, value: unknown) => unknown) {
     const file = this.get(path);
     return file ? parseJson<T>(file, reviver) : undefined;
   }
 }
 
-export const namespaced = (id: string) =>
-  id.includes(":") ? id : `minecraft:${id}`;
+export const namespaced = (id: string) => (id.includes(":") ? id : `minecraft:${id}`);
 
 export const withoutNamespace = (id: string) => id.replace(/^minecraft:/, "");
 
@@ -385,38 +346,32 @@ if (import.meta.vitest) {
       zipSync({
         "pack/pack.mcmeta": meta,
         "pack/assets/minecraft/items/stone.json": definition,
-      }),
+      })
     );
-    expect([...zipped.files.keys()]).toEqual([
-      "assets/minecraft/items/stone.json",
-    ]);
+    expect([...zipped.files.keys()]).toEqual(["assets/minecraft/items/stone.json"]);
 
     const overlaid = strToU8(
       JSON.stringify({
         pack: { pack_format: 97 },
         overlays: { entries: [{ formats: [97], directory: "v97" }] },
-      }),
+      })
     );
     const overlays = await loadPack(
       zipSync({
         "pack.mcmeta": overlaid,
         "v97/assets/minecraft/items/stone.json": definition,
-      }),
+      })
     );
-    expect([...overlays.files.keys()]).toEqual([
-      "assets/minecraft/items/stone.json",
-    ]);
+    expect([...overlays.files.keys()]).toEqual(["assets/minecraft/items/stone.json"]);
 
     const jar = await loadPack(
       zipSync({
         "data/minecraft/datapacks/extra/pack.mcmeta": meta,
         "assets/minecraft/items/stone.json": definition,
-      }),
+      })
     );
     expect(jar).toMatchObject({ layout: "modern" });
-    expect([...jar.files.keys()]).toEqual([
-      "assets/minecraft/items/stone.json",
-    ]);
+    expect([...jar.files.keys()]).toEqual(["assets/minecraft/items/stone.json"]);
   });
 
   const applies = (format: Omit<OverlayEntry, "directory">) =>

@@ -23,53 +23,40 @@ export function loadNames(stack: PackStack) {
     .map(({ files }) => files.get(NAMES))
     .filter((file) => file !== undefined);
   if (files.length === 0) throw new Error(`${NAMES} isn't in the pack`);
-  return Object.assign(
-    {},
-    ...files.map((file) => JSON.parse(decoder.decode(file))),
-  ) as Record<string, string>;
+  return Object.assign({}, ...files.map((file) => JSON.parse(decoder.decode(file)))) as Record<
+    string,
+    string
+  >;
 }
 
 const prefixed = (
   text: TextComponent,
   codes: string,
-  style: { color?: string; italic?: boolean },
+  style: { color?: string; italic?: boolean }
 ): TextComponent =>
-  typeof text === "string"
-    ? `${codes}${text}`
-    : { text: "", ...style, extra: [text] };
+  typeof text === "string" ? `${codes}${text}` : { text: "", ...style, extra: [text] };
 
 // 1.8 names come first because those are the names Hypixel players see
 function plainName(item: ItemStack, names: Record<string, string>) {
   const legacy = legacyName(item.id);
   // 1.8 makes only common items aqua when enchanted
-  if (legacy)
-    return item.enchanted && legacy.startsWith("§f")
-      ? `§b${legacy.slice(2)}`
-      : legacy;
+  if (legacy) return item.enchanted && legacy.startsWith("§f") ? `§b${legacy.slice(2)}` : legacy;
 
   const path = withoutNamespace(item.id);
-  const name =
-    names[`item.minecraft.${path}`] ?? names[`block.minecraft.${path}`];
-  if (name === undefined)
-    throw new Error(`The pack has no English name for ${item.id}`);
+  const name = names[`item.minecraft.${path}`] ?? names[`block.minecraft.${path}`];
+  if (name === undefined) throw new Error(`The pack has no English name for ${item.id}`);
   return `${item.enchanted ? "§b" : ""}${name}`;
 }
 
 // Renamed items start italic until a color code clears it
-export function tooltipLines(
-  item: ItemStack,
-  names: Record<string, string>,
-): TextComponent[] {
+export function tooltipLines(item: ItemStack, names: Record<string, string>): TextComponent[] {
   const lines: TextComponent[] = [
-    item.name === undefined
-      ? plainName(item, names)
-      : prefixed(item.name, "§o", { italic: true }),
+    item.name === undefined ? plainName(item, names) : prefixed(item.name, "§o", { italic: true }),
   ];
 
   for (const line of item.lore ?? [])
     lines.push(prefixed(line, "§5§o", { color: "dark_purple", italic: true }));
-  if (item.unbreakable && !((item.hideFlags ?? 0) & HIDE_UNBREAKABLE))
-    lines.push("§9Unbreakable");
+  if (item.unbreakable && !((item.hideFlags ?? 0) & HIDE_UNBREAKABLE)) lines.push("§9Unbreakable");
 
   return lines;
 }
@@ -84,28 +71,21 @@ export function drawTooltip(
   text: TextRenderer,
   lines: TextComponent[],
   scale: number,
-  tick: number,
+  tick: number
 ) {
   const width = Math.max(...lines.map((line) => text.width(line)));
   const height = 8 + (lines.length > 1 ? 2 + (lines.length - 1) * 10 : 0);
 
   const canvas = createCanvas(
     (width + 2 * TOOLTIP_PADDING) * scale,
-    (height + 2 * TOOLTIP_PADDING) * scale,
+    (height + 2 * TOOLTIP_PADDING) * scale
   );
   const ctx = context(canvas);
 
   const x = TOOLTIP_PADDING;
   const y = TOOLTIP_PADDING;
 
-  const rect = (
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-    top: string,
-    bottom = top,
-  ) => {
+  const rect = (x1: number, y1: number, x2: number, y2: number, top: string, bottom = top) => {
     const gradient = ctx.createLinearGradient(0, y1 * scale, 0, y2 * scale);
     gradient.addColorStop(0, top);
     gradient.addColorStop(1, bottom);
@@ -120,14 +100,7 @@ export function drawTooltip(
   rect(x + width + 3, y - 3, x + width + 4, y + height + 3, BACKGROUND);
 
   rect(x - 3, y - 2, x - 2, y + height + 2, BORDER_TOP, BORDER_BOTTOM);
-  rect(
-    x + width + 2,
-    y - 2,
-    x + width + 3,
-    y + height + 2,
-    BORDER_TOP,
-    BORDER_BOTTOM,
-  );
+  rect(x + width + 2, y - 2, x + width + 3, y + height + 2, BORDER_TOP, BORDER_BOTTOM);
   rect(x - 3, y - 3, x + width + 3, y - 2, BORDER_TOP);
   rect(x - 3, y + height + 2, x + width + 3, y + height + 3, BORDER_BOTTOM);
 

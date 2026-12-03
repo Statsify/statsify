@@ -21,8 +21,7 @@ interface Icons extends DBSchema {
 function open(onClose: () => void) {
   const db = openDB<Icons>("statsify-textures", VERSION, {
     upgrade(database) {
-      if (database.objectStoreNames.contains(STORE))
-        database.deleteObjectStore(STORE);
+      if (database.objectStoreNames.contains(STORE)) database.deleteObjectStore(STORE);
       database.createObjectStore(STORE);
     },
     // Newer code can't upgrade the database until every other tab closes it
@@ -40,34 +39,32 @@ async function keepStack(db: IDBPDatabase<Icons>, stack: string) {
   const store = db.transaction(STORE, "readwrite").store;
   const keys = await store.getAllKeys();
   await Promise.all(
-    keys
-      .filter((key) => !key.startsWith(`${stack}/`))
-      .map((key) => store.delete(key)),
+    keys.filter((key) => !key.startsWith(`${stack}/`)).map((key) => store.delete(key))
   );
 }
 
 // The first pack stack to open the cache after a page load drops the rest
 export class IconCache {
-  private db?: Promise<IDBPDatabase<Icons>>;
+  #db?: Promise<IDBPDatabase<Icons>>;
 
-  private async database(stack: string) {
-    this.db ??= open(() => (this.db = undefined)).then(async (db) => {
+  async #database(stack: string) {
+    this.#db ??= open(() => (this.#db = undefined)).then(async (db) => {
       await keepStack(db, stack);
       return db;
     });
 
-    return this.db;
+    return this.#db;
   }
 
-  public async get(stack: string, key: string) {
-    const png = await this.database(stack)
+  async get(stack: string, key: string) {
+    const png = await this.#database(stack)
       .then((db) => db.get(STORE, key))
       .catch(() => undefined);
     return png && decodePng(new Uint8Array(await png.arrayBuffer()));
   }
 
-  public async set(stack: string, key: string, icon: OffscreenCanvas) {
+  async set(stack: string, key: string, icon: OffscreenCanvas) {
     const png = await icon.convertToBlob();
-    await (await this.database(stack)).put(STORE, png, key);
+    await (await this.#database(stack)).put(STORE, png, key);
   }
 }
