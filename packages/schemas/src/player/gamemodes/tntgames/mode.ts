@@ -31,30 +31,30 @@ const prefixes1: GamePrefix[] = [
 
 export class BowSpleef {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public hits: number;
+  hits: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes1) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_bowspleef;
     this.hits = data.tags_bowspleef;
     this.losses = data.deaths_bowspleef;
@@ -84,33 +84,33 @@ export class BowSpleef {
 
 export class PVPRun {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
-  public record: number;
+  record: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes1) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_pvprun;
     this.kills = data.kills_pvprun;
     this.deaths = data.deaths_pvprun;
@@ -141,36 +141,36 @@ export class PVPRun {
 
 export class TNTRun {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
-  public record: number;
+  record: number;
 
   @Field()
-  public potionsSplashed: number;
+  potionsSplashed: number;
 
   @Field()
-  public blocksRan: number;
+  blocksRan: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes1) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.wins = data.wins_tntrun;
     this.losses = data.deaths_tntrun;
     this.wlr = ratio(this.wins, this.losses);
@@ -217,36 +217,36 @@ const prefixes2: GamePrefix[] = [
 
 export class TNTTag {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public tags: number;
+  tags: number;
 
   @Field({ leaderboard: { name: "Power-Ups" } })
-  public powerups: number;
+  powerups: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes2) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.wins = data.wins_tntag;
     this.kills = data.kills_tntag;
     this.deaths = data.deaths_tntag;
@@ -278,18 +278,18 @@ export class TNTTag {
 
 export class WizardsClass {
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
-  public constructor(data: APIData, clazz: string) {
+  constructor(data: APIData, clazz: string) {
     this.kills = data[`${clazz}_kills`];
     this.deaths = data[`${clazz}_deaths`];
     this.kdr = ratio(this.kills, this.deaths);
@@ -299,75 +299,75 @@ export class WizardsClass {
 
 export class Wizards {
   @Field({ store: { default: "none" } })
-  public class: string;
+  class: string;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
   @Field()
-  public points: number;
+  points: number;
 
   @Field({ leaderboard: { formatter: formatTime } })
-  public airTime: number;
+  airTime: number;
 
   @Field()
-  public powerOrbs: number;
+  powerOrbs: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes2) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
   @Field()
-  public fireWizard: WizardsClass;
+  fireWizard: WizardsClass;
 
   @Field()
-  public iceWizard: WizardsClass;
+  iceWizard: WizardsClass;
 
   @Field()
-  public witherWizard: WizardsClass;
+  witherWizard: WizardsClass;
 
   @Field()
-  public kineticWizard: WizardsClass;
+  kineticWizard: WizardsClass;
 
   @Field()
-  public bloodWizard: WizardsClass;
+  bloodWizard: WizardsClass;
 
   @Field()
-  public toxicWizard: WizardsClass;
+  toxicWizard: WizardsClass;
 
   @Field()
-  public hydroWizard: WizardsClass;
+  hydroWizard: WizardsClass;
 
   @Field()
-  public ancientWizard: WizardsClass;
+  ancientWizard: WizardsClass;
 
   @Field()
-  public stormWizard: WizardsClass;
+  stormWizard: WizardsClass;
 
   @Field()
-  public arcaneWizard: WizardsClass;
+  arcaneWizard: WizardsClass;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.class = data.wizards_selected_class ?? "none";
     // Hypixel doesn't capitalize the word "Wizard" so the class name cant't be pretty printed
     this.class = this.class.replace("new_", "").replace("wizard", "Wizard");
