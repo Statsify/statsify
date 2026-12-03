@@ -51,14 +51,14 @@ await poster.post(
   await config("discordBot.testingGuild", { required: false })
 );
 
-const port = process.env.PORT ?
-  Number(process.env.PORT) :
-  await config("discordBot.port", { required: false });
+const port = process.env.PORT
+  ? Number(process.env.PORT)
+  : await config("discordBot.port", { required: false });
 
 const listener = CommandListener.create(
-  port ?
-    new InteractionServer({ key: await config("discordBot.publicKey")! }) :
-    new WebsocketShard({ token: await config("discordBot.token"), intents: 1 }),
+  port
+    ? new InteractionServer({ key: await config("discordBot.publicKey")! })
+    : new WebsocketShard({ token: await config("discordBot.token"), intents: 1 }),
   rest,
   commands,
   port

@@ -1,6 +1,12 @@
 {
   "name": "@statsify/skin-renderer",
   "version": "0.0.0",
+  "files": [
+    "index.cjs",
+    "index.d.ts",
+    "*.node",
+    "pkg/"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -12,14 +18,15 @@
       "default": "./pkg/statsify_skin_renderer.js"
     }
   },
-  "files": ["index.cjs", "index.d.ts", "*.node", "pkg/"],
   "scripts": {
     "build:napi": "napi build --platform --release -- --locked && mv index.js index.cjs",
     "build:napi:debug": "napi build --platform && mv index.js index.cjs",
     "build:wasm": "wasm-pack build --target web --release -- --locked",
     "build:wasm:debug": "wasm-pack build --target web --dev",
-    "lint": "cargo fmt && cargo clippy --fix --allow-dirty",
-    "lint:ci": "cargo fmt && cargo clippy --locked --fix --allow-dirty"
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy --locked --fix --allow-dirty",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check"
   },
   "napi": {
     "binaryName": "skin-renderer",

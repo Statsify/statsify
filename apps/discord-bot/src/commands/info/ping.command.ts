@@ -51,9 +51,9 @@ const COMMIT_LINK =
   COMMIT_SHA &&
   `[\`${COMMIT_SHA.slice(0, 7)}\`](https://github.com/Statsify/statsify/commit/${COMMIT_SHA})`;
 
-const VERSION = RELEASE ?
-  `[${RELEASE}](https://github.com/Statsify/statsify/releases/tag/${RELEASE}) (${COMMIT_LINK})` :
-  COMMIT_LINK;
+const VERSION = RELEASE
+  ? `[${RELEASE}](https://github.com/Statsify/statsify/releases/tag/${RELEASE}) (${COMMIT_LINK})`
+  : COMMIT_LINK;
 
 @Command({ description: (t) => t("commands.ping") })
 export class PingCommand {
