@@ -301,7 +301,7 @@ export class FontRenderer {
     const isAscii = this.#isAscii(unicode);
     const set = isAscii ? "ascii" : "unicode";
 
-    this.#readPage(getPageId(unicode, isAscii));
+    if (!this.#glyphs[set].has(unicode)) this.#readPage(getPageId(unicode, isAscii));
 
     const glyph = this.#glyphs[set].get(unicode);
     if (!glyph) return null;
