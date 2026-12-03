@@ -48,7 +48,7 @@ interface MinecraftFont {
 
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
-  private pixelEmojis?: Map<string, PixelEmoji>;
+  #pixelEmojis?: Map<string, PixelEmoji>;
 
   readonly #apiService: ApiService;
 
@@ -71,7 +71,7 @@ export class BadgeCommand {
     preview: "badge.png",
     args: [new FileArgument("badge", true)],
   })
-  public async image(context: CommandContext) {
+  async image(context: CommandContext) {
     const user = context.getUser();
     const file = context.option<APIAttachment>("badge");
 
@@ -84,13 +84,13 @@ export class BadgeCommand {
       throw new ErrorMessage("errors.unknown");
     });
 
-    const badge = this.fitBadge(image);
+    const badge = this.#fitBadge(image);
     const { data } = badge.getContext("2d").getImageData(0, 0, badge.width, badge.height);
 
     // A file cut off before its pixel data still loads, but draws nothing
     if (data.every((value) => value === 0)) throw new ErrorMessage("errors.unknown");
 
-    return this.setBadge(context, user, badge);
+    return this.#setBadge(context, user, badge);
   }
 
   @SubCommand({
@@ -99,7 +99,7 @@ export class BadgeCommand {
     preview: "badge.png",
     args: [new TextArgument("emoji", (t) => t("arguments.emoji"))],
   })
-  public async emoji(context: CommandContext) {
+  async emoji(context: CommandContext) {
     const user = context.getUser();
     const emoji = context.option<string>("emoji").trim();
 
@@ -108,10 +108,10 @@ export class BadgeCommand {
     const customEmoji = emoji.match(CUSTOM_EMOJI_REGEX);
 
     const badge = customEmoji
-      ? await this.getCustomEmojiBadge(customEmoji[1])
-      : await this.getPixelEmojiBadge(emoji);
+      ? await this.#getCustomEmojiBadge(customEmoji[1])
+      : await this.#getPixelEmojiBadge(emoji);
 
-    return this.setBadge(context, user, badge);
+    return this.#setBadge(context, user, badge);
   }
 
   @SubCommand({
@@ -158,7 +158,7 @@ export class BadgeCommand {
     }
   }
 
-  private async setBadge(context: CommandContext, user: User, badge: Canvas): Promise<IMessage> {
+  async #setBadge(context: CommandContext, user: User, badge: Canvas): Promise<IMessage> {
     const userId = context.getInteraction().getUserId();
     const t = context.t();
 
@@ -171,19 +171,19 @@ export class BadgeCommand {
     };
   }
 
-  private async getCustomEmojiBadge(id: string) {
+  async #getCustomEmojiBadge(id: string) {
     const image = await loadImage(
       `https://cdn.discordapp.com/emojis/${id}.png?size=${BADGE_SIZE}`
     ).catch(() => {
       throw new ErrorMessage("errors.invalidBadgeEmoji");
     });
 
-    return this.fitBadge(image);
+    return this.#fitBadge(image);
   }
 
-  private async getPixelEmojiBadge(input: string) {
-    this.pixelEmojis ??= await this.loadPixelEmojis();
-    const emoji = this.pixelEmojis.get(withoutVariationSelector(input));
+  async #getPixelEmojiBadge(input: string) {
+    this.#pixelEmojis ??= await this.#loadPixelEmojis();
+    const emoji = this.#pixelEmojis.get(withoutVariationSelector(input));
 
     if (!emoji) throw new ErrorMessage("errors.invalidBadgeEmoji");
 
@@ -207,7 +207,7 @@ export class BadgeCommand {
     return canvas;
   }
 
-  private async loadPixelEmojis() {
+  async #loadPixelEmojis() {
     const [fontJson, remappingsJson, emojiAtlas, flagAtlas] = await Promise.all([
       readFile(getAssetPath(`${PIXEL_EMOJI_PATH}/minecraft/font/default.json`), "utf8"),
       readFile(getAssetPath(`${PIXEL_EMOJI_PATH}/emoji_remappings/lang/en_us.json`), "utf8"),
@@ -245,7 +245,7 @@ export class BadgeCommand {
     return emojis;
   }
 
-  private fitBadge(image: Image) {
+  #fitBadge(image: Image) {
     const canvas = createCanvas(BADGE_SIZE, BADGE_SIZE);
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
