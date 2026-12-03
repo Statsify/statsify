@@ -224,11 +224,23 @@ const SKULL_TEXTURES: Record<(typeof SKULLS)[number], Buffer> = {
 
 const UNDYED_LEATHER = 0xA0_65_40;
 
+// 1.8 has no copper or netherite armor, and 26.3 draws it in 1.8's layout
+const MODERN_ARMOR = new Set<ArmorPieceDto["material"]>(["copper", "netherite"]);
+
+const getArmorTexturePath = (material: ArmorPieceDto["material"], layer: 1 | 2) => {
+  if (!MODERN_ARMOR.has(material)) {
+    return getMinecraftTexturePath(`textures/models/armor/${material}_layer_${layer}`);
+  }
+
+  const model = layer === 1 ? "humanoid" : "humanoid_leggings";
+  return getMinecraftTexturePath(`textures/entity/equipment/${model}/${material}`, "26.3");
+};
+
 async function resolveArmorPiece(
   { material, color = UNDYED_LEATHER, enchanted = false }: ArmorPieceDto,
   layer: 1 | 2
 ): Promise<ArmorPiece> {
-  const path = getMinecraftTexturePath(`textures/models/armor/${material}_layer_${layer}`);
+  const path = getArmorTexturePath(material, layer);
   if (material !== "leather") return { texture: await readFile(`${path}.png`), enchanted };
 
   // The dye tints the base, then the overlay adds the undyed details

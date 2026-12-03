@@ -18,6 +18,8 @@ const ARMOR_MATERIALS = [
   "iron",
   "gold",
   "diamond",
+  "copper",
+  "netherite",
 ] as const;
 
 export const SKULLS = [
