@@ -21,10 +21,10 @@ import { config } from "@statsify/util";
 
 @Command({ description: (t) => t("commands.ticket-menu"), tier: UserTier.CORE, userCommand: false })
 export class TicketMenuCommand {
-  private readonly messageService: MessageService;
+  readonly #messageService: MessageService;
 
   constructor(messageService: MessageService) {
-    this.messageService = messageService;
+    this.#messageService = messageService;
   }
 
   async run(): Promise<IMessage> {
@@ -47,7 +47,7 @@ export class TicketMenuCommand {
       .style(ButtonStyle.Primary)
       .customId("create-ticket");
 
-    await this.messageService.send(await config("supportBot.createTicketChannel"), {
+    await this.#messageService.send(await config("supportBot.createTicketChannel"), {
       embeds: [embed],
       components: [new ActionRowBuilder().component(button)],
     });

@@ -40,7 +40,7 @@ const isProduction = await config("environment") === "prod";
  * @implements {LoggerService}
  */
 export class Logger implements LoggerService {
-  private originalContext?: string;
+  #originalContext?: string;
   private static lastTimeStampAt?: number;
 
   protected context?: string;
@@ -58,7 +58,7 @@ export class Logger implements LoggerService {
     }
 
     if (context) {
-      this.originalContext = context;
+      this.#originalContext = context;
     }
   }
 
@@ -69,12 +69,12 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "log");
+    Logger.#printMessage(messages, context, "log");
   }
 
   error(message: any, context?: string): void;
@@ -94,12 +94,12 @@ export class Logger implements LoggerService {
       normalizedMessage = message.stack;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       normalizedMessage,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "error", "stderr", "📉");
+    Logger.#printMessage(messages, context, "error", "stderr", "📉");
   }
 
   warn(message: any, context?: string): void;
@@ -109,12 +109,12 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "warn");
+    Logger.#printMessage(messages, context, "warn");
   }
 
   debug(message: any, context?: string): void;
@@ -124,12 +124,12 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "debug");
+    Logger.#printMessage(messages, context, "debug");
   }
 
   verbose(message: any, context?: string): void;
@@ -139,12 +139,12 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "verbose");
+    Logger.#printMessage(messages, context, "verbose");
   }
 
   fatal(message: any, context?: string): void;
@@ -164,12 +164,12 @@ export class Logger implements LoggerService {
       normalizedMessage = message.stack;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       normalizedMessage,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "fatal", "stderr", "📉");
+    Logger.#printMessage(messages, context, "fatal", "stderr", "📉");
   }
 
   setLogLevels(levels: LogLevel[]) {
@@ -181,14 +181,14 @@ export class Logger implements LoggerService {
   }
 
   resetContext() {
-    this.context = this.originalContext;
+    this.context = this.#originalContext;
   }
 
   isLevelEnabled(level: LogLevel) {
     return this.options.logLevels?.includes(level) ?? false;
   }
 
-  private getContextAndMessages(messages: unknown[]) {
+  #getContextAndMessages(messages: unknown[]) {
     if (messages.length <= 1) {
       return { messages, context: this.context };
     }
@@ -206,7 +206,7 @@ export class Logger implements LoggerService {
     return { messages, context: this.context };
   }
 
-  private static getTimeStamp() {
+  static #getTimeStamp() {
     if (isProduction) return format(new Date(), "h:mma");
 
     const now = Date.now();
@@ -222,7 +222,7 @@ export class Logger implements LoggerService {
     return diff;
   }
 
-  private static printMessage(
+  static #printMessage(
     messages: unknown[],
     context = "Default",
     logLevel: LogLevel = "log",
@@ -233,7 +233,7 @@ export class Logger implements LoggerService {
 
     for (const message of messages) {
       const output = typeof message === "object" ? JSON.stringify(message) : message;
-      const timeStamp = Logger.getTimeStamp();
+      const timeStamp = Logger.#getTimeStamp();
 
       const computedMessage = `${chalk.bold(`${icon}`)} ${chalk.hex(color.toString(16))(
         context

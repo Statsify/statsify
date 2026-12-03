@@ -23,15 +23,15 @@ const SUPPORT_BOT_MEMBER_ROLE_ID = await config("supportBot.memberRole");
 
 @Command({ description: (t) => t("commands.unverify"), cooldown: 5 })
 export class UnverifyCommand {
-  private readonly apiService: ApiService;
-  private readonly memberService: MemberService;
+  readonly #apiService: ApiService;
+  readonly #memberService: MemberService;
 
   constructor(
     apiService: ApiService,
     memberService: MemberService
   ) {
-    this.apiService = apiService;
-    this.memberService = memberService;
+    this.#apiService = apiService;
+    this.#memberService = memberService;
   }
 
   async run(context: CommandContext): Promise<IMessage> {
@@ -40,11 +40,11 @@ export class UnverifyCommand {
 
     if (!user?.uuid) throw new ErrorMessage("verification.notVerified");
 
-    await this.apiService.unverifyUser(userId);
+    await this.#apiService.unverifyUser(userId);
 
-    await this.memberService
+    await this.#memberService
       .removeRole(SUPPORT_BOT_GUILD_ID, userId, SUPPORT_BOT_MEMBER_ROLE_ID)
-      .then(() => this.apiService.updateUser(userId, { serverMember: false }))
+      .then(() => this.#apiService.updateUser(userId, { serverMember: false }))
       .catch(() => null);
 
     const embed = new EmbedBuilder()

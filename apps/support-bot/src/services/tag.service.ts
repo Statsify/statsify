@@ -27,25 +27,25 @@ const TAG_NAME_REGEX = /^[\da-z_-]{1,32}$/;
 
 @Service()
 export class TagService {
-  private readonly commandPoster: CommandPoster;
-  private readonly tagModel: ReturnModelType<typeof Tag>;
+  readonly #commandPoster: CommandPoster;
+  readonly #tagModel: ReturnModelType<typeof Tag>;
 
   constructor(
     commandPoster: CommandPoster,
     @Inject(() => Tag) tagModel: ReturnModelType<typeof Tag>
   ) {
-    this.commandPoster = commandPoster;
-    this.tagModel = tagModel;
+    this.#commandPoster = commandPoster;
+    this.#tagModel = tagModel;
   }
 
   async fetch() {
-    const tags = await this.tagModel.find().lean().exec();
+    const tags = await this.#tagModel.find().lean().exec();
     const commands = tags.map(this.createCommand);
     return commands;
   }
 
   async create(name: string, content: string, attachment?: string) {
-    this.validateName(name);
+    this.#validateName(name);
 
     const tag = { name, content, attachment };
 
@@ -54,13 +54,13 @@ export class TagService {
     const listener = CommandListener.getInstance();
     listener.addCommand(command);
 
-    const { id } = await this.commandPoster.post(
+    const { id } = await this.#commandPoster.post(
       command,
       await config("supportBot.applicationId"),
       await config("supportBot.guild")
     );
 
-    await this.tagModel
+    await this.#tagModel
       .replaceOne({ name }, { id, ...tag }, { upsert: true })
       .lean()
       .exec();
@@ -103,7 +103,7 @@ export class TagService {
   async delete(name: string) {
     const listener = CommandListener.getInstance();
 
-    const tag = await this.tagModel
+    const tag = await this.#tagModel
       .findOneAndDelete()
       .where("name")
       .equals(name)
@@ -114,7 +114,7 @@ export class TagService {
 
     listener.removeCommand(name);
 
-    await this.commandPoster.delete(
+    await this.#commandPoster.delete(
       tag.id,
       await config("supportBot.applicationId"),
       await config("supportBot.guild")
@@ -122,9 +122,9 @@ export class TagService {
   }
 
   async rename(originalName: string, newName: string) {
-    this.validateName(newName);
+    this.#validateName(newName);
 
-    const tag = await this.tagModel
+    const tag = await this.#tagModel
       .findOne()
       .where("name")
       .equals(originalName)
@@ -137,7 +137,7 @@ export class TagService {
     await this.create(newName, tag.content, tag.attachment);
   }
 
-  private validateName(name: string) {
+  #validateName(name: string) {
     if (!TAG_NAME_REGEX.test(name)) throw new ErrorMessage("errors.invalidTagName");
     if (CommandListener.getInstance().hasCommand(name))
       throw new ErrorMessage("errors.tagNameTaken");

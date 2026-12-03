@@ -20,10 +20,10 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
   args: [new MojangPlayerArgument(true)],
 })
 export class AvailableCommand {
-  private readonly apiService: ApiService;
+  readonly #apiService: ApiService;
 
   constructor(apiService: ApiService) {
-    this.apiService = apiService;
+    this.#apiService = apiService;
   }
 
   async run(context: CommandContext) {
@@ -49,12 +49,12 @@ export class AvailableCommand {
       return { embeds: [base] };
     }
 
-    const uuid = await this.apiService.getPlayerSkinTextures(name.trim())
+    const uuid = await this.#apiService.getPlayerSkinTextures(name.trim())
       .then((player) => player.uuid.replaceAll("-", ""))
       .catch(() => undefined);
 
     if (uuid) {
-      const head = await minecraftHeadAttachment(this.apiService, uuid);
+      const head = await minecraftHeadAttachment(this.#apiService, uuid);
 
       base
         .field((t) => t("minecraft.uuid"), `\`${uuid}\``)

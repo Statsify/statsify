@@ -21,16 +21,16 @@ export class ServerArgument extends AbstractArgument {
   required = true;
   autocomplete = true;
 
-  private servers: ServerMappingsServer[];
-  private fuse: Fuse<ServerMappingsServer>;
+  #servers: ServerMappingsServer[];
+  #fuse: Fuse<ServerMappingsServer>;
 
   constructor() {
     super();
     this.description = (t) => t("arguments.server");
 
     getServerMappings().then((servers) => {
-      this.servers = servers;
-      this.fuse = new Fuse(this.servers, {
+      this.#servers = servers;
+      this.#fuse = new Fuse(this.#servers, {
         keys: ["id", "name", "addresses", "primaryAddress"],
         includeScore: false,
         shouldSort: true,
@@ -49,12 +49,12 @@ export class ServerArgument extends AbstractArgument {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) {
-      return this.servers
+      return this.#servers
         .map((result) => ({ name: result.name, value: result.primaryAddress }))
         .slice(0, 25);
     }
 
-    return this.fuse
+    return this.#fuse
       .search(currentValue)
       .map((result) => ({ name: result.item.name, value: result.item.primaryAddress }))
       .slice(0, 25);

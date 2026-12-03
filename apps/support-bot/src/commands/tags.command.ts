@@ -23,10 +23,10 @@ import { UserTier } from "@statsify/schemas";
 
 @Command({ description: (t) => t("commands.tags"), userCommand: false })
 export class TagsCommand {
-  private readonly tagService: TagService;
+  readonly #tagService: TagService;
 
   constructor(tagService: TagService) {
-    this.tagService = tagService;
+    this.#tagService = tagService;
   }
 
   @SubCommand({
@@ -52,7 +52,7 @@ export class TagsCommand {
         (t) => t("errors.unsupportedFileType.description")
       );
 
-    const command = await this.tagService.create(name, content, attachment?.url);
+    const command = await this.#tagService.create(name, content, attachment?.url);
 
     return command.execute(context);
   }
@@ -64,7 +64,7 @@ export class TagsCommand {
   })
   async delete(context: CommandContext): Promise<IMessage> {
     const name = context.option<string>("name");
-    await this.tagService.delete(name);
+    await this.#tagService.delete(name);
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.success)
@@ -86,7 +86,7 @@ export class TagsCommand {
     const originalName = context.option<string>("original");
     const newName = context.option<string>("new");
 
-    await this.tagService.rename(originalName, newName);
+    await this.#tagService.rename(originalName, newName);
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.success)

@@ -16,38 +16,38 @@ import type { IMessage, LocalizeFunction, Message } from "#messages";
 import type { Interaction } from "#interaction";
 
 export class CommandContext {
-  private user: User | null = null;
+  #user: User | null = null;
 
-  private readonly listener: AbstractCommandListener;
-  private readonly interaction: Interaction;
-  private readonly data: any;
+  readonly #listener: AbstractCommandListener;
+  readonly #interaction: Interaction;
+  readonly #data: any;
 
   constructor(
     listener: AbstractCommandListener,
     interaction: Interaction,
     data: any
   ) {
-    this.listener = listener;
-    this.interaction = interaction;
-    this.data = data;
+    this.#listener = listener;
+    this.#interaction = interaction;
+    this.#data = data;
   }
 
   getListener() {
-    return this.listener;
+    return this.#listener;
   }
 
   getUser() {
-    return this.user;
+    return this.#user;
   }
 
   setUser(user: User | null) {
-    this.user = user;
-    if (user?.locale) this.interaction.setLocale(user?.locale);
+    this.#user = user;
+    if (user?.locale) this.#interaction.setLocale(user?.locale);
   }
 
   option<T>(name: string, defaultValue?: T): T {
     const data = (
-      this.data.options as APIApplicationCommandInteractionDataBasicOption[]
+      this.#data.options as APIApplicationCommandInteractionDataBasicOption[]
     )?.find((o) => o.name === name);
 
     if (!data) {
@@ -62,14 +62,14 @@ export class CommandContext {
   }
 
   t(): LocalizeFunction {
-    return this.interaction.t();
+    return this.#interaction.t();
   }
 
   reply(data: Message | IMessage) {
-    return this.interaction.editReply(data);
+    return this.#interaction.editReply(data);
   }
 
   getInteraction() {
-    return this.interaction;
+    return this.#interaction;
   }
 }

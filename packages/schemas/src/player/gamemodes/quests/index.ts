@@ -154,11 +154,11 @@ export class Quests {
       0
     );
 
-    this.weeklyTotal = Quests.getTotal(this.weekly);
-    this.dailyTotal = Quests.getTotal(this.daily);
+    this.weeklyTotal = Quests.#getTotal(this.weekly);
+    this.dailyTotal = Quests.#getTotal(this.daily);
   }
 
-  private static getTotal<T extends GenericQuestInstance>(quests: T): number {
+  static #getTotal<T extends GenericQuestInstance>(quests: T): number {
     return Object.values(quests).reduce((total, game) => total + game.total, 0);
   }
 }

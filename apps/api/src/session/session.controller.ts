@@ -26,10 +26,10 @@ import { SessionService } from "./session.service.js";
 @Controller("/session")
 @ApiTags("session")
 export class SessionController {
-  private readonly sessionService: SessionService;
+  readonly #sessionService: SessionService;
 
   constructor(sessionService: SessionService) {
-    this.sessionService = sessionService;
+    this.#sessionService = sessionService;
   }
 
   @ApiOperation({ summary: "Get the Session stats of a Player" })
@@ -38,7 +38,7 @@ export class SessionController {
   @Get()
   @Auth({ weight: 2 })
   async getSession(@Query() { player: tag, userUuid }: SessionDto) {
-    const player = await this.sessionService.get(tag, userUuid);
+    const player = await this.#sessionService.get(tag, userUuid);
 
     return {
       success: !!player,
@@ -54,7 +54,7 @@ export class SessionController {
   async resetSession(
     @Query() { player: tag }: PlayerDto
   ) {
-    const player = await this.sessionService.getAndReset(tag);
+    const player = await this.#sessionService.getAndReset(tag);
     return { success: !!player, player };
   }
 
@@ -66,7 +66,7 @@ export class SessionController {
   async deleteSession(
     @Query() { id }: UserIdDto
   ) {
-    await this.sessionService.delete(id);
+    await this.#sessionService.delete(id);
     return { success: true };
   }
 }

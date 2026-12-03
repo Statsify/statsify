@@ -91,10 +91,10 @@ import type { HistoricalTimeData } from "#components";
 
 @Command({ description: "session stats" })
 export class SessionCommand {
-  private readonly apiService: ApiService;
+  readonly #apiService: ApiService;
 
   constructor(apiService: ApiService) {
-    this.apiService = apiService;
+    this.#apiService = apiService;
   }
 
   @SubCommand({ description: (t) => t("commands.session-arcade"), args: [PlayerArgument] })
@@ -353,7 +353,7 @@ export class SessionCommand {
   @SubCommand({ description: (t) => t("commands.session-delete") })
   async delete(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
-    await this.apiService.deletePlayerSession(userId);
+    await this.#apiService.deletePlayerSession(userId);
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.success)
@@ -381,7 +381,7 @@ export class SessionCommand {
   }) {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayerSession(
+    const player = await this.#apiService.getPlayerSession(
       context.option("player"),
       user?.uuid,
       user
@@ -389,8 +389,8 @@ export class SessionCommand {
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
     ]);
 
     const allModes = modes.getModes();
@@ -399,7 +399,7 @@ export class SessionCommand {
 
     const getContent = (t: LocalizeFunction) => {
       if (player.isNew)
-        return t("historical.newSession", { displayName: this.apiService.emojiDisplayName(t, player.displayName) });
+        return t("historical.newSession", { displayName: this.#apiService.emojiDisplayName(t, player.displayName) });
 
       return Math.random() < 0.1 ? t("tips.resetSession") : undefined;
     };

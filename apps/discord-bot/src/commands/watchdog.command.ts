@@ -13,14 +13,14 @@ import { STATUS_COLORS } from "@statsify/logger";
   description: (t) => t("commands.watchdog"),
 })
 export class WatchdogCommand {
-  private readonly apiService: ApiService;
+  readonly #apiService: ApiService;
 
   constructor(apiService: ApiService) {
-    this.apiService = apiService;
+    this.#apiService = apiService;
   }
 
   async run() {
-    const watchdog = await this.apiService.getWatchdog();
+    const watchdog = await this.#apiService.getWatchdog();
 
     const embed = new EmbedBuilder()
       .title("Watchdog Ban Stats")

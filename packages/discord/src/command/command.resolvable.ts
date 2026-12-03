@@ -36,8 +36,8 @@ export class CommandResolvable {
   tier: UserTier;
   preview?: string;
 
-  private target: any;
-  private methodName: string;
+  #target: any;
+  #methodName: string;
 
   constructor(
     {
@@ -80,16 +80,16 @@ export class CommandResolvable {
     this.args = argsResolved;
     this.options = argsResolved;
 
-    this.target = target;
-    this.methodName = methodName;
+    this.#target = target;
+    this.#methodName = methodName;
     this.tier = tier;
     this.preview = preview;
   }
 
   execute(context: CommandContext) {
-    const method = this.target[this.methodName];
+    const method = this.#target[this.#methodName];
 
-    return method.apply(this.target, [context]);
+    return method.apply(this.#target, [context]);
   }
 
   /**

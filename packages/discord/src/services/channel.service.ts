@@ -18,10 +18,10 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class ChannelService {
-  private readonly rest: RestClient;
+  readonly #rest: RestClient;
 
   constructor(rest: RestClient) {
-    this.rest = rest;
+    this.#rest = rest;
   }
 
   async create(userId: string): Promise<APIDMChannel>;
@@ -34,7 +34,7 @@ export class ChannelService {
     channel?: APIGuildCreatePartialChannel
   ): Promise<APIChannel | APIDMChannel> {
     if (channel) {
-      const response = await this.rest.post(
+      const response = await this.#rest.post(
         `/guilds/${guildIdOrUserId}/channels`,
         channel
       );
@@ -42,7 +42,7 @@ export class ChannelService {
       return parseDiscordResponse(response);
     }
 
-    const response = await this.rest.post("/users/@me/channels", {
+    const response = await this.#rest.post("/users/@me/channels", {
       recipient_id: guildIdOrUserId,
     });
 
@@ -50,18 +50,18 @@ export class ChannelService {
   }
 
   async delete(channelId: string): Promise<void> {
-    const response = await this.rest.delete(`/channels/${channelId}`);
+    const response = await this.#rest.delete(`/channels/${channelId}`);
     parseDiscordResponse(response);
   }
 
   async getMessages(channelId: string): Promise<APIMessage[]> {
     // 100 is the most messages Discord returns in one request
-    const response = await this.rest.get(`/channels/${channelId}/messages?limit=100`);
+    const response = await this.#rest.get(`/channels/${channelId}/messages?limit=100`);
     return parseDiscordResponse(response);
   }
 
   async bulkDelete(channelId: string, messages: string[]) {
-    const response = await this.rest.post(`/channels/${channelId}/messages/bulk-delete`, {
+    const response = await this.#rest.post(`/channels/${channelId}/messages/bulk-delete`, {
       messages,
     });
 

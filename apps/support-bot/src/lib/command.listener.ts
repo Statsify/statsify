@@ -21,8 +21,8 @@ const apiClientRoute = await config("apiClient.route");
 const apiClientKey = await config("apiClient.key");
 
 export class CommandListener extends AbstractCommandListener {
-  private readonly apiService: ApiService;
-  private static instance: CommandListener;
+  readonly #apiService: ApiService;
+  static #instance: CommandListener;
 
   private constructor(
     client: WebsocketShard,
@@ -31,7 +31,7 @@ export class CommandListener extends AbstractCommandListener {
   ) {
     super(client, rest, commands, applicationId);
 
-    this.apiService = new ApiService(apiClientRoute, apiClientKey);
+    this.#apiService = new ApiService(apiClientRoute, apiClientKey);
   }
 
   addCommand(command: CommandResolvable) {
@@ -61,7 +61,7 @@ export class CommandListener extends AbstractCommandListener {
       parentData
     );
 
-    const user = await this.apiService.getUser(id).catch(() => null);
+    const user = await this.#apiService.getUser(id).catch(() => null);
 
     const context = new CommandContext(this, interaction, data);
     context.setUser(user);
@@ -76,12 +76,12 @@ export class CommandListener extends AbstractCommandListener {
     rest: RestClient,
     commands: Map<string, CommandResolvable>
   ) {
-    this.instance = new CommandListener(client, rest, commands);
-    return this.instance;
+    CommandListener.#instance = new CommandListener(client, rest, commands);
+    return CommandListener.#instance;
   }
 
   static getInstance() {
-    if (!this.instance) throw new Error("CommandListener has not been initialized");
-    return this.instance;
+    if (!CommandListener.#instance) throw new Error("CommandListener has not been initialized");
+    return CommandListener.#instance;
   }
 }

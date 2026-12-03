@@ -24,13 +24,13 @@ export type InteractionResponder = (
 ) => Promise<unknown>;
 
 export class Interaction {
-  private locale: string | null = null;
-  private readonly acknowledged = Promise.withResolvers<void>();
+  #locale: string | null = null;
+  readonly #acknowledged = Promise.withResolvers<void>();
 
-  private readonly rest: RestClient;
-  private readonly data: InteractionServer.InteractionData;
-  private readonly applicationId: string;
-  private readonly respond?: InteractionResponder;
+  readonly #rest: RestClient;
+  readonly #data: InteractionServer.InteractionData;
+  readonly #applicationId: string;
+  readonly #respond?: InteractionResponder;
 
   constructor(
     rest: RestClient,
@@ -38,26 +38,26 @@ export class Interaction {
     applicationId: string,
     respond?: InteractionResponder
   ) {
-    this.rest = rest;
-    this.data = data;
-    this.applicationId = applicationId;
-    this.respond = respond;
+    this.#rest = rest;
+    this.#data = data;
+    this.#applicationId = applicationId;
+    this.#respond = respond;
   }
 
   isGuildInteraction() {
-    return this.data.guild_id !== null;
+    return this.#data.guild_id !== null;
   }
 
   isCommandInteraction() {
-    return this.data.type === InteractionType.ApplicationCommand;
+    return this.#data.type === InteractionType.ApplicationCommand;
   }
 
   isAutocompleteInteraction() {
-    return this.data.type === InteractionType.ApplicationCommandAutocomplete;
+    return this.#data.type === InteractionType.ApplicationCommandAutocomplete;
   }
 
   isMessageComponentInteraction() {
-    return this.data.type === InteractionType.MessageComponent;
+    return this.#data.type === InteractionType.MessageComponent;
   }
 
   isButtonInteraction() {
@@ -75,23 +75,23 @@ export class Interaction {
   }
 
   isModalInteraction() {
-    return this.data.type === InteractionType.ModalSubmit;
+    return this.#data.type === InteractionType.ModalSubmit;
   }
 
   isPingInteraction() {
-    return this.data.type === InteractionType.Ping;
+    return this.#data.type === InteractionType.Ping;
   }
 
   getData(): any {
-    return this.data.data;
+    return this.#data.data;
   }
 
   getChannelId() {
-    return this.data.channel_id;
+    return this.#data.channel_id;
   }
 
   getGuildId() {
-    return this.data.guild_id;
+    return this.#data.guild_id;
   }
 
   getUserId() {
@@ -99,15 +99,15 @@ export class Interaction {
   }
 
   getUser() {
-    return (this.data.user as APIUser) ?? (this.data.member as APIGuildMember).user;
+    return (this.#data.user as APIUser) ?? (this.#data.member as APIGuildMember).user;
   }
 
   getLocale() {
-    return this.locale ?? this.data.locale ?? "en-US";
+    return this.#locale ?? this.#data.locale ?? "en-US";
   }
 
   setLocale(locale: string | null) {
-    this.locale = locale;
+    this.#locale = locale;
   }
 
   t() {
@@ -120,55 +120,55 @@ export class Interaction {
 
   async reply(data: InteractionServer.InteractionReply) {
     try {
-      if (this.respond !== undefined) {
-        await this.respond(data);
+      if (this.#respond !== undefined) {
+        await this.#respond(data);
       } else {
-        await this.send({
+        await this.#send({
           method: "post",
-          path: `/interactions/${this.data.id}/${this.data.token}/callback`,
+          path: `/interactions/${this.#data.id}/${this.#data.token}/callback`,
           body: data,
         });
       }
     } finally {
-      this.acknowledged.resolve();
+      this.#acknowledged.resolve();
     }
   }
 
   async editReply(data: Message | IMessage) {
-    await this.request({
+    await this.#request({
       method: "patch",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
       body: this.convertToApiData(data),
     });
   }
 
   async deleteReply() {
-    await this.request({
+    await this.#request({
       method: "delete",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
     });
   }
 
   async sendFollowup(data: Message | IMessage) {
-    await this.request({
+    await this.#request({
       method: "post",
-      path: `/webhooks/${this.applicationId}/${this.data.token}`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}`,
       body: this.convertToApiData(data),
     });
   }
 
   async editFollowup(messageId: string, data: Message | IMessage) {
-    await this.request({
+    await this.#request({
       method: "patch",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/${messageId}`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/${messageId}`,
       body: this.convertToApiData(data),
     });
   }
 
   async deleteFollowup(messageId: string) {
-    await this.request({
+    await this.#request({
       method: "delete",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/${messageId}`,
+      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/${messageId}`,
     });
   }
 
@@ -177,14 +177,14 @@ export class Interaction {
     return message.toAPI(getLocalizeFunction(this.getLocale()));
   }
 
-  private async request(options: RestClient.RequestOptions) {
+  async #request(options: RestClient.RequestOptions) {
     // Webhook edits and followups fail if they reach Discord before the initial reply like a defer
-    await this.acknowledged.promise;
-    return this.send(options);
+    await this.#acknowledged.promise;
+    return this.#send(options);
   }
 
-  private async send(options: RestClient.RequestOptions) {
-    const response = await this.rest.request(options);
+  async #send(options: RestClient.RequestOptions) {
+    const response = await this.#rest.request(options);
     return parseDiscordResponse(response);
   }
 }

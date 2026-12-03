@@ -21,10 +21,10 @@ import { GuildLeaderboardService } from "./guild-leaderboard.service.js";
 
 @Controller("/guild/leaderboards")
 export class GuildLeaderboardController {
-  private readonly guildLeaderboardService: GuildLeaderboardService;
+  readonly #guildLeaderboardService: GuildLeaderboardService;
 
   constructor(guildLeaderboardService: GuildLeaderboardService) {
-    this.guildLeaderboardService = guildLeaderboardService;
+    this.#guildLeaderboardService = guildLeaderboardService;
   }
 
   @Post()
@@ -49,7 +49,7 @@ export class GuildLeaderboardController {
       type = LeaderboardQuery.PAGE;
     }
 
-    const leaderboard = await this.guildLeaderboardService.getLeaderboard(
+    const leaderboard = await this.#guildLeaderboardService.getLeaderboard(
       Guild,
       field,
       input,
@@ -65,6 +65,6 @@ export class GuildLeaderboardController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
   async getGuildRanking(@Body() { fields, id }: GuildRankingDto) {
-    return this.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);
+    return this.#guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);
   }
 }

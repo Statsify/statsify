@@ -27,12 +27,12 @@ import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
 @Controller("/player/leaderboards")
 @ApiTags("Player Leaderboards")
 export class PlayerLeaderboardsController {
-  private readonly playerLeaderboardService: PlayerLeaderboardService;
+  readonly #playerLeaderboardService: PlayerLeaderboardService;
 
   constructor(
     playerLeaderboardService: PlayerLeaderboardService
   ) {
-    this.playerLeaderboardService = playerLeaderboardService;
+    this.#playerLeaderboardService = playerLeaderboardService;
   }
 
   @Post()
@@ -57,7 +57,7 @@ export class PlayerLeaderboardsController {
       type = LeaderboardQuery.PAGE;
     }
 
-    return this.playerLeaderboardService.getLeaderboard(Player, field, input, type);
+    return this.#playerLeaderboardService.getLeaderboard(Player, field, input, type);
   }
 
   @Post("/rankings")
@@ -66,6 +66,6 @@ export class PlayerLeaderboardsController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 5 })
   async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
-    return this.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
+    return this.#playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
   }
 }

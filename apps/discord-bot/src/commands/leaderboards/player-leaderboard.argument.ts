@@ -51,11 +51,11 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
   required = true;
   autocomplete = true;
 
-  private prefix: keyof PlayerStats;
+  #prefix: keyof PlayerStats;
 
   constructor(prefix: keyof PlayerStats) {
     super();
-    this.prefix = prefix;
+    this.#prefix = prefix;
 
     this.description = (t) => t("arguments.player-leaderboard");
   }
@@ -65,7 +65,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
   ): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
-    const [fuse, list] = fields[this.prefix];
+    const [fuse, list] = fields[this.#prefix];
 
     if (!currentValue) return list.slice(0, 25);
 

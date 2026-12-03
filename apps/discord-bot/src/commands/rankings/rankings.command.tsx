@@ -73,10 +73,10 @@ const options: Partial<SubCommandOptions> = {
   preview: "rankings.png",
 })
 export class RankingsCommand {
-  private readonly apiService: ApiService;
+  readonly #apiService: ApiService;
 
   constructor(apiService: ApiService) {
-    this.apiService = apiService;
+    this.#apiService = apiService;
   }
 
   @SubCommand({
@@ -84,7 +84,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-all"),
   })
   all(context: CommandContext) {
-    return this.run(context, "all", GENERAL_MODES);
+    return this.#run(context, "all", GENERAL_MODES);
   }
 
   @SubCommand({
@@ -92,7 +92,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-arcade"),
   })
   arcade(context: CommandContext) {
-    return this.run(context, "arcade", ARCADE_MODES);
+    return this.#run(context, "arcade", ARCADE_MODES);
   }
 
   @SubCommand({
@@ -101,7 +101,7 @@ export class RankingsCommand {
     group: "classic",
   })
   arenabrawl(context: CommandContext) {
-    return this.run(context, "arenabrawl", ARENA_BRAWL_MODES);
+    return this.#run(context, "arenabrawl", ARENA_BRAWL_MODES);
   }
 
   @SubCommand({
@@ -109,7 +109,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-bedwars"),
   })
   bedwars(context: CommandContext) {
-    return this.run(context, "bedwars", BEDWARS_MODES);
+    return this.#run(context, "bedwars", BEDWARS_MODES);
   }
 
   @SubCommand({
@@ -117,7 +117,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-blitzsg"),
   })
   blitzsg(context: CommandContext) {
-    return this.run(context, "blitzsg", BLITZSG_MODES);
+    return this.#run(context, "blitzsg", BLITZSG_MODES);
   }
 
   @SubCommand({
@@ -125,7 +125,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-buildbattle"),
   })
   buildbattle(context: CommandContext) {
-    return this.run(context, "buildbattle", BUILD_BATTLE_MODES);
+    return this.#run(context, "buildbattle", BUILD_BATTLE_MODES);
   }
 
   @SubCommand({
@@ -133,7 +133,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-challenges"),
   })
   challenges(context: CommandContext) {
-    return this.run(context, "challenges", CHALLENGE_MODES);
+    return this.#run(context, "challenges", CHALLENGE_MODES);
   }
 
   @SubCommand({
@@ -141,7 +141,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-copsandcrims"),
   })
   copsandcrims(context: CommandContext) {
-    return this.run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
+    return this.#run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
   }
 
   @SubCommand({
@@ -149,7 +149,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-duels"),
   })
   duels(context: CommandContext) {
-    return this.run(context, "duels", DUELS_MODES);
+    return this.#run(context, "duels", DUELS_MODES);
   }
 
   @SubCommand({
@@ -157,7 +157,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-general"),
   })
   general(context: CommandContext) {
-    return this.run(context, "general", GENERAL_MODES);
+    return this.#run(context, "general", GENERAL_MODES);
   }
 
   @SubCommand({
@@ -165,7 +165,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-megawalls"),
   })
   megawalls(context: CommandContext) {
-    return this.run(context, "megawalls", MEGAWALLS_MODES);
+    return this.#run(context, "megawalls", MEGAWALLS_MODES);
   }
 
   @SubCommand({
@@ -173,7 +173,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-murdermystery"),
   })
   murdermystery(context: CommandContext) {
-    return this.run(context, "murdermystery", MURDER_MYSTERY_MODES);
+    return this.#run(context, "murdermystery", MURDER_MYSTERY_MODES);
   }
 
   @SubCommand({
@@ -182,7 +182,7 @@ export class RankingsCommand {
     group: "classic",
   })
   paintball(context: CommandContext) {
-    return this.run(context, "paintball", PAINTBALL_MODES);
+    return this.#run(context, "paintball", PAINTBALL_MODES);
   }
 
   @SubCommand({
@@ -190,7 +190,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-parkour"),
   })
   parkour(context: CommandContext) {
-    return this.run(context, "parkour", PARKOUR_MODES);
+    return this.#run(context, "parkour", PARKOUR_MODES);
   }
 
   @SubCommand({
@@ -198,7 +198,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-pit"),
   })
   pit(context: CommandContext) {
-    return this.run(context, "pit", PIT_MODES);
+    return this.#run(context, "pit", PIT_MODES);
   }
 
   @SubCommand({
@@ -207,7 +207,7 @@ export class RankingsCommand {
     group: "classic",
   })
   quake(context: CommandContext) {
-    return this.run(context, "quake", QUAKE_MODES);
+    return this.#run(context, "quake", QUAKE_MODES);
   }
 
   @SubCommand({
@@ -215,7 +215,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-quests"),
   })
   quests(context: CommandContext) {
-    return this.run(context, "quests", QUEST_MODES);
+    return this.#run(context, "quests", QUEST_MODES);
   }
 
   @SubCommand({
@@ -223,7 +223,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-skywars"),
   })
   skywars(context: CommandContext) {
-    return this.run(context, "skywars", SKYWARS_MODES);
+    return this.#run(context, "skywars", SKYWARS_MODES);
   }
 
   @SubCommand({
@@ -231,7 +231,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-smashheroes"),
   })
   smashheroes(context: CommandContext) {
-    return this.run(context, "smashheroes", SMASH_HEROES_MODES);
+    return this.#run(context, "smashheroes", SMASH_HEROES_MODES);
   }
 
   @SubCommand({
@@ -239,7 +239,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-speeduhc"),
   })
   speeduhc(context: CommandContext) {
-    return this.run(context, "speeduhc", SPEED_UHC_MODES);
+    return this.#run(context, "speeduhc", SPEED_UHC_MODES);
   }
 
   @SubCommand({
@@ -247,7 +247,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-tntgames"),
   })
   tntgames(context: CommandContext) {
-    return this.run(context, "tntgames", TNT_GAMES_MODES);
+    return this.#run(context, "tntgames", TNT_GAMES_MODES);
   }
 
   @SubCommand({
@@ -256,7 +256,7 @@ export class RankingsCommand {
     group: "classic",
   })
   turbokartracers(context: CommandContext) {
-    return this.run(context, "turbokartracers", TURBO_KART_RACERS_MODES);
+    return this.#run(context, "turbokartracers", TURBO_KART_RACERS_MODES);
   }
 
   @SubCommand({
@@ -264,7 +264,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-uhc"),
   })
   uhc(context: CommandContext) {
-    return this.run(context, "uhc", UHC_MODES);
+    return this.#run(context, "uhc", UHC_MODES);
   }
 
   @SubCommand({
@@ -273,7 +273,7 @@ export class RankingsCommand {
     group: "classic",
   })
   vampirez(context: CommandContext) {
-    return this.run(context, "vampirez", VAMPIREZ_MODES);
+    return this.#run(context, "vampirez", VAMPIREZ_MODES);
   }
 
   @SubCommand({
@@ -282,7 +282,7 @@ export class RankingsCommand {
     group: "classic",
   })
   walls(context: CommandContext) {
-    return this.run(context, "walls", WALLS_MODES);
+    return this.#run(context, "walls", WALLS_MODES);
   }
 
   @SubCommand({
@@ -290,7 +290,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-warlords"),
   })
   warlords(context: CommandContext) {
-    return this.run(context, "warlords", WARLORDS_MODES);
+    return this.#run(context, "warlords", WARLORDS_MODES);
   }
 
   @SubCommand({
@@ -298,10 +298,10 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-woolgames"),
   })
   woolgames(context: CommandContext) {
-    return this.run(context, "woolgames", WOOLGAMES_MODES);
+    return this.#run(context, "woolgames", WOOLGAMES_MODES);
   }
 
-  private async run<T extends GamesWithBackgrounds>(
+  async #run<T extends GamesWithBackgrounds>(
     context: CommandContext,
     game: keyof PlayerStats | "all",
     modes: GameModes<T>
@@ -309,7 +309,7 @@ export class RankingsCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user);
+    const player = await this.#apiService.getPlayer(context.option("player"), user);
 
     const isGameNotAll = game !== "all";
 
@@ -317,20 +317,20 @@ export class RankingsCommand {
       fields.filter((f) => f.startsWith(`stats.${game}`)) :
       fields;
 
-    const rankings = await this.apiService.getPlayerRankings(filteredFields, player.uuid);
+    const rankings = await this.#apiService.getPlayerRankings(filteredFields, player.uuid);
 
     if (rankings.length === 0)
       throw new ErrorMessage(
         (t) => t("errors.noRankings.title"),
         (t) =>
           t("errors.noRankings.description", {
-            displayName: this.apiService.emojiDisplayName(t, player.displayName),
+            displayName: this.#apiService.emojiDisplayName(t, player.displayName),
           })
       );
 
     const [skin, badge, logo, background] = await Promise.all([
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
       getLogo(user),
       getBackground(...mapBackground(modes, modes.getApiModes()[0])),
     ]);

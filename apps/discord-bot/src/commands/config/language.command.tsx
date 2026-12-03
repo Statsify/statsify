@@ -54,10 +54,10 @@ import { STATUS_COLORS } from "@statsify/logger";
   ],
 })
 export class LanguageCommand {
-  private readonly apiService: ApiService;
+  readonly #apiService: ApiService;
 
   constructor(apiService: ApiService) {
-    this.apiService = apiService;
+    this.#apiService = apiService;
   }
 
   async run(context: CommandContext): Promise<IMessage> {
@@ -67,7 +67,7 @@ export class LanguageCommand {
     let locale = context.option<string | null>("language");
     if (locale === "reset") locale = null;
 
-    await this.apiService.updateUser(user.id, { locale });
+    await this.#apiService.updateUser(user.id, { locale });
 
     const interaction = context.getInteraction();
     interaction.setLocale(locale);
