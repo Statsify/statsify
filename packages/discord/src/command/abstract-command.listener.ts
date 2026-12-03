@@ -16,7 +16,13 @@ import {
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
 import { type IMessage, Message, type ModalBuilder } from "#messages";
-import { COMPONENT_LIFETIME, type CustomId, Interaction, type InteractionAttachment, parseCustomId } from "#interaction";
+import {
+  COMPONENT_LIFETIME,
+  type CustomId,
+  Interaction,
+  type InteractionAttachment,
+  parseCustomId,
+} from "#interaction";
 import { LRUCache } from "lru-cache";
 import { Logger } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
@@ -24,11 +30,7 @@ import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import type { CommandResolvable } from "./command.resolvable.js";
-import type {
-  InteractionServer,
-  RestClient,
-  WebsocketShard,
-} from "tiny-discord";
+import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 
 const MODAL_LOCALE_TIMEOUT = 1500;
 
@@ -136,14 +138,14 @@ export abstract class AbstractCommandListener {
     const isOwner = interaction.getUserId() === ownerId;
 
     // Modal input isn't part of the key, so only button and select replies are cached
-    const cacheKey = interaction.isMessageComponentInteraction() ?
-      [
-        interaction.getMessageId(),
-        interaction.getCustomId(),
-        interaction.getData().values?.[0],
-        interaction.getLocale(),
-      ].join("|") :
-      undefined;
+    const cacheKey = interaction.isMessageComponentInteraction()
+      ? [
+          interaction.getMessageId(),
+          interaction.getCustomId(),
+          interaction.getData().values?.[0],
+          interaction.getLocale(),
+        ].join("|")
+      : undefined;
 
     try {
       const command = this.findCommand(path);
@@ -361,7 +363,9 @@ export abstract class AbstractCommandListener {
     return this.onMessageComponent(interaction);
   }
 
-  protected async onAutocomplete(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
+  protected async onAutocomplete(
+    interaction: Interaction
+  ): Promise<InteractionServer.InteractionReply> {
     const defaultResponse = {
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
       data: { choices: [] },
@@ -412,8 +416,7 @@ export abstract class AbstractCommandListener {
     }
 
     if (interaction.isAutocompleteInteraction()) return this.onAutocomplete(interaction);
-    if (interaction.isMessageComponentInteraction())
-      return this.onMessageComponent(interaction);
+    if (interaction.isMessageComponentInteraction()) return this.onMessageComponent(interaction);
     if (interaction.isModalInteraction()) return this.onModal(interaction);
 
     return { type: InteractionResponseType.Pong };
@@ -450,9 +453,7 @@ export abstract class AbstractCommandListener {
       const data = event.data as WebsocketShard.ShardReady;
       const user = data.user as APIUser;
 
-      this.logger.log(
-        `Connected to gateway with WebsocketShard on ${user.username}`
-      );
+      this.logger.log(`Connected to gateway with WebsocketShard on ${user.username}`);
     });
 
     client.on("event", async (event) => {

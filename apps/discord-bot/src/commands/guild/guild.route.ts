@@ -29,6 +29,6 @@ export function getGuildCustomId(context: CommandContext, guildId: string) {
       context.getInteraction().getUserId(),
       context.getCommandName(),
       guildId,
-      ...values,
+      ...values
     );
 }

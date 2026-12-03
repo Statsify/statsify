@@ -67,26 +67,28 @@ export class GuildCommand extends GuildTopSubCommand {
       gameIcons,
     };
 
-    return paginate(context, [
-      {
-        label: t("overall"),
-        generator: () =>
-          render(<GuildProfile {...props} page="overall" />, getTheme(user)),
-      },
-      {
-        label: t("stats.guild.gexp"),
-        generator: () => render(<GuildProfile {...props} page="gexp" />, getTheme(user)),
-      },
-      {
-        label: t("stats.guild.gexpPerGame"),
-        generator: () =>
-          render(<GuildProfile {...props} page="expPerGame" />, getTheme(user)),
-      },
-      {
-        label: t("stats.guild.misc"),
-        generator: () => render(<GuildProfile {...props} page="misc" />, getTheme(user)),
-      },
-    ], getGuildCustomId(context, guild.id));
+    return paginate(
+      context,
+      [
+        {
+          label: t("overall"),
+          generator: () => render(<GuildProfile {...props} page="overall" />, getTheme(user)),
+        },
+        {
+          label: t("stats.guild.gexp"),
+          generator: () => render(<GuildProfile {...props} page="gexp" />, getTheme(user)),
+        },
+        {
+          label: t("stats.guild.gexpPerGame"),
+          generator: () => render(<GuildProfile {...props} page="expPerGame" />, getTheme(user)),
+        },
+        {
+          label: t("stats.guild.misc"),
+          generator: () => render(<GuildProfile {...props} page="misc" />, getTheme(user)),
+        },
+      ],
+      getGuildCustomId(context, guild.id)
+    );
   }
 
   @SubCommand({ description: (t) => t("commands.guild-list"), args: GuildArgument })

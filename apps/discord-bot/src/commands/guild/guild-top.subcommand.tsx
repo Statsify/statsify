@@ -158,7 +158,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
           ({
             name: m.displayName,
             value: typeof key === "string" ? m[key] : m.expHistory[key],
-          } as GuildTopMember)
+          }) as GuildTopMember
       )
       .sort((a, b) => b.value - a.value)
       .slice(page * GUILD_TOP_PAGE_SIZE, (page + 1) * GUILD_TOP_PAGE_SIZE);

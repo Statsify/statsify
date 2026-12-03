@@ -23,10 +23,7 @@ import {
   LeaderboardProfileProps,
   LeaderboardType,
 } from "./leaderboard.profile.js";
-import {
-  LeaderboardQuery,
-  PostLeaderboardResponse,
-} from "@statsify/api-client";
+import { LeaderboardQuery, PostLeaderboardResponse } from "@statsify/api-client";
 import { User } from "@statsify/schemas";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -173,14 +170,14 @@ export class BaseLeaderboardCommand {
       return [message, null];
     }
 
-    const leaderboardData = getLeaderboardDataIcon ?
-      await Promise.all(
-        leaderboard.data.map(async (d) => ({
-          ...d,
-          icon: await getLeaderboardDataIcon(d.id),
-        }))
-      ) :
-      leaderboard.data;
+    const leaderboardData = getLeaderboardDataIcon
+      ? await Promise.all(
+          leaderboard.data.map(async (d) => ({
+            ...d,
+            icon: await getLeaderboardDataIcon(d.id),
+          }))
+        )
+      : leaderboard.data;
 
     const canvas = render(
       <LeaderboardProfile

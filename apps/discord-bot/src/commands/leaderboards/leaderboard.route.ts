@@ -22,41 +22,31 @@ import type { LeaderboardType } from "./leaderboard.profile.js";
  */
 export const LEADERBOARD_ROUTE = "lb";
 
-export function leaderboardRoute(
-  listener: AbstractCommandListener,
-): ComponentRoute {
-  return (
-    interaction,
-    { ownerId, values: [action, subcommand, leaderboard] },
-  ) => {
+export function leaderboardRoute(listener: AbstractCommandListener): ComponentRoute {
+  return (interaction, { ownerId, values: [action, subcommand, leaderboard] }) => {
     // The modal takes the button's custom id, so its submit comes back here
     if (
       interaction.isButtonInteraction() &&
-      (action === LeaderboardQuery.INPUT ||
-        action === LeaderboardQuery.POSITION)
+      (action === LeaderboardQuery.INPUT || action === LeaderboardQuery.POSITION)
     ) {
       return listener.showModal(
         interaction,
         ownerId,
-        getSearchModal(
-          subcommand === "guild" ? "guild" : "player",
-          action,
-        ).customId(interaction.getCustomId()),
+        getSearchModal(subcommand === "guild" ? "guild" : "player", action).customId(
+          interaction.getCustomId()
+        )
       );
     }
 
-    return listener.rerunCommand(
-      interaction,
-      ownerId,
-      ["leaderboard", subcommand],
-      { leaderboard },
-    );
+    return listener.rerunCommand(interaction, ownerId, ["leaderboard", subcommand], {
+      leaderboard,
+    });
   };
 }
 
 function getSearchModal(
   type: LeaderboardType,
-  search: typeof LeaderboardQuery.INPUT | typeof LeaderboardQuery.POSITION,
+  search: typeof LeaderboardQuery.INPUT | typeof LeaderboardQuery.POSITION
 ) {
   const input =
     search === LeaderboardQuery.INPUT
@@ -71,7 +61,5 @@ function getSearchModal(
 
   return new ModalBuilder()
     .title((t) => t("leaderboard.modal.title"))
-    .component(
-      new ActionRowBuilder().component(input.minLength(1).required(true)),
-    );
+    .component(new ActionRowBuilder().component(input.minLength(1).required(true)));
 }

@@ -21,23 +21,16 @@ import {
   SelectMenuOptionBuilder,
 } from "#messages";
 import { COMPONENT_LIFETIME, Interaction, parseCustomId } from "#interaction";
-import type {
-  AbstractCommandListener,
-  CommandContext,
-  InteractionHook,
-} from "#command";
+import type { AbstractCommandListener, CommandContext, InteractionHook } from "#command";
 
 type PaginateInteractionContent = IMessage | Message | EmbedBuilder | Canvas;
 
 type PaginateInteractionContentGenerator = (
-  t: LocalizeFunction,
+  t: LocalizeFunction
 ) => PaginateInteractionContent | Promise<PaginateInteractionContent>;
 
 export type Page = PageInput &
-  (
-    | { subPages: SubPage[] }
-    | { generator: PaginateInteractionContentGenerator }
-  );
+  ({ subPages: SubPage[] } | { generator: PaginateInteractionContentGenerator });
 export type SubPage = PageInput & {
   generator: PaginateInteractionContentGenerator;
 };
@@ -59,7 +52,7 @@ type PageId = `${number}|${number}`;
 export async function paginate(
   context: CommandContext,
   pages: Page[],
-  getCustomId?: (page: string) => string,
+  getCustomId?: (page: string) => string
 ) {
   const cache = new Map<PageId, Message>();
   const t = context.t();
@@ -98,9 +91,9 @@ export async function paginate(
 
     message.components = [
       new PageController(pages, index, getCustomId).getActionRow(),
-      "subPages" in page && page.subPages.length > 1 ?
-        new PageController(page.subPages, subIndex, getCustomId, index).getActionRow() :
-        undefined,
+      "subPages" in page && page.subPages.length > 1
+        ? new PageController(page.subPages, subIndex, getCustomId, index).getActionRow()
+        : undefined,
     ].filter((row) => row !== undefined);
 
     return message;
@@ -120,18 +113,12 @@ export async function paginate(
       ? new PageController(page.subPages, currentSubIndex)
       : undefined;
 
-  mainController.register(listener, (interaction, index) =>
-    handler(interaction, index, 0),
-  );
+  mainController.register(listener, (interaction, index) => handler(interaction, index, 0));
   subController?.register(listener, (interaction, subIndex) =>
-    handler(interaction, currentIndex, subIndex),
+    handler(interaction, currentIndex, subIndex)
   );
 
-  async function handler(
-    interaction: Interaction,
-    index: number,
-    subIndex: number,
-  ) {
+  async function handler(interaction: Interaction, index: number, subIndex: number) {
     interaction.setLocale(t.locale);
 
     // Send an ephemeral preview if the user is not the one who initiated the interaction
@@ -152,12 +139,9 @@ export async function paginate(
       currentSubIndex = 0;
 
       if ("subPages" in pages[index] && pages[index].subPages.length > 1) {
-        subController = new PageController(
-          pages[index].subPages,
-          currentSubIndex,
-        );
+        subController = new PageController(pages[index].subPages, currentSubIndex);
         subController.register(listener, (interaction, subIndex) =>
-          handler(interaction, currentIndex, subIndex),
+          handler(interaction, currentIndex, subIndex)
         );
       } else {
         subController = undefined;
@@ -169,10 +153,9 @@ export async function paginate(
 
     const message = await getMessage(index, subIndex);
 
-    message.components = [
-      mainController.getActionRow(),
-      subController?.getActionRow(),
-    ].filter((row) => row !== undefined);
+    message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
+      (row) => row !== undefined
+    );
 
     return context.reply(message);
   }
@@ -187,10 +170,9 @@ export async function paginate(
   setTimeout(onTimeout, COMPONENT_LIFETIME);
 
   const message = await getMessage(currentIndex, currentSubIndex);
-  message.components = [
-    mainController.getActionRow(),
-    subController?.getActionRow(),
-  ].filter((row) => row !== undefined);
+  message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
+    (row) => row !== undefined
+  );
 
   return message;
 }
@@ -211,7 +193,7 @@ export async function scrollingPagination(
   getCustomId?: (page: string) => string,
   forwardButton?: ButtonBuilder,
   backwardButton?: ButtonBuilder,
-  invertButtons = false,
+  invertButtons = false
 ) {
   let currentIndex = 0;
   const cache = new Map<number, Message>();
@@ -239,9 +221,9 @@ export async function scrollingPagination(
   if (getCustomId) {
     const interaction = context.getInteraction();
 
-    const index = interaction.isMessageComponentInteraction() ?
-      getScrolledPage(parseCustomId(interaction.getCustomId()).values.at(-1)!, pages.length) :
-      0;
+    const index = interaction.isMessageComponentInteraction()
+      ? getScrolledPage(parseCustomId(interaction.getCustomId()).values.at(-1)!, pages.length)
+      : 0;
 
     const [prevTarget, nextTarget] = getScrollTargets(index);
     controller[0].customId(getCustomId(prevTarget));
@@ -315,20 +297,17 @@ export function getScrolledPage(target: string, pageCount: number) {
 function getRequestedPage(interaction: Interaction): [index: number, subIndex: number] {
   if (!interaction.isMessageComponentInteraction()) return [0, 0];
 
-  const target = interaction.isSelectMenuInteraction() ?
-    interaction.getData().values[0] :
-    parseCustomId(interaction.getCustomId()).values.at(-1)!;
+  const target = interaction.isSelectMenuInteraction()
+    ? interaction.getData().values[0]
+    : parseCustomId(interaction.getCustomId()).values.at(-1)!;
 
   const [index, subIndex = 0] = target.split(".").map(Number);
   return [index, subIndex];
 }
 
-async function contentToMessage(
-  content: PaginateInteractionContent,
-): Promise<Message> {
+async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
   if (content instanceof Message) return content;
-  if (content instanceof EmbedBuilder)
-    return new Message({ embeds: [content] });
+  if (content instanceof EmbedBuilder) return new Message({ embeds: [content] });
   if (content instanceof Canvas)
     return new Message({
       files: [
@@ -354,16 +333,14 @@ class PageController {
     parentIndex?: number
   ) {
     const target = (index: number) =>
-      (parentIndex === undefined ? `${index}` : `${parentIndex}.${index}`);
+      parentIndex === undefined ? `${index}` : `${parentIndex}.${index}`;
 
     if (pages.length > 5) {
       const menu = new SelectMenuBuilder();
       if (getCustomId) menu.customId(getCustomId(parentIndex === undefined ? "menu" : "submenu"));
 
       for (const [index, page] of pages.entries()) {
-        const option = new SelectMenuOptionBuilder()
-          .label(page.label)
-          .value(target(index));
+        const option = new SelectMenuOptionBuilder().label(page.label).value(target(index));
         if (page.emoji) option.emoji(page.emoji);
         menu.option(option);
       }
@@ -372,9 +349,7 @@ class PageController {
       this.#menu = menu;
     } else {
       this.#menu = pages.map((page, index) => {
-        const button = new ButtonBuilder()
-          .label(page.label)
-          .style(ButtonStyle.Secondary);
+        const button = new ButtonBuilder().label(page.label).style(ButtonStyle.Secondary);
         if (getCustomId) button.customId(getCustomId(target(index)));
         if (page.emoji) button.emoji(page.emoji);
         if (index === selected) button.style(ButtonStyle.Primary);
@@ -395,17 +370,13 @@ class PageController {
   }
 
   getActionRow(): ActionRowBuilder {
-    if (this.#menu instanceof SelectMenuBuilder)
-      return new ActionRowBuilder([this.#menu]);
+    if (this.#menu instanceof SelectMenuBuilder) return new ActionRowBuilder([this.#menu]);
     return new ActionRowBuilder(this.#menu);
   }
 
   register(
     listener: AbstractCommandListener,
-    handler: (
-      interaction: Interaction,
-      index: number,
-    ) => ReturnType<InteractionHook>,
+    handler: (interaction: Interaction, index: number) => ReturnType<InteractionHook>
   ) {
     if (this.#menu instanceof SelectMenuBuilder) {
       return listener.addHook(this.#menu.getCustomId(), (interaction) => {
@@ -415,9 +386,7 @@ class PageController {
     }
 
     for (const [index, button] of this.#menu.entries()) {
-      listener.addHook(button.getCustomId(), (interaction) =>
-        handler(interaction, index),
-      );
+      listener.addHook(button.getCustomId(), (interaction) => handler(interaction, index));
     }
   }
 

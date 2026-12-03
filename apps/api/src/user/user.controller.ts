@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiBadRequestResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import {
   BadRequestException,
@@ -24,11 +19,7 @@ import {
   Query,
   StreamableFile,
 } from "@nestjs/common";
-import {
-  ErrorResponse,
-  GetUserResponse,
-  PutUserBadgeResponse,
-} from "@statsify/api-client";
+import { ErrorResponse, GetUserResponse, PutUserBadgeResponse } from "@statsify/api-client";
 import { UpdateUserDto, UserDto, VerifyCodeDto } from "#dtos";
 import { User } from "@statsify/schemas";
 import { UserService } from "./user.service.js";

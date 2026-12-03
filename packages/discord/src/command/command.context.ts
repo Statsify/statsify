@@ -23,11 +23,7 @@ export class CommandContext {
   readonly #interaction: Interaction;
   readonly #data: any;
 
-  constructor(
-    listener: AbstractCommandListener,
-    interaction: Interaction,
-    data: any
-  ) {
+  constructor(listener: AbstractCommandListener, interaction: Interaction, data: any) {
     this.#listener = listener;
     this.#interaction = interaction;
     this.#data = data;
@@ -56,9 +52,9 @@ export class CommandContext {
   }
 
   option<T>(name: string, defaultValue?: T): T {
-    const data = (
-      this.#data.options as APIApplicationCommandInteractionDataBasicOption[]
-    )?.find((o) => o.name === name);
+    const data = (this.#data.options as APIApplicationCommandInteractionDataBasicOption[])?.find(
+      (o) => o.name === name
+    );
 
     if (!data) {
       return defaultValue ?? (null as T);
