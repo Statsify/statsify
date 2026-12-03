@@ -28,14 +28,14 @@ const MOJANG_REQUEST_TIMEOUT = 5_000;
 @Injectable()
 export class SkinService {
   readonly #skinModel: ReturnModelType<typeof Skin>;
-  private readonly redis: Redis;
+  readonly #redis: Redis;
 
   constructor(
     @InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>,
     @InjectRedis() redis: Redis
   ) {
     this.#skinModel = skinModel;
-    this.redis = redis;
+    this.#redis = redis;
   }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
@@ -56,12 +56,15 @@ export class SkinService {
     return canvas.toBuffer("png");
   }
 
-  public async getRender(
+  async getRender(
     uuid: string,
     extruded: boolean,
     { yaw, pose, cape, armor = {} }: Omit<SkinRenderDto, "uuid">
   ): Promise<Buffer> {
-    const [skin, resolvedArmor] = await Promise.all([this.getSkin(uuid), this.resolveArmor(armor)]);
+    const [skin, resolvedArmor] = await Promise.all([
+      this.getSkin(uuid),
+      this.#resolveArmor(armor),
+    ]);
 
     const [{ skin: image }, capeImage] = await Promise.all([
       this.#resolveSkin(skin.skinUrl, skin.slim),
@@ -123,9 +126,9 @@ export class SkinService {
     };
   }
 
-  private async resolveArmor(armor: ArmorDto): Promise<Armor> {
+  async #resolveArmor(armor: ArmorDto): Promise<Armor> {
     const [helmet, chestplate, leggings, boots] = await Promise.all([
-      this.resolveHelmet(armor.helmet),
+      this.#resolveHelmet(armor.helmet),
       armor.chestplate && resolveArmorPiece(armor.chestplate, 1),
       armor.leggings && resolveArmorPiece(armor.leggings, 2),
       armor.boots && resolveArmorPiece(armor.boots, 1),
@@ -134,9 +137,9 @@ export class SkinService {
     return { helmet, chestplate, leggings, boots };
   }
 
-  private async resolveHelmet(helmet: ArmorDto["helmet"]): Promise<ArmorPiece | undefined> {
+  async #resolveHelmet(helmet: ArmorDto["helmet"]): Promise<ArmorPiece | undefined> {
     if (!helmet) return;
-    if (helmet.head !== undefined) return this.resolveHead(helmet.head);
+    if (helmet.head !== undefined) return this.#resolveHead(helmet.head);
 
     // 1.8 draws no glint on a worn skull or player head
     if (helmet.skull !== undefined) {
@@ -146,15 +149,15 @@ export class SkinService {
     return resolveArmorPiece(helmet, 1);
   }
 
-  private async resolveHead(hash: string): Promise<ArmorPiece> {
+  async #resolveHead(hash: string): Promise<ArmorPiece> {
     const key = `head:${hash}`;
-    let head = await this.redis.getBuffer(key);
+    let head = await this.#redis.getBuffer(key);
 
     if (!head) {
       head = imageData(await loadTexture(`https://textures.minecraft.net/texture/${hash}`));
 
       // The hash pins the image, so this expiry only bounds how many heads Redis keeps
-      await this.redis.set(key, head, "EX", 60 * 60 * 24 * 30);
+      await this.#redis.set(key, head, "EX", 60 * 60 * 24 * 30);
     }
 
     return { texture: head, enchanted: false, skull: true };

@@ -32,7 +32,7 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
     return filterMegaWallsKits(player, modes);
   }
 
-  public getArmor(player: Player, api: ApiModeFromGameModes<MegaWallsModes>) {
+  getArmor(player: Player, api: ApiModeFromGameModes<MegaWallsModes>) {
     const { megawalls } = player.stats;
     const kit =
       api === "overall" ? (kitKey(megawalls.class) as ApiModeFromGameModes<MegaWallsModes>) : api;

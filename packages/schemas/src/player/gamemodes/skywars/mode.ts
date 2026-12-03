@@ -45,7 +45,7 @@ export class SkyWarsMini implements SkyWarsMode {
   kit: string;
 
   @Field({ store: { required: false } })
-  public kitId?: string;
+  kitId?: string;
 
   constructor(data: APIData) {
     this.wins = data.wins_mini;
@@ -105,7 +105,7 @@ export class SkyWarsMode {
 
   // kit doesn't say whether it's a Normal or Insane kit, and both have a Scout
   @Field({ store: { required: false } })
-  public kitId?: string;
+  kitId?: string;
 
   constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;

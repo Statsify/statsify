@@ -19,7 +19,7 @@ export class SkyWarsCommand extends BaseHypixelCommand<SkyWarsModes> {
     super(SKYWARS_MODES);
   }
 
-  public getArmor(player: Player, api: ApiModeFromGameModes<SkyWarsModes>) {
+  getArmor(player: Player, api: ApiModeFromGameModes<SkyWarsModes>) {
     if (api === "challenges") return;
 
     const { kitId } = player.stats.skywars[api];

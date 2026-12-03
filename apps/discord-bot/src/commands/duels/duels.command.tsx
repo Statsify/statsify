@@ -66,7 +66,7 @@ export class DuelsCommand extends BaseHypixelCommand<DuelsModes, PreProfileData>
     return getDuelsModeEmojis(modes);
   }
 
-  public getArmor(player: Player, api: ApiModeFromGameModes<DuelsModes>) {
+  getArmor(player: Player, api: ApiModeFromGameModes<DuelsModes>) {
     const { blitzsg, skywars } = player.stats.duels;
     if (api === "blitzsg") return duelsKitArmor("blitz_duel", blitzsg.kit);
     if (api === "skywars" && skywars.kitId) return duelsKitArmor("sw_duel", skywars.kitId);

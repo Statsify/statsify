@@ -65,7 +65,7 @@ export class MegaWallsKit {
     historical: { enabled: false },
     store: { default: 1 },
   })
-  public kitLevel: number;
+  kitLevel: number;
 
   constructor(data: APIData, kit: string) {
     this.kitLevel = data.classes?.[kit]?.skill_level_d;
