@@ -47,9 +47,7 @@ export class GameCountsCommand {
           .description(
             (t) =>
               `${this.#formatGameCount(t("stats.total"), t(players))}\n\n${list
-                .map(([mode, players]) =>
-                  this.#formatGameCount(mapGame(id, mode), t(players))
-                )
+                .map(([mode, players]) => this.#formatGameCount(mapGame(id, mode), t(players)))
                 .join("\n")}`
           );
 
@@ -76,9 +74,7 @@ export class GameCountsCommand {
     const overall = new EmbedBuilder()
       .title((t) => t("embeds.gameCounts.title"))
       .color(STATUS_COLORS.info)
-      .description(
-        (t) => `${this.#formatGameCount(t("stats.total"), t(total))}\n\n${list}`
-      );
+      .description((t) => `${this.#formatGameCount(t("stats.total"), t(total))}\n\n${list}`);
 
     const pages: Page[] = [
       {

@@ -113,8 +113,7 @@ export class ThemeCommand {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     const profile = await this.#getProfile(t, "theme", user);
 
@@ -132,9 +131,7 @@ export class ThemeCommand {
     group: "footer",
   })
   message(context: CommandContext) {
-    const message = convertColorCodes(
-      context.option<string>("message")
-    ).replaceAll(/§\^\d\^/g, "");
+    const message = convertColorCodes(context.option<string>("message")).replaceAll(/§\^\d\^/g, "");
 
     const length = removeFormatting(message).length;
 
@@ -171,8 +168,7 @@ export class ThemeCommand {
   })
   icon(context: CommandContext) {
     const user = context.getUser();
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     const icon = context.option<UserLogo>("icon");
 
@@ -189,8 +185,7 @@ export class ThemeCommand {
   async reset(context: CommandContext) {
     const user = context.getUser();
 
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     const footer = {
       icon: User.tierToLogo(user.tier ?? UserTier.NONE),
@@ -211,17 +206,11 @@ export class ThemeCommand {
   async #updateField<
     M extends "theme" | "footer",
     K extends keyof T,
-    T = M extends "theme" ? UserTheme : UserFooter
-  >(
-    context: CommandContext,
-    mode: M,
-    field: K,
-    value: T[K]
-  ): Promise<IMessage> {
+    T = M extends "theme" ? UserTheme : UserFooter,
+  >(context: CommandContext, mode: M, field: K, value: T[K]): Promise<IMessage> {
     const user = context.getUser();
 
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     const profile = await this.#getProfile(context.t(), mode, {
       ...user,
@@ -238,11 +227,7 @@ export class ThemeCommand {
     );
   }
 
-  async #getProfile(
-    t: LocalizeFunction,
-    mode: "theme" | "footer",
-    user: User
-  ) {
+  async #getProfile(t: LocalizeFunction, mode: "theme" | "footer", user: User) {
     if (!user?.uuid) throw new ErrorMessage("errors.unknown");
 
     // Without a custom badge the API serves the saved footer logo, so draw the previewed one
@@ -264,11 +249,7 @@ export class ThemeCommand {
         skin={skin}
         badge={logoIsBadge ? logo : badge}
         user={user}
-        message={
-          mode === "theme" ?
-            t("config.theme.profile") :
-            t("config.footer.profile")
-        }
+        message={mode === "theme" ? t("config.theme.profile") : t("config.footer.profile")}
       />,
       getTheme(user)
     );
