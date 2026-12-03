@@ -56,11 +56,7 @@ export function skyWarsKitArmor(kit: string) {
   // A listed head, like Frog's Hat, starts in the hotbar, not on the head
   return (
     items &&
-    findArmor(
-      items
-        .map(({ item }) => item)
-        .filter(({ id }) => id !== "minecraft:player_head"),
-    )
+    findArmor(items.map(({ item }) => item).filter(({ id }) => id !== "minecraft:player_head"))
   );
 }
 
@@ -75,23 +71,20 @@ function withSortedEnchantments(key: string) {
 
 export function fromSkyWarsKit(
   stored: Readonly<Record<string, string | number[]>> | null | undefined,
-  kit: string,
+  kit: string
 ): (ItemStack | undefined)[] | undefined {
   const slots: (ItemStack | undefined)[] = Array.from({ length: SLOTS });
   const dumpedKit = skyWarsKit(kit);
 
   if (!stored) {
     if (!dumpedKit || !hasDefault(dumpedKit)) return;
-    for (const { slot, item } of dumpedKit.items)
-      if (slot !== undefined) slots[slot] = item;
+    for (const { slot, item } of dumpedKit.items) if (slot !== undefined) slots[slot] = item;
     return slots;
   }
 
-  const listed = new Map(
-    dumpedKit?.items.map(({ token, item }) => [token, item]),
-  );
+  const listed = new Map(dumpedKit?.items.map(({ token, item }) => [token, item]));
   const byMaterial = Map.groupBy(dumpedKit?.items ?? [], ({ token }) =>
-    token.split(":").slice(0, 2).join(":"),
+    token.split(":").slice(0, 2).join(":")
   );
 
   // Many layouts store a listed item without its enchantment ids
@@ -106,17 +99,12 @@ export function fromSkyWarsKit(
   // Old kit versions can leave two items in a slot, and the current one wins
   const entries = Object.entries(stored)
     .map(([key, value]) => ({ key, value, listedItem: findListed(key) }))
-    .toSorted(
-      (a, b) =>
-        Number(b.listedItem !== undefined) - Number(a.listedItem !== undefined),
-    );
+    .toSorted((a, b) => Number(b.listedItem !== undefined) - Number(a.listedItem !== undefined));
 
   for (const { key, value, listedItem } of entries) {
     const [material, damage, enchantments] = key.split(":");
     const plain = hypixelMaterial(material, Number(damage));
-    const item =
-      listedItem ??
-      (plain && { ...plain, enchanted: enchantments ? true : undefined });
+    const item = listedItem ?? (plain && { ...plain, enchanted: enchantments ? true : undefined });
     if (!item) continue;
 
     for (const slot of [value].flat().map(Number)) {

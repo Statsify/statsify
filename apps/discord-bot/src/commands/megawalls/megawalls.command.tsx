@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BaseHypixelCommand,
-  BaseProfileProps,
-  ProfileData,
-} from "#commands/base.hypixel-command";
+import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
 import {
   ApiModeFromGameModes,
@@ -38,17 +34,13 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
 
   public getArmor(player: Player, api: ApiModeFromGameModes<MegaWallsModes>) {
     const { megawalls } = player.stats;
-    const kit = api === "overall" ?
-      kitKey(megawalls.class) as ApiModeFromGameModes<MegaWallsModes> :
-      api;
+    const kit =
+      api === "overall" ? (kitKey(megawalls.class) as ApiModeFromGameModes<MegaWallsModes>) : api;
     const level = (megawalls[kit] as MegaWallsKit | undefined)?.kitLevel;
     return level ? megaWallsKitArmor(kit, level) : undefined;
   }
 
-  getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<MegaWallsModes, never>
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<MegaWallsModes, never>): JSX.Element {
     return <MegaWallsProfile {...base} mode={mode} />;
   }
 }

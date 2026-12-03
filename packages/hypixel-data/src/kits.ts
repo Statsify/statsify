@@ -18,18 +18,11 @@ export const ARMOR = {
 } as const;
 export const SLOTS = 40;
 
-export const ARMOR_SLOTS = [
-  ARMOR.helmet,
-  ARMOR.chestplate,
-  ARMOR.leggings,
-  ARMOR.boots,
-] as const;
+export const ARMOR_SLOTS = [ARMOR.helmet, ARMOR.chestplate, ARMOR.leggings, ARMOR.boots] as const;
 
-export const inRange = (slot: number, length: number) =>
-  slot >= 0 && slot < length;
+export const inRange = (slot: number, length: number) => slot >= 0 && slot < length;
 
-export const kitKey = (name: string) =>
-  name.toLowerCase().replaceAll(/[^a-z]/g, "");
+export const kitKey = (name: string) => name.toLowerCase().replaceAll(/[^a-z]/g, "");
 
 const SPAWN_EGG = 383;
 
@@ -38,8 +31,7 @@ export const isUntypedEgg = (id: number, damage: number) =>
 
 export function hypixelItem(id: number, damage = 0) {
   const item = legacyItem(id, damage);
-  if (!item && !isUntypedEgg(id, damage))
-    throw new Error(`No 26.3 item for 1.8's ${id}:${damage}`);
+  if (!item && !isUntypedEgg(id, damage)) throw new Error(`No 26.3 item for 1.8's ${id}:${damage}`);
   return item;
 }
 

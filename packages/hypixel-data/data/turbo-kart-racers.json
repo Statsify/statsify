@@ -98,10 +98,7 @@
       "item": {
         "id": "minecraft:minecart",
         "name": "§7§nStarter Basic Frame",
-        "tooltip": [
-          "§5§o           ❼",
-          "§5§o§a>§4>§4>§4>§4>§r  Traction"
-        ]
+        "tooltip": ["§5§o           ❼", "§5§o§a>§4>§4>§4>§4>§r  Traction"]
       }
     },
     {

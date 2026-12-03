@@ -37,20 +37,19 @@ function kartPart(stored: string) {
   const attributes = Object.fromEntries(
     stored
       .matchAll(/KartAttributeType:(\w+),Level:(\d+)/g)
-      .map(([, attribute, level]) => [attribute, Number(level)]),
+      .map(([, attribute, level]) => [attribute, Number(level)])
   );
 
   // Starter (Basic) parts are stored without their attributes
   const matches = (part: KartPart) =>
     part.rarity === rarity &&
-    (Object.keys(attributes).length === 0 ||
-      sameAttributes(part.attributes, attributes));
+    (Object.keys(attributes).length === 0 || sameAttributes(part.attributes, attributes));
 
   return parts.find(matches)?.item;
 }
 
 export function fromTurboKartRacersKart(
-  stats: Readonly<Partial<Record<(typeof KART)[number], string | null>>>,
+  stats: Readonly<Partial<Record<(typeof KART)[number], string | null>>>
 ): (ItemStack | undefined)[] {
   return KART.map((key) => {
     const stored = stats[key];

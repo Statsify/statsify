@@ -10,8 +10,7 @@ import { Canvas, loadImage } from "skia-canvas";
 import type { CanvasBackend } from "./core/canvas.js";
 
 // skia-canvas has the same 2D API as OffscreenCanvas, but not its DOM types
-const toOffscreenCanvas = (canvas: Canvas) =>
-  canvas as unknown as OffscreenCanvas;
+const toOffscreenCanvas = (canvas: Canvas) => canvas as unknown as OffscreenCanvas;
 
 // The game draws a PNG's raw values, but skia-canvas applies its gamma
 const COLOR_CHUNKS = new Set(["gAMA", "cHRM", "sRGB", "iCCP"]);
@@ -20,8 +19,7 @@ function withoutColorChunks(png: Buffer) {
   const kept = [png.subarray(0, 8)];
   for (let at = 8; at < png.length; ) {
     const end = at + 12 + png.readUInt32BE(at);
-    if (!COLOR_CHUNKS.has(png.toString("latin1", at + 4, at + 8)))
-      kept.push(png.subarray(at, end));
+    if (!COLOR_CHUNKS.has(png.toString("latin1", at + 4, at + 8))) kept.push(png.subarray(at, end));
     at = end;
   }
 
@@ -32,9 +30,7 @@ export const skiaCanvas: CanvasBackend = {
   createCanvas: (width, height) => toOffscreenCanvas(new Canvas(width, height)),
   async decodePng(file) {
     const image = await loadImage(
-      withoutColorChunks(
-        Buffer.from(file.buffer, file.byteOffset, file.byteLength),
-      ),
+      withoutColorChunks(Buffer.from(file.buffer, file.byteOffset, file.byteLength))
     );
     const canvas = new Canvas(image.width, image.height);
     canvas.getContext("2d").drawImage(image, 0, 0);

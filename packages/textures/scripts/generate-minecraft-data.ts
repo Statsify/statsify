@@ -104,13 +104,10 @@ const LEGACY_TEXTURES: Record<string, LegacyTexture> = {
         `block/${color === "silver" ? "light_gray" : color}_terracotta`,
       ],
       [`items/dye_powder_${color}`, `item/${dye}`],
-    ]),
+    ])
   ),
   ...Object.fromEntries(
-    RECORDS.map((record) => [
-      `items/record_${record}`,
-      `item/music_disc_${record}`,
-    ]),
+    RECORDS.map((record) => [`items/record_${record}`, `item/music_disc_${record}`])
   ),
   "blocks/anvil_base": "block/anvil",
   "blocks/anvil_top_damaged_0": "block/anvil_top",
@@ -209,7 +206,7 @@ const snakeCase = (name: string) =>
 const [path, legacyPath, namesPath] = process.argv.slice(2);
 if (!path || !legacyPath || !namesPath) {
   throw new Error(
-    "Pass the paths to a 26.3 client jar or vanilla pack zip, a 1.8.9 client jar and a /sdump names export",
+    "Pass the paths to a 26.3 client jar or vanilla pack zip, a 1.8.9 client jar and a /sdump names export"
   );
 }
 
@@ -255,13 +252,10 @@ function modelTextures(models: Map<string, ModelFile>, id: string) {
   }
 
   const textures = resolveTextures(
-    Object.assign({}, ...chain.toReversed().map((model) => model.textures)),
+    Object.assign({}, ...chain.toReversed().map((model) => model.textures))
   );
   return Object.fromEntries(
-    Object.entries(textures).map(([key, texture]) => [
-      key,
-      withoutNamespace(texture),
-    ]),
+    Object.entries(textures).map(([key, texture]) => [key, withoutNamespace(texture)])
   );
 }
 
@@ -270,36 +264,27 @@ unzipSync(await readFile(path), {
     const item = /^assets\/minecraft\/items\/(.+)\.json$/.exec(name);
     if (item) names.items.add(item[1]);
 
-    const effect = /^assets\/minecraft\/textures\/mob_effect\/(.+)\.png$/.exec(
-      name,
-    );
+    const effect = /^assets\/minecraft\/textures\/mob_effect\/(.+)\.png$/.exec(name);
     if (effect) names.effects.add(effect[1]);
 
     return false;
   },
 });
 
-if (names.items.size === 0)
-  throw new Error(`${path} has no assets/minecraft/items folder`);
+if (names.items.size === 0) throw new Error(`${path} has no assets/minecraft/items folder`);
 
-const [modernAssets, legacyAssets] = await Promise.all([
-  readAssets(path),
-  readAssets(legacyPath),
-]);
+const [modernAssets, legacyAssets] = await Promise.all([readAssets(path), readAssets(legacyPath)]);
 if (!legacyAssets.textures.has("items/diamond_sword"))
   throw new Error(`${legacyPath} isn't a 1.8.9 client jar`);
 
-const [legacy, items, blocks, entities, effects, modernItems] =
-  await Promise.all([
-    fetchMinecraftData<{ items: Record<string, string | null> }>(
-      "common/legacy.json",
-    ),
-    fetchMinecraftData<LegacyItem[]>("1.8/items.json"),
-    fetchMinecraftData<LegacyItem[]>("1.8/blocks.json"),
-    fetchMinecraftData<LegacyEntity[]>("1.8/entities.json"),
-    fetchMinecraftData<{ id: number; name: string }[]>("1.8/effects.json"),
-    fetchMinecraftData<ModernItem[]>("26.1/items.json"),
-  ]);
+const [legacy, items, blocks, entities, effects, modernItems] = await Promise.all([
+  fetchMinecraftData<{ items: Record<string, string | null> }>("common/legacy.json"),
+  fetchMinecraftData<LegacyItem[]>("1.8/items.json"),
+  fetchMinecraftData<LegacyItem[]>("1.8/blocks.json"),
+  fetchMinecraftData<LegacyEntity[]>("1.8/entities.json"),
+  fetchMinecraftData<{ id: number; name: string }[]>("1.8/effects.json"),
+  fetchMinecraftData<ModernItem[]>("26.1/items.json"),
+]);
 
 const missing: string[] = [];
 
@@ -325,9 +310,7 @@ const SPAWN_EGG = 383;
 const POTION = 373;
 
 const mobs = new Map(
-  entities
-    .filter((entity) => entity.type === "mob")
-    .map((entity) => [entity.id, entity]),
+  entities.filter((entity) => entity.type === "mob").map((entity) => [entity.id, entity])
 );
 
 // The legacy table also has later versions' Damage values
@@ -335,11 +318,7 @@ const legacyDamages = new Map<number, Set<number>>();
 for (const { id, variations = [] } of [...items, ...blocks]) {
   legacyDamages.set(
     id,
-    new Set([
-      ...(legacyDamages.get(id) ?? []),
-      0,
-      ...variations.map(({ metadata }) => metadata),
-    ]),
+    new Set([...(legacyDamages.get(id) ?? []), 0, ...variations.map(({ metadata }) => metadata)])
   );
 }
 
@@ -351,7 +330,7 @@ const variants = Map.groupBy(
       return { id, damage, name };
     })
     .filter(({ id, damage }) => legacyDamages.get(id)?.has(damage) ?? true),
-  ({ id }) => id,
+  ({ id }) => id
 );
 
 for (const [id, entries] of variants) {
@@ -391,14 +370,10 @@ interface DumpedName {
   rarity: string;
 }
 
-const dumpedNames: DumpedName[] = JSON.parse(
-  await readFile(namesPath, "utf8"),
-).items;
+const dumpedNames: DumpedName[] = JSON.parse(await readFile(namesPath, "utf8")).items;
 
 for (const { id, damage, name, rarity } of dumpedNames) {
-  const modern =
-    output.items[`${id}:${damage}`] ??
-    (damage === 0 ? output.items[id] : undefined);
+  const modern = output.items[`${id}:${damage}`] ?? (damage === 0 ? output.items[id] : undefined);
   if (modern) output.legacyNames[modern] = `${rarity}${name}`;
 }
 
@@ -427,9 +402,7 @@ const drawn = new Set([
   ...Object.keys(output.items).map((key) => Number(key.split(":")[0])),
 ]);
 
-for (const [, name, id] of (await materials.text()).matchAll(
-  /^\s+([A-Z0-9_]+)\((\d+)/gm,
-)) {
+for (const [, name, id] of (await materials.text()).matchAll(/^\s+([A-Z0-9_]+)\((\d+)/gm)) {
   if (drawn.has(Number(id))) output.materials[name] = Number(id);
 }
 
@@ -441,15 +414,9 @@ for (const id of legacyAssets.models.keys()) {
 
   const after = modelTextures(modernAssets.models, id);
 
-  for (const [key, texture] of Object.entries(
-    modelTextures(legacyAssets.models, id),
-  )) {
+  for (const [key, texture] of Object.entries(modelTextures(legacyAssets.models, id))) {
     const target = after[key];
-    if (
-      !target ||
-      !legacyAssets.textures.has(texture) ||
-      !modernAssets.textures.has(target)
-    )
+    if (!target || !legacyAssets.textures.has(texture) || !modernAssets.textures.has(target))
       continue;
 
     const counts = pairings.get(texture) ?? new Map<string, number>();
@@ -467,7 +434,7 @@ const sameName = (texture: string) =>
 const itemTextures = new Set(
   [...legacyAssets.models.keys()]
     .filter((id) => id.startsWith("item/"))
-    .flatMap((id) => Object.values(modelTextures(legacyAssets.models, id))),
+    .flatMap((id) => Object.values(modelTextures(legacyAssets.models, id)))
 );
 
 const findLegacyTarget = (texture: string) => {
@@ -485,9 +452,7 @@ for (const texture of [...legacyAssets.textures].toSorted()) {
     if (itemTextures.has(texture)) missing.push(`texture ${texture}`);
   } else if (
     target !== null &&
-    !modernAssets.textures.has(
-      typeof target === "string" ? target : target.texture,
-    )
+    !modernAssets.textures.has(typeof target === "string" ? target : target.texture)
   ) {
     missing.push(`texture ${texture} as ${JSON.stringify(target)}`);
   } else if (target !== texture) {
@@ -496,8 +461,7 @@ for (const texture of [...legacyAssets.textures].toSorted()) {
 }
 
 const renamedTexture = (texture: string) => {
-  const target =
-    texture in output.legacyTextures ? output.legacyTextures[texture] : texture;
+  const target = texture in output.legacyTextures ? output.legacyTextures[texture] : texture;
   return typeof target === "string" ? target : target?.texture;
 };
 
@@ -505,10 +469,7 @@ function isTemplate(models: Map<string, ModelFile>, id: string) {
   const textures = modelTextures(models, id);
   let elements: ModelFile["elements"];
 
-  for (
-    let next: string | undefined = id;
-    next && models.has(next) && !elements;
-  ) {
+  for (let next: string | undefined = id; next && models.has(next) && !elements; ) {
     const model: ModelFile = models.get(next)!;
     elements = model.elements;
     next = model.parent && withoutNamespace(model.parent);
@@ -516,9 +477,8 @@ function isTemplate(models: Map<string, ModelFile>, id: string) {
 
   return (elements ?? []).some((element) =>
     Object.values(element.faces).some(
-      ({ texture }) =>
-        texture.startsWith("#") && !(texture.slice(1) in textures),
-    ),
+      ({ texture }) => texture.startsWith("#") && !(texture.slice(1) in textures)
+    )
   );
 }
 
@@ -527,9 +487,8 @@ const moved = new Set(
   [...legacyAssets.models.keys()].filter(
     (id) =>
       modernAssets.models.has(id) &&
-      isTemplate(legacyAssets.models, id) !==
-        isTemplate(modernAssets.models, id),
-  ),
+      isTemplate(legacyAssets.models, id) !== isTemplate(modernAssets.models, id)
+  )
 );
 
 for (const id of moved) output.legacyModels[id] = `legacy/${id}`;
@@ -544,7 +503,7 @@ for (const id of legacyAssets.models.keys()) {
       (texture) =>
         texture?.startsWith(id.slice(0, id.indexOf("/") + 1)) &&
         modernAssets.models.has(texture) &&
-        (!legacyAssets.models.has(texture) || moved.has(texture)),
+        (!legacyAssets.models.has(texture) || moved.has(texture))
     );
 
   if (name) renamedModels.push({ id, name });
@@ -574,16 +533,14 @@ Object.assign(output.legacyModels, {
 });
 
 if (missing.length > 0) {
-  throw new Error(
-    `Not in ${path}, add them to RENAMES or LEGACY_TEXTURES:\n${missing.join("\n")}`,
-  );
+  throw new Error(`Not in ${path}, add them to RENAMES or LEGACY_TEXTURES:\n${missing.join("\n")}`);
 }
 
 await writeFile(
   new URL("../data/minecraft-data.json", import.meta.url),
-  `${JSON.stringify(output, null, 2)}\n`,
+  `${JSON.stringify(output, null, 2)}\n`
 );
 
 console.log(
-  `${Object.keys(output.items).length} items, ${Object.keys(output.durability).length} with durability, ${Object.keys(output.effects).length} effects, ${Object.keys(output.materials).length} Bukkit materials, ${Object.keys(output.legacyTextures).length} 1.8.9 textures and ${Object.keys(output.legacyModels).length} models renamed, ${Object.keys(output.legacyNames).length} 1.8.9 names`,
+  `${Object.keys(output.items).length} items, ${Object.keys(output.durability).length} with durability, ${Object.keys(output.effects).length} effects, ${Object.keys(output.materials).length} Bukkit materials, ${Object.keys(output.legacyTextures).length} 1.8.9 textures and ${Object.keys(output.legacyModels).length} models renamed, ${Object.keys(output.legacyNames).length} 1.8.9 names`
 );

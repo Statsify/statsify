@@ -28,19 +28,12 @@ interface Frame {
 // Frames are square unless the animation gives their size
 function frameSize(width: number, height: number, animation: Animation) {
   return {
-    width:
-      animation.width ?? (animation.height ? width : Math.min(width, height)),
-    height:
-      animation.height ?? (animation.width ? height : Math.min(width, height)),
+    width: animation.width ?? (animation.height ? width : Math.min(width, height)),
+    height: animation.height ?? (animation.width ? height : Math.min(width, height)),
   };
 }
 
-function frameRect(
-  width: number,
-  height: number,
-  animation: Animation | undefined,
-  index: number,
-) {
+function frameRect(width: number, height: number, animation: Animation | undefined, index: number) {
   if (!animation) return { x: 0, y: 0, width, height };
 
   const size = frameSize(width, height, animation);
@@ -53,22 +46,15 @@ function frameRect(
   };
 }
 
-function frameAt(
-  width: number,
-  height: number,
-  animation: Animation,
-  tick: number,
-): Frame {
+function frameAt(width: number, height: number, animation: Animation, tick: number): Frame {
   const size = frameSize(width, height, animation);
-  const count =
-    Math.floor(width / size.width) * Math.floor(height / size.height);
+  const count = Math.floor(width / size.width) * Math.floor(height / size.height);
 
-  const frames = (
-    animation.frames ?? Array.from({ length: count }, (_, index) => index)
-  ).map((frame) =>
-    typeof frame === "number"
-      ? { index: frame, time: animation.frametime ?? 1 }
-      : { index: frame.index, time: frame.time ?? animation.frametime ?? 1 },
+  const frames = (animation.frames ?? Array.from({ length: count }, (_, index) => index)).map(
+    (frame) =>
+      typeof frame === "number"
+        ? { index: frame, time: animation.frametime ?? 1 }
+        : { index: frame.index, time: frame.time ?? animation.frametime ?? 1 }
   );
 
   const length = frames.reduce((total, frame) => total + frame.time, 0);
@@ -104,10 +90,13 @@ export function mixPixels(pixels: ImageData, next: ImageData, amount: number) {
 }
 
 export class TextureLoader {
+  private stack: PackStack;
   private textures = new Map<string, Promise<ImageData>>();
   private animations = new Map<string, Animation | undefined>();
 
-  public constructor(private stack: PackStack) {}
+  public constructor(stack: PackStack) {
+    this.stack = stack;
+  }
 
   public frame(id: string, tick: number): Frame | undefined {
     const path = assetPath(id, "textures", ".png");
@@ -115,7 +104,7 @@ export class TextureLoader {
     if (!this.animations.has(path)) {
       this.animations.set(
         path,
-        this.stack.json<{ animation?: Animation }>(`${path}.mcmeta`)?.animation,
+        this.stack.json<{ animation?: Animation }>(`${path}.mcmeta`)?.animation
       );
     }
 
@@ -153,12 +142,7 @@ export class TextureLoader {
     const animation = this.animations.get(path);
 
     const read = (index: number) => {
-      const rect = frameRect(
-        image.canvas.width,
-        image.canvas.height,
-        animation,
-        index,
-      );
+      const rect = frameRect(image.canvas.width, image.canvas.height, animation, index);
       return image.getImageData(rect.x, rect.y, rect.width, rect.height);
     };
 

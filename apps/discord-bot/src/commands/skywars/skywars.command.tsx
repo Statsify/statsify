@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BaseHypixelCommand,
-  BaseProfileProps,
-  ProfileData,
-} from "#commands/base.hypixel-command";
+import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
 import { ApiModeFromGameModes, Player, SKYWARS_MODES, SkyWarsModes } from "@statsify/schemas";
 import { SkyWarsChallengesProfile } from "./skywars-challenges.profile.js";
@@ -30,10 +26,7 @@ export class SkyWarsCommand extends BaseHypixelCommand<SkyWarsModes> {
     return kitId ? skyWarsKitArmor(kitId) : undefined;
   }
 
-  getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<SkyWarsModes, never>
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<SkyWarsModes, never>): JSX.Element {
     if (mode.api === "challenges") {
       return <SkyWarsChallengesProfile {...base} />;
     }

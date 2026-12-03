@@ -21,8 +21,7 @@ interface Icons extends DBSchema {
 function open(onClose: () => void) {
   const db = openDB<Icons>("statsify-textures", VERSION, {
     upgrade(database) {
-      if (database.objectStoreNames.contains(STORE))
-        database.deleteObjectStore(STORE);
+      if (database.objectStoreNames.contains(STORE)) database.deleteObjectStore(STORE);
       database.createObjectStore(STORE);
     },
     // Newer code can't upgrade the database until every other tab closes it
@@ -40,9 +39,7 @@ async function keepStack(db: IDBPDatabase<Icons>, stack: string) {
   const store = db.transaction(STORE, "readwrite").store;
   const keys = await store.getAllKeys();
   await Promise.all(
-    keys
-      .filter((key) => !key.startsWith(`${stack}/`))
-      .map((key) => store.delete(key)),
+    keys.filter((key) => !key.startsWith(`${stack}/`)).map((key) => store.delete(key))
   );
 }
 

@@ -11,7 +11,13 @@ import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { add } from "@statsify/math";
-import { getFormattedLevel, getIntendedLevelFormatted, getLevel, getLevelProgress, parseKit } from "./util.js";
+import {
+  getFormattedLevel,
+  getIntendedLevelFormatted,
+  getLevel,
+  getLevelProgress,
+  parseKit,
+} from "./util.js";
 import type { APIData } from "@statsify/util";
 
 export const SKYWARS_MODES = new GameModes([
@@ -152,8 +158,7 @@ export class SkyWars {
     const doublesInsaneWins = data.wins_team_insane;
     const doublesNormalWins = data.wins_team_normal;
 
-    const chooseKit = (insane = 0, normal = 0) =>
-      insane > normal ? insaneKit : normalKit;
+    const chooseKit = (insane = 0, normal = 0) => (insane > normal ? insaneKit : normalKit);
 
     this.overall = new SkyWarsMode(data, "");
 

@@ -7,11 +7,7 @@
         "token": "DIAMOND_AXE:0:16",
         "item": {
           "id": "minecraft:diamond_axe",
-          "tooltip": [
-            "Sharpness I",
-            "",
-            "§9+7.25 Attack Damage"
-          ],
+          "tooltip": ["Sharpness I", "", "§9+7.25 Attack Damage"],
           "enchanted": true
         }
       },
@@ -20,11 +16,7 @@
         "token": "DIAMOND_PICKAXE:0:32",
         "item": {
           "id": "minecraft:diamond_pickaxe",
-          "tooltip": [
-            "Efficiency II",
-            "",
-            "§9+5 Attack Damage"
-          ],
+          "tooltip": ["Efficiency II", "", "§9+5 Attack Damage"],
           "enchanted": true
         }
       },
@@ -41,12 +33,7 @@
           ],
           "count": 3,
           "name": "Splash Potion of Speed II (0:20)",
-          "tooltip": [
-            "§7Speed II (0:20)",
-            "",
-            "§5When Applied:",
-            "§9+40% Speed"
-          ]
+          "tooltip": ["§7Speed II (0:20)", "", "§5When Applied:", "§9+40% Speed"]
         }
       },
       {
@@ -76,9 +63,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling I"
-          ]
+          "tooltip": ["Feather Falling I"]
         }
       }
     ]
@@ -97,9 +82,7 @@
               "amplifier": 0
             }
           ],
-          "tooltip": [
-            "§7Fire Resistance (1:30)"
-          ]
+          "tooltip": ["§7Fire Resistance (1:30)"]
         }
       },
       {
@@ -107,11 +90,7 @@
         "token": "DIAMOND_SWORD:0:20",
         "item": {
           "id": "minecraft:diamond_sword",
-          "tooltip": [
-            "Fire Aspect I",
-            "",
-            "§9+7 Attack Damage"
-          ],
+          "tooltip": ["Fire Aspect I", "", "§9+7 Attack Damage"],
           "enchanted": true
         }
       },
@@ -121,10 +100,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection III",
-            "Fire Protection IV"
-          ]
+          "tooltip": ["Protection III", "Fire Protection IV"]
         }
       },
       {
@@ -146,10 +122,7 @@
         "token": "IRON_PICKAXE:0",
         "item": {
           "id": "minecraft:iron_pickaxe",
-          "tooltip": [
-            "",
-            "§9+4 Attack Damage"
-          ]
+          "tooltip": ["", "§9+4 Attack Damage"]
         }
       },
       {
@@ -157,10 +130,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -194,10 +164,7 @@
         "token": "DIAMOND_SWORD:0",
         "item": {
           "id": "minecraft:diamond_sword",
-          "tooltip": [
-            "",
-            "§9+7 Attack Damage"
-          ]
+          "tooltip": ["", "§9+7 Attack Damage"]
         }
       },
       {
@@ -212,10 +179,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -238,9 +202,7 @@
         "item": {
           "id": "minecraft:diamond_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -262,10 +224,7 @@
             }
           ],
           "count": 3,
-          "tooltip": [
-            "§7Resistance (0:15)",
-            "§7Regeneration (0:08)"
-          ]
+          "tooltip": ["§7Resistance (0:15)", "§7Regeneration (0:08)"]
         }
       }
     ]
@@ -278,10 +237,7 @@
         "token": "DIAMOND_SWORD:0",
         "item": {
           "id": "minecraft:diamond_sword",
-          "tooltip": [
-            "",
-            "§9+7 Attack Damage"
-          ]
+          "tooltip": ["", "§9+7 Attack Damage"]
         }
       },
       {
@@ -296,10 +252,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -315,9 +268,7 @@
         "item": {
           "id": "minecraft:diamond_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Fire Protection II"
-          ]
+          "tooltip": ["Fire Protection II"]
         }
       },
       {
@@ -382,9 +333,7 @@
           ],
           "count": 3,
           "name": "Splash Potion of Harming (2❤)",
-          "tooltip": [
-            "§cInstant Damage"
-          ]
+          "tooltip": ["§cInstant Damage"]
         }
       }
     ]
@@ -406,9 +355,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -416,10 +363,7 @@
         "token": "DIAMOND_SWORD:0",
         "item": {
           "id": "minecraft:diamond_sword",
-          "tooltip": [
-            "",
-            "§9+7 Attack Damage"
-          ]
+          "tooltip": ["", "§9+7 Attack Damage"]
         }
       },
       {
@@ -434,10 +378,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -478,9 +419,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§7Regeneration II (0:12)"
-          ]
+          "tooltip": ["§7Regeneration II (0:12)"]
         }
       },
       {
@@ -496,9 +435,7 @@
           ],
           "count": 2,
           "name": "Splash Potion of Healing (2❤)",
-          "tooltip": [
-            "§7Instant Health"
-          ]
+          "tooltip": ["§7Instant Health"]
         }
       },
       {
@@ -506,10 +443,7 @@
         "token": "DIAMOND_SWORD:0",
         "item": {
           "id": "minecraft:diamond_sword",
-          "tooltip": [
-            "",
-            "§9+7 Attack Damage"
-          ]
+          "tooltip": ["", "§9+7 Attack Damage"]
         }
       },
       {
@@ -524,10 +458,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -577,11 +508,7 @@
         "item": {
           "id": "minecraft:diamond_sword",
           "name": "§fChampion's Diamond Sword",
-          "tooltip": [
-            "Sharpness II",
-            "",
-            "§9+9.5 Attack Damage"
-          ],
+          "tooltip": ["Sharpness II", "", "§9+9.5 Attack Damage"],
           "enchanted": true
         }
       },
@@ -597,10 +524,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -645,9 +569,7 @@
           "id": "minecraft:enchanted_book",
           "count": 3,
           "enchanted": true,
-          "tooltip": [
-            "Sharpness I"
-          ]
+          "tooltip": ["Sharpness I"]
         }
       }
     ]
@@ -661,9 +583,7 @@
         "item": {
           "id": "minecraft:bow",
           "name": "§fBowman's Bow",
-          "tooltip": [
-            "Power III"
-          ],
+          "tooltip": ["Power III"],
           "enchanted": true
         }
       },
@@ -694,10 +614,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -706,9 +623,7 @@
         "item": {
           "id": "minecraft:diamond_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -753,20 +668,14 @@
         "token": "DIAMOND_PICKAXE:0",
         "item": {
           "id": "minecraft:diamond_pickaxe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -823,10 +732,7 @@
         "token": "DIAMOND_SWORD:0",
         "item": {
           "id": "minecraft:diamond_sword",
-          "tooltip": [
-            "",
-            "§9+7 Attack Damage"
-          ]
+          "tooltip": ["", "§9+7 Attack Damage"]
         }
       },
       {
@@ -858,12 +764,7 @@
           ],
           "count": 2,
           "name": "Splash Potion of Speed III (0:04)",
-          "tooltip": [
-            "§7Speed III (0:04)",
-            "",
-            "§5When Applied:",
-            "§9+60% Speed"
-          ]
+          "tooltip": ["§7Speed III (0:04)", "", "§5When Applied:", "§9+60% Speed"]
         }
       },
       {
@@ -886,10 +787,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -919,9 +817,7 @@
         "item": {
           "id": "minecraft:iron_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling X"
-          ]
+          "tooltip": ["Feather Falling X"]
         }
       }
     ]
@@ -935,9 +831,7 @@
         "item": {
           "id": "minecraft:diamond_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -959,10 +853,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -989,10 +880,7 @@
         "token": "WOOD_PICKAXE:0",
         "item": {
           "id": "minecraft:wooden_pickaxe",
-          "tooltip": [
-            "",
-            "§9+2 Attack Damage"
-          ]
+          "tooltip": ["", "§9+2 Attack Damage"]
         }
       },
       {
@@ -1000,10 +888,7 @@
         "token": "WOOD_AXE:0",
         "item": {
           "id": "minecraft:wooden_axe",
-          "tooltip": [
-            "",
-            "§9+3 Attack Damage"
-          ]
+          "tooltip": ["", "§9+3 Attack Damage"]
         }
       },
       {
@@ -1011,10 +896,7 @@
         "token": "WOOD_SPADE:0",
         "item": {
           "id": "minecraft:wooden_shovel",
-          "tooltip": [
-            "",
-            "§9+1 Attack Damage"
-          ]
+          "tooltip": ["", "§9+1 Attack Damage"]
         }
       },
       {
@@ -1022,10 +904,7 @@
         "token": "WOOD_SWORD:0",
         "item": {
           "id": "minecraft:wooden_sword",
-          "tooltip": [
-            "",
-            "§9+4 Attack Damage"
-          ]
+          "tooltip": ["", "§9+4 Attack Damage"]
         }
       },
       {
@@ -1053,10 +932,7 @@
         "item": {
           "id": "minecraft:enchanted_book",
           "enchanted": true,
-          "tooltip": [
-            "Protection II",
-            "Sharpness I"
-          ]
+          "tooltip": ["Protection II", "Sharpness I"]
         }
       },
       {
@@ -1080,9 +956,7 @@
         "item": {
           "id": "minecraft:enchanted_book",
           "enchanted": true,
-          "tooltip": [
-            "Power I"
-          ]
+          "tooltip": ["Power I"]
         }
       }
     ]
@@ -1096,10 +970,7 @@
         "item": {
           "id": "minecraft:stone_axe",
           "enchanted": true,
-          "tooltip": [
-            "Efficiency II",
-            "Sharpness I"
-          ]
+          "tooltip": ["Efficiency II", "Sharpness I"]
         }
       },
       {
@@ -1116,9 +987,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -1246,9 +1115,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Projectile Protection II"
-          ]
+          "tooltip": ["Projectile Protection II"]
         }
       },
       {
@@ -1268,9 +1135,7 @@
         "item": {
           "id": "minecraft:leather_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling II"
-          ]
+          "tooltip": ["Feather Falling II"]
         }
       },
       {
@@ -1296,9 +1161,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -1375,9 +1238,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Blast Protection IV"
-          ]
+          "tooltip": ["Blast Protection IV"]
         }
       },
       {
@@ -1385,9 +1246,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Blast Protection IV"
-          ]
+          "tooltip": ["Blast Protection IV"]
         }
       }
     ]
@@ -1453,10 +1312,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Thorns V",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Thorns V", "Unbreaking V"]
         }
       },
       {
@@ -1465,10 +1321,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Thorns V",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Thorns V", "Unbreaking V"]
         }
       }
     ]
@@ -1501,9 +1354,7 @@
         "item": {
           "id": "minecraft:iron_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -1512,9 +1363,7 @@
         "item": {
           "id": "minecraft:wooden_sword",
           "enchanted": true,
-          "tooltip": [
-            "Knockback I"
-          ]
+          "tooltip": ["Knockback I"]
         }
       }
     ]
@@ -1540,9 +1389,7 @@
         "item": {
           "id": "minecraft:iron_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Projectile Protection III"
-          ]
+          "tooltip": ["Projectile Protection III"]
         }
       },
       {
@@ -1564,11 +1411,7 @@
         "item": {
           "id": "minecraft:fishing_rod",
           "enchanted": true,
-          "tooltip": [
-            "Unbreaking X",
-            "Luck of the Sea X",
-            "Lure VII"
-          ]
+          "tooltip": ["Unbreaking X", "Luck of the Sea X", "Lure VII"]
         }
       },
       {
@@ -1577,9 +1420,7 @@
         "item": {
           "id": "minecraft:chainmail_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Respiration II"
-          ]
+          "tooltip": ["Respiration II"]
         }
       },
       {
@@ -1600,9 +1441,7 @@
         "item": {
           "id": "minecraft:bow",
           "enchanted": true,
-          "tooltip": [
-            "Power I"
-          ]
+          "tooltip": ["Power I"]
         }
       },
       {
@@ -1624,10 +1463,7 @@
         "item": {
           "id": "minecraft:golden_sword",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness II",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Sharpness II", "Unbreaking V"]
         }
       },
       {
@@ -1636,9 +1472,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -1700,9 +1534,7 @@
         "item": {
           "id": "minecraft:iron_shovel",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness II"
-          ]
+          "tooltip": ["Sharpness II"]
         }
       },
       {
@@ -1726,9 +1558,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Fire Protection III"
-          ]
+          "tooltip": ["Fire Protection III"]
         }
       }
     ]
@@ -1742,11 +1572,7 @@
         "item": {
           "id": "minecraft:iron_pickaxe",
           "enchanted": true,
-          "tooltip": [
-            "Efficiency III",
-            "Sharpness I",
-            "Unbreaking III"
-          ]
+          "tooltip": ["Efficiency III", "Sharpness I", "Unbreaking III"]
         }
       },
       {
@@ -1775,9 +1601,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -1786,9 +1610,7 @@
         "item": {
           "id": "minecraft:bow",
           "enchanted": true,
-          "tooltip": [
-            "Flame I"
-          ]
+          "tooltip": ["Flame I"]
         }
       },
       {
@@ -1932,9 +1754,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV"
-          ]
+          "tooltip": ["Protection IV"]
         }
       },
       {
@@ -2015,9 +1835,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -2050,10 +1868,7 @@
         "item": {
           "id": "minecraft:iron_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling III",
-            "Blast Protection III"
-          ]
+          "tooltip": ["Feather Falling III", "Blast Protection III"]
         }
       },
       {
@@ -2072,9 +1887,7 @@
         "item": {
           "id": "minecraft:iron_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -2082,9 +1895,7 @@
         "item": {
           "id": "minecraft:iron_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -2140,9 +1951,7 @@
             }
           ],
           "name": "§fPotion of Fire Resistance",
-          "tooltip": [
-            "§7Fire Resistance (2:00)"
-          ]
+          "tooltip": ["§7Fire Resistance (2:00)"]
         }
       }
     ]
@@ -2237,10 +2046,7 @@
         "item": {
           "id": "minecraft:salmon",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness II",
-            "Knockback I"
-          ]
+          "tooltip": ["Sharpness II", "Knockback I"]
         }
       },
       {
@@ -2276,9 +2082,7 @@
         "item": {
           "id": "minecraft:iron_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling IV"
-          ]
+          "tooltip": ["Feather Falling IV"]
         }
       },
       {
@@ -2320,9 +2124,7 @@
         "item": {
           "id": "minecraft:diamond_hoe",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness VI"
-          ]
+          "tooltip": ["Sharpness VI"]
         }
       }
     ]
@@ -2538,10 +2340,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -2549,10 +2348,7 @@
         "token": "IRON_SPADE:0",
         "item": {
           "id": "minecraft:iron_shovel",
-          "tooltip": [
-            "",
-            "§9+3 Attack Damage"
-          ]
+          "tooltip": ["", "§9+3 Attack Damage"]
         }
       },
       {
@@ -2607,9 +2403,7 @@
             }
           ],
           "name": "§fSplash Potion of Resistance",
-          "tooltip": [
-            "§7Resistance (0:10)"
-          ]
+          "tooltip": ["§7Resistance (0:10)"]
         }
       }
     ]
@@ -2658,9 +2452,7 @@
         "token": "ENCHANTED_BOOK:0:48",
         "item": {
           "id": "minecraft:enchanted_book",
-          "tooltip": [
-            "Power I"
-          ]
+          "tooltip": ["Power I"]
         }
       }
     ]
@@ -2673,12 +2465,7 @@
         "token": "IRON_AXE:0:16,32",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "Efficiency II",
-            "Sharpness I",
-            "",
-            "§9+6.25 Attack Damage"
-          ],
+          "tooltip": ["Efficiency II", "Sharpness I", "", "§9+6.25 Attack Damage"],
           "enchanted": true
         }
       },
@@ -2696,9 +2483,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       }
     ]
@@ -2718,9 +2503,7 @@
             }
           ],
           "count": 3,
-          "tooltip": [
-            "§7Instant Health"
-          ]
+          "tooltip": ["§7Instant Health"]
         }
       },
       {
@@ -2735,9 +2518,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§7Regeneration II (0:16)"
-          ]
+          "tooltip": ["§7Regeneration II (0:16)"]
         }
       },
       {
@@ -2758,11 +2539,7 @@
         "token": "IRON_SWORD:0:16",
         "item": {
           "id": "minecraft:iron_sword",
-          "tooltip": [
-            "Sharpness II",
-            "",
-            "§9+8.5 Attack Damage"
-          ],
+          "tooltip": ["Sharpness II", "", "§9+8.5 Attack Damage"],
           "enchanted": true
         }
       },
@@ -2772,10 +2549,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection II",
-            "Unbreaking III"
-          ]
+          "tooltip": ["Protection II", "Unbreaking III"]
         }
       }
     ]
@@ -2803,9 +2577,7 @@
         "item": {
           "id": "minecraft:iron_sword",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness I"
-          ]
+          "tooltip": ["Sharpness I"]
         }
       },
       {
@@ -2833,10 +2605,7 @@
         "token": "DIAMOND_SWORD:0",
         "item": {
           "id": "minecraft:diamond_sword",
-          "tooltip": [
-            "",
-            "§9+7 Attack Damage"
-          ]
+          "tooltip": ["", "§9+7 Attack Damage"]
         }
       },
       {
@@ -2851,12 +2620,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§7Speed II (1:00)",
-            "",
-            "§5When Applied:",
-            "§9+40% Speed"
-          ]
+          "tooltip": ["§7Speed II (1:00)", "", "§5When Applied:", "§9+40% Speed"]
         }
       },
       {
@@ -2878,9 +2642,7 @@
           "id": "minecraft:leather_helmet",
           "color": 0,
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -2903,9 +2665,7 @@
         "item": {
           "id": "minecraft:iron_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -2920,9 +2680,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§cBlindness (0:11)"
-          ]
+          "tooltip": ["§cBlindness (0:11)"]
         }
       },
       {
@@ -2944,9 +2702,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Projectile Protection IV"
-          ]
+          "tooltip": ["Projectile Protection IV"]
         }
       },
       {
@@ -2955,10 +2711,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection III",
-            "Thorns III"
-          ]
+          "tooltip": ["Protection III", "Thorns III"]
         }
       },
       {
@@ -2967,9 +2720,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV"
-          ]
+          "tooltip": ["Protection IV"]
         }
       },
       {
@@ -2978,9 +2729,7 @@
         "item": {
           "id": "minecraft:leather_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling IV"
-          ]
+          "tooltip": ["Feather Falling IV"]
         }
       },
       {
@@ -3004,9 +2753,7 @@
         "item": {
           "id": "minecraft:music_disc_13",
           "name": "§fRandom Music Disc",
-          "tooltip": [
-            "C418 - 13"
-          ]
+          "tooltip": ["C418 - 13"]
         }
       }
     ]
@@ -3025,12 +2772,7 @@
               "amplifier": 0
             }
           ],
-          "tooltip": [
-            "§7Strength (0:07)",
-            "",
-            "§5When Applied:",
-            "§9+130% Attack Damage"
-          ]
+          "tooltip": ["§7Strength (0:07)", "", "§5When Applied:", "§9+130% Attack Damage"]
         }
       },
       {
@@ -3039,9 +2781,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       }
     ]
@@ -3079,10 +2819,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Thorns V",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Thorns V", "Unbreaking V"]
         }
       },
       {
@@ -3091,10 +2828,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Thorns V",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Thorns V", "Unbreaking V"]
         }
       },
       {
@@ -3103,10 +2837,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Thorns V",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Thorns V", "Unbreaking V"]
         }
       }
     ]
@@ -3183,9 +2914,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Blast Protection IV"
-          ]
+          "tooltip": ["Blast Protection IV"]
         }
       },
       {
@@ -3193,9 +2922,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Blast Protection IV"
-          ]
+          "tooltip": ["Blast Protection IV"]
         }
       },
       {
@@ -3203,9 +2930,7 @@
         "item": {
           "id": "minecraft:leather_boots",
           "enchanted": true,
-          "tooltip": [
-            "Blast Protection IV"
-          ]
+          "tooltip": ["Blast Protection IV"]
         }
       }
     ]
@@ -3219,9 +2944,7 @@
         "item": {
           "id": "minecraft:iron_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV"
-          ]
+          "tooltip": ["Protection IV"]
         }
       },
       {
@@ -3229,11 +2952,7 @@
         "token": "STONE_SWORD:0:19",
         "item": {
           "id": "minecraft:stone_sword",
-          "tooltip": [
-            "Knockback I",
-            "",
-            "§9+5 Attack Damage"
-          ],
+          "tooltip": ["Knockback I", "", "§9+5 Attack Damage"],
           "enchanted": true
         }
       }
@@ -3303,9 +3022,7 @@
         "token": "BOW:0:48",
         "item": {
           "id": "minecraft:bow",
-          "tooltip": [
-            "Power II"
-          ],
+          "tooltip": ["Power II"],
           "enchanted": true
         }
       },
@@ -3328,10 +3045,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Protection IV", "Unbreaking V"]
         }
       },
       {
@@ -3371,10 +3085,7 @@
         "item": {
           "id": "minecraft:golden_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV",
-            "Unbreaking V"
-          ]
+          "tooltip": ["Protection IV", "Unbreaking V"]
         }
       },
       {
@@ -3419,11 +3130,7 @@
         "token": "DIAMOND_SPADE:0:16",
         "item": {
           "id": "minecraft:diamond_shovel",
-          "tooltip": [
-            "Sharpness III",
-            "",
-            "§9+7.75 Attack Damage"
-          ],
+          "tooltip": ["Sharpness III", "", "§9+7.75 Attack Damage"],
           "enchanted": true
         }
       },
@@ -3448,9 +3155,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Fire Protection IV"
-          ]
+          "tooltip": ["Fire Protection IV"]
         }
       },
       {
@@ -3530,9 +3235,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§cInstant Damage"
-          ]
+          "tooltip": ["§cInstant Damage"]
         }
       },
       {
@@ -3547,12 +3250,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§cWeakness III (0:10)",
-            "",
-            "§5When Applied:",
-            "§c-1.5 Attack Damage"
-          ]
+          "tooltip": ["§cWeakness III (0:10)", "", "§5When Applied:", "§c-1.5 Attack Damage"]
         }
       },
       {
@@ -3566,9 +3264,7 @@
               "amplifier": 0
             }
           ],
-          "tooltip": [
-            "§cPoison (0:10)"
-          ]
+          "tooltip": ["§cPoison (0:10)"]
         }
       },
       {
@@ -3585,9 +3281,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV"
-          ]
+          "tooltip": ["Protection IV"]
         }
       },
       {
@@ -3596,9 +3290,7 @@
         "item": {
           "id": "minecraft:chainmail_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -3708,9 +3400,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       }
     ]
@@ -3738,9 +3428,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -3749,9 +3437,7 @@
         "item": {
           "id": "minecraft:golden_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -3760,9 +3446,7 @@
         "item": {
           "id": "minecraft:golden_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -3771,9 +3455,7 @@
         "item": {
           "id": "minecraft:golden_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -3788,11 +3470,7 @@
         "token": "GOLD_SWORD:0:16",
         "item": {
           "id": "minecraft:golden_sword",
-          "tooltip": [
-            "Sharpness II",
-            "",
-            "§9+6.5 Attack Damage"
-          ],
+          "tooltip": ["Sharpness II", "", "§9+6.5 Attack Damage"],
           "enchanted": true
         }
       },
@@ -3822,12 +3500,7 @@
           ],
           "count": 5,
           "name": "§7Sloth Potion",
-          "tooltip": [
-            "§cSlowness II (0:05)",
-            "",
-            "§5When Applied:",
-            "§c-30% Speed"
-          ]
+          "tooltip": ["§cSlowness II (0:05)", "", "§5When Applied:", "§c-30% Speed"]
         }
       },
       {
@@ -3836,9 +3509,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -3847,9 +3518,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -3858,9 +3527,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -3869,9 +3536,7 @@
         "item": {
           "id": "minecraft:leather_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -3887,9 +3552,7 @@
         "token": "GHAST_TEAR:0:16",
         "item": {
           "id": "minecraft:ghast_tear",
-          "tooltip": [
-            "Sharpness V"
-          ],
+          "tooltip": ["Sharpness V"],
           "enchanted": true
         }
       }
@@ -3925,9 +3588,7 @@
           ],
           "count": 2,
           "name": "§7Magician Potion",
-          "tooltip": [
-            "§7Invisibility (0:10)"
-          ]
+          "tooltip": ["§7Invisibility (0:10)"]
         }
       },
       {
@@ -3936,9 +3597,7 @@
         "item": {
           "id": "minecraft:stick",
           "name": "§7The Wand",
-          "tooltip": [
-            "Sharpness VII"
-          ],
+          "tooltip": ["Sharpness VII"],
           "enchanted": true
         }
       }
@@ -3966,9 +3625,7 @@
         "item": {
           "id": "minecraft:diamond_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Projectile Protection IV"
-          ]
+          "tooltip": ["Projectile Protection IV"]
         }
       },
       {
@@ -3996,11 +3653,7 @@
         "token": "FISHING_ROD:0:34,61,62",
         "item": {
           "id": "minecraft:fishing_rod",
-          "tooltip": [
-            "Unbreaking X",
-            "Luck of the Sea X",
-            "Lure X"
-          ],
+          "tooltip": ["Unbreaking X", "Luck of the Sea X", "Lure X"],
           "enchanted": true
         }
       },
@@ -4010,10 +3663,7 @@
         "item": {
           "id": "minecraft:chainmail_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection II",
-            "Respiration III"
-          ]
+          "tooltip": ["Protection II", "Respiration III"]
         }
       },
       {
@@ -4022,9 +3672,7 @@
         "item": {
           "id": "minecraft:chainmail_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -4038,9 +3686,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV"
-          ]
+          "tooltip": ["Protection IV"]
         }
       },
       {
@@ -4049,9 +3695,7 @@
         "item": {
           "id": "minecraft:bow",
           "damage": 370,
-          "tooltip": [
-            "Power I"
-          ],
+          "tooltip": ["Power I"],
           "enchanted": true
         }
       },
@@ -4090,10 +3734,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling IV",
-            "Blast Protection IV"
-          ]
+          "tooltip": ["Feather Falling IV", "Blast Protection IV"]
         }
       },
       {
@@ -4122,10 +3763,7 @@
         "item": {
           "id": "minecraft:ender_pearl",
           "name": "§d§lCorrupted Pearl",
-          "tooltip": [
-            "§5§oInflicts Slowness IV for 4s upon",
-            "§5§olanding."
-          ],
+          "tooltip": ["§5§oInflicts Slowness IV for 4s upon", "§5§olanding."],
           "enchanted": true
         }
       },
@@ -4135,9 +3773,7 @@
         "item": {
           "id": "minecraft:iron_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -4146,9 +3782,7 @@
         "item": {
           "id": "minecraft:iron_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       }
     ]
@@ -4176,9 +3810,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§7Resistance (0:10)"
-          ]
+          "tooltip": ["§7Resistance (0:10)"]
         }
       },
       {
@@ -4203,9 +3835,7 @@
         "item": {
           "id": "minecraft:chainmail_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -4214,9 +3844,7 @@
         "item": {
           "id": "minecraft:chainmail_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -4229,10 +3857,7 @@
         "item": {
           "id": "minecraft:fishing_rod",
           "name": "§fSimple Fishing Rod",
-          "tooltip": [
-            "Unbreaking X",
-            "Luck of the Sea III"
-          ],
+          "tooltip": ["Unbreaking X", "Luck of the Sea III"],
           "enchanted": true
         }
       },
@@ -4267,9 +3892,7 @@
             }
           ],
           "name": "§dPotion of Hearts",
-          "tooltip": [
-            "§7Instant Health"
-          ]
+          "tooltip": ["§7Instant Health"]
         }
       }
     ]
@@ -4283,9 +3906,7 @@
         "item": {
           "id": "minecraft:diamond_hoe",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness IX"
-          ]
+          "tooltip": ["Sharpness IX"]
         }
       }
     ]
@@ -4298,10 +3919,7 @@
         "token": "RAW_FISH:1:16,19",
         "item": {
           "id": "minecraft:salmon",
-          "tooltip": [
-            "Sharpness III",
-            "Knockback I"
-          ],
+          "tooltip": ["Sharpness III", "Knockback I"],
           "enchanted": true
         }
       },
@@ -4319,9 +3937,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -4330,9 +3946,7 @@
         "item": {
           "id": "minecraft:leather_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       }
     ]
@@ -4346,10 +3960,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling X",
-            "Protection III"
-          ]
+          "tooltip": ["Feather Falling X", "Protection III"]
         }
       },
       {
@@ -4376,9 +3987,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§7Regeneration II (0:10)"
-          ]
+          "tooltip": ["§7Regeneration II (0:10)"]
         }
       },
       {
@@ -4458,9 +4067,7 @@
             }
           ],
           "name": "§fPotion of Fire Resistance",
-          "tooltip": [
-            "§7Fire Resistance (2:00)"
-          ]
+          "tooltip": ["§7Fire Resistance (2:00)"]
         }
       }
     ]
@@ -4555,9 +4162,7 @@
               "amplifier": 0
             }
           ],
-          "tooltip": [
-            "§cPoison II (0:05)"
-          ]
+          "tooltip": ["§cPoison II (0:05)"]
         }
       },
       {
@@ -4572,12 +4177,7 @@
             }
           ],
           "count": 2,
-          "tooltip": [
-            "§cSlowness II (0:05)",
-            "",
-            "§5When Applied:",
-            "§c-30% Speed"
-          ]
+          "tooltip": ["§cSlowness II (0:05)", "", "§5When Applied:", "§c-30% Speed"]
         }
       }
     ]
@@ -4591,9 +4191,7 @@
         "item": {
           "id": "minecraft:iron_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -4602,9 +4200,7 @@
         "item": {
           "id": "minecraft:iron_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4613,9 +4209,7 @@
         "item": {
           "id": "minecraft:baked_potato",
           "name": "§e§lMy Precious",
-          "tooltip": [
-            "§5§oGives a boost of health!"
-          ]
+          "tooltip": ["§5§oGives a boost of health!"]
         }
       },
       {
@@ -4624,9 +4218,7 @@
         "item": {
           "id": "minecraft:poppy",
           "name": "§f§lGolem's Poppy",
-          "tooltip": [
-            "Sharpness I"
-          ],
+          "tooltip": ["Sharpness I"],
           "enchanted": true
         }
       }
@@ -4641,9 +4233,7 @@
           "id": "minecraft:leather_chestplate",
           "color": 8388736,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4652,9 +4242,7 @@
           "id": "minecraft:leather_leggings",
           "color": 8388736,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4663,9 +4251,7 @@
           "id": "minecraft:leather_boots",
           "color": 8388736,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       }
     ]
@@ -4679,9 +4265,7 @@
           "id": "minecraft:leather_chestplate",
           "color": 32768,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4690,9 +4274,7 @@
           "id": "minecraft:leather_leggings",
           "color": 32768,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4701,9 +4283,7 @@
           "id": "minecraft:leather_boots",
           "color": 32768,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       }
     ]
@@ -4717,9 +4297,7 @@
           "id": "minecraft:leather_chestplate",
           "color": 16753920,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4728,9 +4306,7 @@
           "id": "minecraft:leather_leggings",
           "color": 16753920,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4739,9 +4315,7 @@
           "id": "minecraft:leather_boots",
           "color": 16753920,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4762,9 +4336,7 @@
           "id": "minecraft:leather_chestplate",
           "color": 8421504,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4773,9 +4345,7 @@
           "id": "minecraft:leather_leggings",
           "color": 8421504,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4784,9 +4354,7 @@
           "id": "minecraft:leather_boots",
           "color": 8421504,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       }
     ]
@@ -4800,9 +4368,7 @@
           "id": "minecraft:leather_chestplate",
           "color": 255,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4811,9 +4377,7 @@
           "id": "minecraft:leather_leggings",
           "color": 255,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4822,9 +4386,7 @@
           "id": "minecraft:leather_boots",
           "color": 255,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       }
     ]
@@ -4838,9 +4400,7 @@
           "id": "minecraft:leather_chestplate",
           "color": 255,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4849,9 +4409,7 @@
           "id": "minecraft:leather_leggings",
           "color": 255,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4860,9 +4418,7 @@
           "id": "minecraft:leather_boots",
           "color": 255,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       }
     ]
@@ -4876,9 +4432,7 @@
           "id": "minecraft:leather_chestplate",
           "color": 8421504,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4887,9 +4441,7 @@
           "id": "minecraft:leather_leggings",
           "color": 8421504,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4898,9 +4450,7 @@
           "id": "minecraft:leather_boots",
           "color": 8421504,
           "enchanted": true,
-          "tooltip": [
-            "Protection III"
-          ]
+          "tooltip": ["Protection III"]
         }
       },
       {
@@ -4920,9 +4470,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -4930,9 +4478,7 @@
         "item": {
           "id": "minecraft:leather_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -4940,9 +4486,7 @@
         "item": {
           "id": "minecraft:leather_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -4950,9 +4494,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -4960,9 +4502,7 @@
         "item": {
           "id": "minecraft:wooden_sword",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness IV"
-          ]
+          "tooltip": ["Sharpness IV"]
         }
       }
     ]
@@ -4976,9 +4516,7 @@
         "item": {
           "id": "minecraft:chainmail_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -4995,9 +4533,7 @@
         "item": {
           "id": "minecraft:chainmail_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -5006,9 +4542,7 @@
         "item": {
           "id": "minecraft:chainmail_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -5017,9 +4551,7 @@
         "item": {
           "id": "minecraft:chainmail_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection II"
-          ]
+          "tooltip": ["Protection II"]
         }
       },
       {
@@ -5077,9 +4609,7 @@
         "item": {
           "id": "minecraft:diamond_axe",
           "enchanted": true,
-          "tooltip": [
-            "Fire Aspect I"
-          ]
+          "tooltip": ["Fire Aspect I"]
         }
       },
       {
@@ -5093,10 +4623,7 @@
         "item": {
           "id": "minecraft:leather_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Unbreaking X",
-            "Protection V"
-          ]
+          "tooltip": ["Unbreaking X", "Protection V"]
         }
       },
       {
@@ -5104,10 +4631,7 @@
         "item": {
           "id": "minecraft:leather_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Unbreaking X",
-            "Protection V"
-          ]
+          "tooltip": ["Unbreaking X", "Protection V"]
         }
       },
       {
@@ -5165,9 +4689,7 @@
         "item": {
           "id": "minecraft:iron_sword",
           "enchanted": true,
-          "tooltip": [
-            "Smite X"
-          ]
+          "tooltip": ["Smite X"]
         }
       }
     ]
@@ -5181,9 +4703,7 @@
         "item": {
           "id": "minecraft:diamond_sword",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness II"
-          ]
+          "tooltip": ["Sharpness II"]
         }
       },
       {
@@ -5232,9 +4752,7 @@
         "item": {
           "id": "minecraft:bow",
           "enchanted": true,
-          "tooltip": [
-            "Power III"
-          ]
+          "tooltip": ["Power III"]
         }
       },
       {
@@ -5284,9 +4802,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV"
-          ]
+          "tooltip": ["Protection IV"]
         }
       },
       {
@@ -5334,9 +4850,7 @@
         "item": {
           "id": "minecraft:golden_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -5344,9 +4858,7 @@
         "item": {
           "id": "minecraft:golden_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -5354,9 +4866,7 @@
         "item": {
           "id": "minecraft:golden_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -5364,9 +4874,7 @@
         "item": {
           "id": "minecraft:golden_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]
@@ -5380,11 +4888,7 @@
         "item": {
           "id": "minecraft:fishing_rod",
           "enchanted": true,
-          "tooltip": [
-            "Lure V",
-            "Luck of the Sea XL",
-            "Unbreaking X"
-          ]
+          "tooltip": ["Lure V", "Luck of the Sea XL", "Unbreaking X"]
         }
       },
       {
@@ -5393,9 +4897,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -5428,10 +4930,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Feather Falling II",
-            "Protection I"
-          ]
+          "tooltip": ["Feather Falling II", "Protection I"]
         }
       }
     ]
@@ -5444,10 +4943,7 @@
         "token": "IRON_PICKAXE:0",
         "item": {
           "id": "minecraft:iron_pickaxe",
-          "tooltip": [
-            "",
-            "§9+4 Attack Damage"
-          ]
+          "tooltip": ["", "§9+4 Attack Damage"]
         }
       },
       {
@@ -5455,10 +4951,7 @@
         "token": "IRON_AXE:0",
         "item": {
           "id": "minecraft:iron_axe",
-          "tooltip": [
-            "",
-            "§9+5 Attack Damage"
-          ]
+          "tooltip": ["", "§9+5 Attack Damage"]
         }
       },
       {
@@ -5466,10 +4959,7 @@
         "token": "IRON_SPADE:0",
         "item": {
           "id": "minecraft:iron_shovel",
-          "tooltip": [
-            "",
-            "§9+3 Attack Damage"
-          ]
+          "tooltip": ["", "§9+3 Attack Damage"]
         }
       },
       {
@@ -5505,10 +4995,7 @@
         "token": "IRON_SWORD:0",
         "item": {
           "id": "minecraft:iron_sword",
-          "tooltip": [
-            "",
-            "§9+6 Attack Damage"
-          ]
+          "tooltip": ["", "§9+6 Attack Damage"]
         }
       }
     ]
@@ -5545,9 +5032,7 @@
         "item": {
           "id": "minecraft:diamond_leggings",
           "enchanted": true,
-          "tooltip": [
-            "Blast Protection IV"
-          ]
+          "tooltip": ["Blast Protection IV"]
         }
       },
       {
@@ -5563,9 +5048,7 @@
         "item": {
           "id": "minecraft:stone_sword",
           "enchanted": true,
-          "tooltip": [
-            "Sharpness I"
-          ]
+          "tooltip": ["Sharpness I"]
         }
       },
       {
@@ -5586,9 +5069,7 @@
         "item": {
           "id": "minecraft:diamond_helmet",
           "enchanted": true,
-          "tooltip": [
-            "Protection IV"
-          ]
+          "tooltip": ["Protection IV"]
         }
       },
       {
@@ -5597,9 +5078,7 @@
         "item": {
           "id": "minecraft:diamond_sword",
           "enchanted": true,
-          "tooltip": [
-            "Knockback I"
-          ]
+          "tooltip": ["Knockback I"]
         }
       },
       {
@@ -5636,10 +5115,7 @@
         "item": {
           "id": "minecraft:enchanted_book",
           "enchanted": true,
-          "tooltip": [
-            "Protection III",
-            "Sharpness I"
-          ]
+          "tooltip": ["Protection III", "Sharpness I"]
         }
       },
       {
@@ -5666,9 +5142,7 @@
         "item": {
           "id": "minecraft:diamond_chestplate",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       },
       {
@@ -5676,9 +5150,7 @@
         "item": {
           "id": "minecraft:diamond_boots",
           "enchanted": true,
-          "tooltip": [
-            "Protection I"
-          ]
+          "tooltip": ["Protection I"]
         }
       }
     ]

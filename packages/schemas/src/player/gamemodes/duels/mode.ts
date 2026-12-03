@@ -164,7 +164,7 @@ export class BridgeDuels {
       this.fours,
       new BridgeDuelsMode(data, "bridge_2v2v2v2"),
       new BridgeDuelsMode(data, "bridge_3v3v3v3"),
-      new BridgeDuelsMode(data, "capture_threes"),
+      new BridgeDuelsMode(data, "capture_threes")
     );
 
     this.overall.winstreak = data.current_bridge_winstreak;
@@ -172,17 +172,13 @@ export class BridgeDuels {
 
     PVPBaseDuelsGameMode.applyRatios(this.overall);
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.overall.wins,
-      mode: "Bridge",
-      data,
-      titleRequirement: "half",
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.overall.wins,
+        mode: "Bridge",
+        data,
+        titleRequirement: "half",
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;
@@ -218,7 +214,7 @@ export class MultiPVPDuelsGameMode {
     title: string,
     short: string,
     long: string,
-    titleRequirement: TitleRequirement,
+    titleRequirement: TitleRequirement
   ) {
     this.solo = new BowPVPBaseDuelsGameMode(data, `${short}_duel`);
     this.doubles = new BowPVPBaseDuelsGameMode(data, `${short}_doubles`);
@@ -229,17 +225,13 @@ export class MultiPVPDuelsGameMode {
     this.overall.bestWinstreak = data[`best_${long}_winstreak`];
     this.overall.winstreak = data[`current_${long}_winstreak`];
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.overall.wins,
-      mode: title,
-      data,
-      titleRequirement,
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.overall.wins,
+        mode: title,
+        data,
+        titleRequirement,
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;
@@ -261,25 +253,16 @@ export class SinglePVPDuelsGameMode extends PVPBaseDuelsGameMode {
   @Field()
   progression: Progression;
 
-  constructor(
-    data: APIData,
-    title: string,
-    mode: string,
-    titleRequirement: TitleRequirement,
-  ) {
+  constructor(data: APIData, title: string, mode: string, titleRequirement: TitleRequirement) {
     super(data, mode);
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.wins,
-      mode: title,
-      data,
-      titleRequirement,
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.wins,
+        mode: title,
+        data,
+        titleRequirement,
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;
@@ -295,12 +278,7 @@ export class SingleBowPVPDuelsGameMode extends SinglePVPDuelsGameMode {
   @Field()
   shotsHit: number;
 
-  constructor(
-    data: APIData,
-    title: string,
-    mode: string,
-    titleRequirement: TitleRequirement,
-  ) {
+  constructor(data: APIData, title: string, mode: string, titleRequirement: TitleRequirement) {
     super(data, title, mode, titleRequirement);
     mode = mode ? `${mode}_` : mode;
     this.shotsFired = data[`${mode}bow_shots`];
@@ -321,25 +299,16 @@ export class SingleDuelsGameMode extends BaseDuelsGameMode {
   @Field()
   progression: Progression;
 
-  constructor(
-    data: APIData,
-    title: string,
-    mode: string,
-    titleRequirement: TitleRequirement,
-  ) {
+  constructor(data: APIData, title: string, mode: string, titleRequirement: TitleRequirement) {
     super(data, mode);
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.wins,
-      mode: title,
-      data,
-      titleRequirement,
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.wins,
+        mode: title,
+        data,
+        titleRequirement,
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;
@@ -399,12 +368,7 @@ export class UHCDuels {
     this.fours = new BowPVPBaseDuelsGameMode(data, "uhc_four");
     this.deathmatch = new BowPVPBaseDuelsGameMode(data, "uhc_meetup");
 
-    this.overall = deepAdd(
-      this.solo,
-      this.doubles,
-      this.fours,
-      this.deathmatch,
-    );
+    this.overall = deepAdd(this.solo, this.doubles, this.fours, this.deathmatch);
     this.overall.winstreak = data.current_uhc_winstreak;
     this.overall.bestWinstreak = data.best_uhc_winstreak;
     BowPVPBaseDuelsGameMode.applyRatios(this.overall);
@@ -412,20 +376,16 @@ export class UHCDuels {
     this.gapplesEaten = add(
       data.uhc_duel_golden_apples_eaten,
       data.uhc_doubles_golden_apples_eaten,
-      data.uhc_four_golden_apples_eaten,
+      data.uhc_four_golden_apples_eaten
     );
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.overall.wins,
-      mode: "UHC",
-      data,
-      titleRequirement: "default",
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.overall.wins,
+        mode: "UHC",
+        data,
+        titleRequirement: "default",
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;
@@ -445,10 +405,7 @@ export class SkyWarsDuels extends MultiPVPDuelsGameMode {
   constructor(data: APIData) {
     super(data, "SkyWars", "sw", "skywars", "default");
 
-    this.kitId =
-      data.sw_duels_kit_new3 ??
-      data.sw_duels_kit_new2 ??
-      data.sw_duels_kit_new;
+    this.kitId = data.sw_duels_kit_new3 ?? data.sw_duels_kit_new2 ?? data.sw_duels_kit_new;
     this.kit = (this.kitId ?? "none")
       .replace("kit_", "")
       .replaceAll("ranked_", "")
@@ -578,17 +535,13 @@ export class BedwarsDuels {
     this.rush = new PVPBaseDuelsGameMode(data, "bedwars_two_one_duels_rush");
     this.overall = new BedWarsDuelsOverallMode(data);
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.overall.wins,
-      mode: "Bed Wars",
-      data,
-      titleRequirement: "default",
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.overall.wins,
+        mode: "Bed Wars",
+        data,
+        titleRequirement: "default",
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;
@@ -644,17 +597,13 @@ export class SpleefDuels {
     this.bowSpleef = new BowSpleefDuelMode(data);
     this.overallWins = add(this.spleef.wins, this.bowSpleef.wins);
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.overallWins,
-      mode: "Spleef",
-      data,
-      titleRequirement: "default",
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.overallWins,
+        mode: "Spleef",
+        data,
+        titleRequirement: "default",
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;
@@ -693,17 +642,13 @@ export class MegaWallsDuels extends SingleBowPVPDuelsGameMode {
 
     PVPBaseDuelsGameMode.applyRatios(this);
 
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = getTitleAndProgression({
-      score: this.wins,
-      mode: "Mega Walls",
-      data,
-      titleRequirement: "half",
-    });
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      getTitleAndProgression({
+        score: this.wins,
+        mode: "Mega Walls",
+        data,
+        titleRequirement: "half",
+      });
 
     this.titleFormatted = titleFormatted;
     this.titleLevelFormatted = titleLevelFormatted;

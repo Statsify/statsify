@@ -14,11 +14,7 @@ import {
   GameModeWithSubModes,
   Player,
 } from "@statsify/schemas";
-import {
-  BaseHypixelCommand,
-  BaseProfileProps,
-  ProfileData,
-} from "#commands/base.hypixel-command";
+import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { BlitzSGProfile } from "./blitzsg.profile.js";
 import { Command } from "@statsify/discord";
 import { blitzKitArmor, kitKey } from "@statsify/hypixel-data";
@@ -38,17 +34,13 @@ export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
 
   public getArmor(player: Player, api: ApiModeFromGameModes<BlitzSGModes>) {
     const { blitzsg } = player.stats;
-    const kit = api === "overall" ?
-      kitKey(blitzsg.kit) as ApiModeFromGameModes<BlitzSGModes> :
-      api;
+    const kit =
+      api === "overall" ? (kitKey(blitzsg.kit) as ApiModeFromGameModes<BlitzSGModes>) : api;
     const level = (blitzsg[kit] as BlitzSGKit | undefined)?.level;
     return level ? blitzKitArmor(kit, level) : undefined;
   }
 
-  getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<BlitzSGModes, never>
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<BlitzSGModes, never>): JSX.Element {
     return <BlitzSGProfile {...base} mode={mode} />;
   }
 }

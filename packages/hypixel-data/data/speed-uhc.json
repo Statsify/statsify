@@ -11,9 +11,7 @@
       {
         "id": "minecraft:iron_helmet",
         "enchanted": true,
-        "tooltip": [
-          "Protection I"
-        ]
+        "tooltip": ["Protection I"]
       },
       {
         "id": "minecraft:leather_chestplate"
@@ -29,9 +27,7 @@
       {
         "id": "minecraft:enchanted_book",
         "enchanted": true,
-        "tooltip": [
-          "Power I"
-        ]
+        "tooltip": ["Power I"]
       },
       {
         "id": "minecraft:stick",
@@ -50,17 +46,12 @@
       {
         "id": "minecraft:enchanted_book",
         "enchanted": true,
-        "tooltip": [
-          "Sharpness I"
-        ]
+        "tooltip": ["Sharpness I"]
       },
       {
         "id": "minecraft:leather_boots",
         "enchanted": true,
-        "tooltip": [
-          "Feather Falling IV",
-          "Unbreaking III"
-        ]
+        "tooltip": ["Feather Falling IV", "Unbreaking III"]
       }
     ],
     "enchanter": [
@@ -81,9 +72,7 @@
       {
         "id": "minecraft:enchanted_book",
         "enchanted": true,
-        "tooltip": [
-          "Sharpness I"
-        ]
+        "tooltip": ["Sharpness I"]
       }
     ],
     "farmer": [
@@ -130,10 +119,7 @@
       {
         "id": "minecraft:golden_helmet",
         "enchanted": true,
-        "tooltip": [
-          "Protection II",
-          "Unbreaking X"
-        ]
+        "tooltip": ["Protection II", "Unbreaking X"]
       }
     ],
     "logger": [
@@ -147,9 +133,7 @@
       {
         "id": "minecraft:golden_axe",
         "enchanted": true,
-        "tooltip": [
-          "Efficiency V"
-        ]
+        "tooltip": ["Efficiency V"]
       }
     ],
     "miner": [
@@ -167,9 +151,7 @@
       {
         "id": "minecraft:iron_helmet",
         "enchanted": true,
-        "tooltip": [
-          "Blast Protection II"
-        ]
+        "tooltip": ["Blast Protection II"]
       }
     ],
     "netherwalker": [
@@ -206,9 +188,7 @@
       {
         "id": "minecraft:enchanted_book",
         "enchanted": true,
-        "tooltip": [
-          "Fire Protection II"
-        ]
+        "tooltip": ["Fire Protection II"]
       }
     ],
     "scout": [
@@ -219,9 +199,7 @@
       {
         "id": "minecraft:iron_boots",
         "enchanted": true,
-        "tooltip": [
-          "Feather Falling II"
-        ]
+        "tooltip": ["Feather Falling II"]
       }
     ],
     "summoner": [

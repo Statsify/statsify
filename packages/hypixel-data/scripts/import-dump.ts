@@ -156,8 +156,7 @@ const SAVED_LAYOUTS = { blitz: ["Pigman"], megawalls: [] as string[] };
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
-const ARMOR_PIECE =
-  /(Leather|Chainmail|Iron|Gold|Diamond) (Helmet|Chestplate|Leggings|Boots)$/;
+const ARMOR_PIECE = /(Leather|Chainmail|Iron|Gold|Diamond) (Helmet|Chestplate|Leggings|Boots)$/;
 
 interface DumpItem {
   id: string;
@@ -185,26 +184,22 @@ interface LegacyName {
 }
 
 const paths = process.argv.slice(2);
-if (paths.length === 0)
-  throw new Error("Pass the paths to StatsifyDump exports");
+if (paths.length === 0) throw new Error("Pass the paths to StatsifyDump exports");
 
-const [dumps, legacyItems, legacyBlocks, legacyEnchantments] =
-  await Promise.all([
-    Promise.all(
-      paths.map(
-        async (path) =>
-          JSON.parse(await readFile(path, "utf8")) as {
-            items: DumpItem[];
-            screens?: Screen[];
-          },
-      ),
-    ),
-    fetchMinecraftData<(LegacyName & { name: string })[]>("1.8/items.json"),
-    fetchMinecraftData<LegacyName[]>("1.8/blocks.json"),
-    fetchMinecraftData<{ id: number; displayName: string }[]>(
-      "1.8/enchantments.json",
-    ),
-  ]);
+const [dumps, legacyItems, legacyBlocks, legacyEnchantments] = await Promise.all([
+  Promise.all(
+    paths.map(
+      async (path) =>
+        JSON.parse(await readFile(path, "utf8")) as {
+          items: DumpItem[];
+          screens?: Screen[];
+        }
+    )
+  ),
+  fetchMinecraftData<(LegacyName & { name: string })[]>("1.8/items.json"),
+  fetchMinecraftData<LegacyName[]>("1.8/blocks.json"),
+  fetchMinecraftData<{ id: number; displayName: string }[]>("1.8/enchantments.json"),
+]);
 const items = dumps.flatMap((dump) => dump.items);
 const screens = dumps
   .flatMap((dump) => dump.screens ?? [])
@@ -212,25 +207,18 @@ const screens = dumps
 
 const legacyIds = new Map(legacyItems.map(({ id, name }) => [name, id]));
 const materials = new Map(
-  Object.entries(data.materials).map(([name, id]) => [id, name.toLowerCase()]),
+  Object.entries(data.materials).map(([name, id]) => [id, name.toLowerCase()])
 );
 
 // A name two items share matches neither
-const legacyNames = new Map<
-  string,
-  { id: number; damage: number } | undefined
->();
-for (const { id, displayName, variations = [] } of [
-  ...legacyItems,
-  ...legacyBlocks,
-]) {
+const legacyNames = new Map<string, { id: number; damage: number } | undefined>();
+for (const { id, displayName, variations = [] } of [...legacyItems, ...legacyBlocks]) {
   for (const { metadata: damage, displayName: name } of [
     { metadata: 0, displayName },
     ...variations,
   ]) {
     const known = legacyNames.get(name);
-    const same =
-      !legacyNames.has(name) || (known?.id === id && known.damage === damage);
+    const same = !legacyNames.has(name) || (known?.id === id && known.damage === damage);
     legacyNames.set(name, same ? { id, damage } : undefined);
   }
 }
@@ -238,8 +226,7 @@ for (const { id, displayName, variations = [] } of [
 function namedItem(name: string) {
   const material = legacyMaterialId(name.toUpperCase().replaceAll(" ", "_"));
   return (
-    legacyNames.get(name) ??
-    (material === undefined ? undefined : { id: material, damage: 0 })
+    legacyNames.get(name) ?? (material === undefined ? undefined : { id: material, damage: 0 })
   );
 }
 
@@ -252,16 +239,14 @@ function storedSlot(slot: number) {
 }
 
 const untypedEgg = (item: DumpItem) =>
-  item.id === "minecraft:spawn_egg" &&
-  isUntypedEgg(legacyId(item), item.damage);
+  item.id === "minecraft:spawn_egg" && isUntypedEgg(legacyId(item), item.damage);
 
 function editorItems(screen: Screen) {
   const stored: { slot: number; item: DumpItem }[] = [];
 
   for (const { slot, item } of screen.slots) {
     const storedAt = storedSlot(slot);
-    if (item && storedAt !== undefined && !untypedEgg(item))
-      stored.push({ slot: storedAt, item });
+    if (item && storedAt !== undefined && !untypedEgg(item)) stored.push({ slot: storedAt, item });
   }
 
   return stored;
@@ -270,21 +255,18 @@ function editorItems(screen: Screen) {
 // Older dumps have no editor screens, only the slots each item was seen in
 function editor(title: string) {
   const screen = screens.find(
-    (shown) => removeFormatting(shown.title) === `Layout Editor - ${title}`,
+    (shown) => removeFormatting(shown.title) === `Layout Editor - ${title}`
   );
   // Wizards fills the main rows with blank panes, as its kit fits the hotbar
   if (screen)
-    return editorItems(screen).filter(
-      ({ item }) => removeFormatting(item.name).trim() !== "",
-    );
+    return editorItems(screen).filter(({ item }) => removeFormatting(item.name).trim() !== "");
 
   const seenItems: { slot: number; item: DumpItem }[] = [];
 
   for (const item of items) {
     for (const seen of item.seen) {
       const match = /^Layout Editor - (.+) #(\d+) of 90$/.exec(seen);
-      const slot =
-        match?.[1] === title ? storedSlot(Number(match[2])) : undefined;
+      const slot = match?.[1] === title ? storedSlot(Number(match[2])) : undefined;
       if (slot !== undefined) seenItems.push({ slot, item });
     }
   }
@@ -318,8 +300,7 @@ function kitItem(dumped: DumpItem, numeric = legacyId(dumped)): ItemStack {
   };
 }
 
-const sameItemKey = ({ material, item }: KitItem) =>
-  JSON.stringify({ material, item });
+const sameItemKey = ({ material, item }: KitItem) => JSON.stringify({ material, item });
 
 const output = {
   modes: {} as Record<string, Tokens>,
@@ -342,16 +323,15 @@ function singleKit(title: string, tokens: Readonly<Record<string, number>>) {
   const kit: Tokens = Object.fromEntries(
     Object.entries(tokens).map(([token, slot]) => {
       const entry = shown.find((shownItem) => shownItem.slot === slot);
-      if (!entry)
-        throw new Error(`${title} shows nothing in slot ${slot} for ${token}`);
+      if (!entry) throw new Error(`${title} shows nothing in slot ${slot} for ${token}`);
       return [token, kitItem(entry.item)];
-    }),
+    })
   );
   // Reversed so the first token with an item wins
   const tokenOf = new Map(
     Object.entries(kit)
       .toReversed()
-      .map(([token, item]) => [JSON.stringify(item), token]),
+      .map(([token, item]) => [JSON.stringify(item), token])
   );
 
   // Only a player who never saved this mode's layout sees the default
@@ -360,10 +340,7 @@ function singleKit(title: string, tokens: Readonly<Record<string, number>>) {
     const token =
       Object.entries(tokens).find(([, at]) => at === slot)?.[0] ??
       tokenOf.get(JSON.stringify(kitItem(item)));
-    if (!token)
-      throw new Error(
-        `${title} shows an item in slot ${slot} that no token has`,
-      );
+    if (!token) throw new Error(`${title} shows an item in slot ${slot} that no token has`);
     if (layout[slot] && layout[slot] !== token)
       throw new Error(`${title} shows two items in slot ${slot}`);
     layout[slot] = token;
@@ -383,8 +360,7 @@ const tntGames: Record<string, TntGamesMode> = {};
 
 for (const [name, { mode, tokens }] of Object.entries(TNT_GAMES_EDITORS)) {
   const found = singleKit(name, tokens);
-  if (found)
-    tntGames[mode] = { name, tokens: found.kit, default: found.layout };
+  if (found) tntGames[mode] = { name, tokens: found.kit, default: found.layout };
 }
 
 function pickerEntries(screen: Screen) {
@@ -396,9 +372,7 @@ function pickerEntries(screen: Screen) {
 
 function selected(screen: Screen) {
   for (const item of pickerEntries(screen)) {
-    const name = /^Currently Selected - (.+)$/.exec(
-      removeFormatting(item.name),
-    )?.[1];
+    const name = /^Currently Selected - (.+)$/.exec(removeFormatting(item.name))?.[1];
     if (name) return { name, lore: item.lore, icon: item };
   }
 
@@ -412,11 +386,8 @@ function pickerSkull(text: string, kit: string) {
   if (text === "Wither Skeleton Skull") return legacyItem(SKULL, 1);
   if (text !== "Skull Item") return undefined;
 
-  const head = items.find(
-    (item) => removeFormatting(item.name) === `${kit}'s Head`,
-  );
-  if (!head)
-    unmatched.push(`${kit}'s Skull Item, as no ${kit}'s Head was dumped`);
+  const head = items.find((item) => removeFormatting(item.name) === `${kit}'s Head`);
+  if (!head) unmatched.push(`${kit}'s Skull Item, as no ${kit}'s Head was dumped`);
   return head && { ...legacyItem(SKULL, 3)!, skin: kitItem(head).skin };
 }
 
@@ -450,9 +421,7 @@ function pickerArmor(lore: string[], kit: string) {
 function iconDye(icon: DumpItem, pieces: ItemStack[]) {
   if (!icon.id.startsWith("minecraft:leather_")) return;
   const { id, color } = kitItem(icon);
-  const piece = pieces.find(
-    (listed) => listed.id === id && listed.color === undefined,
-  );
+  const piece = pieces.find((listed) => listed.id === id && listed.color === undefined);
   if (piece && color !== undefined) piece.color = color;
 }
 
@@ -460,12 +429,10 @@ const skyWarsPages = screens
   .filter((screen) => /Choose Your Kit/.test(screen.title))
   .map((screen) => {
     const entries = pickerEntries(screen).filter((item) =>
-      item.lore.some((line) => /Click to select/.test(removeFormatting(line))),
+      item.lore.some((line) => /Click to select/.test(removeFormatting(line)))
     );
     return {
-      mini: entries.some((item) =>
-        removeFormatting(item.name).startsWith(SKYWARS_MINI_KIT),
-      ),
+      mini: entries.some((item) => removeFormatting(item.name).startsWith(SKYWARS_MINI_KIT)),
       entries,
     };
   });
@@ -481,15 +448,14 @@ function skyWarsGroup(name: string, lore: string[]) {
     entries.some(
       (item) =>
         removeFormatting(item.name).replace(/ - .+$/, "") === name &&
-        itemList(item.lore) === itemList(lore),
-    ),
+        itemList(item.lore) === itemList(lore)
+    )
   );
   if (!page) throw new Error(`No SkyWars kit page lists ${name}`);
   return page.mini ? "Mini" : "Insane";
 }
 
-const skyWarsDuelEditors: { key: string; lore: string[]; shown: DumpItem[] }[] =
-  [];
+const skyWarsDuelEditors: { key: string; lore: string[]; shown: DumpItem[] }[] = [];
 
 for (const [title, mode] of Object.entries(KIT_EDITORS)) {
   const kits: Record<string, Kit> = {};
@@ -506,11 +472,8 @@ for (const [title, mode] of Object.entries(KIT_EDITORS)) {
       continue;
     }
 
-    const group =
-      mode === "sw_duel" ? skyWarsGroup(kit.name, kit.lore) : undefined;
-    const key = group
-      ? `${group.toLowerCase()}_${kitKey(kit.name)}`
-      : kitKey(kit.name);
+    const group = mode === "sw_duel" ? skyWarsGroup(kit.name, kit.lore) : undefined;
+    const key = group ? `${group.toLowerCase()}_${kitKey(kit.name)}` : kitKey(kit.name);
     // The first screen is the default, since the player may move items later
     if (kits[key]) continue;
 
@@ -564,23 +527,18 @@ for (const [title, mode] of Object.entries(KIT_EDITORS)) {
   output.kits[mode] = kits;
 }
 
-const enchantmentIds = new Map(
-  legacyEnchantments.map(({ id, displayName }) => [displayName, id]),
-);
+const enchantmentIds = new Map(legacyEnchantments.map(({ id, displayName }) => [displayName, id]));
 
 const POTION = 373;
 const SPLASH = 0x40_00;
 
 // An enchanted book keeps its enchantments in StoredEnchantments
 const dumpedEnchantments = ({ nbt }: DumpItem) =>
-  [
-    ...(/(?:ench|StoredEnchantments):\[([^\]]*)\]/
-      .exec(nbt)?.[1]
-      .matchAll(/id:(\d+)s/g) ?? []),
-  ].map(([, id]) => Number(id));
+  [...(/(?:ench|StoredEnchantments):\[([^\]]*)\]/.exec(nbt)?.[1].matchAll(/id:(\d+)s/g) ?? [])].map(
+    ([, id]) => Number(id)
+  );
 
-const sameIds = (a: number[], b: number[]) =>
-  a.toSorted().join() === b.toSorted().join();
+const sameIds = (a: number[], b: number[]) => a.toSorted().join() === b.toSorted().join();
 
 function skyWarsToken(id: number, damage: number, enchantments: number[]) {
   const material = materials.get(id);
@@ -595,17 +553,13 @@ function skyWarsToken(id: number, damage: number, enchantments: number[]) {
 
 const backTo = (screen: Screen) =>
   removeFormatting(
-    screen.slots.find(
-      ({ item }) => item && removeFormatting(item.name) === "Go Back",
-    )?.item?.lore[0] ?? "",
+    screen.slots.find(({ item }) => item && removeFormatting(item.name) === "Go Back")?.item
+      ?.lore[0] ?? ""
   ).replace(/^To /, "");
 
 const SKYWARS_MENU = /^(Normal|Insane|Mini|Mega) Kits$/;
 
-const skyWarsCustomizers = new Map<
-  string,
-  { slot: number; item: DumpItem }[]
->();
+const skyWarsCustomizers = new Map<string, { slot: number; item: DumpItem }[]>();
 
 for (const [index, screen] of screens.entries()) {
   const kit = /^(.+) Kit Customizer$/.exec(removeFormatting(screen.title))?.[1];
@@ -664,15 +618,13 @@ function listedItems(lore: string[]) {
 type Pooled = { slot?: number; item: DumpItem };
 
 const listedEnchantments = ({ enchantments }: Listed) =>
-  enchantments.map((line) =>
-    enchantmentIds.get(/^(.+) [IVXLC]+$/.exec(line)?.[1] ?? ""),
-  );
+  enchantments.map((line) => enchantmentIds.get(/^(.+) [IVXLC]+$/.exec(line)?.[1] ?? ""));
 
 const fitting = (listed: Listed, pool: Pooled[]) =>
   pool.filter(
     ({ item }) =>
       (item.count > 1 ? item.count : undefined) === listed.count &&
-      sameIds(dumpedEnchantments(item), listedEnchantments(listed) as number[]),
+      sameIds(dumpedEnchantments(item), listedEnchantments(listed) as number[])
   );
 
 function namedListed({ text }: Listed) {
@@ -690,14 +642,10 @@ function dumpedListed(listed: Listed, pool: Pooled[]) {
   const potion = /^(Splash )?Potion of (\w+)/.exec(listed.text);
   const potions = fits.filter(
     ({ item }) =>
-      potion &&
-      legacyId(item) === POTION &&
-      Boolean(item.damage & SPLASH) === Boolean(potion[1]),
+      potion && legacyId(item) === POTION && Boolean(item.damage & SPLASH) === Boolean(potion[1])
   );
   const described = potions.filter(({ item }) =>
-    [item.name, ...item.lore].some(
-      (line) => potion && removeFormatting(line).includes(potion[2]),
-    ),
+    [item.name, ...item.lore].some((line) => potion && removeFormatting(line).includes(potion[2]))
   );
 
   const match =
@@ -712,11 +660,7 @@ function dumpedListed(listed: Listed, pool: Pooled[]) {
 function lobbyItem(listed: Listed, dumped?: Pooled) {
   if (dumped) {
     const id = legacyId(dumped.item);
-    const token = skyWarsToken(
-      id,
-      dumped.item.damage,
-      dumpedEnchantments(dumped.item),
-    );
+    const token = skyWarsToken(id, dumped.item.damage, dumpedEnchantments(dumped.item));
     return { id, slot: dumped.slot, token, item: kitItem(dumped.item, id) };
   }
 
@@ -746,11 +690,7 @@ for (const screen of screens) {
   if (!menu) continue;
 
   for (const entry of pickerEntries(screen)) {
-    if (
-      !entry.lore.some(
-        (line) => removeFormatting(line) === "Right-click to open breakdown!",
-      )
-    )
+    if (!entry.lore.some((line) => removeFormatting(line) === "Right-click to open breakdown!"))
       continue;
     const name = `${menu} ${removeFormatting(entry.name)}`;
     const key = `${menu.toLowerCase()}_${kitKey(removeFormatting(entry.name))}`;
@@ -758,15 +698,12 @@ for (const screen of screens) {
 
     const listed = listedItems(entry.lore);
     const duel = skyWarsDuelEditors.find(
-      ({ lore }) =>
-        JSON.stringify(listedItems(lore)) === JSON.stringify(listed),
+      ({ lore }) => JSON.stringify(listedItems(lore)) === JSON.stringify(listed)
     );
     const pool: Pooled[] = [
       ...(skyWarsCustomizers.get(key) ??
         duel?.shown
-          .filter(
-            (_, index) => !output.kits.sw_duel[duel.key].items[index].shared,
-          )
+          .filter((_, index) => !output.kits.sw_duel[duel.key].items[index].shared)
           .map((item) => ({ item })) ??
         []),
     ];
@@ -778,14 +715,8 @@ for (const screen of screens) {
     });
 
     // The last item left is the last listed one no name matched, like Bookcase
-    const left = [...listed.keys()].filter(
-      (index) => !dumped[index] && !lobbyItem(listed[index]),
-    );
-    if (
-      left.length === 1 &&
-      pool.length === 1 &&
-      fitting(listed[left[0]], pool).length === 1
-    )
+    const left = [...listed.keys()].filter((index) => !dumped[index] && !lobbyItem(listed[index]));
+    if (left.length === 1 && pool.length === 1 && fitting(listed[left[0]], pool).length === 1)
       dumped[left[0]] = pool.pop();
 
     const items: SkyWarsKit["items"] = [];
@@ -803,15 +734,13 @@ for (const screen of screens) {
       }
 
       const material = materials.get(found.id)!;
-      const armor = Object.entries(ARMOR).find(([piece]) =>
-        material.endsWith(`_${piece}`),
-      )?.[1];
+      const armor = Object.entries(ARMOR).find(([piece]) => material.endsWith(`_${piece}`))?.[1];
       const slot = armor ?? next++;
       if (armor !== undefined && items.some((item) => item.slot === armor))
         throw new Error(`${name} lists two items for slot ${armor}`);
       if (known && found.slot !== undefined && found.slot !== slot) {
         throw new Error(
-          `${name}'s Kit Customizer shows ${text} in slot ${found.slot}, not ${slot}`,
+          `${name}'s Kit Customizer shows ${text} in slot ${found.slot}, not ${slot}`
         );
       }
 
@@ -823,7 +752,7 @@ for (const screen of screens) {
 
     iconDye(
       entry,
-      items.map(({ item }) => item),
+      items.map(({ item }) => item)
     );
     skyWarsKits[key] = {
       name,
@@ -851,15 +780,13 @@ for (const screen of screens) {
 }
 
 function withoutRename(item: DumpItem, kit: string, level: number): DumpItem {
-  const lore = item.lore.filter(
-    (line) => !removeFormatting(line).startsWith("Owner: "),
-  );
+  const lore = item.lore.filter((line) => !removeFormatting(line).startsWith("Owner: "));
   if (lore.length === item.lore.length) return item;
 
   const material = blitzMaterialNames.get(item.id);
   if (!material)
     throw new Error(
-      `No other Blitz kit names a ${item.id}, so ${kit}'s renamed one can't be restored`,
+      `No other Blitz kit names a ${item.id}, so ${kit}'s renamed one can't be restored`
     );
   return {
     ...item,
@@ -868,11 +795,7 @@ function withoutRename(item: DumpItem, kit: string, level: number): DumpItem {
   };
 }
 
-function legacyKitLevel(
-  page: Screen,
-  game: keyof typeof legacyKits,
-  kit: string,
-) {
+function legacyKitLevel(page: Screen, game: keyof typeof legacyKits, kit: string) {
   const entries = pickerEntries(page);
 
   if (game === "blitz") {
@@ -881,24 +804,16 @@ function legacyKitLevel(
     for (const item of entries) {
       const level =
         ROMAN.indexOf(
-          new RegExp(`^${kit} ([IVX]+)$`).exec(
-            removeFormatting(item.name),
-          )?.[1] ?? "",
+          new RegExp(`^${kit} ([IVX]+)$`).exec(removeFormatting(item.name))?.[1] ?? ""
         ) + 1;
-      if (
-        level > 0 &&
-        item.lore.some((line) => removeFormatting(line) === "UNLOCKED")
-      )
+      if (level > 0 && item.lore.some((line) => removeFormatting(line) === "UNLOCKED"))
         unlocked.push(level);
     }
-    if (unlocked.length === 0)
-      throw new Error(`${page.title} shows no unlocked level`);
+    if (unlocked.length === 0) throw new Error(`${page.title} shows no unlocked level`);
     return { level: Math.max(...unlocked) };
   }
 
-  const upgrade = entries.find(
-    (item) => removeFormatting(item.name) === `Kit - ${kit}`,
-  );
+  const upgrade = entries.find((item) => removeFormatting(item.name) === `Kit - ${kit}`);
   const tier = upgrade?.lore
     .map((line) => /^Tier: ([IVX]+)$/.exec(removeFormatting(line))?.[1])
     .find(Boolean);
@@ -924,8 +839,7 @@ for (const [index, screen] of screens.entries()) {
   const shownPage = screens
     .slice(0, index)
     .findLast((shown) => removeFormatting(shown.title) === pageTitle);
-  if (!shownPage)
-    throw new Error(`No ${pageTitle} page before ${screen.title}`);
+  if (!shownPage) throw new Error(`No ${pageTitle} page before ${screen.title}`);
   const { level, armor } = legacyKitLevel(shownPage, game, kit);
 
   const items = editorItems(screen)
@@ -963,15 +877,14 @@ for (const screen of screens) {
 
   for (const entry of pickerEntries(screen)) {
     const tier = ROMAN.indexOf(
-      new RegExp(`^${kit} ([IVX]+)$`).exec(removeFormatting(entry.name))?.[1] ??
-        "",
+      new RegExp(`^${kit} ([IVX]+)$`).exec(removeFormatting(entry.name))?.[1] ?? ""
     );
     if (tier === -1 || blitzArmor[key]?.[tier]) continue;
 
     const armor = pickerArmor(entry.lore, kit) ?? {};
     for (const piece of Object.values(armor)) {
       piece.color ??= legacyKits.blitz[key]?.items.find(
-        ({ item }) => item.id === piece.id,
+        ({ item }) => item.id === piece.id
       )?.item.color;
     }
     (blitzArmor[key] ??= [])[tier] = armor;
@@ -989,8 +902,7 @@ const isMenu = (shown: Screen, title: string, back?: string) =>
     ({ item }) =>
       item &&
       removeFormatting(item.name) === "Go Back" &&
-      (back === undefined ||
-        removeFormatting(item.lore[0] ?? "") === `To ${back}`),
+      (back === undefined || removeFormatting(item.lore[0] ?? "") === `To ${back}`)
   );
 
 function menuScreen(title: string, back?: string) {
@@ -1006,8 +918,8 @@ function menu(title: string, back?: string) {
   return pickerEntries(screen).filter(
     (item) =>
       !/^(Go Back|Close|Reset .+|Left-click for (next|previous) page!|.+ Coins: .+)$/.test(
-        removeFormatting(item.name),
-      ),
+        removeFormatting(item.name)
+      )
   );
 }
 
@@ -1022,12 +934,10 @@ function menuItem(dumped: DumpItem, recolor: boolean): ItemStack {
 
   for (const line of dumped.lore) {
     const text = removeFormatting(line).trim();
-    const continuesStatus: boolean =
-      dropping && /^\s/.test(removeFormatting(line)) && text !== "";
+    const continuesStatus: boolean = dropping && /^\s/.test(removeFormatting(line)) && text !== "";
     dropping = MENU_STATUS.test(text) || continuesStatus;
 
-    const extraBlank =
-      isBlank(line) && (tooltip.length === 0 || isBlank(tooltip.at(-1)!));
+    const extraBlank = isBlank(line) && (tooltip.length === 0 || isBlank(tooltip.at(-1)!));
     if (dropping || extraBlank) continue;
     tooltip.push(line);
   }
@@ -1064,18 +974,7 @@ const QUAKE_MENUS = [
   ["boots", "Boots", "Armor"],
 ] as const;
 
-const DIGITS = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-];
+const DIGITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 function quakeKey(part: (typeof QUAKE_MENUS)[number][0], item: DumpItem) {
   const name = removeFormatting(item.name);
@@ -1084,9 +983,7 @@ function quakeKey(part: (typeof QUAKE_MENUS)[number][0], item: DumpItem) {
   if (part === "trigger") {
     const time = /^(\d+\.\d+)s/.exec(name)?.[1];
     if (!time) throw new Error(`Quake trigger ${name} names no time`);
-    return [...time]
-      .map((char) => (char === "." ? "point" : DIGITS[Number(char)]))
-      .join("");
+    return [...time].map((char) => (char === "." ? "point" : DIGITS[Number(char)])).join("");
   }
 
   // Cases are stored by Bukkit material, with SHINY_ for the Power X ones
@@ -1105,14 +1002,8 @@ for (const [part, title, back] of QUAKE_MENUS) {
   // The axe cases' ids aren't their Bukkit material, so they can't be matched
   const entries = menu(title, back)
     .filter((item) => part !== "case" || !item.id.endsWith("_axe"))
-    .map((item): [string, ItemStack] => [
-      quakeKey(part, item),
-      menuItem(item, true),
-    ]);
-  quake[part] = byKey(
-    [...Object.entries(quake[part] ?? {}), ...entries],
-    `Quake ${title}`,
-  );
+    .map((item): [string, ItemStack] => [quakeKey(part, item), menuItem(item, true)]);
+  quake[part] = byKey([...Object.entries(quake[part] ?? {}), ...entries], `Quake ${title}`);
 }
 
 const ARENA_SKILLS = {
@@ -1126,11 +1017,8 @@ const arena: Record<string, Record<string, ItemStack>> = {};
 
 for (const [slot, title] of Object.entries(ARENA_SKILLS)) {
   arena[slot] = byKey(
-    menu(title).map((item) => [
-      kitKey(removeFormatting(item.name)),
-      menuItem(item, true),
-    ]),
-    `Arena ${title}`,
+    menu(title).map((item) => [kitKey(removeFormatting(item.name)), menuItem(item, true)]),
+    `Arena ${title}`
   );
 }
 
@@ -1139,11 +1027,7 @@ const runes: [string, ItemStack][] = [];
 
 for (const item of menu("Runes")) {
   const rune = /^Rune of ([A-Za-z]+)$/.exec(removeFormatting(item.name))?.[1];
-  if (rune)
-    runes.push([
-      kitKey(rune),
-      { ...menuItem(item, false), tooltip: undefined },
-    ]);
+  if (rune) runes.push([kitKey(rune), { ...menuItem(item, false), tooltip: undefined }]);
 }
 
 arena.active_rune = byKey(runes, "Arena Runes");
@@ -1161,25 +1045,19 @@ for (const [type, title] of Object.entries(KART_SELECTORS)) {
   const suffix = title.replace(/^(\w+) Selector$/, " $1");
 
   // A selector lists only the owned parts, so a later screen can show more
-  const shown = screens
-    .filter((screen) => isMenu(screen, title))
-    .flatMap(pickerEntries);
-  for (const item of shown.filter((item) =>
-    removeFormatting(item.name).endsWith(suffix),
-  )) {
+  const shown = screens.filter((screen) => isMenu(screen, title)).flatMap(pickerEntries);
+  for (const item of shown.filter((item) => removeFormatting(item.name).endsWith(suffix))) {
     const rarity = removeFormatting(item.name).split(" ").at(-2)!.toUpperCase();
     const attributes: Record<string, number> = {};
 
     for (const line of item.lore) {
       const name = /^>+\s+(.+)$/.exec(removeFormatting(line))?.[1];
       if (name)
-        attributes[name.toUpperCase().replaceAll(" ", "_")] =
-          line.match(/§a>/g)?.length ?? 0;
+        attributes[name.toUpperCase().replaceAll(" ", "_")] = line.match(/§a>/g)?.length ?? 0;
     }
 
     const part = { rarity, attributes, item: kitItem(item) };
-    if (!parts.some((shown) => JSON.stringify(shown) === JSON.stringify(part)))
-      parts.push(part);
+    if (!parts.some((shown) => JSON.stringify(shown) === JSON.stringify(part))) parts.push(part);
   }
 
   if (parts.length > 0) kart[type] = parts;
@@ -1210,11 +1088,8 @@ function speedUhcKit(kit: DumpItem) {
     const [, name, count] = /^(.+?)(?: x(\d+))?$/.exec(removeFormatting(line))!;
     const named = namedItem(name);
     const item = named && legacyItem(named.id, named.damage);
-    if (!item)
-      unmatched.push(`Speed UHC ${removeFormatting(kit.name)}'s ${name}`);
-    items.push(
-      item ? { ...item, count: count ? Number(count) : undefined } : null,
-    );
+    if (!item) unmatched.push(`Speed UHC ${removeFormatting(kit.name)}'s ${name}`);
+    items.push(item ? { ...item, count: count ? Number(count) : undefined } : null);
   }
 
   return items;
@@ -1231,40 +1106,31 @@ if (kitsPage !== -1) {
     ?.lore.map(removeFormatting)
     .join(" ")
     .match(/kits for (\w+) Mode/)?.[1];
-  if (!mode)
-    throw new Error("No Speed UHC Shop before its Kits page names the mode");
+  if (!mode) throw new Error("No Speed UHC Shop before its Kits page names the mode");
 
   speedUhc[mode.toLowerCase()] = Object.fromEntries(
     menu("Kits", "Speed UHC Shop").map((kit) => [
       kitKey(removeFormatting(kit.name)),
       speedUhcKit(kit),
-    ]),
+    ])
   );
 }
 
 // Only a game's Gear Selector lists the free Default kit
-const gearSelector = screens.find(
-  (screen) => removeFormatting(screen.title) === "Gear Selector",
-);
+const gearSelector = screens.find((screen) => removeFormatting(screen.title) === "Gear Selector");
 const defaultKit =
   gearSelector &&
-  pickerEntries(gearSelector).find(
-    (item) => removeFormatting(item.name) === "Default",
-  );
-if (defaultKit && speedUhc.normal)
-  speedUhc.normal.default = speedUhcKit(defaultKit);
+  pickerEntries(gearSelector).find((item) => removeFormatting(item.name) === "Default");
+if (defaultKit && speedUhc.normal) speedUhc.normal.default = speedUhcKit(defaultKit);
 
 const count = (menus: Record<string, object>) =>
-  Object.values(menus).reduce(
-    (sum, items) => sum + Object.keys(items).length,
-    0,
-  );
+  Object.values(menus).reduce((sum, items) => sum + Object.keys(items).length, 0);
 
 async function writeData(file: string, found: boolean, value: unknown) {
   if (found)
     await writeFile(
       new URL(`../data/${file}`, import.meta.url),
-      `${JSON.stringify(value, null, 2)}\n`,
+      `${JSON.stringify(value, null, 2)}\n`
     );
 }
 
@@ -1272,18 +1138,14 @@ await Promise.all([
   writeData(
     "duels-modes.json",
     Object.keys(output.modes).length > 0 || Object.keys(output.kits).length > 0,
-    output,
+    output
   ),
   writeData("tnt-games.json", Object.keys(tntGames).length > 0, tntGames),
   writeData("legacy-kits.json", count(legacyKits) > 0, {
     ...legacyKits,
     blitzArmor,
   }),
-  writeData(
-    "skywars-kits.json",
-    Object.keys(skyWarsKits).length > 0,
-    skyWarsKits,
-  ),
+  writeData("skywars-kits.json", Object.keys(skyWarsKits).length > 0, skyWarsKits),
   writeData("quake.json", count(quake) > 0, quake),
   writeData("arena.json", count(arena) > 0, arena),
   writeData("turbo-kart-racers.json", count(kart) > 0, kart),
@@ -1292,18 +1154,16 @@ await Promise.all([
 
 console.log(
   `${Object.keys(output.modes).length} Duels modes, ${Object.keys(tntGames).length} TNT Games modes; kits: ${Object.entries(
-    output.kits,
+    output.kits
   )
     .map(([mode, kits]) => `${mode} ${Object.keys(kits).length}`)
     .join(
-      ", ",
+      ", "
     )}, blitz ${Object.keys(legacyKits.blitz).length}, megawalls ${Object.keys(legacyKits.megawalls).length}, SkyWars ${Object.keys(skyWarsKits).length}` +
     `; Quake ${count(quake)} items, Arena ${count(arena)}, TKR ${count(kart)} parts, Speed UHC ${count(speedUhc)} kits` +
     (missing.length > 0 ? `; not in these dumps: ${missing.join(", ")}` : "") +
     (unnamed.size > 0
       ? `; skipped the last screens of ${[...unnamed].join(", ")}, which no picker follows`
       : "") +
-    (unmatched.length > 0
-      ? `; left out ${unmatched.join(", ")}, whose names match no item`
-      : ""),
+    (unmatched.length > 0 ? `; left out ${unmatched.join(", ")}, whose names match no item` : "")
 );

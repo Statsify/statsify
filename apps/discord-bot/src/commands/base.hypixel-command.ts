@@ -25,7 +25,16 @@ import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
-import type { ApiModeFromGameModes, ApiSubModeForMode, GameMode, GameModeWithSubModes, GameModes, Player, SubModeForMode, User } from "@statsify/schemas";
+import type {
+  ApiModeFromGameModes,
+  ApiSubModeForMode,
+  GameMode,
+  GameModeWithSubModes,
+  GameModes,
+  Player,
+  SubModeForMode,
+  User,
+} from "@statsify/schemas";
 import type { Image } from "skia-canvas";
 
 export type ProfileTime = "LIVE" | HistoricalTimeData;
@@ -51,9 +60,15 @@ export type ModeEmoji = LocalizationString | false | undefined;
 export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   getPreProfileData?(player: Player): K | Promise<K>;
   filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
-  filterSubmodes?(player: Player, mode: GameModeWithSubModes<T>): GameModeWithSubModes<T>["submodes"];
+  filterSubmodes?(
+    player: Player,
+    mode: GameModeWithSubModes<T>
+  ): GameModeWithSubModes<T>["submodes"];
   getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-  getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(mode: M, submodes: SubModeForMode<T, M>[]): ModeEmoji[];
+  getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
+    mode: M,
+    submodes: SubModeForMode<T, M>[]
+  ): ModeEmoji[];
   getArmor?(player: Player, mode: ApiModeFromGameModes<T>): Armor | undefined;
 }
 
@@ -82,13 +97,16 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     const skinFor = (armor: Armor): Promise<Image> => {
       const key = JSON.stringify(armor);
       if (!skins.has(key)) {
-        skins.set(key, Object.keys(armor).length > 0 ?
-          this.apiService.getPlayerSkin(player.uuid, user, armor).catch((error: AxiosError) => {
-            // The API answers 404 when it can't fetch a worn head's texture
-            if (error.response?.status === 404) return skinFor({});
-            throw error;
-          }) :
-          this.apiService.getPlayerSkin(player.uuid, user));
+        skins.set(
+          key,
+          Object.keys(armor).length > 0
+            ? this.apiService.getPlayerSkin(player.uuid, user, armor).catch((error: AxiosError) => {
+                // The API answers 404 when it can't fetch a worn head's texture
+                if (error.response?.status === 404) return skinFor({});
+                throw error;
+              })
+            : this.apiService.getPlayerSkin(player.uuid, user)
+        );
       }
 
       return skins.get(key)!;
@@ -115,10 +133,11 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       };
 
       const filteredSubmodes = this.filterSubmodes?.(player, mode) ?? mode.submodes;
-      const submodeEmojis = this.getSubModeEmojis?.(
-        mode.api,
-        filteredSubmodes as SubModeForMode<T, (typeof mode)["api"]>[]
-      ) ?? [];
+      const submodeEmojis =
+        this.getSubModeEmojis?.(
+          mode.api,
+          filteredSubmodes as SubModeForMode<T, (typeof mode)["api"]>[]
+        ) ?? [];
 
       if (filteredSubmodes.length === 0) {
         const gameMode = { ...mode, submode: undefined } as unknown as GameMode<T>;
@@ -147,36 +166,44 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
         };
       }
 
-      const subPages = filteredSubmodes.map((submode, index): SubPage => ({
-        label: submode.formatted,
-        emoji: submodeEmojis[index],
-        generator: async (t) => {
-          const background = await getBackground(...mapBackground(this.modes, mode.api, submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>));
+      const subPages = filteredSubmodes.map(
+        (submode, index): SubPage => ({
+          label: submode.formatted,
+          emoji: submodeEmojis[index],
+          generator: async (t) => {
+            const background = await getBackground(
+              ...mapBackground(
+                this.modes,
+                mode.api,
+                submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>
+              )
+            );
 
-          const gameMode = {
-            api: mode.api,
-            formatted: mode.formatted,
-            hypixel: mode.hypixel,
-            submode,
-          } as GameMode<T>;
+            const gameMode = {
+              api: mode.api,
+              formatted: mode.formatted,
+              hypixel: mode.hypixel,
+              submode,
+            } as GameMode<T>;
 
-          const profile = this.getProfile(
-            {
-              player,
-              skin: await getSkin(mode.api),
-              background,
-              logo,
-              t,
-              user,
-              badge,
-              time: "LIVE",
-            },
-            { mode: gameMode, data }
-          );
+            const profile = this.getProfile(
+              {
+                player,
+                skin: await getSkin(mode.api),
+                background,
+                logo,
+                t,
+                user,
+                badge,
+                time: "LIVE",
+              },
+              { mode: gameMode, data }
+            );
 
-          return render(profile, getTheme(user));
-        },
-      }));
+            return render(profile, getTheme(user));
+          },
+        })
+      );
 
       return { ...pageInput, subPages };
     });
@@ -184,8 +211,5 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     return paginate(context, pages);
   }
 
-  abstract getProfile(
-    base: BaseProfileProps,
-    extra: ProfileData<T, K>
-  ): JSX.Element;
+  abstract getProfile(base: BaseProfileProps, extra: ProfileData<T, K>): JSX.Element;
 }
