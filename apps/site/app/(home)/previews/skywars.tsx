@@ -38,7 +38,11 @@ export function SkyWarsPreview({ className }: { className?: string }) {
           nextLevel={skywars.nextLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <span className="font-bold"><span className="text-mc-aqua">Sky</span><span className="text-mc-yellow">Wars</span> Stats</span> (Overall)
+          <span className="font-bold">
+            <span className="text-mc-aqua">Sky</span>
+            <span className="text-mc-yellow">Wars</span> Stats
+          </span>{" "}
+          (Overall)
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">
           <SidebarItem color="text-mc-gold" name="Coins" value={t(skywars.coins)} />
@@ -46,7 +50,11 @@ export function SkyWarsPreview({ className }: { className?: string }) {
           <SidebarItem color="text-mc-aqua" name="Souls" value={t(skywars.souls)} />
           <SidebarItem color="text-mc-blue" name="Opals" value={t(skywars.opals)} />
           <SidebarItem color="text-mc-dark-purple" name="Heads" value={t(skywars.heads)} />
-          <SidebarItem color="text-mc-pink" name="Potions Brewed" value={t(skywars.potionsBrewed)} />
+          <SidebarItem
+            color="text-mc-pink"
+            name="Potions Brewed"
+            value={t(skywars.potionsBrewed)}
+          />
         </Sidebar>
       </div>
       <TableData title="Wins" value={t(stats.wins)} color="text-mc-green" />
@@ -55,4 +63,3 @@ export function SkyWarsPreview({ className }: { className?: string }) {
     </div>
   );
 }
-
