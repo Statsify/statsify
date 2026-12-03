@@ -73,10 +73,10 @@ function fill(
 }
 
 export class InventoryRenderer {
-  private icons: IconSource;
-  private text: TextRenderer;
-  private names: Record<string, string>;
-  private chestScreen?: OffscreenCanvas;
+  #icons: IconSource;
+  #text: TextRenderer;
+  #names: Record<string, string>;
+  #chestScreen?: OffscreenCanvas;
 
   private constructor(
     icons: IconSource,
@@ -84,13 +84,13 @@ export class InventoryRenderer {
     names: Record<string, string>,
     chestScreen?: OffscreenCanvas
   ) {
-    this.icons = icons;
-    this.text = text;
-    this.names = names;
-    this.chestScreen = chestScreen;
+    this.#icons = icons;
+    this.#text = text;
+    this.#names = names;
+    this.#chestScreen = chestScreen;
   }
 
-  public static async load(pack: PackStack, icons: IconSource = new ItemRenderer(pack)) {
+  static async load(pack: PackStack, icons: IconSource = new ItemRenderer(pack)) {
     const chestScreen = pack.get(CHEST_SCREEN);
 
     const [text, panel] = await Promise.all([
@@ -101,32 +101,32 @@ export class InventoryRenderer {
     return new InventoryRenderer(icons, text, loadNames(pack), panel);
   }
 
-  public async draw(slots: (ItemStack | undefined)[], size: InventorySize, tick = 0) {
+  async draw(slots: (ItemStack | undefined)[], size: InventorySize, tick = 0) {
     const shown = slots.slice(0, size.rows * size.cols);
     const icons = await Promise.all(
-      shown.map((item) => item && this.icons.render(item, size.scale, tick))
+      shown.map((item) => item && this.#icons.render(item, size.scale, tick))
     );
 
-    const canvas = this.background(size);
+    const canvas = this.#background(size);
     const ctx = context(canvas);
     for (const [slot, item] of shown.entries()) this.drawSlot(ctx, size, slot, item, icons[slot]);
 
     return canvas;
   }
 
-  public tooltip(item: ItemStack, scale: number, tick: number) {
-    return drawTooltip(this.text, tooltipLines(item, this.names), scale, tick);
+  tooltip(item: ItemStack, scale: number, tick: number) {
+    return drawTooltip(this.#text, tooltipLines(item, this.#names), scale, tick);
   }
 
-  public animates(item: ItemStack) {
-    return this.icons.animates(item);
+  animates(item: ItemStack) {
+    return this.#icons.animates(item);
   }
 
-  public icon(item: ItemStack, scale: number, tick: number) {
-    return this.icons.render(item, scale, tick);
+  icon(item: ItemStack, scale: number, tick: number) {
+    return this.#icons.render(item, scale, tick);
   }
 
-  public drawSlot(
+  drawSlot(
     ctx: OffscreenCanvasRenderingContext2D,
     size: InventorySize,
     slot: number,
@@ -140,10 +140,10 @@ export class InventoryRenderer {
 
     if (item?.count !== undefined && item.count > 1) {
       const count = `${item.count}`;
-      this.text.draw(
+      this.#text.draw(
         ctx,
         count,
-        (x + 1 + 17 - this.text.width(count)) * scale,
+        (x + 1 + 17 - this.#text.width(count)) * scale,
         (y + 1 + 9) * scale,
         { scale }
       );
@@ -160,7 +160,7 @@ export class InventoryRenderer {
     }
   }
 
-  private background(size: InventorySize) {
+  #background(size: InventorySize) {
     const { rows, cols, scale, title } = size;
     const top = slotsTop(title);
     const width = EDGE * 2 + SLOT * cols;
@@ -168,7 +168,7 @@ export class InventoryRenderer {
 
     const canvas = createCanvas(width * scale, height * scale);
     const ctx = context(canvas);
-    const panel = this.chestScreen;
+    const panel = this.#chestScreen;
 
     if (panel && cols === 9 && rows <= 6) {
       // The game cuts every chest height from the one chest screen texture
@@ -205,7 +205,7 @@ export class InventoryRenderer {
     }
 
     if (title)
-      this.text.draw(ctx, title, 8 * scale, 6 * scale, {
+      this.#text.draw(ctx, title, 8 * scale, 6 * scale, {
         scale,
         shadow: false,
         color: 0x40_40_40,
