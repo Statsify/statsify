@@ -174,16 +174,10 @@ function getCommunityUpgrades(profile: RawProfile): MiscSection["upgrades"] {
 // tree_gifts keeps milestone_tier_claimed beside the trees' counts.
 const getTreeGifts = (gifts: Record<string, unknown> = {}) =>
   Object.fromEntries(
-    Object.entries(gifts).filter(
-      (entry): entry is [string, number] => typeof entry[1] === "number",
-    ),
+    Object.entries(gifts).filter((entry): entry is [string, number] => typeof entry[1] === "number")
   );
 
-export function getMisc(
-  profile: RawProfile,
-  member: RawMember,
-  items: ItemsResource,
-): MiscSection {
+export function getMisc(profile: RawProfile, member: RawMember, items: ItemsResource): MiscSection {
   const stats = member.player_stats ?? {};
   const auctions = stats.auctions ?? {};
   const winter = stats.winter ?? {};

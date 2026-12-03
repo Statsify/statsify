@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type CrimsonSection,
-  KUUDRA_TIERS,
-  REPUTATION_RANKS,
-  type ReputationRank,
-} from "#types";
+import { type CrimsonSection, KUUDRA_TIERS, REPUTATION_RANKS, type ReputationRank } from "#types";
 import { KUUDRA_KEYS } from "#data";
 import { add } from "@statsify/math";
 import type { RawMember } from "#raw";
@@ -19,13 +14,7 @@ import type { RawMember } from "#raw";
 export type Faction = "mages" | "barbarians";
 
 export type DojoGrade = "S" | "A" | "B" | "C" | "D" | "F";
-export type DojoBelt =
-  | "white"
-  | "yellow"
-  | "green"
-  | "blue"
-  | "brown"
-  | "black";
+export type DojoBelt = "white" | "yellow" | "green" | "blue" | "brown" | "black";
 
 // In the Dojo's order
 const DOJO_TESTS = [
@@ -68,14 +57,11 @@ const DOJO_BELTS: [DojoBelt, number][] = [
 
 // Reputation can drop below 0, which is still Neutral.
 const getReputationRank = (reputation: number) =>
-  REPUTATION_RANKS.findLast((rank) => reputation >= RANK_REPUTATION[rank]) ??
-  "neutral";
+  REPUTATION_RANKS.findLast((rank) => reputation >= RANK_REPUTATION[rank]) ?? "neutral";
 
-const getDojoGrade = (points: number) =>
-  DOJO_GRADES.find(([, lowest]) => points >= lowest)![0];
+const getDojoGrade = (points: number) => DOJO_GRADES.find(([, lowest]) => points >= lowest)![0];
 
-const getDojoBelt = (points: number) =>
-  DOJO_BELTS.find(([, lowest]) => points >= lowest)![0];
+const getDojoBelt = (points: number) => DOJO_BELTS.find(([, lowest]) => points >= lowest)![0];
 
 // player_stats.kills misses most kills, so these read the bestiary.
 const MINIBOSSES = {

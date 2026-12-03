@@ -49,10 +49,7 @@ export function getHotf(member: RawMember): HotfSection | null {
     loadout: { selected: slot, total: Math.max(slot, loadouts) },
     tokens: {
       spent: tree?.tokens_spent?.[`forest${suffix}`] ?? 0,
-      total: add(
-        CENTER_TOKENS[centerLevel],
-        ...TIER_TOKENS.slice(0, level.level),
-      ),
+      total: add(CENTER_TOKENS[centerLevel], ...TIER_TOKENS.slice(0, level.level)),
     },
     ability: tree?.selected_ability?.[`foraging${suffix}`],
     whispers: Object.fromEntries(

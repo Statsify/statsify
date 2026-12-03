@@ -155,8 +155,7 @@ export const SECTIONS: {
   rift: { needs: [], compute: async ({ member }) => getRift(member) },
   skills: {
     needs: [],
-    compute: async ({ profile, member, ranked }) =>
-      getSkills(profile, member, ranked),
+    compute: async ({ profile, member, ranked }) => getSkills(profile, member, ranked),
   },
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
   stats: {
