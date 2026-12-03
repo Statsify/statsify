@@ -176,11 +176,7 @@ export function readBag(member: RawMember, items: ItemsResource): Bag | null {
 }
 
 // An accessory in the inventory gives its stats but no accessory power.
-export function getHeldAccessories(
-  inventory: Slots,
-  items: ItemsResource,
-  owned: Set<string>,
-) {
+export function getHeldAccessories(inventory: Slots, items: ItemsResource, owned: Set<string>) {
   const held = new Map<string, ItemView>();
 
   for (const view of inventory) {
@@ -201,9 +197,8 @@ export function getHighestTiers(accessories: ItemView[]) {
     ({ id }, index) =>
       !getUpgrades(id).some(
         (upgrade) =>
-          indexes.has(upgrade) &&
-          (!isVariant(id, upgrade) || indexes.get(upgrade)! < index),
-      ),
+          indexes.has(upgrade) && (!isVariant(id, upgrade) || indexes.get(upgrade)! < index)
+      )
   );
 }
 
