@@ -37,7 +37,7 @@ export class StatusCommand {
     const user = context.getUser();
     const tag = context.option<string>("player");
 
-    const { apiService } = this;
+    const apiService = this.#apiService;
     const selfUuid = apiService.selfUuid(tag, user);
 
     const { status, logo, skin, badge, background, gameIcons } = await all({

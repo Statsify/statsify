@@ -35,7 +35,7 @@ export class EventsCommand {
     const t = context.t();
     const tag = context.option<string>("player");
 
-    const { apiService } = this;
+    const apiService = this.#apiService;
     const selfUuid = apiService.selfUuid(tag, user);
 
     const { player, logo, skin, badge } = await all({

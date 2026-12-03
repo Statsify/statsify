@@ -194,7 +194,7 @@ export class RatiosCommand {
     const user = context.getUser();
     const tag = context.option<string>("player");
 
-    const { apiService } = this;
+    const apiService = this.#apiService;
     const selfUuid = apiService.selfUuid(tag, user);
 
     const { player, logo, skin, badge } = await all({

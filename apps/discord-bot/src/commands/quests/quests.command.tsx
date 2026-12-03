@@ -73,7 +73,7 @@ export class QuestsCommand {
     const user = context.getUser();
     const tag = context.option<string>("player");
 
-    const { apiService } = this;
+    const apiService = this.#apiService;
     const selfUuid = apiService.selfUuid(tag, user);
 
     const { player, logo, skin, badge, gameIcons, verifiedLogo, crossLogo } = await all({

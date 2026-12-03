@@ -317,7 +317,7 @@ export class RankingsCommand {
       fields.filter((f) => f.startsWith(`stats.${game}`)) :
       fields;
 
-    const { apiService } = this;
+    const apiService = this.#apiService;
     const selfUuid = apiService.selfUuid(tag, user);
 
     const { player, rankings, skin, badge, logo, background } = await all({
