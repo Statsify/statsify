@@ -170,7 +170,7 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
-  public async search(query: string): Promise<Pick<Guild, "name" | "nameFormatted">[]> {
+  async search(query: string): Promise<Pick<Guild, "name" | "nameFormatted">[]> {
     if (!query) return [];
     const prefix = query.toLowerCase();
 

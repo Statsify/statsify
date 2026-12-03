@@ -54,7 +54,7 @@ export class GuildController {
   @ApiOkResponse({ type: GetGuildSearchResponse })
   @Auth({ weight: 0 })
   @Get("/search")
-  public async searchGuilds(@Query() { query }: GuildSearchDto) {
+  async searchGuilds(@Query() { query }: GuildSearchDto) {
     const guilds = await this.#guildService.search(query);
 
     return {
