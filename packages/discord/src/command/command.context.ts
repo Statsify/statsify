@@ -16,6 +16,11 @@ import type { AbstractCommandListener } from "./abstract-command.listener.js";
 import type { IMessage, LocalizeFunction, Message } from "#messages";
 import type { Interaction } from "#interaction";
 
+const DELETED_REPLY_ERROR_CODES = new Set([
+  RESTJSONErrorCodes.UnknownMessage,
+  RESTJSONErrorCodes.UnknownWebhook,
+]);
+
 export class CommandContext {
   private user: User | null = null;
 
@@ -62,21 +67,10 @@ export class CommandContext {
     return this.interaction.editReply(data);
   }
 
-  public async replyOnTimeout(data: Message | IMessage) {
-    try {
-      await this.reply(data);
-    } catch (error) {
-      if (
-        error instanceof Error &&
-        "code" in error &&
-        (error.code === RESTJSONErrorCodes.UnknownMessage ||
-          error.code === RESTJSONErrorCodes.UnknownWebhook)
-      ) {
-        return;
-      }
-
-      throw error;
-    }
+  public replyOnTimeout(data: Message | IMessage) {
+    return this.reply(data).catch((error) => {
+      if (!DELETED_REPLY_ERROR_CODES.has(error.code)) throw error;
+    });
   }
 
   public getInteraction() {
