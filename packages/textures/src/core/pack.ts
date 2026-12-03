@@ -295,10 +295,10 @@ export function packFromEntries(
 
 // Packs are layered as the game layers them, lowest priority first
 export class PackStack {
-  public readonly packs: Pack[];
-  public readonly hash: string;
+  readonly packs: Pack[];
+  readonly hash: string;
 
-  public constructor(packs: Pack[]) {
+  constructor(packs: Pack[]) {
     this.packs = packs;
 
     // Only 26.3 packs have item model definitions, so older ones only retexture
@@ -309,11 +309,11 @@ export class PackStack {
     this.hash = packs.map((pack) => pack.hash.slice(0, 16)).join("+");
   }
 
-  public get(path: string) {
+  get(path: string) {
     return this.packs.findLast((pack) => pack.files.has(path))?.files.get(path);
   }
 
-  public json<T>(path: string, reviver?: (key: string, value: unknown) => unknown) {
+  json<T>(path: string, reviver?: (key: string, value: unknown) => unknown) {
     const file = this.get(path);
     return file ? parseJson<T>(file, reviver) : undefined;
   }

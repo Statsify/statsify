@@ -257,35 +257,35 @@ export interface ItemSource {
 }
 
 export class ItemRenderer {
-  private cache?: IconCache;
-  private loadSkin?: SkinLoader;
+  #cache?: IconCache;
+  #loadSkin?: SkinLoader;
   public readonly legacyGlint: boolean;
   private hash: string;
   private source?: ItemSource;
-  private models: Pick<ModelResolver, "resolve">;
-  private textures: Pick<TextureLoader, "get" | "frame">;
-  private icons = new Map<string, Promise<OffscreenCanvas>>();
-  private glint?: Promise<ReturnType<typeof squaredGlint>>;
-  private translucentIcons = new WeakMap<OffscreenCanvas, boolean>();
+  #models: Pick<ModelResolver, "resolve">;
+  #textures: Pick<TextureLoader, "get" | "frame">;
+  #icons = new Map<string, Promise<OffscreenCanvas>>();
+  #glint?: Promise<ReturnType<typeof squaredGlint>>;
+  #translucentIcons = new WeakMap<OffscreenCanvas, boolean>();
 
   public constructor(source: PackStack | ItemSource, cache?: IconCache, loadSkin?: SkinLoader) {
-    this.cache = cache;
-    this.loadSkin = loadSkin;
+    this.#cache = cache;
+    this.#loadSkin = loadSkin;
     this.hash = source.hash;
 
     if (!(source instanceof PackStack)) {
       this.source = source;
-      this.models = source.models;
-      this.textures = source.textures;
-      this.legacyGlint = source.legacyGlint;
+      this.#models = source.models;
+      this.#textures = source.textures;
+      this.#legacyGlint = source.legacyGlint;
       return;
     }
 
-    this.models = new ModelResolver(source);
-    this.textures = new TextureLoader(source);
+    this.#models = new ModelResolver(source);
+    this.#textures = new TextureLoader(source);
 
     const legacy = assetPath(LEGACY_GLINT, "textures", ".png");
-    this.legacyGlint =
+    this.#legacyGlint =
       source.packs
         .findLast(
           ({ files }) => files.has(legacy) || files.has(assetPath(GLINT, "textures", ".png"))
@@ -293,47 +293,47 @@ export class ItemRenderer {
         ?.files.has(legacy) ?? false;
   }
 
-  public animates(item: ItemStack) {
+  animates(item: ItemStack) {
     return (
       Boolean(item.enchanted) ||
-      this.models
+      this.#models
         .resolve(item)
         .flatMap(textureIds)
-        .some((id) => this.textures.frame(id, 0))
+        .some((id) => this.#textures.frame(id, 0))
     );
   }
 
-  public async render(item: ItemStack, scale: number, tick = 0): Promise<OffscreenCanvas> {
-    const icon = await this.base(item, scale, tick);
+  async render(item: ItemStack, scale: number, tick = 0): Promise<OffscreenCanvas> {
+    const icon = await this.#base(item, scale, tick);
     if (!item.enchanted) return icon;
 
     // The glint moves every tick, so it's drawn over the cached icon
     const canvas = createCanvas(icon.width, icon.height);
     const ctx = context(canvas);
     ctx.drawImage(icon, 0, 0);
-    const { passes, tint } = this.legacyGlint ? legacyGlint(tick) : modernGlint(tick);
-    this.glint ??= this.textures
-      .get(this.legacyGlint ? LEGACY_GLINT : GLINT)
+    const { passes, tint } = this.#legacyGlint ? legacyGlint(tick) : modernGlint(tick);
+    this.#glint ??= this.#textures
+      .get(this.#legacyGlint ? LEGACY_GLINT : GLINT)
       .then((texture) => squaredGlint(texture, tint));
-    const glint = await this.glint;
+    const glint = await this.#glint;
 
-    if (!this.translucentIcons.has(icon)) this.translucentIcons.set(icon, translucent(icon));
+    if (!this.#translucentIcons.has(icon)) this.#translucentIcons.set(icon, translucent(icon));
 
-    if (this.translucentIcons.get(icon)) addGlint(ctx, glint.pixels, passes);
+    if (this.#translucentIcons.get(icon)) addGlint(ctx, glint.pixels, passes);
     else drawGlint(ctx, glint.canvas, passes);
 
     return canvas;
   }
 
-  private async base(item: ItemStack, scale: number, tick: number): Promise<OffscreenCanvas> {
+  async #base(item: ItemStack, scale: number, tick: number): Promise<OffscreenCanvas> {
     if (this.source && !this.source.drawsFromModels(item.id))
       return this.source.icon(item.id, scale);
 
-    const resolved = this.models.resolve(item);
+    const resolved = this.#models.resolve(item);
 
     const animated = resolved
       .flatMap(textureIds)
-      .map((id) => this.textures.frame(id, tick))
+      .map((id) => this.#textures.frame(id, tick))
       .filter((frame) => frame !== undefined);
 
     // Fading between the same two ticks is a cross-fade of two cached icons
@@ -346,14 +346,14 @@ export class ItemRenderer {
 
     if (fades) {
       const [from, to] = await Promise.all([
-        this.base(item, scale, first.start),
-        this.base(item, scale, first.end),
+        this.#base(item, scale, first.start),
+        this.#base(item, scale, first.end),
       ]);
       return crossFade(from, to, first.blend);
     }
 
     const grass = resolved.some(({ tints }) => tints.some(({ type }) => type === "minecraft:grass"))
-      ? await this.textures.get("colormap/grass")
+      ? await this.#textures.get("colormap/grass")
       : undefined;
 
     const layers = resolved.map((layer) => ({
@@ -363,7 +363,7 @@ export class ItemRenderer {
 
     // Textures blending on different timings are drawn fresh every tick
     if (animated.some(({ blend }) => blend > 0)) {
-      return this.draw(layers, item, scale, tick);
+      return this.#draw(layers, item, scale, tick);
     }
 
     const frames = animated.map(({ index }) => index);
@@ -397,44 +397,38 @@ export class ItemRenderer {
       .filter((part) => part !== undefined)
       .join("/");
 
-    let icon = this.icons.get(key);
+    let icon = this.#icons.get(key);
 
     if (!icon) {
-      icon = this.load(key, layers, item, scale, tick);
-      this.icons.set(key, icon);
-      void icon.catch(() => this.icons.delete(key));
+      icon = this.#load(key, layers, item, scale, tick);
+      this.#icons.set(key, icon);
+      void icon.catch(() => this.#icons.delete(key));
     }
 
     return icon;
   }
 
-  private async load(
-    key: string,
-    layers: TintedLayer[],
-    item: ItemStack,
-    scale: number,
-    tick: number
-  ) {
-    const cached = await this.cache?.get(this.hash, key);
+  async #load(key: string, layers: TintedLayer[], item: ItemStack, scale: number, tick: number) {
+    const cached = await this.#cache?.get(this.hash, key);
     if (cached) return cached;
 
-    const icon = await this.draw(layers, item, scale, tick);
-    void this.cache?.set(this.hash, key, icon).catch(console.error);
+    const icon = await this.#draw(layers, item, scale, tick);
+    void this.#cache?.set(this.hash, key, icon).catch(console.error);
 
     return icon;
   }
 
-  private async draw(layers: TintedLayer[], item: ItemStack, scale: number, tick: number) {
+  async #draw(layers: TintedLayer[], item: ItemStack, scale: number, tick: number) {
     const canvas = createCanvas(SIZE * scale, SIZE * scale);
     const ctx = context(canvas);
 
     const drawings = await Promise.all(
       layers.map(async (layer): Promise<{ pixels: ImageData; color?: number }[]> => {
-        if (layer.model.generated && !layer.special) return this.sprites(layer, tick);
+        if (layer.model.generated && !layer.special) return this.#sprites(layer, tick);
 
         const passes = layer.special
-          ? await this.specialPasses(layer.special, item)
-          : [await this.elementQuads(layer, tick)];
+          ? await this.#specialPasses(layer.special, item)
+          : [await this.#elementQuads(layer, tick)];
 
         return passes.map((quads) => ({
           pixels: rasterize(quads, layer.model.display.gui, layer.model.guiLight, scale),
@@ -447,21 +441,21 @@ export class ItemRenderer {
     return canvas;
   }
 
-  private sprites(layer: TintedLayer, tick: number) {
+  #sprites(layer: TintedLayer, tick: number) {
     return Promise.all(
       textureIds(layer).map(async (id, index) => ({
-        pixels: await this.textures.get(id, tick),
+        pixels: await this.#textures.get(id, tick),
         color: layer.colors[index],
       }))
     );
   }
 
-  private async elementQuads(layer: TintedLayer, tick: number) {
+  async #elementQuads(layer: TintedLayer, tick: number) {
     const { model, colors } = layer;
 
     const textures = new Map(
       await Promise.all(
-        textureIds(layer).map(async (id) => [id, await this.textures.get(id, tick)] as const)
+        textureIds(layer).map(async (id) => [id, await this.#textures.get(id, tick)] as const)
       )
     );
 
@@ -473,11 +467,11 @@ export class ItemRenderer {
     );
   }
 
-  private async specialPasses(special: SpecialModel, item: ItemStack): Promise<Quad[][]> {
+  async #specialPasses(special: SpecialModel, item: ItemStack): Promise<Quad[][]> {
     const place = (quads: Quad[]) => transformQuads(quads, special.transformation);
 
     if (special.type === "minecraft:chest" && special.texture) {
-      const texture = await this.textures.get(entityTexture("chest", special.texture));
+      const texture = await this.#textures.get(entityTexture("chest", special.texture));
 
       return [
         place([
@@ -489,7 +483,7 @@ export class ItemRenderer {
     }
 
     if (special.type === "minecraft:shulker_box" && special.texture) {
-      const texture = await this.textures.get(entityTexture("shulker", special.texture));
+      const texture = await this.#textures.get(entityTexture("shulker", special.texture));
 
       return [
         place([
@@ -500,7 +494,7 @@ export class ItemRenderer {
     }
 
     if (special.type === "minecraft:banner" && special.color) {
-      const texture = await this.textures.get("entity/banner/banner_base");
+      const texture = await this.#textures.get("entity/banner/banner_base");
       const flag = (layer: ImageData) =>
         place(transformQuads(boxQuads([-10, 0, -2], [20, 40, 1], [0, 0], layer), FLAG_POSE));
 
@@ -512,14 +506,14 @@ export class ItemRenderer {
           ]),
           ...flag(texture),
         ],
-        ...(await this.patternPasses(flag, "banner", special.color, item.patterns ?? [])),
+        ...(await this.#patternPasses(flag, "banner", special.color, item.patterns ?? [])),
       ];
     }
 
     // A shield with only patterns has a white base under them
     if (special.type === "minecraft:shield") {
       const patterned = item.baseColor !== undefined || Boolean(item.patterns?.length);
-      const texture = await this.textures.get(
+      const texture = await this.#textures.get(
         patterned ? "entity/shield/shield_base" : "entity/shield/shield_base_nopattern"
       );
       const plate = (layer: ImageData) =>
@@ -528,7 +522,7 @@ export class ItemRenderer {
       return [
         [...place(boxQuads([-1, -3, -1], [2, 6, 6], [26, 0], texture)), ...plate(texture)],
         ...(patterned
-          ? await this.patternPasses(
+          ? await this.#patternPasses(
               plate,
               "shield",
               item.baseColor ?? "white",
@@ -549,8 +543,8 @@ export class ItemRenderer {
 
     const texture =
       !head.texture && item.skin
-        ? await this.skin(item.skin)
-        : await this.textures.get(head.texture ?? DEFAULT_SKIN);
+        ? await this.#skin(item.skin)
+        : await this.#textures.get(head.texture ?? DEFAULT_SKIN);
 
     const quads = boxQuads([-4, -8, -4], [8, 8, 8], [0, 0], texture);
     if (head.hat) quads.push(...boxQuads([-4, -8, -4], [8, 8, 8], [32, 0], texture, 0.25));
@@ -559,7 +553,7 @@ export class ItemRenderer {
   }
 
   // Each pattern gets its own pass, or it would lose depth ties and stripe
-  private async patternPasses(
+  async #patternPasses(
     part: (texture: ImageData) => Quad[],
     folder: (typeof PATTERN_FOLDERS)[keyof typeof PATTERN_FOLDERS],
     base: string,
@@ -569,18 +563,18 @@ export class ItemRenderer {
 
     return Promise.all(
       layers.map(async ({ pattern, color }) => {
-        const texture = await this.textures.get(entityTexture(folder, pattern));
+        const texture = await this.#textures.get(entityTexture(folder, pattern));
         const tint = dyeColor(color);
         return part(texture).map((quad) => ({ ...quad, tint }));
       })
     );
   }
 
-  private async skin(url: string) {
-    if (!this.loadSkin)
+  async #skin(url: string) {
+    if (!this.#loadSkin)
       throw new Error(`Drawing ${url} needs the ItemRenderer to have a skin loader`);
 
-    const image = await decodePng(await this.loadSkin(url));
+    const image = await decodePng(await this.#loadSkin(url));
     return context(image).getImageData(0, 0, image.width, image.height);
   }
 }

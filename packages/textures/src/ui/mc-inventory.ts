@@ -92,45 +92,45 @@ interface View {
 
 // With an atlas, the title and counts are HTML and the page draws tooltips
 export class McInventory extends HTMLElement {
-  public static observedAttributes = ["rows", "cols", "scale", "label", "layout", "freeze"];
+  static observedAttributes = ["rows", "cols", "scale", "label", "layout", "freeze"];
 
   // Moving inventories share one clock, so their animations stay in step
-  private static playing = new Set<McInventory>();
-  private static clock = 0;
-  private static frame?: number;
+  static #playing = new Set<McInventory>();
+  static #clock = 0;
+  static #frame?: number;
 
-  private canvas = document.createElement("canvas");
+  #canvas = document.createElement("canvas");
   private text = document.createElement("div");
   private highlight = document.createElement("div");
-  private packStack?: PackStack | Atlas;
-  private items: (ItemStack | undefined)[] = [];
-  private hovered = -1;
-  private drawing = 0;
-  private view?: View;
-  private moving: number[] = [];
-  private movingIcons: (OffscreenCanvas | undefined)[] = [];
-  private stepping = false;
-  private onScreen = false;
+  #packStack?: PackStack | Atlas;
+  #items: (ItemStack | undefined)[] = [];
+  #hovered = -1;
+  #drawing = 0;
+  #view?: View;
+  #moving: number[] = [];
+  #movingIcons: (OffscreenCanvas | undefined)[] = [];
+  #stepping = false;
+  #onScreen = false;
   private tooltipOpen = false;
 
-  private observer = new IntersectionObserver((entries) => {
-    this.onScreen = entries.at(-1)!.isIntersecting;
-    this.updatePlaying();
+  #observer = new IntersectionObserver((entries) => {
+    this.#onScreen = entries.at(-1)!.isIntersecting;
+    this.#updatePlaying();
   });
 
-  private static run(time: number) {
+  static #run(time: number) {
     const tick = Math.floor(time / MS_PER_TICK);
 
-    if (tick !== McInventory.clock) {
-      McInventory.clock = tick;
-      for (const inventory of McInventory.playing) void inventory.step();
+    if (tick !== McInventory.#clock) {
+      McInventory.#clock = tick;
+      for (const inventory of McInventory.#playing) void inventory.#step();
     }
 
-    McInventory.frame =
-      McInventory.playing.size > 0 ? requestAnimationFrame(McInventory.run) : undefined;
+    McInventory.#frame =
+      McInventory.#playing.size > 0 ? requestAnimationFrame(McInventory.#run) : undefined;
   }
 
-  public constructor() {
+  constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
     const style = document.createElement("style");
@@ -139,69 +139,69 @@ export class McInventory extends HTMLElement {
     frame.className = "frame";
     this.text.className = "text";
     this.highlight.className = "highlight";
-    frame.append(this.canvas, this.text, this.highlight);
+    frame.append(this.#canvas, this.text, this.highlight);
     root.append(style, frame);
 
-    this.canvas.addEventListener("pointermove", (event) => this.hover(event));
-    this.canvas.addEventListener("pointerdown", (event) => {
+    this.#canvas.addEventListener("pointermove", (event) => this.#hover(event));
+    this.#canvas.addEventListener("pointerdown", (event) => {
       if (event.pointerType === "mouse") return;
       this.unhover();
-      this.hover(event);
+      this.#hover(event);
     });
     // A touch the browser takes over for a scroll ends in pointercancel
-    this.canvas.addEventListener("pointercancel", () => this.unhover());
-    this.canvas.addEventListener("pointerleave", (event) => {
+    this.#canvas.addEventListener("pointercancel", () => this.unhover());
+    this.#canvas.addEventListener("pointerleave", (event) => {
       // A lifted finger leaves too, which would close its tap's tooltip
       if (event.pointerType === "touch") return;
       this.unhover();
     });
   }
 
-  public get pack() {
-    return this.packStack;
+  get pack() {
+    return this.#packStack;
   }
 
   public set pack(pack: PackStack | Atlas | undefined) {
-    this.packStack = pack;
+    this.#packStack = pack;
     this.unhover();
-    void this.draw();
+    void this.#draw();
   }
 
-  public get slots() {
-    return this.items;
+  get slots() {
+    return this.#items;
   }
 
-  public set slots(slots: (ItemStack | undefined)[]) {
-    this.items = slots;
+  set slots(slots: (ItemStack | undefined)[]) {
+    this.#items = slots;
     this.unhover();
-    void this.draw();
+    void this.#draw();
   }
 
-  public connectedCallback() {
-    this.observer.observe(this.canvas);
-    void this.draw();
+  connectedCallback() {
+    this.#observer.observe(this.#canvas);
+    void this.#draw();
   }
 
-  public disconnectedCallback() {
-    this.observer.unobserve(this.canvas);
+  disconnectedCallback() {
+    this.#observer.unobserve(this.#canvas);
     this.unhover();
-    this.onScreen = false;
-    this.updatePlaying();
+    this.#onScreen = false;
+    this.#updatePlaying();
   }
 
-  public attributeChangedCallback() {
-    void this.draw();
+  attributeChangedCallback() {
+    void this.#draw();
   }
 
-  public unhover() {
-    if (this.hovered < 0) return;
-    this.hovered = -1;
-    this.show();
+  unhover() {
+    if (this.#hovered < 0) return;
+    this.#hovered = -1;
+    this.#show();
     tooltipOverlay().release(this);
     this.changeTooltip();
   }
 
-  private get size(): InventorySize {
+  get #size(): InventorySize {
     const layout = LAYOUTS[this.getAttribute("layout") as InventoryLayout] ?? LAYOUTS.chest;
     return {
       rows: Number(this.getAttribute("rows") ?? layout.rows),
@@ -211,30 +211,30 @@ export class McInventory extends HTMLElement {
     };
   }
 
-  private get tick() {
-    return this.hasAttribute("freeze") ? 0 : McInventory.clock;
+  get #tick() {
+    return this.hasAttribute("freeze") ? 0 : McInventory.#clock;
   }
 
-  private hover(event: PointerEvent) {
-    if (!this.view) return;
+  #hover(event: PointerEvent) {
+    if (!this.#view) return;
 
-    const { renderer, tooltips, size, atlas, items } = this.view;
-    const bounds = this.canvas.getBoundingClientRect();
+    const { renderer, tooltips, size, atlas, items } = this.#view;
+    const bounds = this.#canvas.getBoundingClientRect();
     const slot = slotAt(
       size,
-      (event.clientX - bounds.left) / (size.scale * (bounds.width / this.canvas.width)),
-      (event.clientY - bounds.top) / (size.scale * (bounds.height / this.canvas.height))
+      (event.clientX - bounds.left) / (size.scale * (bounds.width / this.#canvas.width)),
+      (event.clientY - bounds.top) / (size.scale * (bounds.height / this.#canvas.height))
     );
     const overlay = tooltipOverlay();
 
-    if (slot === this.hovered) {
+    if (slot === this.#hovered) {
       if (atlas) this.changeTooltip(event);
       else overlay.move(event);
       return;
     }
 
-    this.hovered = slot;
-    this.show();
+    this.#hovered = slot;
+    this.#show();
 
     if (atlas) {
       overlay.claim(this);
@@ -254,7 +254,7 @@ export class McInventory extends HTMLElement {
     if (tooltip?.scale !== size.scale) {
       tooltip = {
         scale: size.scale,
-        canvas: renderer.tooltip(item, size.scale, this.tick),
+        canvas: renderer.tooltip(item, size.scale, this.#tick),
       };
       tooltips.set(item, tooltip);
     }
@@ -263,16 +263,16 @@ export class McInventory extends HTMLElement {
   }
 
   private changeTooltip(event?: PointerEvent) {
-    const item = event && this.view?.items[this.hovered];
+    const item = event && this.#view?.items[this.#hovered];
     if (!item && !this.tooltipOpen) return;
     this.tooltipOpen = Boolean(item);
 
     const detail: TooltipChange | null =
-      item && this.view
+      item && this.#view
         ? {
             item,
-            slot: this.hovered,
-            lines: this.view.renderer.lines(item),
+            slot: this.#hovered,
+            lines: this.#view.renderer.lines(item),
             clientX: event.clientX,
             clientY: event.clientY,
             pointerType: event.pointerType,
@@ -322,18 +322,18 @@ export class McInventory extends HTMLElement {
     this.text.replaceChildren(...labels);
   }
 
-  private async draw() {
-    if (!this.isConnected || !this.packStack) return;
+  async #draw() {
+    if (!this.isConnected || !this.#packStack) return;
 
-    const drawing = ++this.drawing;
-    const size = this.size;
-    const tick = this.tick;
-    const atlas = this.packStack instanceof Atlas;
-    const resources = resourcesFor(this.packStack);
+    const drawing = ++this.#drawing;
+    const size = this.#size;
+    const tick = this.#tick;
+    const atlas = this.#packStack instanceof Atlas;
+    const resources = resourcesFor(this.#packStack);
     const renderer = await resources.renderer;
-    if (drawing !== this.drawing) return;
+    if (drawing !== this.#drawing) return;
 
-    const shown = this.items.slice(0, size.rows * size.cols);
+    const shown = this.#items.slice(0, size.rows * size.cols);
     const frozen = this.hasAttribute("freeze");
     const moving: number[] = [];
     for (const [slot, item] of shown.entries())
@@ -348,9 +348,9 @@ export class McInventory extends HTMLElement {
       Promise.all(moving.map((slot) => renderer.icon(shown[slot]!, size.scale, tick))),
     ]);
 
-    if (drawing !== this.drawing) return;
+    if (drawing !== this.#drawing) return;
 
-    this.view = {
+    this.#view = {
       renderer,
       tooltips: resources.tooltips,
       size,
@@ -359,50 +359,50 @@ export class McInventory extends HTMLElement {
       still,
       composed: createCanvas(still.width, still.height),
     };
-    this.moving = moving;
-    this.movingIcons = icons;
-    this.canvas.width = still.width;
-    this.canvas.height = still.height;
+    this.#moving = moving;
+    this.#movingIcons = icons;
+    this.#canvas.width = still.width;
+    this.#canvas.height = still.height;
     if (atlas) this.placeText(size, shown, still.width / size.scale);
     else this.text.replaceChildren();
-    this.show();
-    this.updatePlaying();
+    this.#show();
+    this.#updatePlaying();
   }
 
-  private async step() {
-    const view = this.view;
-    if (this.stepping || !view) return;
-    this.stepping = true;
+  async #step() {
+    const view = this.#view;
+    if (this.#stepping || !view) return;
+    this.#stepping = true;
 
     const { renderer, size, items } = view;
 
     try {
       const icons = await Promise.all(
-        this.moving.map((slot) => renderer.icon(items[slot]!, size.scale, this.tick))
+        this.#moving.map((slot) => renderer.icon(items[slot]!, size.scale, this.#tick))
       );
 
-      if (view === this.view) {
-        this.movingIcons = icons;
-        this.show();
+      if (view === this.#view) {
+        this.#movingIcons = icons;
+        this.#show();
       }
     } finally {
-      this.stepping = false;
+      this.#stepping = false;
     }
   }
 
-  private show() {
-    if (!this.view) return;
+  #show() {
+    if (!this.#view) return;
 
-    const { renderer, size, atlas, items, still, composed } = this.view;
+    const { renderer, size, atlas, items, still, composed } = this.#view;
     const ctx = context(composed);
     ctx.clearRect(0, 0, composed.width, composed.height);
     ctx.drawImage(still, 0, 0);
 
-    for (const [index, slot] of this.moving.entries()) {
-      renderer.drawSlot(ctx, size, slot, items[slot], this.movingIcons[index]);
+    for (const [index, slot] of this.#moving.entries()) {
+      renderer.drawSlot(ctx, size, slot, items[slot], this.#movingIcons[index]);
     }
 
-    const origin = this.hovered >= 0 ? slotOrigin(size, this.hovered) : undefined;
+    const origin = this.#hovered >= 0 ? slotOrigin(size, this.#hovered) : undefined;
     this.highlight.style.display = atlas && origin ? "block" : "none";
 
     if (origin) {
@@ -426,17 +426,17 @@ export class McInventory extends HTMLElement {
       }
     }
 
-    const screen = this.canvas.getContext("2d")!;
-    screen.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const screen = this.#canvas.getContext("2d")!;
+    screen.clearRect(0, 0, this.#canvas.width, this.#canvas.height);
     screen.drawImage(composed, 0, 0);
   }
 
-  private updatePlaying() {
-    if (this.onScreen && this.moving.length > 0) McInventory.playing.add(this);
-    else McInventory.playing.delete(this);
+  #updatePlaying() {
+    if (this.#onScreen && this.#moving.length > 0) McInventory.#playing.add(this);
+    else McInventory.#playing.delete(this);
 
-    if (McInventory.playing.size > 0 && McInventory.frame === undefined) {
-      McInventory.frame = requestAnimationFrame(McInventory.run);
+    if (McInventory.#playing.size > 0 && McInventory.#frame === undefined) {
+      McInventory.#frame = requestAnimationFrame(McInventory.#run);
     }
   }
 }

@@ -80,10 +80,10 @@ function fill(
 }
 
 export class InventoryRenderer {
-  private icons: IconSource;
-  private text: TextRenderer | undefined;
-  private names: Record<string, string>;
-  private chestScreen?: OffscreenCanvas;
+  #icons: IconSource;
+  #text: TextRenderer | undefined;
+  #names: Record<string, string>;
+  #chestScreen?: OffscreenCanvas;
 
   public constructor(
     icons: IconSource,
@@ -91,13 +91,13 @@ export class InventoryRenderer {
     names: Record<string, string>,
     chestScreen?: OffscreenCanvas
   ) {
-    this.icons = icons;
-    this.text = text;
-    this.names = names;
-    this.chestScreen = chestScreen;
+    this.#icons = icons;
+    this.#text = text;
+    this.#names = names;
+    this.#chestScreen = chestScreen;
   }
 
-  public static async load(pack: PackStack, icons: IconSource = new ItemRenderer(pack)) {
+  static async load(pack: PackStack, icons: IconSource = new ItemRenderer(pack)) {
     const chestScreen = pack.get(assetPath(CHEST_SCREEN, "textures", ".png"));
 
     const [text, panel] = await Promise.all([
@@ -108,38 +108,38 @@ export class InventoryRenderer {
     return new InventoryRenderer(icons, text, loadNames(pack), panel);
   }
 
-  public async draw(slots: (ItemStack | undefined)[], size: InventorySize, tick = 0) {
+  async draw(slots: (ItemStack | undefined)[], size: InventorySize, tick = 0) {
     const shown = slots.slice(0, size.rows * size.cols);
     const icons = await Promise.all(
-      shown.map((item) => item && this.icons.render(item, size.scale, tick))
+      shown.map((item) => item && this.#icons.render(item, size.scale, tick))
     );
 
-    const canvas = this.background(size);
+    const canvas = this.#background(size);
     const ctx = context(canvas);
     for (const [slot, item] of shown.entries()) this.drawSlot(ctx, size, slot, item, icons[slot]);
 
     return canvas;
   }
 
-  public tooltip(item: ItemStack, scale: number, tick: number) {
-    if (!this.text)
+  tooltip(item: ItemStack, scale: number, tick: number) {
+    if (!this.#text)
       throw new Error("An atlas has no font, so the page draws its tooltips from lines()");
-    return drawTooltip(this.text, this.lines(item), scale, tick);
+    return drawTooltip(this.#text, this.lines(item), scale, tick);
   }
 
   public lines(item: ItemStack) {
-    return tooltipLines(item, this.names);
+    return tooltipLines(item, this.#names);
   }
 
-  public animates(item: ItemStack) {
-    return this.icons.animates(item);
+  animates(item: ItemStack) {
+    return this.#icons.animates(item);
   }
 
-  public icon(item: ItemStack, scale: number, tick: number) {
-    return this.icons.render(item, scale, tick);
+  icon(item: ItemStack, scale: number, tick: number) {
+    return this.#icons.render(item, scale, tick);
   }
 
-  public drawSlot(
+  drawSlot(
     ctx: OffscreenCanvasRenderingContext2D,
     size: InventorySize,
     slot: number,
@@ -151,10 +151,10 @@ export class InventoryRenderer {
 
     if (icon) ctx.drawImage(icon, (x + 1) * scale, (y + 1) * scale);
 
-    if (this.text && item?.count !== undefined && item.count > 1) {
+    if (this.#text && item?.count !== undefined && item.count > 1) {
       const count = `${item.count}`;
       const [right, top] = countOrigin(size, slot);
-      this.text.draw(ctx, count, (right - this.text.width(count)) * scale, top * scale, { scale });
+      this.#text.draw(ctx, count, (right - this.#text.width(count)) * scale, top * scale, { scale });
     }
 
     // 1.8.9 colors the worn strip separately from the remaining durability
@@ -168,7 +168,7 @@ export class InventoryRenderer {
     }
   }
 
-  private background(size: InventorySize) {
+  #background(size: InventorySize) {
     const { rows, cols, scale, title } = size;
     const top = slotsTop(title);
     const width = EDGE * 2 + SLOT * cols;
@@ -176,7 +176,7 @@ export class InventoryRenderer {
 
     const canvas = createCanvas(width * scale, height * scale);
     const ctx = context(canvas);
-    const panel = this.chestScreen;
+    const panel = this.#chestScreen;
 
     if (panel && cols === 9 && rows <= 6) {
       // The game cuts every chest height from the one chest screen texture
@@ -212,9 +212,9 @@ export class InventoryRenderer {
       }
     }
 
-    if (title && this.text) {
+    if (title && this.#text) {
       const [x, y] = TITLE_ORIGIN;
-      this.text.draw(ctx, title, x * scale, y * scale, {
+      this.#text.draw(ctx, title, x * scale, y * scale, {
         scale,
         shadow: false,
         color: 0x40_40_40,
