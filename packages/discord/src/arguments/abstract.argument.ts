@@ -20,21 +20,21 @@ import type {
 import type { CommandContext } from "#command";
 
 export abstract class AbstractArgument {
-  public abstract name: string;
-  public abstract description: LocalizationString;
-  public abstract type: ApplicationCommandOptionType;
-  public abstract required: boolean;
-  public choices?: APIApplicationCommandOptionChoice[];
-  public channel_types?: ChannelType;
-  public min_value?: number;
-  public max_value?: number;
-  public autocomplete?: boolean;
+  abstract name: string;
+  abstract description: LocalizationString;
+  abstract type: ApplicationCommandOptionType;
+  abstract required: boolean;
+  choices?: APIApplicationCommandOptionChoice[];
+  channel_types?: ChannelType;
+  min_value?: number;
+  max_value?: number;
+  autocomplete?: boolean;
 
   public autocompleteHandler?(
     context: CommandContext
   ): APIApplicationCommandOptionChoice[] | Promise<APIApplicationCommandOptionChoice[]>;
 
-  public toJSON() {
+  toJSON() {
     const description = translateField(getLocalizeFunction("en_US"), this.description);
 
     return {
@@ -51,7 +51,7 @@ export abstract class AbstractArgument {
     };
   }
 
-  public equals(other: AbstractArgument): boolean {
+  equals(other: AbstractArgument): boolean {
     const d = this.toJSON();
 
     if (

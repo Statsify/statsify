@@ -23,7 +23,7 @@ interface PreProfileData {
 
 @Command({ description: (t) => t("commands.parkour") })
 export class ParkourCommand extends BaseHypixelCommand<ParkourModes, PreProfileData> {
-  public constructor() {
+  constructor() {
     super(PARKOUR_MODES);
   }
 

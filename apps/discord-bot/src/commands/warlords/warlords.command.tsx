@@ -17,7 +17,7 @@ import { WarlordsProfile } from "./warlords.profile.js";
 
 @Command({ description: (t) => t("commands.warlords") })
 export class WarlordsCommand extends BaseHypixelCommand<WarlordsModes> {
-  public constructor() {
+  constructor() {
     super(WARLORDS_MODES);
   }
 

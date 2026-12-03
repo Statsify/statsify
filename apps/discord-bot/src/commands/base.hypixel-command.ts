@@ -54,11 +54,15 @@ export type ModeEmoji = LocalizationString | false | undefined;
 export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   protected readonly apiService: ApiService;
 
-  public constructor(protected readonly modes: GameModes<T>) {
+  protected readonly modes: GameModes<T>;
+
+  constructor(modes: GameModes<T>) {
+    this.modes = modes;
+
     this.apiService = Container.get(ApiService);
   }
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const user = context.getUser();
 
     const player = await this.apiService.getPlayer(context.option("player"), user);
@@ -163,7 +167,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     submodes: SubModeForMode<T, M>[]
   ): ModeEmoji[];
 
-  public abstract getProfile(
+  abstract getProfile(
     base: BaseProfileProps,
     extra: ProfileData<T, K>
   ): JSX.Element;

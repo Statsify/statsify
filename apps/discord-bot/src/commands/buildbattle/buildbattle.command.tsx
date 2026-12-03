@@ -13,7 +13,7 @@ import { Command } from "@statsify/discord";
 
 @Command({ description: (t) => t("commands.buildbattle") })
 export class BuildBattleCommand extends BaseHypixelCommand<BuildBattleModes> {
-  public constructor() {
+  constructor() {
     super(BUILD_BATTLE_MODES);
   }
 

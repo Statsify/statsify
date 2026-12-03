@@ -17,7 +17,7 @@ import { Command } from "@statsify/discord";
 
 @Command({ description: (t) => t("commands.blitzsg") })
 export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
-  public constructor() {
+  constructor() {
     super(BLITZSG_MODES);
   }
 

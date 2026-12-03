@@ -55,7 +55,7 @@ export class DuelsCommand extends BaseHypixelCommand<
   DuelsModes,
   PreProfileData
 > {
-  public constructor() {
+  constructor() {
     super(DUELS_MODES);
   }
 

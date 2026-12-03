@@ -16,38 +16,42 @@ import type { CommandResolvable } from "./command.resolvable.js";
 
 @Service()
 export class CommandPoster {
-  private readonly logger = new Logger("CommandPoster");
+  readonly #logger = new Logger("CommandPoster");
 
-  public constructor(private readonly rest: RestClient) {}
+  readonly #rest: RestClient;
 
-  public async post(
+  constructor(rest: RestClient) {
+    this.#rest = rest;
+  }
+
+  async post(
     command: CommandResolvable,
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand>;
-  public async post(
+  async post(
     commands: Map<string, CommandResolvable>,
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand[] | null>;
-  public async post(
+  async post(
     commands: CommandResolvable | Map<string, CommandResolvable>,
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand | APIApplicationCommand[] | null> {
-    if (commands instanceof Map) return this.postAll(commands, applicationId, guildId);
-    return this.postSingle(commands, applicationId, guildId);
+    if (commands instanceof Map) return this.#postAll(commands, applicationId, guildId);
+    return this.#postSingle(commands, applicationId, guildId);
   }
 
-  public async delete(id: string, applicationId: string, guildId?: string) {
-    const response = await this.rest.delete(
+  async delete(id: string, applicationId: string, guildId?: string) {
+    const response = await this.#rest.delete(
       `/applications/${applicationId}/${getGuildRoute(guildId)}/commands/${id}`
     );
 
     parseDiscordResponse(response);
   }
 
-  private async postAll(
+  async #postAll(
     commands: Map<string, CommandResolvable>,
     applicationId: string,
     guildId?: string
@@ -55,11 +59,11 @@ export class CommandPoster {
     const commandsToPost = [...commands.values()];
 
     if (!(await shouldPost(commands, guildId))) {
-      this.logger.log("No changes to commands, skipping");
+      this.#logger.log("No changes to commands, skipping");
       return null;
     }
 
-    const response = await this.rest.put(
+    const response = await this.#rest.put(
       `/applications/${applicationId}/${getGuildRoute(guildId)}/commands`,
       commandsToPost
     );
@@ -71,8 +75,8 @@ export class CommandPoster {
       // A response could return a non-JSON error, like a 502 page
       if (!cmds) throw new Error(`Discord responded with ${response.status}`);
     } catch (err) {
-      this.logger.error("Failed to post commands");
-      this.logger.error(err);
+      this.#logger.error("Failed to post commands");
+      this.#logger.error(err);
       return null;
     }
 
@@ -84,16 +88,16 @@ export class CommandPoster {
       })
     );
 
-    this.logger.log(`Successfully posted ${commandsToPost.length} commands`);
+    this.#logger.log(`Successfully posted ${commandsToPost.length} commands`);
     return cmds;
   }
 
-  private async postSingle(
+  async #postSingle(
     command: CommandResolvable,
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand> {
-    const response = await this.rest.post(
+    const response = await this.#rest.post(
       `/applications/${applicationId}/${getGuildRoute(guildId)}/commands/`,
       command.toJSON()
     );

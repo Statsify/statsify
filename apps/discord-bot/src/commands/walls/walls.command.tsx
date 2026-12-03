@@ -13,7 +13,7 @@ import { WallsProfile } from "./walls.profile.js";
 
 @Command({ description: (t) => t("commands.walls") })
 export class WallsCommand extends BaseHypixelCommand<WallsModes> {
-  public constructor() {
+  constructor() {
     super(WALLS_MODES);
   }
 

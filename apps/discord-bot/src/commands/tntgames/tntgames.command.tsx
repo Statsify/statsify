@@ -13,7 +13,7 @@ import { TNTGamesProfile } from "./tntgames.profile.js";
 
 @Command({ description: (t) => t("commands.tntgames") })
 export class TNTGamesCommand extends BaseHypixelCommand<TNTGamesModes> {
-  public constructor() {
+  constructor() {
     super(TNT_GAMES_MODES);
   }
 

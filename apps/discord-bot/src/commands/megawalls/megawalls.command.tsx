@@ -17,7 +17,7 @@ import { MegaWallsProfile } from "./megawalls.profile.js";
 
 @Command({ description: (t) => t("commands.megawalls") })
 export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
-  public constructor() {
+  constructor() {
     super(MEGAWALLS_MODES);
   }
 

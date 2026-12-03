@@ -12,6 +12,7 @@ import {
   CommandContext,
   EmbedBuilder,
   IMessage,
+  type LocalizationString,
   PlayerArgument,
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
@@ -19,21 +20,25 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
 
 @Command({ description: (t) => t("commands.socials"), args: [PlayerArgument] })
 export class SocialsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
 
-    const { socials, uuid, displayName } = await this.apiService.getPlayer(
+    const { socials, uuid, displayName } = await this.#apiService.getPlayer(
       context.option("player"),
       user
     );
 
-    const head = await minecraftHeadAttachment(this.apiService, uuid);
+    const head = await minecraftHeadAttachment(this.#apiService, uuid);
 
     const embed = new EmbedBuilder()
       .title((t) => ApiService.emojiDisplayName(t, displayName))
-      .author("Player Socials")
+      .author((t) => t("embeds.socials.author"))
       .thumbnail(`attachment://${head.name}`)
       .color(STATUS_COLORS.info)
       .field(
@@ -69,9 +74,9 @@ export class SocialsCommand {
   }
 }
 
-function formatSocial(social?: string, link = true) {
+function formatSocial(social?: string, link = true): LocalizationString {
   const url = link && social ? parseSocialLink(social) : undefined;
-  if (url) return `[\`Here\`](${url})`;
+  if (url) return (t) => `[\`${t("here")}\`](${url})`;
 
   const text = social?.replaceAll("`", "").trim();
   return `\`${text || "N/A"}\``;

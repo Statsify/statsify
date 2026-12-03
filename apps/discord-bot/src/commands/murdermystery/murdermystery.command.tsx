@@ -17,7 +17,7 @@ import { MurderMysteryProfile } from "./murdermystery.profile.js";
 
 @Command({ description: (t) => t("commands.murdermystery") })
 export class MurderMysteryCommand extends BaseHypixelCommand<MurderMysteryModes> {
-  public constructor() {
+  constructor() {
     super(MURDER_MYSTERY_MODES);
   }
 

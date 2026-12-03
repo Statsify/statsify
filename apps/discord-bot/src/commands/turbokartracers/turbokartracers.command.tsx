@@ -13,7 +13,7 @@ import { TurboKartRacersProfile } from "./turbokartracers.profile.js";
 
 @Command({ description: (t) => t("commands.turbokartracers") })
 export class TurboKartRacersCommand extends BaseHypixelCommand<TurboKartRacersModes> {
-  public constructor() {
+  constructor() {
     super(TURBO_KART_RACERS_MODES);
   }
 

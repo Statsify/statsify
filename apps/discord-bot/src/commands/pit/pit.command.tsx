@@ -13,7 +13,7 @@ import { PitProfile } from "./pit.profile.js";
 
 @Command({ description: (t) => t("commands.pit"), args: [PlayerArgument] })
 export class PitCommand extends BaseHypixelCommand<PitModes> {
-  public constructor() {
+  constructor() {
     super(PIT_MODES);
   }
 

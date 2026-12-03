@@ -23,11 +23,15 @@ import { removeFormatting } from "@statsify/util";
   description: (t) => t("commands.game-counts"),
 })
 export class GameCountsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const t = context.t();
-    const gamecounts = await this.apiService.getGamecounts();
+    const gamecounts = await this.#apiService.getGamecounts();
 
     const gamecountEntries = Object.entries(gamecounts) as [GameId, GamePlayers][];
 
@@ -78,7 +82,7 @@ export class GameCountsCommand {
 
     const pages: Page[] = [
       {
-        label: "Overall",
+        label: t("overall"),
         generator: () => overall,
       },
       ...subGameGenerators,

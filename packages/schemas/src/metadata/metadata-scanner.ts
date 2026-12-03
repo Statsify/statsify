@@ -168,7 +168,7 @@ if (import.meta.vitest) {
     it("should read and write basic string metadata", () => {
       class Clazz {
         @Field()
-        public fieldA: string;
+        fieldA: string;
       }
 
       expect(scanMetadata(Clazz)).toEqual<MetadataEntry[]>([
@@ -179,7 +179,7 @@ if (import.meta.vitest) {
     it("should read and write basic number metadata", () => {
       class Clazz {
         @Field()
-        public fieldA: number;
+        fieldA: number;
       }
 
       expect(scanMetadata(Clazz)).toEqual<MetadataEntry[]>([
@@ -193,7 +193,7 @@ if (import.meta.vitest) {
               additionalFields: [],
               aliases: [],
               sort: "DESC",
-              limit: 50_000,
+              limit: 5_000,
             },
             type: { type: Number, array: false, primitive: true },
             store: {
@@ -207,7 +207,7 @@ if (import.meta.vitest) {
               enabled: true,
               name: prettify("fieldA"),
               aliases: [],
-              limit: 50_000,
+              limit: 5_000,
               sort: "DESC",
               fieldName: prettify("fieldA"),
               additionalFields: [],
@@ -220,7 +220,7 @@ if (import.meta.vitest) {
     it("should read and write leaderboard false metadata", () => {
       class Clazz {
         @Field({ leaderboard: { enabled: false } })
-        public fieldA: number;
+        fieldA: number;
       }
 
       expect(scanMetadata(Clazz)).toEqual<MetadataEntry[]>([
@@ -256,7 +256,7 @@ if (import.meta.vitest) {
     it("should read and write array metadata", () => {
       class Clazz {
         @Field({ type: () => [String] })
-        public fieldA: string[];
+        fieldA: string[];
       }
 
       expect(scanMetadata(Clazz)).toEqual<MetadataEntry[]>([
@@ -273,23 +273,23 @@ if (import.meta.vitest) {
     it("should read and write nested metadata", () => {
       class SuperNestedClazz {
         @Field()
-        public fieldA: string;
+        fieldA: string;
       }
 
       class NestedClazz {
         @Field()
-        public fieldA: string;
+        fieldA: string;
 
         @Field()
-        public fieldB: SuperNestedClazz;
+        fieldB: SuperNestedClazz;
       }
 
       class Clazz {
         @Field()
-        public fieldA: string;
+        fieldA: string;
 
         @Field()
-        public fieldB: NestedClazz;
+        fieldB: NestedClazz;
       }
 
       expect(scanMetadata(Clazz)).toEqual<MetadataEntry[]>([
@@ -302,12 +302,12 @@ if (import.meta.vitest) {
     it("should read and write with inherited metadata", () => {
       class ParentClazz {
         @Field()
-        public fieldA: string;
+        fieldA: string;
       }
 
       class ChildClazz extends ParentClazz {
         @Field()
-        public fieldB: string;
+        fieldB: string;
       }
 
       expect(scanMetadata(ChildClazz)).toEqual<MetadataEntry[]>([
@@ -319,14 +319,14 @@ if (import.meta.vitest) {
     it("should carry down metadata", () => {
       class ChildClazz {
         @Field()
-        public fieldB: number;
+        fieldB: number;
       }
 
       class ParentClazz {
         @Field({
           leaderboard: { additionalFields: ["fieldA"], extraDisplay: "fieldA" },
         })
-        public fieldA: ChildClazz;
+        fieldA: ChildClazz;
       }
 
       const [[, { leaderboard }]] = scanMetadata(ParentClazz);
@@ -341,7 +341,7 @@ if (import.meta.vitest) {
         extraDisplay: "fieldA",
         aliases: [],
         sort: "DESC",
-        limit: 50_000,
+        limit: 5_000,
         resetEvery: undefined,
       });
     });

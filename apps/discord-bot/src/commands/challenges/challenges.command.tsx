@@ -27,7 +27,7 @@ export class ChallengesCommand extends BaseHypixelCommand<
   ChallengeModes,
   PreProfileData
 > {
-  public constructor() {
+  constructor() {
     super(CHALLENGE_MODES);
   }
 

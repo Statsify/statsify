@@ -17,7 +17,7 @@ import { Command } from "@statsify/discord";
 
 @Command({ description: (t) => t("commands.arenabrawl") })
 export class ArenaBrawlCommand extends BaseHypixelCommand<ArenaBrawlModes> {
-  public constructor() {
+  constructor() {
     super(ARENA_BRAWL_MODES);
   }
 

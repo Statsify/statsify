@@ -25,10 +25,14 @@ import { prettify } from "@statsify/util";
   userCommand: false,
 })
 export class UserCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
-    const [user, userId] = await this.getUser(context);
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
+    const [user, userId] = await this.#getUser(context);
 
     if (!user)
       throw new ErrorMessage(
@@ -78,14 +82,14 @@ export class UserCommand {
     return { embeds: [embed] };
   }
 
-  private async getUser(
+  async #getUser(
     context: CommandContext
   ): Promise<[user: User | null, userId: string]> {
     const userId = context.option<string | undefined>("user");
 
     if (!userId) return [context.getUser(), context.getInteraction().getUserId()];
 
-    return [await this.apiService.getUser(userId), userId];
+    return [await this.#apiService.getUser(userId), userId];
   }
 }
 

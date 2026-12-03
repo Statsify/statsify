@@ -13,7 +13,7 @@ import { PaintballProfile } from "./paintball.profile.js";
 
 @Command({ description: (t) => t("commands.paintball") })
 export class PaintballCommand extends BaseHypixelCommand<PaintballModes> {
-  public constructor() {
+  constructor() {
     super(PAINTBALL_MODES);
   }
 

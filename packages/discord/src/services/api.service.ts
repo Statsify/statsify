@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AxiosError } from "axios";
 import { ButtonBuilder, LocalizeFunction } from "#messages";
 import { ButtonStyle } from "discord-api-types/v10";
 import {
+  ApiRequestError,
   CacheLevel,
   GUILD_ID_REGEX,
   GuildNotFoundException,
@@ -33,7 +33,7 @@ const apiClientKey = await config("apiClient.key");
 
 @Service()
 export class ApiService extends StatsifyApiService {
-  public constructor() {
+  constructor() {
     super(apiClientRoute, apiClientKey);
   }
 
@@ -43,7 +43,7 @@ export class ApiService extends StatsifyApiService {
    * @param user User to use if no tag is provided.
    * @returns a Player
    */
-  public async getPlayer(tag: string, user: User | null = null) {
+  async getPlayer(tag: string, user: User | null = null) {
     const [formattedTag, type] = parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
@@ -59,7 +59,7 @@ export class ApiService extends StatsifyApiService {
       });
   }
 
-  public override async getPlayerSession(
+  override async getPlayerSession(
     tag: string,
     userUuid?: string,
     user: User | null = null
@@ -95,7 +95,7 @@ export class ApiService extends StatsifyApiService {
    * @param user User to use if no tag is provided.
    * @returns The player's status
    */
-  public override async getStatus(tag: string, user: User | null = null) {
+  override async getStatus(tag: string, user: User | null = null) {
     const [formattedTag, type] = parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
@@ -123,7 +123,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override async getGuild(
+  override async getGuild(
     tag: string,
     type?: GuildQuery,
     user: User | null = null
@@ -187,26 +187,24 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override getPlayerLeaderboard(
+  override getPlayerLeaderboard(
     field: string,
     input: string | number,
     type: LeaderboardQuery
   ) {
-    return super.getPlayerLeaderboard(field, input, type).catch((err: AxiosError) => {
-      if (!err.response || !err.response.data) throw unknownError();
-      if ((err.response.data as PlayerNotFoundException).statusCode === 404) return null;
+    return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
+      if ((err.response?.data as PlayerNotFoundException).statusCode === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
   }
 
-  public override getGuildLeaderboard(
+  override getGuildLeaderboard(
     field: string,
     input: string | number,
     type: LeaderboardQuery
   ) {
-    return super.getGuildLeaderboard(field, input, type).catch((err: AxiosError) => {
-      if (!err.response || !err.response.data) throw unknownError();
-      if ((err.response.data as GuildNotFoundException).statusCode === 404) return null;
+    return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
+      if ((err.response?.data as GuildNotFoundException).statusCode === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
   }
@@ -217,7 +215,7 @@ export class ApiService extends StatsifyApiService {
    * @param user User to use if no tag is provided.
    * @returns a Skin
   */
-  public override async getPlayerSkinTextures(tag: string, user: User | null = null) {
+  override async getPlayerSkinTextures(tag: string, user: User | null = null) {
     const [formattedTag, type] = parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
@@ -231,7 +229,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override async deletePlayerSession(id: string): Promise<SuccessResponse> {
+  override async deletePlayerSession(id: string): Promise<SuccessResponse> {
     return super.deletePlayerSession(id).catch(() => {
       throw new ErrorMessage("verification.requiredVerification");
     });
@@ -263,7 +261,7 @@ export class ApiService extends StatsifyApiService {
     return `${space ? " " : ""}${emoji}${removeFormatting(name)}`;
   }
 
-  public async resolveTag(tag: string, type: PlayerTag, user: User | null) {
+  async resolveTag(tag: string, type: PlayerTag, user: User | null) {
     if (type === "discordId") {
       const searchedUser = await this.getUser(tag);
       if (searchedUser?.uuid) return searchedUser.uuid;

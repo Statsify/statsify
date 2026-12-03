@@ -18,7 +18,7 @@ import { SkyWarsProfile } from "./skywars.profile.js";
 
 @Command({ description: (t) => t("commands.skywars") })
 export class SkyWarsCommand extends BaseHypixelCommand<SkyWarsModes> {
-  public constructor() {
+  constructor() {
     super(SKYWARS_MODES);
   }
 
