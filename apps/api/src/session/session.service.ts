@@ -11,7 +11,7 @@ import {
   PlayerNotFoundException,
   SessionNotFoundException,
 } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
+import { type Circular, flatten, normalizeUuid } from "@statsify/util";
 import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
@@ -20,6 +20,10 @@ import { Session } from "./session.model.js";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
+
+export function getSessionStart(sessionReset: number | undefined): number | undefined {
+  return sessionReset === undefined ? undefined : sessionReset * 1000;
+}
 
 @Injectable()
 export class SessionService {
@@ -68,10 +72,7 @@ export class SessionService {
 
     if (!player) throw new PlayerNotFoundException();
 
-    let oldPlayer = (await this.#sessionModel
-      .findOne({ uuid: player.uuid })
-      .lean()
-      .exec()) as Player;
+    let oldPlayer = await this.getStored(player.uuid);
 
     let isNew = false;
 
@@ -82,9 +83,7 @@ export class SessionService {
 
     if (!newPlayer) throw new PlayerNotFoundException();
 
-    if (oldPlayer) {
-      oldPlayer = deserialize(Player, flatten(oldPlayer));
-    } else {
+    if (!oldPlayer) {
       oldPlayer = await this.resetPlayer(newPlayer);
       isNew = true;
     }
@@ -95,6 +94,25 @@ export class SessionService {
     merged.isNew = isNew;
 
     return merged;
+  }
+
+  async getStored(uuid: string): Promise<Player | null> {
+    const session = await this.#sessionModel
+      .findOne({ uuid: normalizeUuid(uuid) })
+      .lean()
+      .exec();
+
+    return session && deserialize(Player, flatten(session));
+  }
+
+  async getStoredStart(uuid: string): Promise<number | undefined> {
+    const session = await this.#sessionModel
+      .findOne({ uuid: normalizeUuid(uuid) })
+      .select({ sessionReset: true })
+      .lean()
+      .exec();
+
+    return getSessionStart(session?.sessionReset);
   }
 
   async delete(discordId: string) {

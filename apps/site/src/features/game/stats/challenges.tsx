@@ -16,6 +16,7 @@ import {
   modeName,
   partsFor,
   rankPaths,
+  useMovedPaths,
   usePage,
   useStatList,
   useStats,
@@ -55,7 +56,7 @@ function Overview({ mode }: { mode: Mode }) {
 function Games() {
   const challenges = useStats<Challenges>();
   const page = usePage();
-  const totals = useStatList<Challenges>("games");
+  const totals = useMovedPaths(useStatList<Challenges>("games"));
 
   return (
     <StatList>

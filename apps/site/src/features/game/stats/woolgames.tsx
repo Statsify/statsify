@@ -23,6 +23,7 @@ import type {
   WoolGamesModes,
 } from "@statsify/schemas";
 import { formatTime, prettify } from "@statsify/util/util";
+import type { ReactNode } from "react";
 
 type WoolGames = PlayerStats["woolgames"];
 type Mode = ApiModeFromGameModes<WoolGamesModes>;
@@ -63,7 +64,7 @@ function Overview({ mode }: { mode: Mode }) {
   );
 }
 
-function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
+function WoolWars({ submode, children }: { submode: WoolWarsSubmode; children: ReactNode }) {
   const gameplay = submode === "overall" && (
     <StatTable title="game.sections.gameplay">
       <StatRow>
@@ -87,11 +88,12 @@ function WoolWars({ submode }: { submode: WoolWarsSubmode }) {
         <Stat path={`woolwars.${submode}.kdr`} color="§6" />
         <Stat path={`woolwars.${submode}.assists`} color="§e" />
       </StatRow>
+      {children}
     </MainTable>
   );
 }
 
-function SheepWars() {
+function SheepWars({ children }: { children: ReactNode }) {
   const kills = (
     <StatTable title="game.sections.kills">
       <StatRow>
@@ -119,6 +121,7 @@ function SheepWars() {
         <Stat path="sheepwars.gamesPlayed" color="§e" />
         <Stat path="sheepwars.kit" color="§b" format={prettify} />
       </StatRow>
+      {children}
     </MainTable>
   );
 }
@@ -142,7 +145,7 @@ function WoolHolderTable({
   );
 }
 
-function CaptureTheWoolPage() {
+function CaptureTheWoolPage({ children }: { children: ReactNode }) {
   return (
     <>
       <MainTable name="§6Overall">
@@ -167,21 +170,25 @@ function CaptureTheWoolPage() {
             path="captureTheWool.fastestWin"
             color="§e"
             format={formatTime}
+            session={false}
             shown={({ captureTheWool }) => captureTheWool.fastestWin > 0}
           />
           <Stat
             path="captureTheWool.fastestWoolCapture"
             color="§6"
             format={formatTime}
+            session={false}
             shown={({ captureTheWool }) => captureTheWool.fastestWoolCapture > 0}
           />
           <Stat
             path="captureTheWool.longestGame"
             color="§d"
             format={formatTime}
+            session={false}
             shown={({ captureTheWool }) => captureTheWool.longestGame > 0}
           />
         </StatRow>
+        {children}
       </MainTable>
       <SubTables>
         <WoolHolderTable
@@ -200,13 +207,28 @@ function CaptureTheWoolPage() {
 }
 
 function Page({ mode, submode }: { mode: Mode; submode: string | null }) {
-  if (mode === "woolwars") return <WoolWars submode={submode as WoolWarsSubmode} />;
-  return mode === "sheepwars" ? <SheepWars /> : <CaptureTheWoolPage />;
+  const { session } = usePage();
+  const progression = session && (
+    <StatRow>
+      <Stat path="level" label="stats.levelsGained" color="§b" />
+      <Stat path="exp" label="stats.expGained" color="§b" />
+    </StatRow>
+  );
+
+  if (mode === "woolwars") {
+    return <WoolWars submode={submode as WoolWarsSubmode}>{progression}</WoolWars>;
+  }
+  return mode === "sheepwars" ? (
+    <SheepWars>{progression}</SheepWars>
+  ) : (
+    <CaptureTheWoolPage>{progression}</CaptureTheWoolPage>
+  );
 }
 
 export const WOOL_GAMES_PAGE: StatsGame<WoolGames, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   level: (woolgames) => ({
     key: "exp",
     current: woolgames.levelFormatted,

@@ -42,6 +42,8 @@ interface ModeSpec {
   submodes?: { key: string; name: string }[];
   selected?: (stats: PlayerStats) => string | undefined;
   mostPlayed?: MostPlayedSpec;
+  // Left off a session's page (BedWars' Challenges, Parkour's times).
+  session?: false;
 }
 
 export const submodeOptions = (submodes: { api: string; formatted: string }[]) =>
@@ -63,8 +65,9 @@ export interface PageEntry {
   unread?: string[];
 }
 
-export function pageModes(layout: PageEntry): ModeSpec[] {
-  return layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
+export function pageModes(layout: PageEntry, session = false): ModeSpec[] {
+  const modes: ModeSpec[] = layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
+  return session ? modes.filter((spec) => spec.session !== false) : modes;
 }
 
 export const read = (document: object, path: string): unknown =>
@@ -123,9 +126,15 @@ export function pageName(layout: PageEntry): string {
   return gameName(layout.game.id);
 }
 
-function pageFrame(player: Player, entry: PageEntry, mode: string, submode: string | undefined) {
+function pageFrame(
+  player: Player,
+  entry: PageEntry,
+  mode: string,
+  submode: string | undefined,
+  session: boolean
+) {
   const { game } = entry;
-  const modes = pageModes(entry);
+  const modes = pageModes(entry, session);
   const modeSpec = modes.find(({ key }) => key === mode);
   if (!modeSpec) throw new Error(`${game.key} has no ${mode} page`);
 
@@ -164,7 +173,13 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
   };
 }
 
-function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, updatedAt: number) {
+function pagePeriod(
+  entry: PageEntry,
+  mode: string,
+  period: string | undefined,
+  updatedAt: number,
+  session: boolean
+) {
   const periods = entry.periods?.(mode) ?? [];
   const shown = periods.length > 0 ? (period ?? periods[0]) : undefined;
   if (shown !== undefined && !periods.includes(shown))
@@ -172,8 +187,8 @@ function pagePeriod(entry: PageEntry, mode: string, period: string | undefined, 
   const start = shown === undefined ? undefined : entry.periodStart?.(shown, updatedAt);
 
   return {
-    ...(shown !== undefined && { periods: [...periods], period: shown }),
-    ...(start !== undefined && { window: { start, end: updatedAt } }),
+    ...(!session && shown !== undefined && { periods: [...periods], period: shown }),
+    ...(!session && start !== undefined && { window: { start, end: updatedAt } }),
   };
 }
 
@@ -182,15 +197,16 @@ export function buildStatsPage(
   entry: PageEntry,
   mode: string,
   submode?: string,
-  period?: string
+  period?: string,
+  { session = false }: { session?: boolean } = {}
 ): Omit<GameStatsPage, "games"> {
   const { game, unread = [] } = entry;
   const read = Object.entries(player.stats[game.key]).filter(([key]) => !unread.includes(key));
   const stats = Object.fromEntries(read) as GameStats;
-  const frame = pageFrame(player, entry, mode, submode);
+  const frame = pageFrame(player, entry, mode, submode, session);
   return {
     ...frame,
-    ...pagePeriod(entry, mode, period, frame.updatedAt),
+    ...pagePeriod(entry, mode, period, frame.updatedAt, session),
     stats,
   };
 }

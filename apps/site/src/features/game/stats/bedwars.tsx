@@ -17,6 +17,8 @@ import {
   doneColor,
   partsFor,
   raceTime,
+  useMovedPaths,
+  usePage,
   useStatList,
 } from "./parts";
 import type { ApiModeFromGameModes, BedWarsModes, PlayerStats } from "@statsify/schemas";
@@ -34,7 +36,7 @@ const BRIDGING_RECORDS = [
   ["diagonalShort", "diagonalMedium", "diagonalLong"],
 ] as const;
 
-const hasWallet = ({ slumber }: BedWars) => slumber.wallet > 0;
+const hasWallet = ({ slumber }: BedWars) => Boolean(slumber.wallet);
 
 function Overview({ mode }: { mode: Mode }) {
   if (mode === "challenges") {
@@ -65,6 +67,7 @@ function Overview({ mode }: { mode: Mode }) {
         label="stats.slumberTickets"
         color="§b"
         of="slumber.wallet"
+        ofInSession
         shown={hasWallet}
       />
       <Stat
@@ -97,6 +100,7 @@ function Aside({ mode }: { mode: TableMode }) {
             <Stat
               path={`${mode}.winstreak`}
               color="§a"
+              session={false}
               shown={(bedwars) => bedwars[mode].winstreak !== 0}
             />
           )}
@@ -107,6 +111,8 @@ function Aside({ mode }: { mode: TableMode }) {
 }
 
 function Headline({ mode }: { mode: TableMode }) {
+  const { session } = usePage();
+
   return (
     <MainTable aside={<Aside mode={mode} />}>
       <StatRow>
@@ -129,12 +135,18 @@ function Headline({ mode }: { mode: TableMode }) {
         <Stat path={`${mode}.bedsLost`} color="§c" />
         <Stat path={`${mode}.bblr`} color="§6" />
       </StatRow>
+      {session && (
+        <StatRow>
+          <Stat path="level" label="stats.levelsGained" color="§b" />
+          <Stat path="exp" label="stats.expGained" color="§b" />
+        </StatRow>
+      )}
     </MainTable>
   );
 }
 
 function Challenges() {
-  const challenges = useStatList<BedWars>("challenges");
+  const challenges = useMovedPaths(useStatList<BedWars>("challenges"));
 
   return (
     <StatList>
@@ -165,7 +177,7 @@ function Practice() {
           <PracticeTable key={mode} mode={mode} />
         ))}
       </SubTables>
-      <StatTable title="stats.bridgingRecords" color="§6">
+      <StatTable title="stats.bridgingRecords" color="§6" session={false}>
         {BRIDGING_RECORDS.map((row) => (
           <StatRow key={row[0]}>
             {row.map((record) => (
@@ -193,6 +205,7 @@ function Page({ mode }: { mode: Mode }) {
 export const BEDWARS_PAGE: StatsGame<BedWars, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   heading: ({ mode }) => (mode === "challenges" ? { word: "game.challenges", mode: null } : {}),
   level: (bedwars, mode) =>
     mode === "challenges" || mode === "practice"

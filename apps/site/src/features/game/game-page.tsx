@@ -9,8 +9,8 @@
 import { PageBackground, backgroundFor } from "~/components/ui/background";
 import { BOX_GAP, Box } from "~/components/ui/box";
 import { Command } from "~/components/ui/command";
+import { ComparePanel } from "~/features/compare/compare-form";
 import { Children, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
-import { GameNav } from "./game-nav";
 import { HeadlineAlone, OverviewPlace } from "./stat-panel";
 import { Hint, PointerText, Spoken } from "~/components/ui/hint";
 import {
@@ -28,19 +28,19 @@ import {
   nameColor,
 } from "~/components/ui/minecraft-text";
 import { MiniHeader } from "~/features/player/mini-header";
-import { ModeSwitcher } from "./mode-switcher";
+import { GameSwitchers } from "./mode-switcher";
 import { PanelToggle, SharePanel } from "~/features/player/share-panel";
 import { RefreshBar } from "~/features/player/refresh-bar";
+import { SessionLine } from "~/features/session/session-line";
 import { SkinBust } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
 import {
   type GameFrame,
+  type GameScope,
   type Heading,
   gamePageQuery,
   headingText,
-  modeSearch,
-  periodSearch,
-  submodeSearch,
+  pageSearch,
 } from "./game-data";
 import { imageSize, pageCard } from "@statsify/profiles/protocol";
 import { minigameXpBar } from "~/components/ui/progression";
@@ -113,7 +113,14 @@ export function GameShell({
   const queryClient = useQueryClient();
   const nametag = useRef<HTMLDivElement>(null);
   const shareId = useId();
+  const compareId = useId();
   const [sharing, setSharing] = useState(false);
+  const [comparing, setComparing] = useState(false);
+  const { session } = page;
+  const scope: GameScope = {
+    kind: session ? "session" : "player",
+    name: page.username,
+  };
 
   useEffect(
     () =>
@@ -125,9 +132,7 @@ export function GameShell({
     [page.uuid, page.username, page.displayName]
   );
 
-  const mode = modeSearch(page, page.mode);
-  const submode = submodeSearch(page, page.submode);
-  const period = periodSearch(page, page.period);
+  const { mode, submode, period } = pageSearch(page);
   // The card the page unfurls with, as its route's head picks it.
   const card = new URLSearchParams({
     game: page.game.key,
@@ -170,10 +175,15 @@ export function GameShell({
     return result;
   };
 
-  const shareToggle = (
-    <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
-      {t("player.share.open")}
-    </PanelToggle>
+  const toggles = (
+    <>
+      <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
+        {t("player.share.open")}
+      </PanelToggle>
+      <PanelToggle open={comparing} controls={compareId} onToggle={() => setComparing(!comparing)}>
+        {t("compare.open")}
+      </PanelToggle>
+    </>
   );
 
   return (
@@ -197,19 +207,23 @@ export function GameShell({
         <div
           className={cn("grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]", BOX_GAP)}
         >
+          {/* A session's page has nothing to share or compare, and Update would
+              refresh the totals, not the session. */}
           <GameHeader
             ref={nametag}
             page={page}
             heading={heading}
-            actions={shareToggle}
+            actions={session ? undefined : toggles}
             refresh={
-              <RefreshBar
-                updatedAt={page.updatedAt}
-                expiresAt={page.expiresAt}
-                refresh={refresh}
-                auto
-                beside={shareToggle}
-              />
+              session ? undefined : (
+                <RefreshBar
+                  updatedAt={page.updatedAt}
+                  expiresAt={page.expiresAt}
+                  refresh={refresh}
+                  auto
+                  beside={<div className="flex flex-wrap gap-x-4">{toggles}</div>}
+                />
+              )
             }
             className={cn(
               level && overview && "lg:row-span-2",
@@ -220,14 +234,22 @@ export function GameShell({
           <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>
             {overview}
           </OverviewPlace>
-          <RefreshBar
-            updatedAt={page.updatedAt}
-            expiresAt={page.expiresAt}
-            refresh={refresh}
-            auto
-            row
-            className="max-md:hidden md:col-span-2 md:mt-2"
-          />
+          {session ? (
+            <SessionLine
+              start={session.start}
+              updatedAt={page.updatedAt}
+              className="md:col-span-2 md:mt-2"
+            />
+          ) : (
+            <RefreshBar
+              updatedAt={page.updatedAt}
+              expiresAt={page.expiresAt}
+              refresh={refresh}
+              auto
+              row
+              className="max-md:hidden md:col-span-2 md:mt-2"
+            />
+          )}
         </div>
         {sharing && (
           <SharePanel
@@ -237,53 +259,54 @@ export function GameShell({
             file={`${[page.username, page.game.key, mode, submode, period].filter(Boolean).join("-")}.png`}
           />
         )}
-        <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
-          {page.games.length > 1 && (
-            <GameNav
-              games={page.games}
-              username={page.username}
-              current={page.game.key}
-              className="shrink-0"
-            />
-          )}
-          {page.modes.length > 1 && <ModeSwitcher page={page} />}
-        </div>
-        {page.submodes.length > 1 && <ModeSwitcher page={page} kind="submode" />}
-        {(page.periods?.length ?? 0) > 1 && <ModeSwitcher page={page} kind="period" />}
+        {comparing && <ComparePanel id={compareId} page={page} />}
+        <GameSwitchers page={page} scope={scope} />
         {page.window && <PeriodDates {...page.window} />}
         {page.games.find(({ key }) => key === page.game.key)?.played === false && (
-          <NeverPlayed name={page.username} game={removeFormatting(page.game.name)} />
+          <NeverPlayed
+            name={page.username}
+            game={removeFormatting(page.game.name)}
+            session={session !== undefined}
+          />
         )}
-        <p className="text-mc-1 text-mc-gray">
-          <PointerText
-            mouse={t("game.hint", { name: page.username })}
-            touch={t("game.hintTouch", { name: page.username })}
-          />{" "}
-          <Link
-            to="/{-$locale}/leaderboards/$field"
-            params={{ field: page.game.key }}
-            search={{ mode: page.mode }}
-            hash={page.mode}
-            className="text-mc-yellow underline underline-offset-2"
-          >
-            {t("leaderboards.gameTitle", {
-              game: removeFormatting(page.game.name),
-            })}
-          </Link>
-        </p>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
-          {t("game.discord")}
-          <Command command={botCommand(page)} />
-          <a
-            href="/invite-user"
-            target="_blank"
-            rel="noreferrer"
-            className="text-mc-yellow underline underline-offset-2"
-          >
-            {t("game.addApp")}
-            <span className="sr-only"> {t("nav.newTab")}</span>
-          </a>
-        </p>
+        {/* A session's stats rank nowhere, and the bot's `/session` takes some
+            games under a group. */}
+        {!session && (
+          <>
+            <p className="text-mc-1 text-mc-gray">
+              <PointerText
+                mouse={t("game.hint", { name: page.username })}
+                touch={t("game.hintTouch", { name: page.username })}
+              />{" "}
+              {/* The game's index of leaderboards, opened and scrolled to this
+                  mode's. */}
+              <Link
+                to="/{-$locale}/leaderboards/$field"
+                params={{ field: page.game.key }}
+                search={{ mode: page.mode }}
+                hash={page.mode}
+                className="text-mc-yellow underline underline-offset-2"
+              >
+                {t("leaderboards.gameTitle", {
+                  game: removeFormatting(page.game.name),
+                })}
+              </Link>
+            </p>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
+              {t("game.discord")}
+              <Command command={botCommand(page)} />
+              <a
+                href="/invite-user"
+                target="_blank"
+                rel="noreferrer"
+                className="text-mc-yellow underline underline-offset-2"
+              >
+                {t("game.addApp")}
+                <span className="sr-only"> {t("nav.newTab")}</span>
+              </a>
+            </p>
+          </>
+        )}
         {children}
       </div>
     </div>
@@ -295,9 +318,21 @@ function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
-export function NeverPlayed({ name, game }: { name: string; game: string }) {
+export function NeverPlayed({
+  name,
+  game,
+  session = false,
+}: {
+  name: string;
+  game: string;
+  session?: boolean;
+}) {
   const { t } = useTranslation();
-  return <p className="text-mc-1 text-mc-yellow">{t("game.neverPlayed", { name, game })}</p>;
+  return (
+    <p className="text-mc-1 text-mc-yellow">
+      {t(session ? "session.unplayed" : "game.neverPlayed", { name, game })}
+    </p>
+  );
 }
 
 export function NoStatMatches({ query }: { query: string }) {
