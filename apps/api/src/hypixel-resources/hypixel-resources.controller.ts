@@ -24,15 +24,19 @@ import { HypixelService } from "#hypixel";
 @Controller("/hypixelresources")
 @ApiTags("Hypixel Resources")
 export class HypixelResourcesController {
-  public constructor(private readonly hypixelService: HypixelService) {}
+  readonly #hypixelService: HypixelService;
+
+  constructor(hypixelService: HypixelService) {
+    this.#hypixelService = hypixelService;
+  }
 
   @Get("/watchdog")
   @ApiOperation({ summary: "Get Watchdog Stats" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiOkResponse({ type: GetWatchdogResponse })
   @Auth()
-  public async getWatchdog() {
-    const watchdog = await this.hypixelService.getWatchdog();
+  async getWatchdog() {
+    const watchdog = await this.#hypixelService.getWatchdog();
 
     return {
       success: !!watchdog,
@@ -45,8 +49,8 @@ export class HypixelResourcesController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiOkResponse({ type: GetGamecountsResponse })
   @Auth()
-  public async getGameCounts() {
-    const gamecounts = await this.hypixelService.getGameCounts();
+  async getGameCounts() {
+    const gamecounts = await this.#hypixelService.getGameCounts();
 
     return {
       success: !!gamecounts,

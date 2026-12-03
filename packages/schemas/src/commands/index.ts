@@ -10,8 +10,8 @@ import { Field } from "#metadata";
 
 export class Commands {
   @Field({ mongo: { unique: true, index: true } })
-  public name: string;
+  name: string;
 
   @Field({ type: () => Object })
-  public usage: Record<string, number>;
+  usage: Record<string, number>;
 }

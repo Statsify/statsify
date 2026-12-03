@@ -20,7 +20,7 @@ Container.set("FPackFontRenderer", fpackRenderer);
 
 @Service()
 export class FontLoaderService {
-  public async init() {
+  async init() {
     await renderer.loadImages(getMinecraftTexturePath("textures/font"));
     await hdRenderer.loadImages(getMinecraftTexturePath("textures/font", "hd"));
     await fpackRenderer.loadImages(

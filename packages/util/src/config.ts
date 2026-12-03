@@ -198,13 +198,6 @@ export interface Config {
     hostIp: string;
   };
 
-  rankEmojis?: {
-    /**
-     * The Discord Bot token used to create servers for the rank emojis
-     */
-    botToken?: string;
-  };
-
   site?: {
     /**
      * The Statsify API key the site uses, separate from the bot's key
