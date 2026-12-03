@@ -14,15 +14,18 @@ import { getBackground } from "@statsify/assets";
 
 @Service()
 export class GuildLeaderboardSubCommand extends BaseLeaderboardCommand {
-  public constructor(protected readonly apiService: ApiService) {
+  protected readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
     super();
+    this.apiService = apiService;
   }
 
   @SubCommand({
     description: (t) => t("commands.guild-leaderboard"),
     args: [GuildLeaderboardArgument],
   })
-  public async leaderboard(context: CommandContext) {
+  async leaderboard(context: CommandContext) {
     const leaderboard = context.option<string>("leaderboard");
 
     const field = leaderboard.replaceAll(' ', ".");
