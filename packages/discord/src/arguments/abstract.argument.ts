@@ -30,7 +30,7 @@ export abstract class AbstractArgument {
   max_value?: number;
   autocomplete?: boolean;
 
-  public autocompleteHandler?(
+  autocompleteHandler?(
     context: CommandContext
   ): APIApplicationCommandOptionChoice[] | Promise<APIApplicationCommandOptionChoice[]>;
 

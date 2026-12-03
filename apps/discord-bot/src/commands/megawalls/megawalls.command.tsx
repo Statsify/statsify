@@ -17,14 +17,14 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
     super(MEGAWALLS_MODES);
   }
 
-  public override filterModes(
+  override filterModes(
     player: Player,
     modes: GameModeWithSubModes<MegaWallsModes>[]
   ): GameModeWithSubModes<MegaWallsModes>[] {
     return filterMegaWallsKits(player, modes);
   }
 
-  public override getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<MegaWallsModes, never>
   ): JSX.Element {

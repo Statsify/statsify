@@ -21,7 +21,7 @@ export class TNTGamesCommand extends BaseHypixelCommand<TNTGamesModes> {
     super(TNT_GAMES_MODES);
   }
 
-  public override getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<TNTGamesModes>
   ): JSX.Element {

@@ -17,7 +17,7 @@ export class WoolGamesCommand extends BaseHypixelCommand<WoolGamesModes> {
     super(WOOLGAMES_MODES);
   }
 
-  public override getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<WoolGamesModes>
   ): JSX.Element {

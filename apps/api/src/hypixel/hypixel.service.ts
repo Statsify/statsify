@@ -25,7 +25,7 @@ export class HypixelService {
   readonly #logger = new Logger("HypixelService");
   #resources = new Map<string, APIData>();
 
-  public static shouldCache(expirey: number, cache: CacheLevel): boolean {
+  static shouldCache(expirey: number, cache: CacheLevel): boolean {
     return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
   }
 

@@ -217,7 +217,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public static emojiDisplayName(t: LocalizeFunction, displayName: string, space = true) {
+  static emojiDisplayName(t: LocalizeFunction, displayName: string, space = true) {
     const escapedDisplayName = displayName.replaceAll("_", String.raw`\_`);
 
     const [rank, name] = escapedDisplayName.replaceAll(/\[|\]/g, "").split(" ");

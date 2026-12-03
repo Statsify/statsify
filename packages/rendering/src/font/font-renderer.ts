@@ -108,7 +108,7 @@ export class FontRenderer {
     }
   }
 
-  public static lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
+  static lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
     const defaultState: Omit<TextNode, "text"> = {
       bold: false,
       italic: false,

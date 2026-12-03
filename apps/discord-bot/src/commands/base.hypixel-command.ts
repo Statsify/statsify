@@ -173,14 +173,14 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     return paginate(context, pages);
   }
 
-  public getPreProfileData?(player: Player): K | Promise<K>;
-  public filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
-  public filterSubmodes?(
+  getPreProfileData?(player: Player): K | Promise<K>;
+  filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
+  filterSubmodes?(
     player: Player,
     mode: GameModeWithSubModes<T>
   ): GameModeWithSubModes<T>["submodes"];
-  public getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-  public getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
+  getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
+  getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
     mode: M,
     submodes: SubModeForMode<T, M>[]
   ): ModeEmoji[];

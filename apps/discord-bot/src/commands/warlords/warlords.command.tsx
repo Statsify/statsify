@@ -17,7 +17,7 @@ export class WarlordsCommand extends BaseHypixelCommand<WarlordsModes> {
     super(WARLORDS_MODES);
   }
 
-  public override getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<WarlordsModes, never>
   ): JSX.Element {

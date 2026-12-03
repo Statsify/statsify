@@ -17,7 +17,7 @@ export class SmashHeroesCommand extends BaseHypixelCommand<SmashHeroesModes> {
     super(SMASH_HEROES_MODES);
   }
 
-  public override getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<SmashHeroesModes, never>
   ): JSX.Element {
