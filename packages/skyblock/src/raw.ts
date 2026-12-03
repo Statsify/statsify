@@ -64,9 +64,7 @@ export interface RawDungeonType {
 
 interface RawExperiment {
   bonus_clicks?: number;
-  [tier: `${"attempts" | "claims" | "best_score"}_${number}`]:
-    | number
-    | undefined;
+  [tier: `${"attempts" | "claims" | "best_score"}_${number}`]: number | undefined;
 }
 
 interface RawArmorSet {

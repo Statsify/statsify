@@ -25,8 +25,7 @@ const BAGS = {
   sacksBag: "sacks_bag",
 } as const satisfies Partial<Record<InventoryId, string>>;
 
-const toPages = <T>(slots: T[]) =>
-  slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]];
+const toPages = <T>(slots: T[]) => (slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]]);
 
 export const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
   Object.entries(blobs)
@@ -34,10 +33,7 @@ export const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
     .map(([, blob]) => blob);
 
 // The hotbar comes first in the blob and last on screen.
-const moveHotbarLast = <T>(slots: T[]) => [
-  ...slots.slice(9),
-  ...slots.slice(0, 9),
-];
+const moveHotbarLast = <T>(slots: T[]) => [...slots.slice(9), ...slots.slice(0, 9)];
 
 type GetTool<T> = (blob: RawNbt, held: boolean) => T | null;
 
@@ -49,8 +45,7 @@ function getToolkitSlots<T>(toolkit: RawToolkit, getTool: GetTool<T>) {
 
     for (const [slot, blob] of (tools as (RawNbt | null)[]).entries()) {
       // IN_USE marks a tool taken out of the toolkit into an inventory.
-      const held =
-        Boolean(toolkit.IS_UNLOCKED) && toolkit.IN_USE?.[kind]?.[slot] !== true;
+      const held = Boolean(toolkit.IS_UNLOCKED) && toolkit.IN_USE?.[kind]?.[slot] !== true;
       const tool = blob && getTool(blob, held);
       if (tool) slots.push(tool);
     }
@@ -61,7 +56,7 @@ function getToolkitSlots<T>(toolkit: RawToolkit, getTool: GetTool<T>) {
 export async function getInventoryPages<T>(
   member: RawMember,
   getSlots: (blob: RawNbt) => (T | null)[],
-  getTool: GetTool<T>,
+  getTool: GetTool<T>
 ) {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
@@ -78,10 +73,7 @@ export async function getInventoryPages<T>(
 
   if (inventory.ender_chest_contents)
     pages.enderChest = toPages(await decode(inventory.ender_chest_contents));
-  pages.backpacks = await Array.fromAsync(
-    sortByKey(inventory.backpack_contents),
-    decode,
-  );
+  pages.backpacks = await Array.fromAsync(sortByKey(inventory.backpack_contents), decode);
   if (inventory.personal_vault_contents)
     pages.personalVault = [await decode(inventory.personal_vault_contents)];
 
@@ -97,8 +89,7 @@ export async function getInventoryPages<T>(
   if (hunting) pages.huntingToolkit = [getToolkitSlots(hunting, getTool)];
 
   const rift = member.rift?.inventory;
-  if (rift?.inv_contents)
-    pages.riftInventory = [moveHotbarLast(await decode(rift.inv_contents))];
+  if (rift?.inv_contents) pages.riftInventory = [moveHotbarLast(await decode(rift.inv_contents))];
   if (rift?.ender_chest_contents)
     pages.riftEnderChest = toPages(await decode(rift.ender_chest_contents));
 
@@ -107,11 +98,11 @@ export async function getInventoryPages<T>(
 
 export async function getInventories(
   member: RawMember,
-  items: ItemsResource,
+  items: ItemsResource
 ): Promise<InventoriesSection | null> {
   const inventory = member.inventory;
   const pages = await getInventoryPages(member, decodeSlots, (blob) =>
-    toToolkitItemView(decodeAttributes(blob), items),
+    toToolkitItemView(decodeAttributes(blob), items)
   );
   if (!inventory || !pages) return null;
 
@@ -131,9 +122,7 @@ export async function getInventories(
 
   return {
     pages,
-    backpackIcons: sortByKey(inventory.backpack_icons).map(
-      (blob) => decodeSlots(blob)[0] ?? null,
-    ),
+    backpackIcons: sortByKey(inventory.backpack_icons).map((blob) => decodeSlots(blob)[0] ?? null),
     sacks,
   };
 }

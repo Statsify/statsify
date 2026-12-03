@@ -29,15 +29,7 @@ import stats from "./generated/stats.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
 import trophyFish from "./generated/trophyfish.json" with { type: "json" };
 import { prettify } from "@statsify/util";
-import type {
-  PlayerStat,
-  PowerStat,
-  Rarity,
-  Skill,
-  SlayerBoss,
-  Stats,
-  TreeLayout,
-} from "#types";
+import type { PlayerStat, PowerStat, Rarity, Skill, SlayerBoss, Stats, TreeLayout } from "#types";
 
 export const LEVELING = leveling as {
   catacombs: number[];
@@ -71,8 +63,7 @@ export const PETS = pets as {
   pet_rarity_offset: Record<string, number>;
 };
 
-export const getPetName = (type: string) =>
-  PETS.id_to_display_name[type] ?? prettify(type);
+export const getPetName = (type: string) => PETS.id_to_display_name[type] ?? prettify(type);
 
 // The SkyBlock XP for each point of accessory power and of pet score.
 export const SKYBLOCK_XP = sblevels.core_task;
@@ -83,18 +74,13 @@ export const PET_TEXTURES = petTextures as {
   skinColors: Record<string, string>;
 };
 
-export const MATERIAL_IDS: Record<string, number | undefined> =
-  textures.materials;
+export const MATERIAL_IDS: Record<string, number | undefined> = textures.materials;
 
 // 1.8 pack texture paths by "<id>:<damage>", and by "<id>" for damage 0.
-export const TEXTURE_PATHS: Record<string, string | undefined> =
-  textures.textures;
+export const TEXTURE_PATHS: Record<string, string | undefined> = textures.textures;
 
 // An accessory's higher tiers, or a variant like Dante's Talisman and Ring.
-export const ACCESSORY_UPGRADES = accessories.upgrades as Record<
-  string,
-  string[]
->;
+export const ACCESSORY_UPGRADES = accessories.upgrades as Record<string, string[]>;
 
 export const IGNORED_ACCESSORIES = new Set<string>(accessories.ignored);
 
@@ -103,10 +89,7 @@ export const HOTM_LAYOUT = hotmLayout as TreeLayout;
 export const HOTF_LAYOUT = hotfLayout as TreeLayout;
 
 // Each essence shop's perk ids, with each perk's max level.
-export const ESSENCE_SHOPS = essenceShops as Record<
-  string,
-  Record<string, number>
->;
+export const ESSENCE_SHOPS = essenceShops as Record<string, Record<string, number>>;
 
 // Stats scale from the listed accessoryPower, but the bonus never scales.
 export const POWERS = powers as Record<
@@ -159,23 +142,13 @@ const ISLAND_SEA_CREATURES: Record<string, string[]> = {
     "The Loch Emperor",
     "Wetwing",
   ],
-  "Torrhus Canyon": [
-    "Brineling",
-    "Giant Isopod",
-    "Haggard",
-    "Silkbreeze",
-    "Sprawl",
-    "Torrid",
-  ],
+  "Torrhus Canyon": ["Brineling", "Giant Isopod", "Haggard", "Silkbreeze", "Sprawl", "Torrid"],
 };
 
-export const SEA_CREATURES = BESTIARY.pages.flatMap(
-  ({ name, category, families }) =>
-    category === "Fishing"
-      ? families
-      : families.filter((family) =>
-          ISLAND_SEA_CREATURES[name]?.includes(family.name),
-        ),
+export const SEA_CREATURES = BESTIARY.pages.flatMap(({ name, category, families }) =>
+  category === "Fishing"
+    ? families
+    : families.filter((family) => ISLAND_SEA_CREATURES[name]?.includes(family.name))
 );
 
 // Each item's tiers are the amounts they need, in the resource's order.

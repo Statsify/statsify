@@ -9,11 +9,7 @@
 import { Card, EmptyCard } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { ItemSlot } from "./components/ItemSlot.js";
-import {
-  DOJO_BELT_COLORS,
-  DOJO_GRADE_COLORS,
-  FACTION_COLORS,
-} from "@statsify/skyblock/display";
+import { DOJO_BELT_COLORS, DOJO_GRADE_COLORS, FACTION_COLORS } from "@statsify/skyblock/display";
 import { arrayGroup, formatTime, prettify } from "@statsify/util";
 import type { Faction, MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -21,22 +17,11 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 export const getCrimsonIcons = ({ crimson }: MemberView) =>
   crimson?.kuudra.map(({ texture }) => texture) ?? [];
 
-export const SkyBlockCrimsonProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockCrimsonProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const crimson = profile.member.crimson;
 
   if (!crimson) {
-    return (
-      <EmptyCard
-        {...card}
-        name={profile.displayName}
-        text={t("skyblock.noCrimson")}
-      />
-    );
+    return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noCrimson")} />;
   }
 
   const { faction, reputation, reputationRanks } = crimson;
@@ -48,27 +33,17 @@ export const SkyBlockCrimsonProfile = ({
   const sidebar: SidebarItem[] = [
     [
       t("skyblock.faction"),
-      faction
-        ? `${FACTION_COLORS[faction]}${prettify(faction)}`
-        : t("skyblock.none"),
+      faction ? `${FACTION_COLORS[faction]}${prettify(faction)}` : t("skyblock.none"),
       "§e",
     ],
-    [
-      t("skyblock.reputation.mages"),
-      formatReputation("mages"),
-      FACTION_COLORS.mages,
-    ],
+    [t("skyblock.reputation.mages"), formatReputation("mages"), FACTION_COLORS.mages],
     [
       t("skyblock.reputation.barbarians"),
       formatReputation("barbarians"),
       FACTION_COLORS.barbarians,
     ],
     [t("skyblock.dojoPoints"), t(crimson.dojoPoints), "§6"],
-    [
-      t("skyblock.dojoBelt"),
-      prettify(crimson.dojoBelt),
-      DOJO_BELT_COLORS[crimson.dojoBelt],
-    ],
+    [t("skyblock.dojoBelt"), prettify(crimson.dojoBelt), DOJO_BELT_COLORS[crimson.dojoBelt]],
   ];
 
   const getWaveLine = (completions: number, highestWave?: number) => {
@@ -77,20 +52,14 @@ export const SkyBlockCrimsonProfile = ({
     return completions > 0 ? "" : `§8${t("skyblock.none")}`;
   };
 
-  const kuudra = crimson.kuudra.map(
-    ({ tier, completions, highestWave, texture }) => (
-      <box direction="column" location="center" width="100%">
-        <ItemSlot icon={icons.get(texture)} />
-        <text
-          margin={{ top: 4, bottom: 4 }}
-        >{`§c${t(`skyblock.kuudraTiers.${tier}`)}`}</text>
-        <text margin={{ top: 0, bottom: 4 }}>{`§^3^§f${t(completions)}`}</text>
-        <text margin={{ top: 0, bottom: 4 }}>
-          {getWaveLine(completions, highestWave)}
-        </text>
-      </box>
-    ),
-  );
+  const kuudra = crimson.kuudra.map(({ tier, completions, highestWave, texture }) => (
+    <box direction="column" location="center" width="100%">
+      <ItemSlot icon={icons.get(texture)} />
+      <text margin={{ top: 4, bottom: 4 }}>{`§c${t(`skyblock.kuudraTiers.${tier}`)}`}</text>
+      <text margin={{ top: 0, bottom: 4 }}>{`§^3^§f${t(completions)}`}</text>
+      <text margin={{ top: 0, bottom: 4 }}>{getWaveLine(completions, highestWave)}</text>
+    </box>
+  ));
 
   const dojo = crimson.dojo.map(({ test, points, grade, time }) => (
     <box direction="column" location="center" width="100%">
@@ -122,12 +91,7 @@ export const SkyBlockCrimsonProfile = ({
           {arrayGroup(crimson.minibosses, 3).map((row) => (
             <Table.tr>
               {row.map(({ boss, kills }) => (
-                <Table.td
-                  title={prettify(boss)}
-                  value={t(kills)}
-                  color="§e"
-                  size="small"
-                />
+                <Table.td title={prettify(boss)} value={t(kills)} color="§e" size="small" />
               ))}
             </Table.tr>
           ))}

@@ -65,41 +65,28 @@ export interface SkyBlockProfileProps {
   icons: ItemIcons;
 }
 
-function getSettingNotes(
-  t: LocalizeFunction,
-  view: SkyBlockProfileView,
-  card: SkyBlockCard,
-) {
+function getSettingNotes(t: LocalizeFunction, view: SkyBlockProfileView, card: SkyBlockCard) {
   // A new profile reads every API setting as off and has no museum yet.
   if (view.newProfile) return [];
 
   const notes: string[] = [];
-  const off = card.settings.filter(
-    (setting) => view.member.apiSettings[setting] === false,
-  );
+  const off = card.settings.filter((setting) => view.member.apiSettings[setting] === false);
   const apiOff = off.filter((setting) => setting !== "banking");
 
   if (apiOff.length > 0) {
-    const settings = apiOff
-      .map((setting) => t(`skyblock.apiSettings.${setting}`))
-      .join(", ");
+    const settings = apiOff.map((setting) => t(`skyblock.apiSettings.${setting}`)).join(", ");
     notes.push(t("skyblock.apiOffNote", { settings }));
   }
 
   if (off.includes("banking")) notes.push(t("skyblock.bankingOffNote"));
 
-  const museumMissed =
-    hasMuseum(view.gameMode) && view.member.networth?.museumIncluded === false;
+  const museumMissed = hasMuseum(view.gameMode) && view.member.networth?.museumIncluded === false;
   if (museumMissed) notes.push(t("skyblock.museumNotCounted"));
 
   return notes;
 }
 
-function getNotes(
-  t: LocalizeFunction,
-  view: SkyBlockProfileView,
-  card: SkyBlockCard,
-) {
+function getNotes(t: LocalizeFunction, view: SkyBlockProfileView, card: SkyBlockCard) {
   const notes: string[] = [];
 
   if (view.stale) {
@@ -115,126 +102,130 @@ function getNotes(
 
 @Command({ description: (t) => t("commands.skyblock"), cooldown: 10 })
 export class SkyBlockCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-profile"),
     args: [PlayerArgument],
   })
-  public profile(context: CommandContext) {
-    return this.run(context, "profile");
+  profile(context: CommandContext) {
+    return this.#run(context, "profile");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-networth"),
     args: [PlayerArgument],
   })
-  public networth(context: CommandContext) {
-    return this.run(context, "networth");
+  networth(context: CommandContext) {
+    return this.#run(context, "networth");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-skills"),
     args: [PlayerArgument],
   })
-  public skills(context: CommandContext) {
-    return this.run(context, "skills");
+  skills(context: CommandContext) {
+    return this.#run(context, "skills");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-pets"),
     args: [PlayerArgument],
   })
-  public pets(context: CommandContext) {
-    return this.run(context, "pets");
+  pets(context: CommandContext) {
+    return this.#run(context, "pets");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-hotm"),
     args: [PlayerArgument],
   })
-  public hotm(context: CommandContext) {
-    return this.run(context, "hotm");
+  hotm(context: CommandContext) {
+    return this.#run(context, "hotm");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-slayers"),
     args: [PlayerArgument],
   })
-  public slayers(context: CommandContext) {
-    return this.run(context, "slayers");
+  slayers(context: CommandContext) {
+    return this.#run(context, "slayers");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-dungeons"),
     args: [PlayerArgument],
   })
-  public dungeons(context: CommandContext) {
-    return this.run(context, "dungeons");
+  dungeons(context: CommandContext) {
+    return this.#run(context, "dungeons");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-accessories"),
     args: [PlayerArgument],
   })
-  public accessories(context: CommandContext) {
-    return this.run(context, "accessories");
+  accessories(context: CommandContext) {
+    return this.#run(context, "accessories");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-level"),
     args: [PlayerArgument],
   })
-  public level(context: CommandContext) {
-    return this.run(context, "level");
+  level(context: CommandContext) {
+    return this.#run(context, "level");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-crimson"),
     args: [PlayerArgument],
   })
-  public crimson(context: CommandContext) {
-    return this.run(context, "crimson");
+  crimson(context: CommandContext) {
+    return this.#run(context, "crimson");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-fishing"),
     args: [PlayerArgument],
   })
-  public fishing(context: CommandContext) {
-    return this.run(context, "fishing");
+  fishing(context: CommandContext) {
+    return this.#run(context, "fishing");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-jacob"),
     args: [PlayerArgument],
   })
-  public jacob(context: CommandContext) {
-    return this.run(context, "jacob");
+  jacob(context: CommandContext) {
+    return this.#run(context, "jacob");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-garden"),
     args: [PlayerArgument],
   })
-  public garden(context: CommandContext) {
-    return this.run(context, "garden");
+  garden(context: CommandContext) {
+    return this.#run(context, "garden");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-chocolate"),
     args: [PlayerArgument],
   })
-  public chocolate(context: CommandContext) {
-    return this.run(context, "chocolate");
+  chocolate(context: CommandContext) {
+    return this.#run(context, "chocolate");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-hotf"),
     args: [PlayerArgument],
   })
-  public hotf(context: CommandContext) {
-    return this.run(context, "hotf");
+  hotf(context: CommandContext) {
+    return this.#run(context, "hotf");
   }
 
   @SubCommand({
@@ -242,8 +233,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public collections(context: CommandContext) {
-    return this.run(context, "collections");
+  collections(context: CommandContext) {
+    return this.#run(context, "collections");
   }
 
   @SubCommand({
@@ -251,8 +242,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public minions(context: CommandContext) {
-    return this.run(context, "minions");
+  minions(context: CommandContext) {
+    return this.#run(context, "minions");
   }
 
   @SubCommand({
@@ -260,8 +251,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public bestiary(context: CommandContext) {
-    return this.run(context, "bestiary");
+  bestiary(context: CommandContext) {
+    return this.#run(context, "bestiary");
   }
 
   @SubCommand({
@@ -269,8 +260,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public stats(context: CommandContext) {
-    return this.run(context, "stats");
+  stats(context: CommandContext) {
+    return this.#run(context, "stats");
   }
 
   @SubCommand({
@@ -278,8 +269,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public attributes(context: CommandContext) {
-    return this.run(context, "attributes");
+  attributes(context: CommandContext) {
+    return this.#run(context, "attributes");
   }
 
   @SubCommand({
@@ -287,8 +278,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public gear(context: CommandContext) {
-    return this.run(context, "gear");
+  gear(context: CommandContext) {
+    return this.#run(context, "gear");
   }
 
   @SubCommand({
@@ -296,8 +287,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public museum(context: CommandContext) {
-    return this.run(context, "museum");
+  museum(context: CommandContext) {
+    return this.#run(context, "museum");
   }
 
   @SubCommand({
@@ -305,8 +296,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public rift(context: CommandContext) {
-    return this.run(context, "rift");
+  rift(context: CommandContext) {
+    return this.#run(context, "rift");
   }
 
   @SubCommand({
@@ -314,8 +305,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public experiments(context: CommandContext) {
-    return this.run(context, "experiments");
+  experiments(context: CommandContext) {
+    return this.#run(context, "experiments");
   }
 
   @SubCommand({
@@ -323,8 +314,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public misc(context: CommandContext) {
-    return this.run(context, "misc");
+  misc(context: CommandContext) {
+    return this.#run(context, "misc");
   }
 
   @SubCommand({
@@ -332,8 +323,8 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public values(context: CommandContext) {
-    return this.run(context, "values");
+  values(context: CommandContext) {
+    return this.#run(context, "values");
   }
 
   @SubCommand({
@@ -341,19 +332,16 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public async ranks(context: CommandContext): Promise<IMessage> {
+  async ranks(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
-    const player = await this.apiService.getSkyBlockProfiles(
-      context.option("player"),
-      user,
-    );
+    const player = await this.#apiService.getSkyBlockProfiles(context.option("player"), user);
 
     const [rankings, logo, skin, badge, background] = await Promise.all([
-      this.apiService.getSkyBlockRankings(player.uuid),
+      this.#apiService.getSkyBlockRankings(player.uuid),
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
       getSkyBlockBackground(),
     ]);
 
@@ -370,7 +358,7 @@ export class SkyBlockCommand {
         t={t}
         title={getSkyBlockHeading(t, "ranks")}
       />,
-      getTheme(user),
+      getTheme(user)
     );
 
     return {
@@ -388,12 +376,12 @@ export class SkyBlockCommand {
     description: (t) => t("commands.skyblock-calendar"),
     group: "more",
   })
-  public async calendar(context: CommandContext): Promise<IMessage> {
+  async calendar(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
 
     const [mayor, logo, background] = await Promise.all([
-      this.apiService.getSkyBlockMayor(),
+      this.#apiService.getSkyBlockMayor(),
       getLogo(user),
       getSkyBlockBackground(),
     ]);
@@ -408,7 +396,7 @@ export class SkyBlockCommand {
         t={t}
         title={getSkyBlockHeading(t, "calendar")}
       />,
-      getTheme(user),
+      getTheme(user)
     );
 
     return {
@@ -427,18 +415,15 @@ export class SkyBlockCommand {
     args: [PlayerArgument],
     group: "more",
   })
-  public async bingo(context: CommandContext): Promise<IMessage> {
+  async bingo(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
-    const bingo = await this.apiService.getSkyBlockBingo(
-      context.option("player"),
-      user,
-    );
+    const bingo = await this.#apiService.getSkyBlockBingo(context.option("player"), user);
 
     const [logo, skin, badge, background] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(bingo.uuid, user),
-      this.apiService.getUserBadge(bingo.uuid),
+      this.#apiService.getPlayerSkin(bingo.uuid, user),
+      this.#apiService.getUserBadge(bingo.uuid),
       getSkyBlockBackground(),
     ]);
 
@@ -454,7 +439,7 @@ export class SkyBlockCommand {
         t={t}
         title={`${getSkyBlockHeading(t, "bingo")} §r(§e${bingo.name}§r)`}
       />,
-      getTheme(user),
+      getTheme(user)
     );
 
     return {
@@ -472,7 +457,7 @@ export class SkyBlockCommand {
     description: (t) => t("commands.skyblock-leaderboard"),
     args: [SkyBlockLeaderboardArgument],
   })
-  public leaderboard(context: CommandContext) {
+  leaderboard(context: CommandContext) {
     return Container.get(SkyBlockLeaderboardSubCommand).leaderboard(context);
   }
 
@@ -480,11 +465,9 @@ export class SkyBlockCommand {
     description: (t) => t("commands.skyblock-price"),
     args: [new ItemArgument()],
   })
-  public async price(context: CommandContext): Promise<IMessage> {
+  async price(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
-    const price = await this.apiService.getSkyBlockPrice(
-      context.option("item"),
-    );
+    const price = await this.#apiService.getSkyBlockPrice(context.option("item"));
 
     const [icon, logo, background] = await Promise.all([
       price.texture && getItemIcon(price.texture, { size: PRICE_ICON_SIZE }),
@@ -501,7 +484,7 @@ export class SkyBlockCommand {
         user={user}
         t={context.t()}
       />,
-      getTheme(user),
+      getTheme(user)
     );
 
     return {
@@ -515,29 +498,18 @@ export class SkyBlockCommand {
     };
   }
 
-  private async run(context: CommandContext, name: SkyBlockCardName) {
+  async #run(context: CommandContext, name: SkyBlockCardName) {
     const card: SkyBlockCard = SKYBLOCK_CARDS[name];
     const user = context.getUser();
-    const player = await this.apiService.getSkyBlockProfiles(
-      context.option("player"),
-      user,
-    );
+    const player = await this.#apiService.getSkyBlockProfiles(context.option("player"), user);
 
-    const summaries = player.profiles.toSorted(
-      (a, b) => Number(b.selected) - Number(a.selected),
-    );
-    if (summaries.length === 0)
-      throw new ErrorMessage("errors.skyblockNoProfiles");
+    const summaries = player.profiles.toSorted((a, b) => Number(b.selected) - Number(a.selected));
+    if (summaries.length === 0) throw new ErrorMessage("errors.skyblockNoProfiles");
 
     const views = new Map<string, Promise<SkyBlockProfileView>>();
     const getView = (id: string) => {
       if (!views.has(id)) {
-        const view = this.apiService.getSkyBlockProfile(
-          player.uuid,
-          card.sections,
-          user,
-          id,
-        );
+        const view = this.#apiService.getSkyBlockProfile(player.uuid, card.sections, user, id);
         view.catch(() => views.delete(id));
         views.set(id, view);
       }
@@ -547,8 +519,8 @@ export class SkyBlockCommand {
 
     const [logo, skin, badge, background] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
       getSkyBlockBackground(),
       getView(summaries[0].id),
     ]);
@@ -572,7 +544,7 @@ export class SkyBlockCommand {
             t={t}
             icons={icons}
           />,
-          getTheme(user),
+          getTheme(user)
         );
 
         return new Message({

@@ -36,16 +36,9 @@ interface SkyBlockStatsProfileProps extends SkyBlockProfileProps {
   page: keyof typeof STAT_PAGES;
 }
 
-export const SkyBlockStatsProfile = ({
-  profile,
-  t,
-  page,
-  ...card
-}: SkyBlockStatsProfileProps) => {
+export const SkyBlockStatsProfile = ({ profile, t, page, ...card }: SkyBlockStatsProfileProps) => {
   const { stats } = profile.member;
-  const sidebar: SidebarItem[] = stats?.weapon
-    ? [[t("skyblock.weapon"), stats.weapon, "§f"]]
-    : [];
+  const sidebar: SidebarItem[] = stats?.weapon ? [[t("skyblock.weapon"), stats.weapon, "§f"]] : [];
 
   const groups: JSX.Element[] = [];
   for (const group of STAT_PAGES[page]) {
@@ -61,7 +54,7 @@ export const SkyBlockStatsProfile = ({
           value={`${t(Math.round(total * 10) / 10)}${unit}`}
           color={info.color}
           size="small"
-        />,
+        />
       );
     }
 
@@ -69,7 +62,7 @@ export const SkyBlockStatsProfile = ({
     groups.push(
       <Table.ts title={`§e${t(`skyblock.statGroups.${group}`)}`}>
         {getGridRows(cells, COLUMNS[page], { spreadLastRow: true })}
-      </Table.ts>,
+      </Table.ts>
     );
   }
 
@@ -84,28 +77,18 @@ export const SkyBlockStatsProfile = ({
   );
 };
 
-export const SkyBlockAttributesProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockAttributesProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const attributes = profile.member.attributes!;
   // A late-game member has 200+ unlocked, so the ones still leveling come first
   const shown = attributes.attributes
     .filter(({ level }) => level > 0)
     .toSorted(
-      (a, b) =>
-        Number(a.level === a.maxLevel) - Number(b.level === b.maxLevel) ||
-        b.level - a.level,
+      (a, b) => Number(a.level === a.maxLevel) - Number(b.level === b.maxLevel) || b.level - a.level
     )
     .slice(0, ATTRIBUTES);
 
   const sidebar: SidebarItem[] = [
-    [
-      t("skyblock.unlocked"),
-      `${t(attributes.unlocked)}§7/${t(attributes.total)}`,
-      "§a",
-    ],
+    [t("skyblock.unlocked"), `${t(attributes.unlocked)}§7/${t(attributes.total)}`, "§a"],
     [t("skyblock.maxed"), t(attributes.maxed), "§6"],
     [t("skyblock.shardsOwned"), t(attributes.owned), "§b"],
   ];
@@ -122,9 +105,7 @@ export const SkyBlockAttributesProfile = ({
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       {cells.length > 0 ? (
-        <Table.table>
-          {getGridRows(cells, 3, { spreadLastRow: true })}
-        </Table.table>
+        <Table.table>{getGridRows(cells, 3, { spreadLastRow: true })}</Table.table>
       ) : (
         <Empty text={t("skyblock.noAttributes")} />
       )}

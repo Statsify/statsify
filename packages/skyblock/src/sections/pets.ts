@@ -61,10 +61,7 @@ function getPetStats(pet: PetView | undefined): Stats | undefined {
   const progress = (Math.min(pet.level.level, to) - from) / (to - from);
 
   // A dragon below its table's first level is an egg with no stats.
-  const keys =
-    pet.level.level < from
-      ? []
-      : Object.keys({ ...table?.first, ...table?.last });
+  const keys = pet.level.level < from ? [] : Object.keys({ ...table?.first, ...table?.last });
 
   const own = keys.map((key) => {
     const stat = key as PlayerStat;
@@ -91,7 +88,7 @@ export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
       (a, b) =>
         Number(b.active) - Number(a.active) ||
         RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
-        b.level.xp - a.level.xp,
+        b.level.xp - a.level.xp
     );
 
   const active = pets.find((pet) => pet.active);

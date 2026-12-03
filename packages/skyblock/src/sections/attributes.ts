@@ -16,7 +16,7 @@ type AttributeShard = (typeof ATTRIBUTE_SHARDS.shards)[number];
 
 export function getAttributeLevel(
   { attribute, rarity, unconsumable }: AttributeShard,
-  member: RawMember,
+  member: RawMember
 ) {
   if (unconsumable) return 0;
 
@@ -27,21 +27,11 @@ export function getAttributeLevel(
 
 export function getAttributes(member: RawMember): AttributesSection {
   const owned = new Map(
-    (member.shards?.owned ?? []).map(({ type, amount_owned }) => [
-      type,
-      amount_owned ?? 0,
-    ]),
+    (member.shards?.owned ?? []).map(({ type, amount_owned }) => [type, amount_owned ?? 0])
   );
 
   const attributes = ATTRIBUTE_SHARDS.shards.map((shard) => {
-    const {
-      id,
-      name,
-      attributeName,
-      rarity,
-      families = [],
-      unconsumable,
-    } = shard;
+    const { id, name, attributeName, rarity, families = [], unconsumable } = shard;
     return {
       id,
       name,

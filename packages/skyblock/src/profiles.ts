@@ -31,39 +31,29 @@ const GAME_MODES: Record<string, GameMode> = {
   bingo: "bingo",
 };
 
-const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(
-  ([from, id]) => ({
-    from: Number(from),
-    code: minecraftColors.find((color) => color.id === id)!.code,
-  }),
-);
+const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) => ({
+  from: Number(from),
+  code: minecraftColors.find((color) => color.id === id)!.code,
+}));
 
 export const getGameMode = ({ game_mode }: RawProfile): GameMode =>
   GAME_MODES[game_mode ?? "normal"] ?? "normal";
 
 // Ironman, stranded and bingo profiles can't use the Auction House or Bazaar.
-export const hasMarket = (profile: RawProfile) =>
-  getGameMode(profile) === "normal";
+export const hasMarket = (profile: RawProfile) => getGameMode(profile) === "normal";
 
 function isNew(member: RawMember) {
   const skillXp = Object.entries(member.player_data?.experience ?? {}).some(
-    ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0,
+    ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0
   );
   // With the inventory API off, inventory can still hold the sacks bag.
   const inventoryOff =
-    member.inventory !== undefined &&
-    member.inventory.inv_contents === undefined;
+    member.inventory !== undefined && member.inventory.inv_contents === undefined;
   // Profiles from before SkyBlock levels have no leveling at all.
-  return (
-    member.leveling !== undefined &&
-    !member.leveling.experience &&
-    !skillXp &&
-    !inventoryOff
-  );
+  return member.leveling !== undefined && !member.leveling.experience && !skillXp && !inventoryOff;
 }
 
-const isPending = (member: RawMember) =>
-  member.profile?.coop_invitation?.confirmed === false;
+const isPending = (member: RawMember) => member.profile?.coop_invitation?.confirmed === false;
 
 // Co-op sums count ex-members too, so this keeps everyone who accepted.
 export const getCoopMembers = (profile: RawProfile) =>
@@ -77,8 +67,7 @@ export function isMember(profile: RawProfile, uuid: string) {
 }
 
 function getLevelColor(level: number) {
-  const bracket =
-    LEVEL_COLORS.findLast(({ from }) => level >= from) ?? LEVEL_COLORS[0];
+  const bracket = LEVEL_COLORS.findLast(({ from }) => level >= from) ?? LEVEL_COLORS[0];
   return bracket.code;
 }
 
@@ -100,16 +89,10 @@ function getBankTier(profile: RawProfile): BankTier {
     for (const task of member.leveling?.completed_tasks ?? []) tasks.add(task);
   }
 
-  return (
-    BANK_TIERS.findLast((tier) => tasks.has(`BANK_UPGRADE_${tier}`)) ??
-    "STARTER"
-  );
+  return BANK_TIERS.findLast((tier) => tasks.has(`BANK_UPGRADE_${tier}`)) ?? "STARTER";
 }
 
-export function toProfileSummary(
-  profile: RawProfile,
-  uuid: string,
-): ProfileSummary {
+export function toProfileSummary(profile: RawProfile, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
   const { level } = toSkyBlockLevel(xp);
@@ -143,9 +126,7 @@ export function toProfileSummary(
     fairySouls: member.fairy_soul?.total_collected ?? 0,
     // Stranded and Bingo islands hold fewer souls, and nothing says how many.
     maxFairySouls:
-      gameMode === "normal" || gameMode === "ironman"
-        ? LEVELING.fairy_souls
-        : undefined,
+      gameMode === "normal" || gameMode === "ironman" ? LEVELING.fairy_souls : undefined,
   };
 }
 
@@ -185,7 +166,7 @@ export function toPlayerExtras(stored: StoredPlayerSkyBlock): PlayerExtras {
 export function toProfilesView(
   player: PlayerRef,
   profiles: RawProfile[],
-  freshness: Freshness,
+  freshness: Freshness
 ): SkyBlockProfilesView {
   return {
     ...player,
@@ -199,11 +180,10 @@ export function toProfilesView(
 export function findProfile(
   profiles: RawProfile[],
   uuid: string,
-  profile?: string,
+  profile?: string
 ): RawProfile | undefined {
   const own = profiles.filter((candidate) => isMember(candidate, uuid));
-  const xp = ({ members }: RawProfile) =>
-    members[uuid].leveling?.experience ?? 0;
+  const xp = ({ members }: RawProfile) => members[uuid].leveling?.experience ?? 0;
 
   if (profile === undefined) {
     const selected = own.find(({ selected }) => selected);
@@ -213,6 +193,6 @@ export function findProfile(
   const name = profile.toLowerCase();
   return own.find(
     ({ profile_id, cute_name }) =>
-      profile_id.toLowerCase() === name || cute_name.toLowerCase() === name,
+      profile_id.toLowerCase() === name || cute_name.toLowerCase() === name
   );
 }

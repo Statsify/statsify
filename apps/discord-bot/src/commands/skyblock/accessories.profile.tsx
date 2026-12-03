@@ -10,19 +10,11 @@ import { Card } from "./components/Card.js";
 import type { SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
 import { EmptySection } from "./components/EmptySection.js";
-import {
-  ItemGrid,
-  formatFraction,
-  formatPriceAge,
-} from "./components/ItemGrid.js";
+import { ItemGrid, formatFraction, formatPriceAge } from "./components/ItemGrid.js";
 import { RARITY_COLORS } from "@statsify/skyblock/display";
 import { StatLines } from "./components/StatLines.js";
 import { prettify, removeFormatting } from "@statsify/util";
-import type {
-  InactiveAccessory,
-  MemberView,
-  MissingAccessory,
-} from "@statsify/skyblock";
+import type { InactiveAccessory, MemberView, MissingAccessory } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const MISSING_SHOWN = 12;
@@ -30,9 +22,7 @@ const INACTIVE_SHOWN = 12;
 
 // In-place steps have no price, so they get a grid of their own.
 const getTopMissing = ({ accessories }: MemberView) =>
-  accessories?.missing
-    .filter(({ nextTier }) => !nextTier)
-    .slice(0, MISSING_SHOWN) ?? [];
+  accessories?.missing.filter(({ nextTier }) => !nextTier).slice(0, MISSING_SHOWN) ?? [];
 
 const getNextTiers = ({ accessories }: MemberView) =>
   accessories?.missing.filter(({ nextTier }) => nextTier) ?? [];
@@ -104,9 +94,7 @@ export const SkyBlockAccessoriesProfile = ({
     [t("skyblock.accessoryPower"), t(accessories.accessoryPower), "§d"],
     [
       t("skyblock.selectedPower"),
-      accessories.selectedPower
-        ? prettify(accessories.selectedPower)
-        : t("skyblock.none"),
+      accessories.selectedPower ? prettify(accessories.selectedPower) : t("skyblock.none"),
       "§e",
     ],
     [
@@ -158,8 +146,7 @@ export const SkyBlockAccessoriesProfile = ({
 
   const shown = getTopMissing(profile.member);
   // A price or the outside-bag note would widen the card beside the name.
-  const stacked =
-    accessories.market || shown.some(({ outsideBag }) => outsideBag);
+  const stacked = accessories.market || shown.some(({ outsideBag }) => outsideBag);
 
   const toEntry = (step: MissingAccessory) => {
     const { name, rarity, accessoryPower, cost, coinsPerAccessoryPower } = step;

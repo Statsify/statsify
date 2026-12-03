@@ -21,19 +21,17 @@ import type {
 export class GetSkyBlockProfilesResponse extends SuccessResponse {
   @ApiProperty({
     type: Object,
-    description:
-      "The player, when the profiles were fetched, and a summary of each",
+    description: "The player, when the profiles were fetched, and a summary of each",
   })
-  public player: SkyBlockProfilesView;
+  player: SkyBlockProfilesView;
 }
 
 export class GetSkyBlockProfileResponse extends SuccessResponse {
   @ApiProperty({
     type: Object,
-    description:
-      "One profile, with the requested sections of the player's member",
+    description: "One profile, with the requested sections of the player's member",
   })
-  public profile: SkyBlockProfileView;
+  profile: SkyBlockProfileView;
 }
 
 export class GetSkyBlockPriceResponse extends SuccessResponse {
@@ -41,7 +39,7 @@ export class GetSkyBlockPriceResponse extends SuccessResponse {
     type: Object,
     description: "One price key's bazaar product, lowest BIN and NPC price",
   })
-  public price: PriceView;
+  price: PriceView;
 }
 
 export class GetSkyBlockItemsResponse extends SuccessResponse {
@@ -50,7 +48,7 @@ export class GetSkyBlockItemsResponse extends SuccessResponse {
     isArray: true,
     description: "Up to 25 priced items, books and pets: id, name and rarity",
   })
-  public items: ItemMatch[];
+  items: ItemMatch[];
 }
 
 export class GetSkyBlockMayorResponse extends SuccessResponse {
@@ -58,14 +56,13 @@ export class GetSkyBlockMayorResponse extends SuccessResponse {
     type: Object,
     description: "The mayor in office, their perks and the minister's",
   })
-  public mayor: MayorView;
+  mayor: MayorView;
 }
 
 export class GetSkyBlockBingoResponse extends SuccessResponse {
   @ApiProperty({
     type: Object,
-    description:
-      "The player, this month's Bingo goals, and their points and completed goals",
+    description: "The player, this month's Bingo goals, and their points and completed goals",
   })
-  public bingo: PlayerRef & BingoView;
+  bingo: PlayerRef & BingoView;
 }

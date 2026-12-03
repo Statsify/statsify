@@ -62,10 +62,7 @@ export function getFishing(member: RawMember): FishingSection | null {
       id,
       name,
       tiers: Object.fromEntries(
-        TROPHY_TIERS.map((tier) => [
-          tier,
-          caught(`${id.toLowerCase()}_${tier}`),
-        ]),
+        TROPHY_TIERS.map((tier) => [tier, caught(`${id.toLowerCase()}_${tier}`)])
       ) as TrophyFish["tiers"],
     })),
     trophyFishCaught: caught("total_caught"),
@@ -73,10 +70,7 @@ export function getFishing(member: RawMember): FishingSection | null {
       id,
       name: prettify(id),
       tiers: Object.fromEntries(
-        TROPHY_TIERS.map((tier) => [
-          tier,
-          tasks.has(`TROPHY_${id}_${tier.toUpperCase()}`),
-        ]),
+        TROPHY_TIERS.map((tier) => [tier, tasks.has(`TROPHY_${id}_${tier.toUpperCase()}`)])
       ) as TrophyFrog["tiers"],
     })),
     trophyFrogsCaught: fished.trophy_frog,
