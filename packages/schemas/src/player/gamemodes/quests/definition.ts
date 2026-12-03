@@ -7,10 +7,11 @@
  */
 
 import { type APIData, removeFormatting } from "@statsify/util";
-import { DateTime } from "luxon";
 import { type NumberSchema, type ObjectSchema, type Refs, s } from "#definition/s";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
+import { startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { add } from "@statsify/math";
+import { tz } from "@date-fns/tz";
 
 export const QUEST_MODES = new GameModes([
   { api: "overall" },
@@ -49,30 +50,34 @@ export const QuestTime = {
 
 export type QuestTime = (typeof QuestTime)[keyof typeof QuestTime];
 
+export const HYPIXEL_TIME_ZONE = tz("America/New_York");
+
+// Weekly quests reset at midnight on Friday, New York time
+export const getWeeklyQuestReset = (now = Date.now()) =>
+  startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
+
 const getQuestCountDuring = (time: QuestTime, quest?: { completions?: { time: number }[] }) => {
   if (!quest?.completions) return 0;
   if (time === QuestTime.Overall) return quest.completions.length;
 
-  let t: DateTime = DateTime.now().setZone("America/New_York");
+  const now = Date.now();
+  let start: Date;
 
   switch (time) {
     case QuestTime.Daily:
-      t = t.startOf("day");
+      start = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
       break;
 
     case QuestTime.Weekly:
-      t = t.startOf("week");
-      t = t.plus({ days: 4 }).toMillis() < Date.now() ?
-        t.plus({ days: 4 }) :
-        t.minus({ days: 3 });
+      start = getWeeklyQuestReset(now);
       break;
 
     case QuestTime.Monthly:
-      t = t.startOf("month");
+      start = startOfMonth(now, { in: HYPIXEL_TIME_ZONE });
       break;
   }
 
-  const millis = t.toMillis();
+  const millis = start.getTime();
 
   return quest.completions.filter((ms) => ms.time >= millis).length;
 };
@@ -138,7 +143,7 @@ const QUESTS = [
     weekly: [
       { property: "bedRemovalCo", key: "bedwars_weekly_bed_elims", name: "Bed Removal Co." },
       { property: "sleepTight", key: "bedwars_weekly_dream_win", name: "Sleep Tight." },
-      { property: "challenger", key: "bedwars_weekly_challenges" },
+      { property: "challenger", key: "bedwars_weekly_challenges_win" },
       { property: "finishingTheJob", key: "bedwars_weekly_final_killer" },
     ],
   },
@@ -167,7 +172,7 @@ const QUESTS = [
     game: "DUELS",
     daily: [
       { property: "player", key: "duels_player" },
-      { property: "kills", key: "duels_kills" },
+      { property: "kills", key: "duels_killer" },
       { property: "winner", key: "duels_winner" },
     ],
     weekly: [
@@ -215,8 +220,13 @@ const QUESTS = [
       { property: "win", key: "mega_walls_win" },
       { property: "kills", key: "mega_walls_kill" },
       { property: "faithful", key: "mega_walls_faithful" },
+      { property: "aggressor", key: "mega_walls_aggressor" },
+      { property: "defender", key: "mega_walls_defender" },
     ],
-    weekly: [{ property: "megaWaller", key: "mega_walls_weekly" }],
+    weekly: [
+      { property: "megaWaller", key: "mega_walls_weekly" },
+      { property: "teamwork", key: "mega_walls_teamwork" },
+    ],
   },
   {
     game: "MURDER_MYSTERY",
@@ -242,10 +252,10 @@ const QUESTS = [
   {
     game: "PIT",
     daily: [
-      { property: "hunter", key: "prototype_pit_daily_kills" },
-      { property: "contracted", key: "prototype_pit_daily_contract" },
+      { property: "hunter", key: "pit_daily_kills" },
+      { property: "contracted", key: "pit_daily_contract" },
     ],
-    weekly: [{ property: "doubleUp", key: "prototype_pit_weekly_gold" }],
+    weekly: [{ property: "doubleUp", key: "pit_weekly_gold" }],
   },
   {
     game: "QUAKE",
@@ -479,6 +489,7 @@ const gameQuestsSchema = (quests: GameQuests, period: Period) =>
           enabled: period === "overall",
           fieldName: `${removeFormatting(FormattedGame[quests.game])} Total`,
           name: "Total",
+          limit: 50_000,
         }),
       ...s.keyed(questsDuring(quests, period), (quest) => questSchema(quest, period)),
     })
@@ -494,11 +505,16 @@ const questsDuringSchema = <P extends Period>(period: P) => {
 
 export const QuestsSchema = s
   .object({
-    total: s.number().color("§b").leaderboard({ name: "Total Quests", fieldName: "Quests" }),
+    total: s
+      .number()
+      .color("§b")
+      .leaderboard({ name: "Total Quests", fieldName: "Quests", limit: 50_000 }),
     weeklyTotal: s
       .number()
-      .leaderboard({ name: "Weekly Quests", fieldName: "Quests", resetEvery: "friday" }),
-    dailyTotal: s.number().leaderboard({ name: "Daily Quests", fieldName: "Quests", resetEvery: "day" }),
+      .leaderboard({ name: "Weekly Quests", fieldName: "Quests", resetEvery: "friday", limit: 50_000 }),
+    dailyTotal: s
+      .number()
+      .leaderboard({ name: "Daily Quests", fieldName: "Quests", resetEvery: "day", limit: 50_000 }),
     overall: questsDuringSchema("overall").leaderboard({ fieldName: "" }),
     monthly: questsDuringSchema("monthly"),
     weekly: questsDuringSchema("weekly"),

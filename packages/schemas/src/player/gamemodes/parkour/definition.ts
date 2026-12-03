@@ -16,7 +16,12 @@ export const PARKOUR_MODES = new GameModes([{ api: "overall" }] as const);
 export type ParkourModes = ExtractGameModes<typeof PARKOUR_MODES>;
 
 const time = (name: string) =>
-  s.number().format(formats.time).leaderboard({ sort: "ASC", fieldName: "Time", name });
+  s
+    .number()
+    .format(formats.time)
+    .leaderboard({ sort: "ASC", fieldName: "Time", name, limit: 50_000 })
+    .optional()
+    .raw();
 
 const lobby = (game: string) => time(`${game} Lobby`);
 
@@ -47,7 +52,7 @@ export const ParkourSchema = s
 export type Parkour = s.infer<typeof ParkourSchema>;
 
 export function parkour(data: APIData = {}): s.input<typeof ParkourSchema> {
-  const getTime = (key: string): number =>
+  const getTime = (key: string): number | undefined =>
     data[key]?.reduce?.(
       (best: number | undefined, { timeTook }: APIData) =>
         best === undefined || timeTook < best ? timeTook : best,
@@ -66,7 +71,7 @@ export function parkour(data: APIData = {}): s.input<typeof ParkourSchema> {
     MAIN_LOBBY: getTime("mainLobby2022"),
     MEGAWALLS: getTime("MegaWalls"),
     MURDER_MYSTERY: getTime("MurderMystery"),
-    PROTOTYPE: getTime("Prototype"),
+    PROTOTYPE: getTime("Prototype2025"),
     SKYWARS: getTime("SkywarsStandard2022"),
     SMASH_HEROES: getTime("SuperSmash"),
     TNT_GAMES: getTime("tntLobby2024"),

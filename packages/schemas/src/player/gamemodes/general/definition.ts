@@ -264,14 +264,19 @@ export const GeneralSchema = s
         .leaderboard(false);
     },
     currentRewardStreak(): NumberSchema {
-      return s.number().color("§d").leaderboard({ additionalFields: [this.highestRewardStreak] });
+      return s
+        .number()
+        .color("§d")
+        .leaderboard({ additionalFields: [this.highestRewardStreak], limit: 50_000 });
     },
     highestRewardStreak() {
-      return s.number().leaderboard({ additionalFields: [this.currentRewardStreak] });
+      return s.number().leaderboard({ additionalFields: [this.currentRewardStreak], limit: 50_000 });
     },
-    tournamentTributes: s.number(),
+    tournamentTributes: s.number().leaderboard({ limit: 50_000 }),
     ranksGifted: s.number().color("§5"),
-    classicTokens: s.number().leaderboard({ fieldName: "Tokens", name: "Classic Tokens" }),
+    classicTokens: s
+      .number()
+      .leaderboard({ fieldName: "Tokens", name: "Classic Tokens", limit: 50_000 }),
     events: EventsSchema,
     bingo: BingoSchema,
   })

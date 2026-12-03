@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema } from "../common.js";
+import { CoinsSchema, TokensSchema } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { APIData } from "@statsify/util";
 import type { GamePrefix } from "#prefixes";
@@ -40,7 +40,7 @@ const prefix = prefixFields(prefixes);
 export const TurboKartRacersSchema = s
   .object({
     coins: CoinsSchema.color("§6"),
-    tokens: s.number().color("§e"),
+    tokens: TokensSchema.color("§e"),
     grandPrixTokens: s.number().color("§b"),
     lapsCompleted: s.number().color("§2"),
     boxesPickedUp: s.number().color("§c").leaderboard(false),

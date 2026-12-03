@@ -12,5 +12,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetSkinTexturesResponse extends SuccessResponse {
   @ApiProperty()
-  public skin: Skin;
+  skin: Skin;
 }

@@ -21,14 +21,12 @@
     "lint:ci": "oxlint --format=github"
   },
   "dependencies": {
+    "@date-fns/tz": "^1.5.0",
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.23",
-    "luxon": "^3.5.0",
+    "date-fns": "^4.1.0",
     "mongoose": "^8.5.2"
-  },
-  "devDependencies": {
-    "@types/luxon": "^3.4.2"
   },
   "imports": {
     "#definition/*": {

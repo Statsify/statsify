@@ -17,6 +17,7 @@ import { PlayerModule } from "#player";
 import { RedisModule } from "#redis";
 import { SessionModule } from "#session";
 import { SkinModule } from "#skin";
+import { TerminusModule } from "@nestjs/terminus";
 import { UserModule } from "#user";
 import { config } from "@statsify/util";
 
@@ -39,6 +40,7 @@ const redisUrl = await config("database.redisUrl");
     AuthModule,
     UserModule,
     CommandsModule,
+    TerminusModule,
   ],
   controllers: [AppController],
 })

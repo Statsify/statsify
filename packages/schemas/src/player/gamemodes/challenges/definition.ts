@@ -275,7 +275,7 @@ type GameChallengesSchema<G extends Game> = ObjectSchema<
 
 const challengeSchema = ({ name }: Challenge) =>
   function (this: Refs<{ total: NumberSchema }>) {
-    return s.number().leaderboard({ limit: 10_000, name, additionalFields: [this.total] });
+    return s.number().leaderboard({ limit: 1_000, name, additionalFields: [this.total] });
   };
 
 const gameChallengesSchema = (game: GameChallenges) =>

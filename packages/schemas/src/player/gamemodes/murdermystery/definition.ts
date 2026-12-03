@@ -8,7 +8,7 @@
 
 import { type APIData, abbreviationNumber, prettify } from "@statsify/util";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { KillsStats, WinsSchema } from "../common.js";
+import { KillsStats, TokensSchema, WinsSchema } from "../common.js";
 import { ProgressionSchema, progression } from "../../../progression.definition.js";
 import { add } from "@statsify/math";
 import { cycleColors } from "#prefixes";
@@ -55,7 +55,7 @@ const OverallMurderMysteryModeSchema = s.object({
 });
 
 const fastestWin = (color: "§b" | "§c") =>
-  s.number().color(color).format(formats.time).leaderboard({ sort: "ASC" });
+  s.number().color(color).format(formats.time).leaderboard({ sort: "ASC", limit: 50_000 });
 
 const ClassicMurderMysteryModeSchema = s.object({
   ...StandardModeStats,
@@ -243,7 +243,7 @@ function formatPrefix(
 
 export const MurderMysterySchema = s
   .object({
-    tokens: s.number().color("§2"),
+    tokens: TokensSchema.color("§2"),
     activePrefixicon: s.string(),
     activePrefixscheme: s.string(),
     activePrefixstat: s.string(),

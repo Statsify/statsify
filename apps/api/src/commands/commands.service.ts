@@ -12,12 +12,16 @@ import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class CommandsService {
-  public constructor(
-    @InjectModel(CommandsSchema)
-    private readonly commandsModel: MongoModel<typeof CommandsSchema>
-  ) {}
+  readonly #commandsModel: MongoModel<typeof CommandsSchema>;
 
-  public async incrementCommandRun(command: string) {
+  constructor(
+    @InjectModel(CommandsSchema)
+    commandsModel: MongoModel<typeof CommandsSchema>
+  ) {
+    this.#commandsModel = commandsModel;
+  }
+
+  async incrementCommandRun(command: string) {
     const commands = command.split(" ");
 
     const incrementedCommands = Object.fromEntries(
@@ -26,14 +30,14 @@ export class CommandsService {
 
     incrementedCommands["usage.commands"] = 1;
 
-    await this.commandsModel
+    await this.#commandsModel
       .updateOne({ name: "commands" }, { $inc: incrementedCommands }, { upsert: true })
       .lean()
       .exec();
   }
 
-  public async getCommandUsage() {
-    const commands = await this.commandsModel.findOne({ name: "commands" }).lean().exec();
+  async getCommandUsage() {
+    const commands = await this.#commandsModel.findOne({ name: "commands" }).lean().exec();
 
     if (!commands) return { commands: 0 };
 

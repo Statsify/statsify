@@ -14,7 +14,7 @@ import { toMongoose } from "@statsify/schemas/mongoose";
 
 @Service()
 export class MongoLoaderService {
-  public async init() {
+  async init() {
     const connection = await createConnection(await config("database.mongoUri")).asPromise();
 
     const models = [TicketSchema, TagSchema, UserSchema];

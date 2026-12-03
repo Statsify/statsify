@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, WinsStats } from "../common.js";
+import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, TokensSchema, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, s } from "#definition/s";
 import { ProgressionSchema, progression } from "../../../progression.definition.js";
@@ -27,6 +27,7 @@ export const SKYWARS_MODES = new GameModes([
   { api: "solo" },
   { api: "doubles" },
   { api: "mini", hypixel: "mini_normal" },
+  { api: "challenges" },
 
   { hypixel: "solo_insane_lucky", formatted: "Lucky Solo" },
   { hypixel: "teams_insane_lucky", formatted: "Lucky Doubles" },
@@ -51,7 +52,7 @@ const SkyWarsModeSchema = s.object({
   ...KillsStats,
   gamesPlayed: s.number(),
   assists: AssistsSchema.color("§a"),
-  playtime: s.number().color("§c").format(formats.time),
+  playtime: s.number().color("§c").format(formats.time).leaderboard({ limit: 50_000 }),
   kit: s.string().default("default"),
 });
 
@@ -106,13 +107,13 @@ export const SkyWarsSchema = s
     },
     coins: CoinsSchema.color("§6"),
     souls(): NumberSchema {
-      return s.number().color("§b").leaderboard({ additionalFields: [this.opals] });
+      return s.number().color("§b").leaderboard({ additionalFields: [this.opals], limit: 50_000 });
     },
     opals() {
-      return s.number().color("§9").leaderboard({ additionalFields: [this.souls] });
+      return s.number().color("§9").leaderboard({ additionalFields: [this.souls], limit: 50_000 });
     },
     heads: s.number().color("§5"),
-    tokens: s.number().color("§2"),
+    tokens: TokensSchema.color("§2"),
     potionsBrewed: s.number().color("§d"),
     level() {
       return s.number().computed(getLevel, [this.exp]).subtractInSessions().leaderboard(false);

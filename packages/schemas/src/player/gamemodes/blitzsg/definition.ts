@@ -90,7 +90,7 @@ const prefixes: GamePrefix[] = [
 
 const prefix = prefixFields(prefixes);
 
-const limit = 10_000;
+const limit = 1_000;
 
 const BlitzSGKitSchema = s.object({
   gamesPlayed: s.number().color("§b").leaderboard({ limit }),
@@ -106,7 +106,7 @@ const BlitzSGKitSchema = s.object({
       .color("§c")
       .leaderboard({ enabled: false, additionalFields: [this.wins, this.wlr] });
   },
-  playtime: s.number().color("§e").format(formats.time),
+  playtime: s.number().color("§e").format(formats.time).leaderboard({ limit: 50_000 }),
 });
 
 const BlitzSGModeSchema = s.object({

@@ -178,7 +178,8 @@ const ExpByGameSchema = s
   })
   .leaderboard({ fieldName: "GEXP -" });
 
-const totalGexp = (name: string) => s.number().color("§2").leaderboard({ limit, name, fieldName: "GEXP" });
+const totalGexp = (name: string, resetEvery?: "day") =>
+  s.number().color("§2").leaderboard({ limit, name, fieldName: "GEXP", resetEvery });
 
 export const GuildSchema = s.model("Guild", {
   id: s.string().index({ unique: true }),
@@ -238,10 +239,10 @@ export const GuildSchema = s.model("Guild", {
   expHistory: s.array(s.number()),
   expHistoryDays: s.array(s.string()),
   scaledExpHistory: s.array(s.number()),
-  daily: totalGexp("Daily GEXP"),
+  daily: totalGexp("Daily GEXP", "day"),
   weekly: totalGexp("Weekly GEXP"),
   monthly: totalGexp("Monthly GEXP"),
-  scaledDaily: totalGexp("Scaled Daily GEXP"),
+  scaledDaily: totalGexp("Scaled Daily GEXP", "day"),
   scaledWeekly: totalGexp("Scaled Weekly GEXP"),
   scaledMonthly: totalGexp("Scaled Monthly GEXP"),
   questParticipation: s.number().color("§b").leaderboard({ limit }),

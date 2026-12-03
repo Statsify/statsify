@@ -97,7 +97,7 @@ export const BuildBattleSchema = s
     score: s.number().color("§a"),
     correctGuesses: s.number().color("§9"),
     votes: s.number().color("§c"),
-    superVotes: s.number().color("§b"),
+    superVotes: s.number().color("§b").leaderboard({ limit: 50_000 }),
     emblem: EmblemSchema,
     titleFormatted() {
       return s

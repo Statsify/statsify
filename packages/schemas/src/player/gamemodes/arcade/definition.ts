@@ -87,7 +87,7 @@ const BountyHuntersSchema = s.object({
 });
 
 const CreeperAttackSchema = s.object({
-  maxWave: s.number().color("§a"),
+  maxWave: s.number().color("§a").leaderboard({ limit: 50_000 }),
 });
 
 const survivals = (disaster: string) =>
@@ -317,11 +317,15 @@ const HoleInTheWallSchema = s.object({
   highestScoreQualifications: s
     .number()
     .color("§b")
-    .leaderboard({ name: "Highest Score - Qualifications", fieldName: "Qualifiers PB" }),
+    .leaderboard({
+      name: "Highest Score - Qualifications",
+      fieldName: "Qualifiers PB",
+      limit: 50_000,
+    }),
   highestScoreFinals: s
     .number()
     .color("§6")
-    .leaderboard({ name: "Highest Score - Finals", fieldName: "Finals PB" }),
+    .leaderboard({ name: "Highest Score - Finals", fieldName: "Finals PB", limit: 50_000 }),
 });
 
 const HypixelSaysStats = s.fields({
@@ -330,7 +334,7 @@ const HypixelSaysStats = s.fields({
   wins() {
     return WinsSchema.color("§a").leaderboard({ additionalFields: [this.roundsWon, this.points] });
   },
-  maxScore: s.number().color("§6"),
+  maxScore: s.number().color("§6").leaderboard({ limit: 50_000 }),
 });
 
 const HypixelSaysModeSchema = s.object(HypixelSaysStats);
@@ -353,7 +357,7 @@ const MiniWallsSchema = s.object({
   kit: s.string().default("soldier"),
   wins: WinsSchema.color("§e"),
   ...KillsStats,
-  finalKills: s.number().color("§a").leaderboard({ limit: 500_000 }),
+  finalKills: s.number().color("§a").leaderboard({ limit: 50_000 }),
   witherDamage: s.number().color("§#0668af"),
   witherKills: s.number().color("§#417286"),
 });
@@ -461,14 +465,14 @@ const ThrowOutSchema = s.object({
 
 const ZombiesMapDifficultySchema = s.object({
   wins(): NumberSchema {
-    return WinsSchema.color("§a").leaderboard({ additionalFields: [this.fastestWin] });
+    return WinsSchema.color("§a").leaderboard({ additionalFields: [this.fastestWin], limit: 500_000 });
   },
   fastestWin() {
     return s
       .number()
       .color("§b")
       .format(formats.time)
-      .leaderboard({ sort: "ASC", additionalFields: [this.wins] });
+      .leaderboard({ sort: "ASC", additionalFields: [this.wins], limit: 50_000 });
   },
   kills(): NumberSchema {
     return s.number().color("§e").leaderboard({ enabled: false, additionalFields: [this.deaths] });

@@ -103,7 +103,7 @@ export type BowSpleef = s.infer<typeof BowSpleefSchema>;
 const PVPRunSchema = s.object({
   wins: WinsSchema.color("§a"),
   ...KillsStats,
-  record: s.number().color("§e").format(formats.time),
+  record: s.number().color("§e").format(formats.time).leaderboard({ limit: 50_000 }),
   ...runPrefix,
 });
 
@@ -111,7 +111,7 @@ export type PVPRun = s.infer<typeof PVPRunSchema>;
 
 const TNTRunSchema = s.object({
   ...WinsStats,
-  record: s.number().color("§e").format(formats.time),
+  record: s.number().color("§e").format(formats.time).leaderboard({ limit: 50_000 }),
   potionsSplashed: s.number().color("§5"),
   blocksRan: s.number().color("§b"),
   ...runPrefix,

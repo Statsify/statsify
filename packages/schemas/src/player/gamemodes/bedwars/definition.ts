@@ -19,11 +19,11 @@ import {
   STAR_MAP,
   warnMissingCosmetic,
 } from "./util.js";
-import { BedsStats, ExpSchema, FinalKillsStats, KillsStats, WinsStats } from "../common.js";
+import { BedsStats, ExpSchema, FinalKillsStats, KillsStats, TokensSchema, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, expProgression } from "../../../progression.definition.js";
 import { type APIData, findScore } from "@statsify/util";
-import { deepAdd, deepSub } from "@statsify/math";
+import { add, deepAdd, deepSub, ratio } from "@statsify/math";
 import { formats } from "#definition/format";
 import { s } from "#definition/s";
 
@@ -45,6 +45,7 @@ export const BEDWARS_MODES = new GameModes([
   { api: "voidless" },
   { api: "oneBlock", hypixel: "BEDWARS_EIGHT_ONE_ONEBLOCK" },
   { api: "challenges" },
+  { api: "practice", hypixel: "BEDWARS_PRACTICE" },
 
   { hypixel: "BEDWARS_EIGHT_TWO_ARMED", formatted: "Armed Doubles" },
   { hypixel: "BEDWARS_FOUR_FOUR_ARMED", formatted: "Armed Fours" },
@@ -60,20 +61,19 @@ export const BEDWARS_MODES = new GameModes([
   { hypixel: "BEDWARS_FOUR_FOUR_UNDERWORLD", formatted: "Underworld Fours" },
   { hypixel: "BEDWARS_EIGHT_TWO_VOIDLESS", formatted: "Voidless Doubles" },
   { hypixel: "BEDWARS_FOUR_FOUR_VOIDLESS", formatted: "Voidless Fours" },
-  { hypixel: "BEDWARS_PRACTICE", formatted: "Practice" },
 ] as const);
 
 export type BedWarsModes = ExtractGameModes<typeof BEDWARS_MODES>;
 
 const ItemsCollectedSchema = s.object({
-  iron: s.number().color("§7").leaderboard({ limit: 100_000 }),
-  gold: s.number().color("§6").leaderboard({ limit: 100_000 }),
-  diamond: s.number().color("§b").leaderboard({ limit: 100_000 }),
-  emerald: s.number().color("§2").leaderboard({ limit: 100_000 }),
+  iron: s.number().color("§7").leaderboard({ limit: 10_000 }),
+  gold: s.number().color("§6").leaderboard({ limit: 10_000 }),
+  diamond: s.number().color("§b").leaderboard({ limit: 10_000 }),
+  emerald: s.number().color("§2").leaderboard({ limit: 10_000 }),
 });
 
 export const BedWarsModeSchema = s.object({
-  winstreak: s.number().color("§a"),
+  winstreak: s.number().color("§a").leaderboard({ limit: 50_000 }),
   gamesPlayed: s.number(),
   ...WinsStats,
   ...KillsStats,
@@ -127,6 +127,46 @@ const BedWarsChallengesSchema = s.object({
   bedsAndBloodlust: s.number().leaderboard({ fieldName: "Beds & Bloodlust" }),
   begAndBarter: s.number().leaderboard({ fieldName: "Beg & Barter" }),
   halvedAndDoubled: s.number().leaderboard({ fieldName: "Halved & Doubled" }),
+});
+
+const PracticeModeSchema = s.object({
+  successes: s.number().color("§a").leaderboard({ limit: 10_000 }),
+  fails: s.number().color("§c").leaderboard({ limit: 10_000 }),
+  successRate() {
+    return s
+      .number()
+      .computed(
+        (successes, fails) => ratio(successes, add(successes, fails), 100),
+        [this.successes, this.fails]
+      )
+      .subtractInSessions()
+      .color("§6")
+      .leaderboard(false);
+  },
+});
+
+type PracticeModeInput = s.input<typeof PracticeModeSchema>;
+
+const record = (color: "§e" | "§d") =>
+  s.number().format(formats.raceTime).color(color).leaderboard({ sort: "ASC", limit: 50_000 });
+
+const BridgingRecordsSchema = s.object({
+  straightShort: record("§e"),
+  straightMedium: record("§e"),
+  straightLong: record("§e"),
+  diagonalShort: record("§d"),
+  diagonalMedium: record("§d"),
+  diagonalLong: record("§d"),
+});
+
+const PracticeSchema = s.object({
+  overall: PracticeModeSchema,
+  bridging: PracticeModeSchema,
+  fireballJumping: PracticeModeSchema,
+  mlg: PracticeModeSchema.leaderboard({ name: "MLG" }),
+  pearlClutching: PracticeModeSchema,
+  blocksPlaced: s.number().color("§e").leaderboard({ limit: 10_000 }),
+  bridgingRecords: BridgingRecordsSchema,
 });
 
 const WALLET_SIZES: Record<string, number> = {
@@ -206,7 +246,7 @@ const formatLevel = (
 
 export const BedWarsSchema = s
   .object({
-    tokens: s.number().color("§2"),
+    tokens: TokensSchema.color("§2"),
     selectedScheme: s.string(),
     selectedStar: s.string(),
     selectedBrackets: s.string(),
@@ -272,6 +312,7 @@ export const BedWarsSchema = s
     voidless: BedWarsModeSchema,
     oneBlock: BedWarsModeSchema,
     challenges: BedWarsChallengesSchema,
+    practice: PracticeSchema,
     slumber: SlumberSchema,
   })
   .leaderboard((bedwars) => ({
@@ -359,6 +400,42 @@ function challenges(data: APIData): s.input<typeof BedWarsChallengesSchema> {
   };
 }
 
+function practiceMode(data: APIData = {}): PracticeModeInput {
+  return {
+    successes: data.successful_attempts,
+    fails: data.failed_attempts,
+  };
+}
+
+function practice(data: APIData = {}): s.input<typeof PracticeSchema> {
+  const bridging = practiceMode(data.bridging);
+  const fireballJumping = practiceMode(data.fireball_jumping);
+  const mlg = practiceMode(data.mlg);
+  const pearlClutching = practiceMode(data.pearl_clutching);
+  const records = data.records ?? {};
+
+  return {
+    overall: deepAdd(bridging, fireballJumping, mlg, pearlClutching),
+    bridging,
+    fireballJumping,
+    mlg,
+    pearlClutching,
+    blocksPlaced: add(
+      data.bridging?.blocks_placed,
+      data.fireball_jumping?.blocks_placed,
+      data.mlg?.blocks_placed
+    ),
+    bridgingRecords: {
+      straightShort: records["bridging_distance_30:elevation_NONE:angle_STRAIGHT:"],
+      straightMedium: records["bridging_distance_50:elevation_NONE:angle_STRAIGHT:"],
+      straightLong: records["bridging_distance_100:elevation_NONE:angle_STRAIGHT:"],
+      diagonalShort: records["bridging_distance_30:elevation_NONE:angle_DIAGONAL:"],
+      diagonalMedium: records["bridging_distance_50:elevation_NONE:angle_DIAGONAL:"],
+      diagonalLong: records["bridging_distance_100:elevation_NONE:angle_DIAGONAL:"],
+    },
+  };
+}
+
 function slumber(data: APIData = {}): s.input<typeof SlumberSchema> {
   return {
     tickets: data.tickets,
@@ -424,6 +501,7 @@ export function bedWars(data: APIData = {}): s.input<typeof BedWarsSchema> {
     voidless: dreamsMode(data, "voidless"),
     oneBlock: bedWarsMode(data, "eight_one_oneblock"),
     challenges: challenges(data),
+    practice: practice(data.practice),
     slumber: slumber(data.slumber),
   };
 }

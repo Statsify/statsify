@@ -9,13 +9,14 @@
 import { ratio } from "@statsify/math";
 import { s } from "#definition/s";
 
-export const ExpSchema = s.number().leaderboard({ fieldName: "EXP", limit: 1_000_000 });
+export const ExpSchema = s.number().leaderboard({ fieldName: "EXP", limit: 100_000 });
 export const CoinsSchema = s.number().leaderboard({ limit: 100_000 });
-export const AssistsSchema = s.number().leaderboard({ limit: 100_000 });
+export const TokensSchema = s.number().leaderboard({ limit: 50_000 });
+export const AssistsSchema = s.number().leaderboard({ limit: 10_000 });
 
 /** Wins or kills on their own, without the rest of their ratio beside them */
-export const WinsSchema = s.number().leaderboard({ limit: 500_000 });
-export const KillsSchema = s.number().leaderboard({ limit: 500_000 });
+export const WinsSchema = s.number().leaderboard({ limit: 50_000 });
+export const KillsSchema = s.number().leaderboard({ limit: 50_000 });
 
 const winsStats = (limit: number, lossesLimit: number) =>
   s.fields({
@@ -86,33 +87,33 @@ const finalKillsStats = (limit: number, finalDeathsLimit: number) =>
     },
   });
 
-export const WinsStats = winsStats(500_000, 100_000);
-export const KillsStats = killsStats(500_000, 100_000);
-export const FinalKillsStats = finalKillsStats(500_000, 100_000);
+export const WinsStats = winsStats(50_000, 10_000);
+export const KillsStats = killsStats(50_000, 10_000);
+export const FinalKillsStats = finalKillsStats(50_000, 10_000);
 
 /** For stats per kit or class, ranked on smaller boards */
-export const KitWinsStats = winsStats(10_000, 10_000);
-export const KitKillsStats = killsStats(10_000, 10_000);
-export const KitFinalKillsStats = finalKillsStats(10_000, 10_000);
+export const KitWinsStats = winsStats(1_000, 1_000);
+export const KitKillsStats = killsStats(1_000, 1_000);
+export const KitFinalKillsStats = finalKillsStats(1_000, 1_000);
 
 export const BedsStats = s.fields({
   bedsBroken() {
     return s
       .number()
       .color("§a")
-      .leaderboard({ limit: 500_000, additionalFields: [this.bedsLost, this.bblr] });
+      .leaderboard({ limit: 50_000, additionalFields: [this.bedsLost, this.bblr] });
   },
   bedsLost() {
     return s
       .number()
       .color("§c")
-      .leaderboard({ limit: 100_000, additionalFields: [this.bedsBroken, this.bblr] });
+      .leaderboard({ limit: 10_000, additionalFields: [this.bedsBroken, this.bblr] });
   },
   bblr() {
     return s
       .number()
       .computed(ratio, [this.bedsBroken, this.bedsLost])
       .color("§6")
-      .leaderboard({ fieldName: "BBLR", limit: 500_000, additionalFields: [this.bedsBroken, this.bedsLost] });
+      .leaderboard({ fieldName: "BBLR", limit: 50_000, additionalFields: [this.bedsBroken, this.bedsLost] });
   },
 });

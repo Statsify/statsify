@@ -55,7 +55,7 @@ export const MEGAWALLS_MODES = new GameModes([
 
 export type MegaWallsModes = ExtractGameModes<typeof MEGAWALLS_MODES>;
 
-const limit = 10_000;
+const limit = 1_000;
 
 const WitherStats = s.fields({
   witherDamage: s.number().color("§c").leaderboard(false),
@@ -70,7 +70,7 @@ const MegaWallsKitSchema = s.object({
   finalDeaths: KitFinalKillsStats.finalDeaths,
   fkdr: KitFinalKillsStats.fkdr,
   assists: s.number().color("§e").leaderboard(false),
-  playtime: s.number().color("§a").format(formats.time).leaderboard({ limit }),
+  playtime: s.number().color("§a").format(formats.time).leaderboard({ limit: 10_000 }),
   ...WitherStats,
   points: s.number().color("§e").leaderboard({ limit }),
 });
@@ -95,7 +95,7 @@ const KITS = MEGAWALLS_MODES.getApiModes().filter(
 export const MegaWallsSchema = s
   .object({
     coins: CoinsSchema.color("§6"),
-    mythicFavor: s.number(),
+    mythicFavor: s.number().leaderboard({ limit: 50_000 }),
     class: s.string().default("none"),
     overall: MegaWallsOverallSchema,
     ...s.keyed(KITS, () => MegaWallsKitSchema),

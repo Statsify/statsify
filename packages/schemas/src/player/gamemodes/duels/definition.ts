@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BedsStats, FinalKillsStats, KillsStats, WinsStats } from "../common.js";
+import { BedsStats, FinalKillsStats, KillsStats, TokensSchema, WinsStats } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, type Ref, type Refs, type StringSchema, s } from "#definition/s";
 import { type TitleRequirement, getTitles, prefixRequirementScores } from "./util.js";
@@ -108,7 +108,11 @@ const BaseStats = s.fields({
 
 const PVPBaseStats = s.fields({ ...BaseStats, ...KillsStats });
 
-const BowPVPBaseStats = s.fields({ ...PVPBaseStats, shotsFired: s.number().color("§6") });
+const BowPVPBaseStats = s.fields({
+  ...PVPBaseStats,
+  shotsFired: s.number().color("§6"),
+  shotsHit: s.number().color("§c"),
+});
 
 const BaseSchema = s.object(BaseStats);
 const PVPBaseSchema = s.object(PVPBaseStats);
@@ -177,7 +181,11 @@ const singleStats = (titles: Titles) => s.fields({ ...BaseStats, ...singleTitleS
 const singlePVPStats = (titles: Titles) => s.fields({ ...PVPBaseStats, ...singleTitleStats(titles) });
 
 const singleBowPVPStats = (titles: Titles) =>
-  s.fields({ ...singlePVPStats(titles), shotsFired: s.number().color("§6") });
+  s.fields({
+    ...singlePVPStats(titles),
+    shotsFired: s.number().color("§6"),
+    shotsHit: s.number().color("§c"),
+  });
 
 const singleSchema = (titles: Titles) => s.object(singleStats(titles));
 const singlePVPSchema = (titles: Titles) => s.object(singlePVPStats(titles));
@@ -188,7 +196,11 @@ export type SinglePVPDuelsGameMode = s.infer<ReturnType<typeof singlePVPSchema>>
 export type SingleBowPVPDuelsGameMode = s.infer<ReturnType<typeof singleBowPVPSchema>>;
 
 const arenaSchema = (titles: Titles) =>
-  s.object({ ...singleStats(titles), shotsFired: s.number().color("§6") });
+  s.object({
+    ...singleStats(titles),
+    shotsFired: s.number().color("§6"),
+    shotsHit: s.number().color("§c"),
+  });
 
 const blitzSGSchema = (titles: Titles) =>
   s.object({ ...singleBowPVPStats(titles), kit: s.string().default("none") });
@@ -282,7 +294,7 @@ export const DuelsSchema = s
   .object({
     pingRange: s.number().color("§a").default(300).leaderboard(false),
     tokens() {
-      return s.number().color("§2").leaderboard({ extraDisplay: this.overall.titleFormatted });
+      return TokensSchema.color("§2").leaderboard({ extraDisplay: this.overall.titleFormatted });
     },
     // Each mode is built in a method so its titles can read the prefix icon and scheme below
     overall() {
@@ -333,7 +345,7 @@ export const DuelsSchema = s
       }));
     },
     megawalls() {
-      return singlePVPSchema(titleFields("Mega Walls", "half", this)).leaderboard((megawalls) => ({
+      return singleBowPVPSchema(titleFields("Mega Walls", "half", this)).leaderboard((megawalls) => ({
         fieldName: "MegaWalls",
         extraDisplay: megawalls.titleFormatted,
       }));
@@ -420,7 +432,11 @@ function pvpBaseMode(data: APIData, mode: string): PVPBaseInput {
 
 function bowPVPBaseMode(data: APIData, mode: string): BowPVPBaseInput {
   const prefix = mode ? `${mode}_` : mode;
-  return { ...pvpBaseMode(data, mode), shotsFired: data[`${prefix}bow_shots`] };
+  return {
+    ...pvpBaseMode(data, mode),
+    shotsFired: data[`${prefix}bow_shots`],
+    shotsHit: data[`${prefix}bow_hits`],
+  };
 }
 
 function bridgeMode(data: APIData, mode: string): s.input<typeof BridgeModeSchema> {
@@ -527,9 +543,9 @@ function spleefDuels(data: APIData): s.input<ReturnType<typeof spleefDuelsSchema
   return { overallWins: add(spleef.wins, bowSpleef.wins), spleef, bowSpleef };
 }
 
-function megaWallsDuels(data: APIData): PVPBaseInput {
-  const solo = pvpBaseMode(data, "mw_duel");
-  const doubles = pvpBaseMode(data, "mw_doubles");
+function megaWallsDuels(data: APIData): BowPVPBaseInput {
+  const solo = bowPVPBaseMode(data, "mw_duel");
+  const doubles = bowPVPBaseMode(data, "mw_doubles");
 
   return {
     ...deepAdd(solo, doubles),
@@ -547,7 +563,11 @@ export function duels(data: APIData = {}): s.input<typeof DuelsSchema> {
     pingRange: data.pingPreference ?? 300,
     tokens: data.coins,
     overall: { ...overall, winstreak: data.currentStreak ?? overall.winstreak },
-    arena: { ...baseMode(data, "duel_arena"), shotsFired: data.duel_arena_bow_shots },
+    arena: {
+      ...baseMode(data, "duel_arena"),
+      shotsFired: data.duel_arena_bow_shots,
+      shotsHit: data.duel_arena_bow_hits,
+    },
     blitzsg: { ...bowPVPBaseMode(data, "blitz_duel"), kit: data.blitz_duels_kit ?? "none" },
     bow: bowPVPBaseMode(data, "bow_duel"),
     boxing: pvpBaseMode(data, "boxing_duel"),

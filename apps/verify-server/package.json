@@ -18,7 +18,7 @@
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.23",
-    "minecraft-protocol": "1.61.0",
+    "minecraft-protocol": "1.68.0",
     "mongoose": "^8.5.2"
   }
 }

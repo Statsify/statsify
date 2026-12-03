@@ -93,7 +93,7 @@ function getLeaderboard(schema: AnySchema, key: string, relativeTo: string): Lea
     ...base,
     enabled: true,
     sort: options.sort ?? "DESC",
-    limit: options.limit ?? 50_000,
+    limit: options.limit ?? 5_000,
     aliases: options.aliases ?? [],
     hidden: options.hidden,
   };
@@ -256,7 +256,7 @@ if (import.meta.vitest) {
         name: "Game Overall WLR",
         additionalFields: [],
         extraDisplay: "game.title",
-        limit: 50_000,
+        limit: 5_000,
       },
     });
 
@@ -266,7 +266,7 @@ if (import.meta.vitest) {
       additionalFields: ["game.overall.wins"],
     });
 
-    expect(fields["game.extra.points"].leaderboard).toMatchObject({ name: "Game Points", limit: 50_000 });
+    expect(fields["game.extra.points"].leaderboard).toMatchObject({ name: "Game Points", limit: 5_000 });
     expect(fields["game.title"].leaderboard.enabled).toBe(false);
     expect(fields["game.title"].store.default).toBe("none");
     expect(fields["game.overall.tags"].store.default).toBe("");

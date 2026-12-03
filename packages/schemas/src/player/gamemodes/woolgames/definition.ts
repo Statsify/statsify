@@ -106,16 +106,16 @@ const CaptureTheWoolSchema = s.object({
       .number()
       .color("§e")
       .format(formats.time)
-      .leaderboard({ sort: "ASC", additionalFields: [this.wins] });
+      .leaderboard({ sort: "ASC", additionalFields: [this.wins], limit: 50_000 });
   },
   fastestWoolCapture() {
     return s
       .number()
       .color("§6")
       .format(formats.time)
-      .leaderboard({ sort: "ASC", additionalFields: [this.woolCaptured] });
+      .leaderboard({ sort: "ASC", additionalFields: [this.woolCaptured], limit: 50_000 });
   },
-  longestGame: s.number().color("§d").format(formats.time),
+  longestGame: s.number().color("§d").format(formats.time).leaderboard({ limit: 50_000 }),
   goldEarned(): NumberSchema {
     return s.number().color("§6").leaderboard({ additionalFields: [this.goldSpent] });
   },
@@ -163,7 +163,7 @@ export const WoolGamesSchema = s
     nextLevelFormatted() {
       return s.string().computed((level) => getFormattedLevel(Math.floor(level) + 1), [this.level]);
     },
-    playtime: s.number().color("§d").format(formats.time),
+    playtime: s.number().color("§d").format(formats.time).leaderboard({ limit: 50_000 }),
     wins: WinsSchema,
     woolwars: WoolWarsSchema.leaderboard({ name: "WoolWars" }),
     sheepwars: SheepWarsSchema.leaderboard({ name: "SheepWars" }),

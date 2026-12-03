@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsStats, WinsSchema } from "../common.js";
+import { CoinsSchema, KillsStats, TokensSchema, WinsSchema } from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { APIData } from "@statsify/util";
 import type { GamePrefix } from "#prefixes";
@@ -66,7 +66,7 @@ export const PaintballSchema = s
         .leaderboard(false);
     },
     perks: PaintballPerksSchema,
-    tokens: s.number().color("§e"),
+    tokens: TokensSchema.color("§e"),
     progression() {
       return prefix.progression(this.kills);
     },

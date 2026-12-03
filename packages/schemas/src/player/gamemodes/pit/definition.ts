@@ -84,14 +84,14 @@ export const PitSchema = s
       return ProgressionSchema.computed(levelProgression, [this.exp]);
     },
     gold(): NumberSchema {
-      return s.number().color("§6").leaderboard({ additionalFields: [this.goldEarned] });
+      return s.number().color("§6").leaderboard({ additionalFields: [this.goldEarned], limit: 50_000 });
     },
     goldEarned() {
       return s.number().color("§6").leaderboard({ additionalFields: [this.gold] });
     },
-    renown: s.number().color("§e"),
+    renown: s.number().color("§e").leaderboard({ limit: 50_000 }),
     lifetimeRenown: s.number().color("§b"),
-    bounty: s.number().color("§6"),
+    bounty: s.number().color("§6").leaderboard({ limit: 50_000 }),
     contractsCompleted: s.number().color("§a"),
     ...KillsStats,
     assists: AssistsSchema.color("§e"),
@@ -99,8 +99,8 @@ export const PitSchema = s
     tier2MysticsEnchanted: mysticsEnchanted("Tier II"),
     tier3MysticsEnchanted: mysticsEnchanted("Tier III"),
     totalMysticsEnchanted: mysticsEnchanted("Total"),
-    playtime: s.number().color("§b").format(formats.time),
-    highestStreak: s.number().color("§d"),
+    playtime: s.number().color("§b").format(formats.time).leaderboard({ limit: 50_000 }),
+    highestStreak: s.number().color("§d").leaderboard({ limit: 50_000 }),
     joins: s.number(),
     ragePotatoesEaten: s.number(),
     goldIngotsGathered: s.number(),
