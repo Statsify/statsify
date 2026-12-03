@@ -176,7 +176,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
   protected async getAdditionalStats(
     ids: string[],
     fields: string[]
-  ): Promise<LeaderboardAdditionalStats[]> {
+  ): Promise<Map<string, LeaderboardAdditionalStats>> {
     const selector: Record<string, boolean> = {
       id: true,
       uuid: true,
@@ -201,13 +201,15 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     const rowsById = new Map(rows.map((row) => [row.id, row]));
     const namesByUuid = new Map(players.map((player) => [player.uuid, player.displayName]));
 
-    return ids.map((id) => {
-      const row = rowsById.get(id);
-      const stats = flatten(row ?? null) as LeaderboardAdditionalStats;
-      const displayName = row && namesByUuid.get(row.uuid);
-      if (displayName) stats.name = formatMemberName(displayName, row);
-      return stats;
-    });
+    return new Map(
+      ids.map((id) => {
+        const row = rowsById.get(id);
+        const stats = flatten(row ?? null) as LeaderboardAdditionalStats;
+        const displayName = row && namesByUuid.get(row.uuid);
+        if (displayName) stats.name = formatMemberName(displayName, row);
+        return [id, stats];
+      })
+    );
   }
 
   async #getSharedRanks(field: string, scores: number[]) {

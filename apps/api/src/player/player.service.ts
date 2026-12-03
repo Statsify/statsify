@@ -65,7 +65,7 @@ export class PlayerService {
       selector.expiresAt = true;
     }
 
-    const mongoPlayer = await this.#findMongoDocument(tag, selector);
+    const mongoPlayer = await this.findMongoDocument(tag, selector);
 
     if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
       return deserialize(Player, mongoPlayer);
@@ -96,7 +96,7 @@ export class PlayerService {
   async update(data: APIData) {
     const player = new Player(data);
 
-    const mongoPlayer = await this.#findMongoDocument(player.uuid, {
+    const mongoPlayer = await this.findMongoDocument(player.uuid, {
       username: true,
       guildId: true,
     });
@@ -151,7 +151,7 @@ export class PlayerService {
    * @description Deletes a player from mongo and redis
    */
   async delete(tag: string) {
-    const player = await this.#findMongoDocument(tag, {});
+    const player = await this.findMongoDocument(tag, {});
 
     if (!player) return false;
 
