@@ -4,6 +4,16 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./resource-packs": {
+      "types": "./src/resource-packs.ts",
+      "default": "./dist/resource-packs.js"
+    }
+  },
   "scripts": {
     "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
@@ -15,7 +25,13 @@
   "dependencies": {
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
+    "@statsify/textures": "workspace:^",
     "@swc/helpers": "^0.5.23",
+    "fflate": "^0.8.3",
+    "proper-lockfile": "^4.1.2",
     "skia-canvas": "4.0.0"
+  },
+  "devDependencies": {
+    "@types/proper-lockfile": "^4.1.4"
   }
 }
