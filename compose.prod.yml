@@ -26,10 +26,11 @@ services:
     <<: *app
     image: statsify-api
     build:
-      target: api
       args:
         <<: *release
         APP: api
+        BUILD: api-build
+        RUNTIME: api-runtime
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('api.port') + '/healthz').catch(() => undefined); process.exit(res?.ok ? 0 : 1);"]
@@ -42,7 +43,6 @@ services:
     <<: *app
     image: statsify-discord-bot
     build:
-      target: app
       args:
         <<: *release
         APP: discord-bot
@@ -55,7 +55,6 @@ services:
     <<: *app
     image: statsify-support-bot
     build:
-      target: app
       args:
         <<: *release
         APP: support-bot
@@ -67,7 +66,6 @@ services:
     <<: *app
     image: statsify-verify-server
     build:
-      target: app
       args:
         <<: *release
         APP: verify-server
@@ -79,7 +77,6 @@ services:
     <<: *app
     image: statsify-scripts
     build:
-      target: app
       args:
         <<: *release
         APP: scripts
