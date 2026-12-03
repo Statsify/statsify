@@ -166,15 +166,15 @@ export abstract class AbstractCommandListener {
       const tipContent = tip?.content;
 
       context.reply(
-        tipContent !== undefined && isComponentsV2(response) ?
-          {
-            ...response,
-            components: [
-              ...response.components,
-              new TextDisplayBuilder((t) => `-# ${translateField(t, tipContent)}`),
-            ],
-          } :
-          { ...tip, ...response, content: response?.content ?? tipContent }
+        tipContent !== undefined && isComponentsV2(response)
+          ? {
+              ...response,
+              components: [
+                ...response.components,
+                new TextDisplayBuilder((t) => `-# ${translateField(t, tipContent)}`),
+              ],
+            }
+          : { ...tip, ...response, content: response?.content ?? tipContent }
       );
     } catch (err) {
       if (err instanceof Message) {
@@ -234,24 +234,24 @@ export abstract class AbstractCommandListener {
 
       const hasPreview = Boolean(command.preview);
 
-      const image = hasPreview ?
-        {
-          name: "preview.png",
-          data: readFileSync(getAssetPath(`previews/${command.preview}`)),
-          type: "image/png",
-        } :
-        undefined;
+      const image = hasPreview
+        ? {
+            name: "preview.png",
+            data: readFileSync(getAssetPath(`previews/${command.preview}`)),
+            type: "image/png",
+          }
+        : undefined;
 
       const buttons =
-        command.tier < UserTier.STAFF ?
-          [
-            new ButtonBuilder()
-              .label((t) => t("errors.premiumRequired.button"))
-              .emoji((t) => t(`emojis:logos.${tierName}`))
-              .style(ButtonStyle.Link)
-              .url(STATSIFY_LINKS.premium),
-          ] :
-          [];
+        command.tier < UserTier.STAFF
+          ? [
+              new ButtonBuilder()
+                .label((t) => t("errors.premiumRequired.button"))
+                .emoji((t) => t(`emojis:logos.${tierName}`))
+                .style(ButtonStyle.Link)
+                .url(STATSIFY_LINKS.premium),
+            ]
+          : [];
 
       throw new ErrorMessage(
         (t) => t(`errors.${tierName}Only.title`),
@@ -312,8 +312,7 @@ export abstract class AbstractCommandListener {
     }
 
     if (interaction.isAutocompleteInteraction()) return this.onAutocomplete(interaction);
-    if (interaction.isMessageComponentInteraction())
-      return this.onMessageComponent(interaction);
+    if (interaction.isMessageComponentInteraction()) return this.onMessageComponent(interaction);
     if (interaction.isModalInteraction()) return this.onModal(interaction);
 
     return { type: InteractionResponseType.Pong };

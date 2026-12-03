@@ -107,8 +107,10 @@ export class SessionCommand {
       getProfile: (base, mode) => <ArcadeProfile {...base} mode={mode} />,
       filterModes: (_, modes) => modes.filter((mode) => mode.api !== "creeperAttack"),
       filterSubmodes: (_, mode) => {
-        if (mode.api === "dropper") return mode.submodes.filter((submode) => submode.api !== "bestTimes");
-        if (mode.api === "partyGames") return mode.submodes.filter((submode) => submode.api !== "roundWins");
+        if (mode.api === "dropper")
+          return mode.submodes.filter((submode) => submode.api !== "bestTimes");
+        if (mode.api === "partyGames")
+          return mode.submodes.filter((submode) => submode.api !== "roundWins");
         return mode.submodes;
       },
       getModeEmojis: getArcadeModeEmojis,
@@ -138,7 +140,7 @@ export class SessionCommand {
         <BedWarsProfile {...base} mode={mode as BedWarsProfileProps["mode"]} />
       ),
       filterModes: (_, modes) =>
-        modes.filter((mode) => mode.api !== "challenges" && mode.api !== "practice")
+        modes.filter((mode) => mode.api !== "challenges" && mode.api !== "practice"),
     });
   }
 
@@ -177,7 +179,8 @@ export class SessionCommand {
       modes: DUELS_MODES,
       getProfile: (base, mode) => <DuelsProfile {...base} mode={mode} modeIcons={undefined} />,
       filterSubmodes: (_, mode) => {
-        if (mode.api === "overall") return mode.submodes.filter((submode) => submode.api !== "titles");
+        if (mode.api === "overall")
+          return mode.submodes.filter((submode) => submode.api !== "titles");
         return mode.submodes;
       },
       getModeEmojis: getDuelsModeEmojis,
@@ -378,11 +381,20 @@ export class SessionCommand {
   }: {
     context: CommandContext;
     modes: GameModes<T>;
-    getProfile: (base: Omit<BaseProfileProps, "time"> & { time: HistoricalTimeData }, mode: GameMode<T>) => JSX.Element;
+    getProfile: (
+      base: Omit<BaseProfileProps, "time"> & { time: HistoricalTimeData },
+      mode: GameMode<T>
+    ) => JSX.Element;
     filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[];
-    filterSubmodes?: (player: Player, mode: GameModeWithSubModes<T>) => GameModeWithSubModes<T>["submodes"];
+    filterSubmodes?: (
+      player: Player,
+      mode: GameModeWithSubModes<T>
+    ) => GameModeWithSubModes<T>["submodes"];
     getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-    getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(mode: M, submodes: SubModeForMode<T, M>[]): ModeEmoji[];
+    getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
+      mode: M,
+      submodes: SubModeForMode<T, M>[]
+    ): ModeEmoji[];
   }) {
     const user = context.getUser();
 
@@ -404,7 +416,9 @@ export class SessionCommand {
 
     const getContent = (t: LocalizeFunction) => {
       if (player.isNew)
-        return t("historical.newSession", { displayName: this.#apiService.emojiDisplayName(t, player.displayName) });
+        return t("historical.newSession", {
+          displayName: this.#apiService.emojiDisplayName(t, player.displayName),
+        });
 
       return Math.random() < 0.1 ? t("tips.resetSession") : undefined;
     };
@@ -412,71 +426,85 @@ export class SessionCommand {
     const pages: Page[] = displayedModes.map((mode, index) => {
       const submodes = filterSubmodes?.(player, mode) ?? mode.submodes;
 
-      if (submodes.length === 0) return {
-        label: mode.formatted,
-        emoji: modeEmojis[index],
-        generator: async (t) => {
-          const background = await getBackground(...mapBackground(modes, mode.api));
+      if (submodes.length === 0)
+        return {
+          label: mode.formatted,
+          emoji: modeEmojis[index],
+          generator: async (t) => {
+            const background = await getBackground(...mapBackground(modes, mode.api));
 
-          const profile = getProfile(
-            {
-              player,
-              skin,
-              background,
-              logo,
-              t,
-              user,
-              badge,
-              time: {
-                timeType: HistoricalTimes.SESSION,
-                sessionReset: player.sessionReset ?
-                  fromUnixTime(player.sessionReset) :
-                  new Date(),
+            const profile = getProfile(
+              {
+                player,
+                skin,
+                background,
+                logo,
+                t,
+                user,
+                badge,
+                time: {
+                  timeType: HistoricalTimes.SESSION,
+                  sessionReset: player.sessionReset
+                    ? fromUnixTime(player.sessionReset)
+                    : new Date(),
+                },
               },
-            },
-            { ...mode, submode: undefined } as unknown as GameMode<T>
-          );
+              { ...mode, submode: undefined } as unknown as GameMode<T>
+            );
 
-          const canvas = render(profile, getTheme(user));
-          const buffer = await canvas.toBuffer("png");
+            const canvas = render(profile, getTheme(user));
+            const buffer = await canvas.toBuffer("png");
 
-          return sessionPage(getContent(t), buffer);
-        },
-      };
+            return sessionPage(getContent(t), buffer);
+          },
+        };
 
       const submodeEmojis = getSubModeEmojis ? getSubModeEmojis(mode.api, submodes) : [];
 
-      const subPages = submodes.map((submode, index): SubPage => ({
-        label: submode.formatted,
-        emoji: submodeEmojis[index],
-        generator: async (t) => {
-          const background = await getBackground(...mapBackground(modes, mode.api, submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>));
+      const subPages = submodes.map(
+        (submode, index): SubPage => ({
+          label: submode.formatted,
+          emoji: submodeEmojis[index],
+          generator: async (t) => {
+            const background = await getBackground(
+              ...mapBackground(
+                modes,
+                mode.api,
+                submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>
+              )
+            );
 
-          const profile = getProfile(
-            {
-              player,
-              skin,
-              background,
-              logo,
-              t,
-              user,
-              badge,
-              time: {
-                timeType: HistoricalTimes.SESSION,
-                sessionReset: player.sessionReset ?
-                  fromUnixTime(player.sessionReset) :
-                  new Date(),
+            const profile = getProfile(
+              {
+                player,
+                skin,
+                background,
+                logo,
+                t,
+                user,
+                badge,
+                time: {
+                  timeType: HistoricalTimes.SESSION,
+                  sessionReset: player.sessionReset
+                    ? fromUnixTime(player.sessionReset)
+                    : new Date(),
+                },
               },
-            },
-            { api: mode.api, formatted: mode.formatted, hypixel: mode.hypixel, submode } as GameMode<T>
-          );
+              {
+                api: mode.api,
+                formatted: mode.formatted,
+                hypixel: mode.hypixel,
+                submode,
+              } as GameMode<T>
+            );
 
-          const canvas = render(profile, getTheme(user));
-          const buffer = await canvas.toBuffer("png");
+            const canvas = render(profile, getTheme(user));
+            const buffer = await canvas.toBuffer("png");
 
-          return sessionPage(getContent(t), buffer);
-        },
-      }));
+            return sessionPage(getContent(t), buffer);
+          },
+        })
+      );
 
       return {
         label: mode.formatted,

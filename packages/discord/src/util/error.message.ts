@@ -34,17 +34,12 @@ export class ErrorMessage extends Message {
   constructor(
     title: LocalizationString,
     description: LocalizationString,
-    options?: ErrorMessageOptions,
+    options?: ErrorMessageOptions
   );
   constructor(
     titleOrKey: LocalizationString,
     description?: LocalizationString,
-    {
-      image,
-      thumbnail,
-      buttons = [],
-      color = STATUS_COLORS.error,
-    }: ErrorMessageOptions = {},
+    { image, thumbnail, buttons = [], color = STATUS_COLORS.error }: ErrorMessageOptions = {}
   ) {
     const title: LocalizationString = description ? titleOrKey : (t) => t(`${titleOrKey}.title`);
     const body: LocalizationString = description ?? ((t) => t(`${titleOrKey}.description`));

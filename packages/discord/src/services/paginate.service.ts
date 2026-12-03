@@ -23,23 +23,16 @@ import {
   isComponentsV2,
 } from "#messages";
 import { Interaction } from "#interaction";
-import type {
-  AbstractCommandListener,
-  CommandContext,
-  InteractionHook,
-} from "#command";
+import type { AbstractCommandListener, CommandContext, InteractionHook } from "#command";
 
 type PaginateInteractionContent = IMessage | Message | EmbedBuilder | Canvas;
 
 type PaginateInteractionContentGenerator = (
-  t: LocalizeFunction,
+  t: LocalizeFunction
 ) => PaginateInteractionContent | Promise<PaginateInteractionContent>;
 
 export type Page = PageInput &
-  (
-    | { subPages: SubPage[] }
-    | { generator: PaginateInteractionContentGenerator }
-  );
+  ({ subPages: SubPage[] } | { generator: PaginateInteractionContentGenerator });
 export type SubPage = PageInput & {
   generator: PaginateInteractionContentGenerator;
 };
@@ -57,11 +50,7 @@ type PageId = `${number}|${number}`;
  * @param pages The array of pages to paginate against
  * @param timeout When to stop the pagination (ms), defaults to 300000
  */
-export async function paginate(
-  context: CommandContext,
-  pages: Page[],
-  timeout = 300_000,
-) {
+export async function paginate(context: CommandContext, pages: Page[], timeout = 300_000) {
   const cache = new Map<PageId, Message>();
   const t = context.t();
 
@@ -103,18 +92,12 @@ export async function paginate(
       ? new PageController(page.subPages, currentSubIndex)
       : undefined;
 
-  mainController.register(listener, (interaction, index) =>
-    handler(interaction, index, 0),
-  );
+  mainController.register(listener, (interaction, index) => handler(interaction, index, 0));
   subController?.register(listener, (interaction, subIndex) =>
-    handler(interaction, currentIndex, subIndex),
+    handler(interaction, currentIndex, subIndex)
   );
 
-  async function handler(
-    interaction: Interaction,
-    index: number,
-    subIndex: number,
-  ) {
+  async function handler(interaction: Interaction, index: number, subIndex: number) {
     interaction.setLocale(t.locale);
 
     // Send an ephemeral preview if the user is not the one who initiated the interaction
@@ -131,12 +114,9 @@ export async function paginate(
       currentSubIndex = 0;
 
       if ("subPages" in pages[index] && pages[index].subPages.length > 1) {
-        subController = new PageController(
-          pages[index].subPages,
-          currentSubIndex,
-        );
+        subController = new PageController(pages[index].subPages, currentSubIndex);
         subController.register(listener, (interaction, subIndex) =>
-          handler(interaction, currentIndex, subIndex),
+          handler(interaction, currentIndex, subIndex)
         );
       } else {
         subController = undefined;
@@ -186,7 +166,7 @@ export async function scrollingPagination(
   backwardButton?: ButtonBuilder,
   invertButtons = false,
   startingIndex = 0,
-  timeout = 300_000,
+  timeout = 300_000
 ) {
   let currentIndex = startingIndex;
   let shown: Message | undefined;
@@ -265,12 +245,9 @@ export function withoutControls(message: IMessage): IMessage {
   return isComponentsV2(message) ? { components: message.components } : { components: [] };
 }
 
-async function contentToMessage(
-  content: PaginateInteractionContent,
-): Promise<Message> {
+async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
   if (content instanceof Message) return content;
-  if (content instanceof EmbedBuilder)
-    return new Message({ embeds: [content] });
+  if (content instanceof EmbedBuilder) return new Message({ embeds: [content] });
   if (content instanceof Canvas)
     return new Message({
       components: [new MediaGalleryBuilder(["image.png"])],
@@ -295,9 +272,7 @@ class PageController {
       const menu = new SelectMenuBuilder();
 
       for (const [index, page] of pages.entries()) {
-        const option = new SelectMenuOptionBuilder()
-          .label(page.label)
-          .value(`${index}`);
+        const option = new SelectMenuOptionBuilder().label(page.label).value(`${index}`);
         if (page.emoji) option.emoji(page.emoji);
         menu.option(option);
       }
@@ -306,9 +281,7 @@ class PageController {
       this.#menu = menu;
     } else {
       this.#menu = pages.map((page, index) => {
-        const button = new ButtonBuilder()
-          .label(page.label)
-          .style(ButtonStyle.Secondary);
+        const button = new ButtonBuilder().label(page.label).style(ButtonStyle.Secondary);
         if (page.emoji) button.emoji(page.emoji);
         if (index === selected) button.style(ButtonStyle.Primary);
         return button;
@@ -328,17 +301,13 @@ class PageController {
   }
 
   getActionRow(): ActionRowBuilder {
-    if (this.#menu instanceof SelectMenuBuilder)
-      return new ActionRowBuilder([this.#menu]);
+    if (this.#menu instanceof SelectMenuBuilder) return new ActionRowBuilder([this.#menu]);
     return new ActionRowBuilder(this.#menu);
   }
 
   register(
     listener: AbstractCommandListener,
-    handler: (
-      interaction: Interaction,
-      index: number,
-    ) => ReturnType<InteractionHook>,
+    handler: (interaction: Interaction, index: number) => ReturnType<InteractionHook>
   ) {
     if (this.#menu instanceof SelectMenuBuilder) {
       return listener.addHook(this.#menu.getCustomId(), (interaction) => {
@@ -348,9 +317,7 @@ class PageController {
     }
 
     for (const [index, button] of this.#menu.entries()) {
-      listener.addHook(button.getCustomId(), (interaction) =>
-        handler(interaction, index),
-      );
+      listener.addHook(button.getCustomId(), (interaction) => handler(interaction, index));
     }
   }
 

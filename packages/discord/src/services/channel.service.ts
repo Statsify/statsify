@@ -24,10 +24,7 @@ export class ChannelService {
   }
 
   async create(userId: string): Promise<APIDMChannel>;
-  async create(
-    guildId: string,
-    channel: APIGuildCreatePartialChannel
-  ): Promise<APIChannel>;
+  async create(guildId: string, channel: APIGuildCreatePartialChannel): Promise<APIChannel>;
   async create(
     guildIdOrUserId: string,
     channel?: APIGuildCreatePartialChannel

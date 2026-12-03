@@ -12,7 +12,7 @@ import { REST, type RESTOptions } from "@discordjs/rest";
 
 export function createDiscordApi(
   token: string,
-  options: Pick<Partial<RESTOptions>, "timeout"> = {},
+  options: Pick<Partial<RESTOptions>, "timeout"> = {}
 ) {
   const rest = new REST({
     ...options,

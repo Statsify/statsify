@@ -94,8 +94,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     const components = [new ActionRowBuilder().component(dropdown)];
 
     const pageCount = Math.ceil(guild.members.length / GUILD_TOP_PAGE_SIZE);
-    if (pageCount > 1)
-      components.push(new ActionRowBuilder().component(up).component(down));
+    if (pageCount > 1) components.push(new ActionRowBuilder().component(up).component(down));
 
     let page = 0;
     let modeIndex = 0;
@@ -106,34 +105,34 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
     const changePage =
       (fn: (interaction: Interaction) => Partial<GuildTopPageState>) =>
-        async (interaction: Interaction) => {
-          if (user?.locale) interaction.setLocale(user.locale);
+      async (interaction: Interaction) => {
+        if (user?.locale) interaction.setLocale(user.locale);
 
-          const state = fn(interaction);
+        const state = fn(interaction);
 
-          const mode = modes[state.modeIndex ?? modeIndex];
+        const mode = modes[state.modeIndex ?? modeIndex];
 
-          const message = await this.#getGuildTopPageMessage(
-            cache,
-            props,
-            mode[1],
-            mode[0],
-            state.page ?? page,
-            theme
-          );
+        const message = await this.#getGuildTopPageMessage(
+          cache,
+          props,
+          mode[1],
+          mode[0],
+          state.page ?? page,
+          theme
+        );
 
-          if (interaction.getUserId() === userId) {
-            if (state.page !== undefined) page = state.page;
-            if (state.modeIndex !== undefined) modeIndex = state.modeIndex;
+        if (interaction.getUserId() === userId) {
+          if (state.page !== undefined) page = state.page;
+          if (state.modeIndex !== undefined) modeIndex = state.modeIndex;
 
-            dropdown.activeOption(modeIndex);
+          dropdown.activeOption(modeIndex);
 
-            currentMessage = message;
-            context.reply({ ...message, components: [...message.components, ...components] });
-          } else {
-            interaction.sendFollowup({ ...message, ephemeral: true });
-          }
-        };
+          currentMessage = message;
+          context.reply({ ...message, components: [...message.components, ...components] });
+        } else {
+          interaction.sendFollowup({ ...message, ephemeral: true });
+        }
+      };
 
     listener.addHook(
       up.getCustomId(),
@@ -223,7 +222,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
           ({
             name: m.displayName,
             value: typeof key === "string" ? m[key] : m.expHistory[key],
-          } as GuildTopMember)
+          }) as GuildTopMember
       )
       .sort((a, b) => b.value - a.value)
       .slice(page * GUILD_TOP_PAGE_SIZE, (page + 1) * GUILD_TOP_PAGE_SIZE);

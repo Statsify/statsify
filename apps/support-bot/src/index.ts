@@ -17,12 +17,7 @@ import {
   loadEvents,
 } from "@statsify/discord";
 import { Container } from "typedi";
-import {
-  FontLoaderService,
-  MongoLoaderService,
-  TagService,
-  TicketService,
-} from "#services";
+import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
 import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { WebSocketManager } from "@discordjs/ws";
@@ -81,9 +76,7 @@ await poster.post(
 const websocket = new WebSocketManager({
   token,
   intents:
-    GatewayIntentBits.Guilds |
-    GatewayIntentBits.GuildMessages |
-    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.Guilds | GatewayIntentBits.GuildMessages | GatewayIntentBits.GuildMembers,
   rest: api.rest,
 });
 

@@ -66,9 +66,9 @@ await poster.post(
 const port = await config("discordBot.port", { required: false });
 
 const listener = CommandListener.create(
-  port ?
-    new InteractionServer(await config("discordBot.publicKey")) :
-    new WebSocketManager({ token, intents: GatewayIntentBits.Guilds, rest: api.rest }),
+  port
+    ? new InteractionServer(await config("discordBot.publicKey"))
+    : new WebSocketManager({ token, intents: GatewayIntentBits.Guilds, rest: api.rest }),
   api,
   commands
 );

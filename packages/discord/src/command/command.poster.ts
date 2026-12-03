@@ -112,8 +112,8 @@ export class CommandPoster {
   }
 
   private getCommandsRoute(applicationId: string, guildId?: string) {
-    return guildId ?
-      Routes.applicationGuildCommands(applicationId, guildId) :
-      Routes.applicationCommands(applicationId);
+    return guildId
+      ? Routes.applicationGuildCommands(applicationId, guildId)
+      : Routes.applicationCommands(applicationId);
   }
 }

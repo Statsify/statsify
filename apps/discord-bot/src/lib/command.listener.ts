@@ -27,7 +27,7 @@ import { tips } from "../tips.js";
 import type { API } from "@discordjs/core/http-only";
 import type { WebSocketManager } from "@discordjs/ws";
 
-const isDevelopment = await config("environment") === "dev";
+const isDevelopment = (await config("environment")) === "dev";
 const applicationId = await config("discordBot.applicationId");
 const port = await config("discordBot.port", { required: false });
 
@@ -41,13 +41,7 @@ export class CommandListener extends AbstractCommandListener {
     api: API,
     commands: Map<string, CommandResolvable>
   ) {
-    super(
-      client as InteractionServer,
-      api,
-      commands,
-      applicationId,
-      port!
-    );
+    super(client as InteractionServer, api, commands, applicationId, port!);
 
     this.#apiService = Container.get(ApiService);
     this.#cooldowns = new Map();
@@ -62,10 +56,7 @@ export class CommandListener extends AbstractCommandListener {
     const { id, username, discriminator } = interaction.getUser();
     const locale = interaction.getLocale();
 
-    const [command, data, commandName] = this.getCommandAndData(
-      parentCommand,
-      parentData
-    );
+    const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
     const transaction = Sentry.startTransaction({ name: commandName, op: "command" });
 
@@ -108,11 +99,7 @@ export class CommandListener extends AbstractCommandListener {
     });
   }
 
-  #cooldownPrecondition(
-    command: CommandResolvable,
-    user: User | null,
-    userId: string
-  ) {
+  #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {
     if (isDevelopment) return true;
 
     const cooldownForCommand = this.#cooldowns.get(command.name);

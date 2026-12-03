@@ -103,10 +103,7 @@ export class TicketService {
         this.close(interaction.getChannelId()!, "channel", interaction.getUserId())
       );
 
-      listener.addHook(
-        this.#copyUsernameButtonId(ticket.channel),
-        this.#copyUsername.bind(this)
-      );
+      listener.addHook(this.#copyUsernameButtonId(ticket.channel), this.#copyUsername.bind(this));
     }
   }
 
@@ -236,12 +233,7 @@ export class TicketService {
   }
 
   async #checkExistingTickets(userId: string) {
-    const ticket = await this.#ticketModel
-      .findOne()
-      .where("owner")
-      .equals(userId)
-      .lean()
-      .exec();
+    const ticket = await this.#ticketModel.findOne().where("owner").equals(userId).lean().exec();
 
     if (!ticket) return false;
 

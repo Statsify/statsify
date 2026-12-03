@@ -22,11 +22,7 @@ import {
   SectionBuilder,
   TextInputBuilder,
 } from "@statsify/discord";
-import {
-  ButtonStyle,
-  InteractionResponseType,
-  TextInputStyle,
-} from "discord-api-types/v10";
+import { ButtonStyle, InteractionResponseType, TextInputStyle } from "discord-api-types/v10";
 import { STATUS_COLORS } from "@statsify/logger";
 import { config } from "@statsify/util";
 
@@ -66,10 +62,7 @@ export class VerifyCommand {
   readonly #apiService: ApiService;
   readonly #memberService: MemberService;
 
-  constructor(
-    apiService: ApiService,
-    memberService: MemberService
-  ) {
+  constructor(apiService: ApiService, memberService: MemberService) {
     this.#apiService = apiService;
     this.#memberService = memberService;
   }

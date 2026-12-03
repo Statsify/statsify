@@ -50,17 +50,14 @@ export class CommandListener extends AbstractCommandListener {
   protected async onCommand(interaction: Interaction): Promise<void> {
     const parentData = interaction.getData();
 
-    if (interaction.getGuildId() !== await config("supportBot.guild")) return;
+    if (interaction.getGuildId() !== (await config("supportBot.guild"))) return;
 
     const parentCommand = this.commands.get(parentData.name)!;
     if (!parentCommand) return;
 
     const id = interaction.getUserId();
 
-    const [command, data, commandName] = this.getCommandAndData(
-      parentCommand,
-      parentData
-    );
+    const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
     const user = await this.#apiService.getUser(id).catch(() => null);
 
@@ -72,11 +69,7 @@ export class CommandListener extends AbstractCommandListener {
     return this.executeCommand({ commandName, command, context, preconditions });
   }
 
-  static create(
-    client: WebSocketManager,
-    api: API,
-    commands: Map<string, CommandResolvable>
-  ) {
+  static create(client: WebSocketManager, api: API, commands: Map<string, CommandResolvable>) {
     CommandListener.#instance = new CommandListener(client, api, commands);
     return CommandListener.#instance;
   }

@@ -57,8 +57,10 @@ export class SocialsCommand {
     const container = new ContainerBuilder([
       new SectionBuilder(
         [
-          (t) => `-# ${t("embeds.socials.title")}\n## ${this.#apiService.emojiDisplayName(t, displayName)}`,
-          (t) => `${t("emojis:socials.discord")} Discord ${discord ? `\`${discord}\`` : t("embeds.socials.notLinked")}`,
+          (t) =>
+            `-# ${t("embeds.socials.title")}\n## ${this.#apiService.emojiDisplayName(t, displayName)}`,
+          (t) =>
+            `${t("emojis:socials.discord")} Discord ${discord ? `\`${discord}\`` : t("embeds.socials.notLinked")}`,
         ],
         new ThumbnailBuilder(head.name)
       ),
@@ -93,7 +95,9 @@ export class SocialsCommand {
 
     if (unlinked.length > 0)
       container.component(
-        new TextDisplayBuilder((t) => `-# ${t("embeds.socials.notLinkedList", { socials: unlinked.join(", ") })}`)
+        new TextDisplayBuilder(
+          (t) => `-# ${t("embeds.socials.notLinkedList", { socials: unlinked.join(", ") })}`
+        )
       );
 
     return { components: [container], files: [head] };
