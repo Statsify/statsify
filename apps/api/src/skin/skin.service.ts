@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HttpService } from "@nestjs/axios";
+import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
@@ -14,18 +14,20 @@ import { Injectable, InternalServerErrorException, NotFoundException } from "@ne
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Redis } from "ioredis";
 import { Skin } from "@statsify/schemas";
-import { catchError, lastValueFrom, map } from "rxjs";
-import { createCanvas, loadImage } from "@statsify/rendering";
+import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
+import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
+import { keepAliveAgent } from "#hypixel";
 import { type Armor, type ArmorPiece, renderSkin } from "@statsify/skin-renderer";
 import type { ArmorDto, ArmorPieceDto, SKULLS, SkinRenderDto } from "#dtos";
 import type { ReturnModelType } from "@typegoose/typegoose";
 import { readFile } from "node:fs/promises";
 
+const MOJANG_REQUEST_TIMEOUT = 5_000;
+
 @Injectable()
 export class SkinService {
   public constructor(
-    private readonly httpService: HttpService,
     @InjectModel(Skin) private readonly skinModel: ReturnModelType<typeof Skin>,
     @InjectRedis() private readonly redis: Redis
   ) {}
@@ -58,9 +60,9 @@ export class SkinService {
       this.resolveArmor(armor),
     ]);
 
-    const [{ skin: image }, capeImage] = await Promise.all([
+    const [{ skin: image }, capeTexture] = await Promise.all([
       this.resolveSkin(skin.skinUrl, skin.slim),
-      cape && skin.capeUrl ? loadTexture(skin.capeUrl) : undefined,
+      cape && skin.capeUrl ? this.requestTexture(skin.capeUrl) : undefined,
     ]);
 
     return renderSkin(imageData(image), skin.slim ?? false, extruded, {
@@ -68,7 +70,7 @@ export class SkinService {
       pose,
       armor: resolvedArmor,
       glint: GLINT,
-      cape: capeImage && imageData(capeImage),
+      cape: capeTexture,
     });
   }
 
@@ -107,13 +109,13 @@ export class SkinService {
     slim?: boolean
   ): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
-      return this.resolveSkin(
-        getMinecraftTexturePath("textures/entity/steve.png"),
-        false
-      );
+      return {
+        skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
+        slim: false,
+      };
     }
 
-    const skin = await loadImage(skinUrl);
+    const skin = await loadImage(await this.requestTexture(skinUrl));
 
     return {
       skin,
@@ -149,7 +151,7 @@ export class SkinService {
     let head = await this.redis.getBuffer(key);
 
     if (!head) {
-      head = imageData(await loadTexture(`https://textures.minecraft.net/texture/${hash}`));
+      head = await this.requestTexture(`https://textures.minecraft.net/texture/${hash}`);
 
       // The hash pins the image, so this expiry only bounds how many heads Redis keeps
       await this.redis.set(key, head, "EX", 60 * 60 * 24 * 30);
@@ -158,38 +160,43 @@ export class SkinService {
     return { texture: head, enchanted: false, skull: true };
   }
 
-  private getUuid(username: string): Promise<string> {
-    return lastValueFrom(
-      this.httpService.get(`https://api.mojang.com/users/profiles/minecraft/${username}`).pipe(
-        map((response) => response.data as MojangProfile),
-        map((data) => data.id),
-        catchError((error) => {
-          if (error.response.status === 404) throw new PlayerNotFoundException();
-          // Ratelimited
-          if (error.response.status === 429) throw new InternalServerErrorException();
+  private async requestTexture(url: string) {
+    const response = await fetch(url.replace(/^http:/, "https:"), {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+    });
 
-          // Unknown
-          throw new InternalServerErrorException();
-        })
-      )
-    );
+    if (response.status === 404) throw new NotFoundException("texture");
+    if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+
+    return Buffer.from(await response.arrayBuffer());
   }
 
-  private requestSkin(uuid: string) {
-    return lastValueFrom(
-      this.httpService.get(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`).pipe(
-        map((response) => {
-          if (response.status !== 200) throw response;
-          return response.data;
-        }),
-        map((data) => new Skin(data)),
-        catchError((error) => {
-          // Player not found
-          if (error.status === 204) throw new PlayerNotFoundException();
-          throw new InternalServerErrorException();
-        })
-      )
-    );
+  private async getUuid(username: string): Promise<string> {
+    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
+    });
+
+    if (response.status === 404) throw new PlayerNotFoundException();
+    if (!response.ok) throw new InternalServerErrorException();
+
+    const body = await response.json() as MojangProfile;
+    return body.id;
+  }
+
+  private async requestSkin(uuid: string) {
+    const response = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
+    });
+
+    if (response.status === 204) throw new PlayerNotFoundException();
+    if (response.status !== 200) throw new InternalServerErrorException();
+
+    const body = await response.json() as APIData;
+
+    return new Skin(body);
   }
 }
 
@@ -198,12 +205,6 @@ const imageData = (image: Image) => {
   const { _data: data } = image as unknown as { _data: Buffer };
   return data;
 };
-
-const loadTexture = (url: string) =>
-  loadImage(url).catch((error) => {
-    if (error.response?.status === 404) throw new NotFoundException("texture");
-    throw error;
-  });
 
 const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
 
