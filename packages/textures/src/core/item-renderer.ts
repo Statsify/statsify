@@ -259,25 +259,25 @@ export interface ItemSource {
 export class ItemRenderer {
   #cache?: IconCache;
   #loadSkin?: SkinLoader;
-  public readonly legacyGlint: boolean;
-  private hash: string;
-  private source?: ItemSource;
+  readonly legacyGlint: boolean;
+  #hash: string;
+  #source?: ItemSource;
   #models: Pick<ModelResolver, "resolve">;
   #textures: Pick<TextureLoader, "get" | "frame">;
   #icons = new Map<string, Promise<OffscreenCanvas>>();
   #glint?: Promise<ReturnType<typeof squaredGlint>>;
   #translucentIcons = new WeakMap<OffscreenCanvas, boolean>();
 
-  public constructor(source: PackStack | ItemSource, cache?: IconCache, loadSkin?: SkinLoader) {
+  constructor(source: PackStack | ItemSource, cache?: IconCache, loadSkin?: SkinLoader) {
     this.#cache = cache;
     this.#loadSkin = loadSkin;
-    this.hash = source.hash;
+    this.#hash = source.hash;
 
     if (!(source instanceof PackStack)) {
-      this.source = source;
+      this.#source = source;
       this.#models = source.models;
       this.#textures = source.textures;
-      this.#legacyGlint = source.legacyGlint;
+      this.legacyGlint = source.legacyGlint;
       return;
     }
 
@@ -285,7 +285,7 @@ export class ItemRenderer {
     this.#textures = new TextureLoader(source);
 
     const legacy = assetPath(LEGACY_GLINT, "textures", ".png");
-    this.#legacyGlint =
+    this.legacyGlint =
       source.packs
         .findLast(
           ({ files }) => files.has(legacy) || files.has(assetPath(GLINT, "textures", ".png"))
@@ -311,9 +311,9 @@ export class ItemRenderer {
     const canvas = createCanvas(icon.width, icon.height);
     const ctx = context(canvas);
     ctx.drawImage(icon, 0, 0);
-    const { passes, tint } = this.#legacyGlint ? legacyGlint(tick) : modernGlint(tick);
+    const { passes, tint } = this.legacyGlint ? legacyGlint(tick) : modernGlint(tick);
     this.#glint ??= this.#textures
-      .get(this.#legacyGlint ? LEGACY_GLINT : GLINT)
+      .get(this.legacyGlint ? LEGACY_GLINT : GLINT)
       .then((texture) => squaredGlint(texture, tint));
     const glint = await this.#glint;
 
@@ -326,8 +326,8 @@ export class ItemRenderer {
   }
 
   async #base(item: ItemStack, scale: number, tick: number): Promise<OffscreenCanvas> {
-    if (this.source && !this.source.drawsFromModels(item.id))
-      return this.source.icon(item.id, scale);
+    if (this.#source && !this.#source.drawsFromModels(item.id))
+      return this.#source.icon(item.id, scale);
 
     const resolved = this.#models.resolve(item);
 
@@ -369,7 +369,7 @@ export class ItemRenderer {
     const frames = animated.map(({ index }) => index);
 
     const key = [
-      this.hash,
+      this.#hash,
       ...layers.map(({ model, colors, special }) =>
         [
           model.id,
@@ -409,11 +409,11 @@ export class ItemRenderer {
   }
 
   async #load(key: string, layers: TintedLayer[], item: ItemStack, scale: number, tick: number) {
-    const cached = await this.#cache?.get(this.hash, key);
+    const cached = await this.#cache?.get(this.#hash, key);
     if (cached) return cached;
 
     const icon = await this.#draw(layers, item, scale, tick);
-    void this.#cache?.set(this.hash, key, icon).catch(console.error);
+    void this.#cache?.set(this.#hash, key, icon).catch(console.error);
 
     return icon;
   }

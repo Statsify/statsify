@@ -85,7 +85,7 @@ export class InventoryRenderer {
   #names: Record<string, string>;
   #chestScreen?: OffscreenCanvas;
 
-  public constructor(
+  constructor(
     icons: IconSource,
     text: TextRenderer | undefined,
     names: Record<string, string>,
@@ -127,7 +127,7 @@ export class InventoryRenderer {
     return drawTooltip(this.#text, this.lines(item), scale, tick);
   }
 
-  public lines(item: ItemStack) {
+  lines(item: ItemStack) {
     return tooltipLines(item, this.#names);
   }
 
@@ -154,7 +154,9 @@ export class InventoryRenderer {
     if (this.#text && item?.count !== undefined && item.count > 1) {
       const count = `${item.count}`;
       const [right, top] = countOrigin(size, slot);
-      this.#text.draw(ctx, count, (right - this.#text.width(count)) * scale, top * scale, { scale });
+      this.#text.draw(ctx, count, (right - this.#text.width(count)) * scale, top * scale, {
+        scale,
+      });
     }
 
     // 1.8.9 colors the worn strip separately from the remaining durability

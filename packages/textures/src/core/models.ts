@@ -144,7 +144,7 @@ export class ModelResolver {
     return this.#layers(this.#definition(item.id), item);
   }
 
-  public branches(id: string): ComponentBranches | undefined {
+  branches(id: string): ComponentBranches | undefined {
     const model = this.#definition(id);
     if (
       model.type !== "minecraft:condition" ||

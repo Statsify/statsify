@@ -100,8 +100,8 @@ export class McInventory extends HTMLElement {
   static #frame?: number;
 
   #canvas = document.createElement("canvas");
-  private text = document.createElement("div");
-  private highlight = document.createElement("div");
+  #text = document.createElement("div");
+  #highlight = document.createElement("div");
   #packStack?: PackStack | Atlas;
   #items: (ItemStack | undefined)[] = [];
   #hovered = -1;
@@ -111,7 +111,7 @@ export class McInventory extends HTMLElement {
   #movingIcons: (OffscreenCanvas | undefined)[] = [];
   #stepping = false;
   #onScreen = false;
-  private tooltipOpen = false;
+  #tooltipOpen = false;
 
   #observer = new IntersectionObserver((entries) => {
     this.#onScreen = entries.at(-1)!.isIntersecting;
@@ -137,9 +137,9 @@ export class McInventory extends HTMLElement {
     style.textContent = STYLE;
     const frame = document.createElement("div");
     frame.className = "frame";
-    this.text.className = "text";
-    this.highlight.className = "highlight";
-    frame.append(this.#canvas, this.text, this.highlight);
+    this.#text.className = "text";
+    this.#highlight.className = "highlight";
+    frame.append(this.#canvas, this.#text, this.#highlight);
     root.append(style, frame);
 
     this.#canvas.addEventListener("pointermove", (event) => this.#hover(event));
@@ -161,7 +161,7 @@ export class McInventory extends HTMLElement {
     return this.#packStack;
   }
 
-  public set pack(pack: PackStack | Atlas | undefined) {
+  set pack(pack: PackStack | Atlas | undefined) {
     this.#packStack = pack;
     this.unhover();
     void this.#draw();
@@ -198,7 +198,7 @@ export class McInventory extends HTMLElement {
     this.#hovered = -1;
     this.#show();
     tooltipOverlay().release(this);
-    this.changeTooltip();
+    this.#changeTooltip();
   }
 
   get #size(): InventorySize {
@@ -228,7 +228,7 @@ export class McInventory extends HTMLElement {
     const overlay = tooltipOverlay();
 
     if (slot === this.#hovered) {
-      if (atlas) this.changeTooltip(event);
+      if (atlas) this.#changeTooltip(event);
       else overlay.move(event);
       return;
     }
@@ -238,7 +238,7 @@ export class McInventory extends HTMLElement {
 
     if (atlas) {
       overlay.claim(this);
-      this.changeTooltip(event);
+      this.#changeTooltip(event);
       return;
     }
 
@@ -262,10 +262,10 @@ export class McInventory extends HTMLElement {
     overlay.show(tooltip.canvas, size.scale, event, this);
   }
 
-  private changeTooltip(event?: PointerEvent) {
+  #changeTooltip(event?: PointerEvent) {
     const item = event && this.#view?.items[this.#hovered];
-    if (!item && !this.tooltipOpen) return;
-    this.tooltipOpen = Boolean(item);
+    if (!item && !this.#tooltipOpen) return;
+    this.#tooltipOpen = Boolean(item);
 
     const detail: TooltipChange | null =
       item && this.#view
@@ -290,7 +290,7 @@ export class McInventory extends HTMLElement {
     if (!this.isConnected) document.dispatchEvent(change());
   }
 
-  private placeText(size: InventorySize, shown: (ItemStack | undefined)[], width: number) {
+  #placeText(size: InventorySize, shown: (ItemStack | undefined)[], width: number) {
     const labels: HTMLSpanElement[] = [];
 
     const place = (
@@ -317,9 +317,9 @@ export class McInventory extends HTMLElement {
       place("count", `${item.count}`, top, "right", width - right);
     }
 
-    this.text.style.fontSize = `${16 * size.scale}px`;
-    this.text.style.setProperty("--gui-pixel", `${size.scale}px`);
-    this.text.replaceChildren(...labels);
+    this.#text.style.fontSize = `${16 * size.scale}px`;
+    this.#text.style.setProperty("--gui-pixel", `${size.scale}px`);
+    this.#text.replaceChildren(...labels);
   }
 
   async #draw() {
@@ -363,8 +363,8 @@ export class McInventory extends HTMLElement {
     this.#movingIcons = icons;
     this.#canvas.width = still.width;
     this.#canvas.height = still.height;
-    if (atlas) this.placeText(size, shown, still.width / size.scale);
-    else this.text.replaceChildren();
+    if (atlas) this.#placeText(size, shown, still.width / size.scale);
+    else this.#text.replaceChildren();
     this.#show();
     this.#updatePlaying();
   }
@@ -403,7 +403,7 @@ export class McInventory extends HTMLElement {
     }
 
     const origin = this.#hovered >= 0 ? slotOrigin(size, this.#hovered) : undefined;
-    this.highlight.style.display = atlas && origin ? "block" : "none";
+    this.#highlight.style.display = atlas && origin ? "block" : "none";
 
     if (origin) {
       const [left, top, side] = [
@@ -414,7 +414,7 @@ export class McInventory extends HTMLElement {
 
       // An atlas's counts are HTML, so the highlight is too, to dim them
       if (atlas) {
-        Object.assign(this.highlight.style, {
+        Object.assign(this.#highlight.style, {
           left: `${left}px`,
           top: `${top}px`,
           width: `${side}px`,

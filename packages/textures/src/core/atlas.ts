@@ -28,45 +28,45 @@ export interface AtlasData {
 }
 
 export class Atlas implements ItemSource {
-  private icons = new Map<string, OffscreenCanvas>();
-  private sprites = new Map<string, ImageData>();
+  #icons = new Map<string, OffscreenCanvas>();
+  #sprites = new Map<string, ImageData>();
 
   // Atlas icons don't animate, so every texture is still
-  public readonly textures = {
-    get: async (id: string) => this.sprite(id),
+  readonly textures = {
+    get: async (id: string) => this.#sprite(id),
     frame: () => undefined,
   };
 
-  public readonly models = {
+  readonly models = {
     resolve: (item: ItemStack) => {
-      const layers = this.data.layers[item.id] ?? [];
+      const layers = this.#data.layers[item.id] ?? [];
       if (Array.isArray(layers)) return layers;
       return hasComponent(item, layers.component) ? layers.on_true : layers.on_false;
     },
   };
 
-  private data: AtlasData;
-  private image: OffscreenCanvas;
+  #data: AtlasData;
+  #image: OffscreenCanvas;
 
-  public constructor(data: AtlasData, image: OffscreenCanvas) {
-    this.data = data;
-    this.image = image;
+  constructor(data: AtlasData, image: OffscreenCanvas) {
+    this.#data = data;
+    this.#image = image;
   }
 
-  public get hash() {
-    return this.data.hash;
+  get hash() {
+    return this.#data.hash;
   }
 
-  public get legacyGlint() {
-    return this.data.legacyGlint;
+  get legacyGlint() {
+    return this.#data.legacyGlint;
   }
 
-  public get names() {
-    return this.data.names;
+  get names() {
+    return this.#data.names;
   }
 
   // An atlas has no font, so the page draws the title, counts and tooltips
-  public inventoryRenderer(cache?: IconCache, loadSkin?: SkinLoader) {
+  inventoryRenderer(cache?: IconCache, loadSkin?: SkinLoader) {
     return new InventoryRenderer(
       new ItemRenderer(this, cache, loadSkin),
       undefined,
@@ -75,42 +75,42 @@ export class Atlas implements ItemSource {
     );
   }
 
-  public drawsFromModels(id: string) {
-    return id in this.data.layers;
+  drawsFromModels(id: string) {
+    return id in this.#data.layers;
   }
 
   // A 3D icon at a scale the atlas lacks is resized from its largest
-  public icon(id: string, scale: number) {
+  icon(id: string, scale: number) {
     const key = `${id}/${scale}`;
-    let icon = this.icons.get(key);
+    let icon = this.#icons.get(key);
 
     if (!icon) {
-      const rects = findRect(this.data.icons, id);
+      const rects = findRect(this.#data.icons, id);
       // An item's icons are smallest first, so the last is the largest
       const [x, y, width, height] =
         rects.find(([, , width]) => width === 16 * scale) ?? rects.at(-1)!;
       icon = createCanvas(16 * scale, 16 * scale);
-      context(icon).drawImage(this.image, x, y, width, height, 0, 0, icon.width, icon.height);
-      this.icons.set(key, icon);
+      context(icon).drawImage(this.#image, x, y, width, height, 0, 0, icon.width, icon.height);
+      this.#icons.set(key, icon);
     }
 
     return icon;
   }
 
-  public texture(id: string) {
-    const pixels = this.sprite(id);
+  texture(id: string) {
+    const pixels = this.#sprite(id);
     const canvas = createCanvas(pixels.width, pixels.height);
     context(canvas).putImageData(pixels, 0, 0);
     return canvas;
   }
 
-  private sprite(id: string) {
+  #sprite(id: string) {
     const key = namespaced(id);
-    let sprite = this.sprites.get(key);
+    let sprite = this.#sprites.get(key);
 
     if (!sprite) {
-      sprite = context(this.image).getImageData(...findRect(this.data.textures, key));
-      this.sprites.set(key, sprite);
+      sprite = context(this.#image).getImageData(...findRect(this.#data.textures, key));
+      this.#sprites.set(key, sprite);
     }
 
     return sprite;
