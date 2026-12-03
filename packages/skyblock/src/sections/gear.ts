@@ -16,27 +16,15 @@ const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
-const LEGACY_ARMOR = [
-  "leather",
-  "chainmail",
-  "iron",
-  "diamond",
-  "gold",
-] as const;
+const LEGACY_ARMOR = ["leather", "chainmail", "iron", "diamond", "gold"] as const;
 const HYPIXEL_ARMOR = ["copper", "netherite"] as const;
 const SKIN_SLOTS = ["helmet", "chestplate", "leggings", "boots"] as const;
 
 type ArmorMaterial = (typeof LEGACY_ARMOR | typeof HYPIXEL_ARMOR)[number];
 
-const armorIds = (
-  materials: readonly ArmorMaterial[],
-  first: number,
-  stride: number,
-) =>
+const armorIds = (materials: readonly ArmorMaterial[], first: number, stride: number) =>
   materials.flatMap((material, set) =>
-    SKIN_SLOTS.map(
-      (_, slot) => [first + set * stride + slot, { material, slot }] as const,
-    ),
+    SKIN_SLOTS.map((_, slot) => [first + set * stride + slot, { material, slot }] as const)
   );
 
 const ARMOR_IDS = new Map([
@@ -48,13 +36,7 @@ const ARMOR_IDS = new Map([
 
 // 1.8's mob skulls by damage, where 3 is the player head.
 const SKULL_ID = 397;
-const SKULLS = [
-  "skeleton",
-  "wither_skeleton",
-  "zombie",
-  undefined,
-  "creeper",
-] as const;
+const SKULLS = ["skeleton", "wither_skeleton", "zombie", undefined, "creeper"] as const;
 
 type SkinArmorPiece =
   | {
@@ -65,9 +47,7 @@ type SkinArmorPiece =
   | { head: string }
   | { skull: NonNullable<(typeof SKULLS)[number]> };
 
-export type SkinArmor = Partial<
-  Record<(typeof SKIN_SLOTS)[number], SkinArmorPiece>
->;
+export type SkinArmor = Partial<Record<(typeof SKIN_SLOTS)[number], SkinArmorPiece>>;
 
 // The /skin route draws only these, so anything else in a slot is left off.
 function toSkinArmor(armor: Slots): SkinArmor {
@@ -93,9 +73,7 @@ function toSkinArmor(armor: Slots): SkinArmor {
     };
   });
 
-  return Object.fromEntries(
-    SKIN_SLOTS.map((slot, index) => [slot, pieces[index]]),
-  );
+  return Object.fromEntries(SKIN_SLOTS.map((slot, index) => [slot, pieces[index]]));
 }
 
 function getWardrobe(
@@ -143,9 +121,7 @@ function getWardrobe(
 
 // The armor inventory runs from the boots up.
 const getWornArmor = (inventory: NonNullable<RawMember["inventory"]>): Slots =>
-  inventory.inv_armor
-    ? decodeSlots(inventory.inv_armor).toReversed()
-    : [null, null, null, null];
+  inventory.inv_armor ? decodeSlots(inventory.inv_armor).toReversed() : [null, null, null, null];
 
 export function getArmor(member: RawMember): SkinArmor | null {
   const inventory = member.inventory;
@@ -196,7 +172,7 @@ if (import.meta.vitest) {
           },
           { ...item, texture: { kind: "item", id: 316, damage: 0 } },
           { ...item, texture: { kind: "item", id: 313, damage: 0 } },
-        ]),
+        ])
       ).toEqual({
         helmet: { head: "abc123" },
         chestplate: { material: "leather", color: 0xff_00_00, enchanted: true },
@@ -212,7 +188,7 @@ if (import.meta.vitest) {
           { ...item, texture: { kind: "item", id: 516, damage: 0 } },
           { ...item, texture: { kind: "item", id: 508, damage: 0 } },
           { ...item, texture: { kind: "item", id: 518, damage: 0 } },
-        ]),
+        ])
       ).toEqual({
         helmet: { material: "copper", enchanted: false },
         chestplate: { material: "netherite", enchanted: false },
@@ -226,7 +202,7 @@ if (import.meta.vitest) {
           { ...item, texture: { kind: "item", id: 505, damage: 0 } },
           null,
           null,
-        ]),
+        ])
       ).toEqual({});
     });
 
@@ -237,16 +213,11 @@ if (import.meta.vitest) {
           { ...item, texture: { kind: "item", id: 301, damage: 0 } },
           { ...item, texture: { kind: "item", id: 397, damage: 4 } },
           null,
-        ]),
+        ])
       ).toEqual({ helmet: { skull: "zombie" } });
 
       expect(
-        toSkinArmor([
-          { ...item, texture: { kind: "item", id: 397, damage: 3 } },
-          null,
-          null,
-          null,
-        ]),
+        toSkinArmor([{ ...item, texture: { kind: "item", id: 397, damage: 3 } }, null, null, null])
       ).toEqual({});
     });
   });
