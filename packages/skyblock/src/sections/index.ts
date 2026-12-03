@@ -67,10 +67,7 @@ export const NETWORTH_SECTION = "networth";
 
 // The caller fetches what a section needs before it calls compute.
 export const SECTIONS: {
-  [K in Exclude<
-    keyof MemberView,
-    "apiSettings" | typeof NETWORTH_SECTION
-  >]: Section<K>;
+  [K in Exclude<keyof MemberView, "apiSettings" | typeof NETWORTH_SECTION>]: Section<K>;
 } = {
   accessories: {
     needs: ["prices", "items"],
@@ -93,8 +90,7 @@ export const SECTIONS: {
   },
   collections: {
     needs: ["items"],
-    compute: async ({ profile, member, items }) =>
-      getCollections(profile, member, items),
+    compute: async ({ profile, member, items }) => getCollections(profile, member, items),
   },
   crimson: { needs: [], compute: async ({ member }) => getCrimson(member) },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
@@ -127,8 +123,7 @@ export const SECTIONS: {
   level: {
     needs: ["prices", "items"],
     compute: async ({ profile, member, items, prices }) => {
-      if (!items || !prices)
-        throw new TypeError("level needs prices and items");
+      if (!items || !prices) throw new TypeError("level needs prices and items");
       return getSkyBlockLevel(member, items, prices, hasMarket(profile));
     },
   },
@@ -185,7 +180,7 @@ export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
 export function getApiSettings(
   profile: RawProfile,
   member: RawMember,
-  museum?: RawMuseum,
+  museum?: RawMuseum
 ): ApiSettings {
   const settings: ApiSettings = {
     skills: member.player_data?.experience !== undefined,

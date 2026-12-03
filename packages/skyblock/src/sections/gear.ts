@@ -27,11 +27,9 @@ const EQUIPMENT_PIECES = [
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
-const isWeaponLine = (line: string) =>
-  WEAPON_LINE.test(removeFormatting(line).trim());
+const isWeaponLine = (line: string) => WEAPON_LINE.test(removeFormatting(line).trim());
 
-export const isWeapon = (item: ItemView) =>
-  isWeaponLine(item.lore.at(-1) ?? "");
+export const isWeapon = (item: ItemView) => isWeaponLine(item.lore.at(-1) ?? "");
 
 // A weapon's lore is read before its view is built, since most items aren't.
 function getWeapons({ inventory }: RawMember) {
@@ -62,7 +60,7 @@ interface SavedSets<Piece extends string> {
 function getSavedSets<Piece extends string>(
   { equipped_set: wornSlot, ...saved }: SavedSets<Piece>,
   pieces: Piece[],
-  worn: Slots,
+  worn: Slots
 ) {
   const sets = Object.entries(saved)
     .map(([slot, set]) => ({
@@ -83,7 +81,7 @@ function getSavedSets<Piece extends string>(
 
 function getWardrobe(
   member: RawMember,
-  worn: Slots,
+  worn: Slots
 ): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
   const loadout = member.loadout?.armor;
 
@@ -94,8 +92,7 @@ function getWardrobe(
   }
 
   const equipped = member.inventory?.wardrobe_equipped_slot;
-  const wardrobeSlot =
-    equipped !== undefined && equipped > 0 ? equipped : undefined;
+  const wardrobeSlot = equipped !== undefined && equipped > 0 ? equipped : undefined;
 
   const contents = member.inventory?.wardrobe_contents;
   if (!contents) return { wardrobe: [], wardrobeSlot };
@@ -105,11 +102,8 @@ function getWardrobe(
   const wardrobe: GearSection["wardrobe"] = [];
   for (let page = 0; page * 36 < slots.length; page++) {
     for (let column = 0; column < 9; column++) {
-      const armor = ARMOR_PIECES.map(
-        (_, row) => slots[page * 36 + row * 9 + column] ?? null,
-      );
-      if (armor.some(Boolean))
-        wardrobe.push({ slot: page * 9 + column + 1, armor });
+      const armor = ARMOR_PIECES.map((_, row) => slots[page * 36 + row * 9 + column] ?? null);
+      if (armor.some(Boolean)) wardrobe.push({ slot: page * 9 + column + 1, armor });
     }
   }
   return { wardrobe, wardrobeSlot };
@@ -117,12 +111,12 @@ function getWardrobe(
 
 function getEquipmentSets(
   member: RawMember,
-  worn: Slots,
+  worn: Slots
 ): Pick<GearSection, "equipmentSets" | "equipmentSlot"> {
   const { sets, wornSlot } = getSavedSets(
     member.loadout?.equipment ?? {},
     [...EQUIPMENT_PIECES],
-    worn,
+    worn
   );
   const equipmentSets = sets.map(({ slot, items }) => ({
     slot,
@@ -136,7 +130,7 @@ function getLoadoutTuning(points: unknown) {
 
   // A tuning slot keeps its purchase_ts beside the points.
   const stats = Object.entries(points as Record<string, number>).filter(
-    ([key, value]) => key in TUNING && value > 0,
+    ([key, value]) => key in TUNING && value > 0
   );
   return stats.length > 0 ? Object.fromEntries(stats) : undefined;
 }
@@ -159,9 +153,7 @@ function getLoadouts(member: RawMember): Loadout[] {
       };
     })
     .filter(({ armorSet, equipmentSet, pet, power, tuning }) =>
-      [armorSet, equipmentSet, pet, power, tuning].some(
-        (value) => value !== undefined,
-      ),
+      [armorSet, equipmentSet, pet, power, tuning].some((value) => value !== undefined)
     )
     .toSorted((a, b) => a.id - b.id);
 }

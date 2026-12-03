@@ -24,7 +24,7 @@ export function getLevel(
   xp: number,
   table: number[],
   maxLevel: number,
-  { overflow = false }: LevelOptions = {},
+  { overflow = false }: LevelOptions = {}
 ): Level {
   const cap = overflow ? table.length : Math.min(maxLevel, table.length);
   let level = 0;
@@ -94,8 +94,7 @@ export function boostedRarity(pet: RawPet): Rarity {
   return index < RARITIES.indexOf(highest) ? PET_RARITIES[index + 1] : rarity;
 }
 
-export const getPetMaxLevel = (type: string) =>
-  PETS.custom_pet_leveling[type]?.max_level ?? 100;
+export const getPetMaxLevel = (type: string) => PETS.custom_pet_leveling[type]?.max_level ?? 100;
 
 // Custom tables add levels past 100, like Golden Dragon's to 200.
 export function getPetLevel(pet: RawPet, rarity = boostedRarity(pet)): Level {
@@ -103,28 +102,19 @@ export function getPetLevel(pet: RawPet, rarity = boostedRarity(pet)): Level {
   const offsets = custom.rarity_offset ?? {};
   // Bingo's offsets stop at Legendary, so a boosted Mythic uses the highest.
   const highest = PET_RARITIES.findLast((candidate) => candidate in offsets);
-  const offset =
-    offsets[rarity] ??
-    (highest ? offsets[highest] : PETS.pet_rarity_offset[rarity]);
+  const offset = offsets[rarity] ?? (highest ? offsets[highest] : PETS.pet_rarity_offset[rarity]);
   const maxLevel = getPetMaxLevel(pet.type);
-  const table = [
-    ...PETS.pet_levels.slice(offset, offset + 99),
-    ...(custom.pet_levels ?? []),
-  ];
+  const table = [...PETS.pet_levels.slice(offset, offset + 99), ...(custom.pet_levels ?? [])];
   const level = getLevel(pet.exp, table, maxLevel - 1);
   return { ...level, level: level.level + 1, maxLevel };
 }
 
 // Common scores 1 up to Mythic's 6, and every other tier 0.
-export const getPetScorePoints = (tier: string) =>
-  PET_RARITIES.indexOf(tier as Rarity) + 1;
+export const getPetScorePoints = (tier: string) => PET_RARITIES.indexOf(tier as Rarity) + 1;
 
 export function getPetScore(member: RawMember) {
   // The wiki's Rift Ferret page says Tier Boost counts (unverified).
-  const best = new Map<
-    string,
-    { points: number; level: number; maxed: boolean }
-  >();
+  const best = new Map<string, { points: number; level: number; maxed: boolean }>();
   for (const pet of member.pets_data?.pets ?? []) {
     const rarity = boostedRarity(pet);
     const points = getPetScorePoints(rarity);
@@ -132,18 +122,12 @@ export function getPetScore(member: RawMember) {
 
     const { level, maxLevel } = getPetLevel(pet, rarity);
     const seen = best.get(pet.type);
-    if (
-      !seen ||
-      points > seen.points ||
-      (points === seen.points && level > seen.level)
-    ) {
+    if (!seen || points > seen.points || (points === seen.points && level > seen.level)) {
       best.set(pet.type, { points, level, maxed: level === maxLevel });
     }
   }
 
-  return add(
-    ...Array.from(best.values(), ({ points, maxed }) => points + Number(maxed)),
-  );
+  return add(...Array.from(best.values(), ({ points, maxed }) => points + Number(maxed)));
 }
 
 if (import.meta.vitest) {
@@ -183,9 +167,7 @@ if (import.meta.vitest) {
     });
 
     it("should keep going at the last cost with overflow", () => {
-      expect(
-        getLevel(10_000, [50, 125, 200], 2, { overflow: true }),
-      ).toMatchObject({
+      expect(getLevel(10_000, [50, 125, 200], 2, { overflow: true })).toMatchObject({
         level: 51,
         maxLevel: 2,
         xpCurrent: 25,

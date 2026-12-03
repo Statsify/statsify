@@ -11,25 +11,19 @@ import { gunzipSync } from "node:zlib";
 import type { RawItem, RawItemAttributes } from "#raw";
 
 function decodeCompound(data: string | { data: string }) {
-  const buffer = Buffer.from(
-    typeof data === "string" ? data : data.data,
-    "base64",
-  );
+  const buffer = Buffer.from(typeof data === "string" ? data : data.data, "base64");
 
   // The async gunzip opens a zlib stream per blob, which tripled peak memory.
   return nbt.simplify(nbt.parseUncompressed(gunzipSync(buffer), "big"));
 }
 
-export function decodeInventory(
-  data: string | { data: string },
-): (RawItem | null)[] {
+export function decodeInventory(data: string | { data: string }): (RawItem | null)[] {
   const { i } = decodeCompound(data) as {
     i?: (RawItem | Record<string, never>)[];
   };
 
   // Garden and hunting toolkit blobs are one bare compound, not a slot list.
-  if (!i)
-    throw new TypeError("not an inventory blob: its NBT has no item list");
+  if (!i) throw new TypeError("not an inventory blob: its NBT has no item list");
 
   // An empty slot simplifies to {}.
   return i.map((slot) => ("id" in slot ? (slot as RawItem) : null));
@@ -51,7 +45,7 @@ if (import.meta.vitest) {
         value: {
           i: { type: "list", value: { type: "compound", value: items } },
         },
-      } as nbt.NBT),
+      } as nbt.NBT)
     );
 
   const slot = {

@@ -92,9 +92,7 @@ export function getCrimson(member: RawMember): CrimsonSection | null {
 
   // Hypixel sends the record at 0 before the member picks a faction.
   const started =
-    island?.selected_faction ||
-    island?.mages_reputation ||
-    island?.barbarians_reputation;
+    island?.selected_faction || island?.mages_reputation || island?.barbarians_reputation;
   if (!island || (!started && Object.keys(tiers).length === 0)) return null;
 
   const dojo = DOJO_TESTS.map((test) => {

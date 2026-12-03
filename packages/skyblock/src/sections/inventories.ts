@@ -9,13 +9,7 @@
 import { arrayGroup } from "@statsify/util";
 import { decodeSlots, toToolkitItemView } from "#items";
 import { resourceItem } from "#textures";
-import type {
-  InventoriesSection,
-  InventoryId,
-  ItemView,
-  ItemsResource,
-  Slots,
-} from "#types";
+import type { InventoriesSection, InventoryId, ItemView, ItemsResource, Slots } from "#types";
 import type { RawMember, RawNbt, RawToolkit } from "#raw";
 
 // The bags are paged at the size of an ender chest page.
@@ -29,8 +23,7 @@ const BAGS = {
   sacksBag: "sacks_bag",
 } as const satisfies Partial<Record<InventoryId, string>>;
 
-const toPages = (slots: Slots) =>
-  slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]];
+const toPages = (slots: Slots) => (slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]]);
 
 export const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
   Object.entries(blobs)
@@ -38,10 +31,7 @@ export const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
     .map(([, blob]) => blob);
 
 // The hotbar comes first in the blob and last on screen.
-const moveHotbarLast = (slots: Slots) => [
-  ...slots.slice(9),
-  ...slots.slice(0, 9),
-];
+const moveHotbarLast = (slots: Slots) => [...slots.slice(9), ...slots.slice(0, 9)];
 
 // The used-up Hunting Toolkit item sits beside the tools, so it's skipped.
 function getToolkitSlots(toolkit: RawToolkit, items: ItemsResource) {
@@ -57,10 +47,7 @@ function getToolkitSlots(toolkit: RawToolkit, items: ItemsResource) {
   return slots;
 }
 
-export function getInventories(
-  member: RawMember,
-  items: ItemsResource,
-): InventoriesSection | null {
+export function getInventories(member: RawMember, items: ItemsResource): InventoriesSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
@@ -85,8 +72,7 @@ export function getInventories(
   if (hunting) pages.huntingToolkit = [getToolkitSlots(hunting, items)];
 
   const rift = member.rift?.inventory;
-  if (rift?.inv_contents)
-    pages.riftInventory = [moveHotbarLast(decodeSlots(rift.inv_contents))];
+  if (rift?.inv_contents) pages.riftInventory = [moveHotbarLast(decodeSlots(rift.inv_contents))];
   if (rift?.ender_chest_contents)
     pages.riftEnderChest = toPages(decodeSlots(rift.ender_chest_contents));
 
@@ -106,9 +92,7 @@ export function getInventories(
 
   return {
     pages,
-    backpackIcons: sortByKey(inventory.backpack_icons).map(
-      (blob) => decodeSlots(blob)[0] ?? null,
-    ),
+    backpackIcons: sortByKey(inventory.backpack_icons).map((blob) => decodeSlots(blob)[0] ?? null),
     sacks,
   };
 }

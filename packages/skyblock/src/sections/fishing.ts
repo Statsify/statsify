@@ -43,10 +43,7 @@ export function getFishing(member: RawMember): FishingSection | null {
       id,
       name,
       tiers: Object.fromEntries(
-        TROPHY_TIERS.map((tier) => [
-          tier,
-          caught(`${id.toLowerCase()}_${tier}`),
-        ]),
+        TROPHY_TIERS.map((tier) => [tier, caught(`${id.toLowerCase()}_${tier}`)])
       ) as TrophyFish["tiers"],
     })),
     trophyFishCaught: caught("total_caught"),

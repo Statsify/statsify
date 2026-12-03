@@ -25,7 +25,15 @@ function Draggable({ children, className }: { children: ReactNode; className?: s
   );
 }
 
-function SpotlightTableData({ title, value, className = "" }: { title: string; value: number; className?: string }) {
+function SpotlightTableData({
+  title,
+  value,
+  className = "",
+}: {
+  title: string;
+  value: number;
+  className?: string;
+}) {
   return (
     <SpotlightBox
       className={`content:p-4 content:flex content:flex-col content:items-center content:gap-2 ${className}`}
