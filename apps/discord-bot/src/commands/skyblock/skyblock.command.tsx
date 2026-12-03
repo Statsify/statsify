@@ -273,25 +273,27 @@ export class SkyBlockCommand {
     if (summaries.length === 0) throw new ErrorMessage("errors.skyblockNoProfiles");
 
     const getView = memoizeByProfile((id) =>
-      this.apiService.getSkyBlockProfile(player.uuid, card.sections, user, id)
+      this.#apiService.getSkyBlockProfile(player.uuid, card.sections, user, id)
     );
 
     // A separate request, since a card's priced sections would hold armor back.
     const getSkin = memoizeByProfile(async (id) => {
-      const armor = await this.apiService.getSkyBlockProfile(player.uuid, ["armor"], user, id).then(
-        ({ member }) => member.armor ?? undefined,
-        (error) => {
-          if (!(error instanceof ErrorMessage)) throw error;
-          return undefined;
-        }
-      );
+      const armor = await this.#apiService
+        .getSkyBlockProfile(player.uuid, ["armor"], user, id)
+        .then(
+          ({ member }) => member.armor ?? undefined,
+          (error) => {
+            if (!(error instanceof ErrorMessage)) throw error;
+            return undefined;
+          }
+        );
 
-      return this.apiService.getPlayerSkin(player.uuid, user, armor);
+      return this.#apiService.getPlayerSkin(player.uuid, user, armor);
     });
 
     const [logo, badge, background] = await Promise.all([
       getLogo(user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getUserBadge(player.uuid),
       getSkyBlockBackground(),
       getView(summaries[0].id),
       getSkin(summaries[0].id),
