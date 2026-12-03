@@ -267,14 +267,16 @@ interface DrawTextOptions {
 }
 
 export class TextRenderer {
+  private glyphs: Map<string, Glyph>;
+  private unihex: Unihex[];
   private tinted = new Map<OffscreenCanvas, Map<number, OffscreenCanvas>>();
   private obfuscated = new Map<number, string[]>();
   private measure = context(createCanvas(1, 1));
 
-  private constructor(
-    private glyphs: Map<string, Glyph>,
-    private unihex: Unihex[]
-  ) {}
+  private constructor(glyphs: Map<string, Glyph>, unihex: Unihex[]) {
+    this.glyphs = glyphs;
+    this.unihex = unihex;
+  }
 
   public static async load(stack: PackStack) {
     const glyphs = new Map<string, Glyph>();

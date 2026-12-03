@@ -90,10 +90,13 @@ export function mixPixels(pixels: ImageData, next: ImageData, amount: number) {
 }
 
 export class TextureLoader {
+  private stack: PackStack;
   private textures = new Map<string, Promise<ImageData>>();
   private animations = new Map<string, Animation | undefined>();
 
-  public constructor(private stack: PackStack) {}
+  public constructor(stack: PackStack) {
+    this.stack = stack;
+  }
 
   public frame(id: string, tick: number): Frame | undefined {
     const path = assetPath(id, "textures", ".png");

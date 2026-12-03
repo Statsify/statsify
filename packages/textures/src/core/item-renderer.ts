@@ -222,6 +222,9 @@ function textureIds({ model, special }: ItemLayer) {
 export type SkinLoader = (url: string) => Promise<Uint8Array>;
 
 export class ItemRenderer {
+  private stack: PackStack;
+  private cache?: IconCache;
+  private loadSkin?: SkinLoader;
   private models: ModelResolver;
   private textures: TextureLoader;
   private icons = new Map<string, Promise<OffscreenCanvas>>();
@@ -229,11 +232,10 @@ export class ItemRenderer {
   private glint?: Promise<ReturnType<typeof squaredGlint>>;
   private translucentIcons = new WeakMap<OffscreenCanvas, boolean>();
 
-  public constructor(
-    private stack: PackStack,
-    private cache?: IconCache,
-    private loadSkin?: SkinLoader
-  ) {
+  public constructor(stack: PackStack, cache?: IconCache, loadSkin?: SkinLoader) {
+    this.stack = stack;
+    this.cache = cache;
+    this.loadSkin = loadSkin;
     this.models = new ModelResolver(stack);
     this.textures = new TextureLoader(stack);
 

@@ -57,12 +57,22 @@ function fill(
 }
 
 export class InventoryRenderer {
+  private icons: IconSource;
+  private text: TextRenderer;
+  private names: Record<string, string>;
+  private chestScreen?: OffscreenCanvas;
+
   private constructor(
-    private icons: IconSource,
-    private text: TextRenderer,
-    private names: Record<string, string>,
-    private chestScreen?: OffscreenCanvas
-  ) {}
+    icons: IconSource,
+    text: TextRenderer,
+    names: Record<string, string>,
+    chestScreen?: OffscreenCanvas
+  ) {
+    this.icons = icons;
+    this.text = text;
+    this.names = names;
+    this.chestScreen = chestScreen;
+  }
 
   public static async load(pack: PackStack, icons: IconSource = new ItemRenderer(pack)) {
     const chestScreen = pack.get(CHEST_SCREEN);

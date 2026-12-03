@@ -121,10 +121,13 @@ const LEGACY_TURN: Transform = {
 };
 
 export class ModelResolver {
+  private stack: PackStack;
   private models = new Map<string, Model>();
   private definitions = new Map<string, ItemModel>();
 
-  public constructor(private stack: PackStack) {}
+  public constructor(stack: PackStack) {
+    this.stack = stack;
+  }
 
   public resolve(item: ItemStack): ItemLayer[] {
     return this.layers(this.definition(item.id), item);

@@ -287,9 +287,12 @@ export async function loadPack(source: PackSource, name = sourceName(source)): P
 
 // Packs are layered as the game layers them, lowest priority first
 export class PackStack {
+  public readonly packs: Pack[];
   public readonly hash: string;
 
-  public constructor(public readonly packs: Pack[]) {
+  public constructor(packs: Pack[]) {
+    this.packs = packs;
+
     // Only 26.3 packs have item model definitions, so older ones only retexture
     if (!packs.some((pack) => pack.layout === "modern")) {
       throw new Error(`${packs.map((pack) => pack.name).join(", ")} need a 26.3 pack in the stack`);
