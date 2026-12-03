@@ -11,7 +11,7 @@
     "lint:ci": "oxlint --format=github"
   },
   "dependencies": {
-    "@nestjs/common": "^11.2.11",
+    "@nestjs/common": "^11.2.12",
     "@nestjs/swagger": "^11.4.8",
     "@sentry/node": "^7.120.4",
     "@statsify/rendering": "workspace:^",
