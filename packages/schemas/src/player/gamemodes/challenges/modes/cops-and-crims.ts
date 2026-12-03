@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class CopsAndCrimsChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public pistol: number;
+  pistol: number;
 
   @Field(challengeFieldData)
-  public knife: number;
+  knife: number;
 
   @Field(challengeFieldData)
-  public grenade: number;
+  grenade: number;
 
   @Field(challengeFieldData)
-  public killingSpree: number;
+  killingSpree: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class CopsAndCrimsChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.pistol = challenges.MCGO__pistol_challenge;
     this.knife = challenges.MCGO__knife_challenge;
     this.grenade = challenges.MCGO__grenade_challenge;

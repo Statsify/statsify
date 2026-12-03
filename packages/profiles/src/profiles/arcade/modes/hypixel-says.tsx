@@ -7,18 +7,19 @@
  */
 
 import { ARCADE, cardColors } from "@statsify/catalog";
+import { Historical, Table } from "../../../components/index.js";
 import { HypixelSays } from "@statsify/schemas";
-import { LocalizeFunction } from "../../../types.js";
-import { Table } from "../../../components/index.js";
+import type { LocalizeFunction, ProfileTime } from "../../../types.js";
 
 const color = cardColors(ARCADE, "hypixelSays");
 
 interface HypixelSaysTableProps {
   stats: HypixelSays;
   t: LocalizeFunction;
+  time: ProfileTime;
 }
 
-export const HypixelSaysTable = ({ stats, t }: HypixelSaysTableProps) => (
+export const HypixelSaysTable = ({ stats, t, time }: HypixelSaysTableProps) => (
   <Table.table>
     <Table.ts title="§6Hypixel Says">
       <Table.tr>
@@ -27,7 +28,9 @@ export const HypixelSaysTable = ({ stats, t }: HypixelSaysTableProps) => (
       </Table.tr>
       <Table.tr>
         <Table.td title={t("stats.points")} value={t(stats.points)} color={color("points")} />
-        <Table.td title={t("stats.maxPoints")} value={t(stats.maxScore)} color={color("maxScore")} />
+        <Historical.exclude time={time}>
+          <Table.td title={t("stats.maxPoints")} value={t(stats.maxScore)} color={color("maxScore")} />
+        </Historical.exclude>
       </Table.tr>
     </Table.ts>
     <Table.tr>
@@ -38,7 +41,14 @@ export const HypixelSaysTable = ({ stats, t }: HypixelSaysTableProps) => (
         </Table.tr>
         <Table.tr>
           <Table.td title={t("stats.points")} value={t(stats.simonSays.points)} color={color("simonSays.points")}size="small" />
-          <Table.td title={t("stats.maxPoints")} value={t(stats.simonSays.maxScore)} color={color("simonSays.maxScore")}size="small" />
+          <Historical.exclude time={time}>
+            <Table.td
+              title={t("stats.maxPoints")}
+              value={t(stats.simonSays.maxScore)}
+              color={color("simonSays.maxScore")}
+              size="small"
+            />
+          </Historical.exclude>
         </Table.tr>
       </Table.ts>
       <Table.ts title="§6Santa Says">
@@ -48,7 +58,14 @@ export const HypixelSaysTable = ({ stats, t }: HypixelSaysTableProps) => (
         </Table.tr>
         <Table.tr>
           <Table.td title={t("stats.points")} value={t(stats.santaSays.points)} color={color("santaSays.points")} size="small" />
-          <Table.td title={t("stats.maxPoints")} value={t(stats.santaSays.maxScore)} color={color("santaSays.maxScore")} size="small" />
+          <Historical.exclude time={time}>
+            <Table.td
+              title={t("stats.maxPoints")}
+              value={t(stats.santaSays.maxScore)}
+              color={color("santaSays.maxScore")}
+              size="small"
+            />
+          </Historical.exclude>
         </Table.tr>
       </Table.ts>
     </Table.tr>

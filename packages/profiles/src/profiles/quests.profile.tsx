@@ -15,6 +15,7 @@ import {
   type GameMode,
   GameQuests,
   GenericQuestInstance,
+  HYPIXEL_TIME_ZONE,
   METADATA_KEY,
   MonthlyQuests,
   OverallQuests,
@@ -23,6 +24,7 @@ import {
   User,
   UserPalette,
   WeeklyQuests,
+  getWeeklyQuestReset,
   scanMetadata,
 } from "@statsify/schemas";
 import {
@@ -34,10 +36,10 @@ import {
   type HistoricalTimeData,
   SidebarItem,
 } from "../components/index.js";
-import { DateTime } from "luxon";
 import { HistoricalTimes } from "@statsify/api-client";
 import { type Palette, getColorPalette } from "../themes/index.js";
 import { QUESTS, cardColors } from "@statsify/catalog";
+import { addDays } from "date-fns";
 import { ratio } from "@statsify/math";
 import type { BaseProfileProps, LocalizeFunction } from "../types.js";
 import type { Constructor } from "@statsify/util";
@@ -203,10 +205,16 @@ export const QuestsProfile = ({
       historicalTime = "LIVE";
       break;
 
-    case QuestTime.Weekly:
+    case QuestTime.Weekly: {
       period = "weekly";
-      historicalTime = { timeType: HistoricalTimes.WEEKLY };
+      const startTime = getWeeklyQuestReset();
+      historicalTime = {
+        timeType: HistoricalTimes.WEEKLY,
+        startTime,
+        endTime: addDays(startTime, 6),
+      };
       break;
+    }
 
     case QuestTime.Daily:
       period = "daily";
@@ -270,23 +278,10 @@ export const QuestsProfile = ({
       `§l${FormattedGame[api as keyof typeof FormattedGame]}` :
       formatted;
 
-  if (time === QuestTime.Weekly) {
-    const dt = DateTime.now().setZone("America/New_York").startOf("week");
-
-    (historicalTime as HistoricalTimeData).startTime =
-      dt.plus({ days: 4 }).toMillis() < Date.now() ?
-        dt.plus({ days: 4 }) :
-        dt.minus({ days: 3 });
-
-    (historicalTime as HistoricalTimeData).endTime = (
-      historicalTime as HistoricalTimeData
-    ).startTime!.plus({ days: 6 });
-  }
-
   // In New York time, where the periods reset.
   if (window && historicalTime !== "LIVE") {
-    historicalTime.startTime = DateTime.fromMillis(window.start, { zone: "America/New_York" });
-    historicalTime.endTime = DateTime.fromMillis(window.end, { zone: "America/New_York" });
+    historicalTime.startTime = HYPIXEL_TIME_ZONE(window.start);
+    historicalTime.endTime = HYPIXEL_TIME_ZONE(window.end);
   }
 
   return (

@@ -12,5 +12,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetPlayerResponse extends SuccessResponse {
   @ApiProperty()
-  public player: Player;
+  player: Player;
 }

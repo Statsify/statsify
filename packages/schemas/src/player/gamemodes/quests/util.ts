@@ -12,9 +12,10 @@ import {
   type UnwrapConstructor,
   removeFormatting,
 } from "@statsify/util";
-import { DateTime } from "luxon";
 import { Field } from "#metadata";
 import { FormattedGame } from "#game";
+import { startOfDay, startOfMonth, startOfWeek } from "date-fns";
+import { tz } from "@date-fns/tz";
 
 interface Quest {
   completions?: { time: number }[];
@@ -99,7 +100,6 @@ const assignQuestMetadata = (
         enabled: time === QuestTime.Overall && quest.leaderboard,
         additionalFields: ["this.total"],
       },
-      historical: { enabled: false },
     });
 
     decorator(constructor.prototype, quest.propertyKey ?? quest.field);
@@ -111,8 +111,8 @@ const questTotalFieldData = (game: FormattedGame, enabled = false) => ({
     name: "Total",
     fieldName: `${removeFormatting(game)} Total`,
     enabled,
+    limit: 50_000,
   },
-  historical: { enabled: false },
 });
 
 type GameWithQuestMode<Fields extends string> = {
@@ -145,9 +145,9 @@ export function createGameModeQuests<
     [key: string]: number;
 
     @Field(questTotalFieldData(game))
-    public total: number = 0;
+    total: number = 0;
 
-    public constructor(quests: APIData) {
+    constructor(quests: APIData) {
       processQuests(this, quests, QuestTime.Daily, daily, fieldPrefix);
     }
   }
@@ -158,9 +158,9 @@ export function createGameModeQuests<
     [key: string]: number;
 
     @Field(questTotalFieldData(game))
-    public total: number = 0;
+    total: number = 0;
 
-    public constructor(quests: APIData) {
+    constructor(quests: APIData) {
       processQuests(this, quests, QuestTime.Weekly, weekly, fieldPrefix);
     }
   }
@@ -171,9 +171,9 @@ export function createGameModeQuests<
     [key: string]: number;
 
     @Field(questTotalFieldData(game))
-    public total: number = 0;
+    total: number = 0;
 
-    public constructor(quests: APIData) {
+    constructor(quests: APIData) {
       processQuests(this, quests, QuestTime.Monthly, monthly, fieldPrefix);
     }
   }
@@ -184,9 +184,9 @@ export function createGameModeQuests<
     [key: string]: number;
 
     @Field(questTotalFieldData(game, true))
-    public total: number = 0;
+    total: number = 0;
 
-    public constructor(quests: APIData) {
+    constructor(quests: APIData) {
       processQuests(this, quests, QuestTime.Overall, daily, fieldPrefix);
       processQuests(this, quests, QuestTime.Overall, weekly, fieldPrefix);
       processQuests(this, quests, QuestTime.Overall, monthly, fieldPrefix);
@@ -225,7 +225,7 @@ export function createQuestsInstance<
   class QuestInstance {
     [key: string]: Record<string, number>;
 
-    public constructor(data: APIData) {
+    constructor(data: APIData) {
       for (const [game, quests] of modes) {
         this[game] = new quests[time](data);
       }
@@ -238,7 +238,6 @@ export function createQuestsInstance<
     const decorator = Field({
       type: () => GameModeClass,
       leaderboard: { fieldName: `${FormattedGame[gameName]} Quests -` },
-      historical: { enabled: false },
     });
 
     decorator(QuestInstance.prototype, gameName);
@@ -247,30 +246,32 @@ export function createQuestsInstance<
   return QuestInstance as unknown as IQuestInstance<Time, GamesWithQuests>;
 }
 
-// The weekly period resets on Friday in New York.
+export const HYPIXEL_TIME_ZONE = tz("America/New_York");
+
+// Weekly quests reset at midnight on Friday, New York time
+export const getWeeklyQuestReset = (now = Date.now()) =>
+  startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
+
 export const questPeriodStart = (time: QuestTime, at = Date.now()): number | undefined => {
   if (time === QuestTime.Overall) return undefined;
 
-  let t: DateTime = DateTime.fromMillis(at, { zone: "America/New_York" });
+  let start: Date;
 
   switch (time) {
     case QuestTime.Daily:
-      t = t.startOf("day");
+      start = startOfDay(at, { in: HYPIXEL_TIME_ZONE });
       break;
 
     case QuestTime.Weekly:
-      t = t.startOf("week");
-      t = t.plus({ days: 4 }).toMillis() < at ?
-        t.plus({ days: 4 }) :
-        t.minus({ days: 3 });
+      start = getWeeklyQuestReset(at);
       break;
 
     case QuestTime.Monthly:
-      t = t.startOf("month");
+      start = startOfMonth(at, { in: HYPIXEL_TIME_ZONE });
       break;
   }
 
-  return t.toMillis();
+  return start.getTime();
 };
 
 export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {

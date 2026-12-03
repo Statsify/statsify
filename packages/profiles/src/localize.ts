@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { formatNumber } from "@statsify/util";
 import type { LocalizeFunction } from "./types.js";
 import type { TFunction } from "i18next";
 
@@ -24,9 +23,3 @@ export function createLocalizeFunction(
 
   return t as LocalizeFunction;
 }
-
-export const formatInterpolation = (
-  value: unknown,
-  format?: string,
-  lng?: string,
-) => (format === "number" ? formatNumber(value as number, lng) : String(value));
