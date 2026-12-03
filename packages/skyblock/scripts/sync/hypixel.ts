@@ -15,8 +15,7 @@ import { toLevelCosts } from "#leveling";
 import type { SyncContext } from "../sync-data.ts";
 
 const HYPIXEL_SKILLS = "https://api.hypixel.net/v2/resources/skyblock/skills";
-const HYPIXEL_COLLECTIONS =
-  "https://api.hypixel.net/v2/resources/skyblock/collections";
+const HYPIXEL_COLLECTIONS = "https://api.hypixel.net/v2/resources/skyblock/collections";
 
 interface HypixelSkill {
   maxLevel: number;
@@ -34,10 +33,7 @@ async function fetchHypixelResource<T>(url: string) {
 }
 
 // A slayer level gives the stats of the highest bonus key at or under it.
-function toLevelStats(
-  table: Record<string, Record<string, number>>,
-  levels: number,
-) {
+function toLevelStats(table: Record<string, Record<string, number>>, levels: number) {
   const stats: Record<string, number>[] = [];
   let current: Record<string, number> = {};
   for (let level = 1; level <= levels; level++) {
@@ -60,20 +56,14 @@ export const HYPIXEL_UNITS = {
       misc,
       bonuses,
     ] = await Promise.all([
-      fetchHypixelResource<{ skills: Record<string, HypixelSkill> }>(
-        HYPIXEL_SKILLS,
-      ),
+      fetchHypixelResource<{ skills: Record<string, HypixelSkill> }>(HYPIXEL_SKILLS),
       fetchHypixelResource<{ collections: Record<string, HypixelCollections> }>(
-        HYPIXEL_COLLECTIONS,
+        HYPIXEL_COLLECTIONS
       ),
       readJson<Record<string, unknown>>("constants/leveling.json"),
-      fetchNeuBeforeRemoval<{ sblevel_colours: Record<string, string> }>(
-        "constants/sblevels.json",
-      ),
+      fetchNeuBeforeRemoval<{ sblevel_colours: Record<string, string> }>("constants/sblevels.json"),
       readJson<{ "Max Souls": number }>("constants/fairy_souls.json"),
-      fetchNeuBeforeRemoval<{ base_stats: Record<string, number> }>(
-        "constants/misc.json",
-      ),
+      fetchNeuBeforeRemoval<{ base_stats: Record<string, number> }>("constants/misc.json"),
       readJson<{
         bonus_stats: Record<string, Record<string, Record<string, number>>>;
         pet_rewards: Record<string, { magic_find: number }>;
@@ -81,21 +71,17 @@ export const HYPIXEL_UNITS = {
     ]);
 
     const xpTable = (skill: string) =>
-      toLevelCosts(
-        skills[skill].levels.map(({ totalExpRequired }) => totalExpRequired),
-      );
+      toLevelCosts(skills[skill].levels.map(({ totalExpRequired }) => totalExpRequired));
 
-    const collectionData = Object.entries(collections).map(
-      ([category, { name, items }]) => ({
-        id: category,
-        name,
-        items: Object.entries(items).map(([id, item]) => ({
-          id,
-          name: item.name,
-          tiers: item.tiers.map(({ amountRequired }) => amountRequired),
-        })),
-      }),
-    );
+    const collectionData = Object.entries(collections).map(([category, { name, items }]) => ({
+      id: category,
+      name,
+      items: Object.entries(items).map(([id, item]) => ({
+        id,
+        name: item.name,
+        tiers: item.tiers.map(({ amountRequired }) => amountRequired),
+      })),
+    }));
     write("collections.json", collectionData);
 
     const slayerXp = leveling.slayer_xp as Record<string, number[]>;
@@ -107,10 +93,7 @@ export const HYPIXEL_UNITS = {
       leveling_caps: leveling.leveling_caps,
       leveling_xp: xpTable("COMBAT"),
       max_levels: Object.fromEntries(
-        Object.entries(skills).map(([id, { maxLevel }]) => [
-          id.toLowerCase(),
-          maxLevel,
-        ]),
+        Object.entries(skills).map(([id, { maxLevel }]) => [id.toLowerCase(), maxLevel])
       ),
       runecrafting_xp: xpTable("RUNECRAFTING"),
       sblevel_colours,
@@ -126,13 +109,9 @@ export const HYPIXEL_UNITS = {
         Object.entries(skills).map(([id, { levels }]) => [
           id.toLowerCase(),
           levels.map(({ unlocks = [] }) =>
-            sumStatValues(
-              unlocks.flatMap((line) =>
-                parseStatRewards(normalizeItemText(line)),
-              ),
-            ),
+            sumStatValues(unlocks.flatMap((line) => parseStatRewards(normalizeItemText(line))))
           ),
-        ]),
+        ])
       ),
       slayers: Object.fromEntries(
         Object.entries(bonuses.bonus_stats)
@@ -140,12 +119,12 @@ export const HYPIXEL_UNITS = {
           .map(([id, table]) => {
             const boss = id.slice("slayer_".length);
             return [boss, toLevelStats(table, slayerXp[boss].length)];
-          }),
+          })
       ),
       pet_score: Object.fromEntries(
         Object.entries(bonuses.pet_rewards)
           .filter(([, { magic_find }]) => magic_find)
-          .map(([score, { magic_find }]) => [score, magic_find]),
+          .map(([score, { magic_find }]) => [score, magic_find])
       ),
     });
 

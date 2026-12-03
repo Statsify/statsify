@@ -15,7 +15,7 @@ export const MINECRAFT_DATA = "PrismarineJS/minecraft-data";
 export const MINECRAFT_DATA_SHA = "15411f050f040e4c5df09352a75a9912ad8c3eeb";
 const PACK = new URL(
   "../../../../assets/public/minecraft-textures/default/assets/minecraft/textures/",
-  import.meta.url,
+  import.meta.url
 );
 
 const COLORS = [
@@ -36,14 +36,7 @@ const COLORS = [
   "red",
   "black",
 ] as const;
-const WOODS = [
-  "oak",
-  "spruce",
-  "birch",
-  "jungle",
-  "acacia",
-  "big_oak",
-] as const;
+const WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "big_oak"] as const;
 const blockPaths = (names: Iterable<string>, prefix = "") =>
   Array.from(names, (name) => `blocks/${prefix}${name}`);
 
@@ -61,10 +54,7 @@ const TEXTURES: Record<string, string | string[]> = {
   grass: "blocks/grass_side",
   dirt: blockPaths(["dirt", "coarse_dirt", "dirt_podzol_side"]),
   planks: blockPaths(WOODS, "planks_"),
-  sapling: blockPaths(
-    ["oak", "spruce", "birch", "jungle", "acacia", "roofed_oak"],
-    "sapling_",
-  ),
+  sapling: blockPaths(["oak", "spruce", "birch", "jungle", "acacia", "roofed_oak"], "sapling_"),
   sand: blockPaths(["sand", "red_sand"]),
   log: blockPaths(WOODS, "log_"),
   leaves: blockPaths(WOODS.slice(0, 4), "leaves_"),
@@ -90,7 +80,7 @@ const TEXTURES: Record<string, string | string[]> = {
       "tulip_pink",
       "oxeye_daisy",
     ],
-    "flower_",
+    "flower_"
   ),
   brown_mushroom: "blocks/mushroom_brown",
   red_mushroom: "blocks/mushroom_red",
@@ -179,15 +169,8 @@ const TEXTURES: Record<string, string | string[]> = {
   carpet: blockPaths(COLORS, "wool_colored_"),
   packed_ice: "blocks/ice_packed",
   double_plant: blockPaths(
-    [
-      "sunflower_front",
-      "syringa_top",
-      "grass_top",
-      "fern_top",
-      "rose_top",
-      "paeonia_top",
-    ],
-    "double_plant_",
+    ["sunflower_front", "syringa_top", "grass_top", "fern_top", "rose_top", "paeonia_top"],
+    "double_plant_"
   ),
   red_sandstone: blockPaths(["normal", "carved", "smooth"], "red_sandstone_"),
   red_sandstone_stairs: "blocks/red_sandstone_normal",
@@ -245,9 +228,7 @@ const TEXTURES: Record<string, string | string[]> = {
   cooked_fish: ["items/fish_cod_cooked", "items/fish_salmon_cooked"],
   // The pack has 1.14's red and yellow dye in place of 1.8's dye powders.
   dye: COLORS.toReversed().map((color) =>
-    color === "red" || color === "yellow"
-      ? `items/${color}_dye`
-      : `items/dye_powder_${color}`,
+    color === "red" || color === "yellow" ? `items/${color}_dye` : `items/dye_powder_${color}`
   ),
   melon: "items/melon_slice",
   pumpkin_seeds: "items/seeds_pumpkin",
@@ -505,15 +486,12 @@ export const TEXTURE_UNITS = {
       ]),
       ...minecraftItems
         .filter(({ id }) => !blockIds.has(id))
-        .map(({ id, name }) => [
-          MATERIAL_NAMES.items[name] ?? name.toUpperCase(),
-          id,
-        ]),
+        .map(({ id, name }) => [MATERIAL_NAMES.items[name] ?? name.toUpperCase(), id]),
     ]);
 
     write("textures-1.8.json", { materials, textures });
     console.log(
-      `${Object.keys(textures).length} item textures, ${Object.keys(materials).length} materials; no texture in the 1.8 pack: ${unmapped.join(" ")}`,
+      `${Object.keys(textures).length} item textures, ${Object.keys(materials).length} materials; no texture in the 1.8 pack: ${unmapped.join(" ")}`
     );
   },
 };

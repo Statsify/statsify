@@ -21,7 +21,7 @@ export function sumStatValues(values: StatValue[]) {
   return Object.fromEntries(
     Object.entries(totals)
       .filter(([, value]) => value !== 0)
-      .map(([stat, value]) => [stat, roundTo(value, 4)]),
+      .map(([stat, value]) => [stat, roundTo(value, 4)])
   );
 }
 

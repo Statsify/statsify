@@ -32,7 +32,7 @@ export const NEU_BEFORE_REMOVAL = "5a5e9866a8578c8a36891acc508fc1e46e41eb31";
 
 export async function fetchNeuBeforeRemoval<T>(path: string) {
   const response = await fetchOk(
-    `https://raw.githubusercontent.com/${NEU_REPO}/${NEU_BEFORE_REMOVAL}/${path}`,
+    `https://raw.githubusercontent.com/${NEU_REPO}/${NEU_BEFORE_REMOVAL}/${path}`
   );
   return (await response.json()) as T;
 }
@@ -40,9 +40,7 @@ export async function fetchNeuBeforeRemoval<T>(path: string) {
 // No pet has base Magic Find since 0.27.3, though NEU still lists two.
 const readPetBaseStats = (statNums: Record<string, number>) =>
   Object.fromEntries(
-    Object.entries(readNeuStats(statNums)).filter(
-      ([stat]) => stat !== "magic_find",
-    ),
+    Object.entries(readNeuStats(statNums)).filter(([stat]) => stat !== "magic_find")
   );
 
 interface NeuPerk {
@@ -56,11 +54,7 @@ interface NeuPerk {
 
 // NEU writes a perk's stat as an expression like (+ 5 (* level 0.1)).
 function evaluatePerkExpression(expression: string, level: number): number {
-  const tokens = expression
-    .replaceAll("(", " ( ")
-    .replaceAll(")", " ) ")
-    .trim()
-    .split(/\s+/);
+  const tokens = expression.replaceAll("(", " ( ").replaceAll(")", " ) ").trim().split(/\s+/);
 
   const read = (): unknown => {
     const token = tokens.shift()!;
@@ -90,9 +84,7 @@ function evaluatePerkExpression(expression: string, level: number): number {
 // The patterns are anchored, so a perk that grants a stat "when mining" fails.
 function readPerkStats({ lore = [], stat: expression, maxLevel }: NeuPerk) {
   const text = removeFormatting(
-    normalizeItemText(
-      lore.filter((line) => typeof line === "string").join(" "),
-    ),
+    normalizeItemText(lore.filter((line) => typeof line === "string").join(" "))
   )
     .replaceAll(/[^\w{}+.' ]/g, "")
     .replaceAll(/\s+/g, " ")
@@ -141,9 +133,7 @@ function readNamedStats(text: string, pattern: RegExp, sign: 1 | -1) {
 
 // A sentence with a condition, like "while mining Titanium", gives no stats.
 function readPetItem(lore: string[]) {
-  const text = removeFormatting(
-    lore.map(normalizeItemText).join(" "),
-  ).replaceAll(/\s+/g, " ");
+  const text = removeFormatting(lore.map(normalizeItemText).join(" ")).replaceAll(/\s+/g, " ");
   const sentences = text.split(/(?<=[.!]) /);
   const condition = /\b(?:when|while|for each|for every|per|against|mobs)\b/;
 
@@ -153,11 +143,7 @@ function readPetItem(lore: string[]) {
 
     flat.push(
       ...parseStatRewards(sentence),
-      ...readNamedStats(
-        sentence,
-        /reduces your \W*([A-Z][\w ]+?) by ([\d.]+)/g,
-        -1,
-      ),
+      ...readNamedStats(sentence, /reduces your \W*([A-Z][\w ]+?) by ([\d.]+)/g, -1)
     );
   }
 
@@ -185,14 +171,11 @@ interface NeuItem {
   nbttag: string;
 }
 
-const GRANT_TERM =
-  /^(?:([+-][\d,.]+)[^\s\w%]? )?(?:[^\s\w] )?([A-Z][\w']*(?: [A-Z][\w']*)*)$/;
+const GRANT_TERM = /^(?:([+-][\d,.]+)[^\s\w%]? )?(?:[^\s\w] )?([A-Z][\w']*(?: [A-Z][\w']*)*)$/;
 
 // An attribute's level I lore can grant stats, as in "Grants +0.5 Magic Find."
 function readAttributeGrants(lore: string[]) {
-  const lines = lore
-    .slice(1)
-    .map((line) => removeFormatting(normalizeItemText(line)).trim());
+  const lines = lore.slice(1).map((line) => removeFormatting(normalizeItemText(line)).trim());
   const end = lines.findIndex((line) => line.endsWith(".")) + 1;
   const sentence = lines.slice(0, end).join(" ").replaceAll(/\s+/g, " ");
   // A "which" clause only describes the stat.
@@ -230,16 +213,14 @@ const toTreeLayout = (perks: Record<string, NeuPerk>) =>
         maxLevel: perk.maxLevel,
         stats: readPerkStats(perk),
       },
-    ]),
+    ])
   );
 
 // A power stone's lore lists its Power's stats at a set accessory power.
 function readPowerStone(lore: string[]) {
   const text = lore.map(removeFormatting);
   const name = /unlock the (.+?) power\./.exec(text.join(" "))?.[1];
-  const statsAt = text.findIndex((line) =>
-    /^At \d+ Accessory Power:$/.test(line),
-  );
+  const statsAt = text.findIndex((line) => /^At \d+ Accessory Power:$/.test(line));
   if (!name || statsAt === -1) return;
 
   const bonusAt = text.indexOf("Unique Power Bonus:");
@@ -299,38 +280,33 @@ function getBestiaryBrackets({ brackets, bracketSets }: NeuBestiary) {
 function getFamilyBracket(
   brackets: Record<string, number[]>,
   { name, cap }: { name: string; cap: number },
-  given: string,
+  given: string
 ) {
   if (brackets[given].includes(cap)) return given;
 
   const ending = Object.keys(brackets).filter(
-    (key) => key.startsWith("CRITTERS_") && brackets[key].at(-1) === cap,
+    (key) => key.startsWith("CRITTERS_") && brackets[key].at(-1) === cap
   );
   if (ending.length !== 1) {
     throw new Error(
-      `bestiary: ${name}'s cap ${cap} isn't a step of ${given} or the end of one critter bracket`,
+      `bestiary: ${name}'s cap ${cap} isn't a step of ${given} or the end of one critter bracket`
     );
   }
 
   return ending[0];
 }
 
-function getBestiaryFamilies(
-  brackets: Record<string, number[]>,
-  { mobs = [] }: NeuBestiaryPage,
-) {
-  return mobs.map(
-    ({ name: formatted, mobs: ids, cap, bracket, bracketType }) => {
-      const name = removeFormatting(formatted);
-      const given = bracketType ? `${bracketType}_${bracket}` : String(bracket);
-      return {
-        name,
-        ids: [...ids, ...(MISSING_KILL_IDS[name] ?? [])],
-        cap,
-        bracket: getFamilyBracket(brackets, { name, cap }, given),
-      };
-    },
-  );
+function getBestiaryFamilies(brackets: Record<string, number[]>, { mobs = [] }: NeuBestiaryPage) {
+  return mobs.map(({ name: formatted, mobs: ids, cap, bracket, bracketType }) => {
+    const name = removeFormatting(formatted);
+    const given = bracketType ? `${bracketType}_${bracket}` : String(bracket);
+    return {
+      name,
+      ids: [...ids, ...(MISSING_KILL_IDS[name] ?? [])],
+      cap,
+      bracket: getFamilyBracket(brackets, { name, cap }, given),
+    };
+  });
 }
 
 const isBestiaryPage = (value: unknown): value is NeuBestiaryPage =>
@@ -402,24 +378,15 @@ const SHARD_FAMILIES: Record<string, string[]> = {
 // shards.owned keys a shard by its bazaar name, and attributes.stacks keys an
 // attribute by the internal name.
 async function readAttributeShards(readJson: SyncContext["readJson"]) {
-  const shards = await readJson<NeuAttributeShards>(
-    "constants/attribute_shards.json",
-  );
+  const shards = await readJson<NeuAttributeShards>("constants/attribute_shards.json");
 
   const read = shards.attributes.map(async (shard) => {
     const { bazaarName, displayName, internalName, family = [] } = shard;
-    const { lore = [] } = await readJson<NeuItem>(
-      join("items", `${internalName}.json`),
-    );
+    const { lore = [] } = await readJson<NeuItem>(join("items", `${internalName}.json`));
     // Rainbug's bazaar name is empty, so its shard id is its name.
-    const id = bazaarName
-      ? bazaarName.replace(/^SHARD_/, "")
-      : displayName.toUpperCase();
-    const attribute = /^ATTRIBUTE_SHARD_(\w+);\d+$/
-      .exec(internalName)![1]
-      .toLowerCase();
-    const families =
-      SHARD_FAMILIES[id] ?? family.filter((name) => name !== "Elusive");
+    const id = bazaarName ? bazaarName.replace(/^SHARD_/, "") : displayName.toUpperCase();
+    const attribute = /^ATTRIBUTE_SHARD_(\w+);\d+$/.exec(internalName)![1].toLowerCase();
+    const families = SHARD_FAMILIES[id] ?? family.filter((name) => name !== "Elusive");
     const unconsumable = shards.unconsumable_attributes.includes(bazaarName);
 
     return {
@@ -509,12 +476,8 @@ export const NEU_UNITS = {
 
   async layouts({ readJson, write }: SyncContext) {
     const [{ hotm }, { hotf }] = await Promise.all([
-      readJson<{ hotm: { perks: Record<string, NeuPerk> } }>(
-        "constants/hotmlayout.json",
-      ),
-      readJson<{ hotf: { perks: Record<string, NeuPerk> } }>(
-        "constants/hotflayout.json",
-      ),
+      readJson<{ hotm: { perks: Record<string, NeuPerk> } }>("constants/hotmlayout.json"),
+      readJson<{ hotf: { perks: Record<string, NeuPerk> } }>("constants/hotflayout.json"),
     ]);
     write("hotmlayout.json", toTreeLayout(hotm.perks));
     write("hotflayout.json", toTreeLayout(hotf.perks));
@@ -527,11 +490,8 @@ export const NEU_UNITS = {
     write(
       "hoppity.json",
       Object.fromEntries(
-        Object.entries(hoppity.rarities).map(([rarity, { rabbits }]) => [
-          rarity,
-          rabbits,
-        ]),
-      ),
+        Object.entries(hoppity.rarities).map(([rarity, { rabbits }]) => [rarity, rabbits])
+      )
     );
   },
 
@@ -550,20 +510,17 @@ export const NEU_UNITS = {
     const apiPerkIds: Record<string, string> = {
       eagle_advantage: "eagles_advantage",
     };
-    const shops = await readJson<
-      Record<string, Record<string, { costs: number[] }>>
-    >("constants/essenceshops.json");
+    const shops = await readJson<Record<string, Record<string, { costs: number[] }>>>(
+      "constants/essenceshops.json"
+    );
     write("essenceshops.json", {
       ...Object.fromEntries(
         Object.entries(shops).map(([shop, perks]) => [
           shop.replace("ESSENCE_", ""),
           Object.fromEntries(
-            Object.entries(perks).map(([id, { costs }]) => [
-              apiPerkIds[id] ?? id,
-              costs.length,
-            ]),
+            Object.entries(perks).map(([id, { costs }]) => [apiPerkIds[id] ?? id, costs.length])
           ),
-        ]),
+        ])
       ),
       // NEU lacks the Rift's Sun Gecko shop, so its one perk is from the wiki.
       SUN_GECKO: { blessing_of_time: 3 },
@@ -585,7 +542,7 @@ export const NEU_UNITS = {
         Object.entries(garden.crop_milestones).map(([crop, tiers]) => [
           GARDEN_CROPS[crop] ?? crop,
           tiers.map((amount, i) => MILESTONE_FIXES[crop]?.[i + 1] ?? amount),
-        ]),
+        ])
       ),
       // The wiki gives these two visitors a rarity NEU doesn't.
       visitors: {
@@ -599,7 +556,7 @@ export const NEU_UNITS = {
         Object.entries(garden.composter_upgrades).map(([id, levels]) => [
           id,
           Object.keys(levels).length,
-        ]),
+        ])
       ),
     });
   },
@@ -614,39 +571,25 @@ export const NEU_UNITS = {
     const skinColors: Record<string, string> = {};
     const kuudraKeys: Record<string, string> = {};
     const trophyFish = new Set(
-      Object.keys(
-        await readJson<Record<string, number[]>>("constants/trophyfish.json"),
-      ),
+      Object.keys(await readJson<Record<string, number[]>>("constants/trophyfish.json"))
     );
     const trophyNames: Record<string, string> = {};
-    const petItems: Record<
-      string,
-      NonNullable<ReturnType<typeof readPetItem>>
-    > = {};
+    const petItems: Record<string, NonNullable<ReturnType<typeof readPetItem>>> = {};
     const essenceTextures: Record<string, string> = {};
     const headlessEssence: string[] = [];
-    const files = (await readdir(join(neu, "items"))).filter((file) =>
-      file.endsWith(".json"),
-    );
-    const items = await Promise.all(
-      files.map((file) => readJson<NeuItem>(join("items", file))),
-    );
+    const files = (await readdir(join(neu, "items"))).filter((file) => file.endsWith(".json"));
+    const items = await Promise.all(files.map((file) => readJson<NeuItem>(join("items", file))));
 
     for (const item of items) {
       // A pet's internal name is "<TYPE>;<index in RARITIES>".
-      const pet = item.nbttag.includes("petInfo")
-        ? /^(.+);(\d)$/.exec(item.internalname)
-        : null;
+      const pet = item.nbttag.includes("petInfo") ? /^(.+);(\d)$/.exec(item.internalname) : null;
       const hash = pet && skullHash(item.nbttag);
       if (pet && hash) {
         (petTextures[pet[1]] ??= {})[RARITIES[Number(pet[2])]] = hash;
       }
 
       if (pet) {
-        const name = removeFormatting(item.displayname).replace(
-          /^\[Lvl [^\]]+\] /,
-          "",
-        );
+        const name = removeFormatting(item.displayname).replace(/^\[Lvl [^\]]+\] /, "");
         // Keep only the names prettify gets wrong, like Montezuma's.
         if (name !== prettify(pet[1])) petNames[pet[1]] ??= name;
       }
@@ -661,10 +604,7 @@ export const NEU_UNITS = {
       // For example "§fSulphur Skitter §8§lBRONZE" for SULPHUR_SKITTER_BRONZE.
       const trophy = /^(\w+)_BRONZE$/.exec(item.internalname);
       if (trophy && trophyFish.has(trophy[1])) {
-        trophyNames[trophy[1]] = removeFormatting(item.displayname).replace(
-          / BRONZE$/,
-          "",
-        );
+        trophyNames[trophy[1]] = removeFormatting(item.displayname).replace(/ BRONZE$/, "");
       }
 
       const skinId = item.internalname.startsWith(PET_SKIN_PREFIX)
@@ -680,8 +620,7 @@ export const NEU_UNITS = {
 
       // For example "§a§lUNCOMMON PET ITEM".
       const rarityLine = removeFormatting(item.lore?.at(-1) ?? "");
-      const petItem =
-        rarityLine.endsWith("PET ITEM") && readPetItem(item.lore ?? []);
+      const petItem = rarityLine.endsWith("PET ITEM") && readPetItem(item.lore ?? []);
       if (petItem) petItems[item.internalname] = petItem;
 
       // The essence shops leave some essence types out, so the items list them.
@@ -693,23 +632,17 @@ export const NEU_UNITS = {
 
       // For example "§9§lRARE DUNGEON ACCESSORY" or "§5§lEPIC HATCESSORY".
       const kind = /^(.+?)(?: DUNGEON)? (?:ACCESSORY|HATCESSORY)$/.exec(
-        removeFormatting(item.lore?.at(-1) ?? "").trim(),
+        removeFormatting(item.lore?.at(-1) ?? "").trim()
       );
       if (!kind) continue;
 
       accessoryRanks.set(
         item.internalname,
-        RARITIES.findIndex((rarity) => rarity === kind[1].replaceAll(" ", "_")),
+        RARITIES.findIndex((rarity) => rarity === kind[1].replaceAll(" ", "_"))
       );
-      const variant =
-        /(?:model|party_hat_color|party_hat_emoji):"([^"]+)"/.exec(
-          item.nbttag,
-        )?.[1];
+      const variant = /(?:model|party_hat_color|party_hat_emoji):"([^"]+)"/.exec(item.nbttag)?.[1];
       if (variant) {
-        apiIds.set(
-          item.internalname,
-          item.internalname.replace(`_${variant.toUpperCase()}`, ""),
-        );
+        apiIds.set(item.internalname, item.internalname.replace(`_${variant.toUpperCase()}`, ""));
       }
     }
 
@@ -777,9 +710,7 @@ export const NEU_UNITS = {
 
     // talisman_upgrades misses some steps, like Pesthunter Artifact to Relic.
     for (const [parent, children] of Object.entries(parents)) {
-      const family = [parent, ...children].filter((id) =>
-        accessoryRanks.has(id),
-      );
+      const family = [parent, ...children].filter((id) => accessoryRanks.has(id));
       for (const id of family) {
         for (const upgrade of family) {
           if (accessoryRanks.get(upgrade)! > accessoryRanks.get(id)!) {
@@ -791,13 +722,11 @@ export const NEU_UNITS = {
 
     write("accessories.json", {
       ignored: [...new Set(misc.ignored_talisman.map(api))].toSorted(),
-      upgrades: Object.fromEntries(
-        [...upgrades].map(([id, ids]) => [id, [...ids].toSorted()]),
-      ),
+      upgrades: Object.fromEntries([...upgrades].map(([id, ids]) => [id, [...ids].toSorted()])),
     });
 
     console.log(
-      `${upgrades.size} upgradable accessories, ${Object.keys(petTextures).length} pet textures, ${Object.keys(skinTextures).length} pet skins`,
+      `${upgrades.size} upgradable accessories, ${Object.keys(petTextures).length} pet textures, ${Object.keys(skinTextures).length} pet skins`
     );
   },
 
@@ -821,21 +750,18 @@ export const NEU_UNITS = {
           type,
           Object.fromEntries(
             Object.entries(rarities).map(
-              ([
-                rarity,
-                { 1: first, 100: last, stats_levelling_curve: curve },
-              ]) => [
+              ([rarity, { 1: first, 100: last, stats_levelling_curve: curve }]) => [
                 rarity,
                 {
                   first: readPetBaseStats(first.statNums),
                   last: readPetBaseStats(last.statNums),
                   levels: curve?.split(":").slice(0, 2).map(Number),
                 },
-              ],
-            ),
+              ]
+            )
           ),
-        ]),
-      ),
+        ])
+      )
     );
   },
 };

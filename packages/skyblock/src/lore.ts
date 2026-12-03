@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  PLAYER_STATS,
-  type PlayerStat,
-  type StatValue,
-  type Stats,
-} from "#types";
+import { PLAYER_STATS, type PlayerStat, type StatValue, type Stats } from "#types";
 import { prettify, removeFormatting } from "@statsify/util";
 import { add } from "@statsify/math";
 
@@ -106,10 +101,7 @@ export function sumStats(all: Iterable<Stats>): Stats {
   const sum: Stats = {};
 
   for (const stats of all) {
-    for (const [stat, value] of Object.entries(stats) as [
-      PlayerStat,
-      number,
-    ][]) {
+    for (const [stat, value] of Object.entries(stats) as [PlayerStat, number][]) {
       sum[stat] = add(sum[stat] ?? 0, value);
     }
   }

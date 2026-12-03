@@ -1112,12 +1112,7 @@ export interface MissingAccessory {
   nextTier?: { unit: TierUnit; has: number; at: number };
 }
 
-export type TierUnit =
-  | "level"
-  | "milestone"
-  | "charges"
-  | "perfectGems"
-  | "runicKills";
+export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runicKills";
 
 export interface AccessoriesSection {
   accessoryPower: number;

@@ -22,11 +22,7 @@ const DONATIONS_PER_TURN = 50;
 const XP_PER_MILESTONE = 100;
 
 // Donating an item's upgrade counts as donating the item.
-function isDonated(
-  key: string,
-  donated: Set<string>,
-  museum: ItemsResource["museum"],
-) {
+function isDonated(key: string, donated: Set<string>, museum: ItemsResource["museum"]) {
   const seen = new Set<string>();
   let at: string | undefined = key;
 
@@ -39,10 +35,7 @@ function isDonated(
   return false;
 }
 
-function getMuseumCategories(
-  donated: Set<string>,
-  museum: ItemsResource["museum"],
-) {
+function getMuseumCategories(donated: Set<string>, museum: ItemsResource["museum"]) {
   const categories = new Map<string, MuseumCategory>();
 
   for (const [key, { category, xp }] of Object.entries(museum)) {
@@ -87,10 +80,7 @@ export async function getMuseum(
     });
   }
 
-  const donated = getMuseumCategories(
-    new Set(donations.map(({ id }) => id)),
-    items.museum,
-  );
+  const donated = getMuseumCategories(new Set(donations.map(({ id }) => id)), items.museum);
   const xp = add(...donated.map((category) => category.xp));
 
   return {
