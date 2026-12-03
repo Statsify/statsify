@@ -27,22 +27,13 @@ export const getNetworthIcons = ({ networth }: MemberView) =>
     .map(({ texture }) => texture)
     .filter((texture) => texture !== undefined);
 
-export const SkyBlockNetworthProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const networth = profile.member.networth!;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.networth"), t(Math.floor(networth.total)), "§6"],
     [t("skyblock.unsoulbound"), t(Math.floor(networth.unsoulbound)), "§e"],
-    [
-      t("skyblock.nonCosmetic"),
-      t(Math.floor(networth.nonCosmetic.total)),
-      "§a",
-    ],
+    [t("skyblock.nonCosmetic"), t(Math.floor(networth.nonCosmetic.total)), "§a"],
   ];
 
   const categories = Object.entries(networth.categories)
@@ -51,9 +42,7 @@ export const SkyBlockNetworthProfile = ({
     .map(([name, { total }]) => (
       // prettify would write "Enderchest".
       <Table.td
-        title={
-          name === "enderchest" ? t("skyblock.enderChest") : prettify(name)
-        }
+        title={name === "enderchest" ? t("skyblock.enderChest") : prettify(name)}
         value={t(Math.floor(total))}
         color="§6"
         size="inline"
@@ -70,13 +59,11 @@ export const SkyBlockNetworthProfile = ({
     ...categories,
   ];
 
-  const items = getTopItems(networth).map(
-    ({ name, count, price, texture }) => ({
-      texture,
-      name: count > 1 ? `§f${name} §7x${t(count)}` : `§f${name}`,
-      value: `§6${t(Math.floor(price))}`,
-    }),
-  );
+  const items = getTopItems(networth).map(({ name, count, price, texture }) => ({
+    texture,
+    name: count > 1 ? `§f${name} §7x${t(count)}` : `§f${name}`,
+    value: `§6${t(Math.floor(price))}`,
+  }));
 
   const unpriced =
     networth.unpricedCount > 0
@@ -91,11 +78,7 @@ export const SkyBlockNetworthProfile = ({
           <Table.tr>{row}</Table.tr>
         ))}
       </Table.table>
-      {items.length > 0 ? (
-        <ItemGrid items={items} icons={icons} stacked />
-      ) : (
-        <></>
-      )}
+      {items.length > 0 ? <ItemGrid items={items} icons={icons} stacked /> : <></>}
       <Empty text={`${unpriced}${formatPriceAge(t, networth.pricesAsOf)}`} />
     </Card>
   );

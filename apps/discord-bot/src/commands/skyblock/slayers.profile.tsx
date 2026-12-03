@@ -22,22 +22,14 @@ const BOSS_COLORS: Record<SlayerBoss, string> = {
   vampire: "§b",
 };
 
-export const SkyBlockSlayersProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockSlayersProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const slayers = profile.member.slayers!;
 
-  const sidebar: SidebarItem[] = [
-    [t("skyblock.slayerXp"), t(slayers.xp), "§5"],
-  ];
+  const sidebar: SidebarItem[] = [[t("skyblock.slayerXp"), t(slayers.xp), "§5"]];
 
   const cells = SLAYER_BOSSES.map((name) => {
     const { level, kills } = slayers.bosses[name];
-    const tiers = kills.map(
-      (count, tier) => `§7${romanNumeral(tier + 1)} §f${t(count)}`,
-    );
+    const tiers = kills.map((count, tier) => `§7${romanNumeral(tier + 1)} §f${t(count)}`);
 
     // On one line, the longest boss's tier counts set every cell's width.
     const lines = arrayGroup(tiers, Math.ceil(tiers.length / 2));

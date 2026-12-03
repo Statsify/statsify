@@ -30,28 +30,21 @@ const compareSources = (a: Source, b: Source) =>
   b.xp - a.xp ||
   a.name.localeCompare(b.name);
 
-const getGainOverHighest = (
-  current: number,
-  highest: number | undefined,
-  added: number,
-) => Math.max(0, current + added - Math.max(current, highest ?? 0));
+const getGainOverHighest = (current: number, highest: number | undefined, added: number) =>
+  Math.max(0, current + added - Math.max(current, highest ?? 0));
 
 function getAccessorySources(
   member: RawMember,
   items: ItemsResource,
   prices: PriceMap,
-  market: boolean,
+  market: boolean
 ) {
   const accessories = getAccessorySteps(member, items, prices, market);
   if (!accessories) return [];
 
   const { accessoryPower, highestAccessoryPower, steps } = accessories;
   const candidates = steps.map((step) => {
-    const gain = getGainOverHighest(
-      accessoryPower,
-      highestAccessoryPower,
-      step.accessoryPower,
-    );
+    const gain = getGainOverHighest(accessoryPower, highestAccessoryPower, step.accessoryPower);
     const xp = gain * SKYBLOCK_XP.accessory_bag_xp;
     const source: Source = {
       kind: "accessory",
@@ -69,9 +62,7 @@ function getAccessorySources(
   const ranked = candidates.filter(({ xp }) => xp > 0).toSorted(compareSources);
 
   // An unpriced step still wins its chain, so the steps under it stay hidden.
-  return keepBestPerChain(ranked).filter(
-    ({ outsideBag, cost }) => !market || outsideBag || cost,
-  );
+  return keepBestPerChain(ranked).filter(({ outsideBag, cost }) => !market || outsideBag || cost);
 }
 
 function getPetSources(member: RawMember, prices: PriceMap, market: boolean) {
@@ -137,7 +128,7 @@ export function getSkyBlockLevel(
   member: RawMember,
   items: ItemsResource,
   prices: PriceMap,
-  market: boolean,
+  market: boolean
 ): SkyBlockLevelSection {
   const sources = [
     ...getAccessorySources(member, items, prices, market),

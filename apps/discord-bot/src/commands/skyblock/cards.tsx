@@ -7,17 +7,11 @@
  */
 
 import { FormattedGame } from "@statsify/schemas";
-import {
-  SkyBlockAccessoriesProfile,
-  getAccessoryIcons,
-} from "./accessories.profile.js";
+import { SkyBlockAccessoriesProfile, getAccessoryIcons } from "./accessories.profile.js";
 import { SkyBlockDungeonsProfile } from "./dungeons.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
-import {
-  SkyBlockNetworthProfile,
-  getNetworthIcons,
-} from "./networth.profile.js";
+import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
 import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
@@ -34,10 +28,7 @@ import type {
 import type { LocalizationString, LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const GAME_MODES: Record<
-  GameMode,
-  { emoji: string | false; badge: string }
-> = {
+export const GAME_MODES: Record<GameMode, { emoji: string | false; badge: string }> = {
   normal: { emoji: false, badge: "" },
   ironman: { emoji: "♻️", badge: " §7♲" },
   stranded: { emoji: "🏝️", badge: " §a☀" },
@@ -75,9 +66,7 @@ export interface SkyBlockCard {
   // Never museum, since its response leaves out members who donated nothing.
   settings: Exclude<keyof ApiSettings, "museum">[];
   icons?: (member: MemberView) => ItemTexture[];
-  profile:
-    | SkyBlockProfile
-    | { label: LocalizationString; profile: SkyBlockProfile }[];
+  profile: SkyBlockProfile | { label: LocalizationString; profile: SkyBlockProfile }[];
 }
 
 export const SKYBLOCK_CARDS = {
@@ -119,15 +108,11 @@ export const SKYBLOCK_CARDS = {
     profile: [
       {
         label: (t) => t("skyblock.catacombs"),
-        profile: (props) => (
-          <SkyBlockDungeonsProfile {...props} mode="normal" />
-        ),
+        profile: (props) => <SkyBlockDungeonsProfile {...props} mode="normal" />,
       },
       {
         label: (t) => t("skyblock.masterMode"),
-        profile: (props) => (
-          <SkyBlockDungeonsProfile {...props} mode="master" />
-        ),
+        profile: (props) => <SkyBlockDungeonsProfile {...props} mode="master" />,
       },
     ],
   },
@@ -150,7 +135,7 @@ export type SkyBlockCardName = keyof typeof SKYBLOCK_CARDS;
 export function getSkyBlockTitle(
   t: LocalizeFunction,
   profile: SkyBlockProfileView,
-  name: SkyBlockCardName,
+  name: SkyBlockCardName
 ) {
   const cuteName = FORMATTED_PROFILES[profile.cuteName] ?? profile.cuteName;
   const { badge } = GAME_MODES[profile.gameMode];

@@ -29,11 +29,7 @@ const SKILL_COLORS: Record<Skill, string> = {
   social: "§a",
 };
 
-export const SkyBlockSkillsProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { skills } = profile.member;
 
   const sidebar: SidebarItem[] = skills

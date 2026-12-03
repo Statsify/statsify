@@ -19,20 +19,12 @@ export interface LevelBarProps {
   notes?: string[];
 }
 
-export const LevelBar = ({
-  title,
-  level,
-  color,
-  t,
-  notes = [],
-}: LevelBarProps) => {
+export const LevelBar = ({ title, level, color, t, notes = [] }: LevelBarProps) => {
   const progression = new Progression(level.xpCurrent, level.xpForNext ?? 0);
 
   return (
     <box direction="column" location="center" width="100%">
-      <text
-        margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
-      >{`${color}${title}`}</text>
+      <text margin={{ top: 8, bottom: 4, left: 6, right: 6 }}>{`${color}${title}`}</text>
       <text
         margin={{ top: 0, bottom: 4, left: 10, right: 10 }}
       >{`§^4^${color}${t(level.level)}`}</text>
@@ -56,9 +48,7 @@ export const LevelBar = ({
       <>
         {notes.map((note, index) => {
           const bottom = index === notes.length - 1 ? 8 : 2;
-          return (
-            <text margin={{ top: 0, bottom, left: 10, right: 10 }}>{note}</text>
-          );
+          return <text margin={{ top: 0, bottom, left: 10, right: 10 }}>{note}</text>;
         })}
       </>
     </box>

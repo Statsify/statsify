@@ -31,7 +31,7 @@ export class ItemArgument extends AbstractArgument {
   }
 
   public async autocompleteHandler(
-    context: CommandContext,
+    context: CommandContext
   ): Promise<APIApplicationCommandOptionChoice[]> {
     const query = context.option<string>(this.name, "");
     if (!query) return [];

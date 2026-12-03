@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type ItemMatch,
-  type ItemsResource,
-  type PriceMap,
-  describeKey,
-} from "@statsify/skyblock";
+import { type ItemMatch, type ItemsResource, type PriceMap, describeKey } from "@statsify/skyblock";
 import { InjectRedis } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
@@ -26,12 +21,16 @@ const MAX_MATCHES = 25;
 
 @Injectable()
 export class SkyBlockSearchService {
-  private readonly logger = new Logger("SkyBlockSearchService");
+  readonly #logger = new Logger("SkyBlockSearchService");
 
-  public constructor(@InjectRedis() private readonly redis: Redis) {}
+  readonly #redis: Redis;
 
-  public async get(query: string): Promise<ItemMatch[]> {
-    const reply = (await this.redis
+  constructor(@InjectRedis() redis: Redis) {
+    this.#redis = redis;
+  }
+
+  async get(query: string): Promise<ItemMatch[]> {
+    const reply = (await this.#redis
       .call(
         "FT.SUGGET",
         AUTOCOMPLETE_KEY,
@@ -39,10 +38,10 @@ export class SkyBlockSearchService {
         "FUZZY",
         "MAX",
         String(MAX_MATCHES),
-        "WITHPAYLOADS",
+        "WITHPAYLOADS"
       )
       .catch((error) => {
-        this.logger.error(error);
+        this.#logger.error(error);
         throw new SkyBlockUnavailableException("market");
       })) as string[] | null;
 
@@ -51,15 +50,15 @@ export class SkyBlockSearchService {
         (JSON.parse(payload) as Omit<ItemMatch, "name">[]).map((key) => ({
           ...key,
           name,
-        })),
+        }))
       )
       .slice(0, MAX_MATCHES);
   }
 
   // Each rebuild fills a new key and renames it, so a search never sees half.
-  public async update(map: PriceMap, items: ItemsResource) {
+  async update(map: PriceMap, items: ItemsResource) {
     const next = `${AUTOCOMPLETE_KEY}:next`;
-    const pipeline = this.redis.pipeline().del(next);
+    const pipeline = this.#redis.pipeline().del(next);
 
     const described = Object.keys(map.entries)
       .map((key) => describeKey(key, items))
@@ -67,9 +66,7 @@ export class SkyBlockSearchService {
 
     // Redis keeps one suggestion per name, so its payload lists every key.
     for (const [name, keys] of Map.groupBy(described, ({ name }) => name)) {
-      const payload = JSON.stringify(
-        keys.map(({ id, rarity }) => ({ id, rarity })),
-      );
+      const payload = JSON.stringify(keys.map(({ id, rarity }) => ({ id, rarity })));
       pipeline.call("FT.SUGADD", next, name, "1", "PAYLOAD", payload);
     }
 

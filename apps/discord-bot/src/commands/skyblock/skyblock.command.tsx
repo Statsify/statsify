@@ -51,11 +51,7 @@ export interface SkyBlockProfileProps {
   icons: ItemIcons;
 }
 
-function getNotes(
-  t: LocalizeFunction,
-  view: SkyBlockProfileView,
-  card: SkyBlockCard,
-) {
+function getNotes(t: LocalizeFunction, view: SkyBlockProfileView, card: SkyBlockCard) {
   const notes: string[] = [];
 
   if (view.stale) {
@@ -66,22 +62,17 @@ function getNotes(
   // A new profile reads every API setting as off and has no museum yet.
   if (view.newProfile) return notes.join("\n");
 
-  const off = card.settings.filter(
-    (setting) => view.member.apiSettings[setting] === false,
-  );
+  const off = card.settings.filter((setting) => view.member.apiSettings[setting] === false);
   const apiOff = off.filter((setting) => setting !== "banking");
 
   if (apiOff.length > 0) {
-    const settings = apiOff
-      .map((setting) => t(`skyblock.apiSettings.${setting}`))
-      .join(", ");
+    const settings = apiOff.map((setting) => t(`skyblock.apiSettings.${setting}`)).join(", ");
     notes.push(t("skyblock.apiOffNote", { settings }));
   }
 
   if (off.includes("banking")) notes.push(t("skyblock.bankingOffNote"));
 
-  if (view.member.networth?.museumIncluded === false)
-    notes.push(t("skyblock.museumNotCounted"));
+  if (view.member.networth?.museumIncluded === false) notes.push(t("skyblock.museumNotCounted"));
 
   return notes.join("\n");
 }
@@ -168,9 +159,7 @@ export class SkyBlockCommand {
   })
   public async price(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
-    const price = await this.apiService.getSkyBlockPrice(
-      context.option("item"),
-    );
+    const price = await this.apiService.getSkyBlockPrice(context.option("item"));
 
     const [icon, logo, background] = await Promise.all([
       price.texture && getItemIcon(price.texture, { size: PRICE_ICON_SIZE }),
@@ -187,7 +176,7 @@ export class SkyBlockCommand {
         user={user}
         t={context.t()}
       />,
-      getTheme(user),
+      getTheme(user)
     );
 
     return {
@@ -204,26 +193,15 @@ export class SkyBlockCommand {
   private async run(context: CommandContext, name: SkyBlockCardName) {
     const card: SkyBlockCard = SKYBLOCK_CARDS[name];
     const user = context.getUser();
-    const player = await this.apiService.getSkyBlockProfiles(
-      context.option("player"),
-      user,
-    );
+    const player = await this.apiService.getSkyBlockProfiles(context.option("player"), user);
 
-    const summaries = player.profiles.toSorted(
-      (a, b) => Number(b.selected) - Number(a.selected),
-    );
-    if (summaries.length === 0)
-      throw new ErrorMessage("errors.skyblockNoProfiles");
+    const summaries = player.profiles.toSorted((a, b) => Number(b.selected) - Number(a.selected));
+    if (summaries.length === 0) throw new ErrorMessage("errors.skyblockNoProfiles");
 
     const views = new Map<string, Promise<SkyBlockProfileView>>();
     const getView = (id: string) => {
       if (!views.has(id)) {
-        const view = this.apiService.getSkyBlockProfile(
-          player.uuid,
-          card.sections,
-          user,
-          id,
-        );
+        const view = this.apiService.getSkyBlockProfile(player.uuid, card.sections, user, id);
         view.catch(() => views.delete(id));
         views.set(id, view);
       }
@@ -239,40 +217,39 @@ export class SkyBlockCommand {
       getView(summaries[0].id),
     ]);
 
-    const generator =
-      (id: string, Profile: SkyBlockProfile) => async (t: LocalizeFunction) => {
-        const view = await getView(id);
-        const icons = await loadItemIcons(card.icons?.(view.member) ?? []);
-        const title = getSkyBlockTitle(t, view, name);
+    const generator = (id: string, Profile: SkyBlockProfile) => async (t: LocalizeFunction) => {
+      const view = await getView(id);
+      const icons = await loadItemIcons(card.icons?.(view.member) ?? []);
+      const title = getSkyBlockTitle(t, view, name);
 
-        const canvas = render(
-          <Profile
-            profile={view}
-            title={title}
-            skin={skin}
-            badge={badge}
-            background={background}
-            logo={logo}
-            user={user}
-            t={t}
-            icons={icons}
-          />,
-          getTheme(user),
-        );
+      const canvas = render(
+        <Profile
+          profile={view}
+          title={title}
+          skin={skin}
+          badge={badge}
+          background={background}
+          logo={logo}
+          user={user}
+          t={t}
+          icons={icons}
+        />,
+        getTheme(user)
+      );
 
-        return new Message({
-          content: getNotes(t, view, card),
-          files: [
-            {
-              name: "skyblock.png",
-              data: await canvas.toBuffer("png"),
-              type: "image/png",
-            },
-          ],
-          attachments: [],
-          embeds: [],
-        });
-      };
+      return new Message({
+        content: getNotes(t, view, card),
+        files: [
+          {
+            name: "skyblock.png",
+            data: await canvas.toBuffer("png"),
+            type: "image/png",
+          },
+        ],
+        attachments: [],
+        embeds: [],
+      });
+    };
 
     const pages: Page[] = summaries.map(({ id, cuteName, gameMode }) => {
       const page = { label: cuteName, emoji: GAME_MODES[gameMode].emoji };

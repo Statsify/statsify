@@ -30,8 +30,4 @@ export { POWDERS, getHotm, type Powder } from "./sections/hotm.js";
 export { getSkyBlockLevel } from "./sections/level.js";
 export { getPets } from "./sections/pets.js";
 export { SKILLS, getSkills, type Skill } from "./sections/skills.js";
-export {
-  SLAYER_BOSSES,
-  getSlayers,
-  type SlayerBoss,
-} from "./sections/slayers.js";
+export { SLAYER_BOSSES, getSlayers, type SlayerBoss } from "./sections/slayers.js";

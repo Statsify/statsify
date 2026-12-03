@@ -21,23 +21,16 @@ import {
   SelectMenuOptionBuilder,
 } from "#messages";
 import { Interaction } from "#interaction";
-import type {
-  AbstractCommandListener,
-  CommandContext,
-  InteractionHook,
-} from "#command";
+import type { AbstractCommandListener, CommandContext, InteractionHook } from "#command";
 
 type PaginateInteractionContent = IMessage | Message | EmbedBuilder | Canvas;
 
 type PaginateInteractionContentGenerator = (
-  t: LocalizeFunction,
+  t: LocalizeFunction
 ) => PaginateInteractionContent | Promise<PaginateInteractionContent>;
 
 export type Page = PageInput &
-  (
-    | { subPages: SubPage[] }
-    | { generator: PaginateInteractionContentGenerator }
-  );
+  ({ subPages: SubPage[] } | { generator: PaginateInteractionContentGenerator });
 export type SubPage = PageInput & {
   generator: PaginateInteractionContentGenerator;
 };
@@ -64,7 +57,7 @@ interface PaginateOptions {
 export async function paginate(
   context: CommandContext,
   pages: Page[],
-  { timeout = 300_000, menu = false }: PaginateOptions = {},
+  { timeout = 300_000, menu = false }: PaginateOptions = {}
 ) {
   const cache = new Map<PageId, Message>();
   const t = context.t();
@@ -103,9 +96,7 @@ export async function paginate(
   const editor = new ReplyEditor(context);
 
   const mainController =
-    pages.length > 1
-      ? new PageController(pages, currentIndex, menu)
-      : undefined;
+    pages.length > 1 ? new PageController(pages, currentIndex, menu) : undefined;
 
   const page = pages[currentIndex];
   let subController =
@@ -115,21 +106,15 @@ export async function paginate(
 
   const getActionRows = () =>
     [mainController?.getActionRow(), subController?.getActionRow()].filter(
-      (row) => row !== undefined,
+      (row) => row !== undefined
     );
 
-  mainController?.register(listener, (interaction, index) =>
-    handler(interaction, index, 0),
-  );
+  mainController?.register(listener, (interaction, index) => handler(interaction, index, 0));
   subController?.register(listener, (interaction, subIndex) =>
-    handler(interaction, currentIndex, subIndex),
+    handler(interaction, currentIndex, subIndex)
   );
 
-  async function handler(
-    interaction: Interaction,
-    index: number,
-    subIndex: number,
-  ) {
+  async function handler(interaction: Interaction, index: number, subIndex: number) {
     interaction.setLocale(t.locale);
 
     // Send an ephemeral preview if the user is not the one who initiated the interaction
@@ -150,12 +135,9 @@ export async function paginate(
       currentSubIndex = 0;
 
       if ("subPages" in pages[index] && pages[index].subPages.length > 1) {
-        subController = new PageController(
-          pages[index].subPages,
-          currentSubIndex,
-        );
+        subController = new PageController(pages[index].subPages, currentSubIndex);
         subController.register(listener, (interaction, subIndex) =>
-          handler(interaction, currentIndex, subIndex),
+          handler(interaction, currentIndex, subIndex)
         );
       } else {
         subController = undefined;
@@ -200,7 +182,7 @@ export async function scrollingPagination(
   backwardButton?: ButtonBuilder,
   invertButtons = false,
   startingIndex = 0,
-  timeout = 300_000,
+  timeout = 300_000
 ) {
   let currentIndex = startingIndex;
   const cache = new Map<number, Message>();
@@ -248,9 +230,7 @@ export async function scrollingPagination(
 
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        return editor.showPick(message, () => [
-          new ActionRowBuilder(controller),
-        ]);
+        return editor.showPick(message, () => [new ActionRowBuilder(controller)]);
       }
 
       return interaction.sendFollowup({
@@ -277,11 +257,8 @@ export async function scrollingPagination(
   return message;
 }
 
-async function contentToMessage(
-  content: PaginateInteractionContent,
-): Promise<Message> {
-  if (content instanceof EmbedBuilder)
-    return new Message({ embeds: [content] });
+async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
+  if (content instanceof EmbedBuilder) return new Message({ embeds: [content] });
 
   const message =
     content instanceof Canvas
@@ -322,10 +299,7 @@ class ReplyEditor {
 
   public constructor(private readonly context: CommandContext) {}
 
-  public async showPick(
-    message: Promise<Message>,
-    getActionRows: () => ActionRowBuilder[],
-  ) {
+  public async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
     const pick = ++this.#picks;
     const picked = await message;
 
@@ -361,9 +335,7 @@ class PageController {
       const menu = new SelectMenuBuilder();
 
       for (const [index, page] of pages.entries()) {
-        const option = new SelectMenuOptionBuilder()
-          .label(page.label)
-          .value(`${index}`);
+        const option = new SelectMenuOptionBuilder().label(page.label).value(`${index}`);
         if (page.emoji) option.emoji(page.emoji);
         menu.option(option);
       }
@@ -372,9 +344,7 @@ class PageController {
       this.#menu = menu;
     } else {
       this.#menu = pages.map((page, index) => {
-        const button = new ButtonBuilder()
-          .label(page.label)
-          .style(ButtonStyle.Secondary);
+        const button = new ButtonBuilder().label(page.label).style(ButtonStyle.Secondary);
         if (page.emoji) button.emoji(page.emoji);
         if (index === selected) button.style(ButtonStyle.Primary);
         return button;
@@ -394,17 +364,13 @@ class PageController {
   }
 
   getActionRow(): ActionRowBuilder {
-    if (this.#menu instanceof SelectMenuBuilder)
-      return new ActionRowBuilder([this.#menu]);
+    if (this.#menu instanceof SelectMenuBuilder) return new ActionRowBuilder([this.#menu]);
     return new ActionRowBuilder(this.#menu);
   }
 
   register(
     listener: AbstractCommandListener,
-    handler: (
-      interaction: Interaction,
-      index: number,
-    ) => ReturnType<InteractionHook>,
+    handler: (interaction: Interaction, index: number) => ReturnType<InteractionHook>
   ) {
     if (this.#menu instanceof SelectMenuBuilder) {
       return listener.addHook(this.#menu.getCustomId(), (interaction) => {
@@ -414,9 +380,7 @@ class PageController {
     }
 
     for (const [index, button] of this.#menu.entries()) {
-      listener.addHook(button.getCustomId(), (interaction) =>
-        handler(interaction, index),
-      );
+      listener.addHook(button.getCustomId(), (interaction) => handler(interaction, index));
     }
   }
 

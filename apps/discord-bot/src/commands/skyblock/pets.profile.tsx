@@ -18,15 +18,9 @@ const PETS_SHOWN = 18;
 // The section sorts the active pet first, then by rarity and XP
 const getTopPets = ({ pets }: MemberView) => pets!.pets.slice(0, PETS_SHOWN);
 
-export const getPetIcons = (member: MemberView) =>
-  getTopPets(member).map(({ texture }) => texture);
+export const getPetIcons = (member: MemberView) => getTopPets(member).map(({ texture }) => texture);
 
-export const SkyBlockPetsProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockPetsProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const { score, active, pets } = profile.member.pets!;
 
   const sidebar: SidebarItem[] = [
@@ -34,20 +28,16 @@ export const SkyBlockPetsProfile = ({
     [t("skyblock.pets"), t(pets.length), "§a"],
     [
       t("skyblock.activePet"),
-      active
-        ? `${RARITY_COLORS[active.rarity]}${active.name}`
-        : t("skyblock.none"),
+      active ? `${RARITY_COLORS[active.rarity]}${active.name}` : t("skyblock.none"),
       "§e",
     ],
   ];
 
-  const items = getTopPets(profile.member).map(
-    ({ name, rarity, level, texture }) => ({
-      texture,
-      name: `${RARITY_COLORS[rarity]}${name}`,
-      value: `§7${t("skyblock.petLevel", { level: t(level.level) })}`,
-    }),
-  );
+  const items = getTopPets(profile.member).map(({ name, rarity, level, texture }) => ({
+    texture,
+    name: `${RARITY_COLORS[rarity]}${name}`,
+    value: `§7${t("skyblock.petLevel", { level: t(level.level) })}`,
+  }));
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
