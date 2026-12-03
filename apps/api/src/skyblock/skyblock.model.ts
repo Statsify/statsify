@@ -35,3 +35,18 @@ export class SkyBlockMuseum {
   @prop({ required: true })
   data: Buffer;
 }
+
+@ModelOptions({
+  schemaOptions: { collection: "skyblockgarden", versionKey: false },
+})
+export class SkyBlockGarden {
+  @prop({ required: true, unique: true })
+  profileId: string;
+
+  @prop({ required: true })
+  fetchedAt: number;
+
+  // The gzipped Garden is null for a profile without one.
+  @prop({ required: true })
+  data: Buffer;
+}

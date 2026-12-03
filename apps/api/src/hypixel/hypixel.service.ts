@@ -13,7 +13,13 @@ import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsi
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { type APIData, config } from "@statsify/util";
-import type { RawBazaar, RawItemsResource, RawMuseum, RawProfile } from "@statsify/skyblock";
+import type {
+  RawBazaar,
+  RawGarden,
+  RawItemsResource,
+  RawMuseum,
+  RawProfile,
+} from "@statsify/skyblock";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -48,8 +54,12 @@ export class HypixelThrottledError extends HypixelUnavailableError {
   }
 }
 
+function getErrorResponse(error: Error) {
+  return error.cause instanceof HypixelResponseError ? error.cause : undefined;
+}
+
 function toSkyBlockError(error: Error) {
-  const response = error.cause instanceof HypixelResponseError ? error.cause : undefined;
+  const response = getErrorResponse(error);
   if (response?.status !== 429) {
     const message = `Hypixel did not answer (${String(error)})`;
     return new HypixelUnavailableError(message, { cause: error });
@@ -165,6 +175,22 @@ export class HypixelService {
     return this.#getSkyBlock<RawMuseum>("/v2/skyblock/museum", {
       params: { profile: profileId },
     });
+  }
+
+  // Hypixel answers a profile with no Garden with a 404.
+  async getSkyBlockGarden(profileId: string) {
+    try {
+      const { garden } = await this.#request<{ garden: RawGarden }>(
+        "/v2/skyblock/garden",
+        { profile: profileId },
+        { timeout: SKYBLOCK_TIMEOUT_MS }
+      );
+
+      return garden;
+    } catch (error) {
+      if (getErrorResponse(error as Error)?.status === 404) return null;
+      throw toSkyBlockError(error as Error);
+    }
   }
 
   getSkyBlockBazaar() {
