@@ -9,8 +9,9 @@
 import { Background } from "~/components/ui/background";
 import { Box } from "~/components/ui/box";
 import { Discord } from "~/components/icons/discord";
-import { InlineStat, StatCell } from "~/components/ui/stat";
-import { MinecraftText } from "~/components/ui/minecraft-text";
+import { Hidden, InlineStat, LeaderboardLink, STAT_LINK, StatCell } from "~/components/ui/stat";
+import { Link } from "@tanstack/react-router";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { RefreshBar } from "./refresh-bar";
 import { SignaturePanel } from "./signature-panel";
 import { SkinBust } from "~/components/ui/skin";
@@ -24,7 +25,7 @@ import { refreshPlayer } from "./player-actions";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 
 type Socials = PlayerPage["socials"];
@@ -34,37 +35,6 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
   discord: Discord,
   twitter: Twitter,
   youtube: YouTube,
-};
-
-// A stat missing here stays §f, as on the bot's cards.
-const GREEN = "text-mc-green";
-const GOLD = "text-mc-gold";
-
-const ROW_COLORS: Record<string, string> = {
-  wins: GREEN,
-  overallWins: GREEN,
-  murdererWins: GREEN,
-  detectiveWins: GREEN,
-  kills: GREEN,
-  finalKills: GREEN,
-  bedsBroken: GREEN,
-  witherKills: GREEN,
-  zombieKills: GREEN,
-  headshotKills: GREEN,
-  headshots: GREEN,
-  mostVampireKills: GREEN,
-  deaths: "text-mc-red",
-  kdr: GOLD,
-  fkdr: GOLD,
-  wlr: GOLD,
-  score: GOLD,
-  shotAccuracy: GOLD,
-  coins: GOLD,
-  gold: GOLD,
-  bestWinstreak: "text-mc-yellow",
-  goldTrophies: "text-[#ffd700]",
-  silverTrophies: "text-[#c0c0c0]",
-  bronzeTrophies: "text-[#cd7f32]",
 };
 
 export function PlayerView({ page }: { page: PlayerPage }) {
@@ -102,11 +72,19 @@ export function PlayerView({ page }: { page: PlayerPage }) {
             refresh={refresh}
             className="mb-2 lg:col-span-2 lg:row-start-3 lg:mt-2 lg:mb-0"
           />
-          <NetworkLevelPanel level={page.level} className="lg:col-start-2 lg:row-start-1" />
-          <OverviewPanel overview={page.overview} className="lg:col-start-1 lg:row-start-2" />
+          <NetworkLevelPanel
+            level={page.level}
+            username={page.username}
+            className="lg:col-start-2 lg:row-start-1"
+          />
+          <OverviewPanel
+            overview={page.overview}
+            username={page.username}
+            className="lg:col-start-1 lg:row-start-2"
+          />
           <LoginPanel status={page.status} className="lg:col-start-2 lg:row-start-2" />
         </div>
-        <GameGrid games={page.games} />
+        <GameGrid games={page.games} username={page.username} />
         <SignaturePanel page={page} />
       </div>
     </div>
@@ -207,9 +185,11 @@ function SocialLinks({ socials }: { socials: Socials }) {
 
 function NetworkLevelPanel({
   level,
+  username,
   className,
 }: {
   level: PlayerPage["level"];
+  username: string;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -226,8 +206,17 @@ function NetworkLevelPanel({
       <dl>
         <StatCell
           label={t("default:stats.networkLevel")}
-          value={n(level.level)}
+          value={
+            <LeaderboardLink
+              field="stats.general.networkExp"
+              username={username}
+              stat={t("default:stats.networkLevel")}
+            >
+              {n(level.level)}
+            </LeaderboardLink>
+          }
           color="text-mc-gold"
+          className="relative"
         />
       </dl>
       <MinecraftText className="text-mc-1.5">{`§6${n(current)} ${minigameXpBar(level.percent)} §6${n(current + 1)}`}</MinecraftText>
@@ -253,23 +242,55 @@ function NetworkLevelPanel({
 
 function OverviewPanel({
   overview,
+  username,
   className,
 }: {
   overview: PlayerPage["overview"];
+  username: string;
   className?: string;
 }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
-  const cells: [label: string, value: number, color: string][] = [
-    [t("default:stats.achievementPoints"), overview.achievementPoints, "text-mc-gold"],
-    [t("default:stats.karma"), overview.karma, "text-mc-pink"],
-    [t("default:stats.quests"), overview.quests, "text-mc-green"],
-    [t("default:stats.challenges"), overview.challenges, "text-mc-green"],
-    [t("default:stats.rewardStreak"), overview.currentRewardStreak, "text-mc-pink"],
-    [t("player.highestStreak"), overview.highestRewardStreak, "text-mc-pink"],
-    [t("default:stats.giftsSent"), overview.giftsSent, "text-mc-dark-purple"],
-    [t("default:stats.ranksGifted"), overview.ranksGifted, "text-mc-dark-purple"],
+  const cells: [
+    label: string,
+    value: number,
+    color: string,
+    link?: { page: string } | { board: string },
+  ][] = [
+    [
+      t("default:stats.achievementPoints"),
+      overview.achievementPoints,
+      "text-mc-gold",
+      { board: "achievementPoints" },
+    ],
+    [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
+    [t("default:stats.quests"), overview.quests, "text-mc-green", { page: "quests" }],
+    [t("default:stats.challenges"), overview.challenges, "text-mc-green", { page: "challenges" }],
+    [
+      t("default:stats.rewardStreak"),
+      overview.currentRewardStreak,
+      "text-mc-pink",
+      { board: "currentRewardStreak" },
+    ],
+    [
+      t("player.highestStreak"),
+      overview.highestRewardStreak,
+      "text-mc-pink",
+      { board: "highestRewardStreak" },
+    ],
+    [
+      t("default:stats.giftsSent"),
+      overview.giftsSent,
+      "text-mc-dark-purple",
+      { board: "giftsSent" },
+    ],
+    [
+      t("default:stats.ranksGifted"),
+      overview.ranksGifted,
+      "text-mc-dark-purple",
+      { board: "ranksGifted" },
+    ],
   ];
 
   // The GEXP labels nest `$t(stats.guild.…)`, which a `default:` prefix breaks.
@@ -285,9 +306,41 @@ function OverviewPanel({
   return (
     <Box className={cn("content:h-full", className)}>
       <dl className="grid h-full grid-cols-2 content-center gap-x-2 gap-y-4 sm:grid-cols-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
-        {cells.map(([label, value, color]) => (
-          <StatCell key={label} label={label} value={n(value)} color={color} />
-        ))}
+        {cells.map(([label, value, color, link]) => {
+          const number = n(value);
+          let shown: ReactNode = number;
+          if (link && "page" in link) {
+            shown = (
+              <Link
+                to="/{-$locale}/player/$name/$game"
+                params={{ name: username, game: link.page }}
+                className={STAT_LINK}
+              >
+                {number}
+                <span className="sr-only"> {t("player.page", { name: label })}</span>
+              </Link>
+            );
+          } else if (link) {
+            shown = (
+              <LeaderboardLink
+                field={`stats.general.${link.board}`}
+                username={username}
+                stat={label}
+              >
+                {number}
+              </LeaderboardLink>
+            );
+          }
+          return (
+            <StatCell
+              key={label}
+              label={label}
+              value={shown}
+              color={color}
+              className={link && "relative"}
+            />
+          );
+        })}
       </dl>
     </Box>
   );
@@ -342,7 +395,7 @@ function LoginPanel({ status, className }: { status: PlayerPage["status"]; class
   );
 }
 
-function GameGrid({ games }: { games: GameSummary[] }) {
+function GameGrid({ games, username }: { games: GameSummary[]; username: string }) {
   const { t } = useTranslation();
 
   if (games.length === 0)
@@ -354,42 +407,83 @@ function GameGrid({ games }: { games: GameSummary[] }) {
     <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {games.map((game) => (
         <li key={game.id}>
-          <GamePanel game={game} />
+          <GamePanel game={game} username={username} />
         </li>
       ))}
     </ul>
   );
 }
 
-function GamePanel({ game }: { game: GameSummary }) {
+function GamePanel({ game, username }: { game: GameSummary; username: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
+  const title = (
+    <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
+  );
 
   return (
     <Box
       className="h-full"
       title={
-        <MinecraftText className="text-mc-1.5">{`§l${game.name}${game.level ? `§r ${game.level}` : ""}`}</MinecraftText>
+        game.page ? (
+          <Link
+            to="/{-$locale}/player/$name/$game"
+            params={{ name: username, game: game.page }}
+            className={STAT_LINK}
+          >
+            {title}
+            <span aria-hidden className="text-mc-1.5 text-mc-gray">
+              {" "}
+              »
+            </span>
+          </Link>
+        ) : (
+          title
+        )
       }
     >
       <dl className="grid grid-cols-2 gap-x-2 gap-y-4">
-        {game.rows.map((row) => (
-          <StatCell
-            key={row.key}
-            label={t(`default:stats.${row.key}`)}
-            value={
-              typeof row.value === "number" ? (
-                <>
-                  {n(row.value)}
-                  {row.suffix}
-                </>
-              ) : (
-                <MinecraftText>{row.value}</MinecraftText>
-              )
-            }
-            color={ROW_COLORS[row.key]}
-          />
-        ))}
+        {game.rows.map((row) => {
+          const label = t(`stats.${row.key}`, { ns: ["default", "site"] });
+          let value: ReactNode;
+          if (row.hidden) value = <Hidden />;
+          else if (typeof row.value === "number") {
+            value = (
+              <>
+                {n(row.value)}
+                {row.suffix}
+              </>
+            );
+          } else {
+            value = <MinecraftText>{`${row.color}${row.value}`}</MinecraftText>;
+          }
+          const { className, style } = getColorStyle(row.color);
+
+          return (
+            <StatCell
+              key={row.key}
+              label={
+                row.name === undefined ? (
+                  label
+                ) : (
+                  <MinecraftText>{`${row.color}${row.name}`}</MinecraftText>
+                )
+              }
+              value={
+                row.leaderboard ? (
+                  <LeaderboardLink field={row.leaderboard} username={username} stat={label}>
+                    {value}
+                  </LeaderboardLink>
+                ) : (
+                  value
+                )
+              }
+              color={className}
+              style={style}
+              className={row.leaderboard ? "relative" : undefined}
+            />
+          );
+        })}
       </dl>
     </Box>
   );

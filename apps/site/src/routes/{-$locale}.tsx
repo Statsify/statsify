@@ -74,6 +74,13 @@ export const Route = createFileRoute("/{-$locale}")({
     // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
+    // Game pages include the loader's canonical search in their URLs.
+    const deps: Record<string, string | undefined> =
+      leaf?.routeId === "/{-$locale}/player/$name/$game" ? leaf.loaderDeps : {};
+    const query = new URLSearchParams(
+      Object.entries(deps).filter((entry): entry is [string, string] => entry[1] !== undefined)
+    );
+    const canonical = query.size > 0 ? `${path}?${query}` : path;
     // A leaderboard that loaded adds its own canonical link, with the page it
     // shows.
     const hasOwnCanonical =
@@ -90,7 +97,7 @@ export const Route = createFileRoute("/{-$locale}")({
       ],
       links: [
         oembedLink(loaderData.origin, path),
-        ...(hasOwnCanonical ? [] : [canonicalLink(loaderData.origin, path)]),
+        ...(hasOwnCanonical ? [] : [canonicalLink(loaderData.origin, canonical)]),
       ],
     };
   },

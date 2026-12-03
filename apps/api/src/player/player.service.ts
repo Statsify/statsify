@@ -32,6 +32,8 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
 
+export const PLAYER_COOLDOWN_MS = 120_000;
+
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 @Injectable()
@@ -90,7 +92,7 @@ export class PlayerService {
     });
 
     if (player) {
-      player.expiresAt = Date.now() + 120_000;
+      player.expiresAt = Date.now() + PLAYER_COOLDOWN_MS;
       player.sessionReset = mongoPlayer?.sessionReset;
       player.guildId = mongoPlayer?.guildId;
 
@@ -127,7 +129,7 @@ export class PlayerService {
       await this.#playerSearchService.delete(mongoPlayer.username);
 
     player.guildId = mongoPlayer?.guildId;
-    player.expiresAt = Date.now() + 120_000;
+    player.expiresAt = Date.now() + PLAYER_COOLDOWN_MS;
 
     return this.saveOne(player, false);
   }

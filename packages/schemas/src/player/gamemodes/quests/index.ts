@@ -153,13 +153,13 @@ export class Quests {
       0
     );
 
-    this.weeklyTotal = Quests.#getTotal(this.weekly);
-    this.dailyTotal = Quests.#getTotal(this.daily);
+    this.weeklyTotal = Quests.getTotal(this.weekly);
+    this.dailyTotal = Quests.getTotal(this.daily);
   }
 
-  static #getTotal<T extends GenericQuestInstance>(quests: T): number {
+  static getTotal<T extends GenericQuestInstance>(quests: T): number {
     return Object.values(quests).reduce((total, game) => total + game.total, 0);
   }
 }
 
-export { HYPIXEL_TIME_ZONE, QuestTime, getWeeklyQuestReset } from "./util.js";
+export { HYPIXEL_TIME_ZONE, QuestTime, getWeeklyQuestReset, questPeriodStart } from "./util.js";

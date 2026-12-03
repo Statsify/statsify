@@ -260,28 +260,33 @@ export const HYPIXEL_TIME_ZONE = tz("America/New_York");
 export const getWeeklyQuestReset = (now = Date.now()) =>
   startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
 
-export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
-  if (!quest?.completions) return 0;
-  if (time === QuestTime.Overall) return quest.completions.length;
+export const questPeriodStart = (time: QuestTime, at = Date.now()): number | undefined => {
+  if (time === QuestTime.Overall) return undefined;
 
-  const now = Date.now();
   let start: Date;
 
   switch (time) {
     case QuestTime.Daily:
-      start = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
+      start = startOfDay(at, { in: HYPIXEL_TIME_ZONE });
       break;
 
     case QuestTime.Weekly:
-      start = getWeeklyQuestReset(now);
+      start = getWeeklyQuestReset(at);
       break;
 
     case QuestTime.Monthly:
-      start = startOfMonth(now, { in: HYPIXEL_TIME_ZONE });
+      start = startOfMonth(at, { in: HYPIXEL_TIME_ZONE });
       break;
   }
 
-  const millis = start.getTime();
+  return start.getTime();
+};
+
+export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
+  if (!quest?.completions) return 0;
+
+  const millis = questPeriodStart(time);
+  if (millis === undefined) return quest.completions.length;
 
   return quest.completions.filter((ms) => ms.time >= millis).length;
 };
