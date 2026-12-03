@@ -52,7 +52,7 @@ export class ResetCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.reset-session"), ephemeral: true })
-  public session(context: CommandContext): IMessage {
+  session(context: CommandContext): IMessage {
     return confirmSessionChange(context, {
       warning: "historical.resetSessionWarning",
       button: "historical.resetSessionButton",

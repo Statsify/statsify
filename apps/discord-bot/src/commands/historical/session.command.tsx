@@ -357,7 +357,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-delete"), ephemeral: true })
-  public delete(context: CommandContext) {
+  delete(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
 
     return confirmSessionChange(context, {
