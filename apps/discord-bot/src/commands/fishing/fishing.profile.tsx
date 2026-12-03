@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Container,
-  Footer,
-  Header,
-  Multiline,
-  type SidebarItem,
-  Table,
-} from "#components";
+import { Container, Footer, Header, Multiline, type SidebarItem, Table } from "#components";
 import {
   FISHING_CATCH_TYPES,
   FISHING_ENVIRONMENTS,
@@ -94,12 +87,9 @@ const ENCHANTS = [
 const DEFAULT_ROD: FishingRod = "fishing_rod_3000";
 const SPECIALS_PER_PAGE = 24;
 
-const rodName = (id: string) =>
-  prettify(id.replace(/^fishing_rod_|_fishing_rod$/, ""));
-const hookTrailName = (id: string) =>
-  prettify(id.replace("mainlobby_fishing_", ""));
-const isRodUnlocked = (fishing: Fishing, id: FishingRod) =>
-  id === DEFAULT_ROD || fishing.rods[id];
+const rodName = (id: string) => prettify(id.replace(/^fishing_rod_|_fishing_rod$/, ""));
+const hookTrailName = (id: string) => prettify(id.replace("mainlobby_fishing_", ""));
+const isRodUnlocked = (fishing: Fishing, id: FishingRod) => id === DEFAULT_ROD || fishing.rods[id];
 
 interface FishingProfileProps extends BaseProfileProps {
   page: FishingPage;
@@ -136,16 +126,10 @@ const CollectionTable = ({
       <Table.tr>
         {row.map((item) => {
           const color = item.unlocked ? "§a" : "§c";
-          const status = t(
-            item.unlocked ? "stats.fishing.unlocked" : "stats.fishing.locked",
-          );
+          const status = t(item.unlocked ? "stats.fishing.unlocked" : "stats.fishing.locked");
 
           return (
-            <box
-              width="100%"
-              direction="column"
-              padding={{ left: 8, right: 8, top: 4, bottom: 4 }}
-            >
+            <box width="100%" direction="column" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
               <text>
                 §l{color}
                 {item.active ? "§n" : ""}
@@ -167,9 +151,7 @@ const CollectionTable = ({
 
 const eventStats = (years: FishingSeasonalYear[], events: FishingEvent[]) =>
   years.flatMap((year) =>
-    events.flatMap((event) =>
-      FISHING_ENVIRONMENTS.map((environment) => year[event][environment]),
-    ),
+    events.flatMap((event) => FISHING_ENVIRONMENTS.map((environment) => year[event][environment]))
   );
 
 const eventTotal = (years: FishingSeasonalYear[], event: FishingEvent) =>
@@ -178,19 +160,17 @@ const eventTotal = (years: FishingSeasonalYear[], event: FishingEvent) =>
 const Overview = ({ t, fishing }: PageProps) => (
   <Table.table>
     <Table.ts title={`§b${t("stats.fishing.lifetimeCatches")}`}>
-      {arrayGroup([...FISHING_CATCH_TYPES, "mythical" as const], 3).map(
-        (types) => (
-          <Table.tr>
-            {types.map((type) => (
-              <Table.td
-                title={t(`stats.fishing.catchTypes.${type}`)}
-                value={t(fishing[type])}
-                color={CATCH_TYPE_COLORS[type]}
-              />
-            ))}
-          </Table.tr>
-        ),
-      )}
+      {arrayGroup([...FISHING_CATCH_TYPES, "mythical" as const], 3).map((types) => (
+        <Table.tr>
+          {types.map((type) => (
+            <Table.td
+              title={t(`stats.fishing.catchTypes.${type}`)}
+              value={t(fishing[type])}
+              color={CATCH_TYPE_COLORS[type]}
+            />
+          ))}
+        </Table.tr>
+      ))}
     </Table.ts>
     <Table.ts title={`§b${t("stats.fishing.environmentBreakdown")}`}>
       {FISHING_ENVIRONMENTS.map((environment) => {
@@ -264,11 +244,7 @@ const Mythicals = ({ t, fishing }: PageProps) => (
 
           return (
             <Table.ts title={`§d${mythical.name}`}>
-              <box
-                width="100%"
-                direction="column"
-                padding={{ left: 8, right: 8 }}
-              >
+              <box width="100%" direction="column" padding={{ left: 8, right: 8 }}>
                 <Multiline>
                   {[
                     `§7${t("stats.fishing.rarity")}: §b${t(`stats.fishing.rarities.${mythical.rarity}`)}`,
@@ -346,18 +322,11 @@ const CatchSection = ({
   const color = CATCH_TYPE_COLORS[type];
 
   return (
-    <Table.ts
-      title={`§b${t(`stats.fishing.catchTypes.${type}`)} §7- ${color}${t(fishing[type])}`}
-    >
+    <Table.ts title={`§b${t(`stats.fishing.catchTypes.${type}`)} §7- ${color}${t(fishing[type])}`}>
       {arrayGroup([...FISHING_ITEMS[type]], 3).map((row) => (
         <Table.tr>
           {row.map((id) => (
-            <Table.td
-              title={prettify(id)}
-              value={t(catches[id])}
-              color={color}
-              size="inline"
-            />
+            <Table.td title={prettify(id)} value={t(catches[id])} color={color} size="inline" />
           ))}
         </Table.tr>
       ))}
@@ -365,11 +334,7 @@ const CatchSection = ({
   );
 };
 
-const Catches = ({
-  t,
-  fishing,
-  types,
-}: PageProps & { types: FishingCatchType[] }) => (
+const Catches = ({ t, fishing, types }: PageProps & { types: FishingCatchType[] }) => (
   <Table.table>
     {types.map((type) => (
       <CatchSection t={t} fishing={fishing} type={type} />
@@ -435,16 +400,8 @@ const Seasonal = ({ t, fishing }: PageProps) => (
               <Table.ts
                 title={`${EVENT_COLORS[event]}${t(`stats.fishing.events.${event}`)} §7- §f${t(eventTotal(fishing.seasonal, event))}`}
               >
-                <CatchTypeRow
-                  t={t}
-                  stats={stats}
-                  types={["fish", "junk", "treasure"]}
-                />
-                <CatchTypeRow
-                  t={t}
-                  stats={stats}
-                  types={["plant", "creature", "mythical"]}
-                />
+                <CatchTypeRow t={t} stats={stats} types={["fish", "junk", "treasure"]} />
+                <CatchTypeRow t={t} stats={stats} types={["plant", "creature", "mythical"]} />
               </Table.ts>
             );
           })}
@@ -460,9 +417,7 @@ const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
   return (
     <Table.table>
       {[
-        <Table.ts
-          title={`§b${t("stats.fishing.allTimeSeasonal")} §7- §f${t(total)}`}
-        >
+        <Table.ts title={`§b${t("stats.fishing.allTimeSeasonal")} §7- §f${t(total)}`}>
           <Table.tr>
             {FISHING_EVENTS.map((event) => (
               <Table.td
@@ -489,13 +444,7 @@ const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
                 ...FISHING_ENVIRONMENTS.map((environment) => (
                   <Table.td
                     title={t(`stats.fishing.environments.${environment}`)}
-                    value={t(
-                      add(
-                        ...FISHING_EVENTS.map(
-                          (event) => year[event][environment].total,
-                        ),
-                      ),
-                    )}
+                    value={t(add(...FISHING_EVENTS.map((event) => year[event][environment].total)))}
                     color={ENVIRONMENT_COLORS[environment]}
                   />
                 )),
@@ -504,9 +453,9 @@ const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
                   value={t(
                     add(
                       ...eventStats([year], [...FISHING_EVENTS]).map(
-                        (environment) => environment.mythical,
-                      ),
-                    ),
+                        (environment) => environment.mythical
+                      )
+                    )
                   )}
                   color={CATCH_TYPE_COLORS.mythical}
                 />,
@@ -523,21 +472,13 @@ const PAGE_CONTENT: Record<FishingPage, (props: PageProps) => JSX.Element> = {
   overview: Overview,
   mythicals: Mythicals,
   specialsOne: (props) => (
-    <Specials
-      {...props}
-      specialFish={FISHING_SPECIAL_FISH.slice(0, SPECIALS_PER_PAGE)}
-    />
+    <Specials {...props} specialFish={FISHING_SPECIAL_FISH.slice(0, SPECIALS_PER_PAGE)} />
   ),
   specialsTwo: (props) => (
-    <Specials
-      {...props}
-      specialFish={FISHING_SPECIAL_FISH.slice(SPECIALS_PER_PAGE)}
-    />
+    <Specials {...props} specialFish={FISHING_SPECIAL_FISH.slice(SPECIALS_PER_PAGE)} />
   ),
   collections: Collections,
-  catchesOne: (props) => (
-    <Catches {...props} types={["fish", "plant", "creature"]} />
-  ),
+  catchesOne: (props) => <Catches {...props} types={["fish", "plant", "creature"]} />,
   catchesTwo: (props) => <Catches {...props} types={["treasure", "junk"]} />,
   environments: Environments,
   seasonal: Seasonal,
@@ -559,12 +500,8 @@ export const FishingProfile = ({
   seasonalYears,
 }: FishingProfileProps) => {
   const { fishing } = player.stats.general;
-  const unlockedRods = FISHING_RODS.filter((id) =>
-    isRodUnlocked(fishing, id),
-  ).length;
-  const unlockedHookTrails = FISHING_HOOK_TRAILS.filter(
-    (id) => fishing.hookTrails[id],
-  ).length;
+  const unlockedRods = FISHING_RODS.filter((id) => isRodUnlocked(fishing, id)).length;
+  const unlockedHookTrails = FISHING_HOOK_TRAILS.filter((id) => fishing.hookTrails[id]).length;
 
   const sidebar: SidebarItem[] = [
     [t("stats.fishing.totalCatches"), t(fishing.totalCatches), "§b"],
@@ -574,11 +511,7 @@ export const FishingProfile = ({
       `${t(fishing.special)}/${t(FISHING_SPECIAL_FISH.length)}`,
       "§d",
     ],
-    [
-      t("stats.fishing.rods"),
-      `${t(unlockedRods)}/${t(FISHING_RODS.length)}`,
-      "§a",
-    ],
+    [t("stats.fishing.rods"), `${t(unlockedRods)}/${t(FISHING_RODS.length)}`, "§a"],
     [
       t("stats.fishing.hookTrails"),
       `${t(unlockedHookTrails)}/${t(FISHING_HOOK_TRAILS.length)}`,
@@ -587,17 +520,9 @@ export const FishingProfile = ({
   ];
 
   if (fishing.activeRod)
-    sidebar.push([
-      t("stats.fishing.activeRod"),
-      rodName(fishing.activeRod),
-      "§a",
-    ]);
+    sidebar.push([t("stats.fishing.activeRod"), rodName(fishing.activeRod), "§a"]);
   if (fishing.activeHookTrail)
-    sidebar.push([
-      t("stats.fishing.activeTrail"),
-      hookTrailName(fishing.activeHookTrail),
-      "§6",
-    ]);
+    sidebar.push([t("stats.fishing.activeTrail"), hookTrailName(fishing.activeHookTrail), "§6"]);
 
   const Content = PAGE_CONTENT[page];
 

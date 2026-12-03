@@ -12,21 +12,10 @@ import type { APIData } from "@statsify/util";
 
 export const FISHING_ENVIRONMENTS = ["water", "lava", "ice"] as const;
 
-export const FISHING_EVENTS = [
-  "halloween",
-  "christmas",
-  "easter",
-  "summer",
-] as const;
+export const FISHING_EVENTS = ["halloween", "christmas", "easter", "summer"] as const;
 export type FishingEvent = (typeof FISHING_EVENTS)[number];
 
-export const FISHING_CATCH_TYPES = [
-  "fish",
-  "junk",
-  "treasure",
-  "plant",
-  "creature",
-] as const;
+export const FISHING_CATCH_TYPES = ["fish", "junk", "treasure", "plant", "creature"] as const;
 export type FishingCatchType = (typeof FISHING_CATCH_TYPES)[number];
 
 export const FISHING_ITEMS = {
@@ -235,7 +224,7 @@ const createRegistryStats = <
   Type extends NumberConstructor | BooleanConstructor,
 >(
   ids: Id[],
-  type: Type,
+  type: Type
 ) => {
   class RegistryStats {
     [id: string]: ReturnType<Type>;
@@ -246,47 +235,31 @@ const createRegistryStats = <
   }
 
   for (const id of ids)
-    Field({ type: () => type, leaderboard: { enabled: false } })(
-      RegistryStats.prototype,
-      id,
-    );
+    Field({ type: () => type, leaderboard: { enabled: false } })(RegistryStats.prototype, id);
 
   return RegistryStats as unknown as new (
-    value: (id: Id) => ReturnType<Type>,
+    value: (id: Id) => ReturnType<Type>
   ) => Record<Id, ReturnType<Type>>;
 };
 
-type FishingItem<T extends FishingCatchType> =
-  (typeof FISHING_ITEMS)[T][number];
+type FishingItem<T extends FishingCatchType> = (typeof FISHING_ITEMS)[T][number];
 
 const FishingMythicalStats = createRegistryStats(
   FISHING_MYTHICAL_FISH.map((mythical) => mythical.id),
-  Number,
+  Number
 );
 const FishingSpecialFishUnlocks = createRegistryStats(
   FISHING_SPECIAL_FISH.map((fish) => fish.id),
-  Boolean,
+  Boolean
 );
 const FishingRodUnlocks = createRegistryStats([...FISHING_RODS], Boolean);
-const FishingHookTrailUnlocks = createRegistryStats(
-  [...FISHING_HOOK_TRAILS],
-  Boolean,
-);
+const FishingHookTrailUnlocks = createRegistryStats([...FISHING_HOOK_TRAILS], Boolean);
 
 const FishingFishCatches = createRegistryStats([...FISHING_ITEMS.fish], Number);
 const FishingJunkCatches = createRegistryStats([...FISHING_ITEMS.junk], Number);
-const FishingTreasureCatches = createRegistryStats(
-  [...FISHING_ITEMS.treasure],
-  Number,
-);
-const FishingPlantCatches = createRegistryStats(
-  [...FISHING_ITEMS.plant],
-  Number,
-);
-const FishingCreatureCatches = createRegistryStats(
-  [...FISHING_ITEMS.creature],
-  Number,
-);
+const FishingTreasureCatches = createRegistryStats([...FISHING_ITEMS.treasure], Number);
+const FishingPlantCatches = createRegistryStats([...FISHING_ITEMS.plant], Number);
+const FishingCreatureCatches = createRegistryStats([...FISHING_ITEMS.creature], Number);
 
 export class FishingItemCatches {
   @Field({ type: () => FishingFishCatches })
@@ -342,14 +315,7 @@ export class FishingEnvironmentStats {
     this.plant = data.plant;
     this.creature = data.creature;
     this.mythical = data.orb;
-    this.total = add(
-      this.fish,
-      this.junk,
-      this.treasure,
-      this.plant,
-      this.creature,
-      this.mythical,
-    );
+    this.total = add(this.fish, this.junk, this.treasure, this.plant, this.creature, this.mythical);
   }
 }
 
@@ -403,7 +369,7 @@ export class FishingSeasonalYear {
       this.halloween.total,
       this.christmas.total,
       this.easter.total,
-      this.summer.total,
+      this.summer.total
     );
   }
 }
@@ -540,22 +506,12 @@ export class Fishing {
 
     this.fish = add(this.water.fish, this.lava.fish, this.ice.fish);
     this.junk = add(this.water.junk, this.lava.junk, this.ice.junk);
-    this.treasure = add(
-      this.water.treasure,
-      this.lava.treasure,
-      this.ice.treasure,
-    );
+    this.treasure = add(this.water.treasure, this.lava.treasure, this.ice.treasure);
     this.plant = add(this.water.plant, this.lava.plant, this.ice.plant);
-    this.creature = add(
-      this.water.creature,
-      this.lava.creature,
-      this.ice.creature,
-    );
+    this.creature = add(this.water.creature, this.lava.creature, this.ice.creature);
 
     this.mythicals = new FishingMythicalStats((id) => fishing.orbs?.[id]);
-    this.mythicalWeights = new FishingMythicalStats(
-      (id) => fishing.orbs?.weight?.[id],
-    );
+    this.mythicalWeights = new FishingMythicalStats((id) => fishing.orbs?.weight?.[id]);
     this.mythical = add(...Object.values(this.mythicals));
 
     this.totalCatches = add(
@@ -564,12 +520,10 @@ export class Fishing {
       this.treasure,
       this.plant,
       this.creature,
-      this.mythical,
+      this.mythical
     );
 
-    this.specialFish = new FishingSpecialFishUnlocks(
-      (id) => fishing.special_fish?.[id] === true,
-    );
+    this.specialFish = new FishingSpecialFishUnlocks((id) => fishing.special_fish?.[id] === true);
     this.special = Object.values(this.specialFish).filter(Boolean).length;
 
     this.catches = new FishingItemCatches(permanent.individual);
@@ -581,14 +535,12 @@ export class Fishing {
 
     this.activeRod = fishing.activeFishingRod;
     this.activeHookTrail =
-      fishing.activeFishHookTrail === "none"
-        ? undefined
-        : fishing.activeFishHookTrail;
+      fishing.activeFishHookTrail === "none" ? undefined : fishing.activeFishHookTrail;
 
     // Hypixel only lists event rewards in packages, so the rest are inferred
     const unlockedRods: Partial<Record<FishingRod, boolean>> = {
       inaugural_ice_fishing_rod: this.seasonal.some(
-        (year) => year.year === "2022" && year.christmas.ice.total > 0,
+        (year) => year.year === "2022" && year.christmas.ice.total > 0
       ),
       fishing_rod_overgrown:
         this.specialFish.poisonous_potato &&
@@ -598,10 +550,7 @@ export class Fishing {
     };
 
     this.rods = new FishingRodUnlocks(
-      (id) =>
-        packages.includes(id) ||
-        id === this.activeRod ||
-        (unlockedRods[id] ?? false),
+      (id) => packages.includes(id) || id === this.activeRod || (unlockedRods[id] ?? false)
     );
 
     const unlockedHookTrails: Partial<Record<FishingHookTrail, boolean>> = {
@@ -617,9 +566,7 @@ export class Fishing {
 
     this.hookTrails = new FishingHookTrailUnlocks(
       (id) =>
-        packages.includes(id) ||
-        id === this.activeHookTrail ||
-        (unlockedHookTrails[id] ?? false),
+        packages.includes(id) || id === this.activeHookTrail || (unlockedHookTrails[id] ?? false)
     );
 
     this.enchants = new FishingEnchantments(fishing.enchants);
