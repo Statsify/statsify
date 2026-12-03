@@ -38,7 +38,11 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.theme") })
 export class ThemeCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({
     description: (t) => t("commands.theme-boxes"),
@@ -56,9 +60,9 @@ export class ThemeCommand {
       }),
     ],
   })
-  public boxes(context: CommandContext) {
+  boxes(context: CommandContext) {
     const boxes = context.option<UserBoxes>("boxes");
-    return this.updateField(context, "theme", "boxes", boxes);
+    return this.#updateField(context, "theme", "boxes", boxes);
   }
 
   @SubCommand({
@@ -77,9 +81,9 @@ export class ThemeCommand {
       }),
     ],
   })
-  public font(context: CommandContext) {
+  font(context: CommandContext) {
     const font = context.option<UserFont>("font");
-    return this.updateField(context, "theme", "font", font);
+    return this.#updateField(context, "theme", "font", font);
   }
 
   @SubCommand({
@@ -99,20 +103,20 @@ export class ThemeCommand {
       }),
     ],
   })
-  public palette(context: CommandContext) {
+  palette(context: CommandContext) {
     const palette = context.option<UserPalette>("palette");
-    return this.updateField(context, "theme", "palette", palette);
+    return this.#updateField(context, "theme", "palette", palette);
   }
 
   @SubCommand({ description: (t) => t("commands.theme-view") })
-  public async view(context: CommandContext) {
+  async view(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
 
     if (!user?.uuid)
       throw new ErrorMessage("verification.requiredVerification");
 
-    const profile = await this.getProfile(t, "theme", user);
+    const profile = await this.#getProfile(t, "theme", user);
 
     return {
       content: t("config.theme.view"),
@@ -127,7 +131,7 @@ export class ThemeCommand {
     preview: "footer.png",
     group: "footer",
   })
-  public message(context: CommandContext) {
+  message(context: CommandContext) {
     const message = convertColorCodes(
       context.option<string>("message")
     ).replaceAll(/§\^\d\^/g, "");
@@ -136,7 +140,7 @@ export class ThemeCommand {
 
     if (length > 50) throw new ErrorMessage("errors.footerTooLong");
 
-    return this.updateField(context, "footer", "message", message);
+    return this.#updateField(context, "footer", "message", message);
   }
 
   @SubCommand({
@@ -165,7 +169,7 @@ export class ThemeCommand {
     preview: "footer.png",
     group: "footer",
   })
-  public icon(context: CommandContext) {
+  icon(context: CommandContext) {
     const user = context.getUser();
     if (!user?.uuid)
       throw new ErrorMessage("verification.requiredVerification");
@@ -175,14 +179,14 @@ export class ThemeCommand {
     if (icon > (user.tier ?? UserTier.NONE))
       throw new ErrorMessage("errors.higherTierRequiredForIcon");
 
-    return this.updateField(context, "footer", "icon", icon);
+    return this.#updateField(context, "footer", "icon", icon);
   }
 
   @SubCommand({
     description: (t) => t("commands.theme-footer-reset"),
     group: "footer",
   })
-  public async reset(context: CommandContext) {
+  async reset(context: CommandContext) {
     const user = context.getUser();
 
     if (!user?.uuid)
@@ -193,18 +197,18 @@ export class ThemeCommand {
       message: null,
     };
 
-    const profile = await this.getProfile(context.t(), "footer", { ...user, footer });
+    const profile = await this.#getProfile(context.t(), "footer", { ...user, footer });
 
     return previewChange(
       context,
       "footer.png",
       profile,
-      () => this.apiService.updateUser(user.id, { footer }),
+      () => this.#apiService.updateUser(user.id, { footer }),
       (t) => t("config.footer.reset")
     );
   }
 
-  private async updateField<
+  async #updateField<
     M extends "theme" | "footer",
     K extends keyof T,
     T = M extends "theme" ? UserTheme : UserFooter
@@ -219,7 +223,7 @@ export class ThemeCommand {
     if (!user?.uuid)
       throw new ErrorMessage("verification.requiredVerification");
 
-    const profile = await this.getProfile(context.t(), mode, {
+    const profile = await this.#getProfile(context.t(), mode, {
       ...user,
       [mode]: { ...user[mode], [field]: value },
     });
@@ -229,12 +233,12 @@ export class ThemeCommand {
       `${mode}.png`,
       profile,
       // Only save the changed field, so applying an older preview can't undo a newer change
-      () => this.apiService.updateUser(user.id, { [mode]: { [field]: value } }),
+      () => this.#apiService.updateUser(user.id, { [mode]: { [field]: value } }),
       (t) => (mode === "theme" ? t("config.theme.set") : t("config.footer.set"))
     );
   }
 
-  private async getProfile(
+  async #getProfile(
     t: LocalizeFunction,
     mode: "theme" | "footer",
     user: User
@@ -245,9 +249,9 @@ export class ThemeCommand {
     const logoIsBadge = user.tier && !User.hasCustomBadge(user);
 
     const [player, skin, badge, logo, background] = await Promise.all([
-      this.apiService.getPlayer(user.uuid),
-      this.apiService.getPlayerSkin(user.uuid, user),
-      logoIsBadge ? undefined : this.apiService.getUserBadge(user.uuid),
+      this.#apiService.getPlayer(user.uuid),
+      this.#apiService.getPlayerSkin(user.uuid, user),
+      logoIsBadge ? undefined : this.#apiService.getUserBadge(user.uuid),
       getLogo(user),
       getBackground("hypixel", "overall"),
     ]);
