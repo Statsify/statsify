@@ -88,9 +88,7 @@ export function getNextEvents(time: number, mayor?: MayorView): EventTime[] {
   if (mayor?.minister) perks.push(mayor.minister.perk);
 
   // Finnegan's Grand Feast perk runs the Harvest Feast for his whole term.
-  const grandFeast = perks.some(({ name }) => name === "Grand Feast")
-    ? term
-    : undefined;
+  const grandFeast = perks.some(({ name }) => name === "Grand Feast") ? term : undefined;
 
   return EVENTS.map(({ key, month, day, days }) => {
     if (key === "harvestFeast" && grandFeast) return { key, ...grandFeast };
@@ -141,12 +139,8 @@ if (import.meta.vitest) {
     });
 
     it("should move a past event to next year", () => {
-      expect(findStart("newYear")).toBe(
-        getDayStart({ year: 10, month: 11, day: 29 }),
-      );
-      expect(findStart("electionOver")).toBe(
-        getDayStart({ year: 11, month: 2, day: 27 }),
-      );
+      expect(findStart("newYear")).toBe(getDayStart({ year: 10, month: 11, day: 29 }));
+      expect(findStart("electionOver")).toBe(getDayStart({ year: 11, month: 2, day: 27 }));
     });
 
     it("should run the Harvest Feast through a Grand Feast term only", () => {
@@ -166,7 +160,7 @@ if (import.meta.vitest) {
         end: getDayStart({ year: 10, month: 2, day: 27 }),
       });
       expect(getFeast(getDayStart({ year: 10, month: 3, day: 1 }))?.start).toBe(
-        getDayStart({ year: 10, month: 6, day: 1 }),
+        getDayStart({ year: 10, month: 6, day: 1 })
       );
     });
   });

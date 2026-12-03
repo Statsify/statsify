@@ -30,7 +30,7 @@ export interface BingoView {
 
 export function toBingoView(
   { id, name, start, end, goals }: RawBingoResource,
-  player: RawPlayerBingo | null,
+  player: RawPlayerBingo | null
 ): BingoView {
   const event = player?.events.find(({ key }) => key === id);
   const completed = new Set(event?.completed_goals);
@@ -82,9 +82,7 @@ if (import.meta.vitest) {
   suite("toBingoView", () => {
     it("should count the community tiers reached", () => {
       const view = toBingoView(resource, player);
-      expect(
-        view.goals.map(({ completed, community }) => [completed, community]),
-      ).toEqual([
+      expect(view.goals.map(({ completed, community }) => [completed, community])).toEqual([
         [true, undefined],
         [false, { tier: 2, tiers: 3 }],
         [false, { tier: 0, tiers: 2 }],
