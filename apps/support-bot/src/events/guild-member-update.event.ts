@@ -54,7 +54,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   #serverBoosters: Set<string>;
   #patreons: Set<string>;
 
-  private premiumLoad?: Promise<void>;
+  #premiumLoad?: Promise<void>;
   readonly #logger = new Logger("GuildMemberUpdateEventListener");
 
   readonly #userService: UserService;
@@ -87,12 +87,12 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   async onEvent(data: GatewayGuildMemberUpdateDispatchData): Promise<void> {
-    this.premiumLoad ??= this.#loadPremium().catch((error) => {
-      this.premiumLoad = undefined;
+    this.#premiumLoad ??= this.#loadPremium().catch((error) => {
+      this.#premiumLoad = undefined;
       throw error;
     });
 
-    await this.premiumLoad;
+    await this.#premiumLoad;
 
     const guildId = data.guild_id;
     if (guildId !== GUILD_ID) return;
@@ -127,9 +127,9 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     if (hasServerBoosterRole && !isServerBooster) return this.#serverBoosterAdd(memberId);
   }
 
-  public async forget(memberId: string) {
+  async forget(memberId: string) {
     // A load that's still running would add them back
-    await this.premiumLoad?.catch(() => null);
+    await this.#premiumLoad?.catch(() => null);
 
     for (const tier of PREMIUM_TIERS) this.#tiers[tier].delete(memberId);
     this.#patreons.delete(memberId);
