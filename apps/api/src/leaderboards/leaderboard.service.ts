@@ -17,6 +17,7 @@ import {
   getLeaderboardFields,
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
+import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
@@ -24,9 +25,15 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 @Injectable()
 export abstract class LeaderboardService {
-  public constructor(@InjectRedis() protected readonly redis: Redis) {}
+  readonly #logger = new Logger("LeaderboardService");
 
-  public async addLeaderboards<T>(
+  protected readonly redis: Redis;
+
+  constructor(@InjectRedis() redis: Redis) {
+    this.redis = redis;
+  }
+
+  async addLeaderboards<T>(
     constructor: Constructor<T>,
     instance: Flatten<T>,
     idField: keyof T,
@@ -57,7 +64,7 @@ export abstract class LeaderboardService {
       pipeline.zadd(key, value, id);
 
       if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
-        const time = this.getLeaderboardExpiryTime(metadata.leaderboard);
+        const time = this.#getLeaderboardExpiryTime(metadata.leaderboard);
         pipeline.expireat(key, time);
       }
     }
@@ -67,7 +74,7 @@ export abstract class LeaderboardService {
     child?.finish();
   }
 
-  public async getLeaderboard<T>(
+  async getLeaderboard<T>(
     constructor: Constructor<T>,
     field: string,
     input: number | string,
@@ -138,8 +145,11 @@ export abstract class LeaderboardService {
       ]
     );
 
-    const data = leaderboard.map((doc, index) => {
-      const stats = additionalStats[index];
+    const data = [];
+
+    for (const doc of leaderboard) {
+      const stats = additionalStats.get(doc.id);
+      if (!stats) continue;
 
       if (extraDisplay) {
         const extraDisplayValue = stats[extraDisplay] ?? extraDisplayMetadata?.default;
@@ -163,14 +173,22 @@ export abstract class LeaderboardService {
       if (!hidden) fields.push(field);
       fields.push(...additionalValues);
 
-      return {
+      data.push({
         id: doc.id,
         fields,
         name: stats.name,
         position: doc.index + 1,
         highlight: doc.index === highlight,
-      };
-    });
+      });
+    }
+
+    const missing = leaderboard.length - data.length;
+
+    if (missing > 0) {
+      this.#logger.warn(
+        `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
+      );
+    }
 
     const fields = [];
     if (!hidden) fields.push(fieldName);
@@ -184,7 +202,7 @@ export abstract class LeaderboardService {
     };
   }
 
-  public async getLeaderboardRankings<T>(
+  async getLeaderboardRankings<T>(
     constructor: Constructor<T>,
     fields: string[],
     id: string
@@ -233,7 +251,7 @@ export abstract class LeaderboardService {
       const index = i / 2;
       const metadata = leaderboardFields[index];
 
-      if (Number(rank) > metadata.limit) continue;
+      if (Number(rank) >= metadata.limit) continue;
 
       const numberValue = Number(value);
 
@@ -260,7 +278,7 @@ export abstract class LeaderboardService {
   protected abstract getAdditionalStats(
     ids: string[],
     fields: string[]
-  ): Promise<LeaderboardAdditionalStats[]>;
+  ): Promise<Map<string, LeaderboardAdditionalStats>>;
 
   private async getLeaderboardFromRedis<T>(
     constructor: Constructor<T>,
@@ -297,7 +315,7 @@ export abstract class LeaderboardService {
     return response;
   }
 
-  private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
+  #getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 

@@ -135,6 +135,7 @@
       "title": "Mümkün GTB Çözümleri"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify Hypixel'daki çoğu oyunu destekler. Bir oyundaki istatistiklerinizi görmek için `/[oyun]` yazın. Örneğin BedWars istatistiklerinizi görmek için `/bedwars` yazabilirsiniz.",
         "title": "Oyunlar"
@@ -163,13 +164,16 @@
       "title": "Statsify Credits",
       "translators": "Çevirenler"
     },
+    "socials": {
+      "author": "Player Socials"
+    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -277,6 +281,10 @@
       "preview": "Aşağıda komutun nasıl çalıştığı hakkında küçük bir ön izlenim bulunmakta",
       "title": "Sadece Personel"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -294,6 +302,7 @@
       "title": "Desteklenmeyen Dosya Tipi"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'in oturum istatistikleri Statsify'da ilk defa görüntülendi.",
     "setSessionReset": "Oturum istatistikleriniz başarıyla sıfırlandı.",
@@ -322,6 +331,7 @@
     "unavailable": "Meşgul",
     "username": "Kullanıcı Adı"
   },
+  "overall": "Overall",
   "players": "Oyuncuları",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -347,7 +357,9 @@
     "bombsPlanted": "Yerleştirilen Bomba",
     "bounty": "Bounty",
     "bountyKills": "Bounty Öldürme",
+    "bowHits": "Bow Hits",
     "bowKills": "Yay Öldürme",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Toplanan Kutu",
     "bronzeTrophies": "Bronz Madalyalar",
     "candyFound": "Bulunan Şekerler",
@@ -406,19 +418,26 @@
       "daily": "Günlük",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Tarih",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild Lideri",
       "joinedAt": "Katıldığı Tarih",
       "level": "Guild Seviyesi",
       "members": "Guild Üyeleri",
+      "misc": "Miscellaneous",
       "monthly": "Aylık",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Görevleri",
       "rank": "Guild Rütbesi",
       "scaledGexp": "Ölçeklenmiş GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Haftalık",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Şapka",
     "heads": "Kafalar",
