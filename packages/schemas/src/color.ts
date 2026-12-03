@@ -28,7 +28,7 @@ export class Color {
     },
     type: () => String,
   })
-  public code: ColorCode;
+  code: ColorCode;
 
   @Field({
     docs: {
@@ -39,7 +39,7 @@ export class Color {
     },
     type: () => String,
   })
-  public hex: ColorHex;
+  hex: ColorHex;
 
   @Field({
     docs: {
@@ -50,9 +50,9 @@ export class Color {
     },
     type: () => String,
   })
-  public id: ColorId;
+  id: ColorId;
 
-  public constructor(code: ColorCode | ColorHex | ColorId) {
+  constructor(code: ColorCode | ColorHex | ColorId) {
     const color = colors.find((c) => c.code === code || c.hex === code || c.id === code)!;
 
     this.code = color?.code;
@@ -60,7 +60,7 @@ export class Color {
     this.id = color?.id;
   }
 
-  public toString() {
+  toString() {
     return this.code;
   }
 }

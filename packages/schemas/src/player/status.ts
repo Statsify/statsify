@@ -10,6 +10,10 @@ import { Field } from "#metadata";
 import { Game } from "#game";
 import type { APIData } from "@statsify/util";
 
+function lastHeadTime(heads: { timestamp: number }[]) {
+  return Math.max(0, ...heads.map((head) => head.timestamp));
+}
+
 function findLastAction(data: APIData): { action: string; time: number } {
   const actions: { action: string; time: number }[] = [];
 
@@ -87,14 +91,14 @@ function findLastAction(data: APIData): { action: string; time: number } {
     if (swHeads.recent) {
       actions.push({
         action: "SW_HEAD_RECENT",
-        time: swHeads.recent?.[swHeads.recent.length - 1]?.time ?? 0,
+        time: lastHeadTime(swHeads.recent),
       });
     }
 
     if (swHeads.prestigious) {
       actions.push({
         action: "SW_HEAD_PRESTIGIOUS",
-        time: swHeads.prestigious?.[swHeads.prestigious.length - 1]?.time ?? 0,
+        time: lastHeadTime(swHeads.prestigious),
       });
     }
   }
@@ -195,30 +199,30 @@ function findLastAction(data: APIData): { action: string; time: number } {
 
 export class PlayerStatus {
   @Field({ leaderboard: { enabled: false } })
-  public firstLogin: number;
+  firstLogin: number;
 
   @Field()
-  public lastAction: string;
+  lastAction: string;
 
   @Field({ leaderboard: { enabled: false } })
-  public lastActionTime: number;
+  lastActionTime: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public lastLogin: number;
+  lastLogin: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public lastLogout: number;
+  lastLogout: number;
 
   @Field()
-  public online: boolean;
+  online: boolean;
 
   @Field()
-  public statusHidden: boolean;
+  statusHidden: boolean;
 
   @Field()
-  public lastGame: Game;
+  lastGame: Game;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     // The first login provided by hypixel is not fully accurate for very old players, it is better to use the `_id` field
     // oxlint-disable-next-line no-underscore-dangle
     this.firstLogin = Number.parseInt(data._id?.slice(0, 8) ?? 0, 16) * 1000;

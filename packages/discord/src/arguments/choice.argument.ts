@@ -23,13 +23,13 @@ export interface ChoiceArgumentOptions {
 }
 
 export class ChoiceArgument extends AbstractArgument {
-  public name: string;
-  public description: LocalizationString;
-  public type: ApplicationCommandOptionType;
-  public required: boolean;
-  public choices: APIApplicationCommandOptionChoice[];
+  name: string;
+  description: LocalizationString;
+  type: ApplicationCommandOptionType;
+  required: boolean;
+  choices: APIApplicationCommandOptionChoice[];
 
-  public constructor({
+  constructor({
     name,
     choices,
     required = true,

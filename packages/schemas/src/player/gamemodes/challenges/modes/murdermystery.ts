@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class MurderMysteryChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public murderSpree: number;
+  murderSpree: number;
 
   @Field(challengeFieldData)
-  public sherlock: number;
+  sherlock: number;
 
   @Field(challengeFieldData)
-  public hero: number;
+  hero: number;
 
   @Field(challengeFieldData)
-  public serialKiller: number;
+  serialKiller: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class MurderMysteryChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.murderSpree = challenges.MURDER_MYSTERY__murder_spree;
     this.sherlock = challenges.MURDER_MYSTERY__sherlock;
     this.hero = challenges.MURDER_MYSTERY__hero;
