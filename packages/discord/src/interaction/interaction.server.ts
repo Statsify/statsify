@@ -24,13 +24,13 @@ type InteractionRequestHandler = (
 ) => Promise<void>;
 
 export class InteractionServer {
-  private readonly key: KeyObject;
-  private readonly server = createServer((req, res) => this.onRequest(req, res));
-  private handler?: InteractionRequestHandler;
-  private readonly logger = new Logger("InteractionServer");
+  readonly #key: KeyObject;
+  readonly #server = createServer((req, res) => this.#onRequest(req, res));
+  #handler?: InteractionRequestHandler;
+  readonly #logger = new Logger("InteractionServer");
 
-  public constructor(publicKey: string) {
-    this.key = createPublicKey({
+  constructor(publicKey: string) {
+    this.#key = createPublicKey({
       key: {
         kty: "OKP",
         crv: "Ed25519",
@@ -39,21 +39,21 @@ export class InteractionServer {
       format: "jwk",
     });
 
-    this.server.on("error", (error) => this.logger.error(error));
+    this.#server.on("error", (error) => this.#logger.error(error));
   }
 
-  public onInteraction(handler: InteractionRequestHandler) {
-    this.handler = handler;
+  onInteraction(handler: InteractionRequestHandler) {
+    this.#handler = handler;
   }
 
-  public listen(port: number) {
+  listen(port: number) {
     return new Promise<void>((resolve, reject) => {
-      this.server.once("error", reject);
-      this.server.listen(port, resolve);
+      this.#server.once("error", reject);
+      this.#server.listen(port, resolve);
     });
   }
 
-  private async onRequest(req: IncomingMessage, res: ServerResponse) {
+  async #onRequest(req: IncomingMessage, res: ServerResponse) {
     const signature = req.headers["x-signature-ed25519"];
     const timestamp = req.headers["x-signature-timestamp"];
 
@@ -74,7 +74,7 @@ export class InteractionServer {
       !verify(
         null,
         Buffer.concat([Buffer.from(timestamp), body]),
-        this.key,
+        this.#key,
         Buffer.from(signature, "hex")
       )
     ) {
@@ -90,7 +90,7 @@ export class InteractionServer {
     }
 
     try {
-      await this.handler?.(interaction, (response) => respond(res, response));
+      await this.#handler?.(interaction, (response) => respond(res, response));
     } finally {
       if (!res.writableEnded) res.writeHead(500).end();
     }

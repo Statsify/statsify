@@ -83,7 +83,7 @@ export abstract class AbstractCommandListener {
     if (port) {
       this.#handleInteractionServer(this.#client as InteractionServer);
     } else {
-      this.handleWebSocketManager(this.#client as WebSocketManager);
+      this.#handleWebSocketManager(this.#client as WebSocketManager);
     }
   }
 
@@ -304,7 +304,7 @@ export abstract class AbstractCommandListener {
     });
   }
 
-  private handleWebSocketManager(client: WebSocketManager) {
+  #handleWebSocketManager(client: WebSocketManager) {
     client.on(WebSocketShardEvents.Ready, ({ user }) => {
       this.logger.log(`Connected to gateway with WebSocketManager on ${user.username}`);
     });

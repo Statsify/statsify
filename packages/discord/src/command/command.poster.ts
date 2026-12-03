@@ -43,7 +43,7 @@ export class CommandPoster {
   }
 
   async delete(id: string, applicationId: string, guildId?: string) {
-    await this.#api.rest.delete(`${this.getCommandsRoute(applicationId, guildId)}/${id}`);
+    await this.#api.rest.delete(`${this.#getCommandsRoute(applicationId, guildId)}/${id}`);
   }
 
   async #postAll(
@@ -61,7 +61,7 @@ export class CommandPoster {
     let cmds: APIApplicationCommand[];
 
     try {
-      cmds = (await this.#api.rest.put(this.getCommandsRoute(applicationId, guildId), {
+      cmds = (await this.#api.rest.put(this.#getCommandsRoute(applicationId, guildId), {
         body: commandsToPost,
       })) as APIApplicationCommand[];
     } catch (err) {
@@ -87,7 +87,7 @@ export class CommandPoster {
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand> {
-    return this.#api.rest.post(this.getCommandsRoute(applicationId, guildId), {
+    return this.#api.rest.post(this.#getCommandsRoute(applicationId, guildId), {
       body: command.toJSON(),
     }) as Promise<APIApplicationCommand>;
   }
@@ -111,7 +111,7 @@ export class CommandPoster {
     return false;
   }
 
-  private getCommandsRoute(applicationId: string, guildId?: string) {
+  #getCommandsRoute(applicationId: string, guildId?: string) {
     return guildId
       ? Routes.applicationGuildCommands(applicationId, guildId)
       : Routes.applicationCommands(applicationId);

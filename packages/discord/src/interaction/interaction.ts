@@ -125,7 +125,7 @@ export class Interaction {
     return this.getData().custom_id;
   }
 
-  public async reply(response: InteractionReply) {
+  async reply(response: InteractionReply) {
     try {
       if (this.#respond) {
         await this.#respond(response);
