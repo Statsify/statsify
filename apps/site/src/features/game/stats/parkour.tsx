@@ -6,18 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  StatList,
-  type StatsGame,
-  partsFor,
-  useStatList,
-  useStats,
-} from "./parts";
-import type {
-  ApiModeFromGameModes,
-  ParkourModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import { StatList, type StatsGame, partsFor, useStatList, useStats } from "./parts";
+import type { ApiModeFromGameModes, ParkourModes, PlayerStats } from "@statsify/schemas";
 import { formatRecordTime } from "@statsify/util/util";
 
 type Parkour = PlayerStats["parkour"];
@@ -30,9 +20,7 @@ function Page() {
   const parkour = useStats<Parkour>();
   // A lobby never finished goes after every time.
   const time = (lobby: Lobby) => parkour[lobby] || Infinity;
-  const lobbies = useStatList<Parkour>("lobbies").toSorted(
-    (a, b) => time(a) - time(b),
-  );
+  const lobbies = useStatList<Parkour>("lobbies").toSorted((a, b) => time(a) - time(b));
 
   return (
     <StatList title="game.sections.bestTimes">

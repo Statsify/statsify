@@ -64,13 +64,7 @@ function Overview({ mode }: { mode: Mode }) {
   );
 }
 
-function WoolWars({
-  submode,
-  children,
-}: {
-  submode: WoolWarsSubmode;
-  children: ReactNode;
-}) {
+function WoolWars({ submode, children }: { submode: WoolWarsSubmode; children: ReactNode }) {
   const gameplay = submode === "overall" && (
     <StatTable title="game.sections.gameplay">
       <StatRow>
@@ -145,11 +139,7 @@ function WoolHolderTable({
     <StatTable title={title} color="§6">
       <StatRow>
         <Stat path={`captureTheWool.${kills}`} label="stats.kills" color="§a" />
-        <Stat
-          path={`captureTheWool.${deaths}`}
-          label="stats.deaths"
-          color="§c"
-        />
+        <Stat path={`captureTheWool.${deaths}`} label="stats.deaths" color="§c" />
       </StatRow>
     </StatTable>
   );
@@ -188,9 +178,7 @@ function CaptureTheWoolPage({ children }: { children: ReactNode }) {
             color="§6"
             format={formatTime}
             session={false}
-            shown={({ captureTheWool }) =>
-              captureTheWool.fastestWoolCapture > 0
-            }
+            shown={({ captureTheWool }) => captureTheWool.fastestWoolCapture > 0}
           />
           <Stat
             path="captureTheWool.longestGame"
@@ -228,9 +216,7 @@ function Page({ mode, submode }: { mode: Mode; submode: string | null }) {
   );
 
   if (mode === "woolwars") {
-    return (
-      <WoolWars submode={submode as WoolWarsSubmode}>{progression}</WoolWars>
-    );
+    return <WoolWars submode={submode as WoolWarsSubmode}>{progression}</WoolWars>;
   }
   return mode === "sheepwars" ? (
     <SheepWars>{progression}</SheepWars>

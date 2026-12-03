@@ -35,11 +35,7 @@ export function PlayerLink({
   const target = page.gamePage;
   if (!target)
     return (
-      <Link
-        to="/{-$locale}/player/$name"
-        params={{ name }}
-        className={className}
-      >
+      <Link to="/{-$locale}/player/$name" params={{ name }} className={className}>
         {children}
       </Link>
     );
@@ -74,11 +70,7 @@ export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   const statName = useStatName();
   return (
     <Hint full={column.label ? statName(column.label) : undefined}>
-      {column.color ? (
-        <span {...getColorStyle(column.color)}>{text}</span>
-      ) : (
-        text
-      )}
+      {column.color ? <span {...getColorStyle(column.color)}>{text}</span> : text}
     </Hint>
   );
 }
@@ -87,21 +79,13 @@ export function Value({ value }: { value: string | number }) {
   return typeof value === "number" ? <StatNumber value={value} /> : value;
 }
 
-export function Position({
-  position,
-  className,
-}: {
-  position: number;
-  className: string;
-}) {
+export function Position({ position, className }: { position: number; className: string }) {
   const n = useNumberFormat();
   const exact = useExactNumber()(position);
 
   return (
     <Hint full={exact && `#${exact}`}>
-      <MinecraftText className={className}>
-        {formatPosition(n, position)}
-      </MinecraftText>
+      <MinecraftText className={className}>{formatPosition(n, position)}</MinecraftText>
     </Hint>
   );
 }
@@ -231,12 +215,9 @@ export function FindPlayer({
               }}
             />
           ) : (
-            t(
-              miss.kind === "moved"
-                ? "leaderboards.moved"
-                : "leaderboards.unranked",
-              { name: miss.name },
-            )
+            t(miss.kind === "moved" ? "leaderboards.moved" : "leaderboards.unranked", {
+              name: miss.name,
+            })
           )}
         </p>
       )}
@@ -255,9 +236,7 @@ function JumpTo({ field, pages }: { field: string; pages: number }) {
       method="get"
       onSubmit={(event) => {
         event.preventDefault();
-        const position = Number(
-          new FormData(event.currentTarget).get("position"),
-        );
+        const position = Number(new FormData(event.currentTarget).get("position"));
         void navigate({
           to: "/{-$locale}/leaderboards/$field",
           params: { field },

@@ -7,10 +7,7 @@
  */
 
 import { PrestigePage } from "~/features/content/prestige-page";
-import {
-  TEXT_PAGE_CACHE,
-  textPageHead,
-} from "~/features/content/text-page-head";
+import { TEXT_PAGE_CACHE, textPageHead } from "~/features/content/text-page-head";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { getPrestiges } from "~/features/content/content-data";
@@ -19,8 +16,7 @@ import { getPrestiges } from "~/features/content/content-data";
 export const Route = createFileRoute("/{-$locale}/prestiges/bedwars")({
   loader: () => getPrestiges(),
   staleTime: Infinity,
-  head: ({ matches }) =>
-    textPageHead({ key: "prestiges", path: "/prestiges/bedwars", matches }),
+  head: ({ matches }) => textPageHead({ key: "prestiges", path: "/prestiges/bedwars", matches }),
   headers: () => cacheHeaders(TEXT_PAGE_CACHE),
   component: PrestigesRoute,
 });

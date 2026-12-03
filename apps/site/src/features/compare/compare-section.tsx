@@ -24,7 +24,7 @@ const SIDE_GRID = cn(
   "grid grid-cols-1 grid-rows-subgrid row-span-(--rows)",
   "md:grid-cols-[repeat(var(--cols-md),minmax(0,1fr))] md:row-span-(--rows-md)",
   "lg:grid-cols-[repeat(var(--cols-lg),minmax(0,1fr))] lg:row-span-(--rows-lg)",
-  BOX_GAP,
+  BOX_GAP
 );
 
 function getSideGrid(count: number): CSSProperties {
@@ -64,11 +64,7 @@ export function CompareSides({
       <div className={cn("grid grid-cols-2", BOX_GAP)}>
         {sides.map((side, index) => (
           <div key={index} className={SIDE_GRID} style={grid}>
-            <Box
-              className={cn(CELL, "col-span-full content:gap-2 content:px-2")}
-            >
-              {side}
-            </Box>
+            <Box className={cn(CELL, "col-span-full content:gap-2 content:px-2")}>{side}</Box>
             <CompareSide value={index === 0 ? 0 : 1}>{children}</CompareSide>
           </div>
         ))}
@@ -101,13 +97,7 @@ function PairStats({ pairs }: { pairs: Pair[] }) {
   });
 }
 
-export function CompareStat({
-  cell,
-  other,
-}: {
-  cell: StatCell;
-  other: StatCell;
-}) {
+export function CompareStat({ cell, other }: { cell: StatCell; other: StatCell }) {
   const label = useStatLabel(cell);
   const { className, style } = getColorStyle(cell.color);
   const cellValue = cell.value;
@@ -123,10 +113,7 @@ export function CompareStat({
     <StatBox>
       <div className="flex min-w-0 grow flex-col items-center justify-end gap-1 text-center">
         <dt
-          className={cn(
-            "mc-crisp max-w-full text-mc-1.5 text-balance wrap-break-word",
-            className,
-          )}
+          className={cn("mc-crisp max-w-full text-mc-1.5 text-balance wrap-break-word", className)}
           style={style}
         >
           <Hint full={label.full}>{label.node}</Hint>
@@ -135,7 +122,7 @@ export function CompareStat({
           <span
             className={cn(
               "min-w-0 wrap-break-word",
-              (cell.hidden || cell.of === undefined) && "mc-crisp",
+              (cell.hidden || cell.of === undefined) && "mc-crisp"
             )}
           >
             <StatValue cell={cell} />

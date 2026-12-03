@@ -45,7 +45,11 @@ export const VampireZProfile = ({
   ];
 
   if (time === "LIVE")
-    sidebar.push([t("stats.mostVampireKills"), t(vampirez.mostVampireKills), color("mostVampireKills")]);
+    sidebar.push([
+      t("stats.mostVampireKills"),
+      t(vampirez.mostVampireKills),
+      color("mostVampireKills"),
+    ]);
 
   return (
     <Container background={background}>
@@ -55,12 +59,9 @@ export const VampireZProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.VAMPIREZ} §fStats §r(${mode.formatted})`}
-        description={`§7${t("stats.prefix")}: ${
-          vampirez[api].naturalPrefix
-        }\n${formatProgression({
+        description={`§7${t("stats.prefix")}: ${vampirez[api].naturalPrefix}\n${formatProgression({
           t,
-          label:
-            api === "human" ? t("stats.progression.win") : t("stats.progression.kill"),
+          label: api === "human" ? t("stats.progression.win") : t("stats.progression.kill"),
           progression: vampirez[api].progression,
           currentLevel: vampirez[api].currentPrefix,
           nextLevel: vampirez[api].nextPrefix,
@@ -72,9 +73,7 @@ export const VampireZProfile = ({
         <Table.tr>
           <Table.td title={t("stats.wins")} value={t(vampirez[api].wins)} color={color("wins")} />
           <Table.td
-            title={
-              api === "human" ? t("stats.vampires-killed") : t("stats.humans-killed")
-            }
+            title={api === "human" ? t("stats.vampires-killed") : t("stats.humans-killed")}
             value={t(vampirez[api].kills)}
             color={color("kills")}
           />

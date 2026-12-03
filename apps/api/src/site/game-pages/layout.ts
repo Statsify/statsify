@@ -23,7 +23,7 @@ import type { Player, PlayerStats } from "@statsify/schemas";
 export const selectedMode = (
   game: Game,
   stored: string,
-  among: string[] = game.modes.getApiModes(),
+  among: string[] = game.modes.getApiModes()
 ): string | undefined => {
   const squashed = stored.toLowerCase().replaceAll(/[^a-z]/g, "");
   return among.find((mode) => mode.toLowerCase() === squashed);
@@ -46,9 +46,8 @@ interface ModeSpec {
   session?: false;
 }
 
-export const submodeOptions = (
-  submodes: { api: string; formatted: string }[],
-) => submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
+export const submodeOptions = (submodes: { api: string; formatted: string }[]) =>
+  submodes.map(({ api, formatted }) => ({ key: api, name: formatted }));
 
 export interface PageEntry {
   game: Game;
@@ -67,8 +66,7 @@ export interface PageEntry {
 }
 
 export function pageModes(layout: PageEntry, session = false): ModeSpec[] {
-  const modes: ModeSpec[] =
-    layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
+  const modes: ModeSpec[] = layout.modes ?? layout.game.modes.getApiModes().map((key) => ({ key }));
   return session ? modes.filter((spec) => spec.session !== false) : modes;
 }
 
@@ -77,7 +75,7 @@ export const read = (document: object, path: string): unknown =>
     .split(".")
     .reduce<unknown>(
       (value, key) => (value as Record<string, unknown> | undefined)?.[key],
-      document,
+      document
     );
 
 type Counted = NonNullable<GameStatsPage["modes"][number]["mostPlayed"]>;
@@ -90,27 +88,18 @@ const COUNTS: [by: Counted, keys: string[]][] = [
 ];
 
 // A tie goes to the first mode in the registry's order.
-function mostPlayed(
-  player: Player,
-  game: Game,
-  modes: { key: string }[],
-  spec: MostPlayedSpec,
-) {
+function mostPlayed(player: Player, game: Game, modes: { key: string }[], spec: MostPlayedSpec) {
   const skip = ["overall", ...(spec.skip ?? [])];
   const competing = modes
     .map(({ key }) => key)
-    .filter(
-      (mode) => !skip.includes(mode) && (spec.among?.includes(mode) ?? true),
-    );
+    .filter((mode) => !skip.includes(mode) && (spec.among?.includes(mode) ?? true));
   const places = (mode: string) => [spec.place?.(mode) ?? mode].flat();
   const stores = (place: string, keys: string[]) =>
     keys.every((key) => shapeKeys(game, place).includes(key));
   const count = COUNTS.find(([by, keys]) =>
     spec.by
       ? by === spec.by
-      : competing.some((mode) =>
-          places(mode).some((place) => stores(place, keys)),
-        ),
+      : competing.some((mode) => places(mode).some((place) => stores(place, keys)))
   );
   if (!count) return;
 
@@ -133,8 +122,7 @@ function mostPlayed(
 
 export function pageName(layout: PageEntry): string {
   if (layout.name) return layout.name;
-  if (!layout.game.id)
-    throw new Error(`${layout.game.key} has neither a name nor a game id`);
+  if (!layout.game.id) throw new Error(`${layout.game.key} has neither a name nor a game id`);
   return gameName(layout.game.id);
 }
 
@@ -143,21 +131,19 @@ function pageFrame(
   entry: PageEntry,
   mode: string,
   submode: string | undefined,
-  session: boolean,
+  session: boolean
 ) {
   const { game } = entry;
   const modes = pageModes(entry, session);
   const modeSpec = modes.find(({ key }) => key === mode);
   if (!modeSpec) throw new Error(`${game.key} has no ${mode} page`);
 
-  const name = (key: string) =>
-    entry.modeNames?.[key] ?? spaceJoinedNames(modeName(game, key));
+  const name = (key: string) => entry.modeNames?.[key] ?? spaceJoinedNames(modeName(game, key));
   const submodes = modeSpec.submodes ?? [];
   const sub = submodes.length > 0 ? (submode ?? submodes[0].key) : undefined;
   const selected = entry.selected?.(player.stats);
   const selectedSub = modeSpec.selected?.(player.stats);
-  const most =
-    entry.mostPlayed && mostPlayed(player, game, modes, entry.mostPlayed);
+  const most = entry.mostPlayed && mostPlayed(player, game, modes, entry.mostPlayed);
   const subMost =
     modeSpec.mostPlayed &&
     mostPlayed(player, game, submodes, {
@@ -192,20 +178,17 @@ function pagePeriod(
   mode: string,
   period: string | undefined,
   updatedAt: number,
-  session: boolean,
+  session: boolean
 ) {
   const periods = entry.periods?.(mode) ?? [];
   const shown = periods.length > 0 ? (period ?? periods[0]) : undefined;
   if (shown !== undefined && !periods.includes(shown))
     throw new Error(`${entry.game.key} has no ${mode} ${shown} page`);
-  const start =
-    shown === undefined ? undefined : entry.periodStart?.(shown, updatedAt);
+  const start = shown === undefined ? undefined : entry.periodStart?.(shown, updatedAt);
 
   return {
-    ...(!session &&
-      shown !== undefined && { periods: [...periods], period: shown }),
-    ...(!session &&
-      start !== undefined && { window: { start, end: updatedAt } }),
+    ...(!session && shown !== undefined && { periods: [...periods], period: shown }),
+    ...(!session && start !== undefined && { window: { start, end: updatedAt } }),
   };
 }
 
@@ -215,12 +198,10 @@ export function buildStatsPage(
   mode: string,
   submode?: string,
   period?: string,
-  { session = false }: { session?: boolean } = {},
+  { session = false }: { session?: boolean } = {}
 ): Omit<GameStatsPage, "games"> {
   const { game, unread = [] } = entry;
-  const read = Object.entries(player.stats[game.key]).filter(
-    ([key]) => !unread.includes(key),
-  );
+  const read = Object.entries(player.stats[game.key]).filter(([key]) => !unread.includes(key));
   const stats = Object.fromEntries(read) as GameStats;
   const frame = pageFrame(player, entry, mode, submode, session);
   return {
@@ -234,18 +215,13 @@ export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
   const prefix = `stats.${game.key}.`;
   const below = (path: string) => path.slice(prefix.length);
   const named = allStats(game).filter(
-    (stat): stat is Stat & { name: string } => stat.name !== undefined,
+    (stat): stat is Stat & { name: string } => stat.name !== undefined
   );
   return {
     ranked: [...playerFields()]
-      .filter(
-        ([path, { leaderboard }]) =>
-          path.startsWith(prefix) && leaderboard.enabled,
-      )
+      .filter(([path, { leaderboard }]) => path.startsWith(prefix) && leaderboard.enabled)
       .map(([path]) => below(path)),
-    names: Object.fromEntries(
-      named.map(({ path, name }) => [below(path), spaceJoinedNames(name)]),
-    ),
+    names: Object.fromEntries(named.map(({ path, name }) => [below(path), spaceJoinedNames(name)])),
     lists,
   };
 }

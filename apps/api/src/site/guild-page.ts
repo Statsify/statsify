@@ -7,18 +7,13 @@
  */
 
 import { GUILD_COOLDOWN_MS, UNNAMED_MEMBER_PREFIX } from "#guild";
-import {
-  GUILD_MASTER_PRIORITY,
-  type GameId,
-  type Guild,
-  GuildMember,
-} from "@statsify/schemas";
+import { GUILD_MASTER_PRIORITY, type GameId, type Guild, GuildMember } from "@statsify/schemas";
 import { gameName } from "./names.js";
 import { removeFormatting } from "@statsify/util";
 import type { GuildPage } from "@statsify/contract";
 
 function hasMemberName(
-  member: GuildMember,
+  member: GuildMember
 ): member is GuildMember & { username: string; displayName: string } {
   return (
     member.username !== undefined &&
@@ -48,17 +43,14 @@ export function guildSummary(guild: Guild) {
       name: removeFormatting(gameName(game as GameId)),
     })),
     master:
-      guild.members.find(
-        (member) => GuildMember.isGuildMaster(member) && hasMemberName(member),
-      )?.displayName || null,
+      guild.members.find((member) => GuildMember.isGuildMaster(member) && hasMemberName(member))
+        ?.displayName || null,
     memberCount: guild.members.length,
   };
 }
 
 export function buildGuildPage(guild: Guild): GuildPage {
-  const priorities = new Map(
-    guild.ranks.map((rank) => [rank.name, rank.priority]),
-  );
+  const priorities = new Map(guild.ranks.map((rank) => [rank.name, rank.priority]));
 
   return {
     ...guildSummary(guild),

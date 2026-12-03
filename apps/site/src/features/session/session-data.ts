@@ -15,12 +15,7 @@ export const sessionPageQuery = (uuid: string) =>
     staleTime: PAGE_STALE_MS,
   });
 
-export const sessionGameQuery = (
-  uuid: string,
-  game: string,
-  mode?: string,
-  submode?: string,
-) =>
+export const sessionGameQuery = (uuid: string, game: string, mode?: string, submode?: string) =>
   orpc.player.sessionGame.queryOptions({
     input: { uuid, game, mode, submode },
     staleTime: PAGE_STALE_MS,

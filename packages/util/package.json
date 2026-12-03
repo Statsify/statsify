@@ -28,7 +28,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
-    "fmt": "oxfmt"
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@swc/helpers": "^0.5.23"

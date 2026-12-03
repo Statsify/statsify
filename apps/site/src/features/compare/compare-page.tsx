@@ -45,9 +45,7 @@ export function CompareShell({
   const scope: GameScope = { kind: "compare", a: a.username, b: b.username };
   const games = a.games.map((game) => ({
     ...game,
-    played:
-      game.played ||
-      b.games.some(({ key, played }) => played && key === game.key),
+    played: game.played || b.games.some(({ key, played }) => played && key === game.key),
   }));
   const page = {
     ...a,
@@ -60,31 +58,18 @@ export function CompareShell({
     <div className="relative grow">
       <PageBackground background={backgroundFor(a.game.key)} />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <div
-          className={cn(
-            "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-            BOX_GAP,
-          )}
-        >
+        <div className={cn("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]", BOX_GAP)}>
           <CompareNametag page={a} level={levels[0]} headEnd />
-          <span
-            aria-hidden
-            className="mc-crisp me-2 mb-2 self-center text-mc-2 text-mc-gray"
-          >
+          <span aria-hidden className="mc-crisp me-2 mb-2 self-center text-mc-2 text-mc-gray">
             {t("compare.vs")}
           </span>
           <CompareNametag page={b} level={levels[1]} />
-          <Box
-            as="h1"
-            className={cn(HEADING_BOX, "content:text-mc-2 content:mc-crisp")}
-          >
+          <Box as="h1" className={cn(HEADING_BOX, "content:text-mc-2 content:mc-crisp")}>
             <span className="sr-only">
               {t("compare.versus", { a: a.username, b: b.username })}
               {" · "}
             </span>
-            <MinecraftText>
-              {headingText({ game: a.game, heading }, (key) => t(key))}
-            </MinecraftText>
+            <MinecraftText>{headingText({ game: a.game, heading }, (key) => t(key))}</MinecraftText>
           </Box>
         </div>
         <GameSwitchers page={page} scope={scope} />
@@ -107,7 +92,7 @@ function CompareNametag({
     <Box
       className={cn(
         "content:flex content:items-center content:gap-3 sm:content:gap-4",
-        headEnd && "content:flex-row-reverse content:text-end",
+        headEnd && "content:flex-row-reverse content:text-end"
       )}
     >
       <SkinHead uuid={page.uuid} className="size-8 shrink-0 sm:size-16" />
@@ -120,9 +105,7 @@ function CompareNametag({
           <MinecraftText>{page.displayName}</MinecraftText>
         </Link>
         {level && (
-          <MinecraftText className="mc-crisp text-mc-1.5 sm:text-mc-2">
-            {level}
-          </MinecraftText>
+          <MinecraftText className="mc-crisp text-mc-1.5 sm:text-mc-2">{level}</MinecraftText>
         )}
       </div>
     </Box>

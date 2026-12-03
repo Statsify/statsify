@@ -6,13 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  AnimatePresence,
-  type Variants,
-  motion,
-  useInView,
-  useReducedMotion,
-} from "motion/react";
+import { AnimatePresence, type Variants, motion, useInView, useReducedMotion } from "motion/react";
 import { Box } from "./box";
 import { Chevron } from "~/components/icons/chevron";
 import { Children, type ReactNode, useEffect, useRef, useState } from "react";
@@ -59,13 +53,7 @@ const variants: Variants = {
   }),
 };
 
-export function Carousel({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function Carousel({ children, className }: { children: ReactNode; className?: string }) {
   const [[page, direction], setPage] = useState([0, 1]);
   const cards = Children.toArray(children) as ReactNode[];
 
@@ -99,9 +87,7 @@ export function Carousel({
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
-      onBlur={(event) =>
-        setFocused(event.currentTarget.contains(event.relatedTarget))
-      }
+      onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
     >
       <div className="flex items-center text-white gap-4 lg:gap-8">
         {/* The button wraps the panel, since one inside it would lose the
@@ -148,7 +134,7 @@ export function Carousel({
                 }}
                 className={cn(
                   "w-fit absolute top-1/2 -translate-y-1/2 left-0 right-0 mx-auto select-none",
-                  className,
+                  className
                 )}
               >
                 {cards[cardIndex] as ReactNode}

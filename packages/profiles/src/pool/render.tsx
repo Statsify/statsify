@@ -14,6 +14,7 @@ import { DuelsProfile } from "../profiles/duels/duels.profile.js";
 import { MegaWallsProfile } from "../profiles/megawalls.profile.js";
 import { MurderMysteryProfile } from "../profiles/murdermystery.profile.js";
 import { QuestsProfile } from "../profiles/quests.profile.js";
+import { SkyWarsChallengesProfile } from "../profiles/skywars-challenges.profile.js";
 import { SkyWarsProfile } from "../profiles/skywars.profile.js";
 import { SmashHeroesProfile } from "../profiles/smashheroes.profile.js";
 import { TNTGamesProfile } from "../profiles/tntgames.profile.js";
@@ -55,6 +56,7 @@ import { ArenaBrawlProfile } from "../profiles/arenabrawl.profile.js";
 import { QUEST_TIMES } from "@statsify/catalog";
 import type { BaseProfileProps } from "../types.js";
 import { BedWarsChallengesProfile } from "../profiles/bedwars-challenges.profile.js";
+import { BedWarsPracticeProfile } from "../profiles/bedwars-practice.profile.js";
 import { BedWarsProfile } from "../profiles/bedwars.profile.js";
 import { BuildBattleProfile } from "../profiles/buildbattle.profile.js";
 import {
@@ -72,10 +74,7 @@ import { PaintballProfile } from "../profiles/paintball.profile.js";
 import { ParkourProfile } from "../profiles/parkour.profile.js";
 import { PitProfile } from "../profiles/pit.profile.js";
 import { QuakeProfile } from "../profiles/quake.profile.js";
-import {
-  SignatureProfile,
-  UpdatedStamp,
-} from "../profiles/signature.profile.js";
+import { SignatureProfile, UpdatedStamp } from "../profiles/signature.profile.js";
 import { SpeedUHCProfile } from "../profiles/speeduhc.profile.js";
 import { TurboKartRacersProfile } from "../profiles/turbokartracers.profile.js";
 import { UHCProfile } from "../profiles/uhc.profile.js";
@@ -97,13 +96,12 @@ interface CardSpec<T extends GamesWithBackgrounds, D> {
       data: D;
       period?: string;
       window?: { start: number; end: number };
-    },
+    }
   ) => JSX.Element;
 }
 
-const card = <T extends GamesWithBackgrounds, D = undefined>(
-  spec: CardSpec<T, D>,
-) => spec as unknown as CardSpec<GamesWithBackgrounds, unknown>;
+const card = <T extends GamesWithBackgrounds, D = undefined>(spec: CardSpec<T, D>) =>
+  spec as unknown as CardSpec<GamesWithBackgrounds, unknown>;
 
 const once = <T,>(load: () => Promise<T>) => {
   let loaded: Promise<T> | undefined;
@@ -112,9 +110,7 @@ const once = <T,>(load: () => Promise<T>) => {
 
 const getGameIcons = once(getAllGameIcons);
 
-const getQuestLogos = once(() =>
-  Promise.all([getLogo("cross", 28), getLogo("verified", 28)]),
-);
+const getQuestLogos = once(() => Promise.all([getLogo("cross", 28), getLogo("verified", 28)]));
 
 const getDefaultLogo = once(() => getLogo(null));
 
@@ -124,6 +120,8 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
     draw: (base, { mode }) =>
       mode.api === "challenges" ? (
         <BedWarsChallengesProfile {...base} />
+      ) : mode.api === "practice" ? (
+        <BedWarsPracticeProfile {...base} mode={mode} />
       ) : (
         <BedWarsProfile {...base} mode={mode} />
       ),
@@ -168,13 +166,16 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
   parkour: card({
     modes: PARKOUR_MODES,
     data: async () => ({ gameIcons: await getGameIcons() }),
-    draw: (base, { data }) => (
-      <ParkourProfile {...base} gameIcons={data.gameIcons} />
-    ),
+    draw: (base, { data }) => <ParkourProfile {...base} gameIcons={data.gameIcons} />,
   }),
   skywars: card({
     modes: SKYWARS_MODES,
-    draw: (base, { mode }) => <SkyWarsProfile {...base} mode={mode} />,
+    draw: (base, { mode }) =>
+      mode.api === "challenges" ? (
+        <SkyWarsChallengesProfile {...base} />
+      ) : (
+        <SkyWarsProfile {...base} mode={mode} />
+      ),
   }),
   murdermystery: card({
     modes: MURDER_MYSTERY_MODES,
@@ -215,17 +216,12 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
   // Mode icons are only drawn on the Duels Titles card.
   duels: card({
     modes: DUELS_MODES,
-    draw: (base, { mode }) => (
-      <DuelsProfile {...base} mode={mode} modeIcons={undefined} />
-    ),
+    draw: (base, { mode }) => <DuelsProfile {...base} mode={mode} modeIcons={undefined} />,
   }),
   quests: card({
     modes: QUEST_MODES,
     data: async () => {
-      const [gameIcons, logos] = await Promise.all([
-        getGameIcons(),
-        getQuestLogos(),
-      ]);
+      const [gameIcons, logos] = await Promise.all([getGameIcons(), getQuestLogos()]);
       return { gameIcons, logos };
     },
     draw: (base, { mode, data, period = "overall", window }) => (
@@ -249,11 +245,7 @@ const CARDS: Record<GameCard, CardSpec<GamesWithBackgrounds, unknown>> = {
 };
 
 // The first submode is used when the site does not name one.
-function cardMode(
-  modes: GameModes<GamesWithBackgrounds>,
-  api: string,
-  submode?: string,
-) {
+function cardMode(modes: GameModes<GamesWithBackgrounds>, api: string, submode?: string) {
   const mode = modes.getModes().find((candidate) => candidate.api === api);
   if (!mode) throw new Error(`There is no ${api} mode`);
 
@@ -315,9 +307,7 @@ function isOpaque({ data }: ImageData) {
   return true;
 }
 
-export async function renderCard(
-  request: RenderRequest,
-): Promise<Uint8Array<ArrayBuffer>> {
+export async function renderCard(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
   const { width, height } = imageSize(request, request.variant);
   const uuid = String(request.player.uuid);
   const game =
@@ -336,10 +326,7 @@ export async function renderCard(
     // card), one per player: the UUID picks it, so
     // a re-render for the same `updatedAt` gives the same bytes.
     loadBackground(
-      getBackgroundPath(
-        ...(game ? game.background : mapBackground(GENERAL_MODES, "overall")),
-        uuid,
-      ),
+      getBackgroundPath(...(game ? game.background : mapBackground(GENERAL_MODES, "overall")), uuid)
     ),
     getDefaultLogo(),
     loadImage(Buffer.from(request.skin)),
@@ -374,7 +361,7 @@ export async function renderCard(
             t,
             time: "LIVE",
           },
-          { mode: game.mode, data, period: game.period, window: game.window },
+          { mode: game.mode, data, period: game.period, window: game.window }
         )
       ) : (
         <GeneralProfile
@@ -387,7 +374,7 @@ export async function renderCard(
           t={t}
           time="LIVE"
         />
-      ),
+      )
     );
 
   const canvas = new Canvas(width, height);
@@ -419,16 +406,12 @@ export async function renderCard(
     Math.round((width - imageWidth) / 2),
     Math.round((height - imageHeight) / 2),
     imageWidth,
-    imageHeight,
+    imageHeight
   );
 
   if (request.variant === "card") {
     const stamp = render(<UpdatedStamp updatedAt={request.updatedAt} t={t} />);
-    ctx.drawImage(
-      stamp,
-      width - stamp.width - STAMP_INSET,
-      height - stamp.height - STAMP_INSET,
-    );
+    ctx.drawImage(stamp, width - stamp.width - STAMP_INSET, height - stamp.height - STAMP_INSET);
   }
 
   return new Uint8Array(await canvas.toBuffer("png"));
@@ -438,7 +421,7 @@ function drawCover(
   ctx: CanvasRenderingContext2D,
   image: Canvas | Image,
   width: number,
-  height: number,
+  height: number
 ) {
   const cover = Math.max(width / image.width, height / image.height);
   const coverWidth = image.width * cover;
@@ -448,6 +431,6 @@ function drawCover(
     (width - coverWidth) / 2,
     (height - coverHeight) / 2,
     coverWidth,
-    coverHeight,
+    coverHeight
   );
 }

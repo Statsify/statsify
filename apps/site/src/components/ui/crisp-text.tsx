@@ -22,8 +22,7 @@ function snappedPixel(size: number, ratio: number) {
   const screen = size * ratio;
   const even = 2 * Math.round(screen / 2);
   // Symbols are drawn in half pixels, so an even count within a quarter wins.
-  const pixels =
-    Math.abs(even - screen) <= screen / 4 ? even : Math.round(screen);
+  const pixels = Math.abs(even - screen) <= screen / 4 ? even : Math.round(screen);
   return pixels / ratio;
 }
 
@@ -59,10 +58,7 @@ export function CrispTextFilters() {
           <CrispFilter id="mc-crisp-snap" offset={1} />
         </defs>
       </svg>
-      <script
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: SCREEN_SCRIPT }}
-      />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SCREEN_SCRIPT }} />
     </>
   );
 }
@@ -81,28 +77,14 @@ function CrispFilter({ id, offset }: { id: string; offset: number }) {
       {/* A pixel is on from 3/8 covered, so half-pixel strokes survive at
           1.25×. */}
       <feComponentTransfer in="SourceGraphic" result="text">
-        <feFuncA
-          type="discrete"
-          tableValues="0 0 0 1 1 1 1 1"
-          suppressHydrationWarning
-        />
+        <feFuncA type="discrete" tableValues="0 0 0 1 1 1 1 1" suppressHydrationWarning />
       </feComponentTransfer>
-      <feOffset
-        in="text"
-        dx={offset}
-        dy={offset}
-        result="moved"
-        suppressHydrationWarning
-      />
+      <feOffset in="text" dx={offset} dy={offset} result="moved" suppressHydrationWarning />
       <feComponentTransfer in="moved" result="shadow">
         <feFuncR type="linear" slope="0.25" />
         <feFuncG type="linear" slope="0.25" />
         <feFuncB type="linear" slope="0.25" />
-        <feFuncA
-          type="discrete"
-          tableValues="0 0 0 1 1 1 1 1"
-          suppressHydrationWarning
-        />
+        <feFuncA type="discrete" tableValues="0 0 0 1 1 1 1 1" suppressHydrationWarning />
       </feComponentTransfer>
       <feMerge>
         <feMergeNode in="shadow" />

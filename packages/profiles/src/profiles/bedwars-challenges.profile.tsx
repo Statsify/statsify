@@ -18,7 +18,7 @@ import { arrayGroup, prettify } from "@statsify/util";
 import type { BaseProfileProps } from "../types.js";
 
 const challengeFields = getLeaderboardFields(BedWarsModeChallenges).filter(
-  ([field]) => field !== "totalChallenges" && field !== "uniqueChallenges",
+  ([field]) => field !== "totalChallenges" && field !== "uniqueChallenges"
 ) as [
   Exclude<keyof BedWarsModeChallenges, "totalChallenges" | "uniqueChallenges">,
   FieldMetadata,
@@ -62,10 +62,7 @@ export const BedWarsChallengesProfile = ({
               const completions = challenges[field];
 
               return (
-                <box
-                  width="100%"
-                  padding={{ left: 8, right: 8, top: 4, bottom: 4 }}
-                >
+                <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
                   <text>
                     §l{color(field, completions)}
                     {metadata.leaderboard.fieldName ?? prettify(field)}

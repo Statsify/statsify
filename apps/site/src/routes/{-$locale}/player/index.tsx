@@ -24,17 +24,14 @@ import type { ResultCard } from "@statsify/contract";
 // carries the routes' search parsing.
 const validateSearch = (search: Record<string, unknown>): { q?: string } => {
   const q = search.q;
-  const query =
-    typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
+  const query = typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
   return { q: (isUuid(query) ? query : query.slice(0, 16)) || undefined };
 };
 
 export const Route = createFileRoute("/{-$locale}/player/")({
   validateSearch,
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: async ({
-    deps,
-  }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
+  loader: async ({ deps }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
     if (!deps.q) return { q: undefined, cards: [] };
     if (isUuid(deps.q))
       throw redirect({
@@ -44,9 +41,7 @@ export const Route = createFileRoute("/{-$locale}/player/")({
         statusCode: 301,
       });
 
-    const names = (await rpc.search.suggest({ query: deps.q })).map(
-      ({ name }) => name,
-    );
+    const names = (await rpc.search.suggest({ query: deps.q })).map(({ name }) => name);
     const cards = names.length > 0 ? await rpc.search.cards({ names }) : [];
 
     return { q: deps.q, cards };
@@ -66,7 +61,7 @@ export const Route = createFileRoute("/{-$locale}/player/")({
     cacheHeaders(
       loaderData?.q
         ? "max-age=60, stale-while-revalidate=600"
-        : "max-age=600, stale-while-revalidate=86400",
+        : "max-age=600, stale-while-revalidate=86400"
     ),
   component: PlayerSearchPage,
 });
@@ -89,9 +84,7 @@ function PlayerSearchPage() {
         {q ? (
           <ResultCards cards={cards} query={q} />
         ) : (
-          <RecentPlayers
-            onClear={() => search.current?.querySelector("input")?.focus()}
-          />
+          <RecentPlayers onClear={() => search.current?.querySelector("input")?.focus()} />
         )}
       </div>
     </div>

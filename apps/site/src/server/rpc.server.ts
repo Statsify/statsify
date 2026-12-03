@@ -34,8 +34,7 @@ export async function fetchApi(url: string | URL): Promise<Response | null> {
     headers: await rpcHeaders(),
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
   }).catch(() => null);
-  if (upstream && upstream.status !== 429 && upstream.status < 500)
-    return upstream;
+  if (upstream && upstream.status !== 429 && upstream.status < 500) return upstream;
   await upstream?.body?.cancel();
   return null;
 }
@@ -55,10 +54,7 @@ export const rpcServerClient: SiteClient = createORPCClient(
     fetch: (request, init) =>
       fetch(request, {
         ...init,
-        signal: AbortSignal.any([
-          request.signal,
-          AbortSignal.timeout(API_TIMEOUT_MS),
-        ]),
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(API_TIMEOUT_MS)]),
       }),
-  }),
+  })
 );

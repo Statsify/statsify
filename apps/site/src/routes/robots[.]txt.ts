@@ -32,16 +32,13 @@ export const Route = createFileRoute("/robots.txt")({
       GET: async () => {
         const { publicUrl, indexable } = await siteConfig();
 
-        return new Response(
-          indexable ? robots(`${publicUrl}/sitemap.xml`) : NOT_INDEXABLE,
-          {
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8",
-              "Cache-Control": "public, max-age=3600",
-              "CDN-Cache-Control": "max-age=86400",
-            },
+        return new Response(indexable ? robots(`${publicUrl}/sitemap.xml`) : NOT_INDEXABLE, {
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "public, max-age=3600",
+            "CDN-Cache-Control": "max-age=86400",
           },
-        );
+        });
       },
     },
   },

@@ -9,13 +9,7 @@
 import { Box } from "./box";
 import type { ReactNode } from "react";
 
-export function Sidebar({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function Sidebar({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <Box
       className={`content:mc-crisp content:grid content:grid-cols-1 content:sm:grid-cols-2 content:xl:flex content:xl:flex-col content:justify-center content:gap-2 content:text-start ${className} content:text-mc-1.5 content:lg:text-mc-2`}
@@ -36,8 +30,7 @@ export function SidebarItem({
 }) {
   return (
     <p>
-      <span className={color}>●</span> {name}:{" "}
-      <span className={color}>{value}</span>
+      <span className={color}>●</span> {name}: <span className={color}>{value}</span>
     </p>
   );
 }
