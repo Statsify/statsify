@@ -18,7 +18,6 @@
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.24",
-    "axios": "^1.21.1",
     "discord-api-types": "^0.38.62",
     "i18next": "^27.2.1",
     "i18next-fs-backend": "^2.7.3",

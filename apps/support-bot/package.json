@@ -22,7 +22,6 @@
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.24",
     "@typegoose/typegoose": "^13.5.0",
-    "axios": "1.21.1",
     "discord-api-types": "^0.38.62",
     "mongoose": "~9.9.5",
     "reflect-metadata": "^0.2.2",
