@@ -52,7 +52,7 @@ export class HypixelService {
       });
   }
 
-  public getGuild(tag: string, type: "name" | "id" | "player", { throwOnError = false } = {}) {
+  getGuild(tag: string, type: "name" | "id" | "player", { throwOnError = false } = {}) {
     return this.#request<APIData>("/guild", { [type]: tag })
       .then((data) => {
         if (data.guild) return new Guild(data.guild);

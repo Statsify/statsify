@@ -96,7 +96,7 @@ export class SessionService {
     return merged;
   }
 
-  public async getStored(uuid: string): Promise<Player | null> {
+  async getStored(uuid: string): Promise<Player | null> {
     const session = await this.#sessionModel
       .findOne({ uuid: normalizeUuid(uuid) })
       .lean()
@@ -105,7 +105,7 @@ export class SessionService {
     return session && deserialize(Player, flatten(session));
   }
 
-  public async getStoredStart(uuid: string): Promise<number | undefined> {
+  async getStoredStart(uuid: string): Promise<number | undefined> {
     const session = await this.#sessionModel
       .findOne({ uuid: normalizeUuid(uuid) })
       .select({ sessionReset: true })

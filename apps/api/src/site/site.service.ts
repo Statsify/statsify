@@ -315,11 +315,11 @@ export class SiteService implements OnApplicationBootstrap {
 
     // PlayerService can return the expired snapshot when Hypixel fails.
     if (!player || player.expiresAt <= Date.now()) {
-      await this.refundBudget(budgetExpiresAt);
+      await this.#refundBudget(budgetExpiresAt);
       throw hypixelUnavailable();
     }
 
-    return this.#toPage(player, this.fetchPlayerGuild(tag, budgetExpiresAt, player.guildId));
+    return this.#toPage(player, this.#fetchPlayerGuild(tag, budgetExpiresAt, player.guildId));
   }
 
   async lookup(name: string, clientIp: string): Promise<PlayerIdentity> {
@@ -355,7 +355,7 @@ export class SiteService implements OnApplicationBootstrap {
       ]);
     } catch (error) {
       if (error instanceof HypixelUnavailableError) {
-        await this.refundBudget(budgetExpiresAt);
+        await this.#refundBudget(budgetExpiresAt);
         throw hypixelUnavailable();
       }
 
@@ -364,11 +364,11 @@ export class SiteService implements OnApplicationBootstrap {
 
     if (!player) {
       await this.#rememberMiss(key);
-      await this.refundBudget(budgetExpiresAt);
+      await this.#refundBudget(budgetExpiresAt);
       throw notFound();
     }
 
-    await this.fetchPlayerGuild(uuid, budgetExpiresAt);
+    await this.#fetchPlayerGuild(uuid, budgetExpiresAt);
     await this.#redis.del(missKey(key));
 
     return {
@@ -378,7 +378,7 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public async lookupGuild(name: string, clientIp: string): Promise<{ name: string }> {
+  async lookupGuild(name: string, clientIp: string): Promise<{ name: string }> {
     const known = await this.#guildService.getStored(name, GuildQuery.NAME, {
       name: true,
     });
@@ -387,7 +387,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     await this.#consumeBudget(clientIp);
 
-    const guild = await this.requestGuild(name, GuildQuery.NAME);
+    const guild = await this.#requestGuild(name, GuildQuery.NAME);
     if (!guild) throw notFound("Guild not found");
     return { name: guild.name };
   }
@@ -415,7 +415,7 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   // The index range keeps the prefix literal and stops at the result limit.
-  public async suggestGuilds(query: string): Promise<GuildSuggestion[]> {
+  async suggestGuilds(query: string): Promise<GuildSuggestion[]> {
     if (!query) return [];
     const prefix = query.toLowerCase();
 
@@ -511,8 +511,8 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public async session(uuid: string): Promise<SessionPage> {
-    const { player, gains, start } = await this.loadSession(uuid);
+  async session(uuid: string): Promise<SessionPage> {
+    const { player, gains, start } = await this.#loadSession(uuid);
     return {
       uuid: player.uuid,
       username: player.username,
@@ -524,9 +524,9 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public async sessionGame(input: SessionGameInput): Promise<GameStatsPage> {
+  async sessionGame(input: SessionGameInput): Promise<GameStatsPage> {
     const { layout, mode, submode } = resolveGamePage(input, true);
-    const { player, gains, start } = await this.loadSession(input.uuid);
+    const { player, gains, start } = await this.#loadSession(input.uuid);
 
     return {
       ...buildStatsPage(gains, layout, mode, submode, undefined, {
@@ -539,7 +539,7 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  private async loadSession(
+  async #loadSession(
     uuid: string
   ): Promise<{ player: Player; gains: Player; start: number }> {
     const [player, started] = await Promise.all([
@@ -554,7 +554,7 @@ export class SiteService implements OnApplicationBootstrap {
     return { player, gains: createHistoricalPlayer(started, player), start };
   }
 
-  public async guild(name: string): Promise<GuildPage> {
+  async guild(name: string): Promise<GuildPage> {
     const guild = await this.#guildService.getStored(name, GuildQuery.NAME);
     if (!guild) throw notFound("Guild not found");
     return buildGuildPage(guild);
@@ -744,14 +744,14 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   // The player save must finish before the guild can update its guild ID.
-  private async fetchPlayerGuild(
+  async #fetchPlayerGuild(
     uuid: string,
     budgetExpiresAt: number,
     storedGuildId?: string
   ): Promise<PlayerGuild | null> {
     try {
-      const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
-      if (guild?.cached) await this.refundBudget(budgetExpiresAt);
+      const guild = await this.#requestGuild(uuid, GuildQuery.PLAYER);
+      if (guild?.cached) await this.#refundBudget(budgetExpiresAt);
       return guild;
     } catch (error) {
       if (error instanceof ORPCError && error.cause instanceof HypixelUnavailableError) {
@@ -761,7 +761,7 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  private async requestGuild(tag: string, type: GuildQuery): Promise<Guild | null> {
+  async #requestGuild(tag: string, type: GuildQuery): Promise<Guild | null> {
     try {
       return await this.#guildService.get(tag, type, CacheLevel.CACHE, {
         storedNamesOnly: true,
@@ -826,14 +826,14 @@ export class SiteService implements OnApplicationBootstrap {
 
     if (budgetExpiresAt <= 0) throw new InternalServerErrorException();
     if (spent > limit) {
-      await this.refundBudget(budgetExpiresAt, calls);
+      await this.#refundBudget(budgetExpiresAt, calls);
       throw tooManyRequests(budgetTtl);
     }
 
     return budgetExpiresAt;
   }
 
-  private async refundBudget(budgetExpiresAt: number, calls = 1): Promise<void> {
+  async #refundBudget(budgetExpiresAt: number, calls = 1): Promise<void> {
     await this.#redis.eval(REFUND_BUDGET, 1, BUDGET_KEY, budgetExpiresAt, calls);
   }
 

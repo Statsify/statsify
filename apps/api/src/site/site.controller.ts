@@ -57,7 +57,7 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.session)
-  public playerSession() {
+  playerSession() {
     return implement(contract.player.session).handler(({ input }) =>
       this.siteService.session(input.uuid)
     );
@@ -65,7 +65,7 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.sessionGame)
-  public playerSessionGame() {
+  playerSessionGame() {
     return implement(contract.player.sessionGame).handler(({ input }) =>
       this.siteService.sessionGame(input)
     );
@@ -97,7 +97,7 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.guild.page)
-  public guildPage() {
+  guildPage() {
     return implement(contract.guild.page).handler(({ input }) =>
       this.siteService.guild(input.name)
     );
@@ -105,7 +105,7 @@ export class SiteController {
 
   @Auth({ ...SITE_ONLY, weight: 2 })
   @Implement(contract.guild.lookup)
-  public lookupGuild() {
+  lookupGuild() {
     return implement(contract.guild.lookup).handler(({ input }) =>
       this.siteService.lookupGuild(input.name, input.clientIp)
     );
@@ -121,7 +121,7 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.search.guilds)
-  public suggestGuilds() {
+  suggestGuilds() {
     return implement(contract.search.guilds).handler(({ input }) =>
       this.siteService.suggestGuilds(input.query)
     );
