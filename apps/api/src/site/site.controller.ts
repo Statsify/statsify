@@ -20,7 +20,11 @@ const SITE_ONLY = { role: AuthRole.SITE, siteUnlimited: true };
 @Controller("/rpc")
 @ApiExcludeController()
 export class SiteController {
-  public constructor(private readonly siteService: SiteService) {}
+  private readonly siteService: SiteService;
+
+  public constructor(siteService: SiteService) {
+    this.siteService = siteService;
+  }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.resolve)

@@ -178,7 +178,7 @@ export abstract class LeaderboardService {
 
     if (missing > 0) {
       this.#logger.warn(
-        `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
+        `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / pageSize} have no document`
       );
     }
 

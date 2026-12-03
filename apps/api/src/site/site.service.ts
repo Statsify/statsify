@@ -209,16 +209,34 @@ export class SiteService implements OnApplicationBootstrap {
     default: DEFAULT_HYPIXEL_BUDGET,
   });
 
+  private readonly playerService: PlayerService;
+  private readonly playerLeaderboardService: PlayerLeaderboardService;
+  private readonly playerSearchService: PlayerSearchService;
+  private readonly guildService: GuildService;
+  private readonly skinService: SkinService;
+  private readonly playerModel: PlayerModel;
+  private readonly guildModel: GuildModel;
+  private readonly redis: Redis;
+
   public constructor(
-    private readonly playerService: PlayerService,
-    private readonly playerLeaderboardService: PlayerLeaderboardService,
-    private readonly playerSearchService: PlayerSearchService,
-    private readonly guildService: GuildService,
-    private readonly skinService: SkinService,
-    @InjectModel(Player) private readonly playerModel: PlayerModel,
-    @InjectModel(Guild) private readonly guildModel: GuildModel,
-    @InjectRedis() private readonly redis: Redis
-  ) {}
+    playerService: PlayerService,
+    playerLeaderboardService: PlayerLeaderboardService,
+    playerSearchService: PlayerSearchService,
+    guildService: GuildService,
+    skinService: SkinService,
+    @InjectModel(Player) playerModel: PlayerModel,
+    @InjectModel(Guild) guildModel: GuildModel,
+    @InjectRedis() redis: Redis
+  ) {
+    this.playerService = playerService;
+    this.playerLeaderboardService = playerLeaderboardService;
+    this.playerSearchService = playerSearchService;
+    this.guildService = guildService;
+    this.skinService = skinService;
+    this.playerModel = playerModel;
+    this.guildModel = guildModel;
+    this.redis = redis;
+  }
 
   public onApplicationBootstrap() {
     this.homePreviews().catch((error) => Sentry.captureException(error));
