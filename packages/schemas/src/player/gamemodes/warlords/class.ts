@@ -12,21 +12,21 @@ import type { APIData } from "@statsify/util";
 
 export class WarlordsSpecification {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public damage: number;
+  damage: number;
 
   @Field()
-  public prevent: number;
+  prevent: number;
 
   @Field()
-  public healing: number;
+  healing: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public total: number;
+  total: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     this.wins = data[`wins_${mode}`];
 
     this.damage = data[`damage_${mode}`];
@@ -39,22 +39,22 @@ export class WarlordsSpecification {
 
 export class WarlordsClass extends WarlordsSpecification {
   @Field({ store: { default: "none" } })
-  public specification: string;
+  specification: string;
 
   // Warlords class level maxes out at 90
   @Field({ leaderboard: { enabled: false } })
-  public level: number;
+  level: number;
 
   @Field()
-  public attack: WarlordsSpecification;
+  attack: WarlordsSpecification;
 
   @Field()
-  public defense: WarlordsSpecification;
+  defense: WarlordsSpecification;
 
   @Field()
-  public healer: WarlordsSpecification;
+  healer: WarlordsSpecification;
 
-  public constructor(data: APIData, clazz: string, attack: string, defense: string, tank: string) {
+  constructor(data: APIData, clazz: string, attack: string, defense: string, tank: string) {
     super(data, clazz);
 
     this.specification = data[`${clazz}_spec`] ?? "none";
@@ -78,60 +78,60 @@ export class WarlordsClass extends WarlordsSpecification {
 
 export class WarlordsShaman extends WarlordsClass {
   @Field({ leaderboard: { name: "Thunderlord" } })
-  public declare attack: WarlordsSpecification;
+  declare attack: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Spiritguard" } })
-  public declare defense: WarlordsSpecification;
+  declare defense: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Earthwarden" } })
-  public declare healer: WarlordsSpecification;
+  declare healer: WarlordsSpecification;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "shaman", "thunderlord", "spiritguard", "earthwarden");
   }
 }
 
 export class WarlordsMage extends WarlordsClass {
   @Field({ leaderboard: { name: "Pyromancer" } })
-  public declare attack: WarlordsSpecification;
+  declare attack: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Cryomancer" } })
-  public declare defense: WarlordsSpecification;
+  declare defense: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Aquamancer" } })
-  public declare healer: WarlordsSpecification;
+  declare healer: WarlordsSpecification;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "mage", "pyromancer", "cryomancer", "aquamancer");
   }
 }
 
 export class WarlordsWarrior extends WarlordsClass {
   @Field({ leaderboard: { name: "Berserker" } })
-  public declare attack: WarlordsSpecification;
+  declare attack: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Defender" } })
-  public declare defense: WarlordsSpecification;
+  declare defense: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Revenant" } })
-  public declare healer: WarlordsSpecification;
+  declare healer: WarlordsSpecification;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "warrior", "berserker", "defender", "revenant");
   }
 }
 
 export class WarlordsPaladin extends WarlordsClass {
   @Field({ leaderboard: { name: "Avenger" } })
-  public declare attack: WarlordsSpecification;
+  declare attack: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Crusader" } })
-  public declare defense: WarlordsSpecification;
+  declare defense: WarlordsSpecification;
 
   @Field({ leaderboard: { name: "Protector" } })
-  public declare healer: WarlordsSpecification;
+  declare healer: WarlordsSpecification;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "paladin", "avenger", "crusader", "protector");
   }
 }
