@@ -48,16 +48,16 @@ const fields = entries.reduce((acc, [prefix, value]) => {
 }, {} as Record<keyof PlayerStats, [Fuse<LeaderboardChoice>, LeaderboardChoice[]]>);
 
 export class PlayerLeaderboardArgument extends AbstractArgument {
-  public name = "leaderboard";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "leaderboard";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
   private fuse: Fuse<LeaderboardChoice>;
   private list: LeaderboardChoice[];
 
-  public constructor(prefix: keyof PlayerStats, modes?: GameModes<any>) {
+  constructor(prefix: keyof PlayerStats, modes?: GameModes<any>) {
     super();
     this.description = (t) => t("arguments.player-leaderboard");
 
@@ -72,7 +72,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     }
   }
 
-  public autocompleteHandler(
+  autocompleteHandler(
     context: CommandContext
   ): APIApplicationCommandOptionChoice[] {
     const words = context.option<string>(this.name, "").toLowerCase().split(/\s+/).filter(Boolean);

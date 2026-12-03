@@ -17,7 +17,7 @@ import {
 @Global()
 @Module({})
 export class RedisCoreModule {
-  public static forRoot(options: RedisModuleOptions, connection?: string): DynamicModule {
+  static forRoot(options: RedisModuleOptions, connection?: string): DynamicModule {
     const redisOptionsProvider: Provider = {
       provide: getRedisOptionsToken(connection),
       useValue: options,

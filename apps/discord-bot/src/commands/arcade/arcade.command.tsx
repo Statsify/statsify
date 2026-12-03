@@ -17,11 +17,11 @@ import { Command } from "@statsify/discord";
 
 @Command({ description: (t) => t("commands.arcade") })
 export class ArcadeCommand extends BaseHypixelCommand<ArcadeModes> {
-  public constructor() {
+  constructor() {
     super(ARCADE_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<ArcadeModes>
   ): JSX.Element {
