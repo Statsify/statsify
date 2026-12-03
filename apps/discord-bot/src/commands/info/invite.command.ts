@@ -15,7 +15,7 @@ import { readFile } from "node:fs/promises";
 
 @Command({ description: (t) => t("commands.invite") })
 export class InviteCommand {
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const applicationId = await config("discordBot.applicationId");
 
     const embed = new EmbedBuilder()

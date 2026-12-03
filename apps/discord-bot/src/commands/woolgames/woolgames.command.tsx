@@ -17,11 +17,11 @@ import { WoolGamesProfile } from "@statsify/profiles";
 
 @Command({ description: (t) => t("commands.woolgames") })
 export class WoolGamesCommand extends BaseHypixelCommand<WoolGamesModes> {
-  public constructor() {
+  constructor() {
     super(WOOLGAMES_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<WoolGamesModes>
   ): JSX.Element {

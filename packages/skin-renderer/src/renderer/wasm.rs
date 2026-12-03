@@ -20,9 +20,9 @@ pub struct WasmBackend {
 impl WasmBackend {
   pub async fn new(window: Window) -> SkinRendererResult<Self> {
     // Some browsers have WebGPU but no adapter for it, and then draw with WebGL
-    let instance = wgpu::util::new_instance_with_webgpu_detection(&wgpu::InstanceDescriptor {
+    let instance = wgpu::util::new_instance_with_webgpu_detection(wgpu::InstanceDescriptor {
       backends: wgpu::Backends::all(),
-      ..Default::default()
+      ..wgpu::InstanceDescriptor::new_without_display_handle()
     })
     .await;
 
@@ -81,6 +81,7 @@ impl Backend for WasmBackend {
         // WebGL2 has no compute, so the limits are its own, with the adapter's texture size
         required_limits: wgpu::Limits::downlevel_webgl2_defaults()
           .using_resolution(adapter.limits()),
+        experimental_features: wgpu::ExperimentalFeatures::disabled(),
         memory_hints: Default::default(),
         trace: wgpu::Trace::Off,
       })
@@ -115,6 +116,7 @@ impl Backend for WasmBackend {
       height: self.size.height.max(1),
       present_mode: surface_caps.present_modes[0],
       alpha_mode,
+      color_space: wgpu::SurfaceColorSpace::Auto,
       view_formats: vec![surface_format.add_srgb_suffix()],
       desired_maximum_frame_latency: 2,
     };
@@ -139,7 +141,7 @@ impl Backend for WasmBackend {
     output_texture: OutputTexture,
   ) {
     self.queue.submit(Some(encoder.finish()));
-    output_texture.present();
+    self.queue.present(output_texture);
   }
 
   fn window(&self) -> &Window {

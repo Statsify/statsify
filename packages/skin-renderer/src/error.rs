@@ -30,6 +30,9 @@ pub enum Error {
   #[error(transparent)]
   Poll(#[from] wgpu::PollError),
 
+  #[error(transparent)]
+  MapRange(#[from] wgpu::MapRangeError),
+
   #[error("Instance did not provide any adapters")]
   MissingAdapter,
 
@@ -41,8 +44,8 @@ pub enum Error {
   CanvasNotFound,
 
   #[cfg(target_arch = "wasm32")]
-  #[error(transparent)]
-  Surface(#[from] wgpu::SurfaceError),
+  #[error("The canvas's surface texture failed validation")]
+  SurfaceValidation,
 
   #[cfg(target_arch = "wasm32")]
   #[error("Failed to create window")]

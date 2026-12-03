@@ -100,9 +100,9 @@ impl<T: Backend> SkinRenderer<T> {
       Self::create_light(device, &camera);
 
     let bind_group_layouts = [
-      &texture_bind_group_layout,
-      &camera_bind_group_layout,
-      &light_bind_group_layout,
+      Some(&texture_bind_group_layout),
+      Some(&camera_bind_group_layout),
+      Some(&light_bind_group_layout),
     ];
 
     let render_pipeline =
@@ -114,10 +114,10 @@ impl<T: Backend> SkinRenderer<T> {
     let enchanted_pipeline = Self::create_render_pipeline(
       device,
       &[
-        &texture_bind_group_layout,
-        &camera_bind_group_layout,
-        &light_bind_group_layout,
-        &texture_bind_group_layout,
+        Some(&texture_bind_group_layout),
+        Some(&camera_bind_group_layout),
+        Some(&light_bind_group_layout),
+        Some(&texture_bind_group_layout),
       ],
       &config,
       "fs_enchanted",
@@ -246,7 +246,7 @@ impl<T: Backend> SkinRenderer<T> {
 
   fn create_render_pipeline(
     device: &wgpu::Device,
-    bind_group_layouts: &[&wgpu::BindGroupLayout],
+    bind_group_layouts: &[Option<&wgpu::BindGroupLayout>],
     config: &wgpu::SurfaceConfiguration,
     fragment_entry_point: &str,
   ) -> wgpu::RenderPipeline {
@@ -258,7 +258,7 @@ impl<T: Backend> SkinRenderer<T> {
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
       label: Some("Render Pipeline Layout"),
       bind_group_layouts,
-      push_constant_ranges: &[],
+      immediate_size: 0,
     });
 
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -267,7 +267,7 @@ impl<T: Backend> SkinRenderer<T> {
       vertex: wgpu::VertexState {
         module: &shader,
         entry_point: Some("vs_main"),
-        buffers: &[Vertex::descriptor(), InstanceRaw::descriptor()],
+        buffers: &[Some(Vertex::descriptor()), Some(InstanceRaw::descriptor())],
         compilation_options: wgpu::PipelineCompilationOptions::default(),
       },
       fragment: Some(wgpu::FragmentState {
@@ -292,8 +292,8 @@ impl<T: Backend> SkinRenderer<T> {
       },
       depth_stencil: Some(wgpu::DepthStencilState {
         format: Texture::DEPTH_FORMAT,
-        depth_write_enabled: true,
-        depth_compare: wgpu::CompareFunction::LessEqual,
+        depth_write_enabled: Some(true),
+        depth_compare: Some(wgpu::CompareFunction::LessEqual),
         stencil: wgpu::StencilState::default(),
         bias: wgpu::DepthBiasState::default(),
       }),
@@ -302,7 +302,7 @@ impl<T: Backend> SkinRenderer<T> {
         mask: !0,
         alpha_to_coverage_enabled: false,
       },
-      multiview: None,
+      multiview_mask: None,
       cache: None,
     })
   }
@@ -343,6 +343,7 @@ impl<T: Backend> SkinRenderer<T> {
         }),
         occlusion_query_set: None,
         timestamp_writes: None,
+        multiview_mask: None,
       });
 
       render_pass.set_vertex_buffer(1, self.instance_buffer.slice(..));
@@ -430,18 +431,19 @@ impl SkinRenderer<wasm::WasmBackend> {
     let surface = &self.backend.surface;
 
     let output_texture = match surface.get_current_texture() {
-      Ok(texture) => texture,
+      wgpu::CurrentSurfaceTexture::Success(texture)
+      | wgpu::CurrentSurfaceTexture::Suboptimal(texture) => texture,
       // Browsers drop the canvas's frames on tab switches and resizes
-      Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
+      wgpu::CurrentSurfaceTexture::Lost | wgpu::CurrentSurfaceTexture::Outdated => {
         surface.configure(self.backend.device(), &self.config);
         self.window().request_redraw();
         return Ok(Frame::Dropped);
       }
-      Err(wgpu::SurfaceError::Timeout) => {
+      wgpu::CurrentSurfaceTexture::Timeout | wgpu::CurrentSurfaceTexture::Occluded => {
         self.window().request_redraw();
         return Ok(Frame::Dropped);
       }
-      Err(error) => return Err(error.into()),
+      wgpu::CurrentSurfaceTexture::Validation => return Err(Error::SurfaceValidation),
     };
 
     let (encoder, output_texture) = self.render_sync(

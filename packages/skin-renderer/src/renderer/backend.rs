@@ -15,9 +15,9 @@ pub trait Backend {
 
   #[cfg(not(target_arch = "wasm32"))]
   fn create_instance() -> wgpu::Instance {
-    wgpu::Instance::new(&wgpu::InstanceDescriptor {
+    wgpu::Instance::new(wgpu::InstanceDescriptor {
       backends: wgpu::Backends::all(),
-      ..Default::default()
+      ..wgpu::InstanceDescriptor::new_without_display_handle()
     })
   }
 

@@ -23,7 +23,11 @@ import { UserTier } from "@statsify/schemas";
 
 @Command({ description: (t) => t("commands.tags"), userCommand: false })
 export class TagsCommand {
-  public constructor(private readonly tagService: TagService) {}
+  readonly #tagService: TagService;
+
+  constructor(tagService: TagService) {
+    this.#tagService = tagService;
+  }
 
   @SubCommand({
     description: (t) => t("commands.tags-create"),
@@ -34,7 +38,7 @@ export class TagsCommand {
     ],
     tier: UserTier.STAFF,
   })
-  public async create(context: CommandContext): Promise<IMessage> {
+  async create(context: CommandContext): Promise<IMessage> {
     const name = context.option<string>("name");
     const content = context.option<string>("content").replaceAll(String.raw`\n`, "\n");
     const attachment = context.option<APIAttachment | null>("attachment");
@@ -48,7 +52,7 @@ export class TagsCommand {
         (t) => t("errors.unsupportedFileType.description")
       );
 
-    const command = await this.tagService.create(name, content, attachment?.url);
+    const command = await this.#tagService.create(name, content, attachment?.url);
 
     return command.execute(context);
   }
@@ -58,9 +62,9 @@ export class TagsCommand {
     args: [new TextArgument("name", (t) => t("arguments.tags-name"), true)],
     tier: UserTier.STAFF,
   })
-  public async delete(context: CommandContext): Promise<IMessage> {
+  async delete(context: CommandContext): Promise<IMessage> {
     const name = context.option<string>("name");
-    await this.tagService.delete(name);
+    await this.#tagService.delete(name);
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.success)
@@ -78,11 +82,11 @@ export class TagsCommand {
     ],
     tier: UserTier.STAFF,
   })
-  public async rename(context: CommandContext): Promise<IMessage> {
+  async rename(context: CommandContext): Promise<IMessage> {
     const originalName = context.option<string>("original");
     const newName = context.option<string>("new");
 
-    await this.tagService.rename(originalName, newName);
+    await this.#tagService.rename(originalName, newName);
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.success)
