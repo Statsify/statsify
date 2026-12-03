@@ -66,7 +66,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Turbo Kart Racers Kart Render, with the Player Seated in It" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
-  public async getKartRender(@Query() options: KartRenderDto) {
+  async getKartRender(@Query() options: KartRenderDto) {
     const render = await this.#skinService.getKartRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }

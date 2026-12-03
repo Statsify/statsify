@@ -49,7 +49,7 @@ const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 @Injectable()
 export class SkinService {
-  private kartLibrary?: Promise<ModelLibrary>;
+  #kartLibrary?: Promise<ModelLibrary>;
 
   readonly #skinModel: ReturnModelType<typeof Skin>;
   readonly #redis: Redis;
@@ -104,10 +104,10 @@ export class SkinService {
     });
   }
 
-  public async getKartRender({ uuid, ...options }: KartRenderDto): Promise<Buffer> {
+  async getKartRender({ uuid, ...options }: KartRenderDto): Promise<Buffer> {
     const kart = resolveKart(options, uuid !== undefined);
 
-    const library = this.getKartLibrary();
+    const library = this.#getKartLibrary();
     const [loaded, player, armor] = await Promise.all([
       library,
       uuid
@@ -207,13 +207,13 @@ export class SkinService {
   }
 
   // Forgets a failed load, so a pack copied in after startup is picked up without a restart
-  private getKartLibrary() {
-    this.kartLibrary ??= loadKartLibrary().catch((error) => {
-      this.kartLibrary = undefined;
+  #getKartLibrary() {
+    this.#kartLibrary ??= loadKartLibrary().catch((error) => {
+      this.#kartLibrary = undefined;
       throw error;
     });
 
-    return this.kartLibrary;
+    return this.#kartLibrary;
   }
 
   async #requestTexture(url: string) {

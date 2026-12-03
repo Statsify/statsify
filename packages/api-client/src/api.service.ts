@@ -183,7 +183,7 @@ export class ApiService {
   }
 
   // The cosmetics are the player's stored Turbo Kart Racers values, passed through as is
-  public getKartRender(
+  getKartRender(
     uuid: string | undefined,
     user: User | null,
     cosmetics: { kart: string; helmet?: string; jacket?: string; pants?: string; shoes?: string }
