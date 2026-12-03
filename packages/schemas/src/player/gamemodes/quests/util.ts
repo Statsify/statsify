@@ -199,7 +199,7 @@ export function createGameModeQuests<
     total: number = 0;
 
     @Field({ type: () => DailyProgress })
-    public progress: Record<string, number>;
+    progress: Record<string, number>;
 
     constructor(quests: APIData) {
       processQuests(this, quests, QuestTime.Daily, daily, fieldPrefix);
@@ -218,7 +218,7 @@ export function createGameModeQuests<
     total: number = 0;
 
     @Field({ type: () => WeeklyProgress })
-    public progress: Record<string, number>;
+    progress: Record<string, number>;
 
     constructor(quests: APIData) {
       processQuests(this, quests, QuestTime.Weekly, weekly, fieldPrefix);
@@ -237,7 +237,7 @@ export function createGameModeQuests<
     total: number = 0;
 
     @Field({ type: () => MonthlyProgress })
-    public progress: Record<string, number>;
+    progress: Record<string, number>;
 
     constructor(quests: APIData) {
       processQuests(this, quests, QuestTime.Monthly, monthly, fieldPrefix);
