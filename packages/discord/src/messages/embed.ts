@@ -61,11 +61,7 @@ export class EmbedBuilder {
     return this;
   }
 
-  field(
-    name: LocalizationString,
-    value: LocalizationString,
-    inline = false
-  ): this {
+  field(name: LocalizationString, value: LocalizationString, inline = false): this {
     this.#fields = this.#fields || [];
     this.#fields.push({ name, value, inline });
 

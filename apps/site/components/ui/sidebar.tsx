@@ -19,7 +19,15 @@ export function Sidebar({ children, className = "" }: { children: ReactNode; cla
   );
 }
 
-export function SidebarItem({ name, value, color }: { name: string; value: string; color: string }) {
+export function SidebarItem({
+  name,
+  value,
+  color,
+}: {
+  name: string;
+  value: string;
+  color: string;
+}) {
   return (
     <p>
       <span className={color}>●</span> {name}: <span className={color}>{value}</span>
