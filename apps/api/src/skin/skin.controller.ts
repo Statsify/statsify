@@ -16,14 +16,18 @@ import { SkinService } from "./skin.service.js";
 @Controller("/skin")
 @ApiTags("Skins")
 export class SkinController {
-  public constructor(private readonly skinService: SkinService) {}
+  readonly #skinService: SkinService;
+
+  constructor(skinService: SkinService) {
+    this.#skinService = skinService;
+  }
 
   @Get("/head")
   @Auth()
   @ApiOperation({ summary: "Get a Player Head" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getHead(@Query() { uuid, size }: HeadDto) {
-    const head = await this.skinService.getHead(uuid, size);
+  async getHead(@Query() { uuid, size }: HeadDto) {
+    const head = await this.#skinService.getHead(uuid, size);
 
     return new StreamableFile(head, { type: "image/png" });
   }
@@ -33,7 +37,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   public async getRender(@Query() { uuid, ...options }: SkinRenderDto) {
-    const render = await this.skinService.getRender(uuid, false, options);
+    const render = await this.#skinService.getRender(uuid, false, options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -42,7 +46,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get an Extruded Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   public async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
-    const render = await this.skinService.getRender(uuid, true, options);
+    const render = await this.#skinService.getRender(uuid, true, options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -52,8 +56,8 @@ export class SkinController {
   @ApiOkResponse({ type: GetSkinTexturesResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: PlayerNotFoundException })
-  public async getTextures(@Query() { player }: PlayerDto) {
-    const skin = await this.skinService.getSkin(player);
+  async getTextures(@Query() { player }: PlayerDto) {
+    const skin = await this.#skinService.getSkin(player);
     return { success: !!skin, skin };
   }
 }
