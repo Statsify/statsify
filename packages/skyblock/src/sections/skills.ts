@@ -18,9 +18,7 @@ import {
 } from "#types";
 
 // Runecrafting and Social are cosmetic, so the average leaves them out.
-const AVERAGED = SKILLS.filter(
-  (skill) => skill !== "runecrafting" && skill !== "social",
-);
+const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== "social");
 
 // Past 50 and the three log unlocks, the cap rests on the shop perks.
 const FORAGING_VERIFIED = 53;
@@ -54,23 +52,19 @@ function getLevelCap(skill: Skill, member: RawMember) {
     const agatha = Number(data?.perks?.agatha_power ?? 0);
     const miria = Number(data?.perks?.miria_power ?? 0);
     // Agatha's Milestone IV raises the cap by two, and Miria's IV and V by one.
-    const shops =
-      2 * Number(agatha >= 4) + Number(miria >= 4) + Number(miria >= 5);
+    const shops = 2 * Number(agatha >= 4) + Number(miria >= 4) + Number(miria >= 5);
     return Math.min(50 + unlocks + shops, max);
   }
 
   return cap;
 }
 
-export function getSkills(
-  profile: RawProfile,
-  member: RawMember,
-): SkillsSection | null {
+export function getSkills(profile: RawProfile, member: RawMember): SkillsSection | null {
   if (!member.player_data?.experience) return null;
 
   // Social XP is shared, so it sums every member who accepted the invite.
   const accepted = Object.values(profile.members).filter(
-    (other) => other.profile?.coop_invitation?.confirmed !== false,
+    (other) => other.profile?.coop_invitation?.confirmed !== false
   );
 
   const skills = Object.fromEntries(
@@ -87,11 +81,9 @@ export function getSkills(
           unverified: skill === "foraging" && level.level > FORAGING_VERIFIED,
         },
       ];
-    }),
+    })
   ) as SkillsSection["skills"];
 
-  const average =
-    add(...AVERAGED.map((skill) => fractionalLevel(skills[skill]))) /
-    AVERAGED.length;
+  const average = add(...AVERAGED.map((skill) => fractionalLevel(skills[skill]))) / AVERAGED.length;
   return { average, skills };
 }

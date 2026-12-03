@@ -36,7 +36,7 @@ export class SkyBlockIconsService implements OnModuleInit {
 
   public constructor(
     private readonly httpService: HttpService,
-    @InjectRedis() private readonly redis: Redis,
+    @InjectRedis() private readonly redis: Redis
   ) {}
 
   public onModuleInit() {
@@ -46,7 +46,7 @@ export class SkyBlockIconsService implements OnModuleInit {
   public async getIcon(
     texture: ItemTexture,
     size: IconSize,
-    glint: boolean,
+    glint: boolean
   ): Promise<Icon | undefined> {
     const icon = await getItemIcon(texture, { size, glint });
     if (!icon) return undefined;
@@ -66,7 +66,7 @@ export class SkyBlockIconsService implements OnModuleInit {
     const response = await lastValueFrom(
       this.httpService.get<ArrayBuffer>(`${SKIN_URL}${hash}`, {
         responseType: "arraybuffer",
-      }),
+      })
     ).catch((error) => {
       this.logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
       return undefined;

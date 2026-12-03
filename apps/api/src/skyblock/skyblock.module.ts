@@ -28,12 +28,7 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
     HttpModule.register({ timeout: IMAGE_DOWNLOAD_TIMEOUT }),
   ],
   controllers: [SkyBlockController, SkyBlockSearchController],
-  providers: [
-    SkyBlockService,
-    SkyBlockPricesService,
-    SkyBlockSearchService,
-    SkyBlockIconsService,
-  ],
+  providers: [SkyBlockService, SkyBlockPricesService, SkyBlockSearchService, SkyBlockIconsService],
   exports: [SkyBlockService, SkyBlockPricesService, SkyBlockSearchService],
 })
 export class SkyBlockModule {}

@@ -61,20 +61,18 @@ export function parseBazaar(raw: RawBazaar): Bazaar {
   return {
     lastUpdated: raw.lastUpdated,
     products: Object.fromEntries(
-      Object.entries(raw.products).map(
-        ([id, { buy_summary, sell_summary, quick_status }]) => [
+      Object.entries(raw.products).map(([id, { buy_summary, sell_summary, quick_status }]) => [
+        id,
+        {
           id,
-          {
-            id,
-            instantBuy: buy_summary[0]?.pricePerUnit,
-            instantSell: sell_summary[0]?.pricePerUnit,
-            buyPrice: quick_status.buyPrice,
-            sellPrice: quick_status.sellPrice,
-            buyMovingWeek: quick_status.buyMovingWeek,
-            sellMovingWeek: quick_status.sellMovingWeek,
-          },
-        ],
-      ),
+          instantBuy: buy_summary[0]?.pricePerUnit,
+          instantSell: sell_summary[0]?.pricePerUnit,
+          buyPrice: quick_status.buyPrice,
+          sellPrice: quick_status.sellPrice,
+          buyMovingWeek: quick_status.buyMovingWeek,
+          sellMovingWeek: quick_status.sellMovingWeek,
+        },
+      ])
     ),
   };
 }
@@ -88,7 +86,7 @@ const petKey = (pet: RawPet, level: number) =>
 
 const bookKeys = (attributes: Attributes) =>
   Object.entries(attributes.enchantments ?? {}).map(
-    ([name, level]) => `ENCHANTMENT_${toUpperCase(name)}_${level}`,
+    ([name, level]) => `ENCHANTMENT_${toUpperCase(name)}_${level}`
   );
 
 function runeKey(attributes: Attributes) {
@@ -97,8 +95,7 @@ function runeKey(attributes: Attributes) {
   return rune && toUpperCase(`RUNE_${rune[0]}_${rune[1]}`);
 }
 
-const cakeKey = (attributes: Attributes) =>
-  `NEW_YEAR_CAKE_${attributes.new_years_cake}`;
+const cakeKey = (attributes: Attributes) => `NEW_YEAR_CAKE_${attributes.new_years_cake}`;
 
 function hatKey(id: string, attributes: Attributes) {
   if (COLOR_HATS.has(id) && attributes.party_hat_color) {
@@ -133,14 +130,11 @@ function crownKey(attributes: Attributes) {
 // A Midas weapon bought at the Dark Auction's max bid has its own key.
 function midasKey(id: string, attributes: Attributes) {
   const { maxBid, key } = MIDAS_WEAPONS[id];
-  const paid =
-    Number(attributes.winning_bid ?? 0) +
-    Number(attributes.additional_coins ?? 0);
+  const paid = Number(attributes.winning_bid ?? 0) + Number(attributes.additional_coins ?? 0);
   return paid >= maxBid ? key : id;
 }
 
-const skinnedKey = (id: string, attributes: Attributes) =>
-  `${id}${SKINNED}${attributes.skin}`;
+const skinnedKey = (id: string, attributes: Attributes) => `${id}${SKINNED}${attributes.skin}`;
 
 function parsePetInfo(attributes: Attributes | undefined) {
   if (typeof attributes?.petInfo !== "string") return;
@@ -209,9 +203,7 @@ function getPetLookupKeys(pet: RawPet, map: PriceMap) {
   const keyAtLevel = (pricedLevel: number) => {
     const unskinned = petKey({ ...pet, skin: null }, pricedLevel);
     const skinned = petKey(pet, pricedLevel);
-    return map.entries[unskinned] || !map.entries[skinned]
-      ? unskinned
-      : skinned;
+    return map.entries[unskinned] || !map.entries[skinned] ? unskinned : skinned;
   };
 
   const [low, mid, high] = PRICED_PET_LEVELS;
@@ -221,10 +213,7 @@ function getPetLookupKeys(pet: RawPet, map: PriceMap) {
 }
 
 // The keys the library reads for an item's base price, before modifiers.
-export function lookupKeys(
-  itemOrPet: RawItem | RawPet,
-  map: PriceMap,
-): string[] {
+export function lookupKeys(itemOrPet: RawItem | RawPet, map: PriceMap): string[] {
   if ("exp" in itemOrPet) return getPetLookupKeys(itemOrPet, map);
 
   const attributes = itemOrPet.tag?.ExtraAttributes;
@@ -256,11 +245,7 @@ function getBinPrice({ lowest, second, third }: Bins) {
 }
 
 // The bazaar's sell price wins over the lowest BIN, and NPC prices fill gaps.
-export function getPriceEntries(
-  bins: Map<string, Bins>,
-  bazaar: Bazaar,
-  items: ItemsResource,
-) {
+export function getPriceEntries(bins: Map<string, Bins>, bazaar: Bazaar, items: ItemsResource) {
   const entries: Record<string, PriceEntry> = {};
   for (const [key, bin] of bins) {
     entries[key] = {
@@ -282,8 +267,7 @@ export function getPriceEntries(
 
   // Many NPC-sold items are never listed as BIN, and an NPC always pays this.
   for (const [id, { npcPrice }] of Object.entries(items.items)) {
-    if (npcPrice && !entries[id])
-      entries[id] = { coins: npcPrice, source: "npc" };
+    if (npcPrice && !entries[id]) entries[id] = { coins: npcPrice, source: "npc" };
   }
 
   return entries;
@@ -306,10 +290,7 @@ const getOwn = <T>(record: Record<string, T>, key: string) =>
   Object.hasOwn(record, key) ? record[key] : undefined;
 
 // A suffix, not a prefix, tells apart keys that share a name.
-function getItemName(
-  key: string,
-  { name, tier, category }: ItemsResource["items"][string],
-) {
+function getItemName(key: string, { name, tier, category }: ItemsResource["items"][string]) {
   const plain = removeFormatting(name);
   if (key.startsWith("STARRED_")) return `${plain} ⚚`;
   if (category === "PET_ITEM" && tier) return `${plain} (${prettify(tier)})`;
@@ -318,7 +299,7 @@ function getItemName(
 
 export function describeKey(
   key: string,
-  items: ItemsResource,
+  items: ItemsResource
 ): Omit<PriceView, "asOf"> | undefined {
   const item = getOwn(items.items, key);
   if (item) {
@@ -382,14 +363,12 @@ export function toPriceView(
   id: string,
   map: PriceMap,
   bazaar: Bazaar,
-  items: ItemsResource,
+  items: ItemsResource
 ): PriceView | undefined {
   const described = describeKey(id, items);
   const entry = getOwn(map.entries, id);
   const lowestBin =
-    entry?.source === "bin"
-      ? { coins: entry.coins, listings: entry.listings }
-      : undefined;
+    entry?.source === "bin" ? { coins: entry.coins, listings: entry.listings } : undefined;
   const product = getOwn(bazaar.products, id);
   const npc = getOwn(items.items, id)?.npcPrice;
   if (!described || !(product || lowestBin || npc)) return;
@@ -439,61 +418,45 @@ if (import.meta.vitest) {
     });
 
     it("should key a pet only at a priced level", () => {
-      expect(listingKey(pet("GRIFFIN", "COMMON", 0))).toBe(
-        "LVL_1_COMMON_GRIFFIN",
+      expect(listingKey(pet("GRIFFIN", "COMMON", 0))).toBe("LVL_1_COMMON_GRIFFIN");
+      expect(listingKey(pet("REINDEER", "LEGENDARY", 30_000_000, "REINDEER_AURORA"))).toBe(
+        "LVL_100_LEGENDARY_REINDEER_SKINNED_REINDEER_AURORA"
       );
-      expect(
-        listingKey(pet("REINDEER", "LEGENDARY", 30_000_000, "REINDEER_AURORA")),
-      ).toBe("LVL_100_LEGENDARY_REINDEER_SKINNED_REINDEER_AURORA");
       expect(listingKey(pet("ROSE_DRAGON", "LEGENDARY", 1e12))).toBe(
-        "LVL_200_LEGENDARY_ROSE_DRAGON",
+        "LVL_200_LEGENDARY_ROSE_DRAGON"
       );
-      expect(
-        listingKey(pet("GRIFFIN", "LEGENDARY", 1_000_000)),
-      ).toBeUndefined();
+      expect(listingKey(pet("GRIFFIN", "LEGENDARY", 1_000_000))).toBeUndefined();
     });
 
     it("should key a book only with one enchantment", () => {
       const wise = { enchantments: { ultimate_wise: 5 } };
-      expect(listingKey(item("ENCHANTED_BOOK", wise))).toBe(
-        "ENCHANTMENT_ULTIMATE_WISE_5",
-      );
+      expect(listingKey(item("ENCHANTED_BOOK", wise))).toBe("ENCHANTMENT_ULTIMATE_WISE_5");
 
       const both = { enchantments: { sharpness: 5, smite: 5 } };
       expect(listingKey(item("ENCHANTED_BOOK", both))).toBeUndefined();
     });
 
     it("should key runes and cakes by their value", () => {
-      expect(listingKey(item("RUNE", { runes: { MUSIC: 1 } }))).toBe(
-        "RUNE_MUSIC_1",
+      expect(listingKey(item("RUNE", { runes: { MUSIC: 1 } }))).toBe("RUNE_MUSIC_1");
+      expect(listingKey(item("UNIQUE_RUNE", { runes: { FLOWER_CARPET: 3 } }))).toBe(
+        "RUNE_FLOWER_CARPET_3"
       );
-      expect(
-        listingKey(item("UNIQUE_RUNE", { runes: { FLOWER_CARPET: 3 } })),
-      ).toBe("RUNE_FLOWER_CARPET_3");
-      expect(listingKey(item("NEW_YEAR_CAKE", { new_years_cake: 522 }))).toBe(
-        "NEW_YEAR_CAKE_522",
-      );
+      expect(listingKey(item("NEW_YEAR_CAKE", { new_years_cake: 522 }))).toBe("NEW_YEAR_CAKE_522");
     });
 
     it("should key hats and editions by their variant", () => {
       const pink = { party_hat_color: "pink" };
-      expect(listingKey(item("BALLOON_HAT_2024", pink))).toBe(
-        "BALLOON_HAT_2024_PINK",
-      );
+      expect(listingKey(item("BALLOON_HAT_2024", pink))).toBe("BALLOON_HAT_2024_PINK");
 
       const flushed = { party_hat_emoji: "flushed" };
-      expect(listingKey(item("PARTY_HAT_SLOTH", flushed))).toBe(
-        "PARTY_HAT_SLOTH_FLUSHED",
-      );
+      expect(listingKey(item("PARTY_HAT_SLOTH", flushed))).toBe("PARTY_HAT_SLOTH_FLUSHED");
 
       const green = { party_hat_color: "green" };
       expect(listingKey(item("CAKE_HAT_2026", green))).toBe("CAKE_HAT_2026");
       expect(listingKey(item("DCTR_SPACE_HELM", { edition: 12 }))).toBe(
-        "DCTR_SPACE_HELM_EDITIONED",
+        "DCTR_SPACE_HELM_EDITIONED"
       );
-      expect(listingKey(item("CREATIVE_MIND"))).toBe(
-        "CREATIVE_MIND_UNEDITIONED",
-      );
+      expect(listingKey(item("CREATIVE_MIND"))).toBe("CREATIVE_MIND_UNEDITIONED");
     });
 
     it("should key a crown only at 0 or 1B coins", () => {
@@ -503,16 +466,12 @@ if (import.meta.vitest) {
       expect(listingKey(item("CROWN_OF_AVARICE", some))).toBeUndefined();
 
       const full = { collected_coins: 2_000_000_000 };
-      expect(listingKey(item("CROWN_OF_AVARICE", full))).toBe(
-        "CROWN_OF_AVARICE_1B",
-      );
+      expect(listingKey(item("CROWN_OF_AVARICE", full))).toBe("CROWN_OF_AVARICE_1B");
     });
 
     it("should key a Midas weapon at its max bid", () => {
       const max = { winning_bid: 250_000_000 };
-      expect(listingKey(item("STARRED_MIDAS_SWORD", max))).toBe(
-        "STARRED_MIDAS_SWORD_250M",
-      );
+      expect(listingKey(item("STARRED_MIDAS_SWORD", max))).toBe("STARRED_MIDAS_SWORD_250M");
 
       const low = { winning_bid: 12_390_000 };
       expect(listingKey(item("MIDAS_SWORD", low))).toBe("MIDAS_SWORD");
@@ -520,11 +479,9 @@ if (import.meta.vitest) {
 
     it("should key skinned and shiny items", () => {
       const skin = { skin: "WITHER_HELMET_X" };
-      expect(listingKey(item("WITHER_HELMET", skin))).toBe(
-        "WITHER_HELMET_SKINNED_WITHER_HELMET_X",
-      );
+      expect(listingKey(item("WITHER_HELMET", skin))).toBe("WITHER_HELMET_SKINNED_WITHER_HELMET_X");
       expect(listingKey(item("POWER_WITHER_CHESTPLATE", { is_shiny: 1 }))).toBe(
-        "POWER_WITHER_CHESTPLATE_SHINY",
+        "POWER_WITHER_CHESTPLATE_SHINY"
       );
     });
   });
@@ -544,24 +501,16 @@ if (import.meta.vitest) {
 
     it("should read the skinned key only over a priced id", () => {
       const gold = { skin: "GOLD" };
-      expect(lookupKeys(item("HELMET", gold), map)).toEqual([
-        "HELMET_SKINNED_GOLD",
-      ]);
+      expect(lookupKeys(item("HELMET", gold), map)).toEqual(["HELMET_SKINNED_GOLD"]);
       expect(lookupKeys(item("BOOTS", gold), map)).toEqual(["BOOTS"]);
     });
 
     it("should fall back to the priced variant", () => {
-      expect(lookupKeys(item("STARRED_BONZO_STAFF"), map)).toEqual([
-        "BONZO_STAFF",
-      ]);
-      expect(lookupKeys(item("ARMOR", { is_shiny: 1 }), map)).toEqual([
-        "ARMOR_SHINY",
-      ]);
+      expect(lookupKeys(item("STARRED_BONZO_STAFF"), map)).toEqual(["BONZO_STAFF"]);
+      expect(lookupKeys(item("ARMOR", { is_shiny: 1 }), map)).toEqual(["ARMOR_SHINY"]);
 
       const max = { winning_bid: 50_000_000 };
-      expect(lookupKeys(item("MIDAS_SWORD", max), map)).toEqual([
-        "MIDAS_SWORD_50M",
-      ]);
+      expect(lookupKeys(item("MIDAS_SWORD", max), map)).toEqual(["MIDAS_SWORD_50M"]);
     });
 
     it("should read every enchantment and both crowns", () => {
@@ -586,13 +535,8 @@ if (import.meta.vitest) {
         active: false,
         skin: "X",
       };
-      expect(lookupKeys(griffin, map)).toEqual([
-        "LVL_1_EPIC_GRIFFIN",
-        "LVL_100_EPIC_GRIFFIN",
-      ]);
-      expect(
-        lookupKeys(pet("GOLDEN_DRAGON", "LEGENDARY", 30_000_000), map),
-      ).toEqual([
+      expect(lookupKeys(griffin, map)).toEqual(["LVL_1_EPIC_GRIFFIN", "LVL_100_EPIC_GRIFFIN"]);
+      expect(lookupKeys(pet("GOLDEN_DRAGON", "LEGENDARY", 30_000_000), map)).toEqual([
         "LVL_100_LEGENDARY_GOLDEN_DRAGON",
         "LVL_200_LEGENDARY_GOLDEN_DRAGON",
       ]);
@@ -602,16 +546,10 @@ if (import.meta.vitest) {
 
   suite("getBinPrice", () => {
     it("should skip a low outlier only when a third backs the second", () => {
-      expect(
-        getBinPrice({ lowest: 1, second: 900, third: 950, listings: 3 }),
-      ).toBe(900);
-      expect(
-        getBinPrice({ lowest: 1, second: 900, third: 5000, listings: 3 }),
-      ).toBe(1);
+      expect(getBinPrice({ lowest: 1, second: 900, third: 950, listings: 3 })).toBe(900);
+      expect(getBinPrice({ lowest: 1, second: 900, third: 5000, listings: 3 })).toBe(1);
       expect(getBinPrice({ lowest: 1, second: 900, listings: 2 })).toBe(1);
-      expect(
-        getBinPrice({ lowest: 500, second: 900, third: 950, listings: 3 }),
-      ).toBe(500);
+      expect(getBinPrice({ lowest: 500, second: 900, third: 950, listings: 3 })).toBe(500);
     });
   });
 

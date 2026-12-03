@@ -19,7 +19,7 @@ import type { RawMember } from "#raw";
 
 export function getTreeNodes(
   layout: TreeLayout,
-  nodes: Record<string, number | boolean>,
+  nodes: Record<string, number | boolean>
 ): TreeNode[] {
   return Object.entries(layout).map(([id, { name, x, y, maxLevel }]) => {
     const level = Number(nodes[id] ?? 0);
@@ -40,13 +40,7 @@ const TIER_TOKENS = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const CORE_TOKENS = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 
 // A Crystal Nucleus run places each of these once.
-const NUCLEUS_CRYSTALS = [
-  "amber",
-  "amethyst",
-  "jade",
-  "sapphire",
-  "topaz",
-] as const;
+const NUCLEUS_CRYSTALS = ["amber", "amethyst", "jade", "sapphire", "topaz"] as const;
 
 export function getHotm(member: RawMember): HotmSection {
   const tree = member.skill_tree;
@@ -59,12 +53,12 @@ export function getHotm(member: RawMember): HotmSection {
   const level = getLevel(
     tree?.experience?.mining ?? core.experience ?? 0,
     LEVELING.HOTM,
-    LEVELING.leveling_caps.HOTM,
+    LEVELING.leveling_caps.HOTM
   );
   // The old mining_core tree calls it special_0.
   const coreLevel = Number(nodes.core_of_the_mountain ?? nodes.special_0 ?? 0);
   const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
-    /^mountain(_\d+)?$/.test(key),
+    /^mountain(_\d+)?$/.test(key)
   ).length;
   const crystals = Object.entries(core.crystals ?? {});
   const glacite = member.glacite_player_data;
@@ -74,13 +68,10 @@ export function getHotm(member: RawMember): HotmSection {
     coreLevel,
     loadout: { selected: slot, total: Math.max(slot, loadouts) },
     tokens: {
-      spent:
-        tree?.tokens_spent?.[`mountain${suffix}`] ?? core.tokens_spent ?? 0,
+      spent: tree?.tokens_spent?.[`mountain${suffix}`] ?? core.tokens_spent ?? 0,
       total: add(CORE_TOKENS[coreLevel], ...TIER_TOKENS.slice(0, level.level)),
     },
-    ability:
-      tree?.selected_ability?.[`mining${suffix}`] ??
-      core.selected_pickaxe_ability,
+    ability: tree?.selected_ability?.[`mining${suffix}`] ?? core.selected_pickaxe_ability,
     // Hypixel keeps Core of the Mountain's powder apart, since resets keep it.
     powder: Object.fromEntries(
       POWDERS.map((type) => [
@@ -89,10 +80,10 @@ export function getHotm(member: RawMember): HotmSection {
           total: core[`powder_${type}`] ?? 0,
           spent: add(
             core[`powder_spent_${type}${suffix}`] ?? 0,
-            core[`powder_spent_non_refundable_${type}${suffix}`] ?? 0,
+            core[`powder_spent_non_refundable_${type}${suffix}`] ?? 0
           ),
         },
-      ]),
+      ])
     ) as HotmSection["powder"],
     nodes: getTreeNodes(HOTM_LAYOUT, {
       ...nodes,
@@ -112,9 +103,7 @@ export function getHotm(member: RawMember): HotmSection {
     },
     // The NUCLEUS_RUNS completion stops counting at 50.
     nucleusRuns: Math.min(
-      ...NUCLEUS_CRYSTALS.map(
-        (gem) => core.crystals?.[`${gem}_crystal`]?.total_placed ?? 0,
-      ),
+      ...NUCLEUS_CRYSTALS.map((gem) => core.crystals?.[`${gem}_crystal`]?.total_placed ?? 0)
     ),
     kingQuests: core.biomes?.goblin?.king_quests_completed ?? 0,
     glacite: {
