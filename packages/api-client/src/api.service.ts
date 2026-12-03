@@ -74,7 +74,7 @@ export class ApiService {
     this.#apiKey = apiKey;
   }
 
-  public async getCachedPlayer(tag: string, cache: CacheLevel) {
+  async getCachedPlayer(tag: string, cache: CacheLevel) {
     const { player, hypixelUnavailable } = await this.#request<GetPlayerResponse>("/player", {
       player: tag,
       cache,
@@ -123,7 +123,7 @@ export class ApiService {
     });
   }
 
-  public async getGuild(tag: string, type: GuildQuery) {
+  async getGuild(tag: string, type: GuildQuery) {
     const { guild, hypixelUnavailable } = await this.#request<GetGuildResponse>("/guild", {
       guild: tag,
       type,
@@ -190,7 +190,7 @@ export class ApiService {
     });
   }
 
-  public async getPlayerSession(tag: string, userUuid?: string) {
+  async getPlayerSession(tag: string, userUuid?: string) {
     const { player, hypixelUnavailable } = await this.#request<GetSessionResponse>("/session", {
       player: tag,
       userUuid,

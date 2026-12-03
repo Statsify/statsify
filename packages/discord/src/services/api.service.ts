@@ -222,7 +222,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override resetPlayerSession(tag: string) {
+  override resetPlayerSession(tag: string) {
     return super.resetPlayerSession(tag).catch((err: ApiRequestError) => {
       const error = err.response?.data as HypixelUnavailableException | undefined;
       if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
@@ -319,7 +319,7 @@ export class ApiService extends StatsifyApiService {
     return new ErrorMessage("errors.unknown");
   }
 
-  public hypixelUnavailable({ retryAfter }: HypixelUnavailableException) {
+  hypixelUnavailable({ retryAfter }: HypixelUnavailableException) {
     if (!retryAfter) return new ErrorMessage("errors.hypixelUnavailable");
 
     const seconds = retryAfter > 60 ? Math.ceil(retryAfter / 60) * 60 : retryAfter;
@@ -331,7 +331,7 @@ export class ApiService extends StatsifyApiService {
   }
 
   // Sessions leave cacheTimeMs out because their expiresAt is a difference
-  public hypixelBusyNotice(
+  hypixelBusyNotice(
     { hypixelUnavailable, expiresAt }: { hypixelUnavailable?: boolean; expiresAt: number },
     cacheTimeMs?: number
   ): IMessage | undefined {

@@ -16,5 +16,5 @@ export class GetSessionResponse extends SuccessResponse {
   player: Player;
 
   @ApiProperty(HYPIXEL_UNAVAILABLE_PROPERTY)
-  public hypixelUnavailable?: boolean;
+  hypixelUnavailable?: boolean;
 }

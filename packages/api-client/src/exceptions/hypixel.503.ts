@@ -11,21 +11,21 @@ import { ServiceUnavailableException } from "@nestjs/common";
 
 export class HypixelUnavailableException extends ServiceUnavailableException {
   @ApiProperty()
-  public statusCode: number;
+  statusCode: number;
 
   @ApiProperty()
-  public message: string;
+  message: string;
 
   @ApiProperty()
-  public error: string;
+  error: string;
 
   @ApiProperty({
     required: false,
     description: "Seconds until Hypixel stops rate limiting Statsify, only set when it is",
   })
-  public retryAfter?: number;
+  retryAfter?: number;
 
-  public constructor(retryAfter?: number) {
+  constructor(retryAfter?: number) {
     super({
       statusCode: 503,
       error: "Service Unavailable",

@@ -70,7 +70,7 @@ export class PlayerService {
   /**
    * Throws a HypixelUnavailableException when Hypixel failed and there is no cached player.
    */
-  public async getWithFallback(
+  async getWithFallback(
     tag: string,
     cacheLevel: CacheLevel,
     selector?: Record<string, boolean>
@@ -90,7 +90,7 @@ export class PlayerService {
       return { player: deserialize(Player, mongoPlayer) };
     }
 
-    const uuid = mongoPlayer?.uuid ?? (await this.resolveUuid(tag));
+    const uuid = mongoPlayer?.uuid ?? (await this.#resolveUuid(tag));
     if (!uuid) return { player: null };
 
     let player: Player | null;
@@ -235,7 +235,7 @@ export class PlayerService {
     return data.id;
   }
 
-  private async resolveUuid(tag: string): Promise<string | null> {
+  async #resolveUuid(tag: string): Promise<string | null> {
     if (tag.length > 16) return tag;
 
     try {
