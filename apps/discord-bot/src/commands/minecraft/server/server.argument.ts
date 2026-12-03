@@ -16,15 +16,15 @@ import { type ServerMappingsServer, getServerMappings } from "./server.util.js";
 import { setTimeout } from "node:timers/promises";
 
 export class ServerArgument extends AbstractArgument {
-  public name = "server";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "server";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
-  private fuse?: Fuse<ServerMappingsServer>;
+  #fuse?: Fuse<ServerMappingsServer>;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.server");
 
@@ -47,7 +47,7 @@ export class ServerArgument extends AbstractArgument {
         .slice(0, 25);
     }
 
-    this.fuse ??= new Fuse(servers, {
+    this.#fuse ??= new Fuse(servers, {
       keys: ["id", "name", "addresses", "primaryAddress"],
       includeScore: false,
       shouldSort: true,
@@ -56,7 +56,7 @@ export class ServerArgument extends AbstractArgument {
       ignoreLocation: true,
     });
 
-    return this.fuse
+    return this.#fuse
       .search(currentValue)
       .map((result) => ({ name: result.item.name, value: result.item.primaryAddress }))
       .slice(0, 25);

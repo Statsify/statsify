@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import axios from "axios";
 import { getBackground } from "@statsify/assets";
 import { loadImage } from "@statsify/rendering";
 
@@ -34,7 +33,7 @@ export interface Server {
   };
   version?: string;
   online: boolean;
-  protocol: number;
+  protocol?: { version: number; name?: string };
   hostname: string;
   name: string;
   icon?: string;
@@ -53,12 +52,22 @@ export interface ServerMappingsServer {
 
 const SERVER_MAPPINGS_CDN_URL = "https://servermappings.lunarclientcdn.com";
 
+export const SERVER_REQUEST_TIMEOUT = 10_000;
+
 let serverMappings: Promise<ServerMappingsServer[]> | undefined;
 
 export function getServerMappings() {
-  serverMappings ??= axios
-    .get<ServerMappingsServer[]>(`${SERVER_MAPPINGS_CDN_URL}/servers.json`, { timeout: 5_000 })
-    .then((res) => res.data.filter((s) => !s.inactive && s.enriched))
+  serverMappings ??= fetch(`${SERVER_MAPPINGS_CDN_URL}/servers.json`, {
+    signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT),
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(`Fetching server mappings failed with status code ${response.status}`);
+      }
+
+      const servers: ServerMappingsServer[] = await response.json();
+      return servers.filter((s) => !s.inactive && s.enriched);
+    })
     .catch((error) => {
       // Don't keep a failure as an empty list: the next caller starts a new request
       serverMappings = undefined;
