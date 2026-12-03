@@ -71,10 +71,7 @@ export class UserService {
 
     if (!user) throw new NotFoundException("user");
 
-    await this.#userModel
-      .updateOne({ id: user.id }, { hasBadge: true })
-      .lean()
-      .exec();
+    await this.#userModel.updateOne({ id: user.id }, { hasBadge: true }).lean().exec();
 
     await writeFile(getBadgePath(user.id), badge);
   }
@@ -92,14 +89,11 @@ export class UserService {
     await rm(getBadgePath(user.id), { force: true });
   }
 
-  async verifyUser(
-    uuidOrCode: string,
-    id: string,
-  ): Promise<User | null> {
+  async verifyUser(uuidOrCode: string, id: string): Promise<User | null> {
     const uuid =
-      uuidOrCode.length >= 32 ?
-        uuidOrCode.replaceAll("-", "") :
-        await this.#getUuidFromCode(uuidOrCode);
+      uuidOrCode.length >= 32
+        ? uuidOrCode.replaceAll("-", "")
+        : await this.#getUuidFromCode(uuidOrCode);
 
     // Unverify anyone previously linked to this UUID
     await this.#userModel
@@ -127,7 +121,7 @@ export class UserService {
       .findOneAndUpdate(
         { [type]: tag },
         { $unset: { uuid: "" }, unverifiedAt: Date.now() },
-        { returnDocument: "after" },
+        { returnDocument: "after" }
       )
       .lean()
       .exec();

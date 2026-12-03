@@ -53,6 +53,9 @@ jobs:
         id: install
         run: pnpm install --frozen-lockfile
 
+      - name: Format
+        run: pnpm fmt:ci --affected
+
       - name: Lint
         run: pnpm lint:ci --affected
 
