@@ -18,15 +18,15 @@ import { add, deepAdd, deepSub, ratio, sub } from "@statsify/math";
 
 export class BlockingDead {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public headshots: number;
+  headshots: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_dayone;
     this.kills = data.kills_dayone;
     this.headshots = data.headshots_dayone;
@@ -35,27 +35,27 @@ export class BlockingDead {
 
 export class BountyHunters {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public bowKills: number;
+  bowKills: number;
 
   @Field()
-  public swordKills: number;
+  swordKills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public bountyKills: number;
+  bountyKills: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_oneinthequiver;
     this.kills = data.kills_oneinthequiver;
     this.bowKills = data.bow_kills_oneinthequiver;
@@ -67,10 +67,10 @@ export class BountyHunters {
 }
 
 export class CreeperAttack {
-  @Field({ historical: { enabled: false } })
-  public maxWave: number;
+  @Field({ leaderboard: { limit: 50_000 } })
+  maxWave: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.maxWave = data.max_wave;
   }
 }
@@ -79,48 +79,48 @@ export class DisasterSurvivals {
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Survivals" },
   })
-  public overall: number;
+  overall: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Acid Rain Survivals" },
   })
-  public acidRain: number;
+  acidRain: number;
 
   @Field({ leaderboard: { fieldName: "Survivals", name: "Dragons Survivals" } })
-  public dragons: number;
+  dragons: number;
 
   @Field({ leaderboard: { fieldName: "Survivals", name: "Flood Survivals" } })
-  public flood: number;
+  flood: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Fragile Ground Survivals" },
   })
-  public fragileGround: number;
+  fragileGround: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Lightning Survivals" },
   })
-  public lightning: number;
+  lightning: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Meteor Shower Survivals" },
   })
-  public meteorShower: number;
+  meteorShower: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Sinkhole Survivals" },
   })
-  public sinkhole: number;
+  sinkhole: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Solar Flare Survivals" },
   })
-  public solarFlare: number;
+  solarFlare: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Stampede Survivals" },
   })
-  public stampede: number;
+  stampede: number;
 
   @Field({
     leaderboard: {
@@ -128,18 +128,18 @@ export class DisasterSurvivals {
       name: "The Floor is Lava Survivals",
     },
   })
-  public theFloorIsLava: number;
+  theFloorIsLava: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "TNT Rain Survivals" },
   })
-  public tntRain: number;
+  tntRain: number;
 
   @Field({ leaderboard: { fieldName: "Survivals", name: "Tornado Survivals" } })
-  public tornado: number;
+  tornado: number;
 
   @Field({ leaderboard: { fieldName: "Survivals", name: "Withers Survivals" } })
-  public withers: number;
+  withers: number;
 
   @Field({
     leaderboard: {
@@ -147,51 +147,51 @@ export class DisasterSurvivals {
       name: "Zombie Apocalypse Survivals",
     },
   })
-  public zombieApocalypse: number;
+  zombieApocalypse: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Anvil Rain Survivals" },
   })
-  public anvilRain: number;
+  anvilRain: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Bat Swarm Survivals" },
   })
-  public batSwarm: number;
+  batSwarm: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Blackout Survivals" },
   })
-  public blackout: number;
+  blackout: number;
 
   @Field({ leaderboard: { fieldName: "Survivals", name: "Disco Survivals" } })
-  public disco: number;
+  disco: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Grounded Survivals" },
   })
-  public grounded: number;
+  grounded: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Half Health Survivals" },
   })
-  public halfHealth: number;
+  halfHealth: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Hot Potato Survivals" },
   })
-  public hotPotato: number;
+  hotPotato: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Hypixel Says Survivals" },
   })
-  public hypixelSays: number;
+  hypixelSays: number;
 
   @Field({ leaderboard: { fieldName: "Survivals", name: "Nuke Survivals" } })
-  public nuke: number;
+  nuke: number;
 
   @Field({ leaderboard: { fieldName: "Survivals", name: "Purge Survivals" } })
-  public purge: number;
+  purge: number;
 
   @Field({
     leaderboard: {
@@ -199,19 +199,19 @@ export class DisasterSurvivals {
       name: "Red Light Green Light Survivals",
     },
   })
-  public redLightGreenLight: number;
+  redLightGreenLight: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Swappage Survivals" },
   })
-  public swappage: number;
+  swappage: number;
 
   @Field({
     leaderboard: { fieldName: "Survivals", name: "Werewolf Survivals" },
   })
-  public werewolf: number;
+  werewolf: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.acidRain = data.acid_rain;
     this.dragons = data.dragons;
     this.flood = data.flood;
@@ -273,84 +273,84 @@ export class DisasterSurvivals {
 
 export class DisastersDeaths {
   @Field({ leaderboard: { fieldName: "Deaths", name: "Deaths" } })
-  public overall: number;
+  overall: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Stampede Deaths" } })
-  public stampede: number;
+  stampede: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Void Deaths" } })
-  public void: number;
+  void: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Withers Deaths" } })
-  public withers: number;
+  withers: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Fall Deaths" } })
-  public fall: number;
+  fall: number;
 
   @Field({
     leaderboard: { fieldName: "Deaths", name: "Red Light Green Light Deaths" },
   })
-  public redLightGreenLight: number;
+  redLightGreenLight: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Unknown Deaths" } })
-  public unknown: number;
+  unknown: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Flood Deaths" } })
-  public flood: number;
+  flood: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Lightning Deaths" } })
-  public lightning: number;
+  lightning: number;
 
   @Field({
     leaderboard: { fieldName: "Deaths", name: "Zombie Apocalypse Deaths" },
   })
-  public zombieApocalypse: number;
+  zombieApocalypse: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "TNT Rain Deaths" } })
-  public tntRain: number;
+  tntRain: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Solar Flare Deaths" } })
-  public solarFlare: number;
+  solarFlare: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Tornado Deaths" } })
-  public tornado: number;
+  tornado: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Acid Rain Deaths" } })
-  public acidRain: number;
+  acidRain: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Bat Swarm Deaths" } })
-  public batSwarm: number;
+  batSwarm: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Hot Potato Deaths" } })
-  public hotPotato: number;
+  hotPotato: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Sinkhole Deaths" } })
-  public sinkhole: number;
+  sinkhole: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Dragons Deaths" } })
-  public dragons: number;
+  dragons: number;
 
   @Field({
     leaderboard: { fieldName: "Deaths", name: "The Floor is Lava Deaths" },
   })
-  public theFloorIsLava: number;
+  theFloorIsLava: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Anvil Rain Deaths" } })
-  public anvilRain: number;
+  anvilRain: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Werewolf Deaths" } })
-  public werewolf: number;
+  werewolf: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Disco Deaths" } })
-  public disco: number;
+  disco: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Nuke Deaths" } })
-  public nuke: number;
+  nuke: number;
 
   @Field({ leaderboard: { fieldName: "Deaths", name: "Hypixel Says Deaths" } })
-  public hypixelSays: number;
+  hypixelSays: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.stampede = data.stampede;
     this.void = data.void;
     this.withers = data.withers;
@@ -404,30 +404,30 @@ export class DisastersDeaths {
 
 export class Disasters {
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field({ leaderboard: { formatter: formatTime } })
-  public playtime: number;
+  playtime: number;
 
   @Field({ leaderboard: { name: "" } })
-  public survivals: DisasterSurvivals;
+  survivals: DisasterSurvivals;
 
   @Field({ leaderboard: { name: "" } })
-  public deaths: DisastersDeaths;
+  deaths: DisastersDeaths;
 
   @Field()
-  public powerups: number;
+  powerups: number;
 
-  public constructor(data: APIData = {}, ap: APIData = {}) {
+  constructor(data: APIData = {}, ap: APIData = {}) {
     this.gamesPlayed = data.games_played;
     this.wins = data.wins;
     this.losses = data.losses;
@@ -441,15 +441,15 @@ export class Disasters {
 
 export class DragonWars {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public mounts: number;
+  mounts: number;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.wins = data.wins_dragonwars2;
     this.kills = data.kills_dragonwars2;
     this.mounts = ap.arcade_dw_dragonborn;
@@ -458,12 +458,12 @@ export class DragonWars {
 
 export class DropperMap {
   @Field()
-  public completions: number;
+  completions: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public bestTime: number;
+  bestTime: number;
 
-  public constructor(map: APIData = {}) {
+  constructor(map: APIData = {}) {
     this.bestTime = map.best_time;
     this.completions = map.completions;
   }
@@ -471,186 +471,186 @@ export class DropperMap {
 
 export class DropperMaps {
   @Field({ leaderboard: { name: "§cAtlantis§f" } })
-  public atlantis: DropperMap;
+  atlantis: DropperMap;
 
   @Field({ leaderboard: { name: "§aBalloons§f" } })
-  public balloons: DropperMap;
+  balloons: DropperMap;
 
   @Field({ leaderboard: { name: "§aBBQ§f" } })
-  public bbq: DropperMap;
+  bbq: DropperMap;
 
   @Field({ leaderboard: { name: "§eBeanstalk§f" } })
-  public beanstalk: DropperMap;
+  beanstalk: DropperMap;
 
   @Field({ leaderboard: { name: "§cBirdcage§f" } })
-  public birdcage: DropperMap;
+  birdcage: DropperMap;
 
   @Field({ leaderboard: { name: "§aBoard Games§f" } })
-  public boardGames: DropperMap;
+  boardGames: DropperMap;
 
   @Field({ leaderboard: { name: "§aBridges§f" } })
-  public bridges: DropperMap;
+  bridges: DropperMap;
 
   @Field({ leaderboard: { name: "§eButterflies§f" } })
-  public butterflies: DropperMap;
+  butterflies: DropperMap;
 
   @Field({ leaderboard: { name: "§eCabin§f" } })
-  public cabin: DropperMap;
+  cabin: DropperMap;
 
   @Field({ leaderboard: { name: "§eCastle§f" } })
-  public castle: DropperMap;
+  castle: DropperMap;
 
   @Field({ leaderboard: { name: "§eCity§f" } })
-  public city: DropperMap;
+  city: DropperMap;
 
   @Field({ leaderboard: { name: "§aDistance§f" } })
-  public distance: DropperMap;
+  distance: DropperMap;
 
   @Field({ leaderboard: { name: "§aDistortion§f" } })
-  public distortion: DropperMap;
+  distortion: DropperMap;
 
   @Field({ leaderboard: { name: "§aDrainage§f" } })
-  public drainage: DropperMap;
+  drainage: DropperMap;
 
   @Field({ leaderboard: { name: "§eEmoji§f" } })
-  public emoji: DropperMap;
+  emoji: DropperMap;
 
   @Field({ leaderboard: { name: "§cFactory§f" } })
-  public factory: DropperMap;
+  factory: DropperMap;
 
   @Field({ leaderboard: { name: "§eFloating Islands§f" } })
-  public floatingIslands: DropperMap;
+  floatingIslands: DropperMap;
 
   @Field({ leaderboard: { name: "§cFlytrap§f" } })
-  public flytrap: DropperMap;
+  flytrap: DropperMap;
 
   @Field({ leaderboard: { name: "§cFrogspawn§f" } })
-  public frogspawn: DropperMap;
+  frogspawn: DropperMap;
 
   @Field({ leaderboard: { name: "§cGears§f" } })
-  public gears: DropperMap;
+  gears: DropperMap;
 
   @Field({ leaderboard: { name: "§eGeometry§f" } })
-  public geometry: DropperMap;
+  geometry: DropperMap;
 
   @Field({ leaderboard: { name: "§eGlacier§f" } })
-  public glacier: DropperMap;
+  glacier: DropperMap;
 
   @Field({ leaderboard: { name: "§cHell Gate§f" } })
-  public hellGate: DropperMap;
+  hellGate: DropperMap;
 
   @Field({ leaderboard: { name: "§cIllusion§f" } })
-  public illusion: DropperMap;
+  illusion: DropperMap;
 
   @Field({ leaderboard: { name: "§cIris§f" } })
-  public iris: DropperMap;
+  iris: DropperMap;
 
   @Field({ leaderboard: { name: "§aKingdom Mines§f" } })
-  public kingdomMines: DropperMap;
+  kingdomMines: DropperMap;
 
   @Field({ leaderboard: { name: "§aKing's Pass§f" } })
-  public kingsPass: DropperMap;
+  kingsPass: DropperMap;
 
   @Field({ leaderboard: { name: "§aKraken§f" } })
-  public kraken: DropperMap;
+  kraken: DropperMap;
 
   @Field({ leaderboard: { name: "§eLaunch Zone§f" } })
-  public launchZone: DropperMap;
+  launchZone: DropperMap;
 
   @Field({ leaderboard: { name: "§eLavafall§f" } })
-  public lavafall: DropperMap;
+  lavafall: DropperMap;
 
   @Field({ leaderboard: { name: "§aLily§f" } })
-  public lily: DropperMap;
+  lily: DropperMap;
 
   @Field({ leaderboard: { name: "§eMaelstrom§f" } })
-  public maelstrom: DropperMap;
+  maelstrom: DropperMap;
 
   @Field({ leaderboard: { name: "§aMainframe§f" } })
-  public mainframe: DropperMap;
+  mainframe: DropperMap;
 
   @Field({ leaderboard: { name: "§aMicroscope§f" } })
-  public microscope: DropperMap;
+  microscope: DropperMap;
 
   @Field({ leaderboard: { name: "§eMineshaft§f" } })
-  public mineshaft: DropperMap;
+  mineshaft: DropperMap;
 
   @Field({ leaderboard: { name: "§aMushroom§f" } })
-  public mushroom: DropperMap;
+  mushroom: DropperMap;
 
   @Field({ leaderboard: { name: "§eNightlife§f" } })
-  public nightlife: DropperMap;
+  nightlife: DropperMap;
 
   @Field({ leaderboard: { name: "§cOcean§f" } })
-  public ocean: DropperMap;
+  ocean: DropperMap;
 
   @Field({ leaderboard: { name: "§eOvergrown§f" } })
-  public overgrown: DropperMap;
+  overgrown: DropperMap;
 
   @Field({ leaderboard: { name: "§ePainted§f" } })
-  public painted: DropperMap;
+  painted: DropperMap;
 
   @Field({ leaderboard: { name: "§eParadigm§f" } })
-  public paradigm: DropperMap;
+  paradigm: DropperMap;
 
   @Field({ leaderboard: { name: "§aRaindrops§f" } })
-  public raindrops: DropperMap;
+  raindrops: DropperMap;
 
   @Field({ leaderboard: { name: "§eRavine§f" } })
-  public ravine: DropperMap;
+  ravine: DropperMap;
 
   @Field({ leaderboard: { name: "§eRetro§f" } })
-  public retro: DropperMap;
+  retro: DropperMap;
 
   @Field({ leaderboard: { name: "§aRevolve§f" } })
-  public revolve: DropperMap;
+  revolve: DropperMap;
 
   @Field({ leaderboard: { name: "§cSandworm§f" } })
-  public sandworm: DropperMap;
+  sandworm: DropperMap;
 
   @Field({ leaderboard: { name: "§aSewer§f" } })
-  public sewer: DropperMap;
+  sewer: DropperMap;
 
   @Field({ leaderboard: { name: "§aSpace§f" } })
-  public space: DropperMap;
+  space: DropperMap;
 
   @Field({ leaderboard: { name: "§eStratocumulus§f" } })
-  public stratocumulus: DropperMap;
+  stratocumulus: DropperMap;
 
   @Field({ leaderboard: { name: "§eSweets§f" } })
-  public sweets: DropperMap;
+  sweets: DropperMap;
 
   @Field({ leaderboard: { name: "§aTangle§f" } })
-  public tangle: DropperMap;
+  tangle: DropperMap;
 
   @Field({ leaderboard: { name: "§aTime§f" } })
-  public time: DropperMap;
+  time: DropperMap;
 
   @Field({ leaderboard: { name: "§eUFO§f" } })
-  public ufo: DropperMap;
+  ufo: DropperMap;
 
   @Field({ leaderboard: { name: "§aUpside Down§f" } })
-  public upsideDown: DropperMap;
+  upsideDown: DropperMap;
 
   @Field({ leaderboard: { name: "§aVintage§f" } })
-  public vintage: DropperMap;
+  vintage: DropperMap;
 
   @Field({ leaderboard: { name: "§cVortex§f" } })
-  public vortex: DropperMap;
+  vortex: DropperMap;
 
   @Field({ leaderboard: { name: "§aWarp§f" } })
-  public warp: DropperMap;
+  warp: DropperMap;
 
   @Field({ leaderboard: { name: "§eWarportal§f" } })
-  public warportal: DropperMap;
+  warportal: DropperMap;
 
   @Field({ leaderboard: { name: "§aWell§f" } })
-  public well: DropperMap;
+  well: DropperMap;
 
   @Field({ leaderboard: { name: "§eWestern§f" } })
-  public western: DropperMap;
+  western: DropperMap;
 
-  public constructor(mapStats: APIData = {}) {
+  constructor(mapStats: APIData = {}) {
     this.atlantis = new DropperMap(mapStats?.atlantis);
     this.balloons = new DropperMap(mapStats?.balloons);
     this.bbq = new DropperMap(mapStats?.bbq);
@@ -716,30 +716,30 @@ export class DropperMaps {
 
 export class Dropper {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public fails: number;
+  fails: number;
 
   @Field()
-  public mapsCompleted: number;
+  mapsCompleted: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public gamesFinished: number;
+  gamesFinished: number;
 
   @Field()
-  public flawlessGames: number;
+  flawlessGames: number;
 
   @Field({ leaderboard: { formatter: formatTime, sort: "ASC" } })
-  public bestTime: number;
+  bestTime: number;
 
   @Field({ leaderboard: { name: "Maps:" } })
-  public maps: DropperMaps;
+  maps: DropperMaps;
 
-  public constructor(dropper: APIData = {}) {
+  constructor(dropper: APIData = {}) {
     this.wins = dropper.wins;
     this.fails = dropper.fails;
     this.mapsCompleted = dropper.maps_completed;
@@ -755,24 +755,24 @@ export class Dropper {
 
 export class EnderSpleef {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field({ store: { default: "none" } })
-  public trail: string;
+  trail: string;
 
   @Field()
-  public blocksBroken: number;
+  blocksBroken: number;
 
   @Field()
-  public tripleShot: number;
+  tripleShot: number;
 
   @Field()
-  public bigShot: number;
+  bigShot: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public powerupActivations: number;
+  powerupActivations: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_ender;
     this.trail = data.enderspleef_trail || "none";
     this.blocksBroken = data.blocks_destroyed_ender;
@@ -785,30 +785,30 @@ export class EnderSpleef {
 
 export class FarmHunt {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public animalWins: number;
+  animalWins: number;
 
   @Field()
-  public hunterWins: number;
+  hunterWins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public animalKills: number;
+  animalKills: number;
 
   @Field()
-  public hunterKills: number;
+  hunterKills: number;
 
   @Field()
-  public tauntsUsed: number;
+  tauntsUsed: number;
 
   @Field()
-  public poopCollected: number;
+  poopCollected: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_farm_hunt;
     this.animalWins = data.animal_wins_farm_hunt;
     this.hunterWins = data.hunter_wins_farm_hunt;
@@ -825,18 +825,18 @@ export class FarmHunt {
 
 export class Football {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public goals: number;
+  goals: number;
 
   @Field()
-  public kicks: number;
+  kicks: number;
 
   @Field()
-  public powerKicks: number;
+  powerKicks: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_soccer;
     this.goals = data.goals_soccer;
     this.kicks = data.kicks_soccer;
@@ -846,24 +846,24 @@ export class Football {
 
 export class GalaxyWars {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public empireKills: number;
+  empireKills: number;
 
   @Field()
-  public rebelKills: number;
+  rebelKills: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.sw_game_wins;
     this.kills = data.sw_kills;
     this.deaths = data.sw_deaths;
@@ -877,15 +877,15 @@ export class HideAndSeekMode {
   @Field({
     leaderboard: { additionalFields: ["this.seekerWins", "this.hiderWins"] },
   })
-  public wins: number;
+  wins: number;
 
   @Field({ leaderboard: { additionalFields: ["this.wins"] } })
-  public seekerWins: number;
+  seekerWins: number;
 
   @Field({ leaderboard: { additionalFields: ["this.wins"] } })
-  public hiderWins: number;
+  hiderWins: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     this.seekerWins = data[`${mode}_seeker_wins_hide_and_seek`];
     this.hiderWins = data[`${mode}_hider_wins_hide_and_seek`];
 
@@ -895,21 +895,21 @@ export class HideAndSeekMode {
 
 export class HideAndSeek {
   @Field()
-  public overall: HideAndSeekMode;
+  overall: HideAndSeekMode;
 
   @Field()
-  public propHunt: HideAndSeekMode;
+  propHunt: HideAndSeekMode;
 
   @Field()
-  public partyPooper: HideAndSeekMode;
+  partyPooper: HideAndSeekMode;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public objectivesCompleted: number;
+  objectivesCompleted: number;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.propHunt = new HideAndSeekMode(data, "prop_hunt");
     this.partyPooper = new HideAndSeekMode(data, "party_pooper");
     this.overall = deepAdd(this.propHunt, this.partyPooper);
@@ -931,30 +931,30 @@ export class HoleInTheWall {
       additionalFields: [],
     },
   })
-  public wins: number;
+  wins: number;
 
   @Field()
-  public wallsFaced: number;
+  wallsFaced: number;
 
   @Field({
     leaderboard: {
       name: "Highest Score - Qualifications",
       fieldName: "Qualifiers PB",
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
-  public highestScoreQualifications: number;
+  highestScoreQualifications: number;
 
   @Field({
     leaderboard: {
       name: "Highest Score - Finals",
       fieldName: "Finals PB",
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
-  public highestScoreFinals: number;
+  highestScoreFinals: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_hole_in_the_wall;
     this.wallsFaced = data.rounds_hole_in_the_wall;
     this.highestScoreQualifications = data.hitw_record_q;
@@ -964,20 +964,20 @@ export class HoleInTheWall {
 
 export class HypixelSaysMode {
   @Field()
-  public points: number;
+  points: number;
 
   @Field()
-  public roundsWon: number;
+  roundsWon: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.roundsWon", "this.points"] },
   })
-  public wins: number;
+  wins: number;
 
-  @Field({ historical: { enabled: false } })
-  public maxScore: number;
+  @Field({ leaderboard: { limit: 50_000 } })
+  maxScore: number;
 
-  public constructor(data: APIData, mode: "simon" | "santa") {
+  constructor(data: APIData, mode: "simon" | "santa") {
     this.points = data[`rounds_${mode}_says`];
     this.roundsWon = data[`round_wins_${mode}_says`];
     this.wins = data[`wins_${mode}_says`];
@@ -987,26 +987,26 @@ export class HypixelSaysMode {
 
 export class HypixelSays {
   @Field()
-  public points: number;
+  points: number;
 
   @Field()
-  public roundsWon: number;
+  roundsWon: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.roundsWon", "this.points"] },
   })
-  public wins: number;
+  wins: number;
 
-  @Field({ historical: { enabled: false } })
-  public maxScore: number;
+  @Field({ leaderboard: { limit: 50_000 } })
+  maxScore: number;
 
   @Field()
-  public simonSays: HypixelSaysMode;
+  simonSays: HypixelSaysMode;
 
   @Field({ leaderboard: { enabled: false } })
-  public santaSays: HypixelSaysMode;
+  santaSays: HypixelSaysMode;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.simonSays = new HypixelSaysMode(data, "simon");
     this.santaSays = new HypixelSaysMode(data, "santa");
 
@@ -1019,30 +1019,30 @@ export class HypixelSays {
 
 export class MiniWalls {
   @Field({ store: { default: "soldier" } })
-  public kit: string;
+  kit: string;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public finalKills: number;
+  finalKills: number;
 
   @Field()
-  public witherDamage: number;
+  witherDamage: number;
 
   @Field()
-  public witherKills: number;
+  witherKills: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.kit = data.miniwalls_activeKit || "soldier";
     this.wins = data.wins_mini_walls;
     this.kills = data.kills_mini_walls;
@@ -1058,142 +1058,142 @@ export class PartyGames {
   @Field({
     leaderboard: { additionalFields: ["this.roundsWon", "this.starsEarned"] },
   })
-  public wins: number;
+  wins: number;
 
   @Field({ leaderboard: { additionalFields: ["this.roundsWon", "this.wins"] } })
-  public starsEarned: number;
+  starsEarned: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.starsEarned", "this.wins"] },
   })
-  public roundsWon: number;
+  roundsWon: number;
 
   @Field()
-  public animalSlaughterWins: number;
+  animalSlaughterWins: number;
 
   @Field()
-  public anvilSpleefWins: number;
+  anvilSpleefWins: number;
 
   @Field()
-  public avalancheWins: number;
+  avalancheWins: number;
 
   @Field()
-  public bombardmentWins: number;
+  bombardmentWins: number;
 
   @Field()
-  public cannonPaintingWins: number;
+  cannonPaintingWins: number;
 
   @Field()
-  public chickenRingsWins: number;
+  chickenRingsWins: number;
 
   @Field()
-  public diveWins: number;
+  diveWins: number;
 
   @Field()
-  public fireLeapersWins: number;
+  fireLeapersWins: number;
 
   @Field()
-  public frozenFloorWins: number;
+  frozenFloorWins: number;
 
   @Field()
-  public highGroundWins: number;
+  highGroundWins: number;
 
   @Field()
-  public hoeHoeHoeWins: number;
+  hoeHoeHoeWins: number;
 
   @Field()
-  public jigsawRushWins: number;
+  jigsawRushWins: number;
 
   @Field()
-  public jungleJumpWins: number;
+  jungleJumpWins: number;
 
   @Field()
-  public labEscapeWins: number;
+  labEscapeWins: number;
 
   @Field()
-  public lawnMoowerWins: number;
+  lawnMoowerWins: number;
 
   @Field()
-  public minecartRacingWins: number;
+  minecartRacingWins: number;
 
   @Field()
-  public pigFishingWins: number;
+  pigFishingWins: number;
 
   @Field()
-  public pigJoustingWins: number;
+  pigJoustingWins: number;
 
   @Field()
-  public rpg16Wins: number;
+  rpg16Wins: number;
 
   @Field()
-  public shootingRangeWins: number;
+  shootingRangeWins: number;
 
   @Field()
-  public spiderMazeWins: number;
+  spiderMazeWins: number;
 
   @Field()
-  public superSheepWins: number;
+  superSheepWins: number;
 
   @Field()
-  public theFloorIsLavaWins: number;
+  theFloorIsLavaWins: number;
 
   @Field()
-  public trampolinioWins: number;
+  trampolinioWins: number;
 
   @Field()
-  public volcanoWins: number;
+  volcanoWins: number;
 
   @Field()
-  public workshopWins: number;
+  workshopWins: number;
 
   // The goal of anvil spleef is to live the longest not the shortest so we sort in descending order
   @Field({ leaderboard: { formatter: formatRaceTime } })
-  public anvilSpleefBestTime: number;
+  anvilSpleefBestTime: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public labEscapeBestTime: number;
+  labEscapeBestTime: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public jigsawRushBestTime: number;
+  jigsawRushBestTime: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public theFloorIsLavaBestTime: number;
+  theFloorIsLavaBestTime: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public chickenRingsBestTime: number;
+  chickenRingsBestTime: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public jungleJumpBestTime: number;
+  jungleJumpBestTime: number;
 
   // The goal of bombardment is to live the longest not the shortest so we sort in descending order
   @Field({ leaderboard: { formatter: formatRaceTime } })
-  public bombardmentBestTime: number;
+  bombardmentBestTime: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public minecartRacingBestTime: number;
+  minecartRacingBestTime: number;
 
   @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
-  public spiderMazeBestTime: number;
+  spiderMazeBestTime: number;
 
   @Field()
-  public animalSlaughterBestScore: number;
+  animalSlaughterBestScore: number;
 
   @Field()
-  public diveBestScore: number;
+  diveBestScore: number;
 
   @Field()
-  public highGroundBestScore: number;
+  highGroundBestScore: number;
 
   @Field()
-  public hoeHoeHoeBestScore: number;
+  hoeHoeHoeBestScore: number;
 
   @Field()
-  public lawnMoowerBestScore: number;
+  lawnMoowerBestScore: number;
 
   @Field()
-  public rpg16BestScore: number;
+  rpg16BestScore: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = add(data.wins_party, data.wins_party_2, data.wins_party_3);
     this.starsEarned = data.total_stars_party;
     this.roundsWon = data.round_wins_party;
@@ -1246,27 +1246,27 @@ export class PartyGames {
 
 export class PixelPainters {
   @Field()
-  public wins: number;
+  wins: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_draw_their_thing;
   }
 }
 
 export class PixelPartyMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
-  public constructor(data: APIData, mode?: string) {
+  constructor(data: APIData, mode?: string) {
     mode = mode ? `_${mode}` : "";
 
     this.wins = data.pixel_party?.[`wins${mode}`];
@@ -1275,28 +1275,28 @@ export class PixelPartyMode {
     PixelPartyMode.applyRatios(this);
   }
 
-  public static applyRatios(mode: PixelPartyMode) {
+  static applyRatios(mode: PixelPartyMode) {
     mode.wlr = ratio(mode.wins, mode.losses);
   }
 }
 
 export class PixelParty {
   @Field()
-  public overall: PixelPartyMode;
+  overall: PixelPartyMode;
 
   @Field()
-  public normal: PixelPartyMode;
+  normal: PixelPartyMode;
 
   @Field()
-  public hyper: PixelPartyMode;
+  hyper: PixelPartyMode;
 
   @Field()
-  public roundsCompleted: number;
+  roundsCompleted: number;
 
   @Field()
-  public powerupsCollected: number;
+  powerupsCollected: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.overall = new PixelPartyMode(data);
     this.hyper = new PixelPartyMode(data, "hyper");
 
@@ -1310,21 +1310,21 @@ export class PixelParty {
 
 export class Seasonal {
   @Field()
-  public totalWins: number;
+  totalWins: number;
 
   @Field()
-  public easterSimulator: EasterSimulator;
+  easterSimulator: EasterSimulator;
 
   @Field()
-  public grinchSimulator: GrinchSimulator;
+  grinchSimulator: GrinchSimulator;
 
   @Field()
-  public halloweenSimulator: HalloweenSimulator;
+  halloweenSimulator: HalloweenSimulator;
 
   @Field()
-  public scubaSimulator: ScubaSimulator;
+  scubaSimulator: ScubaSimulator;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.easterSimulator = new EasterSimulator(data);
     this.grinchSimulator = new GrinchSimulator(data);
     this.halloweenSimulator = new HalloweenSimulator(data);
@@ -1341,18 +1341,18 @@ export class Seasonal {
 
 export class ThrowOut {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_throw_out;
     this.kills = data.kills_throw_out;
     this.deaths = data.deaths_throw_out;
@@ -1362,37 +1362,36 @@ export class ThrowOut {
 
 export class ZombiesMapDifficulty {
   @Field({
-    leaderboard: { additionalFields: ["this.fastestWin"] },
-    historical: { enabled: false },
+    leaderboard: { additionalFields: ["this.fastestWin"], limit: 500_000 },
   })
-  public wins: number;
+  wins: number;
 
   @Field({
     leaderboard: {
       sort: "ASC",
       formatter: formatTime,
       additionalFields: ["this.wins"],
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
-  public fastestWin: number;
+  fastestWin: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public kills: number;
+  kills: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public deaths: number;
+  deaths: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public bestRound: number;
+  bestRound: number;
 
   @Field()
-  public doorsOpened: number;
+  doorsOpened: number;
 
   @Field()
-  public totalRounds: number;
+  totalRounds: number;
 
-  public constructor(data: APIData, map?: string, difficulty?: string) {
+  constructor(data: APIData, map?: string, difficulty?: string) {
     const mode = map ? `_${map}${difficulty ? `_${difficulty}` : ""}` : "";
 
     this.wins = data[`wins_zombies${mode}`];
@@ -1407,18 +1406,18 @@ export class ZombiesMapDifficulty {
 
 export class ZombiesMap {
   @Field()
-  public normal: ZombiesMapDifficulty;
+  normal: ZombiesMapDifficulty;
 
   @Field()
-  public hard: ZombiesMapDifficulty;
+  hard: ZombiesMapDifficulty;
 
   @Field()
-  public rip: ZombiesMapDifficulty;
+  rip: ZombiesMapDifficulty;
 
   @Field()
-  public overall: ZombiesMapDifficulty;
+  overall: ZombiesMapDifficulty;
 
-  public constructor(data: APIData, map?: string) {
+  constructor(data: APIData, map?: string) {
     this.normal = new ZombiesMapDifficulty(data, map, "normal");
     this.hard = new ZombiesMapDifficulty(data, map, "hard");
     this.rip = new ZombiesMapDifficulty(data, map, "rip");
@@ -1438,21 +1437,21 @@ export class ZombiesMap {
 
 export class Zombies {
   @Field()
-  public overall: ZombiesMapDifficulty;
+  overall: ZombiesMapDifficulty;
 
   @Field()
-  public deadEnd: ZombiesMap;
+  deadEnd: ZombiesMap;
 
   @Field()
-  public badBlood: ZombiesMap;
+  badBlood: ZombiesMap;
 
   @Field()
-  public alienArcadium: ZombiesMapDifficulty;
+  alienArcadium: ZombiesMapDifficulty;
 
   @Field()
-  public prison: ZombiesMap;
+  prison: ZombiesMap;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.overall = new ZombiesMapDifficulty(data);
     this.deadEnd = new ZombiesMap(data, "deadend");
     this.badBlood = new ZombiesMap(data, "badblood");

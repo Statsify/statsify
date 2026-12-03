@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import axios from "axios";
 import { getBackground } from "@statsify/assets";
 import { loadImage } from "@statsify/rendering";
 
@@ -34,7 +33,7 @@ export interface Server {
   };
   version?: string;
   online: boolean;
-  protocol: number;
+  protocol?: { version: number; name?: string };
   hostname: string;
   name: string;
   icon?: string;
@@ -53,10 +52,13 @@ export interface ServerMappingsServer {
 
 const SERVER_MAPPINGS_CDN_URL = "https://servermappings.lunarclientcdn.com";
 
+export const SERVER_REQUEST_TIMEOUT = 10_000;
+
 export async function getServerMappings() {
-  const servers = await axios
-    .get<ServerMappingsServer[]>(`${SERVER_MAPPINGS_CDN_URL}/servers.json`)
-    .then((res) => res.data)
+  const servers: ServerMappingsServer[] = await fetch(`${SERVER_MAPPINGS_CDN_URL}/servers.json`, {
+    signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT),
+  })
+    .then((response) => (response.ok ? response.json() : []))
     .catch(() => []);
 
   return servers.filter((s) => !s.inactive && s.enriched);

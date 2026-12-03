@@ -9,19 +9,19 @@
 import Backend from "i18next-fs-backend";
 import i18next from "i18next";
 import { Service } from "typedi";
-import { formatInterpolation } from "@statsify/profiles/localize";
+import { formatNumber } from "@statsify/util";
 import { readdir } from "node:fs/promises";
 
 const DEFAULT_LANGUAGE = "en-US";
 
 @Service()
 export class I18nLoaderService {
-  private languages: string[] = [];
-  private namespaces: string[] = [];
+  #languages: string[] = [];
+  #namespaces: string[] = [];
 
-  public async init() {
+  async init() {
     const languageEntries = await readdir("../../locales", { withFileTypes: true });
-    this.languages = languageEntries
+    this.#languages = languageEntries
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
 
@@ -29,7 +29,7 @@ export class I18nLoaderService {
       withFileTypes: true,
     });
 
-    this.namespaces = namespaceEntries
+    this.#namespaces = namespaceEntries
       .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
       .map((entry) => entry.name.replace(".json", ""));
 
@@ -38,18 +38,20 @@ export class I18nLoaderService {
         loadPath: "../../locales/{{lng}}/{{ns}}.json",
       },
       debug: false,
-      fallbackLng: DEFAULT_LANGUAGE,
+      fallbackLng: { "es-419": ["es-ES", DEFAULT_LANGUAGE], default: [DEFAULT_LANGUAGE] },
       lng: DEFAULT_LANGUAGE,
-      supportedLngs: this.languages,
-      ns: this.namespaces,
+      supportedLngs: this.#languages,
+      ns: this.#namespaces,
       load: "all",
-      preload: this.languages,
-      initImmediate: false,
+      preload: this.#languages,
+      initAsync: false,
       defaultNS: "default",
+      fallbackNS: "untranslated",
       interpolation: {
-        format: formatInterpolation,
         escapeValue: false,
       },
     });
+
+    i18next.services.formatter!.add("number", formatNumber);
   }
 }

@@ -15,15 +15,15 @@ const MAX_LEVEL = 100;
 
 export class Event {
   @Field({ leaderboard: { fieldName: "EXP" } })
-  public exp: number;
+  exp: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public level: number;
+  level: number;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
-  public constructor(expRequirement: number, data: APIData = {}) {
+  constructor(expRequirement: number, data: APIData = {}) {
     this.exp = data.levelling?.experience ?? 0;
     this.level = Math.min(MAX_LEVEL, Math.floor(this.exp / expRequirement) + 1);
 
@@ -71,63 +71,63 @@ export const EVENT_TYPES: EventType[] = [
 
 export class Events {
   @Field({ leaderboard: { name: "Summer 2022" } })
-  public summer2022: Event;
+  summer2022: Event;
 
   @Field({ leaderboard: { name: "Halloween 2022" } })
-  public halloween2022: Event;
+  halloween2022: Event;
 
   @Field({ leaderboard: { name: "Christmas 2022" } })
-  public christmas2022: Event;
+  christmas2022: Event;
 
   @Field({ leaderboard: { name: "Easter 2023" } })
-  public easter2023: Event;
+  easter2023: Event;
 
   @Field({ leaderboard: { name: "Summer 2023" } })
-  public summer2023: Event;
+  summer2023: Event;
 
   @Field({ leaderboard: { name: "Halloween 2023" } })
-  public halloween2023: Event;
+  halloween2023: Event;
 
   @Field({ leaderboard: { name: "Christmas 2023" } })
-  public christmas2023: Event;
+  christmas2023: Event;
 
   @Field({ leaderboard: { name: "Easter 2024" } })
-  public easter2024: Event;
+  easter2024: Event;
 
   @Field({ leaderboard: { name: "Summer 2024" } })
-  public summer2024: Event;
+  summer2024: Event;
 
   @Field({ leaderboard: { name: "Halloween 2024" } })
-  public halloween2024: Event;
+  halloween2024: Event;
 
   @Field({ leaderboard: { name: "Christmas 2024" } })
-  public christmas2024: Event;
+  christmas2024: Event;
 
   @Field({ leaderboard: { name: "Easter 2025" } })
-  public easter2025: Event;
+  easter2025: Event;
 
   @Field({ leaderboard: { name: "Summer 2025" } })
-  public summer2025: Event;
+  summer2025: Event;
 
   @Field({ leaderboard: { name: "Halloween 2025" } })
-  public halloween2025: Event;
+  halloween2025: Event;
 
   @Field({ leaderboard: { name: "Christmas 2025" } })
-  public christmas2025: Event;
+  christmas2025: Event;
 
   @Field({ leaderboard: { name: "Easter 2026" } })
-  public easter2026: Event;
+  easter2026: Event;
 
   @Field({ leaderboard: { name: "Summer 2026" } })
-  public summer2026: Event;
+  summer2026: Event;
 
   @Field({ leaderboard: { name: "Halloween 2026" } })
-  public halloween2026: Event;
+  halloween2026: Event;
 
   @Field()
-  public silver: number;
+  silver: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.summer2022 = new Event(25_000, data.summer?.["2022"]);
     this.halloween2022 = new Event(10_000, data.halloween?.["2022"]);
     this.christmas2022 = new Event(10_000, data.christmas?.["2022"]);

@@ -40,7 +40,7 @@ import type { APIData } from "@statsify/util";
 
 export class PlayerStats {
   @Field({ leaderboard: { fieldName: `${FormattedGame.ARCADE} -` } })
-  public arcade: Arcade;
+  arcade: Arcade;
 
   @Field({
     leaderboard: {
@@ -48,7 +48,7 @@ export class PlayerStats {
       extraDisplay: "this.arenabrawl.naturalPrefix",
     },
   })
-  public arenabrawl: ArenaBrawl;
+  arenabrawl: ArenaBrawl;
 
   @Field({
     leaderboard: {
@@ -56,7 +56,7 @@ export class PlayerStats {
       extraDisplay: "this.bedwars.levelFormatted",
     },
   })
-  public bedwars: BedWars;
+  bedwars: BedWars;
 
   @Field({
     leaderboard: {
@@ -64,7 +64,7 @@ export class PlayerStats {
       extraDisplay: "this.blitzsg.naturalPrefix",
     },
   })
-  public blitzsg: BlitzSG;
+  blitzsg: BlitzSG;
 
   @Field({
     leaderboard: {
@@ -72,10 +72,10 @@ export class PlayerStats {
       extraDisplay: "this.buildbattle.titleFormatted",
     },
   })
-  public buildbattle: BuildBattle;
+  buildbattle: BuildBattle;
 
   @Field({ leaderboard: { name: "", fieldName: "§aChallenges§r" } })
-  public challenges: Challenges;
+  challenges: Challenges;
 
   @Field({
     leaderboard: {
@@ -83,16 +83,16 @@ export class PlayerStats {
       extraDisplay: "this.copsandcrims.levelFormatted",
     },
   })
-  public copsandcrims: CopsAndCrims;
+  copsandcrims: CopsAndCrims;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.DUELS} -` } })
-  public duels: Duels;
+  duels: Duels;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.GENERAL} -` } })
-  public general: General;
+  general: General;
 
   @Field({ leaderboard: { fieldName: FormattedGame.MEGAWALLS } })
-  public megawalls: MegaWalls;
+  megawalls: MegaWalls;
 
   @Field({
     leaderboard: {
@@ -100,7 +100,7 @@ export class PlayerStats {
       extraDisplay: "this.murdermystery.prefix",
     },
   })
-  public murdermystery: MurderMystery;
+  murdermystery: MurderMystery;
 
   @Field({
     leaderboard: {
@@ -108,12 +108,12 @@ export class PlayerStats {
       extraDisplay: "this.paintball.naturalPrefix",
     },
   })
-  public paintball: Paintball;
+  paintball: Paintball;
 
   @Field({
     leaderboard: { fieldName: `${FormattedGame.PARKOUR} -` },
   })
-  public parkour: Parkour;
+  parkour: Parkour;
 
   @Field({
     leaderboard: {
@@ -121,7 +121,7 @@ export class PlayerStats {
       extraDisplay: "this.pit.levelFormatted",
     },
   })
-  public pit: Pit;
+  pit: Pit;
 
   @Field({
     leaderboard: {
@@ -129,7 +129,7 @@ export class PlayerStats {
       extraDisplay: "this.quake.naturalPrefix",
     },
   })
-  public quake: Quake;
+  quake: Quake;
 
   @Field({
     leaderboard: {
@@ -137,7 +137,7 @@ export class PlayerStats {
       fieldName: "§eQuests§r",
     },
   })
-  public quests: Quests;
+  quests: Quests;
 
   @Field({
     leaderboard: {
@@ -145,7 +145,7 @@ export class PlayerStats {
       extraDisplay: "this.skywars.levelFormatted",
     },
   })
-  public skywars: SkyWars;
+  skywars: SkyWars;
 
   @Field({
     leaderboard: {
@@ -153,7 +153,7 @@ export class PlayerStats {
       extraDisplay: "this.smashheroes.levelFormatted",
     },
   })
-  public smashheroes: SmashHeroes;
+  smashheroes: SmashHeroes;
 
   @Field({
     leaderboard: {
@@ -161,10 +161,10 @@ export class PlayerStats {
       extraDisplay: "this.speeduhc.levelFormatted",
     },
   })
-  public speeduhc: SpeedUHC;
+  speeduhc: SpeedUHC;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.TNT_GAMES} -` } })
-  public tntgames: TNTGames;
+  tntgames: TNTGames;
 
   @Field({
     leaderboard: {
@@ -172,7 +172,7 @@ export class PlayerStats {
       extraDisplay: "this.turbokartracers.naturalPrefix",
     },
   })
-  public turbokartracers: TurboKartRacers;
+  turbokartracers: TurboKartRacers;
 
   @Field({
     leaderboard: {
@@ -180,14 +180,14 @@ export class PlayerStats {
       extraDisplay: "this.uhc.levelFormatted",
     },
   })
-  public uhc: UHC;
+  uhc: UHC;
 
   @Field({
     leaderboard: {
       fieldName: FormattedGame.VAMPIREZ,
     },
   })
-  public vampirez: VampireZ;
+  vampirez: VampireZ;
 
   @Field({
     leaderboard: {
@@ -195,7 +195,7 @@ export class PlayerStats {
       extraDisplay: "this.walls.naturalPrefix",
     },
   })
-  public walls: Walls;
+  walls: Walls;
 
   @Field({
     leaderboard: {
@@ -203,7 +203,7 @@ export class PlayerStats {
       extraDisplay: "this.warlords.titleFormatted",
     },
   })
-  public warlords: Warlords;
+  warlords: Warlords;
 
   @Field({
     leaderboard: {
@@ -211,9 +211,9 @@ export class PlayerStats {
       extraDisplay: "this.woolgames.levelFormatted",
     },
   })
-  public woolgames: WoolGames;
+  woolgames: WoolGames;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     const achievements = data?.achievements ?? {};
     const stats = data?.stats ?? {};
     const legacy = stats.Legacy ?? {};
