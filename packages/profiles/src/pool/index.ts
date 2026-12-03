@@ -13,9 +13,9 @@ export { IMAGE_VARIANTS } from "./protocol.js";
 export type { ImageVariant, RenderRequest } from "./protocol.js";
 
 export class PoolBusyError extends Error {
-  public readonly retryAfter = 2;
+  readonly retryAfter = 2;
 
-  public constructor() {
+  constructor() {
     super("The render queue is full");
     this.name = "PoolBusyError";
   }
@@ -30,18 +30,18 @@ interface RenderPoolOptions {
 }
 
 export class RenderPool {
-  private readonly pool: Piscina<RenderRequest, Uint8Array<ArrayBuffer>>;
-  private readonly queueLimit: number;
-  private readonly timeoutMs: number;
-  private broken?: Error;
-  private rendered = false;
+  readonly #pool: Piscina<RenderRequest, Uint8Array<ArrayBuffer>>;
+  readonly #queueLimit: number;
+  readonly #timeoutMs: number;
+  #broken?: Error;
+  #rendered = false;
 
-  public constructor(options: RenderPoolOptions = {}) {
+  constructor(options: RenderPoolOptions = {}) {
     const size = options.size ?? 2;
-    this.queueLimit = options.queueLimit ?? 16;
-    this.timeoutMs = options.timeoutMs ?? 14_000;
+    this.#queueLimit = options.queueLimit ?? 16;
+    this.#timeoutMs = options.timeoutMs ?? 14_000;
 
-    this.pool = new Piscina({
+    this.#pool = new Piscina({
       filename: options.worker ?? new URL("./worker.js", import.meta.url).href,
       minThreads: size,
       maxThreads: size,
@@ -49,28 +49,30 @@ export class RenderPool {
 
     // Unhandled, this event would crash the site, and before any render works
     // it means workers can't start (missing fonts, say).
-    this.pool.on("error", (error: Error) => {
-      if (!this.rendered) this.broken = error;
+    this.#pool.on("error", (error: Error) => {
+      if (!this.#rendered) this.#broken = error;
     });
   }
 
-  public get pending(): number {
-    return this.pool.queueSize;
+  get pending(): number {
+    return this.#pool.queueSize;
   }
 
-  public render(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
-    if (this.broken) return Promise.reject(this.broken);
+  render(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
+    if (this.#broken) return Promise.reject(this.#broken);
     // Piscina's `maxQueue` rejects with a plain Error callers can't tell apart.
-    if (this.pool.queueSize >= this.queueLimit) return Promise.reject(new PoolBusyError());
+    if (this.#pool.queueSize >= this.#queueLimit) return Promise.reject(new PoolBusyError());
 
-    return this.pool.run(request, { signal: AbortSignal.timeout(this.timeoutMs) }).then((image) => {
-      this.rendered = true;
-      return image;
-    });
+    return this.#pool
+      .run(request, { signal: AbortSignal.timeout(this.#timeoutMs) })
+      .then((image) => {
+        this.#rendered = true;
+        return image;
+      });
   }
 
-  public close(): Promise<void> {
-    return this.pool.destroy();
+  close(): Promise<void> {
+    return this.#pool.destroy();
   }
 }
 

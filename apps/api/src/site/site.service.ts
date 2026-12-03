@@ -262,7 +262,7 @@ export class SiteService implements OnApplicationBootstrap {
     return this.#toPage(player);
   }
 
-  public async full(uuid: string): Promise<PlayerFull> {
+  async full(uuid: string): Promise<PlayerFull> {
     const player = await this.#playerService.getStored(uuid);
     if (!player) throw notFound();
 

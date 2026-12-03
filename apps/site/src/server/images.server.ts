@@ -64,8 +64,11 @@ const POLICIES: Record<ImageVariant, ImagePolicy> = {
 };
 
 class SkinUnavailableError extends Error {
-  public constructor(public readonly status: number) {
+  readonly status: number;
+
+  constructor(status: number) {
     super(`Skin render responded with ${status}`);
+    this.status = status;
     this.name = "SkinUnavailableError";
   }
 }
