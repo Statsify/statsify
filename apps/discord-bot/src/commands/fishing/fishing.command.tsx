@@ -28,17 +28,21 @@ const yearsLabel = (years: FishingSeasonalYear[]) =>
 
 @Command({ description: (t) => t("commands.fishing"), args: [PlayerArgument] })
 export class FishingCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const user = context.getUser();
-    const player = await this.apiService.getPlayer(context.option("player"), user);
+    const player = await this.#apiService.getPlayer(context.option("player"), user);
     const { seasonal } = player.stats.general.fishing;
 
     const [logo, skin, badge, background] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
       getBackground(...mapBackground(GENERAL_MODES, GENERAL_MODES.getApiModes()[0])),
     ]);
 

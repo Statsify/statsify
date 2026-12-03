@@ -88,7 +88,7 @@ export class General {
   bingo: Bingo;
 
   @Field()
-  public fishing: Fishing;
+  fishing: Fishing;
 
   constructor(data: APIData, legacy: APIData) {
     this.achievementPoints = data.achievementPoints;

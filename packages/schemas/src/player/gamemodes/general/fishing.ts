@@ -229,7 +229,7 @@ const createRegistryStats = <
   class RegistryStats {
     [id: string]: ReturnType<Type>;
 
-    public constructor(value: (id: Id) => ReturnType<Type>) {
+    constructor(value: (id: Id) => ReturnType<Type>) {
       Object.assign(this, Object.fromEntries(ids.map((id) => [id, value(id)])));
     }
   }
@@ -263,21 +263,21 @@ const FishingCreatureCatches = createRegistryStats([...FISHING_ITEMS.creature], 
 
 export class FishingItemCatches {
   @Field({ type: () => FishingFishCatches })
-  public fish: Record<FishingItem<"fish">, number>;
+  fish: Record<FishingItem<"fish">, number>;
 
   @Field({ type: () => FishingJunkCatches })
-  public junk: Record<FishingItem<"junk">, number>;
+  junk: Record<FishingItem<"junk">, number>;
 
   @Field({ type: () => FishingTreasureCatches })
-  public treasure: Record<FishingItem<"treasure">, number>;
+  treasure: Record<FishingItem<"treasure">, number>;
 
   @Field({ type: () => FishingPlantCatches })
-  public plant: Record<FishingItem<"plant">, number>;
+  plant: Record<FishingItem<"plant">, number>;
 
   @Field({ type: () => FishingCreatureCatches })
-  public creature: Record<FishingItem<"creature">, number>;
+  creature: Record<FishingItem<"creature">, number>;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.fish = new FishingFishCatches((id) => data.fish?.[id]);
     this.junk = new FishingJunkCatches((id) => data.junk?.[id]);
     this.treasure = new FishingTreasureCatches((id) => data.treasure?.[id]);
@@ -288,27 +288,27 @@ export class FishingItemCatches {
 
 export class FishingEnvironmentStats {
   @Field({ leaderboard: { enabled: false } })
-  public fish: number;
+  fish: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public junk: number;
+  junk: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public treasure: number;
+  treasure: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public plant: number;
+  plant: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public creature: number;
+  creature: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public mythical: number;
+  mythical: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public total: number;
+  total: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.fish = data.fish;
     this.junk = data.junk;
     this.treasure = data.treasure;
@@ -321,18 +321,18 @@ export class FishingEnvironmentStats {
 
 export class FishingSeasonalEvent {
   @Field()
-  public water: FishingEnvironmentStats;
+  water: FishingEnvironmentStats;
 
   @Field()
-  public lava: FishingEnvironmentStats;
+  lava: FishingEnvironmentStats;
 
   @Field()
-  public ice: FishingEnvironmentStats;
+  ice: FishingEnvironmentStats;
 
   @Field({ leaderboard: { enabled: false } })
-  public total: number;
+  total: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.water = new FishingEnvironmentStats(data.water);
     this.lava = new FishingEnvironmentStats(data.lava);
     this.ice = new FishingEnvironmentStats(data.ice);
@@ -342,24 +342,24 @@ export class FishingSeasonalEvent {
 
 export class FishingSeasonalYear {
   @Field()
-  public year: string;
+  year: string;
 
   @Field()
-  public halloween: FishingSeasonalEvent;
+  halloween: FishingSeasonalEvent;
 
   @Field()
-  public christmas: FishingSeasonalEvent;
+  christmas: FishingSeasonalEvent;
 
   @Field()
-  public easter: FishingSeasonalEvent;
+  easter: FishingSeasonalEvent;
 
   @Field()
-  public summer: FishingSeasonalEvent;
+  summer: FishingSeasonalEvent;
 
   @Field({ leaderboard: { enabled: false } })
-  public total: number;
+  total: number;
 
-  public constructor(year: string, data: APIData = {}) {
+  constructor(year: string, data: APIData = {}) {
     this.year = year;
     this.halloween = new FishingSeasonalEvent(data.halloween);
     this.christmas = new FishingSeasonalEvent(data.christmas);
@@ -376,30 +376,30 @@ export class FishingSeasonalYear {
 
 export class FishingEnchantments {
   @Field({ leaderboard: { enabled: false } })
-  public luck: number;
+  luck: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public lure: number;
+  lure: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public mythicalHook: number;
+  mythicalHook: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public collector: number;
+  collector: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public dumpsterDiver: number;
+  dumpsterDiver: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public vulcansBlessing: number;
+  vulcansBlessing: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public neptunesFury: number;
+  neptunesFury: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public herbivore: number;
+  herbivore: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.luck = data.luck?.level;
     this.lure = data.lure?.level;
     this.mythicalHook = data.mythical_hook?.level;
@@ -413,15 +413,15 @@ export class FishingEnchantments {
 
 export class FishingFireproofing {
   @Field({ leaderboard: { enabled: false } })
-  public scales: number;
+  scales: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public sealant: number;
+  sealant: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public flame: number;
+  flame: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.scales = data.scales;
     this.sealant = data.sealant;
     this.flame = data.flame;
@@ -430,72 +430,72 @@ export class FishingFireproofing {
 
 export class Fishing {
   @Field()
-  public totalCatches: number;
+  totalCatches: number;
 
   @Field()
-  public fish: number;
+  fish: number;
 
   @Field()
-  public junk: number;
+  junk: number;
 
   @Field()
-  public treasure: number;
+  treasure: number;
 
   @Field()
-  public plant: number;
+  plant: number;
 
   @Field()
-  public creature: number;
+  creature: number;
 
   @Field({ leaderboard: { fieldName: "Mythical Fish" } })
-  public mythical: number;
+  mythical: number;
 
   @Field({ leaderboard: { fieldName: "Special Fish" } })
-  public special: number;
+  special: number;
 
   @Field()
-  public water: FishingEnvironmentStats;
+  water: FishingEnvironmentStats;
 
   @Field()
-  public lava: FishingEnvironmentStats;
+  lava: FishingEnvironmentStats;
 
   @Field()
-  public ice: FishingEnvironmentStats;
+  ice: FishingEnvironmentStats;
 
   @Field({ type: () => FishingMythicalStats })
-  public mythicals: Record<FishingMythicalId, number>;
+  mythicals: Record<FishingMythicalId, number>;
 
   @Field({ type: () => FishingMythicalStats })
-  public mythicalWeights: Record<FishingMythicalId, number>;
+  mythicalWeights: Record<FishingMythicalId, number>;
 
   @Field({ type: () => FishingSpecialFishUnlocks })
-  public specialFish: Record<FishingSpecialFishId, boolean>;
+  specialFish: Record<FishingSpecialFishId, boolean>;
 
   @Field({ type: () => FishingRodUnlocks })
-  public rods: Record<FishingRod, boolean>;
+  rods: Record<FishingRod, boolean>;
 
   @Field({ type: () => FishingHookTrailUnlocks })
-  public hookTrails: Record<FishingHookTrail, boolean>;
+  hookTrails: Record<FishingHookTrail, boolean>;
 
   @Field()
-  public activeRod: string;
+  activeRod: string;
 
   @Field()
-  public activeHookTrail: string;
+  activeHookTrail: string;
 
   @Field({ type: () => [FishingSeasonalYear], store: { default: [] } })
-  public seasonal: FishingSeasonalYear[];
+  seasonal: FishingSeasonalYear[];
 
   @Field()
-  public enchants: FishingEnchantments;
+  enchants: FishingEnchantments;
 
   @Field()
-  public fireproofing: FishingFireproofing;
+  fireproofing: FishingFireproofing;
 
   @Field()
-  public catches: FishingItemCatches;
+  catches: FishingItemCatches;
 
-  public constructor(mainLobby: APIData = {}) {
+  constructor(mainLobby: APIData = {}) {
     const fishing = mainLobby.fishing ?? {};
     const { permanent = {}, ...years }: APIData = fishing.stats ?? {};
     const packages: string[] = mainLobby.packages ?? [];
