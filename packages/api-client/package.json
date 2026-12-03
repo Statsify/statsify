@@ -19,7 +19,7 @@
     "@statsify/skyblock": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.23",
-    "axios": "^1.11.0"
+    "undici": "^8.14.0"
   },
   "imports": {
     "#exceptions": {

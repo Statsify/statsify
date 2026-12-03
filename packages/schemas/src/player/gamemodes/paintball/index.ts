@@ -39,55 +39,55 @@ const prefixes: GamePrefix[] = [
 ];
 
 export class Paintball {
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public forcefieldTime: number;
+  forcefieldTime: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public killstreaks: number;
+  killstreaks: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public shotsFired: number;
+  shotsFired: number;
 
   @Field({ store: { default: "none" } })
-  public hat: string;
+  hat: string;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public shotAccuracy: number;
+  shotAccuracy: number;
 
   @Field()
-  public perks: PaintballPerks;
-
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  perks: PaintballPerks;
 
   @Field()
-  public progression: Progression;
+  tokens: number;
 
   @Field()
-  public currentPrefix: string;
+  progression: Progression;
+
+  @Field()
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
-  public constructor(data: APIData, legacy: APIData) {
+  constructor(data: APIData, legacy: APIData) {
     this.coins = data.coins;
     this.forcefieldTime = (data.forcefieldTime ?? 0) * 1000;
     this.kills = data.kills;

@@ -31,6 +31,9 @@ pub enum Error {
   #[error(transparent)]
   Poll(#[from] wgpu::PollError),
 
+  #[error(transparent)]
+  MapRange(#[from] wgpu::MapRangeError),
+
   #[error("Instance did not provide any adapters")]
   MissingAdapter,
 
