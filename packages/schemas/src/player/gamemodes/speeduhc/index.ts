@@ -41,66 +41,66 @@ export type SpeedUHCModes = ExtractGameModes<typeof SPEED_UHC_MODES>;
 
 export class SpeedUHC {
   @Field()
-  public overall: SpeedUHCMode;
+  overall: SpeedUHCMode;
 
   @Field()
-  public solo: SpeedUHCMode;
+  solo: SpeedUHCMode;
 
   @Field()
-  public teams: SpeedUHCMode;
-
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  teams: SpeedUHCMode;
 
   @Field()
-  public score: number;
+  coins: number;
+
+  @Field()
+  score: number;
 
   @Field({ store: { default: "none" } })
-  public activeMastery: string;
+  activeMastery: string;
 
   @Field({ store: { default: 1 }, leaderboard: { enabled: false } })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: formatLevel(1) } })
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field({ store: { default: titleScores[0].title } })
-  public title: string;
+  title: string;
 
   @Field()
-  public wildSpecialist: SpeedUHCMastery;
+  wildSpecialist: SpeedUHCMastery;
 
   @Field()
-  public guardian: SpeedUHCMastery;
+  guardian: SpeedUHCMastery;
 
   @Field()
-  public sniper: SpeedUHCMastery;
+  sniper: SpeedUHCMastery;
 
   @Field()
-  public berserk: SpeedUHCMastery;
+  berserk: SpeedUHCMastery;
 
   @Field()
-  public masterBaker: SpeedUHCMastery;
+  masterBaker: SpeedUHCMastery;
 
   @Field()
-  public invigorate: SpeedUHCMastery;
+  invigorate: SpeedUHCMastery;
 
   @Field()
-  public huntsman: SpeedUHCMastery;
+  huntsman: SpeedUHCMastery;
 
   @Field()
-  public fortune: SpeedUHCMastery;
+  fortune: SpeedUHCMastery;
 
   @Field()
-  public vampirism: SpeedUHCMastery;
+  vampirism: SpeedUHCMastery;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.coins = data.coins;
     this.score = data.score;
     this.activeMastery = (data.activeMasterPerk ?? "none").replace("mastery_", "");

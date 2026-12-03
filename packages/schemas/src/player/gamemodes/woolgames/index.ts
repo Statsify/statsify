@@ -39,11 +39,11 @@ export const WOOLGAMES_MODES = new GameModes([
 export type WoolGamesModes = ExtractGameModes<typeof WOOLGAMES_MODES>;
 
 export class WoolGames {
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public layers: number;
+  layers: number;
 
   @Field({
     leaderboard: {
@@ -59,36 +59,36 @@ export class WoolGames {
       additionalFields: ["this.level"],
     },
   })
-  public exp: number;
+  exp: number;
 
   @Field({ leaderboard: { enabled: false }, historical: { fieldName: "Levels Gained" } })
-  public level: number;
+  level: number;
 
   @Field()
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
-  public playtime: number;
+  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
+  playtime: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field({ leaderboard: { name: "WoolWars" } })
-  public woolwars: WoolWars;
+  woolwars: WoolWars;
 
   @Field({ leaderboard: { name: "SheepWars" } })
-  public sheepwars: SheepWars;
+  sheepwars: SheepWars;
 
   @Field()
-  public captureTheWool: CaptureTheWool;
+  captureTheWool: CaptureTheWool;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.coins = data.coins;
     this.layers = data.progression?.available_layers;
     this.exp = Math.round(data.progression?.experience ?? 0);
