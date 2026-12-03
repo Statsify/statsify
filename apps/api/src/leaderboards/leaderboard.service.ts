@@ -117,7 +117,7 @@ export abstract class LeaderboardService {
         break;
       }
       case LeaderboardQuery.VALUE:
-        highlight = await this.searchLeaderboardValue(constructor, field, input as number, sort);
+        highlight = await this.#searchLeaderboardValue(constructor, field, input as number, sort);
         top = highlight - (highlight % PAGE_SIZE);
         bottom = top + PAGE_SIZE;
         break;
@@ -305,7 +305,7 @@ export abstract class LeaderboardService {
     return response;
   }
 
-  private async searchLeaderboardValue<T>(
+  async #searchLeaderboardValue<T>(
     constructor: Constructor<T>,
     field: string,
     value: number,
