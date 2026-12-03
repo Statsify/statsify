@@ -2,14 +2,30 @@
   "name": "support-bot",
   "version": "0.0.0",
   "private": true,
-  "main": "dist/index.js",
   "type": "module",
+  "main": "dist/index.js",
+  "imports": {
+    "#services": {
+      "types": "./src/services/index.ts",
+      "default": "./dist/services/index.js"
+    },
+    "#constants": {
+      "types": "./src/constants.ts",
+      "default": "./dist/constants.js"
+    },
+    "#lib": {
+      "types": "./src/lib/index.ts",
+      "default": "./dist/lib/index.js"
+    }
+  },
   "scripts": {
     "start": "node --enable-source-maps .",
     "build": "swc src --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@sentry/node": "^7.120.4",
@@ -28,19 +44,5 @@
     "skia-canvas": "4.0.2",
     "tiny-discord": "https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776",
     "typedi": "^0.10.0"
-  },
-  "imports": {
-    "#services": {
-      "types": "./src/services/index.ts",
-      "default": "./dist/services/index.js"
-    },
-    "#constants": {
-      "types": "./src/constants.ts",
-      "default": "./dist/constants.js"
-    },
-    "#lib": {
-      "types": "./src/lib/index.ts",
-      "default": "./dist/lib/index.js"
-    }
   }
 }
