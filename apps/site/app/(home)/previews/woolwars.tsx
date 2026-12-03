@@ -17,11 +17,19 @@ import { cn } from "~/lib/util";
 import { formatDate, subDays } from "date-fns";
 import { usePlayer } from "~/app/players/[slug]/context";
 
-export function WoolWarsPreview({ className, daysBack }: { className?: string; daysBack: MotionValue<number> }) {
+export function WoolWarsPreview({
+  className,
+  daysBack,
+}: {
+  className?: string;
+  daysBack: MotionValue<number>;
+}) {
   const player = usePlayer();
   const today = new Date();
 
-  const oldDate = useTransform(daysBack, (daysBack) => formatDate(subDays(today, daysBack), "MM/dd/yyyy"));
+  const oldDate = useTransform(daysBack, (daysBack) =>
+    formatDate(subDays(today, daysBack), "MM/dd/yyyy")
+  );
 
   const intFormatter = Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0,
@@ -49,7 +57,8 @@ export function WoolWarsPreview({ className, daysBack }: { className?: string; d
         <Skin uuid={player.uuid} className="hidden lg:block lg:col-span-1 lg:row-span-3" />
         <Nametag className="col-span-2 col-start-1 lg:col-start-2" />
         <Box className="col-span-2 content:text-mc-1.5 content:lg:text-mc-">
-          Started <motion.span>{oldDate}</motion.span> (<motion.span>{daysBackFormatted}</motion.span> days ago)
+          Started <motion.span>{oldDate}</motion.span> (
+          <motion.span>{daysBackFormatted}</motion.span> days ago)
         </Box>
         <Box className="font-bold content:flex content:items-center content:justify-center content:text-mc-1.5 content:lg:text-mc-2">
           Session

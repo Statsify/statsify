@@ -24,23 +24,18 @@ export class AutocompleteDto extends createZodDto(
       type,
       query: z.string().max(MAX_GUILD_NAME_LENGTH),
     })
-    .refine(
-      ({ type, query }) => query.length <= MAX_AUTOCOMPLETE_NAME_LENGTH[type],
-      { path: ["query"] },
-    ),
+    .refine(({ type, query }) => query.length <= MAX_AUTOCOMPLETE_NAME_LENGTH[type], {
+      path: ["query"],
+    })
 ) {}
 
 export class AutocompleteHistoryDto extends createZodDto(
   UserIdDto.schema
     .extend({
       type,
-      name: z
-        .string()
-        .max(MAX_GUILD_NAME_LENGTH)
-        .describe("A player's username or a guild's name"),
+      name: z.string().max(MAX_GUILD_NAME_LENGTH).describe("A player's username or a guild's name"),
     })
-    .refine(
-      ({ type, name }) => name.length <= MAX_AUTOCOMPLETE_NAME_LENGTH[type],
-      { path: ["name"] },
-    ),
+    .refine(({ type, name }) => name.length <= MAX_AUTOCOMPLETE_NAME_LENGTH[type], {
+      path: ["name"],
+    })
 ) {}

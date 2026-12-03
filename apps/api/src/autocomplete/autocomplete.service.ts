@@ -6,10 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  AutocompleteType,
-  MAX_AUTOCOMPLETE_CHOICES,
-} from "@statsify/api-client";
+import { AutocompleteType, MAX_AUTOCOMPLETE_CHOICES } from "@statsify/api-client";
 import { Guild, Player, User } from "@statsify/schemas";
 import { GuildService } from "#guild";
 import { InjectModel } from "@m8a/nestjs-typegoose";
@@ -30,10 +27,7 @@ interface HistoryEntry {
 }
 
 const frecency = (lookups: number[], now: number) =>
-  lookups.reduce(
-    (score, time) => score + 0.5 ** ((now - time) / HALF_LIFE_MS),
-    0,
-  );
+  lookups.reduce((score, time) => score + 0.5 ** ((now - time) / HALF_LIFE_MS), 0);
 
 const sortByFrecency = (entries: HistoryEntry[], now: number) =>
   entries.sort((a, b) => frecency(b.lookups, now) - frecency(a.lookups, now));
@@ -50,8 +44,7 @@ const blend = (query: string, personal: string[], global: string[]) => {
     names.push(name);
   };
 
-  for (const name of personal)
-    if (name.toLowerCase().startsWith(prefix)) push(name);
+  for (const name of personal) if (name.toLowerCase().startsWith(prefix)) push(name);
   for (const name of global) push(name);
 
   const exact = names.findIndex((name) => name.toLowerCase() === prefix);
@@ -60,8 +53,7 @@ const blend = (query: string, personal: string[], global: string[]) => {
   return names.slice(0, MAX_AUTOCOMPLETE_CHOICES);
 };
 
-const historyKey = (type: AutocompleteType, id: string) =>
-  `autocomplete:history:${type}:${id}`;
+const historyKey = (type: AutocompleteType, id: string) => `autocomplete:history:${type}:${id}`;
 
 @Injectable()
 export class AutocompleteService {
@@ -79,7 +71,7 @@ export class AutocompleteService {
     guildService: GuildService,
     @InjectModel(User) userModel: ReturnModelType<typeof User>,
     @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
-    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
+    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>
   ) {
     this.redis = redis;
     this.playerSearchService = playerSearchService;
@@ -89,11 +81,7 @@ export class AutocompleteService {
     this.guildModel = guildModel;
   }
 
-  public suggest(
-    type: AutocompleteType,
-    id: string,
-    query: string,
-  ): Promise<string[]> {
+  public suggest(type: AutocompleteType, id: string, query: string): Promise<string[]> {
     return type === AutocompleteType.GUILD
       ? this.suggestGuilds(id, query)
       : this.suggestPlayers(id, query);
@@ -116,23 +104,18 @@ export class AutocompleteService {
     };
     const others = sortByFrecency(
       entries.filter((e) => e.name !== stored),
-      now,
+      now
     );
 
     // Sorting before the cut could drop the new name, so it goes in first
     const kept = [recorded, ...others.slice(0, MAX_AUTOCOMPLETE_CHOICES - 1)];
-    await this.redis.set(
-      historyKey(type, id),
-      JSON.stringify(kept),
-      "PX",
-      HISTORY_MS,
-    );
+    await this.redis.set(historyKey(type, id), JSON.stringify(kept), "PX", HISTORY_MS);
   }
 
   public async clear(id: string) {
     await this.redis.del(
       historyKey(AutocompleteType.PLAYER, id),
-      historyKey(AutocompleteType.GUILD, id),
+      historyKey(AutocompleteType.GUILD, id)
     );
   }
 
@@ -146,10 +129,7 @@ export class AutocompleteService {
     // Guild members whose name couldn't be found are stored as `ERROR <uuid>`.
     const guildmates = (guild?.members ?? [])
       .map((member) => member.username)
-      .filter(
-        (username): username is string =>
-          !!username && !username.startsWith("ERROR "),
-      )
+      .filter((username): username is string => !!username && !username.startsWith("ERROR "))
       .sort((a, b) => a.localeCompare(b));
 
     return blend(query, [...history, ...guildmates], global);
@@ -165,7 +145,7 @@ export class AutocompleteService {
     return blend(
       query,
       guild ? [...history, guild.name] : history,
-      global.map((g) => g.name),
+      global.map((g) => g.name)
     );
   }
 
@@ -217,11 +197,7 @@ export class AutocompleteService {
   }
 
   private async getLinkedGuild(id: string) {
-    const user = await this.userModel
-      .findOne({ id })
-      .select({ uuid: true })
-      .lean()
-      .exec();
+    const user = await this.userModel.findOne({ id }).select({ uuid: true }).lean().exec();
     if (!user?.uuid) return null;
 
     const player = await this.playerModel
