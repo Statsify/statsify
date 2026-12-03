@@ -12,36 +12,36 @@ import type { APIData } from "@statsify/util";
 
 export class QuakeMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public headshots: number;
+  headshots: number;
 
   @Field()
-  public killstreaks: number;
+  killstreaks: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public shotsFired: number;
+  shotsFired: number;
 
   @Field({ leaderboard: { fieldName: "2017+ Kills", name: "2017+ Kills" } })
-  public postUpdateKills: number;
+  postUpdateKills: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public kwr: number;
+  kwr: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public quakeShotAccuracy: number;
+  quakeShotAccuracy: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.wins = data[`wins${mode}`];
@@ -54,7 +54,7 @@ export class QuakeMode {
     QuakeMode.applyRatios(this);
   }
 
-  public static applyRatios(data: QuakeMode) {
+  static applyRatios(data: QuakeMode) {
     data.kdr = ratio(data.kills, data.deaths);
     data.kwr = ratio(data.kills, data.wins);
     data.quakeShotAccuracy = ratio(data.postUpdateKills, data.shotsFired, 100);

@@ -12,9 +12,13 @@ import { Service } from "typedi";
 
 @Service()
 export class GuildService {
-  public constructor(private readonly api: API) {}
+  readonly #api: API;
 
-  public async get(guildId: string): Promise<APIGuild> {
-    return this.api.guilds.get(guildId, { with_counts: true });
+  constructor(api: API) {
+    this.#api = api;
+  }
+
+  async get(guildId: string): Promise<APIGuild> {
+    return this.#api.guilds.get(guildId, { with_counts: true });
   }
 }

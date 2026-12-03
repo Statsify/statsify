@@ -37,23 +37,27 @@ const MAX_BUTTON_URL_LENGTH = 512;
 
 @Command({ description: (t) => t("commands.socials"), args: [PlayerArgument] })
 export class SocialsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
 
-    const { socials, uuid, displayName } = await this.apiService.getPlayer(
+    const { socials, uuid, displayName } = await this.#apiService.getPlayer(
       context.option("player"),
       user
     );
 
-    const head = await minecraftHeadAttachment(this.apiService, uuid);
+    const head = await minecraftHeadAttachment(this.#apiService, uuid);
     const discord = formatHandle(socials.discord);
 
     const container = new ContainerBuilder([
       new SectionBuilder(
         [
-          (t) => `-# ${t("embeds.socials.title")}\n## ${this.apiService.emojiDisplayName(t, displayName)}`,
+          (t) => `-# ${t("embeds.socials.title")}\n## ${this.#apiService.emojiDisplayName(t, displayName)}`,
           (t) => `${t("emojis:socials.discord")} Discord ${discord ? `\`${discord}\`` : t("embeds.socials.notLinked")}`,
         ],
         new ThumbnailBuilder(head.name)

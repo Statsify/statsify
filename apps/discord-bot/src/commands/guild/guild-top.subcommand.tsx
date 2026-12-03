@@ -43,7 +43,7 @@ interface GuildTopPageState {
 
 export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
   @SubCommand({ description: (t) => t("commands.guild-top"), args: GuildArgument })
-  public async top(context: CommandContext) {
+  async top(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
     const t = context.t();
@@ -113,7 +113,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
           const mode = modes[state.modeIndex ?? modeIndex];
 
-          const message = await this.getGuildTopPageMessage(
+          const message = await this.#getGuildTopPageMessage(
             cache,
             props,
             mode[1],
@@ -162,7 +162,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       listener.removeHook(dropdown.getCustomId());
     }, 300_000);
 
-    const message = await this.getGuildTopPageMessage(
+    const message = await this.#getGuildTopPageMessage(
       cache,
       props,
       modes[modeIndex][1],
@@ -184,7 +184,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     return this.apiService.getGuild(query, type, user);
   }
 
-  private async getGuildTopPageMessage(
+  async #getGuildTopPageMessage(
     cache: Map<string, Buffer>,
     props: BaseGuildTopProfileProps,
     title: string,
@@ -199,7 +199,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     if (cache.has(cacheKey)) {
       image = cache.get(cacheKey)!;
     } else {
-      image = await this.generateGuildTopPage(props, title, key, page, theme);
+      image = await this.#generateGuildTopPage(props, title, key, page, theme);
       cache.set(cacheKey, image);
     }
 
@@ -210,7 +210,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     };
   }
 
-  private async generateGuildTopPage(
+  async #generateGuildTopPage(
     props: BaseGuildTopProfileProps,
     title: string,
     key: GuildTopKey,

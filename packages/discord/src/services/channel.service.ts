@@ -17,31 +17,35 @@ import { Service } from "typedi";
 
 @Service()
 export class ChannelService {
-  public constructor(private readonly api: API) {}
+  readonly #api: API;
 
-  public async create(userId: string): Promise<APIDMChannel>;
-  public async create(
+  constructor(api: API) {
+    this.#api = api;
+  }
+
+  async create(userId: string): Promise<APIDMChannel>;
+  async create(
     guildId: string,
     channel: APIGuildCreatePartialChannel
   ): Promise<APIChannel>;
-  public async create(
+  async create(
     guildIdOrUserId: string,
     channel?: APIGuildCreatePartialChannel
   ): Promise<APIChannel | APIDMChannel> {
-    if (channel) return this.api.guilds.createChannel(guildIdOrUserId, channel);
-    return this.api.users.createDM(guildIdOrUserId);
+    if (channel) return this.#api.guilds.createChannel(guildIdOrUserId, channel);
+    return this.#api.users.createDM(guildIdOrUserId);
   }
 
-  public async delete(channelId: string): Promise<void> {
-    await this.api.channels.delete(channelId);
+  async delete(channelId: string): Promise<void> {
+    await this.#api.channels.delete(channelId);
   }
 
-  public async getMessages(channelId: string): Promise<APIMessage[]> {
+  async getMessages(channelId: string): Promise<APIMessage[]> {
     // 100 is the most messages Discord returns in one request
-    return this.api.channels.getMessages(channelId, { limit: 100 });
+    return this.#api.channels.getMessages(channelId, { limit: 100 });
   }
 
-  public async bulkDelete(channelId: string, messages: string[]) {
-    return this.api.channels.bulkDeleteMessages(channelId, messages);
+  async bulkDelete(channelId: string, messages: string[]) {
+    return this.#api.channels.bulkDeleteMessages(channelId, messages);
   }
 }

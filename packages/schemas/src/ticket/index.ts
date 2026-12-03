@@ -10,11 +10,11 @@ import { Field } from "#metadata";
 
 export class Ticket {
   @Field({ mongo: { unique: true } })
-  public channel: string;
+  channel: string;
 
   @Field({ mongo: { unique: true, index: true } })
-  public owner: string;
+  owner: string;
 
   @Field()
-  public username: string;
+  username: string;
 }

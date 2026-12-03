@@ -26,7 +26,7 @@ const TOPICS = ["games", "leaderboards", "session", "minecraft"] as const;
 
 @Command({ description: (t) => t("commands.help") })
 export class HelpCommand {
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const container = new ContainerBuilder([
       new SectionBuilder(
         [(t) => `## ${t("embeds.help.title")}`, (t) => t("embeds.help.description")],

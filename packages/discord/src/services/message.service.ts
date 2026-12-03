@@ -13,24 +13,28 @@ import { Service } from "typedi";
 
 @Service()
 export class MessageService {
-  public constructor(private readonly api: API) {}
+  readonly #api: API;
 
-  public async send(channelId: string, message: Message | IMessage): Promise<APIMessage> {
-    const data = message instanceof Message ? message : new Message(message);
-    return this.api.channels.createMessage(channelId, data.toAPI(getLocalizeFunction("en-US")));
+  constructor(api: API) {
+    this.#api = api;
   }
 
-  public async edit(channelId: string, messageId: string, message: Message | IMessage) {
+  async send(channelId: string, message: Message | IMessage): Promise<APIMessage> {
+    const data = message instanceof Message ? message : new Message(message);
+    return this.#api.channels.createMessage(channelId, data.toAPI(getLocalizeFunction("en-US")));
+  }
+
+  async edit(channelId: string, messageId: string, message: Message | IMessage) {
     const data = message instanceof Message ? message : new Message(message);
 
-    return this.api.channels.editMessage(
+    return this.#api.channels.editMessage(
       channelId,
       messageId,
       data.toAPI(getLocalizeFunction("en-US"))
     );
   }
 
-  public async delete(channelId: string, messageId: string) {
-    return this.api.channels.deleteMessage(channelId, messageId);
+  async delete(channelId: string, messageId: string) {
+    return this.#api.channels.deleteMessage(channelId, messageId);
   }
 }

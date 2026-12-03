@@ -29,20 +29,20 @@ export const isComponentsV2 = (
   message.components?.some((component) => !(component instanceof ActionRowBuilder)) ?? false;
 
 export class Message {
-  public attachments?: APIAttachment[];
+  attachments?: APIAttachment[];
   public components?: MessageComponent[];
-  public content?: LocalizationString;
-  public embeds?: EmbedBuilder[];
-  public ephemeral?: boolean;
-  public files?: InteractionAttachment[];
-  public mentions?: APIAllowedMentions;
-  public tts?: boolean;
+  content?: LocalizationString;
+  embeds?: EmbedBuilder[];
+  ephemeral?: boolean;
+  files?: InteractionAttachment[];
+  mentions?: APIAllowedMentions;
+  tts?: boolean;
 
-  public constructor(data: IMessage) {
+  constructor(data: IMessage) {
     Object.assign(this, data);
   }
 
-  public build(locale: LocalizeFunction): InteractionContent {
+  build(locale: LocalizeFunction): InteractionContent {
     return {
       attachments: this.attachments,
       components: this.components?.map((component) => component.build(locale)),
@@ -55,7 +55,7 @@ export class Message {
     };
   }
 
-  public toAPI(locale: LocalizeFunction) {
+  toAPI(locale: LocalizeFunction) {
     const data = this.build(locale);
 
     const v2 = isComponentsV2(this);

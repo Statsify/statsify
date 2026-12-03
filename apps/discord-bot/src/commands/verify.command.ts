@@ -63,15 +63,21 @@ const TUTORIAL_BUTTON = new ButtonBuilder()
 
 @Command({ description: (t) => t("commands.verify"), cooldown: 5 })
 export class VerifyCommand {
-  public constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
-  ) {}
+  readonly #apiService: ApiService;
+  readonly #memberService: MemberService;
 
-  public async run(): Promise<IMessage> {
+  constructor(
+    apiService: ApiService,
+    memberService: MemberService
+  ) {
+    this.#apiService = apiService;
+    this.#memberService = memberService;
+  }
+
+  async run(): Promise<IMessage> {
     const container = new ContainerBuilder([
       new SectionBuilder(
-        [(t) => `## ${t("verification.instructions.title")}`, (t) => this.verificationSteps(t)],
+        [(t) => `## ${t("verification.instructions.title")}`, (t) => this.#verificationSteps(t)],
         TUTORIAL_BUTTON
       ),
       new ActionRowBuilder([VERIFY_BUTTON]),
@@ -80,14 +86,14 @@ export class VerifyCommand {
     return { components: [container] };
   }
 
-  public registerComponentListeners(listener: AbstractCommandListener) {
+  registerComponentListeners(listener: AbstractCommandListener) {
     listener.addHook(VERIFY_BUTTON.getCustomId(), (interaction) => ({
       type: InteractionResponseType.Modal,
       data: VERIFY_MODAL.build(interaction.t()),
     }));
 
     listener.addHook(VERIFY_MODAL.getCustomId(), async (interaction) => {
-      const savedUser = await this.apiService.getUser(interaction.getUserId());
+      const savedUser = await this.#apiService.getUser(interaction.getUserId());
       if (savedUser?.locale) interaction.setLocale(savedUser.locale);
 
       const t = interaction.t();
@@ -95,7 +101,7 @@ export class VerifyCommand {
       const code = data.components[0].components[0].value as string;
 
       if (!/^\d{4}$/.test(code)) {
-        const error = this.invalidCodeError();
+        const error = this.#invalidCodeError();
 
         return interaction.sendFollowup({
           ...error,
@@ -104,10 +110,10 @@ export class VerifyCommand {
       }
 
       const userId = interaction.getUserId();
-      const user = await this.apiService.verifyUser(code, userId);
+      const user = await this.#apiService.verifyUser(code, userId);
 
       if (!user) {
-        const error = this.invalidCodeError();
+        const error = this.#invalidCodeError();
 
         return interaction.sendFollowup({
           ...error,
@@ -115,14 +121,14 @@ export class VerifyCommand {
         });
       }
 
-      await this.memberService
+      await this.#memberService
         .addRole(SUPPORT_BOT_GUILD_ID, userId, SUPPORT_BOT_MEMBER_ROLE_ID)
-        .then(() => this.apiService.updateUser(userId, { serverMember: true }))
+        .then(() => this.#apiService.updateUser(userId, { serverMember: true }))
         .catch(() => null);
 
-      const player = await this.apiService.getPlayer(user.uuid as string);
+      const player = await this.#apiService.getPlayer(user.uuid as string);
 
-      const displayName = this.apiService.emojiDisplayName(t, player.displayName);
+      const displayName = this.#apiService.emojiDisplayName(t, player.displayName);
 
       const embed = new EmbedBuilder()
         .description((t) => t("verification.successfulVerification", { displayName }))
@@ -132,7 +138,7 @@ export class VerifyCommand {
     });
   }
 
-  private verificationSteps(t: LocalizeFunction): string {
+  #verificationSteps(t: LocalizeFunction): string {
     return [
       `${t("emojis:socials.minecraft")} ${t("verification.instructions.steps.one")}`,
       `${t("emojis:socials.check")} ${t("verification.instructions.steps.two")}`,
@@ -140,10 +146,10 @@ export class VerifyCommand {
     ].join("\n");
   }
 
-  private invalidCodeError() {
+  #invalidCodeError() {
     return new ErrorMessage(
       (t) => t("verification.invalidCode.title"),
-      (t) => `${t("verification.invalidCode.description")}\n\n${this.verificationSteps(t)}`,
+      (t) => `${t("verification.invalidCode.description")}\n\n${this.#verificationSteps(t)}`,
       { buttons: [TUTORIAL_BUTTON] }
     );
   }

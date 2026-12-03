@@ -23,7 +23,7 @@ import { readFile } from "node:fs/promises";
 
 @Command({ description: (t) => t("commands.invite") })
 export class InviteCommand {
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const applicationId = await config("discordBot.applicationId");
     const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${applicationId}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks`;
 

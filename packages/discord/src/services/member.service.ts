@@ -11,17 +11,21 @@ import { Service } from "typedi";
 
 @Service()
 export class MemberService {
-  public constructor(private readonly api: API) {}
+  readonly #api: API;
 
-  public async addRole(guildId: string, userId: string, roleId: string) {
-    return this.api.guilds.addRoleToMember(guildId, userId, roleId);
+  constructor(api: API) {
+    this.#api = api;
   }
 
-  public async removeRole(guildId: string, userId: string, roleId: string) {
-    return this.api.guilds.removeRoleFromMember(guildId, userId, roleId);
+  async addRole(guildId: string, userId: string, roleId: string) {
+    return this.#api.guilds.addRoleToMember(guildId, userId, roleId);
   }
 
-  public async changeNickname(guildId: string, userId: string, nick: string) {
-    return this.api.guilds.editMember(guildId, userId, { nick });
+  async removeRole(guildId: string, userId: string, roleId: string) {
+    return this.#api.guilds.removeRoleFromMember(guildId, userId, roleId);
+  }
+
+  async changeNickname(guildId: string, userId: string, nick: string) {
+    return this.#api.guilds.editMember(guildId, userId, { nick });
   }
 }
