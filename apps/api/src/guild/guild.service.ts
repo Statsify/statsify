@@ -169,7 +169,7 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
-  async getCachedGuild(
+  private async getCachedGuild(
     tag: string,
     type: GuildQuery
   ): Promise<[guild: Guild | null, tag: string, displayName?: string]> {
@@ -206,7 +206,7 @@ export class GuildService {
     return [guild, tag];
   }
 
-  async handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
+  private async handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
     // There is nothing to delete so just escape
     if (!cachedGuild) return;
 
@@ -223,7 +223,7 @@ export class GuildService {
     return await this.guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
-  async getMemberName(member: GuildMember, cachedMember?: GuildMember) {
+  private async getMemberName(member: GuildMember, cachedMember?: GuildMember) {
     if (cachedMember && Date.now() < cachedMember.expiresAt) {
       member.displayName = cachedMember.displayName;
       member.username = cachedMember.username;
@@ -261,7 +261,7 @@ export class GuildService {
     }
   }
 
-  scaleGexp(exp: number) {
+  private scaleGexp(exp: number) {
     if (exp <= 200_000) return exp;
     if (exp <= 700_000) return (exp - 200_000) / 10 + 200_000;
     return Math.round((exp - 700_000) / 33 + 250_000);

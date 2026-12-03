@@ -125,7 +125,7 @@ export class UserService {
     return user;
   }
 
-  async getUuidFromCode(code: string): Promise<string> {
+  private async getUuidFromCode(code: string): Promise<string> {
     const verifyCode = await this.verifyCodeModel
       .findOneAndDelete()
       .where("code")
