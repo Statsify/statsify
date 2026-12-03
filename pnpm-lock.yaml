@@ -368,6 +368,10 @@ importers:
       typedi:
         specifier: ^0.10.0
         version: 0.10.0
+    devDependencies:
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@25.9.12)(jiti@2.7.0)
 
   apps/scripts:
     dependencies:

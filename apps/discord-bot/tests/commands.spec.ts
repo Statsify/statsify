@@ -6,6 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+/// <reference types="vite/client" />
+
 import { Container } from "typedi";
 import { I18nLoaderService, scanCommands } from "@statsify/discord";
 import { RestClient } from "tiny-discord";
