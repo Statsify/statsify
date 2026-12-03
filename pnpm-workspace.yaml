@@ -11,3 +11,14 @@ allowBuilds:
   sharp: true
   skia-canvas: true
   unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@skia-canvas/darwin-arm64@4.0.2'
+  - '@skia-canvas/darwin-x64@4.0.2'
+  - '@skia-canvas/linux-arm64-glibc@4.0.2'
+  - '@skia-canvas/linux-arm64-musl@4.0.2'
+  - '@skia-canvas/linux-x64-glibc@4.0.2'
+  - '@skia-canvas/linux-x64-musl@4.0.2'
+  - '@skia-canvas/win32-arm64@4.0.2'
+  - '@skia-canvas/win32-x64@4.0.2'
+  - skia-canvas@4.0.2
