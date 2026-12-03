@@ -31,11 +31,11 @@ export class CommandResolvable {
     | ApplicationCommandOptionType.SubcommandGroup;
 
   name: string;
-  public slashCommandName: string;
-  public name_localizations?: Record<string, string>;
-  public description?: string;
+  slashCommandName: string;
+  name_localizations?: Record<string, string>;
+  description?: string;
   options?: any[];
-  public description_localizations?: Record<string, string>;
+  description_localizations?: Record<string, string>;
   integration_types: ApplicationIntegrationType[];
   contexts: InteractionContextType[];
 
@@ -118,7 +118,7 @@ export class CommandResolvable {
     return this;
   }
 
-  public asContextMenu(name: LocalizationString) {
+  asContextMenu(name: LocalizationString) {
     this.type = ApplicationCommandType.User;
     this.name = translateField(getLocalizeFunction("en_US"), name);
     this.name_localizations = translateToAllLanguages(name);
