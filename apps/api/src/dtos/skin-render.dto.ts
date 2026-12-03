@@ -22,12 +22,7 @@ const ARMOR_MATERIALS = [
   "netherite",
 ] as const;
 
-export const SKULLS = [
-  "skeleton",
-  "wither_skeleton",
-  "zombie",
-  "creeper",
-] as const;
+export const SKULLS = ["skeleton", "wither_skeleton", "zombie", "creeper"] as const;
 
 // Older textures write this hash with fewer than 64 digits
 const TEXTURE_HASH = /^[\da-f]{1,64}$/;
@@ -72,12 +67,10 @@ export class SkinRenderDto extends createZodDto(
         z.coerce
           .number()
           .min(-Math.PI * 2)
-          .max(Math.PI * 2),
+          .max(Math.PI * 2)
       )
       .optional()
-      .describe(
-        "Camera angle around the player in radians: 0 faces the front, π the back",
-      ),
+      .describe("Camera angle around the player in radians: 0 faces the front, π the back"),
     pose: z.enum(POSES).optional(),
     cape: z
       .enum(["true", "false"])
@@ -102,7 +95,7 @@ export class SkinRenderDto extends createZodDto(
       .pipe(armor)
       .optional()
       .describe(
-        'JSON, e.g. {"helmet":{"head":"5797c77ccee3c04c3deed770595ea83ea1e84c9a4629b753af5d351c0cc11a74"},"chestplate":{"material":"leather","color":16711680,"enchanted":true}}',
+        'JSON, e.g. {"helmet":{"head":"5797c77ccee3c04c3deed770595ea83ea1e84c9a4629b753af5d351c0cc11a74"},"chestplate":{"material":"leather","color":16711680,"enchanted":true}}'
       ),
-  }),
+  })
 ) {}

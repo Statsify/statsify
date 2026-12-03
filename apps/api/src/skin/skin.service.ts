@@ -61,10 +61,7 @@ export class SkinService {
     extruded: boolean,
     { yaw, pose, cape, armor = {} }: Omit<SkinRenderDto, "uuid">
   ): Promise<Buffer> {
-    const [skin, resolvedArmor] = await Promise.all([
-      this.getSkin(uuid),
-      this.resolveArmor(armor),
-    ]);
+    const [skin, resolvedArmor] = await Promise.all([this.getSkin(uuid), this.resolveArmor(armor)]);
 
     const [{ skin: image }, capeTexture] = await Promise.all([
       this.#resolveSkin(skin.skinUrl, skin.slim),
@@ -103,17 +100,14 @@ export class SkinService {
     });
 
     // Cache for 3 hours
-    skin.expiresAt = Date.now() + (1000 * 60 * 60 * 3);
+    skin.expiresAt = Date.now() + 1000 * 60 * 60 * 3;
 
     await this.#skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
 
     return skin;
   }
 
-  async #resolveSkin(
-    skinUrl?: string,
-    slim?: boolean
-  ): Promise<{ skin: Image; slim: boolean }> {
+  async #resolveSkin(skinUrl?: string, slim?: boolean): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
       return {
         skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
@@ -187,20 +181,23 @@ export class SkinService {
     if (response.status === 404) throw new PlayerNotFoundException();
     if (!response.ok) throw new InternalServerErrorException();
 
-    const body = await response.json() as MojangProfile;
+    const body = (await response.json()) as MojangProfile;
     return body.id;
   }
 
   async #requestSkin(uuid: string) {
-    const response = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
-    });
+    const response = await fetch(
+      `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
+      {
+        dispatcher: keepAliveAgent,
+        signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
+      }
+    );
 
     if (response.status === 204) throw new PlayerNotFoundException();
     if (response.status !== 200) throw new InternalServerErrorException();
 
-    const body = await response.json() as APIData;
+    const body = (await response.json()) as APIData;
 
     return new Skin(body);
   }
@@ -229,7 +226,7 @@ const SKULL_TEXTURES: Record<(typeof SKULLS)[number], Buffer> = {
   creeper,
 };
 
-const UNDYED_LEATHER = 0xA0_65_40;
+const UNDYED_LEATHER = 0xa0_65_40;
 
 // 1.8 has no copper or netherite armor, and 26.3 draws it in 1.8's layout
 const MODERN_ARMOR = new Set<ArmorPieceDto["material"]>(["copper", "netherite"]);
@@ -261,7 +258,7 @@ async function resolveArmorPiece(
   ctx.drawImage(base, 0, 0);
 
   const pixels = ctx.getImageData(0, 0, base.width, base.height);
-  const dye = [(color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF];
+  const dye = [(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff];
 
   for (let i = 0; i < pixels.data.length; i += 4) {
     for (let channel = 0; channel < 3; channel++) {
