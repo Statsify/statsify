@@ -9,6 +9,7 @@
 import {
   type APIApplicationCommandInteractionDataBasicOption,
   ApplicationCommandOptionType,
+  RESTJSONErrorCodes,
 } from "discord-api-types/v10";
 import { User } from "@statsify/schemas";
 import type { AbstractCommandListener } from "./abstract-command.listener.js";
@@ -59,6 +60,23 @@ export class CommandContext {
 
   public reply(data: Message | IMessage) {
     return this.interaction.editReply(data);
+  }
+
+  public async replyOnTimeout(data: Message | IMessage) {
+    try {
+      await this.reply(data);
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        (error.code === RESTJSONErrorCodes.UnknownMessage ||
+          error.code === RESTJSONErrorCodes.UnknownWebhook)
+      ) {
+        return;
+      }
+
+      throw error;
+    }
   }
 
   public getInteraction() {

@@ -23,7 +23,7 @@ export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T =
     message += ` | ${error}`;
   }
 
-  throw new Error(message);
+  throw Object.assign(new Error(message), { code: body.code });
 };
 
 export const parseDiscordError = (error: any = {}, errorKey = ""): string => {
