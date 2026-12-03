@@ -11,15 +11,15 @@ import { NotFoundException as BaseNotFoundException } from "@nestjs/common";
 
 export class NotFoundException extends BaseNotFoundException {
   @ApiProperty()
-  public statusCode: number;
+  statusCode: number;
 
   @ApiProperty()
-  public message: string;
+  message: string;
 
   @ApiProperty()
-  public error: string;
+  error: string;
 
-  public constructor(objectOrError?: string | any) {
+  constructor(objectOrError?: string | any) {
     let error: any = { statusCode: 404, error: "Not Found" };
 
     if (typeof objectOrError === "string") {

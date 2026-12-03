@@ -26,11 +26,15 @@ import { removeFormatting } from "@statsify/util";
   args: [GameArgument],
 })
 export class GameCountsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const t = context.t();
-    const gamecounts = await this.apiService.getGamecounts();
+    const gamecounts = await this.#apiService.getGamecounts();
     const game = context.option<string | null>("game");
 
     if (game) {
@@ -54,7 +58,7 @@ export class GameCountsCommand {
     const list = gamecountEntries
       .toSorted((a, b) => (b[1].players ?? 0) - (a[1].players ?? 0))
       .map(([id, { players }]) =>
-        this.formatGameCount(
+        this.#formatGameCount(
           removeFormatting(FormattedGame[id]),
           t(players),
           t(`emojis:games.${id}`)
@@ -66,7 +70,7 @@ export class GameCountsCommand {
       .title((t) => t("embeds.gameCounts.title"))
       .color(STATUS_COLORS.info)
       .description(
-        (t) => `${this.formatGameCount(t("stats.total"), t(total))}\n\n${list}`
+        (t) => `${this.#formatGameCount(t("stats.total"), t(total))}\n\n${list}`
       );
 
     const pages: Page[] = [
@@ -80,7 +84,7 @@ export class GameCountsCommand {
     return paginate(context, pages);
   }
 
-  private formatGameCount(name: string, count: string, emoji?: string) {
+  #formatGameCount(name: string, count: string, emoji?: string) {
     return `\`•\` ${emoji ? `${emoji} ` : ""}**${name}**: \`${count || 0}\``;
   }
 
@@ -100,10 +104,10 @@ export class GameCountsCommand {
       .color(STATUS_COLORS.info)
       .description((t) => {
         const modeCounts = list
-          .map(([mode, players]) => this.formatGameCount(mapGame(id, mode), t(players)))
+          .map(([mode, players]) => this.#formatGameCount(mapGame(id, mode), t(players)))
           .join("\n");
 
-        return [this.formatGameCount(t("stats.total"), t(players)), modeCounts]
+        return [this.#formatGameCount(t("stats.total"), t(players)), modeCounts]
           .filter(Boolean)
           .join("\n\n");
       });

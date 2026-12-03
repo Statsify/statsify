@@ -14,7 +14,7 @@ import { readFile } from "node:fs/promises";
 
 @Command({ description: (t) => t("commands.help") })
 export class HelpCommand {
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const embed = new EmbedBuilder()
       .title((t) => t("embeds.help.title"))
       .description((t) => t("embeds.help.description"))
