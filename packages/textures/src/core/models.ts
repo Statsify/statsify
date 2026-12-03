@@ -121,32 +121,32 @@ const LEGACY_TURN: Transform = {
 };
 
 export class ModelResolver {
-  private stack: PackStack;
-  private models = new Map<string, Model>();
-  private definitions = new Map<string, ItemModel>();
+  #stack: PackStack;
+  #models = new Map<string, Model>();
+  #definitions = new Map<string, ItemModel>();
 
-  public constructor(stack: PackStack) {
-    this.stack = stack;
+  constructor(stack: PackStack) {
+    this.#stack = stack;
   }
 
-  public resolve(item: ItemStack): ItemLayer[] {
-    return this.layers(this.definition(item.id), item);
+  resolve(item: ItemStack): ItemLayer[] {
+    return this.#layers(this.#definition(item.id), item);
   }
 
-  private definition(id: string) {
+  #definition(id: string) {
     const path = assetPath(id, "items", ".json");
-    const cached = this.definitions.get(path);
+    const cached = this.#definitions.get(path);
     if (cached) return cached;
 
-    const definition = this.stack.json<{ model: ItemModel }>(path, namespaceTypes);
+    const definition = this.#stack.json<{ model: ItemModel }>(path, namespaceTypes);
     if (!definition) throw new Error(`${id} has no item model definition (${path})`);
 
-    this.definitions.set(path, definition.model);
+    this.#definitions.set(path, definition.model);
     return definition.model;
   }
 
-  private model(id: string): Model {
-    const cached = this.models.get(namespaced(id));
+  #model(id: string): Model {
+    const cached = this.#models.get(namespaced(id));
     if (cached) return cached;
 
     const chain: ModelFile[] = [];
@@ -160,11 +160,11 @@ export class ModelResolver {
       }
 
       const path = assetPath(next, "models", ".json");
-      const file: ModelFile | undefined = this.stack.json(path);
+      const file: ModelFile | undefined = this.#stack.json(path);
       if (!file) throw new Error(`${id} needs the model ${next}, which isn't in the pack`);
 
       chain.push(file);
-      legacy.push(this.stack.packs.findLast(({ files }) => files.has(path))?.layout === "legacy");
+      legacy.push(this.#stack.packs.findLast(({ files }) => files.has(path))?.layout === "legacy");
       next = file.parent;
     }
 
@@ -186,12 +186,12 @@ export class ModelResolver {
       model.display.gui = composeTransforms(LEGACY_TURN, model.display.gui ?? {});
     }
 
-    this.models.set(model.id, model);
+    this.#models.set(model.id, model);
     return model;
   }
 
   // 1.8.9 drew block items through their own item model and gui transform
-  private itemModel(item: ItemStack, selected: string) {
+  #itemModel(item: ItemStack, selected: string) {
     if (!namespaced(selected).split(":")[1].startsWith("block/")) return selected;
 
     const [namespace, name] = namespaced(item.id).split(":");
@@ -199,27 +199,27 @@ export class ModelResolver {
     const legacyPath = assetPath(legacy, "models", ".json");
     const selectedPath = assetPath(selected, "models", ".json");
 
-    const pack = this.stack.packs.findLast(
+    const pack = this.#stack.packs.findLast(
       ({ files }) => files.has(legacyPath) || files.has(selectedPath)
     );
     return pack?.layout === "legacy" && pack.files.has(legacyPath) ? legacy : selected;
   }
 
-  private layers(model: ItemModel, item: ItemStack): ItemLayer[] {
+  #layers(model: ItemModel, item: ItemStack): ItemLayer[] {
     switch (model.type) {
       case "minecraft:model":
         return [
           {
-            model: this.model(this.itemModel(item, model.model)),
+            model: this.#model(this.#itemModel(item, model.model)),
             tints: model.tints ?? [],
           },
         ];
 
       case "minecraft:composite":
-        return model.models.flatMap((child) => this.layers(child, item));
+        return model.models.flatMap((child) => this.#layers(child, item));
 
       case "minecraft:condition":
-        return this.layers(condition(model, item) ? model.on_true : model.on_false, item);
+        return this.#layers(condition(model, item) ? model.on_true : model.on_false, item);
 
       case "minecraft:select": {
         const value = select(model);
@@ -231,7 +231,7 @@ export class ModelResolver {
         const next = match?.model ?? model.fallback;
         if (!next) throw new Error(`${item.id} has no model for ${model.property} ${value}`);
 
-        return this.layers(next, item);
+        return this.#layers(next, item);
       }
 
       // Compasses, clocks and bows sit at their first frame
@@ -240,13 +240,13 @@ export class ModelResolver {
           model.entries.findLast(({ threshold }) => threshold <= 0)?.model ?? model.fallback;
         if (!next) throw new Error(`${item.id} has no model for ${model.property} 0`);
 
-        return this.layers(next, item);
+        return this.#layers(next, item);
       }
 
       case "minecraft:special":
         return [
           {
-            model: this.model(model.base),
+            model: this.#model(model.base),
             tints: [],
             special: { ...model.model, transformation: model.transformation },
           },
