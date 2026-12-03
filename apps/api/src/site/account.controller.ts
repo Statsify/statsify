@@ -17,67 +17,71 @@ import { contract } from "@statsify/contract";
 @Controller("/rpc")
 @ApiExcludeController()
 export class AccountController {
-  public constructor(private readonly accountService: AccountService) {}
+  readonly #accountService: AccountService;
+
+  constructor(accountService: AccountService) {
+    this.#accountService = accountService;
+  }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.startLogin)
-  public startLogin() {
-    return implement(contract.account.startLogin).handler(() => this.accountService.startLogin());
+  startLogin() {
+    return implement(contract.account.startLogin).handler(() => this.#accountService.startLogin());
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.login)
-  public login() {
+  login() {
     return implement(contract.account.login).handler(({ input }) =>
-      this.accountService.login(input.state, input.code, input.redirectUri, input.clientIp)
+      this.#accountService.login(input.state, input.code, input.redirectUri, input.clientIp)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.logout)
-  public logout() {
+  logout() {
     return implement(contract.account.logout).handler(({ input }) =>
-      this.accountService.logout(input.session)
+      this.#accountService.logout(input.session)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.get)
-  public get() {
+  get() {
     return implement(contract.account.get).handler(({ input }) =>
-      this.accountService.get(input.session)
+      this.#accountService.get(input.session)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.claimVerified)
-  public claimVerified() {
+  claimVerified() {
     return implement(contract.account.claimVerified).handler(({ input }) =>
-      this.accountService.claimVerified(input.session)
+      this.#accountService.claimVerified(input.session)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.setPrimary)
-  public setPrimary() {
+  setPrimary() {
     return implement(contract.account.setPrimary).handler(({ input }) =>
-      this.accountService.setPrimary(input.session, input.uuid)
+      this.#accountService.setPrimary(input.session, input.uuid)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.unlink)
-  public unlink() {
+  unlink() {
     return implement(contract.account.unlink).handler(({ input }) =>
-      this.accountService.unlink(input.session, input.uuid)
+      this.#accountService.unlink(input.session, input.uuid)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.dismissMoved)
-  public dismissMoved() {
+  dismissMoved() {
     return implement(contract.account.dismissMoved).handler(({ input }) =>
-      this.accountService.dismissMoved(input.session)
+      this.#accountService.dismissMoved(input.session)
     );
   }
 }
