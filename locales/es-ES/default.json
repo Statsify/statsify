@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Una lista de códigos de color de Minecraft",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Ve un resumen de las estadísticas de tu gremio",
     "guild-top": "Ve a los mejores contribuyentes de GEXP de tu gremio",
     "help": "Una descripción básica de lo que Statsify hace para usted y su servidor",
-    "historical-command": "Ve tu historial estadístico de {{name}}",
     "session-command": "Ve las estadísticas de tu sesión de {{name}}",
     "session-delete": "Elimina las estadísticas de tu sesión",
     "hypixel-command": "Ve tus estadísticas de {{name}}",
     "invite": "Invitar a Statsify",
     "language": "Cambiar el idioma en el que ves las respuestas",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Ve tablas de clasificación de {{name}}",
-    "monthly": "View your monthly stats in various games",
     "ping": "Ve a los creadores y colaboradores de Statsify",
     "rankings": "Ve tus posiciones en la tabla de clasificación",
     "rankings-command": "Ve tus mejores posiciones de clasificación en {{name}}",
@@ -76,8 +71,6 @@
     "uuid": "Consigue el UUID de alguien",
     "verify": "Vincula tu cuenta de Discord y Minecraft",
     "watchdog": "Ve el recuento de baneos de Watchdog en Hypixel",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Restablece tus estadísticas de la sesión"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "Posibles soluciones GTB"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify es compatible con la mayoría de los juegos que ofrece Hypixel. Para ver tus estadísticas en un juego pon `/[game]`. Por ejemplo puedes poner `/bedwars` para ver tus estadísticas de BedWars.",
         "title": "Juegos"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "Colaboradores",
       "core": "Statsify Team",
-      "pong": "Pong!",
       "title": "Creditos de Statsify",
       "translators": "Traductores"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "No hay datos de clasificación en esta posición"
     },
     "leaderboardInvalidPosition": {
-      "description": "La posición de clasificación introducida no es válida. Introduzca un número mayor que 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Posición invalida"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "Debajo hay una pequeña vista previa de cómo funciona el comando",
       "title": "Solo personal"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "Tipo de archivo no soportado"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "La sesión de estadísticas de **{{displayName}}** han sido revisadas por primera vez en Statsify.",
     "setSessionReset": "Reinicio exitoso de tu sesión de estadísticas.",
-    "deleteSession": "Se eliminaron correctamente las estadísticas de tu sesión.",
-    "disabledWarning": {
-      "title": "Los Comandos del Historial ya no están disponibles",
-      "description": "Los nuevos [Términos API](https://developer.hypixel.net/policies/) de Hypixel ya no permiten \"respuestas continuas de los datos del jugador\", lo que significa que Statsify ya no puede seguir las estadísticas de los jugadores diarios.\n\nEn su lugar, puedes intentar iniciar una sesión con `/session`. Cuando comienza una sesión, el bot mantendrá el seguimiento de tus estadísticas desde el momento en que ejecutaste el comando hasta la próxima vez que lo ejecutes. Para restablecer las estadísticas de tu sesión, puedes ejecutar `/reset session`."
-    }
+    "deleteSession": "Se eliminaron correctamente las estadísticas de tu sesión."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "No disponible",
     "username": "Nombre de usuario"
   },
+  "overall": "Overall",
   "players": "Jugadores",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} se ha fusionado con el comando {{newCommandName}}. Por favor, ejecuta {{newCommand}} y selecciona {{mode}} en el menú desplegable.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Puntos de logros",
@@ -364,7 +357,9 @@
     "bombsPlanted": "Bombas Plantadas",
     "bounty": "Recompensa",
     "bountyKills": "Asesinatos con Recompensa",
+    "bowHits": "Bow Hits",
     "bowKills": "Asesinatos con Arco",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Cajas recolectadas",
     "bronzeTrophies": "Trofeos de bronce",
     "candyFound": "Dulces Encontrados",
@@ -423,19 +418,26 @@
       "daily": "Diario",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Fecha",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Gremio",
       "guildMaster": "Maestro del Gremio",
       "joinedAt": "Se unió en",
       "level": "Nivel de Gremio",
       "members": "Miembros del Gremio",
+      "misc": "Miscellaneous",
       "monthly": "Mensual",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Misiones del gremio",
       "rank": "Rango del Gremio",
       "scaledGexp": "GEXP escalada",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Semanal",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Sombrero",
     "heads": "Cabezas",
