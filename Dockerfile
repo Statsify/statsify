@@ -3,6 +3,10 @@
 FROM ghcr.io/pnpm/pnpm:12.16.1@sha256:33081d3d2c96ba582d316cfd630f0f43961d9c60ff919b50edd1835a1462976b AS pnpm
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
+# Node 26's binary links libatomic, which slim images leave out
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends libatomic1 \
+  && rm -rf /var/lib/apt/lists/*
 
 # Node and turbo come from the lockfile, so they match local and CI builds.
 # Only their versions go on, so other lockfile changes keep the layers below cached.
