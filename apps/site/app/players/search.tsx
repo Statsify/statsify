@@ -106,20 +106,20 @@ export function Search({
             if (event.key === "Enter") {
               ref.current?.requestSubmit();
             }
-    
+
             if (suggestions.isPending || suggestions.isError) return;
-    
+
             switch (event.key) {
               case "Escape":
                 setSelected(undefined);
                 break;
-    
+
               case "ArrowDown": {
                 const newSelected = ((selected ?? -1) + 1) % suggestions.data.length;
                 onSelectionChange(newSelected);
                 break;
               }
-    
+
               case "ArrowUp": {
                 const newSelected = selected ? selected - 1 : suggestions.data.length - 1;
                 onSelectionChange(newSelected);
@@ -138,10 +138,14 @@ export function Search({
         ref={containerRef}
         className="w-full overflow-auto absolute bg-white/25 backdrop-blur-2xl z-100"
         animate={{
-          height: +focused * Math.min(
-            SEARCH_MAX_HEIGHT,
-            suggestions.isPending ? 3 * SEARCH_ITEM_HEIGHT : (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT
-          ),
+          height:
+            +focused *
+            Math.min(
+              SEARCH_MAX_HEIGHT,
+              suggestions.isPending
+                ? 3 * SEARCH_ITEM_HEIGHT
+                : (suggestions.data?.length ?? 0) * SEARCH_ITEM_HEIGHT
+            ),
         }}
       >
         {focused && suggestions.isPending && (
@@ -161,7 +165,14 @@ export function Search({
   );
 }
 
-function SearchPlayer<RouteType extends string,>({ player, selected = false, ...props }: Omit<LinkProps<RouteType>, "href" | "aria-selected" | "className" | "children"> & { player: string; selected?: boolean }) {
+function SearchPlayer<RouteType extends string>({
+  player,
+  selected = false,
+  ...props
+}: Omit<LinkProps<RouteType>, "href" | "aria-selected" | "className" | "children"> & {
+  player: string;
+  selected?: boolean;
+}) {
   return (
     <Link<RouteType>
       {...props}
