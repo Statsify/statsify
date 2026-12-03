@@ -27,16 +27,20 @@ import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
 @Controller("/player/leaderboards")
 @ApiTags("Player Leaderboards")
 export class PlayerLeaderboardsController {
-  public constructor(
-    private readonly playerLeaderboardService: PlayerLeaderboardService
-  ) {}
+  readonly #playerLeaderboardService: PlayerLeaderboardService;
+
+  constructor(
+    playerLeaderboardService: PlayerLeaderboardService
+  ) {
+    this.#playerLeaderboardService = playerLeaderboardService;
+  }
 
   @Post()
   @ApiOperation({ summary: "Get a Player Leaderboard" })
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
-  public getPlayerLeaderboard(
+  getPlayerLeaderboard(
     @Body() { field, page, player, position }: PlayerLeaderboardDto
   ) {
     let input: number | string;
@@ -53,7 +57,7 @@ export class PlayerLeaderboardsController {
       type = LeaderboardQuery.PAGE;
     }
 
-    return this.playerLeaderboardService.getLeaderboard(Player, field, input, type);
+    return this.#playerLeaderboardService.getLeaderboard(Player, field, input, type);
   }
 
   @Post("/rankings")
@@ -61,7 +65,7 @@ export class PlayerLeaderboardsController {
   @ApiOkResponse({ type: [PostLeaderboardRankingsResponse] })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 5 })
-  public async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
-    return this.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
+  async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
+    return this.#playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
   }
 }

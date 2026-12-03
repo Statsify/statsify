@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "allowJs": true,
+    "erasableSyntaxOnly": true,
     "esModuleInterop": true,
     "experimentalDecorators": true,
     "verbatimModuleSyntax": false,

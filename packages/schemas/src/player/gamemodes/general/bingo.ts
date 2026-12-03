@@ -11,54 +11,54 @@ import type { APIData } from "@statsify/util";
 
 export class BingoCasualEasy2026 {
   @Field({ leaderboard: { enabled: false } })
-  public iSurvivedAnniversaryBingo: number;
+  iSurvivedAnniversaryBingo: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public theEvilDead: number;
+  theEvilDead: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public festiveSpirit: number;
+  festiveSpirit: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public goal: number;
+  goal: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public nailedIt: number;
+  nailedIt: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public readyAim: number;
+  readyAim: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public ifYouGiveAHouseACookie: number;
+  ifYouGiveAHouseACookie: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public beginnerEggHunter: number;
+  beginnerEggHunter: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public seasonalStar: number;
+  seasonalStar: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public oneWithTheFish: number;
+  oneWithTheFish: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public shoppingRun: number;
+  shoppingRun: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public goldenSun: number;
+  goldenSun: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public readyOrNot: number;
+  readyOrNot: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public creepShow: number;
+  creepShow: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public theThing: number;
+  theThing: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public homeRun: number;
+  homeRun: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.iSurvivedAnniversaryBingo = data.Disasterssurvive;
     this.theEvilDead = data.Arcadeevildead;
     this.festiveSpirit = data.Bbvote;
@@ -80,54 +80,54 @@ export class BingoCasualEasy2026 {
 
 export class BingoPvPEasy2026 {
   @Field({ leaderboard: { enabled: false } })
-  public elfish: number;
+  elfish: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public spleefVictor: number;
+  spleefVictor: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public willItHatch: number;
+  willItHatch: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public bloodhound: number;
+  bloodhound: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public quakeVictor: number;
+  quakeVictor: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public eatThis: number;
+  eatThis: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public suitUp: number;
+  suitUp: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public feelingLight: number;
+  feelingLight: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public brightAndEarly: number;
+  brightAndEarly: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public bloodHealing: number;
+  bloodHealing: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public aLongWayDown: number;
+  aLongWayDown: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public shiny: number;
+  shiny: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public flowingDefense: number;
+  flowingDefense: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public eggstraterrestrial: number;
+  eggstraterrestrial: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public areaSecured: number;
+  areaSecured: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public treasureHunter: number;
+  treasureHunter: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.elfish = data.Skywarsholidayrefill;
     this.spleefVictor = data.Duelsspleefvictor;
     this.willItHatch = data.Bedwarswillithatch;
@@ -149,54 +149,54 @@ export class BingoPvPEasy2026 {
 
 export class BingoClassicEasy2026 {
   @Field({ leaderboard: { enabled: false } })
-  public countingDown: number;
+  countingDown: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public aDashingFellow: number;
+  aDashingFellow: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public itFollows: number;
+  itFollows: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public prepTime: number;
+  prepTime: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public poweringUp: number;
+  poweringUp: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public braiiiins: number;
+  braiiiins: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public explosiveEnding: number;
+  explosiveEnding: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public freeFood: number;
+  freeFood: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public nowhereToHide: number;
+  nowhereToHide: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public leafMeAlone: number;
+  leafMeAlone: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public hotSpell: number;
+  hotSpell: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public mutant: number;
+  mutant: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public forTheTeam: number;
+  forTheTeam: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public witheringHeights: number;
+  witheringHeights: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public youreIt: number;
+  youreIt: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public tooStronk: number;
+  tooStronk: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.countingDown = data.Blitzcountingdown;
     this.aDashingFellow = data.Quakedash;
     this.itFollows = data.Tkritfollows;
@@ -218,54 +218,54 @@ export class BingoClassicEasy2026 {
 
 export class BingoCasualHard2026 {
   @Field({ leaderboard: { enabled: false } })
-  public deathDestructionDragons: number;
+  deathDestructionDragons: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public thePurger: number;
+  thePurger: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public scaryGood: number;
+  scaryGood: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public lifeOfTheParty: number;
+  lifeOfTheParty: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public warmingUp: number;
+  warmingUp: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public undisputedMasterpiece: number;
+  undisputedMasterpiece: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public caughtInTheAct: number;
+  caughtInTheAct: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public noHelpNeeded: number;
+  noHelpNeeded: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public bloodthirsty: number;
+  bloodthirsty: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public heresSteve: number;
+  heresSteve: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public shiny: number;
+  shiny: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public fastAndAccurate: number;
+  fastAndAccurate: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public bossBuilder: number;
+  bossBuilder: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public vengeance: number;
+  vengeance: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public survivorStreak: number;
+  survivorStreak: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public moonlitEscape: number;
+  moonlitEscape: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.deathDestructionDragons = data.Arcadedragons;
     this.thePurger = data.Arcadepurger;
     this.scaryGood = data.Bbscarygood;
@@ -287,54 +287,54 @@ export class BingoCasualHard2026 {
 
 export class BingoPvPHard2026 {
   @Field({ leaderboard: { enabled: false } })
-  public sneaky: number;
+  sneaky: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public unmoving: number;
+  unmoving: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public technicolorMurder: number;
+  technicolorMurder: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public cabinetOfSouls: number;
+  cabinetOfSouls: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public cleanSheet: number;
+  cleanSheet: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public childsPlay: number;
+  childsPlay: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public anOffering: number;
+  anOffering: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public giveThatBack: number;
+  giveThatBack: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public prizefighter: number;
+  prizefighter: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public betterNerfThis: number;
+  betterNerfThis: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public immortal: number;
+  immortal: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public barbarian: number;
+  barbarian: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public betterWithBuds: number;
+  betterWithBuds: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public renaissanceKiller: number;
+  renaissanceKiller: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public headInTheClouds: number;
+  headInTheClouds: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public expensiveSlaying: number;
+  expensiveSlaying: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.sneaky = data.Bedwarsinvisibility;
     this.unmoving = data.Woolunmoving;
     this.technicolorMurder = data.Wooltechnicolor;
@@ -356,54 +356,54 @@ export class BingoPvPHard2026 {
 
 export class BingoClassicHard2026 {
   @Field({ leaderboard: { enabled: false } })
-  public multifaceted: number;
+  multifaceted: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public unlimitedPower: number;
+  unlimitedPower: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public deathmatchMadness: number;
+  deathmatchMadness: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public theEndIsNigh: number;
+  theEndIsNigh: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public graveConsequences: number;
+  graveConsequences: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public springtimeShowcase: number;
+  springtimeShowcase: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public pursuit: number;
+  pursuit: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public triumphant: number;
+  triumphant: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public overkill: number;
+  overkill: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public tilDeathDoUsPart: number;
+  tilDeathDoUsPart: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public safetyIsAnIllusion: number;
+  safetyIsAnIllusion: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public whatsDeadIsDead: number;
+  whatsDeadIsDead: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public allHallowsHavoc: number;
+  allHallowsHavoc: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public notSoClose: number;
+  notSoClose: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public catchMeIfYouCan: number;
+  catchMeIfYouCan: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public soulSiphoner: number;
+  soulSiphoner: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.multifaceted = data.Cvcallaround;
     this.unlimitedPower = data.Blitzstar;
     this.deathmatchMadness = data.Megawallsblitzdeathmatch;
@@ -425,15 +425,15 @@ export class BingoClassicHard2026 {
 
 export class BingoEasy {
   @Field()
-  public casual: BingoCasualEasy2026;
+  casual: BingoCasualEasy2026;
 
   @Field()
-  public pvp: BingoPvPEasy2026;
+  pvp: BingoPvPEasy2026;
 
   @Field()
-  public classic: BingoClassicEasy2026;
+  classic: BingoClassicEasy2026;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.casual = new BingoCasualEasy2026(data.casual_easy?.objectives);
     this.pvp = new BingoPvPEasy2026(data.pvp_easy?.objectives);
     this.classic = new BingoClassicEasy2026(data.classic_easy?.objectives);
@@ -442,15 +442,15 @@ export class BingoEasy {
 
 export class BingoHard {
   @Field()
-  public casual: BingoCasualHard2026;
+  casual: BingoCasualHard2026;
 
   @Field()
-  public pvp: BingoPvPHard2026;
+  pvp: BingoPvPHard2026;
 
   @Field()
-  public classic: BingoClassicHard2026;
+  classic: BingoClassicHard2026;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.casual = new BingoCasualHard2026(data.casual_hard?.objectives);
     this.pvp = new BingoPvPHard2026(data.pvp_hard?.objectives);
     this.classic = new BingoClassicHard2026(data.classic_hard?.objectives);
@@ -459,15 +459,15 @@ export class BingoHard {
 
 export class Bingo {
   @Field()
-  public easy: BingoEasy;
+  easy: BingoEasy;
 
   @Field()
-  public hard: BingoHard;
+  hard: BingoHard;
 
   @Field()
-  public bucks: number;
+  bucks: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.easy = new BingoEasy(data.easter?.["2026"]?.bingo);
     this.hard = new BingoHard(data.easter?.["2026"]?.bingo);
     this.bucks = data.bingo?.bucks;
