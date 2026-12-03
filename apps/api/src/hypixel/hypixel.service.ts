@@ -19,8 +19,7 @@ import {
 } from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
-import { config } from "@statsify/util";
-import type { APIData } from "@statsify/util";
+import { type APIData, config } from "@statsify/util";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
