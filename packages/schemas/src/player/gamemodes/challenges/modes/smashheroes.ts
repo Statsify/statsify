@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class SmashHeroesChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public leaderboard: number;
+  leaderboard: number;
 
   @Field(challengeFieldData)
-  public crystal: number;
+  crystal: number;
 
   @Field(challengeFieldData)
-  public smash: number;
+  smash: number;
 
   @Field(challengeFieldData)
-  public flawless: number;
+  flawless: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class SmashHeroesChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.leaderboard = challenges.SUPER_SMASH__leaderboard_challenge;
     this.crystal = challenges.SUPER_SMASH__crystal_challenge;
     this.smash = challenges.SUPER_SMASH__smash_challenge;
