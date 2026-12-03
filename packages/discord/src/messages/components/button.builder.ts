@@ -23,48 +23,48 @@ export class ButtonBuilder {
   #disabled: boolean;
   #url?: string;
 
-  public constructor() {
+  constructor() {
     this.style(ButtonStyle.Primary);
     this.customId(randomUUID());
   }
 
-  public label(label: LocalizationString): this {
+  label(label: LocalizationString): this {
     this.#label = label;
     return this;
   }
 
-  public emoji(emoji: LocalizationString): this {
+  emoji(emoji: LocalizationString): this {
     this.#emoji = emoji;
     return this;
   }
 
-  public style(style: ButtonStyle): this {
+  style(style: ButtonStyle): this {
     this.#style = style;
     return this;
   }
 
-  public customId(customId: string): this {
+  customId(customId: string): this {
     this.#custom_id = customId;
     return this;
   }
 
-  public url(url: string): this {
+  url(url: string): this {
     this.#url = url;
     this.#custom_id = undefined;
     return this;
   }
 
-  public disable(disabled?: boolean): this {
+  disable(disabled?: boolean): this {
     this.#disabled = disabled === undefined ? true : disabled;
 
     return this;
   }
 
-  public getCustomId() {
+  getCustomId() {
     return this.#custom_id as string;
   }
 
-  public build(
+  build(
     locale: LocalizeFunction
   ): APIButtonComponentBase<any> & { custom_id?: string; url?: string } {
     return {

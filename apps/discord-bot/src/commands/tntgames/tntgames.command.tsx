@@ -13,11 +13,11 @@ import { TNTGamesProfile } from "./tntgames.profile.js";
 
 @Command({ description: (t) => t("commands.tntgames") })
 export class TNTGamesCommand extends BaseHypixelCommand<TNTGamesModes> {
-  public constructor() {
+  constructor() {
     super(TNT_GAMES_MODES);
   }
 
-  public getProfile(base: BaseProfileProps, { mode }: ProfileData<TNTGamesModes>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<TNTGamesModes>): JSX.Element {
     return <TNTGamesProfile {...base} mode={mode} />;
   }
 }

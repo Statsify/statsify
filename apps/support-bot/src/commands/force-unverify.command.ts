@@ -26,28 +26,34 @@ import { config } from "@statsify/util";
   userCommand: false,
 })
 export class ForceUnverifyCommand {
-  public constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
-  ) {}
+  readonly #apiService: ApiService;
+  readonly #memberService: MemberService;
 
-  public async run(context: CommandContext) {
-    const player = await this.apiService.getPlayer(context.option("player"));
+  constructor(
+    apiService: ApiService,
+    memberService: MemberService
+  ) {
+    this.#apiService = apiService;
+    this.#memberService = memberService;
+  }
 
-    const user = await this.apiService.unverifyUser(player.uuid);
+  async run(context: CommandContext) {
+    const player = await this.#apiService.getPlayer(context.option("player"));
+
+    const user = await this.#apiService.unverifyUser(player.uuid);
 
     if (!user)
       throw new ErrorMessage(
         (t) => t("errors.missingPlayerVerification.title"),
         (t) =>
           t("errors.missingPlayerVerification.description", {
-            displayName: this.apiService.emojiDisplayName(t, player.displayName),
+            displayName: this.#apiService.emojiDisplayName(t, player.displayName),
           })
       );
 
-    await this.memberService
+    await this.#memberService
       .removeRole(await config("supportBot.guild"), user.id, await config("supportBot.memberRole"))
-      .then(() => this.apiService.updateUser(user.id, { serverMember: false }))
+      .then(() => this.#apiService.updateUser(user.id, { serverMember: false }))
       .catch(() => null);
 
     const embed = new EmbedBuilder()
@@ -56,7 +62,7 @@ export class ForceUnverifyCommand {
       .description((t) =>
         t("embeds.forceUnverify.description", {
           id: user.id,
-          displayName: this.apiService.emojiDisplayName(t, player.displayName),
+          displayName: this.#apiService.emojiDisplayName(t, player.displayName),
         })
       );
 

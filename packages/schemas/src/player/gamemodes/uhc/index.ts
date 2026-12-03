@@ -32,39 +32,39 @@ export type UHCModes = ExtractGameModes<typeof UHC_MODES>;
 
 export class UHC {
   @Field()
-  public overall: UHCMode;
+  overall: UHCMode;
 
   @Field()
-  public solo: UHCMode;
+  solo: UHCMode;
 
   @Field()
-  public teams: UHCMode;
+  teams: UHCMode;
 
   @Field()
-  public coins: number;
+  coins: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: formatLevel(1) } })
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public score: number;
+  score: number;
 
   @Field({ store: { default: "none" } })
-  public kit: string;
+  kit: string;
 
   @Field({ store: { default: titleScores[0].title } })
-  public title: string;
+  title: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.coins = data.coins;
     this.score = data.score;
 

@@ -18,16 +18,16 @@ export class WoolGamesChallenges implements GameChallenges {
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "WoolWars Challenge" },
   })
-  public woolWarsChallenge: number;
+  woolWarsChallenge: number;
 
   @Field({
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "SheepWars Challenge" },
   })
-  public sheepWarsChallenge: number;
+  sheepWarsChallenge: number;
 
   @Field(challengeFieldData)
-  public captureTheWoolChallenge: number;
+  captureTheWoolChallenge: number;
 
   @Field({
     leaderboard: {
@@ -35,9 +35,9 @@ export class WoolGamesChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.woolWarsChallenge = challenges.WOOL_GAMES__wool_wars_challenge;
     this.sheepWarsChallenge = challenges.WOOL_GAMES__sheep_wars_challenge;
     this.captureTheWoolChallenge = challenges.WOOL_GAMES__capture_the_wool_challenge;
