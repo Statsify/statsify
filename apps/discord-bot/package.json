@@ -9,7 +9,9 @@
     "build": "swc src --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@sentry/node": "^7.118.0",
