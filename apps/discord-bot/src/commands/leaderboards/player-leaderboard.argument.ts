@@ -58,27 +58,27 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
   required = true;
   autocomplete = true;
 
-  private fuse: Fuse<LeaderboardChoice>;
-  private list: LeaderboardChoice[];
+  #fuse: Fuse<LeaderboardChoice>;
+  #list: LeaderboardChoice[];
 
   constructor(prefix: keyof PlayerStats, modes?: GameModes<any>) {
     super();
     this.description = (t) => t("arguments.player-leaderboard");
 
-    [this.fuse, this.list] = fields[prefix];
+    [this.#fuse, this.#list] = fields[prefix];
 
     if (modes) {
-      this.list = this.list.map((choice) => ({
+      this.#list = this.#list.map((choice) => ({
         ...choice,
-        aliases: this.getAliases(choice.value, modes),
+        aliases: this.#getAliases(choice.value, modes),
       }));
-      this.fuse = new Fuse(this.list, FUSE_OPTIONS);
+      this.#fuse = new Fuse(this.#list, FUSE_OPTIONS);
     }
   }
 
   autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const words = context.option<string>(this.name, "").toLowerCase().split(/\s+/).filter(Boolean);
-    let choices = this.list;
+    let choices = this.#list;
 
     while (words.length > 0) {
       const aliased = choices.filter((choice) =>
@@ -93,14 +93,14 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     const query = words.join(" ");
 
     if (query) {
-      const fuse = choices === this.list ? this.fuse : new Fuse(choices, FUSE_OPTIONS);
+      const fuse = choices === this.#list ? this.#fuse : new Fuse(choices, FUSE_OPTIONS);
       choices = fuse.search(query).map((result) => result.item);
     }
 
-    return this.toChoices(choices.slice(0, 25));
+    return this.#toChoices(choices.slice(0, 25));
   }
 
-  private getAliases(key: string, modes: GameModes<any>): string[] {
+  #getAliases(key: string, modes: GameModes<any>): string[] {
     const [modeKey, submodeKey] = key.split(".");
     const mode = modes.getModes().find(({ api }) => api === modeKey);
     const submode = mode?.submodes.find(({ api }) => api === submodeKey);
@@ -108,7 +108,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     return [...(mode?.aliases ?? []), ...(submode?.aliases ?? [])];
   }
 
-  private toChoices(choices: LeaderboardChoice[]): APIApplicationCommandOptionChoice[] {
+  #toChoices(choices: LeaderboardChoice[]): APIApplicationCommandOptionChoice[] {
     return choices.map(({ name, value }) => ({ name, value }));
   }
 }
