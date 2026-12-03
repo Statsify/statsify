@@ -306,9 +306,7 @@ export function getAccessories(
     tuningPoints: add(...Object.values(tuning)),
     enrichments: bag.active.filter((view) => view.enrichment).length,
     unenriched: bag.active.filter(
-      (view) =>
-        !view.enrichment &&
-        RARITIES.indexOf(view.rarity!) >= RARITIES.indexOf("LEGENDARY"),
+      (view) => !view.enrichment && RARITIES.indexOf(view.rarity!) >= RARITIES.indexOf("LEGENDARY")
     ).length,
     recombobulated: bag.active.filter((view) => view.recombobulated).length,
     pricesAsOf: prices.asOf,

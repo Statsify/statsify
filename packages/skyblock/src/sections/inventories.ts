@@ -9,12 +9,7 @@
 import { arrayGroup, prettify } from "@statsify/util";
 import { decodeSlots } from "#items";
 import { resourceTexture } from "#textures";
-import type {
-  InventoriesSection,
-  InventoryId,
-  ItemsResource,
-  Slots,
-} from "#types";
+import type { InventoriesSection, InventoryId, ItemsResource, Slots } from "#types";
 import type { RawMember, RawNbt } from "#raw";
 
 // The bags are paged at the size of an ender chest page.
@@ -28,18 +23,14 @@ const BAGS = {
   sacksBag: "sacks_bag",
 } as const satisfies Partial<Record<InventoryId, string>>;
 
-const toPages = (slots: Slots) =>
-  slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]];
+const toPages = (slots: Slots) => (slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]]);
 
 const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
   Object.entries(blobs)
     .toSorted(([a], [b]) => Number(a) - Number(b))
     .map(([, blob]) => blob);
 
-export function getInventories(
-  member: RawMember,
-  items: ItemsResource,
-): InventoriesSection | null {
+export function getInventories(member: RawMember, items: ItemsResource): InventoriesSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
@@ -77,9 +68,7 @@ export function getInventories(
 
   return {
     pages,
-    backpackIcons: sortByKey(inventory.backpack_icons).map(
-      (blob) => decodeSlots(blob)[0] ?? null,
-    ),
+    backpackIcons: sortByKey(inventory.backpack_icons).map((blob) => decodeSlots(blob)[0] ?? null),
     sacks,
   };
 }

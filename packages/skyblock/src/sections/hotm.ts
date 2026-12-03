@@ -9,12 +9,7 @@
 import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
-import {
-  type HotmSection,
-  POWDERS,
-  type TreeLayout,
-  type TreeNode,
-} from "#types";
+import { type HotmSection, POWDERS, type TreeLayout, type TreeNode } from "#types";
 import type { RawMember } from "#raw";
 
 export function getTreeNodes(

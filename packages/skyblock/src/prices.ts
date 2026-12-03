@@ -333,10 +333,7 @@ export function describeKey(
   };
 }
 
-export function labelVariants(
-  name: string,
-  keys: Omit<ItemMatch, "name">[],
-): ItemMatch[] {
+export function labelVariants(name: string, keys: Omit<ItemMatch, "name">[]): ItemMatch[] {
   if (keys.length === 1) return [{ ...keys[0], name }];
 
   const rarities = new Set(keys.map(({ rarity }) => rarity));
@@ -348,9 +345,7 @@ export function labelVariants(
   }
 
   const words = keys.map(({ id }) => id.split("_"));
-  const shared = words[0].filter((word) =>
-    words.every((other) => other.includes(word)),
-  );
+  const shared = words[0].filter((word) => words.every((other) => other.includes(word)));
 
   return keys.map((key, index) => {
     const differs = words[index].filter((word) => !shared.includes(word));
@@ -591,9 +586,7 @@ if (import.meta.vitest) {
 
   suite("labelVariants", () => {
     it("should keep a name only one key has", () => {
-      expect(getNames("Apple", [{ id: "APPLE", rarity: "COMMON" }])).toEqual([
-        "Apple",
-      ]);
+      expect(getNames("Apple", [{ id: "APPLE", rarity: "COMMON" }])).toEqual(["Apple"]);
     });
 
     it("should tell keys apart by rarity", () => {
@@ -601,7 +594,7 @@ if (import.meta.vitest) {
         getNames("Salmon Helmet", [
           { id: "SALMON_HELMET_NEW", rarity: "RARE" },
           { id: "SALMON_HELMET", rarity: "EPIC" },
-        ]),
+        ])
       ).toEqual(["Salmon Helmet (Rare)", "Salmon Helmet (Epic)"]);
     });
 
@@ -610,7 +603,7 @@ if (import.meta.vitest) {
         getNames("Melon", [
           { id: "MELON_BLOCK", rarity: "COMMON" },
           { id: "BUILDER_MELON", rarity: "COMMON" },
-        ]),
+        ])
       ).toEqual(["Melon (Block)", "Melon (Builder)"]);
     });
   });
