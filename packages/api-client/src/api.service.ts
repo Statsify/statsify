@@ -33,7 +33,7 @@ import {
 } from "#responses";
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/util";
-import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
+import { loadImage } from "@statsify/rendering";
 
 interface ExtraData {
   headers?: AxiosRequestHeaders;
@@ -331,7 +331,6 @@ export class ApiService {
   private async requestImage(url: string, params?: Record<string, unknown>) {
     const buffer = await this.request<Buffer>(url, params, "GET", {
       responseType: "arraybuffer",
-      timeout: IMAGE_DOWNLOAD_TIMEOUT,
     });
 
     return loadImage(buffer);
