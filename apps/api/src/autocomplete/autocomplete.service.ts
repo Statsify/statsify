@@ -66,19 +66,28 @@ const historyKey = (type: AutocompleteType, id: string) =>
 @Injectable()
 export class AutocompleteService {
   private readonly logger = new Logger("AutocompleteService");
+  private readonly redis: Redis;
+  private readonly playerSearchService: PlayerSearchService;
+  private readonly guildService: GuildService;
+  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
+  private readonly guildModel: ReturnModelType<typeof Guild>;
 
   public constructor(
-    @InjectRedis() private readonly redis: Redis,
-    private readonly playerSearchService: PlayerSearchService,
-    private readonly guildService: GuildService,
-    @InjectModel(User) private readonly userModel: ReturnModelType<typeof User>,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<
-      typeof Player
-    >,
-    @InjectModel(Guild) private readonly guildModel: ReturnModelType<
-      typeof Guild
-    >,
-  ) {}
+    @InjectRedis() redis: Redis,
+    playerSearchService: PlayerSearchService,
+    guildService: GuildService,
+    @InjectModel(User) userModel: ReturnModelType<typeof User>,
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
+    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
+  ) {
+    this.redis = redis;
+    this.playerSearchService = playerSearchService;
+    this.guildService = guildService;
+    this.userModel = userModel;
+    this.playerModel = playerModel;
+    this.guildModel = guildModel;
+  }
 
   public suggest(
     type: AutocompleteType,

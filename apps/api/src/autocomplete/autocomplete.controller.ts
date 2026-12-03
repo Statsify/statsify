@@ -16,9 +16,11 @@ import { GetAutocompleteResponse, SuccessResponse } from "@statsify/api-client";
 @Controller("/autocomplete")
 @ApiTags("Autocomplete")
 export class AutocompleteController {
-  public constructor(
-    private readonly autocompleteService: AutocompleteService,
-  ) {}
+  private readonly autocompleteService: AutocompleteService;
+
+  public constructor(autocompleteService: AutocompleteService) {
+    this.autocompleteService = autocompleteService;
+  }
 
   @ApiOperation({
     summary: "Get Player or Guild Names Ranked for a Discord User",
