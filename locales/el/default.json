@@ -135,6 +135,7 @@
       "title": "Πιθανές GTB Λύσεις"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Το Statsify υποστηρίζει την πλειοψηφία των παιχνιδιών που προσφέρονται στον Hypixel. Για να ελέγξεις τα στατιστικά σου σε ένα παιχνίδι γράψε `/[game]`. Για παράδειγμα, μπορείς να γράψεις \"/bedwars\" για να ελέγξεις τα  BedWars στατιστικά σου.",
         "title": "Παιχνίδια"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Συνεισφέροντες",
       "core": "Πυρήνας",
-      "pong": "Pong!",
       "title": "Statsify Εύσημα",
       "translators": "Μεταφραστές"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Παρακάτω είναι μια μικρή προεπισκόπηση του τρόπου λειτουργίας της εντολής",
       "title": "Μόνο Προσωπικό"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Μη Υποστηριζόμενος Τύπος Αρχείου"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "Τα στατιστικά συνεδρίας του **{{displayName}}** έχουν ελεγχθεί για πρώτη φορά στο Statsify.",
     "setSessionReset": "Επιτυχής επαναφορά των στατιστικών συνεδρίας σου.",
@@ -323,6 +331,7 @@
     "unavailable": "Μη Διαθέσιμο",
     "username": "Όνομα Χρήστη"
   },
+  "overall": "Overall",
   "players": "Παίκτες",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "Τοποθετημένες Βόμβες",
     "bounty": "Bounty",
     "bountyKills": "Bounty Σκοτωμοί",
+    "bowHits": "Bow Hits",
     "bowKills": "Σκοτωμοί με Τόξο",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Κουτιά Που Συλλέχθηκαν",
     "bronzeTrophies": "Χάλκινα Τρόπαια",
     "candyFound": "Καραμέλες που Βρέθηκαν",
@@ -407,19 +418,26 @@
       "daily": "Καθημερινά",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Ημερομηνία",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild Αρχηγός",
       "joinedAt": "Έγινε Μέλος Στις",
       "level": "Guild Επίπεδο",
       "members": "Guild Μέλη",
+      "misc": "Miscellaneous",
       "monthly": "Μηνιαία",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Αποστολές",
       "rank": "Guild Rank",
       "scaledGexp": "Κλίμακα GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Εβδομαδιαία",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Καπέλο",
     "heads": "Κεφάλια",

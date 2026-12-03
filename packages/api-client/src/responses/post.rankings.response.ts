@@ -10,16 +10,16 @@ import { ApiProperty } from "@nestjs/swagger";
 
 export class PostLeaderboardRankingsResponse {
   @ApiProperty({ description: "The name of the requested ranking" })
-  public field: string;
+  field: string;
 
   @ApiProperty()
-  public name: string;
+  name: string;
 
   @ApiProperty()
-  public value: number | string;
+  value: number | string;
 
   @ApiProperty()
-  public rank: number;
+  rank: number;
 }
 
 export class PostSkyBlockRankingsResponse extends PostLeaderboardRankingsResponse {
