@@ -85,7 +85,10 @@ export class SkinService {
     return skin;
   }
 
-  private async resolveSkin(skinUrl?: string, slim?: boolean): Promise<{ skin: Image; slim: boolean }> {
+  private async resolveSkin(
+    skinUrl?: string,
+    slim?: boolean
+  ): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
       return {
         skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),

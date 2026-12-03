@@ -163,9 +163,7 @@ export class PlayerService {
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
     const promises = [
-      this.playerModel
-        .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
-        .exec(),
+      this.playerModel.replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true }).exec(),
       this.playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 
