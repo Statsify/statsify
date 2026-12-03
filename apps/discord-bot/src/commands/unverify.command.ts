@@ -26,10 +26,7 @@ export class UnverifyCommand {
   readonly #apiService: ApiService;
   readonly #memberService: MemberService;
 
-  constructor(
-    apiService: ApiService,
-    memberService: MemberService
-  ) {
+  constructor(apiService: ApiService, memberService: MemberService) {
     this.#apiService = apiService;
     this.#memberService = memberService;
   }

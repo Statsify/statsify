@@ -1,7 +1,7 @@
 /**
  * Copyright (c) Statsify
  *
- * This source code is licensed under the GNU GPL v3 license found in the
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
  * LICENSE file in the root directory of this source tree.
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
@@ -29,11 +29,7 @@ class BedWarsPracticeMode {
   }
 
   static applyRatios(data: BedWarsPracticeMode) {
-    data.successRate = ratio(
-      data.successes,
-      add(data.successes, data.fails),
-      100,
-    );
+    data.successRate = ratio(data.successes, add(data.successes, data.fails), 100);
   }
 }
 
@@ -62,18 +58,12 @@ class BedWarsPracticeBridgingRecords {
   diagonalLong: number;
 
   constructor(data: APIData = {}) {
-    this.straightShort =
-      data["bridging_distance_30:elevation_NONE:angle_STRAIGHT:"];
-    this.straightMedium =
-      data["bridging_distance_50:elevation_NONE:angle_STRAIGHT:"];
-    this.straightLong =
-      data["bridging_distance_100:elevation_NONE:angle_STRAIGHT:"];
-    this.diagonalShort =
-      data["bridging_distance_30:elevation_NONE:angle_DIAGONAL:"];
-    this.diagonalMedium =
-      data["bridging_distance_50:elevation_NONE:angle_DIAGONAL:"];
-    this.diagonalLong =
-      data["bridging_distance_100:elevation_NONE:angle_DIAGONAL:"];
+    this.straightShort = data["bridging_distance_30:elevation_NONE:angle_STRAIGHT:"];
+    this.straightMedium = data["bridging_distance_50:elevation_NONE:angle_STRAIGHT:"];
+    this.straightLong = data["bridging_distance_100:elevation_NONE:angle_STRAIGHT:"];
+    this.diagonalShort = data["bridging_distance_30:elevation_NONE:angle_DIAGONAL:"];
+    this.diagonalMedium = data["bridging_distance_50:elevation_NONE:angle_DIAGONAL:"];
+    this.diagonalLong = data["bridging_distance_100:elevation_NONE:angle_DIAGONAL:"];
   }
 }
 
@@ -105,19 +95,14 @@ export class BedWarsPractice {
     this.mlg = new BedWarsPracticeMode(data.mlg);
     this.pearlClutching = new BedWarsPracticeMode(data.pearl_clutching);
 
-    this.overall = deepAdd(
-      this.bridging,
-      this.fireballJumping,
-      this.mlg,
-      this.pearlClutching,
-    );
+    this.overall = deepAdd(this.bridging, this.fireballJumping, this.mlg, this.pearlClutching);
 
     BedWarsPracticeMode.applyRatios(this.overall);
 
     this.blocksPlaced = add(
       data.bridging?.blocks_placed,
       data.fireball_jumping?.blocks_placed,
-      data.mlg?.blocks_placed,
+      data.mlg?.blocks_placed
     );
 
     this.bridgingRecords = new BedWarsPracticeBridgingRecords(data.records);

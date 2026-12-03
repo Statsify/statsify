@@ -11,7 +11,9 @@ import { getPlayer } from "~/app/api";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-export async function generateMetadata({ params }: PageProps<"/players/[slug]/general/bingo">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/players/[slug]/general/bingo">): Promise<Metadata> {
   const { slug } = await params;
   const player = await getPlayer(slug);
 

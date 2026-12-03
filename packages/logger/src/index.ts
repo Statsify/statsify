@@ -15,12 +15,12 @@ import type { ConsoleLoggerOptions, LogLevel, LoggerService } from "@nestjs/comm
 const DEFAULT_LOG_LEVELS: LogLevel[] = ["log", "error", "warn", "debug", "verbose", "fatal"];
 
 export const STATUS_COLORS = {
-  debug: 0xC700E7,
-  warn: 0xFAB627,
-  error: 0xCD1820,
-  info: 0x6469F5,
-  success: 0x36D494,
-  fatal: 0x81181A,
+  debug: 0xc700e7,
+  warn: 0xfab627,
+  error: 0xcd1820,
+  info: 0x6469f5,
+  success: 0x36d494,
+  fatal: 0x81181a,
 } as const;
 
 const ColorByLogLevel: Record<LogLevel, number> = {
@@ -32,7 +32,7 @@ const ColorByLogLevel: Record<LogLevel, number> = {
   fatal: STATUS_COLORS.fatal,
 };
 
-const isProduction = await config("environment") === "prod";
+const isProduction = (await config("environment")) === "prod";
 
 /**
  * A logger implementing the NestJS LoggerService interface. However can be used anywhere.
@@ -46,10 +46,7 @@ export class Logger implements LoggerService {
   protected context?: string;
   protected options: ConsoleLoggerOptions;
 
-  constructor(
-    context?: string,
-    options: ConsoleLoggerOptions = {}
-  ) {
+  constructor(context?: string, options: ConsoleLoggerOptions = {}) {
     this.context = context;
     this.options = options;
 
@@ -69,10 +66,7 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.#getContextAndMessages([
-      message,
-      ...optionalParameters,
-    ]);
+    const { messages, context } = this.#getContextAndMessages([message, ...optionalParameters]);
 
     Logger.#printMessage(messages, context, "log");
   }
@@ -109,10 +103,7 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.#getContextAndMessages([
-      message,
-      ...optionalParameters,
-    ]);
+    const { messages, context } = this.#getContextAndMessages([message, ...optionalParameters]);
 
     Logger.#printMessage(messages, context, "warn");
   }
@@ -124,10 +115,7 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.#getContextAndMessages([
-      message,
-      ...optionalParameters,
-    ]);
+    const { messages, context } = this.#getContextAndMessages([message, ...optionalParameters]);
 
     Logger.#printMessage(messages, context, "debug");
   }
@@ -139,10 +127,7 @@ export class Logger implements LoggerService {
       return;
     }
 
-    const { messages, context } = this.#getContextAndMessages([
-      message,
-      ...optionalParameters,
-    ]);
+    const { messages, context } = this.#getContextAndMessages([message, ...optionalParameters]);
 
     Logger.#printMessage(messages, context, "verbose");
   }
@@ -243,8 +228,6 @@ export class Logger implements LoggerService {
     }
   }
 }
-
-
 
 if (import.meta.vitest) {
   const { suite, it, expect, vi } = import.meta.vitest;

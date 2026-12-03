@@ -12,13 +12,9 @@ import { z } from "zod";
 
 export class CacheDto extends createZodDto(
   z.object({
-    cache: z
-      .enum(CacheLevel)
-      .meta({ id: "CacheLevel" })
-      .default(CacheLevel.CACHE)
-      .meta({
-        example: CacheLevel.CACHE,
-        description: "Describes whether to return live data or cached data.",
-      }),
+    cache: z.enum(CacheLevel).meta({ id: "CacheLevel" }).default(CacheLevel.CACHE).meta({
+      example: CacheLevel.CACHE,
+      description: "Describes whether to return live data or cached data.",
+    }),
   })
 ) {}

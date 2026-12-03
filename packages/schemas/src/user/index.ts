@@ -100,8 +100,7 @@ export class User {
 
   static getLogo(user: User | null) {
     if (!user) return this.tierToLogo(UserTier.NONE);
-    if (user.footer?.icon && (user.tier ?? 0) >= user.footer.icon)
-      return user.footer.icon;
+    if (user.footer?.icon && (user.tier ?? 0) >= user.footer.icon) return user.footer.icon;
     if (user.tier) return this.tierToLogo(user.tier);
     return this.tierToLogo(UserTier.NONE);
   }
@@ -135,8 +134,7 @@ export class User {
   }
 
   static getTierName(userOrTier: User | null | UserTier): string {
-    const tier =
-      typeof userOrTier === "number" ? userOrTier : userOrTier?.tier ?? UserTier.NONE;
+    const tier = typeof userOrTier === "number" ? userOrTier : (userOrTier?.tier ?? UserTier.NONE);
 
     return prettify(tiers.find(([, value]) => value === tier)?.[0] ?? "NONE");
   }

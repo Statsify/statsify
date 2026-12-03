@@ -128,11 +128,7 @@ const NormalTable = ({ quests, t, gameIcons, colorPalette, time }: NormalTablePr
         );
       }
 
-      return [
-        k as GameId,
-        `${textColor}${t(completed)}/${t(total)}`,
-        { color: boxColor },
-      ];
+      return [k as GameId, `${textColor}${t(completed)}/${t(total)}`, { color: boxColor }];
     });
 
   return <GameList entries={entries} gameIcons={gameIcons} />;
@@ -161,9 +157,11 @@ const GameTable = ({ quests, t, game, time, logos: [cross, check] }: GameTablePr
             {completions > 0 ? "§a" : "§c"}§l{name}
           </text>
           <div width="remaining" />
-          {isOverall ?
-            <text>{t(completions)}</text> :
-            <img margin={2} image={completions === 0 ? cross : check} />}
+          {isOverall ? (
+            <text>{t(completions)}</text>
+          ) : (
+            <img margin={2} image={completions === 0 ? cross : check} />
+          )}
         </box>
       );
     });
@@ -224,9 +222,9 @@ export const QuestsProfile = ({
   const { api, formatted } = mode;
   let table: JSX.Element;
 
-  const colorPalette = User.isDiamond(user) ?
-    getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT) :
-    undefined;
+  const colorPalette = User.isDiamond(user)
+    ? getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT)
+    : undefined;
 
   switch (api) {
     case "overall":
@@ -242,32 +240,18 @@ export const QuestsProfile = ({
       break;
 
     default:
-      table = (
-        <GameTable
-          quests={quests[period][api]}
-          game={api}
-          time={time}
-          logos={logos}
-          t={t}
-        />
-      );
+      table = <GameTable quests={quests[period][api]} game={api} time={time} logos={logos} t={t} />;
       break;
   }
 
   const sidebar: SidebarItem[] = [[t("stats.total"), t(quests.total), "§b"]];
 
   if (api !== "overall") {
-    sidebar.push([
-      t("stats.game-total", { game: formatted }),
-      t(quests[period][api].total),
-      "§a",
-    ]);
+    sidebar.push([t("stats.game-total", { game: formatted }), t(quests[period][api].total), "§a"]);
   }
 
   const title =
-    api in FormattedGame ?
-      `§l${FormattedGame[api as keyof typeof FormattedGame]}` :
-      formatted;
+    api in FormattedGame ? `§l${FormattedGame[api as keyof typeof FormattedGame]}` : formatted;
 
   return (
     <Container background={background}>

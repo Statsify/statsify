@@ -46,8 +46,16 @@ export function BedWarsPreview({ className }: { className?: string }) {
           <SidebarItem color="text-mc-dark-green" name="Tokens" value={t(bedwars.tokens)} />
           <SidebarItem color="text-mc-gray" name="Iron" value={t(stats.itemsCollected.iron)} />
           <SidebarItem color="text-mc-gold" name="Gold" value={t(stats.itemsCollected.gold)} />
-          <SidebarItem color="text-mc-aqua" name="Diamonds" value={t(stats.itemsCollected.diamond)} />
-          <SidebarItem color="text-mc-dark-green" name="Emeralds" value={t(stats.itemsCollected.emerald)} />
+          <SidebarItem
+            color="text-mc-aqua"
+            name="Diamonds"
+            value={t(stats.itemsCollected.diamond)}
+          />
+          <SidebarItem
+            color="text-mc-dark-green"
+            name="Emeralds"
+            value={t(stats.itemsCollected.emerald)}
+          />
           <SidebarItem color="text-mc-green" name="Winstreak" value={t(stats.winstreak)} />
         </Sidebar>
       </div>

@@ -34,9 +34,7 @@ export class WatchdogCommand {
       .field(
         "Watchdog",
         (t) =>
-          `\`•\` **Lifetime**: \`${t(
-            watchdog.watchdog.bans
-          )}\`\n\`•\` **Last Day**: \`${t(
+          `\`•\` **Lifetime**: \`${t(watchdog.watchdog.bans)}\`\n\`•\` **Last Day**: \`${t(
             watchdog.watchdog.lastDay
           )}\`\n\`•\` **Last Minute**: \`${t(watchdog.watchdog.lastMinute)}\``
       )
