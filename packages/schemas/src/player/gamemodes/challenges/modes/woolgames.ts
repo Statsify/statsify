@@ -18,16 +18,16 @@ export class WoolGamesChallenges implements GameChallenges {
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "WoolWars Challenge" },
   })
-  public woolWarsChallenge: number;
+  woolWarsChallenge: number;
 
   @Field({
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "SheepWars Challenge" },
   })
-  public sheepWarsChallenge: number;
+  sheepWarsChallenge: number;
 
   @Field(challengeFieldData)
-  public captureTheWoolChallenge: number;
+  captureTheWoolChallenge: number;
 
   @Field({
     leaderboard: {
@@ -35,9 +35,9 @@ export class WoolGamesChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     // Wool Wars used to have three challenges, and players keep their counts under those ids
     this.woolWarsChallenge = add(
       challenges.WOOL_GAMES__wool_wars_challenge,
