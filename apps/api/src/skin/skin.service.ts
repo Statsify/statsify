@@ -123,7 +123,6 @@ export class SkinService {
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
     });
 
-    // Player not found
     if (res.status === 204) throw new PlayerNotFoundException();
     if (res.status !== 200) throw new InternalServerErrorException();
 
