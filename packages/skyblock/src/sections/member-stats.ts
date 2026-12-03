@@ -46,9 +46,7 @@ const KUUDRA_STATS = {
 
 // The page's Social is the co-op's, so its board ranks the member's own XP.
 type LeveledSkill = Exclude<Skill, "social">;
-const LEVELED_SKILLS = SKILLS.filter(
-  (skill): skill is LeveledSkill => skill !== "social",
-);
+const LEVELED_SKILLS = SKILLS.filter((skill): skill is LeveledSkill => skill !== "social");
 
 export type MemberStat =
   | "xp"
@@ -86,8 +84,7 @@ const getSkillAverageOrder = (average: number, xp: number) =>
   Math.round(average * 100) * XP_SPAN + Math.min(Math.floor(xp), XP_SPAN - 1);
 
 // The page counts Catacombs and class levels past 50, but the boards don't.
-const getCappedLevel = ({ level, maxLevel }: Level) =>
-  Math.min(level, maxLevel);
+const getCappedLevel = ({ level, maxLevel }: Level) => Math.min(level, maxLevel);
 
 // A section left out of the view leaves its stats out, so stored ones stay.
 export function toMemberStats(
@@ -98,19 +95,9 @@ export function toMemberStats(
     items,
     prices,
   }: Pick<SectionInput, "uuid" | "profile" | "member" | "items" | "prices">,
-  view: MemberView,
+  view: MemberView
 ): Partial<MemberStats> {
-  const {
-    chocolate,
-    crimson,
-    dungeons,
-    fishing,
-    hotm,
-    networth,
-    pets,
-    skills,
-    slayers,
-  } = view;
+  const { chocolate, crimson, dungeons, fishing, hotm, networth, pets, skills, slayers } = view;
   const summary = toProfileSummary(profile, uuid);
   const stats: Partial<MemberStats> = {
     xp: summary.xp,
@@ -119,28 +106,19 @@ export function toMemberStats(
   };
 
   if (networth) {
-    const members = Object.keys(profile.members).filter((other) =>
-      isMember(profile, other),
-    ).length;
+    const members = Object.keys(profile.members).filter((other) => isMember(profile, other)).length;
     // The bank is the co-op's, so a member's networth counts only their share.
     const othersBank = networth.bank - networth.bank / members;
-    stats.networth = networth.noInventory
-      ? 0
-      : Math.floor(networth.total - othersBank);
+    stats.networth = networth.noInventory ? 0 : Math.floor(networth.total - othersBank);
     stats.nonCosmeticNetworth = networth.noInventory
       ? 0
       : Math.floor(networth.nonCosmetic.total - othersBank);
   }
 
   if (skills !== undefined) {
-    const averagedXp = skills
-      ? add(...AVERAGED.map((skill) => skills.skills[skill].xp))
-      : 0;
+    const averagedXp = skills ? add(...AVERAGED.map((skill) => skills.skills[skill].xp)) : 0;
     stats.skillAverage = skills?.average ?? 0;
-    stats.skillAverageOrder = getSkillAverageOrder(
-      stats.skillAverage,
-      averagedXp,
-    );
+    stats.skillAverageOrder = getSkillAverageOrder(stats.skillAverage, averagedXp);
 
     for (const skill of LEVELED_SKILLS) {
       stats[`${skill}Xp`] = Math.floor(skills?.skills[skill].xp ?? 0);
@@ -200,18 +178,12 @@ if (import.meta.vitest) {
 
   suite("getSkillAverageOrder", () => {
     it("should rank by the shown average first", () => {
-      expect(getSkillAverageOrder(55.7, 0)).toBeGreaterThan(
-        getSkillAverageOrder(55.69, 1e11),
-      );
-      expect(getSkillAverageOrder(55.704, 2)).toBeGreaterThan(
-        getSkillAverageOrder(55.696, 1),
-      );
+      expect(getSkillAverageOrder(55.7, 0)).toBeGreaterThan(getSkillAverageOrder(55.69, 1e11));
+      expect(getSkillAverageOrder(55.704, 2)).toBeGreaterThan(getSkillAverageOrder(55.696, 1));
     });
 
     it("should cap the XP so the score stays an exact integer", () => {
-      expect(getSkillAverageOrder(55.7, 1e13)).toBe(
-        getSkillAverageOrder(55.7, 2 ** 40),
-      );
+      expect(getSkillAverageOrder(55.7, 1e13)).toBe(getSkillAverageOrder(55.7, 2 ** 40));
       expect(Number.isSafeInteger(getSkillAverageOrder(60, 1e13))).toBe(true);
     });
   });
