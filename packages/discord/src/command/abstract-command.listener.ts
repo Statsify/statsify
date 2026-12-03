@@ -39,7 +39,11 @@ export type InteractionHook = (
 ) => InteractionServer.InteractionReply | undefined | Promise<any>;
 
 class PendingReply {
-  public constructor(public readonly reply: Promise<InteractionServer.InteractionReply>) {}
+  public readonly reply: Promise<InteractionServer.InteractionReply>;
+
+  public constructor(reply: Promise<InteractionServer.InteractionReply>) {
+    this.reply = reply;
+  }
 }
 
 export type ComponentRoute = (
