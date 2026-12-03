@@ -111,18 +111,18 @@ export type DuelsModes = ExtractGameModes<typeof DUELS_MODES>;
 
 export class Duels {
   @Field({ store: { default: 300 }, leaderboard: { enabled: false } })
-  public pingRange: number;
+  pingRange: number;
 
   @Field({
     leaderboard: { extraDisplay: "this.overall.titleFormatted" },
   })
-  public tokens: number;
+  tokens: number;
 
   @Field({ leaderboard: { extraDisplay: "this.overall.titleFormatted" } })
-  public overall: SingleBowPVPDuelsGameMode;
+  overall: SingleBowPVPDuelsGameMode;
 
   @Field({ leaderboard: { extraDisplay: "this.arena.titleFormatted" } })
-  public arena: ArenaDuels;
+  arena: ArenaDuels;
 
   @Field({
     leaderboard: {
@@ -130,25 +130,25 @@ export class Duels {
       extraDisplay: "this.blitzsg.titleFormatted",
     },
   })
-  public blitzsg: BlitzSGDuels;
+  blitzsg: BlitzSGDuels;
 
   @Field({ leaderboard: { extraDisplay: "this.bow.titleFormatted" } })
-  public bow: SingleBowPVPDuelsGameMode;
+  bow: SingleBowPVPDuelsGameMode;
 
   @Field({ leaderboard: { extraDisplay: "this.boxing.titleFormatted" } })
-  public boxing: SinglePVPDuelsGameMode;
+  boxing: SinglePVPDuelsGameMode;
 
   @Field({ leaderboard: { extraDisplay: "this.bridge.titleFormatted" } })
-  public bridge: BridgeDuels;
+  bridge: BridgeDuels;
 
   @Field({ leaderboard: { name: "", extraDisplay: "this.bedwars.titleFormatted" } })
-  public bedwars: BedwarsDuels;
+  bedwars: BedwarsDuels;
 
   @Field({ leaderboard: { extraDisplay: "this.classic.titleFormatted" } })
-  public classic: MultiPVPDuelsGameMode;
+  classic: MultiPVPDuelsGameMode;
 
   @Field({ leaderboard: { extraDisplay: "this.combo.titleFormatted" } })
-  public combo: SinglePVPDuelsGameMode;
+  combo: SinglePVPDuelsGameMode;
 
   @Field({
     leaderboard: {
@@ -156,7 +156,7 @@ export class Duels {
       extraDisplay: "this.megawalls.titleFormatted",
     },
   })
-  public megawalls: MegaWallsDuels;
+  megawalls: MegaWallsDuels;
 
   @Field({
     leaderboard: {
@@ -164,16 +164,16 @@ export class Duels {
       extraDisplay: "this.nodebuff.titleFormatted",
     },
   })
-  public nodebuff: SinglePVPDuelsGameMode;
+  nodebuff: SinglePVPDuelsGameMode;
 
   @Field({ leaderboard: { fieldName: "OP", extraDisplay: "this.op.titleFormatted" } })
-  public op: MultiPVPDuelsGameMode;
+  op: MultiPVPDuelsGameMode;
 
   @Field({ leaderboard: { extraDisplay: "this.parkour.titleFormatted" } })
-  public parkour: ParkourDuels;
+  parkour: ParkourDuels;
 
   @Field({ leaderboard: { extraDisplay: "this.quake.titleFormatted" } })
-  public quake: QuakeDuels;
+  quake: QuakeDuels;
 
   @Field({
     leaderboard: {
@@ -181,26 +181,26 @@ export class Duels {
       extraDisplay: "this.skywars.titleFormatted",
     },
   })
-  public skywars: SkyWarsDuels;
+  skywars: SkyWarsDuels;
 
   @Field({ leaderboard: { fieldName: "", extraDisplay: "this.spleef.titleFormatted" } })
-  public spleef: SpleefDuels;
+  spleef: SpleefDuels;
 
   @Field({ leaderboard: { extraDisplay: "this.sumo.titleFormatted" } })
-  public sumo: SinglePVPDuelsGameMode;
+  sumo: SinglePVPDuelsGameMode;
 
   @Field({
     leaderboard: { fieldName: "UHC", extraDisplay: "this.uhc.titleFormatted" },
   })
-  public uhc: UHCDuels;
+  uhc: UHCDuels;
 
   @Field()
-  public scheme: string;
+  scheme: string;
 
   @Field()
-  public icon: string;
+  icon: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.overall = new SingleBowPVPDuelsGameMode(data, "", "", "overall");
     this.overall.winstreak = data?.currentStreak ?? this.overall.winstreak;
     this.arena = new ArenaDuels(data);

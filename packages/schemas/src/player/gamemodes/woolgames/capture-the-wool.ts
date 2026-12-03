@@ -12,34 +12,34 @@ import { ratio } from "@statsify/math";
 
 export class CaptureTheWool {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public draws: number;
+  draws: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
   @Field()
-  public woolCaptured: number;
+  woolCaptured: number;
 
   @Field()
-  public woolPickedUp: number;
+  woolPickedUp: number;
 
   @Field({
     leaderboard: {
@@ -49,7 +49,7 @@ export class CaptureTheWool {
       limit: 50_000,
     },
   })
-  public fastestWin: number;
+  fastestWin: number;
 
   @Field({
     leaderboard: {
@@ -59,32 +59,32 @@ export class CaptureTheWool {
       limit: 50_000,
     },
   })
-  public fastestWoolCapture: number;
+  fastestWoolCapture: number;
 
   @Field({
     leaderboard: { formatter: formatTime, limit: 50_000 },
   })
-  public longestGame: number;
+  longestGame: number;
 
   @Field({ leaderboard: { additionalFields: ["this.goldSpent"] } })
-  public goldEarned: number;
+  goldEarned: number;
 
   @Field({ leaderboard: { additionalFields: ["this.goldEarned"] } })
-  public goldSpent: number;
+  goldSpent: number;
 
   @Field({ leaderboard: { additionalFields: ["this.deathsToWoolHolder"] } })
-  public killsOnWoolHolder: number;
+  killsOnWoolHolder: number;
 
   @Field({ leaderboard: { additionalFields: ["this.killsOnWoolHolder"] } })
-  public deathsToWoolHolder: number;
+  deathsToWoolHolder: number;
 
   @Field({ leaderboard: { additionalFields: ["this.deathsAsWoolHolder"] } })
-  public killsAsWoolHolder: number;
+  killsAsWoolHolder: number;
 
   @Field({ leaderboard: { additionalFields: ["this.killsAsWoolHolder"] } })
-  public deathsAsWoolHolder: number;
+  deathsAsWoolHolder: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.wins = data.participated_wins;
     this.losses = data.participated_losses;
     this.wlr = ratio(this.wins, this.losses);

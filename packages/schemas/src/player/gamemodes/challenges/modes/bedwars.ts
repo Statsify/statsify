@@ -15,13 +15,13 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class BedWarsChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public defensive: number;
+  defensive: number;
 
   @Field(challengeFieldData)
-  public support: number;
+  support: number;
 
   @Field(challengeFieldData)
-  public offensive: number;
+  offensive: number;
 
   @Field({
     leaderboard: {
@@ -29,9 +29,9 @@ export class BedWarsChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.defensive = challenges.BEDWARS__defensive;
     this.support = challenges.BEDWARS__support;
     this.offensive = challenges.BEDWARS__offensive;
