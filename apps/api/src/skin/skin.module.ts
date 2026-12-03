@@ -18,7 +18,7 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
 @Module({
   imports: [
     TypegooseModule.forFeature([Skin]),
-    HttpModule.register({ httpsAgent: new Agent(KEEP_ALIVE_AGENT_OPTIONS) }),
+    HttpModule.register({ httpsAgent: new Agent(KEEP_ALIVE_AGENT_OPTIONS), timeout: 5000 }),
   ],
   controllers: [SkinController],
   providers: [SkinService],
