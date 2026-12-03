@@ -69,8 +69,7 @@ export class Pit {
   progression: Progression;
 
   @Field({
-    leaderboard: { additionalFields: ["this.goldEarned"] },
-    historical: { enabled: false },
+    leaderboard: { additionalFields: ["this.goldEarned"], limit: 50_000 },
   })
   gold: number;
 
@@ -80,13 +79,13 @@ export class Pit {
   })
   goldEarned: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   renown: number;
 
   @Field()
   lifetimeRenown: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   bounty: number;
 
   @Field()
@@ -124,10 +123,10 @@ export class Pit {
   })
   totalMysticsEnchanted: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
+  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
   playtime: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   highestStreak: number;
 
   @Field()

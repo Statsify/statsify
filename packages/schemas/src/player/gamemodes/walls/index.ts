@@ -39,7 +39,7 @@ const prefixes: GamePrefix[] = [
 ];
 
 export class Walls {
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field()
@@ -63,7 +63,7 @@ export class Walls {
   @Field()
   assists: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   tokens: number;
 
   @Field()

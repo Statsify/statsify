@@ -56,25 +56,23 @@ export class SkyWars {
   })
   exp: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field({
-    leaderboard: { additionalFields: ["this.opals"] },
-    historical: { enabled: false },
+    leaderboard: { additionalFields: ["this.opals"], limit: 50_000 },
   })
   souls: number;
 
   @Field({
-    leaderboard: { additionalFields: ["this.souls"] },
-    historical: { enabled: false },
+    leaderboard: { additionalFields: ["this.souls"], limit: 50_000 },
   })
   opals: number;
 
   @Field()
   heads: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   tokens: number;
 
   @Field()

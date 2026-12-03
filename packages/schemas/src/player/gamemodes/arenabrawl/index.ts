@@ -85,13 +85,13 @@ export class ArenaBrawl {
   @Field({ store: { default: "none" } })
   rune: string;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   keys: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   tokens: number;
 
   constructor(data: APIData, legacy: APIData) {

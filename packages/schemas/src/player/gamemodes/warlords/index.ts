@@ -49,7 +49,7 @@ export class Warlords {
   @Field({ store: { default: "warrior" } })
   class: string;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field({ store: { default: defaultPrefix(titles) } })

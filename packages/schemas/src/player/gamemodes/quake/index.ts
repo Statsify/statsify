@@ -78,16 +78,16 @@ export class Quake {
   @Field()
   teams: QuakeMode;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   highestKillstreak: number;
 
   @Field()
   godlikes: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   tokens: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1.3 } })

@@ -40,10 +40,10 @@ const prefixes: GamePrefix[] = [
 ];
 
 export class TurboKartRacers {
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   tokens: number;
 
   @Field()

@@ -49,7 +49,7 @@ export class SpeedUHC {
   @Field()
   teams: SpeedUHCMode;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field()

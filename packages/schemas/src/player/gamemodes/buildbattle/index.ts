@@ -78,7 +78,7 @@ export class BuildBattle {
   @Field()
   speedBuilders: BuildBattleSpeedBuilders;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field()
@@ -90,7 +90,7 @@ export class BuildBattle {
   @Field()
   votes: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   superVotes: number;
 
   @Field({ store: { default: defaultPrefix(titles) } })

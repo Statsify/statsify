@@ -35,7 +35,9 @@ export class SkyWarsMini implements SkyWarsMode {
   @Field()
   assists: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, limit: 50_000 },
+  })
   playtime: number;
 
   // Kit gets applied in the main class
@@ -89,7 +91,9 @@ export class SkyWarsMode {
   @Field()
   assists: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
+  @Field({
+    leaderboard: { formatter: formatTime, limit: 50_000 },
+  })
   playtime: number;
 
   // Kit gets applied in the main class

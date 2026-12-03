@@ -95,7 +95,7 @@ export class PVPRun {
   @Field()
   kdr: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
+  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
   record: number;
 
   @Field()
@@ -149,7 +149,7 @@ export class TNTRun {
   @Field()
   wlr: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
+  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
   record: number;
 
   @Field()

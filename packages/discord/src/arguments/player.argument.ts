@@ -37,7 +37,7 @@ export class PlayerArgument extends AbstractArgument {
   async autocompleteHandler(
     context: CommandContext
   ): Promise<APIApplicationCommandOptionChoice[]> {
-    const query = context.option<string>(this.name).toLowerCase();
+    const query = context.option<string>(this.name).trim().toLowerCase();
 
     const searched = { name: query, value: query };
 

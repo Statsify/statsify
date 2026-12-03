@@ -16,16 +16,16 @@ export const VAMPIREZ_MODES = new GameModes([{ api: "human" }, { api: "vampire" 
 export type VampireZModes = ExtractGameModes<typeof VAMPIREZ_MODES>;
 
 export class VampireZ {
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   tokens: number;
 
   @Field()
   overallWins: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   mostVampireKills: number;
 
   @Field()

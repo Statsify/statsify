@@ -67,7 +67,7 @@ export class BountyHunters {
 }
 
 export class CreeperAttack {
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   maxWave: number;
 
   constructor(data: APIData) {
@@ -940,8 +940,8 @@ export class HoleInTheWall {
     leaderboard: {
       name: "Highest Score - Qualifications",
       fieldName: "Qualifiers PB",
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
   highestScoreQualifications: number;
 
@@ -949,8 +949,8 @@ export class HoleInTheWall {
     leaderboard: {
       name: "Highest Score - Finals",
       fieldName: "Finals PB",
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
   highestScoreFinals: number;
 
@@ -974,7 +974,7 @@ export class HypixelSaysMode {
   })
   wins: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   maxScore: number;
 
   constructor(data: APIData, mode: "simon" | "santa") {
@@ -997,7 +997,7 @@ export class HypixelSays {
   })
   wins: number;
 
-  @Field({ historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 50_000 } })
   maxScore: number;
 
   @Field()
@@ -1362,8 +1362,7 @@ export class ThrowOut {
 
 export class ZombiesMapDifficulty {
   @Field({
-    leaderboard: { additionalFields: ["this.fastestWin"] },
-    historical: { enabled: false },
+    leaderboard: { additionalFields: ["this.fastestWin"], limit: 500_000 },
   })
   wins: number;
 
@@ -1372,8 +1371,8 @@ export class ZombiesMapDifficulty {
       sort: "ASC",
       formatter: formatTime,
       additionalFields: ["this.wins"],
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
   fastestWin: number;
 

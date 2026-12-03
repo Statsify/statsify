@@ -73,7 +73,7 @@ export class SmashHeroes {
   @Field()
   teams: SmashHeroesMode;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field({ leaderboard: { enabled: false } })

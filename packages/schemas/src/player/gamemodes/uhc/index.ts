@@ -40,7 +40,7 @@ export class UHC {
   @Field()
   teams: UHCMode;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })

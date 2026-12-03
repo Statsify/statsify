@@ -39,7 +39,7 @@ const prefixes: GamePrefix[] = [
 ];
 
 export class Paintball {
-  @Field({ historical: { enabled: false } })
+  @Field()
   coins: number;
 
   @Field({ leaderboard: { enabled: false } })
@@ -72,7 +72,7 @@ export class Paintball {
   @Field()
   perks: PaintballPerks;
 
-  @Field({ historical: { enabled: false } })
+  @Field()
   tokens: number;
 
   @Field()
