@@ -15,30 +15,30 @@ import type { APIData } from "@statsify/util";
 
 export class VampireZHuman {
   @Field({ leaderboard: { fieldName: "Vampires Killed" } })
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
   @Field({ store: { default: defaultPrefix(humanPrefixes) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     this.wins = data[`${mode}_wins`];
     this.kills = data[`${mode === "human" ? "vampire" : "human"}_kills`];
     this.deaths = data[`${mode}_deaths`];
@@ -66,12 +66,12 @@ export class VampireZHuman {
     VampireZHuman.applyRatios(this);
   }
 
-  public static applyRatios(data: VampireZHuman) {
+  static applyRatios(data: VampireZHuman) {
     data.kdr = ratio(data.kills, data.deaths);
   }
 }
 
 export class VampireZVampire extends VampireZHuman {
   @Field({ leaderboard: { fieldName: "Humans Killed" } })
-  public declare kills: number;
+  declare kills: number;
 }
