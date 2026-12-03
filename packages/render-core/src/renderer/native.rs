@@ -1,4 +1,5 @@
 use std::sync::mpsc;
+use std::time::Duration;
 
 use image::codecs::png::PngEncoder;
 use image::{ExtendedColorType, ImageEncoder};
@@ -64,6 +65,7 @@ impl Backend for NativeBackend {
         label: None,
         required_features: wgpu::Features::empty(),
         required_limits: wgpu::Limits::downlevel_defaults(),
+        experimental_features: wgpu::ExperimentalFeatures::disabled(),
         memory_hints: Default::default(),
         trace: wgpu::Trace::Off,
       })
@@ -78,6 +80,7 @@ impl Backend for NativeBackend {
       height: self.texture.height(),
       present_mode: wgpu::PresentMode::default(),
       alpha_mode: wgpu::CompositeAlphaMode::default(),
+      color_space: wgpu::SurfaceColorSpace::Auto,
       view_formats: vec![],
       desired_maximum_frame_latency: 2,
     }
@@ -126,15 +129,16 @@ impl Backend for NativeBackend {
       let _ = sender.send(v);
     });
 
-    self
-      .device
-      .poll(wgpu::PollType::WaitForSubmissionIndex(index))?;
+    self.device.poll(wgpu::PollType::Wait {
+      submission_index: Some(index),
+      timeout: Some(Duration::from_secs(60)),
+    })?;
 
     let Ok(Ok(())) = receiver.recv() else {
       return Err(Error::RenderFailure);
     };
 
-    let padded_buffer = buffer_slice.get_mapped_range();
+    let padded_buffer = buffer_slice.get_mapped_range()?;
 
     let row_bytes = dimensions.unpadded_bytes_per_row as usize;
     let mut buffer = Vec::with_capacity(row_bytes * dimensions.height as usize);

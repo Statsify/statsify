@@ -12,24 +12,24 @@ import type { APIData } from "@statsify/util";
 
 export class RecentGame {
   @Field({ store: { store: false } })
-  public startedAt: number;
+  startedAt: number;
 
   @Field()
-  public game: Game;
+  game: Game;
 
   @Field({ store: { required: false } })
-  public mode?: string;
+  mode?: string;
 
   @Field({ store: { required: false } })
-  public map?: string;
+  map?: string;
 
   @Field({ store: { required: false } })
-  public endedAt?: number;
+  endedAt?: number;
 
   @Field({ store: { required: false } })
-  public gameLength?: number;
+  gameLength?: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.startedAt = data.date;
     this.game = new Game(data.gameType);
     this.mode = data.mode;

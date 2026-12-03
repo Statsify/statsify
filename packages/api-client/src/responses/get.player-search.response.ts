@@ -11,5 +11,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetPlayerSearchResponse extends SuccessResponse {
   @ApiProperty({ type: [String] })
-  public players: string[];
+  players: string[];
 }
