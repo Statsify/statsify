@@ -405,7 +405,7 @@ export class ItemRenderer {
         if (layer.model.generated && !layer.special) return this.#sprites(layer, tick);
 
         const passes = layer.special
-          ? await this.specialPasses(layer.special, item)
+          ? await this.#specialPasses(layer.special, item)
           : [await this.#elementQuads(layer, tick)];
 
         return passes.map((quads) => ({
@@ -445,7 +445,7 @@ export class ItemRenderer {
     );
   }
 
-  private async specialPasses(special: SpecialModel, item: ItemStack): Promise<Quad[][]> {
+  async #specialPasses(special: SpecialModel, item: ItemStack): Promise<Quad[][]> {
     const place = (quads: Quad[]) => transformQuads(quads, special.transformation);
 
     if (special.type === "minecraft:chest" && special.texture) {
@@ -484,7 +484,7 @@ export class ItemRenderer {
           ]),
           ...flag(texture),
         ],
-        ...(await this.patternPasses(flag, "banner", special.color, item.patterns ?? [])),
+        ...(await this.#patternPasses(flag, "banner", special.color, item.patterns ?? [])),
       ];
     }
 
@@ -500,7 +500,7 @@ export class ItemRenderer {
       return [
         [...place(boxQuads([-1, -3, -1], [2, 6, 6], [26, 0], texture)), ...plate(texture)],
         ...(patterned
-          ? await this.patternPasses(
+          ? await this.#patternPasses(
               plate,
               "shield",
               item.baseColor ?? "white",
@@ -531,7 +531,7 @@ export class ItemRenderer {
   }
 
   // Each pattern gets its own pass, or it would lose depth ties and stripe
-  private async patternPasses(
+  async #patternPasses(
     part: (texture: ImageData) => Quad[],
     folder: (typeof PATTERN_FOLDERS)[keyof typeof PATTERN_FOLDERS],
     base: string,
