@@ -695,7 +695,7 @@ try {
       Object.entries(garden.crop_milestones).map(([crop, tiers]) => [
         gardenCrops[crop] ?? crop,
         tiers.map((amount, i) => milestoneFixes[crop]?.[i + 1] ?? amount),
-      ]),
+      ])
     ),
     visitors: {
       ...garden.visitors,
@@ -708,7 +708,7 @@ try {
       Object.entries(garden.composter_upgrades).map(([id, levels]) => [
         id,
         Object.keys(levels).length,
-      ]),
+      ])
     ),
   });
 
