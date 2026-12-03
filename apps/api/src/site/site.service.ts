@@ -59,6 +59,7 @@ import type {
   PrestigeSheet,
   ResolveInput,
   ResultCard,
+  Suggestion,
 } from "@statsify/contract";
 import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/nest";
@@ -333,9 +334,16 @@ export class SiteService implements OnApplicationBootstrap {
     }
   }
 
-  async suggest(query: string): Promise<string[]> {
+  async suggest(query: string): Promise<Suggestion[]> {
     if (!query) return [];
-    return await this.#playerSearchService.get(query);
+    const names = await this.#playerSearchService.get(query);
+    if (names.length === 0) return [];
+
+    const displayNames = await this.#playerService.getDisplayNames(names);
+    return names.map((name) => ({
+      name,
+      displayName: displayNames.get(name.toLowerCase()) ?? null,
+    }));
   }
 
   async cards(names: string[]): Promise<ResultCard[]> {

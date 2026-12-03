@@ -8,6 +8,7 @@
 
 import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
 import { Button } from "~/components/ui/button";
+import { ClockScript, TIME_SLOT } from "~/lib/clock";
 import { Hint } from "~/components/ui/hint";
 import { Turnstile } from "~/components/turnstile";
 import { cn } from "~/lib/util";
@@ -17,6 +18,7 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -88,8 +90,7 @@ function subscribeClock(listener: () => void, until: number) {
   };
 }
 
-// `undefined` during SSR and hydration, so the HTML never carries a clock
-// value.
+// It's `undefined` while hydrating, to match the HTML `ClockScript` writes.
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback(
     (listener: () => void) => subscribeClock(listener, countdownUntil),
@@ -97,7 +98,7 @@ export function useNow(countdownUntil = 0): number | undefined {
   );
   return useSyncExternalStore(
     subscribe,
-    () => clockNow,
+    () => (clockNow ??= Date.now()),
     () => undefined
   );
 }
@@ -138,6 +139,7 @@ export function RefreshBar({
   const [autoVerifying, setAutoVerifying] = useState<AutoUpdate>();
   const [widgetFailed, setWidgetFailed] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
+  const clockId = useId();
   // The location once its page has rendered: during a navigation `location` is
   // already the next page's.
   const view = useRouterState({
@@ -249,7 +251,9 @@ export function RefreshBar({
     >
       <button
         type="button"
+        id={`${clockId}-button`}
         aria-disabled={disabled}
+        suppressHydrationWarning
         onClick={() => {
           if (disabled) return;
           if (turnstileSiteKey) setVerifying(true);
@@ -270,7 +274,7 @@ export function RefreshBar({
           row && "flex-row items-center justify-between gap-4"
         )}
       >
-        <p className={cn(META, "min-w-0")}>
+        <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
           {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
         {beside === undefined ? (
@@ -282,6 +286,18 @@ export function RefreshBar({
           </div>
         )}
       </div>
+      <ClockScript
+        run="refresh"
+        args={{
+          id: clockId,
+          updatedAt,
+          lockedUntil,
+          locale: i18n.language,
+          updated: t("player.updated", { time: TIME_SLOT }),
+          refresh: t("player.refresh"),
+          refreshIn: t("player.refreshIn", { time: TIME_SLOT }),
+        }}
+      />
       {verifying && (
         <Turnstile
           siteKey={turnstileSiteKey}
@@ -324,6 +340,8 @@ export function RefreshBar({
 export const savedDate = (updatedAt: number, locale: string) =>
   fullDate(updatedAt, locale, matchMedia("(width < 48rem)").matches);
 
+// It's left out while hydrating, so the server's HTML carries neither clock
+// nor zone.
 function UpdatedAt({ updatedAt, now }: { updatedAt: number; now: number }) {
   const { t, i18n } = useTranslation();
   const text = t("player.updated", {

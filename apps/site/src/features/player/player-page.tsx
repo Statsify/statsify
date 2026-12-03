@@ -8,6 +8,7 @@
 
 import { PageBackground } from "~/components/ui/background";
 import { BOX_GAP, Box, CELL, HEADING_BOX, StatBox } from "~/components/ui/box";
+import { ClockScript } from "~/lib/clock";
 import { Discord } from "~/components/icons/discord";
 import { GameNav } from "~/features/game/game-nav";
 import { Hint, Spoken } from "~/components/ui/hint";
@@ -23,12 +24,12 @@ import {
   useStatName,
 } from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
-import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle, nameColor } from "~/components/ui/minecraft-text";
 import { MiniHeader } from "./mini-header";
 import { PanelToggle, SharePanel, useRevealOnOpen } from "./share-panel";
 import { RefreshBar, savedDate, useNow } from "./refresh-bar";
 import { SignaturePanel } from "./signature-panel";
-import { SkinBust } from "~/components/ui/skin";
+import { SkinBust, SkinHead } from "~/components/ui/skin";
 import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
 import { cn } from "~/lib/util";
@@ -36,13 +37,14 @@ import { minigameXpBar } from "~/components/ui/progression";
 import { orpc } from "~/lib/orpc";
 import { playerPageQuery } from "./resolve";
 import { refreshPlayer } from "./player-actions";
-import { relativeTime } from "~/i18n/format";
+import { relativeTime, shortDate } from "~/i18n/format";
 import { addRecentPlayer } from "./recent";
 import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, lazy, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LABEL_NAMESPACES } from "~/i18n/i18n";
+import { isUuid } from "@statsify/util/util";
 import type { ComponentType, ReactNode } from "react";
 import type { GameSummary, PlayerPage } from "@statsify/contract";
 import type { AutoUpdate } from "@statsify/contract/refresh";
@@ -61,7 +63,7 @@ const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string
   youtube: YouTube,
 };
 
-export function PlayerView({ page }: { page: PlayerPage }) {
+export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: number }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const nametag = useRef<HTMLDivElement>(null);
@@ -69,7 +71,6 @@ export function PlayerView({ page }: { page: PlayerPage }) {
   const skinId = useId();
   const [sharing, setSharing] = useState(false);
   const [skin, setSkin] = useState(false);
-  const lastGamePage = page.games.find(({ id }) => id === page.status.lastGame?.id)?.page;
   const navGames = page.games.map(({ page: key, id, name }) => ({
     key,
     id,
@@ -78,8 +79,13 @@ export function PlayerView({ page }: { page: PlayerPage }) {
   }));
 
   useEffect(
-    () => addRecentPlayer({ uuid: page.uuid, name: page.username }),
-    [page.uuid, page.username]
+    () =>
+      addRecentPlayer({
+        uuid: page.uuid,
+        name: page.username,
+        color: nameColor(page.displayName),
+      }),
+    [page.uuid, page.username, page.displayName]
   );
 
   const refresh = async (
@@ -152,12 +158,8 @@ export function PlayerView({ page }: { page: PlayerPage }) {
               }
             />
             <PlayerFacts
-              guild={page.guild}
-              status={page.status}
-              username={page.username}
-              updatedAt={page.updatedAt}
-              expiresAt={page.expiresAt}
-              lastGamePage={lastGamePage}
+              page={page}
+              fetchedAt={fetchedAt}
               className="md:col-start-2 md:row-start-2 xl:col-span-full xl:col-start-1 xl:grid-cols-3"
             />
           </div>
@@ -203,6 +205,39 @@ export function PlayerView({ page }: { page: PlayerPage }) {
         )}
         <GameGrid games={page.games} username={page.username} />
         <SignaturePanel page={page} />
+      </div>
+    </div>
+  );
+}
+
+// It shows the name and head the link already had, so picking a player
+// answers at once.
+export function PlayerShell({ name }: { name: string }) {
+  const { t } = useTranslation();
+  const known = !isUuid(name);
+
+  return (
+    <div className="relative grow" aria-busy>
+      <PageBackground
+        background="general"
+        viewport
+        mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
+      />
+      <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
+        <div className={cn("grid grid-cols-[auto_minmax(0,1fr)] md:w-fit md:min-w-sm", BOX_GAP)}>
+          <Box className="content:flex content:items-center content:justify-center content:p-3">
+            <div className="flex h-24 w-16 items-center justify-center sm:h-40 sm:w-28">
+              {known && (
+                <SkinHead name={name} size={64} className="drop-shadow-mc-4 text-mc-black" />
+              )}
+            </div>
+          </Box>
+          <Box className="content:flex content:items-center content:justify-center content:p-3 content:text-center">
+            <h1 className="max-w-full wrap-break-word text-mc-2 text-mc-gray">
+              {known ? name : t("nav.loading")}
+            </h1>
+          </Box>
+        </div>
       </div>
     </div>
   );
@@ -519,19 +554,17 @@ function OverviewPanel({
 }
 
 function PlayerFacts({
-  guild,
-  status,
-  username,
-  updatedAt,
-  expiresAt,
-  lastGamePage,
+  page: { guild, status, games, username, updatedAt, expiresAt },
+  fetchedAt,
   className,
-}: Pick<PlayerPage, "guild" | "status" | "username" | "updatedAt" | "expiresAt"> & {
-  lastGamePage?: string;
+}: {
+  page: PlayerPage;
+  fetchedAt: number;
   className: string;
 }) {
   const { t } = useTranslation();
   const lastGame = status.lastGame && <MinecraftText>{status.lastGame.name}</MinecraftText>;
+  const lastGamePage = games.find((game) => game.id === status.lastGame?.id)?.page;
 
   return (
     <div
@@ -564,7 +597,7 @@ function PlayerFacts({
             label={t("default:stats.status")}
             value={
               status.online ? (
-                <OnlineStatus updatedAt={updatedAt} expiresAt={expiresAt} />
+                <OnlineStatus fetchedAt={fetchedAt} updatedAt={updatedAt} expiresAt={expiresAt} />
               ) : (
                 t("default:stats.offline")
               )
@@ -632,23 +665,39 @@ function Fact({ children }: { children: ReactNode }) {
   );
 }
 
-// `Intl`'s narrow text differs between engines, so the time ago waits for
-// mount.
-function OnlineStatus({ updatedAt, expiresAt }: { updatedAt: number; expiresAt: number }) {
+// The HTML has the server's clock, which `ClockScript` replaces before first
+// paint.
+function OnlineStatus({
+  fetchedAt,
+  updatedAt,
+  expiresAt,
+}: {
+  fetchedAt: number;
+  updatedAt: number;
+  expiresAt: number;
+}) {
   const { t, i18n } = useTranslation();
   const now = useNow();
+  const id = useId();
+  const clock = now ?? fetchedAt;
   const online = t("default:stats.online");
   const ago =
-    now === undefined || now < expiresAt
+    clock < expiresAt
       ? undefined
-      : relativeTime(updatedAt, now, i18n.language, { style: "narrow" });
-  const date = ago === undefined ? undefined : savedDate(updatedAt, i18n.language);
+      : relativeTime(updatedAt, clock, i18n.language, { style: "narrow" });
+  const date =
+    now === undefined || ago === undefined ? undefined : savedDate(updatedAt, i18n.language);
 
   return (
-    <Hint full={date} spoken={date && `${online} · ${ago}, ${date}`}>
-      {online}
-      {ago && <span className="text-mc-gray"> · {ago}</span>}
-    </Hint>
+    <>
+      <Hint full={date} spoken={date && `${online} · ${ago}, ${date}`}>
+        {online}
+        <span id={id} className="text-mc-gray" suppressHydrationWarning>
+          {ago ? ` · ${ago}` : ""}
+        </span>
+      </Hint>
+      <ClockScript run="status" args={{ id, updatedAt, expiresAt, locale: i18n.language }} />
+    </>
   );
 }
 
@@ -675,20 +724,29 @@ function loginText(ms: number): string {
   return `${day}, ${twoDigits(hours % 12 || 12)}:${twoDigits(date.getUTCMinutes())} ${hours < 12 ? "AM" : "PM"}`;
 }
 
+// The HTML has UTC, as the server can't know the zone, until `ClockScript`
+// replaces it.
 function LoginDate({ ms }: { ms: number }) {
   const { t, i18n } = useTranslation();
   const now = useNow();
+  const id = useId();
   if (ms <= 0) return t("player.na");
 
-  const text = `${loginText(ms)} UTC`;
-  // `now` is undefined until mount, so the server's HTML and the first render
-  // carry no clock value.
+  const utc = `${loginText(ms)} UTC`;
+  // `now` is undefined while hydrating, so the server's HTML and the first
+  // render carry no clock value.
+  const text = now === undefined ? utc : shortDate(ms, i18n.language);
   const ago = now === undefined ? undefined : relativeTime(ms, now, i18n.language);
 
   return (
-    <Hint full={ago} spoken={ago && `${text}, ${ago}`}>
-      {text}
-    </Hint>
+    <>
+      <Hint full={ago && `${ago} · ${utc}`} spoken={ago && `${text}, ${ago}`}>
+        <time id={id} dateTime={new Date(ms).toISOString()} suppressHydrationWarning>
+          {text}
+        </time>
+      </Hint>
+      <ClockScript run="login" args={{ id, at: ms, locale: i18n.language }} />
+    </>
   );
 }
 
