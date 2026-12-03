@@ -77,7 +77,6 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     this.#channelService = channelService;
     this.#messageService = messageService;
 
-
     this.#tiers = {
       [UserTier.IRON]: new Set(),
       [UserTier.GOLD]: new Set(),

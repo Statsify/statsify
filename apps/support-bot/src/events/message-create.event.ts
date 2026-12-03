@@ -36,7 +36,6 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
     this.#apiService = apiService;
     this.#memberService = memberService;
 
-
     setInterval(() => this.#cache.clear(), 30 * 60 * 1000);
   }
 
