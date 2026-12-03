@@ -8,7 +8,13 @@
 
 import { MATERIAL_IDS, PET_TEXTURES } from "#data";
 import { prettify } from "@statsify/util";
-import { RARITIES, type ItemTexture, type ItemsResource, type Rarity } from "#types";
+import {
+  PET_SKIN_PREFIX,
+  RARITIES,
+  type ItemTexture,
+  type ItemsResource,
+  type Rarity,
+} from "#types";
 import type { RawItem } from "#raw";
 
 export function skinHash(value: string): string | undefined {
@@ -70,7 +76,8 @@ export function getPetTexture(
   { skin, items }: PetTextureOptions = {}
 ): ItemTexture {
   // The items resource has the skins newer than the NEU pin.
-  const skinned = skin && (PET_TEXTURES.skins[skin] ?? items?.items[`PET_SKIN_${skin}`]?.skin);
+  const skinned =
+    skin && (PET_TEXTURES.skins[skin] ?? items?.items[`${PET_SKIN_PREFIX}${skin}`]?.skin);
   if (skinned) return { kind: "head", skin: skinned };
 
   const textures = PET_TEXTURES.pets[type] ?? {};
