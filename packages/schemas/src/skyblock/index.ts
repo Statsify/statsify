@@ -20,7 +20,7 @@ const BESTIARY_BOARD_LIMIT = 1_000;
 
 export class SkyBlockFloorBoards {
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public completions: number;
+  completions: number;
 
   @Field({
     leaderboard: {
@@ -30,96 +30,96 @@ export class SkyBlockFloorBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public fastestSPlus: number;
+  fastestSPlus: number;
 }
 
 export class SkyBlockFloorsBoards {
   @Field()
-  public entrance: SkyBlockFloorBoards;
+  entrance: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Floor 1" } })
-  public floor1: SkyBlockFloorBoards;
+  floor1: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Floor 2" } })
-  public floor2: SkyBlockFloorBoards;
+  floor2: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Floor 3" } })
-  public floor3: SkyBlockFloorBoards;
+  floor3: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Floor 4" } })
-  public floor4: SkyBlockFloorBoards;
+  floor4: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Floor 5" } })
-  public floor5: SkyBlockFloorBoards;
+  floor5: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Floor 6" } })
-  public floor6: SkyBlockFloorBoards;
+  floor6: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Floor 7" } })
-  public floor7: SkyBlockFloorBoards;
+  floor7: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Master Mode Floor 1" } })
-  public master1: SkyBlockFloorBoards;
+  master1: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Master Mode Floor 2" } })
-  public master2: SkyBlockFloorBoards;
+  master2: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Master Mode Floor 3" } })
-  public master3: SkyBlockFloorBoards;
+  master3: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Master Mode Floor 4" } })
-  public master4: SkyBlockFloorBoards;
+  master4: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Master Mode Floor 5" } })
-  public master5: SkyBlockFloorBoards;
+  master5: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Master Mode Floor 6" } })
-  public master6: SkyBlockFloorBoards;
+  master6: SkyBlockFloorBoards;
 
   @Field({ leaderboard: { name: "Master Mode Floor 7" } })
-  public master7: SkyBlockFloorBoards;
+  master7: SkyBlockFloorBoards;
 }
 
 // Each crop's board ranks the member's best Jacob's contest.
 export class SkyBlockCropBoards {
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public cactus: number;
+  cactus: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public carrot: number;
+  carrot: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public cocoaBeans: number;
+  cocoaBeans: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public melon: number;
+  melon: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public moonflower: number;
+  moonflower: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public mushroom: number;
+  mushroom: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public netherWart: number;
+  netherWart: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public potato: number;
+  potato: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public pumpkin: number;
+  pumpkin: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public sugarCane: number;
+  sugarCane: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public sunflower: number;
+  sunflower: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public wheat: number;
+  wheat: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public wildRose: number;
+  wildRose: number;
 }
 
 // sync-data writes boards.json, since schemas can't import @statsify/skyblock.
@@ -544,39 +544,39 @@ export class SkyBlockBoards {
   @Field({
     leaderboard: { fieldName: "All-Time Chocolate", limit: BOARD_LIMIT },
   })
-  public chocolate: number;
+  chocolate: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public unsoulboundNetworth: number;
+  unsoulboundNetworth: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public mithrilPowder: number;
+  mithrilPowder: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public gemstonePowder: number;
+  gemstonePowder: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public glacitePowder: number;
+  glacitePowder: number;
 
   @Field({ leaderboard: { fieldName: "Mage Reputation", limit: BOARD_LIMIT } })
-  public magesReputation: number;
+  magesReputation: number;
 
   @Field({
     leaderboard: { fieldName: "Barbarian Reputation", limit: BOARD_LIMIT },
   })
-  public barbariansReputation: number;
+  barbariansReputation: number;
 
   @Field({ leaderboard: { name: "" } })
-  public floors: SkyBlockFloorsBoards;
+  floors: SkyBlockFloorsBoards;
 
   @Field({ leaderboard: { name: "Contest Best" } })
-  public crops: SkyBlockCropBoards;
+  crops: SkyBlockCropBoards;
 
   @Field({ leaderboard: { name: "Collection" } })
-  public collections: SkyBlockCollectionBoards;
+  collections: SkyBlockCollectionBoards;
 
   @Field()
-  public bestiary: SkyBlockBestiaryBoards;
+  bestiary: SkyBlockBestiaryBoards;
 }
 
 export const SKYBLOCK_BOARD_MODES = ["overall", "ironman", "stranded", "bingo"] as const;
