@@ -29,7 +29,10 @@ const BASE: Record<string, StatEntry> = {
 };
 const PVP: Record<string, StatEntry> = { ...BASE, ...KILLS };
 const SHOTS: Record<string, StatEntry> = { shotsFired: { color: "§6" } };
-const BOW: Record<string, StatEntry> = { ...SHOTS, shotsHit: { color: "§c" } };
+const BOW: Record<string, StatEntry> = {
+  ...SHOTS,
+  shotsHit: { color: "§c", label: "stats.bowHits" },
+};
 const KIT: Record<string, StatEntry> = { kit: selection("§e") };
 
 export const DUELS: Game<DuelsModes> = {
