@@ -59,7 +59,7 @@ export class VerifyCommand {
     this.#memberService = memberService;
   }
 
-  public run(): IMessage {
+  run(): IMessage {
     const row = new ActionRowBuilder([VERIFY_BUTTON]);
 
     return {
