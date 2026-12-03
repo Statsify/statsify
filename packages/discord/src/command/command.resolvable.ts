@@ -24,30 +24,30 @@ import type { CommandContext } from "./command.context.js";
 import type { CommandMetadata } from "./command.interface.js";
 
 export class CommandResolvable {
-  public type:
+  type:
     | ApplicationCommandType.ChatInput |
     ApplicationCommandType.User |
     ApplicationCommandOptionType.Subcommand |
     ApplicationCommandOptionType.SubcommandGroup;
 
-  public name: string;
+  name: string;
   public slashCommandName: string;
   public name_localizations?: Record<string, string>;
   public description?: string;
-  public options?: any[];
+  options?: any[];
   public description_localizations?: Record<string, string>;
-  public integration_types: ApplicationIntegrationType[];
-  public contexts: InteractionContextType[];
+  integration_types: ApplicationIntegrationType[];
+  contexts: InteractionContextType[];
 
-  public args: AbstractArgument[];
-  public cooldown: number;
-  public tier: UserTier;
-  public preview?: string;
+  args: AbstractArgument[];
+  cooldown: number;
+  tier: UserTier;
+  preview?: string;
 
-  private target: any;
-  private methodName: string;
+  #target: any;
+  #methodName: string;
 
-  public constructor(
+  constructor(
     {
       name,
       description,
@@ -89,33 +89,33 @@ export class CommandResolvable {
     this.args = argsResolved;
     this.options = argsResolved;
 
-    this.target = target;
-    this.methodName = methodName;
+    this.#target = target;
+    this.#methodName = methodName;
     this.tier = tier;
     this.preview = preview;
   }
 
-  public execute(context: CommandContext) {
-    const method = this.target[this.methodName];
+  execute(context: CommandContext) {
+    const method = this.#target[this.#methodName];
 
-    return method.apply(this.target, [context]);
+    return method.apply(this.#target, [context]);
   }
 
   /**
    *
    * Add a subcommand or subcommand group to this command.
    */
-  public addCommand(command: CommandResolvable) {
+  addCommand(command: CommandResolvable) {
     this.options ??= [];
     this.options.push(command);
   }
 
-  public asSubCommandGroup() {
+  asSubCommandGroup() {
     this.type = ApplicationCommandOptionType.SubcommandGroup;
     return this;
   }
 
-  public asSubCommand() {
+  asSubCommand() {
     this.type = ApplicationCommandOptionType.Subcommand;
     return this;
   }
@@ -133,7 +133,7 @@ export class CommandResolvable {
     return this;
   }
 
-  public toJSON() {
+  toJSON() {
     return {
       name: this.name,
       name_localizations: this.name_localizations,
@@ -146,7 +146,7 @@ export class CommandResolvable {
     };
   }
 
-  public equals(other: CommandResolvable): boolean {
+  equals(other: CommandResolvable): boolean {
     const d = this.toJSON();
 
     if (

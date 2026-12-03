@@ -33,7 +33,7 @@ import { getTheme } from "#themes";
   ],
 })
 export class TextCommand {
-  public async run(context: CommandContext): Promise<IMessage> {
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
 
     const content = context.option<string>("content").trim();

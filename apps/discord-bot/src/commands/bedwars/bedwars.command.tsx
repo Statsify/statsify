@@ -22,11 +22,11 @@ import { BedWarsPracticeProfile } from "./bedwars-practice.profile.js";
   contextMenu: (t) => t("commands.bedwars-context-menu"),
 })
 export class BedWarsCommand extends BaseHypixelCommand<BedWarsModes> {
-  public constructor() {
+  constructor() {
     super(BEDWARS_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<BedWarsModes, never>,
   ): JSX.Element {

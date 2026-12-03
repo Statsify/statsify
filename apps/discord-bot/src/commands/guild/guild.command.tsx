@@ -30,12 +30,12 @@ import { renderAttachment, renderWithAltText } from "#lib/alt-text";
 
 @Command({ description: (t) => t("commands.guild") })
 export class GuildCommand extends GuildTopSubCommand {
-  public constructor(protected readonly apiService: ApiService,) {
+  constructor(apiService: ApiService) {
     super(apiService);
   }
 
   @SubCommand({ description: (t) => t("commands.guild-overall"), args: GuildArgument })
-  public async overall(context: CommandContext) {
+  async overall(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
 
@@ -90,7 +90,7 @@ export class GuildCommand extends GuildTopSubCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.guild-list"), args: GuildArgument })
-  public async list(context: CommandContext): Promise<IMessage> {
+  async list(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
 
@@ -125,7 +125,7 @@ export class GuildCommand extends GuildTopSubCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.guild-member"), args: [PlayerArgument] })
-  public async member(context: CommandContext): Promise<IMessage> {
+  async member(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
 
