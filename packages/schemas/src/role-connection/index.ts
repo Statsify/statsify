@@ -74,25 +74,25 @@ export const getRoleConnectionMetadata = (player: Player) => {
 
 export class RoleConnection {
   @Field({ mongo: { index: true, unique: true } })
-  public id: string;
+  id: string;
 
   @Field({ mongo: { index: true } })
-  public uuid: string;
+  uuid: string;
 
   @Field()
-  public accessToken: string;
+  accessToken: string;
 
   @Field()
-  public refreshToken: string;
+  refreshToken: string;
 
   @Field()
-  public expiresAt: number;
+  expiresAt: number;
 
   @Field()
-  public pushedAt: number;
+  pushedAt: number;
 
   @Field()
-  public pushedBody: string;
+  pushedBody: string;
 }
 
 if (import.meta.vitest) {
