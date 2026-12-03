@@ -267,7 +267,7 @@ export abstract class LeaderboardService {
     return rankings;
   }
 
-  public countDemand<T>(
+  countDemand<T>(
     constructor: Constructor<T>,
     request: "page" | "rankings",
     positions: [field: string, position: number][]
