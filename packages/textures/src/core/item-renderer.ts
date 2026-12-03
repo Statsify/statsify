@@ -248,7 +248,7 @@ export class ItemRenderer {
         ?.files.has(legacy) ?? false;
   }
 
-  public animates(item: ItemStack) {
+  animates(item: ItemStack) {
     return (
       Boolean(item.enchanted) ||
       this.#models

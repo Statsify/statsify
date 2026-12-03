@@ -118,15 +118,15 @@ export class InventoryRenderer {
     return drawTooltip(this.#text, tooltipLines(item, this.#names), scale, tick);
   }
 
-  public animates(item: ItemStack) {
+  animates(item: ItemStack) {
     return this.#icons.animates(item);
   }
 
-  public icon(item: ItemStack, scale: number, tick: number) {
+  icon(item: ItemStack, scale: number, tick: number) {
     return this.#icons.render(item, scale, tick);
   }
 
-  public drawSlot(
+  drawSlot(
     ctx: OffscreenCanvasRenderingContext2D,
     size: InventorySize,
     slot: number,
