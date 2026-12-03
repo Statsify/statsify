@@ -46,12 +46,7 @@ import {
   type SubPage,
 } from "@statsify/discord";
 import { Constructor, prettify } from "@statsify/util";
-import {
-  GamesWithBackgrounds,
-  MODES_TO_API,
-  MODES_TO_FORMATTED,
-  mapBackground,
-} from "#constants";
+import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, type RatiosProfileProps, type RatioWithStats } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { formatDuelsMode } from "#commands/duels/duels.profile";
@@ -95,10 +90,7 @@ export class RatiosCommand {
       const [overall, ...kits] = modes;
 
       const filteredKits = kits
-        .sort(
-          (a, b) =>
-            (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp
-        )
+        .sort((a, b) => (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp)
         .slice(0, 24);
 
       return [overall, ...filteredKits];
@@ -286,7 +278,10 @@ export class RatiosCommand {
     return mode.api === "overall" ? stats || game : stats;
   }
 
-  #getModeClass<T extends GamesWithBackgrounds>(mode: GameModeWithSubModes<T>, gameClass: Constructor<any>) {
+  #getModeClass<T extends GamesWithBackgrounds>(
+    mode: GameModeWithSubModes<T>,
+    gameClass: Constructor<any>
+  ) {
     const apiType = Reflect.getMetadata("design:type", gameClass.prototype, mode.api);
     return mode.api === "overall" ? apiType || gameClass : apiType;
   }
@@ -298,17 +293,9 @@ export class RatiosCommand {
     if (overallClass) return this.getRatios(overallClass, stats.overall);
 
     return LEADERBOARD_RATIOS.filter(([numerator, denominator]) => {
-      const numeratorType = Reflect.getMetadata(
-        "design:type",
-        modeClass.prototype,
-        numerator
-      );
+      const numeratorType = Reflect.getMetadata("design:type", modeClass.prototype, numerator);
 
-      const denominatorType = Reflect.getMetadata(
-        "design:type",
-        modeClass.prototype,
-        denominator
-      );
+      const denominatorType = Reflect.getMetadata("design:type", modeClass.prototype, denominator);
 
       return numeratorType === Number && denominatorType === Number;
     }).map(([numerator, denominator, , name]) => [
