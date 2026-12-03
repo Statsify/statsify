@@ -31,22 +31,15 @@ type Prefixes<T extends unknown[] = []> = GamePrefix<T>[] | GameTitle<T>[];
  * @param skip The number of prefixes to skip
  * @returns The score needed to reach the requested prefix
  */
-const getPrefixRequirement = (
-  prefixes: Requirement[],
-  score: number,
-  skip = 0
-): number => {
+const getPrefixRequirement = (prefixes: Requirement[], score: number, skip = 0): number => {
   const prefixIndex = prefixes.findIndex((requirement) => requirement.req > (score || 0));
 
-  return prefixIndex === -1 ?
-    prefixes.at(-1)!.req :
-    prefixes[Math.min(prefixIndex + skip - 1, prefixes.length - 1)].req || 0;
+  return prefixIndex === -1
+    ? prefixes.at(-1)!.req
+    : prefixes[Math.min(prefixIndex + skip - 1, prefixes.length - 1)].req || 0;
 };
 
-export const createPrefixProgression = (
-  prefixes: Requirement[],
-  score: number
-) => {
+export const createPrefixProgression = (prefixes: Requirement[], score: number) => {
   const currentRequirement = getPrefixRequirement(prefixes, score);
   const nextRequirement = getPrefixRequirement(prefixes, score, 1);
 
@@ -127,11 +120,7 @@ export const defaultPrefix = <T extends unknown[] = []>(
 
 const RAINBOW_COLORS = ["c", "6", "e", "a", "b", "d", "9"];
 
-export const rainbow = (text: string) => cycleColors(
-  text,
-  RAINBOW_COLORS
-);
+export const rainbow = (text: string) => cycleColors(text, RAINBOW_COLORS);
 
-export const cycleColors = (text: string, colors: string[]) => [...text]
-  .map((l, i) => `§${colors[i % colors.length]}${l}`)
-  .join("");
+export const cycleColors = (text: string, colors: string[]) =>
+  [...text].map((l, i) => `§${colors[i % colors.length]}${l}`).join("");

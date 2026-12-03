@@ -45,19 +45,9 @@ export class UserCommand {
     addField(embed, "Id", user.id);
     addField(embed, "UUID", user.uuid);
 
-    addField(
-      embed,
-      "Verified",
-      user.verifiedAt,
-      (v) => `<t:${Math.round(v / 1000)}:R>`
-    );
+    addField(embed, "Verified", user.verifiedAt, (v) => `<t:${Math.round(v / 1000)}:R>`);
 
-    addField(
-      embed,
-      "Unverified",
-      user.unverifiedAt,
-      (v) => `<t:${Math.round(v / 1000)}:R>`
-    );
+    addField(embed, "Unverified", user.unverifiedAt, (v) => `<t:${Math.round(v / 1000)}:R>`);
 
     addField(embed, "Server Member", user.serverMember);
 
@@ -82,9 +72,7 @@ export class UserCommand {
     return { embeds: [embed] };
   }
 
-  async #getUser(
-    context: CommandContext
-  ): Promise<[user: User | null, userId: string]> {
+  async #getUser(context: CommandContext): Promise<[user: User | null, userId: string]> {
     const userId = context.option<string | undefined>("user");
 
     if (!userId) return [context.getUser(), context.getInteraction().getUserId()];

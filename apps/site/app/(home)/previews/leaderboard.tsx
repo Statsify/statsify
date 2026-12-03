@@ -34,7 +34,9 @@ export function LeaderboardPreview({
     >
       <div style={{ gridColumn: `span ${columns} / ${columns}` }}>
         <Box>
-          <MinecraftText className="font-bold text-mc-3 md:text-mc-4">{leaderboard.name}</MinecraftText>
+          <MinecraftText className="font-bold text-mc-3 md:text-mc-4">
+            {leaderboard.name}
+          </MinecraftText>
         </Box>
       </div>
       <Box className="hidden md:block content:font-bold">Pos</Box>

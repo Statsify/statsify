@@ -6,7 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ARCADE_MODES, ApiModeFromGameModes, ArcadeModes, GameModeWithSubModes, SubModeForMode } from "@statsify/schemas";
+import {
+  ARCADE_MODES,
+  ApiModeFromGameModes,
+  ArcadeModes,
+  GameModeWithSubModes,
+  SubModeForMode,
+} from "@statsify/schemas";
 import { ArcadeProfile } from "./arcade.profile.js";
 import {
   BaseHypixelCommand,

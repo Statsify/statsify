@@ -71,12 +71,7 @@ export class TagService {
   async delete(name: string) {
     const listener = CommandListener.getInstance();
 
-    const tag = await this.#tagModel
-      .findOneAndDelete()
-      .where("name")
-      .equals(name)
-      .lean()
-      .exec();
+    const tag = await this.#tagModel.findOneAndDelete().where("name").equals(name).lean().exec();
 
     if (!tag) throw new ErrorMessage("errors.tagNotFound");
 
@@ -92,12 +87,7 @@ export class TagService {
   async rename(originalName: string, newName: string) {
     validateName(newName);
 
-    const tag = await this.#tagModel
-      .findOne()
-      .where("name")
-      .equals(originalName)
-      .lean()
-      .exec();
+    const tag = await this.#tagModel.findOne().where("name").equals(originalName).lean().exec();
 
     if (!tag) throw new ErrorMessage("errors.tagNotFound");
 
@@ -119,9 +109,7 @@ function createCommand(tag: Omit<Tag, "id">) {
     run(context: CommandContext) {
       const user = context.option<string | null>("user");
 
-      const embed = new EmbedBuilder()
-        .color(STATUS_COLORS.info)
-        .description(tag.content);
+      const embed = new EmbedBuilder().color(STATUS_COLORS.info).description(tag.content);
 
       if (tag.attachment) embed.image(tag.attachment);
 
@@ -140,6 +128,5 @@ function createCommand(tag: Omit<Tag, "id">) {
 
 function validateName(name: string) {
   if (!TAG_NAME_REGEX.test(name)) throw new ErrorMessage("errors.invalidTagName");
-  if (CommandListener.getInstance().hasCommand(name))
-    throw new ErrorMessage("errors.tagNameTaken");
+  if (CommandListener.getInstance().hasCommand(name)) throw new ErrorMessage("errors.tagNameTaken");
 }

@@ -98,9 +98,8 @@ export const getTitleAndProgression = ({
 
   const icon = iconKey in ICON_MAP ? ICON_MAP[iconKey as keyof typeof ICON_MAP] : ICON_MAP.none;
 
-  const scheme = schemeKey in SCHEME_MAP ?
-    SCHEME_MAP[schemeKey as keyof typeof SCHEME_MAP] :
-    SCHEME_MAP.default;
+  const scheme =
+    schemeKey in SCHEME_MAP ? SCHEME_MAP[schemeKey as keyof typeof SCHEME_MAP] : SCHEME_MAP.default;
 
   const titleFormatted = scheme.title(
     icon,
@@ -198,7 +197,8 @@ type Scheme = {
 };
 
 const solidColorScheme = (color: string): Scheme => ({
-  title: (icon, title, bold) => `${icon ? `${color}${icon} ` : ""}${bold ? "§l" : ""}${color}${title}§r`,
+  title: (icon, title, bold) =>
+    `${icon ? `${color}${icon} ` : ""}${bold ? "§l" : ""}${color}${title}§r`,
   level: (level, bold) => `${color}[${bold ? "§l" : ""}${level}§r${color}]§r`,
 });
 
@@ -229,8 +229,10 @@ const gradientColorScheme = (colors: string[]): Scheme => ({
 });
 
 const defaultScheme: Scheme = {
-  title: (icon, title, bold, defaultColor) => `${defaultColor}${icon ? `${icon} ` : ""}${bold ? "§l" : ""}${title}§r`,
-  level: (level, bold, defaultColor) => `${defaultColor}[${bold ? "§l" : ""}${level}§r${defaultColor}]§r`,
+  title: (icon, title, bold, defaultColor) =>
+    `${defaultColor}${icon ? `${icon} ` : ""}${bold ? "§l" : ""}${title}§r`,
+  level: (level, bold, defaultColor) =>
+    `${defaultColor}[${bold ? "§l" : ""}${level}§r${defaultColor}]§r`,
 };
 
 // removed prefix_scheme_ from each scheme
@@ -274,4 +276,3 @@ const SCHEME_MAP: Record<string, Scheme> = {
   variety_values: gradientColorScheme(["§b", "§f", "§f", "§f", "§b"]),
   og_fade: gradientColorScheme(["§6", "§e", "§f", "§7", "§8"]),
 };
-

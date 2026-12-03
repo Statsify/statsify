@@ -50,7 +50,7 @@ export class FontRenderer {
           const image = await loadImage(join(fontPath, file));
           const id = file.replace("unicode_page_", "").replace(".png", "");
           return [id, image] as const;
-        }),
+        })
     );
 
     for (const [id, image] of pictures) {
@@ -84,24 +84,11 @@ export class FontRenderer {
     return { width, height };
   }
 
-  fillText(
-    ctx: CanvasRenderingContext2D,
-    nodes: TextNode[],
-    startX: number,
-    y: number
-  ) {
+  fillText(ctx: CanvasRenderingContext2D, nodes: TextNode[], startX: number, y: number) {
     const largestSize = Math.max(...nodes.map((node) => node.size));
     let x = startX;
 
-    for (const {
-      text,
-      color,
-      bold,
-      italic,
-      underline,
-      strikethrough,
-      size,
-    } of nodes) {
+    for (const { text, color, bold, italic, underline, strikethrough, size } of nodes) {
       const adjustY = y + size + (largestSize - size) * 5;
 
       for (const char of text) {
@@ -154,11 +141,7 @@ export class FontRenderer {
         }
       }
 
-      const effect = token?.effect(
-        part,
-        matches as RegExpMatchArray,
-        defaultState
-      );
+      const effect = token?.effect(part, matches as RegExpMatchArray, defaultState);
       let text = effect?.text ?? part;
 
       text = text.slice(matches ? matches[0].length : 1);
@@ -177,11 +160,9 @@ export class FontRenderer {
 
     return nodes;
   }
-  
+
   #getCharacterImage(unicode: string, isAscii: boolean) {
-    return isAscii ?
-      this.#images.get("ascii") :
-      this.#images.get(`${unicode[0]}${unicode[1]}`);
+    return isAscii ? this.#images.get("ascii") : this.#images.get(`${unicode[0]}${unicode[1]}`);
   }
 
   #getCharacterMetadata(char: string, size: number) {
@@ -195,8 +176,7 @@ export class FontRenderer {
 
     const scale = getTextureScale(image);
 
-    const characterSize =
-      sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()];
+    const characterSize = sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()];
 
     if (!characterSize?.width) return null;
 
@@ -215,11 +195,7 @@ export class FontRenderer {
     };
   }
 
-  #measureCharacter(
-    char: string,
-    textSize: number,
-    bold: boolean
-  ): number {
+  #measureCharacter(char: string, textSize: number, bold: boolean): number {
     const metadata = this.#getCharacterMetadata(char, textSize);
 
     if (!metadata) return 0;
@@ -250,20 +226,9 @@ export class FontRenderer {
 
     if (!metadata) return 0;
 
-    const {
-      x: charX,
-      y: charY,
-      width,
-      height,
-      scale,
-      isAscii,
-      image,
-      size,
-    } = metadata;
+    const { x: charX, y: charY, width, height, scale, isAscii, image, size } = metadata;
 
-    const imageData = image
-      .getContext("2d")
-      .getImageData(charX, charY, width, height);
+    const imageData = image.getContext("2d").getImageData(charX, charY, width, height);
 
     ctx.filter = this.#gradient ? "brightness(15%)" : "brightness(25%)";
 
@@ -349,8 +314,7 @@ export class FontRenderer {
     );
 
     if (underline) this.#fillUnderline(ctx, x, y, width, scale, size, color);
-    if (strikethrough)
-      fillStrikethrough(ctx, x, y, width, scale, size, color);
+    if (strikethrough) fillStrikethrough(ctx, x, y, width, scale, size, color);
 
     if (bold) {
       this.#fillPlainCharacter(
@@ -380,18 +344,8 @@ export class FontRenderer {
           italic
         );
 
-      if (underline)
-        this.#fillUnderline(ctx, x + boldOffset, y, width, scale, size, color);
-      if (strikethrough)
-        fillStrikethrough(
-          ctx,
-          x + boldOffset,
-          y,
-          width,
-          scale,
-          size,
-          color
-        );
+      if (underline) this.#fillUnderline(ctx, x + boldOffset, y, width, scale, size, color);
+      if (strikethrough) fillStrikethrough(ctx, x + boldOffset, y, width, scale, size, color);
     }
   }
 
@@ -555,10 +509,5 @@ function fillStrikethrough(
 ) {
   ctx.fillStyle = color;
 
-  ctx.fillRect(
-    x,
-    y + 6 * scale * size,
-    width * size + 2 * scale * size,
-    2 * scale * size
-  );
+  ctx.fillRect(x, y + 6 * scale * size, width * size + 2 * scale * size, 2 * scale * size);
 }

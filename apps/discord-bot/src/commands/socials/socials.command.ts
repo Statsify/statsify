@@ -45,30 +45,15 @@ export class SocialsCommand {
         (t) => `${t("emojis:socials.embed.discord")} Discord`,
         formatSocial(socials.discord, false)
       )
-      .field(
-        (t) => `${t("emojis:socials.embed.forums")} Forums`,
-        formatSocial(socials.forums)
-      )
+      .field((t) => `${t("emojis:socials.embed.forums")} Forums`, formatSocial(socials.forums))
       .field(
         (t) => `${t("emojis:socials.embed.instagram")} Instagram`,
         formatSocial(socials.instagram)
       )
-      .field(
-        (t) => `${t("emojis:socials.embed.tiktok")} TikTok`,
-        formatSocial(socials.tiktok)
-      )
-      .field(
-        (t) => `${t("emojis:socials.embed.twitch")} Twitch`,
-        formatSocial(socials.twitch)
-      )
-      .field(
-        (t) => `${t("emojis:socials.embed.twitter")} X`,
-        formatSocial(socials.twitter)
-      )
-      .field(
-        (t) => `${t("emojis:socials.embed.youtube")} YouTube`,
-        formatSocial(socials.youtube)
-      );
+      .field((t) => `${t("emojis:socials.embed.tiktok")} TikTok`, formatSocial(socials.tiktok))
+      .field((t) => `${t("emojis:socials.embed.twitch")} Twitch`, formatSocial(socials.twitch))
+      .field((t) => `${t("emojis:socials.embed.twitter")} X`, formatSocial(socials.twitter))
+      .field((t) => `${t("emojis:socials.embed.youtube")} YouTube`, formatSocial(socials.youtube));
 
     return { embeds: [embed], files: [head] };
   }
@@ -83,7 +68,7 @@ function formatSocial(social?: string, link = true): LocalizationString {
 }
 
 /**
- * A player can input a social link without a scheme. 
+ * A player can input a social link without a scheme.
  * So this returns the link with http(s) and makes sure the link can't escape markdown
  */
 function parseSocialLink(social: string) {
