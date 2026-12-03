@@ -18,8 +18,10 @@
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.1.6",
     "@nestjs/core": "^11.1.6",
+    "@nestjs/mongoose": "^11.0.4",
     "@nestjs/platform-fastify": "^11.1.6",
     "@nestjs/swagger": "^11.2.0",
+    "@nestjs/terminus": "^12.2.0",
     "@sentry/node": "^7.118.0",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
@@ -39,7 +41,6 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "skia-canvas": "4.0.0",
-    "toad-scheduler": "^3.0.1",
     "zod": "^4.1.5"
   },
   "devDependencies": {

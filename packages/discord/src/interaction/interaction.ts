@@ -19,13 +19,19 @@ import type {
   RestClient,
 } from "tiny-discord";
 
+export type InteractionResponder = (
+  response: InteractionServer.InteractionReply
+) => Promise<unknown>;
+
 export class Interaction {
   private locale: string | null = null;
+  private readonly acknowledged = Promise.withResolvers<void>();
 
   public constructor(
     private readonly rest: RestClient,
     private readonly data: InteractionServer.InteractionData,
-    private readonly applicationId: string
+    private readonly applicationId: string,
+    private readonly respond?: InteractionResponder
   ) {}
 
   public isGuildInteraction() {
@@ -103,11 +109,19 @@ export class Interaction {
   }
 
   public async reply(data: InteractionServer.InteractionReply) {
-    await this.request({
-      method: "post",
-      path: `/interactions/${this.data.id}/${this.data.token}/callback`,
-      body: data,
-    });
+    try {
+      if (this.respond !== undefined) {
+        await this.respond(data);
+      } else {
+        await this.send({
+          method: "post",
+          path: `/interactions/${this.data.id}/${this.data.token}/callback`,
+          body: data,
+        });
+      }
+    } finally {
+      this.acknowledged.resolve();
+    }
   }
 
   public async editReply(data: Message | IMessage) {
@@ -154,6 +168,12 @@ export class Interaction {
   }
 
   private async request(options: RestClient.RequestOptions) {
+    // Webhook edits and followups fail if they reach Discord before the initial reply like a defer
+    await this.acknowledged.promise;
+    return this.send(options);
+  }
+
+  private async send(options: RestClient.RequestOptions) {
     const response = await this.rest.request(options);
     return parseDiscordResponse(response);
   }

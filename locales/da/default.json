@@ -135,6 +135,7 @@
       "title": "Possible GTB Solutions"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify supports the majority of games offered on Hypixel. To check your stats in a game run `/[game]`. For example you can run `/bedwars` to check your BedWars stats.",
         "title": "Games"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Contributors",
       "core": "Core",
-      "pong": "Pong!",
       "title": "Statsify Credits",
       "translators": "Translators"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Below is a small preview of how the command functions",
       "title": "Staff Only"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Unsupported File Type"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
@@ -323,6 +331,7 @@
     "unavailable": "Unavailable",
     "username": "Username"
   },
+  "overall": "Overall",
   "players": "Players",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "Bombs Planted",
     "bounty": "Bounty",
     "bountyKills": "Bounty Kills",
+    "bowHits": "Bow Hits",
     "bowKills": "Bow Kills",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Boxes Collected",
     "bronzeTrophies": "Bronze Trophies",
     "candyFound": "Candy Found",
@@ -407,19 +418,26 @@
       "daily": "Daily",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Date",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild Master",
       "joinedAt": "Joined At",
       "level": "Guild Level",
       "members": "Guild Members",
+      "misc": "Miscellaneous",
       "monthly": "Monthly",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Quests",
       "rank": "Guild Rank",
       "scaledGexp": "Scaled GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Weekly",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Hat",
     "heads": "Heads",

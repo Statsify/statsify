@@ -135,6 +135,7 @@
       "title": "Soluții GTB posibile"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify suportă majoritatea jocurilor oferite pe Hypixel. Pentru a verifica statisticile într-un joc rulează `/[game]`. De exemplu, puteţi rula `/bedwars` pentru a verifica statisticile BedWars.",
         "title": "Jocuri"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Contribuitori",
       "core": "Nucleu",
-      "pong": "Pong!",
       "title": "Credite Statsify",
       "translators": "Traducători"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Mai jos este o mică previzualizare a felului în care comenzile funcţionează",
       "title": "Numai Staff"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Tip de fișier nesuportat"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "Statisticile sesiunii pentru **{{displayName}}** au fost verificate pentru prima dată pe Statsify.",
     "setSessionReset": "Statisticile sesiunii tale au fost resetate cu succes.",
@@ -323,6 +331,7 @@
     "unavailable": "Indisponibil",
     "username": "Nume"
   },
+  "overall": "Overall",
   "players": "Jucători",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "Bombe Plantate",
     "bounty": "Recompensă",
     "bountyKills": "Omorături De Recompensă",
+    "bowHits": "Bow Hits",
     "bowKills": "Ucideri cu arc",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Cutii Colectate",
     "bronzeTrophies": "Trofeuri de bronz",
     "candyFound": "Bomboane Găsite",
@@ -407,19 +418,26 @@
       "daily": "Zilnic",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Dată",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Maestru al Guild-ului",
       "joinedAt": "S-a alăturat pe",
       "level": "Nivel Guild",
       "members": "Membrii Guild-ului",
+      "misc": "Miscellaneous",
       "monthly": "Lunar",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Misiunile Guild-ului",
       "rank": "Clasament Guild",
       "scaledGexp": "GEXP dimensionat",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Săptămânal",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Pălărie",
     "heads": "Capete",
