@@ -33,13 +33,13 @@ export class WarlordsRenderDto extends createZodDto(
     uuid: UuidDto.schema.shape.uuid
       .optional()
       .describe(
-        "The player in their class's helmet and armor. Without one, only the weapon or mount is drawn",
+        "The player in their class's helmet and armor. Without one, only the weapon or mount is drawn"
       ),
     class: z
       .string()
       .optional()
       .describe(
-        "The player's stored chosen_class: mage, warrior, paladin or shaman. Needed with a uuid",
+        "The player's stored chosen_class: mage, warrior, paladin or shaman. Needed with a uuid"
       ),
     helmet: selection.meta({
       default: 0,
@@ -51,24 +51,18 @@ export class WarlordsRenderDto extends createZodDto(
     }),
     team: z.string().optional().meta({
       default: "blue",
-      description:
-        "The team colors the helmet and armor are drawn in: blue or red",
+      description: "The team colors the helmet and armor are drawn in: blue or red",
     }),
     weapon: z
       .string()
       .optional()
-      .describe(
-        "The held weapon's stored weapon_inventory material, such as STONE_HOE",
-      ),
+      .describe("The held weapon's stored weapon_inventory material, such as STONE_HOE"),
     mount: z
       .string()
       .optional()
       .describe(
-        "The player's stored selected_mount, such as noble_steed, which the player rides. Without a uuid, the mount is drawn alone",
+        "The player's stored selected_mount, such as noble_steed, which the player rides. Without a uuid, the mount is drawn alone"
       ),
-    extruded: z
-      .stringbool()
-      .prefault("false")
-      .describe("Draw the skin's outer layer in 3D"),
-  }),
+    extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
+  })
 ) {}

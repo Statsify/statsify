@@ -22,12 +22,7 @@ const ARMOR_MATERIALS = [
   "netherite",
 ] as const;
 
-export const SKULLS = [
-  "skeleton",
-  "wither_skeleton",
-  "zombie",
-  "creeper",
-] as const;
+export const SKULLS = ["skeleton", "wither_skeleton", "zombie", "creeper"] as const;
 
 // Older textures write this hash with fewer than 64 digits
 const TEXTURE_HASH = /^[\da-f]{1,64}$/;
@@ -65,8 +60,7 @@ export type ArmorDto = z.infer<typeof armor>;
 export const queryAngle = (limit: number, fallback?: number) => {
   const angle = z.coerce.number().min(-limit).max(limit);
   // OpenAPI drops a default set on the transform, so it goes on the number
-  const documented =
-    fallback === undefined ? angle : angle.meta({ default: fallback });
+  const documented = fallback === undefined ? angle : angle.meta({ default: fallback });
 
   // An empty value keeps the default, where z.coerce.number() reads "" as 0
   return z
@@ -79,13 +73,10 @@ export const queryAngle = (limit: number, fallback?: number) => {
 export class SkinRenderDto extends createZodDto(
   UuidDto.schema.extend({
     yaw: queryAngle(Math.PI * 2).describe(
-      "Camera angle around the player in radians: 0 faces the front, π the back",
+      "Camera angle around the player in radians: 0 faces the front, π the back"
     ),
     pose: z.enum(POSES).optional(),
-    cape: z
-      .stringbool()
-      .optional()
-      .describe("Draw the player's cape, if they have one"),
+    cape: z.stringbool().optional().describe("Draw the player's cape, if they have one"),
     // Bad JSON is an issue so it answers 400, where a throw here would be a 500
     armor: z
       .string()
@@ -104,7 +95,7 @@ export class SkinRenderDto extends createZodDto(
       .pipe(armor)
       .optional()
       .describe(
-        'JSON, e.g. {"helmet":{"head":"5797c77ccee3c04c3deed770595ea83ea1e84c9a4629b753af5d351c0cc11a74"},"chestplate":{"material":"leather","color":16711680,"enchanted":true}}',
+        'JSON, e.g. {"helmet":{"head":"5797c77ccee3c04c3deed770595ea83ea1e84c9a4629b753af5d351c0cc11a74"},"chestplate":{"material":"leather","color":16711680,"enchanted":true}}'
       ),
-  }),
+  })
 ) {}

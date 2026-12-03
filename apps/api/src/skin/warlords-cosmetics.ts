@@ -128,32 +128,13 @@ export const getWarlordsWeaponModel = (weapon: string) =>
 export const getWarlordsMount = (mount: string): WarlordsMount =>
   lookup(WARLORDS_MOUNTS, mount, `Unknown mount ${mount}`);
 
-export function getWarlordsHelmetModel(
-  playerClass: string,
-  selection: number,
-  team: string,
-) {
-  const helmets = lookup(
-    WARLORDS_HELMETS,
-    playerClass,
-    `Unknown class ${playerClass}`,
-  );
-  const helmet = lookup(
-    helmets,
-    `${selection}`,
-    `Unknown ${playerClass} helmet ${selection}`,
-  );
+export function getWarlordsHelmetModel(playerClass: string, selection: number, team: string) {
+  const helmets = lookup(WARLORDS_HELMETS, playerClass, `Unknown class ${playerClass}`);
+  const helmet = lookup(helmets, `${selection}`, `Unknown ${playerClass} helmet ${selection}`);
   return lookup(helmet, team, `Unknown team ${team}`);
 }
 
-export function getWarlordsArmor(
-  selection: number,
-  team: string,
-): ArmorPieceDto {
-  const armor = lookup(
-    WARLORDS_ARMOR,
-    `${selection}`,
-    `Unknown armor ${selection}`,
-  );
+export function getWarlordsArmor(selection: number, team: string): ArmorPieceDto {
+  const armor = lookup(WARLORDS_ARMOR, `${selection}`, `Unknown armor ${selection}`);
   return lookup(armor, team, `Unknown team ${team}`);
 }

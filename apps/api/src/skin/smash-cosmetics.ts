@@ -236,14 +236,11 @@ const SMASH_HEROES = {
   },
 } as const satisfies Record<keyof typeof SmashHeroesClass, SmashHero>;
 
-export function getSmashHero(
-  hero: string,
-  master: boolean,
-): Omit<SmashHero, "master"> {
+export function getSmashHero(hero: string, master: boolean): Omit<SmashHero, "master"> {
   const { master: masterSkin, ...base }: SmashHero = lookup(
     SMASH_HEROES,
     hero,
-    `Unknown hero ${hero}`,
+    `Unknown hero ${hero}`
   );
   return master ? { ...base, ...masterSkin } : base;
 }
