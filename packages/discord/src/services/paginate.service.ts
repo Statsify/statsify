@@ -286,7 +286,11 @@ class ReplyEditor {
   #timedOut = false;
   #lastEdit: Promise<unknown> = Promise.resolve();
 
-  public constructor(private readonly context: CommandContext) {}
+  readonly #context: CommandContext;
+
+  public constructor(context: CommandContext) {
+    this.#context = context;
+  }
 
   public async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
     const pick = ++this.#picks;
@@ -299,13 +303,13 @@ class ReplyEditor {
       // Buttons sent after the timeout would no longer respond
       picked.components = this.#timedOut ? [] : getActionRows();
 
-      return this.context.reply(picked);
+      return this.#context.reply(picked);
     });
   }
 
   public timeOut() {
     this.#timedOut = true;
-    return this.#queueEdit(() => this.context.reply({ components: [] }));
+    return this.#queueEdit(() => this.#context.reply({ components: [] }));
   }
 
   // Discord keeps whichever edit lands last, even one that was sent first
