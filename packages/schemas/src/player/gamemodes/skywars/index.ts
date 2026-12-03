@@ -11,7 +11,13 @@ import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { add } from "@statsify/math";
-import { getFormattedLevel, getIntendedLevelFormatted, getLevel, getLevelProgress, parseKit } from "./util.js";
+import {
+  getFormattedLevel,
+  getIntendedLevelFormatted,
+  getLevel,
+  getLevelProgress,
+  parseKit,
+} from "./util.js";
 import type { APIData } from "@statsify/util";
 
 export const SKYWARS_MODES = new GameModes([
@@ -151,12 +157,8 @@ export class SkyWars {
     this.progression = getLevelProgress(this.exp, this.level);
 
     // Hypixel stores the Normal kit as the solo kit and the Insane kit as the teams kit
-    this.normalKit = parseKit(
-      data.activeKit_SOLO_random ? "random" : data.activeKit_SOLO
-    );
-    this.insaneKit = parseKit(
-      data.activeKit_TEAMS_random ? "random" : data.activeKit_TEAMS
-    );
+    this.normalKit = parseKit(data.activeKit_SOLO_random ? "random" : data.activeKit_SOLO);
+    this.insaneKit = parseKit(data.activeKit_TEAMS_random ? "random" : data.activeKit_TEAMS);
 
     const soloInsaneWins = data.wins_solo_insane;
     const soloNormalWins = data.wins_solo_normal;

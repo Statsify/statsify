@@ -67,18 +67,10 @@ export const PitProfile = ({
         </Table.tr>
         <Table.tr>
           <Historical.exclude time={time}>
-            <Table.td
-              title={t("stats.highestStreak")}
-              value={t(pit.highestStreak)}
-              color="§d"
-            />
+            <Table.td title={t("stats.highestStreak")} value={t(pit.highestStreak)} color="§d" />
           </Historical.exclude>
 
-          <Table.td
-            title={t("stats.playtime")}
-            value={formatTime(pit.playtime)}
-            color="§b"
-          />
+          <Table.td title={t("stats.playtime")} value={formatTime(pit.playtime)} color="§b" />
           <Table.td title={t("stats.assists")} value={t(pit.assists)} color="§e" />
         </Table.tr>
       </Table.table>
