@@ -1,15 +1,16 @@
+# Run through deploy/deploy.sh, which picks the project, slot ports and TAG
 name: statsify
 
 x-app: &app
   restart: unless-stopped
   network_mode: host
   init: true
-  environment:
+  environment: &env
     FORCE_COLOR: 3
     NODE_OPTIONS: --unhandled-rejections=warn
   volumes:
     - /home/config.js:/app/config.js:ro
-  logging:
+  logging: &logging
     driver: json-file
     options:
       max-size: 10m
@@ -17,7 +18,7 @@ x-app: &app
 
 x-release: &release
   RELEASE: ${RELEASE:-}
-  COMMIT_SHA: ${COMMIT_SHA:-}
+  COMMIT_SHA: ${TAG:?}
 
 x-healthcheck: &healthcheck
   interval: 10s
@@ -27,15 +28,19 @@ x-healthcheck: &healthcheck
 services:
   api:
     <<: *app
-    image: statsify-api
+    profiles: [slot]
+    image: statsify-api:${TAG:?}
     build:
       target: api
       args:
         <<: *release
         APP: api
+    environment:
+      <<: *env
+      PORT: ${API_PORT:?}
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('api.port') + '/healthz').catch(() => undefined); process.exit(res?.ok ? 0 : 1);"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))"]
     volumes:
       - /home/config.js:/app/config.js:ro
       # The same path as api.mediaRoot in the config
@@ -43,20 +48,43 @@ services:
 
   discord-bot:
     <<: *app
-    image: statsify-discord-bot
+    profiles: [slot]
+    image: statsify-discord-bot:${TAG:?}
     build:
       target: app
       args:
         <<: *release
         APP: discord-bot
+    environment:
+      <<: *env
+      PORT: ${BOT_PORT:?}
     # The interaction server answers unsigned requests with 401 once commands are posted
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('discordBot.port')).catch(() => undefined); process.exit(res?.status === 401 ? 0 : 1);"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT).then((res) => process.exit(res.status === 401 ? 0 : 1), () => process.exit(1))"]
+
+  edge:
+    profiles: [shared]
+    image: nginx:1.30-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: unless-stopped
+    network_mode: host
+    # Reloads twice a day to pick up renewed certificates
+    command: ["/bin/sh", "-c", "while sleep 12h; do nginx -s reload -c /etc/nginx/statsify/nginx.conf; done & exec nginx -c /etc/nginx/statsify/nginx.conf -g 'daemon off;'"]
+    # A reload needs the PID file, so a fresh edge waits for it
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "test", "-s", "/run/nginx.pid"]
+    # The live directory links into archive, so both are mounted
+    volumes:
+      - /var/lib/statsify/edge:/etc/nginx/statsify:ro
+      - /etc/letsencrypt/live/statsify.net:/etc/letsencrypt/live/statsify.net:ro
+      - /etc/letsencrypt/archive/statsify.net:/etc/letsencrypt/archive/statsify.net:ro
+    logging: *logging
 
   support-bot:
     <<: *app
-    image: statsify-support-bot
+    profiles: [shared]
+    image: statsify-support-bot:${TAG:?}
     build:
       target: app
       args:
@@ -68,7 +96,8 @@ services:
 
   verify-server:
     <<: *app
-    image: statsify-verify-server
+    profiles: [shared]
+    image: statsify-verify-server:${TAG:?}
     build:
       target: app
       args:
@@ -80,7 +109,8 @@ services:
 
   leaderboard-limiting:
     <<: *app
-    image: statsify-scripts
+    profiles: [shared]
+    image: statsify-scripts:${TAG:?}
     build:
       target: app
       args:
