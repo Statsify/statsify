@@ -303,7 +303,7 @@ export class ApiService extends StatsifyApiService {
     );
   }
 
-  public missingGuild(type: GuildQuery, tag: string) {
+  missingGuild(type: GuildQuery, tag: string) {
     return new ErrorMessage(
       (t) => t("errors.invalidGuild.title"),
       (t) =>

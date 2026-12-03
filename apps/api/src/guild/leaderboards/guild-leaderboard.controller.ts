@@ -73,7 +73,7 @@ export class GuildLeaderboardController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: GuildNotFoundException })
   @Auth({ weight: 3 })
-  public async getMemberLeaderboard(
+  async getMemberLeaderboard(
     @Body() { field, guild: tag, page, player, position }: GuildMemberLeaderboardDto
   ) {
     const { input, type } = toLeaderboardQuery(player, position, page);

@@ -43,7 +43,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     this.#playerModel = playerModel;
   }
 
-  public async getMemberLeaderboard(
+  async getMemberLeaderboard(
     guild: Guild,
     field: string,
     input: number | string,
@@ -56,8 +56,8 @@ export class PlayerLeaderboardService extends LeaderboardService {
     // Mongo keeps a resetting stat's old value until the player is fetched again,
     // while Redis expires the whole board at the reset.
     const [scores, playerId] = await Promise.all([
-      resetEvery ? this.getRedisScores(field, memberIds) : this.getMongoScores(field, memberIds),
-      type === LeaderboardQuery.INPUT ? this.getPlayerId(input as string) : undefined,
+      resetEvery ? this.#getRedisScores(field, memberIds) : this.#getMongoScores(field, memberIds),
+      type === LeaderboardQuery.INPUT ? this.#getPlayerId(input as string) : undefined,
     ]);
 
     const members = scores
@@ -101,7 +101,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    const uuid = await this.getPlayerId(input);
+    const uuid = await this.#getPlayerId(input);
 
     const ranking = await this.getLeaderboardRankings(Player, [field], uuid);
 
@@ -141,7 +141,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     );
   }
 
-  private async getMongoScores(field: string, ids: string[]) {
+  async #getMongoScores(field: string, ids: string[]) {
     const players = await this.#playerModel
       .find()
       .where("uuid")
@@ -158,7 +158,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
       .filter(({ score }) => isRankedScore(score));
   }
 
-  private async getRedisScores(field: string, ids: string[]) {
+  async #getRedisScores(field: string, ids: string[]) {
     const scores = await this.redis.zmscore(`player.${field}`, ...ids);
     const members: { id: string; score: number }[] = [];
 
@@ -169,7 +169,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     return members;
   }
 
-  private async getPlayerId(input: string) {
+  async #getPlayerId(input: string) {
     if (input.length > MAX_PLAYER_NAME_LENGTH) return input;
 
     const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {

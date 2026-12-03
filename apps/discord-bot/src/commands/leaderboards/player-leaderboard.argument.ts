@@ -87,20 +87,18 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
 }
 
 class PlayerLeaderboardGuildArgument extends AbstractArgument {
-  public name = "guild";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = false;
-  public autocomplete = true;
+  name = "guild";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = false;
+  autocomplete = true;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.guild-filter");
   }
 
-  public async autocompleteHandler(
-    context: CommandContext
-  ): Promise<APIApplicationCommandOptionChoice[]> {
+  async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
     const query = context.option<string>(this.name);
     if (!query) return [];
 
