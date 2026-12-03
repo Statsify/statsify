@@ -6,7 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, WinsSchema, WinsStats } from "../common.js";
+import {
+  AssistsSchema,
+  CoinsSchema,
+  ExpSchema,
+  KillsStats,
+  WinsSchema,
+  WinsStats,
+} from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, expProgression } from "../../../progression.definition.js";
 import { add, sub } from "@statsify/math";
@@ -42,10 +49,16 @@ const WoolWarsClassStats = s.fields({
   assists: AssistsSchema.color("§e"),
   powerups: s.number().color("§b").leaderboard({ name: "Power-Ups" }),
   blocksBroken(): NumberSchema {
-    return s.number().color("§c").leaderboard({ additionalFields: [this.woolPlaced] });
+    return s
+      .number()
+      .color("§c")
+      .leaderboard({ additionalFields: [this.woolPlaced] });
   },
   woolPlaced() {
-    return s.number().color("§e").leaderboard({ additionalFields: [this.blocksBroken] });
+    return s
+      .number()
+      .color("§e")
+      .leaderboard({ additionalFields: [this.blocksBroken] });
   },
 });
 
@@ -117,22 +130,40 @@ const CaptureTheWoolSchema = s.object({
   },
   longestGame: s.number().color("§d").format(formats.time).leaderboard({ limit: 50_000 }),
   goldEarned(): NumberSchema {
-    return s.number().color("§6").leaderboard({ additionalFields: [this.goldSpent] });
+    return s
+      .number()
+      .color("§6")
+      .leaderboard({ additionalFields: [this.goldSpent] });
   },
   goldSpent() {
-    return s.number().color("§6").leaderboard({ additionalFields: [this.goldEarned] });
+    return s
+      .number()
+      .color("§6")
+      .leaderboard({ additionalFields: [this.goldEarned] });
   },
   killsOnWoolHolder(): NumberSchema {
-    return s.number().color("§a").leaderboard({ additionalFields: [this.deathsToWoolHolder] });
+    return s
+      .number()
+      .color("§a")
+      .leaderboard({ additionalFields: [this.deathsToWoolHolder] });
   },
   deathsToWoolHolder() {
-    return s.number().color("§c").leaderboard({ additionalFields: [this.killsOnWoolHolder] });
+    return s
+      .number()
+      .color("§c")
+      .leaderboard({ additionalFields: [this.killsOnWoolHolder] });
   },
   killsAsWoolHolder(): NumberSchema {
-    return s.number().color("§a").leaderboard({ additionalFields: [this.deathsAsWoolHolder] });
+    return s
+      .number()
+      .color("§a")
+      .leaderboard({ additionalFields: [this.deathsAsWoolHolder] });
   },
   deathsAsWoolHolder() {
-    return s.number().color("§c").leaderboard({ additionalFields: [this.killsAsWoolHolder] });
+    return s
+      .number()
+      .color("§c")
+      .leaderboard({ additionalFields: [this.killsAsWoolHolder] });
   },
 });
 
@@ -143,13 +174,13 @@ export const WoolGamesSchema = s
     coins: CoinsSchema.color("§6"),
     layers: s.number().color("§a").leaderboard(false),
     exp() {
-      return ExpSchema
-        .format(formats.searchedAs(getLevel, (exp) => getFormattedLevel(Math.floor(getLevel(exp)))))
-        .leaderboard({
-          fieldName: "Level",
-          hidden: true,
-          additionalFields: [this.wins, this.playtime],
-        });
+      return ExpSchema.format(
+        formats.searchedAs(getLevel, (exp) => getFormattedLevel(Math.floor(getLevel(exp))))
+      ).leaderboard({
+        fieldName: "Level",
+        hidden: true,
+        additionalFields: [this.wins, this.playtime],
+      });
     },
     level() {
       return s.number().computed(getLevel, [this.exp]).subtractInSessions().leaderboard(false);

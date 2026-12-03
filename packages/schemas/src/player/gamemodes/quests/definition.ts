@@ -449,11 +449,14 @@ type Game = (typeof QUESTS)[number]["game"];
 
 /** The properties of a game's quests during a period, where overall has every quest */
 type QuestKey<G extends Game, P extends Period> = {
-  [T in Exclude<Period, "overall">]: P extends "overall" | T ?
-    Extract<(typeof QUESTS)[number], { game: G }> extends Record<T, infer Q extends readonly Quest[]> ?
-      Q[number]["property"] :
-      never :
-    never;
+  [T in Exclude<Period, "overall">]: P extends "overall" | T
+    ? Extract<(typeof QUESTS)[number], { game: G }> extends Record<
+        T,
+        infer Q extends readonly Quest[]
+      >
+      ? Q[number]["property"]
+      : never
+    : never;
 }[Exclude<Period, "overall">];
 
 type GameQuestsSchema<G extends Game, P extends Period> = ObjectSchema<
@@ -463,7 +466,9 @@ type GameQuestsSchema<G extends Game, P extends Period> = ObjectSchema<
 type QuestsDuringSchema<P extends Period> = ObjectSchema<{ [G in Game]: GameQuestsSchema<G, P> }>;
 
 function questsDuring({ daily, weekly, monthly = [] }: GameQuests, period: Period) {
-  return period === "overall" ? [...daily, ...weekly, ...monthly] : { daily, weekly, monthly }[period];
+  return period === "overall"
+    ? [...daily, ...weekly, ...monthly]
+    : { daily, weekly, monthly }[period];
 }
 
 const questSchema = (quest: Quest, period: Period) =>
@@ -511,7 +516,12 @@ export const QuestsSchema = s
       .leaderboard({ name: "Total Quests", fieldName: "Quests", limit: 50_000 }),
     weeklyTotal: s
       .number()
-      .leaderboard({ name: "Weekly Quests", fieldName: "Quests", resetEvery: "friday", limit: 50_000 }),
+      .leaderboard({
+        name: "Weekly Quests",
+        fieldName: "Quests",
+        resetEvery: "friday",
+        limit: 50_000,
+      }),
     dailyTotal: s
       .number()
       .leaderboard({ name: "Daily Quests", fieldName: "Quests", resetEvery: "day", limit: 50_000 }),

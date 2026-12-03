@@ -46,12 +46,7 @@ import {
   SubCommand,
 } from "@statsify/discord";
 import { prettify } from "@statsify/util";
-import {
-  GamesWithBackgrounds,
-  MODES_TO_API,
-  MODES_TO_FORMATTED,
-  mapBackground,
-} from "#constants";
+import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { getBackground, getLogo } from "@statsify/assets";
@@ -98,10 +93,7 @@ export class RatiosCommand {
       const [overall, ...kits] = modes;
 
       const filteredKits = kits
-        .sort(
-          (a, b) =>
-            (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp
-        )
+        .sort((a, b) => (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp)
         .slice(0, 24);
 
       return [overall, ...filteredKits];
@@ -265,10 +257,7 @@ export class RatiosCommand {
     return mode.api === "overall" ? stats || game : stats;
   }
 
-  #getRatiosPerMode<T extends GamesWithBackgrounds>(
-    key: keyof PlayerStats,
-    modes: GameModes<T>
-  ) {
+  #getRatiosPerMode<T extends GamesWithBackgrounds>(key: keyof PlayerStats, modes: GameModes<T>) {
     const gameSchema = PlayerStatsSchema.definition[key];
 
     const ratioModes: [mode: GameModeWithSubModes<T>, ratios: Ratio[]][] = [];
@@ -294,7 +283,10 @@ export class RatiosCommand {
     return ratioModes;
   }
 
-  private getModeSchema<T extends GamesWithBackgrounds>(mode: GameModeWithSubModes<T>, gameSchema: ObjectSchema) {
+  private getModeSchema<T extends GamesWithBackgrounds>(
+    mode: GameModeWithSubModes<T>,
+    gameSchema: ObjectSchema
+  ) {
     const apiSchema = asObject(gameSchema.definition[mode.api]);
     const modeSchema = mode.api === "overall" ? apiSchema || gameSchema : apiSchema;
 

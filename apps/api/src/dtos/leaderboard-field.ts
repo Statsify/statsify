@@ -10,6 +10,9 @@ import { type ObjectSchema, getLeaderboardFields } from "@statsify/schemas";
 import { z } from "zod";
 
 export const leaderboardField = (schema: ObjectSchema) =>
-  z.enum(getLeaderboardFields(schema).map(({ path }) => path), {
-    error: "Invalid leaderboard field",
-  });
+  z.enum(
+    getLeaderboardFields(schema).map(({ path }) => path),
+    {
+      error: "Invalid leaderboard field",
+    }
+  );

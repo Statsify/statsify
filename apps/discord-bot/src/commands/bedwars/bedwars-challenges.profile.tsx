@@ -7,12 +7,17 @@
  */
 
 import { Container, Footer, Header, SidebarItem, Table } from "#components";
-import { type BedWars, BedWarsSchema, FormattedGame, getLeaderboardFields } from "@statsify/schemas";
+import {
+  type BedWars,
+  BedWarsSchema,
+  FormattedGame,
+  getLeaderboardFields,
+} from "@statsify/schemas";
 import { arrayGroup } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 const challengeFields = getLeaderboardFields(BedWarsSchema.definition.challenges).filter(
-  ({ path }) => path !== "totalChallenges" && path !== "uniqueChallenges",
+  ({ path }) => path !== "totalChallenges" && path !== "uniqueChallenges"
 );
 
 const rows = arrayGroup(challengeFields, 3);
@@ -51,10 +56,7 @@ export const BedWarsChallengesProfile = ({
               const completions = challenges[path as keyof BedWars["challenges"]];
 
               return (
-                <box
-                  width="100%"
-                  padding={{ left: 8, right: 8, top: 4, bottom: 4 }}
-                >
+                <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
                   <text>
                     §l{completions > 0 ? "§a" : "§c"}
                     {leaderboard.fieldName}

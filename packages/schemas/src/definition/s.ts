@@ -20,14 +20,14 @@ declare const REF: unique symbol;
 export type ColorCode = (typeof minecraftColors)[number]["code"] | `§#${string}`;
 
 export type ResetEvery =
-  | "day" |
-  "monday" |
-  "tuesday" |
-  "wednesday" |
-  "thursday" |
-  "friday" |
-  "saturday" |
-  "sunday";
+  | "day"
+  | "monday"
+  | "tuesday"
+  | "wednesday"
+  | "thursday"
+  | "friday"
+  | "saturday"
+  | "sunday";
 
 interface Types<Output, Input> {
   readonly [TYPES]: { output: Output; input: Input };
@@ -42,10 +42,13 @@ export type Ref<S extends AnySchema = AnySchema> = Types<s.infer<S>, s.input<S>>
 };
 
 type RefOf<E> =
-  E extends ObjectSchema<infer D> ? Ref<E> & Refs<D> :
-    E extends AnySchema ? Ref<E> :
-      E extends () => infer R ? RefOf<R> :
-        never;
+  E extends ObjectSchema<infer D>
+    ? Ref<E> & Refs<D>
+    : E extends AnySchema
+      ? Ref<E>
+      : E extends () => infer R
+        ? RefOf<R>
+        : never;
 
 export type Refs<E> = { [K in keyof E]: RefOf<E[K]> };
 
@@ -300,8 +303,8 @@ export class ObjectSchema<D extends Definition = Definition> extends Schema<
 
   public leaderboard(
     leaderboard:
-      | Omit<ObjectLeaderboardOptions, "extraDisplay"> |
-      ((fields: Refs<D>) => ObjectLeaderboardOptions)
+      | Omit<ObjectLeaderboardOptions, "extraDisplay">
+      | ((fields: Refs<D>) => ObjectLeaderboardOptions)
   ) {
     return this.withLeaderboard(
       typeof leaderboard === "function" ? leaderboard(ref(this.definition, "")) : leaderboard
@@ -322,13 +325,13 @@ export class ModelSchema<
 }
 
 export type AnySchema =
-  | NumberSchema |
-  StringSchema |
-  BooleanSchema |
-  DateSchema |
-  ArraySchema<any> |
-  RecordSchema<any> |
-  ObjectSchema<any>;
+  | NumberSchema
+  | StringSchema
+  | BooleanSchema
+  | DateSchema
+  | ArraySchema<any>
+  | RecordSchema<any>
+  | ObjectSchema<any>;
 
 type Simplify<T> = { [K in keyof T]: T[K] } & {};
 
@@ -343,13 +346,15 @@ type OutputOf<D extends Definition> = Simplify<
 
 type InputOf<D extends Definition> = Simplify<
   {
-    [K in keyof D as D[K] extends Computed ? never :
-      D[K] extends Optional | SetLater ? never :
-        K]: s.input<D[K]> | Null<D[K]>;
+    [K in keyof D as D[K] extends Computed ? never : D[K] extends Optional | SetLater ? never : K]:
+      | s.input<D[K]>
+      | Null<D[K]>;
   } & {
-    [K in keyof D as D[K] extends Computed ? never :
-      D[K] extends Optional | SetLater ? K :
-        never]?: s.input<D[K]> | Null<D[K]>;
+    [K in keyof D as D[K] extends Computed
+      ? never
+      : D[K] extends Optional | SetLater
+        ? K
+        : never]?: s.input<D[K]> | Null<D[K]>;
   }
 >;
 
@@ -384,9 +389,11 @@ type Keyed = string | { property: string };
 type KeyOf<T extends Keyed> = T extends { property: infer K extends string } ? K : T;
 
 type PathOf<D extends Definition> = {
-  [K in keyof D & string]: D[K] extends ObjectSchema<infer C> ? `${K}.${PathOf<C>}` :
-    D[K] extends RecordSchema<any> ? never :
-      K;
+  [K in keyof D & string]: D[K] extends ObjectSchema<infer C>
+    ? `${K}.${PathOf<C>}`
+    : D[K] extends RecordSchema<any>
+      ? never
+      : K;
 }[keyof D & string];
 
 export namespace s {

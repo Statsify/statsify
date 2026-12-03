@@ -41,9 +41,7 @@ export class GuildLeaderboardArgument extends AbstractArgument {
     this.description = (t) => t("arguments.guild-leaderboard");
   }
 
-  autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) return list.slice(0, 25);

@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export type Ratio = [
-  numerator: string,
-  denominator: string,
-  name: string,
-  prettyName: string
-];
+export type Ratio = [numerator: string, denominator: string, name: string, prettyName: string];
 
 export const LEADERBOARD_RATIOS: Ratio[] = [
   ["wins", "losses", "wlr", "WLR"],

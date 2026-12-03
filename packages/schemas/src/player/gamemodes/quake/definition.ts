@@ -59,10 +59,10 @@ const QuakeModeSchema = s.object({
   quakeShotAccuracy() {
     return s
       .number()
-      .computed((kills, shotsFired) => ratio(kills, shotsFired, 100), [
-        this.postUpdateKills,
-        this.shotsFired,
-      ])
+      .computed(
+        (kills, shotsFired) => ratio(kills, shotsFired, 100),
+        [this.postUpdateKills, this.shotsFired]
+      )
       .color("§6")
       .leaderboard({ enabled: false, fieldName: "Shot Accuracy" });
   },

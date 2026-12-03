@@ -218,7 +218,9 @@ if (import.meta.vitest) {
       return s.number().computed(ratio, [this.wins, this.losses]).leaderboard({ fieldName: "WLR" });
     },
     coins() {
-      return s.number().leaderboard({ fieldName: "Tokens", limit: 10, additionalFields: [this.wins] });
+      return s
+        .number()
+        .leaderboard({ fieldName: "Tokens", limit: 10, additionalFields: [this.wins] });
     },
     tags: s.array(s.string()),
     seen: s.boolean().optional(),
@@ -266,7 +268,10 @@ if (import.meta.vitest) {
       additionalFields: ["game.overall.wins"],
     });
 
-    expect(fields["game.extra.points"].leaderboard).toMatchObject({ name: "Game Points", limit: 5_000 });
+    expect(fields["game.extra.points"].leaderboard).toMatchObject({
+      name: "Game Points",
+      limit: 5_000,
+    });
     expect(fields["game.title"].leaderboard.enabled).toBe(false);
     expect(fields["game.title"].store.default).toBe("none");
     expect(fields["game.overall.tags"].store.default).toBe("");
@@ -287,8 +292,8 @@ if (import.meta.vitest) {
   it("leaves records out", () => {
     const Commands = s.object({ name: s.string(), usage: s.record(s.number()) });
 
-    expect(getFields(Commands).map((field) => field.path)).toEqual([
-      "name",
-    ] satisfies s.path<typeof Commands>[]);
+    expect(getFields(Commands).map((field) => field.path)).toEqual(["name"] satisfies s.path<
+      typeof Commands
+    >[]);
   });
 }

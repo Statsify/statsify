@@ -35,7 +35,8 @@ const getLeaderboardField = (schema: ModelSchema, path: string) => {
 
 const getEnabledLeaderboard = (schema: ModelSchema, path: string) => {
   const { leaderboard } = getLeaderboardField(schema, path);
-  if (!leaderboard.enabled) throw new Error(`${path} is not a leaderboard field for ${schema.name}`);
+  if (!leaderboard.enabled)
+    throw new Error(`${path} is not a leaderboard field for ${schema.name}`);
   return leaderboard;
 };
 
@@ -127,24 +128,17 @@ export abstract class LeaderboardService {
       }
     }
 
-    const leaderboard = await this.getLeaderboardFromRedis(
-      schema,
-      field,
-      top,
-      bottom - 1,
-      sort
-    );
+    const leaderboard = await this.getLeaderboardFromRedis(schema, field, top, bottom - 1, sort);
 
     const additionalFieldMetadata = additionalFields.map((k) => getLeaderboardField(schema, k));
 
-    const extraDisplayMetadata = extraDisplay ? getLeaderboardField(schema, extraDisplay) : undefined;
+    const extraDisplayMetadata = extraDisplay
+      ? getLeaderboardField(schema, extraDisplay)
+      : undefined;
 
     const additionalStats = await this.getAdditionalStats(
       leaderboard.map(({ id }) => id),
-      [
-        ...additionalFields.filter((k) => k !== field),
-        ...(extraDisplay ? [extraDisplay] : []),
-      ]
+      [...additionalFields.filter((k) => k !== field), ...(extraDisplay ? [extraDisplay] : [])]
     );
 
     const data = [];
@@ -204,11 +198,7 @@ export abstract class LeaderboardService {
     };
   }
 
-  async getLeaderboardRankings(
-    schema: ModelSchema,
-    fields: string[],
-    id: string
-  ) {
+  async getLeaderboardRankings(schema: ModelSchema, fields: string[], id: string) {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
 
     const child = transaction?.startChild({
@@ -257,9 +247,9 @@ export abstract class LeaderboardService {
 
       const numberValue = Number(value);
 
-      const formattedValue = metadata.format ?
-        metadata.format.format(numberValue, LOCALE) :
-        numberValue;
+      const formattedValue = metadata.format
+        ? metadata.format.format(numberValue, LOCALE)
+        : numberValue;
 
       rankings.push({
         field: fields[index],
@@ -272,10 +262,7 @@ export abstract class LeaderboardService {
     return rankings;
   }
 
-  protected abstract searchLeaderboardInput(
-    input: string,
-    field: string
-  ): Promise<number>;
+  protected abstract searchLeaderboardInput(input: string, field: string): Promise<number>;
 
   protected abstract getAdditionalStats(
     ids: string[],
@@ -299,9 +286,9 @@ export abstract class LeaderboardService {
     const name = schema.name.toLowerCase();
     field = `${name}.${field}`;
 
-    const scores = await (sort === "ASC" ?
-      this.redis.zrange(field, top, bottom, "WITHSCORES") :
-      this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
+    const scores = await (sort === "ASC"
+      ? this.redis.zrange(field, top, bottom, "WITHSCORES")
+      : this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
 
     child?.finish();
 

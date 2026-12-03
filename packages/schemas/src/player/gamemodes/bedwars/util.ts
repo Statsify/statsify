@@ -56,7 +56,7 @@ type Scheme = (options: SchemeOptions) => string;
 function createUniformScheme(
   bracketColor: string,
   digitColor = bracketColor,
-  starColor = digitColor,
+  starColor = digitColor
 ): Scheme {
   return ({ level, bold, underline, strikethrough, star, brackets }) => {
     const boldFormat = bold ? "§l" : "";
@@ -393,16 +393,25 @@ interface PrestigeCosmeticOptions<M> {
 const RANDOM_COSMETICS = new Set(["random_cosmetic", "random_favorite_cosmetic"]);
 
 /** Logs a selected cosmetic the map doesn't have yet. Call it while parsing, since the lookup also runs on every read */
-export const warnMissingCosmetic = <M extends Record<string, any>>({ cosmetic, prefix, map }: PrestigeCosmeticOptions<M>) => {
+export const warnMissingCosmetic = <M extends Record<string, any>>({
+  cosmetic,
+  prefix,
+  map,
+}: PrestigeCosmeticOptions<M>) => {
   if (!cosmetic || RANDOM_COSMETICS.has(cosmetic)) return;
 
   const cosmeticWithoutPrefix = cosmetic.slice(prefix.length + 1);
-  if (cosmeticWithoutPrefix && !(cosmeticWithoutPrefix in map)) console.warn(`Missing BedWars cosmetic: ${cosmetic}`);
+  if (cosmeticWithoutPrefix && !(cosmeticWithoutPrefix in map))
+    console.warn(`Missing BedWars cosmetic: ${cosmetic}`);
 };
 
 /** Where a random selection lands, or undefined when the selection isn't random */
-export const pickRandomCosmetic = <M extends Record<string, any>>(options: PrestigeCosmeticOptions<M>) =>
-  options.cosmetic && RANDOM_COSMETICS.has(options.cosmetic) ? pickPrestigeCosmetic(options) : undefined;
+export const pickRandomCosmetic = <M extends Record<string, any>>(
+  options: PrestigeCosmeticOptions<M>
+) =>
+  options.cosmetic && RANDOM_COSMETICS.has(options.cosmetic)
+    ? pickPrestigeCosmetic(options)
+    : undefined;
 
 /** The cosmetic a player picked, with random picks made, or undefined for their level's default */
 export const pickPrestigeCosmetic = <M extends Record<string, any>>({
@@ -423,7 +432,7 @@ export const pickPrestigeCosmetic = <M extends Record<string, any>>({
       (packages ?? [])
         .filter((pkg) => pkg.startsWith(prefix))
         // remove the prefix and the following underscore
-        .map((pkg) => pkg.slice(prefix.length + 1)),
+        .map((pkg) => pkg.slice(prefix.length + 1))
     );
 
     return pickRandom(items);

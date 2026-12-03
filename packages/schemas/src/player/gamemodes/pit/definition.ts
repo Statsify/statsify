@@ -84,10 +84,16 @@ export const PitSchema = s
       return ProgressionSchema.computed(levelProgression, [this.exp]);
     },
     gold(): NumberSchema {
-      return s.number().color("§6").leaderboard({ additionalFields: [this.goldEarned], limit: 50_000 });
+      return s
+        .number()
+        .color("§6")
+        .leaderboard({ additionalFields: [this.goldEarned], limit: 50_000 });
     },
     goldEarned() {
-      return s.number().color("§6").leaderboard({ additionalFields: [this.gold] });
+      return s
+        .number()
+        .color("§6")
+        .leaderboard({ additionalFields: [this.gold] });
     },
     renown: s.number().color("§e").leaderboard({ limit: 50_000 }),
     lifetimeRenown: s.number().color("§b"),

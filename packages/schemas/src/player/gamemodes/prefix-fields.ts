@@ -38,6 +38,7 @@ export const prefixFields = (
         .string()
         .computed((score) => format(score, { trueScore: true }), [score])
         .default(defaultPrefix(prefixes, options)),
-    nextPrefix: (score: Score) => s.string().computed((score) => format(score, { skip: true }), [score]),
+    nextPrefix: (score: Score) =>
+      s.string().computed((score) => format(score, { skip: true }), [score]),
   };
 };

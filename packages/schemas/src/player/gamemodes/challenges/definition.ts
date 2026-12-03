@@ -318,7 +318,9 @@ export function challenges(
   data: APIData = {},
   achievements: APIData = {}
 ): s.input<typeof ChallengesSchema> {
-  const games = Object.fromEntries(CHALLENGES.map((game) => [game.game, gameChallenges(data, game)]));
+  const games = Object.fromEntries(
+    CHALLENGES.map((game) => [game.game, gameChallenges(data, game)])
+  );
 
   return {
     ...(games as { [G in Game]: s.input<GameChallengesSchema<G>> }),

@@ -77,7 +77,11 @@ export function deserialize<S extends ObjectSchema>(
     // A computed value can be missing too, like a progression's max past the last tier
     let value = getPath(computed, keys);
     if (store.deserialize && value === undefined) value = store.default;
-    setPath(deserialized, keys, store.deserialize && typeof value === "number" ? roundTo(value) : value);
+    setPath(
+      deserialized,
+      keys,
+      store.deserialize && typeof value === "number" ? roundTo(value) : value
+    );
   }
 
   return deserialized as s.infer<S>;

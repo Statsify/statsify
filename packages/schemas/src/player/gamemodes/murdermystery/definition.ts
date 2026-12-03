@@ -87,51 +87,51 @@ const KNIFE_EXP_LIMITS: Record<string, number> = {
 };
 
 const KNIFE_NAMES: Record<string, string> = {
-  "none": "Default Iron Sword",
+  none: "Default Iron Sword",
   "10000_spoons": "10,000 Spoons",
-  "apple": "Unfortunately Colored Jacket",
-  "basted_turkey": "Basted Turkey",
-  "blaze_stick": "Blaze Rod",
-  "bloody_brick": "Bloody Brick",
-  "bone": "Big Bone",
-  "campfire_leftovers": "Campfire Leftovers",
-  "carrot_on_stick": "Somewhat Sharp Rock",
-  "cheapo": "Cheapo Sword",
-  "cheese": "Freshly Frozen Baguette",
-  "chewed_bush": "Chewed Up Bush",
-  "diamond_shovel": "Only the Best",
-  "earthen_dagger": "Earthen Dagger",
-  "easter_basket": "Easter Basket",
-  "farming_implement": "Farming Implement",
-  "feather": "Jagged Knife",
-  "fragile_plant": "Fragile Plant",
-  "frisbee": "Frisbee",
-  "glistening_melon": "Glistening Melon",
-  "gold_digger": "Gold Digger",
-  "grilled_steak": "Grilled Steak",
-  "grimoire": "Grimoire",
-  "ice_shard": "Ice Shard",
-  "mvp": "MVP Diamond Sword",
-  "mouse_trap": "Mouse Trap",
-  "prickly": "Prickly",
-  "pumpkin_pie": "Pumpkin Pie",
-  "rudolphs_nose": "Rudolph's Nose",
-  "rudolphs_snack": "Rudolph's Favorite Snack",
-  "salmon": "Salmon",
-  "scythe": "The Scythe",
-  "shears": "Shears",
-  "shiny_snack": "Sparkly Snack",
-  "shovel": "Shovel",
-  "shred": "Shred",
-  "stake": "Stake",
-  "stick_with_hat": "Stick with a Hat",
-  "stick": "Stick",
-  "sweet_treat": "Sweet Treat",
-  "timber": "Timber",
-  "vip": "VIP Golden Sword",
-  "wood_axe": "Wooden Axe",
-  "double_death_scythe": "Double Death Scythe",
-  "spray_painted_shovel": "Gold Spray Painted Shovel",
+  apple: "Unfortunately Colored Jacket",
+  basted_turkey: "Basted Turkey",
+  blaze_stick: "Blaze Rod",
+  bloody_brick: "Bloody Brick",
+  bone: "Big Bone",
+  campfire_leftovers: "Campfire Leftovers",
+  carrot_on_stick: "Somewhat Sharp Rock",
+  cheapo: "Cheapo Sword",
+  cheese: "Freshly Frozen Baguette",
+  chewed_bush: "Chewed Up Bush",
+  diamond_shovel: "Only the Best",
+  earthen_dagger: "Earthen Dagger",
+  easter_basket: "Easter Basket",
+  farming_implement: "Farming Implement",
+  feather: "Jagged Knife",
+  fragile_plant: "Fragile Plant",
+  frisbee: "Frisbee",
+  glistening_melon: "Glistening Melon",
+  gold_digger: "Gold Digger",
+  grilled_steak: "Grilled Steak",
+  grimoire: "Grimoire",
+  ice_shard: "Ice Shard",
+  mvp: "MVP Diamond Sword",
+  mouse_trap: "Mouse Trap",
+  prickly: "Prickly",
+  pumpkin_pie: "Pumpkin Pie",
+  rudolphs_nose: "Rudolph's Nose",
+  rudolphs_snack: "Rudolph's Favorite Snack",
+  salmon: "Salmon",
+  scythe: "The Scythe",
+  shears: "Shears",
+  shiny_snack: "Sparkly Snack",
+  shovel: "Shovel",
+  shred: "Shred",
+  stake: "Stake",
+  stick_with_hat: "Stick with a Hat",
+  stick: "Stick",
+  sweet_treat: "Sweet Treat",
+  timber: "Timber",
+  vip: "VIP Golden Sword",
+  wood_axe: "Wooden Axe",
+  double_death_scythe: "Double Death Scythe",
+  spray_painted_shovel: "Gold Spray Painted Shovel",
 };
 
 const MurderMysteryKnifeSchema = s.object({
@@ -307,10 +307,7 @@ function standardMode(data: APIData, mode: string) {
   };
 }
 
-function classicMode(
-  data: APIData,
-  mode: string
-): s.input<typeof ClassicMurderMysteryModeSchema> {
+function classicMode(data: APIData, mode: string): s.input<typeof ClassicMurderMysteryModeSchema> {
   return {
     ...standardMode(data, mode),
     fastestDetectiveWin: (data[`quickest_detective_win_time_seconds_${mode}`] ?? 0) * 1000,
@@ -335,7 +332,10 @@ function knife(data: APIData): s.input<typeof MurderMysteryKnifeSchema> {
   return { kind, xp: xp[kind] ?? 0 };
 }
 
-export function murderMystery(data: APIData = {}, ap: APIData = {}): s.input<typeof MurderMysterySchema> {
+export function murderMystery(
+  data: APIData = {},
+  ap: APIData = {}
+): s.input<typeof MurderMysterySchema> {
   return {
     tokens: data.coins,
     activePrefixicon: data.active_prefixicon,

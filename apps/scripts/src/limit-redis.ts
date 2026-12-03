@@ -22,16 +22,13 @@ const limit = async () => {
     const fields = getFields(schema);
 
     for (const { path, leaderboard } of fields) {
-      if (!leaderboard.enabled)
-        oldLeaderboardPipeline.unlink(`${name}.${path}`);
+      if (!leaderboard.enabled) oldLeaderboardPipeline.unlink(`${name}.${path}`);
     }
 
     // oxlint-disable-next-line no-await-in-loop
     await oldLeaderboardPipeline.exec();
 
-    const leaderboards = fields.filter(
-      ({ leaderboard }) => leaderboard.enabled,
-    );
+    const leaderboards = fields.filter(({ leaderboard }) => leaderboard.enabled);
 
     let memberCount = 0;
 
@@ -57,7 +54,7 @@ const limit = async () => {
 
     logger.log(`Limited ${leaderboards.length} ${name} leaderboards`);
     logger.log(
-      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`,
+      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`
     );
   }
 };

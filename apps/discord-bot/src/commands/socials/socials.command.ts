@@ -61,10 +61,7 @@ export class SocialsCommand {
         (t) => `${t("emojis:socials.embed.twitch")} Twitch`,
         this.#formatSocial(socials.twitch)
       )
-      .field(
-        (t) => `${t("emojis:socials.embed.twitter")} X`,
-        this.#formatSocial(socials.twitter)
-      )
+      .field((t) => `${t("emojis:socials.embed.twitter")} X`, this.#formatSocial(socials.twitter))
       .field(
         (t) => `${t("emojis:socials.embed.youtube")} YouTube`,
         this.#formatSocial(socials.youtube)
@@ -83,7 +80,7 @@ export class SocialsCommand {
 }
 
 /**
- * A player can input a social link without a scheme. 
+ * A player can input a social link without a scheme.
  * So this returns the link with http(s) and makes sure the link can't escape markdown
  */
 function parseSocialLink(social: string) {

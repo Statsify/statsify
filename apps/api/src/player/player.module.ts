@@ -18,10 +18,7 @@ import { PlayerSearchService } from "./search/player-search.service.js";
 import { PlayerService } from "./player.service.js";
 
 @Module({
-  imports: [
-    HypixelModule,
-    MongoModule.forFeature([PlayerSchema]),
-  ],
+  imports: [HypixelModule, MongoModule.forFeature([PlayerSchema])],
   controllers: [PlayerController, PlayerLeaderboardsController, PlayerSearchController],
   providers: [PlayerService, PlayerLeaderboardService, PlayerSearchService],
   exports: [PlayerService],

@@ -121,6 +121,6 @@ export function getUserLogo(user: User | null): UserLogo {
 }
 
 export function getTierName(userOrTier: User | null | UserTier): string {
-  const tier = typeof userOrTier === "number" ? userOrTier : userOrTier?.tier ?? UserTier.NONE;
+  const tier = typeof userOrTier === "number" ? userOrTier : (userOrTier?.tier ?? UserTier.NONE);
   return prettify(Object.entries(UserTier).find(([, value]) => value === tier)?.[0] ?? "NONE");
 }

@@ -62,8 +62,9 @@ const WHITE = minecraftColors.find((c) => c.id === "WHITE")!;
 
 const formatEmblem = (selectedColor: string, selectedIcon: string) => {
   const { code } =
-    minecraftColors.find((c) => c.code === selectedColor || c.hex === selectedColor || c.id === selectedColor) ??
-    WHITE;
+    minecraftColors.find(
+      (c) => c.code === selectedColor || c.hex === selectedColor || c.id === selectedColor
+    ) ?? WHITE;
 
   const icon = EMBLEM_MAP[selectedIcon];
 
@@ -115,9 +116,10 @@ export const BuildBattleSchema = s
     nextTitleFormatted() {
       return s
         .string()
-        .computed((score) => getFormattedPrefix({ prefixes: titles, score, skip: true }), [
-          this.score,
-        ]);
+        .computed(
+          (score) => getFormattedPrefix({ prefixes: titles, score, skip: true }),
+          [this.score]
+        );
     },
     progression() {
       return prefixProgression(titles, this.score);

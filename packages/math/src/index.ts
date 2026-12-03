@@ -41,8 +41,7 @@ export const unroundedRatio = (n1 = 0, n2 = 0, multiply = 1) => {
  * @param multiply Whether to multiply the numerator and denominator, useful for percents, such as `bowAccuracy`
  * @returns The value of the fraction * the `multiply` value rounded to 2 decimal places
  */
-export const ratio = (n1 = 0, n2 = 0, multiply = 1) =>
-  roundTo(unroundedRatio(n1, n2, multiply));
+export const ratio = (n1 = 0, n2 = 0, multiply = 1) => roundTo(unroundedRatio(n1, n2, multiply));
 
 export const add = (...args: (number | undefined)[]): number =>
   args.reduce<number>((a, b) => a + (b ?? 0), 0);
@@ -61,9 +60,9 @@ const deep = <T>(fn: (...args: number[]) => unknown, ...args: T[]): T => {
   const object: Record<string, unknown> = {};
 
   for (const key in args[0]) {
-    object[key] = isObject(args[0][key]) ?
-      deep(fn, ...args.map((a) => a[key])) :
-      fn(...args.map((a) => a[key] as unknown as number));
+    object[key] = isObject(args[0][key])
+      ? deep(fn, ...args.map((a) => a[key]))
+      : fn(...args.map((a) => a[key] as unknown as number));
   }
 
   return object as T;

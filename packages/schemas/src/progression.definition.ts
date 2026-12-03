@@ -23,11 +23,12 @@ export function progression(current: number, max: number): Progression {
 }
 
 /** Progress through the current level, for games whose level `n` takes `getExpReq(n)` exp */
-export const expProgression = (getExpReq: (level: number) => number) => (exp: number, level: number) => {
-  const flooredLevel = Math.floor(level);
+export const expProgression =
+  (getExpReq: (level: number) => number) => (exp: number, level: number) => {
+    const flooredLevel = Math.floor(level);
 
-  let levelExp = exp;
-  for (let i = 0; i < flooredLevel; i++) levelExp -= getExpReq(i);
+    let levelExp = exp;
+    for (let i = 0; i < flooredLevel; i++) levelExp -= getExpReq(i);
 
-  return progression(levelExp, getExpReq(flooredLevel));
-};
+    return progression(levelExp, getExpReq(flooredLevel));
+  };

@@ -19,7 +19,14 @@ import {
   STAR_MAP,
   warnMissingCosmetic,
 } from "./util.js";
-import { BedsStats, ExpSchema, FinalKillsStats, KillsStats, TokensSchema, WinsStats } from "../common.js";
+import {
+  BedsStats,
+  ExpSchema,
+  FinalKillsStats,
+  KillsStats,
+  TokensSchema,
+  WinsStats,
+} from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, expProgression } from "../../../progression.definition.js";
 import { type APIData, findScore } from "@statsify/util";
@@ -236,7 +243,8 @@ const formatLevel = (
     ],
     brackets:
       BRACKET_MAP[
-        selectedCosmetic(BRACKET_MAP, "prestige_bracket", brackets, prestige.randomBrackets) ?? "none"
+        selectedCosmetic(BRACKET_MAP, "prestige_bracket", brackets, prestige.randomBrackets) ??
+          "none"
       ],
     bold: prestige.boldNumbers,
     underline: prestige.underlinedPrestige,
@@ -252,8 +260,7 @@ export const BedWarsSchema = s
     selectedBrackets: s.string(),
     prestige: PrestigeSchema,
     exp() {
-      return ExpSchema
-        .color("§b")
+      return ExpSchema.color("§b")
         .format(
           formats.searchedAs(getLevel, (exp) =>
             getIntendedFormattedLevel(Math.floor(getLevel(exp)))

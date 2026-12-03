@@ -27,11 +27,7 @@ export const ARCADE_MODES = new GameModes([
   {
     api: "dropper",
     hypixel: "DROPPER",
-    submodes: [
-      { api: "overall" },
-      { api: "bestTimes" },
-      { api: "completions" },
-    ],
+    submodes: [{ api: "overall" }, { api: "bestTimes" }, { api: "completions" }],
   },
   { api: "enderSpleef", hypixel: "ENDER" },
   { api: "farmHunt", hypixel: "FARM_HUNT" },
@@ -91,7 +87,10 @@ const CreeperAttackSchema = s.object({
 });
 
 const survivals = (disaster: string) =>
-  s.number().color("§f").leaderboard({ fieldName: "Survivals", name: `${disaster} Survivals` });
+  s
+    .number()
+    .color("§f")
+    .leaderboard({ fieldName: "Survivals", name: `${disaster} Survivals` });
 
 const DisasterSurvivalsSchema = s.object({
   overall: s.number().color("§d").leaderboard({ fieldName: "Survivals", name: "Survivals" }),
@@ -125,7 +124,10 @@ const DisasterSurvivalsSchema = s.object({
 });
 
 const deaths = (cause: string) =>
-  s.number().color("§f").leaderboard({ fieldName: "Deaths", name: `${cause} Deaths` });
+  s
+    .number()
+    .color("§f")
+    .leaderboard({ fieldName: "Deaths", name: `${cause} Deaths` });
 
 const DisastersDeathsSchema = s.object({
   overall: s.number().color("§f").leaderboard({ fieldName: "Deaths", name: "Deaths" }),
@@ -289,13 +291,21 @@ const GalaxyWarsSchema = s.object({
 
 const HideAndSeekModeSchema = s.object({
   wins() {
-    return WinsSchema.color("§a").leaderboard({ additionalFields: [this.seekerWins, this.hiderWins] });
+    return WinsSchema.color("§a").leaderboard({
+      additionalFields: [this.seekerWins, this.hiderWins],
+    });
   },
   seekerWins() {
-    return s.number().color("§b").leaderboard({ additionalFields: [this.wins] });
+    return s
+      .number()
+      .color("§b")
+      .leaderboard({ additionalFields: [this.wins] });
   },
   hiderWins() {
-    return s.number().color("§e").leaderboard({ additionalFields: [this.wins] });
+    return s
+      .number()
+      .color("§e")
+      .leaderboard({ additionalFields: [this.wins] });
   },
 });
 
@@ -314,14 +324,11 @@ const HoleInTheWallSchema = s.object({
     });
   },
   wallsFaced: s.number().color("§c"),
-  highestScoreQualifications: s
-    .number()
-    .color("§b")
-    .leaderboard({
-      name: "Highest Score - Qualifications",
-      fieldName: "Qualifiers PB",
-      limit: 50_000,
-    }),
+  highestScoreQualifications: s.number().color("§b").leaderboard({
+    name: "Highest Score - Qualifications",
+    fieldName: "Qualifiers PB",
+    limit: 50_000,
+  }),
   highestScoreFinals: s
     .number()
     .color("§6")
@@ -366,13 +373,21 @@ const BestTimeSchema = s.number().color("§a").format(formats.raceTime).leaderbo
 
 const PartyGamesSchema = s.object({
   wins(): NumberSchema {
-    return WinsSchema.color("§a").leaderboard({ additionalFields: [this.roundsWon, this.starsEarned] });
+    return WinsSchema.color("§a").leaderboard({
+      additionalFields: [this.roundsWon, this.starsEarned],
+    });
   },
   starsEarned(): NumberSchema {
-    return s.number().color("§6").leaderboard({ additionalFields: [this.roundsWon, this.wins] });
+    return s
+      .number()
+      .color("§6")
+      .leaderboard({ additionalFields: [this.roundsWon, this.wins] });
   },
   roundsWon() {
-    return s.number().color("§e").leaderboard({ additionalFields: [this.starsEarned, this.wins] });
+    return s
+      .number()
+      .color("§e")
+      .leaderboard({ additionalFields: [this.starsEarned, this.wins] });
   },
   animalSlaughterWins: s.number().color("§a"),
   anvilSpleefWins: s.number().color("§a"),
@@ -465,7 +480,10 @@ const ThrowOutSchema = s.object({
 
 const ZombiesMapDifficultySchema = s.object({
   wins(): NumberSchema {
-    return WinsSchema.color("§a").leaderboard({ additionalFields: [this.fastestWin], limit: 500_000 });
+    return WinsSchema.color("§a").leaderboard({
+      additionalFields: [this.fastestWin],
+      limit: 500_000,
+    });
   },
   fastestWin() {
     return s
@@ -475,10 +493,16 @@ const ZombiesMapDifficultySchema = s.object({
       .leaderboard({ sort: "ASC", additionalFields: [this.wins], limit: 50_000 });
   },
   kills(): NumberSchema {
-    return s.number().color("§e").leaderboard({ enabled: false, additionalFields: [this.deaths] });
+    return s
+      .number()
+      .color("§e")
+      .leaderboard({ enabled: false, additionalFields: [this.deaths] });
   },
   deaths() {
-    return s.number().color("§c").leaderboard({ enabled: false, additionalFields: [this.kills] });
+    return s
+      .number()
+      .color("§c")
+      .leaderboard({ enabled: false, additionalFields: [this.kills] });
   },
   bestRound: s.number().color("§a").leaderboard(false),
   doorsOpened: s.number().color("§9"),
@@ -639,7 +663,10 @@ function disastersDeaths(data: APIData = {}): s.input<typeof DisastersDeathsSche
   return { overall: add(...Object.values(deaths)), ...deaths };
 }
 
-function disasters(data: APIData = {}, achievements: APIData = {}): s.input<typeof DisastersSchema> {
+function disasters(
+  data: APIData = {},
+  achievements: APIData = {}
+): s.input<typeof DisastersSchema> {
   return {
     gamesPlayed: data.games_played,
     wins: data.wins,
@@ -751,7 +778,10 @@ function holeInTheWall(data: APIData): s.input<typeof HoleInTheWallSchema> {
   };
 }
 
-function hypixelSaysMode(data: APIData, mode: "simon" | "santa"): s.input<typeof HypixelSaysModeSchema> {
+function hypixelSaysMode(
+  data: APIData,
+  mode: "simon" | "santa"
+): s.input<typeof HypixelSaysModeSchema> {
   return {
     points: data[`rounds_${mode}_says`],
     roundsWon: data[`round_wins_${mode}_says`],
@@ -899,7 +929,11 @@ function throwOut(data: APIData): s.input<typeof ThrowOutSchema> {
   };
 }
 
-function zombiesMapDifficulty(data: APIData, map?: string, difficulty?: string): ZombiesMapDifficultyInput {
+function zombiesMapDifficulty(
+  data: APIData,
+  map?: string,
+  difficulty?: string
+): ZombiesMapDifficultyInput {
   const mode = map ? `_${map}${difficulty ? `_${difficulty}` : ""}` : "";
 
   return {
@@ -947,7 +981,10 @@ function zombies(data: APIData): s.input<typeof ZombiesSchema> {
   };
 }
 
-export function arcade(data: APIData = {}, achievements: APIData = {}): s.input<typeof ArcadeSchema> {
+export function arcade(
+  data: APIData = {},
+  achievements: APIData = {}
+): s.input<typeof ArcadeSchema> {
   const modes = {
     blockingDead: blockingDead(data),
     bountyHunters: bountyHunters(data),

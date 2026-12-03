@@ -73,9 +73,9 @@ function parseTime(input: string): Result<number, ParseError> {
   const units = [...input.matchAll(/(\d*\.?\d+)\s*(ms|[dhms])/g)];
 
   const time =
-    units.length > 0 ?
-      units.reduce((total, [, number, unit]) => total + Number(number) * MS_PER_UNIT[unit], 0) :
-      input.split(":").reduce((total, part) => total * 60 + Number(part), 0) * 1000;
+    units.length > 0
+      ? units.reduce((total, [, number, unit]) => total + Number(number) * MS_PER_UNIT[unit], 0)
+      : input.split(":").reduce((total, part) => total * 60 + Number(part), 0) * 1000;
 
   return Number.isNaN(time) ? fail("invalidTime", input) : ok(Math.round(time));
 }
@@ -124,9 +124,14 @@ if (import.meta.vitest) {
 
     expect(formats.time.parse("1:23", "en-US")).toEqual(ok(83_000));
     expect(formats.time.parse("1:2x", "en-US")).toEqual(fail("invalidTime", "1:2x"));
-    expect(formats.raceTime.parse(String(formats.raceTime.format(12_345, "en-US")), "en-US")).toEqual(ok(12_345));
+    expect(
+      formats.raceTime.parse(String(formats.raceTime.format(12_345, "en-US")), "en-US")
+    ).toEqual(ok(12_345));
 
-    const level = formats.searchedAs((exp) => Math.min(exp / 100, 10), (exp) => `${exp / 100}✫`);
+    const level = formats.searchedAs(
+      (exp) => Math.min(exp / 100, 10),
+      (exp) => `${exp / 100}✫`
+    );
     expect(level.parse("5✫", "en-US")).toEqual(ok(500));
     expect(level.parse("11✫", "en-US")).toEqual(fail("unreachable", "11✫"));
   });

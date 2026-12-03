@@ -94,7 +94,9 @@ function subtract(schema: ObjectSchema, before: Values, after: Values) {
     } else if (typeof after[key] === "string") {
       gained[key] = after[key];
     } else if (isObject(after[key]) && field.kind === "object") {
-      gained[key] = field.meta.computed ? after[key] : subtract(field, before[key] ?? {}, after[key]);
+      gained[key] = field.meta.computed
+        ? after[key]
+        : subtract(field, before[key] ?? {}, after[key]);
     }
   }
 
@@ -117,13 +119,18 @@ if (import.meta.vitest) {
   const Game = s.object({
     exp: s.number(),
     level() {
-      return s.number().computed((exp) => exp / 100, [this.exp]).subtractInSessions();
+      return s
+        .number()
+        .computed((exp) => exp / 100, [this.exp])
+        .subtractInSessions();
     },
     title() {
       return s.string().computed((level) => `[${Math.floor(level)}]`, [this.level]);
     },
     progression() {
-      return s.object({ current: s.number() }).computed((exp) => ({ current: exp % 100 }), [this.exp]);
+      return s
+        .object({ current: s.number() })
+        .computed((exp) => ({ current: exp % 100 }), [this.exp]);
     },
     overall: Mode,
   });

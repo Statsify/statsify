@@ -47,13 +47,22 @@ export const TurboKartRacersSchema = s
     coinsPickedUp: s.number().leaderboard(false),
     gamesPlayed: s.number().color("§a"),
     gold(): NumberSchema {
-      return s.number().color("§#ffd700").leaderboard({ additionalFields: [this.total] });
+      return s
+        .number()
+        .color("§#ffd700")
+        .leaderboard({ additionalFields: [this.total] });
     },
     silver(): NumberSchema {
-      return s.number().color("§#c0c0c0").leaderboard({ additionalFields: [this.total] });
+      return s
+        .number()
+        .color("§#c0c0c0")
+        .leaderboard({ additionalFields: [this.total] });
     },
     bronze(): NumberSchema {
-      return s.number().color("§#cd7f32").leaderboard({ additionalFields: [this.total] });
+      return s
+        .number()
+        .color("§#cd7f32")
+        .leaderboard({ additionalFields: [this.total] });
     },
     total() {
       return s
@@ -65,14 +74,20 @@ export const TurboKartRacersSchema = s
     trophyRate() {
       return s
         .number()
-        .computed((total, gamesPlayed) => ratio(total, gamesPlayed, 100), [this.total, this.gamesPlayed])
+        .computed(
+          (total, gamesPlayed) => ratio(total, gamesPlayed, 100),
+          [this.total, this.gamesPlayed]
+        )
         .color("§b")
         .leaderboard(false);
     },
     goldRate() {
       return s
         .number()
-        .computed((gold, gamesPlayed) => ratio(gold, gamesPlayed, 100), [this.gold, this.gamesPlayed])
+        .computed(
+          (gold, gamesPlayed) => ratio(gold, gamesPlayed, 100),
+          [this.gold, this.gamesPlayed]
+        )
         .color("§6")
         .leaderboard(false);
     },

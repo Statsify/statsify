@@ -18,7 +18,11 @@ import { s } from "#definition/s";
 export const VAMPIREZ_MODES = new GameModes([{ api: "human" }, { api: "vampire" }] as const);
 export type VampireZModes = ExtractGameModes<typeof VAMPIREZ_MODES>;
 
-const vampireZLifeSchema = (killsName: string, prefixes: GamePrefix[], scoredBy: "wins" | "kills") => {
+const vampireZLifeSchema = (
+  killsName: string,
+  prefixes: GamePrefix[],
+  scoredBy: "wins" | "kills"
+) => {
   const prefix = prefixFields(prefixes);
   const unabbreviated = prefixFields(prefixes, { abbreviation: false });
 

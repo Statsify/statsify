@@ -7,7 +7,14 @@
  */
 
 import { type APIData, prettify } from "@statsify/util";
-import { AssistsSchema, CoinsSchema, KillsSchema, KillsStats, WinsSchema, WinsStats } from "../common.js";
+import {
+  AssistsSchema,
+  CoinsSchema,
+  KillsSchema,
+  KillsStats,
+  WinsSchema,
+  WinsStats,
+} from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GameTitle, cycleColors, defaultPrefix, getFormattedPrefix } from "#prefixes";
 import { add, sub } from "@statsify/math";
@@ -27,7 +34,8 @@ export const WARLORDS_MODES = new GameModes([
 
 export type WarlordsModes = ExtractGameModes<typeof WARLORDS_MODES>;
 
-const warlordsRainbow = (text: string) => cycleColors(text, ["c", "6", "e", "a", "2", "b", "d", "9"]);
+const warlordsRainbow = (text: string) =>
+  cycleColors(text, ["c", "6", "e", "a", "2", "b", "d", "9"]);
 
 const titles: GameTitle[] = [
   { req: 0, fmt: (n) => `§8${n}`, title: "Rookie" },
@@ -116,9 +124,10 @@ export const WarlordsSchema = s
     nextTitleFormatted() {
       return s
         .string()
-        .computed((score) => getFormattedPrefix({ prefixes: titles, score, skip: true }), [
-          this.wins,
-        ]);
+        .computed(
+          (score) => getFormattedPrefix({ prefixes: titles, score, skip: true }),
+          [this.wins]
+        );
     },
     mage: warlordsClassSchema(WARLORDS_CLASSES.mage),
     warrior: warlordsClassSchema(WARLORDS_CLASSES.warrior),
@@ -139,10 +148,7 @@ export const WarlordsSchema = s
 
 export type Warlords = s.infer<typeof WarlordsSchema>;
 
-function specification(
-  data: APIData,
-  mode: string
-): s.input<typeof WarlordsSpecificationSchema> {
+function specification(data: APIData, mode: string): s.input<typeof WarlordsSpecificationSchema> {
   const damage = data[`damage_${mode}`];
   const prevent = data[`damage_prevented_${mode}`];
   const healing = data[`heal_${mode}`];

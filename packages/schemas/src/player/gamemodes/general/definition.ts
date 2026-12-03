@@ -270,7 +270,9 @@ export const GeneralSchema = s
         .leaderboard({ additionalFields: [this.highestRewardStreak], limit: 50_000 });
     },
     highestRewardStreak() {
-      return s.number().leaderboard({ additionalFields: [this.currentRewardStreak], limit: 50_000 });
+      return s
+        .number()
+        .leaderboard({ additionalFields: [this.currentRewardStreak], limit: 50_000 });
     },
     tournamentTributes: s.number().leaderboard({ limit: 50_000 }),
     ranksGifted: s.number().color("§5"),
@@ -313,7 +315,10 @@ function events(data: APIData = {}): s.input<typeof EventsSchema> {
   };
 }
 
-const objectives = (data: APIData = {}) => ({ key }: Objective) => data[key];
+const objectives =
+  (data: APIData = {}) =>
+  ({ key }: Objective) =>
+    data[key];
 
 function bingo(data: APIData = {}): s.input<typeof BingoSchema> {
   const cards = data.easter?.["2026"]?.bingo ?? {};

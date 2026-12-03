@@ -83,7 +83,11 @@ const finalKillsStats = (limit: number, finalDeathsLimit: number) =>
         .number()
         .computed(ratio, [this.finalKills, this.finalDeaths])
         .color("§6")
-        .leaderboard({ fieldName: "FKDR", limit, additionalFields: [this.finalKills, this.finalDeaths] });
+        .leaderboard({
+          fieldName: "FKDR",
+          limit,
+          additionalFields: [this.finalKills, this.finalDeaths],
+        });
     },
   });
 
@@ -114,6 +118,10 @@ export const BedsStats = s.fields({
       .number()
       .computed(ratio, [this.bedsBroken, this.bedsLost])
       .color("§6")
-      .leaderboard({ fieldName: "BBLR", limit: 50_000, additionalFields: [this.bedsBroken, this.bedsLost] });
+      .leaderboard({
+        fieldName: "BBLR",
+        limit: 50_000,
+        additionalFields: [this.bedsBroken, this.bedsLost],
+      });
   },
 });

@@ -61,7 +61,10 @@ export const PaintballSchema = s
     shotAccuracy() {
       return s
         .number()
-        .computed((kills, shotsFired) => ratio(kills, shotsFired, 100), [this.kills, this.shotsFired])
+        .computed(
+          (kills, shotsFired) => ratio(kills, shotsFired, 100),
+          [this.kills, this.shotsFired]
+        )
         .color("§6")
         .leaderboard(false);
     },
@@ -99,7 +102,10 @@ function perks(data: APIData): s.input<typeof PaintballPerksSchema> {
   };
 }
 
-export function paintball(data: APIData = {}, legacy: APIData = {}): s.input<typeof PaintballSchema> {
+export function paintball(
+  data: APIData = {},
+  legacy: APIData = {}
+): s.input<typeof PaintballSchema> {
   return {
     coins: data.coins,
     forcefieldTime: (data.forcefieldTime ?? 0) * 1000,

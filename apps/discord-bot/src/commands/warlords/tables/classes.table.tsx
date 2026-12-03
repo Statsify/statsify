@@ -6,7 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { WARLORDS_CLASSES, type WarlordsClass, type WarlordsSpecification } from "@statsify/schemas";
+import {
+  WARLORDS_CLASSES,
+  type WarlordsClass,
+  type WarlordsSpecification,
+} from "@statsify/schemas";
 import { LocalizeFunction } from "@statsify/discord";
 import { Table } from "#components";
 import { prettify } from "@statsify/util";

@@ -87,7 +87,7 @@ export type RatioWithStats = [
   numeratorValue: number,
   denominatorValue: number,
   numeratorTitle: string,
-  ratioTitle: string
+  ratioTitle: string,
 ];
 
 export interface RatiosProfileProps extends Omit<BaseProfileProps, "time"> {

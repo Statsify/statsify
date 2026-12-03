@@ -85,7 +85,8 @@ const FAMILY_REQUIREMENTS: Tiers = [
   { req: 70, tier: "VII" },
 ];
 
-const achievementTier = (tiers: Tiers, score: number) => tiers[findScoreIndex(tiers, score)]?.tier ?? "";
+const achievementTier = (tiers: Tiers, score: number) =>
+  tiers[findScoreIndex(tiers, score)]?.tier ?? "";
 
 const achievementProgression = (tiers: Tiers, score: number) =>
   progression(score, tiers[findScoreIndex(tiers, score) + 1]?.req);
@@ -216,10 +217,13 @@ export const GuildSchema = s.model("Guild", {
       .leaderboard(false);
   },
   progression() {
-    return ProgressionSchema.computed((exp) => {
-      const { current, max } = getLevel(exp);
-      return progression(current, max);
-    }, [this.exp]);
+    return ProgressionSchema.computed(
+      (exp) => {
+        const { current, max } = getLevel(exp);
+        return progression(current, max);
+      },
+      [this.exp]
+    );
   },
   members: s.array(GuildMemberSchema),
   ranks: s.array(GuildRankSchema),
@@ -233,7 +237,10 @@ export const GuildSchema = s.model("Guild", {
   tagFormatted() {
     return s
       .string()
-      .computed((tag, color) => (tag ? `${color}[${tag}${color}]` : ""), [this.tag, this.tagColor.code]);
+      .computed(
+        (tag, color) => (tag ? `${color}[${tag}${color}]` : ""),
+        [this.tag, this.tagColor.code]
+      );
   },
   expByGame: ExpByGameSchema,
   expHistory: s.array(s.number()),
@@ -334,7 +341,9 @@ export function guild(data: APIData = {}): s.input<typeof GuildSchema> {
     createdAt: data.created,
     exp: data.exp,
     members: (data.members ?? []).map(guildMember),
-    ranks: [guildMaster, ...(data.ranks ?? []).map(guildRank)].sort((a, b) => b.priority - a.priority),
+    ranks: [guildMaster, ...(data.ranks ?? []).map(guildRank)].sort(
+      (a, b) => b.priority - a.priority
+    ),
     achievements: guildAchievements(data.achievements),
     preferredGames: (data.preferredGames ?? [])
       .map((game: GameCode) => GameIdMapping[game])

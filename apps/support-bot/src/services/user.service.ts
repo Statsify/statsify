@@ -14,9 +14,7 @@ import type { Model } from "mongoose";
 export class UserService {
   readonly #userModel: Model<User>;
 
-  constructor(
-    @Inject(UserSchema.name) userModel: Model<User>
-  ) {
+  constructor(@Inject(UserSchema.name) userModel: Model<User>) {
     this.#userModel = userModel;
   }
 
@@ -48,11 +46,7 @@ export class UserService {
 
   async removeAllPremium(id: string) {
     await this.#userModel
-      .updateOne(
-        { id },
-        { $unset: { tier: "", patreon: "", serverBooster: "" } },
-        { upsert: true }
-      )
+      .updateOne({ id }, { $unset: { tier: "", patreon: "", serverBooster: "" } }, { upsert: true })
       .lean()
       .exec();
   }

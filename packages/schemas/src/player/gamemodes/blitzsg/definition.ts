@@ -146,7 +146,9 @@ const DEFAULT_KITS = [
 ];
 
 const SPECIAL_KITS = ["donkeytamer", "warrior", "ranger", "phoenix", "milkman"];
-const SPECIAL_KIT_LEVELS = [1, 100, 250, 500, 1000, 1500, 2000, 2500, 5000, 10_000].map((req) => ({ req }));
+const SPECIAL_KIT_LEVELS = [1, 100, 250, 500, 1000, 1500, 2000, 2500, 5000, 10_000].map((req) => ({
+  req,
+}));
 
 export const BlitzSGSchema = s
   .object({

@@ -18,10 +18,7 @@ import { formats } from "#definition/format";
 export const DUELS_MODES = new GameModes([
   {
     api: "overall",
-    submodes: [
-      { api: "stats" },
-      { api: "titles" },
-    ],
+    submodes: [{ api: "stats" }, { api: "titles" }],
   },
   { api: "arena", hypixel: "DUELS_DUEL_ARENA" },
   {
@@ -56,10 +53,7 @@ export const DUELS_MODES = new GameModes([
   { api: "skywars", formatted: "SkyWars" },
   {
     api: "spleef",
-    submodes: [
-      { api: "spleef" },
-      { api: "bowSpleef" },
-    ],
+    submodes: [{ api: "spleef" }, { api: "bowSpleef" }],
   },
   { api: "sumo", hypixel: "DUELS_SUMO_DUEL" },
   {
@@ -129,7 +123,11 @@ interface TitlePrefix {
 }
 
 /** Builds a mode's title fields from the wins that earn them */
-const titleFields = (mode: string, titleRequirement: TitleRequirement, { icon, scheme }: TitlePrefix) => {
+const titleFields = (
+  mode: string,
+  titleRequirement: TitleRequirement,
+  { icon, scheme }: TitlePrefix
+) => {
   const title = (pick: keyof ReturnType<typeof getTitles>) => (score: Ref<NumberSchema>) =>
     s
       .string()
@@ -178,7 +176,8 @@ const singleTitleStats = (titles: Titles) => ({
 
 const singleStats = (titles: Titles) => s.fields({ ...BaseStats, ...singleTitleStats(titles) });
 
-const singlePVPStats = (titles: Titles) => s.fields({ ...PVPBaseStats, ...singleTitleStats(titles) });
+const singlePVPStats = (titles: Titles) =>
+  s.fields({ ...PVPBaseStats, ...singleTitleStats(titles) });
 
 const singleBowPVPStats = (titles: Titles) =>
   s.fields({
@@ -329,10 +328,12 @@ export const DuelsSchema = s
       }));
     },
     bedwars() {
-      return bedWarsDuelsSchema(titleFields("Bed Wars", "default", this)).leaderboard((bedwars) => ({
-        name: "",
-        extraDisplay: bedwars.titleFormatted,
-      }));
+      return bedWarsDuelsSchema(titleFields("Bed Wars", "default", this)).leaderboard(
+        (bedwars) => ({
+          name: "",
+          extraDisplay: bedwars.titleFormatted,
+        })
+      );
     },
     classic() {
       return multiPVPSchema(titleFields("Classic", "default", this)).leaderboard((classic) => ({
@@ -345,10 +346,12 @@ export const DuelsSchema = s
       }));
     },
     megawalls() {
-      return singleBowPVPSchema(titleFields("Mega Walls", "half", this)).leaderboard((megawalls) => ({
-        fieldName: "MegaWalls",
-        extraDisplay: megawalls.titleFormatted,
-      }));
+      return singleBowPVPSchema(titleFields("Mega Walls", "half", this)).leaderboard(
+        (megawalls) => ({
+          fieldName: "MegaWalls",
+          extraDisplay: megawalls.titleFormatted,
+        })
+      );
     },
     nodebuff() {
       return singlePVPSchema(titleFields("NoDebuff", "half", this)).leaderboard((nodebuff) => ({
@@ -538,7 +541,10 @@ function bedWarsDuels(data: APIData): s.input<ReturnType<typeof bedWarsDuelsSche
 
 function spleefDuels(data: APIData): s.input<ReturnType<typeof spleefDuelsSchema>> {
   const spleef = { ...baseMode(data, "spleef_duel"), blocksBroken: data.spleef_duel_blocks_broken };
-  const bowSpleef = { ...baseMode(data, "bowspleef_duel"), shotsFired: data.bowspleef_duel_bow_shots };
+  const bowSpleef = {
+    ...baseMode(data, "bowspleef_duel"),
+    shotsFired: data.bowspleef_duel_bow_shots,
+  };
 
   return { overallWins: add(spleef.wins, bowSpleef.wins), spleef, bowSpleef };
 }
@@ -557,7 +563,8 @@ function megaWallsDuels(data: APIData): BowPVPBaseInput {
 export function duels(data: APIData = {}): s.input<typeof DuelsSchema> {
   const overall = bowPVPBaseMode(data, "");
   const skywars = multiPVPMode(data, "sw", "skywars");
-  const skywarsKit = data.sw_duels_kit_new3 ?? data.sw_duels_kit_new2 ?? data.sw_duels_kit_new ?? "none";
+  const skywarsKit =
+    data.sw_duels_kit_new3 ?? data.sw_duels_kit_new2 ?? data.sw_duels_kit_new ?? "none";
 
   return {
     pingRange: data.pingPreference ?? 300,

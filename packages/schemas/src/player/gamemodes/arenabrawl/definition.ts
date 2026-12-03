@@ -93,7 +93,10 @@ function arenaBrawlMode(data: APIData, mode: string): s.input<typeof ArenaBrawlM
   };
 }
 
-export function arenaBrawl(data: APIData = {}, legacy: APIData = {}): s.input<typeof ArenaBrawlSchema> {
+export function arenaBrawl(
+  data: APIData = {},
+  legacy: APIData = {}
+): s.input<typeof ArenaBrawlSchema> {
   const solo = arenaBrawlMode(data, "1v1");
   const doubles = arenaBrawlMode(data, "2v2");
   const fours = arenaBrawlMode(data, "4v4");

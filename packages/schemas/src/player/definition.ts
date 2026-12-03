@@ -48,12 +48,13 @@ export const PlayerSchema = s.model("Player", {
   prefixName() {
     return s
       .string()
-      .computed((rank, username) => `${getRankColor(rank).code}${username}`, [this.rank, this.username]);
+      .computed(
+        (rank, username) => `${getRankColor(rank).code}${username}`,
+        [this.rank, this.username]
+      );
   },
   displayName() {
-    return s
-      .string()
-      .computed(getDisplayName, [this.username, this.rank, this.plusColor.code]);
+    return s.string().computed(getDisplayName, [this.username, this.rank, this.plusColor.code]);
   },
   socials: PlayerSocialsSchema,
   stats: PlayerStatsSchema,

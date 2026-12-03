@@ -6,7 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, TokensSchema, WinsStats } from "../common.js";
+import {
+  AssistsSchema,
+  CoinsSchema,
+  ExpSchema,
+  KillsStats,
+  TokensSchema,
+  WinsStats,
+} from "../common.js";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, s } from "#definition/s";
 import { ProgressionSchema, progression } from "../../../progression.definition.js";
@@ -97,20 +104,24 @@ const levelProgression = (exp: number, level: number) => {
 export const SkyWarsSchema = s
   .object({
     exp() {
-      return ExpSchema
-        .format(formats.searchedAs(getLevel, getLevel))
-        .leaderboard({
-          fieldName: "Level",
-          hidden: true,
-          additionalFields: [this.overall.wins, this.overall.kills, this.overall.kdr],
-        });
+      return ExpSchema.format(formats.searchedAs(getLevel, getLevel)).leaderboard({
+        fieldName: "Level",
+        hidden: true,
+        additionalFields: [this.overall.wins, this.overall.kills, this.overall.kdr],
+      });
     },
     coins: CoinsSchema.color("§6"),
     souls(): NumberSchema {
-      return s.number().color("§b").leaderboard({ additionalFields: [this.opals], limit: 50_000 });
+      return s
+        .number()
+        .color("§b")
+        .leaderboard({ additionalFields: [this.opals], limit: 50_000 });
     },
     opals() {
-      return s.number().color("§9").leaderboard({ additionalFields: [this.souls], limit: 50_000 });
+      return s
+        .number()
+        .color("§9")
+        .leaderboard({ additionalFields: [this.souls], limit: 50_000 });
     },
     heads: s.number().color("§5"),
     tokens: TokensSchema.color("§2"),
