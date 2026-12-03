@@ -14,12 +14,12 @@ export class SkyBlockNotFoundException extends NotFoundException {
     required: false,
     description: "The item's name, for a key with no price",
   })
-  public itemName?: string;
+  itemName?: string;
 
   // not_fetched: a CACHE_ONLY lookup found no stored copy to read.
-  public constructor(
+  constructor(
     message: "skyblock" | "not_fetched" | "profile" | "item" | "price",
-    itemName?: string,
+    itemName?: string
   ) {
     super({ message, itemName });
   }

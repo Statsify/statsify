@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ACCESSORY_UPGRADES,
-  ATTRIBUTE_SHARDS,
-  IGNORED_ACCESSORIES,
-  POWERS,
-} from "#data";
+import { ACCESSORY_UPGRADES, ATTRIBUTE_SHARDS, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
 import { getAttributeLevel } from "./attributes.js";
@@ -76,18 +71,10 @@ const getUpgrades = (id: string) => ACCESSORY_UPGRADES[id] ?? [];
 const isVariant = (a: string, b: string) => getUpgrades(b).includes(a);
 
 // Of two variants, the one with more accessory power counts, then the first id.
-const isPreferredVariant = (
-  variant: string,
-  id: string,
-  power: (id: string) => number,
-) =>
+const isPreferredVariant = (variant: string, id: string, power: (id: string) => number) =>
   power(variant) > power(id) || (power(variant) === power(id) && variant < id);
 
-function getAccessoryPower(
-  id: string,
-  rarity: Rarity | undefined,
-  contacts: number,
-) {
+function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: number) {
   const power = (rarity && ACCESSORY_POWER[rarity]) ?? 0;
   if (id === "HEGEMONY_ARTIFACT") return power * 2;
   if (id === "ABICASE") return power + Math.floor(contacts / 2);
@@ -100,7 +87,7 @@ export const getPowerScale = (accessoryPower: number) =>
 
 export function getPowerStats(
   { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
-  accessoryPower: number,
+  accessoryPower: number
 ) {
   const scale = getPowerScale(accessoryPower);
   const listedScale = getPowerScale(listedAt);
@@ -120,17 +107,11 @@ export function getPowerStats(
 
 // Rift-only and ignored accessories can't go in the bag.
 const isCandidate = (id: string, item: ItemsResource["items"][string]) =>
-  item.category === "ACCESSORY" &&
-  !item.riftOnly &&
-  !IGNORED_ACCESSORIES.has(id);
+  item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
 function getStoredAccessories(member: RawMember, items: ItemsResource) {
-  const {
-    inv_contents,
-    ender_chest_contents,
-    personal_vault_contents,
-    backpack_contents,
-  } = member.inventory ?? {};
+  const { inv_contents, ender_chest_contents, personal_vault_contents, backpack_contents } =
+    member.inventory ?? {};
   const blobs = [
     inv_contents,
     ender_chest_contents,
@@ -158,8 +139,7 @@ export function readBag(member: RawMember, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
-  const contacts =
-    member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
+  const contacts = member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
   const power = ({ id, rarity }: { id: string; rarity?: Rarity }) =>
     getAccessoryPower(id, rarity, contacts);
 
@@ -202,18 +182,14 @@ export function readBag(member: RawMember, items: ItemsResource): Bag | null {
   // A consumed Rift Prism comes back to the bag as a Rare.
   const accessoryPower = add(
     ...active.map(power),
-    prism.length * getAccessoryPower("RIFT_PRISM", "RARE", 0),
+    prism.length * getAccessoryPower("RIFT_PRISM", "RARE", 0)
   );
 
   return { accessoryPower, active, inactive, owned, contacts };
 }
 
 // An accessory in the inventory gives its stats but no accessory power.
-export function getHeldAccessories(
-  inventory: Slots,
-  items: ItemsResource,
-  owned: Set<string>,
-) {
+export function getHeldAccessories(inventory: Slots, items: ItemsResource, owned: Set<string>) {
   const held = new Map<string, ItemView>();
 
   for (const view of inventory) {
@@ -234,9 +210,8 @@ export function getHighestTiers(accessories: ItemView[]) {
     ({ id }, index) =>
       !getUpgrades(id).some(
         (upgrade) =>
-          indexes.has(upgrade) &&
-          (!isVariant(id, upgrade) || indexes.get(upgrade)! < index),
-      ),
+          indexes.has(upgrade) && (!isVariant(id, upgrade) || indexes.get(upgrade)! < index)
+      )
   );
 }
 
@@ -245,7 +220,7 @@ function getSteps(
   { active, owned, contacts }: Bag,
   member: RawMember,
   items: ItemsResource,
-  prices: PriceMap | undefined,
+  prices: PriceMap | undefined
 ) {
   const bestStored = new Map<string, ItemView>();
   for (const view of getStoredAccessories(member, items)) {
@@ -256,8 +231,7 @@ function getSteps(
     }
   }
 
-  const storedPower = (id: string) =>
-    getAccessoryPower(id, bestStored.get(id)?.rarity, contacts);
+  const storedPower = (id: string) => getAccessoryPower(id, bestStored.get(id)?.rarity, contacts);
   const outsideBag = new Map(
     [...bestStored].filter(
       ([id]) =>
@@ -265,9 +239,9 @@ function getSteps(
           (upgrade) =>
             bestStored.has(upgrade) &&
             isVariant(id, upgrade) &&
-            isPreferredVariant(upgrade, id, storedPower),
-        ),
-    ),
+            isPreferredVariant(upgrade, id, storedPower)
+        )
+    )
   );
 
   const steps: MissingAccessory[] = [];
@@ -291,8 +265,7 @@ function getSteps(
     const view = outsideBag.get(id);
     const rarity = view?.rarity ?? item.tier;
     // A recombobulated lower tier can be worth as much as the next one up.
-    const gain =
-      getAccessoryPower(id, rarity, contacts) - (replaces?.power ?? 0);
+    const gain = getAccessoryPower(id, rarity, contacts) - (replaces?.power ?? 0);
     const texture = resourceTexture(item);
     if (gain <= 0 || !texture) continue;
 
@@ -318,8 +291,7 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   const best: T[] = [];
   for (const step of sorted) {
     const sameChain = best.some(
-      ({ id }) =>
-        getUpgrades(id).includes(step.id) || getUpgrades(step.id).includes(id),
+      ({ id }) => getUpgrades(id).includes(step.id) || getUpgrades(step.id).includes(id)
     );
     if (!sameChain) best.push(step);
   }
@@ -327,23 +299,20 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   return best;
 }
 
-const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(
-  ({ attribute }) => attribute === "tuning_box",
-)!;
+const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute === "tuning_box")!;
 
 // Nothing lists what Tuning Box I to IX give, so only 0 and X have a total.
 function getTuningTotal(
   member: RawMember,
   accessoryPower: number,
   enrichments: number,
-  spent: number,
+  spent: number
 ) {
   const box = getAttributeLevel(TUNING_BOX, member);
   const maxBox = ATTRIBUTE_SHARDS.levels[TUNING_BOX.rarity].length;
   if (box > 0 && box < maxBox) return;
 
-  const total =
-    Math.floor(accessoryPower / 10) + enrichments + (box === 0 ? 0 : 13);
+  const total = Math.floor(accessoryPower / 10) + enrichments + (box === 0 ? 0 : 13);
   return total < spent ? undefined : total;
 }
 
@@ -352,7 +321,7 @@ export function getAccessorySteps(
   member: RawMember,
   items: ItemsResource,
   prices: PriceMap,
-  market: boolean,
+  market: boolean
 ) {
   const bag = readBag(member, items);
   if (!bag) return null;
@@ -368,33 +337,25 @@ export function getAccessories(
   member: RawMember,
   items: ItemsResource,
   prices: PriceMap,
-  market: boolean,
+  market: boolean
 ): AccessoriesSection | null {
   const bag = readBag(member, items);
   if (!bag) return null;
 
   // Outside the bag first, since those cost nothing.
-  const steps = getSteps(
-    bag,
-    member,
-    items,
-    market ? prices : undefined,
-  ).toSorted(
+  const steps = getSteps(bag, member, items, market ? prices : undefined).toSorted(
     (a, b) =>
       Number(b.outsideBag) - Number(a.outsideBag) ||
-      (a.coinsPerAccessoryPower ?? Infinity) -
-        (b.coinsPerAccessoryPower ?? Infinity) ||
+      (a.coinsPerAccessoryPower ?? Infinity) - (b.coinsPerAccessoryPower ?? Infinity) ||
       b.accessoryPower - a.accessoryPower ||
-      a.name.localeCompare(b.name),
+      a.name.localeCompare(b.name)
   );
 
   const storage = member.accessory_bag_storage;
   const tuning = storage?.tuning?.slot_0 ?? {};
   const tuningPoints = add(...Object.values(tuning));
   const enrichments = bag.active.filter((view) => view.enrichment).length;
-  const stone = storage?.selected_power
-    ? POWERS[storage.selected_power]
-    : undefined;
+  const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
 
   return {
     accessoryPower: bag.accessoryPower,
@@ -403,17 +364,10 @@ export function getAccessories(
     powerStats: stone && getPowerStats(stone, bag.accessoryPower),
     tuning,
     tuningPoints,
-    tuningTotal: getTuningTotal(
-      member,
-      bag.accessoryPower,
-      enrichments,
-      tuningPoints,
-    ),
+    tuningTotal: getTuningTotal(member, bag.accessoryPower, enrichments, tuningPoints),
     enrichments,
     unenriched: bag.active.filter(
-      (view) =>
-        !view.enrichment &&
-        RARITIES.indexOf(view.rarity!) >= RARITIES.indexOf("LEGENDARY"),
+      (view) => !view.enrichment && RARITIES.indexOf(view.rarity!) >= RARITIES.indexOf("LEGENDARY")
     ).length,
     recombobulated: bag.active.filter((view) => view.recombobulated).length,
     pricesAsOf: prices.asOf,

@@ -17,18 +17,12 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const SOURCES_SHOWN = 12;
 
-const getTopSources = ({ level }: MemberView) =>
-  level!.sources.slice(0, SOURCES_SHOWN);
+const getTopSources = ({ level }: MemberView) => level!.sources.slice(0, SOURCES_SHOWN);
 
 export const getLevelIcons = (member: MemberView) =>
   getTopSources(member).map(({ texture }) => texture);
 
-export const SkyBlockLevelProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockLevelProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const { level, pricesAsOf: asOf, market } = profile.member.level!;
 
   const sidebar: SidebarItem[] = [[t("skyblock.xp"), t(level.xp), "§3"]];
@@ -37,16 +31,14 @@ export const SkyBlockLevelProfile = ({
   // A price or the outside-bag note would widen the card beside the name.
   const stacked = market || sources.some(({ outsideBag }) => outsideBag);
 
-  const cheapest = sources.map(
-    ({ name, xp, outsideBag, cost, coinsPerXp, texture }) => {
-      let value = `§3${t("skyblock.xpGain", { xp: t(xp) })}`;
-      if (outsideBag) value = `§3${t("skyblock.xpOnceInBag", { xp: t(xp) })}`;
-      else if (cost && coinsPerXp !== undefined)
-        value += ` §8• §6${t(Math.floor(cost.coins))} §7(${t("skyblock.perXp", { coins: t(Math.floor(coinsPerXp)) })})`;
+  const cheapest = sources.map(({ name, xp, outsideBag, cost, coinsPerXp, texture }) => {
+    let value = `§3${t("skyblock.xpGain", { xp: t(xp) })}`;
+    if (outsideBag) value = `§3${t("skyblock.xpOnceInBag", { xp: t(xp) })}`;
+    else if (cost && coinsPerXp !== undefined)
+      value += ` §8• §6${t(Math.floor(cost.coins))} §7(${t("skyblock.perXp", { coins: t(Math.floor(coinsPerXp)) })})`;
 
-      return { texture, name: `§f${name}`, value };
-    },
-  );
+    return { texture, name: `§f${name}`, value };
+  });
 
   const footnote = market
     ? formatPriceAge(t, asOf)
@@ -56,12 +48,7 @@ export const SkyBlockLevelProfile = ({
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
         <Table.tr>
-          <LevelBar
-            title={t("skyblock.level")}
-            level={level}
-            color={profile.levelColor}
-            t={t}
-          />
+          <LevelBar title={t("skyblock.level")} level={level} color={profile.levelColor} t={t} />
         </Table.tr>
       </Table.table>
       {cheapest.length > 0 ? (

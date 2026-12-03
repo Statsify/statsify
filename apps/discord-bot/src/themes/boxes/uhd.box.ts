@@ -65,8 +65,7 @@ export const render: Render<Box.BoxRenderProps> = (
   Box.renderOverlay(ctx, x, y, height);
 
   if (outline) {
-    ctx.strokeStyle =
-      outline === true ? Box.resolveFill(color, ctx, x, y, width, height) : outline;
+    ctx.strokeStyle = outline === true ? Box.resolveFill(color, ctx, x, y, width, height) : outline;
     ctx.lineWidth = outlineSize;
     ctx.stroke();
   }
@@ -87,10 +86,7 @@ export const render: Render<Box.BoxRenderProps> = (
     y + border.topRight + shadowDistance
   );
 
-  ctx.lineTo(
-    x + width + shadowDistance,
-    y + height - border.bottomRight + shadowDistance
-  );
+  ctx.lineTo(x + width + shadowDistance, y + height - border.bottomRight + shadowDistance);
 
   // Shadow Outer Bottom Right Corner
   ctx.quadraticCurveTo(
@@ -117,4 +113,3 @@ export const render: Render<Box.BoxRenderProps> = (
 
   ctx.globalAlpha = 1;
 };
-

@@ -36,11 +36,7 @@ const FLOOR_BOSSES = [
 
 const KUUDRA_COLLECTION = [10, 100, 500, 2000, 5000];
 
-function toBossCollection(
-  boss: string,
-  amount: number,
-  tiers: number[],
-): BossCollection {
+function toBossCollection(boss: string, amount: number, tiers: number[]): BossCollection {
   const tier = countTiersReached(amount, tiers);
   return { boss, amount, tier, maxTier: tiers.length, next: tiers[tier] };
 }
@@ -57,9 +53,7 @@ function getBossCollections(member: RawMember) {
     return toBossCollection(boss, normal + 2 * master, tiers);
   });
 
-  const kuudraRuns = add(
-    ...KUUDRA_TIERS.map((tier, index) => (index + 1) * (kuudra[tier] ?? 0)),
-  );
+  const kuudraRuns = add(...KUUDRA_TIERS.map((tier, index) => (index + 1) * (kuudra[tier] ?? 0)));
   return [...floors, toBossCollection("kuudra", kuudraRuns, KUUDRA_COLLECTION)];
 }
 
@@ -79,7 +73,7 @@ function getUnlockedTiers(unlocked: string[]) {
 export function getCollections(
   profile: RawProfile,
   member: RawMember,
-  items?: ItemsResource,
+  items?: ItemsResource
 ): CollectionsSection | null {
   if (!member.collection) return null;
 
@@ -121,9 +115,7 @@ export function getCollections(
     categories,
     maxed: all.filter(({ tier, maxTier }) => tier === maxTier).length,
     total: all.length,
-    hidden: members
-      .filter(([, other]) => !other.collection)
-      .map(([uuid]) => uuid),
+    hidden: members.filter(([, other]) => !other.collection).map(([uuid]) => uuid),
     bosses: getBossCollections(member),
   };
 }
@@ -134,19 +126,13 @@ if (import.meta.vitest) {
   suite("getUnlockedTiers", () => {
     it("should keep each collection's highest tier", () => {
       expect(
-        getUnlockedTiers([
-          "BONE_-1",
-          "INK_SACK:3_2",
-          "INK_SACK:3_9",
-          "INK_SACK:3_8",
-          "MUTTON_1",
-        ]),
+        getUnlockedTiers(["BONE_-1", "INK_SACK:3_2", "INK_SACK:3_9", "INK_SACK:3_8", "MUTTON_1"])
       ).toEqual(
         new Map([
           ["BONE", 0],
           ["INK_SACK:3", 9],
           ["MUTTON", 1],
-        ]),
+        ])
       );
     });
   });

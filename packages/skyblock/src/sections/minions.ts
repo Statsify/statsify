@@ -19,8 +19,8 @@ const BASE_SLOTS = 5;
 
 // No data source has the wiki's table of unique crafts that each add a slot.
 const SLOT_CRAFTS = [
-  5, 15, 30, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400, 450,
-  500, 550, 600, 650, 700,
+  5, 15, 30, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400, 450, 500, 550, 600, 650,
+  700,
 ];
 
 function getCraftedSlots(unique: number) {
@@ -35,10 +35,7 @@ const parseCraft = (craft: string) => {
 };
 
 // Minion slots are the island's, so a tier any member crafted counts once.
-export function getMinions(
-  profile: RawProfile,
-  items: ItemsResource,
-): MinionsSection {
+export function getMinions(profile: RawProfile, items: ItemsResource): MinionsSection {
   const minions = new Map<string, { tier1?: ResourceItem; maxTier: number }>();
   for (const item of Object.values(items.items)) {
     if (!item.generator || item.generatorTier === undefined) continue;
@@ -81,7 +78,7 @@ export function getMinions(
     0,
     ...(profile.community_upgrades?.upgrade_states ?? [])
       .filter(({ upgrade }) => upgrade === "minion_slots")
-      .map(({ tier }) => tier),
+      .map(({ tier }) => tier)
   );
 
   return {

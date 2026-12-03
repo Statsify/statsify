@@ -12,48 +12,48 @@ import type { APIData } from "@statsify/util";
 // Only /player has these, so SkyBlock lookups read them from the player.
 export class PlayerSkyBlock {
   @Field({ leaderboard: { enabled: false } })
-  public angler: number;
+  angler: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public augmentation: number;
+  augmentation: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public combat: number;
+  combat: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public concoctor: number;
+  concoctor: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public domesticator: number;
+  domesticator: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public excavator: number;
+  excavator: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public gatherer: number;
+  gatherer: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public harvester: number;
+  harvester: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public predator: number;
+  predator: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public hardWorkingMiner: number;
+  hardWorkingMiner: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public centuryCake: number;
+  centuryCake: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public centuryCake200: number;
+  centuryCake200: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public potatoTalisman: number;
+  potatoTalisman: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public freeCookie: number;
+  freeCookie: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     const achievements = data.achievements ?? {};
 
     this.angler = achievements.skyblock_angler ?? 0;

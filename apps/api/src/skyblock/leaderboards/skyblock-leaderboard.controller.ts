@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiBadRequestResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
 import {
@@ -27,9 +22,11 @@ import { SkyBlockStats } from "@statsify/schemas";
 @Controller("/skyblock/leaderboards")
 @ApiTags("SkyBlock")
 export class SkyBlockLeaderboardController {
-  public constructor(
-    private readonly skyblockLeaderboardService: SkyBlockLeaderboardService,
-  ) {}
+  readonly #skyblockLeaderboardService: SkyBlockLeaderboardService;
+
+  constructor(skyblockLeaderboardService: SkyBlockLeaderboardService) {
+    this.#skyblockLeaderboardService = skyblockLeaderboardService;
+  }
 
   @Post()
   @ApiOperation({
@@ -39,9 +36,7 @@ export class SkyBlockLeaderboardController {
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.WORKER, weight: 3 })
-  public getSkyBlockLeaderboard(
-    @Body() { field, page, player, position }: SkyBlockLeaderboardDto,
-  ) {
+  getSkyBlockLeaderboard(@Body() { field, page, player, position }: SkyBlockLeaderboardDto) {
     let input: number | string;
     let type: LeaderboardQuery;
 
@@ -56,12 +51,7 @@ export class SkyBlockLeaderboardController {
       type = LeaderboardQuery.PAGE;
     }
 
-    return this.skyblockLeaderboardService.getLeaderboard(
-      SkyBlockStats,
-      field,
-      input,
-      type,
-    );
+    return this.#skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
   }
 
   @Post("/rankings")

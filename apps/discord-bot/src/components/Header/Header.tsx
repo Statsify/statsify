@@ -39,10 +39,7 @@ interface CustomHeaderBodyProps extends BaseHeaderProps {
   children: JSX.Children;
 }
 
-export type HeaderProps =
-  | SidebarlessHeaderProps |
-  SidebarHeaderProps |
-  CustomHeaderBodyProps;
+export type HeaderProps = SidebarlessHeaderProps | SidebarHeaderProps | CustomHeaderBodyProps;
 
 // A break only narrows the header when the title is wider than the nametag.
 function fitTitle(title: string, nameTag: JSX.Element, sidebar: SidebarItem[]) {
@@ -52,23 +49,22 @@ function fitTitle(title: string, nameTag: JSX.Element, sidebar: SidebarItem[]) {
   const lineWidth = useComponentWidth(<HeaderBody title={line} />);
   if (sidebar.length === 0 || lineWidth <= useComponentWidth(nameTag)) return line;
 
-  const height =
-    useComponentHeight(nameTag) + useComponentHeight(<HeaderBody title={title} />);
+  const height = useComponentHeight(nameTag) + useComponentHeight(<HeaderBody title={title} />);
   return height <= useComponentHeight(<Sidebar items={sidebar} />) ? title : line;
 }
 
 export const Header = (props: HeaderProps) => {
   const skin = <Skin skin={props.skin} />;
-  const nameTag = (
-    <HeaderNametag name={props.name} badge={props.badge} size={props.size} />
-  );
+  const nameTag = <HeaderNametag name={props.name} badge={props.badge} size={props.size} />;
 
   const sidebar =
     "sidebar" in props &&
     props.sidebar.length > 0 &&
-    (props.time === "LIVE" ? true : props.historicalSidebar) ?
-      <Sidebar items={props.sidebar} /> :
-      <></>;
+    (props.time === "LIVE" ? true : props.historicalSidebar) ? (
+      <Sidebar items={props.sidebar} />
+    ) : (
+      <></>
+    );
 
   let body: JSX.Element;
 
@@ -78,10 +74,7 @@ export const Header = (props: HeaderProps) => {
   } else {
     const items = "sidebar" in props ? props.sidebar : [];
     body = (
-      <HeaderBody
-        title={fitTitle(props.title, nameTag, items)}
-        description={props.description}
-      />
+      <HeaderBody title={fitTitle(props.title, nameTag, items)} description={props.description} />
     );
   }
 

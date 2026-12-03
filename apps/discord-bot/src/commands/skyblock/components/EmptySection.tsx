@@ -17,12 +17,7 @@ export interface EmptySectionProps {
   t: LocalizeFunction;
 }
 
-export const EmptySection = ({
-  setting,
-  newProfile,
-  empty,
-  t,
-}: EmptySectionProps) =>
+export const EmptySection = ({ setting, newProfile, empty, t }: EmptySectionProps) =>
   newProfile ? (
     <Empty text={empty} />
   ) : (
