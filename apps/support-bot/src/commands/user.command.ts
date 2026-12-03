@@ -25,10 +25,14 @@ import { prettify } from "@statsify/util";
   userCommand: false,
 })
 export class UserCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
-    const [user, userId] = await this.getUser(context);
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
+    const [user, userId] = await this.#getUser(context);
 
     if (!user)
       throw new ErrorMessage(
@@ -38,37 +42,37 @@ export class UserCommand {
 
     const embed = new EmbedBuilder().title("User").color(STATUS_COLORS.info);
 
-    this.addField(embed, "Id", user.id);
-    this.addField(embed, "UUID", user.uuid);
+    this.#addField(embed, "Id", user.id);
+    this.#addField(embed, "UUID", user.uuid);
 
-    this.addField(
+    this.#addField(
       embed,
       "Verified",
       user.verifiedAt,
       (v) => `<t:${Math.round(v / 1000)}:R>`
     );
 
-    this.addField(
+    this.#addField(
       embed,
       "Unverified",
       user.unverifiedAt,
       (v) => `<t:${Math.round(v / 1000)}:R>`
     );
 
-    this.addField(embed, "Server Member", user.serverMember);
+    this.#addField(embed, "Server Member", user.serverMember);
 
-    this.addField(embed, "Has Badge", user.hasBadge);
+    this.#addField(embed, "Has Badge", user.hasBadge);
 
-    this.addField(embed, "Tier", user.tier, (v) => `\`${User.getTierName(v)}\``);
+    this.#addField(embed, "Tier", user.tier, (v) => `\`${User.getTierName(v)}\``);
 
-    this.addField(embed, "Font", user.theme?.font, (v) => `\`${prettify(v)}\``);
-    this.addField(embed, "Boxes", user.theme?.boxes, (v) => `\`${prettify(v)}\``);
-    this.addField(embed, "Palette", user.theme?.palette, (v) => `\`${prettify(v)}\``);
-    this.addField(embed, "Footer Message", user.footer?.message);
+    this.#addField(embed, "Font", user.theme?.font, (v) => `\`${prettify(v)}\``);
+    this.#addField(embed, "Boxes", user.theme?.boxes, (v) => `\`${prettify(v)}\``);
+    this.#addField(embed, "Palette", user.theme?.palette, (v) => `\`${prettify(v)}\``);
+    this.#addField(embed, "Footer Message", user.footer?.message);
 
     const logos = Object.entries(UserLogo);
 
-    this.addField(
+    this.#addField(
       embed,
       "Footer Icon",
       user.footer?.icon,
@@ -78,17 +82,17 @@ export class UserCommand {
     return { embeds: [embed] };
   }
 
-  private async getUser(
+  async #getUser(
     context: CommandContext
   ): Promise<[user: User | null, userId: string]> {
     const userId = context.option<string | undefined>("user");
 
     if (!userId) return [context.getUser(), context.getInteraction().getUserId()];
 
-    return [await this.apiService.getUser(userId), userId];
+    return [await this.#apiService.getUser(userId), userId];
   }
 
-  private addField<T>(
+  #addField<T>(
     embed: EmbedBuilder,
     title: string,
     value: T,

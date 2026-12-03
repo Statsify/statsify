@@ -45,23 +45,27 @@ const fields = entries.reduce((acc, [prefix, value]) => {
 }, {} as Record<keyof PlayerStats, [Fuse<APIApplicationCommandOptionChoice<string>>, APIApplicationCommandOptionChoice[]]>);
 
 export class PlayerLeaderboardArgument extends AbstractArgument {
-  public name = "leaderboard";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "leaderboard";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
-  public constructor(private prefix: keyof PlayerStats) {
+  #prefix: keyof PlayerStats;
+
+  constructor(prefix: keyof PlayerStats) {
     super();
+    this.#prefix = prefix;
+
     this.description = (t) => t("arguments.player-leaderboard");
   }
 
-  public autocompleteHandler(
+  autocompleteHandler(
     context: CommandContext
   ): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
-    const [fuse, list] = fields[this.prefix];
+    const [fuse, list] = fields[this.#prefix];
 
     if (!currentValue) return list.slice(0, 25);
 

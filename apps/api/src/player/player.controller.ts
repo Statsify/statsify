@@ -35,7 +35,11 @@ import { PlayerService } from "./player.service.js";
 @Controller("/player")
 @ApiTags("Player")
 export class PlayerController {
-  public constructor(private readonly playerService: PlayerService) {}
+  readonly #playerService: PlayerService;
+
+  constructor(playerService: PlayerService) {
+    this.#playerService = playerService;
+  }
 
   @ApiOperation({ summary: "Get a Player" })
   @ApiOkResponse({ type: GetPlayerResponse })
@@ -43,8 +47,8 @@ export class PlayerController {
   @ApiNotFoundResponse({ type: PlayerNotFoundException })
   @Auth()
   @Get()
-  public async getPlayer(@Query() { player: tag, cache }: CachedPlayerDto) {
-    const player = await this.playerService.get(tag, cache);
+  async getPlayer(@Query() { player: tag, cache }: CachedPlayerDto) {
+    const player = await this.#playerService.get(tag, cache);
 
     if (!player) throw new PlayerNotFoundException();
 
@@ -57,15 +61,15 @@ export class PlayerController {
   @ApiOperation({ summary: "Update a Player" })
   @Auth({ role: AuthRole.WORKER, weight: 0 })
   @Post()
-  public updatePlayer(@Body() player: UpdatePlayerDto) {
-    return this.playerService.update(player);
+  updatePlayer(@Body() player: UpdatePlayerDto) {
+    return this.#playerService.update(player);
   }
 
   @ApiOperation({ summary: "Get a Group of Players" })
   @Auth({ role: AuthRole.WORKER, weight: 10 })
   @Get("/group")
-  public getPlayerGroup(@Query() { start, end }: PlayerGroupDto) {
-    return this.playerService.getPlayers(start, end);
+  getPlayerGroup(@Query() { start, end }: PlayerGroupDto) {
+    return this.#playerService.getPlayers(start, end);
   }
 
   @ApiOperation({ summary: "Deletes a Player" })
@@ -73,8 +77,8 @@ export class PlayerController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   @Delete()
-  public async deletePlayer(@Query() { player }: PlayerDto) {
-    const deleted = await this.playerService.delete(player);
+  async deletePlayer(@Query() { player }: PlayerDto) {
+    const deleted = await this.#playerService.delete(player);
 
     return {
       success: deleted,
@@ -88,8 +92,8 @@ export class PlayerController {
   @ApiNotFoundResponse({ type: PlayerNotFoundException })
   @Auth({ weight: 2 })
   @Get("/status")
-  public async getStatus(@Query() { player: tag }: PlayerDto) {
-    const status = await this.playerService.getStatus(tag);
+  async getStatus(@Query() { player: tag }: PlayerDto) {
+    const status = await this.#playerService.getStatus(tag);
 
     return {
       success: !!status,

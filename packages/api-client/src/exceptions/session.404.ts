@@ -11,12 +11,12 @@ import { NotFoundException } from "./base.404.js";
 
 export class SessionNotFoundException extends NotFoundException {
   @ApiProperty()
-  public uuid: string;
+  uuid: string;
 
   @ApiProperty()
-  public displayName: string;
+  displayName: string;
 
-  public constructor(uuid: string, displayName: string) {
+  constructor(uuid: string, displayName: string) {
     super({
       message: "session",
       uuid,

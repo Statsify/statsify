@@ -39,46 +39,46 @@ const prefixes: GamePrefix[] = [
 ];
 
 export class Walls {
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
-
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  assists: number;
 
   @Field()
-  public progression: Progression;
+  tokens: number;
 
   @Field()
-  public currentPrefix: string;
+  progression: Progression;
+
+  @Field()
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes, { abbreviation: false }) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
-  public constructor(data: APIData, legacy: APIData) {
+  constructor(data: APIData, legacy: APIData) {
     this.coins = data.coins;
     this.wins = data.wins;
     this.losses = data.losses;

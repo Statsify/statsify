@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class TurboKartRacersChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public coin: number;
+  coin: number;
 
   @Field(challengeFieldData)
-  public firstPlace: number;
+  firstPlace: number;
 
   @Field(challengeFieldData)
-  public banana: number;
+  banana: number;
 
   @Field(challengeFieldData)
-  public leaderboard: number;
+  leaderboard: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class TurboKartRacersChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.coin = challenges.GINGERBREAD__coin_challenge;
     this.firstPlace = challenges.GINGERBREAD__first_place_challenge;
     this.banana = challenges.GINGERBREAD__banana_challenge;

@@ -104,7 +104,7 @@ export class BaseLeaderboardCommand {
 
         const params = fn();
 
-        const [message, page] = await this.getLeaderboardMessage(
+        const [message, page] = await this.#getLeaderboardMessage(
           user,
           cache,
           type,
@@ -130,7 +130,7 @@ export class BaseLeaderboardCommand {
         }
       };
 
-    const [message, page] = await this.getLeaderboardMessage(
+    const [message, page] = await this.#getLeaderboardMessage(
       user,
       cache,
       type,
@@ -246,7 +246,7 @@ export class BaseLeaderboardCommand {
     return { ...message, components: [row] };
   }
 
-  private async getLeaderboardMessage(
+  async #getLeaderboardMessage(
     user: User | null,
     cache: Map<number, IMessage>,
     type: LeaderboardType,
@@ -261,7 +261,7 @@ export class BaseLeaderboardCommand {
       return [cache.get(page)!, page];
     }
 
-    const [message, page] = await this.renderLeaderboardMessage(
+    const [message, page] = await this.#renderLeaderboardMessage(
       user,
       type,
       getLeaderboard,
@@ -276,7 +276,7 @@ export class BaseLeaderboardCommand {
     return [message, page];
   }
 
-  private async renderLeaderboardMessage(
+  async #renderLeaderboardMessage(
     user: User | null,
     type: LeaderboardType,
     getLeaderboard: GetLeaderboard,

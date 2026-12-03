@@ -26,8 +26,8 @@ export type UserLogo = (typeof UserLogo)[keyof typeof UserLogo];
 
 export class UserFooter {
   @Field({ store: { required: false }, type: () => String })
-  public message?: string | null;
+  message?: string | null;
 
   @Field({ store: { required: false }, type: () => Number })
-  public icon?: UserLogo;
+  icon?: UserLogo;
 }

@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class MegaWallsChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public wither: number;
+  wither: number;
 
   @Field(challengeFieldData)
-  public protector: number;
+  protector: number;
 
   @Field(challengeFieldData)
-  public berserk: number;
+  berserk: number;
 
   @Field(challengeFieldData)
-  public comeback: number;
+  comeback: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class MegaWallsChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.wither = challenges.WALLS3__wither_challenge;
     this.protector = challenges.WALLS3__protector_challenge;
     this.berserk = challenges.WALLS3__berserk_challenge;

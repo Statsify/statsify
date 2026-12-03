@@ -17,16 +17,16 @@ export type ActionRowComponent = ButtonBuilder | SelectMenuBuilder | TextInputBu
 export class ActionRowBuilder {
   #components: ActionRowComponent[];
 
-  public constructor(components: ActionRowComponent[] = []) {
+  constructor(components: ActionRowComponent[] = []) {
     this.#components = components;
   }
 
-  public component(component: ActionRowComponent): this {
+  component(component: ActionRowComponent): this {
     this.#components.push(component);
     return this;
   }
 
-  public build(locale: LocalizeFunction): APIActionRowComponent<any> {
+  build(locale: LocalizeFunction): APIActionRowComponent<any> {
     return {
       type: ComponentType.ActionRow,
       components: this.#components.map((c) => c.build(locale)),

@@ -19,17 +19,21 @@ import { createCanvas } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.skin"), args: [MojangPlayerArgument] })
 export class SkinCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayerSkinTextures(
+    const player = await this.#apiService.getPlayerSkinTextures(
       context.option<string>("player"),
       user
     );
 
-    const skin = await this.apiService.getPlayerSkin(player.uuid, user);
+    const skin = await this.#apiService.getPlayerSkin(player.uuid, user);
     const canvas = createCanvas(skin.width, skin.height);
     canvas.getContext("2d").drawImage(skin, 0, 0);
 

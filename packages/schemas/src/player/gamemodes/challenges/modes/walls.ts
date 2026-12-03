@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class WallsChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public firstBlood: number;
+  firstBlood: number;
 
   @Field(challengeFieldData)
-  public powerhouse: number;
+  powerhouse: number;
 
   @Field(challengeFieldData)
-  public looting: number;
+  looting: number;
 
   @Field(challengeFieldData)
-  public doubleKill: number;
+  doubleKill: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class WallsChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.firstBlood = challenges.WALLS__first_blood_challenge;
     this.powerhouse = challenges.WALLS__powerhouse_challenge;
     this.looting = challenges.WALLS__looting_challenge;
