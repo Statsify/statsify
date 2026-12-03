@@ -25,7 +25,7 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 @Injectable()
 export abstract class LeaderboardService {
-  readonly #logger = new Logger("LeaderboardService");
+  private readonly logger = new Logger("LeaderboardService");
 
   protected readonly redis: Redis;
 
@@ -64,7 +64,7 @@ export abstract class LeaderboardService {
       pipeline.zadd(key, value, id);
 
       if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
-        const time = this.#getLeaderboardExpiryTime(metadata.leaderboard);
+        const time = this.getLeaderboardExpiryTime(metadata.leaderboard);
         pipeline.expireat(key, time);
       }
     }
@@ -179,7 +179,7 @@ export abstract class LeaderboardService {
     const missing = leaderboard.length - data.length;
 
     if (missing > 0) {
-      this.#logger.warn(
+      this.logger.warn(
         `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
       );
     }
@@ -300,7 +300,7 @@ export abstract class LeaderboardService {
     return response;
   }
 
-  #getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
+  private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 
