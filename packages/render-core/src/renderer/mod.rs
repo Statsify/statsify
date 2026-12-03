@@ -139,13 +139,13 @@ impl<T: Backend> Renderer<T> {
     ];
 
     let enchanted_bind_group_layouts = [
-      &texture_bind_group_layout,
-      &camera_bind_group_layout,
-      &light_bind_group_layout,
-      &texture_bind_group_layout,
+      Some(&texture_bind_group_layout),
+      Some(&camera_bind_group_layout),
+      Some(&light_bind_group_layout),
+      Some(&texture_bind_group_layout),
     ];
 
-    let create = |layouts: &[&wgpu::BindGroupLayout], fragment_entry_point| {
+    let create = |layouts: &[Option<&wgpu::BindGroupLayout>], fragment_entry_point| {
       Self::create_render_pipeline(device, &shader, layouts, &config, fragment_entry_point)
     };
 
