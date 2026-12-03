@@ -121,10 +121,10 @@ export class SkyWars {
   emblem: string;
 
   @Field({ store: { default: "default" } })
-  public normalKit: string;
+  normalKit: string;
 
   @Field({ store: { default: "default" } })
-  public insaneKit: string;
+  insaneKit: string;
 
   constructor(data: APIData, ap: APIData) {
     this.exp = data.skywars_experience ?? 0;
