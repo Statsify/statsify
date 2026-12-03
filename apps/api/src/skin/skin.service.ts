@@ -30,12 +30,12 @@ export class SkinService {
   }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
-    const { skin } = await this.getSkinImage(uuid);
+    const { skin } = await this.#getSkinImage(uuid);
     return renderHead(skin, size);
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    const { skin, slim } = await this.getSkinImage(uuid);
+    const { skin, slim } = await this.#getSkinImage(uuid);
     // This field is set by loadImage from `@statsify/rendering`
     const { _data: buffer } = skin as unknown as { _data: Buffer };
     return renderSkin(buffer, slim, extruded);
@@ -71,7 +71,7 @@ export class SkinService {
     return skin;
   }
 
-  private async getSkinImage(uuid: string): Promise<{ skin: Image; slim: boolean }> {
+  async #getSkinImage(uuid: string): Promise<{ skin: Image; slim: boolean }> {
     const skin = await this.getSkin(uuid).catch((error) => {
       if (error instanceof PlayerNotFoundException) return;
       if (error instanceof InternalServerErrorException) return;

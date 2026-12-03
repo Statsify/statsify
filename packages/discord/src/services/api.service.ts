@@ -38,7 +38,7 @@ const apiClientKey = await config("apiClient.key");
 
 @Service()
 export class ApiService extends StatsifyApiService {
-  private readonly logger = new Logger("ApiService");
+  readonly #logger = new Logger("ApiService");
 
   constructor() {
     super(apiClientRoute, apiClientKey);
@@ -198,18 +198,18 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override getPlayerSkin(uuid: string, user: User | null) {
+  override getPlayerSkin(uuid: string, user: User | null) {
     return super.getPlayerSkin(uuid, user).catch(async (err) => {
-      this.logger.error(err);
+      this.#logger.error(err);
       const { texture, slim } = getDefaultSkin(uuid);
       const render = await renderSkin(await readFile(texture), slim, User.hasExtrudedSkins(user));
       return loadImage(render);
     });
   }
 
-  public override getPlayerHead(uuid: string, size = 160) {
+  override getPlayerHead(uuid: string, size = 160) {
     return super.getPlayerHead(uuid, size).catch(async (err) => {
-      this.logger.error(err);
+      this.#logger.error(err);
       const skin = await loadImage(getDefaultSkin(uuid).texture);
       return loadImage(await renderHead(skin, size));
     });
