@@ -52,7 +52,7 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.game)
-  public playerGame() {
+  playerGame() {
     return implement(contract.player.game).handler(({ input }) => this.siteService.game(input));
   }
 
@@ -118,7 +118,7 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.content.game)
-  public gameContent() {
+  gameContent() {
     return implement(contract.content.game).handler(({ input }) =>
       this.siteService.gameContent(input)
     );

@@ -451,7 +451,7 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public async game(input: GameInput): Promise<GameStatsPage> {
+  async game(input: GameInput): Promise<GameStatsPage> {
     const layout = findGamePage(input.game);
     if (!layout) throw notFound("Game not found");
 
@@ -479,13 +479,13 @@ export class SiteService implements OnApplicationBootstrap {
     };
   }
 
-  public gameContent({ game }: GameContentInput): GameContent {
+  gameContent({ game }: GameContentInput): GameContent {
     const content = GAME_CONTENT.get(game);
     if (!content) throw notFound("Game not found");
     return content;
   }
 
-  public async homePreviews(): Promise<HomePreviews> {
+  async homePreviews(): Promise<HomePreviews> {
     const cached = await this.#redis.get(HOME_PREVIEWS_KEY);
     if (cached) return JSON.parse(cached) as HomePreviews;
 

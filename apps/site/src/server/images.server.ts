@@ -46,7 +46,7 @@ export function parseGameImage(search: URLSearchParams): GameImage | null | unde
 }
 
 class GameImageNotFoundError extends Error {
-  public constructor() {
+  constructor() {
     super("No game page for this image");
     this.name = "GameImageNotFoundError";
   }
