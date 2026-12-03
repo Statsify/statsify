@@ -19,6 +19,10 @@ import type {
   RestClient,
 } from "tiny-discord";
 
+export type InteractionResponder = (
+  response: InteractionServer.InteractionReply
+) => Promise<unknown>;
+
 export class Interaction {
   private locale: string | null = null;
   private readonly acknowledged = Promise.withResolvers<void>();
@@ -26,7 +30,8 @@ export class Interaction {
   public constructor(
     private readonly rest: RestClient,
     private readonly data: InteractionServer.InteractionData,
-    private readonly applicationId: string
+    private readonly applicationId: string,
+    private readonly respond?: InteractionResponder
   ) {}
 
   public isGuildInteraction() {
@@ -105,11 +110,15 @@ export class Interaction {
 
   public async reply(data: InteractionServer.InteractionReply) {
     try {
-      await this.send({
-        method: "post",
-        path: `/interactions/${this.data.id}/${this.data.token}/callback`,
-        body: data,
-      });
+      if (this.respond !== undefined) {
+        await this.respond(data);
+      } else {
+        await this.send({
+          method: "post",
+          path: `/interactions/${this.data.id}/${this.data.token}/callback`,
+          body: data,
+        });
+      }
     } catch (err) {
       this.acknowledged.promise.catch(() => {});
       this.acknowledged.reject(err);
@@ -163,7 +172,7 @@ export class Interaction {
   }
 
   private async request(options: RestClient.RequestOptions) {
-    // Webhook edits and followups fail with 10008 or 10015 if they reach Discord before the reply
+    // Webhook edits and followups fail if they reach Discord before the initial reply like a defer
     await this.acknowledged.promise;
     return this.send(options);
   }
