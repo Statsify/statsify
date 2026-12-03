@@ -14,10 +14,7 @@ import {
 } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Controller, Get, Query } from "@nestjs/common";
-import {
-  GetSkyBlockItemsResponse,
-  SkyBlockUnavailableException,
-} from "@statsify/api-client";
+import { GetSkyBlockItemsResponse, SkyBlockUnavailableException } from "@statsify/api-client";
 import { SkyBlockItemsDto } from "#dtos";
 import { SkyBlockSearchService } from "./skyblock-search.service.js";
 

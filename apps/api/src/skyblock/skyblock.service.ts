@@ -12,11 +12,7 @@ import {
   SkyBlockNotFoundException,
   SkyBlockUnavailableException,
 } from "@statsify/api-client";
-import {
-  HypixelService,
-  HypixelThrottledError,
-  HypixelUnavailableError,
-} from "#hypixel";
+import { HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
@@ -26,12 +22,7 @@ import { PlayerService } from "#player";
 import { Redis } from "ioredis";
 import { SkyBlockMuseum, SkyBlockProfiles } from "./skyblock.model.js";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
-import {
-  findProfile,
-  getApiSettings,
-  toProfileSummary,
-  toProfilesView,
-} from "@statsify/skyblock";
+import { findProfile, getApiSettings, toProfileSummary, toProfilesView } from "@statsify/skyblock";
 import { gunzipJson, gzipJson } from "./zip.js";
 import type {
   MemberView,
@@ -56,8 +47,7 @@ const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 
 const isFresh = (fetchedAt: number, cache: CacheLevel) =>
   cache === CacheLevel.CACHE_ONLY ||
-  Date.now() - fetchedAt <
-    (cache === CacheLevel.LIVE ? LIVE_REUSE_MS : STORED_FRESH_MS);
+  Date.now() - fetchedAt < (cache === CacheLevel.LIVE ? LIVE_REUSE_MS : STORED_FRESH_MS);
 
 function toUnavailable(error: HypixelUnavailableError) {
   if (error instanceof HypixelThrottledError) {
@@ -69,10 +59,7 @@ function toUnavailable(error: HypixelUnavailableError) {
 
 const toIsoTime = (fetchedAt: number) => new Date(fetchedAt).toISOString();
 
-const readProfiles = async (
-  { data, fetchedAt }: SkyBlockProfiles,
-  stale: boolean,
-) => ({
+const readProfiles = async ({ data, fetchedAt }: SkyBlockProfiles, stale: boolean) => ({
   profiles: await gunzipJson<RawProfile[] | null>(data),
   fetchedAt,
   stale,
@@ -95,17 +82,11 @@ export class SkyBlockService {
     private readonly profilesModel: ReturnModelType<typeof SkyBlockProfiles>,
     @InjectModel(SkyBlockMuseum)
     private readonly museumModel: ReturnModelType<typeof SkyBlockMuseum>,
-    @InjectRedis() private readonly redis: Redis,
+    @InjectRedis() private readonly redis: Redis
   ) {}
 
-  public async getProfiles(
-    tag: string,
-    cache: CacheLevel,
-  ): Promise<SkyBlockProfilesView> {
-    const { player, profiles, fetchedAt, stale } = await this.getPlayerProfiles(
-      tag,
-      cache,
-    );
+  public async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
+    const { player, profiles, fetchedAt, stale } = await this.getPlayerProfiles(tag, cache);
 
     return toProfilesView(player, profiles, { fetchedAt, stale });
   }
@@ -114,18 +95,17 @@ export class SkyBlockService {
     tag: string,
     sections: SkyBlockSection[],
     cache: CacheLevel,
-    profileName?: string,
+    profileName?: string
   ): Promise<SkyBlockProfileView> {
     const needs = new Set(sections.flatMap((name) => ALL_SECTIONS[name].needs));
     const reads = {
       items: needs.has("items") ? this.pricesService.getItems() : undefined,
     };
-    const [{ player, profiles, fetchedAt, stale }, prices, items] =
-      await Promise.all([
-        this.getPlayerProfiles(tag, cache),
-        needs.has("prices") ? this.pricesService.getPriceMap(reads) : undefined,
-        reads.items,
-      ]);
+    const [{ player, profiles, fetchedAt, stale }, prices, items] = await Promise.all([
+      this.getPlayerProfiles(tag, cache),
+      needs.has("prices") ? this.pricesService.getPriceMap(reads) : undefined,
+      reads.items,
+    ]);
 
     const profile = findProfile(profiles, player.uuid, profileName);
     if (!profile) throw new SkyBlockNotFoundException("profile");
@@ -151,15 +131,10 @@ export class SkyBlockService {
 
     const computed = await Promise.all(
       sections.map(async (name) => {
-        const section = await this.getSection(
-          name,
-          input,
-          fetchedAt,
-          museum?.fetchedAt,
-        );
+        const section = await this.getSection(name, input, fetchedAt, museum?.fetchedAt);
 
         return [name, section] as const;
-      }),
+      })
     );
 
     return {
@@ -177,10 +152,7 @@ export class SkyBlockService {
 
   private async getPlayerProfiles(tag: string, cache: CacheLevel) {
     const player = await this.getPlayer(tag);
-    const { profiles, fetchedAt, stale } = await this.getStoredProfiles(
-      player.uuid,
-      cache,
-    );
+    const { profiles, fetchedAt, stale } = await this.getStoredProfiles(player.uuid, cache);
     if (!profiles) throw new SkyBlockNotFoundException("skyblock");
 
     return { player, profiles, fetchedAt, stale };
@@ -220,11 +192,7 @@ export class SkyBlockService {
 
       const data = await this.compress(profiles, uuid);
       if (data) {
-        await this.profilesModel.replaceOne(
-          { uuid },
-          { uuid, fetchedAt, data },
-          { upsert: true },
-        );
+        await this.profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
       }
 
       return { profiles, fetchedAt, stale: false };
@@ -258,7 +226,7 @@ export class SkyBlockService {
         await this.museumModel.replaceOne(
           { profileId },
           { profileId, fetchedAt, data },
-          { upsert: true },
+          { upsert: true }
         );
       }
 
@@ -275,7 +243,7 @@ export class SkyBlockService {
     const failed = await this.redis.exists(`skyblock:failed:${key}`);
     if (failed) {
       this.logger.warn(
-        `Serving ${key} from ${toIsoTime(storedAt)}: a refetch failed under a minute ago`,
+        `Serving ${key} from ${toIsoTime(storedAt)}: a refetch failed under a minute ago`
       );
     }
 
@@ -283,26 +251,17 @@ export class SkyBlockService {
   }
 
   private async recordFailure(key: string, error: Error, storedAt?: number) {
-    await this.redis.set(
-      `skyblock:failed:${key}`,
-      "1",
-      "PX",
-      FAILURE_BACKOFF_MS,
-    );
+    await this.redis.set(`skyblock:failed:${key}`, "1", "PX", FAILURE_BACKOFF_MS);
 
     const fallback =
-      storedAt === undefined
-        ? "no stored copy"
-        : `serving the copy from ${toIsoTime(storedAt)}`;
+      storedAt === undefined ? "no stored copy" : `serving the copy from ${toIsoTime(storedAt)}`;
     this.logger.warn(`Couldn't refetch ${key}: ${error.message}; ${fallback}`);
   }
 
   private async compress(response: unknown, id: string) {
     const data = await gzipJson(response);
     if (data.length > MAX_DOCUMENT_BYTES) {
-      this.logger.warn(
-        `Not storing ${id}'s SkyBlock response: ${data.length} bytes gzipped`,
-      );
+      this.logger.warn(`Not storing ${id}'s SkyBlock response: ${data.length} bytes gzipped`);
       return;
     }
 
@@ -314,7 +273,7 @@ export class SkyBlockService {
     name: SkyBlockSection,
     input: SectionInput,
     fetchedAt: number,
-    museumFetchedAt = 0,
+    museumFetchedAt = 0
   ) {
     const section = ALL_SECTIONS[name];
     const version = section.needs.includes("museum")
@@ -326,12 +285,7 @@ export class SkyBlockService {
     if (cached) return gunzipJson<MemberView[SkyBlockSection]>(cached);
 
     const computed = await section.compute(input);
-    await this.redis.set(
-      key,
-      await gzipJson(computed),
-      "EX",
-      SECTION_CACHE_SECONDS,
-    );
+    await this.redis.set(key, await gzipJson(computed), "EX", SECTION_CACHE_SECONDS);
     return computed;
   }
 }

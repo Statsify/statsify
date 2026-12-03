@@ -9,11 +9,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { ServiceUnavailableException } from "@nestjs/common";
 
-const SKYBLOCK_UNAVAILABLE_REASONS = [
-  "throttled",
-  "hypixel",
-  "market",
-] as const;
+const SKYBLOCK_UNAVAILABLE_REASONS = ["throttled", "hypixel", "market"] as const;
 
 type SkyBlockUnavailableReason = (typeof SKYBLOCK_UNAVAILABLE_REASONS)[number];
 

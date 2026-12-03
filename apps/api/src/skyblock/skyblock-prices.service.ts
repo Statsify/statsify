@@ -17,26 +17,16 @@ import {
   parseItemsResource,
   toPriceView,
 } from "@statsify/skyblock";
-import {
-  HypixelService,
-  HypixelUnavailableError,
-  SKYBLOCK_TIMEOUT_MS,
-} from "#hypixel";
+import { HypixelService, HypixelUnavailableError, SKYBLOCK_TIMEOUT_MS } from "#hypixel";
 import { InjectRedis } from "#redis";
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
-import {
-  SkyBlockNotFoundException,
-  SkyBlockUnavailableException,
-} from "@statsify/api-client";
+import { SkyBlockNotFoundException, SkyBlockUnavailableException } from "@statsify/api-client";
 import { SkyBlockSearchService } from "./search/skyblock-search.service.js";
 import { Worker } from "node:worker_threads";
 import { gunzipJson, gzipJson } from "./zip.js";
-import type {
-  RebuildRequest,
-  RebuildResult,
-} from "./skyblock-prices.worker.js";
+import type { RebuildRequest, RebuildResult } from "./skyblock-prices.worker.js";
 
 const PRICES_KEY = "skyblock:prices";
 const LOCK_KEY = "skyblock:prices:lock";
@@ -88,7 +78,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
   public constructor(
     private readonly hypixelService: HypixelService,
     private readonly searchService: SkyBlockSearchService,
-    @InjectRedis() private readonly redis: Redis,
+    @InjectRedis() private readonly redis: Redis
   ) {}
 
   public async onModuleDestroy() {
@@ -96,9 +86,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
   }
 
   // A rebuild reuses the bazaar and items reads a caller already started.
-  public async getPriceMap(
-    reads: MarketReads = {},
-  ): Promise<PriceMap | undefined> {
+  public async getPriceMap(reads: MarketReads = {}): Promise<PriceMap | undefined> {
     const asOf = Number(await this.redis.hget(PRICES_KEY, "asOf"));
     if (asOf > (this.map?.asOf ?? 0)) {
       const data = await this.redis.hgetBuffer(PRICES_KEY, "data");
@@ -114,10 +102,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
 
   public async getItems(): Promise<LoadedItems | undefined> {
     if (!isCurrent(this.items, ITEMS_REFRESH_MS)) {
-      const stored = await this.readStored<RawItemsResource>(
-        ITEMS_KEY,
-        this.items?.fetchedAt,
-      );
+      const stored = await this.readStored<RawItemsResource>(ITEMS_KEY, this.items?.fetchedAt);
       if (stored) this.items = loadItems(stored);
     }
 
@@ -151,18 +136,12 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     if (price) return price;
 
     const described = describeKey(id, loaded.parsed);
-    throw new SkyBlockNotFoundException(
-      described ? "price" : "item",
-      described?.name,
-    );
+    throw new SkyBlockNotFoundException(described ? "price" : "item", described?.name);
   }
 
   private async getBazaar(): Promise<Bazaar | undefined> {
     if (!isCurrent(this.bazaar, BAZAAR_REFRESH_MS)) {
-      const stored = await this.readStored<Bazaar>(
-        BAZAAR_KEY,
-        this.bazaar?.fetchedAt,
-      );
+      const stored = await this.readStored<Bazaar>(BAZAAR_KEY, this.bazaar?.fetchedAt);
       if (stored) this.bazaar = stored;
     }
 
@@ -170,14 +149,12 @@ export class SkyBlockPricesService implements OnModuleDestroy {
       return this.bazaar.value;
     }
 
-    const refetch = this.hypixelService
-      .getSkyBlockBazaar()
-      .then(async (raw) => {
-        const copy = { value: parseBazaar(raw), fetchedAt: Date.now() };
-        await this.store(BAZAAR_KEY, copy);
-        this.bazaar = copy;
-        return copy.value;
-      });
+    const refetch = this.hypixelService.getSkyBlockBazaar().then(async (raw) => {
+      const copy = { value: parseBazaar(raw), fetchedAt: Date.now() };
+      await this.store(BAZAAR_KEY, copy);
+      this.bazaar = copy;
+      return copy.value;
+    });
 
     return this.staleOrRefetch(this.bazaar, refetch);
   }
@@ -209,9 +186,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
       const bins = binCount(map);
       const previous = this.map ? binCount(this.map) : 0;
       if (bins < previous / 2) {
-        throw new Error(
-          `a rebuild priced ${bins} BIN keys, the last map ${previous}`,
-        );
+        throw new Error(`a rebuild priced ${bins} BIN keys, the last map ${previous}`);
       }
 
       await this.redis.hset(PRICES_KEY, { data, asOf: result.asOf });
@@ -234,8 +209,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
         reject(error);
       };
 
-      const exit = (code: number) =>
-        fail(new Error(`the price worker exited with code ${code}`));
+      const exit = (code: number) => fail(new Error(`the price worker exited with code ${code}`));
 
       worker.once("error", fail);
       worker.once("exit", exit);
@@ -249,15 +223,8 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     });
   }
 
-  private async readStored<T>(
-    key: string,
-    since = 0,
-  ): Promise<Copy<T> | undefined> {
-    const [data, storedAt] = await this.redis.hmgetBuffer(
-      key,
-      "data",
-      "fetchedAt",
-    );
+  private async readStored<T>(key: string, since = 0): Promise<Copy<T> | undefined> {
+    const [data, storedAt] = await this.redis.hmgetBuffer(key, "data", "fetchedAt");
     const fetchedAt = Number(storedAt?.toString());
     if (!data || !(fetchedAt > since)) return;
 
@@ -271,7 +238,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
   // A stale copy answers at once, since a Hypixel timeout outlasts the bot's.
   private async staleOrRefetch<T>(
     stale: Copy<T> | undefined,
-    refetch: Promise<T>,
+    refetch: Promise<T>
   ): Promise<T | undefined> {
     if (stale) {
       void refetch.catch((error) => this.logger.error(error));

@@ -18,8 +18,7 @@ import type {
 export class GetSkyBlockProfilesResponse extends SuccessResponse {
   @ApiProperty({
     type: Object,
-    description:
-      "The player, when the profiles were fetched, and a summary of each",
+    description: "The player, when the profiles were fetched, and a summary of each",
   })
   public player: SkyBlockProfilesView;
 }
@@ -27,8 +26,7 @@ export class GetSkyBlockProfilesResponse extends SuccessResponse {
 export class GetSkyBlockProfileResponse extends SuccessResponse {
   @ApiProperty({
     type: Object,
-    description:
-      "One profile, with the requested sections of the player's member",
+    description: "One profile, with the requested sections of the player's member",
   })
   public profile: SkyBlockProfileView;
 }

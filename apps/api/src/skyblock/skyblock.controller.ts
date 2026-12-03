@@ -33,7 +33,7 @@ import { SkyBlockService } from "./skyblock.service.js";
 export class SkyBlockController {
   public constructor(
     private readonly skyblockService: SkyBlockService,
-    private readonly pricesService: SkyBlockPricesService,
+    private readonly pricesService: SkyBlockPricesService
   ) {}
 
   @ApiOperation({
@@ -71,15 +71,8 @@ export class SkyBlockController {
   @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 3 })
   @Get("/profile")
-  public async getProfile(
-    @Query() { player, profile: name, sections, cache }: SkyBlockProfileDto,
-  ) {
-    const profile = await this.skyblockService.getProfile(
-      player,
-      sections,
-      cache,
-      name,
-    );
+  public async getProfile(@Query() { player, profile: name, sections, cache }: SkyBlockProfileDto) {
+    const profile = await this.skyblockService.getProfile(player, sections, cache, name);
 
     return {
       success: true,

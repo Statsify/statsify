@@ -12,14 +12,7 @@ import { getLevel, toLevelCosts } from "#leveling";
 import type { RawMember } from "#raw";
 import type { SlayersSection } from "#types";
 
-export const SLAYER_BOSSES = [
-  "zombie",
-  "spider",
-  "wolf",
-  "enderman",
-  "blaze",
-  "vampire",
-] as const;
+export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "vampire"] as const;
 
 export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
 
@@ -30,7 +23,7 @@ export function getSlayers(member: RawMember): SlayersSection {
     const xp = raw?.xp ?? 0;
     const kills = Array.from(
       { length: LEVELING.slayer_to_highest_tier[boss] },
-      (_, i) => raw?.[`boss_kills_tier_${i}`] ?? 0,
+      (_, i) => raw?.[`boss_kills_tier_${i}`] ?? 0
     );
     return [
       boss,

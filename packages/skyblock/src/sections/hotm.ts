@@ -31,25 +31,22 @@ export function getHotm(member: RawMember): HotmSection {
   const level = getLevel(
     tree?.experience?.mining ?? core.experience ?? 0,
     LEVELING.HOTM,
-    LEVELING.leveling_caps.HOTM,
+    LEVELING.leveling_caps.HOTM
   );
   // The old mining_core tree calls it special_0.
   const coreLevel = Number(nodes.core_of_the_mountain ?? nodes.special_0 ?? 0);
   const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
-    /^mountain(_\d+)?$/.test(key),
+    /^mountain(_\d+)?$/.test(key)
   ).length;
 
   return {
     level,
     loadout: { selected: slot, total: Math.max(slot, loadouts) },
     tokens: {
-      spent:
-        tree?.tokens_spent?.[`mountain${suffix}`] ?? core.tokens_spent ?? 0,
+      spent: tree?.tokens_spent?.[`mountain${suffix}`] ?? core.tokens_spent ?? 0,
       total: add(CORE_TOKENS[coreLevel], ...TIER_TOKENS.slice(0, level.level)),
     },
-    ability:
-      tree?.selected_ability?.[`mining${suffix}`] ??
-      core.selected_pickaxe_ability,
+    ability: tree?.selected_ability?.[`mining${suffix}`] ?? core.selected_pickaxe_ability,
     // Hypixel keeps Core of the Mountain's powder apart, since resets keep it.
     powder: Object.fromEntries(
       POWDERS.map((type) => [
@@ -58,10 +55,10 @@ export function getHotm(member: RawMember): HotmSection {
           total: core[`powder_${type}`] ?? 0,
           spent: add(
             core[`powder_spent_${type}${suffix}`] ?? 0,
-            core[`powder_spent_non_refundable_${type}${suffix}`] ?? 0,
+            core[`powder_spent_non_refundable_${type}${suffix}`] ?? 0
           ),
         },
-      ]),
+      ])
     ) as HotmSection["powder"],
     nodes: Object.entries(HOTM_LAYOUT).map(([id, { name, x, y, maxLevel }]) => {
       const nodeLevel = Number(nodes[id] ?? 0);

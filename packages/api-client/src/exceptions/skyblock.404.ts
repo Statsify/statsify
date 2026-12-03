@@ -16,10 +16,7 @@ export class SkyBlockNotFoundException extends NotFoundException {
   })
   public itemName?: string;
 
-  public constructor(
-    message: "skyblock" | "profile" | "item" | "price",
-    itemName?: string,
-  ) {
+  public constructor(message: "skyblock" | "profile" | "item" | "price", itemName?: string) {
     super({ message, itemName });
   }
 }
