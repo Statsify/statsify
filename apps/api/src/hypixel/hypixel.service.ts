@@ -40,11 +40,11 @@ export class HypixelResponseError extends Error {
 export class HypixelUnavailableError extends Error {}
 
 export class HypixelThrottledError extends HypixelUnavailableError {
-  public constructor(
-    public readonly retryAfter: number | undefined,
-    global: boolean
-  ) {
+  readonly retryAfter: number | undefined;
+
+  constructor(retryAfter: number | undefined, global: boolean) {
     super(global ? "Hypixel throttled every key" : "Hypixel throttled the key");
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -152,8 +152,8 @@ export class HypixelService {
     return this.#resources.get(resource);
   }
 
-  public async getSkyBlockProfiles(uuid: string) {
-    const { profiles } = await this.getSkyBlock<{ profiles?: RawProfile[] | null }>(
+  async getSkyBlockProfiles(uuid: string) {
+    const { profiles } = await this.#getSkyBlock<{ profiles?: RawProfile[] | null }>(
       "/v2/skyblock/profiles",
       { params: { uuid } }
     );
@@ -161,23 +161,23 @@ export class HypixelService {
     return profiles ?? null;
   }
 
-  public getSkyBlockMuseum(profileId: string) {
-    return this.getSkyBlock<RawMuseum>("/v2/skyblock/museum", {
+  getSkyBlockMuseum(profileId: string) {
+    return this.#getSkyBlock<RawMuseum>("/v2/skyblock/museum", {
       params: { profile: profileId },
     });
   }
 
-  public getSkyBlockBazaar() {
-    return this.getSkyBlock<RawBazaar>("/v2/skyblock/bazaar", { keyless: true });
+  getSkyBlockBazaar() {
+    return this.#getSkyBlock<RawBazaar>("/v2/skyblock/bazaar", { keyless: true });
   }
 
-  public getSkyBlockItems() {
-    return this.getSkyBlock<RawItemsResource>("/v2/resources/skyblock/items", {
+  getSkyBlockItems() {
+    return this.#getSkyBlock<RawItemsResource>("/v2/resources/skyblock/items", {
       keyless: true,
     });
   }
 
-  private async getSkyBlock<T>(
+  async #getSkyBlock<T>(
     url: string,
     { params, keyless }: { params?: Record<string, string>; keyless?: boolean } = {}
   ) {

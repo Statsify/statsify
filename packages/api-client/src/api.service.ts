@@ -129,7 +129,7 @@ export class ApiService {
     });
   }
 
-  public getCachedSkyBlockProfiles(tag: string, cache: CacheLevel) {
+  getCachedSkyBlockProfiles(tag: string, cache: CacheLevel) {
     return this.#requestKey<GetSkyBlockProfilesResponse, "player">(
       "/skyblock/profiles",
       "player",
@@ -139,7 +139,7 @@ export class ApiService {
     );
   }
 
-  public getCachedSkyBlockProfile(
+  getCachedSkyBlockProfile(
     tag: string,
     sections: SkyBlockSection[],
     cache: CacheLevel,
@@ -154,13 +154,13 @@ export class ApiService {
     );
   }
 
-  public getSkyBlockPrice(item: string) {
+  getSkyBlockPrice(item: string) {
     return this.#requestKey<GetSkyBlockPriceResponse, "price">("/skyblock/price", "price", {
       item,
     });
   }
 
-  public getSkyBlockItems(query: string) {
+  getSkyBlockItems(query: string) {
     return this.#requestKey<GetSkyBlockItemsResponse, "items">("/skyblock/items", "items", {
       query,
     });

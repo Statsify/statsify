@@ -31,10 +31,13 @@ import { SkyBlockService } from "./skyblock.service.js";
 @Controller("/skyblock")
 @ApiTags("SkyBlock")
 export class SkyBlockController {
-  public constructor(
-    private readonly skyblockService: SkyBlockService,
-    private readonly pricesService: SkyBlockPricesService
-  ) {}
+  readonly #skyblockService: SkyBlockService;
+  readonly #pricesService: SkyBlockPricesService;
+
+  constructor(skyblockService: SkyBlockService, pricesService: SkyBlockPricesService) {
+    this.#skyblockService = skyblockService;
+    this.#pricesService = pricesService;
+  }
 
   @ApiOperation({
     summary: "Get a Player's SkyBlock Profiles",
@@ -50,10 +53,10 @@ export class SkyBlockController {
   @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 2 })
   @Get("/profiles")
-  public async getProfiles(@Query() { player, cache }: CachedPlayerDto) {
+  async getProfiles(@Query() { player, cache }: CachedPlayerDto) {
     return {
       success: true,
-      player: await this.skyblockService.getProfiles(player, cache),
+      player: await this.#skyblockService.getProfiles(player, cache),
     };
   }
 
@@ -71,8 +74,8 @@ export class SkyBlockController {
   @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 3 })
   @Get("/profile")
-  public async getProfile(@Query() { player, profile: name, sections, cache }: SkyBlockProfileDto) {
-    const profile = await this.skyblockService.getProfile(player, sections, cache, name);
+  async getProfile(@Query() { player, profile: name, sections, cache }: SkyBlockProfileDto) {
+    const profile = await this.#skyblockService.getProfile(player, sections, cache, name);
 
     return {
       success: true,
@@ -93,8 +96,8 @@ export class SkyBlockController {
   })
   @Auth({ role: AuthRole.WORKER, weight: 1 })
   @Get("/price")
-  public async getPrice(@Query() { item }: SkyBlockPriceDto) {
-    const price = await this.pricesService.getPrice(item);
+  async getPrice(@Query() { item }: SkyBlockPriceDto) {
+    const price = await this.#pricesService.getPrice(item);
 
     return {
       success: true,
