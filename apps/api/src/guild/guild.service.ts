@@ -85,7 +85,7 @@ export class GuildService {
     const guildExpHistory: Record<string, number> = {};
     const requireGuildId: string[] = [];
 
-    const memberNames = await this.getMemberNames(
+    const memberNames = await this.#getMemberNames(
       guild.members
         .filter((member) => !isNameCached(memberMap[member.uuid]))
         .map((member) => member.uuid)
@@ -230,7 +230,7 @@ export class GuildService {
     return await this.#guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
-  private async getMemberNames(uuids: string[]): Promise<Map<string, MemberName>> {
+  async #getMemberNames(uuids: string[]): Promise<Map<string, MemberName>> {
     if (uuids.length === 0) return new Map();
 
     const players = await this.#playerModel
