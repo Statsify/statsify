@@ -43,9 +43,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
   head: ({ match, matches }) =>
     match.status === "notFound"
       ? notFoundHead(
-          createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t(
-            "meta.notFound.player",
-          ),
+          createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t("meta.notFound.player")
         )
       : {},
   notFoundComponent: PlayerNotFound,

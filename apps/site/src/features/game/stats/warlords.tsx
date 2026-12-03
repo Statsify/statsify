@@ -17,25 +17,15 @@ import {
   usePage,
   useStats,
 } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  WarlordsModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, WarlordsModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util/util";
 
 type Warlords = PlayerStats["warlords"];
 type Mode = ApiModeFromGameModes<WarlordsModes>;
 
-const CLASSES = [
-  "mage",
-  "warrior",
-  "paladin",
-  "shaman",
-] as const satisfies Mode[];
+const CLASSES = ["mage", "warrior", "paladin", "shaman"] as const satisfies Mode[];
 type Class = (typeof CLASSES)[number];
-const isClass = (mode: string): mode is Class =>
-  CLASSES.some((name) => name === mode);
+const isClass = (mode: string): mode is Class => CLASSES.some((name) => name === mode);
 
 const SPECS = ["attack", "defense", "healer"] as const;
 

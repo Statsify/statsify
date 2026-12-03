@@ -28,18 +28,18 @@ The component gallery is at `/dev/gallery` on the dev server: every shared compo
 
 ## Config keys
 
-| Key | Read by | What it does |
-|---|---|---|
-| `apiClient.route` | site | The API's origin, e.g. `http://localhost:3000`. |
-| `site.apiKey` | site | The site's own API key, with the `SITE` role. Never the bot's. |
-| `database.redisUrl` | site | The API's Redis, which also holds rendered unfurl images and their render locks. |
-| `site.publicUrl` | site | The origin the site is served from, for absolute URLs in Open Graph tags, oEmbed and sitemaps. |
-| `site.indexable` | site | Default true. False for a staging deploy: every response says `X-Robots-Tag: noindex`, the sitemaps 404 and robots.txt lists no sitemap. |
-| `site.turnstile.siteKey`, `site.turnstile.secretKey` | site | Cloudflare Turnstile for every lookup and update on Hypixel, the automatic update included. Without a secret, they are all refused outside `environment: "dev"`. |
-| `site.renderWorkers` | site | Threads in the unfurl image render pool, 1 to 3. Default 2. |
-| `site.hypixelBudget` | API | Hypixel calls the site's refresh and lookup may make per 5 minutes, across all visitors. 0 switches them off. A stale profile's update once it opens uses at most two-thirds of it. |
-| `sentry.siteDsn`, `sentry.tracesSampleRate` | site | Optional error reporting. |
-| `environment` | site | Only `"dev"` relaxes anything (Turnstile, above). A missing value counts as production. |
+| Key                                                  | Read by | What it does                                                                                                                                                                        |
+| ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiClient.route`                                    | site    | The API's origin, e.g. `http://localhost:3000`.                                                                                                                                     |
+| `site.apiKey`                                        | site    | The site's own API key, with the `SITE` role. Never the bot's.                                                                                                                      |
+| `database.redisUrl`                                  | site    | The API's Redis, which also holds rendered unfurl images and their render locks.                                                                                                    |
+| `site.publicUrl`                                     | site    | The origin the site is served from, for absolute URLs in Open Graph tags, oEmbed and sitemaps.                                                                                      |
+| `site.indexable`                                     | site    | Default true. False for a staging deploy: every response says `X-Robots-Tag: noindex`, the sitemaps 404 and robots.txt lists no sitemap.                                            |
+| `site.turnstile.siteKey`, `site.turnstile.secretKey` | site    | Cloudflare Turnstile for every lookup and update on Hypixel, the automatic update included. Without a secret, they are all refused outside `environment: "dev"`.                    |
+| `site.renderWorkers`                                 | site    | Threads in the unfurl image render pool, 1 to 3. Default 2.                                                                                                                         |
+| `site.hypixelBudget`                                 | API     | Hypixel calls the site's refresh and lookup may make per 5 minutes, across all visitors. 0 switches them off. A stale profile's update once it opens uses at most two-thirds of it. |
+| `sentry.siteDsn`, `sentry.tracesSampleRate`          | site    | Optional error reporting.                                                                                                                                                           |
+| `environment`                                        | site    | Only `"dev"` relaxes anything (Turnstile, above). A missing value counts as production.                                                                                             |
 
 ## Where things are
 

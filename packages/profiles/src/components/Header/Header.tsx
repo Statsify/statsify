@@ -39,23 +39,20 @@ interface CustomHeaderBodyProps extends BaseHeaderProps {
   children: JSX.Children;
 }
 
-export type HeaderProps =
-  | SidebarlessHeaderProps |
-  SidebarHeaderProps |
-  CustomHeaderBodyProps;
+export type HeaderProps = SidebarlessHeaderProps | SidebarHeaderProps | CustomHeaderBodyProps;
 
 export const Header = (props: HeaderProps) => {
   const skin = <Skin skin={props.skin} />;
-  const nameTag = (
-    <HeaderNametag name={props.name} badge={props.badge} size={props.size} />
-  );
+  const nameTag = <HeaderNametag name={props.name} badge={props.badge} size={props.size} />;
 
   const sidebar =
     "sidebar" in props &&
     props.sidebar.length > 0 &&
-    (props.time === "LIVE" ? true : props.historicalSidebar) ?
-      <Sidebar items={props.sidebar} /> :
-      <></>;
+    (props.time === "LIVE" ? true : props.historicalSidebar) ? (
+      <Sidebar items={props.sidebar} />
+    ) : (
+      <></>
+    );
 
   let body: JSX.Element;
 

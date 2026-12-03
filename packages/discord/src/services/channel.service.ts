@@ -25,19 +25,13 @@ export class ChannelService {
   }
 
   async create(userId: string): Promise<APIDMChannel>;
-  async create(
-    guildId: string,
-    channel: APIGuildCreatePartialChannel
-  ): Promise<APIChannel>;
+  async create(guildId: string, channel: APIGuildCreatePartialChannel): Promise<APIChannel>;
   async create(
     guildIdOrUserId: string,
     channel?: APIGuildCreatePartialChannel
   ): Promise<APIChannel | APIDMChannel> {
     if (channel) {
-      const response = await this.#rest.post(
-        `/guilds/${guildIdOrUserId}/channels`,
-        channel
-      );
+      const response = await this.#rest.post(`/guilds/${guildIdOrUserId}/channels`, channel);
 
       return parseDiscordResponse(response);
     }

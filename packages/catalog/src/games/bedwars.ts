@@ -30,6 +30,31 @@ const CHALLENGES: Record<string, StatEntry> = {
   ),
 };
 
+const PRACTICE_MODE: Record<string, StatEntry> = {
+  successes: { color: "§a" },
+  fails: { color: "§c", glossary: "practiceFails" },
+  successRate: { color: "§6", suffix: "%" },
+};
+
+const PRACTICE: Record<string, StatEntry> = {
+  ...Object.fromEntries(
+    ["overall", "bridging", "fireballJumping", "mlg", "pearlClutching"].flatMap(
+      (mode) =>
+        Object.entries(PRACTICE_MODE).map(([key, entry]) => [
+          `${mode}.${key}`,
+          entry,
+        ]),
+    ),
+  ),
+  blocksPlaced: { color: "§e" },
+  ...Object.fromEntries(
+    ["Short", "Medium", "Long"].flatMap((length): [string, StatEntry][] => [
+      [`bridgingRecords.straight${length}`, { color: "§e", unset: "§7N/A" }],
+      [`bridgingRecords.diagonal${length}`, { color: "§d", unset: "§7N/A" }],
+    ]),
+  ),
+};
+
 export const BEDWARS: Game<BedWarsModes> = {
   key: "bedwars",
   id: "BEDWARS",
@@ -48,7 +73,7 @@ export const BEDWARS: Game<BedWarsModes> = {
   shapes: [
     {
       modes: BEDWARS_MODES.getApiModes().filter(
-        (mode) => mode !== "challenges",
+        (mode) => mode !== "challenges" && mode !== "practice",
       ),
       stats: {
         wins: { color: "§a" },
@@ -72,5 +97,6 @@ export const BEDWARS: Game<BedWarsModes> = {
       },
     },
     { modes: ["challenges"], stats: CHALLENGES },
+    { modes: ["practice"], stats: PRACTICE },
   ],
 };

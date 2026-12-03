@@ -13,7 +13,6 @@ import { siteConfig } from "./config.server";
 // middleware.
 export default definePlugin((nitroApp) => {
   nitroApp.hooks.hook("response", async (response) => {
-    if (!(await siteConfig()).indexable)
-      response.headers.set("X-Robots-Tag", "noindex");
+    if (!(await siteConfig()).indexable) response.headers.set("X-Robots-Tag", "noindex");
   });
 });

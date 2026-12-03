@@ -6,19 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  MainTable,
-  Sidebar,
-  StatRow,
-  type StatsGame,
-  partsFor,
-  usePage,
-} from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  UHCModes,
-} from "@statsify/schemas";
+import { MainTable, Sidebar, StatRow, type StatsGame, partsFor, usePage } from "./parts";
+import type { ApiModeFromGameModes, PlayerStats, UHCModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util/util";
 
 type UHC = PlayerStats["uhc"];

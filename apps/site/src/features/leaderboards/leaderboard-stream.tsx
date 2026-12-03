@@ -8,11 +8,7 @@
 
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/util";
-import {
-  type Direction,
-  type StreamError,
-  useLeaderboardStream,
-} from "./use-leaderboard-stream";
+import { type Direction, type StreamError, useLeaderboardStream } from "./use-leaderboard-stream";
 import { FindPlayer, PageNav } from "./leaderboard-table";
 import { LeaderboardBoxes } from "./leaderboard-boxes";
 import { Link, useHydrated } from "@tanstack/react-router";
@@ -40,15 +36,7 @@ interface PageControlProps {
   onLoad: (direction: Direction) => void;
 }
 
-function PageControl({
-  field,
-  direction,
-  page,
-  capped,
-  error,
-  loading,
-  onLoad,
-}: PageControlProps) {
+function PageControl({ field, direction, page, capped, error, loading, onLoad }: PageControlProps) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
@@ -105,23 +93,13 @@ function PageControl({
       >
         {loading === direction
           ? t("leaderboards.loading")
-          : t(
-              direction === "next"
-                ? "leaderboards.stream.more"
-                : "leaderboards.stream.previous",
-            )}
+          : t(direction === "next" ? "leaderboards.stream.more" : "leaderboards.stream.previous")}
       </Link>
     </Button>
   );
 }
 
-export function LeaderboardStream({
-  view,
-  visitKey,
-}: {
-  view: LeaderboardView;
-  visitKey: string;
-}) {
+export function LeaderboardStream({ view, visitKey }: { view: LeaderboardView; visitKey: string }) {
   const { t } = useTranslation();
   const hydrated = useHydrated();
   const stream = useLeaderboardStream(view, visitKey);
@@ -129,7 +107,7 @@ export function LeaderboardStream({
   const board = chunks[0].page;
   const pageChunks = useMemo(
     () => chunks.map(({ page, shownRows }) => ({ ...page, rows: shownRows })),
-    [chunks],
+    [chunks]
   );
   const load = (direction: Direction) => void stream.load(direction);
 
@@ -137,11 +115,7 @@ export function LeaderboardStream({
 
   return (
     <>
-      <FindPlayer
-        field={board.field}
-        pages={pages}
-        miss={stream.openingPage.miss}
-      />
+      <FindPlayer field={board.field} pages={pages} miss={stream.openingPage.miss} />
       {/* A wider board fitted to the search row would end just past its edges.
        */}
       <div
@@ -149,17 +123,14 @@ export function LeaderboardStream({
         tabIndex={-1}
         className={cn(
           "relative flex flex-col gap-4 focus-ring-none",
-          board.columns.length <= 2 && "w-full max-w-200 self-center",
+          board.columns.length <= 2 && "w-full max-w-200 self-center"
         )}
       >
         {hydrated && stream.hasNext && (
           <button
             type="button"
             onClick={() =>
-              document
-                .querySelector("footer")
-                ?.querySelector<HTMLElement>("a, button")
-                ?.focus()
+              document.querySelector("footer")?.querySelector<HTMLElement>("a, button")?.focus()
             }
             className="sr-only bg-blackify-800 text-mc-1.5 text-mc-white focus:not-sr-only focus:absolute focus:start-0 focus:top-0 focus:z-10 focus:px-4 focus:py-3"
           >
@@ -179,16 +150,8 @@ export function LeaderboardStream({
             />
           </div>
         )}
-        <LeaderboardBoxes
-          page={board}
-          chunks={pageChunks}
-          busy={stream.loading !== undefined}
-        />
-        <div
-          ref={stream.bottomRef}
-          data-stream-edge
-          className="flex flex-col gap-4"
-        >
+        <LeaderboardBoxes page={board} chunks={pageChunks} busy={stream.loading !== undefined} />
+        <div ref={stream.bottomRef} data-stream-edge className="flex flex-col gap-4">
           {(stream.hasNext || (hydrated && browsing)) && (
             <div className="flex flex-col items-center gap-2">
               {stream.hasNext && (

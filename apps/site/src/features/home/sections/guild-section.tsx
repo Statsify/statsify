@@ -31,24 +31,16 @@ const DATE = new Intl.DateTimeFormat("en-US", {
 
 export function GuildSection({ guild }: { guild: GuildPreview }) {
   return (
-    <BaseSection
-      background="guilds"
-      className="flex-col items-center relative overflow-hidden"
-    >
+    <BaseSection background="guilds" className="flex-col items-center relative overflow-hidden">
       <div className="flex flex-col gap-4 max-w-120 xl:max-w-200 text-mc-white">
-        <h2 className="mc-crisp text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">
-          Guilds
-        </h2>
+        <h2 className="mc-crisp text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">Guilds</h2>
         <p className="mc-crisp text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
-          Manage and keep track of your guild easier with Statsify. You can view
-          all of the guild information needed within the{" "}
-          <Command command="/guild" /> command. Want to see your guild top GEXP
-          but too lazy to log on? No problem! Just run{" "}
-          <Command command="/guild top" /> and view your top grinders. Use{" "}
-          <Command command="/guild member" /> to view your player information
-          inside your guild. And many more commands like{" "}
-          <Command command="/guild leaderboard" /> and{" "}
-          <Command command="/guild overall" />.
+          Manage and keep track of your guild easier with Statsify. You can view all of the guild
+          information needed within the <Command command="/guild" /> command. Want to see your guild
+          top GEXP but too lazy to log on? No problem! Just run <Command command="/guild top" /> and
+          view your top grinders. Use <Command command="/guild member" /> to view your player
+          information inside your guild. And many more commands like{" "}
+          <Command command="/guild leaderboard" /> and <Command command="/guild overall" />.
         </p>
       </div>
       <div className="hidden md:block">
@@ -66,20 +58,14 @@ export function GuildSection({ guild }: { guild: GuildPreview }) {
   );
 }
 
-function GuildOverall({
-  guild,
-  className,
-}: {
-  guild: GuildPreview;
-  className?: string;
-}) {
+function GuildOverall({ guild, className }: { guild: GuildPreview; className?: string }) {
   const n = useNumberFormat();
 
   return (
     <div
       className={cn(
         "relative grid grid-cols-1 xl:grid-cols-2 gap-2 p-4 z-10 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]",
-        className,
+        className
       )}
     >
       <Box className="xl:col-span-2 text-center">
@@ -88,14 +74,10 @@ function GuildOverall({
         </MinecraftText>
       </Box>
       <Box className="row-start-2">
-        <p className="mc-crisp text-mc-2 text-mc-gray text-center">
-          Guild Info
-        </p>
+        <p className="mc-crisp text-mc-2 text-mc-gray text-center">Guild Info</p>
       </Box>
       <Box className="hidden xl:block xl:row-start-2">
-        <p className="mc-crisp text-mc-2 text-mc-gray text-center">
-          Guild Description
-        </p>
+        <p className="mc-crisp text-mc-2 text-mc-gray text-center">Guild Description</p>
       </Box>
       <Box className="row-start-3 leading-[24px] content:mc-crisp">
         {guild.master && (
@@ -106,14 +88,10 @@ function GuildOverall({
           </p>
         )}
         <p className="text-mc-dark-aqua">
-          Created On:{" "}
-          <span className="text-mc-gray">
-            {DATE.format(new Date(guild.createdAt))}
-          </span>
+          Created On: <span className="text-mc-gray">{DATE.format(new Date(guild.createdAt))}</span>
         </p>
         <p className="text-mc-blue">
-          Guild Members:{" "}
-          <span className="text-mc-white">{guild.memberCount}</span>
+          Guild Members: <span className="text-mc-white">{guild.memberCount}</span>
           <span className="text-mc-dark-gray">/</span>
           <span className="text-mc-white">125</span>
         </p>
@@ -133,8 +111,7 @@ function GuildOverall({
       <Box className="col-span-2 text-center">
         <div className="flex gap-2 items-center justify-center flex-wrap max-w-80 lg:max-w-none">
           {guild.preferredGames.map(
-            ({ id, name }) =>
-              hasGameIcon(id) && <GameIcon key={id} game={id} alt={name} />,
+            ({ id, name }) => hasGameIcon(id) && <GameIcon key={id} game={id} alt={name} />
           )}
         </div>
       </Box>
@@ -209,9 +186,7 @@ function GuildTop({ guild }: { guild: GuildPreview }) {
             className="grow content:mc-crisp content:flex content:items-center"
             borderRadius={{ left: 0, right: 0 }}
           >
-            <MinecraftText className="truncate">
-              {member.displayName}
-            </MinecraftText>
+            <MinecraftText className="truncate">{member.displayName}</MinecraftText>
           </Box>
           <Box
             className="content:mc-crisp content:flex content:items-center"
@@ -225,13 +200,7 @@ function GuildTop({ guild }: { guild: GuildPreview }) {
   );
 }
 
-function GuildMember({
-  guild,
-  member,
-}: {
-  guild: GuildPreview;
-  member: GuildPreviewMember;
-}) {
+function GuildMember({ guild, member }: { guild: GuildPreview; member: GuildPreviewMember }) {
   const n = useNumberFormat();
   const { t } = useTranslation();
 
@@ -255,18 +224,14 @@ function GuildMember({
         </p>
         <p className="text-mc-gray">
           Joined At:{" "}
-          <span className="text-mc-dark-aqua">
-            {DATE.format(new Date(member.joinTime))}
-          </span>
+          <span className="text-mc-dark-aqua">{DATE.format(new Date(member.joinTime))}</span>
         </p>
         <p className="text-mc-gray">
-          Guild Quests:{" "}
-          <span className="text-mc-aqua">{n(member.questParticipation)}</span>
+          Guild Quests: <span className="text-mc-aqua">{n(member.questParticipation)}</span>
         </p>
       </Box>
       <Box className="font-bold text-center content:mc-crisp">
-        <span className="text-mc-dark-green">Guild Member</span>{" "}
-        <span>{t("home.stats")}</span>
+        <span className="text-mc-dark-green">Guild Member</span> <span>{t("home.stats")}</span>
       </Box>
       <div className="col-span-full grid grid-cols-1 lg:grid-cols-[repeat(3,1fr)] gap-2">
         <TableData

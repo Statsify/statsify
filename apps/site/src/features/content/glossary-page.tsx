@@ -27,30 +27,22 @@ import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import type { GlossaryGroup, GlossaryItem } from "./content-data";
 
-const TEXT = cn(
-  "mc-crisp max-w-[68ch] text-mc-gray",
-  READING_SIZE,
-  READING_LEADING,
-);
+const TEXT = cn("mc-crisp max-w-[68ch] text-mc-gray", READING_SIZE, READING_LEADING);
 
 export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const [filter, setFilter] = useState("");
 
-  const label = (item: GlossaryItem) =>
-    t(item.label, { ns: LABEL_NAMESPACES, ...item.params });
-  const groupName = ({ key, game }: GlossaryGroup) =>
-    game ?? t(`glossary.${key}`);
+  const label = (item: GlossaryItem) => t(item.label, { ns: LABEL_NAMESPACES, ...item.params });
+  const groupName = ({ key, game }: GlossaryGroup) => game ?? t(`glossary.${key}`);
   const total = groups.reduce((sum, { items }) => sum + items.length, 0);
 
   const matches = wordMatcher(filter);
   const shown = groups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) =>
-        matches(`${label(item)} ${item.name ?? ""}`),
-      ),
+      items: group.items.filter((item) => matches(`${label(item)} ${item.name ?? ""}`)),
     }))
     .filter(({ items }) => items.length > 0);
   const count = shown.reduce((sum, { items }) => sum + items.length, 0);
@@ -97,14 +89,9 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
           className={cn("flex scroll-mt-6 flex-col", BOX_GAP)}
         >
           <Box className={HEADING_BOX}>
-            <h2
-              id={`${group.key}-heading`}
-              className="mc-crisp text-mc-1.5 lg:text-mc-2 font-bold"
-            >
+            <h2 id={`${group.key}-heading`} className="mc-crisp text-mc-1.5 lg:text-mc-2 font-bold">
               {groupName(group)}{" "}
-              <span className="font-normal text-mc-gray">
-                {group.items.length}
-              </span>
+              <span className="font-normal text-mc-gray">{group.items.length}</span>
             </h2>
           </Box>
           {group.key === "ratios" && (
@@ -113,12 +100,7 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
             </Box>
           )}
           {group.items.map((item) => (
-            <Entry
-              key={item.key}
-              item={item}
-              label={label(item)}
-              own={group.game !== null}
-            />
+            <Entry key={item.key} item={item} label={label(item)} own={group.game !== null} />
           ))}
         </section>
       ))}
@@ -126,15 +108,7 @@ export function GlossaryPage({ groups }: { groups: GlossaryGroup[] }) {
   );
 }
 
-function Entry({
-  item,
-  label,
-  own,
-}: {
-  item: GlossaryItem;
-  label: string;
-  own: boolean;
-}) {
+function Entry({ item, label, own }: { item: GlossaryItem; label: string; own: boolean }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const color = item.color ?? "§f";
@@ -147,20 +121,14 @@ function Entry({
         <h3 className="mc-crisp text-mc-1.5 lg:text-mc-2">
           <MinecraftText>{`${color}${label}`}</MinecraftText>
         </h3>
-        {item.name && (
-          <span className={cn("mc-crisp text-white", READING_SIZE)}>
-            {item.name}
-          </span>
-        )}
+        {item.name && <span className={cn("mc-crisp text-white", READING_SIZE)}>{item.name}</span>}
       </div>
       <p className={`${TEXT} mt-2`}>{item.text}</p>
-      {item.formula && (
-        <Formula formula={item.formula} label={label} color={color} />
-      )}
+      {item.formula && <Formula formula={item.formula} label={label} color={color} />}
       <div
         className={cn(
           "mc-crisp mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 text-mc-gray empty:hidden",
-          READING_SIZE,
+          READING_SIZE
         )}
       >
         {!own && (
@@ -198,11 +166,7 @@ function BoardLink({
 }) {
   if ("search" in link) {
     return (
-      <Link
-        to="/{-$locale}/leaderboards"
-        search={{ q: label }}
-        className={BOARD_LINK}
-      >
+      <Link to="/{-$locale}/leaderboards" search={{ q: label }} className={BOARD_LINK}>
         {children}
       </Link>
     );
@@ -233,12 +197,7 @@ function Formula({
   const part = (key: string) => t(key, { ns: LABEL_NAMESPACES });
 
   return (
-    <p
-      className={cn(
-        "mt-3 flex flex-wrap items-center gap-x-1 gap-y-2",
-        READING_SIZE,
-      )}
-    >
+    <p className={cn("mt-3 flex flex-wrap items-center gap-x-1 gap-y-2", READING_SIZE)}>
       <span className={`${CHIP} text-mc-green`}>
         <span className="mc-crisp">{part(formula.numerator)}</span>
       </span>

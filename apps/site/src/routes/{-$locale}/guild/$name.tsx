@@ -15,12 +15,7 @@ import { GuildView } from "~/features/guild/guild-page";
 import { guildPageQuery } from "~/features/guild/guild-data";
 import { HypixelLookup } from "~/components/hypixel-lookup";
 import { cacheHeaders } from "~/lib/cache";
-import {
-  Link,
-  createFileRoute,
-  notFound,
-  redirect,
-} from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import {
   SEARCH_DESCRIPTION_MAX,
@@ -37,10 +32,10 @@ import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/{-$locale}/guild/$name")({
   loader: async ({ params, context }) => {
-    const guild = await orNull(
-      context.queryClient.ensureQueryData(guildPageQuery(params.name)),
-      ["NOT_FOUND", "BAD_REQUEST"],
-    );
+    const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), [
+      "NOT_FOUND",
+      "BAD_REQUEST",
+    ]);
 
     if (!guild) {
       throw notFound();
@@ -75,8 +70,7 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
 
     const { name, headline } = loaderData;
     const title = words.t("meta.guild.title", { name });
-    const label = (key: string) =>
-      words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
+    const label = (key: string) => words.t(`stats.guild.${key}`, { ns: LABEL_NAMESPACES });
     const parts = [
       statText(label("level"), headline.level),
       statText(label("members"), headline.members),
@@ -130,19 +124,14 @@ function GuildNotFound() {
           }
         >
           <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(
-              valid ? "guild.notFound.description" : "guild.notFound.invalid",
-              { name },
-            )}
+            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
           </p>
         </ErrorText>
         {valid ? (
           <HypixelLookup
             name={name}
             lookup={lookupGuild}
-            onFound={(guild) =>
-              navigate({ to: ".", params: { name: guild.name }, search: true })
-            }
+            onFound={(guild) => navigate({ to: ".", params: { name: guild.name }, search: true })}
             unknown={t("guild.notFound.unknown", { name })}
           />
         ) : (

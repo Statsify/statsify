@@ -20,13 +20,9 @@ interface ILocalizeFunction {
 
 export type LocalizeFunction = ILocalizeFunction & { locale: string };
 
-export function createLocalizeFunction(
-  fixedT: TFunction,
-  locale: string,
-): LocalizeFunction {
+export function createLocalizeFunction(fixedT: TFunction, locale: string): LocalizeFunction {
   const t = (...args: Parameters<LocalizeFunction>) => {
-    if (typeof args[0] === "number")
-      return fixedT("number", { value: args[0] });
+    if (typeof args[0] === "number") return fixedT("number", { value: args[0] });
     return fixedT(...(args as unknown as Parameters<TFunction>));
   };
 

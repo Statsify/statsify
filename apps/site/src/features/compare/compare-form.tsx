@@ -7,11 +7,7 @@
  */
 
 import { Box } from "~/components/ui/box";
-import {
-  type GameFrame,
-  gameLink,
-  pageSearch,
-} from "~/features/game/game-data";
+import { type GameFrame, gameLink, pageSearch } from "~/features/game/game-data";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { localePrefix } from "~/i18n/locales";
 import { useEffect, useId, useRef } from "react";
@@ -35,10 +31,7 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
   }, []);
 
   return (
-    <Box
-      id={id}
-      title={<h2 className="mc-crisp text-mc-1.5">{t("compare.title")}</h2>}
-    >
+    <Box id={id} title={<h2 className="mc-crisp text-mc-1.5">{t("compare.title")}</h2>}>
       <form
         method="get"
         action={`${localePrefix(locale)}/compare`}
@@ -46,10 +39,7 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
           event.preventDefault();
           const b = String(new FormData(event.currentTarget).get("b")).trim();
           void navigate({
-            ...gameLink(
-              { kind: "compare", a: page.username, b },
-              page.game.key,
-            ),
+            ...gameLink({ kind: "compare", a: page.username, b }, page.game.key),
             search,
           });
         }}
@@ -59,14 +49,9 @@ export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
         <input type="hidden" name="game" value={page.game.key} />
         {Object.entries(search).map(
           ([key, value]) =>
-            value !== undefined && (
-              <input key={key} type="hidden" name={key} value={value} />
-            ),
+            value !== undefined && <input key={key} type="hidden" name={key} value={value} />
         )}
-        <label
-          htmlFor={inputId}
-          className="mc-crisp shrink-0 text-mc-1 text-mc-gray"
-        >
+        <label htmlFor={inputId} className="mc-crisp shrink-0 text-mc-1 text-mc-gray">
           {t("compare.player")}
         </label>
         <input

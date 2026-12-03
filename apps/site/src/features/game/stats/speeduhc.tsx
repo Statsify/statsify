@@ -6,19 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  MainTable,
-  Sidebar,
-  StatRow,
-  type StatsGame,
-  partsFor,
-  usePage,
-} from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  SpeedUHCModes,
-} from "@statsify/schemas";
+import { MainTable, Sidebar, StatRow, type StatsGame, partsFor, usePage } from "./parts";
+import type { ApiModeFromGameModes, PlayerStats, SpeedUHCModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util/util";
 
 type SpeedUHC = PlayerStats["speeduhc"];
@@ -32,12 +21,7 @@ function Overview() {
   const details = (
     <>
       <Detail path="title" color="§e" />
-      <Detail
-        path="activeMastery"
-        label="stats.mastery"
-        color="§a"
-        format={prettify}
-      />
+      <Detail path="activeMastery" label="stats.mastery" color="§a" format={prettify} />
     </>
   );
 

@@ -25,9 +25,7 @@ export class GTBHelperArgument extends AbstractArgument {
     this.description = (t) => t("arguments.gtbhelper");
   }
 
-  autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const hint = context.option<string>(this.name, "");
 
     return findSolutions(hint, 25).map((m) => ({

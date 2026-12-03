@@ -26,10 +26,7 @@ import {
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
-import {
-  PlayerSearchService,
-  RedisPlayer,
-} from "./search/player-search.service.js";
+import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
 import { fetch } from "undici";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
@@ -85,10 +82,7 @@ export class PlayerService {
 
     const mongoPlayer = await this.#findMongoDocument(tag, selector);
 
-    if (
-      mongoPlayer &&
-      this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)
-    ) {
+    if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
       return deserialize(Player, mongoPlayer);
     }
 
@@ -118,12 +112,12 @@ export class PlayerService {
   }
 
   // CacheLevel.CACHE_ONLY can still fetch a player who has never been stored.
-  public async getStored(tag: string, selector?: Record<string, boolean>): Promise<Player | null> {
+  async getStored(tag: string, selector?: Record<string, boolean>): Promise<Player | null> {
     const player = await this.#findMongoDocument(tag, selector);
     return player && deserialize(Player, player);
   }
 
-  public async getDisplayNames(usernames: string[]): Promise<Map<string, string>> {
+  async getDisplayNames(usernames: string[]): Promise<Map<string, string>> {
     const players: Pick<Player, "usernameToLower" | "displayName">[] = await this.#playerModel
       .find({ usernameToLower: { $in: usernames.map((name) => name.toLowerCase()) } })
       .select({ _id: false, usernameToLower: true, displayName: true })
@@ -198,12 +192,7 @@ export class PlayerService {
     await Promise.all([
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
-      this.#playerLeaderboardService.addLeaderboards(
-        Player,
-        player,
-        "uuid",
-        true
-      ),
+      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
     ]);
 
     return true;
@@ -218,12 +207,7 @@ export class PlayerService {
       this.#playerModel
         .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
         .exec(),
-      this.#playerLeaderboardService.addLeaderboards(
-        Player,
-        flatPlayer,
-        "uuid",
-        false
-      ),
+      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 
     if (registerAutocomplete)
@@ -233,7 +217,7 @@ export class PlayerService {
     return flatPlayer;
   }
 
-  public async getUuid(username: string): Promise<string> {
+  async getUuid(username: string): Promise<string> {
     const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
@@ -242,7 +226,7 @@ export class PlayerService {
     if (response.status === 404) throw new PlayerNotFoundException();
     if (!response.ok) throw new InternalServerErrorException();
 
-    const body = await response.json() as AccountProfile;
+    const body = (await response.json()) as AccountProfile;
     return body.id;
   }
 

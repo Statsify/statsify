@@ -39,9 +39,7 @@ export async function shutdown(): Promise<void> {
   const closers = [...current.closers];
   current.closers.clear();
 
-  const results = await Promise.allSettled(
-    closers.map(async (close) => close()),
-  );
+  const results = await Promise.allSettled(closers.map(async (close) => close()));
   for (const result of results) {
     if (result.status === "rejected")
       console.error("[site] a resource failed to close:", result.reason);

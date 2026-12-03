@@ -25,13 +25,21 @@ export const CaptureTheWoolTable = ({ captureTheWool, t, time }: CaptureTheWoolT
     <Table.ts title="§6Overall">
       <Table.tr>
         <Table.td title={t("stats.wins")} value={t(captureTheWool.wins)} color={color("wins")} />
-        <Table.td title={t("stats.losses")} value={t(captureTheWool.losses)} color={color("losses")} />
+        <Table.td
+          title={t("stats.losses")}
+          value={t(captureTheWool.losses)}
+          color={color("losses")}
+        />
         <Table.td title={t("stats.wlr")} value={t(captureTheWool.wlr)} color={color("wlr")} />
         <Table.td title={t("stats.draws")} value={t(captureTheWool.draws)} color={color("draws")} />
       </Table.tr>
       <Table.tr>
         <Table.td title={t("stats.kills")} value={t(captureTheWool.kills)} color={color("kills")} />
-        <Table.td title={t("stats.deaths")} value={t(captureTheWool.deaths)} color={color("deaths")} />
+        <Table.td
+          title={t("stats.deaths")}
+          value={t(captureTheWool.deaths)}
+          color={color("deaths")}
+        />
         <Table.td title={t("stats.kdr")} value={t(captureTheWool.kdr)} color={color("kdr")} />
         <Table.td
           title={t("stats.assists")}
@@ -80,14 +88,30 @@ export const CaptureTheWoolTable = ({ captureTheWool, t, time }: CaptureTheWoolT
     <Table.tr>
       <Table.ts title="§6Against Wool Holder">
         <Table.tr>
-          <Table.td title={t("stats.kills")} value={t(captureTheWool.killsOnWoolHolder)} color={color("killsOnWoolHolder")} />
-          <Table.td title={t("stats.deaths")} value={t(captureTheWool.deathsToWoolHolder)} color={color("deathsToWoolHolder")} />
+          <Table.td
+            title={t("stats.kills")}
+            value={t(captureTheWool.killsOnWoolHolder)}
+            color={color("killsOnWoolHolder")}
+          />
+          <Table.td
+            title={t("stats.deaths")}
+            value={t(captureTheWool.deathsToWoolHolder)}
+            color={color("deathsToWoolHolder")}
+          />
         </Table.tr>
       </Table.ts>
       <Table.ts title="§6As Wool Holder">
         <Table.tr>
-          <Table.td title={t("stats.kills")} value={t(captureTheWool.killsAsWoolHolder)} color={color("killsAsWoolHolder")} />
-          <Table.td title={t("stats.deaths")} value={t(captureTheWool.deathsAsWoolHolder)} color={color("deathsAsWoolHolder")} />
+          <Table.td
+            title={t("stats.kills")}
+            value={t(captureTheWool.killsAsWoolHolder)}
+            color={color("killsAsWoolHolder")}
+          />
+          <Table.td
+            title={t("stats.deaths")}
+            value={t(captureTheWool.deathsAsWoolHolder)}
+            color={color("deathsAsWoolHolder")}
+          />
         </Table.tr>
       </Table.ts>
     </Table.tr>

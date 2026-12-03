@@ -11,13 +11,7 @@ import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 // A mailto link does nothing for visitors without a mail app set up.
-export function EmailLink({
-  email,
-  className,
-}: {
-  email: string;
-  className?: string;
-}) {
+export function EmailLink({ email, className }: { email: string; className?: string }) {
   const { t } = useTranslation();
   const [copied, copy] = useCopy<DOMRect>();
 
@@ -26,7 +20,7 @@ export function EmailLink({
     event.preventDefault();
     const link = event.currentTarget;
     void copy(email, link.getBoundingClientRect()).then(
-      (done) => done || location.assign(link.href),
+      (done) => done || location.assign(link.href)
     );
   };
 
