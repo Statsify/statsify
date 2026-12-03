@@ -43,9 +43,7 @@ export class MessageService {
   }
 
   async delete(channelId: string, messageId: string) {
-    const response = await this.#rest.delete(
-      `/channels/${channelId}/messages/${messageId}`
-    );
+    const response = await this.#rest.delete(`/channels/${channelId}/messages/${messageId}`);
 
     return parseDiscordResponse(response);
   }
