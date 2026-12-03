@@ -288,11 +288,11 @@ class ReplyEditor {
 
   readonly #context: CommandContext;
 
-  public constructor(context: CommandContext) {
+  constructor(context: CommandContext) {
     this.#context = context;
   }
 
-  public async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
+  async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
     const pick = ++this.#picks;
     const picked = await message;
 
@@ -307,7 +307,7 @@ class ReplyEditor {
     });
   }
 
-  public timeOut() {
+  timeOut() {
     this.#timedOut = true;
     return this.#queueEdit(() => this.#context.reply({ components: [] }));
   }
