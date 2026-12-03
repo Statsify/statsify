@@ -15,13 +15,13 @@ const DONATIONS_PER_TURN = 50;
 
 export async function getMuseum(
   museum: RawMuseumMember | undefined,
-  items: ItemsResource,
+  items: ItemsResource
 ): Promise<MuseumView | null> {
   if (!museum?.items && !museum?.special) return null;
 
   const donations: MuseumView["items"] = [];
   for (const [index, [id, { donated_time, items: blob }]] of Object.entries(
-    museum.items ?? {},
+    museum.items ?? {}
   ).entries()) {
     // oxlint-disable-next-line no-await-in-loop -- yields to other requests
     if (index > 0 && index % DONATIONS_PER_TURN === 0) await setImmediate();
@@ -40,9 +40,7 @@ export async function getMuseum(
   return {
     value: museum.value ?? 0,
     appraisal: museum.appraisal ?? false,
-    items: donations.toSorted(
-      (a, b) => (b.donatedAt ?? 0) - (a.donatedAt ?? 0),
-    ),
+    items: donations.toSorted((a, b) => (b.donatedAt ?? 0) - (a.donatedAt ?? 0)),
     special: (museum.special ?? []).map(({ donated_time, items: blob }) => ({
       donatedAt: donated_time,
       items: blob ? decodeSlots(blob) : [],

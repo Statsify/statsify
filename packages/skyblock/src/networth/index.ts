@@ -19,13 +19,7 @@ import { describeKey, lookupKeys } from "#prices";
 import { getItemTexture, getPetTexture, resourceTexture } from "#textures";
 import { normalizeItemText } from "#lore";
 import { prettify } from "@statsify/util";
-import type {
-  ItemTexture,
-  ItemsResource,
-  NetworthItem,
-  NetworthSection,
-  PriceMap,
-} from "#types";
+import type { ItemTexture, ItemsResource, NetworthItem, NetworthSection, PriceMap } from "#types";
 import type { RawItem, RawItemsResource, RawPet } from "#raw";
 import {
   NETWORTH_SECTION,
@@ -37,23 +31,20 @@ import {
 const TOP_ITEMS = 10;
 
 // Every essence type draws Wither Essence's head.
-const ESSENCE_HEAD =
-  "c4db4adfa9bf48ff5d41707ae34ea78bd2371659fcd8cd8934749af4cce9b";
+const ESSENCE_HEAD = "c4db4adfa9bf48ff5d41707ae34ea78bd2371659fcd8cd8934749af4cce9b";
 
 // Sacks and essence come back with neither item nor petData.
 type Priced = Omit<Item, "item"> & { item?: RawItem; petData?: RawPet };
 
 type Parsed = RawItem | RawPet | { id: string; amount: number };
 
-let networthPrices:
-  | { asOf: number; prices: Record<string, number> }
-  | undefined;
+let networthPrices: { asOf: number; prices: Record<string, number> } | undefined;
 
 // The library takes plain coins, so this builds them once per price map.
 function toNetworthPrices(map: PriceMap): Record<string, number> {
   if (networthPrices?.asOf !== map.asOf) {
     const prices = Object.fromEntries(
-      Object.entries(map.entries).map(([key, { coins }]) => [key, coins]),
+      Object.entries(map.entries).map(([key, { coins }]) => [key, coins])
     );
     networthPrices = { asOf: map.asOf, prices };
   }
@@ -63,7 +54,7 @@ function toNetworthPrices(map: PriceMap): Record<string, number> {
 
 function getPricedTexture(
   { id, item, petData }: Priced,
-  items: ItemsResource,
+  items: ItemsResource
 ): ItemTexture | undefined {
   // A toolkit's items are bare ExtraAttributes, with no id to draw.
   if (item?.id !== undefined) return getItemTexture(item);
@@ -81,15 +72,9 @@ function getPricedTexture(
 }
 
 // These replace an item's base price, so their entries repeat the new base.
-const BASE_PRICE_TYPES = new Set([
-  "SHENS_AUCTION",
-  "ENCHANT",
-  "CROWN_OF_AVARICE",
-]);
+const BASE_PRICE_TYPES = new Set(["SHENS_AUCTION", "ENCHANT", "CROWN_OF_AVARICE"]);
 
-function getModifiers(
-  calculation: Item["calculation"] = [],
-): NetworthItem["modifiers"] {
+function getModifiers(calculation: Item["calculation"] = []): NetworthItem["modifiers"] {
   const sums = new Map<string, number>();
   for (const { type, price } of calculation) {
     if (BASE_PRICE_TYPES.has(type) || type.includes("MIDAS_")) continue;
@@ -103,10 +88,7 @@ function getModifiers(
     .toSorted((a, b) => b.price - a.price);
 }
 
-const toNetworthItem = (
-  priced: Priced,
-  items: ItemsResource,
-): NetworthItem => ({
+const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => ({
   id: priced.id,
   name: normalizeItemText(priced.name),
   count: priced.count ?? 1,
@@ -122,7 +104,7 @@ const toNetworthItem = (
 function getUnpriced(
   parsed: Items,
   map: PriceMap,
-  items: ItemsResource,
+  items: ItemsResource
 ): Pick<NetworthSection, "unpriced" | "unpricedCount"> {
   const counts = new Map<string, number>();
   let unpricedCount = 0;
@@ -168,7 +150,7 @@ const NETWORTH: Section<"networth"> = {
     const calculator = ProfileNetworthCalculator.fromPreParsed(
       member,
       parsed,
-      profile.banking?.balance ?? 0,
+      profile.banking?.balance ?? 0
     );
     const options = { prices: toNetworthPrices(prices), includeItemData: true };
     const [total, nonCosmetic] = await Promise.all([
@@ -200,12 +182,12 @@ const NETWORTH: Section<"networth"> = {
               .slice(0, TOP_ITEMS)
               .map((priced) => toNetworthItem(priced, items)),
           },
-        ]),
+        ])
       ),
       petPrices: Object.fromEntries(
         ((total.types.pets?.items ?? []) as Priced[])
           .filter(({ petData }) => petData?.uuid)
-          .map(({ petData, price }) => [petData!.uuid, price]),
+          .map(({ petData, price }) => [petData!.uuid, price])
       ),
       ...getUnpriced(parsed, prices, items),
     };

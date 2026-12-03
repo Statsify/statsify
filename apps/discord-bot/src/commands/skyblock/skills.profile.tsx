@@ -14,11 +14,7 @@ import { SKILLS, SKILL_COLORS } from "@statsify/skyblock/display";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const SkyBlockSkillsProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { skills } = profile.member;
 
   const sidebar: SidebarItem[] = skills
@@ -36,10 +32,7 @@ export const SkyBlockSkillsProfile = ({
           level,
           color: SKILL_COLORS[name],
           t,
-          notes:
-            maxed && level.xpCurrent > 0
-              ? [`§7${t("skyblock.xpPastMax", { xp })}`]
-              : [],
+          notes: maxed && level.xpCurrent > 0 ? [`§7${t("skyblock.xpPastMax", { xp })}`] : [],
         };
       })
     : [];

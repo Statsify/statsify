@@ -18,21 +18,11 @@ const RENAMED_EMPLOYEES = new Set(["rabbit_father", "rabbit_grandma"]);
 
 const COLUMNS = 4;
 
-export const SkyBlockChocolateProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockChocolateProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const chocolate = profile.member.chocolate;
 
   if (!chocolate) {
-    return (
-      <EmptyCard
-        {...card}
-        name={profile.displayName}
-        text={t("skyblock.noChocolate")}
-      />
-    );
+    return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noChocolate")} />;
   }
 
   const sidebar: SidebarItem[] = [
