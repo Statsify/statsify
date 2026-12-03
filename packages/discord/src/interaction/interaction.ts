@@ -11,13 +11,19 @@ import {
   type APIUser,
   ComponentType,
   InteractionType,
+  RESTJSONErrorCodes,
 } from "discord-api-types/v10";
+import { DiscordAPIError, parseDiscordResponse } from "#util/parse-discord-error";
 import { type IMessage, Message, getLocalizeFunction } from "#messages";
-import { parseDiscordResponse } from "#util/parse-discord-error";
 import type {
   InteractionServer,
   RestClient,
 } from "tiny-discord";
+
+const DELETED_REPLY_ERROR_CODES: number[] = [
+  RESTJSONErrorCodes.UnknownMessage,
+  RESTJSONErrorCodes.UnknownWebhook,
+];
 
 export type InteractionResponder = (
   response: InteractionServer.InteractionReply
@@ -125,11 +131,18 @@ export class Interaction {
   }
 
   public async editReply(data: Message | IMessage) {
-    await this.request({
-      method: "patch",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
-      body: this.convertToApiData(data),
-    });
+    try {
+      await this.request({
+        method: "patch",
+        path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
+        body: this.convertToApiData(data),
+      });
+    } catch (error) {
+      // Users can delete the reply before the bot edits it on its own
+      if (!(error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code))) {
+        throw error;
+      }
+    }
   }
 
   public async deleteReply() {
