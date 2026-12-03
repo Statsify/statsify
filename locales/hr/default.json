@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Lista Minecraft kodova za boje",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "View a summary of your guild's stats",
     "guild-top": "Pogledajte top listu GEXP pridonositelja",
     "help": "Jednostavan opis onoga što Statsify čini za Vas i Vaš server",
-    "historical-command": "Pogledajte povijest Vaše {{name}} statistike",
     "session-command": "Prikaži statistiku svoje sesije {{name}}",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Pogledajte Vašu {{name}} statistiku",
     "invite": "Pozovite Statsify",
     "language": "Promijenite jezik u kojem vidite odgovore",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Pogledajte {{name}} ljestvicu",
-    "monthly": "View your monthly stats in various games",
     "ping": "Pogledajte Statsifyjeve kreatore i suradnike",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "Pogledajte Vaše najviše pozicije na ljestvicama za {{name}}",
@@ -76,8 +71,6 @@
     "uuid": "Pogledajte nečiji Minecraft UUID",
     "verify": "Link your Discord and Minecraft accounts",
     "watchdog": "View Hypixel Watchdog ban counts",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Resetirajte statistiku svoje sesije"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "Moguća GTB rješenja"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify podupire većinu igara ponuđenih na Hypixelu. Ako želite provjeriti svoju statistiku u nekoj igri napišite `/[game]`. Primjerice možete napisati `/bedwars` da provjerite svoju BedWars statistiku.",
         "title": "Igre"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "Doprinositelji",
       "core": "Core",
-      "pong": "Pong!",
       "title": "Statsify zasluge",
       "translators": "Prevoditelji"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "No Leaderboard Data At This Position"
     },
     "leaderboardInvalidPosition": {
-      "description": "Unesena pozicija na ljestvici je nevažeća. Unesite broj veći od 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Nevažeća pozicija"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "Ispod je mali pregled kako naredba funkcionira",
       "title": "Samo za osoblje"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "Nepodržani tip datoteke"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "Statistika sesije **{{displayName}}** prvi put je provjerena na Statsify.",
     "setSessionReset": "Uspješno resetirana statistika sesije.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Povijesne naredbe više nisu dostupne",
-      "description": "Novi [Uvjeti API-ja](https://developer.hypixel.net/policies/) od Hypixel više ne dopuštaju \"neprekidno dobivanje podataka igrača\", što znači da Statsify više neće moći pratiti statistiku igrača svakodnevno.\n\nUmjesto toga, možete pokušati započeti sesiju pomoću naredbe `/session`. Kada započnete sesiju, bot će automatski pratiti vaše statistike od trenutka kada koristite naredbu do trenutka kada ponovo upotrijebite istu naredbu. Za resetiranje vaše sesije možete koristiti naredbu `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "Nedostupan",
     "username": "Korisničko ime"
   },
+  "overall": "Overall",
   "players": "Igrači",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} je spojen u naredbu {{newCommandName}}. Molimo vas da pokrenete {{newCommand}} i odaberete {{mode}} u padajućem izborniku.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} je uklonjen u korist {{newCommandName}}. Molimo vas da umjesto toga pokrenete {{newCommand}}.",
-    "command-description": "Ova naredba je uklonjena u korist {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Bodovi postignuća",
@@ -364,7 +357,9 @@
     "bombsPlanted": "Postavljene bombe",
     "bounty": "Nagrada",
     "bountyKills": "Ubojstva za nagradu",
+    "bowHits": "Bow Hits",
     "bowKills": "Ubojstva lukom",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Boxes Collected",
     "bronzeTrophies": "Brončanih trofeja",
     "candyFound": "Pronađeno bombona",
@@ -423,19 +418,26 @@
       "daily": "Dnevno",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Ceh",
       "guildMaster": "Vođa ceha",
       "joinedAt": "Pridružio se",
       "level": "Razina ceha",
       "members": "Članovi ceha",
+      "misc": "Miscellaneous",
       "monthly": "Mjesečno",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Quests",
       "rank": "Guild Rank",
       "scaledGexp": "Skalirani GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Tjedno",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Šešir",
     "heads": "Glave",

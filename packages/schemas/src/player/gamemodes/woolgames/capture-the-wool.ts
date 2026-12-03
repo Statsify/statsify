@@ -46,8 +46,8 @@ export class CaptureTheWool {
       sort: "ASC",
       formatter: formatPreciseTime,
       additionalFields: ["this.wins"],
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
   public fastestWin: number;
 
@@ -56,14 +56,13 @@ export class CaptureTheWool {
       sort: "ASC",
       formatter: formatPreciseTime,
       additionalFields: ["this.woolCaptured"],
+      limit: 50_000,
     },
-    historical: { enabled: false },
   })
   public fastestWoolCapture: number;
 
   @Field({
-    leaderboard: { formatter: formatPreciseTime },
-    historical: { enabled: false },
+    leaderboard: { formatter: formatPreciseTime, limit: 50_000 },
   })
   public longestGame: number;
 

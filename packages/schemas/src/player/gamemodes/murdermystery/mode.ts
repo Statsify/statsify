@@ -98,14 +98,20 @@ export class OverallMurderMysteryMode extends StandardMurderMysteryMode {
 
 export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
   @Field({
-    leaderboard: { sort: "ASC", formatter: formatPreciseTime },
-    historical: { enabled: false },
+    leaderboard: {
+      sort: "ASC",
+      formatter: formatPreciseTime,
+      limit: 50_000,
+    },
   })
   public fastestDetectiveWin: number;
 
   @Field({
-    leaderboard: { sort: "ASC", formatter: formatPreciseTime },
-    historical: { enabled: false },
+    leaderboard: {
+      sort: "ASC",
+      formatter: formatPreciseTime,
+      limit: 50_000,
+    },
   })
   public fastestMurdererWin: number;
 
