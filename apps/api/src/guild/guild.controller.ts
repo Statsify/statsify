@@ -29,7 +29,11 @@ import { GuildService } from "./guild.service.js";
 @Controller("/guild")
 @ApiTags("Guild")
 export class GuildController {
-  public constructor(private readonly guildService: GuildService) {}
+  readonly #guildService: GuildService;
+
+  constructor(guildService: GuildService) {
+    this.#guildService = guildService;
+  }
 
   @ApiOperation({ summary: "Get a Guild" })
   @ApiOkResponse({ type: GetGuildResponse })
@@ -39,8 +43,8 @@ export class GuildController {
   @ApiServiceUnavailableResponse({ type: HypixelUnavailableException })
   @Get()
   @Auth({ weight: 120 })
-  public async getGuild(@Query() { guild: tag, type, cache }: GuildDto) {
-    const { guild, hypixelUnavailable } = await this.guildService.get(tag, type, cache);
+  async getGuild(@Query() { guild: tag, type, cache }: GuildDto) {
+    const { guild, hypixelUnavailable } = await this.#guildService.get(tag, type, cache);
 
     return {
       success: !!guild,

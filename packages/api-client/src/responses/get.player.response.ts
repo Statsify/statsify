@@ -17,7 +17,7 @@ export const HYPIXEL_UNAVAILABLE_PROPERTY = {
 
 export class GetPlayerResponse extends SuccessResponse {
   @ApiProperty()
-  public player: Player;
+  player: Player;
 
   @ApiProperty(HYPIXEL_UNAVAILABLE_PROPERTY)
   public hypixelUnavailable?: boolean;

@@ -24,18 +24,22 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.events"), args: [PlayerArgument] })
 export class EventsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user);
+    const player = await this.#apiService.getPlayer(context.option("player"), user);
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
     ]);
 
     const message = await scrollingPagination(
@@ -61,6 +65,6 @@ export class EventsCommand {
       })
     );
 
-    return { ...message, ...this.apiService.hypixelBusyNotice(player, PLAYER_CACHE_TIME_MS) };
+    return { ...message, ...this.#apiService.hypixelBusyNotice(player, PLAYER_CACHE_TIME_MS) };
   }
 }

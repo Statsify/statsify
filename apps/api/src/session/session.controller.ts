@@ -28,7 +28,11 @@ import { SessionService } from "./session.service.js";
 @Controller("/session")
 @ApiTags("session")
 export class SessionController {
-  public constructor(private readonly sessionService: SessionService) {}
+  readonly #sessionService: SessionService;
+
+  constructor(sessionService: SessionService) {
+    this.#sessionService = sessionService;
+  }
 
   @ApiOperation({ summary: "Get the Session stats of a Player" })
   @ApiOkResponse({ type: GetSessionResponse })
@@ -36,8 +40,8 @@ export class SessionController {
   @ApiServiceUnavailableResponse({ type: HypixelUnavailableException })
   @Get()
   @Auth({ weight: 2 })
-  public async getSession(@Query() { player: tag, userUuid }: SessionDto) {
-    const { player, hypixelUnavailable } = await this.sessionService.get(tag, userUuid);
+  async getSession(@Query() { player: tag, userUuid }: SessionDto) {
+    const { player, hypixelUnavailable } = await this.#sessionService.get(tag, userUuid);
 
     return {
       success: !!player,
@@ -52,10 +56,10 @@ export class SessionController {
   @ApiServiceUnavailableResponse({ type: HypixelUnavailableException })
   @Patch()
   @Auth({ role: AuthRole.MEMBER })
-  public async resetSession(
+  async resetSession(
     @Query() { player: tag }: PlayerDto
   ) {
-    const player = await this.sessionService.getAndReset(tag);
+    const player = await this.#sessionService.getAndReset(tag);
     return { success: !!player, player };
   }
 
@@ -64,10 +68,10 @@ export class SessionController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Delete()
   @Auth({ role: AuthRole.MEMBER })
-  public async deleteSession(
+  async deleteSession(
     @Query() { id }: UserIdDto
   ) {
-    await this.sessionService.delete(id);
+    await this.#sessionService.delete(id);
     return { success: true };
   }
 }

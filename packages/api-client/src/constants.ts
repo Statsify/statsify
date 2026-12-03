@@ -24,17 +24,8 @@ export const CurrentHistoricalType = {
 export type CurrentHistoricalType =
   (typeof CurrentHistoricalType)[keyof typeof CurrentHistoricalType];
 
-export const LastHistoricalType = {
-  LAST_DAY: "LAST_DAY",
-  LAST_WEEK: "LAST_WEEK",
-  LAST_MONTH: "LAST_MONTH",
-} as const;
-
-export type LastHistoricalType =
-  (typeof LastHistoricalType)[keyof typeof LastHistoricalType];
-
-export const HistoricalTimes = { ...LastHistoricalType, ...CurrentHistoricalType };
-export type HistoricalType = LastHistoricalType | CurrentHistoricalType;
+export const HistoricalTimes = CurrentHistoricalType;
+export type HistoricalType = CurrentHistoricalType;
 
 export const CacheLevel = {
   CACHE: "CACHE",

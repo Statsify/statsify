@@ -7,6 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
+import { Agent, type Headers, type Response, fetch } from "undici";
 import { CacheLevel, HypixelUnavailableException } from "@statsify/api-client";
 import {
   GameCounts,
@@ -16,33 +17,53 @@ import {
   Status,
   Watchdog,
 } from "@statsify/schemas";
-import { HttpService } from "@nestjs/axios";
 import { InjectRedis } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
-import { type Observable, catchError, defer, lastValueFrom, map, mergeMap, of, tap, throwError } from "rxjs";
-import type { APIData } from "@statsify/util";
+import { type APIData, config } from "@statsify/util";
 import type { Redis } from "ioredis";
+
+export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
+
+const HYPIXEL_API_URL = "https://api.hypixel.net/";
+const hypixelApiKey = await config("hypixelApi.key");
+const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
 const DEFAULT_RATE_LIMIT_SECONDS = 60;
 const RATE_LIMIT_KEY = "hypixel:rate-limited";
 
-const parseHeader = (value: unknown) => {
+const parseHeader = (value: string | null) => {
+  if (value === null) return;
   const parsed = Math.trunc(Number(value));
   return Number.isNaN(parsed) ? undefined : parsed;
 };
 
+export class HypixelRequestError extends Error {
+  readonly response: Response;
+
+  constructor(response: Response) {
+    super(`Request failed with status code ${response.status}`);
+    this.response = response;
+  }
+}
+
+// The request itself failed: no response, a timeout or an error status
+const isRequestFailure = (err: any) =>
+  err.cause instanceof HypixelRequestError ||
+  err.cause instanceof TypeError ||
+  err.cause?.name === "TimeoutError";
+
 @Injectable()
 export class HypixelService {
-  private readonly logger = new Logger("HypixelService");
-  private resources = new Map<string, APIData>();
+  readonly #logger = new Logger("HypixelService");
+  #resources = new Map<string, APIData>();
+  readonly #redis: Redis;
 
-  public constructor(
-    private readonly httpService: HttpService,
-    @InjectRedis() private readonly redis: Redis
-  ) {}
+  constructor(@InjectRedis() redis: Redis) {
+    this.#redis = redis;
+  }
 
-  public shouldCache(expirey: number, cache: CacheLevel): boolean {
+  shouldCache(expirey: number, cache: CacheLevel): boolean {
     return (
       cache !== CacheLevel.LIVE &&
       (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey)
@@ -50,173 +71,159 @@ export class HypixelService {
   }
 
   // Not by name: Hypixel answers a name looked up again soon after with a 429
-  public getPlayer(uuid: string) {
-    return lastValueFrom(
-      this.request<APIData>("/player", { uuid }).pipe(
-        map((data) => {
-          if (data.player) return new Player(data.player);
-          return null;
-        }),
-        catchError((err) => this.handleFailure(err, null))
-      )
-    );
-  }
-
-  public getGuild(tag: string, type: "name" | "id" | "player") {
-    return lastValueFrom(
-      this.request<APIData>("/guild", { [type]: tag }).pipe(
-        map((data) => {
-          if (data.guild) return new Guild(data.guild);
-          return null;
-        }),
-        catchError((err) => this.handleFailure(err, null))
-      )
-    );
-  }
-
-  public getRecentGames(uuid: string): Promise<RecentGame[]> {
-    return lastValueFrom(
-      this.request<APIData>("/recentgames", { uuid }).pipe(
-        map((data) => {
-          if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
-          return [];
-        }),
-        catchError((err) => this.handleFailure(err, []))
-      )
-    );
-  }
-
-  public getStatus(uuid: string) {
-    return lastValueFrom(
-      this.request<APIData>("/status", { uuid }).pipe(
-        map((data) => {
-          if (data.session) return new Status(data.session);
-          return null;
-        }),
-        catchError((err) => this.handleFailure(err, null))
-      )
-    );
-  }
-
-  public getWatchdog() {
-    return lastValueFrom(
-      this.request<APIData>("/watchdogstats").pipe(
-        map((data) => new Watchdog(data)),
-        catchError((err) => {
-          if (!(err instanceof HypixelUnavailableException)) this.logger.error(err);
-          return of(null);
-        })
-      )
-    );
-  }
-
-  public getGameCounts() {
-    return lastValueFrom(
-      this.request<APIData>("/gamecounts").pipe(
-        map((data) => {
-          if (data.games) return new GameCounts(data.games);
-          return null;
-        }),
-        catchError((err) => {
-          if (!(err instanceof HypixelUnavailableException)) this.logger.error(err);
-          return of(null);
-        })
-      )
-    );
-  }
-
-  public async getResources(resource: string, forceUpdate = false) {
-    if (this.resources.has(resource) && !forceUpdate) return this.resources.get(resource);
-
-    const resource$ = this.request<APIData>(`/resources/${resource}`).pipe(
-      map((data) => data),
-      catchError((err) => {
-        this.logger.error(err);
-        return of(null);
+  getPlayer(uuid: string) {
+    return this.#request<APIData>("/player", { uuid })
+      .then((data) => {
+        if (data.player) return new Player(data.player);
+        return null;
       })
-    );
-
-    const resourceData = await lastValueFrom(resource$);
-
-    if (resourceData) this.resources.set(resource, resourceData);
-
-    return this.resources.get(resource);
+      .catch((err) => this.#handleFailure(err, null));
   }
 
-  private handleFailure<T>(err: any, notFound: T): Observable<T> {
-    if (!err.cause?.isAxiosError) return throwError(() => err);
+  getGuild(tag: string, type: "name" | "id" | "player") {
+    return this.#request<APIData>("/guild", { [type]: tag })
+      .then((data) => {
+        if (data.guild) return new Guild(data.guild);
+        return null;
+      })
+      .catch((err) => this.#handleFailure(err, null));
+  }
 
-    this.logger.error(err);
+  getRecentGames(uuid: string): Promise<RecentGame[]> {
+    return this.#request<APIData>("/recentgames", { uuid })
+      .then((data) => {
+        if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
+        return [];
+      })
+      .catch((err) => this.#handleFailure(err, []));
+  }
+
+  getStatus(uuid: string) {
+    return this.#request<APIData>("/status", { uuid })
+      .then((data) => {
+        if (data.session) return new Status(data.session);
+        return null;
+      })
+      .catch((err) => this.#handleFailure(err, null));
+  }
+
+  getWatchdog() {
+    return this.#request<APIData>("/watchdogstats")
+      .then((data) => new Watchdog(data))
+      .catch((err) => {
+        if (!(err instanceof HypixelUnavailableException)) this.#logger.error(err);
+        return null;
+      });
+  }
+
+  getGameCounts() {
+    return this.#request<APIData>("/gamecounts")
+      .then((data) => {
+        if (data.games) return new GameCounts(data.games);
+        return null;
+      })
+      .catch((err) => {
+        if (!(err instanceof HypixelUnavailableException)) this.#logger.error(err);
+        return null;
+      });
+  }
+
+  async getResources(resource: string, forceUpdate = false) {
+    if (this.#resources.has(resource) && !forceUpdate) return this.#resources.get(resource);
+
+    const resourceData = await this.#request<APIData>(`/resources/${resource}`).catch((err) => {
+      this.#logger.error(err);
+      return null;
+    });
+
+    if (resourceData) this.#resources.set(resource, resourceData);
+
+    return this.#resources.get(resource);
+  }
+
+  #handleFailure<T>(err: any, notFound: T): T {
+    if (!isRequestFailure(err)) throw err;
+
+    this.#logger.error(err);
 
     // Hypixel rejecting the input means there is nothing to find
     const status = err.cause?.response?.status;
-    if (status === 400 || status === 422) return of(notFound);
+    if (status === 400 || status === 422) return notFound;
 
-    return throwError(() => new HypixelUnavailableException());
+    throw new HypixelUnavailableException();
   }
 
-  private async startRateLimit(headers: Record<string, unknown>) {
+  async #startRateLimit(headers: Headers) {
     const resetSeconds =
-      parseHeader(headers["ratelimit-reset"]) ??
-      parseHeader(headers["retry-after"]) ??
+      parseHeader(headers.get("ratelimit-reset")) ??
+      parseHeader(headers.get("retry-after")) ??
       DEFAULT_RATE_LIMIT_SECONDS;
 
     const seconds = Math.max(1, resetSeconds);
 
-    const started = await this.redis.set(RATE_LIMIT_KEY, 1, "PX", seconds * 1000, "NX");
-    if (started) this.logger.warn(`Hypixel is rate limiting requests for the next ${seconds} seconds`);
+    const started = await this.#redis.set(RATE_LIMIT_KEY, 1, "PX", seconds * 1000, "NX");
+    if (started) this.#logger.warn(`Hypixel is rate limiting requests for the next ${seconds} seconds`);
 
     return seconds;
   }
 
-  private request<T>(url: string, params?: Record<string, unknown>): Observable<T> {
+  async #request<T>(url: string, params?: Record<string, string>): Promise<T> {
     const isKeyed = !url.startsWith("/resources/");
-    const pausedMs$ = isKeyed ? defer(() => this.redis.pttl(RATE_LIMIT_KEY)) : of(0);
+    const pausedMs = isKeyed ? await this.#redis.pttl(RATE_LIMIT_KEY) : 0;
 
-    return pausedMs$.pipe(
-      mergeMap((pausedMs) => {
-        if (pausedMs > 0) {
-          return throwError(() => new HypixelUnavailableException(Math.ceil(pausedMs / 1000)));
-        }
+    if (pausedMs > 0) {
+      throw new HypixelUnavailableException(Math.ceil(pausedMs / 1000));
+    }
 
-        return this.fetch<T>(url, isKeyed, params);
-      })
-    );
+    return this.#fetch<T>(url, isKeyed, params);
   }
 
-  private fetch<T>(url: string, isKeyed: boolean, params?: Record<string, unknown>): Observable<T> {
+  async #fetch<T>(url: string, isKeyed: boolean, params?: Record<string, string>): Promise<T> {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
+    const requestUrl = new URL(url, HYPIXEL_API_URL);
 
     const child = transaction?.startChild({
       op: "http.client",
-      description: `GET ${this.httpService.axiosRef.getUri({ url })}`,
+      description: `GET ${requestUrl}`,
     });
 
-    return this.httpService.get(url, { params }).pipe(
-      tap((res) => {
-        child?.setHttpStatus(res.status);
-        child?.finish();
-      }),
-      catchError(async (err) => {
-        const outOfRequests =
-          err.response?.status === 429 &&
-          (parseHeader(err.response.headers["ratelimit-remaining"]) ?? 0) === 0;
+    requestUrl.search = new URLSearchParams(params).toString();
 
-        if (isKeyed && outOfRequests) {
-          throw new HypixelUnavailableException(await this.startRateLimit(err.response.headers));
-        }
+    let response: Response;
+    let body: T;
 
-        throw new Error(`Fetching ${url} failed with reason: ${err.message}`, {
-          cause: err,
-        });
-      }),
-      mergeMap(async (res) => {
-        if (isKeyed && parseHeader(res.headers["ratelimit-remaining"]) === 0) {
-          await this.startRateLimit(res.headers);
-        }
+    try {
+      response = await fetch(requestUrl, {
+        headers: { "API-Key": hypixelApiKey },
+        dispatcher: keepAliveAgent,
+        signal: AbortSignal.timeout(hypixelApiTimeout),
+      });
 
-        return res.data;
-      })
-    );
+      child?.setHttpStatus(response.status);
+      child?.finish();
+
+      if (!response.ok) throw new HypixelRequestError(response);
+
+      body = await response.json() as T;
+    } catch (err) {
+      const outOfRequests =
+        err instanceof HypixelRequestError &&
+        err.response.status === 429 &&
+        (parseHeader(err.response.headers.get("ratelimit-remaining")) ?? 0) === 0;
+
+      if (isKeyed && outOfRequests) {
+        throw new HypixelUnavailableException(await this.#startRateLimit(err.response.headers));
+      }
+
+      throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {
+        cause: err,
+      });
+    }
+
+    if (isKeyed && parseHeader(response.headers.get("ratelimit-remaining")) === 0) {
+      await this.#startRateLimit(response.headers);
+    }
+
+    return body;
   }
 }
