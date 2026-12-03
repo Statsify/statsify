@@ -6,7 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Container, Footer, Header, Historical, SidebarItem, Table, formatProgression } from "#components";
+import {
+  Container,
+  Footer,
+  Header,
+  Historical,
+  SidebarItem,
+  Table,
+  formatProgression,
+} from "#components";
 import { CopsAndCrimsModes, FormattedGame, type GameMode } from "@statsify/schemas";
 import { formatRecordTime } from "#lib/format-record-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
@@ -47,11 +55,7 @@ export const CopsAndCrimsProfile = ({
         <Table.table>
           <Table.tr>
             <Table.td title={t("stats.wins")} value={t(stats.wins)} color="§a" />
-            <Table.td
-              title={t("stats.roundWins")}
-              value={t(stats.roundWins)}
-              color="§b"
-            />
+            <Table.td title={t("stats.roundWins")} value={t(stats.roundWins)} color="§b" />
           </Table.tr>
           <Table.tr>
             <Table.td title={t("stats.kills")} value={t(stats.kills)} color="§a" />
@@ -60,16 +64,8 @@ export const CopsAndCrimsProfile = ({
             <Table.td title={t("stats.assists")} value={t(stats.assists)} color="§e" />
           </Table.tr>
           <Table.tr>
-            <Table.td
-              title={t("stats.bombsDefused")}
-              value={t(stats.bombsDefused)}
-              color="§a"
-            />
-            <Table.td
-              title={t("stats.bombsPlanted")}
-              value={t(stats.bombsPlanted)}
-              color="§c"
-            />
+            <Table.td title={t("stats.bombsDefused")} value={t(stats.bombsDefused)} color="§a" />
+            <Table.td title={t("stats.bombsPlanted")} value={t(stats.bombsPlanted)} color="§c" />
           </Table.tr>
         </Table.table>
       );

@@ -15,13 +15,7 @@ const PlayerContext = createContext<{ player: Player | undefined }>({
   player: undefined,
 });
 
-export const PlayerProvider = ({
-  player,
-  children,
-}: {
-  player: Player;
-  children: ReactNode;
-}) => {
+export const PlayerProvider = ({ player, children }: { player: Player; children: ReactNode }) => {
   const value = useMemo(() => ({ player }), [player]);
   return <PlayerContext value={value}>{children}</PlayerContext>;
 };
@@ -31,7 +25,7 @@ export function usePlayer() {
 
   if (!player) {
     throw new Error(
-      "Either usePlayer isn't being used in a PlayerContext or the player doesn't exist",
+      "Either usePlayer isn't being used in a PlayerContext or the player doesn't exist"
     );
   }
 

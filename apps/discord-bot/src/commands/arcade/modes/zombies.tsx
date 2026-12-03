@@ -20,9 +20,10 @@ interface ZombiesMapColumnProps {
 }
 
 const ZombiesMapColumn = ({ title, stats, t, time }: ZombiesMapColumnProps) => {
-  const mapStat = stats.wins >= 1 ?
-    [t("stats.fastestWin"), formatRecordTime(t, stats.fastestWin)] :
-    [t("stats.bestRound"), t(stats.bestRound)];
+  const mapStat =
+    stats.wins >= 1
+      ? [t("stats.fastestWin"), formatRecordTime(t, stats.fastestWin)]
+      : [t("stats.bestRound"), t(stats.bestRound)];
 
   return (
     <Table.ts title={title}>
@@ -55,18 +56,8 @@ export const ZombiesTable = ({ stats, t, time }: ZombiesTableProps) => {
       <Table.tr>
         <ZombiesMapColumn title="§#813781Dead End" stats={deadEnd.overall} t={t} time={time} />
         <ZombiesMapColumn title="§#8f1721Bad Blood" stats={badBlood.overall} t={t} time={time} />
-        <ZombiesMapColumn
-          title="§#75ae00Alien Arcadium"
-          stats={alienArcadium}
-          t={t}
-          time={time}
-        />
-        <ZombiesMapColumn
-          title="§#aaa5c2Prison"
-          stats={prison.overall}
-          t={t}
-          time={time}
-        />
+        <ZombiesMapColumn title="§#75ae00Alien Arcadium" stats={alienArcadium} t={t} time={time} />
+        <ZombiesMapColumn title="§#aaa5c2Prison" stats={prison.overall} t={t} time={time} />
       </Table.tr>
     </Table.table>
   );
@@ -81,9 +72,11 @@ interface ZombiesMapDifficultyTableProps {
 export const ZombiesMapDifficultyTable = ({ stats, t, time }: ZombiesMapDifficultyTableProps) => (
   <>
     <Table.tr>
-      {time === "LIVE" && stats.wins === 0 ?
-        <Table.td title={t("stats.bestRound")} value={t(stats.bestRound)} color="§a" /> :
-        <Table.td title={t("stats.wins")} value={t(stats.wins)} color="§a" />}
+      {time === "LIVE" && stats.wins === 0 ? (
+        <Table.td title={t("stats.bestRound")} value={t(stats.bestRound)} color="§a" />
+      ) : (
+        <Table.td title={t("stats.wins")} value={t(stats.wins)} color="§a" />
+      )}
       <Table.td title={t("stats.kills")} value={t(stats.kills)} color="§e" />
       <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color="§c" />
     </Table.tr>
@@ -119,9 +112,10 @@ export interface ZombiesMapTableProps {
   map: Exclude<ApiSubModeForMode<ArcadeModes, "zombies">, "overall">;
 }
 
-export const ZombiesMapTable = ({ stats, t, time, map }: ZombiesMapTableProps) => map === "alienArcadium" ?
-  <ZombiesMapDifficultyTable stats={stats[map]} t={t} time={time} /> :
-  (
+export const ZombiesMapTable = ({ stats, t, time, map }: ZombiesMapTableProps) =>
+  map === "alienArcadium" ? (
+    <ZombiesMapDifficultyTable stats={stats[map]} t={t} time={time} />
+  ) : (
     <Table.table>
       <Table.tr>
         <Table.ts title="§6Overall">

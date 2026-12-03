@@ -21,7 +21,11 @@ interface PartyGamesTableProps {
 
 export const PartyGamesTable = ({ stats, t, submode, time }: PartyGamesTableProps) => (
   <Table.table>
-    {submode.api === "overall" ? <PartyGamesOverallTable stats={stats} t={t} time={time} /> : <PartyGamesWinsTable stats={stats} t={t} time={time} />}
+    {submode.api === "overall" ? (
+      <PartyGamesOverallTable stats={stats} t={t} time={time} />
+    ) : (
+      <PartyGamesWinsTable stats={stats} t={t} time={time} />
+    )}
   </Table.table>
 );
 
@@ -42,30 +46,95 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
     <Historical.exclude time={time}>
       <Table.ts title="Best Times">
         <Table.tr>
-          <Table.td title="Anvil Spleef" value={formatBestTime(t, stats.anvilSpleefBestTime)} color="§a" size="inline" />
-          <Table.td title="Lab Escape" value={formatBestTime(t, stats.labEscapeBestTime)} color="§a" size="inline" />
-          <Table.td title="Jigsaw Rush" value={formatBestTime(t, stats.jigsawRushBestTime)} color="§a" size="inline" />
+          <Table.td
+            title="Anvil Spleef"
+            value={formatBestTime(t, stats.anvilSpleefBestTime)}
+            color="§a"
+            size="inline"
+          />
+          <Table.td
+            title="Lab Escape"
+            value={formatBestTime(t, stats.labEscapeBestTime)}
+            color="§a"
+            size="inline"
+          />
+          <Table.td
+            title="Jigsaw Rush"
+            value={formatBestTime(t, stats.jigsawRushBestTime)}
+            color="§a"
+            size="inline"
+          />
         </Table.tr>
         <Table.tr>
-          <Table.td title="The Floor Is Lava" value={formatBestTime(t, stats.theFloorIsLavaBestTime)} color="§a" size="inline" />
-          <Table.td title="Chicken Rings" value={formatBestTime(t, stats.chickenRingsBestTime)} color="§a" size="inline" />
-          <Table.td title="Jungle Jump" value={formatBestTime(t, stats.jungleJumpBestTime)} color="§a" size="inline" />
+          <Table.td
+            title="The Floor Is Lava"
+            value={formatBestTime(t, stats.theFloorIsLavaBestTime)}
+            color="§a"
+            size="inline"
+          />
+          <Table.td
+            title="Chicken Rings"
+            value={formatBestTime(t, stats.chickenRingsBestTime)}
+            color="§a"
+            size="inline"
+          />
+          <Table.td
+            title="Jungle Jump"
+            value={formatBestTime(t, stats.jungleJumpBestTime)}
+            color="§a"
+            size="inline"
+          />
         </Table.tr>
         <Table.tr>
-          <Table.td title="Bombardment" value={formatBestTime(t, stats.bombardmentBestTime)} color="§a" size="inline" />
-          <Table.td title="Minecart Racing" value={formatBestTime(t, stats.minecartRacingBestTime)} color="§a" size="inline" />
-          <Table.td title="Spider Maze" value={formatBestTime(t, stats.spiderMazeBestTime)} color="§a" size="inline" />
+          <Table.td
+            title="Bombardment"
+            value={formatBestTime(t, stats.bombardmentBestTime)}
+            color="§a"
+            size="inline"
+          />
+          <Table.td
+            title="Minecart Racing"
+            value={formatBestTime(t, stats.minecartRacingBestTime)}
+            color="§a"
+            size="inline"
+          />
+          <Table.td
+            title="Spider Maze"
+            value={formatBestTime(t, stats.spiderMazeBestTime)}
+            color="§a"
+            size="inline"
+          />
         </Table.tr>
       </Table.ts>
       <Table.ts title="Best Scores">
         <Table.tr>
-          <Table.td title="Animal Slaughter" value={t(stats.animalSlaughterBestScore)} color="§a" size="inline" />
+          <Table.td
+            title="Animal Slaughter"
+            value={t(stats.animalSlaughterBestScore)}
+            color="§a"
+            size="inline"
+          />
           <Table.td title="Dive" value={t(stats.diveBestScore)} color="§a" size="inline" />
-          <Table.td title="High Ground" value={t(stats.highGroundBestScore)} color="§a" size="inline" />
+          <Table.td
+            title="High Ground"
+            value={t(stats.highGroundBestScore)}
+            color="§a"
+            size="inline"
+          />
         </Table.tr>
         <Table.tr>
-          <Table.td title="Hoe Hoe Hoe" value={t(stats.hoeHoeHoeBestScore)} color="§a" size="inline" />
-          <Table.td title="Lawn Moower" value={t(stats.lawnMoowerBestScore)} color="§a" size="inline" />
+          <Table.td
+            title="Hoe Hoe Hoe"
+            value={t(stats.hoeHoeHoeBestScore)}
+            color="§a"
+            size="inline"
+          />
+          <Table.td
+            title="Lawn Moower"
+            value={t(stats.lawnMoowerBestScore)}
+            color="§a"
+            size="inline"
+          />
           <Table.td title="RPG-16" value={t(stats.rpg16BestScore)} color="§a" size="inline" />
         </Table.tr>
       </Table.ts>
@@ -76,13 +145,23 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
 const PartyGamesWinsTable = ({ stats, t }: PartyGamesSubModeTableProps) => (
   <>
     <Table.tr>
-      <Table.td title="Animal Slaughter" value={t(stats.animalSlaughterWins)} size="inline" color="§a" />
+      <Table.td
+        title="Animal Slaughter"
+        value={t(stats.animalSlaughterWins)}
+        size="inline"
+        color="§a"
+      />
       <Table.td title="Anvil Spleef" value={t(stats.anvilSpleefWins)} size="inline" color="§a" />
       <Table.td title="Avalanche" value={t(stats.avalancheWins)} size="inline" color="§a" />
     </Table.tr>
     <Table.tr>
       <Table.td title="Bombardment" value={t(stats.bombardmentWins)} size="inline" color="§a" />
-      <Table.td title="Cannon Painting" value={t(stats.cannonPaintingWins)} size="inline" color="§a" />
+      <Table.td
+        title="Cannon Painting"
+        value={t(stats.cannonPaintingWins)}
+        size="inline"
+        color="§a"
+      />
       <Table.td title="Chicken Rings" value={t(stats.chickenRingsWins)} size="inline" color="§a" />
     </Table.tr>
     <Table.tr>
@@ -101,18 +180,33 @@ const PartyGamesWinsTable = ({ stats, t }: PartyGamesSubModeTableProps) => (
       <Table.td title="Lawn Moower" value={t(stats.lawnMoowerWins)} size="inline" color="§a" />
     </Table.tr>
     <Table.tr>
-      <Table.td title="Minecart Racing" value={t(stats.minecartRacingWins)} size="inline" color="§a" />
+      <Table.td
+        title="Minecart Racing"
+        value={t(stats.minecartRacingWins)}
+        size="inline"
+        color="§a"
+      />
       <Table.td title="Pig Fishing" value={t(stats.pigFishingWins)} size="inline" color="§a" />
       <Table.td title="Pig Jousting" value={t(stats.pigJoustingWins)} size="inline" color="§a" />
     </Table.tr>
     <Table.tr>
       <Table.td title="RPG-16" value={t(stats.rpg16Wins)} size="inline" color="§a" />
-      <Table.td title="Shooting Range" value={t(stats.shootingRangeWins)} size="inline" color="§a" />
+      <Table.td
+        title="Shooting Range"
+        value={t(stats.shootingRangeWins)}
+        size="inline"
+        color="§a"
+      />
       <Table.td title="Spider Maze" value={t(stats.spiderMazeWins)} size="inline" color="§a" />
     </Table.tr>
     <Table.tr>
       <Table.td title="Super Sheep" value={t(stats.superSheepWins)} size="inline" color="§a" />
-      <Table.td title="The Floor Is Lava" value={t(stats.theFloorIsLavaWins)} size="inline" color="§a" />
+      <Table.td
+        title="The Floor Is Lava"
+        value={t(stats.theFloorIsLavaWins)}
+        size="inline"
+        color="§a"
+      />
       <Table.td title="Trampolinio" value={t(stats.trampolinioWins)} size="inline" color="§a" />
     </Table.tr>
     <Table.tr>

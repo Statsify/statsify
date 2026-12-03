@@ -30,18 +30,10 @@ const OnlineTable = ({ status, t }: StatusTableProps) => (
       />
     </Table.tr>
     <Table.tr>
-      <Table.td
-        title={t("stats.game")}
-        value={FormattedGame[status.game.id]}
-        color="§e"
-      />
+      <Table.td title={t("stats.game")} value={FormattedGame[status.game.id]} color="§e" />
       <If condition={status.mode}>
         {(mode) => (
-          <Table.td
-            title={t("stats.mode")}
-            value={mapGame(status.game.id, mode)}
-            color="§e"
-          />
+          <Table.td title={t("stats.mode")} value={mapGame(status.game.id, mode)} color="§e" />
         )}
       </If>
       <If condition={status.map}>
@@ -184,16 +176,12 @@ export const StatusProfile = ({
       />
       <Table.table>
         <If condition={status.recentGames.length > 0}>
-          <Table.ts title="§6Status">
-            {table}
-          </Table.ts>
+          <Table.ts title="§6Status">{table}</Table.ts>
           <Table.ts title="§6Recent Games">
             <RecentGamesTable recentGames={status.recentGames} gameIcons={gameIcons} t={t} />
           </Table.ts>
         </If>
-        <If condition={status.recentGames.length === 0}>
-          {table}
-        </If>
+        <If condition={status.recentGames.length === 0}>{table}</If>
       </Table.table>
       <Footer logo={logo} user={user} />
     </Container>

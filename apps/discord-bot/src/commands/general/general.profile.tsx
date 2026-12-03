@@ -18,17 +18,13 @@ interface GeneralProfileHeaderBodyProps {
   t: LocalizeFunction;
 }
 
-const GeneralProfileHeaderBody = ({
-  guild,
-  status,
-  t,
-}: GeneralProfileHeaderBodyProps) => {
+const GeneralProfileHeaderBody = ({ guild, status, t }: GeneralProfileHeaderBodyProps) => {
   const online = status.online ? `§a${t("stats.online")}` : `§c${t("stats.offline")}`;
 
   const firstLogin = formatDateTime(t, status.firstLogin);
-  const lastLogin = status.lastLogin ?
-    formatDateTime(t, status.lastLogin) :
-    t("stats.notAvailable");
+  const lastLogin = status.lastLogin
+    ? formatDateTime(t, status.lastLogin)
+    : t("stats.notAvailable");
 
   return (
     <div height="remaining" width="remaining" direction="row">
@@ -89,11 +85,7 @@ export const GeneralProfile = ({
       </Header>
       <Table.table>
         <Table.tr>
-          <Table.td
-            title={t("stats.networkLevel")}
-            value={t(general.networkLevel)}
-            color="§6"
-          />
+          <Table.td title={t("stats.networkLevel")} value={t(general.networkLevel)} color="§6" />
           <Table.td
             title={t("stats.achievementPoints")}
             value={t(general.achievementPoints)}
@@ -102,11 +94,7 @@ export const GeneralProfile = ({
         </Table.tr>
         <Table.tr>
           <Table.td title={t("stats.quests")} value={t(quests.total)} color="§a" />
-          <Table.td
-            title={t("stats.challenges")}
-            value={t(challenges.total)}
-            color="§a"
-          />
+          <Table.td title={t("stats.challenges")} value={t(challenges.total)} color="§a" />
         </Table.tr>
         <Table.tr>
           <Table.td title={t("stats.karma")} value={t(general.karma)} color="§d" />
@@ -115,16 +103,8 @@ export const GeneralProfile = ({
             value={t(general.currentRewardStreak)}
             color="§d"
           />
-          <Table.td
-            title={t("stats.giftsSent")}
-            value={t(general.giftsSent)}
-            color="§5"
-          />
-          <Table.td
-            title={t("stats.ranksGifted")}
-            value={t(general.ranksGifted)}
-            color="§5"
-          />
+          <Table.td title={t("stats.giftsSent")} value={t(general.giftsSent)} color="§5" />
+          <Table.td title={t("stats.ranksGifted")} value={t(general.ranksGifted)} color="§5" />
         </Table.tr>
         <If condition={member}>
           {(member) => (
@@ -134,16 +114,8 @@ export const GeneralProfile = ({
                 value={t(member.questParticipation)}
                 color="§2"
               />
-              <Table.td
-                title={t("stats.guild.daily-gexp")}
-                value={t(member.daily)}
-                color="§2"
-              />
-              <Table.td
-                title={t("stats.guild.weekly-gexp")}
-                value={t(member.weekly)}
-                color="§2"
-              />
+              <Table.td title={t("stats.guild.daily-gexp")} value={t(member.daily)} color="§2" />
+              <Table.td title={t("stats.guild.weekly-gexp")} value={t(member.weekly)} color="§2" />
             </Table.tr>
           )}
         </If>
