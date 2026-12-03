@@ -109,7 +109,7 @@ if (import.meta.vitest) {
       @Command({ description: "test" })
       class TestCommand {
         @SubCommand({ description: "test" })
-        public subcommand() {
+        subcommand() {
           //
         }
       }
@@ -139,17 +139,17 @@ if (import.meta.vitest) {
       @Command({ description: "test" })
       class TestCommand {
         @SubCommand({ description: "test", group: "group" })
-        public subcommand() {
+        subcommand() {
           //
         }
 
         @SubCommand({ description: "test", group: "group" })
-        public subcommand2() {
+        subcommand2() {
           //
         }
 
         @SubCommand({ description: "test", group: "group2" })
-        public subcommand3() {
+        subcommand3() {
           //
         }
       }
@@ -215,10 +215,10 @@ if (import.meta.vitest) {
 
     it("should read arguments", () => {
       class Arg extends AbstractArgument {
-        public name = "test";
-        public description = "test";
-        public required = true;
-        public type = ApplicationCommandOptionType.String;
+        name = "test";
+        description = "test";
+        required = true;
+        type = ApplicationCommandOptionType.String;
       }
 
       @Command({ description: "test", args: [Arg] })
@@ -241,6 +241,27 @@ if (import.meta.vitest) {
           },
         ],
       });
+    });
+
+    it("should detect added arguments", () => {
+      class Arg extends AbstractArgument {
+        name = "test";
+        description = "test";
+        required = true;
+        type = ApplicationCommandOptionType.String;
+      }
+
+      @Command({ name: "test", description: "test" })
+      class OldCommand {}
+
+      @Command({ name: "test", description: "test", args: [Arg] })
+      class NewCommand {}
+
+      expect(
+        scanCommands(new NewCommand(), NewCommand).equals(
+          scanCommands(new OldCommand(), OldCommand)
+        )
+      ).toBe(false);
     });
   });
 }
