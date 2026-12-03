@@ -341,6 +341,9 @@ importers:
       '@statsify/math':
         specifier: workspace:^
         version: link:../../packages/math
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../../packages/profiles
       '@statsify/rendering':
         specifier: workspace:^
         version: link:../../packages/rendering
@@ -449,6 +452,9 @@ importers:
       '@statsify/contract':
         specifier: workspace:^
         version: link:../../packages/contract
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../../packages/profiles
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
@@ -476,6 +482,9 @@ importers:
       i18next:
         specifier: 26.5.3
         version: 26.5.3(typescript@7.0.2)
+      ioredis:
+        specifier: 5.7.0
+        version: 5.7.0(supports-color@8.1.1)
       motion:
         specifier: ^12.23.25
         version: 12.43.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -745,6 +754,9 @@ importers:
       '@statsify/logger':
         specifier: workspace:^
         version: link:../logger
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../profiles
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
@@ -806,6 +818,48 @@ importers:
       '@swc/helpers':
         specifier: ^0.5.23
         version: 0.5.24
+
+  packages/profiles:
+    dependencies:
+      '@date-fns/tz':
+        specifier: ^1.5.0
+        version: 1.5.0
+      '@statsify/api-client':
+        specifier: workspace:^
+        version: link:../api-client
+      '@statsify/assets':
+        specifier: workspace:^
+        version: link:../assets
+      '@statsify/math':
+        specifier: workspace:^
+        version: link:../math
+      '@statsify/rendering':
+        specifier: workspace:^
+        version: link:../rendering
+      '@statsify/schemas':
+        specifier: workspace:^
+        version: link:../schemas
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
+      '@swc/helpers':
+        specifier: ^0.5.23
+        version: 0.5.24
+      date-fns:
+        specifier: ^4.1.0
+        version: 4.4.0
+      i18next:
+        specifier: ^27.2.1
+        version: 27.2.1(typescript@7.0.2)
+      piscina:
+        specifier: 4.9.4
+        version: 4.9.4
+      skia-canvas:
+        specifier: 4.0.0
+        version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      typedi:
+        specifier: ^0.10.0
+        version: 0.10.0
 
   packages/rendering:
     dependencies:
@@ -10706,6 +10760,20 @@ snapshots:
       '@ioredis/commands': 1.11.0
       cluster-key-slot: 1.1.2
       debug: 4.4.3(supports-color@7.2.0)
+      denque: 2.1.0
+      lodash.defaults: 4.2.0
+      lodash.isarguments: 3.1.0
+      redis-errors: 1.2.0
+      redis-parser: 3.0.0
+      standard-as-callback: 2.1.0
+    transitivePeerDependencies:
+      - supports-color
+
+  ioredis@5.7.0(supports-color@8.1.1):
+    dependencies:
+      '@ioredis/commands': 1.11.0
+      cluster-key-slot: 1.1.2
+      debug: 4.4.3(supports-color@8.1.1)
       denque: 2.1.0
       lodash.defaults: 4.2.0
       lodash.isarguments: 3.1.0

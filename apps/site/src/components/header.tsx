@@ -20,7 +20,7 @@ const NAV = [
 ] as const;
 
 // The search pages have their own search box, so they're left out here.
-const SEARCH_PAGES = /^\/player\/[^/]+$/;
+const SEARCH_PAGES = /^\/player\/[^/]+$|^\/leaderboards(?:\/|$)/;
 
 function pathWithoutLocale(pathname: string) {
   const [, first = "", ...rest] = pathname.split("/");

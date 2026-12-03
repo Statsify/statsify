@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { formatNumber } from "./format";
+import { formatNumber } from "@statsify/util/util";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 

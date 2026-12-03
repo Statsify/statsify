@@ -14,6 +14,10 @@ import { repoRoot } from "./repo-root.server";
 
 interface SiteConfig {
   apiRoute: string;
+  redisUrl: string;
+  // Absolute URLs are built from this, never from `Host` or forwarded headers.
+  publicUrl: string;
+  indexable: boolean;
   // The site's own Statsify API key, never the bot's.
   apiKey: string;
   sentryDsn?: string;
@@ -21,13 +25,18 @@ interface SiteConfig {
   turnstileSecretKey: string;
   tracesSampleRate: number;
   environment: string;
+  renderWorkers: number;
 }
 
 interface RawConfig {
+  database?: { redisUrl?: string };
   apiClient?: { route?: string };
   site?: {
     apiKey?: string;
+    publicUrl?: string;
+    indexable?: boolean;
     turnstile?: { siteKey?: string; secretKey?: string };
+    renderWorkers?: unknown;
   };
   sentry?: { siteDsn?: string; tracesSampleRate?: number };
   environment?: string;
@@ -35,11 +44,15 @@ interface RawConfig {
 
 const TEST_CONFIG: SiteConfig = {
   apiRoute: "http://localhost:3000",
+  redisUrl: "redis://localhost:6379",
+  publicUrl: "http://localhost:7828",
+  indexable: true,
   apiKey: "",
   turnstileSiteKey: "",
   turnstileSecretKey: "",
   tracesSampleRate: 1,
   environment: "dev",
+  renderWorkers: 2,
 };
 
 let loaded: Promise<SiteConfig> | undefined;
@@ -58,13 +71,33 @@ async function load(): Promise<SiteConfig> {
 
   return {
     apiRoute: raw.apiClient?.route || "http://localhost:3000",
+    redisUrl: raw.database?.redisUrl || "redis://localhost:6379",
+    publicUrl: getPublicUrl(raw),
+    indexable: raw.site?.indexable ?? true,
     apiKey: raw.site?.apiKey ?? "",
     turnstileSiteKey: raw.site?.turnstile?.siteKey ?? "",
     turnstileSecretKey: raw.site?.turnstile?.secretKey ?? "",
     sentryDsn: raw.sentry?.siteDsn || undefined,
     tracesSampleRate: raw.sentry?.tracesSampleRate ?? 0.1,
     environment: raw.environment ?? "prod",
+    renderWorkers: parseRenderWorkers(raw.site?.renderWorkers),
   };
+}
+
+const DEFAULT_RENDER_WORKERS = 2;
+
+function getPublicUrl(raw: RawConfig): string {
+  const url = raw.site?.publicUrl;
+  if (url) return url.replace(/\/$/, "");
+  if (raw.environment !== "dev")
+    throw new Error("[site] site.publicUrl must be set outside dev, e.g. https://statsify.net");
+  return "http://localhost:7828";
+}
+
+function parseRenderWorkers(value: unknown): number {
+  if (value === undefined) return DEFAULT_RENDER_WORKERS;
+  if (value === 1 || value === 2 || value === 3) return value;
+  throw new Error(`[site] site.renderWorkers must be 1, 2 or 3, not ${JSON.stringify(value)}`);
 }
 
 async function readRawConfig(): Promise<RawConfig> {

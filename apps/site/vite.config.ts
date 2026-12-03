@@ -43,6 +43,11 @@ export default defineConfig({
   build: {
     sourcemap: "hidden",
   },
+  // Nitro's build keeps the package's piscina import out of the bundle
+  // (`traceDeps` below), where Vite's SSR build would inline it.
+  ssr: {
+    external: ["@statsify/profiles"],
+  },
   plugins: [
     tailwindcss(),
     tanstackStart({
@@ -51,12 +56,16 @@ export default defineConfig({
     }),
     viteReact(),
     nitro({
+      // Closing the pool, Redis and Sentry on shutdown lets SIGINT and
+      // SIGTERM end the process.
+      plugins: ["./src/server/startup.plugin.ts", "./src/server/shutdown.plugin.ts"],
       routeRules: {
         "/fonts/**": STATIC_ASSETS,
         "/backgrounds/**": STATIC_ASSETS,
         "/games/**": STATIC_ASSETS,
         "/icons/**": STATIC_ASSETS,
         "/logos/**": STATIC_ASSETS,
+        "/images/**": STATIC_ASSETS,
       },
       rolldownConfig: {
         onLog(level, log, handler) {
@@ -64,6 +73,9 @@ export default defineConfig({
         },
       },
       compressPublicAssets: { brotli: true, gzip: true },
+      // Piscina starts its workers from its own `dist/worker.js`, which
+      // bundling it would leave behind.
+      traceDeps: ["piscina"],
     }),
   ],
 });

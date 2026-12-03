@@ -21,7 +21,7 @@ import { GexpTable } from "./gexp.table.js";
 import { LocalizeFunction } from "@statsify/discord";
 import { StyleLocation } from "@statsify/rendering";
 import { arrayGroup, wordGroup } from "@statsify/util";
-import { formatDateTime } from "#lib/format-date-time";
+import { formatDateTime } from "@statsify/profiles";
 import { ratio } from "@statsify/math";
 import type { Image } from "skia-canvas";
 

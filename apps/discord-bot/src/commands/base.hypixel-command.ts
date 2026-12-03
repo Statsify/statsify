@@ -11,7 +11,6 @@ import {
   Command,
   CommandContext,
   LocalizationString,
-  LocalizeFunction,
   Page,
   paginate,
   PlayerArgument,
@@ -19,7 +18,6 @@ import {
 } from "@statsify/discord";
 import { Container } from "typedi";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
-import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -31,22 +29,10 @@ import type {
   GameModes,
   Player,
   SubModeForMode,
-  User,
 } from "@statsify/schemas";
-import type { Image } from "skia-canvas";
+import type { BaseProfileProps } from "@statsify/profiles";
 
-export type ProfileTime = "LIVE" | HistoricalTimeData;
-
-export interface BaseProfileProps {
-  skin: Image;
-  player: Player;
-  background: Image;
-  logo: Image;
-  user: User | null;
-  badge?: Image;
-  t: LocalizeFunction;
-  time: ProfileTime;
-}
+export type { BaseProfileProps, ProfileTime } from "@statsify/profiles";
 
 export interface ProfileData<T extends GamesWithBackgrounds, K = never> {
   mode: GameMode<T>;

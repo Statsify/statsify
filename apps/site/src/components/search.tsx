@@ -76,19 +76,26 @@ function useSearchNavigation(target: SearchTarget) {
   };
 }
 
+type SearchProps = {
+  className?: string;
+  defaultValue?: string;
+  disabled?: boolean;
+  compact?: boolean;
+  placeholder?: string;
+} & (
+  | { target?: SearchTarget; onSearch?: never }
+  | { target?: never; onSearch: (name: string) => unknown }
+);
+
 export function Search({
   className,
   defaultValue = "",
   disabled,
   target = "player",
   compact = false,
-}: {
-  className?: string;
-  defaultValue?: string;
-  disabled?: boolean;
-  target?: SearchTarget;
-  compact?: boolean;
-}) {
+  placeholder,
+  onSearch,
+}: SearchProps) {
   const { t } = useTranslation();
   const size = SIZES[compact ? "compact" : "regular"];
   const [input, setInput] = useState(defaultValue);
@@ -97,7 +104,8 @@ export function Search({
   const suggestions = usePlayerSuggestions(query, focused);
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
-  const go = useSearchNavigation(target);
+  const navigateTo = useSearchNavigation(target);
+  const go = onSearch ?? navigateTo;
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const count = suggestions.data?.length ?? 0;
@@ -143,7 +151,7 @@ export function Search({
         <SearchIcon className={cn("text-white drop-shadow-mc-2", size.icon)} />
         <input
           name="search"
-          placeholder={t("search.placeholder")}
+          placeholder={placeholder ?? t("search.placeholder")}
           className={cn(
             "placeholder-mc-darkgray text-white outline-none h-full w-full selection:bg-white/50",
             size.text
@@ -220,6 +228,7 @@ export function Search({
               selected={selected === index}
               target={target}
               compact={compact}
+              onSearch={onSearch}
             />
           </div>
         ))}
@@ -234,18 +243,35 @@ function SearchPlayer({
   selected = false,
   target,
   compact,
+  onSearch,
 }: {
   id: string;
   player: string;
   selected?: boolean;
   target: SearchTarget;
   compact: boolean;
+  onSearch?: (name: string) => unknown;
 }) {
   const className =
     "relative flex items-center gap-4 w-full p-2 hover:bg-white/20 active:bg-white/10 aria-selected:bg-white/20 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-0.5 aria-selected:before:left-0";
   const text = cn("text-white selection:bg-white/50", compact ? "text-mc-1" : "text-mc-2");
 
-  // Suggestions always open the page they name, never the result cards.
+  if (onSearch) {
+    return (
+      <button
+        id={id}
+        type="button"
+        role="option"
+        onClick={() => void onSearch(player)}
+        aria-selected={selected}
+        className={className}
+      >
+        <p className={text}>{player}</p>
+      </button>
+    );
+  }
+
+  // A suggestion opens its page, even when the target is the result cards.
   if (target === "bingo") {
     return (
       <Link

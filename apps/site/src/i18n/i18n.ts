@@ -8,7 +8,7 @@
 
 import i18next, { type Resource, type i18n } from "i18next";
 import { DEFAULT_LOCALE } from "./locales";
-import { formatNumber } from "./format";
+import { formatNumber } from "@statsify/util/util";
 
 const NAMESPACES = ["site", "default"] as const;
 
