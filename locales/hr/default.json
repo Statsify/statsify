@@ -135,6 +135,7 @@
       "title": "Moguća GTB rješenja"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify podupire većinu igara ponuđenih na Hypixelu. Ako želite provjeriti svoju statistiku u nekoj igri napišite `/[game]`. Primjerice možete napisati `/bedwars` da provjerite svoju BedWars statistiku.",
         "title": "Igre"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Doprinositelji",
       "core": "Core",
-      "pong": "Pong!",
       "title": "Statsify zasluge",
       "translators": "Prevoditelji"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Ispod je mali pregled kako naredba funkcionira",
       "title": "Samo za osoblje"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Nepodržani tip datoteke"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "Statistika sesije **{{displayName}}** prvi put je provjerena na Statsify.",
     "setSessionReset": "Uspješno resetirana statistika sesije.",
@@ -323,6 +331,7 @@
     "unavailable": "Nedostupan",
     "username": "Korisničko ime"
   },
+  "overall": "Overall",
   "players": "Igrači",
   "stats": {
     "achievementPoints": "Bodovi postignuća",
@@ -343,7 +352,9 @@
     "bombsPlanted": "Postavljene bombe",
     "bounty": "Nagrada",
     "bountyKills": "Ubojstva za nagradu",
+    "bowHits": "Bow Hits",
     "bowKills": "Ubojstva lukom",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Boxes Collected",
     "bronzeTrophies": "Brončanih trofeja",
     "candyFound": "Pronađeno bombona",
@@ -402,19 +413,26 @@
       "daily": "Dnevno",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Ceh",
       "guildMaster": "Vođa ceha",
       "joinedAt": "Pridružio se",
       "level": "Razina ceha",
       "members": "Članovi ceha",
+      "misc": "Miscellaneous",
       "monthly": "Mjesečno",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Quests",
       "rank": "Guild Rank",
       "scaledGexp": "Skalirani GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Tjedno",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Šešir",
     "heads": "Glave",

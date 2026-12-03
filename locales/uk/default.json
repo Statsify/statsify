@@ -135,6 +135,7 @@
       "title": "Можливі рішення GTB"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify підтримує більшість ігор, що пропонуються на Hypixel. Щоб перевірити статистику у грі, виконайте команду '/[game]'. Наприклад, ви можете запустити '/bedwars', щоб перевірити статистику BedWars.",
         "title": "Ігри"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Учасники",
       "core": "Головні",
-      "pong": "Pong!",
       "title": "Автори Statsify",
       "translators": "Перекладачі"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Нижче наведено невеликий попередній перегляд того, як працює команда",
       "title": "Тільки для персоналу"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Непідтримуваний тип файлу"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}** Статистика сесії була вперше перевірена за допомогою Statsify.",
     "setSessionReset": "Успішно скинуто статистику сеансу.",
@@ -323,6 +331,7 @@
     "unavailable": "Недоступний",
     "username": "Ім'я користувача"
   },
+  "overall": "Overall",
   "players": "Гравці",
   "stats": {
     "achievementPoints": "Очки досягнень",
@@ -343,7 +352,9 @@
     "bombsPlanted": "Бомб закладено",
     "bounty": "Нагорода",
     "bountyKills": "Вбивств із нагородою",
+    "bowHits": "Bow Hits",
     "bowKills": "Вбивств з лука",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Ящиків зібрано",
     "bronzeTrophies": "Бронзових Трофеїв",
     "candyFound": "Цукерок Знайдено",
@@ -402,19 +413,26 @@
       "daily": "За день",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Дата",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Гільдія",
       "guildMaster": "Голова гільдії",
       "joinedAt": "Приєднався",
       "level": "Рівень гільдії",
       "members": "Члени гільдії",
+      "misc": "Miscellaneous",
       "monthly": "За місяць",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Квести гільдії",
       "rank": "Ранг гільдії",
       "scaledGexp": "Масштабований GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "За тиждень",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Капелюх",
     "heads": "Голови",

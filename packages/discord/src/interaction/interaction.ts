@@ -13,11 +13,17 @@ import {
   type APIUser,
   ComponentType,
   InteractionType,
+  RESTJSONErrorCodes,
   Routes,
 } from "discord-api-types/v10";
+import { DiscordAPIError, type RawFile } from "@discordjs/rest";
 import { type IMessage, Message, getLocalizeFunction } from "#messages";
 import type { API } from "@discordjs/core/http-only";
-import type { RawFile } from "@discordjs/rest";
+
+const DELETED_REPLY_ERROR_CODES: DiscordAPIError["code"][] = [
+  RESTJSONErrorCodes.UnknownMessage,
+  RESTJSONErrorCodes.UnknownWebhook,
+];
 
 export type InteractionReply = APIInteractionResponse & { files?: RawFile[] };
 
@@ -130,11 +136,19 @@ export class Interaction {
 
   public async editReply(data: Message | IMessage) {
     await this.acknowledged.promise;
-    await this.api.interactions.editReply(
-      this.applicationId,
-      this.data.token,
-      this.convertToEditData(data)
-    );
+
+    try {
+      await this.api.interactions.editReply(
+        this.applicationId,
+        this.data.token,
+        this.convertToEditData(data)
+      );
+    } catch (error) {
+      // Users can delete the reply before the bot edits it on its own
+      if (!(error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code))) {
+        throw error;
+      }
+    }
   }
 
   public async deleteReply() {

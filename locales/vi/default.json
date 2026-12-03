@@ -135,6 +135,7 @@
       "title": "Có thể có giải pháp cho GTB"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify hỗ trợ hầu hết các trò chơi có trên Hypixel. Để kiểm tra thông tin của bạn trong một trò chơi, sài lệnh `/[game]`. Ví dụ bạn có thể sài `/bedwars` để kiểm tra thông tin về trò chơi BedWars của bạn.",
         "title": "Những trò chơi"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Những người đóng góp",
       "core": "Core",
-      "pong": "Pong!",
       "title": "Những người làm Statsify",
       "translators": "Những người phiên dịch"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Ở dưới là một số nhỏ phần xem trước về các chức năng của câu lệnh",
       "title": "Chỉ dành cho nhân viên"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Kiểu tệp không được hỗ trợ"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
@@ -323,6 +331,7 @@
     "unavailable": "Không hợp lệ",
     "username": "Tên người chơi"
   },
+  "overall": "Overall",
   "players": "Người chơi",
   "stats": {
     "achievementPoints": "Điểm thành tích",
@@ -343,7 +352,9 @@
     "bombsPlanted": "Các bom đã được đặt",
     "bounty": "Tiền thưởng",
     "bountyKills": "Số tiền thưởng khi giết chết",
+    "bowHits": "Bow Hits",
     "bowKills": "Số lần giết chết bởi cung",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Số hộp đã thu thập được",
     "bronzeTrophies": "Số cúp đồng",
     "candyFound": "Số kẹo được tìm thấy",
@@ -402,19 +413,26 @@
       "daily": "Hằng ngày",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Ngày",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Đoàn",
       "guildMaster": "Chủ đoàn",
       "joinedAt": "Vào lúc",
       "level": "Cấp đoàn",
       "members": "Thành viên đoàn",
+      "misc": "Miscellaneous",
       "monthly": "Hằng tháng",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Nhiệm vụ Đoàn",
       "rank": "Cấp bậc Đoàn",
       "scaledGexp": "Tỷ lệ GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Hằng tuần",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Mũ",
     "heads": "Đầu",
