@@ -21,23 +21,15 @@ import type { RawItem, RawItemAttributes } from "#raw";
 type ItemModel = Pick<ItemTexture, "model" | "customData">;
 
 // NEU's model wins, as an item's own tag keeps the model it was made with.
-function getItemModel(
-  attributes: RawItemAttributes = {},
-  itemModel?: string,
-): ItemModel {
-  const neuModel =
-    attributes.id === undefined ? undefined : ITEM_MODELS[attributes.id];
+function getItemModel(attributes: RawItemAttributes = {}, itemModel?: string): ItemModel {
+  const neuModel = attributes.id === undefined ? undefined : ITEM_MODELS[attributes.id];
   const model = neuModel ?? itemModel;
   if (!model) return {};
 
-  const state = MODEL_STATE.filter(
-    (key) => typeof attributes[key] === "number",
-  );
+  const state = MODEL_STATE.filter((key) => typeof attributes[key] === "number");
   if (state.length === 0) return { model };
 
-  const customData = Object.fromEntries(
-    state.map((key) => [key, attributes[key] as number]),
-  );
+  const customData = Object.fromEntries(state.map((key) => [key, attributes[key] as number]));
   return { model, customData };
 }
 
@@ -67,10 +59,7 @@ export function getItemTexture(item: RawItem): ItemTexture {
 }
 
 // Hypixel sends a trophy fish as paper with an item_model for each tier.
-export const getTrophyFishTexture = (
-  id: string,
-  tier: string,
-): ItemTexture => ({
+export const getTrophyFishTexture = (id: string, tier: string): ItemTexture => ({
   kind: "item",
   id: MATERIAL_IDS.PAPER!,
   damage: 0,
@@ -173,9 +162,12 @@ if (import.meta.vitest) {
 
     it("should keep the item's model", () => {
       const model = "hypixel_skyblock:item/stone";
-      expect(
-        resourceTexture({ name: "Stone", material: "PAPER", model }),
-      ).toEqual({ kind: "item", id: 339, damage: 0, model });
+      expect(resourceTexture({ name: "Stone", material: "PAPER", model })).toEqual({
+        kind: "item",
+        id: 339,
+        damage: 0,
+        model,
+      });
     });
   });
 
@@ -196,9 +188,7 @@ if (import.meta.vitest) {
       const model = ITEM_MODELS.FIREDUST_DAGGER;
       const attuned = { id: "FIREDUST_DAGGER", td_attune_mode: 1, uuid: "a" };
 
-      expect(
-        getItemTexture({ ...dagger, tag: { ExtraAttributes: attuned } }),
-      ).toEqual({
+      expect(getItemTexture({ ...dagger, tag: { ExtraAttributes: attuned } })).toEqual({
         kind: "item",
         id: 272,
         damage: 0,
@@ -211,13 +201,13 @@ if (import.meta.vitest) {
           tag: {
             ExtraAttributes: { id: "FIREDUST_DAGGER", model: "SUMSUNG_1" },
           },
-        }),
+        })
       ).toEqual({ kind: "item", id: 272, damage: 0, model });
       expect(
         getItemTexture({
           ...dagger,
           tag: { ExtraAttributes: { id: "SOMETHING_NEW", td_attune_mode: 1 } },
-        }),
+        })
       ).toEqual({ kind: "item", id: 272, damage: 0 });
     });
 
@@ -231,7 +221,7 @@ if (import.meta.vitest) {
             ItemModel: "minecraft:goat_spawn_egg",
             ExtraAttributes: { id: "SOMETHING_NEW" },
           },
-        }).model,
+        }).model
       ).toBe("minecraft:goat_spawn_egg");
       expect(
         getItemTexture({
@@ -240,7 +230,7 @@ if (import.meta.vitest) {
             ItemModel: "minecraft:blue_egg",
             ExtraAttributes: { id: "GOBLIN_EGG" },
           },
-        }).model,
+        }).model
       ).toBe(ITEM_MODELS.GOBLIN_EGG);
     });
   });

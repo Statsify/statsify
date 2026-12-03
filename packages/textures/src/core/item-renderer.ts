@@ -493,7 +493,7 @@ if (import.meta.vitest) {
           width: 64,
           height,
           data: new Uint8ClampedArray(64 * height * 4).fill(255),
-        }) as ImageData,
+        }) as ImageData
     );
     seeThrough.data[(20 * 64 + 60) * 4 + 3] = 0;
 

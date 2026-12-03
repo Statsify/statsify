@@ -1237,10 +1237,7 @@ export type ItemTexture = {
   model?: string;
   // customData holds the ExtraAttributes that pick its look.
   customData?: Record<string, number>;
-} & (
-  | { kind: "item"; id: number; damage: number; color?: number }
-  | { kind: "head"; skin: string }
-);
+} & ({ kind: "item"; id: number; damage: number; color?: number } | { kind: "head"; skin: string });
 
 // The API keeps this to itself and never sends it to clients.
 export interface ItemsResource {

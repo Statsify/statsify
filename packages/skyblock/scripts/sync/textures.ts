@@ -455,9 +455,7 @@ async function downloadMinecraftData(file: "blocks" | "items") {
 }
 
 // The neu and textures units both read items.json, so a run downloads it once.
-const minecraftDownloads: Partial<
-  Record<"blocks" | "items", Promise<MinecraftItem[]>>
-> = {};
+const minecraftDownloads: Partial<Record<"blocks" | "items", Promise<MinecraftItem[]>>> = {};
 
 export const fetchMinecraftData = (file: "blocks" | "items") =>
   (minecraftDownloads[file] ??= downloadMinecraftData(file));

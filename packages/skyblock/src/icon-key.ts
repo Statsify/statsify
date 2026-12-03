@@ -26,12 +26,7 @@ const ITEM_KEY = new RegExp(`^item-${NUMBER}-${NUMBER}(?:-(0|[1-9a-f][\\da-f]{0,
 const HEAD_KEY = /^head-([\da-f]{1,64})$/;
 
 // Hypixel's pack picks a dagger's attunement and a capsule's state by these.
-export const MODEL_STATE = [
-  "td_attune_mode",
-  "model",
-  "failed",
-  "active",
-] as const;
+export const MODEL_STATE = ["td_attune_mode", "model", "failed", "active"] as const;
 
 // A pack key is the 1.8 key, then the item_model and the model state, if any.
 const PACK_KEY = /^v2~([^~]+)(?:~([\w-]+))?(?:~([\d_-]+))?$/;
@@ -51,9 +46,7 @@ const decodeModel = (encoded: string) => {
   // atob throws on a length no encoding produces.
   if (encoded.length % 4 === 1) return undefined;
   const model = atob(encoded.replaceAll("-", "+").replaceAll("_", "/"));
-  return RESOURCE_ID.test(model) && encodeModel(model) === encoded
-    ? model
-    : undefined;
+  return RESOURCE_ID.test(model) && encodeModel(model) === encoded ? model : undefined;
 };
 
 function legacyKey(texture: ItemTexture) {
@@ -68,9 +61,7 @@ export function iconKey(texture: ItemTexture): string {
 
   const model = `${key}~${encodeModel(texture.model)}`;
   const state = MODEL_STATE.map((name) => texture.customData?.[name] ?? "");
-  return state.every((value) => value === "")
-    ? model
-    : `${model}~${state.join("_")}`;
+  return state.every((value) => value === "") ? model : `${model}~${state.join("_")}`;
 }
 
 function parseLegacyKey(key: string): ItemTexture | undefined {
@@ -105,7 +96,7 @@ function parsePackKey(key: string): ItemTexture | undefined {
   const customData = Object.fromEntries(
     MODEL_STATE.map((name, index) => [name, state[index]] as const)
       .filter(([, value]) => value !== "")
-      .map(([name, value]) => [name, Number(value)]),
+      .map(([name, value]) => [name, Number(value)])
   );
   return { ...texture, model, customData };
 }
