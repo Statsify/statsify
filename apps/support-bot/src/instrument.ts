@@ -7,10 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import {
-  redactInteractionTokens,
-  sentryOptions,
-} from "@statsify/logger/sentry";
+import { redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
 
 // Init even without a DSN so withIsolationScope forks instead of sharing one
 Sentry.init({

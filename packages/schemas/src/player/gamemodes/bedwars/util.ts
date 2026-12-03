@@ -56,7 +56,7 @@ type Scheme = (options: SchemeOptions) => string;
 function createUniformScheme(
   bracketColor: string,
   digitColor = bracketColor,
-  starColor = digitColor,
+  starColor = digitColor
 ): Scheme {
   return ({ level, bold, underline, strikethrough, star, brackets }) => {
     const boldFormat = bold ? "§l" : "";
@@ -410,7 +410,7 @@ export const getPrestigeCosmetic = <M extends Record<string, any>>({
       (packages ?? [])
         .filter((pkg) => pkg.startsWith(prefix))
         // remove the prefix and the following underscore
-        .map((pkg) => pkg.slice(prefix.length + 1)),
+        .map((pkg) => pkg.slice(prefix.length + 1))
     );
 
     return pickRandom(items);

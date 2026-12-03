@@ -1,8 +1,8 @@
 {
   "name": "@statsify/logger",
   "version": "0.0.0",
-  "types": "./src/index.ts",
   "type": "module",
+  "types": "./src/index.ts",
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -17,7 +17,9 @@
     "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@sentry/node": "^11.8.0",
