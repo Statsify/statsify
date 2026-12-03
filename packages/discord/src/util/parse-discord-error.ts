@@ -9,8 +9,11 @@
 import type { RestClient } from "tiny-discord";
 
 export class DiscordAPIError extends Error {
-  public constructor(message: string, public readonly code: number) {
+  readonly code: number;
+
+  constructor(message: string, code: number) {
     super(message);
+    this.code = code;
   }
 }
 

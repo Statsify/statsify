@@ -14,42 +14,42 @@ const limit = 1_000;
 
 export class BlitzSGKit {
   @Field({ leaderboard: { limit } })
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public level: number;
+  level: number;
 
   @Field({ leaderboard: { limit, fieldName: "EXP" } })
-  public exp: number;
+  exp: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public prestige: number;
+  prestige: number;
 
   @Field({ leaderboard: { limit } })
-  public kills: number;
+  kills: number;
 
   @Field({ leaderboard: { limit } })
-  public deaths: number;
+  deaths: number;
 
   @Field({ leaderboard: { limit } })
-  public kdr: number;
+  kdr: number;
 
   @Field({ leaderboard: { limit } })
-  public wins: number;
+  wins: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public losses: number;
+  losses: number;
 
   @Field({ leaderboard: { limit } })
-  public wlr: number;
+  wlr: number;
 
   @Field({
     store: { required: false },
     leaderboard: { formatter: formatTime, limit: 50_000 },
   })
-  public playtime: number;
+  playtime: number;
 
-  public constructor(data: APIData, kit: string) {
+  constructor(data: APIData, kit: string) {
     this.gamesPlayed = data[`games_played_${kit}`];
 
     this.exp = data[`exp_${kit}`];

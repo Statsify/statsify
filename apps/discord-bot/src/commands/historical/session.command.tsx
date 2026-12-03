@@ -90,10 +90,14 @@ import type { HistoricalTimeData } from "#components";
 
 @Command({ description: "session stats" })
 export class SessionCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({ description: (t) => t("commands.session-arcade"), args: [PlayerArgument] })
-  public arcade(context: CommandContext) {
+  arcade(context: CommandContext) {
     return this.run({
       context,
       modes: ARCADE_MODES,
@@ -114,7 +118,7 @@ export class SessionCommand {
     group: "classic",
     args: [PlayerArgument],
   })
-  public arenabrawl(context: CommandContext) {
+  arenabrawl(context: CommandContext) {
     return this.run({
       context,
       modes: ARENA_BRAWL_MODES,
@@ -123,7 +127,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-bedwars"), args: [PlayerArgument] })
-  public bedwars(context: CommandContext) {
+  bedwars(context: CommandContext) {
     return this.run({
       context,
       modes: BEDWARS_MODES,
@@ -136,7 +140,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-blitzsg"), args: [PlayerArgument] })
-  public blitzsg(context: CommandContext) {
+  blitzsg(context: CommandContext) {
     return this.run({
       context,
       modes: BLITZSG_MODES,
@@ -146,7 +150,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-buildbattle"), args: [PlayerArgument] })
-  public buildbattle(context: CommandContext) {
+  buildbattle(context: CommandContext) {
     return this.run({
       context,
       modes: BUILD_BATTLE_MODES,
@@ -155,7 +159,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-copsandcrims"), args: [PlayerArgument] })
-  public copsandcrims(context: CommandContext) {
+  copsandcrims(context: CommandContext) {
     return this.run({
       context,
       modes: COPS_AND_CRIMS_MODES,
@@ -164,7 +168,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-duels"), args: [PlayerArgument] })
-  public duels(context: CommandContext) {
+  duels(context: CommandContext) {
     return this.run({
       context,
       modes: DUELS_MODES,
@@ -178,7 +182,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-general"), args: [PlayerArgument] })
-  public general(context: CommandContext) {
+  general(context: CommandContext) {
     return this.run({
       context,
       modes: GENERAL_MODES,
@@ -187,7 +191,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-megawalls"), args: [PlayerArgument] })
-  public megawalls(context: CommandContext) {
+  megawalls(context: CommandContext) {
     return this.run({
       context,
       modes: MEGAWALLS_MODES,
@@ -197,7 +201,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-murdermystery"), args: [PlayerArgument] })
-  public murdermystery(context: CommandContext) {
+  murdermystery(context: CommandContext) {
     return this.run({
       context,
       modes: MURDER_MYSTERY_MODES,
@@ -210,7 +214,7 @@ export class SessionCommand {
     group: "classic",
     args: [PlayerArgument],
   })
-  public paintball(context: CommandContext) {
+  paintball(context: CommandContext) {
     return this.run({
       context,
       modes: PAINTBALL_MODES,
@@ -219,7 +223,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-pit"), args: [PlayerArgument] })
-  public pit(context: CommandContext) {
+  pit(context: CommandContext) {
     return this.run({
       context,
       modes: PIT_MODES,
@@ -232,7 +236,7 @@ export class SessionCommand {
     group: "classic",
     args: [PlayerArgument],
   })
-  public quake(context: CommandContext) {
+  quake(context: CommandContext) {
     return this.run({
       context,
       modes: QUAKE_MODES,
@@ -241,7 +245,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-skywars"), args: [PlayerArgument] })
-  public skywars(context: CommandContext) {
+  skywars(context: CommandContext) {
     return this.run({
       context,
       modes: SKYWARS_MODES,
@@ -256,7 +260,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-smashheroes"), args: [PlayerArgument] })
-  public smashheroes(context: CommandContext) {
+  smashheroes(context: CommandContext) {
     return this.run({
       context,
       modes: SMASH_HEROES_MODES,
@@ -265,7 +269,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-speeduhc"), args: [PlayerArgument] })
-  public speeduhc(context: CommandContext) {
+  speeduhc(context: CommandContext) {
     return this.run({
       context,
       modes: SPEED_UHC_MODES,
@@ -274,7 +278,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-tntgames"), args: [PlayerArgument] })
-  public tntgames(context: CommandContext) {
+  tntgames(context: CommandContext) {
     return this.run({
       context,
       modes: TNT_GAMES_MODES,
@@ -287,7 +291,7 @@ export class SessionCommand {
     group: "classic",
     args: [PlayerArgument],
   })
-  public turbokartracers(context: CommandContext) {
+  turbokartracers(context: CommandContext) {
     return this.run({
       context,
       modes: TURBO_KART_RACERS_MODES,
@@ -296,7 +300,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-uhc"), args: [PlayerArgument] })
-  public uhc(context: CommandContext) {
+  uhc(context: CommandContext) {
     return this.run({
       context,
       modes: UHC_MODES,
@@ -309,7 +313,7 @@ export class SessionCommand {
     group: "classic",
     args: [PlayerArgument],
   })
-  public vampirez(context: CommandContext) {
+  vampirez(context: CommandContext) {
     return this.run({
       context,
       modes: VAMPIREZ_MODES,
@@ -322,7 +326,7 @@ export class SessionCommand {
     group: "classic",
     args: [PlayerArgument],
   })
-  public walls(context: CommandContext) {
+  walls(context: CommandContext) {
     return this.run({
       context,
       modes: WALLS_MODES,
@@ -331,7 +335,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-warlords"), args: [PlayerArgument] })
-  public warlords(context: CommandContext) {
+  warlords(context: CommandContext) {
     return this.run({
       context,
       modes: WARLORDS_MODES,
@@ -340,7 +344,7 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-woolgames"), args: [PlayerArgument] })
-  public woolgames(context: CommandContext) {
+  woolgames(context: CommandContext) {
     return this.run({
       context,
       modes: WOOLGAMES_MODES,
@@ -349,9 +353,9 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-delete") })
-  public async delete(context: CommandContext) {
+  async delete(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
-    await this.apiService.deletePlayerSession(userId);
+    await this.#apiService.deletePlayerSession(userId);
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.success)
@@ -379,7 +383,7 @@ export class SessionCommand {
   }) {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayerSession(
+    const player = await this.#apiService.getPlayerSession(
       context.option("player"),
       user?.uuid,
       user
@@ -387,8 +391,8 @@ export class SessionCommand {
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
     ]);
 
     const allModes = modes.getModes();
@@ -397,7 +401,7 @@ export class SessionCommand {
 
     const getContent = (t: LocalizeFunction) => {
       if (player.isNew)
-        return t("historical.newSession", { displayName: this.apiService.emojiDisplayName(t, player.displayName) });
+        return t("historical.newSession", { displayName: this.#apiService.emojiDisplayName(t, player.displayName) });
 
       return Math.random() < 0.1 ? t("tips.resetSession") : undefined;
     };
