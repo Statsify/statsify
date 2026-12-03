@@ -25,7 +25,7 @@ import { readFileSync } from "node:fs";
 import { tips } from "../tips.js";
 import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 
-const isDevelopment = await config("environment") === "dev";
+const isDevelopment = (await config("environment")) === "dev";
 const applicationId = await config("discordBot.applicationId");
 const port = await config("discordBot.port", { required: false });
 
@@ -39,13 +39,7 @@ export class CommandListener extends AbstractCommandListener {
     rest: RestClient,
     commands: Map<string, CommandResolvable>
   ) {
-    super(
-      client as InteractionServer,
-      rest,
-      commands,
-      applicationId,
-      port!
-    );
+    super(client as InteractionServer, rest, commands, applicationId, port!);
 
     this.#apiService = Container.get(ApiService);
     this.#cooldowns = new Map();
@@ -107,11 +101,7 @@ export class CommandListener extends AbstractCommandListener {
     });
   }
 
-  #cooldownPrecondition(
-    command: CommandResolvable,
-    user: User | null,
-    userId: string
-  ) {
+  #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {
     if (isDevelopment) return true;
 
     const cooldownForCommand = this.#cooldowns.get(command.slashCommandName);

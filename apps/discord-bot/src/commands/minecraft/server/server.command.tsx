@@ -44,19 +44,12 @@ export class ServerCommand {
     const server = await this.#getServer(tag);
 
     const [serverLogo, background] = await Promise.all([
-      server.icon?.startsWith("data:image/png;base64,") ?
-        loadImage(server.icon) :
-        undefined,
+      server.icon?.startsWith("data:image/png;base64,") ? loadImage(server.icon) : undefined,
       getServerBackground(server.mapping),
     ]);
 
     const canvas = render(
-      <ServerProfile
-        background={background}
-        server={server}
-        serverLogo={serverLogo}
-        t={t}
-      />,
+      <ServerProfile background={background} server={server} serverLogo={serverLogo} t={t} />,
       getTheme(user)
     );
 
@@ -81,9 +74,7 @@ export class ServerCommand {
     const mappedServer = this.#mappings.find(
       (s) =>
         s.name.toLowerCase() === tag ||
-        s.addresses.some(
-          (address) => hostname === address || hostname.endsWith(`.${address}`)
-        )
+        s.addresses.some((address) => hostname === address || hostname.endsWith(`.${address}`))
     );
 
     const server: Server | null = await fetch(

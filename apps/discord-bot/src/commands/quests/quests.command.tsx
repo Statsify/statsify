@@ -88,33 +88,34 @@ export class QuestsCommand {
     // Currently only SkyWars has a monthly quest so it is useless to show other modes
     if (time === QuestTime.Monthly) {
       // Filter for objects with more than 1 field (the total field)
-      modes = modes.filter((mode) => mode.api === "overall" || Object.entries(quests.monthly[mode.api]).length > 1);
+      modes = modes.filter(
+        (mode) => mode.api === "overall" || Object.entries(quests.monthly[mode.api]).length > 1
+      );
     }
 
-    const pages: Page[] = modes
-      .map((mode) => ({
-        label: mode.formatted,
-        emoji: mode.api !== "overall" && ((t) => t(`emojis:games.${mode.api}`)),
-        generator: async (t) => {
-          const background = await getBackground(...mapBackground(this.#modes, mode.api));
+    const pages: Page[] = modes.map((mode) => ({
+      label: mode.formatted,
+      emoji: mode.api !== "overall" && ((t) => t(`emojis:games.${mode.api}`)),
+      generator: async (t) => {
+        const background = await getBackground(...mapBackground(this.#modes, mode.api));
 
-          const profile = this.#getProfile({
-            player,
-            skin,
-            background,
-            logo,
-            t,
-            user,
-            badge,
-            time,
-            mode: { ...mode, submode: undefined },
-            gameIcons,
-            logos: [crossLogo, verifiedLogo],
-          });
+        const profile = this.#getProfile({
+          player,
+          skin,
+          background,
+          logo,
+          t,
+          user,
+          badge,
+          time,
+          mode: { ...mode, submode: undefined },
+          gameIcons,
+          logos: [crossLogo, verifiedLogo],
+        });
 
-          return renderWithAltText(profile, getTheme(user));
-        },
-      }));
+        return renderWithAltText(profile, getTheme(user));
+      },
+    }));
 
     return paginate(context, pages);
   }

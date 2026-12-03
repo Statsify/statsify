@@ -36,27 +36,19 @@ const getAltText = (card: JSX.Element): string => {
   const walk = (node: JSX.Element, inHeader = false) => {
     const isHeader = inHeader || node.component === Header.name;
 
-    if (node.component === Sidebar.name || node.component === Footer.name)
-      return;
+    if (node.component === Sidebar.name || node.component === Footer.name) return;
 
     if (node.component === HeaderBody.name) {
       header.push(getText(node).at(-1)!);
     } else if (node.component === List.name) {
       // List lays out its items by column, so read rows across columns
       const columns = node.children!.map((column) =>
-        column.children!.map((cell) => joinWords(getText(cell))),
+        column.children!.map((cell) => joinWords(getText(cell)))
       );
-      cells.push(
-        ...columns[0].map((_, row) =>
-          joinWords(columns.map((column) => column[row])),
-        ),
-      );
+      cells.push(...columns[0].map((_, row) => joinWords(columns.map((column) => column[row]))));
     } else if (isHeader && node.type === "text") {
       header.push(...getText(node));
-    } else if (
-      !isHeader &&
-      node.children?.some((child) => child.type === "text")
-    ) {
+    } else if (!isHeader && node.children?.some((child) => child.type === "text")) {
       cells.push(joinWords(getText(node)));
     } else {
       for (const child of node.children ?? []) walk(child, isHeader);
@@ -81,7 +73,7 @@ const getAltText = (card: JSX.Element): string => {
 export const renderAttachment = async (
   card: JSX.Element,
   name: string,
-  theme?: Theme,
+  theme?: Theme
 ): Promise<InteractionAttachment> => {
   const description = getAltText(card);
   const canvas = render(card, theme);
@@ -94,10 +86,7 @@ export const renderAttachment = async (
   };
 };
 
-export const renderWithAltText = async (
-  card: JSX.Element,
-  theme?: Theme,
-): Promise<IMessage> => ({
+export const renderWithAltText = async (card: JSX.Element, theme?: Theme): Promise<IMessage> => ({
   files: [await renderAttachment(card, "image.png", theme)],
   attachments: [],
 });

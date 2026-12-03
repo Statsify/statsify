@@ -112,8 +112,7 @@ export class ThemeCommand {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     const profile = await this.#getProfile(t, "theme", user);
 
@@ -131,9 +130,7 @@ export class ThemeCommand {
     group: "footer",
   })
   message(context: CommandContext) {
-    const message = convertColorCodes(
-      context.option<string>("message")
-    ).replaceAll(/§\^\d\^/g, "");
+    const message = convertColorCodes(context.option<string>("message")).replaceAll(/§\^\d\^/g, "");
 
     const length = removeFormatting(message).length;
 
@@ -170,8 +167,7 @@ export class ThemeCommand {
   })
   icon(context: CommandContext) {
     const user = context.getUser();
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     const icon = context.option<UserLogo>("icon");
 
@@ -189,8 +185,7 @@ export class ThemeCommand {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     user.footer = {
       icon: User.tierToLogo(user.tier ?? UserTier.NONE),
@@ -210,18 +205,12 @@ export class ThemeCommand {
   async #updateField<
     M extends "theme" | "footer",
     K extends keyof T,
-    T = M extends "theme" ? UserTheme : UserFooter
-  >(
-    context: CommandContext,
-    mode: M,
-    field: K,
-    value: T[K]
-  ): Promise<IMessage> {
+    T = M extends "theme" ? UserTheme : UserFooter,
+  >(context: CommandContext, mode: M, field: K, value: T[K]): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid)
-      throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
     user[mode] = { ...user[mode], [field]: value };
     await this.#apiService.updateUser(user.id, { [mode]: user[mode] });
@@ -229,17 +218,12 @@ export class ThemeCommand {
     const profile = await this.#getProfile(t, mode, user);
 
     return {
-      content:
-        mode === "theme" ? t("config.theme.set") : t("config.footer.set"),
+      content: mode === "theme" ? t("config.theme.set") : t("config.footer.set"),
       files: [profile],
     };
   }
 
-  async #getProfile(
-    t: LocalizeFunction,
-    mode: "theme" | "footer",
-    user: User
-  ) {
+  async #getProfile(t: LocalizeFunction, mode: "theme" | "footer", user: User) {
     if (!user?.uuid) throw new ErrorMessage("errors.unknown");
 
     const [player, skin, badge, logo, background] = await Promise.all([
@@ -258,11 +242,7 @@ export class ThemeCommand {
         skin={skin}
         badge={badge}
         user={user}
-        message={
-          mode === "theme" ?
-            t("config.theme.profile") :
-            t("config.footer.profile")
-        }
+        message={mode === "theme" ? t("config.theme.profile") : t("config.footer.profile")}
       />,
       getTheme(user)
     );
