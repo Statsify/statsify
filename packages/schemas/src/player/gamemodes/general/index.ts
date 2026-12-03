@@ -18,13 +18,13 @@ export type GeneralModes = ExtractGameModes<typeof GENERAL_MODES>;
 
 export class General {
   @Field()
-  public achievementPoints: number;
+  achievementPoints: number;
 
   @Field()
-  public giftsSent: number;
+  giftsSent: number;
 
   @Field()
-  public karma: number;
+  karma: number;
 
   @Field({
     leaderboard: {
@@ -40,46 +40,46 @@ export class General {
       formatter: Number,
     },
   })
-  public networkExp: number;
+  networkExp: number;
 
   @Field({
     leaderboard: { enabled: false },
     historical: { enabled: false, fieldName: "Levels Gained" },
     store: { default: 1 },
   })
-  public networkLevel: number;
+  networkLevel: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.highestRewardStreak"] },
     historical: { enabled: false },
   })
-  public currentRewardStreak: number;
+  currentRewardStreak: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.currentRewardStreak"] },
     historical: { enabled: false },
   })
-  public highestRewardStreak: number;
+  highestRewardStreak: number;
 
   @Field({ historical: { enabled: false } })
-  public tournamentTributes: number;
+  tournamentTributes: number;
 
   @Field()
-  public ranksGifted: number;
+  ranksGifted: number;
 
   @Field({
     leaderboard: { fieldName: "Tokens", name: "Classic Tokens" },
     historical: { enabled: false },
   })
-  public classicTokens: number;
+  classicTokens: number;
 
   @Field()
-  public events: Events;
+  events: Events;
 
   @Field()
-  public bingo: Bingo;
+  bingo: Bingo;
 
-  public constructor(data: APIData, legacy: APIData) {
+  constructor(data: APIData, legacy: APIData) {
     this.achievementPoints = data.achievementPoints;
 
     this.karma = data.karma;

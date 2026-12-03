@@ -106,7 +106,7 @@ export class Quests {
     leaderboard: { name: "Total Quests", fieldName: "Quests" },
     historical: { enabled: false },
   })
-  public total: number;
+  total: number;
 
   @Field({
     leaderboard: {
@@ -116,7 +116,7 @@ export class Quests {
     },
     historical: { enabled: false },
   })
-  public weeklyTotal: number;
+  weeklyTotal: number;
 
   @Field({
     leaderboard: {
@@ -126,23 +126,23 @@ export class Quests {
     },
     historical: { enabled: false },
   })
-  public dailyTotal: number;
+  dailyTotal: number;
 
   // TODO: add monthlyTotal
 
   @Field({ type: () => OverallQuests, leaderboard: { fieldName: "" } })
-  public overall: UnwrapConstructor<typeof OverallQuests>;
+  overall: UnwrapConstructor<typeof OverallQuests>;
 
   @Field({ type: () => MonthlyQuests })
-  public monthly: UnwrapConstructor<typeof MonthlyQuests>;
+  monthly: UnwrapConstructor<typeof MonthlyQuests>;
 
   @Field({ type: () => WeeklyQuests })
-  public weekly: UnwrapConstructor<typeof WeeklyQuests>;
+  weekly: UnwrapConstructor<typeof WeeklyQuests>;
 
   @Field({ type: () => DailyQuests })
-  public daily: UnwrapConstructor<typeof DailyQuests>;
+  daily: UnwrapConstructor<typeof DailyQuests>;
 
-  public constructor(quests: APIData) {
+  constructor(quests: APIData) {
     this.overall = new OverallQuests(quests);
     this.monthly = new MonthlyQuests(quests);
     this.weekly = new WeeklyQuests(quests);

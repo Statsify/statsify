@@ -42,7 +42,7 @@ export class GameModes<Modes extends Mode[]> {
   private modes: GameModeWithSubModes<Modes>[];
   private hypixelModes: Record<string, string>;
 
-  public constructor(modes: Modes) {
+  constructor(modes: Modes) {
     this.modes = modes.filter((m) => "api" in m).map((m) => ({
       hypixel: m.hypixel,
       api: m.api,
@@ -60,19 +60,19 @@ export class GameModes<Modes extends Mode[]> {
     );
   }
 
-  public getFormattedModes(): string[] {
+  getFormattedModes(): string[] {
     return this.modes.map(({ formatted }) => formatted);
   }
 
-  public getApiModes(): ApiModeFromGameModes<Modes>[] {
+  getApiModes(): ApiModeFromGameModes<Modes>[] {
     return this.modes.map(({ api }) => api);
   }
 
-  public getModes() {
+  getModes() {
     return this.modes;
   }
 
-  public getHypixelModes() {
+  getHypixelModes() {
     return this.hypixelModes;
   }
 }

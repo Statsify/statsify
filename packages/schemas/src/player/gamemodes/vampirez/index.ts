@@ -17,19 +17,19 @@ export type VampireZModes = ExtractGameModes<typeof VAMPIREZ_MODES>;
 
 export class VampireZ {
   @Field({ historical: { enabled: false } })
-  public coins: number;
+  coins: number;
 
   @Field({ historical: { enabled: false } })
-  public tokens: number;
+  tokens: number;
 
   @Field()
-  public overallWins: number;
+  overallWins: number;
 
   @Field({ historical: { enabled: false } })
-  public mostVampireKills: number;
+  mostVampireKills: number;
 
   @Field()
-  public zombieKills: number;
+  zombieKills: number;
 
   @Field({
     leaderboard: {
@@ -37,7 +37,7 @@ export class VampireZ {
       fieldName: "Human -",
     },
   })
-  public human: VampireZHuman;
+  human: VampireZHuman;
 
   @Field({
     leaderboard: {
@@ -45,9 +45,9 @@ export class VampireZ {
       fieldName: "Vampire -",
     },
   })
-  public vampire: VampireZVampire;
+  vampire: VampireZVampire;
 
-  public constructor(data: APIData, legacy: APIData) {
+  constructor(data: APIData, legacy: APIData) {
     this.coins = data.coins;
     this.tokens = legacy.vampirez_tokens;
 

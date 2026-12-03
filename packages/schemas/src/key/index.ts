@@ -10,17 +10,17 @@ import { ApiProperty } from "@nestjs/swagger";
 
 export class Key {
   @ApiProperty()
-  public name: string;
+  name: string;
 
   @ApiProperty()
-  public lifetimeRequests: number;
+  lifetimeRequests: number;
 
   @ApiProperty()
-  public recentRequests: number;
+  recentRequests: number;
 
   @ApiProperty()
-  public resetTime: number;
+  resetTime: number;
 
   @ApiProperty()
-  public limit: number;
+  limit: number;
 }
