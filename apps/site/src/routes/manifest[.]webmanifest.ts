@@ -42,9 +42,7 @@ export const Route = createFileRoute("/manifest.webmanifest")({
       GET: async () =>
         new Response(
           manifest(
-            createI18n(DEFAULT_LOCALE, await loadResources(DEFAULT_LOCALE)).t(
-              "meta.description",
-            ),
+            createI18n(DEFAULT_LOCALE, await loadResources(DEFAULT_LOCALE)).t("meta.description")
           ),
           {
             headers: {
@@ -52,7 +50,7 @@ export const Route = createFileRoute("/manifest.webmanifest")({
               "Cache-Control": "public, max-age=3600",
               "CDN-Cache-Control": "max-age=86400",
             },
-          },
+          }
         ),
     },
   },

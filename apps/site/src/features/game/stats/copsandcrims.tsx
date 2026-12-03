@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  CopsAndCrimsModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, CopsAndCrimsModes, PlayerStats } from "@statsify/schemas";
 import { formatRecordTime } from "@statsify/util/util";
 
 type CopsAndCrims = PlayerStats["copsandcrims"];

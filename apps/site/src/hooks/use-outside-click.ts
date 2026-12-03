@@ -13,11 +13,7 @@ export function useOutsideClick<T extends HTMLElement>(fn: () => void) {
 
   useEffect(() => {
     function onClick(event: globalThis.PointerEvent) {
-      if (
-        event.target &&
-        ref.current &&
-        !ref.current.contains(event.target as Node)
-      ) {
+      if (event.target && ref.current && !ref.current.contains(event.target as Node)) {
         fn();
       }
     }

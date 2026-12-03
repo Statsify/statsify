@@ -39,7 +39,7 @@
 @utility text-mc-* {
   font-family: var(--font-minecraft);
   font-size: calc(16px * --value(number));
-  text-shadow: --value(number)px --value(number)px color-mix(in srgb, currentColor 25%, #000 75%);
+  text-shadow: --value(number) px --value(number) px color-mix(in srgb, currentColor 25%, #000 75%);
 }
 
 /* The keyboard focus, drawn like the panels: a white ring on the pixel grid 2 px out from the control, with a hard
@@ -83,7 +83,14 @@
 @utility grid-cols-snap-* {
   grid-template-columns: repeat(
     --value(integer),
-    minmax(min-content, round(down, calc((100% - (--value(integer) - 1) * var(--snap-gap, 8px)) / --value(integer)), 2px))
+    minmax(
+      min-content,
+      round(
+        down,
+        calc((100% - (--value(integer) - 1) * var(--snap-gap, 8px)) / --value(integer)),
+        2px
+      )
+    )
   );
 }
 
@@ -93,19 +100,24 @@
   grid-template-columns:
     repeat(
       calc(--value(integer) - 1),
-      minmax(min-content, round(down, calc((100% - (--value(integer) - 1) * var(--snap-gap, 8px)) / --value(integer)), 2px))
+      minmax(
+        min-content,
+        round(
+          down,
+          calc((100% - (--value(integer) - 1) * var(--snap-gap, 8px)) / --value(integer)),
+          2px
+        )
+      )
     )
     minmax(min-content, 1fr);
 }
 
 @utility grid-cols-content-* {
-  grid-template-columns: repeat(--value(integer),
-      minmax(min-content, max-content));
+  grid-template-columns: repeat(--value(integer), minmax(min-content, max-content));
 }
 
 @utility grid-cols-balanced {
-  grid-template-columns: minmax(min-content, max-content) 1fr minmax(min-content,
-      max-content);
+  grid-template-columns: minmax(min-content, max-content) 1fr minmax(min-content, max-content);
 }
 
 @utility w-container {
@@ -166,7 +178,10 @@
 @utility recent-hold {
   --recent-rows: var(--recent, 0);
   --recent-card: 124px;
-  min-height: calc(min(var(--recent, 0), 1) * (52px + var(--recent-rows) * var(--recent-card) + (var(--recent-rows) - 1) * 4px));
+  min-height: calc(
+    min(var(--recent, 0), 1) *
+      (52px + var(--recent-rows) * var(--recent-card) + (var(--recent-rows) - 1) * 4px)
+  );
   /* With nothing held, it also takes back the gap the page's column (gap-8) puts before it, so a first visit is as before. */
   margin-top: calc((min(var(--recent, 0), 1) - 1) * 32px);
 
@@ -180,7 +195,7 @@
 }
 
 @custom-variant content {
-  &>[data-slot="content"] {
+  & > [data-slot="content"] {
     @slot;
   }
 }
@@ -196,10 +211,18 @@
   --box-br: var(--panel-bevel);
   --box-s: var(--panel-shadow-offset);
   --box-path: polygon(
-    var(--box-tl) 0, calc(100% - var(--box-tr)) 0, calc(100% - var(--box-tr)) var(--box-tr), 100% var(--box-tr),
-    100% calc(100% - var(--box-br)), calc(100% - var(--box-br)) calc(100% - var(--box-br)),
-    calc(100% - var(--box-br)) 100%, var(--box-bl) 100%, var(--box-bl) calc(100% - var(--box-bl)),
-    0 calc(100% - var(--box-bl)), 0 var(--box-tl), var(--box-tl) var(--box-tl)
+    var(--box-tl) 0,
+    calc(100% - var(--box-tr)) 0,
+    calc(100% - var(--box-tr)) var(--box-tr),
+    100% var(--box-tr),
+    100% calc(100% - var(--box-br)),
+    calc(100% - var(--box-br)) calc(100% - var(--box-br)),
+    calc(100% - var(--box-br)) 100%,
+    var(--box-bl) 100%,
+    var(--box-bl) calc(100% - var(--box-bl)),
+    0 calc(100% - var(--box-bl)),
+    0 var(--box-tl),
+    var(--box-tl) var(--box-tl)
   );
   --box-shadow-path: polygon(
     calc(100% - var(--box-br) - var(--box-s)) calc(100% - var(--box-br) - var(--box-s)),
@@ -207,11 +230,17 @@
     calc(100% - var(--box-s)) calc(100% - var(--box-s)),
     calc(100% - var(--box-br) - var(--box-s)) calc(100% - var(--box-s)),
     calc(100% - var(--box-br) - var(--box-s)) calc(100% - var(--box-br) - var(--box-s)),
-    var(--box-bl) calc(100% - var(--box-s)), var(--box-bl) 100%, calc(100% - var(--box-br)) 100%,
-    calc(100% - var(--box-br)) calc(100% - var(--box-s)), var(--box-bl) calc(100% - var(--box-s)),
+    var(--box-bl) calc(100% - var(--box-s)),
+    var(--box-bl) 100%,
+    calc(100% - var(--box-br)) 100%,
+    calc(100% - var(--box-br)) calc(100% - var(--box-s)),
+    var(--box-bl) calc(100% - var(--box-s)),
     calc(100% - var(--box-br) - var(--box-s)) calc(100% - var(--box-br) - var(--box-s)),
-    calc(100% - var(--box-s)) var(--box-tr), 100% var(--box-tr), 100% calc(100% - var(--box-br)),
-    calc(100% - var(--box-s)) calc(100% - var(--box-br)), calc(100% - var(--box-s)) var(--box-tr),
+    calc(100% - var(--box-s)) var(--box-tr),
+    100% var(--box-tr),
+    100% calc(100% - var(--box-br)),
+    calc(100% - var(--box-s)) calc(100% - var(--box-br)),
+    calc(100% - var(--box-s)) var(--box-tr),
     calc(100% - var(--box-br) - var(--box-s)) calc(100% - var(--box-br) - var(--box-s))
   );
 }
@@ -235,10 +264,17 @@
 
   &[data-square-corner]::before {
     clip-path: polygon(
-      var(--box-bl) calc(100% - var(--box-s)), var(--box-bl) 100%, calc(100% - var(--box-s)) 100%,
-      calc(100% - var(--box-s)) calc(100% - var(--box-s)), var(--box-bl) calc(100% - var(--box-s)),
-      calc(100% - var(--box-s)) var(--box-tr), 100% var(--box-tr), 100% 100%, calc(100% - var(--box-s)) 100%,
-      calc(100% - var(--box-s)) var(--box-tr), var(--box-bl) calc(100% - var(--box-s))
+      var(--box-bl) calc(100% - var(--box-s)),
+      var(--box-bl) 100%,
+      calc(100% - var(--box-s)) 100%,
+      calc(100% - var(--box-s)) calc(100% - var(--box-s)),
+      var(--box-bl) calc(100% - var(--box-s)),
+      calc(100% - var(--box-s)) var(--box-tr),
+      100% var(--box-tr),
+      100% 100%,
+      calc(100% - var(--box-s)) 100%,
+      calc(100% - var(--box-s)) var(--box-tr),
+      var(--box-bl) calc(100% - var(--box-s))
     );
   }
 

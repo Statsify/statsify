@@ -6,10 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type BackgroundName,
-  PageBackground,
-} from "~/components/ui/background";
+import { type BackgroundName, PageBackground } from "~/components/ui/background";
 import { Chevron } from "~/components/icons/chevron";
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
 import { EmailLink } from "~/components/ui/email-link";
@@ -58,9 +55,7 @@ export function TextPage({
         <div
           className={cn(
             "grid items-start gap-6 lg:justify-center lg:gap-8",
-            listed
-              ? "lg:grid-cols-[280px_minmax(0,768px)]"
-              : "lg:grid-cols-[minmax(0,768px)]",
+            listed ? "lg:grid-cols-[280px_minmax(0,768px)]" : "lg:grid-cols-[minmax(0,768px)]"
           )}
         >
           {listed && <Rail contents={contents} />}
@@ -90,9 +85,7 @@ function Rail({ contents }: { contents: ContentsItem[] }) {
       aria-label={t("content.contents")}
       className="sticky top-6 hidden lg:block content:max-h-[calc(100dvh-3rem)] content:overflow-y-auto content:py-3"
     >
-      <p className="mb-1 px-2 text-mc-1 text-mc-gray">
-        {t("content.contents")}
-      </p>
+      <p className="mb-1 px-2 text-mc-1 text-mc-gray">{t("content.contents")}</p>
       <ContentsList contents={contents} current={current} />
     </Box>
   );
@@ -102,18 +95,12 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
 
   return (
-    <Box
-      as="nav"
-      aria-label={t("content.contents")}
-      className="lg:hidden content:py-2"
-    >
+    <Box as="nav" aria-label={t("content.contents")} className="lg:hidden content:py-2">
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
           <span className="grow">
             {t("content.contents")}{" "}
-            <span className="font-normal text-mc-gray">
-              ({contents.length})
-            </span>
+            <span className="font-normal text-mc-gray">({contents.length})</span>
           </span>
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         </summary>
@@ -123,13 +110,7 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   );
 }
 
-function ContentsList({
-  contents,
-  current,
-}: {
-  contents: ContentsItem[];
-  current?: string;
-}) {
+function ContentsList({ contents, current }: { contents: ContentsItem[]; current?: string }) {
   return (
     <ol>
       {contents.map(({ id, label, count }) => (
@@ -140,9 +121,7 @@ function ContentsList({
             className="flex min-h-11 items-center justify-between gap-2 px-2 text-mc-1.5 text-white/60 hover:bg-white/10 hover:text-white aria-[current=location]:bg-white/10 aria-[current=location]:font-bold aria-[current=location]:text-white"
           >
             <span>{label}</span>
-            {count !== undefined && (
-              <span className="font-normal text-mc-gray">{count}</span>
-            )}
+            {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
           </a>
         </li>
       ))}
@@ -162,9 +141,7 @@ function useCurrentSection(contents: ContentsItem[]): string | undefined {
     const update = () => {
       frame = 0;
       const line = window.innerHeight / 4;
-      const passed = headings.filter(
-        (heading) => heading.getBoundingClientRect().top <= line,
-      );
+      const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
       setCurrent(passed.at(-1)?.id ?? contents[0]?.id);
     };
 
@@ -244,12 +221,7 @@ export function Article({
   className?: string;
 }) {
   return (
-    <Box
-      className={cn(
-        "content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10",
-        className,
-      )}
-    >
+    <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
       <div
         lang={lang}
         // Lines of about 68 characters: 68ch in Minecraft, 33em in Mona Sans,
@@ -283,10 +255,7 @@ export function Section({
   return (
     <section lang={lang} className={cn("flex flex-col", BOX_GAP)}>
       <Box className={HEADING_BOX}>
-        <h2
-          id={id}
-          className="scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white"
-        >
+        <h2 id={id} className="scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
           {title}
         </h2>
       </Box>
@@ -298,11 +267,7 @@ export function Section({
 }
 
 export function Subheading({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="mt-4 -mb-2 text-mc-1 lg:text-mc-1.5 font-bold text-white">
-      {children}
-    </h3>
-  );
+  return <h3 className="mt-4 -mb-2 text-mc-1 lg:text-mc-1.5 font-bold text-white">{children}</h3>;
 }
 
 export function Paragraph({ children }: { children: ReactNode }) {
@@ -323,13 +288,9 @@ export const TAP_AREA =
 const TEXT_LINK =
   "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
 
-export const TextEmail = ({
-  email,
-  className,
-}: {
-  email: string;
-  className?: string;
-}) => <EmailLink email={email} className={cn(TEXT_LINK, className)} />;
+export const TextEmail = ({ email, className }: { email: string; className?: string }) => (
+  <EmailLink email={email} className={cn(TEXT_LINK, className)} />
+);
 
 /**
  * A link in reading text: to a page of the site, or anywhere by `href` (vanity
@@ -377,12 +338,7 @@ export function Callout({
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
   return (
-    <div
-      className={cn(
-        "flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4",
-        rule,
-      )}
-    >
+    <div className={cn("flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4", rule)}>
       <span className={cn("text-mc-1 font-bold", labelColor)}>{label}</span>
       {children}
     </div>
@@ -413,16 +369,11 @@ export function KeyTable({
         </thead>
         <tbody>
           {rows.map(([label, value], index) => (
-            <tr
-              key={index}
-              className="max-sm:block not-first:border-t-2 border-black/20"
-            >
+            <tr key={index} className="max-sm:block not-first:border-t-2 border-black/20">
               <td className="px-4 py-3 align-top text-mc-1 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
                 {label}
               </td>
-              <td className="px-4 py-3 align-top max-sm:block max-sm:pt-1">
-                {value}
-              </td>
+              <td className="px-4 py-3 align-top max-sm:block max-sm:pt-1">{value}</td>
             </tr>
           ))}
         </tbody>

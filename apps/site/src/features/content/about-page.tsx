@@ -62,8 +62,7 @@ export function AboutPage() {
         <dl className="flex flex-col gap-3">
           {contacts.map(([label, where]) => (
             <div key={label}>
-              <dt className="inline">{label}:</dt>{" "}
-              <dd className="inline">{where}</dd>
+              <dt className="inline">{label}:</dt> <dd className="inline">{where}</dd>
             </div>
           ))}
         </dl>
@@ -78,10 +77,7 @@ export function AboutPage() {
       </Section>
       <Section id="source" title={t("about.source")} short>
         <Paragraph>
-          <Trans
-            i18nKey="about.sourceText"
-            components={{ github: <TextLink href="/github" /> }}
-          />
+          <Trans i18nKey="about.sourceText" components={{ github: <TextLink href="/github" /> }} />
         </Paragraph>
       </Section>
     </TextPage>
@@ -98,9 +94,7 @@ function SampleChip() {
       params={{ field: "stats.bedwars.overall.fkdr" }}
       className={`${CHIP} mx-0.5 align-baseline text-mc-1 lg:text-mc-1.5 hover:bg-white/15`}
     >
-      <span className="text-mc-gray">
-        {t("stats.fkdr", { ns: "default" })}:
-      </span>
+      <span className="text-mc-gray">{t("stats.fkdr", { ns: "default" })}:</span>
       <span className="text-mc-gold">{n(3.42)}</span>
     </Link>
   );

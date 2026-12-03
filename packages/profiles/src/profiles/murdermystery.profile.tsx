@@ -6,19 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Container,
-  Footer,
-  Header,
-  Historical,
-  SidebarItem,
-  Table,
-} from "../components/index.js";
-import {
-  FormattedGame,
-  type GameMode,
-  MurderMysteryModes,
-} from "@statsify/schemas";
+import { Container, Footer, Header, Historical, SidebarItem, Table } from "../components/index.js";
+import { FormattedGame, type GameMode, MurderMysteryModes } from "@statsify/schemas";
 import { MURDER_MYSTERY, cardColors } from "@statsify/catalog";
 import { formatRecordTime } from "@statsify/util";
 import type { BaseProfileProps } from "../types.js";
@@ -56,11 +45,7 @@ export const MurderMysteryProfile = ({
       table = (
         <Table.table>
           <Table.tr>
-            <Table.td
-              title={t("stats.wins")}
-              value={t(stats.wins)}
-              color={color("wins")}
-            />
+            <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
             <Table.td
               title={t("stats.murdererWins")}
               value={t(stats.murdererWins)}
@@ -78,16 +63,8 @@ export const MurderMysteryProfile = ({
             />
           </Table.tr>
           <Table.tr>
-            <Table.td
-              title={t("stats.kills")}
-              value={t(stats.kills)}
-              color={color("kills")}
-            />
-            <Table.td
-              title={t("stats.deaths")}
-              value={t(stats.deaths)}
-              color={color("deaths")}
-            />
+            <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
+            <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
             <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
             <Table.td
               title={t("stats.killsAsMurderer")}
@@ -134,11 +111,7 @@ export const MurderMysteryProfile = ({
       table = (
         <Table.table>
           <Table.tr>
-            <Table.td
-              title={t("stats.wins")}
-              value={t(stats.wins)}
-              color={color("wins")}
-            />
+            <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
             <Table.td
               title={t("stats.murdererWins")}
               value={t(stats.murdererWins)}
@@ -151,16 +124,8 @@ export const MurderMysteryProfile = ({
             />
           </Table.tr>
           <Table.tr>
-            <Table.td
-              title={t("stats.kills")}
-              value={t(stats.kills)}
-              color={color("kills")}
-            />
-            <Table.td
-              title={t("stats.deaths")}
-              value={t(stats.deaths)}
-              color={color("deaths")}
-            />
+            <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
+            <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
             <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
             <Table.td
               title={t("stats.killsAsMurderer")}
@@ -220,21 +185,9 @@ export const MurderMysteryProfile = ({
       table = (
         <Table.table>
           <Table.tr>
-            <Table.td
-              title={t("stats.wins")}
-              value={t(stats.wins)}
-              color={color("wins")}
-            />
-            <Table.td
-              title={t("stats.kills")}
-              value={t(stats.kills)}
-              color={color("kills")}
-            />
-            <Table.td
-              title={t("stats.deaths")}
-              value={t(stats.deaths)}
-              color={color("deaths")}
-            />
+            <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
+            <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
+            <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
             <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
           </Table.tr>
           <Table.tr>
@@ -265,11 +218,7 @@ export const MurderMysteryProfile = ({
       table = (
         <Table.table>
           <Table.tr>
-            <Table.td
-              title={t("stats.wins")}
-              value={t(stats.wins)}
-              color={color("wins")}
-            />
+            <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
             <Historical.exclude time={time}>
               <Table.td
                 title={t("stats.lastAliveGames")}
@@ -314,7 +263,10 @@ export const MurderMysteryProfile = ({
     `§7${t("stats.knife")}: ${color("knife.name")}${murdermystery.knife.name}`,
   ];
 
-  if (murdermystery.knife.progression.percent >= 1 || murdermystery.knife.progression.max === undefined)
+  if (
+    murdermystery.knife.progression.percent >= 1 ||
+    murdermystery.knife.progression.max === undefined
+  )
     description.push(`§7${t("stats.progression.exp")}: §l§dPRESTIGED`);
   else
     description.push(

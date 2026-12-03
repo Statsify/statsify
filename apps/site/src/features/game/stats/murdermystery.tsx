@@ -6,19 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  MainTable,
-  Sidebar,
-  StatRow,
-  type StatsGame,
-  StatTable,
-  partsFor,
-} from "./parts";
-import type {
-  ApiModeFromGameModes,
-  MurderMysteryModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import { MainTable, Sidebar, StatRow, type StatsGame, StatTable, partsFor } from "./parts";
+import type { ApiModeFromGameModes, MurderMysteryModes, PlayerStats } from "@statsify/schemas";
 import { formatRecordTime } from "@statsify/util/util";
 
 type MurderMystery = PlayerStats["murdermystery"];
@@ -61,18 +50,8 @@ function Standard({ mode }: { mode: StandardMode }) {
       </StatRow>
       {mode !== "overall" && (
         <StatRow>
-          <Stat
-            path={`${mode}.fastestMurdererWin`}
-            color="§c"
-            format={formatRecordTime}
-            unset
-          />
-          <Stat
-            path={`${mode}.fastestDetectiveWin`}
-            color="§b"
-            format={formatRecordTime}
-            unset
-          />
+          <Stat path={`${mode}.fastestMurdererWin`} color="§c" format={formatRecordTime} unset />
+          <Stat path={`${mode}.fastestDetectiveWin`} color="§b" format={formatRecordTime} unset />
         </StatRow>
       )}
     </MainTable>

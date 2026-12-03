@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BoxPanels,
-  HeadlinePanels,
-  type Level,
-  NoStatMatches,
-} from "~/features/game/game-page";
+import { BoxPanels, HeadlinePanels, type Level, NoStatMatches } from "~/features/game/game-page";
 import {
   Children,
   Fragment,
@@ -23,17 +18,8 @@ import {
   useState,
 } from "react";
 import { FilterBox, wordMatcher } from "~/components/filter-box";
-import type {
-  GameContent,
-  GameFrame,
-  GameStatsPage,
-  Heading,
-} from "~/features/game/game-data";
-import {
-  type LevelProgression,
-  arrayGroup,
-  toFinite,
-} from "@statsify/util/util";
+import type { GameContent, GameFrame, GameStatsPage, Heading } from "~/features/game/game-data";
+import { type LevelProgression, arrayGroup, formatRaceTime, toFinite } from "@statsify/util/util";
 import type { StatCell } from "@statsify/contract";
 import {
   FoldedList,
@@ -175,10 +161,7 @@ export function usePage(): StatsPage {
 export const readStat = (stats: object, path: string): unknown =>
   path
     .split(".")
-    .reduce<unknown>(
-      (value, key) => (value as Record<string, unknown> | undefined)?.[key],
-      stats,
-    );
+    .reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], stats);
 
 function readValue(stat: AnyRead, stats: object) {
   const stored = readStat(stats, stat.path);
@@ -196,23 +179,19 @@ type ValueOptions = { selection?: boolean };
 export function getStatValue(
   stat: AnyRead,
   page: StatsPage,
-  { selection = false }: ValueOptions = {},
+  { selection = false }: ValueOptions = {}
 ): Omit<StatCell, "key" | "color"> {
   const { stats } = page;
   const raw = readValue(stat, stats);
   const hidden = stat.hidden?.(stats) ?? false;
   const unset = stat.unset === true && !raw;
   const ranked = !selection && !hidden && !unset && page.ranked.has(stat.path);
-  const name =
-    stat.name ?? (stat.label === undefined ? page.names[stat.path] : undefined);
+  const name = stat.name ?? (stat.label === undefined ? page.names[stat.path] : undefined);
   const of =
-    typeof stat.of === "string"
-      ? toFinite(Number(readStat(stats, stat.of) ?? 0))
-      : stat.of;
+    typeof stat.of === "string" ? toFinite(Number(readStat(stats, stat.of) ?? 0)) : stat.of;
 
   return {
-    label:
-      stat.label ?? `stats.${stat.path.slice(stat.path.lastIndexOf(".") + 1)}`,
+    label: stat.label ?? `stats.${stat.path.slice(stat.path.lastIndexOf(".") + 1)}`,
     ...(name !== undefined && { name }),
     ...(stat.params && { params: stat.params }),
     value: formatValue(stat, raw, stats),
@@ -225,21 +204,14 @@ export function getStatValue(
   };
 }
 
-function getCell(
-  stat: AnyStat,
-  page: StatsPage,
-  options: ValueOptions = {},
-): StatCell {
+function getCell(stat: AnyStat, page: StatsPage, options: ValueOptions = {}): StatCell {
   const value = Number(readValue(stat, page.stats));
 
   return {
     key: stat.path,
     ...getStatValue(stat, page, options),
     ...(stat.short && { short: stat.short }),
-    color:
-      typeof stat.color === "function"
-        ? stat.color(value, page.stats)
-        : stat.color,
+    color: typeof stat.color === "function" ? stat.color(value, page.stats) : stat.color,
     ...(stat.icon && { icon: stat.icon }),
     ...(options.selection && { inline: true }),
   };
@@ -272,8 +244,9 @@ export function useStatList<G>(name: string): StatPath<G>[] {
 
 export const doneColor = (value: number) => (value > 0 ? "§a" : "§c");
 
-export const countAt = (stats: object, path: string) =>
-  Number(readStat(stats, path)) || 0;
+export const raceTime = (time: number) => (time ? formatRaceTime(time) : "§7N/A");
+
+export const countAt = (stats: object, path: string) => Number(readStat(stats, path)) || 0;
 
 // A tie keeps the given order, as the card's ranking does.
 export const rankPaths = <P extends string>(stats: object, paths: P[]) =>
@@ -294,9 +267,7 @@ export function gameName(page: GameFrame, id: string) {
 
 // A page with a mode per game (Quests) titles each with the game's own name.
 export const gameHeading = (page: GameFrame): Partial<Heading> =>
-  page.mode === "overall"
-    ? { word: null }
-    : { word: null, mode: `§l${gameName(page, page.mode)}` };
+  page.mode === "overall" ? { word: null } : { word: null, mode: `§l${gameName(page, page.mode)}` };
 
 function Stat(stat: AnyStat) {
   const page = usePage();
@@ -306,9 +277,7 @@ function Stat(stat: AnyStat) {
 
 function ComputedStat(stat: AnyComputed) {
   const page = usePage();
-  return (
-    <GameStat cell={getComputedCell(stat, page)} username={page.username} />
-  );
+  return <GameStat cell={getComputedCell(stat, page)} username={page.username} />;
 }
 
 function Selection(props: AnyStat) {
@@ -325,18 +294,11 @@ function StatLine(props: AnyStat) {
   const plain = use(PlainLines);
   const ticks = use(TickedLines);
   return (
-    <ListStat
-      cell={getCell(props, page)}
-      username={page.username}
-      plain={plain}
-      ticks={ticks}
-    />
+    <ListStat cell={getCell(props, page)} username={page.username} plain={plain} ticks={ticks} />
   );
 }
 
-type GamePart<G> = <P extends StatPath<G> & string>(
-  props: StatProps<G, P>,
-) => ReactNode;
+type GamePart<G> = <P extends StatPath<G> & string>(props: StatProps<G, P>) => ReactNode;
 
 // Each game's copy of the parts checks its paths against its own stats.
 export const partsFor = <G extends object>() =>
@@ -371,21 +333,17 @@ function countStats(children: ReactNode, page: StatsPage): number {
 const tableRows = (children: ReactNode): ReactElement<Parent>[] =>
   Children.toArray(children)
     .filter((child) => isValidElement<Parent>(child))
-    .flatMap((child) =>
-      child.type === Fragment ? tableRows(child.props.children) : [child],
-    );
+    .flatMap((child) => (child.type === Fragment ? tableRows(child.props.children) : [child]));
 
 function measureRows(children: ReactNode, page: StatsPage) {
   const rows = tableRows(children);
   const counts = rows.map((row) =>
-    row.type === StatRow ? countStats(row.props.children, page) : 0,
+    row.type === StatRow ? countStats(row.props.children, page) : 0
   );
 
   return {
     widest: Math.max(0, ...counts),
-    shown:
-      counts.some((count) => count > 0) ||
-      rows.some((row) => row.type === Selections),
+    shown: counts.some((count) => count > 0) || rows.some((row) => row.type === Selections),
   };
 }
 
@@ -400,13 +358,7 @@ function asideShown(aside: ReactNode, page: StatsPage): boolean {
   });
 }
 
-export function StatRow({
-  title,
-  children,
-}: {
-  title?: string;
-  children: ReactNode;
-}) {
+export function StatRow({ title, children }: { title?: string; children: ReactNode }) {
   const count = countStats(children, usePage());
   if (count === 0) return null;
   return (
@@ -452,13 +404,7 @@ function TableGrid({
   );
 }
 
-export function Sidebar({
-  selections,
-  children,
-}: {
-  selections?: ReactNode;
-  children: ReactNode;
-}) {
+export function Sidebar({ selections, children }: { selections?: ReactNode; children: ReactNode }) {
   return (
     <TableGrid heading={{}} overview>
       <StatRow>{children}</StatRow>
@@ -467,10 +413,7 @@ export function Sidebar({
   );
 }
 
-export function StatTable({
-  children,
-  ...heading
-}: TableHeading & { children: ReactNode }) {
+export function StatTable({ children, ...heading }: TableHeading & { children: ReactNode }) {
   return <TableGrid heading={heading}>{children}</TableGrid>;
 }
 
@@ -546,8 +489,7 @@ function collectLines(children: ReactNode): Line[] {
 
   for (const child of Children.toArray(children)) {
     if (!isValidElement<Parent>(child)) continue;
-    if (child.type === ListRow)
-      lines.push(...collectLines(child.props.children));
+    if (child.type === ListRow) lines.push(...collectLines(child.props.children));
     else if (child.type === StatLine) lines.push(child as Line);
     else throw new Error("A stats list holds only lines and rows of them");
   }
@@ -561,20 +503,12 @@ function useLineFilter() {
 
   return (lines: Line[], filter: string) => {
     const matches = wordMatcher(filter);
-    return lines.filter((line) =>
-      matches(labelText(getCell(line.props, page))),
-    );
+    return lines.filter((line) => matches(labelText(getCell(line.props, page))));
   };
 }
 
 // A row of a list under the card's own heading for it (Dropper's §cHard).
-export function ListRow({
-  name,
-  children,
-}: {
-  name: string;
-  children: ReactNode;
-}) {
+export function ListRow({ name, children }: { name: string; children: ReactNode }) {
   const filterLines = useLineFilter();
   const lines = filterLines(collectLines(children), use(ListFilter));
   const pairs = use(PairedLines);
@@ -604,7 +538,7 @@ export function StatList({
 
   const heading = { title: title ?? null };
   const rows = Children.toArray(children).some(
-    (child) => isValidElement(child) && child.type === ListRow,
+    (child) => isValidElement(child) && child.type === ListRow
   );
   const shown = rows ? (
     <div className={cn("flex flex-col", BOX_GAP)}>{children}</div>
@@ -640,13 +574,11 @@ export function StatSearch({ children }: { children: ReactNode }) {
   const n = useNumberFormat();
   const [filter, setFilter] = useState("");
   const filterLines = useLineFilter();
-  const lists = Children.toArray(children).filter(
-    (list): list is ReactElement<ListProps> => {
-      if (!isValidElement(list) || list.type !== StatList)
-        throw new Error("A stats search holds only lists");
-      return true;
-    },
-  );
+  const lists = Children.toArray(children).filter((list): list is ReactElement<ListProps> => {
+    if (!isValidElement(list) || list.type !== StatList)
+      throw new Error("A stats search holds only lists");
+    return true;
+  });
   const lines = lists.flatMap((list) => collectLines(list.props.children));
   if (lines.length === 0) return null;
 

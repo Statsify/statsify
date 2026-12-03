@@ -38,7 +38,7 @@ export function FilterBox({
     <label
       className={cn(
         "flex h-11 w-full items-center gap-3 bg-blackify-800 px-3 focus-within:focus-ring-inset",
-        className,
+        className
       )}
     >
       <SearchIcon className="size-5 shrink-0 text-mc-gray" />

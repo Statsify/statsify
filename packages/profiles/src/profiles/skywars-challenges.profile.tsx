@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Container, Footer, Header, Table } from "#components";
+import { Container, Footer, Header, Table } from "../components/index.js";
 import { FormattedGame } from "@statsify/schemas";
 import { arrayGroup, prettify } from "@statsify/util";
-import type { BaseProfileProps } from "#commands/base.hypixel-command";
+import type { BaseProfileProps } from "../types.js";
 
 export const SkyWarsChallengesProfile = ({
   skin,
@@ -38,9 +38,15 @@ export const SkyWarsChallengesProfile = ({
           <Table.tr>
             {row.map(([name, wins]) => (
               <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
-                <text>§l{wins > 0 ? "§a" : "§c"}{prettify(name).replace("Uhc", "UHC")}</text>
+                <text>
+                  §l{wins > 0 ? "§a" : "§c"}
+                  {prettify(name).replace("Uhc", "UHC")}
+                </text>
                 <div width="remaining" margin={{ left: 4, right: 4 }} />
-                <text>{wins > 0 ? "§a" : "§c"}{t(wins)}</text>
+                <text>
+                  {wins > 0 ? "§a" : "§c"}
+                  {t(wins)}
+                </text>
               </box>
             ))}
           </Table.tr>

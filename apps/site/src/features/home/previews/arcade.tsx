@@ -52,23 +52,12 @@ export function ArcadePreview({
   games.sort((a, b) => b[1] - a[1]);
 
   const rows = arrayGroup(games, 3);
-  const colors = [
-    "text-mc-aqua",
-    "text-mc-green",
-    "text-mc-yellow",
-    "text-mc-gold",
-    "text-mc-red",
-  ];
+  const colors = ["text-mc-aqua", "text-mc-green", "text-mc-yellow", "text-mc-gold", "text-mc-red"];
 
   return (
-    <div
-      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
-    >
+    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
-        <Skin
-          uuid={arcade.uuid}
-          className="xl:row-start-1 xl:row-end-4 hidden xl:block"
-        />
+        <Skin uuid={arcade.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
         <Link
           to="/{-$locale}/player/$name"
           params={{ name: arcade.uuid }}
@@ -76,12 +65,7 @@ export function ArcadePreview({
         >
           <Nametag
             prefixName={arcade.prefixName}
-            head={
-              <SkinHead
-                uuid={arcade.uuid}
-                className="shrink-0 lg:size-10 xl:hidden"
-              />
-            }
+            head={<SkinHead uuid={arcade.uuid} className="shrink-0 lg:size-10 xl:hidden" />}
           />
         </Link>
         <Box className="row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
@@ -97,34 +81,21 @@ export function ArcadePreview({
           </Link>
         </Box>
         <Sidebar className="row-start-2 xl:row-start-1 xl:row-end-4">
-          <SidebarItem
-            color="text-mc-gold"
-            name="Coins"
-            value={n(arcade.coins)}
-          />
+          <SidebarItem color="text-mc-gold" name="Coins" value={n(arcade.coins)} />
           <SidebarItem
             color="text-mc-yellow"
             name="Conversions"
             value={n(arcade.coinConversions)}
           />
-          <SidebarItem
-            color="text-mc-aqua"
-            name="Arcade Wins"
-            value={n(arcade.wins)}
-          />
+          <SidebarItem color="text-mc-aqua" name="Arcade Wins" value={n(arcade.wins)} />
         </Sidebar>
       </div>
       {rows
         .slice(0, 2)
         .map((row, index) =>
           row.map(([game, wins]) => (
-            <TableData
-              key={game}
-              title={game}
-              value={n(wins)}
-              color={colors[index]}
-            />
-          )),
+            <TableData key={game} title={game} value={n(wins)} color={colors[index]} />
+          ))
         )}
     </div>
   );

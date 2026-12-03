@@ -14,14 +14,11 @@ export function useNumberFormat(trim = false) {
   const { i18n } = useTranslation();
   return useCallback(
     (value: number) => formatNumber(value, i18n.language, trim),
-    [i18n.language, trim],
+    [i18n.language, trim]
   );
 }
 
 export function useExactNumber() {
   const { i18n } = useTranslation();
-  return useCallback(
-    (value: number) => exactNumber(value, i18n.language),
-    [i18n.language],
-  );
+  return useCallback((value: number) => exactNumber(value, i18n.language), [i18n.language]);
 }

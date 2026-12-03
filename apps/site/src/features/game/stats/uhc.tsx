@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  UHCModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, UHCModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util/util";
 
 type UHC = PlayerStats["uhc"];

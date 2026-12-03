@@ -16,11 +16,7 @@ import {
   Table,
   formatProgression,
 } from "../../components/index.js";
-import {
-  FormattedGame,
-  type GameMode,
-  WoolGamesModes,
-} from "@statsify/schemas";
+import { FormattedGame, type GameMode, WoolGamesModes } from "@statsify/schemas";
 import { SheepWarsTable } from "./sheepwars.table.js";
 import { WOOL_GAMES, cardColors } from "@statsify/catalog";
 import { WoolWarsTable } from "./woolwars.table.js";
@@ -69,8 +65,16 @@ export const WoolGamesProfile = ({
     case "captureTheWool":
       table = <CaptureTheWoolTable captureTheWool={woolgames[mode.api]} t={t} time={time} />;
       sidebar.push(
-        [t("stats.goldEarned"), t(woolgames.captureTheWool.goldEarned), color("captureTheWool.goldEarned")],
-        [t("stats.goldSpent"), t(woolgames.captureTheWool.goldSpent), color("captureTheWool.goldSpent")]
+        [
+          t("stats.goldEarned"),
+          t(woolgames.captureTheWool.goldEarned),
+          color("captureTheWool.goldEarned"),
+        ],
+        [
+          t("stats.goldSpent"),
+          t(woolgames.captureTheWool.goldSpent),
+          color("captureTheWool.goldSpent"),
+        ]
       );
       break;
 
@@ -78,7 +82,11 @@ export const WoolGamesProfile = ({
       table = <SheepWarsTable sheepwars={woolgames[mode.api]} t={t} />;
       sidebar.push(
         [t("stats.magicWool"), t(woolgames.sheepwars.magicWool), color("sheepwars.magicWool")],
-        [t("stats.sheepThrown"), t(woolgames.sheepwars.sheepThrown), color("sheepwars.sheepThrown")],
+        [
+          t("stats.sheepThrown"),
+          t(woolgames.sheepwars.sheepThrown),
+          color("sheepwars.sheepThrown"),
+        ],
         [t("stats.sheepKilled"), t(woolgames.sheepwars.sheepKilled), color("sheepwars.sheepKilled")]
       );
       break;
@@ -92,9 +100,7 @@ export const WoolGamesProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.WOOLGAMES} §fStats §r(${mode.formatted}${mode.submode ? ` ${mode.submode.formatted}` : ""})`}
-        description={`§7${t("stats.level")}: ${
-          woolgames.levelFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.level")}: ${woolgames.levelFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.exp"),
           progression: woolgames.progression,

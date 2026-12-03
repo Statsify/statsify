@@ -17,10 +17,7 @@ const galleryRoute = createRoute({
   getParentRoute: () => LocaleRoute,
   path: GALLERY_PATH,
   head: () => ({
-    meta: [
-      { title: "Component gallery | Statsify" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Component gallery | Statsify" }, { name: "robots", content: "noindex" }],
   }),
   component: Gallery,
 });
@@ -29,6 +26,5 @@ const galleryRoute = createRoute({
 // and production builds never see it.
 export function addGalleryRoute(): void {
   const children = (LocaleRoute.children ?? []) as AnyRoute[];
-  if (!children.includes(galleryRoute))
-    LocaleRoute.addChildren([...children, galleryRoute]);
+  if (!children.includes(galleryRoute)) LocaleRoute.addChildren([...children, galleryRoute]);
 }

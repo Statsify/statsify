@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  TurboKartRacersModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, TurboKartRacersModes } from "@statsify/schemas";
 
 type TurboKartRacers = PlayerStats["turbokartracers"];
 type Mode = ApiModeFromGameModes<TurboKartRacersModes>;

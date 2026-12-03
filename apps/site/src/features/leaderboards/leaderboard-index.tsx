@@ -41,7 +41,7 @@ const localeRoute = getRouteApi("/{-$locale}");
 // One class on each list instead of one per link: there are thousands of them.
 const LIST = cn(
   "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>li]:box-item [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a:hover]:brightness-125 [&_a:hover]:underline [&_a:active]:brightness-125",
-  BOX_GAP,
+  BOX_GAP
 );
 
 const boardHref = (prefix: string, field: string) =>
@@ -52,9 +52,7 @@ function useBoardLinks() {
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
   return {
     prefix,
-    delegation: useLinkDelegation(
-      locale === DEFAULT_LOCALE ? undefined : locale,
-    ),
+    delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale),
   };
 }
 
@@ -75,17 +73,13 @@ function IndexPanel({
 
   return (
     <>
-      <details
-        open={open}
-        id={group.key || undefined}
-        className="group scroll-mt-4"
-      >
+      <details open={open} id={group.key || undefined} className="group scroll-mt-4">
         <Box
           as="summary"
           className={cn(
             CELL,
             BOX_RING,
-            "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden",
+            "cursor-pointer list-none select-none content:justify-start content:gap-3 [&::-webkit-details-marker]:hidden"
           )}
         >
           {icons && (
@@ -99,20 +93,14 @@ function IndexPanel({
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         </Box>
       </details>
-      <div className="col-span-full hidden [details[open]+&]:block">
-        {children}
-      </div>
+      <div className="col-span-full hidden [details[open]+&]:block">{children}</div>
     </>
   );
 }
 
 export function ListFailed() {
   const { t } = useTranslation();
-  return (
-    <p className="text-mc-1 text-mc-yellow text-center">
-      {t("leaderboards.listFailed")}
-    </p>
-  );
+  return <p className="text-mc-1 text-mc-yellow text-center">{t("leaderboards.listFailed")}</p>;
 }
 
 export function NoMatches({ query }: { query: string }) {
@@ -127,13 +115,7 @@ export function NoMatches({ query }: { query: string }) {
 const boardCount = (groups: ListGroup[]) =>
   groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
-export function LeaderboardIndex({
-  groups,
-  open,
-}: {
-  groups: ListGroup[];
-  open?: string;
-}) {
+export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const { prefix, delegation } = useBoardLinks();
@@ -156,11 +138,7 @@ export function LeaderboardIndex({
       {filtering && visible.length === 0 && <NoMatches query={filter} />}
       <div className={cn("flex flex-col", BOX_GAP)}>
         {visible.map((group) => (
-          <IndexPanel
-            key={group.key}
-            group={group}
-            open={filtering || group.key === open}
-          >
+          <IndexPanel key={group.key} group={group} open={filtering || group.key === open}>
             <ul {...delegation} className={cn(LIST, "ps-8")}>
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>
@@ -200,9 +178,7 @@ export function AllLeaderboards({
   const loadList = () => {
     if (list) return;
     setFailed(false);
-    queryClient
-      .fetchQuery(leaderboardListQuery(data.hash))
-      .then(setList, () => setFailed(true));
+    queryClient.fetchQuery(leaderboardListQuery(data.hash)).then(setList, () => setFailed(true));
   };
 
   // Until the list is here, the server's render stands, for the query it
@@ -217,12 +193,10 @@ export function AllLeaderboards({
         html: undefined,
       }));
 
-    return (filtering ? filterGroups(list, rendered) : list).map(
-      ({ leaderboards, ...group }) => ({
-        group: { ...group, count: leaderboards.length },
-        html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
-      }),
-    );
+    return (filtering ? filterGroups(list, rendered) : list).map(({ leaderboards, ...group }) => ({
+      group: { ...group, count: leaderboards.length },
+      html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
+    }));
   }, [list, rendered, filtering, data, prefix]);
 
   const total = data.groups.reduce((sum, { count }) => sum + count, 0);
@@ -273,9 +247,8 @@ export function AllLeaderboards({
       <div
         className={cn(
           "flex flex-col",
-          !filtering &&
-            "md:grid md:grid-flow-row-dense md:grid-cols-2 xl:grid-cols-3",
-          BOX_GAP,
+          !filtering && "md:grid md:grid-flow-row-dense md:grid-cols-2 xl:grid-cols-3",
+          BOX_GAP
         )}
       >
         {shown.map(({ group, html }) => (
@@ -290,7 +263,7 @@ export function AllLeaderboards({
                   className={cn(
                     CELL,
                     BOX_RING,
-                    "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5",
+                    "text-mc-yellow hover:brightness-125 hover:underline content:justify-start content:ps-14 content:text-mc-1.5"
                   )}
                 >
                   {t("leaderboards.gameTitle", { game: group.name })}
@@ -311,16 +284,10 @@ function BoardLinks({ id, html }: { id: string; html?: string }) {
   const [server] = useState(() =>
     html === undefined && !hydrated && typeof document !== "undefined"
       ? (document.querySelector(`#${id}`)?.innerHTML ?? "")
-      : "",
+      : ""
   );
 
-  return (
-    <ul
-      id={id}
-      className={LIST}
-      dangerouslySetInnerHTML={{ __html: html ?? server }}
-    />
-  );
+  return <ul id={id} className={LIST} dangerouslySetInnerHTML={{ __html: html ?? server }} />;
 }
 
 // A router Link's intent delay, so a sweep doesn't preload every row.
@@ -334,14 +301,9 @@ function useLinkDelegation(locale: string | undefined) {
 
   const options = (event: SyntheticEvent) => {
     const anchor =
-      event.target instanceof Element
-        ? event.target.closest<HTMLAnchorElement>("a[href]")
-        : null;
+      event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
     const field =
-      anchor &&
-      decodeURIComponent(
-        anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1),
-      );
+      anchor && decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
     return field
       ? ({
           to: "/{-$locale}/leaderboards/$field",
@@ -364,13 +326,7 @@ function useLinkDelegation(locale: string | undefined) {
     },
     onMouseOut: () => clearTimeout(timer.current),
     onClick: (event: MouseEvent) => {
-      if (
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      )
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       const target = options(event);
       if (!target) return;

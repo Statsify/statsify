@@ -11,13 +11,7 @@
 
 import { Box } from "~/components/ui/box";
 import { Button } from "~/components/ui/button";
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useRevealOnOpen } from "./share-panel";
 import { useTranslation } from "react-i18next";
 
@@ -56,9 +50,7 @@ function Part({
   mirror?: boolean;
 }) {
   const [u, v, w, h, d] = cuboid;
-  const [width, height, depth] = [w, h, d].map(
-    (size) => (size + 2 * inflate) * SCALE,
-  );
+  const [width, height, depth] = [w, h, d].map((size) => (size + 2 * inflate) * SCALE);
   const rows = texture.legacy ? 32 : 64;
   const faces: [
     x: number,
@@ -70,51 +62,11 @@ function Part({
     transform: string,
   ][] = [
     [u + d, v + d, w, h, width, height, `translateZ(${depth / 2}px)`],
-    [
-      u + 2 * d + w,
-      v + d,
-      w,
-      h,
-      width,
-      height,
-      `rotateY(180deg) translateZ(${depth / 2}px)`,
-    ],
-    [
-      u,
-      v + d,
-      d,
-      h,
-      depth,
-      height,
-      `rotateY(-90deg) translateZ(${width / 2}px)`,
-    ],
-    [
-      u + d + w,
-      v + d,
-      d,
-      h,
-      depth,
-      height,
-      `rotateY(90deg) translateZ(${width / 2}px)`,
-    ],
-    [
-      u + d,
-      v,
-      w,
-      d,
-      width,
-      depth,
-      `rotateX(90deg) translateZ(${height / 2}px)`,
-    ],
-    [
-      u + d + w,
-      v,
-      w,
-      d,
-      width,
-      depth,
-      `rotateX(-90deg) translateZ(${height / 2}px)`,
-    ],
+    [u + 2 * d + w, v + d, w, h, width, height, `rotateY(180deg) translateZ(${depth / 2}px)`],
+    [u, v + d, d, h, depth, height, `rotateY(-90deg) translateZ(${width / 2}px)`],
+    [u + d + w, v + d, d, h, depth, height, `rotateY(90deg) translateZ(${width / 2}px)`],
+    [u + d, v, w, d, width, depth, `rotateX(90deg) translateZ(${height / 2}px)`],
+    [u + d + w, v, w, d, width, depth, `rotateX(-90deg) translateZ(${height / 2}px)`],
   ];
 
   return (
@@ -158,11 +110,7 @@ function Model({ texture }: { texture: Texture }) {
     <>
       <Part cuboid={[0, 0, 8, 8, 8]} at={[0, -12, 0]} texture={texture} />
       <Part cuboid={[16, 16, 8, 12, 4]} at={[0, -2, 0]} texture={texture} />
-      <Part
-        cuboid={[40, 16, arm, 12, 4]}
-        at={[-side, -2, 0]}
-        texture={texture}
-      />
+      <Part cuboid={[40, 16, arm, 12, 4]} at={[-side, -2, 0]} texture={texture} />
       <Part
         cuboid={legacy ? [40, 16, arm, 12, 4] : [32, 48, arm, 12, 4]}
         at={[side, -2, 0]}
@@ -176,59 +124,26 @@ function Model({ texture }: { texture: Texture }) {
         texture={texture}
         mirror={legacy}
       />
-      <Part
-        cuboid={[32, 0, 8, 8, 8]}
-        at={[0, -12, 0]}
-        texture={texture}
-        inflate={0.5}
-      />
+      <Part cuboid={[32, 0, 8, 8, 8]} at={[0, -12, 0]} texture={texture} inflate={0.5} />
       {!legacy && (
         <>
-          <Part
-            cuboid={[16, 32, 8, 12, 4]}
-            at={[0, -2, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
+          <Part cuboid={[16, 32, 8, 12, 4]} at={[0, -2, 0]} texture={texture} inflate={0.25} />
           <Part
             cuboid={[40, 32, arm, 12, 4]}
             at={[-side, -2, 0]}
             texture={texture}
             inflate={0.25}
           />
-          <Part
-            cuboid={[48, 48, arm, 12, 4]}
-            at={[side, -2, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
-          <Part
-            cuboid={[0, 32, 4, 12, 4]}
-            at={[-2, 10, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
-          <Part
-            cuboid={[0, 48, 4, 12, 4]}
-            at={[2, 10, 0]}
-            texture={texture}
-            inflate={0.25}
-          />
+          <Part cuboid={[48, 48, arm, 12, 4]} at={[side, -2, 0]} texture={texture} inflate={0.25} />
+          <Part cuboid={[0, 32, 4, 12, 4]} at={[-2, 10, 0]} texture={texture} inflate={0.25} />
+          <Part cuboid={[0, 48, 4, 12, 4]} at={[2, 10, 0]} texture={texture} inflate={0.25} />
         </>
       )}
     </>
   );
 }
 
-export function SkinPanel({
-  id,
-  uuid,
-  name,
-}: {
-  id: string;
-  uuid: string;
-  name: string;
-}) {
+export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: string }) {
   const { t } = useTranslation();
   const src = `/api/skin/texture?uuid=${uuid}`;
   const [texture, setTexture] = useState<Texture | "error">();
@@ -244,8 +159,7 @@ export function SkinPanel({
 
     const load = async () => {
       const response = await fetch(src, { signal: controller.signal });
-      if (!response.ok)
-        throw new Error(`The skin texture answered ${response.status}`);
+      if (!response.ok) throw new Error(`The skin texture answered ${response.status}`);
       url = URL.createObjectURL(await response.blob());
       const image = new Image();
       image.src = url;
@@ -276,10 +190,7 @@ export function SkinPanel({
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
-    const [dx, dy] = [
-      event.clientX - drag.current.x,
-      event.clientY - drag.current.y,
-    ];
+    const [dx, dy] = [event.clientX - drag.current.x, event.clientY - drag.current.y];
     drag.current = { x: event.clientX, y: event.clientY };
     // A touch drag turns only sideways, so a vertical swipe still scrolls.
     turn(dx * DRAG, event.pointerType === "mouse" ? -dy * DRAG : 0);
@@ -300,9 +211,7 @@ export function SkinPanel({
       className="content:flex content:flex-col content:gap-4"
     >
       {texture === "error" ? (
-        <p className="self-center text-mc-1 text-mc-red">
-          {t("player.skin.error")}
-        </p>
+        <p className="self-center text-mc-1 text-mc-red">{t("player.skin.error")}</p>
       ) : (
         <div className="flex flex-col items-center gap-6 self-center sm:flex-row sm:items-end">
           {/* The slider is the side-to-side turn, which a keyboard or screen
@@ -344,9 +253,7 @@ export function SkinPanel({
             width={128}
             height={texture?.legacy ? 64 : 128}
             className={
-              texture
-                ? "[image-rendering:pixelated]"
-                : "invisible [image-rendering:pixelated]"
+              texture ? "[image-rendering:pixelated]" : "invisible [image-rendering:pixelated]"
             }
           />
         </div>

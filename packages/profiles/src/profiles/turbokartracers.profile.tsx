@@ -47,15 +47,15 @@ export const TurboKartRacersProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.TURBO_KART_RACERS} §fStats`}
-        description={`§7${t("stats.prefix")}: ${
-          turbokartracers.naturalPrefix
-        }\n${formatProgression({
-          t,
-          label: t("stats.progression.goldTrophy"),
-          progression: turbokartracers.progression,
-          currentLevel: turbokartracers.currentPrefix,
-          nextLevel: turbokartracers.nextPrefix,
-        })}`}
+        description={`§7${t("stats.prefix")}: ${turbokartracers.naturalPrefix}\n${formatProgression(
+          {
+            t,
+            label: t("stats.progression.goldTrophy"),
+            progression: turbokartracers.progression,
+            currentLevel: turbokartracers.currentPrefix,
+            nextLevel: turbokartracers.nextPrefix,
+          }
+        )}`}
         time={time}
       />
       <Table.table>

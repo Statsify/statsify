@@ -27,20 +27,16 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/{-$locale}/player/$name/")({
   loader: async ({ context: { player: identity, queryClient } }) => {
-    const page = await queryClient.ensureQueryData(
-      playerPageQuery(identity.uuid),
-    );
+    const page = await queryClient.ensureQueryData(playerPageQuery(identity.uuid));
     // For the unfurl's text: the network level and the first numbers of the
     // first games the page shows.
     const headline = {
       level: page.level.level,
-      games: page.games
-        .slice(0, 3)
-        .map(({ name, level, rows }) => ({
-          name,
-          level,
-          rows: rows.slice(0, 2),
-        })),
+      games: page.games.slice(0, 3).map(({ name, level, rows }) => ({
+        name,
+        level,
+        rows: rows.slice(0, 2),
+      })),
     };
 
     return { ...identity, updatedAt: page.updatedAt, headline };
@@ -64,8 +60,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/")({
       level: `[${Math.floor(headline.level)}]`,
       title: words.t("meta.player.title", { name }),
     });
-    const label = (key: string) =>
-      words.t(`stats.${key}`, { ns: LABEL_NAMESPACES });
+    const label = (key: string) => words.t(`stats.${key}`, { ns: LABEL_NAMESPACES });
     const parts = [
       statText(label("networkLevel"), headline.level),
       ...headline.games.map(({ name, level, rows }) => {

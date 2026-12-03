@@ -10,20 +10,10 @@ import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { backgroundFor, preloadBackground } from "~/components/ui/background";
 import { imageSize, pageCard } from "@statsify/profiles/protocol";
 import { NotFound } from "~/components/not-found";
-import {
-  EDGE_CACHE,
-  REDIRECT_HEADERS,
-  notFoundHead,
-  possessive,
-} from "~/lib/player-route";
+import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead, possessive } from "~/lib/player-route";
 import { orNull } from "~/lib/orpc";
 import { cacheHeaders } from "~/lib/cache";
-import {
-  Link,
-  createFileRoute,
-  notFound,
-  redirect,
-} from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import { getAliasedGameKey } from "~/features/leaderboards/leaderboard-list";
 import {
@@ -56,7 +46,7 @@ const searchParam = (raw: unknown) =>
 
 // Not a zod schema, since every first load carries the routes' search parsing.
 const validateSearch = (
-  search: Record<string, unknown>,
+  search: Record<string, unknown>
 ): { mode?: string; submode?: string; period?: string } => ({
   mode: searchParam(search.mode),
   submode: searchParam(search.submode),
@@ -70,11 +60,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     submode: search.submode,
     period: search.period,
   }),
-  loader: async ({
-    params,
-    deps,
-    context: { player: identity, queryClient },
-  }) => {
+  loader: async ({ params, deps, context: { player: identity, queryClient } }) => {
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
@@ -107,15 +93,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       // long to be either.
       orNull(
         queryClient.ensureQueryData(
-          gamePageQuery(
-            identity.uuid,
-            key,
-            deps.mode,
-            deps.submode,
-            deps.period,
-          ),
+          gamePageQuery(identity.uuid, key, deps.mode, deps.submode, deps.period)
         ),
-        ["NOT_FOUND", "BAD_REQUEST"],
+        ["NOT_FOUND", "BAD_REQUEST"]
       );
     const page = await load(game);
 
@@ -147,11 +127,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     const submode = submodeSearch(page, page.submode);
     const period = periodSearch(page, page.period);
 
-    if (
-      deps.mode !== mode ||
-      deps.submode !== submode ||
-      deps.period !== period
-    ) {
+    if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
       throw redirect({
         to: "/{-$locale}/player/$name/$game",
         params: { name: identity.username, game },
@@ -164,10 +140,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 
     const { heading, level, cells } = await (
       await import("~/features/game/stats")
-    ).statsHeadline(
-      page,
-      await queryClient.ensureQueryData(gameContentQuery(game)),
-    );
+    ).statsHeadline(page, await queryClient.ensureQueryData(gameContentQuery(game)));
     const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
@@ -183,17 +156,15 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       unfurl: imageSize(pageCard(page), "og"),
       headline: {
         level,
-        cells: cells.map(
-          ({ label, name, params, value, hidden, suffix, of }) => ({
-            label,
-            name,
-            params,
-            value,
-            hidden,
-            suffix,
-            of,
-          }),
-        ),
+        cells: cells.map(({ label, name, params, value, hidden, suffix, of }) => ({
+          label,
+          name,
+          params,
+          value,
+          hidden,
+          suffix,
+          of,
+        })),
       },
     };
   },
@@ -202,9 +173,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
   head: ({ loaderData, matches }) => {
     if (!loaderData)
       return notFoundHead(
-        createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t(
-          "meta.notFound.page",
-        ),
+        createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t("meta.notFound.page")
       );
 
     const {
@@ -236,10 +205,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     // The game's own level or prefix first, as its card formats it: "[223✫]
     // anrie's BedWars Stats". Not a title (Duels'
     // "Bridge Legend III"), which reads as part of the name.
-    const level =
-      headline.level?.label === "stats.title"
-        ? undefined
-        : headline.level?.value;
+    const level = headline.level?.label === "stats.title" ? undefined : headline.level?.value;
     const title = level
       ? words.t("meta.levelFirst", {
           level: removeFormatting(level),
@@ -273,24 +239,18 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     const label = (key: string, params?: Record<string, string>) =>
       words.t(key, { ns: LABEL_NAMESPACES, ...params });
     const parts = [
-      ...(headline.level
-        ? [statText(label(headline.level.label), headline.level.value)]
-        : []),
+      ...(headline.level ? [statText(label(headline.level.label), headline.level.value)] : []),
       ...headline.cells.map((cell) =>
         statText(
-          cell.name === undefined
-            ? label(cell.label, cell.params)
-            : removeFormatting(cell.name),
+          cell.name === undefined ? label(cell.label, cell.params) : removeFormatting(cell.name),
           cell.hidden ? words.t("default:stats.hidden") : cell.value,
-          `${cell.suffix ?? ""}${cell.of === undefined ? "" : `/${formatNumber(cell.of, DEFAULT_LOCALE)}`}`,
-        ),
+          `${cell.suffix ?? ""}${cell.of === undefined ? "" : `/${formatNumber(cell.of, DEFAULT_LOCALE)}`}`
+        )
       ),
     ];
     const stats = statsDescription(parts);
     const lead = words.t("meta.game.lead", { name, game: gameAndMode });
-    const description =
-      statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) ||
-      fallback;
+    const description = statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) || fallback;
 
     return {
       meta: [
@@ -338,9 +298,7 @@ function GameNotFound() {
 function GamePage() {
   const { uuid, game } = Route.useLoaderData();
   const { mode, submode, period } = Route.useSearch();
-  const { data: page } = useSuspenseQuery(
-    gamePageQuery(uuid, game, mode, submode, period),
-  );
+  const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
 
   return <StatsView page={page} />;
 }

@@ -34,13 +34,7 @@ export function useCopy<T>() {
   return [copied?.mark, copy] as const;
 }
 
-export function Copied({
-  anchor,
-  children,
-}: {
-  anchor: DOMRect;
-  children: string;
-}) {
+export function Copied({ anchor, children }: { anchor: DOMRect; children: string }) {
   return (
     <Floating
       anchor={anchor}

@@ -35,8 +35,7 @@ const XML_ESCAPES: Record<string, string> = {
   "'": "&apos;",
   '"': "&quot;",
 };
-const escapeXml = (text: string) =>
-  text.replaceAll(/[<>&'"]/g, (char) => XML_ESCAPES[char]);
+const escapeXml = (text: string) => text.replaceAll(/[<>&'"]/g, (char) => XML_ESCAPES[char]);
 
 export async function sitemapResponse(name?: string): Promise<Response> {
   const { publicUrl, indexable } = await siteConfig();
@@ -45,9 +44,7 @@ export async function sitemapResponse(name?: string): Promise<Response> {
     return new Response(null, { status: 404 });
   }
 
-  const body = child
-    ? await sitemap(child, publicUrl)
-    : sitemapIndex(publicUrl);
+  const body = child ? await sitemap(child, publicUrl) : sitemapIndex(publicUrl);
 
   return new Response(body, {
     headers: {
@@ -61,9 +58,8 @@ function sitemapIndex(origin: string): string {
   return xmlDocument(
     "sitemapindex",
     SITEMAPS.map(
-      (name) =>
-        `<sitemap><loc>${escapeXml(`${origin}/sitemap-${name}.xml`)}</loc></sitemap>`,
-    ),
+      (name) => `<sitemap><loc>${escapeXml(`${origin}/sitemap-${name}.xml`)}</loc></sitemap>`
+    )
   );
 }
 
@@ -71,7 +67,7 @@ async function sitemap(name: SitemapName, origin: string): Promise<string> {
   const paths = name === "static" ? STATIC_PATHS : await leaderboardPaths();
   return xmlDocument(
     "urlset",
-    paths.map((path) => `<url><loc>${escapeXml(origin + path)}</loc></url>`),
+    paths.map((path) => `<url><loc>${escapeXml(origin + path)}</loc></url>`)
   );
 }
 

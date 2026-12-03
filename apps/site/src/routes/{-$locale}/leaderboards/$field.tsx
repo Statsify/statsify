@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  PageBackground,
-  backgroundFor,
-  preloadBackground,
-} from "~/components/ui/background";
+import { PageBackground, backgroundFor, preloadBackground } from "~/components/ui/background";
 import { LeaderboardIndex } from "~/features/leaderboards/leaderboard-index";
 import { LeaderboardStream } from "~/features/leaderboards/leaderboard-stream";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -46,11 +42,7 @@ import type { GlossaryWords } from "~/i18n/i18n.server";
 import type { QueryClient } from "@tanstack/react-query";
 
 function countingNumber(raw: unknown): number | undefined {
-  if (
-    typeof raw !== "number" &&
-    !(typeof raw === "string" && /^\d+$/.test(raw))
-  )
-    return undefined;
+  if (typeof raw !== "number" && !(typeof raw === "string" && /^\d+$/.test(raw))) return undefined;
   const number = Number(raw);
   return Number.isSafeInteger(number) && number > 0 ? number : undefined;
 }
@@ -62,22 +54,18 @@ const pageNumber = (raw: unknown) => {
 
 // The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
-  (typeof raw === "string" || typeof raw === "number"
-    ? String(raw).trim().slice(0, 36)
-    : "") || undefined;
+  (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") ||
+  undefined;
 
 // Not a zod schema, since every page's first load carries the routes' search
 // parsing.
 const validateSearch = (
-  search: Record<string, unknown>,
+  search: Record<string, unknown>
 ): { page?: number; around?: string; position?: number; mode?: string } => ({
   page: pageNumber(search.page),
   around: aroundName(search.around),
   position: countingNumber(search.position),
-  mode:
-    typeof search.mode === "string" && search.mode.length <= 32
-      ? search.mode
-      : undefined,
+  mode: typeof search.mode === "string" && search.mode.length <= 32 ? search.mode : undefined,
 });
 
 const gameTabIcon = (loaderData: unknown) => {
@@ -105,7 +93,7 @@ async function loadBoard(
   field: string,
   deps: { page: number; around?: string; position?: number },
   words: Promise<GlossaryWords>,
-  visitKey: string | undefined,
+  visitKey: string | undefined
 ): Promise<RouteData> {
   const loaded = streamView(queryClient, field, visitKey, deps);
   const [view, glossary] = await Promise.all([
@@ -131,25 +119,16 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     position: search.position,
   }),
   context: ({ location, params, preload }) => ({
-    visitKey: preload
-      ? undefined
-      : leaderboardVisitKey(location.state, params.field),
+    visitKey: preload ? undefined : leaderboardVisitKey(location.state, params.field),
   }),
   // The router rebuilds route context on hydration and reuses it on navigation.
   beforeLoad: ({ location, params, preload }) =>
     import.meta.env.SSR
       ? undefined
       : {
-          visitKey: preload
-            ? undefined
-            : leaderboardVisitKey(location.state, params.field),
+          visitKey: preload ? undefined : leaderboardVisitKey(location.state, params.field),
         },
-  loader: async ({
-    params,
-    deps,
-    context,
-    parentMatchPromise,
-  }): Promise<RouteData> => {
+  loader: async ({ params, deps, context, parentMatchPromise }): Promise<RouteData> => {
     if (isGameKey(params.field)) {
       preloadBackground(backgroundFor(params.field));
       return { kind: "game", game: await loadLeaderboardGame(params.field) };
@@ -159,15 +138,9 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
         queryClient: context.queryClient,
         locale: context.locale,
         hash: loaderData?.glossaryHash ?? "",
-      }),
+      })
     );
-    return loadBoard(
-      context.queryClient,
-      params.field,
-      deps,
-      words,
-      context.visitKey,
-    );
+    return loadBoard(context.queryClient, params.field, deps, words, context.visitKey);
   },
   staleTime: 60_000,
   staticData: { tabIcon: gameTabIcon },
@@ -175,8 +148,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     const locale = localeData(matches);
     // Titles and descriptions in English, from the server's `site.json`.
     const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-    if (!loaderData)
-      return { meta: notFoundMeta(words.t("meta.notFound.leaderboard")) };
+    if (!loaderData) return { meta: notFoundMeta(words.t("meta.notFound.leaderboard")) };
 
     const origin = locale?.origin;
     // The trail goes through the list of every board, then the crumbs `above`
@@ -190,7 +162,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
       title: string,
       description: string,
       name: string,
-      above: Crumb[] = [],
+      above: Crumb[] = []
     ) =>
       origin
         ? socialMeta({
@@ -202,8 +174,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
             trail: { above: [boards, ...above], name },
           })
         : [];
-    const canonical = (path: string) =>
-      origin ? [canonicalLink(origin, path)] : [];
+    const canonical = (path: string) => (origin ? [canonicalLink(origin, path)] : []);
 
     if (loaderData.kind === "game") {
       const name = removeFormatting(loaderData.game.formatted);
@@ -217,9 +188,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
         meta: [
           { title },
           { name: "description", content: description },
-          ...(match.search.mode
-            ? [{ name: "robots", content: "noindex" }]
-            : []),
+          ...(match.search.mode ? [{ name: "robots", content: "noindex" }] : []),
           ...unfurl(path, title, description, name),
         ],
         links: canonical(match.pathname),
@@ -236,17 +205,13 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     // first column is another stat.
     const highlighted = page.rows.filter((row) => row.highlight);
     const ownValue = page.columns[0]?.field === page.field;
-    const parts = (
-      highlighted.length > 0 ? highlighted : page.rows.slice(0, 3)
-    ).map(
+    const parts = (highlighted.length > 0 ? highlighted : page.rows.slice(0, 3)).map(
       (row) =>
-        `#${formatNumber(row.position, DEFAULT_LOCALE)} ${removeFormatting(row.name)}${ownValue ? ` ${valueText(row.values[0])}` : ""}`,
+        `#${formatNumber(row.position, DEFAULT_LOCALE)} ${removeFormatting(row.name)}${ownValue ? ` ${valueText(row.values[0])}` : ""}`
     );
     const rows = statsDescription(parts);
     const lead = words.t("meta.leaderboard.lead", { name });
-    const description =
-      statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) ||
-      fallback;
+    const description = statsDescription(parts, { lead, max: SEARCH_DESCRIPTION_MAX }) || fallback;
     const { page: number, around, position } = match.search;
     const query = new URLSearchParams({
       ...(number && { page: String(number) }),
@@ -261,9 +226,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
       ? [{ name: page.index.name, path: `/leaderboards/${page.index.key}` }]
       : [];
     const board =
-      game && name.startsWith(`${game} `)
-        ? name.slice(game.length).replace(/^ (?:- )?/, "")
-        : name;
+      game && name.startsWith(`${game} `) ? name.slice(game.length).replace(/^ (?:- )?/, "") : name;
 
     return {
       meta: [
@@ -273,11 +236,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
         ...unfurl(path, title, rows || fallback, board, index),
       ],
       // A page past the first is its own `?page=`, however the URL picked it.
-      links: canonical(
-        page.page > 0
-          ? `${match.pathname}?page=${page.page + 1}`
-          : match.pathname,
-      ),
+      links: canonical(page.page > 0 ? `${match.pathname}?page=${page.page + 1}` : match.pathname),
     };
   },
   // A game's index is schema metadata, cached as long as `/leaderboards`.
@@ -285,7 +244,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     cacheHeaders(
       loaderData?.kind === "game"
         ? "max-age=3600, stale-while-revalidate=86400"
-        : "max-age=60, stale-while-revalidate=600",
+        : "max-age=60, stale-while-revalidate=600"
     ),
   // Its own boundary, so an unknown field 404s inside the layout rather than
   // replacing it.
@@ -295,13 +254,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
 
 function BoardNotFound() {
   const { t } = useTranslation();
-  return (
-    <NotFound
-      back={
-        <Link to="/{-$locale}/leaderboards">{t("notFound.backBoards")}</Link>
-      }
-    />
-  );
+  return <NotFound back={<Link to="/{-$locale}/leaderboards">{t("notFound.backBoards")}</Link>} />;
 }
 
 function LeaderboardRoute() {
@@ -333,9 +286,7 @@ function GameIndexPage({ game }: { game: LeaderboardGame }) {
       <div className="w-container flex flex-col gap-6 px-4 py-12 text-mc-white md:px-8">
         <div className="flex flex-col items-center gap-2">
           <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
-            <MinecraftText>
-              {t("leaderboards.gameTitle", { game: game.formatted })}
-            </MinecraftText>
+            <MinecraftText>{t("leaderboards.gameTitle", { game: game.formatted })}</MinecraftText>
           </h1>
           <Link
             to="/{-$locale}/leaderboards"

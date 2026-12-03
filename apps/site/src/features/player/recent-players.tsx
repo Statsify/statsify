@@ -9,12 +9,7 @@
 import { BOX_GAP, Box, CELL } from "~/components/ui/box";
 import { ResultCardView } from "./result-card";
 import { cn } from "~/lib/util";
-import {
-  type RecentPlayer,
-  clearPlayers,
-  updatePlayer,
-  useRecentPlayers,
-} from "./recent";
+import { type RecentPlayer, clearPlayers, updatePlayer, useRecentPlayers } from "./recent";
 import { orpc } from "~/lib/orpc";
 import { resolveQuery } from "./resolve";
 import { useEffect, useId } from "react";
@@ -39,22 +34,12 @@ export function RecentPlayers({ onClear }: { onClear?: () => void }) {
   return (
     <div
       className="recent-hold w-full max-w-200 text-start"
-      style={
-        recent ? ({ "--recent": players.length } as CSSProperties) : undefined
-      }
+      style={recent ? ({ "--recent": players.length } as CSSProperties) : undefined}
     >
       {players.length > 0 && (
-        <section
-          aria-labelledby={headingId}
-          className={cn("flex flex-col", BOX_GAP)}
-        >
+        <section aria-labelledby={headingId} className={cn("flex flex-col", BOX_GAP)}>
           {/* Clear's ring sits inside, as the box clips. */}
-          <Box
-            className={cn(
-              CELL,
-              "content:justify-between content:gap-4 content:py-0",
-            )}
-          >
+          <Box className={cn(CELL, "content:justify-between content:gap-4 content:py-0")}>
             <h2 id={headingId} className="text-mc-1.5 font-bold">
               {t("search.recent.title")}
             </h2>
@@ -86,7 +71,7 @@ function RecentCard({ player: { uuid, name } }: { player: RecentPlayer }) {
     orpc.search.cards.queryOptions({
       input: { names: [name] },
       staleTime: STALE_MS,
-    }),
+    })
   );
   const card = cards.data?.find((card) => card.uuid === uuid);
   const resolved = useQuery({

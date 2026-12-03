@@ -70,8 +70,7 @@ export function GameNav({
     if (!element) return;
 
     const outside = (event: PointerEvent) => {
-      if (element.open && !element.contains(event.target as Node))
-        element.open = false;
+      if (element.open && !element.contains(event.target as Node)) element.open = false;
     };
     // Back to the button, so the keyboard carries on from where the grid
     // opened.
@@ -101,31 +100,24 @@ export function GameNav({
     };
   }, []);
 
-  const ariaCurrent = (game: NavGame) =>
-    game.key === current ? "page" : undefined;
+  const ariaCurrent = (game: NavGame) => (game.key === current ? "page" : undefined);
 
   return (
     <nav aria-label={t("game.games")} className={className}>
-      <details
-        ref={details}
-        open={open}
-        className={cn("group/games", wide ? "w-full" : "w-fit")}
-      >
+      <details ref={details} open={open} className={cn("group/games", wide ? "w-full" : "w-fit")}>
         <summary
           className={cn(
             "flex h-11 cursor-pointer list-none items-center gap-2 bg-blackify-800 ps-3 pe-2 text-mc-1.5 text-white select-none focus-visible:focus-ring-inset [&::-webkit-details-marker]:hidden",
-            wide && "justify-between",
+            wide && "justify-between"
           )}
         >
           {/* A square on phones, so it fits beside the mode tabs. */}
-          <span className={cn(!wide && "max-md:sr-only")}>
-            {t("game.games")}
-          </span>
+          <span className={cn(!wide && "max-md:sr-only")}>{t("game.games")}</span>
           {!wide && <Menu className="size-6 text-mc-gray md:hidden" />}
           <Chevron
             className={cn(
               "size-6 rotate-90 text-mc-gray group-open/games:-rotate-90",
-              !wide && "max-md:hidden",
+              !wide && "max-md:hidden"
             )}
           />
         </summary>
@@ -142,7 +134,7 @@ export function GameNav({
                   onClick={close}
                   className={cn(
                     "flex min-h-11 items-center gap-2 px-2 text-mc-1 hover:bg-white/10 focus-visible:focus-ring-inset aria-[current=page]:bg-white/15 aria-[current=page]:font-bold",
-                    !game.played && "opacity-50",
+                    !game.played && "opacity-50"
                   )}
                 >
                   <GameName game={game} />

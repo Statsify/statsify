@@ -19,14 +19,11 @@ import {
   useStatList,
 } from "./parts";
 import { formatTime, prettify } from "@statsify/util/util";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  SkyWarsModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, SkyWarsModes } from "@statsify/schemas";
 
 type SkyWars = PlayerStats["skywars"];
 type Mode = ApiModeFromGameModes<SkyWarsModes>;
+type TableMode = Exclude<Mode, "challenges">;
 
 const { Stat, Selection, StatLine } = partsFor<SkyWars>();
 
@@ -43,7 +40,7 @@ function Overview() {
   );
 }
 
-function Games({ mode }: { mode: Mode }) {
+function Games({ mode }: { mode: TableMode }) {
   return (
     <StatTable title="game.sections.games">
       <StatRow>
@@ -53,7 +50,7 @@ function Games({ mode }: { mode: Mode }) {
   );
 }
 
-function Headline({ mode }: { mode: Mode }) {
+function Headline({ mode }: { mode: TableMode }) {
   return (
     <MainTable aside={<Games mode={mode} />}>
       <StatRow>
@@ -81,7 +78,7 @@ function Challenges() {
   const challenges = useStatList<SkyWars>("challenges");
 
   return (
-    <StatList title="game.sections.challenges">
+    <StatList>
       {challenges.map((path) => (
         <StatLine key={path} path={path} color={doneColor} />
       ))}
@@ -90,23 +87,22 @@ function Challenges() {
 }
 
 function Page({ mode }: { mode: Mode }) {
-  return (
-    <>
-      <Headline mode={mode} />
-      {mode === "overall" && <Challenges />}
-    </>
-  );
+  return mode === "challenges" ? <Challenges /> : <Headline mode={mode} />;
 }
 
 export const SKYWARS_PAGE: StatsGame<SkyWars, Mode> = {
   Overview,
   Page,
-  level: (skywars) => ({
-    key: "exp",
-    current: skywars.levelFormatted,
-    natural: skywars.naturalLevelFormatted,
-    next: skywars.nextLevelFormatted,
-    progression: skywars.progression,
-  }),
-  record: (mode) => mode,
+  heading: ({ mode }) => (mode === "challenges" ? { word: "game.challenges", mode: null } : {}),
+  level: (skywars, mode) =>
+    mode === "challenges"
+      ? null
+      : {
+          key: "exp",
+          current: skywars.levelFormatted,
+          natural: skywars.naturalLevelFormatted,
+          next: skywars.nextLevelFormatted,
+          progression: skywars.progression,
+        },
+  record: (mode) => (mode === "challenges" ? "overall" : mode),
 };

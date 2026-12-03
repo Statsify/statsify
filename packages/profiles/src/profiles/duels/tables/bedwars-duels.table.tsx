@@ -41,8 +41,16 @@ export const BedWarsDuelsTable = ({ stats, t, time }: BedWarsDuelsTableProps) =>
       <Table.td title={t("stats.wlr")} value={t(stats.wlr)} color={color("wlr")} />
     </Table.tr>
     <Table.tr>
-      <Table.td title={t("stats.finalKills")} value={t(stats.finalKills)} color={color("finalKills")} />
-      <Table.td title={t("stats.finalDeaths")} value={t(stats.finalDeaths)} color={color("finalDeaths")} />
+      <Table.td
+        title={t("stats.finalKills")}
+        value={t(stats.finalKills)}
+        color={color("finalKills")}
+      />
+      <Table.td
+        title={t("stats.finalDeaths")}
+        value={t(stats.finalDeaths)}
+        color={color("finalDeaths")}
+      />
       <Table.td title={t("stats.fkdr")} value={t(stats.fkdr)} color={color("fkdr")} />
     </Table.tr>
     <Table.tr>
@@ -51,7 +59,11 @@ export const BedWarsDuelsTable = ({ stats, t, time }: BedWarsDuelsTableProps) =>
       <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
     </Table.tr>
     <Table.tr>
-      <Table.td title={t("stats.bedsBroken")} value={t(stats.bedsBroken)} color={color("bedsBroken")} />
+      <Table.td
+        title={t("stats.bedsBroken")}
+        value={t(stats.bedsBroken)}
+        color={color("bedsBroken")}
+      />
       <Table.td title={t("stats.bedsLost")} value={t(stats.bedsLost)} color={color("bedsLost")} />
       <Table.td title={t("stats.bblr")} value={t(stats.bblr)} color={color("bblr")} />
     </Table.tr>

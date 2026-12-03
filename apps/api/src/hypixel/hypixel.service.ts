@@ -9,14 +9,7 @@
 import * as Sentry from "@sentry/node";
 import { Agent, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
-import {
-  GameCounts,
-  Guild,
-  Player,
-  RecentGame,
-  Status,
-  Watchdog,
-} from "@statsify/schemas";
+import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { type APIData, config } from "@statsify/util";
@@ -28,7 +21,7 @@ const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
 export class HypixelUnavailableError extends Error {
-  public constructor(cause: unknown) {
+  constructor(cause: unknown) {
     super("Hypixel did not answer", { cause });
   }
 }
@@ -39,17 +32,14 @@ export class HypixelService {
   #resources = new Map<string, APIData>();
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
-    return (
-      cache !== CacheLevel.LIVE &&
-      (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey)
-    );
+    return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
   }
 
   /**
    * `null` for an unknown player, and for a failed request unless `throwOnError` is set: then it
    * rejects with `HypixelUnavailableError`, so the caller can tell the two apart.
    */
-  public getPlayer(tag: string, { throwOnError = false } = {}) {
+  getPlayer(tag: string, { throwOnError = false } = {}) {
     return this.#request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
       .then((data) => {
         if (data.player) return new Player(data.player);
@@ -155,7 +145,7 @@ export class HypixelService {
 
       if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
 
-      const body = await response.json() as T;
+      const body = (await response.json()) as T;
       return body;
     } catch (err) {
       throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {

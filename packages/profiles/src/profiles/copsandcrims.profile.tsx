@@ -7,7 +7,15 @@
  */
 
 import { COPS_AND_CRIMS, cardColors } from "@statsify/catalog";
-import { Container, Footer, Header, Historical, SidebarItem, Table, formatProgression } from "../components/index.js";
+import {
+  Container,
+  Footer,
+  Header,
+  Historical,
+  SidebarItem,
+  Table,
+  formatProgression,
+} from "../components/index.js";
 import { CopsAndCrimsModes, FormattedGame, type GameMode } from "@statsify/schemas";
 import { formatRecordTime } from "@statsify/util";
 import type { BaseProfileProps } from "../types.js";
@@ -36,7 +44,11 @@ export const CopsAndCrimsProfile = ({
     [t("stats.coins"), t(copsandcrims.coins), color("coins")],
     [t("stats.score"), t(copsandcrims.score), color("score")],
     [t("stats.knifeKills"), t(copsandcrims.overall.knifeKills), overallColor("knifeKills")],
-    [t("stats.headshotKills"), t(copsandcrims.overall.headshotKills), overallColor("headshotKills")],
+    [
+      t("stats.headshotKills"),
+      t(copsandcrims.overall.headshotKills),
+      overallColor("headshotKills"),
+    ],
     [t("stats.grenadeKills"), t(copsandcrims.overall.grenadeKills), overallColor("grenadeKills")],
     [t("stats.shotsFired"), t(copsandcrims.overall.shotsFired), overallColor("shotsFired")],
   ];
@@ -61,7 +73,11 @@ export const CopsAndCrimsProfile = ({
             <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
             <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
             <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
-            <Table.td title={t("stats.assists")} value={t(stats.assists)} color={color("assists")} />
+            <Table.td
+              title={t("stats.assists")}
+              value={t(stats.assists)}
+              color={color("assists")}
+            />
           </Table.tr>
           <Table.tr>
             <Table.td
@@ -88,7 +104,11 @@ export const CopsAndCrimsProfile = ({
         <Table.table>
           <Table.tr>
             <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-            <Table.td title={t("stats.assists")} value={t(stats.assists)} color={color("assists")} />
+            <Table.td
+              title={t("stats.assists")}
+              value={t(stats.assists)}
+              color={color("assists")}
+            />
           </Table.tr>
           <Table.tr>
             <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
@@ -119,7 +139,11 @@ export const CopsAndCrimsProfile = ({
             <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
             <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color={color("deaths")} />
             <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color={color("kdr")} />
-            <Table.td title={t("stats.assists")} value={t(stats.assists)} color={color("assists")} />
+            <Table.td
+              title={t("stats.assists")}
+              value={t(stats.assists)}
+              color={color("assists")}
+            />
           </Table.tr>
         </Table.table>
       );
