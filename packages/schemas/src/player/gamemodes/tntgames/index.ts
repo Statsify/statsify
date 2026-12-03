@@ -40,29 +40,29 @@ export type TNTGamesModes = ExtractGameModes<typeof TNT_GAMES_MODES>;
 
 export class TNTGames {
   @Field()
-  public coins: number;
+  coins: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field({
     leaderboard: { fieldName: "TNT Run", extraDisplay: "this.tntRun.naturalPrefix" },
   })
-  public tntRun: TNTRun;
+  tntRun: TNTRun;
 
   @Field({ leaderboard: { fieldName: "PVP Run", extraDisplay: "this.pvpRun.naturalPrefix" } })
-  public pvpRun: PVPRun;
+  pvpRun: PVPRun;
 
   @Field({ leaderboard: { extraDisplay: "this.bowSpleef.naturalPrefix" } })
-  public bowSpleef: BowSpleef;
+  bowSpleef: BowSpleef;
 
   @Field({ leaderboard: { extraDisplay: "this.wizards.naturalPrefix" } })
-  public wizards: Wizards;
+  wizards: Wizards;
 
   @Field({ leaderboard: { fieldName: "TNT Tag", extraDisplay: "this.tntTag.naturalPrefix" } })
-  public tntTag: TNTTag;
+  tntTag: TNTTag;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.coins = data.coins;
     this.wins = data.wins;
 

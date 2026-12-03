@@ -28,117 +28,117 @@ export class Parkour {
     leaderboard: { ...fieldOptions, name: `${FormattedGame.ARCADE} Lobby` },
     store,
   })
-  public ARCADE?: number;
+  ARCADE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BEDWARS} Lobby` },
     store,
   })
-  public BEDWARS?: number;
+  BEDWARS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BLITZSG} Lobby` },
     store,
   })
-  public BLITZSG?: number;
+  BLITZSG?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.BUILD_BATTLE} Lobby` },
     store,
   })
-  public BUILD_BATTLE?: number;
+  BUILD_BATTLE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.CLASSIC} Lobby` },
     store,
   })
-  public CLASSIC?: number;
+  CLASSIC?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.COPS_AND_CRIMS} Lobby` },
     store,
   })
-  public COPS_AND_CRIMS?: number;
+  COPS_AND_CRIMS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.DUELS} Lobby` },
     store,
   })
-  public DUELS?: number;
+  DUELS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.HOUSING} Lobby` },
     store,
   })
-  public HOUSING?: number;
+  HOUSING?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: FormattedGame.MAIN_LOBBY },
     store,
   })
-  public MAIN_LOBBY?: number;
+  MAIN_LOBBY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.MEGAWALLS} Lobby` },
     store,
   })
-  public MEGAWALLS?: number;
+  MEGAWALLS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.MURDER_MYSTERY} Lobby` },
     store,
   })
-  public MURDER_MYSTERY?: number;
+  MURDER_MYSTERY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.PROTOTYPE} Lobby` },
     store,
   })
-  public PROTOTYPE?: number;
+  PROTOTYPE?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.SKYWARS} Lobby` },
     store,
   })
-  public SKYWARS?: number;
+  SKYWARS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.SMASH_HEROES} Lobby` },
     store,
   })
-  public SMASH_HEROES?: number;
+  SMASH_HEROES?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.TNT_GAMES} Lobby` },
     store,
   })
-  public TNT_GAMES?: number;
+  TNT_GAMES?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: FormattedGame.TOURNAMENT_LOBBY },
     store,
   })
-  public TOURNAMENT_LOBBY?: number;
+  TOURNAMENT_LOBBY?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.UHC} Lobby` },
     store,
   })
-  public UHC?: number;
+  UHC?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.WARLORDS} Lobby` },
     store,
   })
-  public WARLORDS?: number;
+  WARLORDS?: number;
 
   @Field({
     leaderboard: { ...fieldOptions, name: `${FormattedGame.WOOLGAMES} Lobby` },
     store,
   })
-  public WOOLGAMES?: number;
+  WOOLGAMES?: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     const getTime = (key: string): number | undefined =>
       data[key]?.reduce?.(
         (best: number | undefined, { timeTook }: APIData) =>

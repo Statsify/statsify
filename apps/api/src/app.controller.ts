@@ -23,25 +23,37 @@ const PING_TIMEOUT = 2000;
 
 @Controller("/")
 export class AppController {
-  public constructor(
-    @InjectConnection() private readonly connection: Connection,
-    @InjectRedis() private readonly redis: Redis,
-    private readonly health: HealthCheckService,
-    private readonly healthIndicator: HealthIndicatorService,
-    private readonly mongoose: MongooseHealthIndicator
-  ) {}
+  readonly #connection: Connection;
+  readonly #redis: Redis;
+  readonly #health: HealthCheckService;
+  readonly #healthIndicator: HealthIndicatorService;
+  readonly #mongoose: MongooseHealthIndicator;
+
+  constructor(
+    @InjectConnection() connection: Connection,
+    @InjectRedis() redis: Redis,
+    health: HealthCheckService,
+    healthIndicator: HealthIndicatorService,
+    mongoose: MongooseHealthIndicator
+  ) {
+    this.#connection = connection;
+    this.#redis = redis;
+    this.#health = health;
+    this.#healthIndicator = healthIndicator;
+    this.#mongoose = mongoose;
+  }
 
   @Get("healthz")
   @HealthCheck({ swaggerDocumentation: false })
   @ApiExcludeEndpoint()
-  public healthz() {
-    return this.health.check([
+  healthz() {
+    return this.#health.check([
       () =>
-        this.mongoose.pingCheck("mongo", { connection: this.connection, timeout: PING_TIMEOUT }),
+        this.#mongoose.pingCheck("mongo", { connection: this.#connection, timeout: PING_TIMEOUT }),
       () =>
-        this.healthIndicator
+        this.#healthIndicator
           .check("redis")
-          .attempt(() => this.redis.ping())
+          .attempt(() => this.#redis.ping())
           .withTimeout(PING_TIMEOUT),
     ]);
   }
@@ -56,7 +68,7 @@ export class AppController {
   /**
    * Redoc docs
    */
-  public get() {
+  get() {
     return {
       data: {
         docUrl: "/swagger-json",
