@@ -9,6 +9,7 @@
 import { Color } from "#color";
 import { Field } from "#metadata";
 import { modelOptions as ModelOptions, Severity } from "@typegoose/typegoose";
+import { PlayerSkyBlock } from "./skyblock.js";
 import { PlayerSocials } from "./socials.js";
 import { PlayerStats } from "./stats.js";
 import { PlayerStatus } from "./status.js";
@@ -57,6 +58,9 @@ export class Player {
   @Field()
   status: PlayerStatus;
 
+  @Field()
+  skyblock: PlayerSkyBlock;
+
   @Field({
     leaderboard: { enabled: false },
     docs: { description: "The time the player's cache expires" },
@@ -92,6 +96,7 @@ export class Player {
     this.socials = new PlayerSocials(data?.socialMedia?.links ?? {});
     this.stats = new PlayerStats(data);
     this.status = new PlayerStatus(data);
+    this.skyblock = new PlayerSkyBlock(data);
 
     // These will all be filled in by a service
     this.expiresAt = 0;
@@ -99,6 +104,7 @@ export class Player {
 }
 
 export * from "./gamemodes/index.js";
+export * from "./skyblock.js";
 export * from "./socials.js";
 export * from "./stats.js";
 export * from "./status.js";

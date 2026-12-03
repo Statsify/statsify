@@ -18,6 +18,7 @@ import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
 import { Logger } from "@statsify/logger";
+import { Player, deserialize, type SkyBlockStatsRow, skyblockStatsId } from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { Redis } from "ioredis";
 import { SkyBlockGarden, SkyBlockMuseum, SkyBlockProfiles } from "./skyblock.model.js";
@@ -34,14 +35,16 @@ import {
   getGameMode,
   isMember,
   toMemberStats,
+  toPlayerExtras,
   toProfileSummary,
   toProfilesView,
 } from "@statsify/skyblock";
-import { type SkyBlockStatsRow, skyblockStatsId } from "@statsify/schemas";
 import { gunzipJson, gzipJson } from "./zip.js";
 import { hasMuseum } from "@statsify/skyblock/display";
+import { unflatten } from "@statsify/util";
 import type {
   MemberView,
+  PlayerExtras,
   PlayerRef,
   PriceMap,
   RawGarden,
@@ -59,10 +62,28 @@ const STORED_FRESH_MS = 300_000;
 const LIVE_REUSE_MS = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes, so a deploy never serves old ones.
-const SECTION_VERSION = 5;
+const SECTION_VERSION = 6;
 // Mongo caps a document at 16 MB, so a bigger response isn't stored.
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const STORED_COPIES = ["museum", "garden"] as const;
+
+// Mongo leaves out the default rank, so a stored player without one has none.
+const isRanked = (rank: string | undefined) => rank !== undefined && rank !== "DEFAULT";
+
+interface SkyBlockPlayer extends PlayerRef {
+  ranked?: boolean;
+  extras?: PlayerExtras;
+}
+
+function toSkyBlockPlayer({ uuid, username, displayName, rank, skyblock }: Player): SkyBlockPlayer {
+  return {
+    uuid,
+    username,
+    displayName,
+    ranked: isRanked(rank),
+    extras: skyblock && toPlayerExtras(skyblock),
+  };
+}
 
 const isFresh = (fetchedAt: number, cache: CacheLevel) =>
   cache === CacheLevel.CACHE_ONLY ||
@@ -157,7 +178,8 @@ export class SkyBlockService {
   }
 
   async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    return this.getProfilesFor(await this.#getPlayer(tag), cache);
+    const { uuid, username, displayName } = await this.#getPlayer(tag);
+    return this.getProfilesFor({ uuid, username, displayName }, cache);
   }
 
   async getProfilesFor(player: PlayerRef, cache: CacheLevel): Promise<SkyBlockProfilesView> {
@@ -176,9 +198,27 @@ export class SkyBlockService {
     return this.getProfileFor(player, sections, cache, profileName);
   }
 
+  async findStoredPlayer(
+    tag: string,
+    { withDefaults = false } = {}
+  ): Promise<SkyBlockPlayer | null> {
+    const document = await this.#playerService.findMongoDocument(tag, {
+      uuid: true,
+      username: true,
+      displayName: true,
+      rank: true,
+      skyblock: true,
+    });
+    if (!document) return null;
+
+    // Deserialization fills in extras for players stored before they existed.
+    const player = withDefaults ? deserialize(Player, document) : unflatten<Player>(document);
+    return toSkyBlockPlayer(player);
+  }
+
   // With requireGarden, a Garden Hypixel can't send throws like the profiles.
   async getProfileFor(
-    player: PlayerRef,
+    { ranked, extras, ...player }: SkyBlockPlayer,
     sections: SkyBlockSection[],
     cache: CacheLevel,
     profileName?: string,
@@ -228,6 +268,7 @@ export class SkyBlockService {
       prices,
       items: items?.parsed,
       rawItems: items?.raw,
+      ranked,
     };
 
     const computed = await Promise.all(
@@ -246,6 +287,7 @@ export class SkyBlockService {
       fetchedAt,
       stale,
       ...toProfileSummary(profile, player.uuid),
+      player: extras,
       member: {
         apiSettings: getApiSettings(profile, member, museum?.museum),
         ...Object.fromEntries(computed),
@@ -289,16 +331,13 @@ export class SkyBlockService {
     return { profiles, fetchedAt, stale };
   }
 
-  async #getPlayer(tag: string): Promise<PlayerRef> {
-    const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
-      uuid: true,
-      username: true,
-      displayName: true,
-    });
-    if (!player) throw new PlayerNotFoundException();
+  async #getPlayer(tag: string): Promise<SkyBlockPlayer> {
+    const stored = await this.findStoredPlayer(tag, { withDefaults: true });
+    if (stored) return stored;
 
-    const { uuid, username, displayName } = player;
-    return { uuid, username, displayName };
+    const player = await this.#playerService.refresh(tag);
+    if (!player) throw new PlayerNotFoundException();
+    return toSkyBlockPlayer(player);
   }
 
   async #getStoredProfiles(uuid: string, cache: CacheLevel) {
@@ -381,6 +420,7 @@ export class SkyBlockService {
               prices,
               items: loaded?.parsed,
               rawItems: loaded?.raw,
+              ranked: isRanked(players.get(member)),
             };
 
             const computed = await Promise.all(

@@ -71,6 +71,10 @@ export class PlayerService {
       return deserialize(Player, mongoPlayer);
     }
 
+    return this.refresh(tag, mongoPlayer);
+  }
+
+  async refresh(tag: string, mongoPlayer: Flatten<Player> | null = null): Promise<Player | null> {
     const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
 
     if (player) {

@@ -14,10 +14,11 @@ import {
   type DungeonClass,
   type DungeonFloor,
   type DungeonGrade,
+  type DungeonRun,
   type DungeonsSection,
   type Essence,
 } from "#types";
-import type { RawDungeonType, RawMember } from "#raw";
+import type { RawDungeonRun, RawDungeonType, RawMember } from "#raw";
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 
@@ -35,6 +36,30 @@ const GRADES: [DungeonGrade, number][] = [
 
 function getGrade(score: number) {
   return GRADES.find(([, lowest]) => score >= lowest)![0];
+}
+
+// Of two runs with the same score, the faster one is best.
+function getBestRun(runs: RawDungeonRun[] = []): DungeonRun | undefined {
+  const scored = runs.map((run) => ({
+    run,
+    score: add(run.score_exploration, run.score_speed, run.score_skill, run.score_bonus),
+  }));
+  const best = scored.toSorted(
+    (a, b) => b.score - a.score || a.run.elapsed_time - b.run.elapsed_time
+  )[0];
+  if (!best) return;
+
+  const { run, score } = best;
+  return {
+    score,
+    grade: getGrade(score),
+    time: run.elapsed_time,
+    dungeonClass: run.dungeon_class,
+    secrets: run.secrets_found,
+    deaths: run.deaths,
+    damage: run.damage_dealt,
+    at: run.timestamp,
+  };
 }
 
 function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloor[] {
@@ -55,6 +80,7 @@ function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloo
       mostMobsKilled: type?.most_mobs_killed?.[key],
       mostHealing: type?.most_healing?.[key],
       milestoneCompletions: type?.milestone_completions?.[key] ?? 0,
+      bestRun: getBestRun(type?.best_runs?.[key]),
     };
   });
 }
