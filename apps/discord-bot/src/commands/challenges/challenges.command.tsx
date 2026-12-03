@@ -23,10 +23,7 @@ interface PreProfileData {
 }
 
 @Command({ description: (t) => t("commands.challenges") })
-export class ChallengesCommand extends BaseHypixelCommand<
-  ChallengeModes,
-  PreProfileData
-> {
+export class ChallengesCommand extends BaseHypixelCommand<ChallengeModes, PreProfileData> {
   constructor() {
     super(CHALLENGE_MODES);
   }

@@ -31,11 +31,7 @@ export const CaptureTheWoolTable = ({ captureTheWool, t, time }: CaptureTheWoolT
         <Table.td title={t("stats.kills")} value={t(captureTheWool.kills)} color="§a" />
         <Table.td title={t("stats.deaths")} value={t(captureTheWool.deaths)} color="§c" />
         <Table.td title={t("stats.kdr")} value={t(captureTheWool.kdr)} color="§6" />
-        <Table.td
-          title={t("stats.assists")}
-          value={t(captureTheWool.assists)}
-          color="§e"
-        />
+        <Table.td title={t("stats.assists")} value={t(captureTheWool.assists)} color="§e" />
       </Table.tr>
       <Table.tr>
         <Table.td
@@ -78,14 +74,30 @@ export const CaptureTheWoolTable = ({ captureTheWool, t, time }: CaptureTheWoolT
     <Table.tr>
       <Table.ts title="§6Against Wool Holder">
         <Table.tr>
-          <Table.td title={t("stats.kills")} value={t(captureTheWool.killsOnWoolHolder)} color="§a" />
-          <Table.td title={t("stats.deaths")} value={t(captureTheWool.deathsToWoolHolder)} color="§c" />
+          <Table.td
+            title={t("stats.kills")}
+            value={t(captureTheWool.killsOnWoolHolder)}
+            color="§a"
+          />
+          <Table.td
+            title={t("stats.deaths")}
+            value={t(captureTheWool.deathsToWoolHolder)}
+            color="§c"
+          />
         </Table.tr>
       </Table.ts>
       <Table.ts title="§6As Wool Holder">
         <Table.tr>
-          <Table.td title={t("stats.kills")} value={t(captureTheWool.killsAsWoolHolder)} color="§a" />
-          <Table.td title={t("stats.deaths")} value={t(captureTheWool.deathsAsWoolHolder)} color="§c" />
+          <Table.td
+            title={t("stats.kills")}
+            value={t(captureTheWool.killsAsWoolHolder)}
+            color="§a"
+          />
+          <Table.td
+            title={t("stats.deaths")}
+            value={t(captureTheWool.deathsAsWoolHolder)}
+            color="§c"
+          />
         </Table.tr>
       </Table.ts>
     </Table.tr>

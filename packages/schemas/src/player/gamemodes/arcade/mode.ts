@@ -815,10 +815,7 @@ export class FarmHunt {
     this.kills = data.kills_farm_hunt;
     this.animalKills = data.animal_kills_farm_hunt;
     this.hunterKills = data.hunter_kills_farm_hunt;
-    this.poopCollected = add(
-      data.poop_collected,
-      data.poop_collected_farm_hunt
-    );
+    this.poopCollected = add(data.poop_collected, data.poop_collected_farm_hunt);
     this.tauntsUsed = data.taunts_used_farm_hunt;
   }
 }
@@ -926,10 +923,7 @@ export class HideAndSeek {
 export class HoleInTheWall {
   @Field({
     leaderboard: {
-      additionalFields: [
-        "this.highestScoreQualifications",
-        "this.highestScoreFinals",
-      ],
+      additionalFields: ["this.highestScoreQualifications", "this.highestScoreFinals"],
     },
     historical: {
       additionalFields: [],
@@ -1410,7 +1404,7 @@ export class ZombiesMapDifficulty {
 
 class ZombiesOverall extends ZombiesMapDifficulty {
   @Field()
-  public declare kills: number;
+  declare public kills: number;
 
   @Field({ leaderboard: { enabled: false } })
   kdr: number;
@@ -1446,9 +1440,7 @@ export class ZombiesMap {
       this.rip.fastestWin || Number.MAX_SAFE_INTEGER
     );
     this.overall.fastestWin =
-      this.overall.fastestWin === Number.MAX_SAFE_INTEGER ?
-        0 :
-        this.overall.fastestWin;
+      this.overall.fastestWin === Number.MAX_SAFE_INTEGER ? 0 : this.overall.fastestWin;
   }
 }
 
