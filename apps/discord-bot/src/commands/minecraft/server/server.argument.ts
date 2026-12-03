@@ -31,7 +31,7 @@ export class ServerArgument extends AbstractArgument {
     getServerMappings().catch(() => undefined);
   }
 
-  public async autocompleteHandler(
+  async autocompleteHandler(
     context: CommandContext
   ): Promise<APIApplicationCommandOptionChoice[]> {
     // Discord drops autocomplete answers after 3 seconds
