@@ -201,8 +201,8 @@ export class SkyBlockCommand {
     description: (t) => t("commands.skyblock-garden"),
     args: [PlayerArgument],
   })
-  public garden(context: CommandContext) {
-    return this.run(context, "garden");
+  garden(context: CommandContext) {
+    return this.#run(context, "garden");
   }
 
   @SubCommand({

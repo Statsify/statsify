@@ -88,6 +88,7 @@ export class SkyBlockService {
   readonly #pricesService: SkyBlockPricesService;
   readonly #profilesModel: ReturnModelType<typeof SkyBlockProfiles>;
   readonly #museumModel: ReturnModelType<typeof SkyBlockMuseum>;
+  readonly #gardenModel: ReturnModelType<typeof SkyBlockGarden>;
   readonly #redis: Redis;
 
   constructor(
@@ -99,9 +100,11 @@ export class SkyBlockService {
     @InjectModel(SkyBlockMuseum)
     museumModel: ReturnModelType<typeof SkyBlockMuseum>,
     @InjectModel(SkyBlockGarden)
-    private readonly gardenModel: ReturnModelType<typeof SkyBlockGarden>,
+    gardenModel: ReturnModelType<typeof SkyBlockGarden>,
     @InjectRedis() redis: Redis
   ) {
+    this.#gardenModel = gardenModel;
+
     this.#playerService = playerService;
     this.#hypixelService = hypixelService;
     this.#pricesService = pricesService;
@@ -131,7 +134,7 @@ export class SkyBlockService {
   }
 
   // With requireGarden, a Garden Hypixel can't send throws like the profiles.
-  public async getProfileFor(
+  async getProfileFor(
     player: PlayerRef,
     sections: SkyBlockSection[],
     cache: CacheLevel,
@@ -168,8 +171,8 @@ export class SkyBlockService {
     }
 
     const [museum, garden] = await Promise.all([
-      needs.has("museum") ? this.getMuseum(profile.profile_id, cache) : undefined,
-      needs.has("garden") ? this.getGarden(profile.profile_id, cache, requireGarden) : undefined,
+      needs.has("museum") ? this.#getMuseum(profile.profile_id, cache) : undefined,
+      needs.has("garden") ? this.#getGarden(profile.profile_id, cache, requireGarden) : undefined,
     ]);
 
     const input: SectionInput = {
@@ -185,7 +188,7 @@ export class SkyBlockService {
 
     const computed = await Promise.all(
       ready.map(async (name) => {
-        const section = await this.getSection(name, input, fetchedAt, {
+        const section = await this.#getSection(name, input, fetchedAt, {
           museum: museum?.fetchedAt,
           garden: garden?.fetchedAt,
         });
@@ -210,22 +213,22 @@ export class SkyBlockService {
   }
 
   // undefined means a lookup would refetch now.
-  public getNextRefetchAt(uuid: string): Promise<number | undefined> {
-    return this.getRefetchAt(
+  getNextRefetchAt(uuid: string): Promise<number | undefined> {
+    return this.#getRefetchAt(
       `profiles:${uuid}`,
-      this.profilesModel.findOne({ uuid }, { fetchedAt: true }).exec()
+      this.#profilesModel.findOne({ uuid }, { fetchedAt: true }).exec()
     );
   }
 
-  public getNextGardenRefetchAt(profileId: string): Promise<number | undefined> {
-    return this.getRefetchAt(
+  getNextGardenRefetchAt(profileId: string): Promise<number | undefined> {
+    return this.#getRefetchAt(
       `garden:${profileId}`,
-      this.gardenModel.findOne({ profileId }, { fetchedAt: true }).exec()
+      this.#gardenModel.findOne({ profileId }, { fetchedAt: true }).exec()
     );
   }
 
-  private async getRefetchAt(key: string, document: Promise<{ fetchedAt: number } | null>) {
-    const [stored, failedFor] = await Promise.all([document, this.redis.pttl(getFailureKey(key))]);
+  async #getRefetchAt(key: string, document: Promise<{ fetchedAt: number } | null>) {
+    const [stored, failedFor] = await Promise.all([document, this.#redis.pttl(getFailureKey(key))]);
 
     if (!stored) return undefined;
     if (isFresh(stored.fetchedAt, CacheLevel.CACHE)) {
@@ -324,24 +327,24 @@ export class SkyBlockService {
   }
 
   // A lookup goes on without the Garden unless the caller requires it.
-  private async getGarden(profileId: string, cache: CacheLevel, required: boolean) {
+  async #getGarden(profileId: string, cache: CacheLevel, required: boolean) {
     const key = `garden:${profileId}`;
-    const stored = await this.gardenModel.findOne({ profileId }).exec();
+    const stored = await this.#gardenModel.findOne({ profileId }).exec();
 
     if (stored && isFresh(stored.fetchedAt, cache)) return readGarden(stored);
     if (cache === CacheLevel.CACHE_ONLY) return;
 
-    if (stored && (await this.failedRecently(key, stored.fetchedAt))) {
+    if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {
       return readGarden(stored);
     }
 
     try {
-      const garden = await this.hypixelService.getSkyBlockGarden(profileId);
+      const garden = await this.#hypixelService.getSkyBlockGarden(profileId);
       const fetchedAt = Date.now();
 
-      const data = await this.compress(garden, profileId);
+      const data = await this.#compress(garden, profileId);
       if (data) {
-        await this.gardenModel.replaceOne(
+        await this.#gardenModel.replaceOne(
           { profileId },
           { profileId, fetchedAt, data },
           { upsert: true }
@@ -352,14 +355,14 @@ export class SkyBlockService {
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
-      await this.recordFailure(key, error, stored?.fetchedAt);
+      await this.#recordFailure(key, error, stored?.fetchedAt);
       if (!stored && required) throw toUnavailable(error);
       return stored ? readGarden(stored) : undefined;
     }
   }
 
-  private async failedRecently(key: string, storedAt: number) {
-    const failed = await this.redis.exists(getFailureKey(key));
+  async #failedRecently(key: string, storedAt: number) {
+    const failed = await this.#redis.exists(getFailureKey(key));
     if (failed) {
       this.#logger.warn(
         `Serving ${key} from ${toIsoTime(storedAt)}: a refetch failed under a minute ago`
@@ -388,7 +391,7 @@ export class SkyBlockService {
   }
 
   // Keying on each copy's time stops a section made without it being reused.
-  private async getSection(
+  async #getSection(
     name: SkyBlockSection,
     input: SectionInput,
     fetchedAt: number,

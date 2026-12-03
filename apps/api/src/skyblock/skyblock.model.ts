@@ -41,12 +41,12 @@ export class SkyBlockMuseum {
 })
 export class SkyBlockGarden {
   @prop({ required: true, unique: true })
-  public profileId: string;
+  profileId: string;
 
   @prop({ required: true })
-  public fetchedAt: number;
+  fetchedAt: number;
 
   // The gzipped Garden is null for a profile without one.
   @prop({ required: true })
-  public data: Buffer;
+  data: Buffer;
 }

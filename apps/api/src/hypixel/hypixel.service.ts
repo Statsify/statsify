@@ -178,7 +178,7 @@ export class HypixelService {
   }
 
   // Hypixel answers a profile with no Garden with a 404.
-  public async getSkyBlockGarden(profileId: string) {
+  async getSkyBlockGarden(profileId: string) {
     try {
       const { garden } = await this.#request<{ garden: RawGarden }>(
         "/v2/skyblock/garden",
