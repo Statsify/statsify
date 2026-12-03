@@ -20,7 +20,7 @@ import { getTheme } from "#themes";
 import { loadImage } from "skia-canvas";
 import { render } from "@statsify/rendering";
 
-const SERVER_STATUS_API_URL = "https://api.mcsrvstat.us/2/";
+const SERVER_STATUS_API_URL = "https://api.mcsrvstat.us/3/";
 
 @Command({
   description: (t) => t("commands.server"),
@@ -43,7 +43,9 @@ export class ServerCommand {
     const server = await this.#getServer(context.option<string>("server"));
 
     const [serverLogo, background] = await Promise.all([
-      server.icon ? loadImage(server.icon) : undefined,
+      server.icon?.startsWith("data:image/png;base64,") ?
+        loadImage(server.icon) :
+        undefined,
       getServerBackground(server.mapping),
     ]);
 
