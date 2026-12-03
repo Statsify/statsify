@@ -81,10 +81,7 @@ export function parseBazaar(raw: RawBazaar): Bazaar {
 const toUpperCase = (value: unknown) => String(value).toUpperCase();
 
 // Pet keys use the API's tier, without Tier Boost.
-export const petKey = (
-  pet: Pick<RawPet, "tier" | "type" | "skin">,
-  level: number,
-) =>
+export const petKey = (pet: Pick<RawPet, "tier" | "type" | "skin">, level: number) =>
   `LVL_${level}_${pet.tier}_${pet.type}${pet.skin ? `${SKINNED}${pet.skin}` : ""}`;
 
 const bookKeys = (attributes: Attributes) =>
@@ -261,10 +258,7 @@ export function getPriceEntries(bins: Map<string, Bins>, bazaar: Bazaar, items: 
   for (const product of Object.values(bazaar.products)) {
     if (product.sellPrice <= 0) continue;
     entries[product.id] = {
-      coins: Math.max(
-        product.sellPrice,
-        items.items[product.id]?.npcPrice ?? 0,
-      ),
+      coins: Math.max(product.sellPrice, items.items[product.id]?.npcPrice ?? 0),
       source: "bazaar",
       buy: product.buyPrice,
     };
