@@ -7,7 +7,6 @@
  */
 
 import * as Sentry from "@sentry/node";
-import axios, { AxiosInstance, AxiosRequestHeaders, Method, ResponseType } from "axios";
 import {
   CacheLevel,
   GuildQuery,
@@ -35,11 +34,23 @@ import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/util";
 import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
 
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
 interface ExtraData {
-  headers?: AxiosRequestHeaders;
-  body?: Record<string, any> | Buffer | string;
-  responseType?: ResponseType;
+  headers?: Record<string, string>;
+  body?: Record<string, any> | Buffer;
+  responseType?: "json" | "arraybuffer";
   timeout?: number;
+}
+
+export class ApiRequestError extends Error {
+  public constructor(
+    message: string,
+    public readonly response?: { status: number; data: unknown },
+    options?: ErrorOptions
+  ) {
+    super(message, options);
+  }
 }
 
 // TODO: Move dtos in api to @statsify/api-client
@@ -53,17 +64,7 @@ interface UpdateUser {
 const isProduction = await config("environment") === "prod";
 
 export class ApiService {
-  private axios: AxiosInstance;
-
-  public constructor(private apiRoute: string, private apiKey: string) {
-    this.axios = axios.create({
-      baseURL: this.apiRoute,
-      headers: {
-        "x-api-key": this.apiKey,
-      },
-      timeout: 10_000,
-    });
-  }
+  public constructor(private apiRoute: string, private apiKey: string) {}
 
   public getCachedPlayer(tag: string, cache: CacheLevel) {
     return this.requestKey<GetPlayerResponse, "player">("/player", "player", {
@@ -217,7 +218,7 @@ export class ApiService {
     return this.request<GetUserResponse>("/user", { tag })
       .then((data) => data.user ?? null)
       .catch((err) => {
-        if (axios.isAxiosError(err)) throw err;
+        if (err instanceof ApiRequestError) throw err;
         return null;
       });
   }
@@ -226,7 +227,7 @@ export class ApiService {
     return this.request<GetUserResponse>("/user", { tag }, "PATCH", { body: update })
       .then((data) => data.user ?? null)
       .catch((err) => {
-        if (axios.isAxiosError(err)) throw err;
+        if (err instanceof ApiRequestError) throw err;
         return null;
       });
   }
@@ -238,7 +239,7 @@ export class ApiService {
   public updateUserBadge(tag: string, badge: Buffer) {
     return this.request<PutUserBadgeResponse>("user/badge", { tag }, "PUT", {
       body: badge,
-      headers: { "Content-Type": "image/png" } as AxiosRequestHeaders,
+      headers: { "Content-Type": "image/png" },
     });
   }
 
@@ -254,7 +255,7 @@ export class ApiService {
     )
       .then((data) => data.user ?? null)
       .catch((err) => {
-        if (axios.isAxiosError(err) && err.response?.status !== 404) throw err;
+        if (err instanceof ApiRequestError && err.response?.status !== 404) throw err;
         return null;
       });
   }
@@ -263,7 +264,7 @@ export class ApiService {
     return this.request<GetUserResponse>("/user", { tag }, "DELETE")
       .then((data) => data.user ?? null)
       .catch((err) => {
-        if (axios.isAxiosError(err)) throw err;
+        if (err instanceof ApiRequestError) throw err;
         return null;
       });
   }
@@ -299,7 +300,7 @@ export class ApiService {
     url: string,
     params: Record<string, unknown> | undefined,
     method: Method = "GET",
-    { body, headers, responseType, timeout }: ExtraData = {}
+    { body, headers, responseType = "json", timeout = 10_000 }: ExtraData = {}
   ): Promise<T> {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
 
@@ -308,20 +309,43 @@ export class ApiService {
       description: `${method} ${url}`,
     });
 
-    const res = await this.axios.request({
-      url,
+    const baseUrl = this.apiRoute.endsWith("/") ? this.apiRoute : `${this.apiRoute}/`;
+    const requestUrl = new URL(url.replace(/^\//, ""), baseUrl);
+
+    for (const [key, value] of Object.entries(params ?? {})) {
+      if (value !== undefined && value !== null) requestUrl.searchParams.set(key, String(value));
+    }
+
+    const isJson = body !== undefined && !Buffer.isBuffer(body);
+
+    const res = await fetch(requestUrl, {
       method,
-      params,
-      headers,
-      data: body,
-      responseType,
-      timeout,
+      headers: {
+        "x-api-key": this.apiKey,
+        ...(isJson && { "Content-Type": "application/json" }),
+        ...headers,
+      },
+      body: isJson ? JSON.stringify(body) : body && new Uint8Array(body),
+      signal: AbortSignal.timeout(timeout),
+    }).catch((error) => {
+      throw new ApiRequestError(`${method} ${url} failed: ${error.message}`, undefined, {
+        cause: error,
+      });
     });
 
     child?.setHttpStatus(res.status);
     child?.finish();
 
-    const data = res.data;
+    if (!res.ok) {
+      const data = await res.json().catch(() => undefined);
+      throw new ApiRequestError(`${method} ${url} failed with status code ${res.status}`, {
+        status: res.status,
+        data,
+      });
+    }
+
+    const data =
+      responseType === "arraybuffer" ? Buffer.from(await res.arrayBuffer()) : await res.json();
 
     if (data.success === false) throw new Error("API request was unsuccessful");
 
