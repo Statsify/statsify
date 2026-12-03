@@ -23,7 +23,7 @@ export interface Heading {
 // The route's head uses this without loading the game view.
 export function headingText(
   page: Pick<GameFrame, "game"> & { heading: Heading },
-  word: (key: string) => string,
+  word: (key: string) => string
 ): string {
   const { name } = page.game;
   const { word: key, mode } = page.heading;
@@ -38,7 +38,7 @@ export const gamePageQuery = (
   game: string,
   mode?: string,
   submode?: string,
-  period?: string,
+  period?: string
 ) =>
   orpc.player.game.queryOptions({
     input: { uuid, game, mode, submode, period },
@@ -82,9 +82,7 @@ const isStatsGame = (game: string) => STATS_GAMES.some((key) => key === game);
 export async function preloadStatsGame(game: string) {
   if (!isStatsGame(game)) return;
   // The page retries a failed preload and reports any import failure.
-  await import("./stats")
-    .then(({ loadStatsGame }) => loadStatsGame(game))
-    .catch(() => {});
+  await import("./stats").then(({ loadStatsGame }) => loadStatsGame(game)).catch(() => {});
 }
 
 export function prefetchStatsGame(queryClient: QueryClient, game: string) {
@@ -93,20 +91,18 @@ export function prefetchStatsGame(queryClient: QueryClient, game: string) {
   void preloadStatsGame(game);
 }
 
-export const modeSearch = (
-  page: Pick<GameFrame, "modes">,
-  mode: string,
-): string | undefined => (mode === page.modes[0]?.key ? undefined : mode);
+export const modeSearch = (page: Pick<GameFrame, "modes">, mode: string): string | undefined =>
+  mode === page.modes[0]?.key ? undefined : mode;
 
 export const submodeSearch = (
   page: Pick<GameFrame, "submodes">,
-  submode: string | null,
+  submode: string | null
 ): string | undefined =>
   submode === null || submode === page.submodes[0]?.key ? undefined : submode;
 
 export const periodSearch = (
   page: Pick<GameFrame, "periods">,
-  period: string | undefined,
+  period: string | undefined
 ): string | undefined =>
   period === undefined || period === page.periods?.[0] ? undefined : period;
 

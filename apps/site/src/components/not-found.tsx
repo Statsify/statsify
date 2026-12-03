@@ -27,7 +27,7 @@ export function NotFound({ back }: { back?: ReactNode }) {
         <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
           {t(
             "notFound.description",
-            "This page doesn't exist. Check the address, or go back home.",
+            "This page doesn't exist. Check the address, or go back home."
           )}
         </p>
         {back ? (

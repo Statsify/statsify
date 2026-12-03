@@ -25,7 +25,7 @@ export async function loadCommands(dir: string) {
     commands
       .flat()
       .filter((command) => command !== undefined)
-      .map((command) => [command.name, command] as const),
+      .map((command) => [command.name, command] as const)
   );
 }
 
@@ -70,7 +70,7 @@ async function getCommandFileUrls(dir: string): Promise<string[]> {
       } else if (file.endsWith(".command.js")) {
         toLoad.push(pathToFileURL(path).href);
       }
-    }),
+    })
   );
 
   return toLoad;

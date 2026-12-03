@@ -6,7 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ClassMetadata, METADATA_KEY, WarlordsClass, WarlordsSpecification } from "@statsify/schemas";
+import {
+  ClassMetadata,
+  METADATA_KEY,
+  WarlordsClass,
+  WarlordsSpecification,
+} from "@statsify/schemas";
 import { WARLORDS, cardColors } from "@statsify/catalog";
 import { LocalizeFunction } from "../../../types.js";
 import { Table } from "../../../components/index.js";
@@ -41,16 +46,37 @@ export interface WarlordsClassTableProps {
   t: LocalizeFunction;
 }
 
-export const WarlordsClassTable = ({ stats, place, t, constructor, color }: WarlordsClassTableProps) => {
+export const WarlordsClassTable = ({
+  stats,
+  place,
+  t,
+  constructor,
+  color,
+}: WarlordsClassTableProps) => {
   const { attack, defense, healer } = getSpecificationNames(constructor);
 
   return (
     <Table.table>
       <Table.tr>
         <WarlordsSpecificationColumn title={`${color}Overall`} stats={stats} place={place} t={t} />
-        <WarlordsSpecificationColumn title={`§4${attack}`} stats={stats.attack} place={`${place}.attack`} t={t} />
-        <WarlordsSpecificationColumn title={`§7${defense}`} stats={stats.defense} place={`${place}.defense`} t={t} />
-        <WarlordsSpecificationColumn title={`§3${healer}`} stats={stats.healer} place={`${place}.healer`} t={t} />
+        <WarlordsSpecificationColumn
+          title={`§4${attack}`}
+          stats={stats.attack}
+          place={`${place}.attack`}
+          t={t}
+        />
+        <WarlordsSpecificationColumn
+          title={`§7${defense}`}
+          stats={stats.defense}
+          place={`${place}.defense`}
+          t={t}
+        />
+        <WarlordsSpecificationColumn
+          title={`§3${healer}`}
+          stats={stats.healer}
+          place={`${place}.healer`}
+          t={t}
+        />
       </Table.tr>
     </Table.table>
   );

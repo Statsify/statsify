@@ -136,11 +136,7 @@ function WoolHolderTable({
     <StatTable title={title} color="§6">
       <StatRow>
         <Stat path={`captureTheWool.${kills}`} label="stats.kills" color="§a" />
-        <Stat
-          path={`captureTheWool.${deaths}`}
-          label="stats.deaths"
-          color="§c"
-        />
+        <Stat path={`captureTheWool.${deaths}`} label="stats.deaths" color="§c" />
       </StatRow>
     </StatTable>
   );
@@ -177,9 +173,7 @@ function CaptureTheWoolPage() {
             path="captureTheWool.fastestWoolCapture"
             color="§6"
             format={formatTime}
-            shown={({ captureTheWool }) =>
-              captureTheWool.fastestWoolCapture > 0
-            }
+            shown={({ captureTheWool }) => captureTheWool.fastestWoolCapture > 0}
           />
           <Stat
             path="captureTheWool.longestGame"
@@ -206,8 +200,7 @@ function CaptureTheWoolPage() {
 }
 
 function Page({ mode, submode }: { mode: Mode; submode: string | null }) {
-  if (mode === "woolwars")
-    return <WoolWars submode={submode as WoolWarsSubmode} />;
+  if (mode === "woolwars") return <WoolWars submode={submode as WoolWarsSubmode} />;
   return mode === "sheepwars" ? <SheepWars /> : <CaptureTheWoolPage />;
 }
 

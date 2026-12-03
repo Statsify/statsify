@@ -47,9 +47,7 @@ function useBoardLinks() {
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
   return {
     prefix,
-    delegation: useLinkDelegation(
-      locale === DEFAULT_LOCALE ? undefined : locale,
-    ),
+    delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale),
   };
 }
 
@@ -67,17 +65,11 @@ function IndexPanel({
 }) {
   return (
     <Box className="content:py-2">
-      <details
-        open={open}
-        id={group.key || undefined}
-        className="group scroll-mt-4"
-      >
+      <details open={open} id={group.key || undefined} className="group scroll-mt-4">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
           {icons && (
             <span aria-hidden className="size-8 shrink-0">
-              {group.game && hasGameIcon(group.game) && (
-                <GameIcon game={group.game} />
-              )}
+              {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
             </span>
           )}
           <span className="grow">{group.name}</span>
@@ -91,11 +83,7 @@ function IndexPanel({
 
 export function ListFailed() {
   const { t } = useTranslation();
-  return (
-    <p className="text-mc-1 text-mc-yellow text-center">
-      {t("leaderboards.listFailed")}
-    </p>
-  );
+  return <p className="text-mc-1 text-mc-yellow text-center">{t("leaderboards.listFailed")}</p>;
 }
 
 export function NoMatches({ query }: { query: string }) {
@@ -110,13 +98,7 @@ export function NoMatches({ query }: { query: string }) {
 const boardCount = (groups: ListGroup[]) =>
   groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
-export function LeaderboardIndex({
-  groups,
-  open,
-}: {
-  groups: ListGroup[];
-  open?: string;
-}) {
+export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const { prefix, delegation } = useBoardLinks();
@@ -139,11 +121,7 @@ export function LeaderboardIndex({
       {filtering && visible.length === 0 && <NoMatches query={filter} />}
       <div className="flex flex-col gap-2">
         {visible.map((group) => (
-          <IndexPanel
-            key={group.key}
-            group={group}
-            open={filtering || group.key === open}
-          >
+          <IndexPanel key={group.key} group={group} open={filtering || group.key === open}>
             <ul {...delegation} className={LIST}>
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>
@@ -197,12 +175,10 @@ export function AllLeaderboards({
         html: undefined,
       }));
 
-    return (filtering ? filterGroups(list, rendered) : list).map(
-      ({ leaderboards, ...group }) => ({
-        group: { ...group, count: leaderboards.length },
-        html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
-      }),
-    );
+    return (filtering ? filterGroups(list, rendered) : list).map(({ leaderboards, ...group }) => ({
+      group: { ...group, count: leaderboards.length },
+      html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
+    }));
   }, [list, rendered, filtering, data, prefix]);
 
   const total = data.groups.reduce((sum, { count }) => sum + count, 0);
@@ -273,16 +249,10 @@ function BoardLinks({ id, html }: { id: string; html?: string }) {
   const [server] = useState(() =>
     html === undefined && !hydrated && typeof document !== "undefined"
       ? (document.querySelector(`#${id}`)?.innerHTML ?? "")
-      : "",
+      : ""
   );
 
-  return (
-    <ul
-      id={id}
-      className={LIST}
-      dangerouslySetInnerHTML={{ __html: html ?? server }}
-    />
-  );
+  return <ul id={id} className={LIST} dangerouslySetInnerHTML={{ __html: html ?? server }} />;
 }
 
 // A router Link's intent delay, so a sweep doesn't preload every row.
@@ -296,14 +266,9 @@ function useLinkDelegation(locale: string | undefined) {
 
   const options = (event: SyntheticEvent) => {
     const anchor =
-      event.target instanceof Element
-        ? event.target.closest<HTMLAnchorElement>("a[href]")
-        : null;
+      event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
     const field =
-      anchor &&
-      decodeURIComponent(
-        anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1),
-      );
+      anchor && decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
     return field
       ? ({
           to: "/{-$locale}/leaderboards/$field",
@@ -326,13 +291,7 @@ function useLinkDelegation(locale: string | undefined) {
     },
     onMouseOut: () => clearTimeout(timer.current),
     onClick: (event: MouseEvent) => {
-      if (
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      )
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       const target = options(event);
       if (!target) return;

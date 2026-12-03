@@ -7,13 +7,7 @@
  */
 
 import { Box } from "~/components/ui/box";
-import {
-  type MotionValue,
-  easeIn,
-  easeOut,
-  motion,
-  useTransform,
-} from "motion/react";
+import { type MotionValue, easeIn, easeOut, motion, useTransform } from "motion/react";
 import { MotionValueTableData } from "~/components/ui/table-motion";
 import { Nametag } from "~/components/ui/nametag";
 import { Skin } from "~/components/ui/skin";
@@ -36,12 +30,7 @@ interface WoolWarsPreviewProps {
   daysBack: MotionValue<number>;
 }
 
-export function WoolWarsPreview({
-  className,
-  uuid,
-  prefixName,
-  daysBack,
-}: WoolWarsPreviewProps) {
+export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolWarsPreviewProps) {
   const hydrated = useHydrated();
   const { t } = useTranslation();
 
@@ -64,18 +53,10 @@ export function WoolWarsPreview({
   const wlrFormatted = useTransform(wlr, n);
 
   return (
-    <div
-      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
-    >
+    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
       <div className="col-span-3 grid grid-cols-[minmax(min-content,max-content)_1fr] lg:grid-cols-content-3 gap-2 text-center">
-        <Skin
-          uuid={uuid}
-          className="hidden lg:block lg:col-span-1 lg:row-span-3"
-        />
-        <Nametag
-          prefixName={prefixName}
-          className="col-span-2 col-start-1 lg:col-start-2"
-        />
+        <Skin uuid={uuid} className="hidden lg:block lg:col-span-1 lg:row-span-3" />
+        <Nametag prefixName={prefixName} className="col-span-2 col-start-1 lg:col-start-2" />
         <Box className="col-span-2 content:text-mc-1.5 content:lg:text-mc-2">
           {/* Hydration keeps the cached HTML's "today", so the span remounts
               once the visitor's clock can be read. */}
@@ -107,11 +88,7 @@ export function WoolWarsPreview({
         value={lossesFormatted}
         color="text-mc-red"
       />
-      <MotionValueTableData
-        title="WLR"
-        value={wlrFormatted}
-        color="text-mc-gold"
-      />
+      <MotionValueTableData title="WLR" value={wlrFormatted} color="text-mc-gold" />
     </div>
   );
 }

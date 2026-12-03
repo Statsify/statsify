@@ -22,9 +22,21 @@ export const PixelPartyTable = ({ stats, t }: PixelPartyTableProps) => (
   <Table.table>
     <Table.ts title="§6Overall">
       <Table.tr>
-        <Table.td title={t("stats.wins")} value={t(stats.overall.wins)} color={color("overall.wins")} />
-        <Table.td title={t("stats.losses")} value={t(stats.overall.losses)} color={color("overall.losses")} />
-        <Table.td title={t("stats.wlr")} value={t(stats.overall.wlr)} color={color("overall.wlr")} />
+        <Table.td
+          title={t("stats.wins")}
+          value={t(stats.overall.wins)}
+          color={color("overall.wins")}
+        />
+        <Table.td
+          title={t("stats.losses")}
+          value={t(stats.overall.losses)}
+          color={color("overall.losses")}
+        />
+        <Table.td
+          title={t("stats.wlr")}
+          value={t(stats.overall.wlr)}
+          color={color("overall.wlr")}
+        />
       </Table.tr>
       <Table.tr>
         <Table.td

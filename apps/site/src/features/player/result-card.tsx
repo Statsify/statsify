@@ -20,21 +20,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
-export function ResultCards({
-  cards,
-  query,
-}: {
-  cards: ResultCard[];
-  query: string;
-}) {
+export function ResultCards({ cards, query }: { cards: ResultCard[]; query: string }) {
   const { t } = useTranslation();
 
   if (cards.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4">
-        <p className="text-mc-1.5 text-mc-gray text-center">
-          {t("search.noResults", { query })}
-        </p>
+        <p className="text-mc-1.5 text-mc-gray text-center">{t("search.noResults", { query })}</p>
         {/* The player page looks an unknown name up on Hypixel. */}
         <Button asChild variant="primary" className="min-w-48">
           <Link to="/{-$locale}/player/$name" params={{ name: query }}>
@@ -65,21 +57,12 @@ export function ResultCardView({ card }: { card: ResultCard }) {
   const exact = useExactNumber();
   // The card is a link, so a shortened number's exact one is for screen
   // readers.
-  const number = (value: number) => (
-    <Spoken full={exact(value)}>{n(value)}</Spoken>
-  );
+  const number = (value: number) => <Spoken full={exact(value)}>{n(value)}</Spoken>;
 
   return (
-    <Link
-      to="/{-$locale}/player/$name"
-      params={{ name: card.username }}
-      className="group block"
-    >
+    <Link to="/{-$locale}/player/$name" params={{ name: card.username }} className="group block">
       <Box className="transition group-hover:brightness-110 content:flex content:items-center content:gap-4 content:p-3">
-        <SkinBust
-          uuid={card.uuid}
-          className="h-24 w-16 shrink-0 sm:h-32 sm:w-20"
-        />
+        <SkinBust uuid={card.uuid} className="h-24 w-16 shrink-0 sm:h-32 sm:w-20" />
         <div className="flex min-w-0 grow flex-col gap-2">
           <p className="truncate text-mc-1.5">
             <MinecraftText>{card.displayName}</MinecraftText>

@@ -20,11 +20,7 @@ import {
   useStatList,
   useStats,
 } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  ChallengeModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, ChallengeModes, PlayerStats } from "@statsify/schemas";
 
 type Challenges = PlayerStats["challenges"];
 type Mode = ApiModeFromGameModes<ChallengeModes>;
@@ -32,12 +28,10 @@ type Game = Exclude<Mode, "overall">;
 
 const { Stat, StatLine, Ranking } = partsFor<Challenges>();
 
-const getGame = (path: StatPath<Challenges>) =>
-  path.slice(0, path.indexOf("."));
+const getGame = (path: StatPath<Challenges>) => path.slice(0, path.indexOf("."));
 
 // Rows grow with a game's challenges, as the card's do.
-const rankSize = (challenges: string[]) =>
-  challenges.length < 4 ? 4 : challenges.length ** 0.5;
+const rankSize = (challenges: string[]) => (challenges.length < 4 ? 4 : challenges.length ** 0.5);
 
 function Overview({ mode }: { mode: Mode }) {
   const page = usePage();

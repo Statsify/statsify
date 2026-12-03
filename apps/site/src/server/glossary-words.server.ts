@@ -27,11 +27,7 @@ export function glossaryWords(locale: Locale): Promise<BuiltWords> {
       const json = JSON.stringify(glossary);
       return {
         json,
-        hash: createHash("sha256")
-          .update(locale)
-          .update(json)
-          .digest("hex")
-          .slice(0, 12),
+        hash: createHash("sha256").update(locale).update(json).digest("hex").slice(0, 12),
       };
     });
     // A failed read is tried again on the next request.
@@ -46,13 +42,10 @@ export function glossaryWords(locale: Locale): Promise<BuiltWords> {
 // briefly.
 export async function glossaryWordsResponse(hash: string): Promise<Response> {
   const words = (await Promise.all(SUPPORTED_LOCALES.map(glossaryWords))).find(
-    (locale) => locale.hash === hash,
+    (locale) => locale.hash === hash
   );
   if (words) return wordsResponse(words.json, IMMUTABLE_HEADERS);
-  return wordsResponse(
-    (await glossaryWords(DEFAULT_LOCALE)).json,
-    cacheHeaders("max-age=60"),
-  );
+  return wordsResponse((await glossaryWords(DEFAULT_LOCALE)).json, cacheHeaders("max-age=60"));
 }
 
 const wordsResponse = (json: string, cache: Record<string, string>) =>

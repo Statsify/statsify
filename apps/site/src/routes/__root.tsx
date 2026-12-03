@@ -61,9 +61,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 // Only the root adds an icon link, since browsers disagree on which of two
 // icons they show and don't drop one when its link is removed.
-function tabIcon(
-  matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[],
-) {
+function tabIcon(matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[]) {
   const href = matches
     .map((match) => match.staticData.tabIcon?.(match.loaderData))
     .findLast(Boolean);

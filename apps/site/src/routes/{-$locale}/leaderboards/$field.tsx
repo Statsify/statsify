@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Background,
-  backgroundFor,
-  preloadBackground,
-} from "~/components/ui/background";
+import { Background, backgroundFor, preloadBackground } from "~/components/ui/background";
 import { FindPlayer, PageNav } from "~/features/leaderboards/leaderboard-table";
 import { LeaderboardCards } from "~/features/leaderboards/leaderboard-cards";
 import { LeaderboardIndex } from "~/features/leaderboards/leaderboard-index";
@@ -37,20 +33,16 @@ const pageNumber = (raw: unknown) => {
 
 // The router parses `?around=123` to a number.
 const aroundName = (raw: unknown) =>
-  (typeof raw === "string" || typeof raw === "number"
-    ? String(raw).trim().slice(0, 36)
-    : "") || undefined;
+  (typeof raw === "string" || typeof raw === "number" ? String(raw).trim().slice(0, 36) : "") ||
+  undefined;
 
 // Not a zod schema, since every first load carries the routes' search parsing.
 const validateSearch = (
-  search: Record<string, unknown>,
+  search: Record<string, unknown>
 ): { page?: number; around?: string; mode?: string } => ({
   page: pageNumber(search.page),
   around: aroundName(search.around),
-  mode:
-    typeof search.mode === "string" && search.mode.length <= 32
-      ? search.mode
-      : undefined,
+  mode: typeof search.mode === "string" && search.mode.length <= 32 ? search.mode : undefined,
 });
 
 interface Explanation {
@@ -66,7 +58,7 @@ async function loadBoard(
   queryClient: QueryClient,
   field: string,
   deps: { page: number; around?: string },
-  words: Promise<GlossaryWords>,
+  words: Promise<GlossaryWords>
 ): Promise<RouteData> {
   const [view, glossary] = await Promise.all([
     loadLeaderboardPage(queryClient, field, deps),
@@ -89,12 +81,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     page: (search.page ?? 1) - 1,
     around: search.around,
   }),
-  loader: async ({
-    params,
-    deps,
-    context,
-    parentMatchPromise,
-  }): Promise<RouteData> => {
+  loader: async ({ params, deps, context, parentMatchPromise }): Promise<RouteData> => {
     if (isGameKey(params.field)) {
       preloadBackground(backgroundFor(params.field));
       return { kind: "game", game: await loadLeaderboardGame(params.field) };
@@ -104,18 +91,16 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
         queryClient: context.queryClient,
         locale: context.locale,
         hash: loaderData?.glossaryHash ?? "",
-      }),
+      })
     );
     return loadBoard(context.queryClient, params.field, deps, words);
   },
   staleTime: 60_000,
   head: ({ loaderData, match, matches }) => {
-    if (!loaderData)
-      return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
+    if (!loaderData) return { meta: [{ title: "Leaderboard Not Found | Statsify" }] };
 
     const origin = localeData(matches)?.origin;
-    const canonical = (path: string) =>
-      origin ? [canonicalLink(origin, path)] : [];
+    const canonical = (path: string) => (origin ? [canonicalLink(origin, path)] : []);
 
     if (loaderData.kind === "game") {
       const { name } = loaderData.game;
@@ -126,9 +111,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
             name: "description",
             content: `Every ${name} leaderboard on Statsify, by mode.`,
           },
-          ...(match.search.mode
-            ? [{ name: "robots", content: "noindex" }]
-            : []),
+          ...(match.search.mode ? [{ name: "robots", content: "noindex" }] : []),
         ],
         links: canonical(match.pathname),
       };
@@ -146,9 +129,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
         ...(loaderData.noindex ? [{ name: "robots", content: "noindex" }] : []),
       ],
       // A page past the first is its own `?page=`, however the URL picked it.
-      links: canonical(
-        page > 0 ? `${match.pathname}?page=${page + 1}` : match.pathname,
-      ),
+      links: canonical(page > 0 ? `${match.pathname}?page=${page + 1}` : match.pathname),
     };
   },
   // A game's index is schema metadata, cached as long as `/leaderboards`.
@@ -156,7 +137,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     cacheHeaders(
       loaderData?.kind === "game"
         ? "max-age=3600, stale-while-revalidate=86400"
-        : "max-age=60, stale-while-revalidate=600",
+        : "max-age=60, stale-while-revalidate=600"
     ),
   // Its own boundary, so an unknown field 404s inside the layout rather than
   // replacing it.
@@ -166,13 +147,7 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
 
 function BoardNotFound() {
   const { t } = useTranslation();
-  return (
-    <NotFound
-      back={
-        <Link to="/{-$locale}/leaderboards">{t("notFound.backBoards")}</Link>
-      }
-    />
-  );
+  return <NotFound back={<Link to="/{-$locale}/leaderboards">{t("notFound.backBoards")}</Link>} />;
 }
 
 function LeaderboardRoute() {
@@ -242,9 +217,7 @@ function LeaderboardPage({
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
-            {page.name}
-          </h1>
+          <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">{page.name}</h1>
           {page.index && (
             <Link
               to="/{-$locale}/leaderboards/$field"
@@ -271,9 +244,7 @@ function LeaderboardPage({
           <p className="max-w-200 text-center text-mc-1 text-mc-gray">
             {t("leaderboards.about", {
               order: t(
-                page.sort === "ASC"
-                  ? "leaderboards.lowestFirst"
-                  : "leaderboards.highestFirst",
+                page.sort === "ASC" ? "leaderboards.lowestFirst" : "leaderboards.highestFirst"
               ),
             })}
           </p>

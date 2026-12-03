@@ -89,7 +89,7 @@ export function Header() {
                   to={to}
                   className={cn(
                     NAV_LINK,
-                    "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100",
+                    "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100"
                   )}
                 >
                   {t(`nav.${key}`)}
@@ -104,7 +104,7 @@ export function Header() {
             ref={searchRow}
             className={cn(
               "order-last basis-full lg:order-none lg:max-w-96 lg:min-w-0 lg:flex-1",
-              compact && !searching && "max-md:hidden",
+              compact && !searching && "max-md:hidden"
             )}
           >
             <Search compact shortcut target={gameTarget} />
@@ -114,12 +114,7 @@ export function Header() {
           <ul className="flex items-center gap-4 text-mc-1.5 sm:gap-6">
             {LINKS.map(({ key, href }) => (
               <li key={key}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={NAV_LINK}
-                >
+                <a href={href} target="_blank" rel="noreferrer" className={NAV_LINK}>
                   {t(`nav.${key}`)}
                   <span className="sr-only"> {t("nav.newTab")}</span>
                 </a>

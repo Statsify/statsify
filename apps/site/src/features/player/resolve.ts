@@ -15,18 +15,13 @@ import type { PlayerIdentity } from "@statsify/contract";
 // This matches the player page's edge TTL.
 const PAGE_STALE_MS = 60_000;
 
-export async function resolvePlayer(
-  name: string,
-): Promise<PlayerIdentity | null> {
+export async function resolvePlayer(name: string): Promise<PlayerIdentity | null> {
   try {
     return await rpc.player.resolve(isUuid(name) ? { uuid: name } : { name });
   } catch (error) {
     // A name the contract rejects (over 16 characters, say) can't be a player
     // either.
-    if (
-      error instanceof ORPCError &&
-      (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
-    )
+    if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST"))
       return null;
     throw error;
   }
@@ -52,10 +47,7 @@ export const resolveQuery = (name: string) =>
 
       const player = { uuid: identity.uuid, username: identity.username };
       // The answer by name is the answer by UUID too, and the other way round.
-      client.setQueryData(
-        resolveKey(isUuid(name) ? player.username : player.uuid),
-        player,
-      );
+      client.setQueryData(resolveKey(isUuid(name) ? player.username : player.uuid), player);
       return player;
     },
     staleTime: RESOLVE_STALE_MS,
@@ -63,15 +55,9 @@ export const resolveQuery = (name: string) =>
 
 // A player resolved in the last minute or already shown (`rememberPlayer`)
 // needs no request, so a tap on a player is one round trip, not two.
-export const ensurePlayer = (
-  queryClient: QueryClient,
-  name: string,
-): Promise<PlayerRef | null> => queryClient.fetchQuery(resolveQuery(name));
+export const ensurePlayer = (queryClient: QueryClient, name: string): Promise<PlayerRef | null> =>
+  queryClient.fetchQuery(resolveQuery(name));
 
-export function rememberPlayer(
-  queryClient: QueryClient,
-  { uuid, username }: PlayerRef,
-) {
-  for (const key of [uuid, username])
-    queryClient.setQueryData(resolveKey(key), { uuid, username });
+export function rememberPlayer(queryClient: QueryClient, { uuid, username }: PlayerRef) {
+  for (const key of [uuid, username]) queryClient.setQueryData(resolveKey(key), { uuid, username });
 }

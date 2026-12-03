@@ -93,12 +93,12 @@ function subscribeClock(listener: () => void, until: number) {
 export function useNow(countdownUntil = 0): number | undefined {
   const subscribe = useCallback(
     (listener: () => void) => subscribeClock(listener, countdownUntil),
-    [countdownUntil],
+    [countdownUntil]
   );
   return useSyncExternalStore(
     subscribe,
     () => clockNow,
-    () => undefined,
+    () => undefined
   );
 }
 
@@ -118,7 +118,7 @@ export function RefreshBar({
   refresh: (
     deadline: AbortSignal,
     auto: boolean,
-    token: string | undefined,
+    token: string | undefined
   ) => Promise<ActionResult<unknown>>;
   auto?: boolean;
   row?: boolean;
@@ -143,9 +143,7 @@ export function RefreshBar({
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
   const now = useNow(lockedUntil);
   const remaining =
-    now === undefined
-      ? undefined
-      : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+    now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   // A widget whose script didn't load stays broken until the page reloads, so
   // the button does too.
   const disabled =
@@ -167,11 +165,7 @@ export function RefreshBar({
     } catch {
       // A hung request reads as Hypixel not answering, as when the server's own
       // deadline runs out.
-      setState(
-        auto
-          ? { status: "idle" }
-          : { status: deadline.aborted ? "unavailable" : "error" },
-      );
+      setState(auto ? { status: "idle" } : { status: deadline.aborted ? "unavailable" : "error" });
       return;
     }
 
@@ -192,17 +186,13 @@ export function RefreshBar({
     setState(
       auto
         ? { status: "idle" }
-        : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" },
+        : { status: result.code === "UNAVAILABLE" ? "unavailable" : "error" }
     );
   }
 
   const autoUpdate = useEffectEvent(() => {
     const now = Date.now();
-    if (
-      state.status === "pending" ||
-      now < lockedUntil ||
-      now - updatedAt < AUTO_UPDATE_AGE_MS
-    )
+    if (state.status === "pending" || now < lockedUntil || now - updatedAt < AUTO_UPDATE_AGE_MS)
       return;
     if (navigator.webdriver || BOT_AGENT.test(navigator.userAgent)) return;
     if (!turnstileSiteKey) return void run(true);
@@ -213,28 +203,20 @@ export function RefreshBar({
   // Boxes, not `checkVisibility` (Safari 17.4), pick the layout's bar on
   // screen.
   useEffect(() => {
-    if (
-      !auto ||
-      !view ||
-      autoViews.has(view) ||
-      !bar.current?.getClientRects().length
-    )
-      return;
+    if (!auto || !view || autoViews.has(view) || !bar.current?.getClientRects().length) return;
     autoViews.add(view);
     autoUpdate();
   }, [auto, view]);
 
   let label = t("player.refresh");
   if (state.status === "pending") label = t("player.refreshing");
-  else if (remaining)
-    label = t("player.refreshIn", { time: formatCountdown(remaining) });
+  else if (remaining) label = t("player.refreshIn", { time: formatCountdown(remaining) });
 
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
   else if (state.status === "limited" && !state.auto && remaining)
     message = t("player.refreshLimited");
-  else if (state.status === "unavailable")
-    message = t("player.refreshUnavailable");
+  else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
   // `aria-disabled`, not `disabled`, so the button keeps focus while it
@@ -247,7 +229,7 @@ export function RefreshBar({
       className={cn(
         "w-full sm:w-auto sm:min-w-48",
         row && "w-auto min-w-36 shrink-0",
-        beside !== undefined && "w-auto shrink-0 sm:min-w-0",
+        beside !== undefined && "w-auto shrink-0 sm:min-w-0"
       )}
     >
       <button
@@ -269,17 +251,12 @@ export function RefreshBar({
       <div
         className={cn(
           "flex flex-col gap-2",
-          beside === undefined &&
-            "sm:flex-row sm:items-center sm:justify-between sm:gap-4",
-          row && "flex-row items-center justify-between gap-4",
+          beside === undefined && "sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+          row && "flex-row items-center justify-between gap-4"
         )}
       >
         <p className={cn(META, "min-w-0")}>
-          {now === undefined ? (
-            " "
-          ) : (
-            <UpdatedAt updatedAt={updatedAt} now={now} />
-          )}
+          {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
         {beside === undefined ? (
           button
@@ -316,9 +293,7 @@ export function RefreshBar({
           className="absolute"
         />
       )}
-      <output className="block text-mc-1 text-mc-red empty:hidden">
-        {message}
-      </output>
+      <output className="block text-mc-1 text-mc-red empty:hidden">{message}</output>
       <output className="sr-only">
         {state.status === "pending" && !state.auto && t("player.refreshing")}
         {state.status === "done" &&

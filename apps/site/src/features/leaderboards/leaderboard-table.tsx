@@ -46,11 +46,7 @@ export function PlayerLink({
   const target = page.gamePage;
   if (!target)
     return (
-      <Link
-        to="/{-$locale}/player/$name"
-        params={{ name }}
-        className={className}
-      >
+      <Link to="/{-$locale}/player/$name" params={{ name }} className={className}>
         {children}
       </Link>
     );
@@ -67,9 +63,7 @@ export function PlayerLink({
   );
 }
 
-export function useHighlightScroll<T extends HTMLElement>(
-  page: LeaderboardPage,
-) {
+export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage) {
   const ref = useRef<T>(null);
   const router = useRouter();
 
@@ -77,8 +71,7 @@ export function useHighlightScroll<T extends HTMLElement>(
     const row = ref.current;
     if (!row) return;
 
-    const scroll = () =>
-      row.scrollIntoView({ block: "center", inline: "nearest" });
+    const scroll = () => row.scrollIntoView({ block: "center", inline: "nearest" });
     scroll();
     // A client navigation scrolls the window to the top once the page renders.
     const unsubscribe = router.subscribe("onRendered", () => {
@@ -111,11 +104,7 @@ export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
   const statName = useStatName();
   return (
     <Hint full={column.label ? statName(column.label) : undefined}>
-      {column.color ? (
-        <span {...getColorStyle(column.color)}>{text}</span>
-      ) : (
-        text
-      )}
+      {column.color ? <span {...getColorStyle(column.color)}>{text}</span> : text}
     </Hint>
   );
 }
@@ -124,34 +113,18 @@ export function Value({ value }: { value: string | number }) {
   return typeof value === "number" ? <StatNumber value={value} /> : value;
 }
 
-export function Position({
-  position,
-  className,
-}: {
-  position: number;
-  className: string;
-}) {
+export function Position({ position, className }: { position: number; className: string }) {
   const n = useNumberFormat();
   const exact = useExactNumber()(position);
 
   return (
     <Hint full={exact && `#${exact}`}>
-      <MinecraftText className={className}>
-        {formatPosition(n, position)}
-      </MinecraftText>
+      <MinecraftText className={className}>{formatPosition(n, position)}</MinecraftText>
     </Hint>
   );
 }
 
-export function PageNav({
-  field,
-  page,
-  pages,
-}: {
-  field: string;
-  page: number;
-  pages: number;
-}) {
+export function PageNav({ field, page, pages }: { field: string; page: number; pages: number }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
 
@@ -212,13 +185,7 @@ function PageLink({
   );
 }
 
-export function FindPlayer({
-  field,
-  miss,
-}: {
-  field: string;
-  miss?: AroundMiss;
-}) {
+export function FindPlayer({ field, miss }: { field: string; miss?: AroundMiss }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 

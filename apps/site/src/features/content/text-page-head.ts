@@ -12,8 +12,7 @@ import { SANS_PRELOAD } from "~/lib/fonts";
 // Kept apart from text-page.tsx, since every first load carries what `head()`
 // imports.
 
-export const TEXT_PAGE_CACHE =
-  "max-age=3600, stale-while-revalidate=86400, stale-if-error=86400";
+export const TEXT_PAGE_CACHE = "max-age=3600, stale-while-revalidate=86400, stale-if-error=86400";
 
 export const textPageHead = ({
   matches,

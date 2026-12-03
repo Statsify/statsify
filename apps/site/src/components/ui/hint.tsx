@@ -32,14 +32,10 @@ export function Floating({
   const [place, setPlace] = useState<{ left: number; above: boolean }>();
 
   useLayoutEffect(() => {
-    const { offsetWidth: width = 0, offsetHeight: height = 0 } =
-      ref.current ?? {};
+    const { offsetWidth: width = 0, offsetHeight: height = 0 } = ref.current ?? {};
     const room = document.documentElement.clientWidth - width - GAP;
     setPlace({
-      left: Math.max(
-        GAP,
-        Math.min(anchor.left + anchor.width / 2 - width / 2, room),
-      ),
+      left: Math.max(GAP, Math.min(anchor.left + anchor.width / 2 - width / 2, room)),
       above: anchor.top - height - GAP >= GAP,
     });
   }, [anchor]);
@@ -54,10 +50,7 @@ export function Floating({
         if (typeof outer === "function") outer(element);
         else if (outer) outer.current = element;
       }}
-      className={cn(
-        "fixed z-100 bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0/0.84)]",
-        className,
-      )}
+      className={cn("fixed z-100 bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0/0.84)]", className)}
       style={{
         ...style,
         left: place?.left,
@@ -66,7 +59,7 @@ export function Floating({
         visibility: place ? undefined : "hidden",
       }}
     />,
-    document.body,
+    document.body
   );
 }
 
@@ -96,7 +89,7 @@ const LEAVE_MS = 150;
 
 export function useHint(
   text: string | undefined,
-  anchor: (element: HTMLElement) => Element = (element) => element,
+  anchor: (element: HTMLElement) => Element = (element) => element
 ) {
   const [shown, setShown] = useState<{
     element: Element;
@@ -152,8 +145,7 @@ export function useHint(
             onPointerLeave: (event: PointerEvent<HTMLElement>) =>
               event.pointerType === "mouse" && leave(),
             onFocus: (event: FocusEvent<HTMLElement>) =>
-              event.currentTarget.matches(":focus-visible") &&
-              show(event.currentTarget),
+              event.currentTarget.matches(":focus-visible") && show(event.currentTarget),
             onBlur: hide,
           },
     tooltip: text !== undefined && shown && (
@@ -168,13 +160,7 @@ export function useHint(
   };
 }
 
-export function Spoken({
-  full,
-  children,
-}: {
-  full?: string;
-  children: ReactNode;
-}) {
+export function Spoken({ full, children }: { full?: string; children: ReactNode }) {
   if (full === undefined) return children;
 
   return (

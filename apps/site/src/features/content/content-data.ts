@@ -42,8 +42,7 @@ export const glossaryWordsQuery = (hash: string) =>
     queryKey: ["glossary-words", hash],
     queryFn: async (): Promise<GlossaryWords> => {
       const response = await fetch(`/glossary-${hash}.json`);
-      if (!response.ok)
-        throw new Error(`/glossary-${hash}.json answered ${response.status}`);
+      if (!response.ok) throw new Error(`/glossary-${hash}.json answered ${response.status}`);
       return (await response.json()) as GlossaryWords;
     },
     staleTime: Infinity,
@@ -58,13 +57,13 @@ interface WordsInput {
 export const loadGlossaryWords = createIsomorphicFn()
   .server(({ locale }: WordsInput) => readGlossary(locale))
   .client(({ queryClient, hash }: WordsInput) =>
-    queryClient.ensureQueryData(glossaryWordsQuery(hash)),
+    queryClient.ensureQueryData(glossaryWordsQuery(hash))
   );
 
 function getBoardLink(
   board: string | null,
   ranked: GlossaryEntry["games"],
-  boards: number,
+  boards: number
 ): BoardLink {
   if (board) return { field: board };
   if (ranked.length === 1) return { field: ranked[0].key };
@@ -75,9 +74,7 @@ function getBoardLink(
 export const getGlossary = createServerFn({ method: "GET" })
   .validator(z.object({ locale: z.string().max(16) }))
   .handler(async ({ data }): Promise<GlossaryGroup[]> => {
-    const locale = isSupportedLocale(data.locale)
-      ? data.locale
-      : DEFAULT_LOCALE;
+    const locale = isSupportedLocale(data.locale) ? data.locale : DEFAULT_LOCALE;
     const [{ games, groups }, words] = await Promise.all([
       rpc.content.glossary(),
       readGlossary(locale),

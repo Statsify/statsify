@@ -33,20 +33,9 @@ export function NavigationProgress() {
   return pending && slow ? <ProgressBar label={t("nav.loading")} /> : null;
 }
 
-export function ProgressBar({
-  label,
-  className,
-}: {
-  label: string;
-  className?: string;
-}) {
+export function ProgressBar({ label, className }: { label: string; className?: string }) {
   return (
-    <div
-      className={cn(
-        "fixed inset-x-0 top-0 z-200 h-1 overflow-hidden bg-white/20",
-        className,
-      )}
-    >
+    <div className={cn("fixed inset-x-0 top-0 z-200 h-1 overflow-hidden bg-white/20", className)}>
       <progress aria-label={label} className="sr-only" />
       <div
         aria-hidden

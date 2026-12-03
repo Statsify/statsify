@@ -27,8 +27,7 @@ export type BackgroundName = (typeof BACKGROUNDS)[number];
 export const backgroundFor = (name: string): BackgroundName =>
   BACKGROUNDS.find((background) => background === name) ?? "general";
 
-const getBackgroundSrc = (background: BackgroundName) =>
-  `/backgrounds/${background}.webp`;
+const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function preloadBackground(background: BackgroundName) {
   // The server's HTML already asks for the image early.
@@ -57,8 +56,7 @@ export function Background({
     background: BackgroundName;
     old?: BackgroundName;
   }>({ background });
-  if (shown.background !== background)
-    setShown({ background, old: shown.background });
+  if (shown.background !== background) setShown({ background, old: shown.background });
 
   const image = viewport
     ? "absolute inset-x-0 top-0 h-svh w-full object-cover object-top"
@@ -69,7 +67,7 @@ export function Background({
       className={cn(
         "absolute w-full pointer-events-none -z-50",
         viewport && "overflow-hidden",
-        className,
+        className
       )}
     >
       <img

@@ -44,9 +44,7 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
   .validator(z.object({ q: z.string().max(MAX_QUERY_LENGTH).optional() }))
   .handler(async ({ data }): Promise<IndexData> => {
     const list = await leaderboardList();
-    const matches = data.q?.trim()
-      ? { matches: summaries(filterGroups(list.groups, data.q)) }
-      : {};
+    const matches = data.q?.trim() ? { matches: summaries(filterGroups(list.groups, data.q)) } : {};
     return { groups: summaries(list.groups), hash: list.hash, ...matches };
   });
 
@@ -60,14 +58,11 @@ export const listForClient = (hash: string): Promise<ListGroup[] | undefined> =>
 // Every leaderboard's field has a dot, so a key without one is a game's index.
 export const isGameKey = (field: string): boolean => !field.includes(".");
 
-export async function loadLeaderboardGame(
-  key: string,
-): Promise<LeaderboardGame> {
+export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame> {
   try {
     if (key.length <= 32) return await rpc.leaderboard.game({ key });
   } catch (error) {
-    if (!(error instanceof ORPCError && error.code === "NOT_FOUND"))
-      throw error;
+    if (!(error instanceof ORPCError && error.code === "NOT_FOUND")) throw error;
   }
 
   throw notFound();
@@ -93,7 +88,7 @@ export interface LeaderboardView {
 export async function loadLeaderboardPage(
   queryClient: QueryClient,
   field: string,
-  { page, around }: { page: number; around?: string },
+  { page, around }: { page: number; around?: string }
 ): Promise<LeaderboardView> {
   if (!around) {
     const shown = await requirePage({ field, page });
@@ -157,10 +152,7 @@ async function fetchPage(input: PageQuery): Promise<LeaderboardPage | null> {
   try {
     return await rpc.leaderboard.page({ ...input, size: PAGE_SIZE });
   } catch (error) {
-    if (
-      error instanceof ORPCError &&
-      (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
-    )
+    if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST"))
       return null;
     throw error;
   }

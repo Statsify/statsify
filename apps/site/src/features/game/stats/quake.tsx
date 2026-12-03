@@ -6,19 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  MainTable,
-  Sidebar,
-  StatRow,
-  type StatsGame,
-  StatTable,
-  partsFor,
-} from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  QuakeModes,
-} from "@statsify/schemas";
+import { MainTable, Sidebar, StatRow, type StatsGame, StatTable, partsFor } from "./parts";
+import type { ApiModeFromGameModes, PlayerStats, QuakeModes } from "@statsify/schemas";
 
 type Quake = PlayerStats["quake"];
 type Mode = ApiModeFromGameModes<QuakeModes>;
@@ -58,12 +47,7 @@ function Page({ mode }: { mode: Mode }) {
       <StatRow>
         <Stat path={`${mode}.shotsFired`} color="§a" />
         <Stat path={`${mode}.headshots`} color="§c" />
-        <Stat
-          path={`${mode}.quakeShotAccuracy`}
-          label="stats.shotAccuracy"
-          color="§6"
-          suffix="%"
-        />
+        <Stat path={`${mode}.quakeShotAccuracy`} label="stats.shotAccuracy" color="§6" suffix="%" />
       </StatRow>
       <StatRow>
         <Stat path={`${mode}.kills`} color="§a" />

@@ -62,13 +62,7 @@ export function TextPage({
   );
 }
 
-function Rail({
-  contents,
-  current,
-}: {
-  contents: ContentsItem[];
-  current?: string;
-}) {
+function Rail({ contents, current }: { contents: ContentsItem[]; current?: string }) {
   const { t } = useTranslation();
 
   return (
@@ -79,9 +73,7 @@ function Rail({
       aria-label={t("content.contents")}
       className="sticky top-6 hidden lg:block content:max-h-[calc(100dvh-3rem)] content:overflow-y-auto content:py-3"
     >
-      <p className="mb-1 px-2 text-mc-1 text-mc-gray">
-        {t("content.contents")}
-      </p>
+      <p className="mb-1 px-2 text-mc-1 text-mc-gray">{t("content.contents")}</p>
       <ContentsList contents={contents} current={current} />
     </Box>
   );
@@ -91,18 +83,12 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
 
   return (
-    <Box
-      as="nav"
-      aria-label={t("content.contents")}
-      className="lg:hidden content:py-2"
-    >
+    <Box as="nav" aria-label={t("content.contents")} className="lg:hidden content:py-2">
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
           <span className="grow">
             {t("content.contents")}{" "}
-            <span className="font-normal text-mc-gray">
-              ({contents.length})
-            </span>
+            <span className="font-normal text-mc-gray">({contents.length})</span>
           </span>
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         </summary>
@@ -112,13 +98,7 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
   );
 }
 
-function ContentsList({
-  contents,
-  current,
-}: {
-  contents: ContentsItem[];
-  current?: string;
-}) {
+function ContentsList({ contents, current }: { contents: ContentsItem[]; current?: string }) {
   return (
     <ol>
       {contents.map(({ id, label, count }) => (
@@ -129,9 +109,7 @@ function ContentsList({
             className="flex min-h-11 items-center justify-between gap-2 px-2 text-mc-1.5 text-white/60 hover:bg-white/10 hover:text-white aria-[current=location]:bg-white/10 aria-[current=location]:font-bold aria-[current=location]:text-white"
           >
             <span>{label}</span>
-            {count !== undefined && (
-              <span className="font-normal text-mc-gray">{count}</span>
-            )}
+            {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
           </a>
         </li>
       ))}
@@ -233,12 +211,7 @@ export function Article({
   className?: string;
 }) {
   return (
-    <Box
-      className={cn(
-        "content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10",
-        className,
-      )}
-    >
+    <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
       <div
         lang={lang}
         className="font-sans text-16 leading-[1.6] font-medium text-mc-gray lg:text-20"
@@ -260,10 +233,7 @@ export function Section({
 }) {
   return (
     <section className="flex flex-col gap-4 not-first:mt-10 lg:not-first:mt-14">
-      <h2
-        id={id}
-        className="-mb-2 scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white"
-      >
+      <h2 id={id} className="-mb-2 scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
         {title}
       </h2>
       {children}
@@ -272,11 +242,7 @@ export function Section({
 }
 
 export function Subheading({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="mt-4 -mb-2 text-mc-1 lg:text-mc-1.5 font-bold text-white">
-      {children}
-    </h3>
-  );
+  return <h3 className="mt-4 -mb-2 text-mc-1 lg:text-mc-1.5 font-bold text-white">{children}</h3>;
 }
 
 export function Paragraph({ children }: { children: ReactNode }) {
@@ -307,10 +273,7 @@ export function TextLink({
   children,
   href,
   ...link
-}: { children?: ReactNode } & (
-  | { href: string }
-  | (LinkProps & { href?: never })
-)) {
+}: { children?: ReactNode } & ({ href: string } | (LinkProps & { href?: never }))) {
   if (href !== undefined) {
     return (
       <a href={href} className={TEXT_LINK}>
@@ -343,12 +306,7 @@ export function Callout({
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
   return (
-    <div
-      className={cn(
-        "flex max-w-[68ch] flex-col gap-2 border-l-4 bg-black/35 p-4",
-        rule,
-      )}
-    >
+    <div className={cn("flex max-w-[68ch] flex-col gap-2 border-l-4 bg-black/35 p-4", rule)}>
       <span className={cn("text-mc-1 font-bold", labelColor)}>{label}</span>
       {children}
     </div>
@@ -379,16 +337,11 @@ export function KeyTable({
         </thead>
         <tbody>
           {rows.map(([label, value], index) => (
-            <tr
-              key={index}
-              className="max-sm:block not-first:border-t-2 border-black/20"
-            >
+            <tr key={index} className="max-sm:block not-first:border-t-2 border-black/20">
               <td className="px-4 py-3 align-top text-mc-1 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
                 {label}
               </td>
-              <td className="px-4 py-3 align-top max-sm:block max-sm:pt-1">
-                {value}
-              </td>
+              <td className="px-4 py-3 align-top max-sm:block max-sm:pt-1">{value}</td>
             </tr>
           ))}
         </tbody>

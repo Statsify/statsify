@@ -132,11 +132,7 @@ const NormalTable = ({ quests, period, t, gameIcons, colorPalette, time }: Norma
         );
       }
 
-      return [
-        k as GameId,
-        `${textColor}${t(completed)}/${t(total)}`,
-        { color: boxColor },
-      ];
+      return [k as GameId, `${textColor}${t(completed)}/${t(total)}`, { color: boxColor }];
     });
 
   return <GameList entries={entries} gameIcons={gameIcons} />;
@@ -166,9 +162,11 @@ const GameTable = ({ quests, period, t, game, time, logos: [cross, check] }: Gam
             {color(`${period}.${game}.${quest}`, completions)}§l{name}
           </text>
           <div width="remaining" />
-          {isOverall ?
-            <text>{t(completions)}</text> :
-            <img margin={2} image={completions === 0 ? cross : check} />}
+          {isOverall ? (
+            <text>{t(completions)}</text>
+          ) : (
+            <img margin={2} image={completions === 0 ? cross : check} />
+          )}
         </box>
       );
     });
@@ -230,9 +228,9 @@ export const QuestsProfile = ({
   const { api, formatted } = mode;
   let table: JSX.Element;
 
-  const colorPalette = User.isDiamond(user) ?
-    getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT) :
-    undefined;
+  const colorPalette = User.isDiamond(user)
+    ? getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT)
+    : undefined;
 
   switch (api) {
     case "overall":
@@ -274,9 +272,7 @@ export const QuestsProfile = ({
   }
 
   const title =
-    api in FormattedGame ?
-      `§l${FormattedGame[api as keyof typeof FormattedGame]}` :
-      formatted;
+    api in FormattedGame ? `§l${FormattedGame[api as keyof typeof FormattedGame]}` : formatted;
 
   // In New York time, where the periods reset.
   if (window && historicalTime !== "LIVE") {

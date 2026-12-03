@@ -47,11 +47,7 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
   }, [page, queryClient]);
 
   if (page.rows.length === 0) {
-    return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
-        {t("leaderboards.empty")}
-      </p>
-    );
+    return <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.empty")}</p>;
   }
 
   return (
@@ -66,10 +62,7 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
           style={{ "--columns": page.columns.length } as CSSProperties}
         >
           <div role="row" className="contents">
-            <div
-              role="none"
-              className={cn(PLAYER, "top-0 z-20 bg-blackify-800 max-md:hidden")}
-            >
+            <div role="none" className={cn(PLAYER, "top-0 z-20 bg-blackify-800 max-md:hidden")}>
               <div role="columnheader" className={cn(HEADER, "justify-end")}>
                 {t("leaderboards.position")}
               </div>
@@ -81,10 +74,7 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
               <div
                 key={column.field}
                 role="columnheader"
-                className={cn(
-                  HEADER,
-                  "sticky top-0 z-10 justify-end max-md:hidden",
-                )}
+                className={cn(HEADER, "sticky top-0 z-10 justify-end max-md:hidden")}
               >
                 <ColumnLabel column={column} />
               </div>
@@ -103,13 +93,10 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
                 aria-current={row.highlight || undefined}
                 className={cn(
                   "relative grid grid-cols-[repeat(var(--columns),minmax(0,1fr))] gap-x-2 p-2 max-md:text-mc-1 max-md:leading-[0.625] md:contents",
-                  tone,
+                  tone
                 )}
               >
-                <div
-                  role="none"
-                  className={cn(PLAYER, tone, "z-10 max-md:contents")}
-                >
+                <div role="none" className={cn(PLAYER, tone, "z-10 max-md:contents")}>
                   {/* One line that wraps below `md`; from `md` up its cells are
                       the player half's three columns. */}
                   <div
@@ -127,17 +114,14 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
                         className="text-mc-1 md:text-mc-1.5 lg:text-mc-2"
                       />
                     </div>{" "}
-                    <div
-                      role="none"
-                      className={cn(CELL, "hidden md:justify-center")}
-                    >
+                    <div role="none" className={cn(CELL, "hidden md:justify-center")}>
                       <SkinHead uuid={row.uuid} size={24} />
                     </div>
                     <div
                       role="rowheader"
                       className={cn(
                         CELL,
-                        "inline md:col-start-3 md:min-w-0 md:contain-inline-size",
+                        "inline md:col-start-3 md:min-w-0 md:contain-inline-size"
                       )}
                     >
                       {/* Below `md` the link's `::after` covers the card, so
@@ -156,17 +140,14 @@ export function LeaderboardCards({ page }: { page: LeaderboardPage }) {
                     </div>
                   </div>
                 </div>
-                <div
-                  role="none"
-                  className={cn(VALUES, tone, "max-md:contents")}
-                >
+                <div role="none" className={cn(VALUES, tone, "max-md:contents")}>
                   {row.values.map((value, column) => (
                     <div
                       key={page.columns[column].field}
                       role="cell"
                       className={cn(
                         CELL,
-                        "max-md:row-span-2 max-md:grid max-md:min-w-0 max-md:grid-rows-subgrid max-md:[overflow-wrap:anywhere] md:justify-end md:text-mc-1.5 lg:text-mc-2",
+                        "max-md:row-span-2 max-md:grid max-md:min-w-0 max-md:grid-rows-subgrid max-md:[overflow-wrap:anywhere] md:justify-end md:text-mc-1.5 lg:text-mc-2"
                       )}
                     >
                       <span className="self-end text-mc-gray md:hidden">

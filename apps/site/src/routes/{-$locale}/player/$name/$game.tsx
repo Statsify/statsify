@@ -14,12 +14,7 @@ import { ORPCError } from "@orpc/client";
 import { SANS_PRELOAD } from "~/lib/fonts";
 import { REDIRECT_HEADERS, possessive } from "~/lib/player-route";
 import { cacheHeaders } from "~/lib/cache";
-import {
-  Link,
-  createFileRoute,
-  notFound,
-  redirect,
-} from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import {
   gamePageQuery,
@@ -37,8 +32,7 @@ import { playerTabIcon } from "~/lib/tab-icon";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-const EDGE_CACHE =
-  "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
+const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
 
 // The router reads `?mode=123` as a number, and the API checks the value.
 const searchParam = (raw: unknown) =>
@@ -48,7 +42,7 @@ const searchParam = (raw: unknown) =>
 
 // Not a zod schema, since every first load carries the routes' search parsing.
 const validateSearch = (
-  search: Record<string, unknown>,
+  search: Record<string, unknown>
 ): { mode?: string; submode?: string; period?: string } => ({
   mode: searchParam(search.mode),
   submode: searchParam(search.submode),
@@ -62,11 +56,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     submode: search.submode,
     period: search.period,
   }),
-  loader: async ({
-    params,
-    deps,
-    context: { player: identity, queryClient },
-  }) => {
+  loader: async ({ params, deps, context: { player: identity, queryClient } }) => {
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
@@ -82,15 +72,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     preloadBackground(backgroundFor(game));
     prefetchStatsGame(queryClient, game);
     const page = await queryClient
-      .ensureQueryData(
-        gamePageQuery(
-          identity.uuid,
-          game,
-          deps.mode,
-          deps.submode,
-          deps.period,
-        ),
-      )
+      .ensureQueryData(gamePageQuery(identity.uuid, game, deps.mode, deps.submode, deps.period))
       .catch((error) => {
         if (
           error instanceof ORPCError &&
@@ -107,11 +89,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     const submode = submodeSearch(page, page.submode);
     const period = periodSearch(page, page.period);
 
-    if (
-      deps.mode !== mode ||
-      deps.submode !== submode ||
-      deps.period !== period
-    ) {
+    if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
       throw redirect({
         to: "/{-$locale}/player/$name/$game",
         params: { name: identity.username, game },
@@ -121,9 +99,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
-    const heading = await (
-      await import("~/features/game/stats")
-    ).statsHeading(page);
+    const heading = await (await import("~/features/game/stats")).statsHeading(page);
     const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
@@ -146,10 +122,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       return {
         meta: [
           {
-            title: createI18n(
-              DEFAULT_LOCALE,
-              localeData(matches)?.resources ?? {},
-            ).t("meta.notFound.page"),
+            title: createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t(
+              "meta.notFound.page"
+            ),
           },
         ],
         links: [SANS_PRELOAD],
@@ -236,9 +211,7 @@ function GameNotFound() {
 function GamePage() {
   const { uuid, game } = Route.useLoaderData();
   const { mode, submode, period } = Route.useSearch();
-  const { data: page } = useSuspenseQuery(
-    gamePageQuery(uuid, game, mode, submode, period),
-  );
+  const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
 
   return <StatsView page={page} />;
 }

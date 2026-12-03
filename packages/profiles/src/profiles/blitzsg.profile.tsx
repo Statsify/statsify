@@ -7,13 +7,7 @@
  */
 
 import { BLITZSG, cardColors } from "@statsify/catalog";
-import {
-  BlitzSG,
-  BlitzSGKit,
-  BlitzSGModes,
-  FormattedGame,
-  type GameMode,
-} from "@statsify/schemas";
+import { BlitzSG, BlitzSGKit, BlitzSGModes, FormattedGame, type GameMode } from "@statsify/schemas";
 import {
   Container,
   Footer,
@@ -192,17 +186,15 @@ export const BlitzSGProfile = ({
         sidebar={sidebar}
         title={`§l${FormattedGame.BLITZSG} §fStats §r(${mode.formatted})`}
         description={
-          mode.api === "overall" ?
-            `§7${t("stats.prefix")}: ${blitzsg.naturalPrefix}\n${formatProgression(
-              {
+          mode.api === "overall"
+            ? `§7${t("stats.prefix")}: ${blitzsg.naturalPrefix}\n${formatProgression({
                 t,
                 label: t("stats.progression.kill"),
                 progression: blitzsg.progression,
                 currentLevel: blitzsg.currentPrefix,
                 nextLevel: blitzsg.nextPrefix,
-              }
-            )}` :
-            ""
+              })}`
+            : ""
         }
         time={time}
       />

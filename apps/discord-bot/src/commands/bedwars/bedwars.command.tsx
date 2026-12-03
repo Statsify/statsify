@@ -7,11 +7,7 @@
  */
 
 import { BEDWARS_MODES, BedWarsModes } from "@statsify/schemas";
-import {
-  BaseHypixelCommand,
-  BaseProfileProps,
-  ProfileData,
-} from "#commands/base.hypixel-command";
+import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import {
   BedWarsChallengesProfile,
   BedWarsPracticeProfile,
@@ -25,10 +21,7 @@ export class BedWarsCommand extends BaseHypixelCommand<BedWarsModes> {
     super(BEDWARS_MODES);
   }
 
-  getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<BedWarsModes, never>,
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<BedWarsModes, never>): JSX.Element {
     if (mode.api === "challenges") {
       return <BedWarsChallengesProfile {...base} />;
     }

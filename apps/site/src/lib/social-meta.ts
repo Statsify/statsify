@@ -73,11 +73,9 @@ export function canonicalLink(origin: string, path: string) {
 }
 
 export function localeData(
-  matches: { routeId: string; loaderData?: unknown }[],
+  matches: { routeId: string; loaderData?: unknown }[]
 ): LocaleData | undefined {
-  const match = matches.find(
-    (candidate) => candidate.routeId === "/{-$locale}",
-  );
+  const match = matches.find((candidate) => candidate.routeId === "/{-$locale}");
   return match?.loaderData as LocaleData | undefined;
 }
 
@@ -90,16 +88,12 @@ export function pageMeta(
     image,
     noindex = false,
     ...text
-  }: { path: string; image: string; noindex?: boolean } & PageText,
+  }: { path: string; image: string; noindex?: boolean } & PageText
 ) {
   const locale = localeData(matches);
   const words = createI18n(DEFAULT_LOCALE, locale?.resources ?? {});
-  const title =
-    "key" in text
-      ? words.t(`meta.${text.key}.title`)
-      : `${text.title} | ${SITE_NAME}`;
-  const description =
-    "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
+  const title = "key" in text ? words.t(`meta.${text.key}.title`) : `${text.title} | ${SITE_NAME}`;
+  const description = "key" in text ? words.t(`meta.${text.key}.description`) : text.description;
   const origin = locale?.origin;
 
   return [

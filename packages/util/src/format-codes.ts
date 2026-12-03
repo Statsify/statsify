@@ -6,13 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-type FormatStyle =
-  | "bold"
-  | "italic"
-  | "underline"
-  | "strikethrough"
-  | "obfuscated"
-  | "reset";
+type FormatStyle = "bold" | "italic" | "underline" | "strikethrough" | "obfuscated" | "reset";
 
 type FormatCode =
   | { kind: "color"; code: string }

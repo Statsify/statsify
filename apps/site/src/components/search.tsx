@@ -59,7 +59,7 @@ function usePlayerSuggestions(input: string, focused: boolean) {
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
       placeholderData: keepPreviousData,
-    }),
+    })
   );
 }
 
@@ -91,8 +91,7 @@ const isTyping = (event: KeyboardEvent) =>
   event.metaKey ||
   event.altKey ||
   (event.target instanceof HTMLElement &&
-    (event.target.isContentEditable ||
-      event.target.matches("input, textarea, select")));
+    (event.target.isContentEditable || event.target.matches("input, textarea, select")));
 
 type SearchProps = {
   className?: string;
@@ -129,8 +128,7 @@ export function Search({
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const go =
-    onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
+  const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const count = suggestions.data?.length ?? 0;
@@ -156,8 +154,7 @@ export function Search({
     if (!shortcut) return;
 
     const focus = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented || isTyping(event))
-        return;
+      if (event.key !== "/" || event.defaultPrevented || isTyping(event)) return;
       event.preventDefault();
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -172,11 +169,9 @@ export function Search({
     if (suggestions.data) setInput(suggestions.data[selected]);
 
     const visible = containerRef.current?.clientHeight ?? 0;
-    const maxScroll =
-      (suggestions.data?.length ?? 0) * size.itemHeight - visible;
+    const maxScroll = (suggestions.data?.length ?? 0) * size.itemHeight - visible;
     const halfVisible = Math.floor(visible / 2);
-    let scrollTop =
-      selected * size.itemHeight - halfVisible + size.itemHeight / 2;
+    let scrollTop = selected * size.itemHeight - halfVisible + size.itemHeight / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({
@@ -210,10 +205,7 @@ export function Search({
       }}
     >
       <div
-        className={cn(
-          "flex items-center bg-blackify-800 focus-within:focus-ring-inset",
-          size.bar,
-        )}
+        className={cn("flex items-center bg-blackify-800 focus-within:focus-ring-inset", size.bar)}
       >
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
@@ -223,7 +215,7 @@ export function Search({
           placeholder={placeholder ?? t("search.placeholder")}
           className={cn(
             "placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
-            size.text,
+            size.text
           )}
           value={input}
           onChange={(event) => {
@@ -252,9 +244,7 @@ export function Search({
           aria-autocomplete="list"
           aria-expanded={focused && count > 0}
           aria-controls={listId}
-          aria-activedescendant={
-            selected === undefined ? undefined : optionId(selected)
-          }
+          aria-activedescendant={selected === undefined ? undefined : optionId(selected)}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -273,7 +263,7 @@ export function Search({
         hidden={!focused || count === 0}
         className={cn(
           "absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]",
-          size.sheet,
+          size.sheet
         )}
       >
         {suggestions.data?.map((suggestion, index) => (
@@ -313,7 +303,7 @@ function SearchPlayer({
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
     "relative flex items-center gap-4 w-full hover:bg-white/10 active:bg-white/5 aria-selected:bg-white/10 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-1 aria-selected:before:left-0",
-    size.item,
+    size.item
   );
   const text = cn("text-white selection:bg-white/50", size.text);
 

@@ -24,17 +24,14 @@ import type { ResultCard } from "@statsify/contract";
 // carries the routes' search parsing.
 const validateSearch = (search: Record<string, unknown>): { q?: string } => {
   const q = search.q;
-  const query =
-    typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
+  const query = typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
   return { q: (isUuid(query) ? query : query.slice(0, 16)) || undefined };
 };
 
 export const Route = createFileRoute("/{-$locale}/player/")({
   validateSearch,
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: async ({
-    deps,
-  }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
+  loader: async ({ deps }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
     if (!deps.q) return { q: undefined, cards: [] };
     if (isUuid(deps.q))
       throw redirect({
@@ -61,7 +58,7 @@ export const Route = createFileRoute("/{-$locale}/player/")({
     cacheHeaders(
       loaderData?.q
         ? "max-age=60, stale-while-revalidate=600"
-        : "max-age=600, stale-while-revalidate=86400",
+        : "max-age=600, stale-while-revalidate=86400"
     ),
   component: PlayerSearchPage,
 });
@@ -82,23 +79,14 @@ function PlayerSearchPage() {
       />
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
       <div className="w-container flex flex-col items-center gap-8 px-4 py-12 text-mc-white md:px-8">
-        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
-          {t("search.heading")}
-        </h1>
+        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">{t("search.heading")}</h1>
         <div ref={search} className="w-full max-w-200">
-          <Search
-            key={q ?? ""}
-            defaultValue={q ?? ""}
-            target="results"
-            shortcut
-          />
+          <Search key={q ?? ""} defaultValue={q ?? ""} target="results" shortcut />
         </div>
         {q ? (
           <ResultCards cards={cards} query={q} />
         ) : (
-          <RecentPlayers
-            onClear={() => search.current?.querySelector("input")?.focus()}
-          />
+          <RecentPlayers onClear={() => search.current?.querySelector("input")?.focus()} />
         )}
       </div>
     </div>

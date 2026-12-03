@@ -7,12 +7,7 @@
  */
 
 import { ResultCardView } from "./result-card";
-import {
-  type RecentPlayer,
-  clearPlayers,
-  updatePlayer,
-  useRecentPlayers,
-} from "./recent";
+import { type RecentPlayer, clearPlayers, updatePlayer, useRecentPlayers } from "./recent";
 import { orpc } from "~/lib/orpc";
 import { resolveQuery } from "./resolve";
 import { useEffect, useId } from "react";
@@ -31,9 +26,7 @@ export function RecentPlayers({ onClear }: { onClear: () => void }) {
   return (
     <div
       className="recent-hold w-full"
-      style={
-        recent ? ({ "--recent": players.length } as CSSProperties) : undefined
-      }
+      style={recent ? ({ "--recent": players.length } as CSSProperties) : undefined}
     >
       {players.length > 0 && (
         <section aria-labelledby={headingId} className="flex flex-col gap-2">
@@ -69,7 +62,7 @@ function RecentCard({ player: { uuid, name } }: { player: RecentPlayer }) {
     orpc.search.cards.queryOptions({
       input: { names: [name] },
       staleTime: STALE_MS,
-    }),
+    })
   );
   const card = cards.data?.find((card) => card.uuid === uuid);
   const resolved = useQuery({

@@ -35,10 +35,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
           {t("error.title", "Something Went Wrong")}
         </h1>
         <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-          {t(
-            "error.description",
-            "Statsify couldn't load this page. Try again in a moment.",
-          )}
+          {t("error.description", "Statsify couldn't load this page. Try again in a moment.")}
         </p>
         {/* One primary action; home is a plain link. */}
         <div className="flex flex-col items-center gap-2 pt-2">
@@ -47,10 +44,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
               {t("error.tryAgain", "Try Again")}
             </button>
           </Button>
-          <a
-            href="/"
-            className="flex min-h-11 items-center text-mc-1 text-mc-white underline"
-          >
+          <a href="/" className="flex min-h-11 items-center text-mc-1 text-mc-white underline">
             {t("error.home", "Home")}
           </a>
         </div>

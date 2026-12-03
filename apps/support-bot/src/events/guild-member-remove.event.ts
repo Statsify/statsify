@@ -7,10 +7,7 @@
  */
 
 import { AbstractEventListener, ApiService } from "@statsify/discord";
-import {
-  GatewayDispatchEvents,
-  GatewayGuildMemberRemoveDispatchData,
-} from "discord-api-types/v10";
+import { GatewayDispatchEvents, GatewayGuildMemberRemoveDispatchData } from "discord-api-types/v10";
 import { Service } from "typedi";
 import { TicketService, UserService } from "#services";
 import { config } from "@statsify/util";
@@ -25,11 +22,7 @@ export class GuildMemberRemoveEventListener extends AbstractEventListener<Gatewa
   readonly #apiService: ApiService;
   readonly #userService: UserService;
 
-  constructor(
-    ticketService: TicketService,
-    apiService: ApiService,
-    userService: UserService
-  ) {
+  constructor(ticketService: TicketService, apiService: ApiService, userService: UserService) {
     super();
     this.#ticketService = ticketService;
     this.#apiService = apiService;

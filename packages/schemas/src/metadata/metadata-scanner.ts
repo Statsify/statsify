@@ -29,15 +29,8 @@ export function scanMetadata(target: Constructor) {
   return metadata;
 }
 
-function getMetadataEntries(
-  constructor: Constructor,
-  base = "",
-  baseName = "",
-): MetadataEntry[] {
-  const classMetadata = Reflect.getMetadata(
-    METADATA_KEY,
-    constructor.prototype,
-  ) as ClassMetadata;
+function getMetadataEntries(constructor: Constructor, base = "", baseName = ""): MetadataEntry[] {
+  const classMetadata = Reflect.getMetadata(METADATA_KEY, constructor.prototype) as ClassMetadata;
 
   if (!classMetadata) return [];
 
@@ -74,10 +67,7 @@ function getMetadataEntries(
     }
 
     // Apply metadata to historical
-    if (
-      !value.historical.additionalFields ||
-      value.historical.additionalFields.length === 0
-    )
+    if (!value.historical.additionalFields || value.historical.additionalFields.length === 0)
       value.historical.additionalFields = value.leaderboard.additionalFields;
 
     if (value.type.primitive || value.type.array) {
@@ -94,27 +84,23 @@ function getMetadataEntries(
     }
 
     // Carry the metadata down to the children
-    const subMetadataEntries = getMetadataEntries(
-      value.type.type,
-      path,
-      name,
-    ).map(([keyPath, metadata]) => {
-      if (!metadata.leaderboard.additionalFields?.length)
-        metadata.leaderboard.additionalFields =
-          value.leaderboard.additionalFields;
+    const subMetadataEntries = getMetadataEntries(value.type.type, path, name).map(
+      ([keyPath, metadata]) => {
+        if (!metadata.leaderboard.additionalFields?.length)
+          metadata.leaderboard.additionalFields = value.leaderboard.additionalFields;
 
-      if (!metadata.leaderboard.extraDisplay)
-        metadata.leaderboard.extraDisplay = value.leaderboard.extraDisplay;
+        if (!metadata.leaderboard.extraDisplay)
+          metadata.leaderboard.extraDisplay = value.leaderboard.extraDisplay;
 
-      if (value.leaderboard.resetEvery && !metadata.leaderboard.resetEvery)
-        metadata.leaderboard.resetEvery = value.leaderboard.resetEvery;
+        if (value.leaderboard.resetEvery && !metadata.leaderboard.resetEvery)
+          metadata.leaderboard.resetEvery = value.leaderboard.resetEvery;
 
-      if (!metadata.historical.additionalFields?.length)
-        metadata.historical.additionalFields =
-          value.historical.additionalFields;
+        if (!metadata.historical.additionalFields?.length)
+          metadata.historical.additionalFields = value.historical.additionalFields;
 
-      return [keyPath, metadata] as MetadataEntry;
-    });
+        return [keyPath, metadata] as MetadataEntry;
+      }
+    );
 
     metadataEntries.push(...subMetadataEntries);
   }
@@ -122,22 +108,17 @@ function getMetadataEntries(
   return metadataEntries;
 }
 
-export function getLeaderboardNames(
-  constructor: Constructor,
-  path: string,
-): string[] {
+export function getLeaderboardNames(constructor: Constructor, path: string): string[] {
   let type = constructor;
 
   return path.split(".").map((key) => {
-    const classMetadata = Reflect.getMetadata(
-      METADATA_KEY,
-      type.prototype,
-    ) as ClassMetadata | undefined;
+    const classMetadata = Reflect.getMetadata(METADATA_KEY, type.prototype) as
+      | ClassMetadata
+      | undefined;
 
     const metadata = classMetadata?.[key];
 
-    if (!metadata)
-      throw new Error(`${path} is not a field for ${constructor.name}`);
+    if (!metadata) throw new Error(`${path} is not a field for ${constructor.name}`);
 
     type = metadata.type.type;
     return metadata.leaderboard.name;
@@ -153,7 +134,7 @@ if (import.meta.vitest) {
   const stringMetadata = (name: string): FieldMetadata => {
     const lastIndexOfDot = name.lastIndexOf(".");
     const fieldName = prettify(
-      name.slice(Math.max(0, lastIndexOfDot === -1 ? 0 : lastIndexOfDot + 1)),
+      name.slice(Math.max(0, lastIndexOfDot === -1 ? 0 : lastIndexOfDot + 1))
     );
 
     return {
@@ -191,9 +172,7 @@ if (import.meta.vitest) {
         fieldA: string;
       }
 
-      expect(scanMetadata(Clazz)).toEqual<MetadataEntry[]>([
-        ["fieldA", stringMetadata("fieldA")],
-      ]);
+      expect(scanMetadata(Clazz)).toEqual<MetadataEntry[]>([["fieldA", stringMetadata("fieldA")]]);
     });
 
     it("should read and write basic number metadata", () => {
@@ -380,15 +359,9 @@ if (import.meta.vitest) {
         public fieldC: ChildClazz;
       }
 
-      expect(getLeaderboardNames(ParentClazz, "fieldA.fieldB")).toEqual([
-        "",
-        "Field B",
-      ]);
+      expect(getLeaderboardNames(ParentClazz, "fieldA.fieldB")).toEqual(["", "Field B"]);
 
-      expect(getLeaderboardNames(ParentClazz, "fieldC.fieldB")).toEqual([
-        "Second",
-        "Field B",
-      ]);
+      expect(getLeaderboardNames(ParentClazz, "fieldC.fieldB")).toEqual(["Second", "Field B"]);
 
       expect(() => getLeaderboardNames(ParentClazz, "fieldC.fieldD")).toThrow();
     });

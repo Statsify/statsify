@@ -63,9 +63,7 @@ function leaderboardMatcher(query: string): (text: string) => boolean {
   return (text) => {
     const lower = text.toLowerCase();
     return words.every(
-      (word) =>
-        lower.includes(word) ||
-        ABBREVIATIONS[word]?.some((full) => lower.includes(full)),
+      (word) => lower.includes(word) || ABBREVIATIONS[word]?.some((full) => lower.includes(full))
     );
   };
 }
@@ -77,7 +75,7 @@ export function filterGroups(groups: ListGroup[], query: string): ListGroup[] {
     .map((group) => ({
       ...group,
       leaderboards: group.leaderboards.filter(({ name, terms }) =>
-        matches(`${group.name} ${name} ${terms ?? ""}`),
+        matches(`${group.name} ${name} ${terms ?? ""}`)
       ),
     }))
     .filter((group) => group.leaderboards.length > 0);
@@ -90,18 +88,13 @@ const HTML_ESCAPES: Record<string, string> = {
   '"': "&quot;",
   "'": "&#x27;",
 };
-const escapeHtml = (text: string) =>
-  text.replaceAll(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+const escapeHtml = (text: string) => text.replaceAll(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 
 // The server renders this markup, and hydration keeps it as it is.
-export const boardLinksHtml = (
-  boards: ListBoard[],
-  href: (field: string) => string,
-): string =>
+export const boardLinksHtml = (boards: ListBoard[], href: (field: string) => string): string =>
   boards
     .map(
-      ({ field, name }) =>
-        `<li><a href="${escapeHtml(href(field))}">${escapeHtml(name)}</a></li>`,
+      ({ field, name }) => `<li><a href="${escapeHtml(href(field))}">${escapeHtml(name)}</a></li>`
     )
     .join("");
 
@@ -112,8 +105,7 @@ export function fetchLeaderboardList(hash: string): Promise<ListGroup[]> {
 
   if (!list) {
     list = fetch(`/leaderboards-${hash}.json`).then((response) => {
-      if (!response.ok)
-        throw new Error(`The leaderboard list answered ${response.status}`);
+      if (!response.ok) throw new Error(`The leaderboard list answered ${response.status}`);
       return response.json() as Promise<ListGroup[]>;
     });
     list.catch(() => fetched.delete(hash));

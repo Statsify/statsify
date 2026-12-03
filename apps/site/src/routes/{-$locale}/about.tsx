@@ -7,10 +7,7 @@
  */
 
 import { AboutPage } from "~/features/content/about-page";
-import {
-  TEXT_PAGE_CACHE,
-  textPageHead,
-} from "~/features/content/text-page-head";
+import { TEXT_PAGE_CACHE, textPageHead } from "~/features/content/text-page-head";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -19,8 +16,7 @@ export const Route = createFileRoute("/{-$locale}/about")({
   head: ({ matches }) =>
     textPageHead({
       title: "About Statsify",
-      description:
-        "Who runs Statsify, how to reach us, and where its stats come from.",
+      description: "Who runs Statsify, how to reach us, and where its stats come from.",
       path: "/about",
       matches,
     }),

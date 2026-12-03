@@ -34,9 +34,7 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
   }
 
   const range = (from: number) =>
-    from === top
-      ? n(from)
-      : `${n(from)}–${n(Math.min(from + PANEL_LEVELS - 1, top))}`;
+    from === top ? n(from) : `${n(from)}–${n(Math.min(from + PANEL_LEVELS - 1, top))}`;
   const sections = [...panels].map(([from, group]) => ({
     id: `stars-${from}`,
     heading: `${group[0].star} ${range(from)}`,
@@ -65,9 +63,7 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
     >
       <Article>
         <div className="flex flex-col gap-4">
-          <Paragraph>
-            {t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}
-          </Paragraph>
+          <Paragraph>{t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}</Paragraph>
           <Paragraph>
             {t("prestiges.levels", {
               first,
@@ -91,11 +87,7 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
       <Panel id="stars" heading={t("prestiges.stars")}>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-5">
           {stars.map(({ key, name, glyph }) => (
-            <Cell
-              key={key}
-              name={name}
-              level={`§7[§f${SAMPLE_LEVEL}${glyph}§7]`}
-            />
+            <Cell key={key} name={name} level={`§7[§f${SAMPLE_LEVEL}${glyph}§7]`} />
           ))}
         </div>
       </Panel>
@@ -134,9 +126,7 @@ function Panel({
       title={
         <h2 id={`${id}-heading`} className="text-mc-1.5 lg:text-mc-2 font-bold">
           {heading}{" "}
-          {count !== undefined && (
-            <span className="font-normal text-mc-gray">{count}</span>
-          )}
+          {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
         </h2>
       }
     >
@@ -145,37 +135,17 @@ function Panel({
   );
 }
 
-function PrestigeCell({
-  prestige: { name, formatted, exp },
-}: {
-  prestige: Prestige;
-}) {
+function PrestigeCell({ prestige: { name, formatted, exp } }: { prestige: Prestige }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
-  return (
-    <Cell
-      name={name}
-      level={formatted}
-      exp={t("prestiges.exp", { exp: n(exp) })}
-    />
-  );
+  return <Cell name={name} level={formatted} exp={t("prestiges.exp", { exp: n(exp) })} />;
 }
 
-function Cell({
-  name,
-  level,
-  exp,
-}: {
-  name: string;
-  level: string;
-  exp?: string;
-}) {
+function Cell({ name, level, exp }: { name: string; level: string; exp?: string }) {
   return (
     <div className="flex flex-col items-center gap-1 bg-black/25 px-2 py-3 text-center">
       <span className="text-mc-1">{name}</span>
-      <MinecraftText className="text-mc-1.5 whitespace-nowrap lg:text-mc-2">
-        {level}
-      </MinecraftText>
+      <MinecraftText className="text-mc-1.5 whitespace-nowrap lg:text-mc-2">{level}</MinecraftText>
       {exp && <span className="text-mc-1 text-mc-gray">{exp}</span>}
     </div>
   );
