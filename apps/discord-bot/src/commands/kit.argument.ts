@@ -52,9 +52,7 @@ export class KitArgument<T extends Mode[]> extends AbstractArgument {
     });
   }
 
-  public autocompleteHandler(
-    context: CommandContext,
-  ): APIApplicationCommandOptionChoice[] {
+  public autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const query = context.option<string>(this.name, "");
 
     if (!query) return this.kits.slice(0, MAX_OPTIONS);
@@ -68,11 +66,8 @@ export class KitArgument<T extends Mode[]> extends AbstractArgument {
 
 export function filterKits<T extends Mode[]>(
   modes: GameModeWithSubModes<T>[],
-  compareActivity: (
-    a: GameModeWithSubModes<T>,
-    b: GameModeWithSubModes<T>,
-  ) => number,
-  kit?: string | null,
+  compareActivity: (a: GameModeWithSubModes<T>, b: GameModeWithSubModes<T>) => number,
+  kit?: string | null
 ): GameModeWithSubModes<T>[] {
   const [overall, ...kits] = modes;
   kits.sort(compareActivity);

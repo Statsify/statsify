@@ -6,12 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BLITZSG_MODES, BlitzSGKit, BlitzSGModes, GameModeWithSubModes, Player } from "@statsify/schemas";
 import {
-  BaseHypixelCommand,
-  BaseProfileProps,
-  ProfileData,
-} from "#commands/base.hypixel-command";
+  BLITZSG_MODES,
+  BlitzSGKit,
+  BlitzSGModes,
+  GameModeWithSubModes,
+  Player,
+} from "@statsify/schemas";
+import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { BlitzSGProfile } from "./blitzsg.profile.js";
 import { Command, type CommandContext, PlayerArgument } from "@statsify/discord";
 import { KitArgument, filterKits } from "#commands/kit.argument";
@@ -33,10 +35,7 @@ export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
     return filterBlitzKits(player, modes, context.option<string | null>("kit"));
   }
 
-  getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<BlitzSGModes, never>
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<BlitzSGModes, never>): JSX.Element {
     return <BlitzSGProfile {...base} mode={mode} />;
   }
 }

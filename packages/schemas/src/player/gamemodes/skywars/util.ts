@@ -13,11 +13,9 @@ const XP_TO_NEXT_LEVEL = [
   0, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 4500,
 ];
 
-const TOTAL_XP = XP_TO_NEXT_LEVEL
-  .map((_, index) => XP_TO_NEXT_LEVEL
-    .slice(0, index + 1)
-    .reduce((acc, xp) => acc + xp, 0)
-  );
+const TOTAL_XP = XP_TO_NEXT_LEVEL.map((_, index) =>
+  XP_TO_NEXT_LEVEL.slice(0, index + 1).reduce((acc, xp) => acc + xp, 0)
+);
 
 // After this XP the level requirement will always be CONSTANT_XP_TO_NEXT_LEVEL
 const CONSTANT_LEVELING_XP = XP_TO_NEXT_LEVEL.reduce((acc, xp) => acc + xp, 0);
@@ -26,7 +24,8 @@ const LEVEL_MAX = 10_000;
 
 export const getLevel = (xp: number): number => {
   if (xp >= CONSTANT_LEVELING_XP) {
-    const level = Math.floor((xp - CONSTANT_LEVELING_XP) / CONSTANT_XP_TO_NEXT_LEVEL) +
+    const level =
+      Math.floor((xp - CONSTANT_LEVELING_XP) / CONSTANT_XP_TO_NEXT_LEVEL) +
       // Add on the levels from the variable xp level requirements
       XP_TO_NEXT_LEVEL.length;
 
@@ -56,10 +55,7 @@ export const getLevelProgress = (xp: number, level: number): Progression => {
     current -= element;
   }
 
-  return new Progression(
-    current,
-    XP_TO_NEXT_LEVEL[TOTAL_XP.findIndex((x) => x > xp)]
-  );
+  return new Progression(current, XP_TO_NEXT_LEVEL[TOTAL_XP.findIndex((x) => x > xp)]);
 };
 
 const EMBLEM_MAP = {
@@ -127,7 +123,13 @@ const EMBLEM_MAP = {
   yin_and_yang: "☯",
 };
 
-type Scheme = (level: number, bold: boolean, underline: boolean, strikethrough: boolean, emblem?: string,) => string;
+type Scheme = (
+  level: number,
+  bold: boolean,
+  underline: boolean,
+  strikethrough: boolean,
+  emblem?: string
+) => string;
 
 const SCHEME_MAP = {
   stone_prestige: createUniformScheme("§7"),
@@ -304,7 +306,11 @@ const SCHEME_MAP = {
 /**
  * Formats color schemes when at most the bracket, digit, and emblem color differ
  */
-function createUniformScheme(bracketColor: string, digitColor = bracketColor, emblemColor = digitColor): Scheme {
+function createUniformScheme(
+  bracketColor: string,
+  digitColor = bracketColor,
+  emblemColor = digitColor
+): Scheme {
   return (level, bold, underline, strikethrough, emblem) => {
     const boldFormat = bold ? "§l" : "";
     const underlineFormat = underline ? "§n" : "";
@@ -324,7 +330,7 @@ function createMultiDigitColorScheme(
     secondDigit: string,
     thirdDigit: string,
     emblem: string,
-    rightBracket: string
+    rightBracket: string,
   ],
   bracketKind: "square" | "curly" = "square"
 ): Scheme {
@@ -342,7 +348,7 @@ function createMultiDigitColorScheme(
       secondDigit: string,
       thirdDigit: string,
       emblem: string,
-      rightBracket: string
+      rightBracket: string,
     ];
 
     const formattedEmblem = emblem ? `${formattedColors.at(-2)}${emblem}` : "";
