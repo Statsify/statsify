@@ -1,15 +1,19 @@
 {
   "name": "@statsify/logger",
   "version": "0.0.0",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
   "main": "dist/index.js",
   "types": "src/index.ts",
-  "type": "module",
-  "files": ["dist"],
   "scripts": {
     "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@sentry/node": "^7.118.0",
