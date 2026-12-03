@@ -56,6 +56,7 @@ impl Backend for WasmBackend {
         label: None,
         required_features: wgpu::Features::empty(),
         required_limits: wgpu::Limits::downlevel_defaults(),
+        experimental_features: wgpu::ExperimentalFeatures::disabled(),
         memory_hints: Default::default(),
         trace: wgpu::Trace::Off,
       })
@@ -81,6 +82,7 @@ impl Backend for WasmBackend {
       height: self.size.height,
       present_mode: surface_caps.present_modes[0],
       alpha_mode: surface_caps.alpha_modes[0],
+      color_space: wgpu::SurfaceColorSpace::Auto,
       view_formats: vec![],
       desired_maximum_frame_latency: 2,
     };
@@ -91,7 +93,11 @@ impl Backend for WasmBackend {
   }
 
   fn get_output_texture(&self) -> OutputTexture<'_> {
-    self.surface.get_current_texture().unwrap()
+    match self.surface.get_current_texture() {
+      wgpu::CurrentSurfaceTexture::Success(texture)
+      | wgpu::CurrentSurfaceTexture::Suboptimal(texture) => texture,
+      status => panic!("Failed to acquire the surface texture: {status:?}"),
+    }
   }
 
   fn create_view(output_texture: &OutputTexture) -> wgpu::TextureView {
@@ -106,7 +112,7 @@ impl Backend for WasmBackend {
     output_texture: OutputTexture,
   ) {
     self.queue.submit(Some(encoder.finish()));
-    output_texture.present();
+    self.queue.present(output_texture);
   }
 
   fn window(&self) -> &Window {
