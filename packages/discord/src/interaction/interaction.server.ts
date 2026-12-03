@@ -11,11 +11,7 @@ import {
   InteractionResponseType,
   InteractionType,
 } from "discord-api-types/v10";
-import {
-  type IncomingMessage,
-  type ServerResponse,
-  createServer,
-} from "node:http";
+import { type IncomingMessage, type ServerResponse, createServer } from "node:http";
 import { type KeyObject, createPublicKey, verify } from "node:crypto";
 import { Logger } from "@statsify/logger";
 import { finished } from "node:stream/promises";
@@ -24,14 +20,12 @@ import type { RawFile } from "@discordjs/rest";
 
 type InteractionRequestHandler = (
   interaction: APIInteraction,
-  respond: InteractionResponder,
+  respond: InteractionResponder
 ) => Promise<void>;
 
 export class InteractionServer {
   private readonly key: KeyObject;
-  private readonly server = createServer((req, res) =>
-    this.onRequest(req, res),
-  );
+  private readonly server = createServer((req, res) => this.onRequest(req, res));
   private handler?: InteractionRequestHandler;
   private readonly logger = new Logger("InteractionServer");
 
@@ -81,7 +75,7 @@ export class InteractionServer {
         null,
         Buffer.concat([Buffer.from(timestamp), body]),
         this.key,
-        Buffer.from(signature, "hex"),
+        Buffer.from(signature, "hex")
       )
     ) {
       res.writeHead(401).end();
@@ -103,10 +97,7 @@ export class InteractionServer {
   }
 }
 
-async function respond(
-  res: ServerResponse,
-  { files, ...response }: InteractionReply,
-) {
+async function respond(res: ServerResponse, { files, ...response }: InteractionReply) {
   const json = JSON.stringify(response);
 
   const [contentType, payload] = files?.length
@@ -122,26 +113,16 @@ async function respond(
 
 async function toMultipart(
   json: string,
-  files: RawFile[],
+  files: RawFile[]
 ): Promise<[contentType: string, payload: Buffer]> {
   const form = new FormData();
   form.append("payload_json", json);
 
   for (const [index, file] of files.entries()) {
-    const data =
-      typeof file.data === "object"
-        ? new Uint8Array(file.data)
-        : `${file.data}`;
-    form.append(
-      `files[${index}]`,
-      new Blob([data], { type: file.contentType }),
-      file.name,
-    );
+    const data = typeof file.data === "object" ? new Uint8Array(file.data) : `${file.data}`;
+    form.append(`files[${index}]`, new Blob([data], { type: file.contentType }), file.name);
   }
 
   const multipart = new Response(form);
-  return [
-    multipart.headers.get("content-type")!,
-    Buffer.from(await multipart.arrayBuffer()),
-  ];
+  return [multipart.headers.get("content-type")!, Buffer.from(await multipart.arrayBuffer())];
 }

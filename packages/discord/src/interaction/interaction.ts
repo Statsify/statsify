@@ -70,8 +70,7 @@ export class Interaction {
 
   isButtonInteraction() {
     return (
-      this.isMessageComponentInteraction() &&
-      this.getData().component_type === ComponentType.Button
+      this.isMessageComponentInteraction() && this.getData().component_type === ComponentType.Button
     );
   }
 
