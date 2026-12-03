@@ -9,7 +9,6 @@
 import { Background } from "~/components/ui/background";
 import { ResultCards } from "~/features/player/result-card";
 import { Search } from "~/components/search";
-import { SANS_PRELOAD } from "~/lib/fonts";
 import { isUuid } from "@statsify/util/util";
 import { cacheHeaders } from "~/lib/cache";
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -51,7 +50,6 @@ export const Route = createFileRoute("/{-$locale}/player/")({
         content: "Search players to view their Hypixel stats.",
       },
     ],
-    links: [SANS_PRELOAD],
   }),
   headers: ({ loaderData }) =>
     cacheHeaders(
@@ -71,6 +69,7 @@ function PlayerSearchPage() {
       <Background
         background="general"
         priority
+        viewport
         className="h-full"
         mask="linear-gradient(rgb(255 255 255) 20%, rgb(0 0 0 / 0) 95%)"
       />
