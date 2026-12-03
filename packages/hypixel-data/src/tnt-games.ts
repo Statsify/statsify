@@ -19,13 +19,11 @@ export interface TntGamesMode {
 // Built by scripts/import-dump.ts from the game's layout editors
 const MODES = dumped as Record<string, TntGamesMode>;
 
-export const TNT_GAMES_LAYOUTS = Object.entries(MODES).map(
-  ([key, { name }]) => ({ key, name }),
-);
+export const TNT_GAMES_LAYOUTS = Object.entries(MODES).map(([key, { name }]) => ({ key, name }));
 
 export function fromTntGamesLayout(
   stored: Readonly<Record<string, string>> | null | undefined,
-  key: string,
+  key: string
 ): (ItemStack | undefined)[] {
   const mode = MODES[key];
   if (!mode) throw new Error(`No TNT Games layout ${key}`);

@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type PackStack,
-  assetPath,
-  namespaceTypes,
-  namespaced,
-} from "./pack.js";
+import { type PackStack, assetPath, namespaceTypes, namespaced } from "./pack.js";
 import { context, createCanvas, decodePng, hex } from "./canvas.js";
 import { unzipSync } from "fflate";
 
@@ -119,10 +114,7 @@ function componentColor(color: string | undefined, fallback: number) {
   return COLORS[color] ?? fallback;
 }
 
-function parseComponent(
-  component: TextComponent,
-  inherited: TextStyle = plainStyle(),
-): TextRun[] {
+function parseComponent(component: TextComponent, inherited: TextStyle = plainStyle()): TextRun[] {
   if (typeof component === "string") return parseLegacy(component, inherited);
   if (Array.isArray(component))
     return component.flatMap((child) => parseComponent(child, inherited));
@@ -198,10 +190,7 @@ function readUnihex(zip: Uint8Array) {
     for (const line of decoder.decode(file).split("\n")) {
       const colon = line.indexOf(":");
       if (colon > 0)
-        rows.set(
-          Number.parseInt(line.slice(0, colon), 16),
-          line.slice(colon + 1).trim(),
-        );
+        rows.set(Number.parseInt(line.slice(0, colon), 16), line.slice(colon + 1).trim());
     }
   }
 
@@ -209,17 +198,13 @@ function readUnihex(zip: Uint8Array) {
 }
 
 // Each of a unifont glyph's 16 hex rows has one digit per four columns
-function unihexGlyph(
-  glyphHex: string,
-  override?: { left: number; right: number },
-): Glyph {
+function unihexGlyph(glyphHex: string, override?: { left: number; right: number }): Glyph {
   const columns = glyphHex.length / 4;
   const digits = columns / 4;
   const bits = Array.from({ length: 16 }, (_, row) =>
-    Number.parseInt(glyphHex.slice(row * digits, (row + 1) * digits), 16),
+    Number.parseInt(glyphHex.slice(row * digits, (row + 1) * digits), 16)
   );
-  const lit = (line: number, column: number) =>
-    ((line >>> (columns - 1 - column)) & 1) === 1;
+  const lit = (line: number, column: number) => ((line >>> (columns - 1 - column)) & 1) === 1;
 
   // A glyph spans its lit columns unless the font fixes its width
   const any = bits.reduce((all, row) => all | row, 0);
@@ -264,17 +249,10 @@ function unihexGlyph(
   };
 }
 
-function glyphWidth(
-  pixels: ImageData,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-) {
+function glyphWidth(pixels: ImageData, x: number, y: number, width: number, height: number) {
   for (let column = width - 1; column >= 0; column--) {
     for (let row = 0; row < height; row++) {
-      if (pixels.data[((y + row) * pixels.width + x + column) * 4 + 3] > 0)
-        return column + 1;
+      if (pixels.data[((y + row) * pixels.width + x + column) * 4 + 3] > 0) return column + 1;
     }
   }
 
@@ -289,14 +267,16 @@ interface DrawTextOptions {
 }
 
 export class TextRenderer {
+  private glyphs: Map<string, Glyph>;
+  private unihex: Unihex[];
   private tinted = new Map<OffscreenCanvas, Map<number, OffscreenCanvas>>();
   private obfuscated = new Map<number, string[]>();
   private measure = context(createCanvas(1, 1));
 
-  private constructor(
-    private glyphs: Map<string, Glyph>,
-    private unihex: Unihex[],
-  ) {}
+  private constructor(glyphs: Map<string, Glyph>, unihex: Unihex[]) {
+    this.glyphs = glyphs;
+    this.unihex = unihex;
+  }
 
   public static async load(stack: PackStack) {
     const glyphs = new Map<string, Glyph>();
@@ -305,12 +285,12 @@ export class TextRenderer {
     const collect = (id: string) => {
       const font = stack.json<{ providers: Provider[] }>(
         assetPath(id, "font", ".json"),
-        namespaceTypes,
+        namespaceTypes
       );
 
       for (const provider of font?.providers ?? []) {
         const wanted = Object.entries(provider.filter ?? {}).every(
-          ([option, value]) => FONT_OPTIONS[option] === value,
+          ([option, value]) => FONT_OPTIONS[option] === value
         );
         if (!wanted) continue;
 
@@ -326,7 +306,7 @@ export class TextRenderer {
         if (provider.type !== "minecraft:bitmap") return undefined;
         const file = stack.get(assetPath(provider.file, "textures", ""));
         return file ? context(await decodePng(file)) : undefined;
-      }),
+      })
     );
 
     // Earlier providers win, so a character keeps the first glyph found for it
@@ -356,12 +336,7 @@ export class TextRenderer {
       const cellWidth = sheet.canvas.width / rows[0].length;
       const cellHeight = sheet.canvas.height / rows.length;
       const scale = height / cellHeight;
-      const pixels = sheet.getImageData(
-        0,
-        0,
-        sheet.canvas.width,
-        sheet.canvas.height,
-      );
+      const pixels = sheet.getImageData(0, 0, sheet.canvas.width, sheet.canvas.height);
 
       for (const [row, line] of rows.entries()) {
         for (const [column, char] of line.entries()) {
@@ -417,9 +392,7 @@ export class TextRenderer {
     const font = this.unihex.find(({ rows }) => rows.has(codepoint));
     if (!font) return undefined;
 
-    const override = font.overrides.find(
-      ({ from, to }) => codepoint >= from && codepoint <= to,
-    );
+    const override = font.overrides.find(({ from, to }) => codepoint >= from && codepoint <= to);
     glyph = unihexGlyph(font.rows.get(codepoint)!, override);
     this.glyphs.set(char, glyph);
     return glyph;
@@ -440,7 +413,7 @@ export class TextRenderer {
     text: TextComponent,
     x: number,
     y: number,
-    options: DrawTextOptions,
+    options: DrawTextOptions
   ) {
     const runs = parseComponent(text, plainStyle(options.color));
 
@@ -462,7 +435,7 @@ export class TextRenderer {
     x: number,
     y: number,
     { scale, tick = 0 }: DrawTextOptions,
-    shadow: boolean,
+    shadow: boolean
   ) {
     let cursor = x;
     let seed = tick * 7919 + 1;
@@ -481,16 +454,7 @@ export class TextRenderer {
         const offset = (glyph?.offset ?? 1) * scale;
         const shift = shadow ? offset : 0;
 
-        this.drawGlyph(
-          ctx,
-          glyph,
-          char,
-          cursor + shift,
-          y + shift,
-          color,
-          style.italic,
-          scale,
-        );
+        this.drawGlyph(ctx, glyph, char, cursor + shift, y + shift, color, style.italic, scale);
         if (style.bold) {
           this.drawGlyph(
             ctx,
@@ -500,7 +464,7 @@ export class TextRenderer {
             y + shift,
             color,
             style.italic,
-            scale,
+            scale
           );
         }
 
@@ -508,15 +472,9 @@ export class TextRenderer {
         const width = this.advance(char, style.bold, glyph) * scale;
         const line = shadow ? scale : 0;
         ctx.fillStyle = hex(color);
-        if (style.strikethrough)
-          ctx.fillRect(cursor + line, y + 3 * scale + line, width, scale);
+        if (style.strikethrough) ctx.fillRect(cursor + line, y + 3 * scale + line, width, scale);
         if (style.underlined)
-          ctx.fillRect(
-            cursor - scale + line,
-            y + 8 * scale + line,
-            width + scale,
-            scale,
-          );
+          ctx.fillRect(cursor - scale + line, y + 8 * scale + line, width + scale, scale);
 
         cursor += width;
       }
@@ -531,7 +489,7 @@ export class TextRenderer {
     y: number,
     color: number,
     italic: boolean,
-    scale: number,
+    scale: number
   ) {
     if (!glyph) {
       ctx.font = fallbackFont(scale);
@@ -557,15 +515,14 @@ export class TextRenderer {
         x,
         top,
         glyph.width * size,
-        glyph.height * size,
+        glyph.height * size
       );
       return;
     }
 
     // Italics lean each row a quarter pixel per pixel above the bottom
     for (let row = 0; row < glyph.height; row++) {
-      const shift =
-        (1 - 0.25 * (glyph.top + (row + 0.5) * glyph.scale)) * scale;
+      const shift = (1 - 0.25 * (glyph.top + (row + 0.5) * glyph.scale)) * scale;
       ctx.drawImage(
         sheet,
         glyph.x,
@@ -575,7 +532,7 @@ export class TextRenderer {
         Math.round(x + shift),
         top + row * size,
         glyph.width * size,
-        size,
+        size
       );
     }
   }

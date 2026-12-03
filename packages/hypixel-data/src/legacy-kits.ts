@@ -24,10 +24,7 @@ type Game = "blitz" | "megawalls";
 // Built by scripts/import-dump.ts from the game's layout editors
 const KITS = dumped as Record<Game, Record<string, LegacyKit>>;
 
-const BLITZ_ARMOR = dumped.blitzArmor as Record<
-  string,
-  Record<string, ItemStack>[]
->;
+const BLITZ_ARMOR = dumped.blitzArmor as Record<string, Record<string, ItemStack>[]>;
 
 const withDefaults = (game: Game) =>
   Object.values(KITS[game])
@@ -39,9 +36,7 @@ export const BLITZ_KITS = withDefaults("blitz");
 export const MEGA_WALLS_KITS = withDefaults("megawalls");
 
 // Walls' InventoryLayout2 adds each item's name, or NONAME
-export function fromLegacyKit(
-  layout: Readonly<Record<string, string>>,
-): (ItemStack | undefined)[] {
+export function fromLegacyKit(layout: Readonly<Record<string, string>>): (ItemStack | undefined)[] {
   const slots: (ItemStack | undefined)[] = Array.from({ length: SLOTS });
 
   for (const [slot, value] of Object.entries(layout)) {
@@ -49,8 +44,7 @@ export function fromLegacyKit(
     const item = hypixelItem(Number(id), Number(damage));
     const name = rest.join(",");
     if (inRange(Number(slot), SLOTS))
-      slots[Number(slot)] =
-        item && name && name !== "NONAME" ? { ...item, name } : item;
+      slots[Number(slot)] = item && name && name !== "NONAME" ? { ...item, name } : item;
   }
 
   return slots;
@@ -61,7 +55,7 @@ function fromDumpedKit(
   stored: Readonly<Record<string, string>> | null | undefined,
   name: string,
   level: number,
-  renames: Readonly<Record<string, string>> = {},
+  renames: Readonly<Record<string, string>> = {}
 ): (ItemStack | undefined)[] | undefined {
   const kit = KITS[game][kitKey(name)];
   const dumpedAtLevel = kit?.level === level ? kit : undefined;
@@ -69,9 +63,7 @@ function fromDumpedKit(
   const layout =
     stored ??
     (dumpedAtLevel && !dumpedAtLevel.saved
-      ? Object.fromEntries(
-          dumpedAtLevel.items.map(({ slot, token }) => [slot, token]),
-        )
+      ? Object.fromEntries(dumpedAtLevel.items.map(({ slot, token }) => [slot, token]))
       : undefined);
   if (!layout) return;
 
@@ -79,7 +71,7 @@ function fromDumpedKit(
     Object.entries(renames).map(([material, rename]) => [
       legacyMaterialId(material.toUpperCase()),
       rename,
-    ]),
+    ])
   );
   const slots = fromLegacyKit(layout);
 
@@ -87,16 +79,14 @@ function fromDumpedKit(
     const index = Number(slot);
     if (!inRange(index, SLOTS)) continue;
     const item =
-      dumpedAtLevel?.items.find((candidate) => candidate.token === token)
-        ?.item ?? slots[index];
+      dumpedAtLevel?.items.find((candidate) => candidate.token === token)?.item ?? slots[index];
     if (!item) continue;
 
     const rename = renamed.get(Number(token.split(",")[0]));
     slots[index] = rename ? { ...item, name: rename } : item;
   }
 
-  for (const [slot, item] of Object.entries(dumpedAtLevel?.armor ?? {}))
-    slots[Number(slot)] = item;
+  for (const [slot, item] of Object.entries(dumpedAtLevel?.armor ?? {})) slots[Number(slot)] = item;
 
   return slots;
 }
@@ -108,20 +98,18 @@ export function blitzKitArmor(kit: string, level: number) {
 
 export function megaWallsKitArmor(kit: string, level: number) {
   const dumpedKit = KITS.megawalls[kitKey(kit)];
-  return dumpedKit?.level === level
-    ? findArmor(Object.values(dumpedKit.armor ?? {}))
-    : undefined;
+  return dumpedKit?.level === level ? findArmor(Object.values(dumpedKit.armor ?? {})) : undefined;
 }
 
 export const fromBlitzKit = (
   stored: Readonly<Record<string, string>> | null | undefined,
   kit: string,
   level: number,
-  renames?: Readonly<Record<string, string>>,
+  renames?: Readonly<Record<string, string>>
 ) => fromDumpedKit("blitz", stored, kit, level, renames);
 
 export const fromMegaWallsKit = (
   stored: Readonly<Record<string, string>> | null | undefined,
   kit: string,
-  level: number,
+  level: number
 ) => fromDumpedKit("megawalls", stored, kit, level);

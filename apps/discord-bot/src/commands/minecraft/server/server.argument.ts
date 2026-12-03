@@ -38,14 +38,12 @@ export class ServerArgument extends AbstractArgument {
         threshold: 0.3,
         ignoreLocation: true,
       });
-      
+
       return undefined;
     });
   }
 
-  autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) {

@@ -15,12 +15,7 @@
           }
         ],
         "name": "§bPersonal Splash Potion of Speed I",
-        "tooltip": [
-          "§7Speed (2:30)",
-          "",
-          "§5When Applied:",
-          "§9+20% Speed"
-        ]
+        "tooltip": ["§7Speed (2:30)", "", "§5When Applied:", "§9+20% Speed"]
       },
       "slowness_potion": {
         "id": "minecraft:splash_potion",
@@ -31,12 +26,7 @@
           }
         ],
         "name": "§dPersonal Splash Potion of Slow I",
-        "tooltip": [
-          "§cSlowness (2:30)",
-          "",
-          "§5When Applied:",
-          "§c-15% Speed"
-        ]
+        "tooltip": ["§cSlowness (2:30)", "", "§5When Applied:", "§c-15% Speed"]
       }
     },
     "default": {
@@ -50,10 +40,7 @@
     "tokens": {
       "iron_sword": {
         "id": "minecraft:iron_sword",
-        "tooltip": [
-          "",
-          "§9+6 Attack Damage"
-        ]
+        "tooltip": ["", "§9+6 Attack Damage"]
       },
       "double_jump": {
         "id": "minecraft:feather",
@@ -68,12 +55,7 @@
           }
         ],
         "name": "§d Splash Potion of Slow I",
-        "tooltip": [
-          "§cSlowness (2:30)",
-          "",
-          "§5When Applied:",
-          "§c-15% Speed"
-        ]
+        "tooltip": ["§cSlowness (2:30)", "", "§5When Applied:", "§c-15% Speed"]
       },
       "speed_potion": {
         "id": "minecraft:splash_potion",
@@ -84,12 +66,7 @@
           }
         ],
         "name": "§b Splash Potion of Speed I",
-        "tooltip": [
-          "§7Speed (2:30)",
-          "",
-          "§5When Applied:",
-          "§9+20% Speed"
-        ]
+        "tooltip": ["§7Speed (2:30)", "", "§5When Applied:", "§9+20% Speed"]
       }
     },
     "default": {
