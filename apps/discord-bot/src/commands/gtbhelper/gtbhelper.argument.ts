@@ -14,20 +14,18 @@ import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/
 import { findSolutions } from "./find-solutions.js";
 
 export class GTBHelperArgument extends AbstractArgument {
-  public name = "hint";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "hint";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.gtbhelper");
   }
 
-  public autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const hint = context.option<string>(this.name, "");
 
     return findSolutions(hint, 25).map((m) => ({

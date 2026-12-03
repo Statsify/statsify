@@ -1,24 +1,25 @@
 {
   "name": "@statsify/logger",
   "version": "0.0.0",
+  "type": "module",
   "main": "dist/index.js",
   "types": "src/index.ts",
-  "type": "module",
   "scripts": {
     "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@sentry/node": "^7.118.0",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.23",
-    "chalk": "5.6.0",
-    "luxon": "^3.5.0"
+    "chalk": "6.0.1",
+    "date-fns": "^4.1.0"
   },
   "devDependencies": {
-    "@nestjs/common": "^11.1.6",
-    "@types/luxon": "^3.4.2"
+    "@nestjs/common": "^11.1.6"
   }
 }

@@ -38,13 +38,17 @@ export function DuelsPreview({ className }: { className?: string }) {
           nextLevel={stats.nextTitleLevelFormatted}
         />
         <Box className="row-start-4 xl:row-start-3 xl:col-start-2">
-          <span className="font-bold"><span className="text-mc-aqua">Duels</span> Stats</span> (Overall)
+          <span className="font-bold">
+            <span className="text-mc-aqua">Duels</span> Stats
+          </span>{" "}
+          (Overall)
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">
           <SidebarItem color="text-mc-dark-green" name="Tokens" value={t(duels.tokens)} />
           <SidebarItem color="text-mc-green" name="Ping Range" value={`${duels.pingRange}ms`} />
           <SidebarItem color="text-mc-blue" name="Blocks" value={t(stats.blocksPlaced)} />
-          <SidebarItem color="text-mc-gold" name="Shots Fired" value={t(stats.shotsFired)} />
+          <SidebarItem color="text-mc-gold" name="Bow Shots" value={t(stats.shotsFired)} />
+          <SidebarItem color="text-mc-red" name="Bow Hits" value={t(stats.shotsHit)} />
         </Sidebar>
       </div>
       <TableData title="Wins" value={t(stats.wins)} color="text-mc-green" />
@@ -53,4 +57,3 @@ export function DuelsPreview({ className }: { className?: string }) {
     </div>
   );
 }
-

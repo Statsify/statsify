@@ -8,44 +8,41 @@
 
 import { AuthRole } from "./auth.role.js";
 import { AuthService } from "./auth.service.js";
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { config } from "@statsify/util";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  public constructor(
-    private readonly reflector: Reflector,
-    private readonly authService: AuthService
-  ) {}
+  readonly #reflector: Reflector;
+  readonly #authService: AuthService;
 
-  public async canActivate(context: ExecutionContext): Promise<boolean> {
+  constructor(reflector: Reflector, authService: AuthService) {
+    this.#reflector = reflector;
+    this.#authService = authService;
+  }
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     if (await config("api.ignoreAuth", { required: false })) {
       return true;
     }
 
     const handler = context.getHandler();
 
-    const weight = this.reflector.get<number>("auth-weight", handler);
-    const role = this.reflector.get<AuthRole>("auth-role", handler);
+    const weight = this.#reflector.get<number>("auth-weight", handler);
+    const role = this.#reflector.get<AuthRole>("auth-role", handler);
 
     if (weight === undefined || role === undefined) return true;
 
     const req = context.switchToHttp().getRequest<FastifyRequest>();
 
     const apiKey: string =
-      (req.headers["x-api-key"] as string) ??
-      (req.query as Record<string, string>)["key"];
+      (req.headers["x-api-key"] as string) ?? (req.query as Record<string, string>)["key"];
 
     if (!apiKey) throw new UnauthorizedException();
 
-    const keyInfo = await this.authService.limited(apiKey, weight, role);
+    const keyInfo = await this.#authService.limited(apiKey, weight, role);
 
     context.switchToHttp().getResponse<FastifyReply>().headers({
       "x-ratelimit-used": keyInfo.used,

@@ -13,10 +13,14 @@ import { STATUS_COLORS } from "@statsify/logger";
   description: (t) => t("commands.watchdog"),
 })
 export class WatchdogCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run() {
-    const watchdog = await this.apiService.getWatchdog();
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run() {
+    const watchdog = await this.#apiService.getWatchdog();
 
     const embed = new EmbedBuilder()
       .title("Watchdog Ban Stats")
@@ -30,9 +34,7 @@ export class WatchdogCommand {
       .field(
         "Watchdog",
         (t) =>
-          `\`•\` **Lifetime**: \`${t(
-            watchdog.watchdog.bans
-          )}\`\n\`•\` **Last Day**: \`${t(
+          `\`•\` **Lifetime**: \`${t(watchdog.watchdog.bans)}\`\n\`•\` **Last Day**: \`${t(
             watchdog.watchdog.lastDay
           )}\`\n\`•\` **Last Minute**: \`${t(watchdog.watchdog.lastMinute)}\``
       )

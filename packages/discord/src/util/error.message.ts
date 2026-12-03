@@ -27,21 +27,16 @@ interface ErrorMessageOptions {
 }
 
 export class ErrorMessage extends Message {
-  public constructor(localizationKey: string);
-  public constructor(
+  constructor(localizationKey: string);
+  constructor(
     title: LocalizationString,
     description: LocalizationString,
-    options?: ErrorMessageOptions,
+    options?: ErrorMessageOptions
   );
-  public constructor(
+  constructor(
     titleOrKey: LocalizationString,
     description?: LocalizationString,
-    {
-      image,
-      thumbnail,
-      buttons = [],
-      color = STATUS_COLORS.error,
-    }: ErrorMessageOptions = {},
+    { image, thumbnail, buttons = [], color = STATUS_COLORS.error }: ErrorMessageOptions = {}
   ) {
     const embed = new EmbedBuilder().color(color);
 

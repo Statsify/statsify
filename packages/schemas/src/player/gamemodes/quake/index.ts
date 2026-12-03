@@ -8,12 +8,7 @@
 
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
-import {
-  GamePrefix,
-  createPrefixProgression,
-  defaultPrefix,
-  getFormattedPrefix,
-} from "#prefixes";
+import { GamePrefix, createPrefixProgression, defaultPrefix, getFormattedPrefix } from "#prefixes";
 import { Progression } from "#progression";
 import { QuakeMode } from "./mode.js";
 import { deepAdd } from "@statsify/math";
@@ -27,18 +22,7 @@ export const QUAKE_MODES = new GameModes([
 
 export type QuakeModes = ExtractGameModes<typeof QUAKE_MODES>;
 
-const indexes = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-];
+const indexes = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 const prefixes: GamePrefix[] = [
   { fmt: (n) => `§8[${n}]`, req: 0 },
@@ -58,42 +42,42 @@ const prefixes: GamePrefix[] = [
 
 export class Quake {
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
   @Field()
-  public overall: QuakeMode;
+  overall: QuakeMode;
 
   @Field()
-  public solo: QuakeMode;
+  solo: QuakeMode;
 
   @Field()
-  public teams: QuakeMode;
-
-  @Field({ historical: { enabled: false } })
-  public coins: number;
-
-  @Field({ historical: { enabled: false } })
-  public highestKillstreak: number;
+  teams: QuakeMode;
 
   @Field()
-  public godlikes: number;
+  coins: number;
 
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  @Field({ leaderboard: { limit: 50_000 } })
+  highestKillstreak: number;
+
+  @Field()
+  godlikes: number;
+
+  @Field()
+  tokens: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1.3 } })
-  public trigger: number;
+  trigger: number;
 
-  public constructor(data: APIData, ap: APIData, legacy: APIData) {
+  constructor(data: APIData, ap: APIData, legacy: APIData) {
     this.solo = new QuakeMode(data, "");
     this.teams = new QuakeMode(data, "teams");
 
@@ -131,9 +115,7 @@ export class Quake {
         ?.toLowerCase()
         .split("_")
         // Converts string numbers to actually number && remove the 'point'
-        .map((trigger: string) =>
-          indexes.includes(trigger) ? indexes.indexOf(trigger) : "."
-        )
+        .map((trigger: string) => (indexes.includes(trigger) ? indexes.indexOf(trigger) : "."))
         .join("") || 1.3;
   }
 }
