@@ -14,6 +14,7 @@ import {
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
+import { BedWarsPractice } from "./practice.js";
 import { Slumber } from "./slumber.js";
 import { deepSub } from "@statsify/math";
 import {
@@ -49,6 +50,7 @@ export const BEDWARS_MODES = new GameModes([
   { api: "voidless", submodes: [...DREAMS_SUBMODES] },
   { api: "oneBlock", hypixel: "BEDWARS_EIGHT_ONE_ONEBLOCK" },
   { api: "challenges" },
+  { api: "practice", hypixel: "BEDWARS_PRACTICE" },
 
   { hypixel: "BEDWARS_EIGHT_TWO_ARMED", formatted: "Armed Doubles" },
   { hypixel: "BEDWARS_FOUR_FOUR_ARMED", formatted: "Armed Fours" },
@@ -64,23 +66,22 @@ export const BEDWARS_MODES = new GameModes([
   { hypixel: "BEDWARS_FOUR_FOUR_UNDERWORLD", formatted: "Underworld Fours" },
   { hypixel: "BEDWARS_EIGHT_TWO_VOIDLESS", formatted: "Voidless Doubles" },
   { hypixel: "BEDWARS_FOUR_FOUR_VOIDLESS", formatted: "Voidless Fours" },
-  { hypixel: "BEDWARS_PRACTICE", formatted: "Practice" },
 ] as const);
 
 export type BedWarsModes = ExtractGameModes<typeof BEDWARS_MODES>;
 
 export class BedWars {
   @Field()
-  public tokens: number;
+  tokens: number;
 
   @Field()
-  public selectedScheme: string;
+  selectedScheme: string;
 
   @Field()
-  public selectedStar: string;
+  selectedStar: string;
 
   @Field()
-  public selectedBrackets: string;
+  selectedBrackets: string;
 
   @Field({
     leaderboard: {
@@ -101,52 +102,52 @@ export class BedWars {
       formatter: Number,
     },
   })
-  public exp: number;
+  exp: number;
 
   @Field({
     leaderboard: { enabled: false },
     historical: { enabled: false, fieldName: "Levels Gained" },
   })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: getIntendedFormattedLevel(0) } })
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field({ store: { default: getIntendedFormattedLevel(0) } })
-  public naturalLevelFormatted: string;
+  naturalLevelFormatted: string;
 
   @Field({ store: { default: getIntendedFormattedLevel(1) } })
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public overall: BedWarsMode;
+  overall: BedWarsMode;
 
   @Field()
-  public solo: BedWarsMode;
+  solo: BedWarsMode;
 
   @Field()
-  public doubles: BedWarsMode;
+  doubles: BedWarsMode;
 
   @Field()
-  public threes: BedWarsMode;
+  threes: BedWarsMode;
 
   @Field()
-  public fours: BedWarsMode;
+  fours: BedWarsMode;
 
   @Field()
-  public core: BedWarsMode;
+  core: BedWarsMode;
 
   @Field()
-  public "4v4": BedWarsMode;
+  "4v4": BedWarsMode;
 
   @Field()
   public armed: DreamsBedWarsMode;
 
   @Field()
-  public castle: BedWarsMode;
+  castle: BedWarsMode;
 
   @Field()
   public lucky: DreamsBedWarsMode;
@@ -167,15 +168,18 @@ export class BedWars {
   public voidless: DreamsBedWarsMode;
 
   @Field()
-  public oneBlock: BedWarsMode;
+  oneBlock: BedWarsMode;
 
   @Field()
-  public challenges: BedWarsModeChallenges;
+  challenges: BedWarsModeChallenges;
+
+  @Field()
+  practice: BedWarsPractice;
 
   @Field({ leaderboard: { fieldName: "" } })
-  public slumber: Slumber;
+  slumber: Slumber;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.tokens = data.coins;
 
     this.selectedScheme = data.active_prestige_scheme;
@@ -258,9 +262,11 @@ export class BedWars {
     this.core.winstreak = this.overall.winstreak;
 
     this.challenges = new BedWarsModeChallenges(data);
+    this.practice = new BedWarsPractice(data.practice);
     this.slumber = new Slumber(data.slumber);
   }
 }
 
 export * from "./mode.js";
+export * from "./practice.js";
 export * from "./slumber.js";

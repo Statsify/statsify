@@ -11,15 +11,15 @@ import { Field } from "#metadata";
 
 export class Slumber {
   @Field({ leaderboard: { enabled: false } })
-  public tickets: number;
+  tickets: number;
 
   @Field({ leaderboard: { fieldName: "Total Slumber Tickets" } })
-  public totalTickets: number;
+  totalTickets: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public wallet: number;
+  wallet: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.tickets = data.tickets;
     this.totalTickets = data.total_tickets_earned;
 

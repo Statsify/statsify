@@ -21,49 +21,54 @@ const MEMBER_ROLE = await config("supportBot.memberRole");
 
 @Service()
 export class MessageCreateEventListener extends AbstractEventListener<GatewayDispatchEvents.MessageCreate> {
-  public event = GatewayDispatchEvents.MessageCreate as const;
-  private readonly cache = new Set<string>();
-  private readonly logger = new Logger("MessageCreateEventListener");
+  event = GatewayDispatchEvents.MessageCreate as const;
+  readonly #cache = new Set<string>();
+  readonly #logger = new Logger("MessageCreateEventListener");
 
-  public constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
+  readonly #apiService: ApiService;
+  readonly #memberService: MemberService;
+
+  constructor(
+    apiService: ApiService,
+    memberService: MemberService
   ) {
     super();
+    this.#apiService = apiService;
+    this.#memberService = memberService;
 
-    setInterval(() => this.cache.clear(), 30 * 60 * 1000);
+    setInterval(() => this.#cache.clear(), 30 * 60 * 1000);
   }
 
-  public async onEvent(data: GatewayMessageCreateDispatchData): Promise<void> {
+  async onEvent(data: GatewayMessageCreateDispatchData): Promise<void> {
     if (data.author.bot || data.guild_id !== GUILD_ID) return;
     if (!data.member?.roles.includes(MEMBER_ROLE)) return;
 
     const userId = data.author.id;
 
-    if (this.cache.has(userId)) return;
+    if (this.#cache.has(userId)) return;
 
-    const user = await this.apiService.getUser(userId);
+    const user = await this.#apiService.getUser(userId);
 
     if (!user?.uuid) {
-      await this.memberService.removeRole(GUILD_ID, userId, MEMBER_ROLE);
+      await this.#memberService.removeRole(GUILD_ID, userId, MEMBER_ROLE);
       return;
     }
 
-    const player = await this.apiService
+    const player = await this.#apiService
       .getCachedPlayer(user.uuid, CacheLevel.CACHE_ONLY)
       .catch(() => null);
 
     if (!player) {
-      this.logger.error(`Could not get player for ${user.id} | ${user.uuid}`);
+      this.#logger.error(`Could not get player for ${user.id} | ${user.uuid}`);
       return;
     }
 
     if (data.member.nick !== player.username) {
-      await this.memberService
+      await this.#memberService
         .changeNickname(GUILD_ID, userId, player.username)
         .catch(() => null);
     }
 
-    this.cache.add(userId);
+    this.#cache.add(userId);
   }
 }
