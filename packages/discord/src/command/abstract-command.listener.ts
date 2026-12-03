@@ -39,9 +39,9 @@ export type InteractionHook = (
 ) => InteractionServer.InteractionReply | undefined | Promise<any>;
 
 class PendingReply {
-  public readonly reply: Promise<InteractionServer.InteractionReply>;
+  readonly reply: Promise<InteractionServer.InteractionReply>;
 
-  public constructor(reply: Promise<InteractionServer.InteractionReply>) {
+  constructor(reply: Promise<InteractionServer.InteractionReply>) {
     this.reply = reply;
   }
 }
@@ -64,7 +64,7 @@ export interface ExecuteCommandOptions {
 export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
   protected routes = new Map<string, ComponentRoute>();
-  private rerunCache = new LRUCache<string, { message: IMessage | Message; locale: string }>({
+  #rerunCache = new LRUCache<string, { message: IMessage | Message; locale: string }>({
     max: 50,
     ttl: COMPONENT_LIFETIME,
   });
@@ -118,12 +118,12 @@ export abstract class AbstractCommandListener {
     this.hooks.delete(id);
   }
 
-  public addRoute(route: string, handler: ComponentRoute) {
+  addRoute(route: string, handler: ComponentRoute) {
     this.routes.set(route, handler);
   }
 
   // A modal can't follow a defer, so the click waits for the owner's language
-  public showModal(interaction: Interaction, ownerId: string, modal: ModalBuilder) {
+  showModal(interaction: Interaction, ownerId: string, modal: ModalBuilder) {
     return new PendingReply(
       // Discord drops a click that goes unanswered for 3 seconds
       Promise.race([this.getUser(ownerId), setTimeout(MODAL_LOCALE_TIMEOUT, null)]).then((user) => {
@@ -133,7 +133,7 @@ export abstract class AbstractCommandListener {
     );
   }
 
-  public async rerunCommand(
+  async rerunCommand(
     interaction: Interaction,
     ownerId: string,
     path: string[],
@@ -152,10 +152,10 @@ export abstract class AbstractCommandListener {
       : undefined;
 
     try {
-      const command = this.findCommand(path);
+      const command = this.#findCommand(path);
       if (!command) throw new Error(`No command at "${path.join(" ")}"`);
 
-      const cached = cacheKey ? this.rerunCache.get(cacheKey) : undefined;
+      const cached = cacheKey ? this.#rerunCache.get(cacheKey) : undefined;
       let message: IMessage | Message;
 
       if (cached) {
@@ -183,7 +183,7 @@ export abstract class AbstractCommandListener {
 
         // A preview's buttons are made with the clicker's id, so only the owner's reply is kept
         if (cacheKey && isOwner && !message.ephemeral)
-          this.rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
+          this.#rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
       }
 
       if (isOwner && !message.ephemeral) return await interaction.editReply(message);
@@ -399,7 +399,7 @@ export abstract class AbstractCommandListener {
   }
 
   // Subcommand names are unique within a command, so groups stay out of the path
-  private findCommand([name, ...subcommands]: string[]) {
+  #findCommand([name, ...subcommands]: string[]) {
     let command = this.commands.get(name);
 
     for (const subcommand of subcommands) {

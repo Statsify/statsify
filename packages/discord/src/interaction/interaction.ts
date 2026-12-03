@@ -120,7 +120,7 @@ export class Interaction {
     return this.getData().custom_id;
   }
 
-  public getMessageId() {
+  getMessageId() {
     return this.#data.message?.id;
   }
 

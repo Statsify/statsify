@@ -67,7 +67,7 @@ export class BaseLeaderboardCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const params = this.getLeaderboardParams(interaction);
+    const params = this.#getLeaderboardParams(interaction);
     const logo = await getLogo(user);
 
     const props: BaseLeaderboardProps = {
@@ -120,7 +120,7 @@ export class BaseLeaderboardCommand {
     return { ...message, components: [row], attachments: [] };
   }
 
-  private getLeaderboardParams(interaction: Interaction): LeaderboardParams {
+  #getLeaderboardParams(interaction: Interaction): LeaderboardParams {
     if (interaction.isCommandInteraction()) return { input: 0, type: LeaderboardQuery.PAGE };
 
     const [action] = parseCustomId(interaction.getCustomId()).values;

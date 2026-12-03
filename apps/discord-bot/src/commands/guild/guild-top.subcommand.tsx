@@ -75,7 +75,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     };
 
     const pageCount = Math.ceil(guild.members.length / GUILD_TOP_PAGE_SIZE);
-    const [modeIndex, page] = this.getRequestedPage(interaction, pageCount);
+    const [modeIndex, page] = this.#getRequestedPage(interaction, pageCount);
     const [key, title] = GUILD_TOP_MODES[modeIndex];
 
     const getCustomId = getGuildCustomId(context, guild.id);
@@ -129,7 +129,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     return this.apiService.getGuild(query, type, user, context.getCacheLevel());
   }
 
-  private getRequestedPage(
+  #getRequestedPage(
     interaction: Interaction,
     pageCount: number
   ): [modeIndex: number, page: number] {

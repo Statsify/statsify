@@ -44,7 +44,7 @@ export class ApiService extends StatsifyApiService {
    * @param cache Defaults to live stats for Gold users and recently cached stats for everyone else
    * @returns a Player
    */
-  public async getPlayer(
+  async getPlayer(
     tag: string,
     user: User | null = null,
     cache: CacheLevel = User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE
@@ -120,7 +120,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public async getGuild(
+  async getGuild(
     tag: string,
     type?: GuildQuery,
     user: User | null = null,

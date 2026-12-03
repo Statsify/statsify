@@ -326,7 +326,7 @@ async function contentToMessage(content: PaginateInteractionContent): Promise<Me
 class PageController {
   #menu: SelectMenuBuilder | ButtonBuilder[];
 
-  public constructor(
+  constructor(
     pages: PageInput[],
     selected: number,
     getCustomId?: (page: string) => string,

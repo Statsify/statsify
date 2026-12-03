@@ -37,12 +37,12 @@ export class CommandContext {
     return this.#user;
   }
 
-  public getCommandName(): string {
+  getCommandName(): string {
     return this.#data.name;
   }
 
   // A button re-runs its command, so a click reads the stats it just cached
-  public getCacheLevel() {
+  getCacheLevel() {
     return this.#interaction.isCommandInteraction() ? undefined : CacheLevel.CACHE_ONLY;
   }
 
