@@ -31,22 +31,15 @@ type Prefixes<T extends unknown[] = []> = GamePrefix<T>[] | GameTitle<T>[];
  * @param skip The number of prefixes to skip
  * @returns The score needed to reach the requested prefix
  */
-const getPrefixRequirement = (
-  prefixes: Requirement[],
-  score: number,
-  skip = 0
-): number => {
+const getPrefixRequirement = (prefixes: Requirement[], score: number, skip = 0): number => {
   const prefixIndex = prefixes.findIndex((requirement) => requirement.req > (score || 0));
 
-  return prefixIndex === -1 ?
-    prefixes.at(-1)!.req :
-    prefixes[Math.min(prefixIndex + skip - 1, prefixes.length - 1)].req || 0;
+  return prefixIndex === -1
+    ? prefixes.at(-1)!.req
+    : prefixes[Math.min(prefixIndex + skip - 1, prefixes.length - 1)].req || 0;
 };
 
-export const createPrefixProgression = (
-  prefixes: Requirement[],
-  score: number
-) => {
+export const createPrefixProgression = (prefixes: Requirement[], score: number) => {
   const currentRequirement = getPrefixRequirement(prefixes, score);
   const nextRequirement = getPrefixRequirement(prefixes, score, 1);
 
@@ -127,14 +120,10 @@ export const defaultPrefix = <T extends unknown[] = []>(
 
 const RAINBOW_COLORS = ["c", "6", "e", "a", "b", "d", "9"];
 
-export const rainbow = (text: string) => cycleColors(
-  text,
-  RAINBOW_COLORS
-);
+export const rainbow = (text: string) => cycleColors(text, RAINBOW_COLORS);
 
-export const cycleColors = (text: string, colors: string[]) => [...text]
-  .map((l, i) => `§${colors[i % colors.length]}${l}`)
-  .join("");
+export const cycleColors = (text: string, colors: string[]) =>
+  [...text].map((l, i) => `§${colors[i % colors.length]}${l}`).join("");
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
@@ -169,9 +158,9 @@ if (import.meta.vitest) {
       expect(getFormattedPrefix({ prefixes, score: 12_345, skip: true })).toBe("§6[10K]");
 
       expect(getFormattedPrefix({ prefixes, score: 12_345, trueScore: true })).toBe("§6[12K]");
-      expect(
-        getFormattedPrefix({ prefixes, score: 12_345, abbreviation: false })
-      ).toBe("§6[10000]");
+      expect(getFormattedPrefix({ prefixes, score: 12_345, abbreviation: false })).toBe(
+        "§6[10000]"
+      );
       expect(
         getFormattedPrefix({ prefixes, score: 12_345.7, abbreviation: false, trueScore: true })
       ).toBe("§6[12345]");
@@ -181,9 +170,9 @@ if (import.meta.vitest) {
         { fmt: (n, icon) => `§f${icon} ${n}`, req: 100, title: "Iron" },
       ];
 
-      expect(
-        getFormattedPrefix({ prefixes: titles, score: 150, prefixParams: ["✫"] })
-      ).toBe("§f✫ Iron");
+      expect(getFormattedPrefix({ prefixes: titles, score: 150, prefixParams: ["✫"] })).toBe(
+        "§f✫ Iron"
+      );
     });
   });
 }

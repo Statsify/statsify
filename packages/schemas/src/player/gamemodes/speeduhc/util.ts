@@ -21,8 +21,7 @@ export const titleScores = [
   { req: 85_550, title: "God Speed" },
 ];
 
-export const getLevelIndex = (score: number): number =>
-  findScoreIndex(titleScores, score);
+export const getLevelIndex = (score: number): number => findScoreIndex(titleScores, score);
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;

@@ -129,11 +129,7 @@ export function getRankColor(rank: string): Color {
   }
 }
 
-export function getDisplayName(
-  username: string,
-  rank: string,
-  plusColor: ColorCode,
-) {
+export function getDisplayName(username: string, rank: string, plusColor: ColorCode) {
   const rankFormatter = rank in RANK_MAP ? RANK_MAP[rank] : RANK_MAP.DEFAULT;
   const coloredRank = rankFormatter(plusColor);
   return `${coloredRank}${coloredRank === "§7" ? "" : " "}${username}`;
@@ -161,15 +157,15 @@ if (import.meta.vitest) {
       expect(getPlayerRank({ packageRank: "VIP", newPackageRank: "MVP_PLUS" })).toBe("MVP+");
       expect(getPlayerRank({ monthlyPackageRank: "NONE", newPackageRank: "MVP" })).toBe("MVP");
 
-      expect(
-        getPlayerRank({ monthlyPackageRank: "SUPERSTAR", newPackageRank: "MVP_PLUS" })
-      ).toBe("MVP++");
-      expect(
-        getPlayerRank({ monthlyPackageRank: "SUPERSTAR", monthlyRankColor: "GOLD" })
-      ).toBe("MVP++");
-      expect(
-        getPlayerRank({ monthlyPackageRank: "SUPERSTAR", monthlyRankColor: "AQUA" })
-      ).toBe("bMVP++");
+      expect(getPlayerRank({ monthlyPackageRank: "SUPERSTAR", newPackageRank: "MVP_PLUS" })).toBe(
+        "MVP++"
+      );
+      expect(getPlayerRank({ monthlyPackageRank: "SUPERSTAR", monthlyRankColor: "GOLD" })).toBe(
+        "MVP++"
+      );
+      expect(getPlayerRank({ monthlyPackageRank: "SUPERSTAR", monthlyRankColor: "AQUA" })).toBe(
+        "bMVP++"
+      );
 
       expect(getPlayerRank({ rank: "NORMAL", newPackageRank: "MVP_PLUS" })).toBe("MVP+");
       expect(getPlayerRank({ rank: "YOUTUBER", monthlyPackageRank: "SUPERSTAR" })).toBe("YOUTUBE");
