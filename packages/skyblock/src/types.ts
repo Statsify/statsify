@@ -60,8 +60,7 @@ export interface ProfileSummary {
   firstJoin?: number;
 }
 
-export interface SkyBlockProfileView
-  extends PlayerRef, Freshness, ProfileSummary {
+export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummary {
   member: MemberView;
   museumFetchedAt?: number;
 }
@@ -240,10 +239,7 @@ export interface NetworthSection {
   noInventory: boolean;
   museumIncluded: boolean;
   pricesAsOf: number;
-  categories: Record<
-    string,
-    { total: number; unsoulbound: number; top: NetworthItem[] }
-  >;
+  categories: Record<string, { total: number; unsoulbound: number; top: NetworthItem[] }>;
   unpriced: { key: string; name: string; count: number }[];
   unpricedCount: number;
 }

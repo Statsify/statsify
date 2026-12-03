@@ -15,13 +15,7 @@ import { getSkills } from "./skills.js";
 import { getSlayers } from "./slayers.js";
 import { hasMarket } from "../profiles.js";
 import type { ApiSettings, ItemsResource, MemberView, PriceMap } from "#types";
-import type {
-  RawItemsResource,
-  RawMember,
-  RawMuseum,
-  RawMuseumMember,
-  RawProfile,
-} from "#raw";
+import type { RawItemsResource, RawMember, RawMuseum, RawMuseumMember, RawProfile } from "#raw";
 
 export type SectionNeed = "museum" | "prices" | "items";
 
@@ -59,8 +53,7 @@ export const SECTIONS: {
   level: {
     needs: ["prices", "items"],
     compute: async ({ profile, member, items, prices }) => {
-      if (!items || !prices)
-        throw new TypeError("level needs prices and items");
+      if (!items || !prices) throw new TypeError("level needs prices and items");
       return getSkyBlockLevel(member, items, prices, hasMarket(profile));
     },
   },
@@ -80,7 +73,7 @@ export type SectionKey = keyof typeof SECTIONS;
 export function getApiSettings(
   profile: RawProfile,
   member: RawMember,
-  museum?: RawMuseum,
+  museum?: RawMuseum
 ): ApiSettings {
   const settings: ApiSettings = {
     skills: member.player_data?.experience !== undefined,

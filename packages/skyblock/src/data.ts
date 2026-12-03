@@ -45,8 +45,7 @@ export const PETS = pets as {
   pet_rarity_offset: Record<string, number>;
 };
 
-export const getPetName = (type: string) =>
-  PETS.id_to_display_name[type] ?? prettify(type);
+export const getPetName = (type: string) => PETS.id_to_display_name[type] ?? prettify(type);
 
 // The SkyBlock XP for each point of accessory power and of pet score.
 export const SKYBLOCK_XP = sblevels.core_task;
@@ -57,10 +56,7 @@ export const PET_TEXTURES = petTextures as {
 };
 
 // An accessory's higher tiers, or a variant like Dante's Talisman and Ring.
-export const ACCESSORY_UPGRADES = accessories.upgrades as Record<
-  string,
-  string[]
->;
+export const ACCESSORY_UPGRADES = accessories.upgrades as Record<string, string[]>;
 
 export const IGNORED_ACCESSORIES = new Set<string>(accessories.ignored);
 

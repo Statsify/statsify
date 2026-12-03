@@ -14,9 +14,7 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 export class UserService {
   readonly #userModel: ReturnModelType<typeof User>;
 
-  constructor(
-    @Inject(() => User) userModel: ReturnModelType<typeof User>
-  ) {
+  constructor(@Inject(() => User) userModel: ReturnModelType<typeof User>) {
     this.#userModel = userModel;
   }
 
@@ -48,11 +46,7 @@ export class UserService {
 
   async removeAllPremium(id: string) {
     await this.#userModel
-      .updateOne(
-        { id },
-        { $unset: { tier: "", patreon: "", serverBooster: "" } },
-        { upsert: true }
-      )
+      .updateOne({ id }, { $unset: { tier: "", patreon: "", serverBooster: "" } }, { upsert: true })
       .lean()
       .exec();
   }
