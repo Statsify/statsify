@@ -262,9 +262,11 @@ export class DateSchema extends Schema<Date> {
 
 export class ArraySchema<E extends AnySchema> extends Schema<s.infer<E>[], s.input<E>[]> {
   public readonly kind = "array";
+  public readonly element: E;
 
-  public constructor(public readonly element: E) {
+  public constructor(element: E) {
     super();
+    this.element = element;
   }
 }
 
@@ -274,9 +276,11 @@ export class RecordSchema<E extends AnySchema> extends Schema<
   Record<string, s.input<E>>
 > {
   public readonly kind = "record";
+  public readonly element: E;
 
-  public constructor(public readonly element: E) {
+  public constructor(element: E) {
     super();
+    this.element = element;
   }
 }
 
@@ -287,9 +291,11 @@ export class ObjectSchema<D extends Definition = Definition> extends Schema<
   InputOf<D>
 > {
   public readonly kind = "object";
+  public readonly definition: D;
 
-  public constructor(public readonly definition: D) {
+  public constructor(definition: D) {
     super();
+    this.definition = definition;
   }
 
   public leaderboard(
@@ -307,8 +313,11 @@ export class ModelSchema<
   Name extends string = string,
   D extends Definition = Definition,
 > extends ObjectSchema<D> {
-  public constructor(public readonly name: Name, definition: D) {
+  public readonly name: Name;
+
+  public constructor(name: Name, definition: D) {
     super(definition);
+    this.name = name;
   }
 }
 

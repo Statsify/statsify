@@ -26,6 +26,8 @@ const getModelToken = (name: string) => `${name}Model`;
 
 export const InjectModel = (model: ModelSchema | NamedModel) => Inject(getModelToken(model.name));
 
+export const InjectConnection = () => Inject(CONNECTION_TOKEN);
+
 @Global()
 @Module({})
 export class MongoCoreModule {

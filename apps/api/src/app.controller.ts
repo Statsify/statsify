@@ -15,7 +15,7 @@ import {
   HealthIndicatorService,
   MongooseHealthIndicator,
 } from "@nestjs/terminus";
-import { InjectConnection } from "@m8a/nestjs-typegoose";
+import { InjectConnection } from "#mongo";
 import { InjectRedis } from "#redis";
 import type { Redis } from "ioredis";
 
