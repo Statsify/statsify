@@ -49,6 +49,15 @@ function skyBlockNotFound(message: string, tag: string) {
   );
 }
 
+// A 404 is a player or guild the board doesn't rank, which shows as null.
+const leaderboardOrNull = <T>(request: Promise<T>) =>
+  request.catch((err: ApiRequestError) => {
+    if (!err.response) throw err;
+    const error = err.response.data as PlayerNotFoundException | GuildNotFoundException;
+    if (error.statusCode === 404) return null;
+    throw new ErrorMessage("errors.leaderboardNotFound");
+  });
+
 const apiClientRoute = await config("apiClient.route");
 const apiClientKey = await config("apiClient.key");
 
@@ -197,17 +206,15 @@ export class ApiService extends StatsifyApiService {
   }
 
   override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
-    return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if ((err.response?.data as PlayerNotFoundException).statusCode === 404) return null;
-      throw new ErrorMessage("errors.leaderboardNotFound");
-    });
+    return leaderboardOrNull(super.getPlayerLeaderboard(field, input, type));
   }
 
   override getGuildLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
-    return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if ((err.response?.data as GuildNotFoundException).statusCode === 404) return null;
-      throw new ErrorMessage("errors.leaderboardNotFound");
-    });
+    return leaderboardOrNull(super.getGuildLeaderboard(field, input, type));
+  }
+
+  override getSkyBlockLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
+    return leaderboardOrNull(super.getSkyBlockLeaderboard(field, input, type));
   }
 
   /**

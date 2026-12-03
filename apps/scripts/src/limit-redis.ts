@@ -7,14 +7,14 @@
  */
 
 import { Redis } from "ioredis";
-import { Guild, scanMetadata, Player } from "@statsify/schemas";
+import { Guild, scanMetadata, Player, SkyBlockStats } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
 
 const logger = new Logger("Redis Limiter");
 const redis = new Redis(process.env.REDIS_URL!);
 
 const limit = async () => {
-  for (const constructor of [Player, Guild]) {
+  for (const constructor of [Player, Guild, SkyBlockStats]) {
     const oldLeaderboardPipeline = redis.pipeline();
     const limitLeaderboardPipeline = redis.pipeline();
 

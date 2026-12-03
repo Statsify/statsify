@@ -7,10 +7,13 @@
  */
 
 import { HypixelModule } from "#hypixel";
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
+import { Player, SkyBlockStats } from "@statsify/schemas";
 import { PlayerModule } from "#player";
 import { SkyBlockController } from "./skyblock.controller.js";
 import { SkyBlockIconsService } from "./skyblock-icons.service.js";
+import { SkyBlockLeaderboardController } from "./leaderboards/skyblock-leaderboard.controller.js";
+import { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderboard.service.js";
 import { SkyBlockGarden, SkyBlockMuseum, SkyBlockProfiles } from "./skyblock.model.js";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
 import { SkyBlockSearchController } from "./search/skyblock-search.controller.js";
@@ -21,11 +24,28 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
 @Module({
   imports: [
     HypixelModule,
-    PlayerModule,
-    TypegooseModule.forFeature([SkyBlockProfiles, SkyBlockMuseum, SkyBlockGarden]),
+    forwardRef(() => PlayerModule),
+    TypegooseModule.forFeature([
+      SkyBlockProfiles,
+      SkyBlockMuseum,
+      SkyBlockGarden,
+      SkyBlockStats,
+      Player,
+    ]),
   ],
-  controllers: [SkyBlockController, SkyBlockSearchController],
-  providers: [SkyBlockService, SkyBlockPricesService, SkyBlockSearchService, SkyBlockIconsService],
-  exports: [SkyBlockService, SkyBlockPricesService, SkyBlockSearchService],
+  controllers: [SkyBlockController, SkyBlockSearchController, SkyBlockLeaderboardController],
+  providers: [
+    SkyBlockService,
+    SkyBlockPricesService,
+    SkyBlockSearchService,
+    SkyBlockIconsService,
+    SkyBlockLeaderboardService,
+  ],
+  exports: [
+    SkyBlockService,
+    SkyBlockPricesService,
+    SkyBlockSearchService,
+    SkyBlockLeaderboardService,
+  ],
 })
 export class SkyBlockModule {}
