@@ -25,7 +25,10 @@
     "scripts": "pnpm --filter scripts",
     "verify-server": "pnpm --filter verify-server"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": "24.7.0"
+  },
   "devDependencies": {
     "@napi-rs/cli": "^3.11.1",
     "@rollup/pluginutils": "^5.5.1",
