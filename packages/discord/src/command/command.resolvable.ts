@@ -35,7 +35,7 @@ export class CommandResolvable {
   cooldown: number;
   tier: UserTier;
   preview?: string;
-  public ephemeral: boolean;
+  ephemeral: boolean;
 
   #target: any;
   #methodName: string;
