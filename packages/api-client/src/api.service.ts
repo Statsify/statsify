@@ -318,6 +318,11 @@ export class ApiService {
 
     const isJson = body !== undefined && !Buffer.isBuffer(body);
 
+    const toRequestError = (error: Error) =>
+      new ApiRequestError(`${method} ${url} failed: ${error.message}`, undefined, {
+        cause: error,
+      });
+
     const res = await fetch(requestUrl, {
       method,
       headers: {
@@ -328,9 +333,7 @@ export class ApiService {
       body: isJson ? JSON.stringify(body) : body && new Uint8Array(body),
       signal: AbortSignal.timeout(timeout),
     }).catch((error) => {
-      throw new ApiRequestError(`${method} ${url} failed: ${error.message}`, undefined, {
-        cause: error,
-      });
+      throw toRequestError(error);
     });
 
     child?.setHttpStatus(res.status);
@@ -344,8 +347,13 @@ export class ApiService {
       });
     }
 
-    const data =
-      responseType === "arraybuffer" ? Buffer.from(await res.arrayBuffer()) : await res.json();
+    const data = await (
+      responseType === "arraybuffer"
+        ? res.arrayBuffer().then((buffer) => Buffer.from(buffer))
+        : res.json()
+    ).catch((error) => {
+      throw toRequestError(error);
+    });
 
     if (data.success === false) throw new Error("API request was unsuccessful");
 
