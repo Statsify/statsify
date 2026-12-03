@@ -96,7 +96,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Smash Heroes Render of a Hero as Its Lobby Stand Shows It" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
-  public async getSmashRender(@Query() options: SmashRenderDto) {
+  async getSmashRender(@Query() options: SmashRenderDto) {
     const render = await this.#skinService.getSmashRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }

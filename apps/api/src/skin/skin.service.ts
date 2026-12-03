@@ -151,10 +151,10 @@ export class SkinService {
     });
   }
 
-  public async getSmashRender({ hero, master, ...options }: SmashRenderDto): Promise<Buffer> {
+  async getSmashRender({ hero, master, ...options }: SmashRenderDto): Promise<Buffer> {
     const smash = resolveSmash(hero, master);
 
-    const library = this.getLibrary(SMASH_PACK);
+    const library = this.#getLibrary(SMASH_PACK);
     const [loaded, skin, armor] = await Promise.all([
       library,
       drawHeroSkin(smash.skinColor),
