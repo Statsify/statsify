@@ -65,6 +65,25 @@ const DYES: Record<string, string> = {
 const LEGACY_ITEMS: Record<string, string> = {
   "31:0": "minecraft:dead_bush",
   "355:0": "minecraft:red_bed",
+  // Hypixel numbers the items 1.8 never had from 501, since SkyBlock 0.27.4
+  "501:0": "minecraft:copper_sword",
+  "502:0": "minecraft:copper_shovel",
+  "503:0": "minecraft:copper_pickaxe",
+  "504:0": "minecraft:copper_axe",
+  "505:0": "minecraft:copper_hoe",
+  "506:0": "minecraft:copper_helmet",
+  "507:0": "minecraft:copper_chestplate",
+  "508:0": "minecraft:copper_leggings",
+  "509:0": "minecraft:copper_boots",
+  "510:0": "minecraft:netherite_sword",
+  "511:0": "minecraft:netherite_shovel",
+  "512:0": "minecraft:netherite_pickaxe",
+  "513:0": "minecraft:netherite_axe",
+  "514:0": "minecraft:netherite_hoe",
+  "515:0": "minecraft:netherite_helmet",
+  "516:0": "minecraft:netherite_chestplate",
+  "517:0": "minecraft:netherite_leggings",
+  "518:0": "minecraft:netherite_boots",
 };
 
 const RECORDS = [
