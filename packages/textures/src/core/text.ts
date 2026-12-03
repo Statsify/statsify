@@ -267,18 +267,18 @@ interface DrawTextOptions {
 }
 
 export class TextRenderer {
-  private glyphs: Map<string, Glyph>;
-  private unihex: Unihex[];
-  private tinted = new Map<OffscreenCanvas, Map<number, OffscreenCanvas>>();
-  private obfuscated = new Map<number, string[]>();
-  private measure = context(createCanvas(1, 1));
+  #glyphs: Map<string, Glyph>;
+  #unihex: Unihex[];
+  #tinted = new Map<OffscreenCanvas, Map<number, OffscreenCanvas>>();
+  #obfuscated = new Map<number, string[]>();
+  #measure = context(createCanvas(1, 1));
 
   private constructor(glyphs: Map<string, Glyph>, unihex: Unihex[]) {
-    this.glyphs = glyphs;
-    this.unihex = unihex;
+    this.#glyphs = glyphs;
+    this.#unihex = unihex;
   }
 
-  public static async load(stack: PackStack) {
+  static async load(stack: PackStack) {
     const glyphs = new Map<string, Glyph>();
     const providers: Provider[] = [];
 
@@ -384,31 +384,31 @@ export class TextRenderer {
     return new TextRenderer(glyphs, unihex);
   }
 
-  private lookup(char: string): Glyph | undefined {
-    let glyph = this.glyphs.get(char);
+  #lookup(char: string): Glyph | undefined {
+    let glyph = this.#glyphs.get(char);
     if (glyph) return glyph;
 
     const codepoint = char.codePointAt(0)!;
-    const font = this.unihex.find(({ rows }) => rows.has(codepoint));
+    const font = this.#unihex.find(({ rows }) => rows.has(codepoint));
     if (!font) return undefined;
 
     const override = font.overrides.find(({ from, to }) => codepoint >= from && codepoint <= to);
     glyph = unihexGlyph(font.rows.get(codepoint)!, override);
-    this.glyphs.set(char, glyph);
+    this.#glyphs.set(char, glyph);
     return glyph;
   }
 
-  public width(text: TextComponent) {
+  width(text: TextComponent) {
     let width = 0;
 
     for (const { text: part, style } of parseComponent(text)) {
-      for (const char of part) width += this.advance(char, style.bold);
+      for (const char of part) width += this.#advance(char, style.bold);
     }
 
     return width;
   }
 
-  public draw(
+  draw(
     ctx: OffscreenCanvasRenderingContext2D,
     text: TextComponent,
     x: number,
@@ -418,18 +418,18 @@ export class TextRenderer {
     const runs = parseComponent(text, plainStyle(options.color));
 
     // Vanilla draws the shadow first, down and right at a quarter of the color
-    if (options.shadow ?? true) this.line(ctx, runs, x, y, options, true);
-    this.line(ctx, runs, x, y, options, false);
+    if (options.shadow ?? true) this.#line(ctx, runs, x, y, options, true);
+    this.#line(ctx, runs, x, y, options, false);
   }
 
-  private advance(char: string, bold = false, glyph = this.lookup(char)) {
+  #advance(char: string, bold = false, glyph = this.#lookup(char)) {
     if (glyph) return glyph.advance + (bold ? glyph.offset : 0);
 
-    this.measure.font = fallbackFont(1);
-    return Math.ceil(this.measure.measureText(char).width) + 1 + (bold ? 1 : 0);
+    this.#measure.font = fallbackFont(1);
+    return Math.ceil(this.#measure.measureText(char).width) + 1 + (bold ? 1 : 0);
   }
 
-  private line(
+  #line(
     ctx: OffscreenCanvasRenderingContext2D,
     runs: TextRun[],
     x: number,
@@ -445,18 +445,18 @@ export class TextRenderer {
 
       for (let char of text) {
         if (style.obfuscated && char !== " ") {
-          const same = this.sameWidth(this.advance(char));
+          const same = this.#sameWidth(this.#advance(char));
           seed = (seed * 16_807) % 2_147_483_647;
           if (same.length > 0) char = same[seed % same.length];
         }
 
-        const glyph = this.lookup(char);
+        const glyph = this.#lookup(char);
         const offset = (glyph?.offset ?? 1) * scale;
         const shift = shadow ? offset : 0;
 
-        this.drawGlyph(ctx, glyph, char, cursor + shift, y + shift, color, style.italic, scale);
+        this.#drawGlyph(ctx, glyph, char, cursor + shift, y + shift, color, style.italic, scale);
         if (style.bold) {
-          this.drawGlyph(
+          this.#drawGlyph(
             ctx,
             glyph,
             char,
@@ -469,7 +469,7 @@ export class TextRenderer {
         }
 
         // Lines move a whole pixel for the shadow, whatever the glyph
-        const width = this.advance(char, style.bold, glyph) * scale;
+        const width = this.#advance(char, style.bold, glyph) * scale;
         const line = shadow ? scale : 0;
         ctx.fillStyle = hex(color);
         if (style.strikethrough) ctx.fillRect(cursor + line, y + 3 * scale + line, width, scale);
@@ -481,7 +481,7 @@ export class TextRenderer {
     }
   }
 
-  private drawGlyph(
+  #drawGlyph(
     ctx: OffscreenCanvasRenderingContext2D,
     glyph: Glyph | undefined,
     char: string,
@@ -501,7 +501,7 @@ export class TextRenderer {
 
     if (!glyph.image || glyph.width === 0) return;
 
-    const sheet = this.tint(glyph.image, color);
+    const sheet = this.#tint(glyph.image, color);
     const size = glyph.scale * scale;
     const top = y + glyph.top * scale;
 
@@ -537,9 +537,9 @@ export class TextRenderer {
     }
   }
 
-  private tint(source: OffscreenCanvas, color: number) {
-    let tints = this.tinted.get(source);
-    if (!tints) this.tinted.set(source, (tints = new Map()));
+  #tint(source: OffscreenCanvas, color: number) {
+    let tints = this.#tinted.get(source);
+    if (!tints) this.#tinted.set(source, (tints = new Map()));
 
     let tinted = tints.get(color);
 
@@ -558,14 +558,14 @@ export class TextRenderer {
     return tinted;
   }
 
-  private sameWidth(advance: number) {
-    let chars = this.obfuscated.get(advance);
+  #sameWidth(advance: number) {
+    let chars = this.#obfuscated.get(advance);
 
     if (!chars) {
-      chars = [...this.glyphs]
+      chars = [...this.#glyphs]
         .filter(([, glyph]) => glyph.image && glyph.advance === advance)
         .map(([char]) => char);
-      this.obfuscated.set(advance, chars);
+      this.#obfuscated.set(advance, chars);
     }
 
     return chars;
