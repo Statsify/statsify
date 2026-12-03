@@ -51,7 +51,7 @@ export interface QuestOption<TField extends string> {
 export interface CreateQuestsOptions<
   DailyFields extends string,
   WeeklyFields extends string,
-  MonthlyFields extends string
+  MonthlyFields extends string,
 > {
   game: FormattedGame;
   fieldPrefix?: string;
@@ -155,17 +155,21 @@ type GameWithQuestMode<Fields extends string> = {
   [K in Fields]: number;
 } & { total: number };
 
-type GameWithQuests<DailyFields extends string, WeeklyFields extends string, MonthlyFields extends string> = [
+type GameWithQuests<
+  DailyFields extends string,
+  WeeklyFields extends string,
+  MonthlyFields extends string,
+> = [
   daily: Constructor<GameWithQuestMode<DailyFields>>,
   weekly: Constructor<GameWithQuestMode<WeeklyFields>>,
   monthly: Constructor<GameWithQuestMode<MonthlyFields>>,
-  overall: Constructor<GameWithQuestMode<DailyFields | WeeklyFields | MonthlyFields>>
+  overall: Constructor<GameWithQuestMode<DailyFields | WeeklyFields | MonthlyFields>>,
 ];
 
 export function createGameModeQuests<
   DailyFields extends string,
   WeeklyFields extends string,
-  MonthlyFields extends string
+  MonthlyFields extends string,
 >({
   game,
   fieldPrefix,
@@ -260,7 +264,11 @@ export function createGameModeQuests<
   assignQuestMetadata(Overall, QuestTime.Overall, weekly);
   assignQuestMetadata(Overall, QuestTime.Overall, monthly);
 
-  return [Daily, Weekly, Monthly, Overall] as GameWithQuests<DailyFields, WeeklyFields, MonthlyFields>;
+  return [Daily, Weekly, Monthly, Overall] as GameWithQuests<
+    DailyFields,
+    WeeklyFields,
+    MonthlyFields
+  >;
 }
 
 type BaseGamesWithQuestsRecord = {
@@ -269,20 +277,20 @@ type BaseGamesWithQuestsRecord = {
 
 type IQuestInstance<
   Time extends QuestTime,
-  GamesWithQuests extends BaseGamesWithQuestsRecord
+  GamesWithQuests extends BaseGamesWithQuestsRecord,
 > = Constructor<{
-  [K in keyof GamesWithQuests]: GamesWithQuests[K] extends GameWithQuests<string, string, string> ?
-    UnwrapConstructor<GamesWithQuests[K][Time]> :
-    never;
+  [K in keyof GamesWithQuests]: GamesWithQuests[K] extends GameWithQuests<string, string, string>
+    ? UnwrapConstructor<GamesWithQuests[K][Time]>
+    : never;
 }>;
 
 export function createQuestsInstance<
   Time extends QuestTime,
-  GamesWithQuests extends BaseGamesWithQuestsRecord
+  GamesWithQuests extends BaseGamesWithQuestsRecord,
 >(time: Time, record: GamesWithQuests): IQuestInstance<Time, GamesWithQuests> {
   const modes = Object.entries(record) as [
     keyof typeof FormattedGame,
-    GameWithQuests<string, string, string>
+    GameWithQuests<string, string, string>,
   ][];
 
   class QuestInstance {

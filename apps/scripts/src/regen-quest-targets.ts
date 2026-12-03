@@ -30,19 +30,16 @@ const { quests } = (await response.json()) as {
 
 const targets = Object.values(quests)
   .flat()
-  .filter(
-    ({ objectives }) =>
-      objectives.length === 1 && objectives[0].type === "IntegerObjective",
-  )
+  .filter(({ objectives }) => objectives.length === 1 && objectives[0].type === "IntegerObjective")
   .map(
     ({ id, objectives: [objective] }) =>
-      [id, { objective: objective.id, target: objective.integer }] as const,
+      [id, { objective: objective.id, target: objective.integer }] as const
   )
   .sort(([a], [b]) => a.localeCompare(b));
 
 writeFileSync(
   "../../packages/schemas/src/player/gamemodes/quests/objective-targets.json",
-  `${JSON.stringify(Object.fromEntries(targets), null, 2)}\n`,
+  `${JSON.stringify(Object.fromEntries(targets), null, 2)}\n`
 );
 
 console.log(`Wrote ${targets.length} quest targets`);
