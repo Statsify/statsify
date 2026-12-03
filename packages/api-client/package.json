@@ -28,6 +28,7 @@
     "@sentry/node": "^7.118.0",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
+    "@statsify/skyblock": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.23",
     "undici": "^8.14.0"

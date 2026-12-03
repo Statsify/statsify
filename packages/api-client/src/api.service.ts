@@ -18,6 +18,10 @@ import {
   GetPlayerSearchResponse,
   GetSessionResponse,
   GetSkinTexturesResponse,
+  GetSkyBlockItemsResponse,
+  GetSkyBlockPriceResponse,
+  GetSkyBlockProfileResponse,
+  GetSkyBlockProfilesResponse,
   GetStatusResponse,
   GetUserResponse,
   GetWatchdogResponse,
@@ -30,6 +34,7 @@ import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/util";
 import { Agent, fetch } from "undici";
 import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
+import type { SkyBlockSection } from "@statsify/skyblock";
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -41,6 +46,9 @@ interface ExtraData {
   responseType?: "json" | "arraybuffer";
   timeout?: number;
 }
+
+// A cold SkyBlock lookup makes up to two slow Hypixel calls before it computes anything.
+const SKYBLOCK_REQUEST_TIMEOUT = 30_000;
 
 export class ApiRequestError extends Error {
   readonly response?: { status: number; data: unknown };
@@ -117,6 +125,43 @@ export class ApiService {
 
   getPlayerAutocomplete(query: string) {
     return this.#requestKey<GetPlayerSearchResponse, "players">("/player/search", "players", {
+      query,
+    });
+  }
+
+  getCachedSkyBlockProfiles(tag: string, cache: CacheLevel) {
+    return this.#requestKey<GetSkyBlockProfilesResponse, "player">(
+      "/skyblock/profiles",
+      "player",
+      { player: tag, cache },
+      "GET",
+      { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getCachedSkyBlockProfile(
+    tag: string,
+    sections: SkyBlockSection[],
+    cache: CacheLevel,
+    profile?: string
+  ) {
+    return this.#requestKey<GetSkyBlockProfileResponse, "profile">(
+      "/skyblock/profile",
+      "profile",
+      { player: tag, profile, sections: sections.join(","), cache },
+      "GET",
+      { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getSkyBlockPrice(item: string) {
+    return this.#requestKey<GetSkyBlockPriceResponse, "price">("/skyblock/price", "price", {
+      item,
+    });
+  }
+
+  getSkyBlockItems(query: string) {
+    return this.#requestKey<GetSkyBlockItemsResponse, "items">("/skyblock/items", "items", {
       query,
     });
   }
@@ -274,9 +319,10 @@ export class ApiService {
     url: string,
     key: K,
     params?: Record<string, unknown>,
-    method: Method = "GET"
+    method: Method = "GET",
+    extra?: ExtraData
   ) {
-    const data = await this.#request<T>(url, params, method);
+    const data = await this.#request<T>(url, params, method, extra);
 
     if (data[key] === undefined || data[key] === null) {
       throw new Error(`Key not found: ${String(key)}`);
