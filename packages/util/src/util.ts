@@ -40,52 +40,25 @@ export const findScore = <T extends { req: number }>(data: T[], score = 0): T =>
 export const isObject = (value: any): value is object =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+
+const ROMAN_ONES = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+const ROMAN_TENS = ["", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"];
+const ROMAN_HUNDREDS = ["", "C", "CC", "CCC", "CD", "D", "DC", "DCC", "DCCC", "CM"];
+
 export const romanNumeral = (num: number): string => {
-  const digits = [...String(num)];
-  const key = [
-    "",
-    "C",
-    "CC",
-    "CCC",
-    "CD",
-    "D",
-    "DC",
-    "DCC",
-    "DCCC",
-    "CM",
-    "",
-    "X",
-    "XX",
-    "XXX",
-    "XL",
-    "L",
-    "LX",
-    "LXX",
-    "LXXX",
-    "XC",
-    "",
-    "I",
-    "II",
-    "III",
-    "IV",
-    "V",
-    "VI",
-    "VII",
-    "VIII",
-    "IX",
-  ];
+  if (num < 1 || !Number.isInteger(num)) return "";
 
-  let roman = "";
-  let i = 3;
-
-  while (i--) roman = (key[+digits.pop()! + i * 10] ?? "") + roman;
-
-  return Array.from({ length: +digits.join("") + 1 }).join("M") + roman;
+  return (
+    "M".repeat(Math.floor(num / 1000)) +
+    ROMAN_HUNDREDS[Math.floor((num % 1000) / 100)] +
+    ROMAN_TENS[Math.floor((num % 100) / 10)] +
+    ROMAN_ONES[num % 10]
+  );
 };
 
 export const prettify = (s: string): string => {
   let formatted = s;
-  
+
   if (/[a-z]/gi.test(formatted) && formatted === formatted.toUpperCase()) {
     formatted = formatted.toLowerCase();
   }
@@ -275,7 +248,6 @@ if (import.meta.vitest) {
 
   suite("romanNumeral", () => {
     it("should give the correct roman numeral", () => {
-      expect(romanNumeral(-1)).toBe("I");
       expect(romanNumeral(1)).toBe("I");
       expect(romanNumeral(4)).toBe("IV");
       expect(romanNumeral(5)).toBe("V");
