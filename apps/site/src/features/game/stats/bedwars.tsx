@@ -13,17 +13,26 @@ import {
   StatRow,
   type StatsGame,
   StatTable,
+  SubTables,
   doneColor,
   partsFor,
+  raceTime,
   useStatList,
 } from "./parts";
 import type { ApiModeFromGameModes, BedWarsModes, PlayerStats } from "@statsify/schemas";
 
 type BedWars = PlayerStats["bedwars"];
 type Mode = ApiModeFromGameModes<BedWarsModes>;
-type TableMode = Exclude<Mode, "challenges">;
+type TableMode = Exclude<Mode, "challenges" | "practice">;
 
 const { Stat, StatLine } = partsFor<BedWars>();
+
+const PRACTICE_MODES = ["bridging", "fireballJumping", "mlg", "pearlClutching"] as const;
+
+const BRIDGING_RECORDS = [
+  ["straightShort", "straightMedium", "straightLong"],
+  ["diagonalShort", "diagonalMedium", "diagonalLong"],
+] as const;
 
 const hasWallet = ({ slumber }: BedWars) => slumber.wallet > 0;
 
@@ -33,6 +42,17 @@ function Overview({ mode }: { mode: Mode }) {
       <Sidebar>
         <Stat path="challenges.totalChallenges" color="§6" />
         <Stat path="challenges.uniqueChallenges" color="§e" />
+      </Sidebar>
+    );
+  }
+
+  if (mode === "practice") {
+    return (
+      <Sidebar>
+        <Stat path="practice.overall.successes" color="§a" />
+        <Stat path="practice.overall.fails" color="§c" />
+        <Stat path="practice.overall.successRate" color="§6" suffix="%" />
+        <Stat path="practice.blocksPlaced" color="§e" />
       </Sidebar>
     );
   }
@@ -125,8 +145,49 @@ function Challenges() {
   );
 }
 
+function PracticeTable({ mode }: { mode: (typeof PRACTICE_MODES)[number] }) {
+  return (
+    <StatTable title={`stats.${mode}`} color="§6">
+      <StatRow>
+        <Stat path={`practice.${mode}.successes`} color="§a" />
+        <Stat path={`practice.${mode}.fails`} color="§c" />
+        <Stat path={`practice.${mode}.successRate`} color="§6" suffix="%" />
+      </StatRow>
+    </StatTable>
+  );
+}
+
+function Practice() {
+  return (
+    <>
+      <SubTables>
+        {PRACTICE_MODES.map((mode) => (
+          <PracticeTable key={mode} mode={mode} />
+        ))}
+      </SubTables>
+      <StatTable title="stats.bridgingRecords" color="§6">
+        {BRIDGING_RECORDS.map((row) => (
+          <StatRow key={row[0]}>
+            {row.map((record) => (
+              <Stat
+                key={record}
+                path={`practice.bridgingRecords.${record}`}
+                color={record.startsWith("straight") ? "§e" : "§d"}
+                format={raceTime}
+                unset
+              />
+            ))}
+          </StatRow>
+        ))}
+      </StatTable>
+    </>
+  );
+}
+
 function Page({ mode }: { mode: Mode }) {
-  return mode === "challenges" ? <Challenges /> : <Headline mode={mode} />;
+  if (mode === "challenges") return <Challenges />;
+  if (mode === "practice") return <Practice />;
+  return <Headline mode={mode} />;
 }
 
 export const BEDWARS_PAGE: StatsGame<BedWars, Mode> = {
@@ -134,7 +195,7 @@ export const BEDWARS_PAGE: StatsGame<BedWars, Mode> = {
   Page,
   heading: ({ mode }) => (mode === "challenges" ? { word: "game.challenges", mode: null } : {}),
   level: (bedwars, mode) =>
-    mode === "challenges"
+    mode === "challenges" || mode === "practice"
       ? null
       : {
           key: "exp",

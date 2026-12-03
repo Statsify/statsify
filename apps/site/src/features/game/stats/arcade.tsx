@@ -20,12 +20,13 @@ import {
   countAt,
   modeName,
   partsFor,
+  raceTime,
   rankPaths,
   usePage,
   useStatList,
   useStats,
 } from "./parts";
-import { formatRaceTime, formatRecordTime, formatTime, prettify } from "@statsify/util/util";
+import { formatRecordTime, formatTime, prettify } from "@statsify/util/util";
 import type { ApiModeFromGameModes, ArcadeModes, PlayerStats } from "@statsify/schemas";
 import type { GameFrame } from "~/features/game/game-data";
 import type { ReactNode } from "react";
@@ -109,8 +110,6 @@ const DROPPER_DIFFICULTIES = [
 ] as const;
 
 const hasBestTime = ({ dropper }: Arcade) => dropper.bestTime > 0;
-
-const raceTime = (time: number) => (time ? formatRaceTime(time) : "§7N/A");
 
 function Overview({ mode }: { mode: Mode }) {
   return (

@@ -34,7 +34,7 @@ import {
 } from "react";
 import { FilterBox, wordMatcher } from "~/components/filter-box";
 import type { GameContent, GameFrame, GameStatsPage, Heading } from "~/features/game/game-data";
-import { type LevelProgression, arrayGroup, toFinite } from "@statsify/util/util";
+import { type LevelProgression, arrayGroup, formatRaceTime, toFinite } from "@statsify/util/util";
 import type { StatCell } from "@statsify/contract";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
@@ -230,6 +230,8 @@ export function useStatList<G>(name: string): StatPath<G>[] {
 }
 
 export const doneColor = (value: number) => (value > 0 ? "§a" : "§c");
+
+export const raceTime = (time: number) => (time ? formatRaceTime(time) : "§7N/A");
 
 export const countAt = (stats: object, path: string) => Number(readStat(stats, path)) || 0;
 
