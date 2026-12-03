@@ -39,9 +39,7 @@ function ModeTitle({ icon, title, score, t }: ModeTitleProps) {
   return (
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
       <img image={icon} width={32} height={32} />
-      <text margin={{ left: 8 }}>
-        {title}
-      </text>
+      <text margin={{ left: 8 }}>{title}</text>
       <div width="remaining" margin={{ left: 4, right: 4 }} />
       <text>{t(score)}</text>
     </box>
