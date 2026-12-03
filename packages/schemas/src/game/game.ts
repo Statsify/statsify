@@ -16,7 +16,7 @@ export class Game {
     },
     type: () => String,
   })
-  public code: GameCode;
+  code: GameCode;
 
   @Field({
     docs: {
@@ -24,14 +24,14 @@ export class Game {
     },
     type: () => String,
   })
-  public id: GameId;
+  id: GameId;
 
-  public constructor(code: GameCode) {
+  constructor(code: GameCode) {
     this.code = code;
     this.id = GameIdMapping[code];
   }
 
-  public toString() {
+  toString() {
     return this.code;
   }
 }

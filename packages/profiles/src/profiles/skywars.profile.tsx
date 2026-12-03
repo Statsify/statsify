@@ -21,7 +21,7 @@ import { formatTime, prettify } from "@statsify/util";
 import type { BaseProfileProps } from "../types.js";
 
 export interface SkyWarsProfileProps extends BaseProfileProps {
-  mode: GameMode<SkyWarsModes>;
+  mode: Exclude<GameMode<SkyWarsModes>, { api: "challenges" }>;
 }
 
 export const SkyWarsProfile = ({

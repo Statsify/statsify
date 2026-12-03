@@ -11,12 +11,12 @@ import type { APIData } from "@statsify/util";
 
 export class EasterSimulator {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public eggsFound: number;
+  eggsFound: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_easter_simulator;
     this.eggsFound = data.eggs_found_easter_simulator;
   }
@@ -24,12 +24,12 @@ export class EasterSimulator {
 
 export class GrinchSimulator {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public giftsFound: number;
+  giftsFound: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_grinch_simulator_v2;
     this.giftsFound = data.gifts_grinch_simulator_v2;
   }
@@ -37,12 +37,12 @@ export class GrinchSimulator {
 
 export class HalloweenSimulator {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public candyFound: number;
+  candyFound: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_halloween_simulator;
     this.candyFound = data.candy_found_halloween_simulator;
   }
@@ -50,12 +50,12 @@ export class HalloweenSimulator {
 
 export class ScubaSimulator {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public points: number;
+  points: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_scuba_simulator;
     this.points = data.total_points_scuba_simulator;
   }

@@ -6,31 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { formatNumber } from "@statsify/util";
-import type { StringMap, TFunction, TFunctionKeys, TOptions } from "i18next";
+import type { TFunction, TOptions } from "i18next";
 
 interface ILocalizeFunction {
-  <TKeys extends TFunctionKeys = string>(key: TKeys | TKeys[]): string;
-  <
-    TKeys extends TFunctionKeys = string,
-    TInterpolationMap extends object = StringMap,
-  >(
-    key: TKeys | TKeys[],
-    options?:
-      | (TOptions<TInterpolationMap> & {
-          returnDetails?: true;
-          returnObjects?: true;
-        })
-      | string,
+  (key: string | string[]): string;
+  (
+    key: string | string[],
+    options?: (TOptions & { returnDetails?: true; returnObjects?: true }) | string
   ): string;
-  <
-    TKeys extends TFunctionKeys = string,
-    TInterpolationMap extends object = StringMap,
-  >(
-    key: TKeys | TKeys[],
-    defaultValue?: string,
-    options?: TOptions<TInterpolationMap> | string,
-  ): string;
+  (key: string | string[], defaultValue?: string, options?: TOptions | string): string;
   (key: number): string;
 }
 
@@ -50,9 +34,3 @@ export function createLocalizeFunction(
 
   return t as LocalizeFunction;
 }
-
-export const formatInterpolation = (
-  value: unknown,
-  format?: string,
-  lng?: string,
-) => (format === "number" ? formatNumber(value as number, lng) : String(value));

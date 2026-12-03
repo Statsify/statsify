@@ -11,12 +11,16 @@ import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { LocalizationString } from "#messages";
 
 export class MojangPlayerArgument extends AbstractArgument {
-  public name = "player";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
+  name = "player";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
 
-  public constructor(public required = false) {
+  required: boolean;
+
+  constructor(required = false) {
     super();
+    this.required = required;
+
     this.description = (t) => t("arguments.mojang-player");
   }
 }
