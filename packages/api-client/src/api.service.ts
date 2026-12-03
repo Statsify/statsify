@@ -133,7 +133,7 @@ export class ApiService {
     });
   }
 
-  public getGuildAutocomplete(query: string) {
+  getGuildAutocomplete(query: string) {
     return this.#requestKey<GetGuildSearchResponse, "guilds">("/guild/search", "guilds", { query });
   }
 

@@ -11,5 +11,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetGuildSearchResponse extends SuccessResponse {
   @ApiProperty({ type: [String] })
-  public guilds: string[];
+  guilds: string[];
 }
