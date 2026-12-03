@@ -87,166 +87,166 @@ const prefixes: GamePrefix[] = [
 export type BlitzSGModes = ExtractGameModes<typeof BLITZSG_MODES>;
 
 export class BlitzSG {
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field({ store: { default: "none" } })
-  public kit: string;
+  kit: string;
 
   @Field()
-  public overall: BlitzSGOverall;
+  overall: BlitzSGOverall;
 
   @Field()
-  public solo: BlitzSGMode;
+  solo: BlitzSGMode;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public currentPrefix: string;
+  currentPrefix: string;
 
   @Field({ store: { default: defaultPrefix(prefixes) } })
-  public naturalPrefix: string;
+  naturalPrefix: string;
 
   @Field()
-  public nextPrefix: string;
+  nextPrefix: string;
 
   @Field()
-  public doubles: BlitzSGMode;
+  doubles: BlitzSGMode;
 
   @Field({ store: { required: false } })
-  public arachnologist: BlitzSGKit;
+  arachnologist: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public archer: BlitzSGKit;
+  archer: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public armorer: BlitzSGKit;
+  armorer: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public astronaut: BlitzSGKit;
+  astronaut: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public baker: BlitzSGKit;
+  baker: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public blaze: BlitzSGKit;
+  blaze: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public creepertamer: BlitzSGKit;
+  creepertamer: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public diver: BlitzSGKit;
+  diver: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public donkeytamer: BlitzSGKit;
+  donkeytamer: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public farmer: BlitzSGKit;
+  farmer: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public fisherman: BlitzSGKit;
+  fisherman: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public florist: BlitzSGKit;
+  florist: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public golem: BlitzSGKit;
+  golem: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public guardian: BlitzSGKit;
+  guardian: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public horsetamer: BlitzSGKit;
+  horsetamer: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public hunter: BlitzSGKit;
+  hunter: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public hypetrain: BlitzSGKit;
+  hypetrain: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public jockey: BlitzSGKit;
+  jockey: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public knight: BlitzSGKit;
+  knight: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public meatmaster: BlitzSGKit;
+  meatmaster: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public milkman: BlitzSGKit;
+  milkman: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public necromancer: BlitzSGKit;
+  necromancer: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public paladin: BlitzSGKit;
+  paladin: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public phoenix: BlitzSGKit;
+  phoenix: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public pigman: BlitzSGKit;
+  pigman: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public rambo: BlitzSGKit;
+  rambo: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public random: BlitzSGKit;
+  random: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public ranger: BlitzSGKit;
+  ranger: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public reaper: BlitzSGKit;
+  reaper: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public reddragon: BlitzSGKit;
+  reddragon: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public rogue: BlitzSGKit;
+  rogue: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public scout: BlitzSGKit;
+  scout: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public shadowknight: BlitzSGKit;
+  shadowknight: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public shark: BlitzSGKit;
+  shark: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public slimeyslime: BlitzSGKit;
+  slimeyslime: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public snowman: BlitzSGKit;
+  snowman: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public speleologist: BlitzSGKit;
+  speleologist: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public tim: BlitzSGKit;
+  tim: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public toxicologist: BlitzSGKit;
+  toxicologist: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public troll: BlitzSGKit;
+  troll: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public viking: BlitzSGKit;
+  viking: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public warlock: BlitzSGKit;
+  warlock: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public warrior: BlitzSGKit;
+  warrior: BlitzSGKit;
 
   @Field({ store: { required: false } })
-  public wolftamer: BlitzSGKit;
+  wolftamer: BlitzSGKit;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.coins = data.coins;
     this.kit = data.defaultkit || "none";
 
