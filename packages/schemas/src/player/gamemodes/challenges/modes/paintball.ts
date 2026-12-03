@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class PaintballChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public killStreak: number;
+  killStreak: number;
 
   @Field(challengeFieldData)
-  public killingSpree: number;
+  killingSpree: number;
 
   @Field(challengeFieldData)
-  public nuke: number;
+  nuke: number;
 
   @Field(challengeFieldData)
-  public finish: number;
+  finish: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class PaintballChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.killStreak = challenges.PAINTBALL__kill_streak_challenge;
     this.killingSpree = challenges.PAINTBALL__killing_spree_challenge;
     this.nuke = challenges.PAINTBALL__nuke_challenge;
