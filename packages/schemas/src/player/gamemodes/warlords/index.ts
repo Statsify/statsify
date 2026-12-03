@@ -47,66 +47,66 @@ const titles: GameTitle[] = [
 
 export class Warlords {
   @Field({ store: { default: "warrior" } })
-  public class: string;
+  class: string;
 
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field({ store: { default: defaultPrefix(titles) } })
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public nextTitleFormatted: string;
+  nextTitleFormatted: string;
 
   @Field()
-  public mage: WarlordsMage;
+  mage: WarlordsMage;
 
   @Field()
-  public warrior: WarlordsWarrior;
+  warrior: WarlordsWarrior;
 
   @Field()
-  public paladin: WarlordsPaladin;
+  paladin: WarlordsPaladin;
 
   @Field()
-  public shaman: WarlordsShaman;
+  shaman: WarlordsShaman;
 
   @Field()
-  public domination: WarlordsDomination;
+  domination: WarlordsDomination;
 
   @Field()
-  public captureTheFlag: WarlordsCaptureTheFlag;
+  captureTheFlag: WarlordsCaptureTheFlag;
 
   @Field()
-  public teamDeathmatch: WarlordsTeamDeathmatch;
+  teamDeathmatch: WarlordsTeamDeathmatch;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.class = data.chosen_class || "warrior";
     this.coins = data.coins;
 
