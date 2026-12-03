@@ -14,7 +14,7 @@ import { getModelForClass } from "@typegoose/typegoose";
 
 @Service()
 export class MongoLoaderService {
-  public async init() {
+  async init() {
     const connection = await createConnection(await config("database.mongoUri")).asPromise();
 
     const models = [Ticket, Tag, User];

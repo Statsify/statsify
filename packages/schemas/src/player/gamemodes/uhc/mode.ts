@@ -12,27 +12,27 @@ import type { APIData } from "@statsify/util";
 
 export class UHCMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public headsEaten: number;
+  headsEaten: number;
 
   @Field()
-  public ultimatesCrafted: number;
+  ultimatesCrafted: number;
 
   @Field()
-  public extraUltimates: number;
+  extraUltimates: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.wins = data[`wins${mode}`];
@@ -45,7 +45,7 @@ export class UHCMode {
     UHCMode.applyRatios(this);
   }
 
-  public static applyRatios(data: UHCMode) {
+  static applyRatios(data: UHCMode) {
     data.kdr = ratio(data.kills, data.deaths);
   }
 }

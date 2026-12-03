@@ -28,10 +28,14 @@ const COMMANDS_PER_PAGE = 25;
   userCommand: false,
 })
 export class CommandsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
-    const commands = await this.apiService.getCommandUsage();
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
+    const commands = await this.#apiService.getCommandUsage();
 
     if (!commands) throw new ErrorMessage("errors.unknown");
 
@@ -45,7 +49,7 @@ export class CommandsCommand {
       context,
       groups.map(
         (group, index) => () =>
-          this.createTopPage(
+          this.#createTopPage(
             index,
             group,
             totalCommands,
@@ -55,7 +59,7 @@ export class CommandsCommand {
     );
   }
 
-  private createTopPage(
+  #createTopPage(
     page: number,
     commands: [commandName: string, usage: number][],
     totalCommands: number,

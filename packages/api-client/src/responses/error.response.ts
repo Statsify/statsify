@@ -10,11 +10,11 @@ import { ApiProperty } from "@nestjs/swagger";
 
 export class ErrorResponse {
   @ApiProperty()
-  public statusCode: number;
+  statusCode: number;
 
   @ApiProperty({ type: [String] })
-  public message: string[];
+  message: string[];
 
   @ApiProperty()
-  public error: string;
+  error: string;
 }

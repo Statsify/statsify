@@ -34,6 +34,7 @@
     "lint:ci": "oxlint --format=github"
   },
   "dependencies": {
+    "@date-fns/tz": "^1.5.0",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/catalog": "workspace:^",
@@ -42,13 +43,10 @@
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "^0.5.23",
-    "i18next": "^21.10.0",
-    "luxon": "^3.5.0",
+    "date-fns": "^4.1.0",
+    "i18next": "^27.2.1",
     "piscina": "4.9.4",
     "skia-canvas": "4.0.0",
     "typedi": "^0.10.0"
-  },
-  "devDependencies": {
-    "@types/luxon": "^3.4.2"
   }
 }

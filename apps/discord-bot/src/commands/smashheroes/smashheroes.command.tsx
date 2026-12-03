@@ -17,11 +17,11 @@ import { SmashHeroesProfile } from "@statsify/profiles";
 
 @Command({ description: (t) => t("commands.smashheroes") })
 export class SmashHeroesCommand extends BaseHypixelCommand<SmashHeroesModes> {
-  public constructor() {
+  constructor() {
     super(SMASH_HEROES_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<SmashHeroesModes, never>
   ): JSX.Element {

@@ -12,21 +12,29 @@ import {
   BaseProfileProps,
   ProfileData,
 } from "#commands/base.hypixel-command";
-import { BedWarsChallengesProfile, BedWarsProfile } from "@statsify/profiles";
+import {
+  BedWarsChallengesProfile,
+  BedWarsPracticeProfile,
+  BedWarsProfile,
+} from "@statsify/profiles";
 import { Command } from "@statsify/discord";
 
 @Command({ description: (t) => t("commands.bedwars") })
 export class BedWarsCommand extends BaseHypixelCommand<BedWarsModes> {
-  public constructor() {
+  constructor() {
     super(BEDWARS_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<BedWarsModes, never>,
   ): JSX.Element {
     if (mode.api === "challenges") {
       return <BedWarsChallengesProfile {...base} />;
+    }
+
+    if (mode.api === "practice") {
+      return <BedWarsPracticeProfile {...base} mode={mode} />;
     }
 
     return <BedWarsProfile {...base} mode={mode} />;

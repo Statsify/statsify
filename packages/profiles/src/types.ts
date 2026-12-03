@@ -9,30 +9,15 @@
 import type { HistoricalTimeData } from "./components/Historical/Header.js";
 import type { Canvas, Image } from "skia-canvas";
 import type { Player, User } from "@statsify/schemas";
-import type { StringMap, TFunctionKeys, TOptions } from "i18next";
+import type { TOptions } from "i18next";
 
 interface ILocalizeFunction {
-  <TKeys extends TFunctionKeys = string>(key: TKeys | TKeys[]): string;
-  <
-    TKeys extends TFunctionKeys = string,
-    TInterpolationMap extends object = StringMap,
-  >(
-    key: TKeys | TKeys[],
-    options?:
-      | (TOptions<TInterpolationMap> & {
-          returnDetails?: true;
-          returnObjects?: true;
-        })
-      | string,
+  (key: string | string[]): string;
+  (
+    key: string | string[],
+    options?: (TOptions & { returnDetails?: true; returnObjects?: true }) | string
   ): string;
-  <
-    TKeys extends TFunctionKeys = string,
-    TInterpolationMap extends object = StringMap,
-  >(
-    key: TKeys | TKeys[],
-    defaultValue?: string,
-    options?: TOptions<TInterpolationMap> | string,
-  ): string;
+  (key: string | string[], defaultValue?: string, options?: TOptions | string): string;
   (key: number): string;
 }
 

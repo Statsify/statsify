@@ -44,30 +44,39 @@ const MEMBER_ROLE = await config("supportBot.memberRole");
 
 @Service()
 export class GuildMemberAddEventListener extends AbstractEventListener<GatewayDispatchEvents.GuildMemberAdd> {
-  public event = GatewayDispatchEvents.GuildMemberAdd as const;
+  event = GatewayDispatchEvents.GuildMemberAdd as const;
 
-  public constructor(
-    private readonly apiService: ApiService,
-    private readonly guildService: GuildService,
-    private readonly messageService: MessageService,
-    private readonly roleService: MemberService
+  readonly #apiService: ApiService;
+  readonly #guildService: GuildService;
+  readonly #messageService: MessageService;
+  readonly #roleService: MemberService;
+
+  constructor(
+    apiService: ApiService,
+    guildService: GuildService,
+    messageService: MessageService,
+    roleService: MemberService
   ) {
     super();
+    this.#apiService = apiService;
+    this.#guildService = guildService;
+    this.#messageService = messageService;
+    this.#roleService = roleService;
   }
 
-  public async onEvent(data: GatewayGuildMemberAddDispatchData): Promise<void> {
+  async onEvent(data: GatewayGuildMemberAddDispatchData): Promise<void> {
     const guildId = data.guild_id;
     if (guildId !== GUILD_ID) return;
 
-    const guild = await this.guildService.get(guildId);
+    const guild = await this.#guildService.get(guildId);
 
     const memberId = data.user!.id;
 
-    const user = await this.apiService.getUser(memberId);
+    const user = await this.#apiService.getUser(memberId);
 
     const message = user?.uuid ?
-      await this.sendVerifiedMessage(data) :
-      await this.sendUnverifiedMessage(data);
+      await this.#sendVerifiedMessage(data) :
+      await this.#sendUnverifiedMessage(data);
 
     const [avatar, background] = await Promise.all([
       getDiscordAvatar(data),
@@ -89,12 +98,12 @@ export class GuildMemberAddEventListener extends AbstractEventListener<GatewayDi
 
     message.files = [{ name: "welcome.png", data: buffer, type: "image/png" }];
 
-    await this.messageService.send(WELCOME_CHANNEL_ID, message);
+    await this.#messageService.send(WELCOME_CHANNEL_ID, message);
   }
 
-  private async sendVerifiedMessage(member: APIGuildMember): Promise<IMessage> {
-    await this.roleService.addRole(GUILD_ID, member.user!.id, MEMBER_ROLE);
-    await this.apiService.updateUser(member.user!.id, { serverMember: true });
+  async #sendVerifiedMessage(member: APIGuildMember): Promise<IMessage> {
+    await this.#roleService.addRole(GUILD_ID, member.user!.id, MEMBER_ROLE);
+    await this.#apiService.updateUser(member.user!.id, { serverMember: true });
 
     const embed = new EmbedBuilder()
       .description(`<@${member.user!.id}> ${randomJoinMessage()}`)
@@ -104,8 +113,8 @@ export class GuildMemberAddEventListener extends AbstractEventListener<GatewayDi
     return { embeds: [embed] };
   }
 
-  private async sendUnverifiedMessage(member: APIGuildMember): Promise<IMessage> {
-    await this.messageService.send(UNVERIFIED_CHANNEL_ID, {
+  async #sendUnverifiedMessage(member: APIGuildMember): Promise<IMessage> {
+    await this.#messageService.send(UNVERIFIED_CHANNEL_ID, {
       content: `<@${
         member.user!.id
       }>, run and complete \`/verify\` to get access to the rest of the discord server.`,
