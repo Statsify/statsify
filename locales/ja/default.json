@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Minecraft のカラーコード一覧を表示",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "ギルドの統計の概要を表示",
     "guild-top": "トップの GEXP貢献者を表示",
     "help": "A basic description of what Statsify does for you and your server",
-    "historical-command": "{{name}} の履歴統計を表示",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "View your {{name}} stats",
     "invite": "Statsifyを招待",
     "language": "表示言語を変更",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} のリーダーボードを表示",
-    "monthly": "View your monthly stats in various games",
     "ping": "Statsifyの製作者や貢献した人達を表示",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "View your top {{name}} leaderboard positions",
@@ -76,8 +71,6 @@
     "uuid": "ユーザー名からMinecraft UUIDを取得",
     "verify": "DiscordとMinecraftアカウントをリンクする",
     "watchdog": "Hypixel ウォッチドッグban数を表示",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "想定し得るgtbの答え"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify は Hypixel で提供されるゲームの大半をサポートしています。そのゲームでのあなたの統計情報を確認するには `/[game]` を実行します。 例えば、`/bedwars`を実行してBedWarsの統計を確認することができます。",
         "title": "ゲーム"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "貢献者",
       "core": "コア",
-      "pong": "Pong!",
       "title": "Statsifyクレジット",
       "translators": "翻訳者"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "No Leaderboard Data At This Position"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid. Enter a number greater than 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Invalid Position"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "以下は、コマンドの機能の簡単なプレビューです。",
       "title": "スタッフ専用"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "サポートされていないファイル形式"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "利用不可",
     "username": "ユーザー名"
   },
+  "overall": "Overall",
   "players": "プレイヤー",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "実績ポイント",
@@ -364,7 +357,9 @@
     "bombsPlanted": "設置した爆弾",
     "bounty": "報奨金",
     "bountyKills": "懸賞首のキル",
+    "bowHits": "Bow Hits",
     "bowKills": "弓のキル",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "収集された箱",
     "bronzeTrophies": "銅トロフィー",
     "candyFound": "見つけたキャンディ",
@@ -423,19 +418,26 @@
       "daily": "デイリー",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "日付",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "ギルド",
       "guildMaster": "ギルドマスター",
       "joinedAt": "参加日時",
       "level": "ギルドレベル",
       "members": "ギルドメンバー",
+      "misc": "Miscellaneous",
       "monthly": "マンスリー",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "ギルドクエスト",
       "rank": "ギルドランク",
       "scaledGexp": "スケーリングされたGEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "ウィークリー",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "帽子",
     "heads": "Heads",
