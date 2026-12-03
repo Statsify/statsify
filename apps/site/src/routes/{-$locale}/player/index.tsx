@@ -21,8 +21,7 @@ import type { ResultCard } from "@statsify/contract";
 // The router parses `?q=123` to a number, so `q` accepts any value.
 const SearchSchema = z.object({
   q: z.unknown().transform((q) => {
-    const query =
-      typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
+    const query = typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
     return (isUuid(query) ? query : query.slice(0, 16)) || undefined;
   }),
 });
@@ -30,9 +29,7 @@ const SearchSchema = z.object({
 export const Route = createFileRoute("/{-$locale}/player/")({
   validateSearch: SearchSchema,
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: async ({
-    deps,
-  }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
+  loader: async ({ deps }): Promise<{ q: string | undefined; cards: ResultCard[] }> => {
     if (!deps.q) return { q: undefined, cards: [] };
     if (isUuid(deps.q))
       throw redirect({
@@ -60,7 +57,7 @@ export const Route = createFileRoute("/{-$locale}/player/")({
     cacheHeaders(
       loaderData?.q
         ? "max-age=60, stale-while-revalidate=600"
-        : "max-age=600, stale-while-revalidate=86400",
+        : "max-age=600, stale-while-revalidate=86400"
     ),
   component: PlayerSearchPage,
 });
@@ -79,9 +76,7 @@ function PlayerSearchPage() {
       />
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
       <div className="w-container flex flex-col items-center gap-8 px-4 py-12 text-mc-white md:px-8">
-        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
-          {t("search.heading")}
-        </h1>
+        <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">{t("search.heading")}</h1>
         <Search
           key={q ?? ""}
           defaultValue={q ?? ""}

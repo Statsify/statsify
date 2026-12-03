@@ -15,13 +15,7 @@ import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { ResultCard } from "@statsify/contract";
 
-export function ResultCards({
-  cards,
-  query,
-}: {
-  cards: ResultCard[];
-  query: string;
-}) {
+export function ResultCards({ cards, query }: { cards: ResultCard[]; query: string }) {
   const { t } = useTranslation();
 
   if (cards.length === 0) {
@@ -43,13 +37,7 @@ export function ResultCards({
   );
 }
 
-export function GuildTag({
-  tag,
-  className,
-}: {
-  tag: string;
-  className?: string;
-}) {
+export function GuildTag({ tag, className }: { tag: string; className?: string }) {
   return (
     <span className={cn("rounded-xs bg-black/30 px-2 py-0.5", className)}>
       <MinecraftText className="text-mc-1">{tag}</MinecraftText>
@@ -62,21 +50,12 @@ function ResultCardView({ card }: { card: ResultCard }) {
   const n = useNumberFormat();
 
   return (
-    <Link
-      to="/{-$locale}/player/$name"
-      params={{ name: card.username }}
-      className="group block"
-    >
+    <Link to="/{-$locale}/player/$name" params={{ name: card.username }} className="group block">
       <Box className="transition group-hover:brightness-110 content:flex content:items-center content:gap-4 content:p-3">
-        <SkinBust
-          uuid={card.uuid}
-          className="h-24 w-16 shrink-0 sm:h-32 sm:w-20"
-        />
+        <SkinBust uuid={card.uuid} className="h-24 w-16 shrink-0 sm:h-32 sm:w-20" />
         <div className="flex min-w-0 grow flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <MinecraftText className="text-mc-1 sm:text-mc-1.5">
-              {card.displayName}
-            </MinecraftText>
+            <MinecraftText className="text-mc-1 sm:text-mc-1.5">{card.displayName}</MinecraftText>
             {card.guildTag && <GuildTag tag={card.guildTag} />}
           </div>
           <dl className="grid grid-cols-3 gap-2 text-16 font-medium sm:grid-cols-1 sm:gap-1">
@@ -90,11 +69,7 @@ function ResultCardView({ card }: { card: ResultCard }) {
               value={n(card.quests)}
               color="text-mc-green"
             />
-            <CardStat
-              label={t("default:stats.karma")}
-              value={n(card.karma)}
-              color="text-mc-pink"
-            />
+            <CardStat label={t("default:stats.karma")} value={n(card.karma)} color="text-mc-pink" />
           </dl>
         </div>
       </Box>
@@ -102,20 +77,10 @@ function ResultCardView({ card }: { card: ResultCard }) {
   );
 }
 
-function CardStat({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color: string;
-}) {
+function CardStat({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-2">
-      <dt className="truncate text-mc-gray font-narrow sm:font-stretch-normal">
-        {label}
-      </dt>
+      <dt className="truncate text-mc-gray font-narrow sm:font-stretch-normal">{label}</dt>
       <dd className={cn("text-mc-1", color)}>{value}</dd>
     </div>
   );

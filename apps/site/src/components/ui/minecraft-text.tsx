@@ -67,12 +67,12 @@ export function MinecraftText({
           underline && "underline",
           strike && "line-through",
           hex ? undefined : colorClass,
-          className,
+          className
         )}
         style={style}
       >
         {text}
-      </span>,
+      </span>
     );
   };
 

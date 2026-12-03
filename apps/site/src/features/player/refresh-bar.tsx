@@ -44,10 +44,8 @@ function relativeTime(then: number, now: number, locale: string): string {
   const magnitude = Math.abs(seconds);
 
   if (magnitude < 60) return format.format(seconds, "second");
-  if (magnitude < 3600)
-    return format.format(Math.round(seconds / 60), "minute");
-  if (magnitude < 86_400)
-    return format.format(Math.round(seconds / 3600), "hour");
+  if (magnitude < 3600) return format.format(Math.round(seconds / 60), "minute");
+  if (magnitude < 86_400) return format.format(Math.round(seconds / 3600), "hour");
   return format.format(Math.round(seconds / 86_400), "day");
 }
 
@@ -70,14 +68,9 @@ export function RefreshBar({
 
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
   const remaining =
-    now === undefined
-      ? undefined
-      : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+    now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   const disabled =
-    verifying ||
-    state.status === "pending" ||
-    remaining === undefined ||
-    remaining > 0;
+    verifying || state.status === "pending" || remaining === undefined || remaining > 0;
 
   async function run(token?: string) {
     setVerifying(false);
@@ -115,9 +108,7 @@ export function RefreshBar({
   else if (remaining) label = t("player.refreshIn", { seconds: remaining });
 
   return (
-    <div
-      className={cn(LABEL, "flex flex-wrap items-center justify-between gap-3")}
-    >
+    <div className={cn(LABEL, "flex flex-wrap items-center justify-between gap-3")}>
       <p>
         {now === undefined
           ? " "
@@ -129,9 +120,7 @@ export function RefreshBar({
         {state.status === "limited" && remaining ? (
           <span className="text-mc-red">{t("player.refreshLimited")}</span>
         ) : null}
-        {state.status === "error" && (
-          <span className="text-mc-red">{t("error.description")}</span>
-        )}
+        {state.status === "error" && <span className="text-mc-red">{t("error.description")}</span>}
         <Button asChild className={cn("w-56", disabled && "opacity-60")}>
           <button
             type="button"

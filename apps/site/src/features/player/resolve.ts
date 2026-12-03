@@ -14,18 +14,13 @@ import type { PlayerIdentity } from "@statsify/contract";
 // This matches the player page's edge TTL.
 const PAGE_STALE_MS = 60_000;
 
-export async function resolvePlayer(
-  name: string,
-): Promise<PlayerIdentity | null> {
+export async function resolvePlayer(name: string): Promise<PlayerIdentity | null> {
   try {
     return await rpc.player.resolve(isUuid(name) ? { uuid: name } : { name });
   } catch (error) {
     // A name the contract rejects (over 16 characters, say) can't be a player
     // either.
-    if (
-      error instanceof ORPCError &&
-      (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
-    )
+    if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST"))
       return null;
     throw error;
   }

@@ -26,10 +26,7 @@ import {
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
-import {
-  PlayerSearchService,
-  RedisPlayer,
-} from "./search/player-search.service.js";
+import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
 import { fetch } from "undici";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
@@ -83,10 +80,7 @@ export class PlayerService {
 
     const mongoPlayer = await this.#findMongoDocument(tag, selector);
 
-    if (
-      mongoPlayer &&
-      this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)
-    ) {
+    if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
       return deserialize(Player, mongoPlayer);
     }
 
@@ -186,12 +180,7 @@ export class PlayerService {
     await Promise.all([
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
-      this.#playerLeaderboardService.addLeaderboards(
-        Player,
-        player,
-        "uuid",
-        true
-      ),
+      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
     ]);
 
     return true;
@@ -206,12 +195,7 @@ export class PlayerService {
       this.#playerModel
         .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
         .exec(),
-      this.#playerLeaderboardService.addLeaderboards(
-        Player,
-        flatPlayer,
-        "uuid",
-        false
-      ),
+      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 
     if (registerAutocomplete)
@@ -230,7 +214,7 @@ export class PlayerService {
     if (response.status === 404) throw new PlayerNotFoundException();
     if (!response.ok) throw new InternalServerErrorException();
 
-    const body = await response.json() as AccountProfile;
+    const body = (await response.json()) as AccountProfile;
     return body.id;
   }
 

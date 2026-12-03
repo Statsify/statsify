@@ -68,8 +68,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
           meta: [{ title: "Player Not Found | Statsify" }],
           links: [SANS_PRELOAD],
         },
-  headers: () =>
-    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
+  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
   notFoundComponent: PlayerNotFound,
   pendingComponent: BingoPending,
   component: BingoPage,
@@ -77,9 +76,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
 
 function BingoPage() {
   const player = Route.useLoaderData();
-  return (
-    <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />
-  );
+  return <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />;
 }
 
 function BingoBoards({ initial }: { initial: BingoPlayer }) {
@@ -94,11 +91,7 @@ function BingoBoards({ initial }: { initial: BingoPlayer }) {
   return (
     <BingoLayout name={player.username}>
       <div className="w-[80%]">
-        <RefreshBar
-          updatedAt={player.updatedAt}
-          expiresAt={player.expiresAt}
-          refresh={refresh}
-        />
+        <RefreshBar updatedAt={player.updatedAt} expiresAt={player.expiresAt} refresh={refresh} />
       </div>
       <Bingo player={player} />
     </BingoLayout>

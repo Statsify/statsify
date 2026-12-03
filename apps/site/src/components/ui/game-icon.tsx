@@ -45,8 +45,7 @@ const GAME_ICONS = new Set<string>([
   "WOOLGAMES",
 ] as const satisfies GameId[]);
 
-export const hasGameIcon = (game: string): game is GameId =>
-  GAME_ICONS.has(game);
+export const hasGameIcon = (game: string): game is GameId => GAME_ICONS.has(game);
 
 export function GameIcon({ game, alt = "" }: { game: GameId; alt?: string }) {
   if (!hasGameIcon(game)) throw new Error(`Unsupported GameIcon ${game}`);

@@ -15,11 +15,10 @@ import { siteConfig } from "./config.server";
 export async function proxySkin(
   path: "/skin/stored" | "/skin/head/stored",
   search: URLSearchParams,
-  fixed: Record<string, string> = {},
+  fixed: Record<string, string> = {}
 ): Promise<Response> {
   const uuid = search.get("uuid");
-  if (!uuid || !isUuid(uuid))
-    return new Response("uuid is required", { status: 400 });
+  if (!uuid || !isUuid(uuid)) return new Response("uuid is required", { status: 400 });
   // Only a stored player's UUID, or the not-found pages' one fixed stand-in,
   // gets an image drawn for it.
   if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid)))
@@ -29,13 +28,11 @@ export async function proxySkin(
     });
 
   const { apiRoute, apiKey } = await siteConfig();
-  if (!apiKey)
-    return new Response("site.apiKey is not configured", { status: 503 });
+  if (!apiKey) return new Response("site.apiKey is not configured", { status: 503 });
 
   const url = new URL(path, apiRoute);
   url.searchParams.set("uuid", uuid);
-  for (const [key, value] of Object.entries(fixed))
-    url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(fixed)) url.searchParams.set(key, value);
 
   const upstream = await fetch(url, {
     headers: { "x-api-key": apiKey },

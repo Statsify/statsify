@@ -41,16 +41,12 @@ export function Home({ players, guild, leaderboard }: HomeData) {
             <div className="flex flex-col gap-3">
               <Wordmark className="text-mc-4 xl:text-mc-7" />
               <p className="text-mc-2">
-                The largest Hypixel Discord bot to view stats from any game on
-                the Hypixel Network.
+                The largest Hypixel Discord bot to view stats from any game on the Hypixel Network.
               </p>
             </div>
             <div className="flex flex-col lg:flex-row items-center flex-wrap gap-4 w-full">
               <DiscordInvite className="grow" />
-              <Divider
-                orientation="vertical"
-                className="h-[32px] hidden lg:block opacity-15"
-              />
+              <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
               <BingoInvite />
             </div>
           </div>
@@ -94,9 +90,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
         {guild && <GuildSection guild={guild} />}
       </div>
       <div className="bg-white/10 backdrop-blur-lg text-mc-white -mt-45 p-8 flex flex-col gap-6 w-container w-auto lg:w-[50%] text-balance text-center">
-        <p className="text-mc-3 lg:text-mc-4 font-bold">
-          Add Statsify to your Discord server
-        </p>
+        <p className="text-mc-3 lg:text-mc-4 font-bold">Add Statsify to your Discord server</p>
         <DiscordInvite className="" />
       </div>
     </div>

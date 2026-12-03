@@ -12,7 +12,7 @@ interface ILocalizeFunction {
   (key: string | string[]): string;
   (
     key: string | string[],
-    options?: TOptions & { returnDetails?: true; returnObjects?: true } | string
+    options?: (TOptions & { returnDetails?: true; returnObjects?: true }) | string
   ): string;
   (key: string | string[], defaultValue?: string, options?: TOptions | string): string;
   (key: number): string;
@@ -33,10 +33,7 @@ export const getLocalizeFunction = (locale: string): LocalizeFunction => {
   return t as LocalizeFunction;
 };
 
-export type LocalizationString =
-  | string |
-  number |
-  ((t: LocalizeFunction) => string);
+export type LocalizationString = string | number | ((t: LocalizeFunction) => string);
 
 const shouldTranslate = (str: LocalizationString): boolean => {
   const type = typeof str;
@@ -67,9 +64,7 @@ export const translateObject = <T extends Record<string, LocalizationString | an
   return obj;
 };
 
-export const translateToAllLanguages = (
-  key: LocalizationString
-): Record<string, string> => {
+export const translateToAllLanguages = (key: LocalizationString): Record<string, string> => {
   const { options } = i18next;
 
   if (!Array.isArray(options.preload)) return {};

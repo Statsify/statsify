@@ -31,10 +31,7 @@ const DATE = new Intl.DateTimeFormat("en-US", {
 
 export function GuildSection({ guild }: { guild: GuildPreview }) {
   return (
-    <BaseSection
-      background="guilds"
-      className="flex-col items-center relative overflow-hidden"
-    >
+    <BaseSection background="guilds" className="flex-col items-center relative overflow-hidden">
       <div className="hidden md:block">
         <Carousel className="backdrop-blur-2xl bg-black/40">
           <GuildOverall guild={guild} />
@@ -47,19 +44,14 @@ export function GuildSection({ guild }: { guild: GuildPreview }) {
         <GuildOverall guild={guild} className="shadow-none" />
       </div>
       <div className="mx-4 lg:mx-0 flex flex-col gap-4 max-w-120 xl:max-w-200 text-mc-white text-center lg:text-start">
-        <h1 className="text-mc-4 lg:text-mc-7 font-bold text-mc-yellow text-center">
-          Guilds
-        </h1>
+        <h1 className="text-mc-4 lg:text-mc-7 font-bold text-mc-yellow text-center">Guilds</h1>
         <p className="text-mc-1.75 lg:text-mc-2 leading-6 text-center">
-          Manage and keep track of your guild easier with Statsify. You can view
-          all of the guild information needed within the{" "}
-          <Command command="/guild" /> command. Want to see your guild top GEXP
-          but lazy to log on? No problem! Just run{" "}
-          <Command command="/guild top" /> and view your top grinders. Use{" "}
-          <Command command="/guild member" /> to view your player information
-          inside your guild. And many more commands like{" "}
-          <Command command="/guild leaderboard" /> and{" "}
-          <Command command="/guild overall" />.
+          Manage and keep track of your guild easier with Statsify. You can view all of the guild
+          information needed within the <Command command="/guild" /> command. Want to see your guild
+          top GEXP but lazy to log on? No problem! Just run <Command command="/guild top" /> and
+          view your top grinders. Use <Command command="/guild member" /> to view your player
+          information inside your guild. And many more commands like{" "}
+          <Command command="/guild leaderboard" /> and <Command command="/guild overall" />.
         </p>
       </div>
       <div className="h-20 w-full" />
@@ -67,26 +59,18 @@ export function GuildSection({ guild }: { guild: GuildPreview }) {
   );
 }
 
-function GuildOverall({
-  guild,
-  className,
-}: {
-  guild: GuildPreview;
-  className?: string;
-}) {
+function GuildOverall({ guild, className }: { guild: GuildPreview; className?: string }) {
   const n = useNumberFormat();
 
   return (
     <div
       className={cn(
         "relative grid grid-cols-1 xl:grid-cols-2 gap-2 p-4 z-10 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]",
-        className,
+        className
       )}
     >
       <Box className="xl:col-span-2 text-center">
-        <MinecraftText className="text-mc-3 md:text-mc-4">
-          {guild.nameFormatted}
-        </MinecraftText>
+        <MinecraftText className="text-mc-3 md:text-mc-4">{guild.nameFormatted}</MinecraftText>
       </Box>
       <Box className="row-start-2">
         <p className="text-mc-2 text-mc-gray text-center">Guild Info</p>
@@ -103,14 +87,10 @@ function GuildOverall({
           </p>
         )}
         <p className="text-mc-dark-aqua">
-          Created On:{" "}
-          <span className="text-mc-gray">
-            {DATE.format(new Date(guild.createdAt))}
-          </span>
+          Created On: <span className="text-mc-gray">{DATE.format(new Date(guild.createdAt))}</span>
         </p>
         <p className="text-mc-blue">
-          Guild Members:{" "}
-          <span className="text-mc-white">{guild.memberCount}</span>
+          Guild Members: <span className="text-mc-white">{guild.memberCount}</span>
           <span className="text-mc-dark-gray">/</span>
           <span className="text-mc-white">125</span>
         </p>
@@ -130,8 +110,7 @@ function GuildOverall({
       <Box className="col-span-2 text-center">
         <div className="flex gap-2 items-center justify-center flex-wrap max-w-80 lg:max-w-none">
           {guild.preferredGames.map(
-            ({ id, name }) =>
-              hasGameIcon(id) && <GameIcon key={id} game={id} alt={name} />,
+            ({ id, name }) => hasGameIcon(id) && <GameIcon key={id} game={id} alt={name} />
           )}
         </div>
       </Box>
@@ -147,9 +126,7 @@ function GuildLeveling({ guild }: { guild: GuildPreview }) {
   return (
     <div className="relative grid grid-cols-1 lg:grid-cols-3 gap-2 p-4 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]">
       <Box className="lg:col-span-3 text-center">
-        <MinecraftText className="text-mc-3 md:text-mc-4 ">
-          {guild.nameFormatted}
-        </MinecraftText>
+        <MinecraftText className="text-mc-3 md:text-mc-4 ">{guild.nameFormatted}</MinecraftText>
       </Box>
       <Box className="leading-[24px] lg:col-span-3 text-center">
         <Progression
@@ -161,9 +138,7 @@ function GuildLeveling({ guild }: { guild: GuildPreview }) {
           xpBar={(percentage) => {
             const max = 40;
             const count = Math.ceil(max * percentage);
-            return `§8[${color}${"|".repeat(count)}§7${"|".repeat(
-              max - count,
-            )}§8]`;
+            return `§8[${color}${"|".repeat(count)}§7${"|".repeat(max - count)}§8]`;
           }}
         />
       </Box>
@@ -194,33 +169,21 @@ function GuildTop({ guild }: { guild: GuildPreview }) {
   return (
     <div className="relative grid grid-cols-content-3 xl:grid-cols-content-6 gap-2 p-4 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]">
       <Box className="col-span-full text-center">
-        <MinecraftText className="text-mc-3 md:text-mc-4">
-          {guild.nameFormatted}
-        </MinecraftText>
+        <MinecraftText className="text-mc-3 md:text-mc-4">{guild.nameFormatted}</MinecraftText>
       </Box>
-      <Box className="col-span-full text-center text-mc-dark-green font-bold">
-        GEXP for Today
-      </Box>
+      <Box className="col-span-full text-center text-mc-dark-green font-bold">GEXP for Today</Box>
       {guild.topDaily.map((member, index) => (
         <Fragment key={member.uuid}>
-          <Box
-            className="font-bold content:flex content:items-center"
-            borderRadius={{ right: 0 }}
-          >
+          <Box className="font-bold content:flex content:items-center" borderRadius={{ right: 0 }}>
             #{index + 1}
           </Box>
           <Box
             className="grow content:flex content:items-center"
             borderRadius={{ left: 0, right: 0 }}
           >
-            <MinecraftText className="truncate">
-              {member.displayName}
-            </MinecraftText>
+            <MinecraftText className="truncate">{member.displayName}</MinecraftText>
           </Box>
-          <Box
-            className="content:flex content:items-center"
-            borderRadius={{ left: 0 }}
-          >
+          <Box className="content:flex content:items-center" borderRadius={{ left: 0 }}>
             {n(member.daily)}
           </Box>
         </Fragment>
@@ -229,13 +192,7 @@ function GuildTop({ guild }: { guild: GuildPreview }) {
   );
 }
 
-function GuildMember({
-  guild,
-  member,
-}: {
-  guild: GuildPreview;
-  member: GuildPreviewMember;
-}) {
+function GuildMember({ guild, member }: { guild: GuildPreview; member: GuildPreviewMember }) {
   const n = useNumberFormat();
   const { t } = useTranslation();
 
@@ -243,9 +200,7 @@ function GuildMember({
     <div className="relative grid grid-cols-content-1 lg:grid-cols-content-2 gap-2 p-4 shadow-[8px_8px_0_rgb(0_0_0_/_0.5)]">
       <Skin uuid={member.uuid} className="row-span-3 hidden lg:block" />
       <Box className="content:flex content:justify-center content:items-center content:gap-4">
-        <MinecraftText className="text-mc-3 md:text-mc-4">
-          {member.displayName}
-        </MinecraftText>
+        <MinecraftText className="text-mc-3 md:text-mc-4">{member.displayName}</MinecraftText>
         <p className="hidden lg:block text-mc-3">
           <MinecraftText>{guild.tagFormatted}</MinecraftText>
         </p>
@@ -259,18 +214,14 @@ function GuildMember({
         </p>
         <p className="text-mc-gray">
           Joined At:{" "}
-          <span className="text-mc-dark-aqua">
-            {DATE.format(new Date(member.joinTime))}
-          </span>
+          <span className="text-mc-dark-aqua">{DATE.format(new Date(member.joinTime))}</span>
         </p>
         <p className="text-mc-gray">
-          Guild Quests:{" "}
-          <span className="text-mc-aqua">{n(member.questParticipation)}</span>
+          Guild Quests: <span className="text-mc-aqua">{n(member.questParticipation)}</span>
         </p>
       </Box>
       <Box className="font-bold text-center">
-        <span className="text-mc-dark-green">Guild Member</span>{" "}
-        <span>{t("home.stats")}</span>
+        <span className="text-mc-dark-green">Guild Member</span> <span>{t("home.stats")}</span>
       </Box>
       <div className="col-span-full grid grid-cols-1 lg:grid-cols-[repeat(3,1fr)] gap-2">
         <TableData

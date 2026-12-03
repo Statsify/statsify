@@ -14,10 +14,7 @@ import { SkinService } from "./skin.service.js";
 import { TypegooseModule } from "@m8a/nestjs-typegoose";
 
 @Module({
-  imports: [
-    PlayerModule,
-    TypegooseModule.forFeature([Skin]),
-  ],
+  imports: [PlayerModule, TypegooseModule.forFeature([Skin])],
   controllers: [SkinController],
   providers: [SkinService],
   exports: [SkinService],

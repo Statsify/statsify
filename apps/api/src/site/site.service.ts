@@ -55,25 +55,11 @@ import type {
   ResultCard,
 } from "@statsify/contract";
 import { ORPCError } from "@orpc/nest";
-import {
-  PLAYER_COOLDOWN_MS,
-  type PlayerGuild,
-  buildPlayerPage,
-} from "./player-page.js";
-import {
-  PlayerLeaderboardService,
-  PlayerSearchService,
-  PlayerService,
-} from "#player";
+import { PLAYER_COOLDOWN_MS, type PlayerGuild, buildPlayerPage } from "./player-page.js";
+import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { Redis } from "ioredis";
 import { SkinService } from "#skin";
-import {
-  config,
-  flatten,
-  isUuid,
-  normalizeUuid,
-  removeFormatting,
-} from "@statsify/util";
+import { config, flatten, isUuid, normalizeUuid, removeFormatting } from "@statsify/util";
 import { isIPv6 } from "node:net";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
@@ -131,10 +117,7 @@ export function rateLimitAddress(clientIp: string): string {
   const [head, tail] = ip.split("::");
   const left = head ? head.split(":") : [];
   const right = tail ? tail.split(":") : [];
-  const zeros = Array.from(
-    { length: 8 - left.length - right.length },
-    () => "0",
-  );
+  const zeros = Array.from({ length: 8 - left.length - right.length }, () => "0");
   const groups = tail === undefined ? left : [...left, ...zeros, ...right];
 
   return `${groups
@@ -143,8 +126,7 @@ export function rateLimitAddress(clientIp: string): string {
     .join(":")}::/64`;
 }
 
-const notFound = (message = "Player not found") =>
-  new ORPCError("NOT_FOUND", { message });
+const notFound = (message = "Player not found") => new ORPCError("NOT_FOUND", { message });
 
 const hypixelUnavailable = () =>
   new ORPCError("SERVICE_UNAVAILABLE", {
@@ -162,10 +144,7 @@ const gameGroup = (game: GameId) => ({
   name: removeFormatting(FormattedGame[game]),
 });
 
-const LEADERBOARD_GROUPS: Record<
-  string,
-  { game: GameId | null; name: string }
-> = {
+const LEADERBOARD_GROUPS: Record<string, { game: GameId | null; name: string }> = {
   arcade: gameGroup("ARCADE"),
   arenabrawl: gameGroup("ARENA_BRAWL"),
   bedwars: gameGroup("BEDWARS"),
@@ -238,7 +217,7 @@ export class SiteService implements OnApplicationBootstrap {
     private readonly skinService: SkinService,
     @InjectModel(Player) private readonly playerModel: PlayerModel,
     @InjectModel(Guild) private readonly guildModel: GuildModel,
-    @InjectRedis() private readonly redis: Redis,
+    @InjectRedis() private readonly redis: Redis
   ) {}
 
   public onApplicationBootstrap() {
@@ -252,10 +231,7 @@ export class SiteService implements OnApplicationBootstrap {
       return player;
     }
 
-    const player = await this.findIdentity(
-      "usernameToLower",
-      input.name.toLowerCase(),
-    );
+    const player = await this.findIdentity("usernameToLower", input.name.toLowerCase());
 
     if (!player) throw notFound();
     return player;
@@ -298,10 +274,7 @@ export class SiteService implements OnApplicationBootstrap {
     const byUuid = isUuid(name);
     const tag = byUuid ? normalizeUuid(name) : name;
     const key = tag.toLowerCase();
-    const known = await this.findIdentity(
-      byUuid ? "uuid" : "usernameToLower",
-      key,
-    );
+    const known = await this.findIdentity(byUuid ? "uuid" : "usernameToLower", key);
 
     if (known) {
       await this.redis.del(missKey(key));
@@ -367,13 +340,9 @@ export class SiteService implements OnApplicationBootstrap {
       .lean()
       .exec();
 
-    const players = documents.map((document) =>
-      deserialize(Player, flatten(document)),
-    );
+    const players = documents.map((document) => deserialize(Player, flatten(document)));
 
-    const guildIds = [
-      ...new Set(players.map((player) => player.guildId).filter(Boolean)),
-    ];
+    const guildIds = [...new Set(players.map((player) => player.guildId).filter(Boolean))];
 
     const guilds: Pick<Guild, "id" | "tagFormatted">[] =
       guildIds.length > 0
@@ -385,9 +354,7 @@ export class SiteService implements OnApplicationBootstrap {
         : [];
 
     const tags = new Map(guilds.map((guild) => [guild.id, guild.tagFormatted]));
-    const playersByName = new Map(
-      players.map((player) => [player.usernameToLower, player]),
-    );
+    const playersByName = new Map(players.map((player) => [player.usernameToLower, player]));
 
     const cards: ResultCard[] = [];
 
@@ -447,36 +414,28 @@ export class SiteService implements OnApplicationBootstrap {
       previews.guild,
       previews.leaderboard,
     ].every(Boolean);
-    const ttl = complete
-      ? HOME_PREVIEWS_TTL_SECONDS
-      : HOME_PREVIEWS_RETRY_SECONDS;
-    await this.redis.set(
-      HOME_PREVIEWS_KEY,
-      JSON.stringify(previews),
-      "EX",
-      ttl,
-    );
+    const ttl = complete ? HOME_PREVIEWS_TTL_SECONDS : HOME_PREVIEWS_RETRY_SECONDS;
+    await this.redis.set(HOME_PREVIEWS_KEY, JSON.stringify(previews), "EX", ttl);
 
     return previews;
   }
 
   private async buildHomePreviews(): Promise<HomePreviews> {
-    const [bedwars, skywars, duels, arcade, session, guild, leaderboard] =
-      await Promise.all([
-        this.preview(HOME_PREVIEWS.bedwars, bedwarsPreview),
-        this.preview(HOME_PREVIEWS.skywars, skywarsPreview),
-        this.preview(HOME_PREVIEWS.duels, duelsPreview),
-        this.preview(HOME_PREVIEWS.arcade, arcadePreview),
-        this.preview(HOME_PREVIEWS.session, previewIdentity),
-        this.attempt(() => this.guildPreview(HOME_PREVIEWS.guildMember)),
-        this.attempt(() =>
-          this.leaderboardPage({
-            field: HOME_PREVIEWS.leaderboard,
-            page: 0,
-            size: 3,
-          }),
-        ),
-      ]);
+    const [bedwars, skywars, duels, arcade, session, guild, leaderboard] = await Promise.all([
+      this.preview(HOME_PREVIEWS.bedwars, bedwarsPreview),
+      this.preview(HOME_PREVIEWS.skywars, skywarsPreview),
+      this.preview(HOME_PREVIEWS.duels, duelsPreview),
+      this.preview(HOME_PREVIEWS.arcade, arcadePreview),
+      this.preview(HOME_PREVIEWS.session, previewIdentity),
+      this.attempt(() => this.guildPreview(HOME_PREVIEWS.guildMember)),
+      this.attempt(() =>
+        this.leaderboardPage({
+          field: HOME_PREVIEWS.leaderboard,
+          page: 0,
+          size: 3,
+        })
+      ),
+    ]);
 
     return {
       players: { bedwars, skywars, duels, arcade, session },
@@ -489,9 +448,7 @@ export class SiteService implements OnApplicationBootstrap {
     return LEADERBOARD_LIST;
   }
 
-  public async leaderboardPage(
-    input: LeaderboardPageInput,
-  ): Promise<LeaderboardPage> {
+  public async leaderboardPage(input: LeaderboardPageInput): Promise<LeaderboardPage> {
     const metadata = this.leaderboardMetadata(input.field);
 
     const leaderboard = await (
@@ -501,14 +458,14 @@ export class SiteService implements OnApplicationBootstrap {
             input.field,
             input.around,
             LeaderboardQuery.INPUT,
-            input.size,
+            input.size
           )
         : this.playerLeaderboardService.getLeaderboard(
             Player,
             input.field,
             input.page,
             LeaderboardQuery.PAGE,
-            input.size,
+            input.size
           )
     ).catch((error: unknown) => {
       if (error instanceof PlayerNotFoundException)
@@ -518,14 +475,7 @@ export class SiteService implements OnApplicationBootstrap {
 
     const rows: LeaderboardPage["rows"] = [];
 
-    for (const {
-      id,
-      username,
-      fields,
-      name,
-      position,
-      highlight,
-    } of leaderboard.data) {
+    for (const { id, username, fields, name, position, highlight } of leaderboard.data) {
       if (username === undefined) continue;
       rows.push({
         uuid: id,
@@ -557,7 +507,7 @@ export class SiteService implements OnApplicationBootstrap {
 
   private async findIdentity(
     field: "uuid" | "usernameToLower",
-    value: string,
+    value: string
   ): Promise<PlayerIdentity | null> {
     const player: PlayerIdentity | null = await this.playerModel
       .findOne()
@@ -579,10 +529,7 @@ export class SiteService implements OnApplicationBootstrap {
     return this.guildService.getStored(id, GuildQuery.ID, GUILD_FIELDS);
   }
 
-  private preview<T>(
-    uuid: string,
-    build: (player: Player) => T,
-  ): Promise<T | null> {
+  private preview<T>(uuid: string, build: (player: Player) => T): Promise<T | null> {
     return this.attempt(async () => {
       const player = await this.playerService.getStored(uuid);
       if (!player) throw new Error(`Home preview player ${uuid} is not stored`);
@@ -596,10 +543,7 @@ export class SiteService implements OnApplicationBootstrap {
     });
     if (!member?.guildId) return null;
 
-    const guild = await this.guildService.getStored(
-      member.guildId,
-      GuildQuery.ID,
-    );
+    const guild = await this.guildService.getStored(member.guildId, GuildQuery.ID);
     return guild && guildPreview(guild, memberUuid);
   }
 
@@ -629,10 +573,7 @@ export class SiteService implements OnApplicationBootstrap {
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
 
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
-    const [calls, budgetTtl] = await this.hit(
-      BUDGET_KEY,
-      BUDGET_WINDOW_SECONDS,
-    );
+    const [calls, budgetTtl] = await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
 
     if (calls > budget) {
       await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
@@ -644,7 +585,7 @@ export class SiteService implements OnApplicationBootstrap {
   private async hit(
     key: string,
     windowSeconds: number,
-    by = 1,
+    by = 1
   ): Promise<[count: number, ttl: number]> {
     const results = await this.redis
       .multi()
@@ -652,8 +593,7 @@ export class SiteService implements OnApplicationBootstrap {
       .incrby(key, by)
       .ttl(key)
       .exec();
-    if (!results || results.some(([error]) => error))
-      throw new InternalServerErrorException();
+    if (!results || results.some(([error]) => error)) throw new InternalServerErrorException();
     return [Number(results[1][1]), Number(results[2][1])];
   }
 }
@@ -665,9 +605,7 @@ if (import.meta.vitest) {
     expect(rateLimitAddress("203.0.113.7")).toBe("203.0.113.7");
     expect(rateLimitAddress("::ffff:203.0.113.7")).toBe("203.0.113.7");
     expect(rateLimitAddress("2001:db8:a:b:1:2:3:4")).toBe("2001:db8:a:b::/64");
-    expect(rateLimitAddress("2001:0DB8:000A:000B::9")).toBe(
-      "2001:db8:a:b::/64",
-    );
+    expect(rateLimitAddress("2001:0DB8:000A:000B::9")).toBe("2001:db8:a:b::/64");
     expect(rateLimitAddress("2001:db8::1")).toBe("2001:db8:0:0::/64");
   });
 }

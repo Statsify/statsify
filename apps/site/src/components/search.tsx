@@ -54,7 +54,7 @@ function usePlayerSuggestions(input: string, focused: boolean) {
       enabled: focused && debouncedInput.trim().length <= 16,
       retry: false,
       gcTime: SEARCH_CACHE_TIME_MS,
-    }),
+    })
   );
 }
 
@@ -111,11 +111,9 @@ export function Search({
     setSelected(selected);
     if (suggestions.data) setInput(suggestions.data[selected]);
 
-    const maxScroll =
-      (suggestions.data?.length ?? 0) * size.itemHeight - SEARCH_MAX_HEIGHT;
+    const maxScroll = (suggestions.data?.length ?? 0) * size.itemHeight - SEARCH_MAX_HEIGHT;
     const halfVisible = Math.floor(SEARCH_MAX_HEIGHT / 2);
-    let scrollTop =
-      selected * size.itemHeight - halfVisible + size.itemHeight / 2;
+    let scrollTop = selected * size.itemHeight - halfVisible + size.itemHeight / 2;
     scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
 
     containerRef.current?.scrollTo({
@@ -139,7 +137,7 @@ export function Search({
       <div
         className={cn(
           "flex items-center bg-gradient-to-r from-white/20 to-white/40 outline-white/0 outline-4 transition-all duration-150 focus-within:outline-white/50 -outline-offset-4 backdrop-blur-sm",
-          size.bar,
+          size.bar
         )}
       >
         <SearchIcon className={cn("text-white drop-shadow-mc-2", size.icon)} />
@@ -148,7 +146,7 @@ export function Search({
           placeholder={t("search.placeholder")}
           className={cn(
             "placeholder-mc-darkgray text-white outline-none h-full w-full selection:bg-white/50",
-            size.text,
+            size.text
           )}
           value={input}
           onChange={(event) => {
@@ -176,9 +174,7 @@ export function Search({
           aria-autocomplete="list"
           aria-expanded={focused && count > 0}
           aria-controls={listId}
-          aria-activedescendant={
-            selected === undefined ? undefined : optionId(selected)
-          }
+          aria-activedescendant={selected === undefined ? undefined : optionId(selected)}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -202,7 +198,7 @@ export function Search({
               SEARCH_MAX_HEIGHT,
               suggestions.isPending
                 ? 3 * size.itemHeight
-                : (suggestions.data?.length ?? 0) * size.itemHeight,
+                : (suggestions.data?.length ?? 0) * size.itemHeight
             ),
         }}
       >
@@ -216,10 +212,7 @@ export function Search({
         {suggestions.data?.map((suggestion, index) => (
           <div
             key={suggestion}
-            className={cn(
-              "w-full flex flex-col items-center",
-              compact ? "p-1" : "p-2",
-            )}
+            className={cn("w-full flex flex-col items-center", compact ? "p-1" : "p-2")}
           >
             <SearchPlayer
               id={optionId(index)}
@@ -250,10 +243,7 @@ function SearchPlayer({
 }) {
   const className =
     "relative flex items-center gap-4 w-full p-2 hover:bg-white/20 active:bg-white/10 aria-selected:bg-white/20 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-0.5 aria-selected:before:left-0";
-  const text = cn(
-    "text-white selection:bg-white/50",
-    compact ? "text-mc-1" : "text-mc-2",
-  );
+  const text = cn("text-white selection:bg-white/50", compact ? "text-mc-1" : "text-mc-2");
 
   // Suggestions always open the page they name, never the result cards.
   if (target === "bingo") {
@@ -287,16 +277,11 @@ function SearchPlayer({
 
 function SearchPlayerSkeleton({ compact }: { compact: boolean }) {
   return (
-    <div
-      className={cn(
-        "relative flex items-center gap-4 w-full",
-        compact ? "p-3" : "p-4",
-      )}
-    >
+    <div className={cn("relative flex items-center gap-4 w-full", compact ? "p-3" : "p-4")}>
       <div
         className={cn(
           "bg-gray-200/40 animate-pulse w-1/3 selection:bg-white/50",
-          compact ? "h-[14px]" : "h-[19px]",
+          compact ? "h-[14px]" : "h-[19px]"
         )}
       />
     </div>
