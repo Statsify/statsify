@@ -19,7 +19,7 @@ let backend: CanvasBackend = {
       {
         colorSpaceConversion: "none",
         premultiplyAlpha: "none",
-      },
+      }
     );
     const canvas = new OffscreenCanvas(image.width, image.height);
     canvas.getContext("2d")!.drawImage(image, 0, 0);
@@ -32,8 +32,7 @@ export function setCanvasBackend(next: CanvasBackend) {
   backend = next;
 }
 
-export const createCanvas = (width: number, height: number) =>
-  backend.createCanvas(width, height);
+export const createCanvas = (width: number, height: number) => backend.createCanvas(width, height);
 
 export const decodePng = (file: Uint8Array) => backend.decodePng(file);
 

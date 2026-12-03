@@ -38,9 +38,7 @@ const SKULLS: Record<string, Skull | undefined> = {
 };
 
 const PIECE = /^minecraft:(\w+?)_(helmet|chestplate|leggings|boots)$/;
-const SKIN_HASH = new RegExp(
-  `^https://${SKIN_HOST.replaceAll(".", "\\.")}/texture/([\\da-f]+)$`,
-);
+const SKIN_HASH = new RegExp(`^https://${SKIN_HOST.replaceAll(".", "\\.")}/texture/([\\da-f]+)$`);
 
 export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
   const armor: Armor = {};
@@ -96,9 +94,7 @@ const LEATHER_COLORS: Record<string, number | undefined> = {
 };
 
 export function leatherColor(name: string) {
-  const dye = /^(\w+) Leather (?:Helmet|Chestplate|Leggings|Boots)$/.exec(
-    name,
-  )?.[1];
+  const dye = /^(\w+) Leather (?:Helmet|Chestplate|Leggings|Boots)$/.exec(name)?.[1];
   if (dye === undefined) return undefined;
 
   const color = LEATHER_COLORS[dye];
@@ -116,8 +112,7 @@ if (import.meta.vitest) {
       expect(leatherColor("Leather Boots")).toBeUndefined();
       expect(() => leatherColor("Plaid Leather Boots")).toThrow();
 
-      const head =
-        "51e05727d64ff697e27a13f69d88131f4e7d9b81d18e1c2581b1cdc4492e40";
+      const head = "51e05727d64ff697e27a13f69d88131f4e7d9b81d18e1c2581b1cdc4492e40";
       expect(
         findArmor([
           { id: "minecraft:leather_boots", color: 0 },
@@ -129,17 +124,14 @@ if (import.meta.vitest) {
             enchanted: true,
             skin: `https://textures.minecraft.net/texture/${head}`,
           },
-        ]),
+        ])
       ).toEqual({
         boots: { material: "leather", color: 0 },
         chestplate: { material: "gold", enchanted: true },
         helmet: { head, enchanted: true },
       });
       expect(
-        findArmor([
-          { id: "minecraft:carved_pumpkin" },
-          { id: "minecraft:wither_skeleton_skull" },
-        ]),
+        findArmor([{ id: "minecraft:carved_pumpkin" }, { id: "minecraft:wither_skeleton_skull" }])
       ).toEqual({
         helmet: { skull: "wither_skeleton" },
       });

@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Container,
-  Footer,
-  Header,
-  SidebarItem,
-  Table,
-  formatProgression,
-} from "#components";
+import { Container, Footer, Header, SidebarItem, Table, formatProgression } from "#components";
 import { FormattedGame } from "@statsify/schemas";
 import { LocalizeFunction } from "@statsify/discord";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
@@ -62,9 +55,7 @@ export const BuildBattleProfile = ({
         sidebar={sidebar}
         historicalSidebar
         title={`§l${FormattedGame.BUILD_BATTLE} §fStats`}
-        description={`§7${t("stats.title")}: ${
-          buildbattle.titleFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.title")}: ${buildbattle.titleFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.score"),
           progression: buildbattle.progression,

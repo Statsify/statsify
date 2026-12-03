@@ -33,17 +33,10 @@ const RENAMED: Record<string, string | undefined> = { wood: "oak_wood_planks" };
 
 // Quick buy is rows 3 to 5 of the shop, less their first and last columns
 const QUICK_BUY_SLOTS = [2, 3, 4].flatMap((row) =>
-  Array.from(
-    { length: SHOP_COLUMNS - 2 },
-    (_, column) => row * SHOP_COLUMNS + column + 1,
-  ),
+  Array.from({ length: SHOP_COLUMNS - 2 }, (_, column) => row * SHOP_COLUMNS + column + 1)
 );
 
-function quickBuyLore({
-  cost: [amount, currency],
-  description = [],
-  upgradable,
-}: ShopItem) {
+function quickBuyLore({ cost: [amount, currency], description = [], upgradable }: ShopItem) {
   const { color, name } = CURRENCIES[currency];
   const text = upgradable ? UPGRADABLE : description;
 
@@ -59,7 +52,7 @@ function quickBuyLore({
 }
 
 export function fromBedwarsQuickBuy(
-  favorites: string | null | undefined,
+  favorites: string | null | undefined
 ): (ItemStack | undefined)[] {
   const tokens = (favorites ?? DEFAULT_QUICK_BUY).split(",");
   const slots: (ItemStack | undefined)[] = Array.from({
@@ -110,7 +103,7 @@ export function fromBedwarsQuickBuy(
 }
 
 export function fromBedwarsHotbar(
-  favoriteSlots: string | null | undefined,
+  favoriteSlots: string | null | undefined
 ): (ItemStack | undefined)[] {
   const categories = (favoriteSlots ?? DEFAULT_HOTBAR).split(",");
 
@@ -124,11 +117,7 @@ export function fromBedwarsHotbar(
     return {
       id,
       name: `§a${category}`,
-      lore: [
-        `§7${category} items will prioritize this slot!`,
-        "",
-        "§eClick to remove!",
-      ],
+      lore: [`§7${category} items will prioritize this slot!`, "", "§eClick to remove!"],
     };
   });
 }

@@ -29,10 +29,7 @@ export const SHOP_ITEMS: Record<string, ShopItem> = {
     name: "Wool",
     count: 16,
     cost: [4, "iron"],
-    description: [
-      "Great for bridging across islands.",
-      "Turns into your team's color.",
-    ],
+    description: ["Great for bridging across islands.", "Turns into your team's color."],
   },
   hardened_clay: {
     id: "terracotta",
@@ -93,35 +90,23 @@ export const SHOP_ITEMS: Record<string, ShopItem> = {
   chainmail_boots: {
     name: "Permanent Chainmail Armor",
     cost: [24, "iron"],
-    description: [
-      "Chainmail leggings and boots which",
-      "you will always spawn with.",
-    ],
+    description: ["Chainmail leggings and boots which", "you will always spawn with."],
   },
   iron_boots: {
     name: "Permanent Iron Armor",
     cost: [12, "gold"],
-    description: [
-      "Iron leggings and boots which you",
-      "will always spawn with.",
-    ],
+    description: ["Iron leggings and boots which you", "will always spawn with."],
   },
   diamond_boots: {
     name: "Permanent Diamond Armor",
     cost: [6, "emerald"],
-    description: [
-      "Diamond leggings and boots which",
-      "you will always crush with.",
-    ],
+    description: ["Diamond leggings and boots which", "you will always crush with."],
   },
 
   shears: {
     name: "Permanent Shears",
     cost: [20, "iron"],
-    description: [
-      "Great to get rid of wool. You will",
-      "always spawn with these shears.",
-    ],
+    description: ["Great to get rid of wool. You will", "always spawn with these shears."],
   },
   wooden_pickaxe: {
     name: "Wooden Pickaxe (Efficiency I)",
@@ -198,10 +183,7 @@ export const SHOP_ITEMS: Record<string, ShopItem> = {
     id: "fire_charge",
     name: "Fireball",
     cost: [40, "iron"],
-    description: [
-      "Right-click to launch! Great to knock",
-      "back enemies walking on thin bridges.",
-    ],
+    description: ["Right-click to launch! Great to knock", "back enemies walking on thin bridges."],
   },
   tnt: {
     name: "TNT",
@@ -216,20 +198,13 @@ export const SHOP_ITEMS: Record<string, ShopItem> = {
   water_bucket: {
     name: "Water Bucket",
     cost: [2, "gold"],
-    description: [
-      "Great to slow down approaching",
-      "enemies. Can also protect against",
-      "TNT.",
-    ],
+    description: ["Great to slow down approaching", "enemies. Can also protect against", "TNT."],
   },
   bridge_egg: {
     id: "egg",
     name: "Bridge Egg",
     cost: [1, "emerald"],
-    description: [
-      "This egg creates a bridge in its trail",
-      "after being thrown.",
-    ],
+    description: ["This egg creates a bridge in its trail", "after being thrown."],
   },
   magic_milk: {
     id: "milk_bucket",
@@ -260,11 +235,7 @@ export const SHOP_ITEMS: Record<string, ShopItem> = {
     id: "ender_pearl",
     name: "Time Warp Pearl",
     cost: [3, "emerald"],
-    description: [
-      "After 5 seconds you will be",
-      "teleported back to your original",
-      "location.",
-    ],
+    description: ["After 5 seconds you will be", "teleported back to your original", "location."],
   },
 };
 
@@ -306,10 +277,7 @@ export const PANES = {
 export const EMPTY_SLOT: ItemStack = {
   id: "minecraft:red_stained_glass_pane",
   name: "§cEmpty slot!",
-  lore: [
-    "§7This is a Quick Buy Slot! §bShift Click",
-    "§b§7any item in the shop to add it here.",
-  ],
+  lore: ["§7This is a Quick Buy Slot! §bShift Click", "§b§7any item in the shop to add it here."],
 };
 
 export const TRACKER_SHOP: ItemStack = {
@@ -325,20 +293,14 @@ export const TRACKER_SHOP: ItemStack = {
 export const HOTBAR_MANAGER: ItemStack = {
   id: "minecraft:blaze_powder",
   name: "§aHotbar Manager",
-  lore: [
-    "§7Edit preferred slots for your items",
-    "§7per category.",
-    "",
-    "§eClick to edit!",
-  ],
+  lore: ["§7Edit preferred slots for your items", "§7per category.", "", "§eClick to edit!"],
 };
 
 // The first 14 slots as saved players have them, not from an unedited account
 export const DEFAULT_QUICK_BUY =
   "wool,stone_sword,chainmail_boots,wooden_pickaxe,bow,speed_ii_potion_(45_seconds),tnt,oak_wood_planks,iron_sword,iron_boots,shears,arrow,invisibility_potion_(30_seconds),water_bucket";
 
-export const DEFAULT_HOTBAR =
-  "Melee,null,null,null,null,null,null,null,Compass";
+export const DEFAULT_HOTBAR = "Melee,null,null,null,null,null,null,null,Compass";
 
 // Some saves hold Tools and Beds, which today's Hotbar Manager doesn't list
 export const HOTBAR_CATEGORIES: Record<string, string> = {

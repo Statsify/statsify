@@ -14,9 +14,7 @@ import { kitKey } from "./kits.js";
 const KITS = dumped as Record<string, Record<string, (ItemStack | null)[]>>;
 
 // An item named in Hypixel's words, like Pig Egg, leaves its slot empty
-export function fromSpeedUhcKit(
-  id: string,
-): (ItemStack | undefined)[] | undefined {
+export function fromSpeedUhcKit(id: string): (ItemStack | undefined)[] | undefined {
   const [, mode, name] = /^kit_basic_([a-z]+)_(.+)$/.exec(id) ?? [];
   if (!mode || !name) throw new Error(`${id} isn't a Speed UHC kit id`);
   return KITS[mode]?.[kitKey(name)]?.map((item) => item ?? undefined);

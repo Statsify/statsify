@@ -58,8 +58,7 @@ const resources = new WeakMap<PackStack | Atlas, Resources>();
 // The texture server allows cross-origin reads
 async function fetchSkin(url: string) {
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok)
-    throw new Error(`${url}: ${response.status} ${response.statusText}`);
+  if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
   return new Uint8Array(await response.arrayBuffer());
 }
 
@@ -71,10 +70,7 @@ function resourcesFor(pack: PackStack | Atlas) {
       renderer:
         pack instanceof Atlas
           ? Promise.resolve(pack.inventoryRenderer(cache, fetchSkin))
-          : InventoryRenderer.load(
-              pack,
-              new ItemRenderer(pack, cache, fetchSkin),
-            ),
+          : InventoryRenderer.load(pack, new ItemRenderer(pack, cache, fetchSkin)),
       tooltips: new WeakMap(),
     };
     resources.set(pack, shared);
@@ -96,14 +92,7 @@ interface View {
 
 // With an atlas, the title and counts are HTML and the page draws tooltips
 export class McInventory extends HTMLElement {
-  public static observedAttributes = [
-    "rows",
-    "cols",
-    "scale",
-    "label",
-    "layout",
-    "freeze",
-  ];
+  public static observedAttributes = ["rows", "cols", "scale", "label", "layout", "freeze"];
 
   // Moving inventories share one clock, so their animations stay in step
   private static playing = new Set<McInventory>();
@@ -138,9 +127,7 @@ export class McInventory extends HTMLElement {
     }
 
     McInventory.frame =
-      McInventory.playing.size > 0
-        ? requestAnimationFrame(McInventory.run)
-        : undefined;
+      McInventory.playing.size > 0 ? requestAnimationFrame(McInventory.run) : undefined;
   }
 
   public constructor() {
@@ -215,8 +202,7 @@ export class McInventory extends HTMLElement {
   }
 
   private get size(): InventorySize {
-    const layout =
-      LAYOUTS[this.getAttribute("layout") as InventoryLayout] ?? LAYOUTS.chest;
+    const layout = LAYOUTS[this.getAttribute("layout") as InventoryLayout] ?? LAYOUTS.chest;
     return {
       rows: Number(this.getAttribute("rows") ?? layout.rows),
       cols: Number(this.getAttribute("cols") ?? layout.cols),
@@ -236,10 +222,8 @@ export class McInventory extends HTMLElement {
     const bounds = this.canvas.getBoundingClientRect();
     const slot = slotAt(
       size,
-      (event.clientX - bounds.left) /
-        (size.scale * (bounds.width / this.canvas.width)),
-      (event.clientY - bounds.top) /
-        (size.scale * (bounds.height / this.canvas.height)),
+      (event.clientX - bounds.left) / (size.scale * (bounds.width / this.canvas.width)),
+      (event.clientY - bounds.top) / (size.scale * (bounds.height / this.canvas.height))
     );
     const overlay = tooltipOverlay();
 
@@ -306,11 +290,7 @@ export class McInventory extends HTMLElement {
     if (!this.isConnected) document.dispatchEvent(change());
   }
 
-  private placeText(
-    size: InventorySize,
-    shown: (ItemStack | undefined)[],
-    width: number,
-  ) {
+  private placeText(size: InventorySize, shown: (ItemStack | undefined)[], width: number) {
     const labels: HTMLSpanElement[] = [];
 
     const place = (
@@ -318,7 +298,7 @@ export class McInventory extends HTMLElement {
       text: string,
       top: number,
       side: "left" | "right",
-      offset: number,
+      offset: number
     ) => {
       const label = document.createElement("span");
       label.setAttribute("part", part);
@@ -363,11 +343,9 @@ export class McInventory extends HTMLElement {
       renderer.draw(
         shown.map((item, slot) => (moving.includes(slot) ? undefined : item)),
         size,
-        tick,
+        tick
       ),
-      Promise.all(
-        moving.map((slot) => renderer.icon(shown[slot]!, size.scale, tick)),
-      ),
+      Promise.all(moving.map((slot) => renderer.icon(shown[slot]!, size.scale, tick))),
     ]);
 
     if (drawing !== this.drawing) return;
@@ -400,9 +378,7 @@ export class McInventory extends HTMLElement {
 
     try {
       const icons = await Promise.all(
-        this.moving.map((slot) =>
-          renderer.icon(items[slot]!, size.scale, this.tick),
-        ),
+        this.moving.map((slot) => renderer.icon(items[slot]!, size.scale, this.tick))
       );
 
       if (view === this.view) {
@@ -426,8 +402,7 @@ export class McInventory extends HTMLElement {
       renderer.drawSlot(ctx, size, slot, items[slot], this.movingIcons[index]);
     }
 
-    const origin =
-      this.hovered >= 0 ? slotOrigin(size, this.hovered) : undefined;
+    const origin = this.hovered >= 0 ? slotOrigin(size, this.hovered) : undefined;
     this.highlight.style.display = atlas && origin ? "block" : "none";
 
     if (origin) {
@@ -466,5 +441,4 @@ export class McInventory extends HTMLElement {
   }
 }
 
-if (!customElements.get("mc-inventory"))
-  customElements.define("mc-inventory", McInventory);
+if (!customElements.get("mc-inventory")) customElements.define("mc-inventory", McInventory);

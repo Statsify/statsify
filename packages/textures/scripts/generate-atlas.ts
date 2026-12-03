@@ -49,7 +49,7 @@ const { values, positionals } = parseArgs({
     textures: {
       type: "string",
       default: fileURLToPath(
-        new URL("../../../assets/private/minecraft-textures", import.meta.url),
+        new URL("../../../assets/private/minecraft-textures", import.meta.url)
       ),
     },
   },
@@ -64,7 +64,7 @@ const scales = values.scales
 const unknown = names.filter((name) => !(name in ATLASES));
 if (unknown.length > 0)
   throw new Error(
-    `${unknown.join(", ")} aren't atlases: pick from ${Object.keys(ATLASES).join(", ")}`,
+    `${unknown.join(", ")} aren't atlases: pick from ${Object.keys(ATLASES).join(", ")}`
   );
 
 const versions = [...new Set(names.flatMap((name) => ATLASES[name]))];
@@ -74,7 +74,7 @@ const missing = versions
 
 if (missing.length > 0)
   throw new Error(
-    `${missing.join(", ")} don't exist: atlases are drawn from the private assets' minecraft-textures folders`,
+    `${missing.join(", ")} don't exist: atlases are drawn from the private assets' minecraft-textures folders`
   );
 
 const OUT = new URL("../atlas/", import.meta.url);
@@ -82,10 +82,7 @@ const ITEM_FILE = /^assets\/([^/]+)\/items\/(.+)\.json$/;
 
 // These items' tints and models read the stack, so the browser draws them
 const STACK_TINTS = new Set(["minecraft:dye", "minecraft:potion"]);
-const STACK_MODELS = new Set([
-  "minecraft:player_head",
-  ...Object.keys(PATTERN_FOLDERS),
-]);
+const STACK_MODELS = new Set(["minecraft:player_head", ...Object.keys(PATTERN_FOLDERS)]);
 
 // Banners and shields draw any of their folder's patterns over their base
 const patternFolders: Record<string, string | undefined> = PATTERN_FOLDERS;
@@ -94,7 +91,7 @@ const drawsFromModels = (resolved: ItemLayer[]) =>
   resolved.some(
     ({ tints, special }) =>
       tints.some(({ type }) => STACK_TINTS.has(type)) ||
-      (special !== undefined && STACK_MODELS.has(special.type)),
+      (special !== undefined && STACK_MODELS.has(special.type))
   );
 
 const sprite = (id: string, canvas: OffscreenCanvas) => ({
@@ -105,12 +102,7 @@ const sprite = (id: string, canvas: OffscreenCanvas) => ({
   w: canvas.width,
   h: canvas.height,
 });
-const toRect = ({ x, y, w, h }: ReturnType<typeof sprite>): AtlasRect => [
-  x,
-  y,
-  w,
-  h,
-];
+const toRect = ({ x, y, w, h }: ReturnType<typeof sprite>): AtlasRect => [x, y, w, h];
 
 const pixels = (canvas: OffscreenCanvas) =>
   canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -120,25 +112,17 @@ setCanvasBackend(skiaCanvas);
 const packs = new Map(
   await Promise.all(
     versions.map(
-      async (version) =>
-        [
-          version,
-          await loadPackFolder(join(values.textures, version)),
-        ] as const,
-    ),
-  ),
+      async (version) => [version, await loadPackFolder(join(values.textures, version))] as const
+    )
+  )
 );
 
 async function generate(name: string) {
-  const stack = new PackStack(
-    ATLASES[name].map((version) => packs.get(version)!),
-  );
+  const stack = new PackStack(ATLASES[name].map((version) => packs.get(version)!));
 
   const renderer = new ItemRenderer(stack);
   const models = new ModelResolver(stack);
-  const files = [
-    ...new Set(stack.packs.flatMap((pack) => [...pack.files.keys()])),
-  ];
+  const files = [...new Set(stack.packs.flatMap((pack) => [...pack.files.keys()]))];
 
   const ids = files
     .map((path) => ITEM_FILE.exec(path))
@@ -152,27 +136,21 @@ async function generate(name: string) {
         const resolved = models.resolve({ id });
 
         // Any whole scale draws a flat icon's 16-pixel textures exactly
-        const flat = resolved.every(
-          ({ model, special }) => model.generated && !special,
-        );
+        const flat = resolved.every(({ model, special }) => model.generated && !special);
         const drawnAt = await Promise.all(
-          (flat ? [1] : scales).map((scale) => renderer.render({ id }, scale)),
+          (flat ? [1] : scales).map((scale) => renderer.render({ id }, scale))
         );
         return { id, resolved, branches: models.branches(id), drawnAt };
       } catch (error) {
         return { id, error: (error as Error).message };
       }
-    }),
+    })
   );
 
   const icons = new Map<string, OffscreenCanvas[]>();
   const layers: AtlasData["layers"] = {};
   const textureIds = new Set(
-    [
-      CHEST_SCREEN,
-      renderer.legacyGlint ? LEGACY_GLINT : GLINT,
-      DEFAULT_SKIN,
-    ].map(namespaced),
+    [CHEST_SCREEN, renderer.legacyGlint ? LEGACY_GLINT : GLINT, DEFAULT_SKIN].map(namespaced)
   );
   const skipped: string[] = [];
 
@@ -185,16 +163,13 @@ async function generate(name: string) {
     const { id, resolved, branches, drawnAt } = result;
     icons.set(id, drawnAt);
 
-    const variants = branches
-      ? [branches.on_true, branches.on_false]
-      : [resolved];
+    const variants = branches ? [branches.on_true, branches.on_false] : [resolved];
     if (!variants.some(drawsFromModels)) continue;
     layers[id] = branches ?? resolved;
 
     for (const { model, special } of variants.flat()) {
       if (!special)
-        for (const texture of Object.values(model.textures))
-          textureIds.add(namespaced(texture));
+        for (const texture of Object.values(model.textures)) textureIds.add(namespaced(texture));
 
       const folder = special && patternFolders[special.type];
       if (!folder) continue;
@@ -204,7 +179,7 @@ async function generate(name: string) {
       for (const path of files) {
         if (path.startsWith(patterns) && path.endsWith(".png")) {
           textureIds.add(
-            `minecraft:${path.slice("assets/minecraft/textures/".length, -".png".length)}`,
+            `minecraft:${path.slice("assets/minecraft/textures/".length, -".png".length)}`
           );
         }
       }
@@ -217,31 +192,27 @@ async function generate(name: string) {
         const file = stack.get(assetPath(id, "textures", ".png"));
         if (!file) throw new Error(`The texture ${id} isn't in the pack`);
         return [id, await skiaCanvas.decodePng(file)] as const;
-      }),
-    ),
+      })
+    )
   );
 
   const iconSprites = [...icons].flatMap(([id, drawnAt]) =>
-    drawnAt.map((canvas) => sprite(id, canvas)),
+    drawnAt.map((canvas) => sprite(id, canvas))
   );
-  const textureSprites = [...textures].map(([id, canvas]) =>
-    sprite(id, canvas),
-  );
+  const textureSprites = [...textures].map(([id, canvas]) => sprite(id, canvas));
   const sprites = [...iconSprites, ...textureSprites];
 
   const size = potpack(sprites);
   const image = new Canvas(size.w, size.h);
   const ctx = image.getContext("2d");
 
-  for (const { canvas, x, y } of sprites)
-    ctx.drawImage(canvas as unknown as Canvas, x, y);
+  for (const { canvas, x, y } of sprites) ctx.drawImage(canvas as unknown as Canvas, x, y);
 
   const iconRects: Record<string, AtlasRect[]> = {};
-  for (const icon of iconSprites)
-    (iconRects[icon.id] ??= []).push(toRect(icon));
+  for (const icon of iconSprites) (iconRects[icon.id] ??= []).push(toRect(icon));
 
   const textureRects = Object.fromEntries(
-    textureSprites.map((texture) => [texture.id, toRect(texture)]),
+    textureSprites.map((texture) => [texture.id, toRect(texture)])
   );
 
   const png = await image.toBuffer("png");
@@ -270,11 +241,7 @@ async function generate(name: string) {
 
   for (const { id, canvas } of iconSprites) {
     const expected = pixels(canvas);
-    if (
-      !pixels(atlas.icon(id, canvas.width / 16)).every(
-        (value, i) => value === expected[i],
-      )
-    ) {
+    if (!pixels(atlas.icon(id, canvas.width / 16)).every((value, i) => value === expected[i])) {
       throw new Error(`${id}'s icon came back different from the atlas`);
     }
   }
@@ -284,7 +251,7 @@ async function generate(name: string) {
       (id) =>
         id.startsWith("minecraft:entity/banner/") &&
         !id.endsWith("/base") &&
-        !id.endsWith("/banner_base"),
+        !id.endsWith("/banner_base")
     )
     .map((id) => ({
       pattern: id.replace("entity/banner/", ""),
@@ -314,7 +281,7 @@ async function generate(name: string) {
     (file) =>
       file.startsWith(`${name}.`) &&
       /^[\da-f]{16}\.png$/.test(file.slice(name.length + 1)) &&
-      file !== data.image,
+      file !== data.image
   );
   await Promise.all(stale.map((file) => unlink(new URL(file, OUT))));
 
@@ -323,10 +290,9 @@ async function generate(name: string) {
 
   console.log(
     `${data.image}: ${size.w} × ${size.h}, ${png.length} bytes, ${icons.size} icons, ` +
-      `${Object.keys(layers).length} drawn from models, ${textures.size} textures`,
+      `${Object.keys(layers).length} drawn from models, ${textures.size} textures`
   );
-  if (skipped.length > 0)
-    console.log(`Skipped ${skipped.length}:\n${skipped.join("\n")}`);
+  if (skipped.length > 0) console.log(`Skipped ${skipped.length}:\n${skipped.join("\n")}`);
 }
 
 await Promise.all(names.map(generate));

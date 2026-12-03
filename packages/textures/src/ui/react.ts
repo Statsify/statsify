@@ -28,12 +28,7 @@ interface InventoryProps {
 }
 
 // React would set `pack` and `slots` as attributes before the element loads
-export function Inventory({
-  pack,
-  slots,
-  onTooltipChange,
-  ...attributes
-}: InventoryProps) {
+export function Inventory({ pack, slots, onTooltipChange, ...attributes }: InventoryProps) {
   const ref = useRef<McInventory>(null);
 
   useEffect(() => {
