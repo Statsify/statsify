@@ -18,6 +18,6 @@
     "date-fns": "^4.4.0"
   },
   "devDependencies": {
-    "@nestjs/common": "^11.2.12"
+    "@nestjs/common": "^12.6.3"
   }
 }
