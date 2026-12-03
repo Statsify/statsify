@@ -27,13 +27,13 @@ interface ErrorMessageOptions {
 }
 
 export class ErrorMessage extends Message {
-  public constructor(localizationKey: string);
-  public constructor(
+  constructor(localizationKey: string);
+  constructor(
     title: LocalizationString,
     description: LocalizationString,
     options?: ErrorMessageOptions,
   );
-  public constructor(
+  constructor(
     titleOrKey: LocalizationString,
     description?: LocalizationString,
     {

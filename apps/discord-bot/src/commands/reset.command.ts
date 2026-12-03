@@ -47,7 +47,11 @@ export function confirmSessionChange(
 
 @Command({ description: "Reset" })
 export class ResetCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({ description: (t) => t("commands.reset-session"), ephemeral: true })
   public session(context: CommandContext): IMessage {
@@ -55,7 +59,7 @@ export class ResetCommand {
       warning: "historical.resetSessionWarning",
       button: "historical.resetSessionButton",
       onConfirm: async (uuid) => {
-        await this.apiService.resetPlayerSession(uuid);
+        await this.#apiService.resetPlayerSession(uuid);
 
         const embed = new EmbedBuilder()
           .color(STATUS_COLORS.success)
