@@ -29,6 +29,7 @@ import {
   SKYWARS_MODES,
   SMASH_HEROES_MODES,
   SPEED_UHC_MODES,
+  type SkyWarsModes,
   type SubModeForMode,
   TNT_GAMES_MODES,
   TURBO_KART_RACERS_MODES,
@@ -244,7 +245,13 @@ export class SessionCommand {
     return this.run({
       context,
       modes: SKYWARS_MODES,
-      getProfile: (base, mode) => <SkyWarsProfile {...base} mode={mode} />,
+      getProfile: (base, mode) => (
+        <SkyWarsProfile
+          {...base}
+          mode={mode as Exclude<GameMode<SkyWarsModes>, { api: "challenges" }>}
+        />
+      ),
+      filterModes: (_, modes) => modes.filter((mode) => mode.api !== "challenges"),
     });
   }
 
