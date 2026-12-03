@@ -154,27 +154,27 @@ const encodeNbt = (nbt?: { data?: number[] }) =>
 
 export class PlayerLayouts {
   @Field()
-  public bedwars: string;
+  bedwars: string;
 
   @Field()
-  public duels: string;
+  duels: string;
 
   @Field()
-  public skywars: string;
+  skywars: string;
 
   @Field()
-  public blitzsg: string;
+  blitzsg: string;
 
   @Field()
-  public megawalls: string;
+  megawalls: string;
 
   @Field()
-  public pitInventory: string;
+  pitInventory: string;
 
   @Field()
-  public pitArmor: string;
+  pitArmor: string;
 
-  public constructor(stats: APIData) {
+  constructor(stats: APIData) {
     const { favourites_2: quickBuy, favorite_slots: hotbar } = stats.Bedwars ?? {};
     const lists: [string, Slots][] = [];
     for (const [name, list] of Object.entries({ quickBuy, hotbar }))

@@ -59,7 +59,7 @@ export class Player {
   status: PlayerStatus;
 
   @Field()
-  public layouts: PlayerLayouts;
+  layouts: PlayerLayouts;
 
   @Field({
     leaderboard: { enabled: false },
