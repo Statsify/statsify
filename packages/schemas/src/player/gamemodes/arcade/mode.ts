@@ -1428,7 +1428,7 @@ export class ZombiesMap {
 }
 
 export class ZombiesOverall {
-  @Field({ leaderboard: { limit: 500_000 }, historical: { enabled: false } })
+  @Field({ leaderboard: { limit: 500_000 } })
   wins: number;
 
   @Field({ leaderboard: { enabled: false } })
