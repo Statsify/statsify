@@ -12,7 +12,7 @@ import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
-import { createCanvas, loadImage } from "@statsify/rendering";
+import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
@@ -88,18 +88,30 @@ export class SkinService {
     slim?: boolean
   ): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
-      return this.resolveSkin(
-        getMinecraftTexturePath("textures/entity/steve.png"),
-        false
-      );
+      return {
+        skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
+        slim: false,
+      };
     }
 
-    const skin = await loadImage(skinUrl);
+    const skin = await loadImage(await this.requestTexture(skinUrl));
 
     return {
       skin,
       slim: slim ?? false,
     };
+  }
+
+  private async requestTexture(url: string) {
+    // Mojang's texture URLs use http, and HTTP/2 needs https
+    const response = await fetch(url.replace(/^http:/, "https:"), {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+    });
+
+    if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+
+    return Buffer.from(await response.arrayBuffer());
   }
 
   private async getUuid(username: string): Promise<string> {
