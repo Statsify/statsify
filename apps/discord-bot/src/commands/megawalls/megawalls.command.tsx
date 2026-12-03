@@ -25,11 +25,11 @@ import { MegaWallsProfile } from "./megawalls.profile.js";
 
 @Command({ description: (t) => t("commands.megawalls") })
 export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
-  public constructor() {
+  constructor() {
     super(MEGAWALLS_MODES);
   }
 
-  public filterModes(
+  filterModes(
     player: Player,
     modes: GameModeWithSubModes<MegaWallsModes>[]
   ): GameModeWithSubModes<MegaWallsModes>[] {
@@ -45,7 +45,7 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
     return level ? megaWallsKitArmor(kit, level) : undefined;
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<MegaWallsModes, never>
   ): JSX.Element {

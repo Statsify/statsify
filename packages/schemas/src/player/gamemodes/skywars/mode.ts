@@ -12,40 +12,42 @@ import { add, ratio, sub } from "@statsify/math";
 
 export class SkyWarsMini implements SkyWarsMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
-  public playtime: number;
+  @Field({
+    leaderboard: { formatter: formatTime, limit: 50_000 },
+  })
+  playtime: number;
 
   // Kit gets applied in the main class
   @Field({ store: { default: "default" } })
-  public kit: string;
+  kit: string;
 
   @Field({ store: { required: false } })
   public kitId?: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_mini;
     this.kills = data.kills_mini;
     this.gamesPlayed = data.games_mini;
@@ -61,7 +63,7 @@ export class SkyWarsMini implements SkyWarsMode {
     SkyWarsMode.applyRatios(this);
   }
 
-  public static applyRatios(data: SkyWarsMode) {
+  static applyRatios(data: SkyWarsMode) {
     data.kdr = ratio(data.kills, data.deaths);
     data.wlr = ratio(data.wins, data.losses);
   }
@@ -69,41 +71,43 @@ export class SkyWarsMini implements SkyWarsMode {
 
 export class SkyWarsMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
-  public playtime: number;
+  @Field({
+    leaderboard: { formatter: formatTime, limit: 50_000 },
+  })
+  playtime: number;
 
   // Kit gets applied in the main class
   @Field({ store: { default: "default" } })
-  public kit: string;
+  kit: string;
 
   // kit doesn't say whether it's a Normal or Insane kit, and both have a Scout
   @Field({ store: { required: false } })
   public kitId?: string;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.wins = data[`wins${mode}`];
@@ -119,7 +123,7 @@ export class SkyWarsMode {
     SkyWarsMode.applyRatios(this);
   }
 
-  public static applyRatios(data: SkyWarsMode) {
+  static applyRatios(data: SkyWarsMode) {
     data.kdr = ratio(data.kills, data.deaths);
     data.wlr = ratio(data.wins, data.losses);
   }
@@ -127,33 +131,33 @@ export class SkyWarsMode {
 
 export class ChallengesSkyWars {
   @Field()
-  public totalWins: number;
+  totalWins: number;
 
   @Field()
-  public archerWins: number;
+  archerWins: number;
 
   @Field()
-  public halfHealthWins: number;
+  halfHealthWins: number;
 
   @Field()
-  public noBlockWins: number;
+  noBlockWins: number;
 
   @Field()
-  public noChestWins: number;
+  noChestWins: number;
 
   @Field()
-  public paperWins: number;
+  paperWins: number;
 
   @Field()
-  public rookieWins: number;
+  rookieWins: number;
 
   @Field({ leaderboard: { fieldName: "UHC Wins" } })
-  public uhcWins: number;
+  uhcWins: number;
 
   @Field()
-  public ultimateWarriorWins: number;
+  ultimateWarriorWins: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.totalWins = data.challenge_wins;
     this.archerWins = data.challenge_wins_archer;
     this.halfHealthWins = data.challenge_wins_half_health;

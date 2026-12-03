@@ -135,6 +135,7 @@
       "title": "Posibles soluciones GTB"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify es compatible con la mayoría de los juegos que ofrece Hypixel. Para ver tus estadísticas en un juego pon `/[game]`. Por ejemplo puedes poner `/bedwars` para ver tus estadísticas de BedWars.",
         "title": "Juegos"
@@ -160,9 +161,11 @@
     "ping": {
       "contributors": "Colaboradores",
       "core": "Statsify Team",
-      "pong": "Pong!",
       "title": "Creditos de Statsify",
       "translators": "Traductores"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -170,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -278,6 +281,10 @@
       "preview": "Debajo hay una pequeña vista previa de cómo funciona el comando",
       "title": "Solo personal"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -295,6 +302,7 @@
       "title": "Tipo de archivo no soportado"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "La sesión de estadísticas de **{{displayName}}** han sido revisadas por primera vez en Statsify.",
     "setSessionReset": "Reinicio exitoso de tu sesión de estadísticas.",
@@ -323,6 +331,7 @@
     "unavailable": "No disponible",
     "username": "Nombre de usuario"
   },
+  "overall": "Overall",
   "players": "Jugadores",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -348,7 +357,9 @@
     "bombsPlanted": "Bombas Plantadas",
     "bounty": "Recompensa",
     "bountyKills": "Asesinatos con Recompensa",
+    "bowHits": "Bow Hits",
     "bowKills": "Asesinatos con Arco",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Cajas recolectadas",
     "bronzeTrophies": "Trofeos de bronce",
     "candyFound": "Dulces Encontrados",
@@ -407,19 +418,26 @@
       "daily": "Diario",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Fecha",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Gremio",
       "guildMaster": "Maestro del Gremio",
       "joinedAt": "Se unió en",
       "level": "Nivel de Gremio",
       "members": "Miembros del Gremio",
+      "misc": "Miscellaneous",
       "monthly": "Mensual",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Misiones del gremio",
       "rank": "Rango del Gremio",
       "scaledGexp": "GEXP escalada",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Semanal",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Sombrero",
     "heads": "Cabezas",

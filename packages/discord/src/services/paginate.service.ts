@@ -291,7 +291,7 @@ async function contentToMessage(
 class PageController {
   #menu: SelectMenuBuilder | ButtonBuilder[];
 
-  public constructor(pages: PageInput[], selected: number) {
+  constructor(pages: PageInput[], selected: number) {
     if (pages.length > 5) {
       const menu = new SelectMenuBuilder();
 
@@ -317,7 +317,7 @@ class PageController {
     }
   }
 
-  public switchPage(index: number) {
+  switchPage(index: number) {
     if (this.#menu instanceof SelectMenuBuilder) {
       this.#menu.activeOption(index);
       return;
@@ -328,13 +328,13 @@ class PageController {
     }
   }
 
-  public getActionRow(): ActionRowBuilder {
+  getActionRow(): ActionRowBuilder {
     if (this.#menu instanceof SelectMenuBuilder)
       return new ActionRowBuilder([this.#menu]);
     return new ActionRowBuilder(this.#menu);
   }
 
-  public register(
+  register(
     listener: AbstractCommandListener,
     handler: (
       interaction: Interaction,
@@ -355,7 +355,7 @@ class PageController {
     }
   }
 
-  public unregister(listener: AbstractCommandListener) {
+  unregister(listener: AbstractCommandListener) {
     if (this.#menu instanceof SelectMenuBuilder) {
       listener.removeHook(this.#menu.getCustomId());
     } else {
