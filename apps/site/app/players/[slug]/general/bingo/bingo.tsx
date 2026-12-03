@@ -37,7 +37,11 @@ const DifficultySchema = z.enum(["easy", "hard"]);
 
 export function Bingo({ player }: { player: Player }) {
   const [category, setCategory] = useUrlState<Category>("category", CategorySchema, "casual");
-  const [difficulty, setDifficulty] = useUrlState<Difficulty>("difficulty", DifficultySchema, "easy");
+  const [difficulty, setDifficulty] = useUrlState<Difficulty>(
+    "difficulty",
+    DifficultySchema,
+    "easy"
+  );
 
   return (
     <PlayerProvider player={player}>
@@ -90,8 +94,12 @@ function CategoryOverview({ category, icon }: { category: Category; icon: Static
   const easyBingo = player.stats.general.bingo.easy[category];
   const hardBingo = player.stats.general.bingo.hard[category];
 
-  const easyCompletion = boards.easy[category].tasks.filter((task) => easyBingo[task.field] >= task.progress).length;
-  const hardCompletion = boards.hard[category].tasks.filter((task) => hardBingo[task.field] >= task.progress).length;
+  const easyCompletion = boards.easy[category].tasks.filter(
+    (task) => easyBingo[task.field] >= task.progress
+  ).length;
+  const hardCompletion = boards.hard[category].tasks.filter(
+    (task) => hardBingo[task.field] >= task.progress
+  ).length;
 
   return (
     <div className="flex flex-col justify-center gap-1 lg:gap-3 text-center text-mc-1.5 lg:text-mc-2">
@@ -107,7 +115,7 @@ function CategoryOverview({ category, icon }: { category: Category; icon: Static
         <p className="font-bold text-mc-yellow">{FormattedCategories[category]} Bingo Cards</p>
       </div>
       <div className="flex flex-col justify-center items-center gap-1">
-        <button 
+        <button
           type="button"
           className="text-mc-gray cursor-pointer w-fit"
           onClick={() => {
@@ -147,14 +155,15 @@ function BingoBoard<D extends Difficulty, C extends Category>({
   const player = usePlayer();
   const bingo = player.stats.general.bingo[difficulty][category];
 
-  const isLineComplete = (transformation: (index: number, line: number) => number) => (line: number) => {
-    for (let i = 0; i < 4; i++) {
-      const task = board.tasks[transformation(i, line)];
-      if (bingo[task.field] < task.progress) return false;
-    }
+  const isLineComplete =
+    (transformation: (index: number, line: number) => number) => (line: number) => {
+      for (let i = 0; i < 4; i++) {
+        const task = board.tasks[transformation(i, line)];
+        if (bingo[task.field] < task.progress) return false;
+      }
 
-    return true;
-  };
+      return true;
+    };
 
   const isRowComplete = isLineComplete((i, row) => i + row * 4);
   const isColumnComplete = isLineComplete((i, column) => i * 4 + column);
@@ -225,25 +234,36 @@ function RewardCard({
       className={`min-w-50 grow content:flex content:flex-col content:gap-2 ${className}`}
       variant={completed ? "pink" : "default"}
     >
-      <p className={cn("font-bold text-mc-pink text-center", variant === "blackout" && "text-mc-dark-purple")}>
+      <p
+        className={cn(
+          "font-bold text-mc-pink text-center",
+          variant === "blackout" && "text-mc-dark-purple"
+        )}
+      >
         {reward.name} Reward
       </p>
-      {typeof reward.description === "string" ?
-        (
-          <MinecraftText>{reward.description}</MinecraftText>
-        ) :
-        (
-          <div className="flex flex-col gap-0.5">
-            {reward.description.map((part) => (
-              <MinecraftText key={part}>{part}</MinecraftText>
-            ))}
-          </div>
-        )}
+      {typeof reward.description === "string" ? (
+        <MinecraftText>{reward.description}</MinecraftText>
+      ) : (
+        <div className="flex flex-col gap-0.5">
+          {reward.description.map((part) => (
+            <MinecraftText key={part}>{part}</MinecraftText>
+          ))}
+        </div>
+      )}
     </Box>
   );
 }
 
-function TaskCard({ task, finished, complete }: { task: Task; finished: number; complete: boolean }) {
+function TaskCard({
+  task,
+  finished,
+  complete,
+}: {
+  task: Task;
+  finished: number;
+  complete: boolean;
+}) {
   return (
     <Box
       className="grow min-w-50 content:flex content:flex-col content:justify-between content:gap-2 content:text-center"
@@ -260,11 +280,11 @@ function TaskCard({ task, finished, complete }: { task: Task; finished: number; 
         Progress:{" "}
         <span
           className={`${
-            finished > 0 && finished < task.progress ?
-              "text-mc-yellow" :
-              (finished >= task.progress ?
-                "text-mc-green" :
-                "text-mc-red")
+            finished > 0 && finished < task.progress
+              ? "text-mc-yellow"
+              : finished >= task.progress
+                ? "text-mc-green"
+                : "text-mc-red"
           }`}
         >
           {finished}
