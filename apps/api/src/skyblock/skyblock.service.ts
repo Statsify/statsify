@@ -302,12 +302,12 @@ export class SkyBlockService {
   }
 
   // Each lookup asks Hypixel for the player's Bingo, which nothing stores.
-  public async getBingo(tag: string): Promise<PlayerRef & BingoView> {
+  async getBingo(tag: string): Promise<PlayerRef & BingoView> {
     const [resource, { uuid, username, displayName, bingo }] = await Promise.all([
-      this.resourcesService.getBingo(),
-      this.getPlayer(tag).then(async (player) => ({
+      this.#resourcesService.getBingo(),
+      this.#getPlayer(tag).then(async (player) => ({
         ...player,
-        bingo: await this.getPlayerBingo(player.uuid),
+        bingo: await this.#getPlayerBingo(player.uuid),
       })),
     ]);
 
@@ -348,15 +348,15 @@ export class SkyBlockService {
     return { profiles, fetchedAt, stale };
   }
 
-  private async getPlayerBingo(uuid: string) {
+  async #getPlayerBingo(uuid: string) {
     try {
-      return await this.hypixelService.getSkyBlockBingo(uuid);
+      return await this.#hypixelService.getSkyBlockBingo(uuid);
     } catch (error) {
       throw error instanceof HypixelUnavailableError ? toUnavailable(error) : error;
     }
   }
 
-  private async getPlayer(tag: string): Promise<SkyBlockPlayer> {
+  async #getPlayer(tag: string): Promise<SkyBlockPlayer> {
     const stored = await this.findStoredPlayer(tag, { withDefaults: true });
     if (stored) return stored;
 

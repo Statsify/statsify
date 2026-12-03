@@ -187,7 +187,7 @@ export class HypixelService {
     });
   }
 
-  public getSkyBlockGarden(profileId: string) {
+  getSkyBlockGarden(profileId: string) {
     const request = this.#request<{ garden: RawGarden }>(
       "/v2/skyblock/garden",
       { profile: profileId },
@@ -197,7 +197,7 @@ export class HypixelService {
     return catchNotFound(request.then(({ garden }) => garden));
   }
 
-  public getSkyBlockBingo(uuid: string) {
+  getSkyBlockBingo(uuid: string) {
     const request = this.#request<RawPlayerBingo>(
       "/v2/skyblock/bingo",
       { uuid },
@@ -217,19 +217,19 @@ export class HypixelService {
     });
   }
 
-  public getSkyBlockElection() {
-    return this.getSkyBlock<RawElection>("/v2/resources/skyblock/election", {
+  getSkyBlockElection() {
+    return this.#getSkyBlock<RawElection>("/v2/resources/skyblock/election", {
       keyless: true,
     });
   }
 
-  public getSkyBlockBingoResource() {
-    return this.getSkyBlock<RawBingoResource>("/v2/resources/skyblock/bingo", {
+  getSkyBlockBingoResource() {
+    return this.#getSkyBlock<RawBingoResource>("/v2/resources/skyblock/bingo", {
       keyless: true,
     });
   }
 
-  private async getSkyBlock<T>(
+  async #getSkyBlock<T>(
     url: string,
     { params, keyless }: { params?: Record<string, string>; keyless?: boolean } = {}
   ) {

@@ -56,7 +56,7 @@ export class GetSkyBlockMayorResponse extends SuccessResponse {
     type: Object,
     description: "The mayor in office, their perks and the minister's",
   })
-  public mayor: MayorView;
+  mayor: MayorView;
 }
 
 export class GetSkyBlockBingoResponse extends SuccessResponse {
@@ -64,5 +64,5 @@ export class GetSkyBlockBingoResponse extends SuccessResponse {
     type: Object,
     description: "The player, this month's Bingo goals, and their points and completed goals",
   })
-  public bingo: PlayerRef & BingoView;
+  bingo: PlayerRef & BingoView;
 }

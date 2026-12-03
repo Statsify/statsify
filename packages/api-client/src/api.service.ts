@@ -163,17 +163,17 @@ export class ApiService {
     });
   }
 
-  public getSkyBlockMayor() {
+  getSkyBlockMayor() {
     return this.#requestKey<GetSkyBlockMayorResponse, "mayor">("/skyblock/mayor", "mayor");
   }
 
-  public getSkyBlockBingo(player: string) {
+  getSkyBlockBingo(player: string) {
     return this.#requestKey<GetSkyBlockBingoResponse, "bingo">("/skyblock/bingo", "bingo", {
       player,
     });
   }
 
-  public getSkyBlockRankings(player: string) {
+  getSkyBlockRankings(player: string) {
     return this.#request<PostSkyBlockRankingsResponse[]>(
       "/skyblock/leaderboards/rankings",
       {},
@@ -182,7 +182,7 @@ export class ApiService {
     );
   }
 
-  public getSkyBlockItems(query: string) {
+  getSkyBlockItems(query: string) {
     return this.#requestKey<GetSkyBlockItemsResponse, "items">("/skyblock/items", "items", {
       query,
     });

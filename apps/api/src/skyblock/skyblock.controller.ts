@@ -53,12 +53,22 @@ import type { FastifyReply } from "fastify";
 @Controller("/skyblock")
 @ApiTags("SkyBlock")
 export class SkyBlockController {
-  public constructor(
-    private readonly skyblockService: SkyBlockService,
-    private readonly pricesService: SkyBlockPricesService,
-    private readonly resourcesService: SkyBlockResourcesService,
-    private readonly iconsService: SkyBlockIconsService
-  ) {}
+  readonly #skyblockService: SkyBlockService;
+  readonly #pricesService: SkyBlockPricesService;
+  readonly #resourcesService: SkyBlockResourcesService;
+  readonly #iconsService: SkyBlockIconsService;
+
+  constructor(
+    skyblockService: SkyBlockService,
+    pricesService: SkyBlockPricesService,
+    resourcesService: SkyBlockResourcesService,
+    iconsService: SkyBlockIconsService
+  ) {
+    this.#skyblockService = skyblockService;
+    this.#pricesService = pricesService;
+    this.#resourcesService = resourcesService;
+    this.#iconsService = iconsService;
+  }
 
   @ApiOperation({
     summary: "Get a Player's SkyBlock Profiles",
@@ -115,8 +125,8 @@ export class SkyBlockController {
   })
   @Auth({ role: AuthRole.WORKER, weight: 1 })
   @Get("/mayor")
-  public async getMayor() {
-    const mayor = await this.resourcesService.getMayor();
+  async getMayor() {
+    const mayor = await this.#resourcesService.getMayor();
     if (!mayor) throw new SkyBlockUnavailableException("hypixel");
 
     return {
@@ -136,10 +146,10 @@ export class SkyBlockController {
   @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 2 })
   @Get("/bingo")
-  public async getBingo(@Query() { player }: PlayerDto) {
+  async getBingo(@Query() { player }: PlayerDto) {
     return {
       success: true,
-      bingo: await this.skyblockService.getBingo(player),
+      bingo: await this.#skyblockService.getBingo(player),
     };
   }
 

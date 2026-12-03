@@ -57,21 +57,31 @@ interface MarketReads {
 export class SkyBlockPricesService implements OnModuleDestroy {
   readonly #logger = new Logger("SkyBlockPricesService");
   // A process keeps what it unzipped, since unzipping per request is slow.
-  private map?: PriceMap;
-  private bazaar?: Copy<Bazaar>;
-  private items?: Copy<RawItemsResource>;
-  private loadedItems?: LoadedItems;
-  private worker?: Worker;
+  #map?: PriceMap;
+  #bazaar?: Copy<Bazaar>;
+  #items?: Copy<RawItemsResource>;
+  #loadedItems?: LoadedItems;
+  #worker?: Worker;
 
-  public constructor(
-    private readonly hypixelService: HypixelService,
-    private readonly searchService: SkyBlockSearchService,
-    private readonly copiesService: SkyBlockCopiesService,
-    @InjectRedis() private readonly redis: Redis
-  ) {}
+  readonly #hypixelService: HypixelService;
+  readonly #searchService: SkyBlockSearchService;
+  readonly #copiesService: SkyBlockCopiesService;
+  readonly #redis: Redis;
 
-  public async onModuleDestroy() {
-    await this.worker?.terminate();
+  constructor(
+    hypixelService: HypixelService,
+    searchService: SkyBlockSearchService,
+    copiesService: SkyBlockCopiesService,
+    @InjectRedis() redis: Redis
+  ) {
+    this.#hypixelService = hypixelService;
+    this.#searchService = searchService;
+    this.#copiesService = copiesService;
+    this.#redis = redis;
+  }
+
+  async onModuleDestroy() {
+    await this.#worker?.terminate();
   }
 
   // A rebuild reuses the bazaar and items reads a caller already started.
@@ -89,8 +99,8 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     return this.#map;
   }
 
-  public async getItems(): Promise<LoadedItems | undefined> {
-    this.items = await this.copiesService.get(
+  async getItems(): Promise<LoadedItems | undefined> {
+    this.#items = await this.#copiesService.get(
       ITEMS_KEY,
       ITEMS_REFRESH_MS,
       () => this.#fetchItems(),
@@ -123,8 +133,8 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     throw new SkyBlockNotFoundException(described ? "price" : "item", described?.name);
   }
 
-  private async getBazaar(): Promise<Bazaar | undefined> {
-    this.bazaar = await this.copiesService.get(
+  async #getBazaar(): Promise<Bazaar | undefined> {
+    this.#bazaar = await this.#copiesService.get(
       BAZAAR_KEY,
       BAZAAR_REFRESH_MS,
       () => this.#hypixelService.getSkyBlockBazaar().then(parseBazaar),
