@@ -554,15 +554,15 @@ export class SiteService implements OnApplicationBootstrap {
     return LEADERBOARD_LIST;
   }
 
-  public glossary(): Glossary {
+  glossary(): Glossary {
     return GLOSSARY;
   }
 
-  public prestiges(): PrestigeSheet {
+  prestiges(): PrestigeSheet {
     return PRESTIGE_SHEET;
   }
 
-  public leaderboardGame({ key }: LeaderboardGameInput): LeaderboardGame {
+  leaderboardGame({ key }: LeaderboardGameInput): LeaderboardGame {
     const group = this.leaderboardList().find((group) => group.key === key);
     if (!group) throw notFound("Leaderboard not found");
     return leaderboardGame(group);

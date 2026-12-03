@@ -104,7 +104,7 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.leaderboard.game)
-  public leaderboardGame() {
+  leaderboardGame() {
     return implement(contract.leaderboard.game).handler(({ input }) =>
       this.#siteService.leaderboardGame(input)
     );
@@ -126,13 +126,13 @@ export class SiteController {
 
   @Auth(SITE_ONLY)
   @Implement(contract.content.glossary)
-  public glossary() {
+  glossary() {
     return implement(contract.content.glossary).handler(() => this.#siteService.glossary());
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.content.prestiges)
-  public prestiges() {
+  prestiges() {
     return implement(contract.content.prestiges).handler(() => this.#siteService.prestiges());
   }
 

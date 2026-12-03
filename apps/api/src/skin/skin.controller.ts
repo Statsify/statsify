@@ -72,7 +72,7 @@ export class SkinController {
   @Get("/texture")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
-  public async getTexture(
+  async getTexture(
     @Query() { uuid }: UuidDto,
     @Res({ passthrough: true }) reply: FastifyReply
   ) {

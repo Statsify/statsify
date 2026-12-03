@@ -348,15 +348,15 @@ if (import.meta.vitest) {
     it("should give the leaderboard name of each level of a path", () => {
       class ChildClazz {
         @Field()
-        public fieldB: number;
+        fieldB: number;
       }
 
       class ParentClazz {
         @Field({ leaderboard: { name: "" } })
-        public fieldA: ChildClazz;
+        fieldA: ChildClazz;
 
         @Field({ leaderboard: { fieldName: "Second" } })
-        public fieldC: ChildClazz;
+        fieldC: ChildClazz;
       }
 
       expect(getLeaderboardNames(ParentClazz, "fieldA.fieldB")).toEqual(["", "Field B"]);
