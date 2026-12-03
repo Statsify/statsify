@@ -98,7 +98,7 @@ export class User {
     return User.#isTier(user, UserTier.GOLD) && (user?.extrudedSkins ?? false);
   }
 
-  public static hasCustomBadge(user: User | null): boolean {
+  static hasCustomBadge(user: User | null): boolean {
     return this.#isTier(user, UserTier.GOLD) && (user?.hasBadge ?? false);
   }
 
