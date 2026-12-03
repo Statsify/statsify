@@ -27,9 +27,13 @@ import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
 @Controller("/player/leaderboards")
 @ApiTags("Player Leaderboards")
 export class PlayerLeaderboardsController {
+  private readonly playerLeaderboardService: PlayerLeaderboardService;
+
   constructor(
-    private readonly playerLeaderboardService: PlayerLeaderboardService
-  ) {}
+    playerLeaderboardService: PlayerLeaderboardService
+  ) {
+    this.playerLeaderboardService = playerLeaderboardService;
+  }
 
   @Post()
   @ApiOperation({ summary: "Get a Player Leaderboard" })

@@ -33,13 +33,23 @@ type PlayerModel = ReturnModelType<typeof Player>;
 
 @Injectable()
 export class PlayerService {
+  private readonly hypixelService: HypixelService;
+  private readonly playerLeaderboardService: Circular<PlayerLeaderboardService>;
+  private readonly playerSearchService: PlayerSearchService;
+  private readonly playerModel: PlayerModel;
+
   constructor(
-    private readonly hypixelService: HypixelService,
+    hypixelService: HypixelService,
     @Inject(forwardRef(() => PlayerLeaderboardService))
-    private readonly playerLeaderboardService: Circular<PlayerLeaderboardService>,
-    private readonly playerSearchService: PlayerSearchService,
-    @InjectModel(Player) private readonly playerModel: PlayerModel
-  ) {}
+    playerLeaderboardService: Circular<PlayerLeaderboardService>,
+    playerSearchService: PlayerSearchService,
+    @InjectModel(Player) playerModel: PlayerModel
+  ) {
+    this.hypixelService = hypixelService;
+    this.playerLeaderboardService = playerLeaderboardService;
+    this.playerSearchService = playerSearchService;
+    this.playerModel = playerModel;
+  }
 
   /**
    *

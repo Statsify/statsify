@@ -20,7 +20,11 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
 
 @Command({ description: (t) => t("commands.socials"), args: [PlayerArgument] })
 export class SocialsCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();

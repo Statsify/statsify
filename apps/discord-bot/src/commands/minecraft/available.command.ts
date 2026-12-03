@@ -20,7 +20,11 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
   args: [new MojangPlayerArgument(true)],
 })
 export class AvailableCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   async run(context: CommandContext) {
     const name = context.option<string>("player");

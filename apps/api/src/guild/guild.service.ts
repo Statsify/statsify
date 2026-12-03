@@ -26,13 +26,25 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 export class GuildService {
   private readonly logger = new Logger("GuildService");
 
+  private readonly hypixelService: HypixelService;
+  private readonly playerService: PlayerService;
+  private readonly guildLeaderboardService: GuildLeaderboardService;
+  private readonly guildModel: ReturnModelType<typeof Guild>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
+
   constructor(
-    private readonly hypixelService: HypixelService,
-    private readonly playerService: PlayerService,
-    private readonly guildLeaderboardService: GuildLeaderboardService,
-    @InjectModel(Guild) private readonly guildModel: ReturnModelType<typeof Guild>,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>
-  ) {}
+    hypixelService: HypixelService,
+    playerService: PlayerService,
+    guildLeaderboardService: GuildLeaderboardService,
+    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>
+  ) {
+    this.hypixelService = hypixelService;
+    this.playerService = playerService;
+    this.guildLeaderboardService = guildLeaderboardService;
+    this.guildModel = guildModel;
+    this.playerModel = playerModel;
+  }
 
   async get(
     inputtedTag: string,

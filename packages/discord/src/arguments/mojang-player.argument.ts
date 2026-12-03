@@ -15,8 +15,12 @@ export class MojangPlayerArgument extends AbstractArgument {
   description: LocalizationString;
   type = ApplicationCommandOptionType.String;
 
-  constructor(public required = false) {
+  required: boolean;
+
+  constructor(required = false) {
     super();
+    this.required = required;
+
     this.description = (t) => t("arguments.mojang-player");
   }
 }

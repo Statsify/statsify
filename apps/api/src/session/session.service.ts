@@ -34,12 +34,20 @@ type PlayerModel = ReturnModelType<typeof Player>;
 
 @Injectable()
 export class SessionService {
+  private readonly playerService: Circular<PlayerService>;
+  private readonly sessionModel: PlayerModel;
+  private readonly userModel: ReturnModelType<typeof User>;
+
   constructor(
     @Inject(forwardRef(() => PlayerService))
-    private readonly playerService: Circular<PlayerService>,
-    @InjectModel(Session) private readonly sessionModel: PlayerModel,
-    @InjectModel(User) private readonly userModel: ReturnModelType<typeof User>
-  ) {}
+    playerService: Circular<PlayerService>,
+    @InjectModel(Session) sessionModel: PlayerModel,
+    @InjectModel(User) userModel: ReturnModelType<typeof User>
+  ) {
+    this.playerService = playerService;
+    this.sessionModel = sessionModel;
+    this.userModel = userModel;
+  }
 
   async getAndReset(tag: string) {
     const player = await this.playerService.get(tag, CacheLevel.LIVE);

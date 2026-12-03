@@ -45,6 +45,11 @@ export interface ExecuteCommandOptions {
 export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
   protected readonly logger = new Logger("CommandListener");
+  private client: WebsocketShard | InteractionServer;
+  private rest: RestClient;
+  protected commands: Map<string, CommandResolvable>;
+  private applicationId: string;
+  private port?: number;
 
   protected constructor(
     client: InteractionServer,
@@ -60,12 +65,18 @@ export abstract class AbstractCommandListener {
     applicationId: string
   );
   protected constructor(
-    private client: WebsocketShard | InteractionServer,
-    private rest: RestClient,
-    protected commands: Map<string, CommandResolvable>,
-    private applicationId: string,
-    private port?: number
+    client: WebsocketShard | InteractionServer,
+    rest: RestClient,
+    commands: Map<string, CommandResolvable>,
+    applicationId: string,
+    port?: number
   ) {
+    this.client = client;
+    this.rest = rest;
+    this.commands = commands;
+    this.applicationId = applicationId;
+    this.port = port;
+
     this.hooks = new Map();
 
     if (port) {

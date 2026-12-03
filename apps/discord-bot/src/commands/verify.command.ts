@@ -55,10 +55,16 @@ const VERIFY_BUTTON = new ButtonBuilder()
 
 @Command({ description: (t) => t("commands.verify"), cooldown: 5 })
 export class VerifyCommand {
+  private readonly apiService: ApiService;
+  private readonly memberService: MemberService;
+
   constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
-  ) {}
+    apiService: ApiService,
+    memberService: MemberService
+  ) {
+    this.apiService = apiService;
+    this.memberService = memberService;
+  }
 
   async run(): Promise<IMessage> {
     const row = new ActionRowBuilder([VERIFY_BUTTON]);

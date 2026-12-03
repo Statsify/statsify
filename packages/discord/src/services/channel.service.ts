@@ -18,7 +18,11 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class ChannelService {
-  constructor(private readonly rest: RestClient) {}
+  private readonly rest: RestClient;
+
+  constructor(rest: RestClient) {
+    this.rest = rest;
+  }
 
   async create(userId: string): Promise<APIDMChannel>;
   async create(

@@ -18,11 +18,14 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class GuildLeaderboardService extends LeaderboardService {
+  private readonly guildModel: ReturnModelType<typeof Guild>;
+
   constructor(
-    @InjectModel(Guild) private readonly guildModel: ReturnModelType<typeof Guild>,
+    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
     @InjectRedis() redis: Redis
   ) {
     super(redis);
+    this.guildModel = guildModel;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {

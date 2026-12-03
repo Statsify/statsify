@@ -23,7 +23,11 @@ export interface RedisPlayer {
 export class PlayerSearchService {
   private logger = new Logger("PlayerSearchService");
 
-  constructor(@InjectRedis() private readonly redis: Redis) {}
+  private readonly redis: Redis;
+
+  constructor(@InjectRedis() redis: Redis) {
+    this.redis = redis;
+  }
 
   async get(query: string): Promise<string[]> {
     try {

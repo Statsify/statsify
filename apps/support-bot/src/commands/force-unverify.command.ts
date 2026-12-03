@@ -26,10 +26,16 @@ import { config } from "@statsify/util";
   userCommand: false,
 })
 export class ForceUnverifyCommand {
+  private readonly apiService: ApiService;
+  private readonly memberService: MemberService;
+
   constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
-  ) {}
+    apiService: ApiService,
+    memberService: MemberService
+  ) {
+    this.apiService = apiService;
+    this.memberService = memberService;
+  }
 
   async run(context: CommandContext) {
     const player = await this.apiService.getPlayer(context.option("player"));

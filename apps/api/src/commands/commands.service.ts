@@ -13,10 +13,14 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class CommandsService {
+  private readonly commandsModel: ReturnModelType<typeof Commands>;
+
   constructor(
     @InjectModel(Commands)
-    private readonly commandsModel: ReturnModelType<typeof Commands>
-  ) {}
+    commandsModel: ReturnModelType<typeof Commands>
+  ) {
+    this.commandsModel = commandsModel;
+  }
 
   async incrementCommandRun(command: string) {
     const commands = command.split(" ");

@@ -12,7 +12,11 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class MemberService {
-  constructor(private readonly rest: RestClient) {}
+  private readonly rest: RestClient;
+
+  constructor(rest: RestClient) {
+    this.rest = rest;
+  }
 
   async addRole(guildId: string, userId: string, roleId: string) {
     const response = await this.rest.put(`/guilds/${guildId}/members/${userId}/roles/${roleId}`, {});

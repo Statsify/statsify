@@ -26,7 +26,11 @@ import { SessionService } from "./session.service.js";
 @Controller("/session")
 @ApiTags("session")
 export class SessionController {
-  constructor(private readonly sessionService: SessionService) {}
+  private readonly sessionService: SessionService;
+
+  constructor(sessionService: SessionService) {
+    this.sessionService = sessionService;
+  }
 
   @ApiOperation({ summary: "Get the Session stats of a Player" })
   @ApiOkResponse({ type: GetSessionResponse })

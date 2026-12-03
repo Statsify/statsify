@@ -18,11 +18,17 @@ const mediaRoute = await config("api.mediaRoot");
 
 @Injectable()
 export class UserService {
+  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>;
+
   constructor(
-    @InjectModel(User) private readonly userModel: ReturnModelType<typeof User>,
+    @InjectModel(User) userModel: ReturnModelType<typeof User>,
     @InjectModel(VerifyCode)
-    private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>
-  ) {}
+    verifyCodeModel: ReturnModelType<typeof VerifyCode>
+  ) {
+    this.userModel = userModel;
+    this.verifyCodeModel = verifyCodeModel;
+  }
 
   get(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);

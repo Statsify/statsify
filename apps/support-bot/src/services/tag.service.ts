@@ -27,10 +27,16 @@ const TAG_NAME_REGEX = /^[\da-z_-]{1,32}$/;
 
 @Service()
 export class TagService {
+  private readonly commandPoster: CommandPoster;
+  private readonly tagModel: ReturnModelType<typeof Tag>;
+
   constructor(
-    private readonly commandPoster: CommandPoster,
-    @Inject(() => Tag) private readonly tagModel: ReturnModelType<typeof Tag>
-  ) {}
+    commandPoster: CommandPoster,
+    @Inject(() => Tag) tagModel: ReturnModelType<typeof Tag>
+  ) {
+    this.commandPoster = commandPoster;
+    this.tagModel = tagModel;
+  }
 
   async fetch() {
     const tags = await this.tagModel.find().lean().exec();

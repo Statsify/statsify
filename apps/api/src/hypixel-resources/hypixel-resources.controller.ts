@@ -24,7 +24,11 @@ import { HypixelService } from "#hypixel";
 @Controller("/hypixelresources")
 @ApiTags("Hypixel Resources")
 export class HypixelResourcesController {
-  constructor(private readonly hypixelService: HypixelService) {}
+  private readonly hypixelService: HypixelService;
+
+  constructor(hypixelService: HypixelService) {
+    this.hypixelService = hypixelService;
+  }
 
   @Get("/watchdog")
   @ApiOperation({ summary: "Get Watchdog Stats" })

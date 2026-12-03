@@ -24,7 +24,11 @@ import { createHash, randomUUID } from "node:crypto";
 export class AuthService {
   private readonly logger = new Logger("AuthGuard");
 
-  constructor(@InjectRedis() private readonly redis: Redis) {}
+  private readonly redis: Redis;
+
+  constructor(@InjectRedis() redis: Redis) {
+    this.redis = redis;
+  }
 
   async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.hash(apiKey);

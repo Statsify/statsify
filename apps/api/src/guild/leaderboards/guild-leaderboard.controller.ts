@@ -21,7 +21,11 @@ import { GuildLeaderboardService } from "./guild-leaderboard.service.js";
 
 @Controller("/guild/leaderboards")
 export class GuildLeaderboardController {
-  constructor(private readonly guildLeaderboardService: GuildLeaderboardService) {}
+  private readonly guildLeaderboardService: GuildLeaderboardService;
+
+  constructor(guildLeaderboardService: GuildLeaderboardService) {
+    this.guildLeaderboardService = guildLeaderboardService;
+  }
 
   @Post()
   @ApiOperation({ summary: "Get a Guild Leaderboard", tags: ["Guild Leaderboards"] })

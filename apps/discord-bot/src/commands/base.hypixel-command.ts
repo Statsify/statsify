@@ -62,7 +62,11 @@ export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
 export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   protected readonly apiService: ApiService;
 
-  constructor(protected readonly modes: GameModes<T>) {
+  protected readonly modes: GameModes<T>;
+
+  constructor(modes: GameModes<T>) {
+    this.modes = modes;
+
     this.apiService = Container.get(ApiService);
   }
 

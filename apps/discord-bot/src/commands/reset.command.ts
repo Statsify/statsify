@@ -19,7 +19,11 @@ import { STATUS_COLORS } from "@statsify/logger";
 
 @Command({ description: "Reset" })
 export class ResetCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   @SubCommand({ description: (t) => t("commands.reset-session") })
   async session(context: CommandContext): Promise<IMessage> {

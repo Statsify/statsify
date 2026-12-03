@@ -54,7 +54,11 @@ import { STATUS_COLORS } from "@statsify/logger";
   ],
 })
 export class LanguageCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();

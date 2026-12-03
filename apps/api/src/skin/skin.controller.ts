@@ -16,7 +16,11 @@ import { SkinService } from "./skin.service.js";
 @Controller("/skin")
 @ApiTags("Skins")
 export class SkinController {
-  constructor(private readonly skinService: SkinService) {}
+  private readonly skinService: SkinService;
+
+  constructor(skinService: SkinService) {
+    this.skinService = skinService;
+  }
 
   @Get("/head")
   @Auth()

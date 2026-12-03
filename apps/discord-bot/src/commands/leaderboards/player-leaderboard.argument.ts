@@ -51,8 +51,12 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
   required = true;
   autocomplete = true;
 
-  constructor(private prefix: keyof PlayerStats) {
+  private prefix: keyof PlayerStats;
+
+  constructor(prefix: keyof PlayerStats) {
     super();
+    this.prefix = prefix;
+
     this.description = (t) => t("arguments.player-leaderboard");
   }
 

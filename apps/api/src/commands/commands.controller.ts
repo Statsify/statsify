@@ -15,7 +15,11 @@ import { Controller, Get, Patch, Query } from "@nestjs/common";
 @Controller("/commands")
 @ApiTags("Commands")
 export class CommandsController {
-  constructor(private readonly commandService: CommandsService) {}
+  private readonly commandService: CommandsService;
+
+  constructor(commandService: CommandsService) {
+    this.commandService = commandService;
+  }
 
   @Get()
   @ApiOperation({ summary: "Get Command Usage" })

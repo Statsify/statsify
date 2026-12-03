@@ -73,7 +73,11 @@ const options: Partial<SubCommandOptions> = {
   preview: "rankings.png",
 })
 export class RankingsCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   @SubCommand({
     ...options,

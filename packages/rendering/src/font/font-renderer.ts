@@ -32,7 +32,11 @@ interface Sizes {
 export class FontRenderer {
   private images: Map<string, Canvas>;
 
-  constructor(private gradient: boolean) {
+  private gradient: boolean;
+
+  constructor(gradient: boolean) {
+    this.gradient = gradient;
+
     this.images = new Map();
   }
 

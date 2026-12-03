@@ -27,7 +27,11 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 export abstract class LeaderboardService {
   private readonly logger = new Logger("LeaderboardService");
 
-  constructor(@InjectRedis() protected readonly redis: Redis) {}
+  protected readonly redis: Redis;
+
+  constructor(@InjectRedis() redis: Redis) {
+    this.redis = redis;
+  }
 
   async addLeaderboards<T>(
     constructor: Constructor<T>,

@@ -27,12 +27,22 @@ export class Interaction {
   private locale: string | null = null;
   private readonly acknowledged = Promise.withResolvers<void>();
 
+  private readonly rest: RestClient;
+  private readonly data: InteractionServer.InteractionData;
+  private readonly applicationId: string;
+  private readonly respond?: InteractionResponder;
+
   constructor(
-    private readonly rest: RestClient,
-    private readonly data: InteractionServer.InteractionData,
-    private readonly applicationId: string,
-    private readonly respond?: InteractionResponder
-  ) {}
+    rest: RestClient,
+    data: InteractionServer.InteractionData,
+    applicationId: string,
+    respond?: InteractionResponder
+  ) {
+    this.rest = rest;
+    this.data = data;
+    this.applicationId = applicationId;
+    this.respond = respond;
+  }
 
   isGuildInteraction() {
     return this.data.guild_id !== null;

@@ -23,13 +23,25 @@ const PING_TIMEOUT = 2000;
 
 @Controller("/")
 export class AppController {
+  private readonly connection: Connection;
+  private readonly redis: Redis;
+  private readonly health: HealthCheckService;
+  private readonly healthIndicator: HealthIndicatorService;
+  private readonly mongoose: MongooseHealthIndicator;
+
   constructor(
-    @InjectConnection() private readonly connection: Connection,
-    @InjectRedis() private readonly redis: Redis,
-    private readonly health: HealthCheckService,
-    private readonly healthIndicator: HealthIndicatorService,
-    private readonly mongoose: MongooseHealthIndicator
-  ) {}
+    @InjectConnection() connection: Connection,
+    @InjectRedis() redis: Redis,
+    health: HealthCheckService,
+    healthIndicator: HealthIndicatorService,
+    mongoose: MongooseHealthIndicator
+  ) {
+    this.connection = connection;
+    this.redis = redis;
+    this.health = health;
+    this.healthIndicator = healthIndicator;
+    this.mongoose = mongoose;
+  }
 
   @Get("healthz")
   @HealthCheck({ swaggerDocumentation: false })

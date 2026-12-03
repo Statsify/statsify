@@ -28,7 +28,11 @@ const COMMANDS_PER_PAGE = 25;
   userCommand: false,
 })
 export class CommandsCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   async run(context: CommandContext) {
     const commands = await this.apiService.getCommandUsage();

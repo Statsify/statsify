@@ -19,13 +19,18 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
+  private readonly playerService: Circular<PlayerService>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
+
   constructor(
     @Inject(forwardRef(() => PlayerService))
-    private readonly playerService: Circular<PlayerService>,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>,
+    playerService: Circular<PlayerService>,
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
     @InjectRedis() redis: Redis
   ) {
     super(redis);
+    this.playerService = playerService;
+    this.playerModel = playerModel;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {

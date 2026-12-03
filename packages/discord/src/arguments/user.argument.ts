@@ -14,8 +14,14 @@ export class UserArgument extends AbstractArgument {
   description: LocalizationString;
   type = ApplicationCommandOptionType.User;
 
-  constructor(public name = "user", public required = true) {
+  name: string;
+  required: boolean;
+
+  constructor(name = "user", required = true) {
     super();
+    this.name = name;
+    this.required = required;
+
     this.description = (t) => t("arguments.user");
   }
 }

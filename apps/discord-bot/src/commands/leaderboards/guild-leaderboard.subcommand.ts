@@ -14,8 +14,11 @@ import { getBackground } from "@statsify/assets";
 
 @Service()
 export class GuildLeaderboardSubCommand extends BaseLeaderboardCommand {
-  constructor(protected readonly apiService: ApiService) {
+  protected readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
     super();
+    this.apiService = apiService;
   }
 
   @SubCommand({

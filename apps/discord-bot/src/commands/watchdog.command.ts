@@ -13,7 +13,11 @@ import { STATUS_COLORS } from "@statsify/logger";
   description: (t) => t("commands.watchdog"),
 })
 export class WatchdogCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   async run() {
     const watchdog = await this.apiService.getWatchdog();

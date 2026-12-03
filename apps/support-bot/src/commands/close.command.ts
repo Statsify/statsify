@@ -15,7 +15,11 @@ import { TicketService } from "#services";
   userCommand: false,
 })
 export class CloseCommand {
-  constructor(private readonly ticketService: TicketService) {}
+  private readonly ticketService: TicketService;
+
+  constructor(ticketService: TicketService) {
+    this.ticketService = ticketService;
+  }
 
   async run(context: CommandContext) {
     const interaction = context.getInteraction();

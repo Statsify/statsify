@@ -37,7 +37,11 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.theme") })
 export class ThemeCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   @SubCommand({
     description: (t) => t("commands.theme-boxes"),

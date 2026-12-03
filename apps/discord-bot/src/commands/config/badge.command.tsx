@@ -26,7 +26,11 @@ import { getTheme } from "#themes";
 
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   @SubCommand({
     description: (t) => t("commands.badge-view"),

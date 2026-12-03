@@ -16,7 +16,11 @@ import { PlayerSearchService } from "./player-search.service.js";
 @Controller("/player/search")
 @ApiTags("Player")
 export class PlayerSearchController {
-  constructor(private readonly playerSearchService: PlayerSearchService) {}
+  private readonly playerSearchService: PlayerSearchService;
+
+  constructor(playerSearchService: PlayerSearchService) {
+    this.playerSearchService = playerSearchService;
+  }
 
   @ApiOperation({ summary: "Get a Fuzzy Searched List of Players" })
   @ApiOkResponse({ type: GetPlayerSearchResponse })

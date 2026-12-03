@@ -29,8 +29,11 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.guild") })
 export class GuildCommand extends GuildTopSubCommand {
-  constructor(protected readonly apiService: ApiService,) {
+  protected readonly apiService: ApiService;
+
+  constructor(apiService: ApiService,) {
     super(apiService);
+    this.apiService = apiService;
   }
 
   @SubCommand({ description: (t) => t("commands.guild-overall"), args: GuildArgument })

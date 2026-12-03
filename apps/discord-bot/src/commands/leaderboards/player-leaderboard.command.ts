@@ -57,8 +57,11 @@ import { getBackground } from "@statsify/assets";
   description: (t) => t("commands.player-leaderboard"),
 })
 export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
-  constructor(private readonly apiService: ApiService) {
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
     super();
+    this.apiService = apiService;
   }
 
   @SubCommand({

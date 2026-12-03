@@ -25,7 +25,11 @@ import { prettify } from "@statsify/util";
   userCommand: false,
 })
 export class UserCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   async run(context: CommandContext) {
     const [user, userId] = await this.getUser(context);

@@ -60,7 +60,11 @@ const args = [PlayerArgument];
 
 @Command({ description: (t) => t("commands.ratios") })
 export class RatiosCommand {
-  constructor(private readonly apiService: ApiService) {}
+  private readonly apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.apiService = apiService;
+  }
 
   @SubCommand({ description: (t) => t("commands.ratios-arcade"), args })
   arcade(context: CommandContext) {

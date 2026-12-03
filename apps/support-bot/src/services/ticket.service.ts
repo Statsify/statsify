@@ -35,11 +35,19 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Service()
 export class TicketService {
+  private readonly channelService: ChannelService;
+  private readonly messageService: MessageService;
+  private readonly ticketModel: ReturnModelType<typeof Ticket>;
+
   constructor(
-    private readonly channelService: ChannelService,
-    private readonly messageService: MessageService,
-    @Inject(() => Ticket) private readonly ticketModel: ReturnModelType<typeof Ticket>
-  ) {}
+    channelService: ChannelService,
+    messageService: MessageService,
+    @Inject(() => Ticket) ticketModel: ReturnModelType<typeof Ticket>
+  ) {
+    this.channelService = channelService;
+    this.messageService = messageService;
+    this.ticketModel = ticketModel;
+  }
 
   async init() {
     const modal = new ModalBuilder()

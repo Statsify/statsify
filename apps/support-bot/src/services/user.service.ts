@@ -12,9 +12,13 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Service()
 export class UserService {
+  private readonly userModel: ReturnModelType<typeof User>;
+
   constructor(
-    @Inject(() => User) private readonly userModel: ReturnModelType<typeof User>
-  ) {}
+    @Inject(() => User) userModel: ReturnModelType<typeof User>
+  ) {
+    this.userModel = userModel;
+  }
 
   async findAllPremium() {
     const users = await this.userModel

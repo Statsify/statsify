@@ -60,13 +60,23 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   private loadedPremium: boolean;
   private readonly logger = new Logger("GuildMemberUpdateEventListener");
 
+  private readonly userService: UserService;
+  private readonly roleService: MemberService;
+  private readonly channelService: ChannelService;
+  private readonly messageService: MessageService;
+
   constructor(
-    private readonly userService: UserService,
-    private readonly roleService: MemberService,
-    private readonly channelService: ChannelService,
-    private readonly messageService: MessageService
+    userService: UserService,
+    roleService: MemberService,
+    channelService: ChannelService,
+    messageService: MessageService
   ) {
     super();
+    this.userService = userService;
+    this.roleService = roleService;
+    this.channelService = channelService;
+    this.messageService = messageService;
+
 
     this.tiers = {
       [UserTier.IRON]: new Set(),

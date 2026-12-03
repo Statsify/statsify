@@ -43,10 +43,16 @@ export class Logger implements LoggerService {
   private originalContext?: string;
   private static lastTimeStampAt?: number;
 
+  protected context?: string;
+  protected options: ConsoleLoggerOptions;
+
   constructor(
-    protected context?: string,
-    protected options: ConsoleLoggerOptions = {}
+    context?: string,
+    options: ConsoleLoggerOptions = {}
   ) {
+    this.context = context;
+    this.options = options;
+
     if (!this.options.logLevels) {
       this.options.logLevels = DEFAULT_LOG_LEVELS;
     }

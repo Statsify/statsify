@@ -35,7 +35,11 @@ import { PlayerService } from "./player.service.js";
 @Controller("/player")
 @ApiTags("Player")
 export class PlayerController {
-  constructor(private readonly playerService: PlayerService) {}
+  private readonly playerService: PlayerService;
+
+  constructor(playerService: PlayerService) {
+    this.playerService = playerService;
+  }
 
   @ApiOperation({ summary: "Get a Player" })
   @ApiOkResponse({ type: GetPlayerResponse })

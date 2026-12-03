@@ -18,11 +18,19 @@ import type { Interaction } from "#interaction";
 export class CommandContext {
   private user: User | null = null;
 
+  private readonly listener: AbstractCommandListener;
+  private readonly interaction: Interaction;
+  private readonly data: any;
+
   constructor(
-    private readonly listener: AbstractCommandListener,
-    private readonly interaction: Interaction,
-    private readonly data: any
-  ) {}
+    listener: AbstractCommandListener,
+    interaction: Interaction,
+    data: any
+  ) {
+    this.listener = listener;
+    this.interaction = interaction;
+    this.data = data;
+  }
 
   getListener() {
     return this.listener;

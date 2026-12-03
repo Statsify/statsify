@@ -36,7 +36,11 @@ import { UserService } from "./user.service.js";
 @Controller("/user")
 @ApiTags("User")
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  private readonly userService: UserService;
+
+  constructor(userService: UserService) {
+    this.userService = userService;
+  }
 
   @Get()
   @ApiOperation({ summary: "Get a User" })

@@ -27,7 +27,11 @@ import { GuildService } from "./guild.service.js";
 @Controller("/guild")
 @ApiTags("Guild")
 export class GuildController {
-  constructor(private readonly guildService: GuildService) {}
+  private readonly guildService: GuildService;
+
+  constructor(guildService: GuildService) {
+    this.guildService = guildService;
+  }
 
   @ApiOperation({ summary: "Get a Guild" })
   @ApiOkResponse({ type: GetGuildResponse })

@@ -46,13 +46,22 @@ const MEMBER_ROLE = await config("supportBot.memberRole");
 export class GuildMemberAddEventListener extends AbstractEventListener<GatewayDispatchEvents.GuildMemberAdd> {
   event = GatewayDispatchEvents.GuildMemberAdd as const;
 
+  private readonly apiService: ApiService;
+  private readonly guildService: GuildService;
+  private readonly messageService: MessageService;
+  private readonly roleService: MemberService;
+
   constructor(
-    private readonly apiService: ApiService,
-    private readonly guildService: GuildService,
-    private readonly messageService: MessageService,
-    private readonly roleService: MemberService
+    apiService: ApiService,
+    guildService: GuildService,
+    messageService: MessageService,
+    roleService: MemberService
   ) {
     super();
+    this.apiService = apiService;
+    this.guildService = guildService;
+    this.messageService = messageService;
+    this.roleService = roleService;
   }
 
   async onEvent(data: GatewayGuildMemberAddDispatchData): Promise<void> {

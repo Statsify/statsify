@@ -25,11 +25,17 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
   private readonly cache = new Set<string>();
   private readonly logger = new Logger("MessageCreateEventListener");
 
+  private readonly apiService: ApiService;
+  private readonly memberService: MemberService;
+
   constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
+    apiService: ApiService,
+    memberService: MemberService
   ) {
     super();
+    this.apiService = apiService;
+    this.memberService = memberService;
+
 
     setInterval(() => this.cache.clear(), 30 * 60 * 1000);
   }

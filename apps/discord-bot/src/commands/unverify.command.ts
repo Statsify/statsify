@@ -23,10 +23,16 @@ const SUPPORT_BOT_MEMBER_ROLE_ID = await config("supportBot.memberRole");
 
 @Command({ description: (t) => t("commands.unverify"), cooldown: 5 })
 export class UnverifyCommand {
+  private readonly apiService: ApiService;
+  private readonly memberService: MemberService;
+
   constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
-  ) {}
+    apiService: ApiService,
+    memberService: MemberService
+  ) {
+    this.apiService = apiService;
+    this.memberService = memberService;
+  }
 
   async run(context: CommandContext): Promise<IMessage> {
     const userId = context.getInteraction().getUserId();

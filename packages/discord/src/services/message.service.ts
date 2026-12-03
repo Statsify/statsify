@@ -14,7 +14,11 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class MessageService {
-  constructor(private readonly rest: RestClient) {}
+  private readonly rest: RestClient;
+
+  constructor(rest: RestClient) {
+    this.rest = rest;
+  }
 
   async send(channelId: string, message: Message | IMessage): Promise<APIMessage> {
     const data = message instanceof Message ? message : new Message(message);

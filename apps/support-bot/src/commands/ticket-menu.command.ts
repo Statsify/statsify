@@ -21,7 +21,11 @@ import { config } from "@statsify/util";
 
 @Command({ description: (t) => t("commands.ticket-menu"), tier: UserTier.CORE, userCommand: false })
 export class TicketMenuCommand {
-  constructor(private readonly messageService: MessageService) {}
+  private readonly messageService: MessageService;
+
+  constructor(messageService: MessageService) {
+    this.messageService = messageService;
+  }
 
   async run(): Promise<IMessage> {
     const rules = [

@@ -18,7 +18,11 @@ import type { CommandResolvable } from "./command.resolvable.js";
 export class CommandPoster {
   private readonly logger = new Logger("CommandPoster");
 
-  constructor(private readonly rest: RestClient) {}
+  private readonly rest: RestClient;
+
+  constructor(rest: RestClient) {
+    this.rest = rest;
+  }
 
   async post(
     command: CommandResolvable,

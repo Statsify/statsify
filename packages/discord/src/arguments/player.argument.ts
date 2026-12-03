@@ -23,8 +23,14 @@ export class PlayerArgument extends AbstractArgument {
   type = ApplicationCommandOptionType.String;
   autocomplete = true;
 
-  constructor(public name = "player", public required = false) {
+  name: string;
+  required: boolean;
+
+  constructor(name = "player", required = false) {
     super();
+    this.name = name;
+    this.required = required;
+
     this.description = (t) => t("arguments.player");
   }
 

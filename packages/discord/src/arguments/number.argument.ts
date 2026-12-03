@@ -15,12 +15,20 @@ export class NumberArgument extends AbstractArgument {
   type = ApplicationCommandOptionType.Integer;
   required = false;
 
+  name: string;
+  min_value?: number;
+  max_value?: number;
+
   constructor(
-    public name = "count",
-    public min_value?: number,
-    public max_value?: number
+    name = "count",
+    min_value?: number,
+    max_value?: number
   ) {
     super();
+    this.name = name;
+    this.min_value = min_value;
+    this.max_value = max_value;
+
     this.description = (t) => t("arguments.number");
   }
 }

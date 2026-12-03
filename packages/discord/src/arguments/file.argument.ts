@@ -14,8 +14,14 @@ export class FileArgument extends AbstractArgument {
   description: LocalizationString;
   type = ApplicationCommandOptionType.Attachment;
 
-  constructor(public name = "file", public required = false) {
+  name: string;
+  required: boolean;
+
+  constructor(name = "file", required = false) {
     super();
+    this.name = name;
+    this.required = required;
+
     this.description = (t) => t("arguments.file");
   }
 }

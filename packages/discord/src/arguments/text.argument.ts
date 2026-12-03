@@ -13,11 +13,18 @@ import { LocalizationString } from "#messages";
 export class TextArgument extends AbstractArgument {
   type = ApplicationCommandOptionType.String;
 
+  name: string;
+  description: LocalizationString;
+  required: boolean;
+
   constructor(
-    public name = "content",
-    public description: LocalizationString = (t) => t("arguments.text"),
-    public required = true
+    name = "content",
+    description: LocalizationString = (t) => t("arguments.text"),
+    required = true
   ) {
     super();
+    this.name = name;
+    this.description = description;
+    this.required = required;
   }
 }

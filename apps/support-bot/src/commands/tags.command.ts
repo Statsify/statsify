@@ -23,7 +23,11 @@ import { UserTier } from "@statsify/schemas";
 
 @Command({ description: (t) => t("commands.tags"), userCommand: false })
 export class TagsCommand {
-  constructor(private readonly tagService: TagService) {}
+  private readonly tagService: TagService;
+
+  constructor(tagService: TagService) {
+    this.tagService = tagService;
+  }
 
   @SubCommand({
     description: (t) => t("commands.tags-create"),
