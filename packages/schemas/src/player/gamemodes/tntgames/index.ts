@@ -45,7 +45,7 @@ export class TNTGames {
   @Field()
   public wins: number;
 
-  @Field({ leaderboard: { formatter: formatTime }, historical: { enabled: false } })
+  @Field({ leaderboard: { formatter: formatTime } })
   public playtime: number;
 
   @Field({
