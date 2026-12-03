@@ -8,12 +8,7 @@
 
 import { boostedRarity, getPetLevel, getPetScore } from "#leveling";
 import { add } from "@statsify/math";
-import {
-  RARITIES,
-  type ItemsResource,
-  type PetView,
-  type PetsSection,
-} from "#types";
+import { RARITIES, type ItemsResource, type PetView, type PetsSection } from "#types";
 import { getPetName } from "#data";
 import { getPetTexture, resourceTexture } from "#textures";
 import type { RawMember, RawPet } from "#raw";
@@ -49,7 +44,7 @@ export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
       (a, b) =>
         Number(b.active) - Number(a.active) ||
         RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
-        b.level.xp - a.level.xp,
+        b.level.xp - a.level.xp
     );
 
   return {

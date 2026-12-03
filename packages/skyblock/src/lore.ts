@@ -66,8 +66,7 @@ const OBFUSCATED = /§k(?:[^§]|§[k-o])*/gi;
 const FORMATTING_BEFORE_COLOR = /§[k-o](?:[^§]|§[k-o])*(?=§[\da-f])/gi;
 
 // A dropped glyph takes the space after it, or before it ahead of punctuation.
-const UNMAPPED_GLYPH =
-  /(?<=(?:^|\s)(?:§.)*)\p{Co} | \p{Co}(?=(?!§)\p{P})|\p{Co}/gu;
+const UNMAPPED_GLYPH = /(?<=(?:^|\s)(?:§.)*)\p{Co} | \p{Co}(?=(?!§)\p{P})|\p{Co}/gu;
 
 const NEEDS_NORMALIZING = /§[k-o]|\p{Co}/iu;
 
@@ -87,35 +86,31 @@ if (import.meta.vitest) {
 
   suite("normalizeItemText", () => {
     it("should draw stat glyphs as their 1.8 symbols", () => {
-      expect(
-        normalizeItemText(
-          "§7Grants §c+5\uE010 Health §7and §a\uE008 Defense§7.",
-        ),
-      ).toBe("§7Grants §c+5❤ Health §7and §a❈ Defense§7.");
+      expect(normalizeItemText("§7Grants §c+5\uE010 Health §7and §a\uE008 Defense§7.")).toBe(
+        "§7Grants §c+5❤ Health §7and §a❈ Defense§7."
+      );
     });
 
     it("should drop a glyph with no symbol and its space", () => {
       expect(normalizeItemText("§7Grants §d+3\uE05B Hunting Fortune§7.")).toBe(
-        "§7Grants §d+3 Hunting Fortune§7.",
+        "§7Grants §d+3 Hunting Fortune§7."
       );
       expect(normalizeItemText("§7taken from §2\uE084 Undead §7mobs")).toBe(
-        "§7taken from §2Undead §7mobs",
+        "§7taken from §2Undead §7mobs"
       );
     });
 
     it("should reset formatting before a color code", () => {
       expect(normalizeItemText("§d§lUltimate Wise V§9, §9Champion X")).toBe(
-        "§d§lUltimate Wise V§r§9, §9Champion X",
+        "§d§lUltimate Wise V§r§9, §9Champion X"
       );
     });
 
     it("should drop obfuscated text", () => {
       expect(normalizeItemText("§d§l§ka§r §d§lMYTHIC ACCESSORY §d§l§ka")).toBe(
-        "§d§l§r §d§lMYTHIC ACCESSORY §r§d§l",
+        "§d§l§r §d§lMYTHIC ACCESSORY §r§d§l"
       );
-      expect(normalizeItemText("§6§LEPIC §9§KX§9 Shard")).toBe(
-        "§6§LEPIC §r§9§9 Shard",
-      );
+      expect(normalizeItemText("§6§LEPIC §9§KX§9 Shard")).toBe("§6§LEPIC §r§9§9 Shard");
     });
   });
 }
