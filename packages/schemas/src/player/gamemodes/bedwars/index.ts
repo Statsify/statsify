@@ -135,28 +135,28 @@ export class BedWars {
   "4v4": BedWarsMode;
 
   @Field()
-  public armed: DreamsBedWarsMode;
+  armed: DreamsBedWarsMode;
 
   @Field()
   castle: BedWarsMode;
 
   @Field()
-  public lucky: DreamsBedWarsMode;
+  lucky: DreamsBedWarsMode;
 
   @Field()
-  public rush: DreamsBedWarsMode;
+  rush: DreamsBedWarsMode;
 
   @Field()
-  public swap: DreamsBedWarsMode;
+  swap: DreamsBedWarsMode;
 
   @Field()
-  public ultimate: DreamsBedWarsMode;
+  ultimate: DreamsBedWarsMode;
 
   @Field()
-  public underworld: DreamsBedWarsMode;
+  underworld: DreamsBedWarsMode;
 
   @Field()
-  public voidless: DreamsBedWarsMode;
+  voidless: DreamsBedWarsMode;
 
   @Field()
   oneBlock: BedWarsMode;

@@ -46,7 +46,7 @@ export class TNTGames {
   wins: number;
 
   @Field({ leaderboard: { formatter: formatTime } })
-  public playtime: number;
+  playtime: number;
 
   @Field({
     leaderboard: { fieldName: "TNT Run", extraDisplay: "this.tntRun.naturalPrefix" },

@@ -861,7 +861,7 @@ export class GalaxyWars {
   rebelKills: number;
 
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
   constructor(data: APIData) {
     this.wins = data.sw_game_wins;
@@ -1404,7 +1404,7 @@ export class ZombiesMapDifficulty {
 
 class ZombiesOverall extends ZombiesMapDifficulty {
   @Field()
-  declare public kills: number;
+  declare kills: number;
 
   @Field({ leaderboard: { enabled: false } })
   kdr: number;
@@ -1446,7 +1446,7 @@ export class ZombiesMap {
 
 export class Zombies {
   @Field()
-  public overall: ZombiesOverall;
+  overall: ZombiesOverall;
 
   @Field()
   deadEnd: ZombiesMap;

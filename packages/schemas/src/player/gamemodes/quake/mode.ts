@@ -33,7 +33,7 @@ export class QuakeMode {
   shotsFired: number;
 
   @Field()
-  public blocksTraveled: number;
+  blocksTraveled: number;
 
   @Field({ leaderboard: { fieldName: "2017+ Kills", name: "2017+ Kills" } })
   postUpdateKills: number;
@@ -45,7 +45,7 @@ export class QuakeMode {
   quakeShotAccuracy: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public headshotAccuracy: number;
+  headshotAccuracy: number;
 
   constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;

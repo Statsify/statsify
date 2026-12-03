@@ -106,13 +106,13 @@ export class BedWarsMode {
 
 export class DreamsBedWarsMode {
   @Field()
-  public overall: BedWarsMode;
+  overall: BedWarsMode;
 
   @Field()
-  public doubles: BedWarsMode;
+  doubles: BedWarsMode;
 
   @Field()
-  public fours: BedWarsMode;
+  fours: BedWarsMode;
 
   constructor(data: APIData, mode: string) {
     this.doubles = new BedWarsMode(data, `eight_two_${mode}`);

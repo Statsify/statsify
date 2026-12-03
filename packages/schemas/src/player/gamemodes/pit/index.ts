@@ -70,7 +70,7 @@ export class Pit {
   progression: Progression;
 
   @Field()
-  public goldProgression: Progression;
+  goldProgression: Progression;
 
   @Field({
     leaderboard: { additionalFields: ["this.goldEarned"], limit: 50_000 },
