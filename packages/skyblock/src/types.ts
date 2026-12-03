@@ -58,6 +58,7 @@ export interface ProfileSummary {
   bank?: number;
   personalBank?: number;
   firstJoin?: number;
+  fairySouls: number;
 }
 
 export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummary {
@@ -276,7 +277,7 @@ export interface ItemView {
   id: string;
   uuid?: string;
   name: string;
-  // Lore keeps its § codes.
+  // Lore keeps its § codes, normalized as 1.8 draws them.
   lore: string[];
   rarity?: Rarity;
   count: number;
