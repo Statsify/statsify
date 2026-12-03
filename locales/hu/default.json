@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Minecraft színkódok listája",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Nézd meg a guilded összegzett statisztikáit",
     "guild-top": "Nézd meg a legnagyobb GEXP gyűjtőket",
     "help": "Megmutatja mire képes a Statsify bot",
-    "historical-command": "Nézd meg a {{name}} történelmi statisztikáid",
     "session-command": "Nézd meg a {{name}} munkamenet statisztikáid",
     "session-delete": "Munkamenet statisztikák törlése",
     "hypixel-command": "Nézd meg a {{name}} statisztikáid",
     "invite": "Statsify Meghívása",
     "language": "Saját Nyelv Megváltoztatása",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "{{name}} toplisták megtekintése",
-    "monthly": "View your monthly stats in various games",
     "ping": "Nézd meg a Statsify készítőit és támogatóit",
     "rankings": "Nézd meg a legjobb helyezéseid a toplistákon",
     "rankings-command": "Nézd meg a legjobb helyezéseid a {{name}} toplistákon",
@@ -76,8 +71,6 @@
     "uuid": "Nézd meg valaki Minecraft UUID-ját",
     "verify": "Kapcsold össze a Discord és Minecraft fiókjaid",
     "watchdog": "Nézd meg a Hypixel Watchdog kitiltások számát",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Munkamenet statisztikáid nullázása"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "Lehetséges GTB megoldások"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "A Statsify támogatja a legtöbb Hypixel játékot. Statisztikáid megtekintéséhez használd a `/[játék]` parancsot. Például `/bedwars` a BedWars statisztikáid megtekintéséhez.",
         "title": "Játékok"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "Támogatók",
       "core": "Statsify Csapat",
-      "pong": "Pong!",
       "title": "Statsify Kreditek",
       "translators": "Fordítók"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "Nem Találhatóak Toplista Adatok Ennél A Pozíciónál"
     },
     "leaderboardInvalidPosition": {
-      "description": "Az általad megadott toplista pozíció érvénytelen. Írj be egy 1-nél nagyobb számot.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Érvénytelen Pozíció"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "Alább látható egy demonstráció, a parancs működéséről",
       "title": "Csak Staff"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "Nem Támogatott Fájlformátum"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}** munkamenet statisztikái most először lettek megtekintve Statsify-on.",
     "setSessionReset": "Sikeresen visszaállítottad a munkamenet statisztikáid.",
-    "deleteSession": "Sikeresen törölted a munkamenet statisztikáid.",
-    "disabledWarning": {
-      "title": "Múltbéli Parancsok már többé Nem Elérhetőek",
-      "description": "A Hypixel új [API Feltételei] (https://developer.hypixel.net/policies/) már nem engedélyezi a \"játékosadatok folyamatos lekérdezését\", tehát a Statsity nem tudja a játékosok napi statisztikáit követni.\n\nEhelyett használhatod a `/session` parancsot, hogy elindíts egy munkamenetet. Amint elindítasz egy munkamenetet, a bot követni fogja a statisztikáid addig, még nem használod a parancsot újra. Munkamenet statisztikáid nullázásához használd a `/reset session` parancsot."
-    }
+    "deleteSession": "Sikeresen törölted a munkamenet statisztikáid."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "Nem elérhető",
     "username": "Felhasználónév"
   },
+  "overall": "Overall",
   "players": "Játékosok",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) A(z) {{oldCommandName}} parancs össze lett vonva a {{newCommandName}} paranccsal. Kérlek, futtasd a {{newCommand}} parancsot, és válaszd ki a {{mode}} módot a legördülő menüből.",
-    "merged-direct": "$t(emojis:icons.warning) A(z) {{oldCommandName}} parancsot eltávolították, helyette a {{newCommandName}} parancsot használd. Kérlek, futtasd a {{newCommand}} parancsot.",
-    "command-description": "Ezt a parancsot eltávolították helyette használd a {{newCommandName}} parancsot."
   },
   "stats": {
     "achievementPoints": "Teljesítmény Pontok",
@@ -364,7 +357,9 @@
     "bombsPlanted": "Elhelyezett Bombák",
     "bounty": "Vérdíj",
     "bountyKills": "Vérdíjasok Megölve",
+    "bowHits": "Bow Hits",
     "bowKills": "Íj Ölések",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Felvett Szerencsedobozok",
     "bronzeTrophies": "Bronz Trófeák",
     "candyFound": "Megtalált Cukorkák",
@@ -423,19 +418,26 @@
       "daily": "Napi",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Dátum",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild Mester",
       "joinedAt": "Csatlakozás",
       "level": "Guild Szint",
       "members": "Guild Tagok",
+      "misc": "Miscellaneous",
       "monthly": "Havi",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Küldetések",
       "rank": "Guild Rang",
       "scaledGexp": "Csökkentett GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Heti",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Sapka",
     "heads": "Fejek",

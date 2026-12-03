@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Lista Minecraft-värikoodeista",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Näytä yhteenveto guildisi tilastoista",
     "guild-top": "Tarkastele parhaita GEXP-keräiliöitäsi",
     "help": "Peruskuvaus siitä, miten Statsify hyödyttää sinua ja palvelintasi",
-    "historical-command": "Näytä historialliset tilastosi pelissä {{name}}",
     "session-command": "View your {{name}} session stats",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Näytä tilastosi pelissä {{name}}",
     "invite": "Kutsu Statsify",
     "language": "Vaihda kieltä, jolla näet vastaukset",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "View {{name}} leaderboards",
-    "monthly": "View your monthly stats in various games",
     "ping": "Näytä Statsifyn kehittäjät ja osallistujat",
     "rankings": "Näytä kärkisijasi tulostaulukoilla",
     "rankings-command": "Näytä kärkisijasi {{name}} tulostaulukoilla",
@@ -76,8 +71,6 @@
     "uuid": "Hanki jonkun Minecraft-UUID",
     "verify": "Linkitä Discord- ja Minecraft-tilisi",
     "watchdog": "Tarkastele Watchdogin antamien porttikieltojen määrää",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "Mahdolliset GTB-ratkaisut"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify tukee suurinta osaa Hypixelin peleistä. Voit tarkistaa tilastosi pelissä komennolla `/[game]`. Voit esimerkiksi suorittaa `/bedwars` tarkistaaksesi BedWars tilastosi.",
         "title": "Pelit"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "Avustajat",
       "core": "Ydinmiehistö",
-      "pong": "Pong!",
       "title": "Statsifyn tekijät",
       "translators": "Kääntäjät"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "Tällä sijoituksella ei ole dataa"
     },
     "leaderboardInvalidPosition": {
-      "description": "Syöttämäsi tulostaulukon sijoitus on virheellinen. Syötä numero, joka on suurempi kuin 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Virheellinen sijoitus"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "Alla on pieni esikatselu siitä, miten komento toimii",
       "title": "Vain henkilökunnalle"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "Tiedostotyyppiä ei tueta"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historical Commands are no Longer Available",
-      "description": "Hypixel's new [API Terms](https://developer.hypixel.net/policies/) no longer allow for \"continuous polling of player data,\" which means Statsify cannot track player stats daily anymore.\n\nInstead you can try starting a session with `/session`. When you start a session, the bot will keep track of your stats from the moment you initially ran the command until the next time you run it. To reset your session stats you can run `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "Ei saatavilla",
     "username": "Käyttäjänimi"
   },
+  "overall": "Overall",
   "players": "Pelaajat",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Saavutuspisteet",
@@ -364,7 +357,9 @@
     "bombsPlanted": "Pommia asetettu",
     "bounty": "Nykyinen palkkio",
     "bountyKills": "Palkkiota kerätty",
+    "bowHits": "Bow Hits",
     "bowKills": "Jousitapot",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Laatikkoa kerätty",
     "bronzeTrophies": "Pronssipokaaleja",
     "candyFound": "Karkkia löydetty",
@@ -423,19 +418,26 @@
       "daily": "Päivittäinen",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Päivämäärä",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guildin johtaja",
       "joinedAt": "Liittyi",
       "level": "Guildin taso",
       "members": "Guildin jäsenet",
+      "misc": "Miscellaneous",
       "monthly": "Kuukausittaiset",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guildin tehtävät",
       "rank": "Guildin sijoitus",
       "scaledGexp": "Skaalattu GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Viikottaiset",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Hattu",
     "heads": "Päitä",

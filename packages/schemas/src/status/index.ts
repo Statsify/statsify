@@ -14,33 +14,33 @@ import type { APIData } from "@statsify/util";
 
 export class Status {
   @Field()
-  public uuid: string;
+  uuid: string;
 
   @Field()
-  public displayName: string;
+  displayName: string;
 
   @Field()
-  public prefixName: string;
+  prefixName: string;
 
   @Field()
-  public actions: PlayerStatus;
+  actions: PlayerStatus;
 
   @Field()
-  public online: boolean;
+  online: boolean;
 
   @Field()
-  public game: Game;
+  game: Game;
 
   @Field({ store: { required: false } })
-  public mode?: string;
+  mode?: string;
 
   @Field({ store: { required: false } })
-  public map?: string;
+  map?: string;
 
   @Field()
-  public recentGames: RecentGame[];
+  recentGames: RecentGame[];
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.online = data.online;
     this.game = new Game(data.gameType ?? "LIMBO");
     this.mode = data.mode;
