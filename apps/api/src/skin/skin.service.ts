@@ -77,16 +77,16 @@ export class SkinService {
     const uuid = isUsername ? await this.#getUuid(tag) : tag;
 
     if (cachedSkin?.uuid === uuid) {
-      this.refresh(cachedSkin);
+      this.#refresh(cachedSkin);
       return cachedSkin;
     }
 
     const skin = await this.#requestSkin(uuid);
 
-    return this.save(skin);
+    return this.#save(skin);
   }
 
-  private async refresh({ uuid, expiresAt }: Skin) {
+  async #refresh({ uuid, expiresAt }: Skin) {
     const { modifiedCount } = await this.#skinModel
       .updateOne({ uuid, expiresAt }, { expiresAt: Date.now() + RETRY_AFTER })
       .exec();
@@ -94,7 +94,7 @@ export class SkinService {
     if (modifiedCount !== 1) return;
 
     await this.#requestSkin(uuid).then(
-      (skin) => this.save(skin),
+      (skin) => this.#save(skin),
       async (error) => {
         if (error instanceof PlayerNotFoundException) {
           await this.#skinModel.deleteOne({ uuid }).exec();
@@ -103,7 +103,7 @@ export class SkinService {
     );
   }
 
-  private async save(skin: Skin): Promise<Skin> {
+  async #save(skin: Skin): Promise<Skin> {
     skin.expiresAt = Date.now() + REFRESH_AFTER;
     await this.#skinModel.replaceOne({ uuid: skin.uuid }, skin, { upsert: true }).lean().exec();
     return skin;

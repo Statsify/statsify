@@ -17,7 +17,7 @@ export class Skin {
   username: string;
 
   @Field({ mongo: { index: true, lowercase: true } })
-  public usernameToLower: string;
+  usernameToLower: string;
 
   @Field()
   skinUrl: string;
