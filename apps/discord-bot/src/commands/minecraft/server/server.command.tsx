@@ -20,7 +20,7 @@ import { getTheme } from "#themes";
 import { loadImage } from "skia-canvas";
 import { render } from "@statsify/rendering";
 
-const SERVER_STATUS_API_URL = "https://api.mcsrvstat.us/2/";
+const SERVER_STATUS_API_URL = "https://api.mcsrvstat.us/3/";
 
 @Command({
   description: (t) => t("commands.server"),
