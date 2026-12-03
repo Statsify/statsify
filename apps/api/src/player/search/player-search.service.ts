@@ -52,13 +52,7 @@ export class PlayerSearchService {
     if (player.username.length < 3 || player.username.length > MAX_PLAYER_NAME_LENGTH) return;
 
     try {
-      await this.#redis.call(
-        "FT.SUGADD",
-        "player:autocomplete",
-        player.username,
-        "1",
-        "INCR"
-      );
+      await this.#redis.call("FT.SUGADD", "player:autocomplete", player.username, "1", "INCR");
     } catch (e) {
       this.#logger.error(e);
       this.#logger.error(REDI_SEARCH_NOT_INSTALLED);

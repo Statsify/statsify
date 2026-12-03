@@ -68,7 +68,6 @@
     from {
       opacity: 1;
       transform: translateY(0px);
-
     }
 
     to {
@@ -169,13 +168,14 @@
   --animate-slide-out-left-and-fade: slide-out-left-and-fade 150ms ease-out;
   --animate-slide-out-right-and-fade: slide-out-right-and-fade 150ms ease-out;
 
-  --animate-gradient-loading-slide: 6000ms cubic-bezier(0.5, 0, 0.3, 1) infinite normal both running gradient-loading-slide;
+  --animate-gradient-loading-slide: 6000ms cubic-bezier(0.5, 0, 0.3, 1) infinite normal both running
+    gradient-loading-slide;
 }
 
 @utility text-mc-* {
   font-family: var(--font-minecraft);
   font-size: calc(16px * --value(number));
-  text-shadow: --value(number)px --value(number)px color-mix(in srgb, currentColor 25%, #000 75%);
+  text-shadow: --value(number) px --value(number) px color-mix(in srgb, currentColor 25%, #000 75%);
 }
 
 @utility grid-areas-stack {
@@ -191,21 +191,21 @@
 }
 
 @utility grid-cols-content-* {
-  grid-template-columns: repeat(--value(integer),
-      minmax(min-content, max-content));
+  grid-template-columns: repeat(--value(integer), minmax(min-content, max-content));
 }
 
 @utility grid-cols-balanced {
-  grid-template-columns: minmax(min-content, max-content) 1fr minmax(min-content,
-      max-content);
+  grid-template-columns: minmax(min-content, max-content) 1fr minmax(min-content, max-content);
 }
 
 @utility mask-feather-* {
-  mask: linear-gradient(90deg,
-      rgb(0 0 0 / 0) 0%,
-      rgb(0 0 0 / 1) --value(integer) %,
-      rgb(0 0 0 / 1) calc(100% - --value(integer) %),
-      rgb(0 0 0 / 0) 100%);
+  mask: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 1) --value(integer) %,
+    rgb(0 0 0 / 1) calc(100% - --value(integer) %),
+    rgb(0 0 0 / 0) 100%
+  );
 }
 
 @utility w-container {
@@ -215,7 +215,7 @@
 }
 
 @custom-variant content {
-  &>[data-slot="content"] {
+  & > [data-slot="content"] {
     @slot;
   }
 }

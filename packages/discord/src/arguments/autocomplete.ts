@@ -12,7 +12,7 @@ import { MAX_AUTOCOMPLETE_CHOICES } from "@statsify/api-client";
 export async function autocompleteNames(
   query: string,
   maxLength: number,
-  search: () => Promise<string[]>,
+  search: () => Promise<string[]>
 ): Promise<APIApplicationCommandOptionChoice[]> {
   const searched = { name: query, value: query };
 
@@ -23,11 +23,7 @@ export async function autocompleteNames(
   const names = await search();
   const results = names.map((name) => ({ name, value: name }));
 
-  if (
-    !query ||
-    names.some((name) => name.toLowerCase() === query.toLowerCase())
-  )
-    return results;
+  if (!query || names.some((name) => name.toLowerCase() === query.toLowerCase())) return results;
 
   return [...results.slice(0, MAX_AUTOCOMPLETE_CHOICES - 1), searched];
 }

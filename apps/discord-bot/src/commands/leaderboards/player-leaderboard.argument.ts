@@ -18,12 +18,7 @@ import {
   type LocalizationString,
   autocompleteNames,
 } from "@statsify/discord";
-import {
-  ClassMetadata,
-  METADATA_KEY,
-  PlayerStats,
-  getLeaderboardFields,
-} from "@statsify/schemas";
+import { ClassMetadata, METADATA_KEY, PlayerStats, getLeaderboardFields } from "@statsify/schemas";
 import { Container } from "typedi";
 import { MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { removeFormatting } from "@statsify/util";
@@ -43,16 +38,23 @@ const FUSE_OPTIONS = {
   ignoreLocation: true,
 };
 
-const fields = entries.reduce((acc, [prefix, value]) => {
-  const list = getLeaderboardFields(value.type.type).map(
-    ([key, { leaderboard }]) => ({ value: key, name: removeFormatting(leaderboard.name) })
-  );
+const fields = entries.reduce(
+  (acc, [prefix, value]) => {
+    const list = getLeaderboardFields(value.type.type).map(([key, { leaderboard }]) => ({
+      value: key,
+      name: removeFormatting(leaderboard.name),
+    }));
 
-  const fuse = new Fuse(list, FUSE_OPTIONS);
-  acc[prefix as keyof PlayerStats] = [fuse, list];
+    const fuse = new Fuse(list, FUSE_OPTIONS);
+    acc[prefix as keyof PlayerStats] = [fuse, list];
 
-  return acc;
-}, {} as Record<keyof PlayerStats, [Fuse<APIApplicationCommandOptionChoice<string>>, APIApplicationCommandOptionChoice[]]>);
+    return acc;
+  },
+  {} as Record<
+    keyof PlayerStats,
+    [Fuse<APIApplicationCommandOptionChoice<string>>, APIApplicationCommandOptionChoice[]]
+  >
+);
 
 export class PlayerLeaderboardArgument extends AbstractArgument {
   name = "leaderboard";
@@ -70,9 +72,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     this.description = (t) => t("arguments.player-leaderboard");
   }
 
-  autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     const [fuse, list] = fields[this.#prefix];

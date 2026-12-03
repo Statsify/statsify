@@ -82,10 +82,7 @@ export class BaseLeaderboardCommand {
       type,
     };
 
-    const up = new ButtonBuilder()
-      .emoji(t("emojis:up"))
-      .style(ButtonStyle.Success)
-      .disable(true);
+    const up = new ButtonBuilder().emoji(t("emojis:up")).style(ButtonStyle.Success).disable(true);
 
     const down = new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger);
 
@@ -99,37 +96,36 @@ export class BaseLeaderboardCommand {
 
     let currentPage = 0;
 
-    const changePage =
-      (fn: () => LeaderboardParams) => async (interaction: Interaction) => {
-        if (user?.locale) interaction.setLocale(user.locale);
+    const changePage = (fn: () => LeaderboardParams) => async (interaction: Interaction) => {
+      if (user?.locale) interaction.setLocale(user.locale);
 
-        const params = fn();
+      const params = fn();
 
-        const [message, page] = await this.#getLeaderboardMessage(
-          user,
-          cache,
-          type,
-          getLeaderboard,
-          field,
-          params,
-          props,
-          getLeaderboardDataIcon
-        );
+      const [message, page] = await this.#getLeaderboardMessage(
+        user,
+        cache,
+        type,
+        getLeaderboard,
+        field,
+        params,
+        props,
+        getLeaderboardDataIcon
+      );
 
-        if (interaction.getUserId() === userId && !message.ephemeral) {
-          up.disable(page === 0);
-          currentPage = page || currentPage;
-          const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
+      if (interaction.getUserId() === userId && !message.ephemeral) {
+        up.disable(page === 0);
+        currentPage = page || currentPage;
+        const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
 
-          context.reply({
-            ...message,
-            components: [row],
-            attachments: [],
-          });
-        } else {
-          interaction.sendFollowup({ ...message, ephemeral: true });
-        }
-      };
+        context.reply({
+          ...message,
+          components: [row],
+          attachments: [],
+        });
+      } else {
+        interaction.sendFollowup({ ...message, ephemeral: true });
+      }
+    };
 
     const [message, page] = await this.#getLeaderboardMessage(
       user,
@@ -201,9 +197,7 @@ export class BaseLeaderboardCommand {
     listener.addHook(documentModal.getCustomId(), async (interaction) => {
       const data = interaction.getData();
       const documentInput = data.components[0].components[0].value;
-      changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(
-        interaction
-      );
+      changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(interaction);
     });
 
     listener.addHook(positionModal.getCustomId(), async (interaction) => {
@@ -223,9 +217,7 @@ export class BaseLeaderboardCommand {
         });
       }
 
-      changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(
-        interaction
-      );
+      changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
     });
 
     const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
@@ -306,14 +298,14 @@ export class BaseLeaderboardCommand {
       return [message, null];
     }
 
-    const leaderboardData = getLeaderboardDataIcon ?
-      await Promise.all(
-        leaderboard.data.map(async (d) => ({
-          ...d,
-          icon: await getLeaderboardDataIcon(d.id),
-        }))
-      ) :
-      leaderboard.data;
+    const leaderboardData = getLeaderboardDataIcon
+      ? await Promise.all(
+          leaderboard.data.map(async (d) => ({
+            ...d,
+            icon: await getLeaderboardDataIcon(d.id),
+          }))
+        )
+      : leaderboard.data;
 
     const canvas = render(
       <LeaderboardProfile

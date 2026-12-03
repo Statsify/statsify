@@ -56,14 +56,12 @@ export class PlayerLeaderboardService extends LeaderboardService {
     // Mongo keeps a resetting stat's old value until the player is fetched again,
     // while Redis expires the whole board at the reset.
     const [scores, playerId] = await Promise.all([
-      resetEvery ?
-        this.getRedisScores(field, memberIds) :
-        this.getMongoScores(field, memberIds),
+      resetEvery ? this.getRedisScores(field, memberIds) : this.getMongoScores(field, memberIds),
       type === LeaderboardQuery.INPUT ? this.getPlayerId(input as string) : undefined,
     ]);
 
     const members = scores
-      .sort((a, b) => sort === "ASC" ? a.score - b.score : b.score - a.score)
+      .sort((a, b) => (sort === "ASC" ? a.score - b.score : b.score - a.score))
       .map((doc, index) => ({ ...doc, index }));
 
     let top: number;
@@ -116,10 +114,13 @@ export class PlayerLeaderboardService extends LeaderboardService {
     ids: string[],
     fields: string[]
   ): Promise<Map<string, LeaderboardAdditionalStats>> {
-    const selector = fields.reduce((acc, key) => {
-      acc[key] = true;
-      return acc;
-    }, {} as Record<string, boolean>);
+    const selector = fields.reduce(
+      (acc, key) => {
+        acc[key] = true;
+        return acc;
+      },
+      {} as Record<string, boolean>
+    );
 
     selector.displayName = true;
     selector.uuid = true;

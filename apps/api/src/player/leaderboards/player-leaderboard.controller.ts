@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiBadRequestResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
 import {
@@ -29,9 +24,7 @@ import { toLeaderboardQuery } from "#leaderboards";
 export class PlayerLeaderboardsController {
   readonly #playerLeaderboardService: PlayerLeaderboardService;
 
-  constructor(
-    playerLeaderboardService: PlayerLeaderboardService
-  ) {
+  constructor(playerLeaderboardService: PlayerLeaderboardService) {
     this.#playerLeaderboardService = playerLeaderboardService;
   }
 
@@ -40,9 +33,7 @@ export class PlayerLeaderboardsController {
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
-  getPlayerLeaderboard(
-    @Body() { field, page, player, position }: PlayerLeaderboardDto
-  ) {
+  getPlayerLeaderboard(@Body() { field, page, player, position }: PlayerLeaderboardDto) {
     const { input, type } = toLeaderboardQuery(player, position, page);
 
     return this.#playerLeaderboardService.getLeaderboard(Player, field, input, type);

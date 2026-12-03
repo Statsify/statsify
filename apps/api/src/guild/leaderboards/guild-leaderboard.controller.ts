@@ -51,9 +51,7 @@ export class GuildLeaderboardController {
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 10 })
-  async getGuildLeaderboard(
-    @Body() { field, page, guild, position }: GuildLeaderboardDto
-  ) {
+  async getGuildLeaderboard(@Body() { field, page, guild, position }: GuildLeaderboardDto) {
     const { input, type } = toLeaderboardQuery(guild, position, page);
 
     const leaderboard = await this.#guildLeaderboardService.getLeaderboard(
