@@ -12,5 +12,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetGamecountsResponse extends SuccessResponse {
   @ApiProperty()
-  public gamecounts: GameCounts;
+  gamecounts: GameCounts;
 }

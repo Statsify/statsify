@@ -29,13 +29,18 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
-  public constructor(
+  readonly #playerService: Circular<PlayerService>;
+  readonly #playerModel: ReturnModelType<typeof Player>;
+
+  constructor(
     @Inject(forwardRef(() => PlayerService))
-    private readonly playerService: Circular<PlayerService>,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>,
+    playerService: Circular<PlayerService>,
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
     @InjectRedis() redis: Redis
   ) {
     super(redis);
+    this.#playerService = playerService;
+    this.#playerModel = playerModel;
   }
 
   public async getMemberLeaderboard(
@@ -119,7 +124,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.displayName = true;
     selector.uuid = true;
 
-    const players = await this.playerModel
+    const players = await this.#playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
       .lean()
@@ -136,7 +141,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   }
 
   private async getMongoScores(field: string, ids: string[]) {
-    const players = await this.playerModel
+    const players = await this.#playerModel
       .find()
       .where("uuid")
       .in(ids)
@@ -166,7 +171,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   private async getPlayerId(input: string) {
     if (input.length > MAX_PLAYER_NAME_LENGTH) return input;
 
-    const player = await this.playerService.get(input, CacheLevel.CACHE_ONLY, {
+    const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
       uuid: true,
     });
 

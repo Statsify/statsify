@@ -59,16 +59,19 @@ import { getBackground } from "@statsify/assets";
   description: (t) => t("commands.player-leaderboard"),
 })
 export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
-  public constructor(private readonly apiService: ApiService) {
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
     super();
+    this.#apiService = apiService;
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-arcade"),
     args: createPlayerLeaderboardArguments("arcade"),
   })
-  public arcade(context: CommandContext) {
-    return this.run(context, "arcade", ARCADE_MODES);
+  arcade(context: CommandContext) {
+    return this.#run(context, "arcade", ARCADE_MODES);
   }
 
   @SubCommand({
@@ -76,80 +79,80 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     args: createPlayerLeaderboardArguments("arenabrawl"),
     group: "classic",
   })
-  public arenabrawl(context: CommandContext) {
-    return this.run(context, "arenabrawl", ARENA_BRAWL_MODES);
+  arenabrawl(context: CommandContext) {
+    return this.#run(context, "arenabrawl", ARENA_BRAWL_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-bedwars"),
     args: createPlayerLeaderboardArguments("bedwars"),
   })
-  public bedwars(context: CommandContext) {
-    return this.run(context, "bedwars", BEDWARS_MODES);
+  bedwars(context: CommandContext) {
+    return this.#run(context, "bedwars", BEDWARS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-blitzsg"),
     args: createPlayerLeaderboardArguments("blitzsg"),
   })
-  public blitzsg(context: CommandContext) {
-    return this.run(context, "blitzsg", BLITZSG_MODES);
+  blitzsg(context: CommandContext) {
+    return this.#run(context, "blitzsg", BLITZSG_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-buildbattle"),
     args: createPlayerLeaderboardArguments("buildbattle"),
   })
-  public buildbattle(context: CommandContext) {
-    return this.run(context, "buildbattle", BUILD_BATTLE_MODES);
+  buildbattle(context: CommandContext) {
+    return this.#run(context, "buildbattle", BUILD_BATTLE_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-challenges"),
     args: createPlayerLeaderboardArguments("challenges"),
   })
-  public challenges(context: CommandContext) {
-    return this.run(context, "challenges", CHALLENGE_MODES);
+  challenges(context: CommandContext) {
+    return this.#run(context, "challenges", CHALLENGE_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-copsandcrims"),
     args: createPlayerLeaderboardArguments("copsandcrims"),
   })
-  public copsandcrims(context: CommandContext) {
-    return this.run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
+  copsandcrims(context: CommandContext) {
+    return this.#run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-duels"),
     args: createPlayerLeaderboardArguments("duels"),
   })
-  public duels(context: CommandContext) {
-    return this.run(context, "duels", DUELS_MODES);
+  duels(context: CommandContext) {
+    return this.#run(context, "duels", DUELS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-general"),
     args: createPlayerLeaderboardArguments("general"),
   })
-  public general(context: CommandContext) {
-    return this.run(context, "general", GENERAL_MODES);
+  general(context: CommandContext) {
+    return this.#run(context, "general", GENERAL_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-megawalls"),
     args: createPlayerLeaderboardArguments("megawalls"),
   })
-  public megawalls(context: CommandContext) {
-    return this.run(context, "megawalls", MEGAWALLS_MODES);
+  megawalls(context: CommandContext) {
+    return this.#run(context, "megawalls", MEGAWALLS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-murdermystery"),
     args: createPlayerLeaderboardArguments("murdermystery"),
   })
-  public murdermystery(context: CommandContext) {
-    return this.run(context, "murdermystery", MURDER_MYSTERY_MODES);
+  murdermystery(context: CommandContext) {
+    return this.#run(context, "murdermystery", MURDER_MYSTERY_MODES);
   }
 
   @SubCommand({
@@ -157,24 +160,24 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     args: createPlayerLeaderboardArguments("paintball"),
     group: "classic",
   })
-  public paintball(context: CommandContext) {
-    return this.run(context, "paintball", PAINTBALL_MODES);
+  paintball(context: CommandContext) {
+    return this.#run(context, "paintball", PAINTBALL_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-parkour"),
     args: createPlayerLeaderboardArguments("parkour"),
   })
-  public parkour(context: CommandContext) {
-    return this.run(context, "parkour", PARKOUR_MODES);
+  parkour(context: CommandContext) {
+    return this.#run(context, "parkour", PARKOUR_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-pit"),
     args: createPlayerLeaderboardArguments("pit"),
   })
-  public pit(context: CommandContext) {
-    return this.run(context, "pit", PIT_MODES);
+  pit(context: CommandContext) {
+    return this.#run(context, "pit", PIT_MODES);
   }
 
   @SubCommand({
@@ -182,48 +185,48 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     args: createPlayerLeaderboardArguments("quake"),
     group: "classic",
   })
-  public quake(context: CommandContext) {
-    return this.run(context, "quake", QUAKE_MODES);
+  quake(context: CommandContext) {
+    return this.#run(context, "quake", QUAKE_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-quests"),
     args: createPlayerLeaderboardArguments("quests"),
   })
-  public quests(context: CommandContext) {
-    return this.run(context, "quests", QUEST_MODES);
+  quests(context: CommandContext) {
+    return this.#run(context, "quests", QUEST_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-skywars"),
     args: createPlayerLeaderboardArguments("skywars"),
   })
-  public skywars(context: CommandContext) {
-    return this.run(context, "skywars", SKYWARS_MODES);
+  skywars(context: CommandContext) {
+    return this.#run(context, "skywars", SKYWARS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-smashheroes"),
     args: createPlayerLeaderboardArguments("smashheroes"),
   })
-  public smashheroes(context: CommandContext) {
-    return this.run(context, "smashheroes", SMASH_HEROES_MODES);
+  smashheroes(context: CommandContext) {
+    return this.#run(context, "smashheroes", SMASH_HEROES_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-speeduhc"),
     args: createPlayerLeaderboardArguments("speeduhc"),
   })
-  public speeduhc(context: CommandContext) {
-    return this.run(context, "speeduhc", SPEED_UHC_MODES);
+  speeduhc(context: CommandContext) {
+    return this.#run(context, "speeduhc", SPEED_UHC_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-tntgames"),
     args: createPlayerLeaderboardArguments("tntgames"),
   })
-  public tntgames(context: CommandContext) {
-    return this.run(context, "tntgames", TNT_GAMES_MODES);
+  tntgames(context: CommandContext) {
+    return this.#run(context, "tntgames", TNT_GAMES_MODES);
   }
 
   @SubCommand({
@@ -231,16 +234,16 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     args: createPlayerLeaderboardArguments("turbokartracers"),
     group: "classic",
   })
-  public turbokartracers(context: CommandContext) {
-    return this.run(context, "turbokartracers", TURBO_KART_RACERS_MODES);
+  turbokartracers(context: CommandContext) {
+    return this.#run(context, "turbokartracers", TURBO_KART_RACERS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-uhc"),
     args: createPlayerLeaderboardArguments("uhc"),
   })
-  public uhc(context: CommandContext) {
-    return this.run(context, "uhc", UHC_MODES);
+  uhc(context: CommandContext) {
+    return this.#run(context, "uhc", UHC_MODES);
   }
 
   @SubCommand({
@@ -248,8 +251,8 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     args: createPlayerLeaderboardArguments("vampirez"),
     group: "classic",
   })
-  public vampirez(context: CommandContext) {
-    return this.run(context, "vampirez", VAMPIREZ_MODES);
+  vampirez(context: CommandContext) {
+    return this.#run(context, "vampirez", VAMPIREZ_MODES);
   }
 
   @SubCommand({
@@ -257,35 +260,35 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     args: createPlayerLeaderboardArguments("walls"),
     group: "classic",
   })
-  public walls(context: CommandContext) {
-    return this.run(context, "walls", WALLS_MODES);
+  walls(context: CommandContext) {
+    return this.#run(context, "walls", WALLS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-warlords"),
     args: createPlayerLeaderboardArguments("warlords"),
   })
-  public warlords(context: CommandContext) {
-    return this.run(context, "warlords", WARLORDS_MODES);
+  warlords(context: CommandContext) {
+    return this.#run(context, "warlords", WARLORDS_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-woolgames"),
     args: createPlayerLeaderboardArguments("woolgames"),
   })
-  public woolgames(context: CommandContext) {
-    return this.run(context, "woolgames", WOOLGAMES_MODES);
+  woolgames(context: CommandContext) {
+    return this.#run(context, "woolgames", WOOLGAMES_MODES);
   }
 
   @SubCommand({
     description: (t) => t("commands.guild-leaderboard"),
     args: [GuildLeaderboardArgument],
   })
-  public async guild(context: CommandContext) {
+  async guild(context: CommandContext) {
     return Container.get(GuildLeaderboardSubCommand).leaderboard(context);
   }
 
-  private async run<T extends GamesWithBackgrounds>(
+  async #run<T extends GamesWithBackgrounds>(
     context: CommandContext,
     prefix: keyof PlayerStats,
     modes: GameModes<T>
@@ -308,9 +311,9 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
       background,
       field,
       getLeaderboard: (field, input, type) =>
-        this.apiService.getPlayerLeaderboard(field, input, type, guild),
+        this.#apiService.getPlayerLeaderboard(field, input, type, guild),
       type: "player",
-      getLeaderboardDataIcon: (id) => this.apiService.getPlayerHead(id, 24),
+      getLeaderboardDataIcon: (id) => this.#apiService.getPlayerHead(id, 24),
     });
   }
 }

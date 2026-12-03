@@ -105,7 +105,7 @@ export class Quests {
   @Field({
     leaderboard: { name: "Total Quests", fieldName: "Quests", limit: 50_000 },
   })
-  public total: number;
+  total: number;
 
   @Field({
     leaderboard: {
@@ -115,7 +115,7 @@ export class Quests {
       limit: 50_000,
     },
   })
-  public weeklyTotal: number;
+  weeklyTotal: number;
 
   @Field({
     leaderboard: {
@@ -125,23 +125,23 @@ export class Quests {
       limit: 50_000,
     },
   })
-  public dailyTotal: number;
+  dailyTotal: number;
 
   // TODO: add monthlyTotal
 
   @Field({ type: () => OverallQuests, leaderboard: { fieldName: "" } })
-  public overall: UnwrapConstructor<typeof OverallQuests>;
+  overall: UnwrapConstructor<typeof OverallQuests>;
 
   @Field({ type: () => MonthlyQuests })
-  public monthly: UnwrapConstructor<typeof MonthlyQuests>;
+  monthly: UnwrapConstructor<typeof MonthlyQuests>;
 
   @Field({ type: () => WeeklyQuests })
-  public weekly: UnwrapConstructor<typeof WeeklyQuests>;
+  weekly: UnwrapConstructor<typeof WeeklyQuests>;
 
   @Field({ type: () => DailyQuests })
-  public daily: UnwrapConstructor<typeof DailyQuests>;
+  daily: UnwrapConstructor<typeof DailyQuests>;
 
-  public constructor(quests: APIData) {
+  constructor(quests: APIData) {
     this.overall = new OverallQuests(quests);
     this.monthly = new MonthlyQuests(quests);
     this.weekly = new WeeklyQuests(quests);
@@ -153,11 +153,11 @@ export class Quests {
       0
     );
 
-    this.weeklyTotal = Quests.getTotal(this.weekly);
-    this.dailyTotal = Quests.getTotal(this.daily);
+    this.weeklyTotal = Quests.#getTotal(this.weekly);
+    this.dailyTotal = Quests.#getTotal(this.daily);
   }
 
-  private static getTotal<T extends GenericQuestInstance>(quests: T): number {
+  static #getTotal<T extends GenericQuestInstance>(quests: T): number {
     return Object.values(quests).reduce((total, game) => total + game.total, 0);
   }
 }
