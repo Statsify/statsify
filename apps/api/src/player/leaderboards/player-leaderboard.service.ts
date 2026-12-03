@@ -19,19 +19,24 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
-  public constructor(
+  readonly #playerService: Circular<PlayerService>;
+  readonly #playerModel: ReturnModelType<typeof Player>;
+
+  constructor(
     @Inject(forwardRef(() => PlayerService))
-    private readonly playerService: Circular<PlayerService>,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>,
+    playerService: Circular<PlayerService>,
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
     @InjectRedis() redis: Redis
   ) {
     super(redis);
+    this.#playerService = playerService;
+    this.#playerModel = playerModel;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (input.length <= 16) {
       // Not CACHE_ONLY: a stored name whose owner renamed is only noticed on a refresh
-      const player = await this.playerService.get(input, CacheLevel.CACHE, {
+      const player = await this.#playerService.get(input, CacheLevel.CACHE, {
         uuid: true,
       });
 
@@ -49,28 +54,27 @@ export class PlayerLeaderboardService extends LeaderboardService {
   protected async getAdditionalStats(
     ids: string[],
     fields: string[]
-  ): Promise<LeaderboardAdditionalStats[]> {
+  ): Promise<Map<string, LeaderboardAdditionalStats>> {
     const selector = fields.reduce((acc, key) => {
       acc[key] = true;
       return acc;
     }, {} as Record<string, boolean>);
 
     selector.displayName = true;
+    selector.uuid = true;
 
-    return await Promise.all(
-      ids.map(async (id) => {
-        const player = await this.playerModel
-          .findOne()
-          .where("uuid")
-          .equals(id)
-          .select(selector)
-          .lean()
-          .exec();
+    const players = await this.#playerModel
+      .find({ uuid: { $in: ids } })
+      .select(selector)
+      .lean()
+      .exec();
 
+    return new Map(
+      players.map((player) => {
         const additionalStats = flatten(player) as LeaderboardAdditionalStats;
         additionalStats.name = additionalStats.displayName;
 
-        return additionalStats;
+        return [player.uuid, additionalStats];
       })
     );
   }

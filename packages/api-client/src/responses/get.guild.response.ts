@@ -13,7 +13,7 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetGuildResponse extends SuccessResponse {
   @ApiProperty()
-  public guild: Guild;
+  guild: Guild;
 
   @ApiProperty(HYPIXEL_UNAVAILABLE_PROPERTY)
   public hypixelUnavailable?: boolean;

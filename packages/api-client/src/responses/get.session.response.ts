@@ -13,7 +13,7 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetSessionResponse extends SuccessResponse {
   @ApiProperty()
-  public player: Player;
+  player: Player;
 
   @ApiProperty(HYPIXEL_UNAVAILABLE_PROPERTY)
   public hypixelUnavailable?: boolean;

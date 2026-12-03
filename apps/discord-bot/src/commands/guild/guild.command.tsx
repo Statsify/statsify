@@ -29,12 +29,12 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.guild") })
 export class GuildCommand extends GuildTopSubCommand {
-  public constructor(protected readonly apiService: ApiService,) {
+  constructor(apiService: ApiService) {
     super(apiService);
   }
 
   @SubCommand({ description: (t) => t("commands.guild-overall"), args: GuildArgument })
-  public async overall(context: CommandContext) {
+  async overall(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
 
@@ -68,21 +68,21 @@ export class GuildCommand extends GuildTopSubCommand {
 
     const message = await paginate(context, [
       {
-        label: "Overall",
+        label: t("overall"),
         generator: () =>
           render(<GuildProfile {...props} page="overall" />, getTheme(user)),
       },
       {
-        label: "GEXP",
+        label: t("stats.guild.gexp"),
         generator: () => render(<GuildProfile {...props} page="gexp" />, getTheme(user)),
       },
       {
-        label: "GEXP Per Game",
+        label: t("stats.guild.gexpPerGame"),
         generator: () =>
           render(<GuildProfile {...props} page="expPerGame" />, getTheme(user)),
       },
       {
-        label: "Misc",
+        label: t("stats.guild.misc"),
         generator: () => render(<GuildProfile {...props} page="misc" />, getTheme(user)),
       },
     ]);
@@ -91,7 +91,7 @@ export class GuildCommand extends GuildTopSubCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.guild-list"), args: GuildArgument })
-  public async list(context: CommandContext): Promise<IMessage> {
+  async list(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
 
@@ -120,7 +120,7 @@ export class GuildCommand extends GuildTopSubCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.guild-member"), args: [PlayerArgument] })
-  public async member(context: CommandContext): Promise<IMessage> {
+  async member(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     const t = context.t();
 
