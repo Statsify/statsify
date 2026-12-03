@@ -11,19 +11,12 @@ import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
 import { ItemGrid, formatPriceAge } from "./components/ItemGrid.js";
 import { arrayGroup, prettify } from "@statsify/util";
-import type { MemberView, NetworthSection } from "@statsify/skyblock";
+import { getNetworthCategories, getNetworthTopItems } from "@statsify/skyblock/display";
+import type { MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-const TOP_ITEMS = 10;
-
-const getTopItems = ({ categories }: NetworthSection) =>
-  Object.values(categories)
-    .flatMap(({ top }) => top)
-    .toSorted((a, b) => b.price - a.price)
-    .slice(0, TOP_ITEMS);
-
 export const getNetworthIcons = ({ networth }: MemberView) =>
-  getTopItems(networth!)
+  getNetworthTopItems(networth!)
     .map(({ texture }) => texture)
     .filter((texture) => texture !== undefined);
 
@@ -36,18 +29,15 @@ export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlock
     [t("skyblock.nonCosmetic"), t(Math.floor(networth.nonCosmetic.total)), "§a"],
   ];
 
-  const categories = Object.entries(networth.categories)
-    .filter(([, { total }]) => total > 0)
-    .toSorted(([, a], [, b]) => b.total - a.total)
-    .map(([name, { total }]) => (
-      // prettify would write "Enderchest".
-      <Table.td
-        title={name === "enderchest" ? t("skyblock.enderChest") : prettify(name)}
-        value={t(Math.floor(total))}
-        color="§6"
-        size="inline"
-      />
-    ));
+  const categories = getNetworthCategories(networth).map(([name, { total }]) => (
+    // prettify would write "Enderchest".
+    <Table.td
+      title={name === "enderchest" ? t("skyblock.enderChest") : prettify(name)}
+      value={t(Math.floor(total))}
+      color="§6"
+      size="inline"
+    />
+  ));
 
   const cells = [
     <Table.td
@@ -59,7 +49,7 @@ export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlock
     ...categories,
   ];
 
-  const items = getTopItems(networth).map(({ name, count, price, texture }) => ({
+  const items = getNetworthTopItems(networth).map(({ name, count, price, texture }) => ({
     texture,
     name: count > 1 ? `§f${name} §7x${t(count)}` : `§f${name}`,
     value: `§6${t(Math.floor(price))}`,

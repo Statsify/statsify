@@ -16,7 +16,11 @@ export class SkyBlockNotFoundException extends NotFoundException {
   })
   itemName?: string;
 
-  constructor(message: "skyblock" | "profile" | "item" | "price", itemName?: string) {
+  // not_fetched: a CACHE_ONLY lookup found no stored copy to read.
+  constructor(
+    message: "skyblock" | "not_fetched" | "profile" | "item" | "price",
+    itemName?: string
+  ) {
     super({ message, itemName });
   }
 }

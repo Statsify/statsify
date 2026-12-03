@@ -8,12 +8,8 @@
 
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
-import type { FishingSection, TrophyFish } from "#types";
+import { type FishingSection, TROPHY_TIERS, type TrophyFish } from "#types";
 import type { RawMember } from "#raw";
-
-export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
-
-export type TrophyTier = (typeof TROPHY_TIERS)[number];
 
 export function getFishing(member: RawMember): FishingSection | null {
   const trophy = member.trophy_fish ?? {};
