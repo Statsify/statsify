@@ -213,11 +213,7 @@ export class ApiService extends StatsifyApiService {
     return leaderboardOrNull(super.getGuildLeaderboard(field, input, type));
   }
 
-  public override getSkyBlockLeaderboard(
-    field: string,
-    input: string | number,
-    type: LeaderboardQuery
-  ) {
+  override getSkyBlockLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
     return leaderboardOrNull(super.getSkyBlockLeaderboard(field, input, type));
   }
 

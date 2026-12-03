@@ -26,15 +26,19 @@ export class PlayerService {
   readonly #playerSearchService: PlayerSearchService;
   readonly #playerModel: PlayerModel;
 
+  readonly #skyblockService: Circular<SkyBlockService>;
+
   constructor(
     hypixelService: HypixelService,
     @Inject(forwardRef(() => PlayerLeaderboardService))
     playerLeaderboardService: Circular<PlayerLeaderboardService>,
     playerSearchService: PlayerSearchService,
     @Inject(forwardRef(() => SkyBlockService))
-    private readonly skyblockService: Circular<SkyBlockService>,
+    skyblockService: Circular<SkyBlockService>,
     @InjectModel(Player) playerModel: PlayerModel
   ) {
+    this.#skyblockService = skyblockService;
+
     this.#hypixelService = hypixelService;
     this.#playerLeaderboardService = playerLeaderboardService;
     this.#playerSearchService = playerSearchService;
@@ -155,7 +159,7 @@ export class PlayerService {
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
       this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
-      this.skyblockService.deletePlayer(player.uuid),
+      this.#skyblockService.deletePlayer(player.uuid),
     ]);
 
     return true;
@@ -180,7 +184,7 @@ export class PlayerService {
     return flatPlayer;
   }
 
-  public async findMongoDocument(
+  async findMongoDocument(
     tag: string,
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {

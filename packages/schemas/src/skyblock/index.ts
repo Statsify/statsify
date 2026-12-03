@@ -22,18 +22,18 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public xp: number;
+  xp: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public level: number;
+  level: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public networth: number;
+  networth: number;
 
   @Field({
     leaderboard: { fieldName: "Non-Cosmetic Networth", limit: BOARD_LIMIT },
   })
-  public nonCosmeticNetworth: number;
+  nonCosmeticNetworth: number;
 
   // Maxed members tie on the average, so the board ranks skillAverageOrder.
   @Field({
@@ -44,10 +44,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public skillAverageOrder: number;
+  skillAverageOrder: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public skillAverage: number;
+  skillAverage: number;
 
   @Field({
     leaderboard: {
@@ -56,10 +56,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public farmingXp: number;
+  farmingXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public farmingLevel: number;
+  farmingLevel: number;
 
   @Field({
     leaderboard: {
@@ -68,10 +68,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public miningXp: number;
+  miningXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public miningLevel: number;
+  miningLevel: number;
 
   @Field({
     leaderboard: {
@@ -80,10 +80,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public combatXp: number;
+  combatXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public combatLevel: number;
+  combatLevel: number;
 
   @Field({
     leaderboard: {
@@ -92,10 +92,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public foragingXp: number;
+  foragingXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public foragingLevel: number;
+  foragingLevel: number;
 
   @Field({
     leaderboard: {
@@ -104,10 +104,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public fishingXp: number;
+  fishingXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public fishingLevel: number;
+  fishingLevel: number;
 
   @Field({
     leaderboard: {
@@ -116,10 +116,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public enchantingXp: number;
+  enchantingXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public enchantingLevel: number;
+  enchantingLevel: number;
 
   @Field({
     leaderboard: {
@@ -128,10 +128,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public alchemyXp: number;
+  alchemyXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public alchemyLevel: number;
+  alchemyLevel: number;
 
   @Field({
     leaderboard: {
@@ -140,10 +140,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public tamingXp: number;
+  tamingXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public tamingLevel: number;
+  tamingLevel: number;
 
   @Field({
     leaderboard: {
@@ -152,10 +152,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public carpentryXp: number;
+  carpentryXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public carpentryLevel: number;
+  carpentryLevel: number;
 
   @Field({
     leaderboard: {
@@ -164,10 +164,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public huntingXp: number;
+  huntingXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public huntingLevel: number;
+  huntingLevel: number;
 
   @Field({
     leaderboard: {
@@ -176,13 +176,13 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public runecraftingXp: number;
+  runecraftingXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public runecraftingLevel: number;
+  runecraftingLevel: number;
 
   @Field({ leaderboard: { fieldName: "Social XP", limit: BOARD_LIMIT } })
-  public socialXp: number;
+  socialXp: number;
 
   @Field({
     leaderboard: {
@@ -191,10 +191,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public catacombsXp: number;
+  catacombsXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public catacombsLevel: number;
+  catacombsLevel: number;
 
   @Field({
     leaderboard: {
@@ -203,10 +203,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public healerXp: number;
+  healerXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public healerLevel: number;
+  healerLevel: number;
 
   @Field({
     leaderboard: {
@@ -215,10 +215,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public mageXp: number;
+  mageXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public mageLevel: number;
+  mageLevel: number;
 
   @Field({
     leaderboard: {
@@ -227,10 +227,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public berserkXp: number;
+  berserkXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public berserkLevel: number;
+  berserkLevel: number;
 
   @Field({
     leaderboard: {
@@ -239,10 +239,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public archerXp: number;
+  archerXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public archerLevel: number;
+  archerLevel: number;
 
   @Field({
     leaderboard: {
@@ -251,16 +251,16 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public tankXp: number;
+  tankXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public tankLevel: number;
+  tankLevel: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public secrets: number;
+  secrets: number;
 
   @Field({ leaderboard: { fieldName: "Slayer XP", limit: BOARD_LIMIT } })
-  public slayerXp: number;
+  slayerXp: number;
 
   @Field({
     leaderboard: {
@@ -269,10 +269,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public zombieXp: number;
+  zombieXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public zombieLevel: number;
+  zombieLevel: number;
 
   @Field({
     leaderboard: {
@@ -281,10 +281,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public spiderXp: number;
+  spiderXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public spiderLevel: number;
+  spiderLevel: number;
 
   @Field({
     leaderboard: {
@@ -293,10 +293,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public wolfXp: number;
+  wolfXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public wolfLevel: number;
+  wolfLevel: number;
 
   @Field({
     leaderboard: {
@@ -305,10 +305,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public endermanXp: number;
+  endermanXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public endermanLevel: number;
+  endermanLevel: number;
 
   @Field({
     leaderboard: {
@@ -317,10 +317,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public blazeXp: number;
+  blazeXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public blazeLevel: number;
+  blazeLevel: number;
 
   @Field({
     leaderboard: {
@@ -329,10 +329,10 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public vampireXp: number;
+  vampireXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public vampireLevel: number;
+  vampireLevel: number;
 
   @Field({
     leaderboard: {
@@ -341,7 +341,7 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public kuudraBasic: number;
+  kuudraBasic: number;
 
   @Field({
     leaderboard: {
@@ -350,7 +350,7 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public kuudraHot: number;
+  kuudraHot: number;
 
   @Field({
     leaderboard: {
@@ -359,7 +359,7 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public kuudraBurning: number;
+  kuudraBurning: number;
 
   @Field({
     leaderboard: {
@@ -368,7 +368,7 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public kuudraFiery: number;
+  kuudraFiery: number;
 
   @Field({
     leaderboard: {
@@ -377,7 +377,7 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public kuudraInfernal: number;
+  kuudraInfernal: number;
 
   @Field({
     leaderboard: {
@@ -386,29 +386,29 @@ export class SkyBlockBoards {
       limit: BOARD_LIMIT,
     },
   })
-  public hotmXp: number;
+  hotmXp: number;
 
   @Field({ leaderboard: { enabled: false, fieldName: "Level" } })
-  public hotmLevel: number;
+  hotmLevel: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public accessoryPower: number;
+  accessoryPower: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public petScore: number;
+  petScore: number;
 
   @Field({ leaderboard: { limit: BOARD_LIMIT } })
-  public fairySouls: number;
+  fairySouls: number;
 
   @Field({
     leaderboard: { fieldName: "Trophy Fish Caught", limit: BOARD_LIMIT },
   })
-  public trophyFish: number;
+  trophyFish: number;
 
   @Field({
     leaderboard: { fieldName: "All-Time Chocolate", limit: BOARD_LIMIT },
   })
-  public chocolate: number;
+  chocolate: number;
 }
 
 export const SKYBLOCK_BOARD_MODES = ["overall", "ironman", "stranded", "bingo"] as const;
@@ -431,39 +431,39 @@ export const skyblockStatsUuid = (id: string) => id.split(":")[0];
 })
 export class SkyBlockStats {
   @Field({ mongo: { index: true, unique: true }, store: { required: true } })
-  public id: string;
+  id: string;
 
   @Field({ mongo: { index: true }, store: { required: true } })
-  public uuid: string;
+  uuid: string;
 
   @Field({ store: { required: true } })
-  public profileId: string;
+  profileId: string;
 
   @Field()
-  public cuteName: string;
+  cuteName: string;
 
   @Field({ type: () => String })
-  public gameMode: SkyBlockStatsRow["gameMode"];
+  gameMode: SkyBlockStatsRow["gameMode"];
 
   @Field({ leaderboard: { enabled: false } })
-  public fetchedAt: number;
+  fetchedAt: number;
 
   @Field({ leaderboard: { enabled: false }, store: { required: false } })
-  public networthAsOf?: number;
+  networthAsOf?: number;
 
   @Field({ leaderboard: { name: FormattedGame.SKYBLOCK } })
-  public overall: SkyBlockBoards;
+  overall: SkyBlockBoards;
 
   @Field({ leaderboard: { name: `${FormattedGame.SKYBLOCK} Ironman` } })
-  public ironman: SkyBlockBoards;
+  ironman: SkyBlockBoards;
 
   @Field({ leaderboard: { name: `${FormattedGame.SKYBLOCK} Stranded` } })
-  public stranded: SkyBlockBoards;
+  stranded: SkyBlockBoards;
 
   @Field({ leaderboard: { name: `${FormattedGame.SKYBLOCK} Bingo` } })
-  public bingo: SkyBlockBoards;
+  bingo: SkyBlockBoards;
 
-  public constructor(row?: SkyBlockStatsRow) {
+  constructor(row?: SkyBlockStatsRow) {
     if (!row) return;
 
     this.id = skyblockStatsId(row.uuid, row.profileId);

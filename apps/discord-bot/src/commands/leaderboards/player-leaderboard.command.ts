@@ -285,7 +285,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     description: (t) => t("commands.skyblock-leaderboard"),
     args: [SkyBlockLeaderboardArgument],
   })
-  public async skyblock(context: CommandContext) {
+  async skyblock(context: CommandContext) {
     return Container.get(SkyBlockLeaderboardSubCommand).leaderboard(context);
   }
 

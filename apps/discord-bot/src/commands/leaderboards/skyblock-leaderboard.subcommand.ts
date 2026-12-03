@@ -14,11 +14,14 @@ import { skyblockStatsUuid } from "@statsify/schemas";
 
 @Service()
 export class SkyBlockLeaderboardSubCommand extends BaseLeaderboardCommand {
-  public constructor(private readonly apiService: ApiService) {
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
     super();
+    this.#apiService = apiService;
   }
 
-  public async leaderboard(context: CommandContext) {
+  async leaderboard(context: CommandContext) {
     const field = context.option<string>("leaderboard").replaceAll(" ", ".");
     const background = await getBackground("hypixel", "overall");
 
@@ -26,9 +29,9 @@ export class SkyBlockLeaderboardSubCommand extends BaseLeaderboardCommand {
       context,
       background,
       field,
-      getLeaderboard: this.apiService.getSkyBlockLeaderboard.bind(this.apiService),
+      getLeaderboard: this.#apiService.getSkyBlockLeaderboard.bind(this.#apiService),
       type: "player",
-      getLeaderboardDataIcon: (id) => this.apiService.getPlayerHead(skyblockStatsUuid(id), 24),
+      getLeaderboardDataIcon: (id) => this.#apiService.getPlayerHead(skyblockStatsUuid(id), 24),
     });
   }
 }

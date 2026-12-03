@@ -166,7 +166,7 @@ export class ApiService {
     });
   }
 
-  public getSkyBlockLeaderboard(
+  getSkyBlockLeaderboard(
     field: string,
     input: string | number,
     type: LeaderboardQuery

@@ -148,15 +148,15 @@ export class SkyBlockService {
   }
 
   // Museums and Gardens belong to the profile, so they stay.
-  public async deletePlayer(uuid: string) {
+  async deletePlayer(uuid: string) {
     await Promise.all([
-      this.profilesModel.deleteOne({ uuid }).exec(),
-      this.leaderboardService.removePlayer(uuid),
+      this.#profilesModel.deleteOne({ uuid }).exec(),
+      this.#leaderboardService.removePlayer(uuid),
     ]);
   }
 
-  public async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    return this.getProfilesFor(await this.getPlayer(tag), cache);
+  async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
+    return this.getProfilesFor(await this.#getPlayer(tag), cache);
   }
 
   async getProfilesFor(player: PlayerRef, cache: CacheLevel): Promise<SkyBlockProfilesView> {
@@ -204,18 +204,18 @@ export class SkyBlockService {
 
     const [museum, garden] = await Promise.all([
       needs.has("museum") && hasMuseum(getGameMode(profile))
-        ? this.getMuseum(profile.profile_id, cache).then((museum) => {
+        ? this.#getMuseum(profile.profile_id, cache).then((museum) => {
             // A stale copy is older than rows a co-op member may have written.
             if (museum?.newlyStored && !stale) {
-              void this.rankMembers(player.uuid, profiles, fetchedAt, profile.profile_id).catch(
-                (error) => this.logger.error(error)
+              void this.#rankMembers(player.uuid, profiles, fetchedAt, profile.profile_id).catch(
+                (error) => this.#logger.error(error)
               );
             }
 
             return museum;
           })
         : undefined,
-      needs.has("garden") ? this.getGarden(profile.profile_id, cache, requireGarden) : undefined,
+      needs.has("garden") ? this.#getGarden(profile.profile_id, cache, requireGarden) : undefined,
     ]);
 
     const input: SectionInput = {
@@ -322,9 +322,9 @@ export class SkyBlockService {
 
       const data = await this.#compress(profiles, uuid);
       if (data) {
-        await this.profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
-        void this.rankMembers(uuid, profiles ?? [], fetchedAt).catch((error) =>
-          this.logger.error(error)
+        await this.#profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
+        void this.#rankMembers(uuid, profiles ?? [], fetchedAt).catch((error) =>
+          this.#logger.error(error)
         );
       }
 
@@ -339,25 +339,20 @@ export class SkyBlockService {
   }
 
   // Ranking never fetches, and with a profileId only the player's row ranks.
-  private async rankMembers(
-    uuid: string,
-    profiles: RawProfile[],
-    fetchedAt: number,
-    profileId?: string
-  ) {
+  async #rankMembers(uuid: string, profiles: RawProfile[], fetchedAt: number, profileId?: string) {
     const ranked = profileId
       ? profiles.filter((profile) => profile.profile_id === profileId)
       : profiles;
 
-    const items = this.pricesService.getItems();
+    const items = this.#pricesService.getItems();
     const [players, prices, loaded, museums] = await Promise.all([
-      this.leaderboardService.getKnownPlayers(
+      this.#leaderboardService.getKnownPlayers(
         ranked.flatMap((profile) => Object.keys(profile.members))
       ),
-      this.pricesService.getPriceMap({ items }),
+      this.#pricesService.getPriceMap({ items }),
       items,
       Promise.all(
-        ranked.map((profile) => this.getMuseum(profile.profile_id, CacheLevel.CACHE_ONLY))
+        ranked.map((profile) => this.#getMuseum(profile.profile_id, CacheLevel.CACHE_ONLY))
       ),
     ]);
 
@@ -409,7 +404,7 @@ export class SkyBlockService {
     );
 
     // addMembers drops the player's rows on any profile it isn't given.
-    await this.leaderboardService.addMembers(
+    await this.#leaderboardService.addMembers(
       uuid,
       profiles.map((profile) => profile.profile_id),
       rows,

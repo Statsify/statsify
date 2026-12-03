@@ -228,7 +228,7 @@ export class SkyBlockCommand {
     description: (t) => t("commands.skyblock-leaderboard"),
     args: [SkyBlockLeaderboardArgument],
   })
-  public leaderboard(context: CommandContext) {
+  leaderboard(context: CommandContext) {
     return Container.get(SkyBlockLeaderboardSubCommand).leaderboard(context);
   }
 
