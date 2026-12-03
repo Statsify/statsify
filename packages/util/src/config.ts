@@ -198,13 +198,6 @@ export interface Config {
     hostIp: string;
   };
 
-  rankEmojis?: {
-    /**
-     * The Discord Bot token used to create servers for the rank emojis
-     */
-    botToken?: string;
-  };
-
   sentry?: {
     /**
      * The Sentry Dsn used by the Discord Bot
