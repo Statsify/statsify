@@ -103,7 +103,6 @@ export class SkinService {
   }
 
   private async requestTexture(url: string) {
-    // Mojang's texture URLs use http, and HTTP/2 needs https
     const response = await fetch(url.replace(/^http:/, "https:"), {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
