@@ -7,7 +7,8 @@
  */
 
 import i18next from "i18next";
-import { createLocalizeFunction, formatInterpolation } from "../localize.js";
+import { createLocalizeFunction } from "../localize.js";
+import { formatNumber } from "@statsify/util";
 import { readFile } from "node:fs/promises";
 import type { LocalizeFunction } from "../types.js";
 
@@ -32,12 +33,13 @@ async function create(): Promise<LocalizeFunction> {
     resources: { [LANGUAGE]: { default: JSON.parse(file) } },
     ns: ["default"],
     defaultNS: "default",
-    initImmediate: false,
+    initAsync: false,
     interpolation: {
       escapeValue: false,
-      format: formatInterpolation,
     },
   });
+
+  instance.services.formatter!.add("number", formatNumber);
 
   return createLocalizeFunction(instance.getFixedT(LANGUAGE), LANGUAGE);
 }

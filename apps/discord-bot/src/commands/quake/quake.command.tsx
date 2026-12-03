@@ -17,11 +17,11 @@ import { QuakeProfile } from "@statsify/profiles";
 
 @Command({ description: (t) => t("commands.quake") })
 export class QuakeCommand extends BaseHypixelCommand<QuakeModes> {
-  public constructor() {
+  constructor() {
     super(QUAKE_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<QuakeModes, never>
   ): JSX.Element {

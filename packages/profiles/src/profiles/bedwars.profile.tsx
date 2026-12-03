@@ -20,7 +20,7 @@ import {
 import type { BaseProfileProps } from "../types.js";
 
 export interface BedWarsProfileProps extends BaseProfileProps {
-  mode: Exclude<GameMode<BedWarsModes>, { api: "challenges" }>;
+  mode: Exclude<GameMode<BedWarsModes>, { api: "challenges" | "practice" }>;
 }
 
 export const BedWarsProfile = ({

@@ -65,74 +65,74 @@ export type ChallengeModes = ExtractGameModes<typeof CHALLENGE_MODES>;
 
 export class Challenges {
   @Field({ leaderboard: { fieldName: `${FormattedGame.ARCADE} Challenges -` } })
-  public ARCADE: ArcadeChallenges;
+  ARCADE: ArcadeChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.ARENA_BRAWL} Challenges -` } })
-  public ARENA_BRAWL: ArenaBrawlChallenges;
+  ARENA_BRAWL: ArenaBrawlChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.BEDWARS} Challenges -` } })
-  public BEDWARS: BedWarsChallenges;
+  BEDWARS: BedWarsChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.BLITZSG} Challenges -` } })
-  public BLITZSG: BlitzSGChallenges;
+  BLITZSG: BlitzSGChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.BUILD_BATTLE} Challenges -` } })
-  public BUILD_BATTLE: BuildBattleChallenges;
+  BUILD_BATTLE: BuildBattleChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.COPS_AND_CRIMS} Challenges -` } })
-  public COPS_AND_CRIMS: CopsAndCrimsChallenges;
+  COPS_AND_CRIMS: CopsAndCrimsChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.DUELS} Challenges -` } })
-  public DUELS: DuelsChallenges;
+  DUELS: DuelsChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.MEGAWALLS} Challenges -` } })
-  public MEGAWALLS: MegaWallsChallenges;
+  MEGAWALLS: MegaWallsChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.MURDER_MYSTERY} Challenges -` } })
-  public MURDER_MYSTERY: MurderMysteryChallenges;
+  MURDER_MYSTERY: MurderMysteryChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.PAINTBALL} Challenges -` } })
-  public PAINTBALL: PaintballChallenges;
+  PAINTBALL: PaintballChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.QUAKE} Challenges -` } })
-  public QUAKE: QuakeChallenges;
+  QUAKE: QuakeChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.SKYWARS} Challenges -` } })
-  public SKYWARS: SkyWarsChallenges;
+  SKYWARS: SkyWarsChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.SMASH_HEROES} Challenges -` } })
-  public SMASH_HEROES: SmashHeroesChallenges;
+  SMASH_HEROES: SmashHeroesChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.SPEED_UHC} Challenges -` } })
-  public SPEED_UHC: SpeedUHCChallenges;
+  SPEED_UHC: SpeedUHCChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.TNT_GAMES} Challenges -` } })
-  public TNT_GAMES: TNTGamesChallenges;
+  TNT_GAMES: TNTGamesChallenges;
 
   @Field({
     leaderboard: { fieldName: `${FormattedGame.TURBO_KART_RACERS} Challenges -` },
   })
-  public TURBO_KART_RACERS: TurboKartRacersChallenges;
+  TURBO_KART_RACERS: TurboKartRacersChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.UHC} Challenges -` } })
-  public UHC: UHCChallenges;
+  UHC: UHCChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.VAMPIREZ} Challenges -` } })
-  public VAMPIREZ: VampireZChallenges;
+  VAMPIREZ: VampireZChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.WALLS} Challenges -` } })
-  public WALLS: WallsChallenges;
+  WALLS: WallsChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.WARLORDS} Challenges -` } })
-  public WARLORDS: WarlordsChallenges;
+  WARLORDS: WarlordsChallenges;
 
   @Field({ leaderboard: { fieldName: `${FormattedGame.WOOLGAMES} Challenges -` } })
-  public WOOLGAMES: WoolGamesChallenges;
+  WOOLGAMES: WoolGamesChallenges;
 
   @Field({ leaderboard: { name: "Total Challenges", fieldName: "Challenges" } })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData, ap: APIData) {
+  constructor(challenges: APIData, ap: APIData) {
     this.ARCADE = new ArcadeChallenges(challenges);
     this.ARENA_BRAWL = new ArenaBrawlChallenges(challenges);
     this.BEDWARS = new BedWarsChallenges(challenges);

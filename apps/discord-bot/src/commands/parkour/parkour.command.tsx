@@ -23,15 +23,15 @@ interface PreProfileData {
 
 @Command({ description: (t) => t("commands.parkour") })
 export class ParkourCommand extends BaseHypixelCommand<ParkourModes, PreProfileData> {
-  public constructor() {
+  constructor() {
     super(PARKOUR_MODES);
   }
 
-  public async getPreProfileData(): Promise<PreProfileData> {
+  async getPreProfileData(): Promise<PreProfileData> {
     return { gameIcons: await getAllGameIcons() };
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { data }: ProfileData<ParkourModes, PreProfileData>
   ): JSX.Element {

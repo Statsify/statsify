@@ -19,19 +19,24 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
-  public constructor(
+  readonly #playerService: Circular<PlayerService>;
+  readonly #playerModel: ReturnModelType<typeof Player>;
+
+  constructor(
     @Inject(forwardRef(() => PlayerService))
-    private readonly playerService: Circular<PlayerService>,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>,
+    playerService: Circular<PlayerService>,
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
     @InjectRedis() redis: Redis
   ) {
     super(redis);
+    this.#playerService = playerService;
+    this.#playerModel = playerModel;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     const uuid = isUuid(input) ?
       normalizeUuid(input) :
-      (await this.playerService.get(input, CacheLevel.CACHE_ONLY, { uuid: true }))?.uuid;
+      (await this.#playerService.get(input, CacheLevel.CACHE_ONLY, { uuid: true }))?.uuid;
 
     if (!uuid) throw new PlayerNotFoundException();
 
@@ -45,7 +50,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   protected async getAdditionalStats(
     ids: string[],
     fields: string[]
-  ): Promise<LeaderboardAdditionalStats[]> {
+  ): Promise<Map<string, LeaderboardAdditionalStats>> {
     const selector = fields.reduce((acc, key) => {
       acc[key] = true;
       return acc;
@@ -55,53 +60,19 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.username = true;
     selector.uuid = true;
 
-    // Mongo does not preserve the order of IDs in an $in query.
-    const players = await this.playerModel
+    const players = await this.#playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
       .lean()
       .exec();
 
-    const playersByUuid = new Map(players.map((player) => [player.uuid, player]));
+    return new Map(
+      players.map((player) => {
+        const additionalStats = flatten(player) as LeaderboardAdditionalStats;
+        additionalStats.name = additionalStats.displayName;
 
-    return ids.map((id) => {
-      const additionalStats = flatten(playersByUuid.get(id) ?? null) as LeaderboardAdditionalStats;
-      additionalStats.name = additionalStats.displayName;
-
-      return additionalStats;
-    });
+        return [player.uuid, additionalStats];
+      })
+    );
   }
-}
-
-if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
-
-  describe("PlayerLeaderboardService.getAdditionalStats", () => {
-    it("returns rows in leaderboard order, with an empty row for a missing player", async () => {
-      const players = [
-        { uuid: "c", displayName: "C", stats: { bedwars: { wins: 3 } } },
-        { uuid: "a", displayName: "A", stats: { bedwars: { wins: 1 } } },
-      ];
-
-      const playerModel = {
-        find: () => ({
-          select: () => ({ lean: () => ({ exec: () => Promise.resolve(players) }) }),
-        }),
-      };
-
-      class Exposed extends PlayerLeaderboardService {
-        public stats(ids: string[], fields: string[]) {
-          return this.getAdditionalStats(ids, fields);
-        }
-      }
-
-      const service = new Exposed(undefined as never, playerModel as never, undefined as never);
-
-      expect(await service.stats(["a", "b", "c"], ["stats.bedwars.wins"])).toEqual([
-        { uuid: "a", displayName: "A", name: "A", "stats.bedwars.wins": 1 },
-        { "": null },
-        { uuid: "c", displayName: "C", name: "C", "stats.bedwars.wins": 3 },
-      ]);
-    });
-  });
 }

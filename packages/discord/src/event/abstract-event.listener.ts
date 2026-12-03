@@ -122,9 +122,9 @@ export interface GatewayEventDispatchData {
 }
 
 export abstract class AbstractEventListener<T extends GatewayDispatchEvents> {
-  public abstract event: T;
+  abstract event: T;
 
-  public abstract onEvent(
+  abstract onEvent(
     data: T extends keyof GatewayEventDispatchData ? GatewayEventDispatchData[T] : never
   ): void | Promise<void>;
 }
