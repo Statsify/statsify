@@ -40,7 +40,7 @@ export class GameCountsCommand {
     if (game) {
       const id = findGameId(game);
       if (!id) throw new ErrorMessage("errors.invalidGame");
-      return { embeds: [this.createGameCountsEmbed(id, gamecounts[id], true)] };
+      return { embeds: [this.#createGameCountsEmbed(id, gamecounts[id], true)] };
     }
 
     const gamecountEntries = Object.entries(gamecounts) as [keyof GameCounts, GamePlayers][];
@@ -50,7 +50,7 @@ export class GameCountsCommand {
       .map(([id, game]) => ({
         label: removeFormatting(FormattedGame[id]),
         emoji: t(`emojis:games.${id}`),
-        generator: () => this.createGameCountsEmbed(id, game),
+        generator: () => this.#createGameCountsEmbed(id, game),
       }));
 
     const total = gamecountEntries.reduce((acc, [, v]) => acc + (v.players ?? 0), 0);
@@ -86,7 +86,7 @@ export class GameCountsCommand {
     return `\`•\` ${emoji ? `${emoji} ` : ""}**${name}**: \`${count || 0}\``;
   }
 
-  private createGameCountsEmbed(
+  #createGameCountsEmbed(
     id: keyof GameCounts,
     { players, modes }: GamePlayers,
     showTitleEmoji = false

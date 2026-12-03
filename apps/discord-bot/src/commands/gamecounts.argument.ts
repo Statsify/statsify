@@ -36,18 +36,18 @@ export const findGameId = (input: string) => {
 };
 
 export class GameArgument extends AbstractArgument {
-  public name = "game";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = false;
-  public autocomplete = true;
+  name = "game";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = false;
+  autocomplete = true;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.game");
   }
 
-  public autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) return GAME_CHOICES.slice(0, 25);
