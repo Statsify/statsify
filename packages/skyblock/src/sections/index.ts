@@ -63,7 +63,7 @@ export type SectionKey = keyof typeof SECTIONS;
 export function getApiSettings(
   profile: RawProfile,
   member: RawMember,
-  museum?: RawMuseum,
+  museum?: RawMuseum
 ): ApiSettings {
   const settings: ApiSettings = {
     skills: member.player_data?.experience !== undefined,

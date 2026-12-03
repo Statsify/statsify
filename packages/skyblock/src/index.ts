@@ -27,8 +27,4 @@ export { getDungeons } from "./sections/dungeons.js";
 export { POWDERS, getHotm, type Powder } from "./sections/hotm.js";
 export { getPets } from "./sections/pets.js";
 export { SKILLS, getSkills, type Skill } from "./sections/skills.js";
-export {
-  SLAYER_BOSSES,
-  getSlayers,
-  type SlayerBoss,
-} from "./sections/slayers.js";
+export { SLAYER_BOSSES, getSlayers, type SlayerBoss } from "./sections/slayers.js";

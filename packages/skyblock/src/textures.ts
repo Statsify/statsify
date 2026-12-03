@@ -7,12 +7,7 @@
  */
 
 import { PET_TEXTURES } from "#data";
-import {
-  RARITIES,
-  type ItemTexture,
-  type ItemsResource,
-  type Rarity,
-} from "#types";
+import { RARITIES, type ItemTexture, type ItemsResource, type Rarity } from "#types";
 import type { RawItem, RawPet } from "#raw";
 
 // 1.8 ids for the items resource's accessory materials.
@@ -31,9 +26,7 @@ const MATERIAL_IDS: Record<string, number> = {
 };
 
 export function skinHash(value: string): string | undefined {
-  const { textures } = JSON.parse(
-    Buffer.from(value, "base64").toString("utf8"),
-  ) as {
+  const { textures } = JSON.parse(Buffer.from(value, "base64").toString("utf8")) as {
     textures?: { SKIN?: { url?: string } };
   };
 
@@ -62,21 +55,17 @@ export function resourceTexture({
 }: ItemsResource["items"][string]): ItemTexture | undefined {
   if (skin) return { kind: "head", skin };
   const id = MATERIAL_IDS[material];
-  return id === undefined
-    ? undefined
-    : { kind: "item", id, damage: durability ?? 0 };
+  return id === undefined ? undefined : { kind: "item", id, damage: durability ?? 0 };
 }
 
 export function getPetTexture(
   pet: RawPet,
   rarity: Rarity,
-  items: ItemsResource | undefined,
+  items: ItemsResource | undefined
 ): ItemTexture {
   // The items resource has the skins newer than the NEU pin.
   const skin =
-    pet.skin &&
-    (PET_TEXTURES.skins[pet.skin] ??
-      items?.items[`PET_SKIN_${pet.skin}`]?.skin);
+    pet.skin && (PET_TEXTURES.skins[pet.skin] ?? items?.items[`PET_SKIN_${pet.skin}`]?.skin);
   if (skin) return { kind: "head", skin };
 
   const textures = PET_TEXTURES.pets[pet.type] ?? {};
@@ -87,9 +76,7 @@ export function getPetTexture(
     .find(Boolean);
 
   // A type newer than the NEU pin has no head.
-  return hash
-    ? { kind: "head", skin: hash }
-    : { kind: "item", id: 397, damage: 3 };
+  return hash ? { kind: "head", skin: hash } : { kind: "item", id: 397, damage: 3 };
 }
 
 if (import.meta.vitest) {
@@ -97,9 +84,10 @@ if (import.meta.vitest) {
 
   suite("resourceTexture", () => {
     it("should read a head's skin", () => {
-      expect(
-        resourceTexture({ name: "Head", material: "SKULL_ITEM", skin: "abc" }),
-      ).toEqual({ kind: "head", skin: "abc" });
+      expect(resourceTexture({ name: "Head", material: "SKULL_ITEM", skin: "abc" })).toEqual({
+        kind: "head",
+        skin: "abc",
+      });
     });
 
     it("should map a known material to its 1.8 id", () => {
@@ -108,14 +96,12 @@ if (import.meta.vitest) {
           name: "Zombie",
           material: "SKULL_ITEM",
           durability: 2,
-        }),
+        })
       ).toEqual({ kind: "item", id: 397, damage: 2 });
     });
 
     it("should skip an unknown material", () => {
-      expect(
-        resourceTexture({ name: "New", material: "TRIAL_KEY" }),
-      ).toBeUndefined();
+      expect(resourceTexture({ name: "New", material: "TRIAL_KEY" })).toBeUndefined();
     });
   });
 
@@ -127,7 +113,7 @@ if (import.meta.vitest) {
           Count: 1,
           Damage: 0,
           tag: { display: { color: 0x0f_10_17 } },
-        }),
+        })
       ).toMatchObject({ color: 0x08_10_10 });
     });
   });

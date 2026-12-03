@@ -49,10 +49,7 @@ export const PET_TEXTURES = petTextures as {
 };
 
 // An accessory's higher tiers, or a variant like Dante's Talisman and Ring.
-export const ACCESSORY_UPGRADES = accessories.upgrades as Record<
-  string,
-  string[]
->;
+export const ACCESSORY_UPGRADES = accessories.upgrades as Record<string, string[]>;
 
 export const IGNORED_ACCESSORIES = new Set<string>(accessories.ignored);
 

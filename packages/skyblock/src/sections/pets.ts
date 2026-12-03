@@ -8,13 +8,7 @@
 
 import { PETS } from "#data";
 import { PET_RARITIES, boostedRarity, getPetLevel } from "#leveling";
-import {
-  RARITIES,
-  type ItemsResource,
-  type PetView,
-  type PetsSection,
-  type Rarity,
-} from "#types";
+import { RARITIES, type ItemsResource, type PetView, type PetsSection, type Rarity } from "#types";
 import { add } from "@statsify/math";
 import { getPetTexture } from "#textures";
 import { prettify } from "@statsify/util";
@@ -38,8 +32,7 @@ function toPetView(pet: RawPet, items: ItemsResource | undefined): PetView {
 }
 
 // Common scores 1 up to Mythic's 6, and every other tier 0.
-const petScorePoints = (tier: string) =>
-  PET_RARITIES.indexOf(tier as Rarity) + 1;
+const petScorePoints = (tier: string) => PET_RARITIES.indexOf(tier as Rarity) + 1;
 
 export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
   const raw = member.pets_data?.pets ?? [];
@@ -53,11 +46,7 @@ export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
 
     const { level } = views[i];
     const seen = best.get(pet.type);
-    if (
-      !seen ||
-      points > seen.points ||
-      (points === seen.points && level.level > seen.level.level)
-    )
+    if (!seen || points > seen.points || (points === seen.points && level.level > seen.level.level))
       best.set(pet.type, { points, level });
   }
 
@@ -65,15 +54,15 @@ export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
     (a, b) =>
       Number(b.active) - Number(a.active) ||
       RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
-      b.level.xp - a.level.xp,
+      b.level.xp - a.level.xp
   );
 
   return {
     score: add(
       ...Array.from(
         best.values(),
-        ({ points, level }) => points + Number(level.level === level.maxLevel),
-      ),
+        ({ points, level }) => points + Number(level.level === level.maxLevel)
+      )
     ),
     active: pets.find((pet) => pet.active),
     pets,

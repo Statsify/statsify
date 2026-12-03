@@ -59,7 +59,7 @@ export async function buildPriceMap(
   pages: AsyncIterable<RawAuctionsPage>,
   bazaar: Bazaar,
   items: ItemsResource,
-  seen: SeenIndex = new Map(),
+  seen: SeenIndex = new Map()
 ): Promise<{ map: PriceMap; seen: SeenIndex }> {
   const next: SeenIndex = new Map();
   const bins = new Map<string, Bins>();
@@ -133,11 +133,7 @@ if (import.meta.vitest) {
         auctions: [page.auctions[0]],
       };
 
-      const { map, seen } = await buildPriceMap(
-        Readable.from([page, repeat]),
-        bazaar,
-        items,
-      );
+      const { map, seen } = await buildPriceMap(Readable.from([page, repeat]), bazaar, items);
 
       expect(map).toEqual({
         asOf: 1000,
@@ -157,12 +153,7 @@ if (import.meta.vitest) {
       };
       const seen: SeenIndex = new Map([["a", { key: "HYPERION", count: 1 }]]);
 
-      const { map } = await buildPriceMap(
-        Readable.from([page]),
-        bazaar,
-        items,
-        seen,
-      );
+      const { map } = await buildPriceMap(Readable.from([page]), bazaar, items, seen);
       expect(map.entries.HYPERION).toEqual({
         coins: 900,
         source: "bin",
