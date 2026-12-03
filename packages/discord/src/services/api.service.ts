@@ -211,7 +211,7 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  public override getPlayerSkin(uuid: string, user: User | null) {
+  override getPlayerSkin(uuid: string, user: User | null) {
     return super.getPlayerSkin(uuid, user).catch(() => {
       throw this.unknownError();
     });
@@ -263,7 +263,7 @@ export class ApiService extends StatsifyApiService {
     throw new ErrorMessage("errors.invalidSearch");
   }
 
-  public selfUuid(tag: string, user: User | null) {
+  selfUuid(tag: string, user: User | null) {
     return tag ? undefined : user?.uuid;
   }
 
