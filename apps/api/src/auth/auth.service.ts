@@ -32,12 +32,7 @@ export class AuthService {
   async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.#hash(apiKey);
 
-    const [name, ...keyInfo] = await this.#redis.hmget(
-      `key:${hash}`,
-      "name",
-      "role",
-      "limit"
-    );
+    const [name, ...keyInfo] = await this.#redis.hmget(`key:${hash}`, "name", "role", "limit");
 
     if (name === null) throw new UnauthorizedException();
 
@@ -109,9 +104,10 @@ export class AuthService {
     pipeline.hmget(`key:${hash}`, "name", "requests", "limit");
     pipeline.zrange(key, 0, -1, "WITHSCORES");
 
-    const [[name, lifetimeRequests, limit], requests] = pipelineValues(
-      await pipeline.exec()
-    ) as [[string, string, string], string[]];
+    const [[name, lifetimeRequests, limit], requests] = pipelineValues(await pipeline.exec()) as [
+      [string, string, string],
+      string[],
+    ];
 
     const recentRequests = requests
       .filter((_, i) => i % 2 === 0)
