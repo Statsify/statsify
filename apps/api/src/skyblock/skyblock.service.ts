@@ -101,12 +101,12 @@ export class SkyBlockService {
     this.#redis = redis;
   }
 
-  public async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    return this.getProfilesFor(await this.getPlayer(tag), cache);
+  async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
+    return this.getProfilesFor(await this.#getPlayer(tag), cache);
   }
 
-  public async getProfilesFor(player: PlayerRef, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    const { profiles, fetchedAt, stale } = await this.getPlayerProfiles(player, cache);
+  async getProfilesFor(player: PlayerRef, cache: CacheLevel): Promise<SkyBlockProfilesView> {
+    const { profiles, fetchedAt, stale } = await this.#getPlayerProfiles(player, cache);
 
     return toProfilesView(player, profiles, { fetchedAt, stale });
   }
@@ -117,11 +117,11 @@ export class SkyBlockService {
     cache: CacheLevel,
     profileName?: string
   ): Promise<SkyBlockProfileView> {
-    const player = await this.getPlayer(tag);
+    const player = await this.#getPlayer(tag);
     return this.getProfileFor(player, sections, cache, profileName);
   }
 
-  public async getProfileFor(
+  async getProfileFor(
     player: PlayerRef,
     sections: SkyBlockSection[],
     cache: CacheLevel,
@@ -132,8 +132,8 @@ export class SkyBlockService {
       items: needs.has("items") ? this.#pricesService.getItems() : undefined,
     };
     const [{ profiles, fetchedAt, stale }, prices, items] = await Promise.all([
-      this.getPlayerProfiles(player, cache),
-      needs.has("prices") ? this.pricesService.getPriceMap(reads) : undefined,
+      this.#getPlayerProfiles(player, cache),
+      needs.has("prices") ? this.#pricesService.getPriceMap(reads) : undefined,
       reads.items,
     ]);
 
@@ -172,7 +172,7 @@ export class SkyBlockService {
 
     const computed = await Promise.all(
       ready.map(async (name) => {
-        const section = await this.getSection(name, input, fetchedAt, museum?.fetchedAt);
+        const section = await this.#getSection(name, input, fetchedAt, museum?.fetchedAt);
 
         return [name, section] as const;
       })
@@ -193,10 +193,10 @@ export class SkyBlockService {
   }
 
   // undefined means a lookup would refetch now.
-  public async getNextRefetchAt(uuid: string): Promise<number | undefined> {
+  async getNextRefetchAt(uuid: string): Promise<number | undefined> {
     const [stored, failedFor] = await Promise.all([
-      this.profilesModel.findOne({ uuid }, { fetchedAt: true }).exec(),
-      this.redis.pttl(getFailureKey(`profiles:${uuid}`)),
+      this.#profilesModel.findOne({ uuid }, { fetchedAt: true }).exec(),
+      this.#redis.pttl(getFailureKey(`profiles:${uuid}`)),
     ]);
 
     if (!stored) return undefined;
@@ -207,8 +207,8 @@ export class SkyBlockService {
     return failedFor > 0 ? Date.now() + failedFor : undefined;
   }
 
-  private async getPlayerProfiles(player: PlayerRef, cache: CacheLevel) {
-    const { profiles, fetchedAt, stale } = await this.getStoredProfiles(player.uuid, cache);
+  async #getPlayerProfiles(player: PlayerRef, cache: CacheLevel) {
+    const { profiles, fetchedAt, stale } = await this.#getStoredProfiles(player.uuid, cache);
     if (!profiles) throw new SkyBlockNotFoundException("skyblock");
 
     return { profiles, fetchedAt, stale };
@@ -295,8 +295,8 @@ export class SkyBlockService {
     }
   }
 
-  private async failedRecently(key: string, storedAt: number) {
-    const failed = await this.redis.exists(getFailureKey(key));
+  async #failedRecently(key: string, storedAt: number) {
+    const failed = await this.#redis.exists(getFailureKey(key));
     if (failed) {
       this.#logger.warn(
         `Serving ${key} from ${toIsoTime(storedAt)}: a refetch failed under a minute ago`
@@ -306,8 +306,8 @@ export class SkyBlockService {
     return failed > 0;
   }
 
-  private async recordFailure(key: string, error: Error, storedAt?: number) {
-    await this.redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
+  async #recordFailure(key: string, error: Error, storedAt?: number) {
+    await this.#redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
 
     const fallback =
       storedAt === undefined ? "no stored copy" : `serving the copy from ${toIsoTime(storedAt)}`;

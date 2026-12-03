@@ -43,11 +43,19 @@ import type { FastifyReply } from "fastify";
 @Controller("/skyblock")
 @ApiTags("SkyBlock")
 export class SkyBlockController {
-  public constructor(
-    private readonly skyblockService: SkyBlockService,
-    private readonly pricesService: SkyBlockPricesService,
-    private readonly iconsService: SkyBlockIconsService
-  ) {}
+  readonly #skyblockService: SkyBlockService;
+  readonly #pricesService: SkyBlockPricesService;
+  readonly #iconsService: SkyBlockIconsService;
+
+  constructor(
+    skyblockService: SkyBlockService,
+    pricesService: SkyBlockPricesService,
+    iconsService: SkyBlockIconsService
+  ) {
+    this.#skyblockService = skyblockService;
+    this.#pricesService = pricesService;
+    this.#iconsService = iconsService;
+  }
 
   @ApiOperation({
     summary: "Get a Player's SkyBlock Profiles",
@@ -96,14 +104,14 @@ export class SkyBlockController {
   @Get("/icons")
   @Auth({ role: AuthRole.WORKER, weight: 0 })
   @ApiExcludeEndpoint()
-  public async getIcon(
+  async getIcon(
     @Query() { texture: key, size, glint }: SkyBlockIconDto,
     @Res({ passthrough: true }) reply: FastifyReply
   ) {
     const texture = parseIconKey(key);
     if (!texture) throw new BadRequestException("texture must be an icon key");
 
-    const icon = await this.iconsService.getIcon(texture, size, glint === 1);
+    const icon = await this.#iconsService.getIcon(texture, size, glint === 1);
     if (!icon) throw new NotFoundException("no texture");
 
     reply.header(
