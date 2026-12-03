@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "En lista över Minecrafts färgkoder",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Visa en sammanfattning av din guilds statistik",
     "guild-top": "Visa dina bästa GEXP bidragsgivare",
     "help": "En grundbeskrivning av vad Statsify gör för dig och din server",
-    "historical-command": "Visa din {{name}} historiska statistik",
     "session-command": "Visa din {{name}} sessions statistik",
     "session-delete": "Delete your session stats",
     "hypixel-command": "Visa statistik för {{name}}",
     "invite": "Bjud in Statsify",
     "language": "Ändra språket du ser svar på",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Visa {{name}} rankningslistor",
-    "monthly": "View your monthly stats in various games",
     "ping": "Visa Statsify's skapare och bidragsgivare",
     "rankings": "Visa dina topprankningslistor",
     "rankings-command": "Visa dina toppositioner på {{name}}",
@@ -76,8 +71,6 @@
     "uuid": "Skaffa någons Minecraft UUID",
     "verify": "Länka ditt Discord och dina Minecraft konton",
     "watchdog": "Visa Hypixel Watchdog ban räkning",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Återställ din sessions statistik"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "Möjliga GTB Lösningar"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Statsify stöder de flesta spel som erbjuds på Hypixel. För att kolla din statistik i ett spel kör `/[game]`. Till exempel kan du köra `/bedwars` för att kolla dina BedWars statistik.",
         "title": "Spel"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "Medverkande",
       "core": "Core",
-      "pong": "Pong!",
       "title": "Statsifys lista över medverkande",
       "translators": "Översättare"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "Ingen topplista data på denna position"
     },
     "leaderboardInvalidPosition": {
-      "description": "Den rankningslist position du angav är ogiltig. Ange ett tal större än 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Ogiltig position"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "Nedan är en liten förhandsgranskning av hur kommandot fungerar",
       "title": "Endast staff"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "Filtypen stöds inte"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "**{{displayName}}**s sessions statistik har blivit checkad för första gången på Statsify.",
     "setSessionReset": "Lyckades med återställningen av din sessions statistik.",
-    "deleteSession": "Successfully deleted your session stats.",
-    "disabledWarning": {
-      "title": "Historiska Kommandon är Inte Längre Tillgängliga",
-      "description": "Hypixels nya [API Terms](https://developer.hypixel.net/policies/) tillåter inte längre \"kontinuerlig erhållning av spelardata\", vilket betyder att Statsify inte längre kan hålla reda på en spelares dagliga statistik.\n\nIstället kan du försöka starta en session med `/session`. När du startar en session, kommer botten hålla reda på din statistik från det ögonblick du först körde kommandot tills nästa gång du kör det. För att återställa din sessions statistik kan du köra `/reset session`."
-    }
+    "deleteSession": "Successfully deleted your session stats."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "Inte tillgänglig",
     "username": "Användarnamn"
   },
+  "overall": "Overall",
   "players": "Spelare",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning) {{oldCommandName}} has been merged into the {{newCommandName}} command. Please run {{newCommand}} and select {{mode}} in the dropdown.",
-    "merged-direct": "$t(emojis:icons.warning) {{oldCommandName}} has been removed in favor of {{newCommandName}}. Please run {{newCommand}} instead.",
-    "command-description": "This command has been removed in favor of {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Prestation Poäng",
@@ -364,7 +357,9 @@
     "bombsPlanted": "Bomber planterade",
     "bounty": "Bounty",
     "bountyKills": "Bounty Kills",
+    "bowHits": "Bow Hits",
     "bowKills": "Båg Kills",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Lådor samlade",
     "bronzeTrophies": "Brons Troféer",
     "candyFound": "Godis hittade",
@@ -423,19 +418,26 @@
       "daily": "Dagligen",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild mästare",
       "joinedAt": "Gick med",
       "level": "Guild nivå",
       "members": "Guild Medlemmar",
+      "misc": "Miscellaneous",
       "monthly": "Månadsvis",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Quests",
       "rank": "Guild Rank",
       "scaledGexp": "Skalad GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Veckovis",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Hatt",
     "heads": "Huvuden",
