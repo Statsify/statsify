@@ -30,9 +30,7 @@ export const SKILLS = [
 export type Skill = (typeof SKILLS)[number];
 
 // Runecrafting and Social are cosmetic, so the average leaves them out.
-const AVERAGED = SKILLS.filter(
-  (skill) => skill !== "runecrafting" && skill !== "social",
-);
+const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== "social");
 
 // The extra cap seems to skip the shop's unlocks, so past 53 is a guess.
 const FORAGING_VERIFIED = 53;
@@ -63,24 +61,18 @@ function getLevelCap(skill: Skill, member: RawMember) {
   if (skill === "foraging") {
     const experience = member.player_data?.experience;
     // NEU's leveling_caps still says 50.
-    return Math.min(
-      54 + (experience?.SKILL_FORAGING_extra_level_cap ?? 0),
-      max,
-    );
+    return Math.min(54 + (experience?.SKILL_FORAGING_extra_level_cap ?? 0), max);
   }
 
   return cap;
 }
 
-export function getSkills(
-  profile: RawProfile,
-  member: RawMember,
-): SkillsSection | null {
+export function getSkills(profile: RawProfile, member: RawMember): SkillsSection | null {
   if (!member.player_data?.experience) return null;
 
   // Social XP is shared, so it sums every member who accepted the invite.
   const accepted = Object.values(profile.members).filter(
-    (other) => other.profile?.coop_invitation?.confirmed !== false,
+    (other) => other.profile?.coop_invitation?.confirmed !== false
   );
 
   const skills = Object.fromEntries(
@@ -97,11 +89,9 @@ export function getSkills(
           unverified: skill === "foraging" && level.level > FORAGING_VERIFIED,
         },
       ];
-    }),
+    })
   ) as SkillsSection["skills"];
 
-  const average =
-    add(...AVERAGED.map((skill) => fractionalLevel(skills[skill]))) /
-    AVERAGED.length;
+  const average = add(...AVERAGED.map((skill) => fractionalLevel(skills[skill]))) / AVERAGED.length;
   return { average, skills };
 }
