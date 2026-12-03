@@ -34,9 +34,7 @@ export const formatPriceAge = (t: LocalizeFunction, asOf: number) =>
 // Table.tr splits its width by cell, so a short last row gets padding.
 export const getGridRows = (cells: JSX.Element[], columns: number) =>
   arrayGroup(cells, columns).map((row) => (
-    <Table.tr>
-      {[...row, ...Array.from({ length: columns - row.length }, () => <div />)]}
-    </Table.tr>
+    <Table.tr>{[...row, ...Array.from({ length: columns - row.length }, () => <div />)]}</Table.tr>
   ));
 
 export interface ItemGridEntry {
@@ -54,22 +52,12 @@ export interface ItemGridProps {
   stacked?: boolean;
 }
 
-export const ItemGrid = ({
-  items,
-  icons,
-  columns = 2,
-  stacked = false,
-}: ItemGridProps) => {
+export const ItemGrid = ({ items, icons, columns = 2, stacked = false }: ItemGridProps) => {
   const cells = items.map(({ texture, badge, name, value }) => (
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
       <ItemSlot icon={texture && icons.get(texture)} />
       {badge && icons.has(badge) ? (
-        <img
-          image={icons.get(badge)!}
-          width={16}
-          height={16}
-          margin={{ left: -14, top: 18 }}
-        />
+        <img image={icons.get(badge)!} width={16} height={16} margin={{ left: -14, top: 18 }} />
       ) : (
         <></>
       )}

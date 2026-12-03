@@ -24,20 +24,14 @@ const TREE_WIDTH = 7;
 const TREE_HEIGHT = 10;
 const PERK_SIZE = 14;
 
-function getPerkColor({
-  level,
-  maxLevel,
-  enabled,
-}: HotmSection["nodes"][number]) {
+function getPerkColor({ level, maxLevel, enabled }: HotmSection["nodes"][number]) {
   if (level === 0) return new Color("§8").hex;
   if (!enabled) return new Color("§c").hex;
   return new Color(level === maxLevel ? "§a" : "§e").hex;
 }
 
 const PerkTree = ({ nodes }: { nodes: HotmSection["nodes"] }) => {
-  const nodesByPosition = new Map(
-    nodes.map((node) => [`${node.x},${node.y}`, node]),
-  );
+  const nodesByPosition = new Map(nodes.map((node) => [`${node.x},${node.y}`, node]));
 
   return (
     <div direction="column" margin={{ top: 8, bottom: 8, left: 6, right: 6 }}>
@@ -72,11 +66,7 @@ const PerkTree = ({ nodes }: { nodes: HotmSection["nodes"] }) => {
   );
 };
 
-export const SkyBlockHotmProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const {
     level,
     coreLevel,
@@ -91,25 +81,13 @@ export const SkyBlockHotmProfile = ({
   } = profile.member.hotm!;
 
   const sidebar: SidebarItem[] = [
-    [
-      t("skyblock.tokensSpent"),
-      `${t(tokens.spent)}§7/§5${t(tokens.total)}`,
-      "§5",
-    ],
+    [t("skyblock.tokensSpent"), `${t(tokens.spent)}§7/§5${t(tokens.total)}`, "§5"],
     [t("skyblock.coreOfTheMountain"), t(coreLevel), "§6"],
-    [
-      t("skyblock.pickaxeAbility"),
-      ability ? prettify(ability) : t("skyblock.none"),
-      "§e",
-    ],
+    [t("skyblock.pickaxeAbility"), ability ? prettify(ability) : t("skyblock.none"), "§e"],
   ];
 
   if (loadout.total > 1)
-    sidebar.unshift([
-      t("skyblock.loadout"),
-      t("skyblock.loadoutOf", loadout),
-      "§b",
-    ]);
+    sidebar.unshift([t("skyblock.loadout"), t("skyblock.loadoutOf", loadout), "§b"]);
 
   const powders = POWDERS.map((type) => {
     const color = POWDER_COLORS[type];
@@ -120,9 +98,7 @@ export const SkyBlockHotmProfile = ({
         <text
           margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
         >{`${color}${t(`skyblock.powders.${type}`)}`}</text>
-        <text
-          margin={{ top: 0, bottom: 4, left: 10, right: 10 }}
-        >{`§^3^${color}${t(total)}`}</text>
+        <text margin={{ top: 0, bottom: 4, left: 10, right: 10 }}>{`§^3^${color}${t(total)}`}</text>
         <text
           margin={{ top: 0, bottom: 8, left: 10, right: 10 }}
         >{`§7${t("skyblock.spent")}: ${color}${t(spent)}`}</text>
@@ -143,12 +119,7 @@ export const SkyBlockHotmProfile = ({
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
         <Table.tr>
-          <LevelBar
-            title={t("skyblock.hotmLevel")}
-            level={level}
-            color="§5"
-            t={t}
-          />
+          <LevelBar title={t("skyblock.hotmLevel")} level={level} color="§5" t={t} />
         </Table.tr>
         <Table.tr>{powders}</Table.tr>
         <Table.tr>

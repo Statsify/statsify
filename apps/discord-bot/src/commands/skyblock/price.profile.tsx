@@ -36,8 +36,7 @@ export const SkyBlockPriceProfile = ({
 }: SkyBlockPriceProfileProps) => {
   const { bazaar, lowestBin, npc } = price;
   const coins = (value: number) => t(value >= 100 ? Math.floor(value) : value);
-  const instant = (value?: number) =>
-    value === undefined ? t("skyblock.none") : coins(value);
+  const instant = (value?: number) => (value === undefined ? t("skyblock.none") : coins(value));
 
   return (
     <Container background={background}>
@@ -81,16 +80,8 @@ export const SkyBlockPriceProfile = ({
         )}
         {lowestBin ? (
           <Table.tr>
-            <Table.td
-              title={t("skyblock.lowestBin")}
-              value={coins(lowestBin.coins)}
-              color="§6"
-            />
-            <Table.td
-              title={t("skyblock.listings")}
-              value={t(lowestBin.listings)}
-              color="§e"
-            />
+            <Table.td title={t("skyblock.lowestBin")} value={coins(lowestBin.coins)} color="§6" />
+            <Table.td title={t("skyblock.listings")} value={t(lowestBin.listings)} color="§e" />
           </Table.tr>
         ) : (
           <></>
@@ -99,11 +90,7 @@ export const SkyBlockPriceProfile = ({
           <></>
         ) : (
           <Table.tr>
-            <Table.td
-              title={t("skyblock.npcSell")}
-              value={coins(npc)}
-              color="§e"
-            />
+            <Table.td title={t("skyblock.npcSell")} value={coins(npc)} color="§e" />
           </Table.tr>
         )}
       </Table.table>

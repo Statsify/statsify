@@ -10,17 +10,9 @@ import { Card } from "./components/Card.js";
 import type { SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
 import { EmptySection } from "./components/EmptySection.js";
-import {
-  ItemGrid,
-  RARITY_COLORS,
-  formatPriceAge,
-} from "./components/ItemGrid.js";
+import { ItemGrid, RARITY_COLORS, formatPriceAge } from "./components/ItemGrid.js";
 import { arrayGroup, prettify, removeFormatting } from "@statsify/util";
-import type {
-  InactiveAccessory,
-  MemberView,
-  PowerStat,
-} from "@statsify/skyblock";
+import type { InactiveAccessory, MemberView, PowerStat } from "@statsify/skyblock";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -66,8 +58,7 @@ interface SkyBlockAccessoriesProfileProps extends SkyBlockProfileProps {
 
 export const getAccessoryIcons =
   (page: SkyBlockAccessoriesProfileProps["page"]) => (member: MemberView) => {
-    const shown =
-      page === "missing" ? getTopMissing(member) : topInactive(member);
+    const shown = page === "missing" ? getTopMissing(member) : topInactive(member);
     return shown.map(({ texture }) => texture);
   };
 
@@ -81,11 +72,8 @@ const PowerStats = ({ power, stats, t }: PowerStatsProps) => {
   const label = `§7${t("skyblock.powerStats", { power: prettify(power) })}:`;
   const lineCount = Math.ceil(stats.length / MAX_POWER_STATS_PER_LINE);
   const lines = arrayGroup(
-    stats.map(
-      ({ name, color, value }) =>
-        `${color}${value < 0 ? "" : "+"}${t(value)} ${name}`,
-    ),
-    Math.ceil(stats.length / lineCount),
+    stats.map(({ name, color, value }) => `${color}${value < 0 ? "" : "+"}${t(value)} ${name}`),
+    Math.ceil(stats.length / lineCount)
   );
 
   return (
@@ -123,9 +111,7 @@ export const SkyBlockAccessoriesProfile = ({
     [t("skyblock.accessoryPower"), t(accessories.accessoryPower), "§d"],
     [
       t("skyblock.selectedPower"),
-      accessories.selectedPower
-        ? prettify(accessories.selectedPower)
-        : t("skyblock.none"),
+      accessories.selectedPower ? prettify(accessories.selectedPower) : t("skyblock.none"),
       "§e",
     ],
     [t("skyblock.accessories"), t(accessories.active.length), "§a"],
@@ -161,19 +147,10 @@ export const SkyBlockAccessoriesProfile = ({
 
   const shown = getTopMissing(profile.member);
   // A price or the outside-bag note would widen the card beside the name.
-  const stacked =
-    accessories.market || shown.some(({ outsideBag }) => outsideBag);
+  const stacked = accessories.market || shown.some(({ outsideBag }) => outsideBag);
 
   const missing = shown.map(
-    ({
-      name,
-      rarity,
-      accessoryPower,
-      outsideBag,
-      cost,
-      coinsPerAccessoryPower,
-      texture,
-    }) => {
+    ({ name, rarity, accessoryPower, outsideBag, cost, coinsPerAccessoryPower, texture }) => {
       const ap = t(accessoryPower);
       const price =
         cost && coinsPerAccessoryPower !== undefined
@@ -185,7 +162,7 @@ export const SkyBlockAccessoriesProfile = ({
       else if (!accessories.market) value = `§d${t("skyblock.apGain", { ap })}`;
 
       return { texture, name: `${RARITY_COLORS[rarity]}${name}`, value };
-    },
+    }
   );
 
   const footnote = accessories.market
@@ -195,11 +172,7 @@ export const SkyBlockAccessoriesProfile = ({
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       {accessories.selectedPower && accessories.powerStats ? (
-        <PowerStats
-          power={accessories.selectedPower}
-          stats={accessories.powerStats}
-          t={t}
-        />
+        <PowerStats power={accessories.selectedPower} stats={accessories.powerStats} t={t} />
       ) : (
         <></>
       )}
