@@ -47,21 +47,21 @@ export class EmbedBuilder {
   #thumbnail?: APIEmbedThumbnail;
   #image?: APIEmbedImage;
 
-  public constructor(data?: EmbedBuilder) {
+  constructor(data?: EmbedBuilder) {
     if (data) Object.assign(this, data);
   }
 
-  public title(title: LocalizationString): this {
+  title(title: LocalizationString): this {
     this.#title = title;
     return this;
   }
 
-  public description(description: LocalizationString): this {
+  description(description: LocalizationString): this {
     this.#description = description;
     return this;
   }
 
-  public field(
+  field(
     name: LocalizationString,
     value: LocalizationString,
     inline = false
@@ -72,7 +72,7 @@ export class EmbedBuilder {
     return this;
   }
 
-  public fields(...fields: Field[]): this {
+  fields(...fields: Field[]): this {
     for (const field of fields) {
       this.field(...field);
     }
@@ -80,12 +80,12 @@ export class EmbedBuilder {
     return this;
   }
 
-  public url(url: string): this {
+  url(url: string): this {
     this.#url = url;
     return this;
   }
 
-  public footer(text: LocalizationString, icon?: string): this {
+  footer(text: LocalizationString, icon?: string): this {
     this.#footer = {
       text,
       icon_url: icon,
@@ -94,12 +94,12 @@ export class EmbedBuilder {
     return this;
   }
 
-  public color(color: number): this {
+  color(color: number): this {
     this.#color = color;
     return this;
   }
 
-  public author(name: LocalizationString, icon?: string, url?: string): this {
+  author(name: LocalizationString, icon?: string, url?: string): this {
     this.#author = {
       name,
       icon_url: icon,
@@ -109,7 +109,7 @@ export class EmbedBuilder {
     return this;
   }
 
-  public thumbnail(url: string): this {
+  thumbnail(url: string): this {
     this.#thumbnail = {
       url,
     };
@@ -117,7 +117,7 @@ export class EmbedBuilder {
     return this;
   }
 
-  public image(url: string): this {
+  image(url: string): this {
     this.#image = {
       url,
     };
@@ -125,11 +125,11 @@ export class EmbedBuilder {
     return this;
   }
 
-  public copy() {
+  copy() {
     return new EmbedBuilder(this);
   }
 
-  public build(locale: LocalizeFunction): APIEmbed {
+  build(locale: LocalizeFunction): APIEmbed {
     return {
       title: translateField(locale, this.#title),
       description: translateField(locale, this.#description),
