@@ -8,8 +8,8 @@
 
 import * as Sentry from "@sentry/node";
 import chalk from "chalk";
-import { DateTime } from "luxon";
 import { config } from "@statsify/util";
+import { format } from "date-fns";
 import type { ConsoleLoggerOptions, LogLevel, LoggerService } from "@nestjs/common";
 
 const DEFAULT_LOG_LEVELS: LogLevel[] = ["log", "error", "warn", "debug", "verbose", "fatal"];
@@ -40,40 +40,46 @@ const isProduction = await config("environment") === "prod";
  * @implements {LoggerService}
  */
 export class Logger implements LoggerService {
-  private originalContext?: string;
+  #originalContext?: string;
   private static lastTimeStampAt?: number;
 
-  public constructor(
-    protected context?: string,
-    protected options: ConsoleLoggerOptions = {}
+  protected context?: string;
+  protected options: ConsoleLoggerOptions;
+
+  constructor(
+    context?: string,
+    options: ConsoleLoggerOptions = {}
   ) {
+    this.context = context;
+    this.options = options;
+
     if (!this.options.logLevels) {
       this.options.logLevels = DEFAULT_LOG_LEVELS;
     }
 
     if (context) {
-      this.originalContext = context;
+      this.#originalContext = context;
     }
   }
 
-  public log(message: any, context?: string): void;
-  public log(message: any, ...optionalParameters: [...any, string?]): void;
-  public log(message: any, ...optionalParameters: any[]) {
+  log(message: any, context?: string): void;
+  log(message: any, ...optionalParameters: [...any, string?]): void;
+  log(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("log")) {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "log");
+    Logger.#printMessage(messages, context, "log");
   }
 
-  public error(message: any, context?: string): void;
-  public error(message: any, ...optionalParameters: [...any, string?]): void;
-  public error(message: any, ...optionalParameters: any[]) {
+  error(message: any, context?: string): void;
+  error(message: any, ...optionalParameters: [...any, string?]): void;
+  error(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("error")) {
       return;
     }
@@ -88,62 +94,62 @@ export class Logger implements LoggerService {
       normalizedMessage = message.stack;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       normalizedMessage,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "error", "stderr", "📉");
+    Logger.#printMessage(messages, context, "error", "stderr", "📉");
   }
 
-  public warn(message: any, context?: string): void;
-  public warn(message: any, ...optionalParameters: [...any, string?]): void;
-  public warn(message: any, ...optionalParameters: any[]) {
+  warn(message: any, context?: string): void;
+  warn(message: any, ...optionalParameters: [...any, string?]): void;
+  warn(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("warn")) {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "warn");
+    Logger.#printMessage(messages, context, "warn");
   }
 
-  public debug(message: any, context?: string): void;
-  public debug(message: any, ...optionalParameters: [...any, string?]): void;
-  public debug(message: any, ...optionalParameters: any[]) {
+  debug(message: any, context?: string): void;
+  debug(message: any, ...optionalParameters: [...any, string?]): void;
+  debug(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("debug")) {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "debug");
+    Logger.#printMessage(messages, context, "debug");
   }
 
-  public verbose(message: any, context?: string): void;
-  public verbose(message: any, ...optionalParameters: [...any, string?]): void;
-  public verbose(message: any, ...optionalParameters: any[]): void {
+  verbose(message: any, context?: string): void;
+  verbose(message: any, ...optionalParameters: [...any, string?]): void;
+  verbose(message: any, ...optionalParameters: any[]): void {
     if (!this.isLevelEnabled("verbose")) {
       return;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       message,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "verbose");
+    Logger.#printMessage(messages, context, "verbose");
   }
 
-  public fatal(message: any, context?: string): void;
-  public fatal(message: any, ...optionalParameters: [...any, string?]): void;
-  public fatal(message: any, ...optionalParameters: any[]) {
+  fatal(message: any, context?: string): void;
+  fatal(message: any, ...optionalParameters: [...any, string?]): void;
+  fatal(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("fatal")) {
       return;
     }
@@ -158,31 +164,31 @@ export class Logger implements LoggerService {
       normalizedMessage = message.stack;
     }
 
-    const { messages, context } = this.getContextAndMessages([
+    const { messages, context } = this.#getContextAndMessages([
       normalizedMessage,
       ...optionalParameters,
     ]);
 
-    Logger.printMessage(messages, context, "fatal", "stderr", "📉");
+    Logger.#printMessage(messages, context, "fatal", "stderr", "📉");
   }
 
-  public setLogLevels(levels: LogLevel[]) {
+  setLogLevels(levels: LogLevel[]) {
     this.options.logLevels = levels;
   }
 
-  public setContext(context: string) {
+  setContext(context: string) {
     this.context = context;
   }
 
-  public resetContext() {
-    this.context = this.originalContext;
+  resetContext() {
+    this.context = this.#originalContext;
   }
 
-  public isLevelEnabled(level: LogLevel) {
+  isLevelEnabled(level: LogLevel) {
     return this.options.logLevels?.includes(level) ?? false;
   }
 
-  private getContextAndMessages(messages: unknown[]) {
+  #getContextAndMessages(messages: unknown[]) {
     if (messages.length <= 1) {
       return { messages, context: this.context };
     }
@@ -200,8 +206,8 @@ export class Logger implements LoggerService {
     return { messages, context: this.context };
   }
 
-  private static getTimeStamp() {
-    if (isProduction) return DateTime.now().toFormat("h:mma");
+  static #getTimeStamp() {
+    if (isProduction) return format(new Date(), "h:mma");
 
     const now = Date.now();
 
@@ -216,7 +222,7 @@ export class Logger implements LoggerService {
     return diff;
   }
 
-  private static printMessage(
+  static #printMessage(
     messages: unknown[],
     context = "Default",
     logLevel: LogLevel = "log",
@@ -227,7 +233,7 @@ export class Logger implements LoggerService {
 
     for (const message of messages) {
       const output = typeof message === "object" ? JSON.stringify(message) : message;
-      const timeStamp = Logger.getTimeStamp();
+      const timeStamp = Logger.#getTimeStamp();
 
       const computedMessage = `${chalk.bold(`${icon}`)} ${chalk.hex(color.toString(16))(
         context
