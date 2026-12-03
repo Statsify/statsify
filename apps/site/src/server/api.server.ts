@@ -14,11 +14,11 @@ import type { GetPlayerSearchResponse, PostLeaderboardResponse } from "@statsify
 export const API_TIMEOUT_MS = 10_000;
 
 class ApiError extends Error {
-  public constructor(
-    public readonly status: number,
-    path: string
-  ) {
+  readonly status: number;
+
+  constructor(status: number, path: string) {
     super(`Statsify API ${path} responded with ${status}`);
+    this.status = status;
   }
 }
 
