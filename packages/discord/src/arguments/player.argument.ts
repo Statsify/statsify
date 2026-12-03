@@ -19,19 +19,25 @@ import { LocalizationString } from "#messages";
 const apiClient = Container.get(ApiService);
 
 export class PlayerArgument extends AbstractArgument {
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public autocomplete = true;
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  autocomplete = true;
 
-  public constructor(public name = "player", public required = false) {
+  name: string;
+  required: boolean;
+
+  constructor(name = "player", required = false) {
     super();
+    this.name = name;
+    this.required = required;
+
     this.description = (t) => t("arguments.player");
   }
 
-  public async autocompleteHandler(
+  async autocompleteHandler(
     context: CommandContext
   ): Promise<APIApplicationCommandOptionChoice[]> {
-    const query = context.option<string>(this.name).toLowerCase();
+    const query = context.option<string>(this.name).trim().toLowerCase();
 
     const searched = { name: query, value: query };
 
