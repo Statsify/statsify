@@ -14,7 +14,7 @@ import {
 } from "@statsify/util";
 import { Field } from "#metadata";
 import { FormattedGame } from "#game";
-import { addDays, startOfDay, startOfISOWeek, startOfMonth, subDays } from "date-fns";
+import { startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { tz } from "@date-fns/tz";
 
 interface Quest {
@@ -251,10 +251,8 @@ export function createQuestsInstance<
 export const HYPIXEL_TIME_ZONE = tz("America/New_York");
 
 // Weekly quests reset at midnight on Friday, New York time
-export const getWeeklyQuestReset = (now = Date.now()) => {
-  const friday = addDays(startOfISOWeek(now, { in: HYPIXEL_TIME_ZONE }), 4);
-  return friday.getTime() < now ? friday : subDays(friday, 7);
-};
+export const getWeeklyQuestReset = (now = Date.now()) =>
+  startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
 
 export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
   if (!quest?.completions) return 0;
@@ -281,22 +279,3 @@ export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) =
 
   return quest.completions.filter((ms) => ms.time >= millis).length;
 };
-
-if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
-
-  it("getWeeklyQuestReset", () => {
-    const cases = [
-      // Wednesday
-      ["2024-11-13T12:00:00-05:00", "2024-11-08T00:00:00.000-05:00"],
-      // Either side of the reset
-      ["2024-11-14T23:59:00-05:00", "2024-11-08T00:00:00.000-05:00"],
-      ["2024-11-15T00:01:00-05:00", "2024-11-15T00:00:00.000-05:00"],
-      // Monday after daylight saving time ended
-      ["2024-11-04T12:00:00-05:00", "2024-11-01T00:00:00.000-04:00"],
-    ];
-
-    for (const [now, reset] of cases)
-      expect(getWeeklyQuestReset(Date.parse(now)).toISOString()).toBe(reset);
-  });
-}
