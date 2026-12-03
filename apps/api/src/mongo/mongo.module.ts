@@ -31,7 +31,7 @@ export const InjectConnection = () => Inject(CONNECTION_TOKEN);
 @Global()
 @Module({})
 export class MongoCoreModule {
-  public static forRoot(uri: string, options: ConnectOptions): DynamicModule {
+  static forRoot(uri: string, options: ConnectOptions): DynamicModule {
     const connection: Provider = {
       provide: CONNECTION_TOKEN,
       useFactory: () => createConnection(uri, options).asPromise(),
@@ -43,7 +43,7 @@ export class MongoCoreModule {
 
 @Module({})
 export class MongoModule {
-  public static forRoot(uri: string, options: ConnectOptions): DynamicModule {
+  static forRoot(uri: string, options: ConnectOptions): DynamicModule {
     return {
       module: MongoModule,
       imports: [MongoCoreModule.forRoot(uri, options)],
@@ -52,7 +52,7 @@ export class MongoModule {
   }
 
   /** Mongoose names a collection after its model, plural and lowercase (Player is players), as Typegoose did */
-  public static forFeature(models: (ModelSchema | NamedModel)[]): DynamicModule {
+  static forFeature(models: (ModelSchema | NamedModel)[]): DynamicModule {
     const providers = models.map((model): Provider => {
       const { name, schema, collection } =
         "schema" in model ? model : { name: model.name, schema: model, collection: undefined };

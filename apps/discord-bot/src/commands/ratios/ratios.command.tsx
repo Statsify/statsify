@@ -266,7 +266,7 @@ export class RatiosCommand {
     for (const mode of gameModes) {
       if (!mode.api) continue;
 
-      const modeSchema = this.getModeSchema(mode, gameSchema);
+      const modeSchema = this.#getModeSchema(mode, gameSchema);
       if (!modeSchema) continue;
 
       const ratios = LEADERBOARD_RATIOS.filter(
@@ -283,7 +283,7 @@ export class RatiosCommand {
     return ratioModes;
   }
 
-  private getModeSchema<T extends GamesWithBackgrounds>(
+  #getModeSchema<T extends GamesWithBackgrounds>(
     mode: GameModeWithSubModes<T>,
     gameSchema: ObjectSchema
   ) {

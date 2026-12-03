@@ -153,12 +153,12 @@ interface Nullable {
 }
 
 export abstract class Schema<Output = unknown, Input = Output> implements Types<Output, Input> {
-  declare public readonly [TYPES]: { output: Output; input: Input };
-  public abstract readonly kind: string;
-  public readonly meta: Metadata = {};
+  declare readonly [TYPES]: { output: Output; input: Input };
+  abstract readonly kind: string;
+  readonly meta: Metadata = {};
 
   /** Recomputed from `dependencies` whenever the value is built, so it can't go stale */
-  public computed<const Dependencies extends readonly Ref[]>(
+  computed<const Dependencies extends readonly Ref[]>(
     compute: (...values: Values<Dependencies>) => Output,
     dependencies: Dependencies
   ) {
@@ -167,35 +167,35 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
     }) as this & Computed;
   }
 
-  public default(value: Output) {
+  default(value: Output) {
     return this.with({ default: value });
   }
 
-  public optional() {
+  optional() {
     return this.with({ optional: true }) as this & Optional;
   }
 
   /** Still required, but filled in after parsing, like a guild member's name, so `s.input` can leave it out */
-  public setLater() {
+  setLater() {
     return this as this & SetLater;
   }
 
   /** Can also be null, which a consumer sets to clear a saved choice, like a user's locale */
-  public nullable() {
+  nullable() {
     return this as this & Nullable;
   }
 
   /** Never written to the database, like `cached` */
-  public store(store: false) {
+  store(store: false) {
     return this.with({ store });
   }
 
   /** Written and read back as is, with no default dropped or filled in */
-  public raw() {
+  raw() {
     return this.with({ raw: true });
   }
 
-  public index(index: IndexOptions = {}) {
+  index(index: IndexOptions = {}) {
     return this.with({ index });
   }
 
@@ -218,56 +218,56 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
 
 // Hypixel leaves out stats a player never earned, so an input can be undefined and reads back as 0
 export class NumberSchema<T extends number = number> extends Schema<T, T | undefined> {
-  public readonly kind = "number";
+  readonly kind = "number";
 
-  public color(color: ColorCode) {
+  color(color: ColorCode) {
     return this.with({ color });
   }
 
-  public format(format: Format) {
+  format(format: Format) {
     return this.with({ format });
   }
 
-  public leaderboard(leaderboard: LeaderboardOptions | false) {
+  leaderboard(leaderboard: LeaderboardOptions | false) {
     return this.withLeaderboard(leaderboard === false ? { enabled: false } : leaderboard);
   }
 
   /** A session shows how much this went up, instead of computing it again from what was gained */
-  public subtractInSessions() {
+  subtractInSessions() {
     return this.with({ subtractInSessions: true });
   }
 }
 
 export class StringSchema<T extends string = string> extends Schema<T> {
-  public readonly kind = "string";
+  readonly kind = "string";
 
-  public leaderboard(leaderboard: Pick<LeaderboardOptions, "fieldName" | "name">) {
+  leaderboard(leaderboard: Pick<LeaderboardOptions, "fieldName" | "name">) {
     return this.withLeaderboard(leaderboard);
   }
 
-  public lowercase() {
+  lowercase() {
     return this.with({ lowercase: true });
   }
 }
 
 export class BooleanSchema extends Schema<boolean> {
-  public readonly kind = "boolean";
+  readonly kind = "boolean";
 }
 
 export class DateSchema extends Schema<Date> {
-  public readonly kind = "date";
+  readonly kind = "date";
 
   /** Mongo sets it to the time the document is created */
-  public defaultNow() {
+  defaultNow() {
     return this.with({ defaultNow: true }).setLater();
   }
 }
 
 export class ArraySchema<E extends AnySchema> extends Schema<s.infer<E>[], s.input<E>[]> {
-  public readonly kind = "array";
-  public readonly element: E;
+  readonly kind = "array";
+  readonly element: E;
 
-  public constructor(element: E) {
+  constructor(element: E) {
     super();
     this.element = element;
   }
@@ -278,10 +278,10 @@ export class RecordSchema<E extends AnySchema> extends Schema<
   Record<string, s.infer<E>>,
   Record<string, s.input<E>>
 > {
-  public readonly kind = "record";
-  public readonly element: E;
+  readonly kind = "record";
+  readonly element: E;
 
-  public constructor(element: E) {
+  constructor(element: E) {
     super();
     this.element = element;
   }
@@ -293,15 +293,15 @@ export class ObjectSchema<D extends Definition = Definition> extends Schema<
   OutputOf<D>,
   InputOf<D>
 > {
-  public readonly kind = "object";
-  public readonly definition: D;
+  readonly kind = "object";
+  readonly definition: D;
 
-  public constructor(definition: D) {
+  constructor(definition: D) {
     super();
     this.definition = definition;
   }
 
-  public leaderboard(
+  leaderboard(
     leaderboard:
       | Omit<ObjectLeaderboardOptions, "extraDisplay">
       | ((fields: Refs<D>) => ObjectLeaderboardOptions)
@@ -316,9 +316,9 @@ export class ModelSchema<
   Name extends string = string,
   D extends Definition = Definition,
 > extends ObjectSchema<D> {
-  public readonly name: Name;
+  readonly name: Name;
 
-  public constructor(name: Name, definition: D) {
+  constructor(name: Name, definition: D) {
     super(definition);
     this.name = name;
   }
