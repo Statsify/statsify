@@ -32,18 +32,18 @@ const fuse = new Fuse(list, {
 });
 
 export class GuildLeaderboardArgument extends AbstractArgument {
-  public name = "leaderboard";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "leaderboard";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.guild-leaderboard");
   }
 
-  public autocompleteHandler(
+  autocompleteHandler(
     context: CommandContext
   ): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();

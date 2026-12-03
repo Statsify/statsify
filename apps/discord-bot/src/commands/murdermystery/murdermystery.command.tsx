@@ -17,11 +17,11 @@ import { MurderMysteryProfile } from "@statsify/profiles";
 
 @Command({ description: (t) => t("commands.murdermystery") })
 export class MurderMysteryCommand extends BaseHypixelCommand<MurderMysteryModes> {
-  public constructor() {
+  constructor() {
     super(MURDER_MYSTERY_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<MurderMysteryModes, never>
   ): JSX.Element {

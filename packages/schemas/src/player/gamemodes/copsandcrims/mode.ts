@@ -12,30 +12,30 @@ import type { APIData } from "@statsify/util";
 
 export class Defusal {
   @Field({ leaderboard: { additionalFields: ["this.roundWins"] } })
-  public wins: number;
+  wins: number;
 
   @Field()
-  public roundWins: number;
+  roundWins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
   @Field()
-  public bombsPlanted: number;
+  bombsPlanted: number;
 
   @Field()
-  public bombsDefused: number;
+  bombsDefused: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.game_wins;
     this.roundWins = data.round_wins;
     this.kills = data.kills;
@@ -49,21 +49,21 @@ export class Defusal {
 
 export class Deathmatch {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.game_wins_deathmatch;
     this.kills = data.kills_deathmatch;
     this.deaths = data.deaths_deathmatch;
@@ -74,24 +74,24 @@ export class Deathmatch {
 
 export class GunGame {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public fastestWin: number;
+  fastestWin: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.game_wins_gungame;
     this.kills = data.kills_gungame;
     this.deaths = data.deaths_gungame;
@@ -103,33 +103,33 @@ export class GunGame {
 
 export class CopsAndCrimsOverall {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
   @Field()
-  public knifeKills: number;
+  knifeKills: number;
 
   @Field()
-  public headshotKills: number;
+  headshotKills: number;
 
   @Field()
-  public grenadeKills: number;
+  grenadeKills: number;
 
   @Field()
-  public shotsFired: number;
+  shotsFired: number;
 
-  public constructor(data: APIData, defusal: Defusal, deathmatch: Deathmatch, gunGame: GunGame) {
+  constructor(data: APIData, defusal: Defusal, deathmatch: Deathmatch, gunGame: GunGame) {
     this.wins = add(defusal.wins, deathmatch.wins, gunGame.wins);
     this.kills = add(defusal.kills, deathmatch.kills, gunGame.kills);
     this.deaths = add(defusal.deaths, deathmatch.deaths, gunGame.deaths);
