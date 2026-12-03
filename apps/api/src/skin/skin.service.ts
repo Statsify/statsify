@@ -23,14 +23,16 @@ const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 @Injectable()
 export class SkinService {
-  public constructor(
-    @InjectModel(Skin) private readonly skinModel: ReturnModelType<typeof Skin>
-  ) {}
+  readonly #skinModel: ReturnModelType<typeof Skin>;
 
-  public async getHead(uuid: string, size: number): Promise<Buffer> {
+  constructor(@InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>) {
+    this.#skinModel = skinModel;
+  }
+
+  async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.resolveSkin(skin?.skinUrl, skin?.slim ?? false))
-      .catch(() => this.resolveSkin(undefined, false));
+      .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
+      .catch(() => this.#resolveSkin(undefined, false));
 
     const canvas = createCanvas(size, size);
     const ctx = canvas.getContext("2d");
@@ -45,19 +47,19 @@ export class SkinService {
     return canvas.toBuffer("png");
   }
 
-  public async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
+  async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
     const skin = await this.getSkin(uuid);
-    const { skin: image } = await this.resolveSkin(skin.skinUrl, skin.slim);
+    const { skin: image } = await this.#resolveSkin(skin.skinUrl, skin.slim);
     // This field is set by loadImage from `@statsify/rendering`
     const { _data: buffer } = image as unknown as { _data: Buffer };
     return renderSkin(buffer, skin.slim ?? false, extruded);
   }
 
-  public async getSkin(tag: string): Promise<Skin> {
+  async getSkin(tag: string): Promise<Skin> {
     tag = tag.replaceAll("-", "").toLowerCase();
     const isUsername = tag.length <= 16;
 
-    const cachedSkin = await this.skinModel
+    const cachedSkin = await this.#skinModel
       .findOne()
       .where(isUsername ? "usernameToLower" : "uuid")
       .equals(tag)
@@ -68,9 +70,9 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.getUuid(tag) : tag;
+    const uuid = isUsername ? await this.#getUuid(tag) : tag;
 
-    const skin = await this.requestSkin(uuid).catch((error) => {
+    const skin = await this.#requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;
       throw error;
     });
@@ -78,17 +80,17 @@ export class SkinService {
     // Cache for 3 hours
     skin.expiresAt = Date.now() + (1000 * 60 * 60 * 3);
 
-    await this.skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
+    await this.#skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
 
     return skin;
   }
 
-  private async resolveSkin(
+  async #resolveSkin(
     skinUrl?: string,
     slim?: boolean
   ): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
-      return this.resolveSkin(
+      return this.#resolveSkin(
         getMinecraftTexturePath("textures/entity/steve.png"),
         false
       );
@@ -102,7 +104,7 @@ export class SkinService {
     };
   }
 
-  private async getUuid(username: string): Promise<string> {
+  async #getUuid(username: string): Promise<string> {
     const res = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
@@ -115,7 +117,7 @@ export class SkinService {
     return data.id;
   }
 
-  private async requestSkin(uuid: string) {
+  async #requestSkin(uuid: string) {
     const res = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
