@@ -38,7 +38,7 @@ export class SentryInterceptor implements NestInterceptor {
 
     let transaction: ReturnType<Sentry.Hub["startTransaction"]> | undefined;
 
-    if (!url.pathname.includes("/skin")) {
+    if (!url.pathname.includes("/skin") && !url.pathname.includes("/healthz")) {
       transaction = Sentry.startTransaction({
         op: "request",
         name: `${req.method} ${url.pathname}`,
