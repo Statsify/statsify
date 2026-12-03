@@ -48,7 +48,7 @@ class GuildQueryArgument extends AbstractArgument {
     );
   }
 
-  public autocompleteType(context: CommandContext) {
+  autocompleteType(context: CommandContext) {
     const type = context.option<GuildQuery>("type");
     if (type === GuildQuery.ID) return undefined;
     return type === GuildQuery.PLAYER ? AutocompleteType.PLAYER : AutocompleteType.GUILD;

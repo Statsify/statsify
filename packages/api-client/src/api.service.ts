@@ -122,7 +122,7 @@ export class ApiService {
     });
   }
 
-  public getAutocomplete(type: AutocompleteType, id: string, query: string) {
+  getAutocomplete(type: AutocompleteType, id: string, query: string) {
     return this.#requestKey<GetAutocompleteResponse, "names">("/autocomplete", "names", {
       type,
       id,
@@ -130,13 +130,13 @@ export class ApiService {
     });
   }
 
-  public addAutocompleteHistory(type: AutocompleteType, id: string, name: string) {
+  addAutocompleteHistory(type: AutocompleteType, id: string, name: string) {
     return this.#request<SuccessResponse>("/autocomplete/history", {}, "POST", {
       body: { type, id, name },
     });
   }
 
-  public clearAutocompleteHistory(id: string) {
+  clearAutocompleteHistory(id: string) {
     return this.#request<SuccessResponse>("/autocomplete/history", { id }, "DELETE");
   }
 

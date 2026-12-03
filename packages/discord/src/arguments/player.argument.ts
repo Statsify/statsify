@@ -44,7 +44,7 @@ export class PlayerArgument extends AbstractArgument {
     );
   }
 
-  public autocompleteType() {
+  autocompleteType() {
     return AutocompleteType.PLAYER;
   }
 }

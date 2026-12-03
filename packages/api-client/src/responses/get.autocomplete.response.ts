@@ -11,5 +11,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetAutocompleteResponse extends SuccessResponse {
   @ApiProperty({ type: [String] })
-  public names: string[];
+  names: string[];
 }

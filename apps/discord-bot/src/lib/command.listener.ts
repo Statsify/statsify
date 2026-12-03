@@ -97,10 +97,10 @@ export class CommandListener extends AbstractCommandListener {
       message: this.#getTipResponse(commandName, user),
     });
 
-    if (ran) this.recordLookups(command, context, id);
+    if (ran) this.#recordLookups(command, context, id);
   }
 
-  private recordLookups(command: CommandResolvable, context: CommandContext, userId: string) {
+  #recordLookups(command: CommandResolvable, context: CommandContext, userId: string) {
     for (const arg of command.args) {
       const type = arg.autocompleteType?.(context);
       const name = context.option<string>(arg.name);

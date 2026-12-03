@@ -43,7 +43,7 @@ export class ResetCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.reset-searches") })
-  public async searches(context: CommandContext): Promise<IMessage> {
+  async searches(context: CommandContext): Promise<IMessage> {
     await this.#apiService.clearAutocompleteHistory(context.getInteraction().getUserId());
 
     const embed = new EmbedBuilder()
