@@ -24,6 +24,8 @@ import type { JacobBracket } from "./sections/jacob.js";
 export {
   AUCTION_STATS,
   CATCHES,
+  COLLECTION_CATEGORIES,
+  type CollectionCategory,
   DUNGEON_CLASSES,
   INVENTORIES,
   JACOB_MEDALS,
@@ -38,6 +40,16 @@ export {
   TROPHY_TIERS,
   WHISPERS,
 } from "#types";
+export { RIFT_TOTALS } from "./sections/rift.js";
+export {
+  SKYBLOCK_MONTHS,
+  getNextEvents,
+  getTerm,
+  toSkyBlockDate,
+  type EventTime,
+  type SkyBlockDate,
+  type SkyBlockEvent,
+} from "./calendar.js";
 
 export const RARITY_COLORS: Record<Rarity, string> = {
   COMMON: "§f",

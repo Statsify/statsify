@@ -23,17 +23,16 @@ import { PlayerService } from "#player";
 import { Redis } from "ioredis";
 import { SkyBlockGarden, SkyBlockMuseum, SkyBlockProfiles } from "./skyblock.model.js";
 import { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderboard.service.js";
-import {
-  FAILURE_BACKOFF_MS,
-  SkyBlockPricesService,
-  getFailureKey,
-} from "./skyblock-prices.service.js";
+import { FAILURE_BACKOFF_MS, getFailureKey } from "./skyblock-copies.service.js";
+import { SkyBlockPricesService } from "./skyblock-prices.service.js";
+import { SkyBlockResourcesService } from "./skyblock-resources.service.js";
 import {
   MEMBER_STATS_SECTIONS,
   findProfile,
   getApiSettings,
   getGameMode,
   isMember,
+  toBingoView,
   toMemberStats,
   toPlayerExtras,
   toProfileSummary,
@@ -43,6 +42,7 @@ import { gunzipJson, gzipJson } from "./zip.js";
 import { hasMuseum } from "@statsify/skyblock/display";
 import { unflatten } from "@statsify/util";
 import type {
+  BingoView,
   MemberView,
   PlayerExtras,
   PlayerRef,
@@ -62,7 +62,7 @@ const STORED_FRESH_MS = 300_000;
 const LIVE_REUSE_MS = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes, so a deploy never serves old ones.
-const SECTION_VERSION = 6;
+const SECTION_VERSION = 7;
 // Mongo caps a document at 16 MB, so a bigger response isn't stored.
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const STORED_COPIES = ["museum", "garden"] as const;
@@ -138,6 +138,7 @@ export class SkyBlockService {
   readonly #playerService: Circular<PlayerService>;
   readonly #hypixelService: HypixelService;
   readonly #pricesService: SkyBlockPricesService;
+  readonly #resourcesService: SkyBlockResourcesService;
   readonly #leaderboardService: SkyBlockLeaderboardService;
   readonly #profilesModel: ReturnModelType<typeof SkyBlockProfiles>;
   readonly #museumModel: ReturnModelType<typeof SkyBlockMuseum>;
@@ -149,6 +150,7 @@ export class SkyBlockService {
     playerService: Circular<PlayerService>,
     hypixelService: HypixelService,
     pricesService: SkyBlockPricesService,
+    resourcesService: SkyBlockResourcesService,
     leaderboardService: SkyBlockLeaderboardService,
     @InjectModel(SkyBlockProfiles)
     profilesModel: ReturnModelType<typeof SkyBlockProfiles>,
@@ -163,6 +165,7 @@ export class SkyBlockService {
     this.#playerService = playerService;
     this.#hypixelService = hypixelService;
     this.#pricesService = pricesService;
+    this.#resourcesService = resourcesService;
     this.#leaderboardService = leaderboardService;
     this.#profilesModel = profilesModel;
     this.#museumModel = museumModel;
@@ -298,6 +301,20 @@ export class SkyBlockService {
     };
   }
 
+  // Each lookup asks Hypixel for the player's Bingo, which nothing stores.
+  async getBingo(tag: string): Promise<PlayerRef & BingoView> {
+    const [resource, { uuid, username, displayName, bingo }] = await Promise.all([
+      this.#resourcesService.getBingo(),
+      this.#getPlayer(tag).then(async (player) => ({
+        ...player,
+        bingo: await this.#getPlayerBingo(player.uuid),
+      })),
+    ]);
+
+    if (!resource) throw new SkyBlockUnavailableException("hypixel");
+    return { uuid, username, displayName, ...toBingoView(resource, bingo) };
+  }
+
   // undefined means a lookup would refetch now.
   getNextRefetchAt(uuid: string): Promise<number | undefined> {
     return this.#getRefetchAt(
@@ -329,6 +346,14 @@ export class SkyBlockService {
     if (!profiles) throw new SkyBlockNotFoundException("skyblock");
 
     return { profiles, fetchedAt, stale };
+  }
+
+  async #getPlayerBingo(uuid: string) {
+    try {
+      return await this.#hypixelService.getSkyBlockBingo(uuid);
+    } catch (error) {
+      throw error instanceof HypixelUnavailableError ? toUnavailable(error) : error;
+    }
   }
 
   async #getPlayer(tag: string): Promise<SkyBlockPlayer> {

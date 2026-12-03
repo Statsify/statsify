@@ -21,3 +21,10 @@ export class PostLeaderboardRankingsResponse {
   @ApiProperty()
   rank: number;
 }
+
+export class PostSkyBlockRankingsResponse extends PostLeaderboardRankingsResponse {
+  @ApiProperty({
+    description: "The ranked row: the player's uuid and the profile's id, joined by a colon",
+  })
+  id: string;
+}
