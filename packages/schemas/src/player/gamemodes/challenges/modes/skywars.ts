@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class SkyWarsChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public feedingTheVoid: number;
+  feedingTheVoid: number;
 
   @Field(challengeFieldData)
-  public rush: number;
+  rush: number;
 
   @Field(challengeFieldData)
-  public ranked: number;
+  ranked: number;
 
   @Field(challengeFieldData)
-  public enderman: number;
+  enderman: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class SkyWarsChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.feedingTheVoid = challenges.SKYWARS__feeding_the_void_challenge;
     this.rush = challenges.SKYWARS__rush_challenge;
     this.ranked = challenges.SKYWARS__ranked_challenge;
