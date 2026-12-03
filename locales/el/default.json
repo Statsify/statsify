@@ -26,7 +26,6 @@
     "close": "Close the current support ticket",
     "colors": "Μια λίστα Minecraft με κωδικούς χρώματος",
     "commands": "View Statsify command usage",
-    "daily": "View your daily stats in various games",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
@@ -38,16 +37,12 @@
     "guild-overall": "Δες μια περίληψη στατιστικών της guild σου",
     "guild-top": "Δες τους κορυφαίους GEXP συνεισφέροντες",
     "help": "Μια βασική περιγραφή για το τι κάνει για εσένα και για τον διακομιστή σου το Statsify",
-    "historical-command": "Δες τα ιστορικά στατιστικά του {{name}}",
     "session-command": "Δες τα στατιστικά συνεδριών του {{name}}",
     "session-delete": "Διέγραψε τα στατιστικά συνεδριών σου",
     "hypixel-command": "Δες τα στατιστικά του {{name}}",
     "invite": "Προσκάλεσε το Statsify",
     "language": "Άλλαξε τη γλώσσα στην οποία βλέπεις τις απαντήσεις",
-    "last-month": "View your stats from last month's in various games",
-    "last-week": "View your stats from last week's in various games",
     "leaderboard-command": "Δες τους {{name}} πίνακες κατατάξεων",
-    "monthly": "View your monthly stats in various games",
     "ping": "Δες τους δημιουργούς και τους συνεισφέροντες του Statsify",
     "rankings": "Δες τις κορυφαίες θέσεις σου στις κατατάξεις",
     "rankings-command": "Δες τις κορυφαίες θέσεις σου στην {{name}} κατάταξη",
@@ -76,8 +71,6 @@
     "uuid": "Απόκτησε το Minecraft UUID κάποιου",
     "verify": "Σύνδεσε τους Discord και Minecraft λογαριασμούς",
     "watchdog": "Δες την καταμέτρηση αποκλεισμών του Hypixel Watchdog",
-    "weekly": "View your weekly stats in various games",
-    "yesterday": "View your stats from yesterday in various games",
     "reset-session": "Επανάφερε τα στατιστικά συνεδριών σου"
   },
   "config": {
@@ -142,6 +135,7 @@
       "title": "Πιθανές GTB Λύσεις"
     },
     "help": {
+      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
       "games": {
         "description": "Το Statsify υποστηρίζει την πλειοψηφία των παιχνιδιών που προσφέρονται στον Hypixel. Για να ελέγξεις τα στατιστικά σου σε ένα παιχνίδι γράψε `/[game]`. Για παράδειγμα, μπορείς να γράψεις \"/bedwars\" για να ελέγξεις τα  BedWars στατιστικά σου.",
         "title": "Παιχνίδια"
@@ -167,9 +161,11 @@
     "ping": {
       "contributors": "Συνεισφέροντες",
       "core": "Πυρήνας",
-      "pong": "Pong!",
       "title": "Statsify Εύσημα",
       "translators": "Μεταφραστές"
+    },
+    "socials": {
+      "author": "Player Socials"
     },
     "tags": {
       "deleted": {
@@ -177,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "`The tag {{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -232,7 +228,7 @@
       "title": "Κανένα Δεδομένο Κατάταξης Σε Αυτή Τη Θέση"
     },
     "leaderboardInvalidPosition": {
-      "description": "Η θέση της κατάταξης που καταχώρησες δεν είναι έγκυρη. Εισήγε έναν αριθμό μεγαλύτερο από 1.",
+      "description": "The leaderboard position you entered is invalid.",
       "title": "Μη Έγκυρη Θέση"
     },
     "leaderboardNotFound": {
@@ -285,6 +281,10 @@
       "preview": "Παρακάτω είναι μια μικρή προεπισκόπηση του τρόπου λειτουργίας της εντολής",
       "title": "Μόνο Προσωπικό"
     },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
       "title": "Tag Not Found"
@@ -302,14 +302,11 @@
       "title": "Μη Υποστηριζόμενος Τύπος Αρχείου"
     }
   },
+  "here": "Here",
   "historical": {
     "newSession": "Τα στατιστικά συνεδρίας του **{{displayName}}** έχουν ελεγχθεί για πρώτη φορά στο Statsify.",
     "setSessionReset": "Επιτυχής επαναφορά των στατιστικών συνεδρίας σου.",
-    "deleteSession": "Επιτυχής διαγραφή των στατιστικών συνεδρίας σου.",
-    "disabledWarning": {
-      "title": "Οι Ιστορικές Εντολές δεν είναι Πλέον Διαθέσιμες",
-      "description": "Το νέο Hypixel [API Terms](https://developer.hypixel.net/policies/) δεν επιτρέπει \"τη συνεχή έρευνα των δεδομένων παικτών\", που σημαίνει ότι το Statsify δεν μπορεί να παρακολουθήσει τα στατιστικά παικτών καθημερινά πλέον.\n\nΑντί αυτού μπορείς να ξεκινήσεις μια συνεδρία με `/session`. Όταν ξεκινήσεις μια συνεδρία, το bot θα συνεχίσει να παρακολουθεί τα στατιστικά σου από την στιγμή που τρέξεις την εντολή, μέχρι την επόμενη φορά που θα την ξανατρέξεις. Για να επαναφέρεις τα στατιστικά συνεδρίας, που μπορείς να γράψεις `/reset session`."
-    }
+    "deleteSession": "Επιτυχής διαγραφή των στατιστικών συνεδρίας σου."
   },
   "leaderboard": {
     "guildInput": {
@@ -334,16 +331,12 @@
     "unavailable": "Μη Διαθέσιμο",
     "username": "Όνομα Χρήστη"
   },
+  "overall": "Overall",
   "players": "Παίκτες",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
     "premium": "[Premium](<https://statsify.net/premium>)",
     "website": "[Website](https://statsify.net/)"
-  },
-  "deprecated": {
-    "merged-dropdown": "$t(emojis:icons.warning)Η {{oldCommandName}} έχει συγχωνευθεί με την {{newCommandName}} εντολή. Παρακαλώ γράψε {{newCommand}} και επίλεξε {{mode}} στο αναπτυσσόμενο μενού.",
-    "merged-direct": "$t(emojis:icons.warning)Η {{oldCommandName}} έχει αφαιρεθεί υπέρ του {{newCommandName}}. Παρακαλώ γράψε {{newCommand}} αντί αυτού.",
-    "command-description": "Η εντολή έχει αφαιρεθεί υπέρ του {{newCommandName}}."
   },
   "stats": {
     "achievementPoints": "Πόντοι Επιτευγμάτων",
@@ -364,7 +357,9 @@
     "bombsPlanted": "Τοποθετημένες Βόμβες",
     "bounty": "Bounty",
     "bountyKills": "Bounty Σκοτωμοί",
+    "bowHits": "Bow Hits",
     "bowKills": "Σκοτωμοί με Τόξο",
+    "bowShots": "Bow Shots",
     "boxesPickedUp": "Κουτιά Που Συλλέχθηκαν",
     "bronzeTrophies": "Χάλκινα Τρόπαια",
     "candyFound": "Καραμέλες που Βρέθηκαν",
@@ -423,19 +418,26 @@
       "daily": "Καθημερινά",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Ημερομηνία",
+      "daysAgo": "{{days}} days ago",
       "gexp": "GEXP",
+      "gexpPerGame": "GEXP Per Game",
       "guild": "Guild",
       "guildMaster": "Guild Αρχηγός",
       "joinedAt": "Έγινε Μέλος Στις",
       "level": "Guild Επίπεδο",
       "members": "Guild Μέλη",
+      "misc": "Miscellaneous",
       "monthly": "Μηνιαία",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Αποστολές",
       "rank": "Guild Rank",
       "scaledGexp": "Κλίμακα GEXP",
+      "thisMonth": "This Month",
+      "thisWeek": "This Week",
+      "today": "Today",
       "weekly": "Εβδομαδιαία",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)"
+      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
+      "yesterday": "Yesterday"
     },
     "hat": "Καπέλο",
     "heads": "Κεφάλια",

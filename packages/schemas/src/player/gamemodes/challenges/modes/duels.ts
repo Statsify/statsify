@@ -15,13 +15,13 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class DuelsChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public feedTheVoid: number;
+  feedTheVoid: number;
 
   @Field(challengeFieldData)
-  public teams: number;
+  teams: number;
 
   @Field(challengeFieldData)
-  public targetPractice: number;
+  targetPractice: number;
 
   @Field({
     leaderboard: {
@@ -29,9 +29,9 @@ export class DuelsChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.feedTheVoid = challenges.DUELS__feed_the_void_challenge;
     this.teams = challenges.DUELS__teams_challenge;
     this.targetPractice = challenges.DUELS__target_practice_challenge;
