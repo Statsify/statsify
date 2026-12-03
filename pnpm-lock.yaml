@@ -392,9 +392,6 @@ importers:
       chalk:
         specifier: ^6.0.1
         version: 6.0.1
-      discord-bot:
-        specifier: workspace:^
-        version: link:../discord-bot
       inquirer:
         specifier: ^14.3.0
         version: 14.3.1(@types/node@25.9.12)
@@ -407,9 +404,6 @@ importers:
       tiny-discord:
         specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
         version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
-      zod:
-        specifier: ^4.1.5
-        version: 4.6.7
 
   apps/site:
     dependencies:
