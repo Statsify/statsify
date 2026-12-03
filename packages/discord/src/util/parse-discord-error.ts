@@ -8,6 +8,15 @@
 
 import type { RestClient } from "tiny-discord";
 
+export class DiscordAPIError extends Error {
+  readonly code: number;
+
+  constructor(message: string, code: number) {
+    super(message);
+    this.code = code;
+  }
+}
+
 export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T => {
   if (response.headers["content-type"] !== "application/json") return null as T;
 
@@ -23,7 +32,7 @@ export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T =
     message += ` | ${error}`;
   }
 
-  throw new Error(message);
+  throw new DiscordAPIError(message, body.code);
 };
 
 export const parseDiscordError = (error: any = {}, errorKey = ""): string => {

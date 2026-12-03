@@ -26,15 +26,19 @@ import { getTheme } from "#themes";
 
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({
     description: (t) => t("commands.badge-view"),
     tier: UserTier.GOLD,
     preview: "badge.png",
   })
-  public view(context: CommandContext) {
-    return this.run(context, "view");
+  view(context: CommandContext) {
+    return this.#run(context, "view");
   }
 
   @SubCommand({
@@ -43,8 +47,8 @@ export class BadgeCommand {
     preview: "badge.png",
     args: [new FileArgument("badge", true)],
   })
-  public set(context: CommandContext) {
-    return this.run(context, "set");
+  set(context: CommandContext) {
+    return this.#run(context, "set");
   }
 
   @SubCommand({
@@ -52,11 +56,11 @@ export class BadgeCommand {
     tier: UserTier.GOLD,
     preview: "badge.png",
   })
-  public reset(context: CommandContext) {
-    return this.run(context, "reset");
+  reset(context: CommandContext) {
+    return this.#run(context, "reset");
   }
 
-  private async run(
+  async #run(
     context: CommandContext,
     mode: "view" | "set" | "reset"
   ): Promise<IMessage> {
@@ -69,11 +73,11 @@ export class BadgeCommand {
 
     switch (mode) {
       case "view": {
-        const badge = await this.apiService.getUserBadge(userId);
+        const badge = await this.#apiService.getUserBadge(userId);
 
         if (!badge) throw new ErrorMessage("errors.unknown");
 
-        const profile = await this.getProfile(t, user, badge);
+        const profile = await this.#getProfile(t, user, badge);
 
         return {
           content: t("config.badge.view") as string,
@@ -118,8 +122,8 @@ export class BadgeCommand {
           height
         );
 
-        await this.apiService.updateUserBadge(userId, await canvas.toBuffer("png"));
-        const profile = await this.getProfile(t, user, canvas);
+        await this.#apiService.updateUserBadge(userId, await canvas.toBuffer("png"));
+        const profile = await this.#getProfile(t, user, canvas);
 
         return {
           content: t("config.badge.set") as string,
@@ -128,10 +132,10 @@ export class BadgeCommand {
       }
 
       case "reset": {
-        await this.apiService.deleteUserBadge(userId);
-        const badge = await this.apiService.getUserBadge(userId);
+        await this.#apiService.deleteUserBadge(userId);
+        const badge = await this.#apiService.getUserBadge(userId);
 
-        const profile = await this.getProfile(t, user, badge);
+        const profile = await this.#getProfile(t, user, badge);
 
         return {
           content: t("config.badge.reset") as string,
@@ -141,12 +145,12 @@ export class BadgeCommand {
     }
   }
 
-  private async getProfile(t: LocalizeFunction, user: User, badge?: Image | Canvas) {
+  async #getProfile(t: LocalizeFunction, user: User, badge?: Image | Canvas) {
     if (!user?.uuid) throw new ErrorMessage("errors.unknown");
 
     const [player, skin, logo, background] = await Promise.all([
-      this.apiService.getPlayer(user.uuid),
-      this.apiService.getPlayerSkin(user.uuid, user),
+      this.#apiService.getPlayer(user.uuid),
+      this.#apiService.getPlayerSkin(user.uuid, user),
       getLogo(user),
       getBackground("hypixel", "overall"),
     ]);
