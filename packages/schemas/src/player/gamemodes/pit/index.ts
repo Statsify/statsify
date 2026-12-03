@@ -48,7 +48,7 @@ export class Pit {
       formatter: Number,
     },
   })
-  public exp: number;
+  exp: number;
 
   /**
    * Pit level including prestige (used for historical)
@@ -57,94 +57,94 @@ export class Pit {
     leaderboard: { enabled: false },
     historical: { enabled: false, fieldName: "Levels Gained" },
   })
-  public trueLevel: number;
+  trueLevel: number;
 
   @Field()
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field({
     leaderboard: { additionalFields: ["this.goldEarned"], limit: 50_000 },
   })
-  public gold: number;
+  gold: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.gold"] },
     historical: { additionalFields: [] },
   })
-  public goldEarned: number;
+  goldEarned: number;
 
   @Field({ leaderboard: { limit: 50_000 } })
-  public renown: number;
+  renown: number;
 
   @Field()
-  public lifetimeRenown: number;
+  lifetimeRenown: number;
 
   @Field({ leaderboard: { limit: 50_000 } })
-  public bounty: number;
+  bounty: number;
 
   @Field()
-  public contractsCompleted: number;
+  contractsCompleted: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
   @Field({
     leaderboard: { name: "Tier I Mystics Enchanted", fieldName: "Mystics Enchanted" },
   })
-  public tier1MysticsEnchanted: number;
+  tier1MysticsEnchanted: number;
 
   @Field({
     leaderboard: { name: "Tier II Mystics Enchanted", fieldName: "Mystics Enchanted" },
   })
-  public tier2MysticsEnchanted: number;
+  tier2MysticsEnchanted: number;
 
   @Field({
     leaderboard: { name: "Tier III Mystics Enchanted", fieldName: "Mystics Enchanted" },
   })
-  public tier3MysticsEnchanted: number;
+  tier3MysticsEnchanted: number;
 
   @Field({
     leaderboard: { name: "Total Mystics Enchanted", fieldName: "Mystics Enchanted" },
   })
-  public totalMysticsEnchanted: number;
+  totalMysticsEnchanted: number;
 
   @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
-  public playtime: number;
+  playtime: number;
 
   @Field({ leaderboard: { limit: 50_000 } })
-  public highestStreak: number;
+  highestStreak: number;
 
   @Field()
-  public joins: number;
+  joins: number;
 
   @Field()
-  public ragePotatoesEaten: number;
+  ragePotatoesEaten: number;
 
   @Field()
-  public goldIngotsGathered: number;
+  goldIngotsGathered: number;
 
   @Field()
-  public blocksPlaced: number;
+  blocksPlaced: number;
 
   @Field()
-  public vampireHealing: number;
+  vampireHealing: number;
 
-  public constructor(profile: APIData, data: APIData) {
+  constructor(profile: APIData, data: APIData) {
     this.exp = profile.xp ?? 0;
     this.gold = profile.cash;
     this.renown = profile.renown;

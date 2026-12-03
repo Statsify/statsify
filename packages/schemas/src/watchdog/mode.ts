@@ -11,15 +11,15 @@ import type { APIData } from "@statsify/util";
 
 export class WatchdogMode {
   @Field()
-  public bans: number;
+  bans: number;
 
   @Field()
-  public lastMinute: number;
+  lastMinute: number;
 
   @Field()
-  public lastDay: number;
+  lastDay: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     this.bans = data[`${mode}_total`];
     this.lastMinute = data[`${mode}_lastMinute`];
     this.lastDay = data[`${mode}_rollingDaily`];
