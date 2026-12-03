@@ -107,9 +107,9 @@ export class BadgeCommand {
 
     const customEmoji = emoji.match(CUSTOM_EMOJI_REGEX);
 
-    const badge = customEmoji ?
-      await this.getCustomEmojiBadge(customEmoji[1]) :
-      await this.getPixelEmojiBadge(emoji);
+    const badge = customEmoji
+      ? await this.getCustomEmojiBadge(customEmoji[1])
+      : await this.getPixelEmojiBadge(emoji);
 
     return this.setBadge(context, user, badge);
   }
@@ -123,10 +123,7 @@ export class BadgeCommand {
     return this.#run(context, "reset");
   }
 
-  async #run(
-    context: CommandContext,
-    mode: "view" | "reset"
-  ): Promise<IMessage> {
+  async #run(context: CommandContext, mode: "view" | "reset"): Promise<IMessage> {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
     const t = context.t();
@@ -175,7 +172,9 @@ export class BadgeCommand {
   }
 
   private async getCustomEmojiBadge(id: string) {
-    const image = await loadImage(`https://cdn.discordapp.com/emojis/${id}.png?size=${BADGE_SIZE}`).catch(() => {
+    const image = await loadImage(
+      `https://cdn.discordapp.com/emojis/${id}.png?size=${BADGE_SIZE}`
+    ).catch(() => {
       throw new ErrorMessage("errors.invalidBadgeEmoji");
     });
 
