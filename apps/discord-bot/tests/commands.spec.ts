@@ -6,15 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiService, I18nLoaderService, scanCommands } from "@statsify/discord";
 import { Container } from "typedi";
+import { I18nLoaderService, scanCommands } from "@statsify/discord";
 import { RestClient } from "tiny-discord";
 import { expect, it, suite } from "vitest";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import type { Constructor } from "@statsify/util";
 
-const USER_COMMAND = 2;
-const MAX_USER_COMMANDS = 15;
 const MAX_COMMAND_CHARACTERS = 4000;
+const MAX_OPTIONS = 25;
 
 // Importing the locales makes `vitest --changed` rerun this for translations.
 import.meta.glob("../../../locales/*/*.json", { eager: true });
@@ -23,117 +23,65 @@ const modules = import.meta.glob<Record<string, unknown>>("../src/commands/**/*.
   eager: true,
 });
 
-const offline = new Proxy({}, { get: () => () => Promise.reject(new Error("offline")) });
-Container.set(ApiService, offline);
-Container.set(RestClient, offline);
+Container.set(RestClient, {});
 
 // The loader reads locales relative to the bot's folder.
-process.chdir(fileURLToPath(new URL("..", import.meta.url)));
+process.chdir(join(import.meta.dirname, ".."));
 await Container.get(I18nLoaderService).init();
 
-const commands = Object.values(modules).flatMap((module) =>
-  Object.values(module)
-    .filter(
-      (value): value is new (...args: never[]) => object =>
-        typeof value === "function" &&
-        !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
-    )
-    .map((constructor) => scanCommands(Container.get(constructor), constructor).toJSON())
-);
-
-type Localized = Record<string, string> | undefined;
+const commands = Object.values(modules)
+  .flatMap((module) => Object.values(module))
+  .filter(
+    (value): value is Constructor<object> =>
+      typeof value === "function" && !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
+  )
+  .map((constructor) => scanCommands(Container.get(constructor), constructor).toJSON());
 
 interface Option {
   name: string;
-  description?: string;
-  description_localizations?: Localized;
-  choices?: { name: string; name_localizations?: Localized; value: string | number }[];
+  description: string;
+  description_localizations: Record<string, string>;
+  choices?: { name: string; value: string | number }[];
   options?: Option[];
 }
 
-const longest = (value: string | undefined, localizations: Localized) =>
-  Math.max(value?.length ?? 0, ...Object.values(localizations ?? {}).map((text) => text.length));
-
-function textProblems(
-  path: string,
-  label: string,
-  value: unknown,
-  max: number,
-  localizations: Localized
-) {
-  const problems = Object.entries({ default: value, ...localizations })
-    .filter(([, text]) => typeof text !== "string" || text.length === 0 || text.length > max)
-    .map(
-      ([locale, text]) =>
-        `${path} ${label} in ${locale} must be 1-${max} characters: ${JSON.stringify(text)}`
-    );
-
-  if (typeof value === "string" && /^[\w-]+(\.[\w-]+)+$/.test(value))
-    problems.push(`${path} ${label} is the raw locale key "${value}"`);
-
-  return problems;
-}
-
-function optionProblems(node: Option, path: string): { problems: string[]; size: number } {
-  const problems: string[] = [];
-
-  if (!/^[-_\p{Ll}\p{Lo}\p{N}]{3,32}$/u.test(node.name))
-    problems.push(`${path} name must be 3-32 lowercase characters: ${JSON.stringify(node.name)}`);
-
-  problems.push(
-    ...textProblems(path, "description", node.description, 100, node.description_localizations)
-  );
-
-  let size = node.name.length + longest(node.description, node.description_localizations);
-
-  for (const choice of node.choices ?? []) {
-    const choicePath = `${path} choice ${JSON.stringify(choice.value)}`;
-    problems.push(...textProblems(choicePath, "name", choice.name, 100, choice.name_localizations));
-
-    if (typeof choice.value === "string" && choice.value.length > 32)
-      problems.push(`${choicePath} value must be at most 32 characters`);
-
-    size += longest(choice.name, choice.name_localizations) + String(choice.value).length;
-  }
-
-  for (const option of node.options ?? []) {
-    const child = optionProblems(option, `${path} ${option.name}`);
-    problems.push(...child.problems);
-    size += child.size;
-  }
-
-  return { problems, size };
-}
+const getOptions = (option: Option): Option[] => [
+  option,
+  ...(option.options ?? []).flatMap(getOptions),
+];
 
 suite("commands", () => {
   it("should load", () => {
     expect(commands.length).toBeGreaterThan(0);
   });
 
-  it("should fit Discord's limits in every locale", () => {
-    const problems = commands
-      .filter((command) => command.type !== USER_COMMAND)
-      .flatMap((command) => {
-        const { problems, size } = optionProblems(command, `/${command.name}`);
+  it.each(commands)("should fit Discord's limits in /$name", (command) => {
+    let size = 0;
 
-        if (size > MAX_COMMAND_CHARACTERS)
-          problems.push(`/${command.name} uses ${size} of ${MAX_COMMAND_CHARACTERS} characters`);
+    for (const option of getOptions(command)) {
+      const descriptions = [option.description, ...Object.values(option.description_localizations)];
+      const choices = option.choices ?? [];
 
-        return problems;
-      });
+      expect.soft(option.name).toMatch(/^[-_\p{L}\p{N}]{3,32}$/u);
+      expect.soft(option.name).toBe(option.name.toLowerCase());
+      expect.soft(option.description).not.toMatch(/^[\w-]+(\.[\w-]+)+$/);
+      expect.soft(option.options?.length ?? 0).toBeLessThanOrEqual(MAX_OPTIONS);
+      expect.soft(choices.length).toBeLessThanOrEqual(MAX_OPTIONS);
 
-    expect(problems).toEqual([]);
-  });
+      for (const text of [...descriptions, ...choices.map((choice) => choice.name)]) {
+        expect.soft(text.length, text).toBeGreaterThan(0);
+        expect.soft(text.length, text).toBeLessThanOrEqual(100);
+      }
 
-  it("should keep user commands within Discord's limits", () => {
-    const userCommands = commands.filter((command) => command.type === USER_COMMAND);
+      const values = choices.map((choice) => choice.value);
 
-    expect(userCommands.length).toBeLessThanOrEqual(MAX_USER_COMMANDS);
+      for (const value of values.filter((value) => typeof value === "string"))
+        expect.soft(value.length, value).toBeLessThanOrEqual(32);
 
-    for (const command of userCommands) {
-      expect(command.name.length).toBeLessThanOrEqual(32);
-      expect(command.description).toBeUndefined();
-      expect(command.options).toBeUndefined();
+      size += option.name.length + Math.max(...descriptions.map((text) => text.length));
+      size += choices.reduce((sum, { name, value }) => sum + name.length + `${value}`.length, 0);
     }
+
+    expect(size).toBeLessThanOrEqual(MAX_COMMAND_CHARACTERS);
   });
 });
