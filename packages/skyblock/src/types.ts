@@ -260,10 +260,7 @@ export interface PowerStat {
 }
 
 export type InactiveAccessory = ItemView &
-  (
-    | { reason: "duplicate" }
-    | { reason: "replaced"; replacedBy: { id: string; name: string } }
-  );
+  ({ reason: "duplicate" } | { reason: "replaced"; replacedBy: { id: string; name: string } });
 
 export interface NetworthSection {
   total: number;

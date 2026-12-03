@@ -21,13 +21,7 @@ const TIER_TOKENS = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const CORE_TOKENS = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 
 // A Crystal Nucleus run places each of these once.
-const NUCLEUS_CRYSTALS = [
-  "amber",
-  "amethyst",
-  "jade",
-  "sapphire",
-  "topaz",
-] as const;
+const NUCLEUS_CRYSTALS = ["amber", "amethyst", "jade", "sapphire", "topaz"] as const;
 
 export function getHotm(member: RawMember): HotmSection {
   const tree = member.skill_tree;
@@ -90,9 +84,7 @@ export function getHotm(member: RawMember): HotmSection {
     },
     // The NUCLEUS_RUNS completion stops counting at 50.
     nucleusRuns: Math.min(
-      ...NUCLEUS_CRYSTALS.map(
-        (gem) => core.crystals?.[`${gem}_crystal`]?.total_placed ?? 0,
-      ),
+      ...NUCLEUS_CRYSTALS.map((gem) => core.crystals?.[`${gem}_crystal`]?.total_placed ?? 0)
     ),
     glacite: {
       corpses: add(...Object.values(glacite?.corpses_looted ?? {})),

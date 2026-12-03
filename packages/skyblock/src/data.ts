@@ -74,10 +74,7 @@ export const HOTM_LAYOUT = hotmLayout as Record<
 >;
 
 // Each essence shop's perk ids, with each perk's max level.
-export const ESSENCE_SHOPS = essenceShops as Record<
-  string,
-  Record<string, number>
->;
+export const ESSENCE_SHOPS = essenceShops as Record<string, Record<string, number>>;
 
 // Stats scale from the listed accessoryPower, but the bonus never scales.
 export const POWERS = powers as Record<
