@@ -12,7 +12,7 @@ import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
-import { createCanvas, loadImage } from "@statsify/rendering";
+import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
@@ -90,13 +90,13 @@ export class SkinService {
     slim?: boolean
   ): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
-      return this.#resolveSkin(
-        getMinecraftTexturePath("textures/entity/steve.png"),
-        false
-      );
+      return {
+        skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
+        slim: false,
+      };
     }
 
-    const skin = await loadImage(skinUrl);
+    const skin = await loadImage(await this.#requestTexture(skinUrl));
 
     return {
       skin,
@@ -104,29 +104,42 @@ export class SkinService {
     };
   }
 
+  async #requestTexture(url: string) {
+    const response = await fetch(url.replace(/^http:/, "https:"), {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+    });
+
+    if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+
+    return Buffer.from(await response.arrayBuffer());
+  }
+
   async #getUuid(username: string): Promise<string> {
-    const res = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
+    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
     });
 
-    if (res.status === 404) throw new PlayerNotFoundException();
-    if (!res.ok) throw new InternalServerErrorException();
+    if (response.status === 404) throw new PlayerNotFoundException();
+    if (!response.ok) throw new InternalServerErrorException();
 
-    const data = (await res.json()) as MojangProfile;
-    return data.id;
+    const body = await response.json() as MojangProfile;
+    return body.id;
   }
 
   async #requestSkin(uuid: string) {
-    const res = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
+    const response = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
     });
 
-    if (res.status === 204) throw new PlayerNotFoundException();
-    if (res.status !== 200) throw new InternalServerErrorException();
+    if (response.status === 204) throw new PlayerNotFoundException();
+    if (response.status !== 200) throw new InternalServerErrorException();
 
-    return new Skin((await res.json()) as APIData);
+    const body = await response.json() as APIData;
+
+    return new Skin(body);
   }
 }
 

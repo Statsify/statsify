@@ -133,18 +133,19 @@ export class HypixelService {
     requestUrl.search = new URLSearchParams(params).toString();
 
     try {
-      const res = await fetch(requestUrl, {
+      const response = await fetch(requestUrl, {
         headers: { "API-Key": hypixelApiKey },
         dispatcher: keepAliveAgent,
         signal: AbortSignal.timeout(hypixelApiTimeout),
       });
 
-      child?.setHttpStatus(res.status);
+      child?.setHttpStatus(response.status);
       child?.finish();
 
-      if (!res.ok) throw new Error(`Request failed with status code ${res.status}`);
+      if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
 
-      return (await res.json()) as T;
+      const body = await response.json() as T;
+      return body;
     } catch (err) {
       throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {
         cause: err,

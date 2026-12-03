@@ -58,7 +58,7 @@ export async function getServerMappings() {
   const servers: ServerMappingsServer[] = await fetch(`${SERVER_MAPPINGS_CDN_URL}/servers.json`, {
     signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT),
   })
-    .then((res) => (res.ok ? res.json() : []))
+    .then((response) => (response.ok ? response.json() : []))
     .catch(() => []);
 
   return servers.filter((s) => !s.inactive && s.enriched);
