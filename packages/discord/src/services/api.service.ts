@@ -236,16 +236,16 @@ export class ApiService extends StatsifyApiService {
    * @param user User to use if no tag is provided.
    * @returns The player's SkyBlock profiles, without any sections
    */
-  public async getSkyBlockProfiles(tag: string, user: User | null = null) {
+  async getSkyBlockProfiles(tag: string, user: User | null = null) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
     return super.getCachedSkyBlockProfiles(input, getCacheLevel(user)).catch((err) => {
-      throw this.skyBlockError(err, type, tag);
+      throw this.#skyBlockError(err, type, tag);
     });
   }
 
-  public getSkyBlockProfile(
+  getSkyBlockProfile(
     uuid: string,
     sections: SkyBlockSection[],
     user: User | null = null,
@@ -254,7 +254,7 @@ export class ApiService extends StatsifyApiService {
     return super
       .getCachedSkyBlockProfile(uuid, sections, getCacheLevel(user), profileId)
       .catch((err) => {
-        throw this.skyBlockError(err, "uuid", uuid);
+        throw this.#skyBlockError(err, "uuid", uuid);
       });
   }
 
@@ -262,23 +262,23 @@ export class ApiService extends StatsifyApiService {
    * @param item A price key, as autocomplete suggests, or the name typed without picking one
    * @returns The price of the key, or of the closest item to the name
    */
-  public override async getSkyBlockPrice(item: string) {
+  override async getSkyBlockPrice(item: string) {
     const price = await super.getSkyBlockPrice(item).catch((err) => {
       const error = err.response?.data as SkyBlockNotFoundException | undefined;
       if (error?.message === "item") return;
-      throw this.skyBlockError(err, undefined, item);
+      throw this.#skyBlockError(err, undefined, item);
     });
 
     if (price) return price;
 
     const [match] = await super.getSkyBlockItems(item).catch((err) => {
-      throw this.skyBlockError(err);
+      throw this.#skyBlockError(err);
     });
 
     if (!match) throw skyBlockNotFound("item", item);
 
     return super.getSkyBlockPrice(match.id).catch((err) => {
-      throw this.skyBlockError(err, undefined, match.name);
+      throw this.#skyBlockError(err, undefined, match.name);
     });
   }
 
@@ -370,7 +370,7 @@ export class ApiService extends StatsifyApiService {
     return new ErrorMessage("errors.unknown");
   }
 
-  private skyBlockError(err: AxiosError, type?: PlayerTag, tag = "") {
+  #skyBlockError(err: AxiosError, type?: PlayerTag, tag = "") {
     if (!err.response?.data) return this.unknownError();
 
     const error = err.response.data as
