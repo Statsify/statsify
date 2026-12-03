@@ -19,45 +19,47 @@ const SITE_ONLY = { role: AuthRole.SITE, siteUnlimited: true };
 @Controller("/rpc")
 @ApiExcludeController()
 export class SiteController {
-  public constructor(private readonly siteService: SiteService) {}
+  readonly #siteService: SiteService;
+
+  constructor(siteService: SiteService) {
+    this.#siteService = siteService;
+  }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.resolve)
-  public resolvePlayer() {
+  resolvePlayer() {
     return implement(contract.player.resolve).handler(({ input }) =>
-      this.siteService.resolve(input),
+      this.#siteService.resolve(input)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.page)
-  public playerPage() {
+  playerPage() {
     return implement(contract.player.page).handler(({ input }) =>
-      this.siteService.page(input.uuid),
+      this.#siteService.page(input.uuid)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.bingo)
-  public playerBingo() {
+  playerBingo() {
     return implement(contract.player.bingo).handler(({ input }) =>
-      this.siteService.bingo(input.uuid),
+      this.#siteService.bingo(input.uuid)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.game)
-  public playerGame() {
-    return implement(contract.player.game).handler(({ input }) =>
-      this.siteService.game(input),
-    );
+  playerGame() {
+    return implement(contract.player.game).handler(({ input }) => this.#siteService.game(input));
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.session)
   public playerSession() {
     return implement(contract.player.session).handler(({ input }) =>
-      this.siteService.session(input.uuid),
+      this.siteService.session(input.uuid)
     );
   }
 
@@ -65,31 +67,31 @@ export class SiteController {
   @Implement(contract.player.sessionGame)
   public playerSessionGame() {
     return implement(contract.player.sessionGame).handler(({ input }) =>
-      this.siteService.sessionGame(input),
+      this.siteService.sessionGame(input)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.player.full)
-  public playerDocument() {
+  playerDocument() {
     return implement(contract.player.full).handler(({ input }) =>
-      this.siteService.full(input.uuid),
+      this.#siteService.full(input.uuid)
     );
   }
 
   @Auth({ ...SITE_ONLY, weight: 2 })
   @Implement(contract.player.refresh)
-  public refreshPlayer() {
+  refreshPlayer() {
     return implement(contract.player.refresh).handler(({ input }) =>
-      this.siteService.refresh(input.uuid, input.clientIp, input.auto),
+      this.#siteService.refresh(input.uuid, input.clientIp, input.auto)
     );
   }
 
   @Auth({ ...SITE_ONLY, weight: 2 })
   @Implement(contract.player.lookup)
-  public lookupPlayer() {
+  lookupPlayer() {
     return implement(contract.player.lookup).handler(({ input }) =>
-      this.siteService.lookup(input.name, input.clientIp),
+      this.#siteService.lookup(input.name, input.clientIp)
     );
   }
 
@@ -97,7 +99,7 @@ export class SiteController {
   @Implement(contract.guild.page)
   public guildPage() {
     return implement(contract.guild.page).handler(({ input }) =>
-      this.siteService.guild(input.name),
+      this.siteService.guild(input.name)
     );
   }
 
@@ -105,15 +107,15 @@ export class SiteController {
   @Implement(contract.guild.lookup)
   public lookupGuild() {
     return implement(contract.guild.lookup).handler(({ input }) =>
-      this.siteService.lookupGuild(input.name, input.clientIp),
+      this.siteService.lookupGuild(input.name, input.clientIp)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.search.suggest)
-  public suggest() {
+  suggest() {
     return implement(contract.search.suggest).handler(({ input }) =>
-      this.siteService.suggest(input.query),
+      this.#siteService.suggest(input.query)
     );
   }
 
@@ -121,71 +123,63 @@ export class SiteController {
   @Implement(contract.search.guilds)
   public suggestGuilds() {
     return implement(contract.search.guilds).handler(({ input }) =>
-      this.siteService.suggestGuilds(input.query),
+      this.siteService.suggestGuilds(input.query)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.search.cards)
-  public cards() {
+  cards() {
     return implement(contract.search.cards).handler(({ input }) =>
-      this.siteService.cards(input.names),
+      this.#siteService.cards(input.names)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.leaderboard.list)
-  public leaderboardList() {
-    return implement(contract.leaderboard.list).handler(() =>
-      this.siteService.leaderboardList(),
-    );
+  leaderboardList() {
+    return implement(contract.leaderboard.list).handler(() => this.#siteService.leaderboardList());
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.leaderboard.game)
-  public leaderboardGame() {
+  leaderboardGame() {
     return implement(contract.leaderboard.game).handler(({ input }) =>
-      this.siteService.leaderboardGame(input),
+      this.#siteService.leaderboardGame(input)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.leaderboard.page)
-  public leaderboardPage() {
+  leaderboardPage() {
     return implement(contract.leaderboard.page).handler(({ input }) =>
-      this.siteService.leaderboardPage(input),
+      this.#siteService.leaderboardPage(input)
     );
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.home.previews)
-  public homePreviews() {
-    return implement(contract.home.previews).handler(() =>
-      this.siteService.homePreviews(),
-    );
+  homePreviews() {
+    return implement(contract.home.previews).handler(() => this.#siteService.homePreviews());
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.content.glossary)
-  public glossary() {
-    return implement(contract.content.glossary).handler(() =>
-      this.siteService.glossary(),
-    );
+  glossary() {
+    return implement(contract.content.glossary).handler(() => this.#siteService.glossary());
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.content.prestiges)
-  public prestiges() {
-    return implement(contract.content.prestiges).handler(() =>
-      this.siteService.prestiges(),
-    );
+  prestiges() {
+    return implement(contract.content.prestiges).handler(() => this.#siteService.prestiges());
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.content.game)
-  public gameContent() {
+  gameContent() {
     return implement(contract.content.game).handler(({ input }) =>
-      this.siteService.gameContent(input),
+      this.#siteService.gameContent(input)
     );
   }
 }

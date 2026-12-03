@@ -24,13 +24,11 @@ export function Nametag({
     <Box
       className={cn(
         "content:flex content:items-center content:justify-center content:gap-4",
-        className,
+        className
       )}
     >
       {head}
-      <MinecraftText className="text-mc-3 lg:text-mc-4">
-        {prefixName}
-      </MinecraftText>
+      <MinecraftText className="text-mc-3 lg:text-mc-4">{prefixName}</MinecraftText>
     </Box>
   );
 }

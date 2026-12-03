@@ -13,7 +13,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 export async function loadBingoPlayer(
   queryClient: QueryClient,
-  name: string,
+  name: string
 ): Promise<BingoPlayer | null> {
   const identity = await ensurePlayer(queryClient, name);
   return identity && (await rpc.player.bingo({ uuid: identity.uuid }));

@@ -11,8 +11,8 @@ import { findScore, minecraftColors } from "@statsify/util";
 
 const MAX_LEVEL = 50;
 const INDIVIDUAL_LEVEL_REQUIREMENTS = [
-  25, 50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2200, 2400, 2600,
-  2800, 3000,
+  25, 50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000,
+  2200, 2400, 2600, 2800, 3000,
 ];
 
 export const LEVEL_REQUIREMENTS: { req: number }[] = [];
@@ -20,7 +20,8 @@ export const LEVEL_REQUIREMENTS: { req: number }[] = [];
 let sum = 0;
 for (let level = 0; level < MAX_LEVEL; level++) {
   LEVEL_REQUIREMENTS.push({ req: sum });
-  const requirement = INDIVIDUAL_LEVEL_REQUIREMENTS[Math.min(level, INDIVIDUAL_LEVEL_REQUIREMENTS.length - 1)];
+  const requirement =
+    INDIVIDUAL_LEVEL_REQUIREMENTS[Math.min(level, INDIVIDUAL_LEVEL_REQUIREMENTS.length - 1)];
   sum += requirement;
 }
 
@@ -66,7 +67,12 @@ const PRESTIGE_EMBLEMS = [
 ];
 
 const DEFAULT_SCHEME = "gray";
-const COLOR_SCHEMES = Object.fromEntries(minecraftColors.map((color) => [color.id.toLowerCase(), (level: number, emblem: string) => `${color.code}[${level}${emblem}]`]));
+const COLOR_SCHEMES = Object.fromEntries(
+  minecraftColors.map((color) => [
+    color.id.toLowerCase(),
+    (level: number, emblem: string) => `${color.code}[${level}${emblem}]`,
+  ])
+);
 const SCHEME_MAP: Record<string, (level: number, emblem: string) => string> = {
   ...COLOR_SCHEMES,
   chroma: (level, emblem) => {
@@ -161,7 +167,8 @@ export function getFormattedLevel(
   selectedScheme ??= DEFAULT_SCHEME;
   selectedEmblem ??= DEFAULT_EMBLEM;
   // add a default in case hypixel adds a new scheme or emblem that isn't added to the schema yet
-  const schemeFormatter = SCHEME_MAP[selectedScheme.replace("scheme_", "")] ?? SCHEME_MAP[DEFAULT_SCHEME];
+  const schemeFormatter =
+    SCHEME_MAP[selectedScheme.replace("scheme_", "")] ?? SCHEME_MAP[DEFAULT_SCHEME];
   const emblem = EMBLEM_MAP[selectedEmblem.replace("emblem_", "")] ?? EMBLEM_MAP[DEFAULT_EMBLEM];
   return schemeFormatter(level, emblem);
 }

@@ -6,25 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BOX_GAP,
-  BOX_RING,
-  Box,
-  CELL,
-  HEADING_BOX,
-  StatBox,
-} from "~/components/ui/box";
+import { BOX_GAP, BOX_RING, Box, CELL, HEADING_BOX, StatBox } from "~/components/ui/box";
 import { Check } from "~/components/icons/check";
 import { Chevron } from "~/components/icons/chevron";
 import { Cross } from "~/components/icons/cross";
 import { removeFormatting } from "@statsify/util/util";
-import {
-  Children,
-  type ReactNode,
-  createContext,
-  isValidElement,
-  use,
-} from "react";
+import { Children, type ReactNode, createContext, isValidElement, use } from "react";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { Hint, Spoken } from "~/components/ui/hint";
 import {
@@ -44,10 +31,7 @@ import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { StatCell as Stat, StatSection } from "@statsify/contract";
 
-const ROW = cn(
-  "contents max-sm:[&>:first-child]:col-start-1 sm:col-span-full sm:grid",
-  BOX_GAP,
-);
+const ROW = cn("contents max-sm:[&>:first-child]:col-start-1 sm:col-span-full sm:grid", BOX_GAP);
 
 // A longer row wraps evenly, six as 3 + 3 and seven as 4 + 3.
 const ROW_COLUMNS = [
@@ -65,19 +49,13 @@ const ODD_LAST = "max-sm:[&>:last-child:nth-child(odd)]:col-span-2";
 
 // A phone keeps a headline's rows of three in three columns, as the card does.
 const phoneColumns = (widest: number, headline: boolean) => {
-  if (headline && widest === 3)
-    return { columns: "grid-cols-snap-3", pairs: false };
+  if (headline && widest === 3) return { columns: "grid-cols-snap-3", pairs: false };
   if (widest <= 1) return { columns: "grid-cols-1", pairs: false };
   return { columns: "grid-cols-snap-2", pairs: widest >= 3 };
 };
 
 const widestRow = (rows: Stat[][]) =>
-  Math.max(
-    0,
-    ...rows
-      .filter((row) => !row.every((cell) => cell.inline))
-      .map((row) => row.length),
-  );
+  Math.max(0, ...rows.filter((row) => !row.every((cell) => cell.inline)).map((row) => row.length));
 
 type Heading = Pick<StatSection, "title" | "name" | "color">;
 
@@ -141,7 +119,7 @@ export function StatGrid({
         BOX_GAP,
         layout.columns,
         headline && alone && "lg:col-span-2",
-        overview && place,
+        overview && place
       )}
     >
       {titled && (
@@ -183,18 +161,11 @@ export function StatGridRow({
         </Box>
       )}
       {selections ? (
-        <Box
-          className={cn(
-            CELL,
-            "col-span-full content:justify-start content:py-2",
-          )}
-        >
+        <Box className={cn(CELL, "col-span-full content:justify-start content:py-2")}>
           <dl className="flex flex-col gap-2">{children}</dl>
         </Box>
       ) : (
-        <div className={cn(ROW, rowColumns(count), pairs && ODD_LAST)}>
-          {children}
-        </div>
+        <div className={cn(ROW, rowColumns(count), pairs && ODD_LAST)}>{children}</div>
       )}
     </>
   );
@@ -202,19 +173,13 @@ export function StatGridRow({
 
 // Paired lines take narrower sides on a phone, which "Floating Islands 10.008s"
 // needs at 375.
-export function ListLines({
-  pairs = false,
-  children,
-}: {
-  pairs?: boolean;
-  children: ReactNode;
-}) {
+export function ListLines({ pairs = false, children }: { pairs?: boolean; children: ReactNode }) {
   return (
     <div
       className={cn(
         "grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
         pairs ? "grid-cols-2" : "grid-cols-1",
-        BOX_GAP,
+        BOX_GAP
       )}
     >
       {Children.toArray(children).map((line, index) => (
@@ -229,13 +194,7 @@ export function ListLines({
   );
 }
 
-export function ListPanel({
-  heading,
-  children,
-}: {
-  heading?: Heading;
-  children: ReactNode;
-}) {
+export function ListPanel({ heading, children }: { heading?: Heading; children: ReactNode }) {
   return (
     <div className={cn("flex flex-col", BOX_GAP)}>
       {hasHeading(heading) && (
@@ -281,17 +240,13 @@ export function FoldedList({
         className={cn(
           CELL,
           BOX_RING,
-          "cursor-pointer list-none content:justify-start content:gap-2 [&::-webkit-details-marker]:hidden",
+          "cursor-pointer list-none content:justify-start content:gap-2 [&::-webkit-details-marker]:hidden"
         )}
       >
         <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         <PanelHeading section={heading} />
         <span className="text-mc-1.5 text-mc-gray">
-          (
-          {filtering
-            ? t("filter.count", { shown: n(shown), total: n(total) })
-            : n(total)}
-          )
+          ({filtering ? t("filter.count", { shown: n(shown), total: n(total) }) : n(total)})
         </span>
       </Box>
       <div className="pt-1">{children}</div>
@@ -309,11 +264,7 @@ export function StatPanel({
   headline?: boolean;
 }) {
   return (
-    <StatGrid
-      heading={section}
-      widest={widestRow(section.rows)}
-      headline={headline}
-    >
+    <StatGrid heading={section} widest={widestRow(section.rows)} headline={headline}>
       {section.rows.map((row, index) => {
         const selections = row.every((cell) => cell.inline);
         return (
@@ -328,7 +279,7 @@ export function StatPanel({
                 <SelectionStat key={cell.key} cell={cell} />
               ) : (
                 <GameStat key={cell.key} cell={cell} username={username} />
-              ),
+              )
             )}
           </StatGridRow>
         );
@@ -360,13 +311,7 @@ export function useLabelText(): (cell: Stat) => string {
       : removeFormatting(cell.name);
 }
 
-export function StatValue({
-  cell,
-  linked = false,
-}: {
-  cell: Stat;
-  linked?: boolean;
-}) {
+export function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   if (cell.hidden) return <Hidden />;
   // Text the API formatted takes the stat's color, unless it brings its own (a
   // level, a §7 N/A).
@@ -401,14 +346,11 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const value = <StatValue cell={cell} linked={cell.leaderboard !== null} />;
   const { className, style } = getColorStyle(cell.color);
   // The link keeps the whole name under the row's short label.
-  const shown = cell.short
-    ? t(cell.short, { ns: LABEL_NAMESPACES })
-    : label.node;
+  const shown = cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : label.node;
   // Explained in place: an abbreviation, and a stat that means something else
   // in this game.
   const glossary =
-    cell.glossary ??
-    (label.full === undefined ? undefined : glossaryKey(cell.label));
+    cell.glossary ?? (label.full === undefined ? undefined : glossaryKey(cell.label));
 
   return (
     <StatBox>
@@ -428,9 +370,7 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
               username={username}
               stat={label.text}
               full={label.full}
-              exact={
-                typeof cell.value === "number" ? exact(cell.value) : undefined
-              }
+              exact={typeof cell.value === "number" ? exact(cell.value) : undefined}
             >
               {value}
             </LeaderboardLink>
@@ -470,20 +410,12 @@ export function ListStat({
     // 32 px tall in its box's 6 px sides, so the link's area (6 px past it) and
     // its ring end at the box's edge.
     <div
-      className={cn(
-        "relative flex min-h-8 min-w-0 items-center gap-2 text-mc-1",
-        className,
-      )}
+      className={cn("relative flex min-h-8 min-w-0 items-center gap-2 text-mc-1", className)}
       style={style}
     >
       {/* The icon inside the term, since a <dl>'s rows hold only terms and
           values. */}
-      <dt
-        className={cn(
-          "flex min-w-0 grow items-center gap-2",
-          !plain && "font-bold",
-        )}
-      >
+      <dt className={cn("flex min-w-0 grow items-center gap-2", !plain && "font-bold")}>
         {cell.icon && hasGameIcon(cell.icon) && (
           <span aria-hidden className="size-8 shrink-0">
             <GameIcon game={cell.icon} />
@@ -504,11 +436,7 @@ export function ListStat({
             username={username}
             stat={label.text}
             full={label.full}
-            exact={
-              !ticks && typeof cell.value === "number"
-                ? exact(cell.value)
-                : undefined
-            }
+            exact={!ticks && typeof cell.value === "number" ? exact(cell.value) : undefined}
           >
             {value}
           </LeaderboardLink>

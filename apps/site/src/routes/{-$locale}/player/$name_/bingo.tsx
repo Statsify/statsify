@@ -88,17 +88,14 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
       ],
     };
   },
-  headers: () =>
-    cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
+  headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
   notFoundComponent: () => <BingoPlayerNotFound />,
   component: BingoPage,
 });
 
 function BingoPage() {
   const player = Route.useLoaderData();
-  return (
-    <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />
-  );
+  return <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />;
 }
 
 function BingoBoards({ initial }: { initial: BingoPlayer }) {
@@ -107,7 +104,7 @@ function BingoBoards({ initial }: { initial: BingoPlayer }) {
   const refresh = async (
     deadline: AbortSignal,
     auto: AutoUpdate | undefined,
-    token: string | undefined,
+    token: string | undefined
   ) => {
     const result = await refreshBingo({
       data: { uuid: player.uuid, auto, token },

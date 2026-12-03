@@ -27,10 +27,7 @@ export interface BoxRenderProps {
   outlineSize: number;
 }
 
-export interface BoxProps extends Omit<
-  Partial<BoxRenderProps>,
-  "color" | "outline"
-> {
+export interface BoxProps extends Omit<Partial<BoxRenderProps>, "color" | "outline"> {
   width?: JSX.Measurement;
   height?: JSX.Measurement;
   padding?: JSX.Spacing;
@@ -150,8 +147,7 @@ export const render: JSX.Render<BoxRenderProps> = (
   renderOverlay(ctx, x, y, height);
 
   if (outline) {
-    ctx.strokeStyle =
-      outline === true ? resolveFill(color, ctx, x, y, width, height) : outline;
+    ctx.strokeStyle = outline === true ? resolveFill(color, ctx, x, y, width, height) : outline;
     ctx.lineWidth = outlineSize;
     ctx.stroke();
   }
@@ -164,28 +160,19 @@ export const render: JSX.Render<BoxRenderProps> = (
   ctx.beginPath();
   ctx.moveTo(x + width, y + shadowDistance + border.topRight);
   ctx.lineTo(x + width + shadowDistance, y + shadowDistance + border.topRight);
-  ctx.lineTo(
-    x + width + shadowDistance,
-    y + height - border.bottomRight + shadowDistance
-  );
+  ctx.lineTo(x + width + shadowDistance, y + height - border.bottomRight + shadowDistance);
   ctx.lineTo(x + width, y + height - border.bottomRight + shadowDistance);
   ctx.closePath();
   ctx.fill();
 
   ctx.beginPath();
   ctx.moveTo(x + border.bottomLeft + shadowDistance, y + height);
-  ctx.lineTo(
-    x + border.bottomLeft + shadowDistance,
-    y + height + shadowDistance
-  );
+  ctx.lineTo(x + border.bottomLeft + shadowDistance, y + height + shadowDistance);
   ctx.lineTo(
     x + width + shadowDistance - (border.bottomRight || shadowDistance),
     y + height + shadowDistance
   );
-  ctx.lineTo(
-    x + width + shadowDistance - (border.bottomRight || shadowDistance),
-    y + height
-  );
+  ctx.lineTo(x + width + shadowDistance - (border.bottomRight || shadowDistance), y + height);
   ctx.closePath();
   ctx.fill();
 

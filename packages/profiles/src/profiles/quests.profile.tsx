@@ -47,7 +47,7 @@ import type { Image } from "skia-canvas";
 
 function getQuestMetadata<T>(constructor: Constructor<T>) {
   const entries = Object.entries(
-    Reflect.getMetadata(METADATA_KEY, constructor.prototype) as ClassMetadata,
+    Reflect.getMetadata(METADATA_KEY, constructor.prototype) as ClassMetadata
   );
 
   const metadata = entries.map(([key, data]) => [
@@ -88,14 +88,7 @@ interface NormalTableProps {
 
 const GRADIENT_OFFSET = 0.66;
 
-const NormalTable = ({
-  quests,
-  period,
-  t,
-  gameIcons,
-  colorPalette,
-  time,
-}: NormalTableProps) => {
+const NormalTable = ({ quests, period, t, gameIcons, colorPalette, time }: NormalTableProps) => {
   const questEntries = Object.entries(quests);
 
   if (time === QuestTime.Overall) {
@@ -112,9 +105,7 @@ const NormalTable = ({
     // Require more than just a total field
     .filter(([, q]) => Object.keys(q).length > 1)
     .map(([k, v]) => [k, v, Object.keys(v).length - 1] as const)
-    .sort(
-      (a, b) => ratio(b[1]?.total ?? 0, b[2]) - ratio(a[1]?.total ?? 0, a[2]),
-    )
+    .sort((a, b) => ratio(b[1]?.total ?? 0, b[2]) - ratio(a[1]?.total ?? 0, a[2]))
     .map(([k, v, total]) => {
       const completed = v.total;
 
@@ -125,27 +116,23 @@ const NormalTable = ({
         boxColor = useGradient(
           "horizontal",
           [GRADIENT_OFFSET, BOX_COLOR],
-          [1, "hsla(120, 100%, 30%, 0.5)"],
+          [1, "hsla(120, 100%, 30%, 0.5)"]
         );
       } else if (completed >= 1) {
         boxColor = useGradient(
           "horizontal",
           [GRADIENT_OFFSET, BOX_COLOR],
-          [1, "hsla(40, 100%, 30%, 0.5)"],
+          [1, "hsla(40, 100%, 30%, 0.5)"]
         );
       } else {
         boxColor = useGradient(
           "horizontal",
           [GRADIENT_OFFSET, BOX_COLOR],
-          [1, "hsla(0, 100%, 30%, 0.5)"],
+          [1, "hsla(0, 100%, 30%, 0.5)"]
         );
       }
 
-      return [
-        k as GameId,
-        `${textColor}${t(completed)}/${t(total)}`,
-        { color: boxColor },
-      ];
+      return [k as GameId, `${textColor}${t(completed)}/${t(total)}`, { color: boxColor }];
     });
 
   return <GameList entries={entries} gameIcons={gameIcons} />;
@@ -160,14 +147,7 @@ interface GameTableProps {
   logos: [cross: Image, check: Image];
 }
 
-const GameTable = ({
-  quests,
-  period,
-  t,
-  game,
-  time,
-  logos: [cross, check],
-}: GameTableProps) => {
+const GameTable = ({ quests, period, t, game, time, logos: [cross, check] }: GameTableProps) => {
   const isOverall = time === QuestTime.Overall;
 
   const entries = Object.entries(quests)
@@ -280,9 +260,7 @@ export const QuestsProfile = ({
       break;
   }
 
-  const sidebar: SidebarItem[] = [
-    [t("stats.total"), t(quests.total), color("total")],
-  ];
+  const sidebar: SidebarItem[] = [[t("stats.total"), t(quests.total), color("total")]];
 
   if (api !== "overall") {
     sidebar.push([
@@ -294,9 +272,7 @@ export const QuestsProfile = ({
   }
 
   const title =
-    api in FormattedGame
-      ? `§l${FormattedGame[api as keyof typeof FormattedGame]}`
-      : formatted;
+    api in FormattedGame ? `§l${FormattedGame[api as keyof typeof FormattedGame]}` : formatted;
 
   // In New York time, where the periods reset.
   if (window && historicalTime !== "LIVE") {

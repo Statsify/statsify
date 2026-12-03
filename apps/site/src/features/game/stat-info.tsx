@@ -20,13 +20,7 @@ import { useTranslation } from "react-i18next";
 const localeRoute = getRouteApi("/{-$locale}");
 
 // It opens on click, never on hover.
-export function StatInfo({
-  glossary,
-  label,
-}: {
-  glossary: string;
-  label: string;
-}) {
+export function StatInfo({ glossary, label }: { glossary: string; label: string }) {
   const { t } = useTranslation();
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -42,18 +36,15 @@ export function StatInfo({
 
   useDismiss(
     anchor,
-    (target) =>
-      !!(button.current?.contains(target) || box.current?.contains(target)),
-    () => setAnchor(null),
+    (target) => !!(button.current?.contains(target) || box.current?.contains(target)),
+    () => setAnchor(null)
   );
 
   useEffect(() => {
     if (!anchor) return;
     // Next frame: the box stays hidden until it has measured where it fits, and
     // a hidden box can't take focus.
-    const frame = requestAnimationFrame(() =>
-      box.current?.focus({ preventScroll: true }),
-    );
+    const frame = requestAnimationFrame(() => box.current?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(frame);
   }, [anchor]);
 
@@ -70,9 +61,8 @@ export function StatInfo({
             anchor
               ? null
               : (
-                  event.currentTarget.closest(".relative") ??
-                  event.currentTarget
-                ).getBoundingClientRect(),
+                  event.currentTarget.closest(".relative") ?? event.currentTarget
+                ).getBoundingClientRect()
           )
         }
         // In the stat box's top corner, with its ring inside, as the box clips
@@ -92,13 +82,9 @@ export function StatInfo({
           // Tab and Shift+Tab move as if the box sat right after the "?".
           onKeyDown={(event) => {
             const onBox = event.target === event.currentTarget;
-            if (
-              event.key !== "Escape" &&
-              !(event.key === "Tab" && (event.shiftKey || !onBox))
-            )
+            if (event.key !== "Escape" && !(event.key === "Tab" && (event.shiftKey || !onBox)))
               return;
-            if (event.key === "Escape" || event.shiftKey)
-              event.preventDefault();
+            if (event.key === "Escape" || event.shiftKey) event.preventDefault();
             setAnchor(null);
             button.current?.focus();
           }}
@@ -106,9 +92,7 @@ export function StatInfo({
         >
           <p className="text-mc-1 font-bold text-mc-white">{name}</p>
           {words.data?.text && (
-            <p className="font-sans text-16 font-medium text-mc-gray">
-              {words.data.text}
-            </p>
+            <p className="font-sans text-16 font-medium text-mc-gray">{words.data.text}</p>
           )}
           <Link
             to="/{-$locale}/glossary"

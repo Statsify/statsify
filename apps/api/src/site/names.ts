@@ -19,15 +19,10 @@ const SPACED_GAMES: Partial<Record<GameId, string>> = {
 };
 
 const SPACED_NAMES: [joined: string, spaced: string][] = [
-  ...Object.entries(SPACED_GAMES).flatMap(
-    ([game, spaced]): [string, string][] => [
-      [FormattedGame[game as GameId], spaced],
-      [
-        removeFormatting(FormattedGame[game as GameId]),
-        removeFormatting(spaced),
-      ],
-    ],
-  ),
+  ...Object.entries(SPACED_GAMES).flatMap(([game, spaced]): [string, string][] => [
+    [FormattedGame[game as GameId], spaced],
+    [removeFormatting(FormattedGame[game as GameId]), removeFormatting(spaced)],
+  ]),
   ["WoolWars", "Wool Wars"],
   ["SheepWars", "Sheep Wars"],
 ];
@@ -35,13 +30,9 @@ const SPACED_NAMES: [joined: string, spaced: string][] = [
 // The bot's cards keep their joined spelling, so a player's name never goes
 // through this.
 export const spaceJoinedNames = (name: string): string =>
-  SPACED_NAMES.reduce(
-    (spelled, [joined, spaced]) => spelled.replaceAll(joined, spaced),
-    name,
-  );
+  SPACED_NAMES.reduce((spelled, [joined, spaced]) => spelled.replaceAll(joined, spaced), name);
 
-export const gameName = (game: GameId): string =>
-  SPACED_GAMES[game] ?? FormattedGame[game];
+export const gameName = (game: GameId): string => SPACED_GAMES[game] ?? FormattedGame[game];
 
 if (import.meta.vitest) {
   const { describe, expect, it } = import.meta.vitest;
@@ -50,14 +41,10 @@ if (import.meta.vitest) {
     it("spaces the joined game and mode names, colored or not, and nothing else", () => {
       expect(spaceJoinedNames("§cWool§9Games§f")).toBe("§cWool §9Games§f");
       expect(spaceJoinedNames("§7MegaWalls§f Challenges - Wither")).toBe(
-        "§7Mega Walls§f Challenges - Wither",
+        "§7Mega Walls§f Challenges - Wither"
       );
-      expect(spaceJoinedNames("Duels - BlitzSG Wins")).toBe(
-        "Duels - Blitz SG Wins",
-      );
-      expect(spaceJoinedNames("BedWars, SkyWars, SpeedWalls")).toBe(
-        "BedWars, SkyWars, SpeedWalls",
-      );
+      expect(spaceJoinedNames("Duels - BlitzSG Wins")).toBe("Duels - Blitz SG Wins");
+      expect(spaceJoinedNames("BedWars, SkyWars, SpeedWalls")).toBe("BedWars, SkyWars, SpeedWalls");
       expect(spaceJoinedNames("Woolgamesfan")).toBe("Woolgamesfan");
     });
 

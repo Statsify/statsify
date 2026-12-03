@@ -10,8 +10,7 @@ import { DEFAULT_LOCALE } from "~/i18n/locales";
 
 const PATREON = "https://patreon.com/statsify";
 
-const AUTHORIZE =
-  "https://discord.com/oauth2/authorize?client_id=718827787422793820";
+const AUTHORIZE = "https://discord.com/oauth2/authorize?client_id=718827787422793820";
 
 // Discord's user install, so the bot's commands work anywhere a user is.
 const ADD_APP_URL = `${AUTHORIZE}&integration_type=1&scope=applications.commands`;
@@ -55,8 +54,7 @@ const STATIC_PAGES = new Set([
 // is fixed.
 export function redirectFor(pathname: string, search = ""): string | undefined {
   // A plain `/\/+$/` is quadratic on a path of thousands of slashes.
-  const path =
-    pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
+  const path = pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
 
   // Answering before the router takes `/en-US/x/` to `/x` in one redirect, not
   // two.
@@ -69,8 +67,7 @@ export function redirectFor(pathname: string, search = ""): string | undefined {
   if (vanity) return vanity;
 
   const players = LEGACY_PLAYERS.exec(path);
-  if (players)
-    return (players[1] ? `/player/${players[1]}/bingo` : "/bingo") + search;
+  if (players) return (players[1] ? `/player/${players[1]}/bingo` : "/bingo") + search;
 
   const short = SHORT_PLAYER.exec(path);
   if (short) return `/player/${short[1]}${search}`;
@@ -99,17 +96,11 @@ if (import.meta.vitest) {
       expect(redirectFor("/players")).toBe("/bingo");
       expect(redirectFor("/players/")).toBe("/bingo");
       expect(redirectFor("/players/j4cobi")).toBe("/player/j4cobi/bingo");
-      expect(redirectFor("/players/j4cobi/general")).toBe(
-        "/player/j4cobi/bingo",
-      );
-      expect(redirectFor("/players/j4cobi/general/bingo")).toBe(
-        "/player/j4cobi/bingo",
-      );
+      expect(redirectFor("/players/j4cobi/general")).toBe("/player/j4cobi/bingo");
+      expect(redirectFor("/players/j4cobi/general/bingo")).toBe("/player/j4cobi/bingo");
       expect(redirectFor("/Players/J4cobi")).toBe("/player/J4cobi/bingo");
       expect(redirectFor("/players/j4cobi/other")).toBeUndefined();
-      expect(redirectFor("/players", "?category=pvp")).toBe(
-        "/bingo?category=pvp",
-      );
+      expect(redirectFor("/players", "?category=pvp")).toBe("/bingo?category=pvp");
     });
 
     it("should shorten /p/:name to the player page", () => {

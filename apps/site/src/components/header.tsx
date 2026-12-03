@@ -35,8 +35,7 @@ const NAV_LINK =
   "flex min-h-11 min-w-11 items-center justify-center opacity-80 transition-opacity hover:opacity-100 hover:underline";
 
 // Pages with their own search hide the header search.
-const OWN_SEARCH =
-  /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
+const OWN_SEARCH = /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
 
 function pathWithoutLocale(pathname: string) {
   const [, first = "", ...rest] = pathname.split("/");
@@ -48,8 +47,7 @@ export function Header() {
   // The page on screen, not the one loading, so the header's search and the
   // page's own never show at once.
   const pathname = useRouterState({
-    select: ({ matches, location }) =>
-      matches.at(-1)?.pathname ?? location.pathname,
+    select: ({ matches, location }) => matches.at(-1)?.pathname ?? location.pathname,
   });
   const showSearch = !OWN_SEARCH.test(pathWithoutLocale(pathname));
   // A player's board sits under Players' path but belongs to Bingo in the nav.
@@ -70,8 +68,7 @@ export function Header() {
   const searching = searchedOn === pathname;
   const searchButton = useRef<HTMLButtonElement>(null);
   const hide = useCallback((event: PointerEvent) => {
-    if (!searchButton.current?.contains(event.target as Node))
-      setSearchedOn(undefined);
+    if (!searchButton.current?.contains(event.target as Node)) setSearchedOn(undefined);
   }, []);
   const searchRow = useOutsideClick<HTMLDivElement>(hide);
 
@@ -115,19 +112,14 @@ export function Header() {
                     aria-current={bingoActive ? "page" : undefined}
                     className={cn(
                       NAV_LINK,
-                      "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100",
+                      "data-[status=active]:font-bold data-[status=active]:underline data-[status=active]:opacity-100"
                     )}
                   >
                     {/* Each name holds its bold width, so the links after it
                         don't move when it becomes the page's. */}
                     <span className="grid justify-items-center">
-                      <span className="col-start-1 row-start-1">
-                        {t(`nav.${key}`)}
-                      </span>
-                      <span
-                        aria-hidden
-                        className="invisible col-start-1 row-start-1 font-bold"
-                      >
+                      <span className="col-start-1 row-start-1">{t(`nav.${key}`)}</span>
+                      <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">
                         {t(`nav.${key}`)}
                       </span>
                     </span>
@@ -143,7 +135,7 @@ export function Header() {
             ref={searchRow}
             className={cn(
               "order-last basis-full lg:order-none lg:max-w-96 lg:min-w-0 lg:flex-1",
-              !searching && "max-md:hidden",
+              !searching && "max-md:hidden"
             )}
           >
             <Search compact shortcut recent target={gameTarget} />
@@ -153,12 +145,7 @@ export function Header() {
           <ul className="flex items-center gap-4 text-mc-1.5 sm:gap-6">
             {LINKS.map(({ key, href }) => (
               <li key={key}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={NAV_LINK}
-                >
+                <a href={href} target="_blank" rel="noreferrer" className={NAV_LINK}>
                   {t(`nav.${key}`)}
                   <span className="sr-only"> {t("nav.newTab")}</span>
                 </a>
@@ -176,7 +163,7 @@ export function Header() {
           onClick={toggleSearch}
           className={cn(
             "flex size-11 shrink-0 items-center justify-center bg-blackify-800 text-mc-gray hover:text-white focus-visible:focus-ring-inset md:hidden",
-            !showSearch && "invisible",
+            !showSearch && "invisible"
           )}
         >
           <SearchIcon className="size-5" />

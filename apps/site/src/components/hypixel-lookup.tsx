@@ -9,10 +9,7 @@
 import { Button } from "~/components/ui/button";
 import { Turnstile } from "~/components/turnstile";
 import { formatCountdown } from "~/i18n/format";
-import {
-  type ActionResult,
-  BROWSER_TIMEOUT_MS,
-} from "~/features/player/player-actions";
+import { type ActionResult, BROWSER_TIMEOUT_MS } from "~/features/player/player-actions";
 import { useNow } from "~/features/player/refresh-bar";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
@@ -71,11 +68,9 @@ export function HypixelLookup<T>({
   const [state, setState] = useState<LookupState>({ status: "idle" });
   const until = state.status === "limited" ? state.until : 0;
   const now = useNow(until);
-  const remaining =
-    now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
+  const remaining = now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
   const needsToken = turnstileSiteKey !== "" && token === undefined;
-  const disabled =
-    state.status === "pending" || (wanted && needsToken) || remaining > 0;
+  const disabled = state.status === "pending" || (wanted && needsToken) || remaining > 0;
 
   async function run() {
     setState({ status: "pending" });
@@ -177,8 +172,6 @@ function LookupMessage({
   } else if (key) message = t(key);
 
   return (
-    <output className="block text-mc-1 text-mc-red text-center empty:hidden">
-      {message}
-    </output>
+    <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>
   );
 }

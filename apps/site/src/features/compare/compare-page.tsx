@@ -33,10 +33,7 @@ const removeModeMarks = (options: GameFrame["modes"]) =>
   options.map(({ key, name }) => ({ key, name }));
 
 const getLead = (cell: Stat, other: Stat) =>
-  typeof cell.value === "number" &&
-  typeof other.value === "number" &&
-  !cell.hidden &&
-  !other.hidden
+  typeof cell.value === "number" && typeof other.value === "number" && !cell.hidden && !other.hidden
     ? Math.max(cell.value - other.value, 0)
     : 0;
 
@@ -57,9 +54,7 @@ export function CompareShell({
   const scope: GameScope = { kind: "compare", a: a.username, b: b.username };
   const games = a.games.map((game) => ({
     ...game,
-    played:
-      game.played ||
-      b.games.some(({ key, played }) => played && key === game.key),
+    played: game.played || b.games.some(({ key, played }) => played && key === game.key),
   }));
   const page = {
     ...a,
@@ -76,17 +71,9 @@ export function CompareShell({
         mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
       />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <div
-          className={cn(
-            "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-            BOX_GAP,
-          )}
-        >
+        <div className={cn("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]", BOX_GAP)}>
           <CompareNametag page={a} level={levels[0]} headEnd />
-          <span
-            aria-hidden
-            className="me-2 mb-2 self-center text-mc-2 text-mc-gray"
-          >
+          <span aria-hidden className="me-2 mb-2 self-center text-mc-2 text-mc-gray">
             {t("compare.vs")}
           </span>
           <CompareNametag page={b} level={levels[1]} />
@@ -95,9 +82,7 @@ export function CompareShell({
               {t("compare.versus", { a: a.username, b: b.username })}
               {" · "}
             </span>
-            <MinecraftText>
-              {headingText({ game: a.game, heading }, (key) => t(key))}
-            </MinecraftText>
+            <MinecraftText>{headingText({ game: a.game, heading }, (key) => t(key))}</MinecraftText>
           </Box>
         </div>
         <GameSwitchers page={page} scope={scope} />
@@ -120,7 +105,7 @@ function CompareNametag({
     <Box
       className={cn(
         "content:flex content:items-center content:gap-3 sm:content:gap-4",
-        headEnd && "content:flex-row-reverse content:text-end",
+        headEnd && "content:flex-row-reverse content:text-end"
       )}
     >
       <SkinHead uuid={page.uuid} className="size-8 shrink-0 sm:size-16" />
@@ -132,11 +117,7 @@ function CompareNametag({
         >
           <MinecraftText>{page.displayName}</MinecraftText>
         </Link>
-        {level && (
-          <MinecraftText className="text-mc-1.5 sm:text-mc-2">
-            {level}
-          </MinecraftText>
-        )}
+        {level && <MinecraftText className="text-mc-1.5 sm:text-mc-2">{level}</MinecraftText>}
       </div>
     </Box>
   );
@@ -160,7 +141,7 @@ const SIDE_GRID = cn(
   "grid grid-cols-1 grid-rows-subgrid row-span-(--rows)",
   "md:grid-cols-[repeat(var(--cols-md),minmax(0,1fr))] md:row-span-(--rows-md)",
   "lg:grid-cols-[repeat(var(--cols-lg),minmax(0,1fr))] lg:row-span-(--rows-lg)",
-  BOX_GAP,
+  BOX_GAP
 );
 
 function sideGrid(count: number): CSSProperties {
@@ -202,11 +183,7 @@ export function CompareSides({
       <div className={cn("grid grid-cols-2", BOX_GAP)}>
         {sides.map((side, index) => (
           <div key={index} className={SIDE_GRID} style={grid}>
-            <Box
-              className={cn(CELL, "col-span-full content:gap-2 content:px-2")}
-            >
-              {side}
-            </Box>
+            <Box className={cn(CELL, "col-span-full content:gap-2 content:px-2")}>{side}</Box>
             <CompareSide value={index === 0 ? 0 : 1}>{children}</CompareSide>
           </div>
         ))}
@@ -224,10 +201,7 @@ export function CompareStat({ cell, other }: { cell: Stat; other: Stat }) {
     <StatBox>
       <div className="flex min-w-0 grow flex-col items-center justify-end gap-1 text-center">
         <dt
-          className={cn(
-            "max-w-full text-mc-1.5 text-balance wrap-break-word",
-            className,
-          )}
+          className={cn("max-w-full text-mc-1.5 text-balance wrap-break-word", className)}
           style={style}
         >
           <Hint full={label.full}>{label.node}</Hint>

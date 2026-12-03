@@ -151,7 +151,9 @@ export class Pit {
 
     const darkPantsCreated = data.dark_pants_crated ?? 0;
     const renownUnlocks = (profile.renown_unlocks ?? []) as RenownUnlock[];
-    const renownShopCost = getRenownShopCost(renownUnlocks.filter((unlock) => unlock.key !== "unlock_golden_pickaxe"));
+    const renownShopCost = getRenownShopCost(
+      renownUnlocks.filter((unlock) => unlock.key !== "unlock_golden_pickaxe")
+    );
     this.lifetimeRenown = add(renownShopCost, this.renown, 2 * darkPantsCreated);
 
     this.bounty = getBounty(profile.bounties);
@@ -172,9 +174,7 @@ export class Pit {
 
     this.levelFormatted = getLevelFormatted(level, prestige);
     this.nextLevelFormatted =
-      prestige === 50 ?
-        getLevelFormatted(120, prestige) :
-        getLevelFormatted(1, prestige + 1);
+      prestige === 50 ? getLevelFormatted(120, prestige) : getLevelFormatted(1, prestige + 1);
 
     this.contractsCompleted = data.contracts_completed;
 

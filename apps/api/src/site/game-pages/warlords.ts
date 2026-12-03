@@ -8,22 +8,13 @@
 
 import { type ClassMetadata, METADATA_KEY, Warlords } from "@statsify/schemas";
 import type { PageEntry } from "./layout.js";
-import {
-  WARLORDS,
-  WARLORDS_CLASSES,
-  WARLORDS_SPECS,
-  getChildClasses,
-} from "@statsify/catalog";
+import { WARLORDS, WARLORDS_CLASSES, WARLORDS_SPECS, getChildClasses } from "@statsify/catalog";
 
 const CLASS_TYPES = Object.fromEntries(getChildClasses(Warlords));
 
 const specName = (mode: string, spec: string) =>
-  (
-    Reflect.getMetadata(
-      METADATA_KEY,
-      CLASS_TYPES[mode].prototype,
-    ) as ClassMetadata
-  )[spec].leaderboard.name;
+  (Reflect.getMetadata(METADATA_KEY, CLASS_TYPES[mode].prototype) as ClassMetadata)[spec]
+    .leaderboard.name;
 
 export const WARLORDS_PAGE: PageEntry = {
   game: WARLORDS,
@@ -31,9 +22,6 @@ export const WARLORDS_PAGE: PageEntry = {
   // Class totals overlap the game mode totals.
   mostPlayed: { among: WARLORDS_CLASSES },
   lists: Object.fromEntries(
-    WARLORDS_CLASSES.map((mode) => [
-      mode,
-      WARLORDS_SPECS.map((spec) => specName(mode, spec)),
-    ]),
+    WARLORDS_CLASSES.map((mode) => [mode, WARLORDS_SPECS.map((spec) => specName(mode, spec))])
   ),
 };

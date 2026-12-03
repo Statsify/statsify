@@ -16,19 +16,10 @@ import { useInView, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 // Dragging blocks a touch swipe from scrolling, so only a fine pointer drags.
-function Draggable({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function Draggable({ children, className }: { children: ReactNode; className?: string }) {
   const [canDrag, setCanDrag] = useState(false);
 
-  useEffect(
-    () => setCanDrag(matchMedia("(hover: hover) and (pointer: fine)").matches),
-    [],
-  );
+  useEffect(() => setCanDrag(matchMedia("(hover: hover) and (pointer: fine)").matches), []);
 
   return (
     <div className={cn("absolute", className)}>
@@ -97,18 +88,10 @@ export function InteractiveLogo() {
       className="relative scale-79 max-[359px]:scale-65 lg:scale-90 xl:scale-95 lg:me-28 2xl:me-16"
     >
       <Draggable className="translate-x-[-30px] translate-y-[5px] lg:translate-y-[-20px] -z-5">
-        <StatBox
-          title={t("default:stats.wins")}
-          value={wins}
-          className="text-mc-green"
-        />
+        <StatBox title={t("default:stats.wins")} value={wins} className="text-mc-green" />
       </Draggable>
       <Draggable className="translate-x-[190px] sm:translate-x-[230px] translate-y-[150px] lg:translate-x-[320px] lg:translate-y-[190px] 2xl:translate-x-[270px] 2xl:translate-y-[240px]">
-        <StatBox
-          title={t("default:stats.losses")}
-          value={losses}
-          className="text-mc-red"
-        />
+        <StatBox title={t("default:stats.losses")} value={losses} className="text-mc-red" />
       </Draggable>
       <Draggable className="translate-y-[230px] translate-x-[-30px] sm:translate-x-[-60px] lg:translate-y-[320px]">
         <StatBox title="WLR" value={wlr} className="text-mc-gold" />

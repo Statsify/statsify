@@ -21,10 +21,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/{-$locale}/player/$name/session/")({
   loader: async ({ context: { player: identity, queryClient } }) => {
-    const page = await orNull(
-      queryClient.ensureQueryData(sessionPageQuery(identity.uuid)),
-      ["NOT_FOUND"],
-    );
+    const page = await orNull(queryClient.ensureQueryData(sessionPageQuery(identity.uuid)), [
+      "NOT_FOUND",
+    ]);
 
     if (!page) {
       throw notFound();

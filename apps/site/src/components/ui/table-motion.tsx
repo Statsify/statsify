@@ -26,9 +26,7 @@ export function MotionValueTableData({
       <p className="grow content-center text-center text-mc-1.5 lg:text-mc-2 mx-1 lg:mx-3">
         {title}
       </p>
-      <motion.p className="text-mc-2 lg:text-mc-4 mx-2 lg:mx-5">
-        {value}
-      </motion.p>
+      <motion.p className="text-mc-2 lg:text-mc-4 mx-2 lg:mx-5">{value}</motion.p>
     </Box>
   );
 }

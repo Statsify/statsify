@@ -108,7 +108,7 @@ export class DreamsBedWarsMode extends BedWarsMode {
   static new(data: APIData, mode: string) {
     const stats = deepAdd(
       new BedWarsMode(data, `eight_two_${mode}`),
-      new BedWarsMode(data, `four_four_${mode}`),
+      new BedWarsMode(data, `four_four_${mode}`)
     );
 
     BedWarsMode.applyRatios(stats);

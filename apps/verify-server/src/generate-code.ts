@@ -12,9 +12,7 @@ import { randomInt } from "node:crypto";
 
 const createCode = () => randomInt(1000, 10_000).toString();
 
-export const generateCode = async (
-  verifyCodesModel: ReturnModelType<typeof VerifyCode>,
-) => {
+export const generateCode = async (verifyCodesModel: ReturnModelType<typeof VerifyCode>) => {
   let code = createCode();
 
   // Make sure the code is unique by serially checking if each generated code already exists

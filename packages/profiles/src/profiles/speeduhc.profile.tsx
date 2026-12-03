@@ -54,9 +54,7 @@ export const SpeedUHCProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.SPEED_UHC} §fStats §r(${mode.formatted})`}
-        description={`§7${t("stats.level")}: ${
-          speeduhc.levelFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.level")}: ${speeduhc.levelFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.score"),
           progression: speeduhc.progression,
