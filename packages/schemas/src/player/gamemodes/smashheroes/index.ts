@@ -41,99 +41,99 @@ export const SMASH_HEROES_MODES = new GameModes([
 
 export type SmashHeroesModes = ExtractGameModes<typeof SMASH_HEROES_MODES>;
 
-enum SmashHeroesClass {
-  BOTMUN = "Botmon",
-  CAKE_MONSTER = "Cake Monster",
-  DUSK_CRAWLER = "Void Crawler",
-  FROSTY = "Cryomancer",
-  GENERAL_CLUCK = "General Cluck",
-  GOKU = "Karakot",
-  GREEN_HOOD = "Green Hood",
-  MARAUDER = "Marauder",
-  PUG = "Pug",
-  SANIC = "Sanic",
-  SERGEANT_SHIELD = "Sgt. Shield",
-  SHOOP_DA_WHOOP = "Shoop",
-  SKULLFIRE = "Skullfire",
-  SPODERMAN = "Spooderman",
-  THE_BULK = "Bulk",
-  TINMAN = "Tinman"
-}
+const SmashHeroesClass = {
+  BOTMUN: "Botmon",
+  CAKE_MONSTER: "Cake Monster",
+  DUSK_CRAWLER: "Void Crawler",
+  FROSTY: "Cryomancer",
+  GENERAL_CLUCK: "General Cluck",
+  GOKU: "Karakot",
+  GREEN_HOOD: "Green Hood",
+  MARAUDER: "Marauder",
+  PUG: "Pug",
+  SANIC: "Sanic",
+  SERGEANT_SHIELD: "Sgt. Shield",
+  SHOOP_DA_WHOOP: "Shoop",
+  SKULLFIRE: "Skullfire",
+  SPODERMAN: "Spooderman",
+  THE_BULK: "Bulk",
+  TINMAN: "Tinman",
+} as const;
 
 export class SmashHeroes {
   @Field()
-  public overall: SmashHeroesMode;
+  overall: SmashHeroesMode;
 
   @Field()
-  public solo: SmashHeroesMode;
+  solo: SmashHeroesMode;
 
   @Field()
-  public doubles: SmashHeroesMode;
+  doubles: SmashHeroesMode;
 
   @Field()
-  public teams: SmashHeroesMode;
+  teams: SmashHeroesMode;
 
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: formatLevel(0) } })
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field({ store: { default: "none" } })
-  public kit: string;
+  kit: string;
 
   @Field()
-  public cakeMonster: SmashHeroesKit;
+  cakeMonster: SmashHeroesKit;
 
   @Field()
-  public generalCluck: SmashHeroesKit;
+  generalCluck: SmashHeroesKit;
 
   @Field()
-  public tinman: SmashHeroesKit;
+  tinman: SmashHeroesKit;
 
   @Field()
-  public spooderman: SmashHeroesKit;
+  spooderman: SmashHeroesKit;
 
   @Field()
-  public skullfire: SmashHeroesKit;
+  skullfire: SmashHeroesKit;
 
   @Field()
-  public karakot: SmashHeroesKit;
+  karakot: SmashHeroesKit;
 
   @Field()
-  public bulk: SmashHeroesKit;
+  bulk: SmashHeroesKit;
 
   @Field()
-  public botmon: SmashHeroesKit;
+  botmon: SmashHeroesKit;
 
   @Field()
-  public sanic: SmashHeroesKit;
+  sanic: SmashHeroesKit;
 
   @Field()
-  public marauder: SmashHeroesKit;
+  marauder: SmashHeroesKit;
 
   @Field()
-  public voidCrawler: SmashHeroesKit;
+  voidCrawler: SmashHeroesKit;
 
   @Field()
-  public pug: SmashHeroesKit;
+  pug: SmashHeroesKit;
 
   @Field()
-  public sergeantShield: SmashHeroesKit;
+  sergeantShield: SmashHeroesKit;
 
   @Field()
-  public cryomancer: SmashHeroesKit;
+  cryomancer: SmashHeroesKit;
 
   @Field()
-  public shoop: SmashHeroesKit;
+  shoop: SmashHeroesKit;
 
   @Field()
-  public greenHood: SmashHeroesKit;
+  greenHood: SmashHeroesKit;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.overall = new SmashHeroesMode(data, "");
     this.solo = new SmashHeroesMode(data, "normal");
     this.doubles = new SmashHeroesMode(data, "2v2");
