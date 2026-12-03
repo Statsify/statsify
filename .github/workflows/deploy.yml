@@ -4,11 +4,6 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
-    inputs:
-      rollback:
-        description: Switch back to the previous release instead of deploying this one
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -32,12 +27,14 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Deploy
-        if: ${{ !inputs.rollback }}
+      - name: Build images
         env:
           RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-        run: deploy/deploy.sh deploy "$GITHUB_SHA"
+          COMMIT_SHA: ${{ github.sha }}
+        run: docker compose -f compose.prod.yml build
 
-      - name: Roll back
-        if: ${{ inputs.rollback }}
-        run: deploy/deploy.sh rollback
+      - name: Restart apps
+        run: docker compose -f compose.prod.yml up -d --wait --wait-timeout 300 --remove-orphans
+
+      - name: Prune old images
+        run: docker image prune -f && docker builder prune -f --filter until=168h

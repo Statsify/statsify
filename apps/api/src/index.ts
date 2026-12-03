@@ -104,8 +104,7 @@ const document = SwaggerModule.createDocument(app, redoc);
 
 SwaggerModule.setup("swagger", app, cleanupOpenApiDoc(document));
 
-// Blue-green deploys run two copies at once, so each slot sets its own port
-await app.listen(process.env.PORT ?? (await config("api.port")));
+await app.listen(await config("api.port"));
 
 // Only after startup, so a failed start exits and the process gets restarted
 process.on("uncaughtException", handleError);

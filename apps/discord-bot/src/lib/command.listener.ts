@@ -27,6 +27,7 @@ import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord
 
 const isDevelopment = await config("environment") === "dev";
 const applicationId = await config("discordBot.applicationId");
+const port = await config("discordBot.port", { required: false });
 
 export class CommandListener extends AbstractCommandListener {
   private cooldowns: Map<string, Map<string, number>>;
@@ -36,8 +37,7 @@ export class CommandListener extends AbstractCommandListener {
   private constructor(
     client: WebsocketShard | InteractionServer,
     rest: RestClient,
-    commands: Map<string, CommandResolvable>,
-    port: number | undefined
+    commands: Map<string, CommandResolvable>
   ) {
     super(
       client as InteractionServer,
@@ -179,10 +179,9 @@ export class CommandListener extends AbstractCommandListener {
   public static create(
     client: WebsocketShard | InteractionServer,
     rest: RestClient,
-    commands: Map<string, CommandResolvable>,
-    port: number | undefined
+    commands: Map<string, CommandResolvable>
   ) {
-    this.instance = new CommandListener(client, rest, commands, port);
+    this.instance = new CommandListener(client, rest, commands);
     return this.instance;
   }
 

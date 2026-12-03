@@ -50,22 +50,16 @@ $ pnpm typecheck
 ```
 
 ## 🚢 Deploying
-* Pushing a `v*` tag builds the images on the server and deploys them with `deploy/deploy.sh`
-* The API and Discord bot run in two slots, blue and green. A deploy starts the new release in the idle slot, waits until it's healthy, points the `edge` nginx at it, then stops the old slot once its requests finish
-* The support bot, verify server and leaderboard limiter run once and are replaced after the switch. If they don't start, the deploy puts the old release back
-* To roll back, run the Deploy workflow with "rollback" checked, or `deploy/deploy.sh rollback` on the server. That switches to the release before, which the server keeps
+* Pushing a `v*` tag builds the images on the server and restarts the apps with `compose.prod.yml`
+* To roll back, run the Deploy workflow from the previous tag
 * The apps read the server's `/home/config.js`, so restart them after changing it
 
 ```bash
-# Showing the live slot and what each slot runs
-$ deploy/deploy.sh status
-
-# Following an app's logs (the API and bot run in statsify-blue or statsify-green)
-$ docker logs -f statsify-support-bot-1
-$ docker logs -f statsify-blue-api-1
+# Following an app's logs
+$ docker compose -f compose.prod.yml logs -f api
 
 # Restarting an app after a config change
-$ docker restart statsify-blue-api-1
+$ docker compose -f compose.prod.yml restart api
 ```
 
 ## 💁 Contributing
