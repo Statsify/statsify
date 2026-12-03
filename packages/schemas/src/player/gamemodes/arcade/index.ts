@@ -91,76 +91,76 @@ export const ARCADE_MODES = new GameModes([
 export type ArcadeModes = ExtractGameModes<typeof ARCADE_MODES>;
 
 export class Arcade {
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public coinConversions: number;
+  coinConversions: number;
 
   @Field()
-  public blockingDead: BlockingDead;
+  blockingDead: BlockingDead;
 
   @Field()
-  public bountyHunters: BountyHunters;
+  bountyHunters: BountyHunters;
 
   @Field()
-  public creeperAttack: CreeperAttack;
+  creeperAttack: CreeperAttack;
 
   @Field()
-  public disasters: Disasters;
+  disasters: Disasters;
 
   @Field()
-  public dragonWars: DragonWars;
+  dragonWars: DragonWars;
 
   @Field()
-  public dropper: Dropper;
+  dropper: Dropper;
 
   @Field()
-  public enderSpleef: EnderSpleef;
+  enderSpleef: EnderSpleef;
 
   @Field()
-  public farmHunt: FarmHunt;
+  farmHunt: FarmHunt;
 
   @Field()
-  public football: Football;
+  football: Football;
 
   @Field()
-  public galaxyWars: GalaxyWars;
+  galaxyWars: GalaxyWars;
 
   @Field()
-  public hideAndSeek: HideAndSeek;
+  hideAndSeek: HideAndSeek;
 
   @Field()
-  public holeInTheWall: HoleInTheWall;
+  holeInTheWall: HoleInTheWall;
 
   @Field()
-  public hypixelSays: HypixelSays;
+  hypixelSays: HypixelSays;
 
   @Field()
-  public miniWalls: MiniWalls;
+  miniWalls: MiniWalls;
 
   @Field()
-  public partyGames: PartyGames;
+  partyGames: PartyGames;
 
   @Field()
-  public pixelPainters: PixelPainters;
+  pixelPainters: PixelPainters;
 
   @Field()
-  public pixelParty: PixelParty;
+  pixelParty: PixelParty;
 
   @Field()
-  public seasonal: Seasonal;
+  seasonal: Seasonal;
 
   @Field()
-  public throwOut: ThrowOut;
+  throwOut: ThrowOut;
 
   @Field()
-  public zombies: Zombies;
+  zombies: Zombies;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.coins = data.coins;
     this.coinConversions = data.stamp_level;
 

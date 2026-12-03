@@ -199,30 +199,30 @@ function findLastAction(data: APIData): { action: string; time: number } {
 
 export class PlayerStatus {
   @Field({ leaderboard: { enabled: false } })
-  public firstLogin: number;
+  firstLogin: number;
 
   @Field()
-  public lastAction: string;
+  lastAction: string;
 
   @Field({ leaderboard: { enabled: false } })
-  public lastActionTime: number;
+  lastActionTime: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public lastLogin: number;
+  lastLogin: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public lastLogout: number;
+  lastLogout: number;
 
   @Field()
-  public online: boolean;
+  online: boolean;
 
   @Field()
-  public statusHidden: boolean;
+  statusHidden: boolean;
 
   @Field()
-  public lastGame: Game;
+  lastGame: Game;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     // The first login provided by hypixel is not fully accurate for very old players, it is better to use the `_id` field
     // oxlint-disable-next-line no-underscore-dangle
     this.firstLogin = Number.parseInt(data._id?.slice(0, 8) ?? 0, 16) * 1000;

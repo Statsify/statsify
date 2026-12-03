@@ -12,27 +12,27 @@ import type { APIData } from "@statsify/util";
 
 export class SpeedUHCMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.wins = data[`wins${mode}`];

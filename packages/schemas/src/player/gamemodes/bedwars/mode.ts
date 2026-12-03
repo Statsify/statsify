@@ -11,19 +11,19 @@ import { deepAdd, ratio } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
 export class BedWarsModeItemsCollected {
-  @Field({ leaderboard: { limit: 100_000 } })
-  public iron: number;
+  @Field({ leaderboard: { limit: 10_000 } })
+  iron: number;
 
-  @Field({ leaderboard: { limit: 100_000 } })
-  public gold: number;
+  @Field({ leaderboard: { limit: 10_000 } })
+  gold: number;
 
-  @Field({ leaderboard: { limit: 100_000 } })
-  public diamond: number;
+  @Field({ leaderboard: { limit: 10_000 } })
+  diamond: number;
 
-  @Field({ leaderboard: { limit: 100_000 } })
-  public emerald: number;
+  @Field({ leaderboard: { limit: 10_000 } })
+  emerald: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     this.iron = data[`${mode}iron_resources_collected_bedwars`];
     this.gold = data[`${mode}gold_resources_collected_bedwars`];
     this.diamond = data[`${mode}diamond_resources_collected_bedwars`];
@@ -32,52 +32,52 @@ export class BedWarsModeItemsCollected {
 }
 
 export class BedWarsMode {
-  @Field({ historical: { enabled: false } })
-  public winstreak: number;
+  @Field({ leaderboard: { limit: 50_000 } })
+  winstreak: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field({})
-  public wins: number;
+  wins: number;
 
   @Field({})
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public finalKills: number;
+  finalKills: number;
 
   @Field()
-  public finalDeaths: number;
+  finalDeaths: number;
 
   @Field()
-  public fkdr: number;
+  fkdr: number;
 
   @Field()
-  public bedsBroken: number;
+  bedsBroken: number;
 
   @Field()
-  public bedsLost: number;
+  bedsLost: number;
 
   @Field()
-  public bblr: number;
+  bblr: number;
 
   @Field()
-  public itemsCollected: BedWarsModeItemsCollected;
+  itemsCollected: BedWarsModeItemsCollected;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `${mode}_` : mode;
 
     this.winstreak = data[`${mode}winstreak`];
@@ -96,7 +96,7 @@ export class BedWarsMode {
     BedWarsMode.applyRatios(this);
   }
 
-  public static applyRatios(data: BedWarsMode) {
+  static applyRatios(data: BedWarsMode) {
     data.wlr = ratio(data.wins, data.losses);
     data.kdr = ratio(data.kills, data.deaths);
     data.fkdr = ratio(data.finalKills, data.finalDeaths);
@@ -105,7 +105,7 @@ export class BedWarsMode {
 }
 
 export class DreamsBedWarsMode extends BedWarsMode {
-  public static new(data: APIData, mode: string) {
+  static new(data: APIData, mode: string) {
     const stats = deepAdd(
       new BedWarsMode(data, `eight_two_${mode}`),
       new BedWarsMode(data, `four_four_${mode}`),
@@ -119,129 +119,129 @@ export class DreamsBedWarsMode extends BedWarsMode {
 
 export class BedWarsModeChallenges {
   @Field({ leaderboard: { enabled: false } })
-  public uniqueChallenges?: number;
+  uniqueChallenges?: number;
 
   @Field()
-  public totalChallenges?: number;
+  totalChallenges?: number;
 
   @Field()
-  public renegade: number;
+  renegade: number;
 
   @Field()
-  public warmonger: number;
+  warmonger: number;
 
   @Field()
-  public selfish: number;
+  selfish: number;
 
   @Field()
-  public minimumWage: number;
+  minimumWage: number;
 
   @Field()
-  public assassin: number;
+  assassin: number;
 
   @Field()
-  public regularShopper: number;
+  regularShopper: number;
 
   @Field()
-  public invisibleShop: number;
+  invisibleShop: number;
 
   @Field()
-  public collector: number;
+  collector: number;
 
   @Field()
-  public woodworker: number;
+  woodworker: number;
 
   @Field()
-  public bridgingForDummies: number;
+  bridgingForDummies: number;
 
   @Field()
-  public toxicRain: number;
+  toxicRain: number;
 
   @Field()
-  public defuser: number;
+  defuser: number;
 
   @Field()
-  public miningFatigue: number;
+  miningFatigue: number;
 
   @Field({ leaderboard: { fieldName: "Ultimate UHC" } })
-  public ultimateUHC: number;
+  ultimateUHC: number;
 
   @Field()
-  public sleightOfHand: number;
+  sleightOfHand: number;
 
   @Field()
-  public weightedItems: number;
+  weightedItems: number;
 
   @Field()
-  public socialDistancing: number;
+  socialDistancing: number;
 
   @Field()
-  public swordless: number;
+  swordless: number;
 
   @Field()
-  public marksman: number;
+  marksman: number;
 
   @Field()
-  public patriot: number;
+  patriot: number;
 
   @Field()
-  public stamina: number;
+  stamina: number;
 
   @Field()
-  public oldMan: number;
+  oldMan: number;
 
   @Field()
-  public cappedResources: number;
+  cappedResources: number;
 
   @Field()
-  public redLightGreenLight: number;
+  redLightGreenLight: number;
 
   @Field()
-  public slowReflexes: number;
+  slowReflexes: number;
 
   @Field()
-  public pacifist: number;
+  pacifist: number;
 
   @Field()
-  public masterAssassin: number;
+  masterAssassin: number;
 
   @Field()
-  public standingTall: number;
+  standingTall: number;
 
   @Field()
-  public protectThePresident: number;
+  protectThePresident: number;
 
   @Field({ leaderboard: { fieldName: "Can't Touch This" } })
-  public cantTouchThis: number;
+  cantTouchThis: number;
 
   @Field()
-  public woolWarrior: number;
+  woolWarrior: number;
 
   @Field()
-  public anchor: number;
+  anchor: number;
 
   @Field()
-  public noDreaming: number;
+  noDreaming: number;
 
   @Field()
-  public quickMaths: number;
+  quickMaths: number;
 
   @Field()
-  public blockrepellentBeds: number;
+  blockrepellentBeds: number;
 
   @Field()
-  public midnight: number;
+  midnight: number;
 
   @Field({ leaderboard: { fieldName: "Beds & Bloodlust" } })
-  public bedsAndBloodlust: number;
+  bedsAndBloodlust: number;
 
   @Field({ leaderboard: { fieldName: "Beg & Barter" } })
-  public begAndBarter: number;
+  begAndBarter: number;
 
   @Field({ leaderboard: { fieldName: "Halved & Doubled" } })
-  public halvedAndDoubled: number;
+  halvedAndDoubled: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.uniqueChallenges = data.bw_unique_challenges_completed;
     this.totalChallenges = data.total_challenges_completed;
 

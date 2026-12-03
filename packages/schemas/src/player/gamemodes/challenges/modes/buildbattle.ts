@@ -15,10 +15,10 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class BuildBattleChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public topThree: number;
+  topThree: number;
 
   @Field(challengeFieldData)
-  public guesser: number;
+  guesser: number;
 
   @Field({
     leaderboard: {
@@ -26,9 +26,9 @@ export class BuildBattleChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.topThree = challenges.BUILD_BATTLE__top_3_challenge;
     this.guesser = challenges.BUILD_BATTLE__guesser_challenge;
 

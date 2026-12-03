@@ -12,24 +12,24 @@ import type { APIData } from "@statsify/util";
 
 export class SmashHeroesMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.wins = data[`wins${mode}`];
@@ -44,24 +44,24 @@ export class SmashHeroesMode {
 
 export class SmashHeroesKit {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
-  public constructor(kit: string, data: APIData = {}) {
+  constructor(kit: string, data: APIData = {}) {
     this.wins = data[kit]?.wins;
     this.losses = data[kit]?.losses;
     this.kills = data[kit]?.kills;

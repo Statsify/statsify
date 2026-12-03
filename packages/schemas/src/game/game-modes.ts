@@ -39,18 +39,18 @@ export type Mode = {
 type SubMode = { api: string; formatted?: string };
 
 export class GameModes<Modes extends Mode[]> {
-  private modes: GameModeWithSubModes<Modes>[];
-  private hypixelModes: Record<string, string>;
+  #modes: GameModeWithSubModes<Modes>[];
+  #hypixelModes: Record<string, string>;
 
-  public constructor(modes: Modes) {
-    this.modes = modes.filter((m) => "api" in m).map((m) => ({
+  constructor(modes: Modes) {
+    this.#modes = modes.filter((m) => "api" in m).map((m) => ({
       hypixel: m.hypixel,
       api: m.api,
       formatted: m.formatted ?? prettify(m.api),
       submodes: m.submodes?.map((sm) => ({ api: sm.api, formatted: sm.formatted ?? prettify(sm.api) })) ?? [],
     })) as GameModeWithSubModes<Modes>[];
 
-    this.hypixelModes = Object.fromEntries(
+    this.#hypixelModes = Object.fromEntries(
       modes
         .map((m) => {
           if (typeof m.hypixel !== "string") return;
@@ -60,20 +60,20 @@ export class GameModes<Modes extends Mode[]> {
     );
   }
 
-  public getFormattedModes(): string[] {
-    return this.modes.map(({ formatted }) => formatted);
+  getFormattedModes(): string[] {
+    return this.#modes.map(({ formatted }) => formatted);
   }
 
-  public getApiModes(): ApiModeFromGameModes<Modes>[] {
-    return this.modes.map(({ api }) => api);
+  getApiModes(): ApiModeFromGameModes<Modes>[] {
+    return this.#modes.map(({ api }) => api);
   }
 
-  public getModes() {
-    return this.modes;
+  getModes() {
+    return this.#modes;
   }
 
-  public getHypixelModes() {
-    return this.hypixelModes;
+  getHypixelModes() {
+    return this.#hypixelModes;
   }
 }
 

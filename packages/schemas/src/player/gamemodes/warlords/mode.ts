@@ -11,21 +11,21 @@ import type { APIData } from "@statsify/util";
 
 export class WarlordsDomination {
   @Field()
-  public capturePoints: number;
+  capturePoints: number;
 
   @Field()
-  public defendPoints: number;
+  defendPoints: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public score: number;
+  score: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.capturePoints = data.dom_point_captures;
     this.defendPoints = data.dom_point_defends;
     this.kills = data.kills_domination;
@@ -36,18 +36,18 @@ export class WarlordsDomination {
 
 export class WarlordsCaptureTheFlag {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public flagCaptures: number;
+  flagCaptures: number;
 
   @Field()
-  public flagReturns: number;
+  flagReturns: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_capturetheflag;
     this.kills = data.kills_capturetheflag;
 
@@ -58,12 +58,12 @@ export class WarlordsCaptureTheFlag {
 
 export class WarlordsTeamDeathmatch {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_teamdeathmatch;
     this.kills = data.kills_teamdeathmatch;
   }

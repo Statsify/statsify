@@ -66,30 +66,30 @@ const getAchievementProgress = (tiers: { req: number; tier: string }[], score: n
  */
 export class GuildAchievements {
   @Field()
-  public familyProgression: Progression;
+  familyProgression: Progression;
 
   @Field({ store: { default: "I" } })
-  public familyTier: string;
+  familyTier: string;
 
   @Field()
-  public winnersProgression: Progression;
+  winnersProgression: Progression;
 
   @Field({ store: { default: "I" } })
-  public winnersTier: string;
+  winnersTier: string;
 
   @Field()
-  public experienceKingsProgression: Progression;
+  experienceKingsProgression: Progression;
 
   @Field({ store: { default: "I" } })
-  public experienceKingsTier: string;
+  experienceKingsTier: string;
 
   @Field()
-  public prestigeProgression: Progression;
+  prestigeProgression: Progression;
 
   @Field({ store: { default: "I" } })
-  public prestigeTier: string;
+  prestigeTier: string;
 
-  public constructor(level: number, data: APIData = {}) {
+  constructor(level: number, data: APIData = {}) {
     const family = getAchievementProgress(FAMILY_REQUIREMENTS, data.ONLINE_PLAYERS ?? 0);
     this.familyProgression = family.progression;
     this.familyTier = family.tier;

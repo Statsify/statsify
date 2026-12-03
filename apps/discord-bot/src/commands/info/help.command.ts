@@ -14,15 +14,10 @@ import { readFile } from "node:fs/promises";
 
 @Command({ description: (t) => t("commands.help") })
 export class HelpCommand {
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const embed = new EmbedBuilder()
       .title((t) => t("embeds.help.title"))
-      .description(
-        (t) =>
-          `Need Support? Join our ${t(
-            "socials.discord"
-          )} and create a ticket to directly contact us.`
-      )
+      .description((t) => t("embeds.help.description"))
       .field(
         (t) => t("embeds.help.games.title"),
         (t) => t("embeds.help.games.description")

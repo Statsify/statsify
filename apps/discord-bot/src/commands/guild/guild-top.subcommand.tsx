@@ -41,7 +41,7 @@ interface GuildTopPageState {
 
 export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
   @SubCommand({ description: (t) => t("commands.guild-top"), args: GuildArgument })
-  public async top(context: CommandContext) {
+  async top(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
     const t = context.t();
@@ -67,15 +67,15 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     const down = new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger);
 
     const modes: [GuildTopKey, string][] = [
-      ["daily", "Today"],
-      ["weekly", "This Week"],
-      ["monthly", "This Month"],
-      [1, "Yesterday"],
-      [2, "2 days ago"],
-      [3, "3 days ago"],
-      [4, "4 days ago"],
-      [5, "5 days ago"],
-      [6, "6 days ago"],
+      ["daily", t("stats.guild.today")],
+      ["weekly", t("stats.guild.thisWeek")],
+      ["monthly", t("stats.guild.thisMonth")],
+      [1, t("stats.guild.yesterday")],
+      [2, t("stats.guild.daysAgo", { days: t(2) })],
+      [3, t("stats.guild.daysAgo", { days: t(3) })],
+      [4, t("stats.guild.daysAgo", { days: t(4) })],
+      [5, t("stats.guild.daysAgo", { days: t(5) })],
+      [6, t("stats.guild.daysAgo", { days: t(6) })],
     ];
 
     const dropdown = new SelectMenuBuilder();
@@ -110,7 +110,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
           const mode = modes[state.modeIndex ?? modeIndex];
 
-          const message = await this.getGuildTopPageMessage(
+          const message = await this.#getGuildTopPageMessage(
             cache,
             components,
             props,
@@ -159,7 +159,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       listener.removeHook(dropdown.getCustomId());
     }, 300_000);
 
-    const message = await this.getGuildTopPageMessage(
+    const message = await this.#getGuildTopPageMessage(
       cache,
       components,
       props,
@@ -180,7 +180,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     return this.apiService.getGuild(query, type, user);
   }
 
-  private async getGuildTopPageMessage(
+  async #getGuildTopPageMessage(
     cache: Map<string, Buffer>,
     components: ActionRowBuilder[],
     props: BaseGuildTopProfileProps,
@@ -196,7 +196,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     if (cache.has(cacheKey)) {
       image = cache.get(cacheKey)!;
     } else {
-      image = await this.generateGuildTopPage(props, title, key, page, theme);
+      image = await this.#generateGuildTopPage(props, title, key, page, theme);
       cache.set(cacheKey, image);
     }
 
@@ -207,7 +207,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     };
   }
 
-  private async generateGuildTopPage(
+  async #generateGuildTopPage(
     props: BaseGuildTopProfileProps,
     title: string,
     key: GuildTopKey,

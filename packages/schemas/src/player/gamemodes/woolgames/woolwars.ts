@@ -12,27 +12,27 @@ import type { APIData } from "@statsify/util";
 
 export class WoolWarsClass {
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
   @Field({ leaderboard: { name: "Power-Ups" } })
-  public powerups: number;
+  powerups: number;
 
   @Field({ leaderboard: { additionalFields: ["this.woolPlaced"] } })
-  public blocksBroken: number;
+  blocksBroken: number;
 
   @Field({ leaderboard: { additionalFields: ["this.blocksBroken"] } })
-  public woolPlaced: number;
+  woolPlaced: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.kills = data.kills;
     this.deaths = data.deaths;
     this.kdr = ratio(this.kills, this.deaths);
@@ -46,18 +46,18 @@ export class WoolWarsClass {
 
 export class WoolWarsOverall extends WoolWarsClass {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     super(data);
 
     this.gamesPlayed = data.games_played;
@@ -69,33 +69,33 @@ export class WoolWarsOverall extends WoolWarsClass {
 
 export class WoolWars {
   @Field()
-  public overall: WoolWarsOverall;
+  overall: WoolWarsOverall;
 
   @Field()
-  public tank: WoolWarsClass;
+  tank: WoolWarsClass;
 
   @Field()
-  public archer: WoolWarsClass;
+  archer: WoolWarsClass;
 
   @Field()
-  public builder: WoolWarsClass;
+  builder: WoolWarsClass;
 
   @Field()
-  public swordsman: WoolWarsClass;
+  swordsman: WoolWarsClass;
 
   @Field()
-  public engineer: WoolWarsClass;
+  engineer: WoolWarsClass;
 
   @Field()
-  public golem: WoolWarsClass;
+  golem: WoolWarsClass;
 
   @Field()
-  public assault: WoolWarsClass;
+  assault: WoolWarsClass;
 
   @Field({ store: { default: "none" } })
-  public class: string;
+  class: string;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.overall = new WoolWarsOverall(data.stats);
     this.tank = new WoolWarsClass(data.stats?.classes?.tank);
     this.archer = new WoolWarsClass(data.stats?.classes?.archer);

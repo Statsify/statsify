@@ -27,22 +27,28 @@ import { config } from "@statsify/util";
   userCommand: false,
 })
 export class ForceVerifyCommand {
-  public constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
-  ) {}
+  readonly #apiService: ApiService;
+  readonly #memberService: MemberService;
 
-  public async run(context: CommandContext) {
+  constructor(
+    apiService: ApiService,
+    memberService: MemberService
+  ) {
+    this.#apiService = apiService;
+    this.#memberService = memberService;
+  }
+
+  async run(context: CommandContext) {
     const userId = context.option<string>("user");
-    const player = await this.apiService.getPlayer(context.option("player"));
+    const player = await this.#apiService.getPlayer(context.option("player"));
 
-    const user = await this.apiService.verifyUser(player.uuid, userId);
+    const user = await this.#apiService.verifyUser(player.uuid, userId);
 
     if (!user) throw new ErrorMessage("errors.unknown");
 
-    await this.memberService
+    await this.#memberService
       .addRole(await config("supportBot.guild"), userId, await config("supportBot.memberRole"))
-      .then(() => this.apiService.updateUser(userId, { serverMember: true }))
+      .then(() => this.#apiService.updateUser(userId, { serverMember: true }))
       .catch(() => null);
 
     const embed = new EmbedBuilder()
@@ -51,7 +57,7 @@ export class ForceVerifyCommand {
       .description((t) =>
         t("embeds.forceVerify.description", {
           id: user.id,
-          displayName: this.apiService.emojiDisplayName(t, player.displayName),
+          displayName: this.#apiService.emojiDisplayName(t, player.displayName),
         })
       );
 

@@ -18,78 +18,78 @@ const fieldName = "GEXP";
  */
 export class ExpByGame {
   @Field({ leaderboard: { name: FormattedGame.ARCADE, fieldName, limit } })
-  public ARCADE: number;
+  ARCADE: number;
 
   @Field({ leaderboard: { name: FormattedGame.ARENA_BRAWL, fieldName, limit } })
-  public ARENA_BRAWL: number;
+  ARENA_BRAWL: number;
 
   @Field({ leaderboard: { name: FormattedGame.BEDWARS, fieldName, limit } })
-  public BEDWARS: number;
+  BEDWARS: number;
 
   @Field({ leaderboard: { name: FormattedGame.BLITZSG, fieldName, limit } })
-  public BLITZSG: number;
+  BLITZSG: number;
 
   @Field({ leaderboard: { name: FormattedGame.BUILD_BATTLE, fieldName, limit } })
-  public BUILD_BATTLE: number;
+  BUILD_BATTLE: number;
 
   @Field({ leaderboard: { name: FormattedGame.COPS_AND_CRIMS, fieldName, limit } })
-  public COPS_AND_CRIMS: number;
+  COPS_AND_CRIMS: number;
 
   @Field({ leaderboard: { name: FormattedGame.DUELS, fieldName, limit } })
-  public DUELS: number;
+  DUELS: number;
 
   @Field({ leaderboard: { name: FormattedGame.HOUSING, fieldName, limit } })
-  public HOUSING: number;
+  HOUSING: number;
 
   @Field({ leaderboard: { name: FormattedGame.MEGAWALLS, fieldName, limit } })
-  public MEGAWALLS: number;
+  MEGAWALLS: number;
 
   @Field({ leaderboard: { name: FormattedGame.MURDER_MYSTERY, fieldName, limit } })
-  public MURDER_MYSTERY: number;
+  MURDER_MYSTERY: number;
 
   @Field({ leaderboard: { name: FormattedGame.PAINTBALL, fieldName, limit } })
-  public PAINTBALL: number;
+  PAINTBALL: number;
 
   @Field({ leaderboard: { name: FormattedGame.PIT, fieldName, limit } })
-  public PIT: number;
+  PIT: number;
 
   @Field({ leaderboard: { name: FormattedGame.PROTOTYPE, fieldName, limit } })
-  public PROTOTYPE: number;
+  PROTOTYPE: number;
 
   @Field({ leaderboard: { name: FormattedGame.QUAKE, fieldName, limit } })
-  public QUAKE: number;
+  QUAKE: number;
 
   @Field({ leaderboard: { name: FormattedGame.SKYWARS, fieldName, limit } })
-  public SKYWARS: number;
+  SKYWARS: number;
 
   @Field({ leaderboard: { name: FormattedGame.SMASH_HEROES, fieldName, limit } })
-  public SMASH_HEROES: number;
+  SMASH_HEROES: number;
 
   @Field({ leaderboard: { name: FormattedGame.SPEED_UHC, fieldName, limit } })
-  public SPEED_UHC: number;
+  SPEED_UHC: number;
 
   @Field({ leaderboard: { name: FormattedGame.TNT_GAMES, fieldName, limit } })
-  public TNT_GAMES: number;
+  TNT_GAMES: number;
 
   @Field({ leaderboard: { name: FormattedGame.TURBO_KART_RACERS, fieldName, limit } })
-  public TURBO_KART_RACERS: number;
+  TURBO_KART_RACERS: number;
 
   @Field({ leaderboard: { name: FormattedGame.UHC, fieldName, limit } })
-  public UHC: number;
+  UHC: number;
 
   @Field({ leaderboard: { name: FormattedGame.VAMPIREZ, fieldName, limit } })
-  public VAMPIREZ: number;
+  VAMPIREZ: number;
 
   @Field({ leaderboard: { name: FormattedGame.WALLS, fieldName, limit } })
-  public WALLS: number;
+  WALLS: number;
 
   @Field({ leaderboard: { name: FormattedGame.WARLORDS, fieldName, limit } })
-  public WARLORDS: number;
+  WARLORDS: number;
 
   @Field({ leaderboard: { name: FormattedGame.WOOLGAMES, fieldName, limit } })
-  public WOOLGAMES: number;
+  WOOLGAMES: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.ARCADE = data[GameCodeMapping.ARCADE];
     this.ARENA_BRAWL = data[GameCodeMapping.ARENA_BRAWL];
     this.BEDWARS = data[GameCodeMapping.BEDWARS];

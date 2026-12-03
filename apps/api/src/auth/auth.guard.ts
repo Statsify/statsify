@@ -20,20 +20,26 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  public constructor(
-    private readonly reflector: Reflector,
-    private readonly authService: AuthService
-  ) {}
+  readonly #reflector: Reflector;
+  readonly #authService: AuthService;
 
-  public async canActivate(context: ExecutionContext): Promise<boolean> {
+  constructor(
+    reflector: Reflector,
+    authService: AuthService
+  ) {
+    this.#reflector = reflector;
+    this.#authService = authService;
+  }
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     if (await config("api.ignoreAuth", { required: false })) {
       return true;
     }
 
     const handler = context.getHandler();
 
-    const weight = this.reflector.get<number>("auth-weight", handler);
-    const role = this.reflector.get<AuthRole>("auth-role", handler);
+    const weight = this.#reflector.get<number>("auth-weight", handler);
+    const role = this.#reflector.get<AuthRole>("auth-role", handler);
 
     if (weight === undefined || role === undefined) return true;
 
@@ -45,7 +51,7 @@ export class AuthGuard implements CanActivate {
 
     if (!apiKey) throw new UnauthorizedException();
 
-    const keyInfo = await this.authService.limited(apiKey, weight, role);
+    const keyInfo = await this.#authService.limited(apiKey, weight, role);
 
     context.switchToHttp().getResponse<FastifyReply>().headers({
       "x-ratelimit-used": keyInfo.used,
