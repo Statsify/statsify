@@ -174,7 +174,7 @@ export class ApiService {
   }
 
   // `armor` is the /skin route's armor JSON
-  public getPlayerSkin(uuid: string, user: User | null, armor?: object) {
+  getPlayerSkin(uuid: string, user: User | null, armor?: object) {
     const route = User.hasExtrudedSkins(user) ? "skin/extruded" : "skin";
     return this.#requestImage(isProduction ? `https://api.statsify.net/${route}` : `/${route}`, {
       uuid,
@@ -183,7 +183,7 @@ export class ApiService {
   }
 
   // The cosmetics are the player's stored Turbo Kart Racers values, passed through as is
-  public getKartRender(
+  getKartRender(
     uuid: string | undefined,
     user: User | null,
     cosmetics: { kart: string; helmet?: string; jacket?: string; pants?: string; shoes?: string }
@@ -196,7 +196,7 @@ export class ApiService {
   }
 
   // The cosmetics are the player's stored Warlords values
-  public getWarlordsRender(
+  getWarlordsRender(
     uuid: string | undefined,
     user: User | null,
     cosmetics: {
