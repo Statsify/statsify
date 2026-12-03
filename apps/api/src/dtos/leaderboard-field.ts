@@ -11,7 +11,12 @@ import { z } from "zod";
 import type { Constructor } from "@statsify/util";
 
 export const leaderboardField = (constructor: Constructor<unknown>) =>
-  z.enum(getLeaderboardFields(constructor).map(([key]) => key), {
-    error: (issue) =>
-      issue.input === undefined ? "Required" : `unknown leaderboard field: ${JSON.stringify(issue.input)}`,
-  });
+  z.enum(
+    getLeaderboardFields(constructor).map(([key]) => key),
+    {
+      error: (issue) =>
+        issue.input === undefined
+          ? "Required"
+          : `unknown leaderboard field: ${JSON.stringify(issue.input)}`,
+    }
+  );

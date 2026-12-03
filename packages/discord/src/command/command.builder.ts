@@ -9,20 +9,11 @@
 import { ApplicationIntegrationType } from "discord-api-types/v9";
 import { CommandResolvable } from "./command.resolvable.js";
 import { InteractionContextType } from "discord-api-types/v10";
-import type {
-  CommandMetadata,
-  SubCommandMetadata,
-} from "./command.interface.js";
+import type { CommandMetadata, SubCommandMetadata } from "./command.interface.js";
 import type { Constructor } from "@statsify/util";
 
-export function scanCommands<T extends object>(
-  target: T,
-  constructor: Constructor<T>,
-) {
-  const commandMetadata = Reflect.getMetadata(
-    "statsify:command",
-    constructor,
-  ) as CommandMetadata;
+export function scanCommands<T extends object>(target: T, constructor: Constructor<T>) {
+  const commandMetadata = Reflect.getMetadata("statsify:command", constructor) as CommandMetadata;
 
   if (!commandMetadata) {
     throw new Error(`Command metadata not found on ${constructor.name}`);
@@ -30,10 +21,10 @@ export function scanCommands<T extends object>(
 
   const commandResolvable = new CommandResolvable(commandMetadata, target);
 
-  const subcommandMetadata = Reflect.getMetadata(
-    "statsify:subcommand",
-    target,
-  ) as Record<string, SubCommandMetadata>;
+  const subcommandMetadata = Reflect.getMetadata("statsify:subcommand", target) as Record<
+    string,
+    SubCommandMetadata
+  >;
 
   if (!subcommandMetadata) return commandResolvable;
 
@@ -72,8 +63,7 @@ if (import.meta.vitest) {
 
   const { Command } = await import("./command.decorator.js");
   const { SubCommand } = await import("./subcommand.decorator.js");
-  const { AbstractArgument } =
-    await import("../arguments/abstract.argument.js");
+  const { AbstractArgument } = await import("../arguments/abstract.argument.js");
 
   const { ApplicationCommandOptionType, ApplicationCommandType } =
     await import("discord-api-types/v10");
