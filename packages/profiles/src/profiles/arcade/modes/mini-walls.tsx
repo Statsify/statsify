@@ -22,7 +22,11 @@ interface MiniWallsTableProps {
 export const MiniWallsTable = ({ stats, t }: MiniWallsTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td title={t("stats.finalKills")} value={t(stats.finalKills)} color={color("finalKills")} />
+      <Table.td
+        title={t("stats.finalKills")}
+        value={t(stats.finalKills)}
+        color={color("finalKills")}
+      />
       <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
       <Table.td title={t("stats.kit")} value={prettify(stats.kit)} color={color("kit")} />
     </Table.tr>

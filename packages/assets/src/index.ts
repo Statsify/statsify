@@ -24,7 +24,7 @@ const inferAssetSource = (file: string): AssetSource =>
 export const getAssetPath = (path: string, source?: AssetSource) => {
   source ??= inferAssetSource(path);
   return join(ASSETS_PATH, source, path);
-}
+};
 
 const getImage = (path: string) => loadImage(getAssetPath(path));
 
@@ -72,9 +72,10 @@ export function getBackground(pathOrGame: string, mode?: string, seed?: string):
     const path = `${pathOrGame}_${mode}_`;
     const backgrounds = getBackgroundPaths().filter((p) => p.startsWith(path));
 
-    const index = seed === undefined ?
-      Math.floor(Math.random() * backgrounds.length) :
-      hash(seed) % backgrounds.length;
+    const index =
+      seed === undefined
+        ? Math.floor(Math.random() * backgrounds.length)
+        : hash(seed) % backgrounds.length;
     const background = backgrounds[index];
 
     if (!background) throw new Error(`No background found for ${pathOrGame}_${mode}`);
@@ -92,10 +93,7 @@ export function getLogo(
   return loadImage(getLogoPath(userOrLogoOrPath as User, size));
 }
 
-export function getLogoPath(
-  userOrLogoOrPath: User | UserLogo | string | null,
-  size = 26
-): string {
+export function getLogoPath(userOrLogoOrPath: User | UserLogo | string | null, size = 26): string {
   let path: string | undefined;
   let logo: UserLogo | undefined;
 

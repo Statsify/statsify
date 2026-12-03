@@ -13,12 +13,7 @@ import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { rpcServerClient } from "~/server/rpc.server";
 import { verifyTurnstile } from "~/server/turnstile.server";
 import { z } from "zod";
-import type {
-  BingoPlayer,
-  GameStatsPage,
-  PlayerIdentity,
-  PlayerPage,
-} from "@statsify/contract";
+import type { BingoPlayer, GameStatsPage, PlayerIdentity, PlayerPage } from "@statsify/contract";
 
 export type ActionResult<T> =
   | { ok: true; data: T }
@@ -32,9 +27,7 @@ const ACTION_TIMEOUT_MS = 10_000;
 
 // nginx must pass Cloudflare's CF-Connecting-IP through.
 function clientIp(): string {
-  return (
-    getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown"
-  );
+  return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
 }
 
 function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
@@ -42,8 +35,7 @@ function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
 
   if (error instanceof ORPCError && error.defined) {
     if (error.code === "NOT_FOUND") return { ok: false, code: "NOT_FOUND" };
-    if (error.code === "SERVICE_UNAVAILABLE")
-      return { ok: false, code: "UNAVAILABLE" };
+    if (error.code === "SERVICE_UNAVAILABLE") return { ok: false, code: "UNAVAILABLE" };
 
     if (error.code === "TOO_MANY_REQUESTS") {
       const { retryAfter } = error.data as { retryAfter: number };
@@ -59,22 +51,18 @@ export const refreshPlayer = createServerFn({ method: "POST" })
     z.object({
       uuid: z.string().regex(UUID_PATTERN),
       token: z.string().max(4096).optional(),
-    }),
+    })
   )
   .handler(async ({ data }): Promise<ActionResult<PlayerPage>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
 
-    if (!(await verifyTurnstile(data.token, ip)))
-      return { ok: false, code: "VERIFICATION" };
+    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
 
     try {
       return {
         ok: true,
-        data: await rpcServerClient.player.refresh(
-          { uuid: data.uuid, clientIp: ip },
-          { signal },
-        ),
+        data: await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal }),
       };
     } catch (error) {
       return failure(error, signal);
@@ -86,26 +74,19 @@ export const refreshBingo = createServerFn({ method: "POST" })
     z.object({
       uuid: z.string().regex(UUID_PATTERN),
       token: z.string().max(4096).optional(),
-    }),
+    })
   )
   .handler(async ({ data }): Promise<ActionResult<BingoPlayer>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
 
-    if (!(await verifyTurnstile(data.token, ip)))
-      return { ok: false, code: "VERIFICATION" };
+    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
 
     try {
-      await rpcServerClient.player.refresh(
-        { uuid: data.uuid, clientIp: ip },
-        { signal },
-      );
+      await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal });
       return {
         ok: true,
-        data: await rpcServerClient.player.bingo(
-          { uuid: data.uuid },
-          { signal },
-        ),
+        data: await rpcServerClient.player.bingo({ uuid: data.uuid }, { signal }),
       };
     } catch (error) {
       return failure(error, signal);
@@ -125,27 +106,20 @@ export const refreshGame = createServerFn({ method: "POST" })
       submode: z.string().min(1).max(32).optional(),
       period: z.string().min(1).max(32).optional(),
       token: z.string().max(4096).optional(),
-    }),
+    })
   )
   .handler(async ({ data }): Promise<ActionResult<GameStatsPage>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
 
-    if (!(await verifyTurnstile(data.token, ip)))
-      return { ok: false, code: "VERIFICATION" };
+    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
 
     try {
-      await rpcServerClient.player.refresh(
-        { uuid: data.uuid, clientIp: ip },
-        { signal },
-      );
+      await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal });
       const { uuid, game, mode, submode, period } = data;
       return {
         ok: true,
-        data: await rpcServerClient.player.game(
-          { uuid, game, mode, submode, period },
-          { signal },
-        ),
+        data: await rpcServerClient.player.game({ uuid, game, mode, submode, period }, { signal }),
       };
     } catch (error) {
       return failure(error, signal);
@@ -155,27 +129,20 @@ export const refreshGame = createServerFn({ method: "POST" })
 export const lookupPlayer = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      name: z.union([
-        z.string().trim().min(1).max(16),
-        z.string().regex(UUID_PATTERN),
-      ]),
+      name: z.union([z.string().trim().min(1).max(16), z.string().regex(UUID_PATTERN)]),
       token: z.string().max(4096).optional(),
-    }),
+    })
   )
   .handler(async ({ data }): Promise<ActionResult<PlayerIdentity>> => {
     const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
     const ip = clientIp();
 
-    if (!(await verifyTurnstile(data.token, ip)))
-      return { ok: false, code: "VERIFICATION" };
+    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
 
     try {
       return {
         ok: true,
-        data: await rpcServerClient.player.lookup(
-          { name: data.name, clientIp: ip },
-          { signal },
-        ),
+        data: await rpcServerClient.player.lookup({ name: data.name, clientIp: ip }, { signal }),
       };
     } catch (error) {
       return failure(error, signal);

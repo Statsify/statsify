@@ -17,11 +17,7 @@ import {
   partsFor,
   useStatList,
 } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  BedWarsModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, BedWarsModes, PlayerStats } from "@statsify/schemas";
 
 type BedWars = PlayerStats["bedwars"];
 type Mode = ApiModeFromGameModes<BedWarsModes>;
@@ -68,16 +64,8 @@ function Aside({ mode }: { mode: TableMode }) {
         <StatRow>
           <Stat path={`${mode}.itemsCollected.iron`} color="§7" />
           <Stat path={`${mode}.itemsCollected.gold`} color="§6" />
-          <Stat
-            path={`${mode}.itemsCollected.diamond`}
-            label="stats.diamonds"
-            color="§b"
-          />
-          <Stat
-            path={`${mode}.itemsCollected.emerald`}
-            label="stats.emeralds"
-            color="§2"
-          />
+          <Stat path={`${mode}.itemsCollected.diamond`} label="stats.diamonds" color="§b" />
+          <Stat path={`${mode}.itemsCollected.emerald`} label="stats.emeralds" color="§2" />
         </StatRow>
       </StatTable>
       <StatTable title="game.sections.games">
@@ -144,8 +132,7 @@ function Page({ mode }: { mode: Mode }) {
 export const BEDWARS_PAGE: StatsGame<BedWars, Mode> = {
   Overview,
   Page,
-  heading: ({ mode }) =>
-    mode === "challenges" ? { word: "game.challenges", mode: null } : {},
+  heading: ({ mode }) => (mode === "challenges" ? { word: "game.challenges", mode: null } : {}),
   level: (bedwars, mode) =>
     mode === "challenges"
       ? null

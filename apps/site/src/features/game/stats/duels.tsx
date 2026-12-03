@@ -21,16 +21,8 @@ import {
   usePage,
   useStats,
 } from "./parts";
-import {
-  formatRecordTime,
-  prettify,
-  winstreaksHidden,
-} from "@statsify/util/util";
-import type {
-  ApiModeFromGameModes,
-  DuelsModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import { formatRecordTime, prettify, winstreaksHidden } from "@statsify/util/util";
+import type { ApiModeFromGameModes, DuelsModes, PlayerStats } from "@statsify/schemas";
 
 type Duels = Omit<PlayerStats["duels"], "scheme" | "icon">;
 type Mode = ApiModeFromGameModes<DuelsModes>;
@@ -85,12 +77,9 @@ const TITLES = [
 
 const BOXED = ["classic", "op", "skywars"] as const satisfies Mode[];
 type BoxedMode = (typeof BOXED)[number];
-const isBoxed = (mode: Mode): mode is BoxedMode =>
-  BOXED.some((boxed) => boxed === mode);
+const isBoxed = (mode: Mode): mode is BoxedMode => BOXED.some((boxed) => boxed === mode);
 
-const SHOTS_FIRED: Partial<
-  Record<Mode, Extract<Path, `${string}.shotsFired`>>
-> = {
+const SHOTS_FIRED: Partial<Record<Mode, Extract<Path, `${string}.shotsFired`>>> = {
   overall: "overall.shotsFired",
   arena: "arena.shotsFired",
   blitzsg: "blitzsg.shotsFired",
@@ -103,26 +92,17 @@ const SHOTS_FIRED: Partial<
   uhc: "uhc.overall.shotsFired",
 };
 
-type Place =
-  | PlaceWith<"kdr">
-  | "arena"
-  | "parkour"
-  | "spleef.bowSpleef"
-  | "spleef.spleef";
+type Place = PlaceWith<"kdr"> | "arena" | "parkour" | "spleef.bowSpleef" | "spleef.spleef";
 const getPlace = (mode: Mode, submode: string | null) =>
   (submode ? `${mode}.${submode}` : mode) as Place;
 
 const countsKills = (duels: Duels, place: Place): place is PlaceWith<"kdr"> =>
   "kdr" in (readStat(duels, place) as object);
 
-const firesShots = (
-  duels: Duels,
-  place: Place,
-): place is PlaceWith<"shotsFired"> =>
+const firesShots = (duels: Duels, place: Place): place is PlaceWith<"shotsFired"> =>
   "shotsFired" in (readStat(duels, place) as object);
 
-const scoresGoals = (place: Place): place is PlaceWith<"goals"> =>
-  place.startsWith("bridge.");
+const scoresGoals = (place: Place): place is PlaceWith<"goals"> => place.startsWith("bridge.");
 
 const streaksHidden = ({ overall }: Duels) => winstreaksHidden(overall);
 
@@ -140,17 +120,10 @@ function Overview({ mode }: { mode: Mode }) {
       {(mode === "blitzsg" || mode === "skywars") && (
         <Stat path={`${mode}.kit`} color="§e" format={prettify} />
       )}
-      {mode === "bedwars" && (
-        <Stat path="bedwars.overall.itemsPurchased" color="§d" />
-      )}
+      {mode === "bedwars" && <Stat path="bedwars.overall.itemsPurchased" color="§d" />}
       {mode === "parkour" && (
         <>
-          <Stat
-            path="parkour.bestTime"
-            color="§d"
-            format={formatRecordTime}
-            unset
-          />
+          <Stat path="parkour.bestTime" color="§d" format={formatRecordTime} unset />
           <Stat path="parkour.checkpoints" color="§5" />
         </>
       )}
@@ -161,22 +134,15 @@ function Overview({ mode }: { mode: Mode }) {
   );
 }
 
-function Headline({
-  mode,
-  submode,
-}: {
-  mode: Exclude<Mode, BoxedMode>;
-  submode: string | null;
-}) {
+function Headline({ mode, submode }: { mode: Exclude<Mode, BoxedMode>; submode: string | null }) {
   const duels = useStats<Duels>();
   const place = getPlace(mode, submode);
   const more = (
     <StatTable title="game.sections.more">
       <StatRow>
-        {firesShots(duels, place) &&
-          `${place}.shotsFired` !== SHOTS_FIRED[mode] && (
-            <Stat path={`${place}.shotsFired`} color="§6" />
-          )}
+        {firesShots(duels, place) && `${place}.shotsFired` !== SHOTS_FIRED[mode] && (
+          <Stat path={`${place}.shotsFired`} color="§6" />
+        )}
         {place === "uhc.overall" && <Stat path="uhc.gapplesEaten" color="§a" />}
       </StatRow>
     </StatTable>
@@ -186,11 +152,7 @@ function Headline({
     <MainTable aside={more}>
       <StatRow>
         <Stat path={`${place}.winstreak`} color="§e" hidden={streaksHidden} />
-        <Stat
-          path={`${place}.bestWinstreak`}
-          color="§e"
-          hidden={streaksHidden}
-        />
+        <Stat path={`${place}.bestWinstreak`} color="§e" hidden={streaksHidden} />
       </StatRow>
       <StatRow>
         <Stat path={`${place}.wins`} color="§a" />
@@ -273,20 +235,14 @@ function Boxes({ mode }: { mode: BoxedMode }) {
 
 function Titles() {
   const duels = useStats<Duels>();
-  const titleWins = (mode: (typeof TITLES)[number]) =>
-    countAt(duels, WINS[mode]);
+  const titleWins = (mode: (typeof TITLES)[number]) => countAt(duels, WINS[mode]);
   const sorted = TITLES.toSorted((a, b) => titleWins(b) - titleWins(a));
   const modes = ["overall", ...sorted] as const;
 
   return (
     <StatList title="game.sections.titles" plain>
       {modes.map((mode) => (
-        <StatLine
-          key={mode}
-          path={WINS[mode]}
-          name={duels[mode].titleFormatted}
-          color="§f"
-        />
+        <StatLine key={mode} path={WINS[mode]} name={duels[mode].titleFormatted} color="§f" />
       ))}
     </StatList>
   );
@@ -308,18 +264,13 @@ export const DUELS_PAGE: StatsGame<Duels, Mode> = {
   Page,
   // BedWars and Spleef name their games without the mode, as the card does.
   heading: ({ mode, submode, submodes }) => {
-    const own =
-      (mode === "bedwars" && submode !== "overall") || mode === "spleef";
+    const own = (mode === "bedwars" && submode !== "overall") || mode === "spleef";
     const name = submodes.find(({ key }) => key === submode)?.name;
     return own && name ? { mode: name } : {};
   },
   level: (duels, mode) => {
-    const {
-      titleFormatted,
-      titleLevelFormatted,
-      nextTitleLevelFormatted,
-      progression,
-    } = duels[mode];
+    const { titleFormatted, titleLevelFormatted, nextTitleLevelFormatted, progression } =
+      duels[mode];
     return {
       key: WINS[mode],
       label: "stats.title",

@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type CardChoice,
-  type ImageVariant,
-  PoolBusyError,
-} from "@statsify/profiles/pool";
+import { type CardChoice, type ImageVariant, PoolBusyError } from "@statsify/profiles/pool";
 import { ORPCError } from "@orpc/client";
 import { unfurlCard } from "~/features/game/game-data";
 import { cacheHeaders } from "~/lib/cache";
@@ -19,11 +15,7 @@ import { join } from "node:path";
 import { proxySkin } from "./skin.server";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import {
-  RENDER_QUEUE_LIMIT,
-  RENDER_TIMEOUT_MS,
-  renderPool,
-} from "./render-pool.server";
+import { RENDER_QUEUE_LIMIT, RENDER_TIMEOUT_MS, renderPool } from "./render-pool.server";
 import { redis } from "./redis.server";
 import { repoRoot } from "./repo-root.server";
 import { resolvePlayer } from "~/features/player/resolve";
@@ -41,19 +33,13 @@ interface GameImage {
 const GAME_PARAM = /^\w{1,32}$/;
 
 // A missing selection uses the general card and an invalid one returns null.
-export function parseGameImage(
-  search: URLSearchParams,
-): GameImage | null | undefined {
+export function parseGameImage(search: URLSearchParams): GameImage | null | undefined {
   const game = search.get("game");
   const mode = search.get("mode");
   const submode = search.get("submode");
   const period = search.get("period");
-  if (game === null)
-    return mode === null && submode === null && period === null
-      ? undefined
-      : null;
-  const named = (value: string | null) =>
-    value === null || GAME_PARAM.test(value);
+  if (game === null) return mode === null && submode === null && period === null ? undefined : null;
+  const named = (value: string | null) => value === null || GAME_PARAM.test(value);
   return GAME_PARAM.test(game) && named(mode) && named(submode) && named(period)
     ? { game, mode, submode, period }
     : null;
@@ -115,8 +101,11 @@ const POLICIES: Record<ImageVariant, ImagePolicy> = {
 };
 
 class SkinUnavailableError extends Error {
-  public constructor(public readonly status: number) {
+  readonly status: number;
+
+  constructor(status: number) {
     super(`Skin render responded with ${status}`);
+    this.status = status;
     this.name = "SkinUnavailableError";
   }
 }
@@ -132,9 +121,7 @@ const placeholders = new Map<ImageVariant, Promise<Uint8Array<ArrayBuffer>>>();
 const formatImageEtag = (updatedAt: number) => `"${updatedAt}"`;
 
 const matchesEtag = (ifNoneMatch: string, etag: string) =>
-  ifNoneMatch
-    .split(",")
-    .some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
+  ifNoneMatch.split(",").some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
 
 // Some forum image proxies don't follow redirects, so no UUID spelling
 // redirects.
@@ -142,7 +129,7 @@ export async function playerImageResponse(
   request: Request,
   uuidParam: string,
   variant: ImageVariant,
-  game?: GameImage,
+  game?: GameImage
 ): Promise<Response> {
   if (!isUuid(uuidParam)) return new Response(null, { status: 404 });
   const uuid = normalizeUuid(uuidParam);
@@ -180,8 +167,7 @@ export async function playerImageResponse(
 
     if (error instanceof SkinUnavailableError)
       return new Response(null, { status: 502, headers: NO_STORE });
-    if (error instanceof GameImageNotFoundError)
-      return new Response(null, { status: 404 });
+    if (error instanceof GameImageNotFoundError) return new Response(null, { status: 404 });
 
     throw error;
   }
@@ -200,8 +186,7 @@ async function renderPlayerImage({
   ifNoneMatch: string | null;
 }): Promise<PlayerImage> {
   const identity = await resolvePlayer(uuid);
-  if (!identity)
-    return { kind: "placeholder", png: await placeholderImage(variant) };
+  if (!identity) return { kind: "placeholder", png: await placeholderImage(variant) };
 
   const { updatedAt } = identity;
   if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt)))
@@ -219,8 +204,7 @@ async function renderPlayerImage({
   if (cached) return { kind: "card", png: new Uint8Array(cached), updatedAt };
 
   const token = randomUUID();
-  const takeLock = async () =>
-    (await client.set(lock, token, "PX", LOCK_TTL_MS, "NX")) === "OK";
+  const takeLock = async () => (await client.set(lock, token, "PX", LOCK_TTL_MS, "NX")) === "OK";
 
   if (!(await takeLock())) {
     const waited = await waitForImage(client, key, lock);
@@ -243,8 +227,7 @@ async function renderPlayerImage({
 export async function playerImageByName(name: string): Promise<Response> {
   const identity = await resolvePlayer(name);
 
-  if (!identity)
-    return png(await placeholderImage("og"), UNFURL_POLICY.placeholder);
+  if (!identity) return png(await placeholderImage("og"), UNFURL_POLICY.placeholder);
 
   return new Response(null, {
     status: 301,
@@ -255,15 +238,13 @@ export async function playerImageByName(name: string): Promise<Response> {
   });
 }
 
-function placeholderImage(
-  variant: ImageVariant,
-): Promise<Uint8Array<ArrayBuffer>> {
+function placeholderImage(variant: ImageVariant): Promise<Uint8Array<ArrayBuffer>> {
   let image = placeholders.get(variant);
 
   if (!image) {
-    image = readFile(
-      join(repoRoot(), "apps/site/public/images", PLACEHOLDERS[variant]),
-    ).then((file) => new Uint8Array(file));
+    image = readFile(join(repoRoot(), "apps/site/public/images", PLACEHOLDERS[variant])).then(
+      (file) => new Uint8Array(file)
+    );
     placeholders.set(variant, image);
   }
 
@@ -277,7 +258,7 @@ async function waitForImage(
   client: Redis,
   key: string,
   lock: string,
-  deadline = Date.now() + LOCK_TTL_MS,
+  deadline = Date.now() + LOCK_TTL_MS
 ): Promise<Buffer | null> {
   if (Date.now() >= deadline) return null;
   await sleep(LOCK_POLL_MS);
@@ -292,7 +273,7 @@ async function waitForImage(
 
 async function gameCard(
   uuid: string,
-  { game, mode, submode, period }: GameImage,
+  { game, mode, submode, period }: GameImage
 ): Promise<CardChoice> {
   const page = await rpcServerClient.player
     .game({
@@ -320,13 +301,12 @@ async function renderCard(
   uuid: string,
   variant: ImageVariant,
   updatedAt: number,
-  game?: GameImage,
+  game?: GameImage
 ): Promise<Uint8Array<ArrayBuffer>> {
   // Loading the player and skin takes a while, so a full queue answers busy
   // first.
   const renders = await renderPool();
-  if (renders.pending + loading >= RENDER_QUEUE_LIMIT)
-    throw new PoolBusyError();
+  if (renders.pending + loading >= RENDER_QUEUE_LIMIT) throw new PoolBusyError();
 
   loading++;
   const loads = [
@@ -350,10 +330,7 @@ async function renderCard(
 }
 
 async function fetchSkin(uuid: string): Promise<Uint8Array> {
-  const response = await proxySkin(
-    "/skin/stored",
-    new URLSearchParams({ uuid }),
-  );
+  const response = await proxySkin("/skin/stored", new URLSearchParams({ uuid }));
   if (!response.ok) throw new SkinUnavailableError(response.status);
   return new Uint8Array(await response.arrayBuffer());
 }

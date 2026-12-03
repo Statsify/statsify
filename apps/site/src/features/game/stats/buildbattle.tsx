@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  BuildBattleModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, BuildBattleModes, PlayerStats } from "@statsify/schemas";
 
 type BuildBattle = PlayerStats["buildbattle"];
 type Mode = ApiModeFromGameModes<BuildBattleModes>;

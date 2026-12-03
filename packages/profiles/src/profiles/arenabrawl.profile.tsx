@@ -58,9 +58,7 @@ export const ArenaBrawlProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.ARENA_BRAWL} §fStats §r(${mode.formatted})`}
-        description={`§7${t("stats.prefix")}: ${
-          arenabrawl.naturalPrefix
-        }\n${formatProgression({
+        description={`§7${t("stats.prefix")}: ${arenabrawl.naturalPrefix}\n${formatProgression({
           t,
           label: t("stats.progression.win"),
           progression: arenabrawl.progression,

@@ -35,11 +35,7 @@ import { Command } from "~/components/ui/command";
 import { Discord } from "~/components/icons/discord";
 import { Divider } from "~/components/ui/divider";
 import { ErrorPage } from "~/components/error-page";
-import {
-  FindPlayer,
-  LeaderboardTable,
-  PageNav,
-} from "~/features/leaderboards/leaderboard-table";
+import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
 import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
 import {
   FoldedList,
@@ -123,8 +119,7 @@ export function Gallery() {
         <header className="flex flex-col gap-4">
           <h1 className="text-mc-3 font-bold">Component gallery</h1>
           <p className={CAPTION}>
-            Dev server only. Every shared component in every state, on the
-            fixture players.
+            Dev server only. Every shared component in every state, on the fixture players.
           </p>
           <nav aria-label="Sections">
             <ul className="flex flex-wrap gap-x-4">
@@ -152,15 +147,7 @@ export function Gallery() {
 }
 
 // Each section has its own background, so the harness can shoot it alone.
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section
       id={id}
@@ -221,7 +208,7 @@ function Focused({ children }: { children: ReactNode }) {
     // The search closes on an outside click, so this waits out `AfterClick`.
     const id = setTimeout(
       () => ref.current?.querySelector("input")?.focus({ preventScroll: true }),
-      500,
+      500
     );
     return () => clearTimeout(id);
   }, []);
@@ -248,10 +235,7 @@ function ColorSection() {
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
         {minecraftColors.map(({ code, hex }) => (
           <li key={code} className="flex items-center gap-2">
-            <span
-              className="size-8 shrink-0"
-              style={{ backgroundColor: hex }}
-            />
+            <span className="size-8 shrink-0" style={{ backgroundColor: hex }} />
             <MinecraftText className="text-mc-1">{`${code}${code.slice(1)}`}</MinecraftText>
           </li>
         ))}
@@ -282,9 +266,7 @@ function PanelSection() {
           <Box>A panel</Box>
         </Demo>
         <Demo label="With a title">
-          <Box title={<span className="text-mc-1.5">Title</span>}>
-            A panel with a header
-          </Box>
+          <Box title={<span className="text-mc-1.5">Title</span>}>A panel with a header</Box>
         </Demo>
         <Demo label="Square bottom (tabs)">
           <Box borderRadius={{ bottom: 0 }}>A panel with a square bottom</Box>
@@ -373,37 +355,17 @@ function ButtonSection() {
 function StatSection() {
   return (
     <>
-      <Box
-        title={
-          <MinecraftText className="text-mc-1.5">
-            {"§l§cBed§fWars"}
-          </MinecraftText>
-        }
-      >
+      <Box title={<MinecraftText className="text-mc-1.5">{"§l§cBed§fWars"}</MinecraftText>}>
         <dl className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4">
           <StatCell label="Wins" value="2,904" color="text-mc-green" />
           <StatCell label="Losses" value="1,207" color="text-mc-red" />
           <StatCell label="WLR" value="2.41" color="text-mc-gold" />
           <StatCell label="Winstreak" value="12" color="text-mc-yellow" />
-          <StatCell
-            label="Achievement Points"
-            value="11,874"
-            color="text-mc-gold"
-          />
+          <StatCell label="Achievement Points" value="11,874" color="text-mc-gold" />
           <StatCell label="Karma" value="58,335,210" color="text-mc-pink" />
-          <StatCell
-            label="Ranks Gifted"
-            value="12"
-            color="text-mc-dark-purple"
-          />
-          <StatCell
-            label="A stat with a very long label that would wrap"
-            value="999,999,999"
-          />
-          <StatCell
-            label="Level"
-            value={<MinecraftText>{"§6[2,904✫]"}</MinecraftText>}
-          />
+          <StatCell label="Ranks Gifted" value="12" color="text-mc-dark-purple" />
+          <StatCell label="A stat with a very long label that would wrap" value="999,999,999" />
+          <StatCell label="Level" value={<MinecraftText>{"§6[2,904✫]"}</MinecraftText>} />
           <StatCell label="Gold Trophies" value="41" color="text-[#ffd700]" />
           <StatCell label="Silver Trophies" value="17" color="text-[#c0c0c0]" />
           <StatCell label="Bronze Trophies" value="9" color="text-[#cd7f32]" />
@@ -412,11 +374,7 @@ function StatSection() {
       <Demo label="Narrow cells: a two-line title, values on one line">
         <Box className="w-56">
           <dl className="grid grid-cols-2 gap-x-2 gap-y-4">
-            <StatCell
-              label="Average Member GEXP"
-              value="128,402"
-              color="text-mc-dark-green"
-            />
+            <StatCell label="Average Member GEXP" value="128,402" color="text-mc-dark-green" />
             <StatCell label="Wins" value="2,904" color="text-mc-green" />
           </dl>
         </Box>
@@ -425,11 +383,7 @@ function StatSection() {
         <Demo label="Inline rows">
           <Box>
             <dl className="flex flex-col gap-2">
-              <InlineStat
-                label="Guild"
-                value="Statsify"
-                color="text-mc-dark-green"
-              />
+              <InlineStat label="Guild" value="Statsify" color="text-mc-dark-green" />
               <InlineStat label="Status" value="Online" color="text-mc-green" />
               <InlineStat
                 label="First Login"
@@ -479,7 +433,7 @@ const LEVEL = {
 const OVERVIEW = { title: null, rows: [GAME_PAGE.overview] };
 const BEST_TIMES_HEADING = { title: "game.sections.bestTimes" };
 const MATCHED_TIMES = BEST_TIMES.filter(({ name = "" }) =>
-  wordMatcher("is")(removeFormatting(name)),
+  wordMatcher("is")(removeFormatting(name))
 );
 
 function DemoLines({
@@ -494,12 +448,7 @@ function DemoLines({
   return (
     <ListLines>
       {cells.map((cell) => (
-        <ListStat
-          key={cell.key}
-          cell={cell}
-          username={username}
-          plain={plain}
-        />
+        <ListStat key={cell.key} cell={cell} username={username} plain={plain} />
       ))}
     </ListLines>
   );
@@ -512,11 +461,7 @@ function GameSection() {
     <>
       <Demo label="Nametag and title, level, and the game's own stats (slumber tickets out of the wallet's size)">
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
-          <GameHeader
-            page={GAME_PAGE}
-            heading={GAME_PAGE.heading}
-            className="lg:row-span-2"
-          />
+          <GameHeader page={GAME_PAGE} heading={GAME_PAGE.heading} className="lg:row-span-2" />
           <LevelPanel level={GAME_LEVEL} username={username} />
           <StatPanel section={OVERVIEW} username={username} />
         </div>
@@ -526,16 +471,10 @@ function GameSection() {
           <LevelPanel level={LEVEL} username={username} />
         </Demo>
         <Demo label="A last level that prestiges: PRESTIGED">
-          <LevelPanel
-            level={{ ...LEVEL, maxedWord: "prestiged" }}
-            username={username}
-          />
+          <LevelPanel level={{ ...LEVEL, maxedWord: "prestiged" }} username={username} />
         </Demo>
         <Demo label="No wallet: tokens only">
-          <StatPanel
-            section={{ title: null, rows: [[TOKENS]] }}
-            username={username}
-          />
+          <StatPanel section={{ title: null, rows: [[TOKENS]] }} username={username} />
         </Demo>
       </div>
       <Demo label="Games: the player's game pages in the registry's order, links from md up, a Games button on phones, one never played dimmed">
@@ -583,10 +522,7 @@ function GameSection() {
         <StatPanel section={HEADLINE} username={username} headline />
       </Demo>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Demo
-          label="A titled section, the first stat focused"
-          force="focus-visible"
-        >
+        <Demo label="A titled section, the first stat focused" force="focus-visible">
           <StatPanel section={RESOURCES} username={username} />
         </Demo>
         <Demo label="A stat without a leaderboard: no link">
@@ -602,16 +538,10 @@ function GameSection() {
           <StatPanel section={SELECTION_SECTION} username={username} />
         </Demo>
         <Demo label="The card's own heading, in its colors">
-          <StatPanel
-            section={{ ...RESOURCES, name: "§6Solo" }}
-            username={username}
-          />
+          <StatPanel section={{ ...RESOURCES, name: "§6Solo" }} username={username} />
         </Demo>
         <Demo label="A translated heading in the card's color">
-          <StatPanel
-            section={{ ...RESOURCES, color: "§b" }}
-            username={username}
-          />
+          <StatPanel section={{ ...RESOURCES, color: "§b" }} username={username} />
         </Demo>
       </div>
       <Demo label="A list: the card's names, a time never set as N/A with no link">
@@ -654,10 +584,7 @@ function SearchSection() {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Infinity, retry: false } },
     });
-    queryClient.setQueryData(
-      orpc.search.suggest.queryKey({ input: { query: "an" } }),
-      SUGGESTIONS,
-    );
+    queryClient.setQueryData(orpc.search.suggest.queryKey({ input: { query: "an" } }), SUGGESTIONS);
     return queryClient;
   });
 
@@ -703,10 +630,7 @@ function RefreshSection() {
   return (
     <div className="flex flex-col gap-6">
       <Demo label="Ready">
-        <RefreshBar
-          {...expired}
-          refresh={async () => ({ ok: true, data: null })}
-        />
+        <RefreshBar {...expired} refresh={async () => ({ ok: true, data: null })} />
       </Demo>
       <Demo label="Cooling down after an update">
         <RefreshBar
@@ -717,10 +641,7 @@ function RefreshSection() {
       </Demo>
       <Demo label="Updating">
         <AfterClick>
-          <RefreshBar
-            {...expired}
-            refresh={() => new Promise<ActionResult<unknown>>(() => {})}
-          />
+          <RefreshBar {...expired} refresh={() => new Promise<ActionResult<unknown>>(() => {})} />
         </AfterClick>
       </Demo>
       <Demo label="Over the Hypixel budget">
@@ -737,10 +658,7 @@ function RefreshSection() {
       </Demo>
       <Demo label="Hypixel didn't answer">
         <AfterClick>
-          <RefreshBar
-            {...expired}
-            refresh={async () => ({ ok: false, code: "UNAVAILABLE" })}
-          />
+          <RefreshBar {...expired} refresh={async () => ({ ok: false, code: "UNAVAILABLE" })} />
         </AfterClick>
       </Demo>
       <Demo label="Failed">
@@ -781,11 +699,7 @@ function LeaderboardSection() {
       </Demo>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Demo label="Page nav, first page">
-          <PageNav
-            field={LEADERBOARD_PAGE.field}
-            page={0}
-            pages={LEADERBOARD_PAGE.pages}
-          />
+          <PageNav field={LEADERBOARD_PAGE.field} page={0} pages={LEADERBOARD_PAGE.pages} />
         </Demo>
         <Demo label="Page nav, last page">
           <PageNav
@@ -832,11 +746,7 @@ function HomeSection() {
         </Demo>
         <Demo label="Sidebar">
           <Sidebar>
-            <SidebarItem
-              name="Tokens"
-              value="1.2M"
-              color="text-mc-dark-green"
-            />
+            <SidebarItem name="Tokens" value="1.2M" color="text-mc-dark-green" />
             <SidebarItem name="Iron" value="203,114" color="text-mc-gray" />
             <SidebarItem name="Gold" value="51,882" color="text-mc-gold" />
           </Sidebar>
@@ -972,10 +882,7 @@ function ErrorSection() {
       </Demo>
       <Demo label="Error, with Try again">
         <div className="flex flex-col">
-          <ErrorPage
-            error={new Error("The gallery's error")}
-            reset={() => {}}
-          />
+          <ErrorPage error={new Error("The gallery's error")} reset={() => {}} />
         </div>
       </Demo>
     </>

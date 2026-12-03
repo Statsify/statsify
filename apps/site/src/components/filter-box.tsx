@@ -34,7 +34,7 @@ export function FilterBox({
     <label
       className={cn(
         "flex h-11 w-full items-center gap-3 bg-blackify-800 px-3 -outline-offset-2 focus-within:outline-2 focus-within:outline-white/60",
-        className,
+        className
       )}
     >
       <SearchIcon className="size-5 shrink-0 text-mc-gray" />

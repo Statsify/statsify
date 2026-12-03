@@ -6,19 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  MainTable,
-  Sidebar,
-  StatRow,
-  type StatsGame,
-  StatTable,
-  partsFor,
-} from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PitModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import { MainTable, Sidebar, StatRow, type StatsGame, StatTable, partsFor } from "./parts";
+import type { ApiModeFromGameModes, PitModes, PlayerStats } from "@statsify/schemas";
 import { formatTime } from "@statsify/util/util";
 
 type Pit = PlayerStats["pit"];
@@ -45,12 +34,7 @@ function Aside() {
     <>
       <StatTable title="stats.mysticsEnchanted">
         <StatRow>
-          <Stat
-            path="tier1MysticsEnchanted"
-            label="stats.tier"
-            params={{ tier: "I" }}
-            color="§a"
-          />
+          <Stat path="tier1MysticsEnchanted" label="stats.tier" params={{ tier: "I" }} color="§a" />
           <Stat
             path="tier2MysticsEnchanted"
             label="stats.tier"

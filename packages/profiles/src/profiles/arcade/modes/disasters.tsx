@@ -27,20 +27,14 @@ interface DisastersTableProps {
 }
 
 export const DisastersTable = ({ stats, t, submode }: DisastersTableProps) => {
-  if (submode.api === "survivals")
-    return <DisastersSurvivalsTable stats={stats} t={t} />;
-  if (submode.api === "deaths")
-    return <DisastersDeathsTable stats={stats} t={t} />;
+  if (submode.api === "survivals") return <DisastersSurvivalsTable stats={stats} t={t} />;
+  if (submode.api === "deaths") return <DisastersDeathsTable stats={stats} t={t} />;
 
   return (
     <Table.table>
       <Table.tr>
         <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-        <Table.td
-          title={t("stats.losses")}
-          value={t(stats.losses)}
-          color={color("losses")}
-        />
+        <Table.td title={t("stats.losses")} value={t(stats.losses)} color={color("losses")} />
         <Table.td title={t("stats.wlr")} value={t(stats.wlr)} color={color("wlr")} />
       </Table.tr>
       <Table.tr>
@@ -96,14 +90,8 @@ const DisasterSurvivalsLabels: Record<keyof DisasterSurvivals, string> = {
   zombieApocalypse: "§l§2ZOMBIE APOCALYPSE",
 };
 
-const DisastersSurvivalsTable = ({
-  stats,
-  t,
-}: Omit<DisastersTableProps, "submode">) => {
-  const entries = Object.entries(DisasterSurvivalsLabels) as [
-    keyof DisasterSurvivals,
-    string
-  ][];
+const DisastersSurvivalsTable = ({ stats, t }: Omit<DisastersTableProps, "submode">) => {
+  const entries = Object.entries(DisasterSurvivalsLabels) as [keyof DisasterSurvivals, string][];
 
   const rows = arrayGroup(
     entries
@@ -157,14 +145,8 @@ const DisastersDeathsLabels: Record<keyof DisastersDeaths, string> = {
   zombieApocalypse: "§l§2ZOMBIE APOCALYPSE",
 };
 
-const DisastersDeathsTable = ({
-  stats,
-  t,
-}: Omit<DisastersTableProps, "submode">) => {
-  const entries = Object.entries(DisastersDeathsLabels) as [
-    keyof DisastersDeaths,
-    string
-  ][];
+const DisastersDeathsTable = ({ stats, t }: Omit<DisastersTableProps, "submode">) => {
+  const entries = Object.entries(DisastersDeathsLabels) as [keyof DisastersDeaths, string][];
 
   const rows = arrayGroup(
     entries

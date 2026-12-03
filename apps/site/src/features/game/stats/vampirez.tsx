@@ -7,11 +7,7 @@
  */
 
 import { MainTable, Sidebar, StatRow, type StatsGame, partsFor } from "./parts";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  VampireZModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, VampireZModes } from "@statsify/schemas";
 
 type VampireZ = PlayerStats["vampirez"];
 type Mode = ApiModeFromGameModes<VampireZModes>;
@@ -58,7 +54,6 @@ export const VAMPIREZ_PAGE: StatsGame<VampireZ, Mode> = {
     natural: vampirez[mode].currentPrefix,
     next: vampirez[mode].nextPrefix,
     progression: vampirez[mode].progression,
-    progress:
-      mode === "human" ? "stats.progression.win" : "stats.progression.kill",
+    progress: mode === "human" ? "stats.progression.win" : "stats.progression.kill",
   }),
 };

@@ -115,18 +115,8 @@ export const PLAYER_PAGE: PlayerPage = {
 const rows = [
   [ANRIE_UUID, "§6[2,904✫] §b[MVP§c+§b] anrie", 28_419, 7.42],
   [OJAKEY_UUID, "§d[2,611✫] §6[MVP§2++§6] oJakey", 26_607, 6.9],
-  [
-    "618a96fec8b0493fa89427891049550b",
-    "§f[1,980✫] §a[VIP] Preview_BedWars",
-    22_120,
-    5.01,
-  ],
-  [
-    "96f645ba026b4e45bc34dd8f0531334c",
-    `§7[412✫] §7${LONG_NAME}`,
-    999_999_999,
-    0.5,
-  ],
+  ["618a96fec8b0493fa89427891049550b", "§f[1,980✫] §a[VIP] Preview_BedWars", 22_120, 5.01],
+  ["96f645ba026b4e45bc34dd8f0531334c", `§7[412✫] §7${LONG_NAME}`, 999_999_999, 0.5],
   ["20aa2cf67b7443a093b5f3666c160f5f", "§7[38✫] §7Steve", 12, 0.25],
 ] as const;
 
@@ -153,7 +143,7 @@ const bedwars = (
   key: string,
   value: number,
   color: string,
-  label = `stats.${key.slice(key.lastIndexOf(".") + 1)}`,
+  label = `stats.${key.slice(key.lastIndexOf(".") + 1)}`
 ): StatCell => ({
   key: `overall.${key}`,
   label,
@@ -283,12 +273,7 @@ export const GAME_PAGE: GalleryGamePage = {
       leaderboard: "stats.bedwars.slumber.tickets",
     },
     {
-      ...bedwars(
-        "slumber.totalTickets",
-        340,
-        "§d",
-        "stats.totalSlumberTickets",
-      ),
+      ...bedwars("slumber.totalTickets", 340, "§d", "stats.totalSlumberTickets"),
       key: "slumber.totalTickets",
       leaderboard: "stats.bedwars.slumber.totalTickets",
     },
@@ -297,11 +282,7 @@ export const GAME_PAGE: GalleryGamePage = {
     {
       title: null,
       rows: [
-        [
-          bedwars("wins", 3_325, "§a"),
-          bedwars("losses", 1_207, "§c"),
-          bedwars("wlr", 2.75, "§6"),
-        ],
+        [bedwars("wins", 3_325, "§a"), bedwars("losses", 1_207, "§c"), bedwars("wlr", 2.75, "§6")],
         [
           { ...bedwars("finalKills", 6_980, "§a"), short: "stats.kills" },
           { ...bedwars("finalDeaths", 1_520, "§c"), short: "stats.deaths" },
@@ -333,9 +314,7 @@ export const GAME_PAGE: GalleryGamePage = {
     },
     {
       title: "game.sections.games",
-      rows: [
-        [bedwars("gamesPlayed", 4_532, "§e"), bedwars("winstreak", 12, "§a")],
-      ],
+      rows: [[bedwars("gamesPlayed", 4_532, "§e"), bedwars("winstreak", 12, "§a")]],
     },
   ],
   games: GAME_NAV,
@@ -361,20 +340,17 @@ export const SUBMODE_PAGE: GalleryGamePage = {
   submode: "doubles",
 };
 
-export const MANY_MODES: GameFrame["modes"] = Array.from(
-  { length: 45 },
-  (_, index) => ({
-    key: index === 0 ? "overall" : `kit${index}`,
-    name: index === 0 ? "Overall" : `Kit ${index}`,
-    ...(index === 7 && { selected: true }),
-  }),
-);
+export const MANY_MODES: GameFrame["modes"] = Array.from({ length: 45 }, (_, index) => ({
+  key: index === 0 ? "overall" : `kit${index}`,
+  name: index === 0 ? "Overall" : `Kit ${index}`,
+  ...(index === 7 && { selected: true }),
+}));
 
 const listCell = (
   key: string,
   name: string,
   value: number | string,
-  leaderboard = true,
+  leaderboard = true
 ): StatCell => ({
   key,
   label: "stats.bestTime",

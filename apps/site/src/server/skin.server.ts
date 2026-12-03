@@ -15,7 +15,7 @@ import { siteConfig } from "./config.server";
 export async function proxySkin(
   path: "/skin/stored" | "/skin/head/stored",
   search: URLSearchParams,
-  fixed: Record<string, string> = {},
+  fixed: Record<string, string> = {}
 ): Promise<Response> {
   const uuid = search.get("uuid");
   if (!uuid || !isPageQuery(uuid, search, fixed)) {
@@ -33,13 +33,11 @@ export async function proxySkin(
     });
 
   const { apiRoute, apiKey } = await siteConfig();
-  if (!apiKey)
-    return new Response("site.apiKey is not configured", { status: 503 });
+  if (!apiKey) return new Response("site.apiKey is not configured", { status: 503 });
 
   const url = new URL(path, apiRoute);
   url.searchParams.set("uuid", uuid);
-  for (const [key, value] of Object.entries(fixed))
-    url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(fixed)) url.searchParams.set(key, value);
 
   const upstream = await fetch(url, {
     headers: { "x-api-key": apiKey },
@@ -77,7 +75,7 @@ export async function proxySkin(
 function isPageQuery(
   uuid: string,
   search: URLSearchParams,
-  fixed: Record<string, string>,
+  fixed: Record<string, string>
 ): boolean {
   const keys = [...search.keys()];
   return (

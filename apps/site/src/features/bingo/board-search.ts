@@ -13,8 +13,7 @@ export const DIFFICULTIES = ["easy", "hard"] as const;
 
 /* eslint-disable-next-line unicorn/prefer-top-level-await --
  * zod's fallback value, not a promise */
-const knownOrUndefined = <T extends z.ZodType>(schema: T) =>
-  schema.optional().catch(undefined);
+const knownOrUndefined = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
 // A bad value such as `?difficulty=1` falls back to the default board.
 export const BoardSearchSchema = z.object({

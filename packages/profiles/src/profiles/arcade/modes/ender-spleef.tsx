@@ -33,7 +33,11 @@ export const EnderSpleefTable = ({ stats, t }: EnderSpleefTableProps) => (
     <Table.ts title={`§b${t("stats.powerupActivations")}`}>
       <Table.tr>
         <Table.td title={t("stats.bigShot")} value={t(stats.bigShot)} color={color("bigShot")} />
-        <Table.td title={t("stats.tripleShot")} value={t(stats.tripleShot)} color={color("tripleShot")} />
+        <Table.td
+          title={t("stats.tripleShot")}
+          value={t(stats.tripleShot)}
+          color={color("tripleShot")}
+        />
         <Table.td
           title={t("stats.total")}
           value={t(stats.powerupActivations)}

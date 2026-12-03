@@ -19,11 +19,7 @@ import {
   useStatList,
 } from "./parts";
 import { formatTime, prettify } from "@statsify/util/util";
-import type {
-  ApiModeFromGameModes,
-  PlayerStats,
-  SkyWarsModes,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, PlayerStats, SkyWarsModes } from "@statsify/schemas";
 
 type SkyWars = PlayerStats["skywars"];
 type Mode = ApiModeFromGameModes<SkyWarsModes>;

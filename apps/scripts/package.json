@@ -1,13 +1,15 @@
 {
   "name": "scripts",
   "version": "0.0.0",
-  "license": "AGPL-3.0-or-later",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check",
     "api-key": "node src/api-key.ts",
     "limit-redis": "node src/limit-redis.ts",
     "purge-repo": "node src/purge-repo.ts",

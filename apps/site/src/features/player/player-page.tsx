@@ -9,13 +9,7 @@
 import { Background } from "~/components/ui/background";
 import { Box } from "~/components/ui/box";
 import { Discord } from "~/components/icons/discord";
-import {
-  Hidden,
-  InlineStat,
-  LeaderboardLink,
-  STAT_LINK,
-  StatCell,
-} from "~/components/ui/stat";
+import { Hidden, InlineStat, LeaderboardLink, STAT_LINK, StatCell } from "~/components/ui/stat";
 import { Link } from "@tanstack/react-router";
 import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { RefreshBar } from "./refresh-bar";
@@ -37,9 +31,7 @@ import type { GameSummary, PlayerPage } from "@statsify/contract";
 type Socials = PlayerPage["socials"];
 type SocialKey = keyof Socials;
 
-const SOCIAL_ICONS: Partial<
-  Record<SocialKey, ComponentType<{ className?: string }>>
-> = {
+const SOCIAL_ICONS: Partial<Record<SocialKey, ComponentType<{ className?: string }>>> = {
   discord: Discord,
   twitter: Twitter,
   youtube: YouTube,
@@ -56,10 +48,7 @@ export function PlayerView({ page }: { page: PlayerPage }) {
         queryKey: orpc.player.key({ input: { uuid: page.uuid } }),
         refetchType: "none",
       });
-      queryClient.setQueryData(
-        playerPageQuery(page.uuid).queryKey,
-        result.data,
-      );
+      queryClient.setQueryData(playerPageQuery(page.uuid).queryKey, result.data);
     }
 
     return result;
@@ -93,10 +82,7 @@ export function PlayerView({ page }: { page: PlayerPage }) {
             username={page.username}
             className="lg:col-start-1 lg:row-start-2"
           />
-          <LoginPanel
-            status={page.status}
-            className="lg:col-start-2 lg:row-start-2"
-          />
+          <LoginPanel status={page.status} className="lg:col-start-2 lg:row-start-2" />
         </div>
         <GameGrid games={page.games} username={page.username} />
         <SignaturePanel page={page} />
@@ -105,26 +91,14 @@ export function PlayerView({ page }: { page: PlayerPage }) {
   );
 }
 
-function NametagPanel({
-  page,
-  className,
-}: {
-  page: PlayerPage;
-  className?: string;
-}) {
+function NametagPanel({ page, className }: { page: PlayerPage; className?: string }) {
   const { t } = useTranslation();
 
   return (
     <Box
-      className={cn(
-        "content:flex content:h-full content:items-center content:gap-4",
-        className,
-      )}
+      className={cn("content:flex content:h-full content:items-center content:gap-4", className)}
     >
-      <SkinBust
-        uuid={page.uuid}
-        className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
-      />
+      <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
       <div className="flex min-w-0 grow flex-col gap-3">
         <p className="wrap-break-word text-mc-2">
           <MinecraftText>{page.displayName}</MinecraftText>
@@ -166,9 +140,9 @@ function socialHref(value: string): string | undefined {
 }
 
 function SocialLinks({ socials }: { socials: Socials }) {
-  const entries = (
-    Object.entries(socials) as [SocialKey, string | undefined][]
-  ).filter((entry): entry is [SocialKey, string] => !!entry[1]);
+  const entries = (Object.entries(socials) as [SocialKey, string | undefined][]).filter(
+    (entry): entry is [SocialKey, string] => !!entry[1]
+  );
 
   if (entries.length === 0) return null;
 
@@ -184,9 +158,7 @@ function SocialLinks({ socials }: { socials: Socials }) {
             ) : (
               <span className="text-mc-1 text-mc-gray capitalize">{key}</span>
             )}
-            <span className="max-w-40 truncate">
-              {href ? getLinkHandle(href) : value}
-            </span>
+            <span className="max-w-40 truncate">{href ? getLinkHandle(href) : value}</span>
           </>
         );
 
@@ -202,9 +174,7 @@ function SocialLinks({ socials }: { socials: Socials }) {
                 {content}
               </a>
             ) : (
-              <span className="flex min-h-11 items-center gap-2 text-mc-1.5">
-                {content}
-              </span>
+              <span className="flex min-h-11 items-center gap-2 text-mc-1.5">{content}</span>
             )}
           </li>
         );
@@ -230,7 +200,7 @@ function NetworkLevelPanel({
     <Box
       className={cn(
         "content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3",
-        className,
+        className
       )}
     >
       <dl>
@@ -294,24 +264,9 @@ function OverviewPanel({
       "text-mc-gold",
       { board: "achievementPoints" },
     ],
-    [
-      t("default:stats.karma"),
-      overview.karma,
-      "text-mc-pink",
-      { board: "karma" },
-    ],
-    [
-      t("default:stats.quests"),
-      overview.quests,
-      "text-mc-green",
-      { page: "quests" },
-    ],
-    [
-      t("default:stats.challenges"),
-      overview.challenges,
-      "text-mc-green",
-      { page: "challenges" },
-    ],
+    [t("default:stats.karma"), overview.karma, "text-mc-pink", { board: "karma" }],
+    [t("default:stats.quests"), overview.quests, "text-mc-green", { page: "quests" }],
+    [t("default:stats.challenges"), overview.challenges, "text-mc-green", { page: "challenges" }],
     [
       t("default:stats.rewardStreak"),
       overview.currentRewardStreak,
@@ -342,21 +297,9 @@ function OverviewPanel({
   if (overview.guildMember) {
     const { questParticipation, daily, weekly } = overview.guildMember;
     cells.push(
-      [
-        t("stats.guild.quests", { ns: "default" }),
-        questParticipation,
-        "text-mc-dark-green",
-      ],
-      [
-        t("stats.guild.daily-gexp", { ns: "default" }),
-        daily,
-        "text-mc-dark-green",
-      ],
-      [
-        t("stats.guild.weekly-gexp", { ns: "default" }),
-        weekly,
-        "text-mc-dark-green",
-      ],
+      [t("stats.guild.quests", { ns: "default" }), questParticipation, "text-mc-dark-green"],
+      [t("stats.guild.daily-gexp", { ns: "default" }), daily, "text-mc-dark-green"],
+      [t("stats.guild.weekly-gexp", { ns: "default" }), weekly, "text-mc-dark-green"]
     );
   }
 
@@ -374,10 +317,7 @@ function OverviewPanel({
                 className={STAT_LINK}
               >
                 {number}
-                <span className="sr-only">
-                  {" "}
-                  {t("player.page", { name: label })}
-                </span>
+                <span className="sr-only"> {t("player.page", { name: label })}</span>
               </Link>
             );
           } else if (link) {
@@ -406,13 +346,7 @@ function OverviewPanel({
   );
 }
 
-function LoginPanel({
-  status,
-  className,
-}: {
-  status: PlayerPage["status"];
-  className?: string;
-}) {
+function LoginPanel({ status, className }: { status: PlayerPage["status"]; className?: string }) {
   const { t, i18n } = useTranslation();
 
   // The card's `LL/dd/yy, hh:mm a`, in UTC on both server and browser so the
@@ -425,24 +359,19 @@ function LoginPanel({
     minute: "2-digit",
     timeZone: "UTC",
   });
-  const date = (ms: number) =>
-    ms > 0 ? `${format.format(ms)} UTC` : t("player.na");
+  const date = (ms: number) => (ms > 0 ? `${format.format(ms)} UTC` : t("player.na"));
 
   return (
     <Box
       className={cn(
         "content:flex content:h-full content:flex-col content:justify-center",
-        className,
+        className
       )}
     >
       <dl className="flex flex-col gap-2">
         <InlineStat
           label={t("default:stats.status")}
-          value={
-            status.online
-              ? t("default:stats.online")
-              : t("default:stats.offline")
-          }
+          value={status.online ? t("default:stats.online") : t("default:stats.offline")}
           color={status.online ? "text-mc-green" : "text-mc-red"}
         />
         <InlineStat
@@ -458,11 +387,7 @@ function LoginPanel({
         <InlineStat
           label={t("default:stats.lastGame")}
           value={
-            status.lastGame ? (
-              <MinecraftText>{status.lastGame.name}</MinecraftText>
-            ) : (
-              t("player.na")
-            )
+            status.lastGame ? <MinecraftText>{status.lastGame.name}</MinecraftText> : t("player.na")
           }
         />
       </dl>
@@ -470,21 +395,11 @@ function LoginPanel({
   );
 }
 
-function GameGrid({
-  games,
-  username,
-}: {
-  games: GameSummary[];
-  username: string;
-}) {
+function GameGrid({ games, username }: { games: GameSummary[]; username: string }) {
   const { t } = useTranslation();
 
   if (games.length === 0)
-    return (
-      <p className="text-mc-1.5 text-mc-gray text-center">
-        {t("player.noGames")}
-      </p>
-    );
+    return <p className="text-mc-1.5 text-mc-gray text-center">{t("player.noGames")}</p>;
 
   // Two 32 px cells side by side need about 300 px, so columns are added only
   // when every panel keeps that width.
@@ -499,13 +414,7 @@ function GameGrid({
   );
 }
 
-function GamePanel({
-  game,
-  username,
-}: {
-  game: GameSummary;
-  username: string;
-}) {
+function GamePanel({ game, username }: { game: GameSummary; username: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
   const title = (
@@ -562,11 +471,7 @@ function GamePanel({
               }
               value={
                 row.leaderboard ? (
-                  <LeaderboardLink
-                    field={row.leaderboard}
-                    username={username}
-                    stat={label}
-                  >
+                  <LeaderboardLink field={row.leaderboard} username={username} stat={label}>
                     {value}
                   </LeaderboardLink>
                 ) : (

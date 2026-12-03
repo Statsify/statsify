@@ -16,11 +16,7 @@ import {
   partsFor,
 } from "./parts";
 import { formatTime, prettify, romanNumeral } from "@statsify/util/util";
-import type {
-  ApiModeFromGameModes,
-  BlitzSGModes,
-  PlayerStats,
-} from "@statsify/schemas";
+import type { ApiModeFromGameModes, BlitzSGModes, PlayerStats } from "@statsify/schemas";
 
 type BlitzSG = PlayerStats["blitzsg"];
 type Mode = ApiModeFromGameModes<BlitzSGModes>;
@@ -28,22 +24,10 @@ type Kit = Exclude<Mode, "overall">;
 
 const { Stat } = partsFor<BlitzSG>();
 
-const LEVEL_COLORS = [
-  "§a",
-  "§a",
-  "§2",
-  "§2",
-  "§e",
-  "§e",
-  "§6",
-  "§6",
-  "§c",
-  "§4",
-];
+const LEVEL_COLORS = ["§a", "§a", "§2", "§2", "§e", "§e", "§6", "§6", "§c", "§4"];
 
 function Overview({ mode }: { mode: Mode }) {
-  const leveled = (blitzsg: BlitzSG) =>
-    mode !== "overall" && blitzsg[mode].level > 0;
+  const leveled = (blitzsg: BlitzSG) => mode !== "overall" && blitzsg[mode].level > 0;
 
   return (
     <Sidebar>
@@ -58,9 +42,7 @@ function Overview({ mode }: { mode: Mode }) {
             }
             text={(blitzsg) => {
               const { level, prestige } = blitzsg[mode];
-              const shown = prestige
-                ? `§6${"✫".repeat(prestige)}`
-                : romanNumeral(level);
+              const shown = prestige ? `§6${"✫".repeat(prestige)}` : romanNumeral(level);
               return level === 10 ? `§l${shown}` : shown;
             }}
             shown={leveled}

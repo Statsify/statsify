@@ -30,10 +30,7 @@ export const rpcServerClient: SiteClient = createORPCClient(
     fetch: (request, init) =>
       fetch(request, {
         ...init,
-        signal: AbortSignal.any([
-          request.signal,
-          AbortSignal.timeout(API_TIMEOUT_MS),
-        ]),
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(API_TIMEOUT_MS)]),
       }),
-  }),
+  })
 );

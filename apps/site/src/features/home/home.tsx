@@ -45,16 +45,13 @@ export function Home({ players, guild, leaderboard }: HomeData) {
               <div className="flex flex-col gap-3">
                 <Wordmark as="h1" className="text-mc-4 xl:text-mc-7" />
                 <p className="text-mc-1.5 md:text-mc-2">
-                  The largest Hypixel Discord bot to view stats from any game on
-                  the Hypixel Network.
+                  The largest Hypixel Discord bot to view stats from any game on the Hypixel
+                  Network.
                 </p>
               </div>
               <div className="flex flex-col lg:flex-row lg:items-center flex-wrap gap-4 w-full">
                 <DiscordInvite className="grow" />
-                <Divider
-                  orientation="vertical"
-                  className="h-[32px] hidden lg:block opacity-15"
-                />
+                <Divider orientation="vertical" className="h-[32px] hidden lg:block opacity-15" />
                 <BingoInvite />
               </div>
             </div>
@@ -99,9 +96,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
         </div>
         <div className="w-container px-4 md:px-8 pb-16 lg:w-[50%] lg:pb-32">
           <Box className="text-mc-white text-balance text-center content:flex content:flex-col content:gap-6 content:p-8">
-            <p className="text-mc-3 lg:text-mc-4 font-bold">
-              Add Statsify to your Discord server
-            </p>
+            <p className="text-mc-3 lg:text-mc-4 font-bold">Add Statsify to your Discord server</p>
             <DiscordInvite />
           </Box>
         </div>
@@ -113,11 +108,7 @@ export function Home({ players, guild, leaderboard }: HomeData) {
 // The server redirects `/invite`, so this is a plain anchor.
 function DiscordInvite({ className = "" }: { className?: string }) {
   return (
-    <Button
-      variant="primary"
-      className={`content:bg-discord-500 ${className}`}
-      asChild
-    >
+    <Button variant="primary" className={`content:bg-discord-500 ${className}`} asChild>
       <a href="/invite">
         <Discord className="drop-shadow-mc-1" />
         <p className="text-nowrap">Try On Discord</p>

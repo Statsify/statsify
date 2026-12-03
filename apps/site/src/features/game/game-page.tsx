@@ -23,12 +23,7 @@ import {
   useState,
 } from "react";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
-import {
-  Hidden,
-  InlineStat,
-  LeaderboardLink,
-  StatCell,
-} from "~/components/ui/stat";
+import { Hidden, InlineStat, LeaderboardLink, StatCell } from "~/components/ui/stat";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Menu } from "~/components/icons/menu";
 import {
@@ -89,40 +84,22 @@ const MOST_COLUMNS = COLUMNS.length - 1;
 const getGridColumns = (count: number, headline: boolean) =>
   headline && count === 3
     ? "grid-cols-3"
-    : COLUMNS[
-        count <= MOST_COLUMNS
-          ? count
-          : Math.ceil(count / Math.ceil(count / MOST_COLUMNS))
-      ];
+    : COLUMNS[count <= MOST_COLUMNS ? count : Math.ceil(count / Math.ceil(count / MOST_COLUMNS))];
 
 const sectionColumns = (rows: Stat[][]) =>
-  Math.max(
-    0,
-    ...rows
-      .filter((row) => !row.every((cell) => cell.inline))
-      .map((row) => row.length),
-  );
+  Math.max(0, ...rows.filter((row) => !row.every((cell) => cell.inline)).map((row) => row.length));
 
 // Both server and browser choose the switcher by option count.
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-const BOX_COLUMNS = [
-  "",
-  "",
-  "lg:grid-cols-2",
-  "lg:grid-cols-3",
-  "lg:grid-cols-2",
-];
+const BOX_COLUMNS = ["", "", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-2"];
 
 export function BoxPanels({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).length;
   return (
     <div
-      className={cn(
-        "grid grid-cols-1 gap-2",
-        BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)],
-      )}
+      className={cn("grid grid-cols-1 gap-2", BOX_COLUMNS[Math.min(count, BOX_COLUMNS.length - 1)])}
     >
       {children}
     </div>
@@ -131,13 +108,7 @@ export function BoxPanels({ children }: { children: ReactNode }) {
 
 const HeadlineAlone = createContext(false);
 
-export function HeadlinePanels({
-  aside,
-  children,
-}: {
-  aside?: ReactNode;
-  children: ReactNode;
-}) {
+export function HeadlinePanels({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
       <HeadlineAlone value={!aside}>{children}</HeadlineAlone>
@@ -186,7 +157,7 @@ export function GameShell({
       });
       queryClient.setQueryData(
         gamePageQuery(page.uuid, page.game.key, mode, submode, period).queryKey,
-        result.data,
+        result.data
       );
     }
 
@@ -228,21 +199,13 @@ export function GameShell({
           />
         </div>
         <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
-          {page.games.length > 1 && (
-            <GameNav page={page} className="shrink-0" />
-          )}
+          {page.games.length > 1 && <GameNav page={page} className="shrink-0" />}
           {page.modes.length > 1 && <ModeSwitcher page={page} />}
         </div>
-        {page.submodes.length > 1 && (
-          <ModeSwitcher page={page} kind="submode" />
-        )}
-        {(page.periods?.length ?? 0) > 1 && (
-          <ModeSwitcher page={page} kind="period" />
-        )}
+        {page.submodes.length > 1 && <ModeSwitcher page={page} kind="submode" />}
+        {(page.periods?.length ?? 0) > 1 && <ModeSwitcher page={page} kind="period" />}
         {page.window && <PeriodDates {...page.window} />}
-        <p className="text-mc-1 text-mc-gray">
-          {t("game.hint", { name: page.username })}
-        </p>
+        <p className="text-mc-1 text-mc-gray">{t("game.hint", { name: page.username })}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
           {t("game.discord")}
           <Command command={botCommand(page)} />
@@ -280,15 +243,9 @@ export function GameHeader({
 
   return (
     <Box
-      className={cn(
-        "content:flex content:h-full content:items-center content:gap-4",
-        className,
-      )}
+      className={cn("content:flex content:h-full content:items-center content:gap-4", className)}
     >
-      <SkinBust
-        uuid={page.uuid}
-        className="h-24 w-16 shrink-0 sm:h-40 sm:w-28"
-      />
+      <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
       <h1 className="flex min-w-0 grow flex-col gap-2">
         <Link
           to="/{-$locale}/player/$name"
@@ -325,7 +282,7 @@ export function LevelPanel({
     <Box
       className={cn(
         "content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3 content:text-center",
-        className,
+        className
       )}
     >
       <dl className="max-w-full">
@@ -333,11 +290,7 @@ export function LevelPanel({
           label={label}
           value={
             level.leaderboard ? (
-              <LeaderboardLink
-                field={level.leaderboard}
-                username={username}
-                stat={label}
-              >
+              <LeaderboardLink field={level.leaderboard} username={username} stat={label}>
                 {value}
               </LeaderboardLink>
             ) : (
@@ -365,24 +318,14 @@ export function LevelPanel({
           label={t(`default:${level.progress}`)}
           value={
             max === undefined ? (
-              <span
-                className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}
-              >
+              <span className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}>
                 {t(`game.${level.maxedWord ?? "maxed"}`)}
               </span>
             ) : (
               <>
-                <span className={colorClass(colors?.current ?? "§b")}>
-                  {n(current)}
-                </span>
-                {colors ? (
-                  <span className={colorClass(colors.slash)}>/</span>
-                ) : (
-                  "/"
-                )}
-                <span className={colorClass(colors?.max ?? "§a")}>
-                  {n(max)}
-                </span>
+                <span className={colorClass(colors?.current ?? "§b")}>{n(current)}</span>
+                {colors ? <span className={colorClass(colors.slash)}>/</span> : "/"}
+                <span className={colorClass(colors?.max ?? "§a")}>{n(max)}</span>
               </>
             )
           }
@@ -486,19 +429,9 @@ export function ListLines({ children }: { children: ReactNode }) {
   );
 }
 
-export function ListPanel({
-  heading,
-  children,
-}: {
-  heading?: PanelHeading;
-  children: ReactNode;
-}) {
+export function ListPanel({ heading, children }: { heading?: PanelHeading; children: ReactNode }) {
   return (
-    <Box
-      title={hasHeading(heading) ? <PanelTitle section={heading} /> : undefined}
-    >
-      {children}
-    </Box>
+    <Box title={hasHeading(heading) ? <PanelTitle section={heading} /> : undefined}>{children}</Box>
   );
 }
 
@@ -506,13 +439,7 @@ export function ListRows({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-4">{children}</div>;
 }
 
-export function ListRowLines({
-  name,
-  children,
-}: {
-  name: string;
-  children: ReactNode;
-}) {
+export function ListRowLines({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
       <h3 className={ROW_HEADING}>
@@ -548,11 +475,7 @@ export function FoldedList({
             <SectionTitle section={heading} />
           </h2>
           <span className="text-mc-1.5 text-mc-gray">
-            (
-            {filtering
-              ? t("filter.count", { shown: n(shown), total: n(total) })
-              : n(total)}
-            )
+            ({filtering ? t("filter.count", { shown: n(shown), total: n(total) }) : n(total)})
           </span>
         </summary>
         <div className="pt-3">{children}</div>
@@ -571,25 +494,17 @@ export function StatPanel({
   headline?: boolean;
 }) {
   return (
-    <StatGrid
-      heading={section}
-      widest={sectionColumns(section.rows)}
-      headline={headline}
-    >
+    <StatGrid heading={section} widest={sectionColumns(section.rows)} headline={headline}>
       {section.rows.map((row, index) => {
         const selections = row.every((cell) => cell.inline);
         return (
-          <StatGridRow
-            key={index}
-            title={section.rowTitles?.[index]}
-            selections={selections}
-          >
+          <StatGridRow key={index} title={section.rowTitles?.[index]} selections={selections}>
             {row.map((cell) =>
               selections ? (
                 <SelectionStat key={cell.key} cell={cell} />
               ) : (
                 <GameStat key={cell.key} cell={cell} username={username} />
-              ),
+              )
             )}
           </StatGridRow>
         );
@@ -603,11 +518,7 @@ function useStatLabel(cell: Stat): { text: string; node: ReactNode } {
   return {
     text,
     node:
-      cell.name === undefined ? (
-        text
-      ) : (
-        <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>
-      ),
+      cell.name === undefined ? text : <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>,
   };
 }
 
@@ -650,11 +561,7 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
       label={cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : label.node}
       value={
         cell.leaderboard ? (
-          <LeaderboardLink
-            field={cell.leaderboard}
-            username={username}
-            stat={label.text}
-          >
+          <LeaderboardLink field={cell.leaderboard} username={username} stat={label.text}>
             {value}
           </LeaderboardLink>
         ) : (
@@ -680,19 +587,12 @@ export function ListStat({
   ticks?: boolean;
 }) {
   const label = useStatLabel(cell);
-  const value = ticks ? (
-    <Tick done={Number(cell.value) > 0} />
-  ) : (
-    <StatValue cell={cell} />
-  );
+  const value = ticks ? <Tick done={Number(cell.value) > 0} /> : <StatValue cell={cell} />;
   const { className, style } = getColorStyle(cell.color);
 
   return (
     <div
-      className={cn(
-        "relative flex min-h-11 min-w-0 items-center gap-2 py-1 text-mc-1",
-        className,
-      )}
+      className={cn("relative flex min-h-11 min-w-0 items-center gap-2 py-1 text-mc-1", className)}
       style={style}
     >
       {cell.icon && hasGameIcon(cell.icon) && (
@@ -700,16 +600,10 @@ export function ListStat({
           <GameIcon game={cell.icon} />
         </span>
       )}
-      <dt className={cn("min-w-0 grow truncate", !plain && "font-bold")}>
-        {label.node}
-      </dt>
+      <dt className={cn("min-w-0 grow truncate", !plain && "font-bold")}>{label.node}</dt>
       <dd className="shrink-0">
         {cell.leaderboard ? (
-          <LeaderboardLink
-            field={cell.leaderboard}
-            username={username}
-            stat={label.text}
-          >
+          <LeaderboardLink field={cell.leaderboard} username={username} stat={label.text}>
             {value}
           </LeaderboardLink>
         ) : (
@@ -745,9 +639,8 @@ export function SelectionStat({ cell }: { cell: Stat }) {
   );
 }
 
-const markWords = (
-  counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>,
-) => (counted === "wins" ? "game.mostWins" : "game.mostPlayed");
+const markWords = (counted: NonNullable<GameFrame["modes"][number]["mostPlayed"]>) =>
+  counted === "wins" ? "game.mostWins" : "game.mostPlayed";
 
 const SWITCHER_WORDS = {
   mode: { nav: "game.modes", select: "game.mode" },
@@ -784,10 +677,8 @@ export function ModeSwitcher({
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
   const search = (key: string) => {
-    if (kind === "mode")
-      return { mode: modeSearch(page, key), submode: undefined, period };
-    if (kind === "submode")
-      return { mode, submode: submodeSearch(page, key), period };
+    if (kind === "mode") return { mode: modeSearch(page, key), submode: undefined, period };
+    if (kind === "submode") return { mode, submode: submodeSearch(page, key), period };
     return { mode, submode, period: periodSearch(page, key) };
   };
   const name = (option: (typeof options)[number]) =>
@@ -810,8 +701,7 @@ export function ModeSwitcher({
   });
   const preload = () => {
     for (const option of new Set([mostPlayed, options[0]])) {
-      if (option && option.key !== current)
-        void router.preloadRoute(to(option.key));
+      if (option && option.key !== current) void router.preloadRoute(to(option.key));
     }
   };
 
@@ -822,23 +712,18 @@ export function ModeSwitcher({
         kind === "mode"
           ? cn(
               phoneTabs ? "min-w-0 grow basis-0" : "min-w-0 grow basis-48",
-              desktopTabs && "md:basis-full",
+              desktopTabs && "md:basis-full"
             )
           : undefined
       }
     >
       {!phoneTabs && (
         // The form lets the select work before the page's scripts load.
-        <form
-          method="get"
-          className={cn("flex items-center gap-3", desktopTabs && "md:hidden")}
-        >
+        <form method="get" className={cn("flex items-center gap-3", desktopTabs && "md:hidden")}>
           {Object.entries(search(current ?? "")).map(
             ([key, value]) =>
               key !== kind &&
-              value !== undefined && (
-                <input key={key} type="hidden" name={key} value={value} />
-              ),
+              value !== undefined && <input key={key} type="hidden" name={key} value={value} />
           )}
           <label htmlFor={id} className="shrink-0 text-mc-1 text-mc-gray">
             {t(SWITCHER_WORDS[kind].select)}
@@ -864,7 +749,7 @@ export function ModeSwitcher({
                   {option.mostPlayed
                     ? t(
                         `${markWords(option.mostPlayed)}.${option.selected ? "optionSelected" : "option"}`,
-                        { name: option.name },
+                        { name: option.name }
                       )
                     : name(option)}
                 </option>
@@ -886,7 +771,7 @@ export function ModeSwitcher({
         <ul
           className={cn(
             "md:flex md:flex-wrap md:gap-x-1 md:gap-y-2",
-            phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden",
+            phoneTabs ? "grid auto-cols-fr grid-flow-col gap-x-1" : "hidden"
           )}
         >
           {options.map((option) => (
@@ -896,8 +781,7 @@ export function ModeSwitcher({
                 resetScroll={false}
                 activeOptions={{ exact: true, includeSearch: true }}
                 title={
-                  option.mostPlayed &&
-                  t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
+                  option.mostPlayed && t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
                 }
                 className="group flex h-full flex-col outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
               >
@@ -908,14 +792,9 @@ export function ModeSwitcher({
                       className="size-2 shrink-0 bg-mc-gold forced-color-adjust-none"
                     />
                   )}
-                  <span className="min-w-0 wrap-break-word">
-                    {name(option)}
-                  </span>
+                  <span className="min-w-0 wrap-break-word">{name(option)}</span>
                   {option.mostPlayed && (
-                    <span className="sr-only">
-                      {" "}
-                      {t(`${markWords(option.mostPlayed)}.mark`)}
-                    </span>
+                    <span className="sr-only"> {t(`${markWords(option.mostPlayed)}.mark`)}</span>
                   )}
                 </Box>
               </Link>
@@ -928,7 +807,7 @@ export function ModeSwitcher({
           aria-hidden
           className={cn(
             "mt-2 flex items-center gap-2 text-mc-1 text-mc-gray",
-            !phoneTabs && "hidden md:flex",
+            !phoneTabs && "hidden md:flex"
           )}
         >
           <span className="size-2 shrink-0 bg-mc-gold forced-color-adjust-none" />
@@ -1000,8 +879,7 @@ export function GameNav({
     if (!element) return;
 
     const outside = (event: PointerEvent) => {
-      if (element.open && !element.contains(event.target as Node))
-        element.open = false;
+      if (element.open && !element.contains(event.target as Node)) element.open = false;
     };
     const escape = (event: KeyboardEvent) => {
       if (!element.open || event.key !== "Escape") return;
@@ -1028,19 +906,11 @@ export function GameNav({
     };
   }, []);
 
-  const current = (game: NavGame) =>
-    game.key === page.game.key ? "page" : undefined;
+  const current = (game: NavGame) => (game.key === page.game.key ? "page" : undefined);
 
   return (
-    <nav
-      aria-label={t("game.games")}
-      className={cn(links && "md:basis-full", className)}
-    >
-      <details
-        ref={details}
-        open={open}
-        className={cn("group/games w-fit", links && "md:hidden")}
-      >
+    <nav aria-label={t("game.games")} className={cn(links && "md:basis-full", className)}>
+      <details ref={details} open={open} className={cn("group/games w-fit", links && "md:hidden")}>
         <summary className="flex h-11 cursor-pointer list-none items-center gap-2 bg-blackify-800 ps-3 pe-2 text-mc-1.5 text-white -outline-offset-2 select-none focus-visible:outline-2 focus-visible:outline-white/60 [&::-webkit-details-marker]:hidden">
           <span className="max-md:sr-only">{t("game.games")}</span>
           <Menu className="size-6 text-mc-gray md:hidden" />
@@ -1057,7 +927,7 @@ export function GameNav({
                   onClick={close}
                   className={cn(
                     "flex min-h-11 items-center gap-2 px-2 text-mc-1 outline-none hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/60 aria-[current=page]:bg-white/15 aria-[current=page]:font-bold",
-                    !game.played && "opacity-50",
+                    !game.played && "opacity-50"
                   )}
                 >
                   <GameName game={game} />
@@ -1080,7 +950,7 @@ export function GameNav({
                 <Box
                   className={cn(
                     "group-hover:brightness-125 content:flex content:min-h-11 content:items-center content:gap-2 content:px-3 content:py-0 content:text-mc-1 group-aria-[current=page]:font-bold",
-                    !game.played && "opacity-50",
+                    !game.played && "opacity-50"
                   )}
                 >
                   <GameName game={game} />

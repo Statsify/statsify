@@ -30,8 +30,7 @@ import { removeFormatting } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
-const EDGE_CACHE =
-  "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
+const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
 
 // The router parses a numeric mode such as `?mode=123` as a number.
 const param = z
@@ -39,7 +38,7 @@ const param = z
   .transform((raw) =>
     typeof raw === "string" || typeof raw === "number"
       ? String(raw).slice(0, 32) || undefined
-      : undefined,
+      : undefined
   )
   .optional();
 
@@ -52,11 +51,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     submode: search.submode,
     period: search.period,
   }),
-  loader: async ({
-    params,
-    deps,
-    context: { player: identity, queryClient },
-  }) => {
+  loader: async ({ params, deps, context: { player: identity, queryClient } }) => {
     const game = params.game.toLowerCase();
 
     if (game !== params.game) {
@@ -71,15 +66,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 
     prefetchStatsGame(queryClient, game);
     const page = await queryClient
-      .ensureQueryData(
-        gamePageQuery(
-          identity.uuid,
-          game,
-          deps.mode,
-          deps.submode,
-          deps.period,
-        ),
-      )
+      .ensureQueryData(gamePageQuery(identity.uuid, game, deps.mode, deps.submode, deps.period))
       .catch((error) => {
         if (
           error instanceof ORPCError &&
@@ -96,11 +83,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     const submode = submodeSearch(page, page.submode);
     const period = periodSearch(page, page.period);
 
-    if (
-      deps.mode !== mode ||
-      deps.submode !== submode ||
-      deps.period !== period
-    ) {
+    if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
       throw redirect({
         to: "/{-$locale}/player/$name/$game",
         params: { name: identity.username, game },
@@ -110,9 +93,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
-    const heading = await (
-      await import("~/features/game/stats")
-    ).statsHeading(page);
+    const heading = await (await import("~/features/game/stats")).statsHeading(page);
     const titled = mode || submode ? heading : { ...heading, mode: null };
 
     return {
@@ -134,10 +115,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       return {
         meta: [
           {
-            title: createI18n(
-              DEFAULT_LOCALE,
-              localeData(matches)?.resources ?? {},
-            ).t("meta.notFound.page"),
+            title: createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t(
+              "meta.notFound.page"
+            ),
           },
         ],
         links: [SANS_PRELOAD],
@@ -210,9 +190,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
 function GamePage() {
   const { uuid, game } = Route.useLoaderData();
   const { mode, submode, period } = Route.useSearch();
-  const { data: page } = useSuspenseQuery(
-    gamePageQuery(uuid, game, mode, submode, period),
-  );
+  const { data: page } = useSuspenseQuery(gamePageQuery(uuid, game, mode, submode, period));
 
   return <StatsView page={page} />;
 }
