@@ -12,27 +12,27 @@ import type { APIData } from "@statsify/util";
 
 export class PaintballPerks {
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public adrenaline: number;
+  adrenaline: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public endurance: number;
+  endurance: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public fortune: number;
+  fortune: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public godfather: number;
+  godfather: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public headstart: number;
+  headstart: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public superluck: number;
+  superluck: number;
 
   @Field({ leaderboard: { enabled: false }, store: { default: 1 } })
-  public transfusion: number;
+  transfusion: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.adrenaline = add(data.adrenaline, 1);
     this.endurance = add(data.endurance, 1);
     this.fortune = add(data.fortune, 1);

@@ -12,5 +12,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetGuildResponse extends SuccessResponse {
   @ApiProperty()
-  public guild: Guild;
+  guild: Guild;
 }
