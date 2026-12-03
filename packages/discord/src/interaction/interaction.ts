@@ -11,13 +11,23 @@ import {
   type APIUser,
   ComponentType,
   InteractionType,
+  RESTJSONErrorCodes,
 } from "discord-api-types/v10";
+import { DiscordAPIError, parseDiscordResponse } from "#util/parse-discord-error";
 import { type IMessage, Message, getLocalizeFunction } from "#messages";
-import { parseDiscordResponse } from "#util/parse-discord-error";
 import type {
   InteractionServer,
   RestClient,
 } from "tiny-discord";
+
+const DELETED_REPLY_ERROR_CODES: number[] = [
+  RESTJSONErrorCodes.UnknownMessage,
+  RESTJSONErrorCodes.UnknownWebhook,
+];
+
+export type InteractionResponder = (
+  response: InteractionServer.InteractionReply
+) => Promise<unknown>;
 
 export class Interaction {
   private locale: string | null = null;
@@ -26,7 +36,8 @@ export class Interaction {
   public constructor(
     private readonly rest: RestClient,
     private readonly data: InteractionServer.InteractionData,
-    private readonly applicationId: string
+    private readonly applicationId: string,
+    private readonly respond?: InteractionResponder
   ) {}
 
   public isGuildInteraction() {
@@ -109,26 +120,33 @@ export class Interaction {
 
   public async reply(data: InteractionServer.InteractionReply) {
     try {
-      await this.send({
-        method: "post",
-        path: `/interactions/${this.data.id}/${this.data.token}/callback`,
-        body: data,
-      });
-    } catch (err) {
-      this.acknowledged.promise.catch(() => {});
-      this.acknowledged.reject(err);
-      throw err;
+      if (this.respond !== undefined) {
+        await this.respond(data);
+      } else {
+        await this.send({
+          method: "post",
+          path: `/interactions/${this.data.id}/${this.data.token}/callback`,
+          body: data,
+        });
+      }
+    } finally {
+      this.acknowledged.resolve();
     }
-
-    this.acknowledged.resolve();
   }
 
   public async editReply(data: Message | IMessage) {
-    await this.request({
-      method: "patch",
-      path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
-      body: this.convertToApiData(data),
-    });
+    try {
+      await this.request({
+        method: "patch",
+        path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
+        body: this.convertToApiData(data),
+      });
+    } catch (error) {
+      // Users can delete the reply before the bot edits it on its own
+      if (!(error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code))) {
+        throw error;
+      }
+    }
   }
 
   public async deleteReply() {
@@ -167,7 +185,7 @@ export class Interaction {
   }
 
   private async request(options: RestClient.RequestOptions) {
-    // Webhook edits and followups fail with 10008 or 10015 if they reach Discord before the reply
+    // Webhook edits and followups fail if they reach Discord before the initial reply like a defer
     await this.acknowledged.promise;
     return this.send(options);
   }

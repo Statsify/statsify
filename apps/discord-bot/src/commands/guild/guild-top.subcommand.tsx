@@ -12,6 +12,7 @@ import {
   CommandContext,
   GuildArgument,
   Interaction,
+  type LocalizeFunction,
   SelectMenuBuilder,
   SelectMenuOptionBuilder,
   SubCommand,
@@ -35,18 +36,18 @@ import { getTheme } from "#themes";
 
 type BaseGuildTopProfileProps = Omit<GuildTopProfileProps, "page" | "members" | "title">;
 type GuildTopKey = "daily" | "weekly" | "monthly" | number;
-type GuildTopMode = [key: GuildTopKey, title: string];
+type GuildTopMode = [key: GuildTopKey, title: (t: LocalizeFunction) => string];
 
 const GUILD_TOP_MODES: GuildTopMode[] = [
-  ["daily", "Today"],
-  ["weekly", "This Week"],
-  ["monthly", "This Month"],
-  [1, "Yesterday"],
-  [2, "2 days ago"],
-  [3, "3 days ago"],
-  [4, "4 days ago"],
-  [5, "5 days ago"],
-  [6, "6 days ago"],
+  ["daily", (t) => t("stats.guild.today")],
+  ["weekly", (t) => t("stats.guild.thisWeek")],
+  ["monthly", (t) => t("stats.guild.thisMonth")],
+  [1, (t) => t("stats.guild.yesterday")],
+  [2, (t) => t("stats.guild.daysAgo", { days: t(2) })],
+  [3, (t) => t("stats.guild.daysAgo", { days: t(3) })],
+  [4, (t) => t("stats.guild.daysAgo", { days: t(4) })],
+  [5, (t) => t("stats.guild.daysAgo", { days: t(5) })],
+  [6, (t) => t("stats.guild.daysAgo", { days: t(6) })],
 ];
 
 const findModeIndex = (key: string) => GUILD_TOP_MODES.findIndex(([mode]) => `${mode}` === key);
@@ -84,7 +85,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     for (const [index, [value, label]] of GUILD_TOP_MODES.entries()) {
       dropdown.option(
         new SelectMenuOptionBuilder()
-          .label(label)
+          .label(label(t))
           .value(`${value}`)
           .default(index === modeIndex)
       );
@@ -111,7 +112,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
           )
       );
 
-    const image = await this.generateGuildTopPage(props, title, key, page, getTheme(user));
+    const image = await this.generateGuildTopPage(props, title(t), key, page, getTheme(user));
 
     return {
       files: [{ name: "guild-top.png", data: image, type: "image/png" }],

@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AxiosError } from "axios";
 import { ButtonBuilder, LocalizeFunction } from "#messages";
 import { ButtonStyle } from "discord-api-types/v10";
 import {
+  ApiRequestError,
   CacheLevel,
   GUILD_ID_REGEX,
   GuildNotFoundException,
@@ -195,7 +195,7 @@ export class ApiService extends StatsifyApiService {
     input: string | number,
     type: LeaderboardQuery
   ) {
-    return super.getPlayerLeaderboard(field, input, type).catch((err: AxiosError) => {
+    return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       if ((err.response?.data as PlayerNotFoundException).statusCode === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
@@ -206,7 +206,7 @@ export class ApiService extends StatsifyApiService {
     input: string | number,
     type: LeaderboardQuery
   ) {
-    return super.getGuildLeaderboard(field, input, type).catch((err: AxiosError) => {
+    return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       if ((err.response?.data as GuildNotFoundException).statusCode === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });

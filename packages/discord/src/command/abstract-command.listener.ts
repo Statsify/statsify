@@ -242,9 +242,12 @@ export abstract class AbstractCommandListener {
       if (typeof response !== "object") return;
       transaction?.finish();
 
+      const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
+
       context.reply({
-        ...message,
+        ...tip,
         ...response,
+        content: response?.content ?? tip?.content,
       });
     } catch (err) {
       if (err instanceof Message) {
@@ -411,12 +414,22 @@ export abstract class AbstractCommandListener {
     });
 
     client.on("interaction", async (event) => {
-      const interaction = new Interaction(this.rest, event.interaction, this.applicationId);
-      const response = await this.onInteraction(interaction);
-      await interaction.reply(response);
+      const interaction = new Interaction(
+        this.rest,
+        event.interaction,
+        this.applicationId,
+        (response) => event.reply(response)
+      );
 
-      event.response.statusCode = 204;
-      event.response.end();
+      try {
+        const response = await this.onInteraction(interaction);
+        await interaction.reply(response);
+      } finally {
+        if (!event.response.writableEnded) {
+          event.response.statusCode = 500;
+          event.response.end();
+        }
+      }
     });
   }
 

@@ -19,6 +19,11 @@ import { getProfileCustomId } from "#commands/base.hypixel-command";
 import { createCanvas, loadImage } from "@statsify/rendering";
 import type { Skin } from "@statsify/schemas";
 
+function getCapeFront(cape: Image) {
+  const scale = 2 ** Math.ceil(Math.log2(Math.max(cape.width / 64, cape.height / 32)));
+  return { x: scale, y: scale, width: 10 * scale, height: 16 * scale };
+}
+
 @Command({ description: (t) => t("commands.cape"), args: [MojangPlayerArgument] })
 export class CapeCommand {
   public constructor(private readonly apiService: ApiService) {}
@@ -70,59 +75,21 @@ export class CapeCommand {
   }
 
   private renderCape(cape: Image) {
-    const canvas = createCanvas(636, 1024);
+    const front = getCapeFront(cape);
+    const canvas = createCanvas(640, 1024);
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    let height: number;
-    let width: number;
-    let start: number;
-
-    switch (cape.width) {
-      case 92:
-        height = 32;
-        width = 20;
-        start = 2;
-        break;
-
-      case 184:
-        height = 64;
-        width = 40;
-        start = 4;
-        break;
-
-      case 1024:
-        height = 256;
-        width = 160;
-        start = 16;
-        break;
-
-      case 2048:
-        height = 512;
-        width = 318;
-        start = 12;
-        break;
-
-      default:
-      case 46:
-        height = 16;
-        width = 10;
-        start = 1;
-        break;
-    }
-
-    const ratio = Math.round(Math.min(canvas.width / width, canvas.height / height));
-
     ctx.drawImage(
       cape,
-      start,
-      start,
-      cape.width,
-      cape.height,
+      front.x,
+      front.y,
+      front.width,
+      front.height,
       0,
       0,
-      cape.width * ratio,
-      cape.height * ratio
+      canvas.width,
+      canvas.height
     );
 
     return canvas;

@@ -12,7 +12,6 @@ import {
 } from "discord-api-types/v10";
 import { CacheLevel } from "@statsify/api-client";
 import { User } from "@statsify/schemas";
-import { noop } from "@statsify/util";
 import type { AbstractCommandListener } from "./abstract-command.listener.js";
 import type { IMessage, LocalizeFunction, Message } from "#messages";
 import type { Interaction } from "#interaction";
@@ -54,7 +53,7 @@ export class CommandContext {
     )?.find((o) => o.name === name);
 
     if (!data) {
-      return defaultValue ?? noop();
+      return defaultValue ?? (null as T);
     }
 
     if (data.type === ApplicationCommandOptionType.Attachment) {
