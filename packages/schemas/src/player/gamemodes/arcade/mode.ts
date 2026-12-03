@@ -1385,7 +1385,7 @@ export class ZombiesMapDifficulty {
   @Field()
   totalRounds: number;
 
-  public constructor(data: APIData, map: string, difficulty?: string) {
+  constructor(data: APIData, map: string, difficulty?: string) {
     const mode = `_${map}${difficulty ? `_${difficulty}` : ""}`;
 
     this.wins = data[`wins_zombies${mode}`];
@@ -1411,7 +1411,7 @@ export class ZombiesMap {
   @Field()
   overall: ZombiesMapDifficulty;
 
-  public constructor(data: APIData, map: string) {
+  constructor(data: APIData, map: string) {
     this.normal = new ZombiesMapDifficulty(data, map, "normal");
     this.hard = new ZombiesMapDifficulty(data, map, "hard");
     this.rip = new ZombiesMapDifficulty(data, map, "rip");
@@ -1458,7 +1458,7 @@ export class ZombiesOverall {
 
 export class Zombies {
   @Field()
-  public overall: ZombiesOverall;
+  overall: ZombiesOverall;
 
   @Field()
   deadEnd: ZombiesMap;
