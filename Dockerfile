@@ -4,8 +4,7 @@ FROM ghcr.io/pnpm/pnpm:12.16.1@sha256:33081d3d2c96ba582d316cfd630f0f43961d9c60ff
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
 
-# Node and turbo come from the lockfile, so they match local and CI builds.
-# Only their versions go on, so other lockfile changes keep the layers below cached.
+# Only the lockfile's Node and turbo versions go on, so other lockfile changes keep the cache
 FROM os AS versions
 RUN --mount=type=bind,source=pnpm-lock.yaml,target=/tmp/pnpm-lock.yaml \
   grep -m1 -o 'node@runtime:[0-9.]*' /tmp/pnpm-lock.yaml | cut -d: -f2 > /node-version \
@@ -18,8 +17,8 @@ COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm \
   && pnpm config set store-dir /var/cache/pnpm/store -g
 COPY --from=versions /node-version /turbo /tmp/
-# Not on the store cache: pnpm links global packages from the store.
-# /pnpm/bin/node is pnpm's shim, so the runtime copies the binary it points to.
+# Not on the store cache, since pnpm links global packages from the store.
+# /pnpm/bin/node is pnpm's shim, so this copies the binary it points to.
 RUN pnpm runtime set node "$(cat /tmp/node-version)" -g \
   && pnpm add -g "$(cat /tmp/turbo)" \
   && cp "$(node -p process.execPath)" /usr/local/bin/node
@@ -52,7 +51,6 @@ WORKDIR /app
 COPY --from=prune /prune/${APP}/json/ /prune/${APP}/pnpm-lock.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm pnpm install --frozen-lockfile --prefer-offline
 COPY --from=prune /prune/${APP}/full/ .
-# The skin renderer has its own stage, so a change to the apps doesn't recompile it
 RUN pnpm --filter "${APP}..." --filter "!@statsify/skin-renderer" run build
 
 FROM build AS deploy
@@ -64,7 +62,6 @@ COPY --from=skin-renderer /out/ packages/skin-renderer/
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
   pnpm deploy --filter "${APP}" --prod --prefer-offline /prod
 
-# Only reruns when the backgrounds change, not on every commit
 FROM node AS backgrounds
 WORKDIR /app/apps/scripts
 RUN --mount=type=bind,source=apps/scripts/package.json,target=/tmp/package.json \
