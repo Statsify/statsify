@@ -32,7 +32,10 @@ import {
 } from "#responses";
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/util";
+import { Agent, fetch } from "undici";
 import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
+
+const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -333,6 +336,7 @@ export class ApiService {
         ...headers,
       },
       body: isJson ? JSON.stringify(body) : body && new Uint8Array(body),
+      dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(timeout),
     }).catch((error) => {
       throw toRequestError(error);
@@ -350,7 +354,7 @@ export class ApiService {
       });
     }
 
-    const data = await (
+    const data: any = await (
       responseType === "arraybuffer"
         ? response.arrayBuffer().then((buffer) => Buffer.from(buffer))
         : response.json()
