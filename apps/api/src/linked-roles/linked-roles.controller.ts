@@ -37,7 +37,11 @@ const MESSAGES = {
 export class LinkedRolesController {
   private readonly logger = new Logger("LinkedRolesController");
 
-  public constructor(private readonly linkedRolesService: LinkedRolesService) {}
+  private readonly linkedRolesService: LinkedRolesService;
+
+  public constructor(linkedRolesService: LinkedRolesService) {
+    this.linkedRolesService = linkedRolesService;
+  }
 
   @Get()
   @Redirect()

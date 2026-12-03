@@ -78,12 +78,11 @@ export const discordRequest = async (
 };
 
 export class DiscordRequestError extends Error {
-  public constructor(
-    method: string,
-    path: string,
-    public readonly status: number
-  ) {
+  public readonly status: number;
+
+  public constructor(method: string, path: string, status: number) {
     super(`Discord ${method} ${path} failed with ${status}`);
+    this.status = status;
   }
 }
 

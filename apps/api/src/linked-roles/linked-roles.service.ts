@@ -43,13 +43,21 @@ export class LinkedRolesService {
 
   public readonly enabled = !!(applicationId && clientSecret && redirectUri && key);
 
+  private readonly roleConnectionModel: ReturnModelType<typeof RoleConnection>;
+  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly playerService: Circular<PlayerService>;
+
   public constructor(
     @InjectModel(RoleConnection)
-    private readonly roleConnectionModel: ReturnModelType<typeof RoleConnection>,
-    @InjectModel(User) private readonly userModel: ReturnModelType<typeof User>,
+    roleConnectionModel: ReturnModelType<typeof RoleConnection>,
+    @InjectModel(User) userModel: ReturnModelType<typeof User>,
     @Inject(forwardRef(() => PlayerService))
-    private readonly playerService: Circular<PlayerService>
-  ) {}
+    playerService: Circular<PlayerService>
+  ) {
+    this.roleConnectionModel = roleConnectionModel;
+    this.userModel = userModel;
+    this.playerService = playerService;
+  }
 
   public async connect(tokens: DiscordTokens): Promise<RoleConnection | null> {
     const response = await discordRequest("GET", "/users/@me", tokens.access_token);
