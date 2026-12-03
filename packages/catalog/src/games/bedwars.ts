@@ -32,7 +32,7 @@ const CHALLENGES: Record<string, StatEntry> = {
 
 const PRACTICE_MODE: Record<string, StatEntry> = {
   successes: { color: "§a" },
-  fails: { color: "§c" },
+  fails: { color: "§c", glossary: "practiceFails" },
   successRate: { color: "§6", suffix: "%" },
 };
 
