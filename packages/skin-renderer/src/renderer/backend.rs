@@ -13,9 +13,9 @@ pub trait Backend {
   fn queue(&self) -> &wgpu::Queue;
 
   fn create_instance() -> wgpu::Instance {
-    wgpu::Instance::new(&wgpu::InstanceDescriptor {
+    wgpu::Instance::new(wgpu::InstanceDescriptor {
       backends: wgpu::Backends::all(),
-      ..Default::default()
+      ..wgpu::InstanceDescriptor::new_without_display_handle()
     })
   }
 
