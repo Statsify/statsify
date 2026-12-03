@@ -161,40 +161,40 @@ export class SkyBlockCommand {
     description: (t) => t("commands.skyblock-crimson"),
     args: [PlayerArgument],
   })
-  public crimson(context: CommandContext) {
-    return this.run(context, "crimson");
+  crimson(context: CommandContext) {
+    return this.#run(context, "crimson");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-fishing"),
     args: [PlayerArgument],
   })
-  public fishing(context: CommandContext) {
-    return this.run(context, "fishing");
+  fishing(context: CommandContext) {
+    return this.#run(context, "fishing");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-jacob"),
     args: [PlayerArgument],
   })
-  public jacob(context: CommandContext) {
-    return this.run(context, "jacob");
+  jacob(context: CommandContext) {
+    return this.#run(context, "jacob");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-chocolate"),
     args: [PlayerArgument],
   })
-  public chocolate(context: CommandContext) {
-    return this.run(context, "chocolate");
+  chocolate(context: CommandContext) {
+    return this.#run(context, "chocolate");
   }
 
   @SubCommand({
     description: (t) => t("commands.skyblock-hotf"),
     args: [PlayerArgument],
   })
-  public hotf(context: CommandContext) {
-    return this.run(context, "hotf");
+  hotf(context: CommandContext) {
+    return this.#run(context, "hotf");
   }
 
   @SubCommand({
