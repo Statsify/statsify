@@ -18,16 +18,19 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class GuildLeaderboardService extends LeaderboardService {
-  public constructor(
-    @InjectModel(Guild) private readonly guildModel: ReturnModelType<typeof Guild>,
+  readonly #guildModel: ReturnModelType<typeof Guild>;
+
+  constructor(
+    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
     @InjectRedis() redis: Redis
   ) {
     super(redis);
+    this.#guildModel = guildModel;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (!GUILD_ID_REGEX.test(input)) {
-      const guild = await this.guildModel
+      const guild = await this.#guildModel
         .findOne()
         .where("nameToLower")
         .equals(input.toLowerCase())
@@ -59,7 +62,7 @@ export class GuildLeaderboardService extends LeaderboardService {
     selector.id = true;
     selector.nameFormatted = true;
 
-    const guilds = await this.guildModel
+    const guilds = await this.#guildModel
       .find({ id: { $in: ids } })
       .select(selector)
       .lean()
