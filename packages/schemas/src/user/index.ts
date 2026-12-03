@@ -28,77 +28,77 @@ const tiers = Object.entries(UserTier);
 
 export class User {
   @Field({ mongo: { index: true, unique: true } })
-  public id: string;
+  id: string;
 
   @Field({ mongo: { sparse: true }, store: { required: false } })
-  public uuid?: string;
+  uuid?: string;
 
   @Field({ store: { required: false } })
-  public verifiedAt?: number;
+  verifiedAt?: number;
 
   @Field({ store: { required: false } })
-  public unverifiedAt?: number;
+  unverifiedAt?: number;
 
   @Field({ store: { required: false } })
-  public serverMember?: boolean;
+  serverMember?: boolean;
 
   @Field({ store: { required: false } })
-  public serverBooster?: boolean;
+  serverBooster?: boolean;
 
   @Field({ store: { required: false } })
-  public patreon?: boolean;
+  patreon?: boolean;
 
   @Field({ type: () => Number, store: { required: false } })
-  public tier?: UserTier;
+  tier?: UserTier;
 
   @Field({ store: { required: false } })
-  public hasBadge?: boolean;
+  hasBadge?: boolean;
 
   @Field({ store: { required: false } })
-  public extrudedSkins?: boolean;
+  extrudedSkins?: boolean;
 
   @Field({ type: () => String, store: { required: false } })
-  public theme?: UserTheme;
+  theme?: UserTheme;
 
   @Field({ store: { required: false } })
-  public footer?: UserFooter;
+  footer?: UserFooter;
 
   @Field({ store: { required: false }, type: () => String })
-  public locale?: string | null;
+  locale?: string | null;
 
-  public static isIron(user: User | null): boolean {
-    return this.isTier(user, UserTier.IRON);
+  static isIron(user: User | null): boolean {
+    return User.#isTier(user, UserTier.IRON);
   }
 
-  public static isGold(user: User | null): boolean {
-    return this.isTier(user, UserTier.GOLD);
+  static isGold(user: User | null): boolean {
+    return User.#isTier(user, UserTier.GOLD);
   }
 
-  public static isDiamond(user: User | null): boolean {
-    return this.isTier(user, UserTier.DIAMOND);
+  static isDiamond(user: User | null): boolean {
+    return User.#isTier(user, UserTier.DIAMOND);
   }
 
-  public static isEmerald(user: User | null): boolean {
-    return this.isTier(user, UserTier.EMERALD);
+  static isEmerald(user: User | null): boolean {
+    return User.#isTier(user, UserTier.EMERALD);
   }
 
-  public static isNetherite(user: User | null): boolean {
-    return this.isTier(user, UserTier.NETHERITE);
+  static isNetherite(user: User | null): boolean {
+    return User.#isTier(user, UserTier.NETHERITE);
   }
 
-  public static isStaff(user: User | null): boolean {
-    return this.isTier(user, UserTier.STAFF);
+  static isStaff(user: User | null): boolean {
+    return User.#isTier(user, UserTier.STAFF);
   }
 
-  public static isCore(user: User | null): boolean {
-    return this.isTier(user, UserTier.CORE);
+  static isCore(user: User | null): boolean {
+    return User.#isTier(user, UserTier.CORE);
   }
 
-  public static hasExtrudedSkins(user: User | null): boolean {
-    return this.isTier(user, UserTier.GOLD) && (user?.extrudedSkins ?? false);
+  static hasExtrudedSkins(user: User | null): boolean {
+    return User.#isTier(user, UserTier.GOLD) && (user?.extrudedSkins ?? false);
   }
 
-  public static getLogo(user: User | null) {
+  static getLogo(user: User | null) {
     if (!user) return this.tierToLogo(UserTier.NONE);
     if (user.footer?.icon && (user.tier ?? 0) >= user.footer.icon)
       return user.footer.icon;
@@ -106,7 +106,7 @@ export class User {
     return this.tierToLogo(UserTier.NONE);
   }
 
-  public static tierToLogo(tier: UserTier): UserLogo {
+  static tierToLogo(tier: UserTier): UserLogo {
     switch (tier) {
       case UserTier.NONE:
         return UserLogo.DEFAULT;
@@ -134,14 +134,14 @@ export class User {
     }
   }
 
-  public static getTierName(userOrTier: User | null | UserTier): string {
+  static getTierName(userOrTier: User | null | UserTier): string {
     const tier =
       typeof userOrTier === "number" ? userOrTier : userOrTier?.tier ?? UserTier.NONE;
 
     return prettify(tiers.find(([, value]) => value === tier)?.[0] ?? "NONE");
   }
 
-  private static isTier(user: User | null, tier: UserTier): boolean {
+  static #isTier(user: User | null, tier: UserTier): boolean {
     const userTier = user?.tier ?? UserTier.NONE;
     return userTier >= tier;
   }

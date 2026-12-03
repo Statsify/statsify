@@ -16,31 +16,31 @@ export class ModalBuilder {
   #components: ActionRowBuilder[];
   #title: LocalizationString;
 
-  public constructor(components: ActionRowBuilder[] = []) {
+  constructor(components: ActionRowBuilder[] = []) {
     this.#components = components;
     this.customId(randomUUID());
   }
 
-  public component(component: ActionRowBuilder): this {
+  component(component: ActionRowBuilder): this {
     this.#components.push(component);
     return this;
   }
 
-  public customId(customId: string): this {
+  customId(customId: string): this {
     this.#custom_id = customId;
     return this;
   }
 
-  public title(title: LocalizationString): this {
+  title(title: LocalizationString): this {
     this.#title = title;
     return this;
   }
 
-  public getCustomId() {
+  getCustomId() {
     return this.#custom_id;
   }
 
-  public build(locale: LocalizeFunction): APIModalInteractionResponseCallbackData {
+  build(locale: LocalizeFunction): APIModalInteractionResponseCallbackData {
     return {
       title: translateField(locale, this.#title),
       custom_id: this.#custom_id,

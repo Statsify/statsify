@@ -54,67 +54,67 @@ export class SkyWars {
       additionalFields: ["this.level"],
     },
   })
-  public exp: number;
+  exp: number;
 
   @Field()
-  public coins: number;
+  coins: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.opals"], limit: 50_000 },
   })
-  public souls: number;
+  souls: number;
 
   @Field({
     leaderboard: { additionalFields: ["this.souls"], limit: 50_000 },
   })
-  public opals: number;
+  opals: number;
 
   @Field()
-  public heads: number;
+  heads: number;
 
   @Field()
-  public tokens: number;
+  tokens: number;
 
   @Field()
-  public potionsBrewed: number;
+  potionsBrewed: number;
 
   @Field({
     leaderboard: { enabled: false },
     historical: { enabled: false, fieldName: "Levels Gained" },
   })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: getIntendedLevelFormatted(0) } })
-  public naturalLevelFormatted: string;
+  naturalLevelFormatted: string;
 
   @Field()
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public overall: SkyWarsMode;
+  overall: SkyWarsMode;
 
   @Field()
-  public solo: SkyWarsMode;
+  solo: SkyWarsMode;
 
   @Field()
-  public doubles: SkyWarsMode;
+  doubles: SkyWarsMode;
 
   @Field()
-  public mini: SkyWarsMini;
+  mini: SkyWarsMini;
 
   @Field()
-  public challenges: ChallengesSkyWars;
+  challenges: ChallengesSkyWars;
 
   @Field()
-  public emblem: string;
+  emblem: string;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.exp = data.skywars_experience ?? 0;
     this.coins = data.coins;
     this.souls = data.souls;

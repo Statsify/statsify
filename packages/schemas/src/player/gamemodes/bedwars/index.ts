@@ -70,16 +70,16 @@ export type BedWarsModes = ExtractGameModes<typeof BEDWARS_MODES>;
 
 export class BedWars {
   @Field()
-  public tokens: number;
+  tokens: number;
 
   @Field()
-  public selectedScheme: string;
+  selectedScheme: string;
 
   @Field()
-  public selectedStar: string;
+  selectedStar: string;
 
   @Field()
-  public selectedBrackets: string;
+  selectedBrackets: string;
 
   @Field({
     leaderboard: {
@@ -100,84 +100,84 @@ export class BedWars {
       formatter: Number,
     },
   })
-  public exp: number;
+  exp: number;
 
   @Field({
     leaderboard: { enabled: false },
     historical: { enabled: false, fieldName: "Levels Gained" },
   })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: getIntendedFormattedLevel(0) } })
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field({ store: { default: getIntendedFormattedLevel(0) } })
-  public naturalLevelFormatted: string;
+  naturalLevelFormatted: string;
 
   @Field({ store: { default: getIntendedFormattedLevel(1) } })
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public overall: BedWarsMode;
+  overall: BedWarsMode;
 
   @Field()
-  public solo: BedWarsMode;
+  solo: BedWarsMode;
 
   @Field()
-  public doubles: BedWarsMode;
+  doubles: BedWarsMode;
 
   @Field()
-  public threes: BedWarsMode;
+  threes: BedWarsMode;
 
   @Field()
-  public fours: BedWarsMode;
+  fours: BedWarsMode;
 
   @Field()
-  public core: BedWarsMode;
+  core: BedWarsMode;
 
   @Field()
-  public "4v4": BedWarsMode;
+  "4v4": BedWarsMode;
 
   @Field()
-  public armed: BedWarsMode;
+  armed: BedWarsMode;
 
   @Field()
-  public castle: BedWarsMode;
+  castle: BedWarsMode;
 
   @Field()
-  public lucky: BedWarsMode;
+  lucky: BedWarsMode;
 
   @Field()
-  public rush: BedWarsMode;
+  rush: BedWarsMode;
 
   @Field()
-  public swap: BedWarsMode;
+  swap: BedWarsMode;
 
   @Field()
-  public ultimate: BedWarsMode;
+  ultimate: BedWarsMode;
 
   @Field()
-  public underworld: BedWarsMode;
+  underworld: BedWarsMode;
 
   @Field()
-  public voidless: BedWarsMode;
+  voidless: BedWarsMode;
 
   @Field()
-  public oneBlock: BedWarsMode;
+  oneBlock: BedWarsMode;
 
   @Field()
-  public challenges: BedWarsModeChallenges;
+  challenges: BedWarsModeChallenges;
 
   @Field()
-  public practice: BedWarsPractice;
+  practice: BedWarsPractice;
 
   @Field({ leaderboard: { fieldName: "" } })
-  public slumber: Slumber;
+  slumber: Slumber;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.tokens = data.coins;
 
     this.selectedScheme = data.active_prestige_scheme;
