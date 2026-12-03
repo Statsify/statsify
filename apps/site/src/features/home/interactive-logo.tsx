@@ -14,19 +14,10 @@ import { SpotlightBox } from "~/components/ui/spotlight-box";
 import { cn } from "~/lib/util";
 
 // Dragging blocks a touch swipe from scrolling, so only a fine pointer drags.
-function Draggable({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function Draggable({ children, className }: { children: ReactNode; className?: string }) {
   const [canDrag, setCanDrag] = useState(false);
 
-  useEffect(
-    () => setCanDrag(matchMedia("(hover: hover) and (pointer: fine)").matches),
-    [],
-  );
+  useEffect(() => setCanDrag(matchMedia("(hover: hover) and (pointer: fine)").matches), []);
 
   return (
     <div className={cn("absolute", className)}>
@@ -83,18 +74,10 @@ export function InteractiveLogo() {
   return (
     <div className="relative scale-79 lg:scale-90 xl:scale-95 transition-transform">
       <Draggable className="translate-x-[-30px] translate-y-[5px] lg:translate-y-[-20px] -z-5">
-        <SpotlightTableData
-          title="Wins"
-          value={wins}
-          className="text-mc-green"
-        />
+        <SpotlightTableData title="Wins" value={wins} className="text-mc-green" />
       </Draggable>
       <Draggable className="translate-x-[230px] translate-y-[150px] lg:translate-x-[320px] lg:translate-y-[190px] 2xl:translate-x-[270px] 2xl:translate-y-[240px]">
-        <SpotlightTableData
-          title="Losses"
-          value={losses}
-          className="text-mc-red"
-        />
+        <SpotlightTableData title="Losses" value={losses} className="text-mc-red" />
       </Draggable>
       <Draggable className="translate-y-[230px] translate-x-[-60px] lg:translate-y-[320px]">
         <SpotlightTableData title="WLR" value={wlr} className="text-mc-gold" />

@@ -25,8 +25,7 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
   // Plain anchors, since a router Link on each of 2,000 pills preloads on
   // hover.
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-  const href = (field: string) =>
-    `${prefix}/leaderboards/${encodeURIComponent(field)}`;
+  const href = (field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
   const [filter, setFilter] = useState("");
   const words = filter.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const filtering = words.length > 0;
@@ -64,9 +63,7 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
         <Box key={group.name}>
           <details open={filtering}>
             <summary className="inline-flex cursor-pointer items-center gap-3 text-mc-1.5 font-bold">
-              {group.game && hasGameIcon(group.game) && (
-                <GameIcon game={group.game} />
-              )}
+              {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
               {group.name}
             </summary>
             {/* One class on the list instead of one per link: there are

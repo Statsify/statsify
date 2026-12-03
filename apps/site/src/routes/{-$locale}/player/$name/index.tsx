@@ -21,14 +21,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
  * Fresh for a minute, stale for ten, and served stale for a day if the API is
  * down.
  */
-const EDGE_CACHE =
-  "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
+const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
 
 export const Route = createFileRoute("/{-$locale}/player/$name/")({
   loader: async ({ context: { player, queryClient } }) => {
-    const page = await queryClient.ensureQueryData(
-      playerPageQuery(player.uuid),
-    );
+    const page = await queryClient.ensureQueryData(playerPageQuery(player.uuid));
 
     return { ...player, updatedAt: page.updatedAt };
   },
@@ -59,10 +56,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/")({
             })
           : []),
       ],
-      links: [
-        SANS_PRELOAD,
-        { rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` },
-      ],
+      links: [SANS_PRELOAD, { rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` }],
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),

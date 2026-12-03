@@ -6,15 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Container,
-  Footer,
-  Header,
-  If,
-  SidebarItem,
-  Table,
-  formatProgression,
-} from "#components";
+import { Container, Footer, Header, If, SidebarItem, Table, formatProgression } from "#components";
 import { FormattedGame, type GameMode, SpeedUHCMode, SpeedUHCModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
@@ -52,9 +44,7 @@ export const SpeedUHCProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.SPEED_UHC} §fStats §r(${mode.formatted})`}
-        description={`§7${t("stats.level")}: ${
-          speeduhc.levelFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.level")}: ${speeduhc.levelFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.score"),
           progression: speeduhc.progression,

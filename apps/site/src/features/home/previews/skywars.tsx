@@ -29,18 +29,10 @@ export function SkyWarsPreview({
   const stats = skywars.overall;
 
   return (
-    <div
-      className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}
-    >
+    <div className={cn("grid grid-cols-3 gap-2 sm:whitespace-nowrap", className)}>
       <div className="col-span-3 grid grid-cols-1 xl:grid-cols-balanced gap-2 text-center">
-        <Skin
-          uuid={skywars.uuid}
-          className="xl:row-start-1 xl:row-end-4 hidden xl:block"
-        />
-        <Nametag
-          prefixName={skywars.prefixName}
-          className="row-start-1 xl:col-start-2"
-        />
+        <Skin uuid={skywars.uuid} className="xl:row-start-1 xl:row-end-4 hidden xl:block" />
+        <Nametag prefixName={skywars.prefixName} className="row-start-1 xl:col-start-2" />
         <Progression
           className="row-start-2 xl:col-start-2"
           label="Level"
@@ -58,31 +50,11 @@ export function SkyWarsPreview({
           (Overall)
         </Box>
         <Sidebar className="row-start-3 xl:row-start-1 xl:row-end-4">
-          <SidebarItem
-            color="text-mc-gold"
-            name="Coins"
-            value={n(skywars.coins)}
-          />
-          <SidebarItem
-            color="text-mc-dark-green"
-            name="Tokens"
-            value={n(skywars.tokens)}
-          />
-          <SidebarItem
-            color="text-mc-aqua"
-            name="Souls"
-            value={n(skywars.souls)}
-          />
-          <SidebarItem
-            color="text-mc-blue"
-            name="Opals"
-            value={n(skywars.opals)}
-          />
-          <SidebarItem
-            color="text-mc-dark-purple"
-            name="Heads"
-            value={n(skywars.heads)}
-          />
+          <SidebarItem color="text-mc-gold" name="Coins" value={n(skywars.coins)} />
+          <SidebarItem color="text-mc-dark-green" name="Tokens" value={n(skywars.tokens)} />
+          <SidebarItem color="text-mc-aqua" name="Souls" value={n(skywars.souls)} />
+          <SidebarItem color="text-mc-blue" name="Opals" value={n(skywars.opals)} />
+          <SidebarItem color="text-mc-dark-purple" name="Heads" value={n(skywars.heads)} />
           <SidebarItem
             color="text-mc-pink"
             name="Potions Brewed"
@@ -90,16 +62,8 @@ export function SkyWarsPreview({
           />
         </Sidebar>
       </div>
-      <TableData
-        title={t("default:stats.wins")}
-        value={n(stats.wins)}
-        color="text-mc-green"
-      />
-      <TableData
-        title={t("default:stats.losses")}
-        value={n(stats.losses)}
-        color="text-mc-red"
-      />
+      <TableData title={t("default:stats.wins")} value={n(stats.wins)} color="text-mc-green" />
+      <TableData title={t("default:stats.losses")} value={n(stats.losses)} color="text-mc-red" />
       <TableData title="WLR" value={n(stats.wlr)} color="text-mc-gold" />
     </div>
   );

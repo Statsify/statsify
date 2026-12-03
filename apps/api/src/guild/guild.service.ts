@@ -46,11 +46,7 @@ export class GuildService {
     this.#playerModel = playerModel;
   }
 
-  async get(
-    inputtedTag: string,
-    type: GuildQuery,
-    cache: CacheLevel
-  ): Promise<Guild | null> {
+  async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
     let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
@@ -96,11 +92,11 @@ export class GuildService {
       // Merge the exp history from hypixel and the cached guild
       const combinedExpHistory = {
         ...cacheMember?.expHistoryDays?.reduce(
-          (acc, day, index) => { 
+          (acc, day, index) => {
             acc[day] = cacheMember.expHistory[index];
-            return acc; 
+            return acc;
           },
-          {} as Record<string, number> 
+          {} as Record<string, number>
         ),
         ...Object.fromEntries(
           member.expHistoryDays.map((day, index) => [day, member.expHistory[index]])
@@ -108,7 +104,11 @@ export class GuildService {
       };
 
       // Add all the days to the guild total exp history
-      for (const [index, [day, exp]] of Object.entries(combinedExpHistory).toSorted().toReversed().slice(0, 30).entries()) {
+      for (const [index, [day, exp]] of Object.entries(combinedExpHistory)
+        .toSorted()
+        .toReversed()
+        .slice(0, 30)
+        .entries()) {
         member.expHistory[index] = exp;
         member.expHistoryDays[index] = day;
         guildExpHistory[day] = guildExpHistory[day] ? guildExpHistory[day] + exp : exp;
@@ -128,23 +128,27 @@ export class GuildService {
       .exec();
 
     // Get scaled gexp
-   for (const [index, [day, exp]] of Object.entries(guildExpHistory).toSorted().toReversed().slice(0, 30).entries()) {
+    for (const [index, [day, exp]] of Object.entries(guildExpHistory)
+      .toSorted()
+      .toReversed()
+      .slice(0, 30)
+      .entries()) {
       const scaled = this.#scaleGexp(exp);
-    
+
       guild.expHistory[index] = exp;
       guild.expHistoryDays[index] = day;
       guild.scaledExpHistory[index] = scaled;
-    
+
       if (index === 0) {
         guild.daily = exp;
         guild.scaledDaily = scaled;
       }
-    
+
       if (index < 7) {
         guild.weekly += exp;
         guild.scaledWeekly += scaled;
       }
-    
+
       guild.monthly += exp;
       guild.scaledMonthly += scaled;
     }
@@ -165,7 +169,7 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
-  public async getStored(
+  async getStored(
     tag: string,
     type: Exclude<GuildQuery, typeof GuildQuery.PLAYER>,
     selector: Record<string, boolean> = {}
@@ -218,11 +222,7 @@ export class GuildService {
     return [guild, tag];
   }
 
-  async #handleGuildNotFound(
-    cachedGuild: Guild | null,
-    tag: string,
-    type: GuildQuery
-  ) {
+  async #handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
     // There is nothing to delete so just escape
     if (!cachedGuild) return;
 

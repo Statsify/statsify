@@ -16,10 +16,7 @@ export type { LocalizeFunction };
 export const getLocalizeFunction = (locale: string): LocalizeFunction =>
   createLocalizeFunction(i18next.getFixedT(locale), locale);
 
-export type LocalizationString =
-  | string |
-  number |
-  ((t: LocalizeFunction) => string);
+export type LocalizationString = string | number | ((t: LocalizeFunction) => string);
 
 const shouldTranslate = (str: LocalizationString): boolean => {
   const type = typeof str;
@@ -50,9 +47,7 @@ export const translateObject = <T extends Record<string, LocalizationString | an
   return obj;
 };
 
-export const translateToAllLanguages = (
-  key: LocalizationString
-): Record<string, string> => {
+export const translateToAllLanguages = (key: LocalizationString): Record<string, string> => {
   const { options } = i18next;
 
   if (!Array.isArray(options.preload)) return {};

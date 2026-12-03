@@ -54,10 +54,13 @@ export class GuildLeaderboardService extends LeaderboardService {
     ids: string[],
     fields: string[]
   ): Promise<Map<string, LeaderboardAdditionalStats>> {
-    const selector = fields.reduce((acc, key) => {
-      acc[key] = true;
-      return acc;
-    }, {} as Record<string, boolean>);
+    const selector = fields.reduce(
+      (acc, key) => {
+        acc[key] = true;
+        return acc;
+      },
+      {} as Record<string, boolean>
+    );
 
     selector.id = true;
     selector.nameFormatted = true;

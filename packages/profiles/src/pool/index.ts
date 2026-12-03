@@ -61,15 +61,12 @@ export class RenderPool {
   public render(request: RenderRequest): Promise<Uint8Array<ArrayBuffer>> {
     if (this.broken) return Promise.reject(this.broken);
     // Piscina's `maxQueue` rejects with a plain Error callers can't tell apart.
-    if (this.pool.queueSize >= this.queueLimit)
-      return Promise.reject(new PoolBusyError());
+    if (this.pool.queueSize >= this.queueLimit) return Promise.reject(new PoolBusyError());
 
-    return this.pool
-      .run(request, { signal: AbortSignal.timeout(this.timeoutMs) })
-      .then((image) => {
-        this.rendered = true;
-        return image;
-      });
+    return this.pool.run(request, { signal: AbortSignal.timeout(this.timeoutMs) }).then((image) => {
+      this.rendered = true;
+      return image;
+    });
   }
 
   public close(): Promise<void> {
@@ -78,8 +75,7 @@ export class RenderPool {
 }
 
 if (import.meta.vitest) {
-  const { afterAll, afterEach, beforeAll, describe, expect, it, vi } =
-    import.meta.vitest;
+  const { afterAll, afterEach, beforeAll, describe, expect, it, vi } = import.meta.vitest;
   const { mkdtemp, rm, writeFile } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
@@ -137,10 +133,7 @@ if (import.meta.vitest) {
     it("runs as many renders at once as it has workers", async () => {
       const pool = create({ size: 2 });
 
-      const threads = await Promise.all([
-        pool.render(request()),
-        pool.render(request()),
-      ]);
+      const threads = await Promise.all([pool.render(request()), pool.render(request())]);
 
       expect(new Set(threads.map(([thread]) => thread)).size).toBe(2);
     });
@@ -152,9 +145,7 @@ if (import.meta.vitest) {
       const queued = pool.render(request());
       expect(pool.pending).toBe(1);
 
-      await expect(pool.render(request())).rejects.toBeInstanceOf(
-        PoolBusyError,
-      );
+      await expect(pool.render(request())).rejects.toBeInstanceOf(PoolBusyError);
       await expect(Promise.all([running, queued])).resolves.toHaveLength(2);
     });
 
@@ -164,12 +155,10 @@ if (import.meta.vitest) {
       // machine.
       await vi.waitFor(() => pool.render(request()), { timeout: 5000 });
 
-      await expect(pool.render(request({ behavior: "fail" }))).rejects.toThrow(
-        "boom",
-      );
-      await expect(
-        pool.render(request({ behavior: "hang" })),
-      ).rejects.toMatchObject({ name: "AbortError" });
+      await expect(pool.render(request({ behavior: "fail" }))).rejects.toThrow("boom");
+      await expect(pool.render(request({ behavior: "hang" }))).rejects.toMatchObject({
+        name: "AbortError",
+      });
       await vi.waitFor(() => pool.render(request()), { timeout: 5000 });
     });
 
@@ -178,10 +167,9 @@ if (import.meta.vitest) {
       await expect(pool.render(request())).rejects.toThrow("no fonts");
 
       // A render queued for the replacement worker waits out the timeout first.
-      await vi.waitFor(
-        () => expect(pool.render(request())).rejects.toThrow("no fonts"),
-        { timeout: 5000 },
-      );
+      await vi.waitFor(() => expect(pool.render(request())).rejects.toThrow("no fonts"), {
+        timeout: 5000,
+      });
     });
   });
 }

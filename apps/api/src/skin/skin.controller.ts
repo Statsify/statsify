@@ -16,7 +16,11 @@ import {
 } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
-import { ErrorResponse, GetSkinTexturesResponse, PlayerNotFoundException } from "@statsify/api-client";
+import {
+  ErrorResponse,
+  GetSkinTexturesResponse,
+  PlayerNotFoundException,
+} from "@statsify/api-client";
 import { HeadDto, PlayerDto, UuidDto } from "#dtos";
 import { SkinService } from "./skin.service.js";
 
@@ -42,7 +46,7 @@ export class SkinController {
   @Get("/head/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
-  public async getStoredHead(@Query() { uuid, size }: HeadDto) {
+  async getStoredHead(@Query() { uuid, size }: HeadDto) {
     const head = await this.#skinService.getStoredHead(uuid, size);
     return new StreamableFile(head, { type: "image/png" });
   }
@@ -59,7 +63,7 @@ export class SkinController {
   @Get("/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
-  public async getStoredRender(@Query() { uuid }: UuidDto) {
+  async getStoredRender(@Query() { uuid }: UuidDto) {
     const render = await this.#skinService.getStoredRender(uuid);
     return new StreamableFile(render, { type: "image/png" });
   }

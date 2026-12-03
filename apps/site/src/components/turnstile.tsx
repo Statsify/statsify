@@ -18,7 +18,7 @@ interface TurnstileApi {
       callback: (token: string) => void;
       "expired-callback"?: () => void;
       "error-callback"?: () => void;
-    },
+    }
   ): string;
   remove(widgetId: string): void;
 }
@@ -29,8 +29,7 @@ declare global {
   }
 }
 
-const SCRIPT_SRC =
-  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 let loading: Promise<TurnstileApi> | undefined;
 
@@ -48,9 +47,7 @@ function loadTurnstile(): Promise<TurnstileApi> {
       if (window.turnstile) resolve(window.turnstile);
       else reject(new Error("Turnstile loaded without its API"));
     });
-    script.addEventListener("error", () =>
-      reject(new Error("Turnstile failed to load")),
-    );
+    script.addEventListener("error", () => reject(new Error("Turnstile failed to load")));
     document.head.append(script);
   });
 

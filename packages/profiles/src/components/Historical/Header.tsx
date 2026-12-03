@@ -66,12 +66,12 @@ export const HistoricalHeader = ({
         {nameTag}
         <box width="100%" height="remaining">
           <text>
-            {timeType === HistoricalTimes.SESSION ?
-              `Started ${format(sessionReset!, DATE_FORMAT)} (${formatDistanceToNowStrict(
-                sessionReset!,
-                { addSuffix: true, roundingMethod: "floor" }
-              )})` :
-              `${format(start, DATE_FORMAT)} ➡ ${format(end, DATE_FORMAT)}`}
+            {timeType === HistoricalTimes.SESSION
+              ? `Started ${format(sessionReset!, DATE_FORMAT)} (${formatDistanceToNowStrict(
+                  sessionReset!,
+                  { addSuffix: true, roundingMethod: "floor" }
+                )})`
+              : `${format(start, DATE_FORMAT)} ➡ ${format(end, DATE_FORMAT)}`}
           </text>
         </box>
         <div width="100%">

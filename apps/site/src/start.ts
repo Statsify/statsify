@@ -29,44 +29,36 @@ const sentryMiddleware = createIsomorphicFn()
   }))
   .client(() => ({ request: [], function: [] }));
 
-const sentryInit = createMiddleware({ type: "request" }).server(
-  async ({ next }) => {
-    await ensureServerSentry();
-    return next();
-  },
-);
+const sentryInit = createMiddleware({ type: "request" }).server(async ({ next }) => {
+  await ensureServerSentry();
+  return next();
+});
 
-const redirects = createMiddleware({ type: "request" }).server(
-  ({ request, next }) => {
-    const url = new URL(request.url);
-    const target = redirectFor(url.pathname);
-    if (!target) return next();
+const redirects = createMiddleware({ type: "request" }).server(({ request, next }) => {
+  const url = new URL(request.url);
+  const target = redirectFor(url.pathname);
+  if (!target) return next();
 
-    return new Response(null, {
-      status: 301,
-      headers: {
-        // Site paths keep the query string (`?category=`), external links do
-        // not.
-        Location: target.startsWith("/") ? `${target}${url.search}` : target,
-        "Cache-Control": "public, max-age=3600",
-        "CDN-Cache-Control": "max-age=86400",
-      },
-    });
-  },
-);
+  return new Response(null, {
+    status: 301,
+    headers: {
+      // Site paths keep the query string (`?category=`), external links do
+      // not.
+      Location: target.startsWith("/") ? `${target}${url.search}` : target,
+      "Cache-Control": "public, max-age=3600",
+      "CDN-Cache-Control": "max-age=86400",
+    },
+  });
+});
 
 // Static files skip this, so the proxy in front adds the header for them.
-const robotsTag = createMiddleware({ type: "request" }).server(
-  async ({ next }) => {
-    const [{ indexable }, result] = await Promise.all([siteConfig(), next()]);
-    if (!indexable) result.response.headers.set("X-Robots-Tag", "noindex");
-    return result;
-  },
-);
+const robotsTag = createMiddleware({ type: "request" }).server(async ({ next }) => {
+  const [{ indexable }, result] = await Promise.all([siteConfig(), next()]);
+  if (!indexable) result.response.headers.set("X-Robots-Tag", "noindex");
+  return result;
+});
 
-const publicOrigin = createServerOnlyFn(
-  async () => new URL((await siteConfig()).publicUrl).origin,
-);
+const publicOrigin = createServerOnlyFn(async () => new URL((await siteConfig()).publicUrl).origin);
 
 // A proxy that ends TLS hands the app `http://` requests for `https://` pages.
 const csrf = createCsrfMiddleware({
@@ -102,8 +94,7 @@ const responseHeaders = createMiddleware({ type: "request" }).server(
       });
     }
 
-    for (const [name, value] of Object.entries(SECURITY_HEADERS))
-      response.headers.set(name, value);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
 
     if (
       response.status >= 500 ||
@@ -116,21 +107,19 @@ const responseHeaders = createMiddleware({ type: "request" }).server(
     }
 
     return result ? { ...result, response } : response;
-  },
+  }
 );
 
 // The router would hand `/player/<name>.png` to the player page's `$name`.
 const PLAYER_IMAGE = /^\/player\/([\w-]+)\.png$/;
 
-const unfurlImages = createMiddleware({ type: "request" }).server(
-  async ({ request, next }) => {
-    const match = PLAYER_IMAGE.exec(new URL(request.url).pathname);
-    if (!match) return next();
+const unfurlImages = createMiddleware({ type: "request" }).server(async ({ request, next }) => {
+  const match = PLAYER_IMAGE.exec(new URL(request.url).pathname);
+  if (!match) return next();
 
-    const { playerImageByName } = await import("~/server/images.server");
-    return playerImageByName(match[1]);
-  },
-);
+  const { playerImageByName } = await import("~/server/images.server");
+  return playerImageByName(match[1]);
+});
 
 export const startInstance = createStart(() => {
   const sentry = sentryMiddleware();

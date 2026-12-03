@@ -12,5 +12,4 @@ export const REDIRECT_HEADERS = {
   "CDN-Cache-Control": "max-age=3600",
 };
 
-export const possessive = (username: string) =>
-  `${username}'${username.endsWith("s") ? "" : "s"}`;
+export const possessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;

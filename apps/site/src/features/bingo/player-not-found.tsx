@@ -26,12 +26,7 @@ export function PlayerNotFound() {
 
   return (
     <Error className="gap-8 flex-col-reverse md:flex-col px-8">
-      <Search
-        key={name}
-        className="w-full"
-        defaultValue={name}
-        target="bingo"
-      />
+      <Search key={name} className="w-full" defaultValue={name} target="bingo" />
       <div className="flex flex-col items-center justify-center gap-4">
         <Box>
           <span className="text-mc-dark-red">[</span>
@@ -47,11 +42,7 @@ export function PlayerNotFound() {
         </p>
         {name && (
           <Button asChild className="w-64">
-            <Link
-              to="/{-$locale}/player/$name"
-              params={{ name }}
-              activeOptions={{ exact: true }}
-            >
+            <Link to="/{-$locale}/player/$name" params={{ name }} activeOptions={{ exact: true }}>
               {t("bingo.notFound.lookup", { name })}
             </Link>
           </Button>

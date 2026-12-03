@@ -94,9 +94,7 @@ function LookupButton({ name }: { name: string }) {
   async function lookup() {
     setState({ status: "pending" });
 
-    const result = await lookupPlayer({ data: { name, token } }).catch(
-      () => undefined,
-    );
+    const result = await lookupPlayer({ data: { name, token } }).catch(() => undefined);
 
     // Turnstile tokens are single-use: a fresh widget for the next attempt.
     setToken(undefined);
@@ -133,12 +131,9 @@ function LookupButton({ name }: { name: string }) {
   }
 
   let message: string | undefined;
-  if (state.status === "unknown")
-    message = t("player.notFound.unknown", { name });
-  else if (state.status === "unavailable")
-    message = t("player.notFound.unavailable");
-  else if (state.status === "verification")
-    message = t("player.notFound.verify");
+  if (state.status === "unknown") message = t("player.notFound.unknown", { name });
+  else if (state.status === "unavailable") message = t("player.notFound.unavailable");
+  else if (state.status === "verification") message = t("player.notFound.verify");
   else if (state.status === "error") message = t("player.notFound.error");
   else if (state.status === "limited" && remaining > 0)
     message = t("player.notFound.limited", { seconds: remaining });

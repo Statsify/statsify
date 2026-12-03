@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  Container,
-  Footer,
-  Header,
-  SidebarItem,
-  Table,
-  formatProgression,
-} from "#components";
+import { Container, Footer, Header, SidebarItem, Table, formatProgression } from "#components";
 import { FormattedGame } from "@statsify/schemas";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
@@ -45,15 +38,15 @@ export const TurboKartRacersProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.TURBO_KART_RACERS} §fStats`}
-        description={`§7${t("stats.prefix")}: ${
-          turbokartracers.naturalPrefix
-        }\n${formatProgression({
-          t,
-          label: t("stats.progression.goldTrophy"),
-          progression: turbokartracers.progression,
-          currentLevel: turbokartracers.currentPrefix,
-          nextLevel: turbokartracers.nextPrefix,
-        })}`}
+        description={`§7${t("stats.prefix")}: ${turbokartracers.naturalPrefix}\n${formatProgression(
+          {
+            t,
+            label: t("stats.progression.goldTrophy"),
+            progression: turbokartracers.progression,
+            currentLevel: turbokartracers.currentPrefix,
+            nextLevel: turbokartracers.nextPrefix,
+          }
+        )}`}
         time={time}
       />
       <Table.table>
@@ -90,11 +83,7 @@ export const TurboKartRacersProfile = ({
             value={t(turbokartracers.bronze)}
             color="§#cd7f32"
           />
-          <Table.td
-            title={t("stats.totalTrophies")}
-            value={t(turbokartracers.total)}
-            color="§a"
-          />
+          <Table.td title={t("stats.totalTrophies")} value={t(turbokartracers.total)} color="§a" />
         </Table.tr>
       </Table.table>
       <Footer logo={logo} user={user} />

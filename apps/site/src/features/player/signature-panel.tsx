@@ -45,11 +45,7 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
 
   return (
     <Box
-      title={
-        <span className="text-mc-1 lg:text-mc-1.5">
-          {t("player.signature.title")}
-        </span>
-      }
+      title={<span className="text-mc-1 lg:text-mc-1.5">{t("player.signature.title")}</span>}
       className="content:flex content:flex-col content:gap-4"
     >
       <p className={LABEL}>{t("player.signature.description")}</p>
@@ -86,7 +82,7 @@ function Snippet({ label, text }: { label: string; text: string }) {
   const copy = () =>
     navigator.clipboard.writeText(text).then(
       () => setCopied(true),
-      () => undefined,
+      () => undefined
     );
 
   return (

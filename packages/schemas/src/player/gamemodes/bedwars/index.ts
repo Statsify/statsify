@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BedWarsMode,
-  BedWarsModeChallenges,
-  DreamsBedWarsMode,
-} from "./mode.js";
+import { BedWarsMode, BedWarsModeChallenges, DreamsBedWarsMode } from "./mode.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
@@ -85,13 +81,8 @@ export class BedWars {
     leaderboard: {
       fieldName: "Level",
       hidden: true,
-      formatter: (exp: number) =>
-        getIntendedFormattedLevel(Math.floor(getLevel(exp))),
-      additionalFields: [
-        "this.overall.wins",
-        "this.overall.finalKills",
-        "this.overall.fkdr",
-      ],
+      formatter: (exp: number) => getIntendedFormattedLevel(Math.floor(getLevel(exp))),
+      additionalFields: ["this.overall.wins", "this.overall.finalKills", "this.overall.fkdr"],
     },
     historical: {
       hidden: false,

@@ -33,10 +33,7 @@ const LICENSE_HEADER = [
 const STATIC_ASSETS = { headers: { "cache-control": "public, max-age=86400" } };
 
 // Both are harmless here: "use client" lines and Nitro's unnamed chunks.
-const IGNORED_LOGS = new Set([
-  "MODULE_LEVEL_DIRECTIVE",
-  "MISSING_CODE_SPLITTING_GROUP_DEBUG_NAME",
-]);
+const IGNORED_LOGS = new Set(["MODULE_LEVEL_DIRECTIVE", "MISSING_CODE_SPLITTING_GROUP_DEBUG_NAME"]);
 
 export default defineConfig({
   resolve: {
@@ -61,10 +58,7 @@ export default defineConfig({
     nitro({
       // Closing the pool, Redis and Sentry on shutdown lets SIGINT and
       // SIGTERM end the process.
-      plugins: [
-        "./src/server/startup.plugin.ts",
-        "./src/server/shutdown.plugin.ts",
-      ],
+      plugins: ["./src/server/startup.plugin.ts", "./src/server/shutdown.plugin.ts"],
       routeRules: {
         "/fonts/**": STATIC_ASSETS,
         "/backgrounds/**": STATIC_ASSETS,
