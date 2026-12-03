@@ -27,88 +27,88 @@ export class Interaction {
   private locale: string | null = null;
   private readonly acknowledged = Promise.withResolvers<void>();
 
-  public constructor(
+  constructor(
     private readonly rest: RestClient,
     private readonly data: InteractionServer.InteractionData,
     private readonly applicationId: string,
     private readonly respond?: InteractionResponder
   ) {}
 
-  public isGuildInteraction() {
+  isGuildInteraction() {
     return this.data.guild_id !== null;
   }
 
-  public isCommandInteraction() {
+  isCommandInteraction() {
     return this.data.type === InteractionType.ApplicationCommand;
   }
 
-  public isAutocompleteInteraction() {
+  isAutocompleteInteraction() {
     return this.data.type === InteractionType.ApplicationCommandAutocomplete;
   }
 
-  public isMessageComponentInteraction() {
+  isMessageComponentInteraction() {
     return this.data.type === InteractionType.MessageComponent;
   }
 
-  public isButtonInteraction() {
+  isButtonInteraction() {
     return (
       this.isMessageComponentInteraction() &&
       this.getData().component_type === ComponentType.Button
     );
   }
 
-  public isSelectMenuInteraction() {
+  isSelectMenuInteraction() {
     return (
       this.isMessageComponentInteraction() &&
       this.getData().component_type === ComponentType.SelectMenu
     );
   }
 
-  public isModalInteraction() {
+  isModalInteraction() {
     return this.data.type === InteractionType.ModalSubmit;
   }
 
-  public isPingInteraction() {
+  isPingInteraction() {
     return this.data.type === InteractionType.Ping;
   }
 
-  public getData(): any {
+  getData(): any {
     return this.data.data;
   }
 
-  public getChannelId() {
+  getChannelId() {
     return this.data.channel_id;
   }
 
-  public getGuildId() {
+  getGuildId() {
     return this.data.guild_id;
   }
 
-  public getUserId() {
+  getUserId() {
     return this.getUser().id;
   }
 
-  public getUser() {
+  getUser() {
     return (this.data.user as APIUser) ?? (this.data.member as APIGuildMember).user;
   }
 
-  public getLocale() {
+  getLocale() {
     return this.locale ?? this.data.locale ?? "en-US";
   }
 
-  public setLocale(locale: string | null) {
+  setLocale(locale: string | null) {
     this.locale = locale;
   }
 
-  public t() {
+  t() {
     return getLocalizeFunction(this.getLocale());
   }
 
-  public getCustomId(): string {
+  getCustomId(): string {
     return this.getData().custom_id;
   }
 
-  public async reply(data: InteractionServer.InteractionReply) {
+  async reply(data: InteractionServer.InteractionReply) {
     try {
       if (this.respond !== undefined) {
         await this.respond(data);
@@ -124,7 +124,7 @@ export class Interaction {
     }
   }
 
-  public async editReply(data: Message | IMessage) {
+  async editReply(data: Message | IMessage) {
     await this.request({
       method: "patch",
       path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
@@ -132,14 +132,14 @@ export class Interaction {
     });
   }
 
-  public async deleteReply() {
+  async deleteReply() {
     await this.request({
       method: "delete",
       path: `/webhooks/${this.applicationId}/${this.data.token}/messages/@original`,
     });
   }
 
-  public async sendFollowup(data: Message | IMessage) {
+  async sendFollowup(data: Message | IMessage) {
     await this.request({
       method: "post",
       path: `/webhooks/${this.applicationId}/${this.data.token}`,
@@ -147,7 +147,7 @@ export class Interaction {
     });
   }
 
-  public async editFollowup(messageId: string, data: Message | IMessage) {
+  async editFollowup(messageId: string, data: Message | IMessage) {
     await this.request({
       method: "patch",
       path: `/webhooks/${this.applicationId}/${this.data.token}/messages/${messageId}`,
@@ -155,14 +155,14 @@ export class Interaction {
     });
   }
 
-  public async deleteFollowup(messageId: string) {
+  async deleteFollowup(messageId: string) {
     await this.request({
       method: "delete",
       path: `/webhooks/${this.applicationId}/${this.data.token}/messages/${messageId}`,
     });
   }
 
-  public convertToApiData(m: Message | IMessage) {
+  convertToApiData(m: Message | IMessage) {
     const message = m instanceof Message ? m : new Message(m);
     return message.toAPI(getLocalizeFunction(this.getLocale()));
   }

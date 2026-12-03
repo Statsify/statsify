@@ -11,9 +11,9 @@ import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { LocalizationString } from "#messages";
 
 export class TextArgument extends AbstractArgument {
-  public type = ApplicationCommandOptionType.String;
+  type = ApplicationCommandOptionType.String;
 
-  public constructor(
+  constructor(
     public name = "content",
     public description: LocalizationString = (t) => t("arguments.text"),
     public required = true

@@ -54,9 +54,9 @@ import { STATUS_COLORS } from "@statsify/logger";
   ],
 })
 export class LanguageCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
     if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 

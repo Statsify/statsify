@@ -25,9 +25,9 @@ function getCapeFront(cape: Image) {
 
 @Command({ description: (t) => t("commands.cape"), args: [MojangPlayerArgument] })
 export class CapeCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const user = context.getUser();
 
     const player = await this.apiService.getPlayerSkinTextures(

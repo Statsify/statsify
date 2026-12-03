@@ -18,9 +18,9 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
 
 @Command({ description: (t) => t("commands.uuid"), args: [new MojangPlayerArgument()] })
 export class UUIDCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const user = context.getUser();
 
     const { username, uuid } = await this.apiService.getPlayerSkinTextures(

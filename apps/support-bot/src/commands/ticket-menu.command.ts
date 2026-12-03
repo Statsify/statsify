@@ -21,9 +21,9 @@ import { config } from "@statsify/util";
 
 @Command({ description: (t) => t("commands.ticket-menu"), tier: UserTier.CORE, userCommand: false })
 export class TicketMenuCommand {
-  public constructor(private readonly messageService: MessageService) {}
+  constructor(private readonly messageService: MessageService) {}
 
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const rules = [
       "Support is in **English only**, please use a translator if necessary.",
       "Abuse of the ticket system will lead to **punishment(s)**",

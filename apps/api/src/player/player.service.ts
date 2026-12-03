@@ -33,7 +33,7 @@ type PlayerModel = ReturnModelType<typeof Player>;
 
 @Injectable()
 export class PlayerService {
-  public constructor(
+  constructor(
     private readonly hypixelService: HypixelService,
     @Inject(forwardRef(() => PlayerLeaderboardService))
     private readonly playerLeaderboardService: Circular<PlayerLeaderboardService>,
@@ -47,7 +47,7 @@ export class PlayerService {
    * @param cacheLevel What type of data to return (cached/live)
    * @param selector (optional) A mongo selector to select specific fields
    */
-  public async get(
+  async get(
     tag: string,
     cacheLevel: CacheLevel,
     selector?: Record<string, boolean>
@@ -94,7 +94,7 @@ export class PlayerService {
     return null;
   }
 
-  public async update(data: APIData) {
+  async update(data: APIData) {
     const player = new Player(data);
 
     const mongoPlayer = await this.findMongoDocument(player.uuid, {
@@ -111,7 +111,7 @@ export class PlayerService {
     return this.saveOne(player, false);
   }
 
-  public getPlayers(start: number, end: number) {
+  getPlayers(start: number, end: number) {
     return this.playerLeaderboardService["getLeaderboardFromRedis"](
       Player,
       "stats.general.networkExp",
@@ -120,7 +120,7 @@ export class PlayerService {
     );
   }
 
-  public async getStatus(tag: string) {
+  async getStatus(tag: string) {
     const player = await this.get(tag, CacheLevel.CACHE, {
       uuid: true,
       displayName: true,
@@ -151,7 +151,7 @@ export class PlayerService {
    * @param tag UUID or Username of the player
    * @description Deletes a player from mongo and redis
    */
-  public async delete(tag: string) {
+  async delete(tag: string) {
     const player = await this.findMongoDocument(tag, {});
 
     if (!player) return false;
@@ -170,7 +170,7 @@ export class PlayerService {
     return true;
   }
 
-  public async saveOne(player: Player, registerAutocomplete: boolean) {
+  async saveOne(player: Player, registerAutocomplete: boolean) {
     // Serialize and flatten the player
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);

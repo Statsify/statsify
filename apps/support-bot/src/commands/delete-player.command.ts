@@ -24,9 +24,9 @@ import { UserTier } from "@statsify/schemas";
   userCommand: false,
 })
 export class DeletePlayerCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const player = await this.apiService.getPlayer(context.option("player"));
     const deleted = await this.apiService.deletePlayer(player.uuid);
 

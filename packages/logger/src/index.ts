@@ -43,7 +43,7 @@ export class Logger implements LoggerService {
   private originalContext?: string;
   private static lastTimeStampAt?: number;
 
-  public constructor(
+  constructor(
     protected context?: string,
     protected options: ConsoleLoggerOptions = {}
   ) {
@@ -56,9 +56,9 @@ export class Logger implements LoggerService {
     }
   }
 
-  public log(message: any, context?: string): void;
-  public log(message: any, ...optionalParameters: [...any, string?]): void;
-  public log(message: any, ...optionalParameters: any[]) {
+  log(message: any, context?: string): void;
+  log(message: any, ...optionalParameters: [...any, string?]): void;
+  log(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("log")) {
       return;
     }
@@ -71,9 +71,9 @@ export class Logger implements LoggerService {
     Logger.printMessage(messages, context, "log");
   }
 
-  public error(message: any, context?: string): void;
-  public error(message: any, ...optionalParameters: [...any, string?]): void;
-  public error(message: any, ...optionalParameters: any[]) {
+  error(message: any, context?: string): void;
+  error(message: any, ...optionalParameters: [...any, string?]): void;
+  error(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("error")) {
       return;
     }
@@ -96,9 +96,9 @@ export class Logger implements LoggerService {
     Logger.printMessage(messages, context, "error", "stderr", "📉");
   }
 
-  public warn(message: any, context?: string): void;
-  public warn(message: any, ...optionalParameters: [...any, string?]): void;
-  public warn(message: any, ...optionalParameters: any[]) {
+  warn(message: any, context?: string): void;
+  warn(message: any, ...optionalParameters: [...any, string?]): void;
+  warn(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("warn")) {
       return;
     }
@@ -111,9 +111,9 @@ export class Logger implements LoggerService {
     Logger.printMessage(messages, context, "warn");
   }
 
-  public debug(message: any, context?: string): void;
-  public debug(message: any, ...optionalParameters: [...any, string?]): void;
-  public debug(message: any, ...optionalParameters: any[]) {
+  debug(message: any, context?: string): void;
+  debug(message: any, ...optionalParameters: [...any, string?]): void;
+  debug(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("debug")) {
       return;
     }
@@ -126,9 +126,9 @@ export class Logger implements LoggerService {
     Logger.printMessage(messages, context, "debug");
   }
 
-  public verbose(message: any, context?: string): void;
-  public verbose(message: any, ...optionalParameters: [...any, string?]): void;
-  public verbose(message: any, ...optionalParameters: any[]): void {
+  verbose(message: any, context?: string): void;
+  verbose(message: any, ...optionalParameters: [...any, string?]): void;
+  verbose(message: any, ...optionalParameters: any[]): void {
     if (!this.isLevelEnabled("verbose")) {
       return;
     }
@@ -141,9 +141,9 @@ export class Logger implements LoggerService {
     Logger.printMessage(messages, context, "verbose");
   }
 
-  public fatal(message: any, context?: string): void;
-  public fatal(message: any, ...optionalParameters: [...any, string?]): void;
-  public fatal(message: any, ...optionalParameters: any[]) {
+  fatal(message: any, context?: string): void;
+  fatal(message: any, ...optionalParameters: [...any, string?]): void;
+  fatal(message: any, ...optionalParameters: any[]) {
     if (!this.isLevelEnabled("fatal")) {
       return;
     }
@@ -166,19 +166,19 @@ export class Logger implements LoggerService {
     Logger.printMessage(messages, context, "fatal", "stderr", "📉");
   }
 
-  public setLogLevels(levels: LogLevel[]) {
+  setLogLevels(levels: LogLevel[]) {
     this.options.logLevels = levels;
   }
 
-  public setContext(context: string) {
+  setContext(context: string) {
     this.context = context;
   }
 
-  public resetContext() {
+  resetContext() {
     this.context = this.originalContext;
   }
 
-  public isLevelEnabled(level: LogLevel) {
+  isLevelEnabled(level: LogLevel) {
     return this.options.logLevels?.includes(level) ?? false;
   }
 

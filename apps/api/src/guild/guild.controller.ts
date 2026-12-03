@@ -27,7 +27,7 @@ import { GuildService } from "./guild.service.js";
 @Controller("/guild")
 @ApiTags("Guild")
 export class GuildController {
-  public constructor(private readonly guildService: GuildService) {}
+  constructor(private readonly guildService: GuildService) {}
 
   @ApiOperation({ summary: "Get a Guild" })
   @ApiOkResponse({ type: GetGuildResponse })
@@ -36,7 +36,7 @@ export class GuildController {
   @ApiNotFoundResponse({ type: GuildNotFoundException })
   @Get()
   @Auth({ weight: 120 })
-  public async getGuild(@Query() { guild: tag, type, cache }: GuildDto) {
+  async getGuild(@Query() { guild: tag, type, cache }: GuildDto) {
     const guild = await this.guildService.get(tag, type, cache);
 
     return {

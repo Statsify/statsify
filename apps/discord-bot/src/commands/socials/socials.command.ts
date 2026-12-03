@@ -20,9 +20,9 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
 
 @Command({ description: (t) => t("commands.socials"), args: [PlayerArgument] })
 export class SocialsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
 
     const { socials, uuid, displayName } = await this.apiService.getPlayer(

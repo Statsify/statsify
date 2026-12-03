@@ -21,7 +21,7 @@ import type { FastifyRequest } from "fastify";
 
 @Injectable()
 export class SentryInterceptor implements NestInterceptor {
-  public intercept(
+  intercept(
     context: ExecutionContext,
     next: CallHandler<any>
   ): Observable<any> | Promise<Observable<any>> {

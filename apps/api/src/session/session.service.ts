@@ -34,14 +34,14 @@ type PlayerModel = ReturnModelType<typeof Player>;
 
 @Injectable()
 export class SessionService {
-  public constructor(
+  constructor(
     @Inject(forwardRef(() => PlayerService))
     private readonly playerService: Circular<PlayerService>,
     @InjectModel(Session) private readonly sessionModel: PlayerModel,
     @InjectModel(User) private readonly userModel: ReturnModelType<typeof User>
   ) {}
 
-  public async getAndReset(tag: string) {
+  async getAndReset(tag: string) {
     const player = await this.playerService.get(tag, CacheLevel.LIVE);
     if (!player) throw new PlayerNotFoundException();
     return this.resetPlayer(player);
@@ -52,7 +52,7 @@ export class SessionService {
    * @param player The player data to reset
    * @returns The flattened player data
    */
-  public async resetPlayer(player: Player) {
+  async resetPlayer(player: Player) {
     const flatPlayer = flatten(player);
     flatPlayer.sessionReset = Math.round(Date.now() / 1000);
 
@@ -63,7 +63,7 @@ export class SessionService {
     return deserialize(Player, flatPlayer);
   }
 
-  public async get(
+  async get(
     tag: string,
     userUuid?: string
   ): Promise<Player | null> {
@@ -102,7 +102,7 @@ export class SessionService {
     return merged;
   }
 
-  public async delete(discordId: string) {
+  async delete(discordId: string) {
     const user = await this.userModel
       .findOne()
       .where("id")

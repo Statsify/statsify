@@ -20,9 +20,9 @@ import { minecraftHeadAttachment } from "#lib/minecraft-head";
   args: [new MojangPlayerArgument(true)],
 })
 export class AvailableCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const name = context.option<string>("player");
 
     const base = new EmbedBuilder().field(

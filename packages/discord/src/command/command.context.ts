@@ -18,26 +18,26 @@ import type { Interaction } from "#interaction";
 export class CommandContext {
   private user: User | null = null;
 
-  public constructor(
+  constructor(
     private readonly listener: AbstractCommandListener,
     private readonly interaction: Interaction,
     private readonly data: any
   ) {}
 
-  public getListener() {
+  getListener() {
     return this.listener;
   }
 
-  public getUser() {
+  getUser() {
     return this.user;
   }
 
-  public setUser(user: User | null) {
+  setUser(user: User | null) {
     this.user = user;
     if (user?.locale) this.interaction.setLocale(user?.locale);
   }
 
-  public option<T>(name: string, defaultValue?: T): T {
+  option<T>(name: string, defaultValue?: T): T {
     const data = (
       this.data.options as APIApplicationCommandInteractionDataBasicOption[]
     )?.find((o) => o.name === name);
@@ -53,15 +53,15 @@ export class CommandContext {
     return data.value as unknown as T;
   }
 
-  public t(): LocalizeFunction {
+  t(): LocalizeFunction {
     return this.interaction.t();
   }
 
-  public reply(data: Message | IMessage) {
+  reply(data: Message | IMessage) {
     return this.interaction.editReply(data);
   }
 
-  public getInteraction() {
+  getInteraction() {
     return this.interaction;
   }
 }

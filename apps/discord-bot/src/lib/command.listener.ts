@@ -176,7 +176,7 @@ export class CommandListener extends AbstractCommandListener {
     return tip.message;
   }
 
-  public static create(
+  static create(
     client: WebsocketShard | InteractionServer,
     rest: RestClient,
     commands: Map<string, CommandResolvable>
@@ -185,7 +185,7 @@ export class CommandListener extends AbstractCommandListener {
     return this.instance;
   }
 
-  public static getInstance() {
+  static getInstance() {
     if (!this.instance) throw new Error("CommandListener has not been initialized");
     return this.instance;
   }

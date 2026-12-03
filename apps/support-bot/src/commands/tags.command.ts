@@ -23,7 +23,7 @@ import { UserTier } from "@statsify/schemas";
 
 @Command({ description: (t) => t("commands.tags"), userCommand: false })
 export class TagsCommand {
-  public constructor(private readonly tagService: TagService) {}
+  constructor(private readonly tagService: TagService) {}
 
   @SubCommand({
     description: (t) => t("commands.tags-create"),
@@ -34,7 +34,7 @@ export class TagsCommand {
     ],
     tier: UserTier.STAFF,
   })
-  public async create(context: CommandContext): Promise<IMessage> {
+  async create(context: CommandContext): Promise<IMessage> {
     const name = context.option<string>("name");
     const content = context.option<string>("content").replaceAll(String.raw`\n`, "\n");
     const attachment = context.option<APIAttachment | null>("attachment");
@@ -58,7 +58,7 @@ export class TagsCommand {
     args: [new TextArgument("name", (t) => t("arguments.tags-name"), true)],
     tier: UserTier.STAFF,
   })
-  public async delete(context: CommandContext): Promise<IMessage> {
+  async delete(context: CommandContext): Promise<IMessage> {
     const name = context.option<string>("name");
     await this.tagService.delete(name);
 
@@ -78,7 +78,7 @@ export class TagsCommand {
     ],
     tier: UserTier.STAFF,
   })
-  public async rename(context: CommandContext): Promise<IMessage> {
+  async rename(context: CommandContext): Promise<IMessage> {
     const originalName = context.option<string>("original");
     const newName = context.option<string>("new");
 

@@ -12,11 +12,11 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Service()
 export class UserService {
-  public constructor(
+  constructor(
     @Inject(() => User) private readonly userModel: ReturnModelType<typeof User>
   ) {}
 
-  public async findAllPremium() {
+  async findAllPremium() {
     const users = await this.userModel
       .find({ tier: { $gte: UserTier.IRON, $lte: UserTier.NETHERITE } })
       .select({ id: true, tier: true, serverBooster: true, patreon: true })
@@ -31,18 +31,18 @@ export class UserService {
     }[];
   }
 
-  public async addPremium(id: string, tier: UserTier) {
+  async addPremium(id: string, tier: UserTier) {
     await this.userModel.updateOne({ id }, { tier }, { upsert: true }).lean().exec();
   }
 
-  public async removePremium(id: string) {
+  async removePremium(id: string) {
     await this.userModel
       .updateOne({ id }, { $unset: { tier: "" } }, { upsert: true })
       .lean()
       .exec();
   }
 
-  public async removeAllPremium(id: string) {
+  async removeAllPremium(id: string) {
     await this.userModel
       .updateOne(
         { id },
@@ -53,35 +53,35 @@ export class UserService {
       .exec();
   }
 
-  public async addPatreon(id: string) {
+  async addPatreon(id: string) {
     await this.userModel
       .updateOne({ id }, { $set: { patreon: true } }, { upsert: true })
       .lean()
       .exec();
   }
 
-  public async removePatreon(id: string) {
+  async removePatreon(id: string) {
     return this.userModel
       .findOneAndUpdate({ id }, { $unset: { patreon: "" } }, { upsert: true })
       .lean()
       .exec();
   }
 
-  public addServerBooster(id: string) {
+  addServerBooster(id: string) {
     return this.userModel
       .findOneAndUpdate({ id }, { serverBooster: true }, { upsert: true })
       .lean()
       .exec();
   }
 
-  public removeServerBooster(id: string) {
+  removeServerBooster(id: string) {
     return this.userModel
       .findOneAndUpdate({ id }, { $unset: { serverBooster: "" } }, { upsert: true })
       .lean()
       .exec();
   }
 
-  public getTier(id: string) {
+  getTier(id: string) {
     return this.userModel.findOne({ id }).select({ tier: true }).lean().exec();
   }
 }

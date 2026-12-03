@@ -41,7 +41,7 @@ interface GuildTopPageState {
 
 export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
   @SubCommand({ description: (t) => t("commands.guild-top"), args: GuildArgument })
-  public async top(context: CommandContext) {
+  async top(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
     const t = context.t();

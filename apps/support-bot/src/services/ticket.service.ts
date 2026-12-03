@@ -35,13 +35,13 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Service()
 export class TicketService {
-  public constructor(
+  constructor(
     private readonly channelService: ChannelService,
     private readonly messageService: MessageService,
     @Inject(() => Ticket) private readonly ticketModel: ReturnModelType<typeof Ticket>
   ) {}
 
-  public async init() {
+  async init() {
     const modal = new ModalBuilder()
       .title("Create Ticket")
       .component(
@@ -99,7 +99,7 @@ export class TicketService {
     }
   }
 
-  public async create(guildId: string, user: APIUser, username: string, issue: string) {
+  async create(guildId: string, user: APIUser, username: string, issue: string) {
     const channel = await this.channelService.create(await config("supportBot.guild"), {
       name: user.username,
       parent_id: await config("supportBot.ticketCategory"),
@@ -178,7 +178,7 @@ export class TicketService {
    * @param reason Why the ticket was closed
    * @returns whether or not the ticket was closed
    */
-  public async close(
+  async close(
     channelIdOrOwnerId: string,
     type: "channel" | "owner",
     userId: string,

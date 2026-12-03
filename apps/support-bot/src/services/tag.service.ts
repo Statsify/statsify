@@ -27,18 +27,18 @@ const TAG_NAME_REGEX = /^[\da-z_-]{1,32}$/;
 
 @Service()
 export class TagService {
-  public constructor(
+  constructor(
     private readonly commandPoster: CommandPoster,
     @Inject(() => Tag) private readonly tagModel: ReturnModelType<typeof Tag>
   ) {}
 
-  public async fetch() {
+  async fetch() {
     const tags = await this.tagModel.find().lean().exec();
     const commands = tags.map(this.createCommand);
     return commands;
   }
 
-  public async create(name: string, content: string, attachment?: string) {
+  async create(name: string, content: string, attachment?: string) {
     this.validateName(name);
 
     const tag = { name, content, attachment };
@@ -62,7 +62,7 @@ export class TagService {
     return command;
   }
 
-  public createCommand(tag: Omit<Tag, "id">) {
+  createCommand(tag: Omit<Tag, "id">) {
     const metadata: CommandMetadata = {
       name: tag.name,
       description: `Sends the tag "${tag.name}"`,
@@ -94,7 +94,7 @@ export class TagService {
     return new CommandResolvable(metadata, target);
   }
 
-  public async delete(name: string) {
+  async delete(name: string) {
     const listener = CommandListener.getInstance();
 
     const tag = await this.tagModel
@@ -115,7 +115,7 @@ export class TagService {
     );
   }
 
-  public async rename(originalName: string, newName: string) {
+  async rename(originalName: string, newName: string) {
     this.validateName(newName);
 
     const tag = await this.tagModel

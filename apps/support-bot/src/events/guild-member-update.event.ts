@@ -51,7 +51,7 @@ const GUILD_ID = await config("supportBot.guild");
 
 @Service()
 export class GuildMemberUpdateEventListener extends AbstractEventListener<GatewayDispatchEvents.GuildMemberUpdate> {
-  public event = GatewayDispatchEvents.GuildMemberUpdate as const;
+  event = GatewayDispatchEvents.GuildMemberUpdate as const;
 
   private tiers: Record<PremiumTier, Set<string>>;
   private serverBoosters: Set<string>;
@@ -60,7 +60,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   private loadedPremium: boolean;
   private readonly logger = new Logger("GuildMemberUpdateEventListener");
 
-  public constructor(
+  constructor(
     private readonly userService: UserService,
     private readonly roleService: MemberService,
     private readonly channelService: ChannelService,
@@ -82,7 +82,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     this.loadedPremium = false;
   }
 
-  public async onEvent(data: GatewayGuildMemberUpdateDispatchData): Promise<void> {
+  async onEvent(data: GatewayGuildMemberUpdateDispatchData): Promise<void> {
     if (!this.loadedPremium) await this.loadPremium();
 
     const guildId = data.guild_id;

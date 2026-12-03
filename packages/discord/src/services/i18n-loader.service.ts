@@ -19,7 +19,7 @@ export class I18nLoaderService {
   private languages: string[] = [];
   private namespaces: string[] = [];
 
-  public async init() {
+  async init() {
     const languageEntries = await readdir("../../locales", { withFileTypes: true });
     this.languages = languageEntries
       .filter((entry) => entry.isDirectory())

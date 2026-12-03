@@ -37,7 +37,7 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.theme") })
 export class ThemeCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
   @SubCommand({
     description: (t) => t("commands.theme-boxes"),
@@ -55,7 +55,7 @@ export class ThemeCommand {
       }),
     ],
   })
-  public boxes(context: CommandContext) {
+  boxes(context: CommandContext) {
     const boxes = context.option<UserBoxes>("boxes");
     return this.updateField(context, "theme", "boxes", boxes);
   }
@@ -76,7 +76,7 @@ export class ThemeCommand {
       }),
     ],
   })
-  public font(context: CommandContext) {
+  font(context: CommandContext) {
     const font = context.option<UserFont>("font");
     return this.updateField(context, "theme", "font", font);
   }
@@ -98,13 +98,13 @@ export class ThemeCommand {
       }),
     ],
   })
-  public palette(context: CommandContext) {
+  palette(context: CommandContext) {
     const palette = context.option<UserPalette>("palette");
     return this.updateField(context, "theme", "palette", palette);
   }
 
   @SubCommand({ description: (t) => t("commands.theme-view") })
-  public async view(context: CommandContext) {
+  async view(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
 
@@ -126,7 +126,7 @@ export class ThemeCommand {
     preview: "footer.png",
     group: "footer",
   })
-  public message(context: CommandContext) {
+  message(context: CommandContext) {
     const message = convertColorCodes(
       context.option<string>("message")
     ).replaceAll(/§\^\d\^/g, "");
@@ -164,7 +164,7 @@ export class ThemeCommand {
     preview: "footer.png",
     group: "footer",
   })
-  public icon(context: CommandContext) {
+  icon(context: CommandContext) {
     const user = context.getUser();
     if (!user?.uuid)
       throw new ErrorMessage("verification.requiredVerification");
@@ -181,7 +181,7 @@ export class ThemeCommand {
     description: (t) => t("commands.theme-footer-reset"),
     group: "footer",
   })
-  public async reset(context: CommandContext) {
+  async reset(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
 

@@ -11,10 +11,10 @@ import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { LocalizationString } from "#messages";
 
 export class FileArgument extends AbstractArgument {
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.Attachment;
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.Attachment;
 
-  public constructor(public name = "file", public required = false) {
+  constructor(public name = "file", public required = false) {
     super();
     this.description = (t) => t("arguments.file");
   }

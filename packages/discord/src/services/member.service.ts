@@ -12,14 +12,14 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class MemberService {
-  public constructor(private readonly rest: RestClient) {}
+  constructor(private readonly rest: RestClient) {}
 
-  public async addRole(guildId: string, userId: string, roleId: string) {
+  async addRole(guildId: string, userId: string, roleId: string) {
     const response = await this.rest.put(`/guilds/${guildId}/members/${userId}/roles/${roleId}`, {});
     return parseDiscordResponse(response);
   }
 
-  public async removeRole(guildId: string, userId: string, roleId: string) {
+  async removeRole(guildId: string, userId: string, roleId: string) {
     const response = await this.rest.delete(
       `/guilds/${guildId}/members/${userId}/roles/${roleId}`
     );
@@ -27,7 +27,7 @@ export class MemberService {
     return parseDiscordResponse(response);
   }
 
-  public async changeNickname(guildId: string, userId: string, nick: string) {
+  async changeNickname(guildId: string, userId: string, nick: string) {
     const response = await this.rest.patch(`/guilds/${guildId}/members/${userId}`, {
       nick,
     });

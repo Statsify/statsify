@@ -18,19 +18,19 @@ import type { CommandResolvable } from "./command.resolvable.js";
 export class CommandPoster {
   private readonly logger = new Logger("CommandPoster");
 
-  public constructor(private readonly rest: RestClient) {}
+  constructor(private readonly rest: RestClient) {}
 
-  public async post(
+  async post(
     command: CommandResolvable,
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand>;
-  public async post(
+  async post(
     commands: Map<string, CommandResolvable>,
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand[] | null>;
-  public async post(
+  async post(
     commands: CommandResolvable | Map<string, CommandResolvable>,
     applicationId: string,
     guildId?: string
@@ -39,7 +39,7 @@ export class CommandPoster {
     return this.postSingle(commands, applicationId, guildId);
   }
 
-  public async delete(id: string, applicationId: string, guildId?: string) {
+  async delete(id: string, applicationId: string, guildId?: string) {
     const response = await this.rest.delete(
       `/applications/${applicationId}/${this.getGuildRoute(guildId)}/commands/${id}`
     );

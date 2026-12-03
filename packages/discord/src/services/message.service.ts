@@ -14,9 +14,9 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class MessageService {
-  public constructor(private readonly rest: RestClient) {}
+  constructor(private readonly rest: RestClient) {}
 
-  public async send(channelId: string, message: Message | IMessage): Promise<APIMessage> {
+  async send(channelId: string, message: Message | IMessage): Promise<APIMessage> {
     const data = message instanceof Message ? message : new Message(message);
 
     const response = await this.rest.post(
@@ -27,7 +27,7 @@ export class MessageService {
     return parseDiscordResponse(response);
   }
 
-  public async edit(channelId: string, messageId: string, message: Message | IMessage) {
+  async edit(channelId: string, messageId: string, message: Message | IMessage) {
     const data = message instanceof Message ? message : new Message(message);
 
     const response = await this.rest.patch(
@@ -38,7 +38,7 @@ export class MessageService {
     return parseDiscordResponse(response);
   }
 
-  public async delete(channelId: string, messageId: string) {
+  async delete(channelId: string, messageId: string) {
     const response = await this.rest.delete(
       `/channels/${channelId}/messages/${messageId}`
     );

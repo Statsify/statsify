@@ -19,9 +19,9 @@ const GUILD_ID = await config("supportBot.guild");
 
 @Service()
 export class GuildMemberRemoveEventListener extends AbstractEventListener<GatewayDispatchEvents.GuildMemberRemove> {
-  public event = GatewayDispatchEvents.GuildMemberRemove as const;
+  event = GatewayDispatchEvents.GuildMemberRemove as const;
 
-  public constructor(
+  constructor(
     private readonly ticketService: TicketService,
     private readonly apiService: ApiService,
     private readonly userService: UserService
@@ -29,7 +29,7 @@ export class GuildMemberRemoveEventListener extends AbstractEventListener<Gatewa
     super();
   }
 
-  public async onEvent(data: GatewayGuildMemberRemoveDispatchData): Promise<void> {
+  async onEvent(data: GatewayGuildMemberRemoveDispatchData): Promise<void> {
     const guildId = data.guild_id;
     if (guildId !== GUILD_ID) return;
 

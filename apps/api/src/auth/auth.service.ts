@@ -24,9 +24,9 @@ import { createHash, randomUUID } from "node:crypto";
 export class AuthService {
   private readonly logger = new Logger("AuthGuard");
 
-  public constructor(@InjectRedis() private readonly redis: Redis) {}
+  constructor(@InjectRedis() private readonly redis: Redis) {}
 
-  public async limited(apiKey: string, weight: number, role: AuthRole) {
+  async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.hash(apiKey);
 
     const [name, ...keyInfo] = await this.redis.hmget(
@@ -85,7 +85,7 @@ export class AuthService {
     };
   }
 
-  public async createKey(name: string): Promise<string> {
+  async createKey(name: string): Promise<string> {
     const apiKey = randomUUID().replaceAll("-", "");
     const hash = this.hash(apiKey);
 
@@ -104,7 +104,7 @@ export class AuthService {
     return apiKey;
   }
 
-  public async getKey(apiKey: string): Promise<Key> {
+  async getKey(apiKey: string): Promise<Key> {
     const hash = this.hash(apiKey);
     const key = `ratelimit:${hash}`;
 

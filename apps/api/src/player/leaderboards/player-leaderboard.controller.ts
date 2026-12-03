@@ -27,7 +27,7 @@ import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
 @Controller("/player/leaderboards")
 @ApiTags("Player Leaderboards")
 export class PlayerLeaderboardsController {
-  public constructor(
+  constructor(
     private readonly playerLeaderboardService: PlayerLeaderboardService
   ) {}
 
@@ -36,7 +36,7 @@ export class PlayerLeaderboardsController {
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
-  public getPlayerLeaderboard(
+  getPlayerLeaderboard(
     @Body() { field, page, player, position }: PlayerLeaderboardDto
   ) {
     let input: number | string;
@@ -61,7 +61,7 @@ export class PlayerLeaderboardsController {
   @ApiOkResponse({ type: [PostLeaderboardRankingsResponse] })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 5 })
-  public async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
+  async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
     return this.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
   }
 }

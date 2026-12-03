@@ -18,14 +18,14 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class ChannelService {
-  public constructor(private readonly rest: RestClient) {}
+  constructor(private readonly rest: RestClient) {}
 
-  public async create(userId: string): Promise<APIDMChannel>;
-  public async create(
+  async create(userId: string): Promise<APIDMChannel>;
+  async create(
     guildId: string,
     channel: APIGuildCreatePartialChannel
   ): Promise<APIChannel>;
-  public async create(
+  async create(
     guildIdOrUserId: string,
     channel?: APIGuildCreatePartialChannel
   ): Promise<APIChannel | APIDMChannel> {
@@ -45,18 +45,18 @@ export class ChannelService {
     return parseDiscordResponse(response);
   }
 
-  public async delete(channelId: string): Promise<void> {
+  async delete(channelId: string): Promise<void> {
     const response = await this.rest.delete(`/channels/${channelId}`);
     parseDiscordResponse(response);
   }
 
-  public async getMessages(channelId: string): Promise<APIMessage[]> {
+  async getMessages(channelId: string): Promise<APIMessage[]> {
     // 100 is the most messages Discord returns in one request
     const response = await this.rest.get(`/channels/${channelId}/messages?limit=100`);
     return parseDiscordResponse(response);
   }
 
-  public async bulkDelete(channelId: string, messages: string[]) {
+  async bulkDelete(channelId: string, messages: string[]) {
     const response = await this.rest.post(`/channels/${channelId}/messages/bulk-delete`, {
       messages,
     });

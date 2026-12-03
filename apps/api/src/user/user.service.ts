@@ -18,18 +18,18 @@ const mediaRoute = await config("api.mediaRoot");
 
 @Injectable()
 export class UserService {
-  public constructor(
+  constructor(
     @InjectModel(User) private readonly userModel: ReturnModelType<typeof User>,
     @InjectModel(VerifyCode)
     private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>
   ) {}
 
-  public get(idOrUuid: string): Promise<User | null> {
+  get(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
     return this.userModel.findOne().where(type).equals(tag).lean().exec();
   }
 
-  public update(idOrUuid: string, user: Partial<User>): Promise<User | null> {
+  update(idOrUuid: string, user: Partial<User>): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
 
     return this.userModel
@@ -38,7 +38,7 @@ export class UserService {
       .exec();
   }
 
-  public async getBadge(idOrUuid: string): Promise<Buffer> {
+  async getBadge(idOrUuid: string): Promise<Buffer> {
     const [tag, type] = parseTag(idOrUuid);
     const user = await this.userModel.findOne().where(type).equals(tag).lean().exec();
 
@@ -59,7 +59,7 @@ export class UserService {
     return readFile(badgePath);
   }
 
-  public async updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
+  async updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
     const [tag, type] = parseTag(idOrUuid);
     const user = await this.userModel.findOne().where(type).equals(tag).lean().exec();
 
@@ -75,7 +75,7 @@ export class UserService {
     await writeFile(getBadgePath(user.id), badge);
   }
 
-  public async deleteBadge(idOrUuid: string): Promise<void> {
+  async deleteBadge(idOrUuid: string): Promise<void> {
     const [tag, type] = parseTag(idOrUuid);
 
     const user = await this.userModel
@@ -88,7 +88,7 @@ export class UserService {
     await rm(getBadgePath(user.id), { force: true });
   }
 
-  public async verifyUser(
+  async verifyUser(
     uuidOrCode: string,
     id: string,
   ): Promise<User | null> {
@@ -116,7 +116,7 @@ export class UserService {
     return user;
   }
 
-  public async unverifyUser(idOrUuid: string): Promise<User | null> {
+  async unverifyUser(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
 
     const user = await this.userModel

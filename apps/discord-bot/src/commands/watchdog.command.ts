@@ -13,9 +13,9 @@ import { STATUS_COLORS } from "@statsify/logger";
   description: (t) => t("commands.watchdog"),
 })
 export class WatchdogCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run() {
+  async run() {
     const watchdog = await this.apiService.getWatchdog();
 
     const embed = new EmbedBuilder()

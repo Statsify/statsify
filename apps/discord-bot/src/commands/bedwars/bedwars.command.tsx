@@ -18,11 +18,11 @@ import { BedWarsChallengesProfile } from "./bedwars-challenges.profile.js";
 
 @Command({ description: (t) => t("commands.bedwars") })
 export class BedWarsCommand extends BaseHypixelCommand<BedWarsModes> {
-  public constructor() {
+  constructor() {
     super(BEDWARS_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<BedWarsModes, never>,
   ): JSX.Element {

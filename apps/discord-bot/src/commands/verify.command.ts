@@ -55,12 +55,12 @@ const VERIFY_BUTTON = new ButtonBuilder()
 
 @Command({ description: (t) => t("commands.verify"), cooldown: 5 })
 export class VerifyCommand {
-  public constructor(
+  constructor(
     private readonly apiService: ApiService,
     private readonly memberService: MemberService
   ) {}
 
-  public async run(): Promise<IMessage> {
+  async run(): Promise<IMessage> {
     const row = new ActionRowBuilder([VERIFY_BUTTON]);
 
     return {
@@ -69,7 +69,7 @@ export class VerifyCommand {
     };
   }
 
-  public registerComponentListeners(listener: AbstractCommandListener) {
+  registerComponentListeners(listener: AbstractCommandListener) {
     listener.addHook(VERIFY_BUTTON.getCustomId(), (interaction) => ({
       type: InteractionResponseType.Modal,
       data: VERIFY_MODAL.build(interaction.t()),

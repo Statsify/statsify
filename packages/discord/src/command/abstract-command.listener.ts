@@ -75,15 +75,15 @@ export abstract class AbstractCommandListener {
     }
   }
 
-  public addHook(id: string, hook: InteractionHook) {
+  addHook(id: string, hook: InteractionHook) {
     this.hooks.set(id, hook);
   }
 
-  public removeHook(id: string) {
+  removeHook(id: string) {
     this.hooks.delete(id);
   }
 
-  public listen() {
+  listen() {
     if (this.port !== undefined) {
       this.logger.log(`Listening with InteractionServer on port ${this.port}`);
       return (this.client as InteractionServer).listen(this.port as number);

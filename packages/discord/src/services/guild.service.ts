@@ -13,9 +13,9 @@ import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class GuildService {
-  public constructor(private readonly rest: RestClient) {}
+  constructor(private readonly rest: RestClient) {}
 
-  public async get(guildId: string): Promise<APIGuild> {
+  async get(guildId: string): Promise<APIGuild> {
     const response = await this.rest.get(`/guilds/${guildId}?with_counts=true`);
     return parseDiscordResponse(response);
   }

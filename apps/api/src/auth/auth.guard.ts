@@ -20,12 +20,12 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  public constructor(
+  constructor(
     private readonly reflector: Reflector,
     private readonly authService: AuthService
   ) {}
 
-  public async canActivate(context: ExecutionContext): Promise<boolean> {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     if (await config("api.ignoreAuth", { required: false })) {
       return true;
     }

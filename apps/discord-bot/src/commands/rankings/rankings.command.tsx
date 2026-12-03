@@ -73,13 +73,13 @@ const options: Partial<SubCommandOptions> = {
   preview: "rankings.png",
 })
 export class RankingsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
   @SubCommand({
     ...options,
     description: (t) => t("commands.rankings-all"),
   })
-  public all(context: CommandContext) {
+  all(context: CommandContext) {
     return this.run(context, "all", GENERAL_MODES);
   }
 
@@ -87,7 +87,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-arcade"),
   })
-  public arcade(context: CommandContext) {
+  arcade(context: CommandContext) {
     return this.run(context, "arcade", ARCADE_MODES);
   }
 
@@ -96,7 +96,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-arenabrawl"),
     group: "classic",
   })
-  public arenabrawl(context: CommandContext) {
+  arenabrawl(context: CommandContext) {
     return this.run(context, "arenabrawl", ARENA_BRAWL_MODES);
   }
 
@@ -104,7 +104,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-bedwars"),
   })
-  public bedwars(context: CommandContext) {
+  bedwars(context: CommandContext) {
     return this.run(context, "bedwars", BEDWARS_MODES);
   }
 
@@ -112,7 +112,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-blitzsg"),
   })
-  public blitzsg(context: CommandContext) {
+  blitzsg(context: CommandContext) {
     return this.run(context, "blitzsg", BLITZSG_MODES);
   }
 
@@ -120,7 +120,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-buildbattle"),
   })
-  public buildbattle(context: CommandContext) {
+  buildbattle(context: CommandContext) {
     return this.run(context, "buildbattle", BUILD_BATTLE_MODES);
   }
 
@@ -128,7 +128,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-challenges"),
   })
-  public challenges(context: CommandContext) {
+  challenges(context: CommandContext) {
     return this.run(context, "challenges", CHALLENGE_MODES);
   }
 
@@ -136,7 +136,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-copsandcrims"),
   })
-  public copsandcrims(context: CommandContext) {
+  copsandcrims(context: CommandContext) {
     return this.run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
   }
 
@@ -144,7 +144,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-duels"),
   })
-  public duels(context: CommandContext) {
+  duels(context: CommandContext) {
     return this.run(context, "duels", DUELS_MODES);
   }
 
@@ -152,7 +152,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-general"),
   })
-  public general(context: CommandContext) {
+  general(context: CommandContext) {
     return this.run(context, "general", GENERAL_MODES);
   }
 
@@ -160,7 +160,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-megawalls"),
   })
-  public megawalls(context: CommandContext) {
+  megawalls(context: CommandContext) {
     return this.run(context, "megawalls", MEGAWALLS_MODES);
   }
 
@@ -168,7 +168,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-murdermystery"),
   })
-  public murdermystery(context: CommandContext) {
+  murdermystery(context: CommandContext) {
     return this.run(context, "murdermystery", MURDER_MYSTERY_MODES);
   }
 
@@ -177,7 +177,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-paintball"),
     group: "classic",
   })
-  public paintball(context: CommandContext) {
+  paintball(context: CommandContext) {
     return this.run(context, "paintball", PAINTBALL_MODES);
   }
 
@@ -185,7 +185,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-parkour"),
   })
-  public parkour(context: CommandContext) {
+  parkour(context: CommandContext) {
     return this.run(context, "parkour", PARKOUR_MODES);
   }
 
@@ -193,7 +193,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-pit"),
   })
-  public pit(context: CommandContext) {
+  pit(context: CommandContext) {
     return this.run(context, "pit", PIT_MODES);
   }
 
@@ -202,7 +202,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-quake"),
     group: "classic",
   })
-  public quake(context: CommandContext) {
+  quake(context: CommandContext) {
     return this.run(context, "quake", QUAKE_MODES);
   }
 
@@ -210,7 +210,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-quests"),
   })
-  public quests(context: CommandContext) {
+  quests(context: CommandContext) {
     return this.run(context, "quests", QUEST_MODES);
   }
 
@@ -218,7 +218,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-skywars"),
   })
-  public skywars(context: CommandContext) {
+  skywars(context: CommandContext) {
     return this.run(context, "skywars", SKYWARS_MODES);
   }
 
@@ -226,7 +226,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-smashheroes"),
   })
-  public smashheroes(context: CommandContext) {
+  smashheroes(context: CommandContext) {
     return this.run(context, "smashheroes", SMASH_HEROES_MODES);
   }
 
@@ -234,7 +234,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-speeduhc"),
   })
-  public speeduhc(context: CommandContext) {
+  speeduhc(context: CommandContext) {
     return this.run(context, "speeduhc", SPEED_UHC_MODES);
   }
 
@@ -242,7 +242,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-tntgames"),
   })
-  public tntgames(context: CommandContext) {
+  tntgames(context: CommandContext) {
     return this.run(context, "tntgames", TNT_GAMES_MODES);
   }
 
@@ -251,7 +251,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-turbokartracers"),
     group: "classic",
   })
-  public turbokartracers(context: CommandContext) {
+  turbokartracers(context: CommandContext) {
     return this.run(context, "turbokartracers", TURBO_KART_RACERS_MODES);
   }
 
@@ -259,7 +259,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-uhc"),
   })
-  public uhc(context: CommandContext) {
+  uhc(context: CommandContext) {
     return this.run(context, "uhc", UHC_MODES);
   }
 
@@ -268,7 +268,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-vampirez"),
     group: "classic",
   })
-  public vampirez(context: CommandContext) {
+  vampirez(context: CommandContext) {
     return this.run(context, "vampirez", VAMPIREZ_MODES);
   }
 
@@ -277,7 +277,7 @@ export class RankingsCommand {
     description: (t) => t("commands.rankings-walls"),
     group: "classic",
   })
-  public walls(context: CommandContext) {
+  walls(context: CommandContext) {
     return this.run(context, "walls", WALLS_MODES);
   }
 
@@ -285,7 +285,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-warlords"),
   })
-  public warlords(context: CommandContext) {
+  warlords(context: CommandContext) {
     return this.run(context, "warlords", WARLORDS_MODES);
   }
 
@@ -293,7 +293,7 @@ export class RankingsCommand {
     ...options,
     description: (t) => t("commands.rankings-woolgames"),
   })
-  public woolgames(context: CommandContext) {
+  woolgames(context: CommandContext) {
     return this.run(context, "woolgames", WOOLGAMES_MODES);
   }
 

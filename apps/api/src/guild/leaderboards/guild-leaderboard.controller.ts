@@ -21,14 +21,14 @@ import { GuildLeaderboardService } from "./guild-leaderboard.service.js";
 
 @Controller("/guild/leaderboards")
 export class GuildLeaderboardController {
-  public constructor(private readonly guildLeaderboardService: GuildLeaderboardService) {}
+  constructor(private readonly guildLeaderboardService: GuildLeaderboardService) {}
 
   @Post()
   @ApiOperation({ summary: "Get a Guild Leaderboard", tags: ["Guild Leaderboards"] })
   @ApiOkResponse({ type: PostLeaderboardResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 10 })
-  public async getGuildLeaderboard(
+  async getGuildLeaderboard(
     @Body() { field, page, guild, position }: GuildLeaderboardDto
   ) {
     let input: number | string;
@@ -60,7 +60,7 @@ export class GuildLeaderboardController {
   @ApiOkResponse({ type: [PostLeaderboardRankingsResponse] })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
-  public async getGuildRanking(@Body() { fields, id }: GuildRankingDto) {
+  async getGuildRanking(@Body() { fields, id }: GuildRankingDto) {
     return this.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);
   }
 }

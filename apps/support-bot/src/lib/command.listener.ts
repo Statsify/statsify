@@ -34,15 +34,15 @@ export class CommandListener extends AbstractCommandListener {
     this.apiService = new ApiService(apiClientRoute, apiClientKey);
   }
 
-  public addCommand(command: CommandResolvable) {
+  addCommand(command: CommandResolvable) {
     this.commands.set(command.name, command);
   }
 
-  public removeCommand(name: string) {
+  removeCommand(name: string) {
     this.commands.delete(name);
   }
 
-  public hasCommand(name: string) {
+  hasCommand(name: string) {
     return this.commands.has(name);
   }
 
@@ -71,7 +71,7 @@ export class CommandListener extends AbstractCommandListener {
     return this.executeCommand({ commandName, command, context, preconditions });
   }
 
-  public static create(
+  static create(
     client: WebsocketShard,
     rest: RestClient,
     commands: Map<string, CommandResolvable>
@@ -80,7 +80,7 @@ export class CommandListener extends AbstractCommandListener {
     return this.instance;
   }
 
-  public static getInstance() {
+  static getInstance() {
     if (!this.instance) throw new Error("CommandListener has not been initialized");
     return this.instance;
   }

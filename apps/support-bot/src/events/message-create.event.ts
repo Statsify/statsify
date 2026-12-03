@@ -21,11 +21,11 @@ const MEMBER_ROLE = await config("supportBot.memberRole");
 
 @Service()
 export class MessageCreateEventListener extends AbstractEventListener<GatewayDispatchEvents.MessageCreate> {
-  public event = GatewayDispatchEvents.MessageCreate as const;
+  event = GatewayDispatchEvents.MessageCreate as const;
   private readonly cache = new Set<string>();
   private readonly logger = new Logger("MessageCreateEventListener");
 
-  public constructor(
+  constructor(
     private readonly apiService: ApiService,
     private readonly memberService: MemberService
   ) {
@@ -34,7 +34,7 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
     setInterval(() => this.cache.clear(), 30 * 60 * 1000);
   }
 
-  public async onEvent(data: GatewayMessageCreateDispatchData): Promise<void> {
+  async onEvent(data: GatewayMessageCreateDispatchData): Promise<void> {
     if (data.author.bot || data.guild_id !== GUILD_ID) return;
     if (!data.member?.roles.includes(MEMBER_ROLE)) return;
 

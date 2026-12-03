@@ -27,12 +27,12 @@ import { config } from "@statsify/util";
   userCommand: false,
 })
 export class ForceVerifyCommand {
-  public constructor(
+  constructor(
     private readonly apiService: ApiService,
     private readonly memberService: MemberService
   ) {}
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const userId = context.option<string>("user");
     const player = await this.apiService.getPlayer(context.option("player"));
 

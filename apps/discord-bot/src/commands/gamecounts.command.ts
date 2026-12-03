@@ -23,9 +23,9 @@ import { removeFormatting } from "@statsify/util";
   description: (t) => t("commands.game-counts"),
 })
 export class GameCountsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
-  public async run(context: CommandContext) {
+  async run(context: CommandContext) {
     const t = context.t();
     const gamecounts = await this.apiService.getGamecounts();
 

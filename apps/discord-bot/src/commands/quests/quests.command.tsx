@@ -26,13 +26,13 @@ import { render } from "@statsify/rendering";
 export class QuestsCommand {
   private readonly modes = QUEST_MODES;
 
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
   @SubCommand({
     description: (t) => t("commands.quests-overall"),
     args: [PlayerArgument],
   })
-  public async overall(context: CommandContext) {
+  async overall(context: CommandContext) {
     return this.run(context, QuestTime.Overall);
   }
 
@@ -40,7 +40,7 @@ export class QuestsCommand {
     description: (t) => t("commands.quests-monthly"),
     args: [PlayerArgument],
   })
-  public async monthly(context: CommandContext) {
+  async monthly(context: CommandContext) {
     return this.run(context, QuestTime.Monthly);
   }
 
@@ -48,7 +48,7 @@ export class QuestsCommand {
     description: (t) => t("commands.quests-weekly"),
     args: [PlayerArgument],
   })
-  public async weekly(context: CommandContext) {
+  async weekly(context: CommandContext) {
     return this.run(context, QuestTime.Weekly);
   }
 
@@ -56,7 +56,7 @@ export class QuestsCommand {
     description: (t) => t("commands.quests-daily"),
     args: [PlayerArgument],
   })
-  public async daily(context: CommandContext) {
+  async daily(context: CommandContext) {
     return this.run(context, QuestTime.Daily);
   }
 

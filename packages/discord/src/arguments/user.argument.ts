@@ -11,10 +11,10 @@ import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { LocalizationString } from "#messages";
 
 export class UserArgument extends AbstractArgument {
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.User;
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.User;
 
-  public constructor(public name = "user", public required = true) {
+  constructor(public name = "user", public required = true) {
     super();
     this.description = (t) => t("arguments.user");
   }

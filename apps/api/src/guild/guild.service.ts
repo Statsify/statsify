@@ -26,7 +26,7 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 export class GuildService {
   private readonly logger = new Logger("GuildService");
 
-  public constructor(
+  constructor(
     private readonly hypixelService: HypixelService,
     private readonly playerService: PlayerService,
     private readonly guildLeaderboardService: GuildLeaderboardService,
@@ -34,7 +34,7 @@ export class GuildService {
     @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>
   ) {}
 
-  public async get(
+  async get(
     inputtedTag: string,
     type: GuildQuery,
     cache: CacheLevel

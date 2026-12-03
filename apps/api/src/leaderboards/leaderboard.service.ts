@@ -27,9 +27,9 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 export abstract class LeaderboardService {
   private readonly logger = new Logger("LeaderboardService");
 
-  public constructor(@InjectRedis() protected readonly redis: Redis) {}
+  constructor(@InjectRedis() protected readonly redis: Redis) {}
 
-  public async addLeaderboards<T>(
+  async addLeaderboards<T>(
     constructor: Constructor<T>,
     instance: Flatten<T>,
     idField: keyof T,
@@ -70,7 +70,7 @@ export abstract class LeaderboardService {
     child?.finish();
   }
 
-  public async getLeaderboard<T>(
+  async getLeaderboard<T>(
     constructor: Constructor<T>,
     field: string,
     input: number | string,
@@ -198,7 +198,7 @@ export abstract class LeaderboardService {
     };
   }
 
-  public async getLeaderboardRankings<T>(
+  async getLeaderboardRankings<T>(
     constructor: Constructor<T>,
     fields: string[],
     id: string

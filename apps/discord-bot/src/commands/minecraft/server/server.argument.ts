@@ -15,16 +15,16 @@ import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/
 import { type ServerMappingsServer, getServerMappings } from "./server.util.js";
 
 export class ServerArgument extends AbstractArgument {
-  public name = "server";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "server";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
   private servers: ServerMappingsServer[];
   private fuse: Fuse<ServerMappingsServer>;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.server");
 
@@ -43,7 +43,7 @@ export class ServerArgument extends AbstractArgument {
     });
   }
 
-  public autocompleteHandler(
+  autocompleteHandler(
     context: CommandContext
   ): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();

@@ -18,7 +18,7 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class GuildLeaderboardService extends LeaderboardService {
-  public constructor(
+  constructor(
     @InjectModel(Guild) private readonly guildModel: ReturnModelType<typeof Guild>,
     @InjectRedis() redis: Redis
   ) {

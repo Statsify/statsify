@@ -11,11 +11,11 @@ import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { LocalizationString } from "#messages";
 
 export class NumberArgument extends AbstractArgument {
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.Integer;
-  public required = false;
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.Integer;
+  required = false;
 
-  public constructor(
+  constructor(
     public name = "count",
     public min_value?: number,
     public max_value?: number

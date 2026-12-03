@@ -60,10 +60,10 @@ const args = [PlayerArgument];
 
 @Command({ description: (t) => t("commands.ratios") })
 export class RatiosCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
   @SubCommand({ description: (t) => t("commands.ratios-arcade"), args })
-  public arcade(context: CommandContext) {
+  arcade(context: CommandContext) {
     return this.run(context, ARCADE_MODES);
   }
 
@@ -72,17 +72,17 @@ export class RatiosCommand {
     args,
     group: "classic",
   })
-  public arenabrawl(context: CommandContext) {
+  arenabrawl(context: CommandContext) {
     return this.run(context, ARENA_BRAWL_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-bedwars"), args })
-  public bedwars(context: CommandContext) {
+  bedwars(context: CommandContext) {
     return this.run(context, BEDWARS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-blitzsg"), args })
-  public blitzsg(context: CommandContext) {
+  blitzsg(context: CommandContext) {
     return this.run(context, BLITZSG_MODES, (player, modes) => {
       const { blitzsg } = player.stats;
       const [overall, ...kits] = modes;
@@ -99,22 +99,22 @@ export class RatiosCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-copsandcrims"), args })
-  public copsandcrims(context: CommandContext) {
+  copsandcrims(context: CommandContext) {
     return this.run(context, COPS_AND_CRIMS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-duels"), args })
-  public duels(context: CommandContext) {
+  duels(context: CommandContext) {
     return this.run(context, DUELS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-megawalls"), args })
-  public megawalls(context: CommandContext) {
+  megawalls(context: CommandContext) {
     return this.run(context, MEGAWALLS_MODES, filterMegaWallsKits);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-murdermystery"), args })
-  public murdermystery(context: CommandContext) {
+  murdermystery(context: CommandContext) {
     return this.run(context, MURDER_MYSTERY_MODES);
   }
 
@@ -123,37 +123,37 @@ export class RatiosCommand {
     args,
     group: "classic",
   })
-  public paintball(context: CommandContext) {
+  paintball(context: CommandContext) {
     return this.run(context, PAINTBALL_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-pit"), args })
-  public pit(context: CommandContext) {
+  pit(context: CommandContext) {
     return this.run(context, PIT_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-quake"), args, group: "classic" })
-  public quake(context: CommandContext) {
+  quake(context: CommandContext) {
     return this.run(context, QUAKE_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-skywars"), args })
-  public skywars(context: CommandContext) {
+  skywars(context: CommandContext) {
     return this.run(context, SKYWARS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-smashheroes"), args })
-  public smashheroes(context: CommandContext) {
+  smashheroes(context: CommandContext) {
     return this.run(context, SMASH_HEROES_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-speeduhc"), args })
-  public speeduhc(context: CommandContext) {
+  speeduhc(context: CommandContext) {
     return this.run(context, SPEED_UHC_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-uhc"), args })
-  public uhc(context: CommandContext) {
+  uhc(context: CommandContext) {
     return this.run(context, UHC_MODES);
   }
 
@@ -162,22 +162,22 @@ export class RatiosCommand {
     args,
     group: "classic",
   })
-  public vampirez(context: CommandContext) {
+  vampirez(context: CommandContext) {
     return this.run(context, VAMPIREZ_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-walls"), args, group: "classic" })
-  public walls(context: CommandContext) {
+  walls(context: CommandContext) {
     return this.run(context, WALLS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-warlords"), args })
-  public warlords(context: CommandContext) {
+  warlords(context: CommandContext) {
     return this.run(context, WARLORDS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-woolgames"), args })
-  public woolgames(context: CommandContext) {
+  woolgames(context: CommandContext) {
     return this.run(context, WOOLGAMES_MODES);
   }
 

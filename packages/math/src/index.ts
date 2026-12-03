@@ -119,7 +119,7 @@ if (import.meta.vitest) {
 
   suite("math with classes", () => {
     class TestClass {
-      public constructor(public a: number, public b: number) {}
+      constructor(public a: number, public b: number) {}
     }
 
     const a = new TestClass(1, 2);

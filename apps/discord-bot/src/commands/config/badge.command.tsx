@@ -26,14 +26,14 @@ import { getTheme } from "#themes";
 
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  constructor(private readonly apiService: ApiService) {}
 
   @SubCommand({
     description: (t) => t("commands.badge-view"),
     tier: UserTier.GOLD,
     preview: "badge.png",
   })
-  public view(context: CommandContext) {
+  view(context: CommandContext) {
     return this.run(context, "view");
   }
 
@@ -43,7 +43,7 @@ export class BadgeCommand {
     preview: "badge.png",
     args: [new FileArgument("badge", true)],
   })
-  public set(context: CommandContext) {
+  set(context: CommandContext) {
     return this.run(context, "set");
   }
 
@@ -52,7 +52,7 @@ export class BadgeCommand {
     tier: UserTier.GOLD,
     preview: "badge.png",
   })
-  public reset(context: CommandContext) {
+  reset(context: CommandContext) {
     return this.run(context, "reset");
   }
 

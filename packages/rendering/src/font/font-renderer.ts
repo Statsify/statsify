@@ -32,11 +32,11 @@ interface Sizes {
 export class FontRenderer {
   private images: Map<string, Canvas>;
 
-  public constructor(private gradient: boolean) {
+  constructor(private gradient: boolean) {
     this.images = new Map();
   }
 
-  public async loadImages(fontPath: string) {
+  async loadImages(fontPath: string) {
     const files = await readdir(fontPath);
 
     const pictures = await Promise.all(
@@ -61,7 +61,7 @@ export class FontRenderer {
     }
   }
 
-  public measureText(nodes: TextNode[]): { width: number; height: number } {
+  measureText(nodes: TextNode[]): { width: number; height: number } {
     if (nodes.length === 0) return { width: 0, height: 0 };
 
     let width = 0;
@@ -80,7 +80,7 @@ export class FontRenderer {
     return { width, height };
   }
 
-  public fillText(
+  fillText(
     ctx: CanvasRenderingContext2D,
     nodes: TextNode[],
     x: number,
@@ -116,7 +116,7 @@ export class FontRenderer {
     }
   }
 
-  public lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
+  lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
     const defaultState: Omit<TextNode, "text"> = {
       bold: false,
       italic: false,
