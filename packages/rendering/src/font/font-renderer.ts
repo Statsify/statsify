@@ -54,14 +54,14 @@ const getGlyphRuns = (
     }
   }
 
-  return Uint16Array.from(runs);
+  return Uint8Array.from(runs);
 };
 
 interface Glyph {
   isAscii: boolean;
   width: number;
   scale: number;
-  runs: Uint16Array;
+  runs: Uint8Array;
 }
 
 export class FontRenderer {
@@ -370,7 +370,7 @@ export class FontRenderer {
 
   private fillFormattedCharacter(
     ctx: CanvasRenderingContext2D,
-    runs: Uint16Array,
+    runs: Uint8Array,
     x: number,
     y: number,
     width: number,
@@ -454,7 +454,7 @@ export class FontRenderer {
 
   private fillPlainCharacter(
     ctx: CanvasRenderingContext2D,
-    runs: Uint16Array,
+    runs: Uint8Array,
     x: number,
     y: number,
     scale: number,
