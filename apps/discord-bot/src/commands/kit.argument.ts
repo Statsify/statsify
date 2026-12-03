@@ -23,26 +23,26 @@ import type { GameModeWithSubModes, GameModes, Mode } from "@statsify/schemas";
 const MAX_OPTIONS = 25;
 
 export class KitArgument<T extends Mode[]> extends AbstractArgument {
-  public name = "kit";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = false;
-  public autocomplete = true;
+  name = "kit";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = false;
+  autocomplete = true;
 
-  private kits: APIApplicationCommandOptionChoice<string>[];
-  private fuse: Fuse<APIApplicationCommandOptionChoice<string>>;
+  #kits: APIApplicationCommandOptionChoice<string>[];
+  #fuse: Fuse<APIApplicationCommandOptionChoice<string>>;
 
-  public constructor(modes: GameModes<T>) {
+  constructor(modes: GameModes<T>) {
     super();
     this.description = (t) => t("arguments.kit");
 
     const [, ...kits] = modes.getModes();
-    this.kits = kits.map(({ api, formatted }) => ({
+    this.#kits = kits.map(({ api, formatted }) => ({
       name: formatted,
       value: api,
     }));
 
-    this.fuse = new Fuse(this.kits, {
+    this.#fuse = new Fuse(this.#kits, {
       keys: ["name", "value"],
       includeScore: false,
       shouldSort: true,
@@ -52,12 +52,12 @@ export class KitArgument<T extends Mode[]> extends AbstractArgument {
     });
   }
 
-  public autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const query = context.option<string>(this.name, "");
 
-    if (!query) return this.kits.slice(0, MAX_OPTIONS);
+    if (!query) return this.#kits.slice(0, MAX_OPTIONS);
 
-    return this.fuse
+    return this.#fuse
       .search(query)
       .map((result) => result.item)
       .slice(0, MAX_OPTIONS);
