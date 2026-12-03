@@ -158,7 +158,7 @@ export class PlayerService {
     return true;
   }
 
-  public async saveOne(
+  async saveOne(
     player: Player,
     registerAutocomplete: boolean,
     previous?: Flatten<Player> | null
