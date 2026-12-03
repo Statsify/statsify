@@ -313,9 +313,9 @@ export class RankingsCommand {
 
     const isGameNotAll = game !== "all";
 
-    const filteredFields = isGameNotAll ?
-      fields.filter((f) => f.startsWith(`stats.${game}`)) :
-      fields;
+    const filteredFields = isGameNotAll
+      ? fields.filter((f) => f.startsWith(`stats.${game}`))
+      : fields;
 
     const apiService = this.#apiService;
     const selfUuid = apiService.selfUuid(tag, user);
@@ -350,9 +350,7 @@ export class RankingsCommand {
       10
     );
 
-    const formattedGame = isGameNotAll ?
-      games.find((g) => g.key === game)?.formatted :
-      undefined;
+    const formattedGame = isGameNotAll ? games.find((g) => g.key === game)?.formatted : undefined;
 
     return scrollingPagination(
       context,

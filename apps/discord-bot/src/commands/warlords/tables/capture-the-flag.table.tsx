@@ -22,8 +22,16 @@ export const WarlordsCaptureTheFlagTable = ({ warlords, t }: WarlordsCaptureTheF
       <Table.td title={t("stats.kills")} value={t(warlords.captureTheFlag.kills)} color="§e" />
     </Table.tr>
     <Table.tr>
-      <Table.td title={t("stats.flagCaptures")} value={t(warlords.captureTheFlag.flagCaptures)} color="§c" />
-      <Table.td title={t("stats.flagReturns")} value={t(warlords.captureTheFlag.flagReturns)} color="§9" />
+      <Table.td
+        title={t("stats.flagCaptures")}
+        value={t(warlords.captureTheFlag.flagCaptures)}
+        color="§c"
+      />
+      <Table.td
+        title={t("stats.flagReturns")}
+        value={t(warlords.captureTheFlag.flagReturns)}
+        color="§9"
+      />
     </Table.tr>
   </Table.table>
 );

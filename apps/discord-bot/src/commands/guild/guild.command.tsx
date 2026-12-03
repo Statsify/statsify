@@ -78,8 +78,7 @@ export class GuildCommand extends GuildTopSubCommand {
     return paginate(context, [
       {
         label: t("overall"),
-        generator: () =>
-          render(<GuildProfile {...props} page="overall" />, getTheme(user)),
+        generator: () => render(<GuildProfile {...props} page="overall" />, getTheme(user)),
       },
       {
         label: t("stats.guild.gexp"),
@@ -87,8 +86,7 @@ export class GuildCommand extends GuildTopSubCommand {
       },
       {
         label: t("stats.guild.gexpPerGame"),
-        generator: () =>
-          render(<GuildProfile {...props} page="expPerGame" />, getTheme(user)),
+        generator: () => render(<GuildProfile {...props} page="expPerGame" />, getTheme(user)),
       },
       {
         label: t("stats.guild.misc"),

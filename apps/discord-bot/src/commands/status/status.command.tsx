@@ -6,13 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiService,
-  Command,
-  CommandContext,
-  IMessage,
-  PlayerArgument,
-} from "@statsify/discord";
+import { ApiService, Command, CommandContext, IMessage, PlayerArgument } from "@statsify/discord";
 import { StatusProfile } from "./status.profile.js";
 import { all } from "better-all";
 import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";
