@@ -60,12 +60,6 @@ export class TNTGamesChallenges implements GameChallenges {
       challenges.TNTGAMES__tnt_wizard_challenge
     );
 
-    this.total = add(
-      this.tntRun,
-      this.pvpRun,
-      this.bowSpleef,
-      this.tntTag,
-      this.tntWizards
-    );
+    this.total = add(this.tntRun, this.pvpRun, this.bowSpleef, this.tntTag, this.tntWizards);
   }
 }
