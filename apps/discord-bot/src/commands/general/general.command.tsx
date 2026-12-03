@@ -22,7 +22,7 @@ interface PreProfileData {
 
 @Command({ description: (t) => t("commands.general") })
 export class GeneralCommand extends BaseHypixelCommand<GeneralModes, PreProfileData> {
-  public constructor() {
+  constructor() {
     super(GENERAL_MODES);
   }
 
@@ -36,7 +36,7 @@ export class GeneralCommand extends BaseHypixelCommand<GeneralModes, PreProfileD
     };
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { data }: ProfileData<GeneralModes, PreProfileData>
   ): JSX.Element {

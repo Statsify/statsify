@@ -24,9 +24,13 @@ import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.events"), args: [PlayerArgument] })
 export class EventsCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext) {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
     const tag = context.option<string>("player");

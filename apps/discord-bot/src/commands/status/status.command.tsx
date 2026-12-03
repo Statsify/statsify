@@ -26,9 +26,13 @@ import { render } from "@statsify/rendering";
   cooldown: 10,
 })
 export class StatusCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext): Promise<IMessage> {
     const t = context.t();
     const user = context.getUser();
     const tag = context.option<string>("player");
