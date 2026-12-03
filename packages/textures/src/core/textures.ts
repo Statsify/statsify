@@ -90,56 +90,56 @@ export function mixPixels(pixels: ImageData, next: ImageData, amount: number) {
 }
 
 export class TextureLoader {
-  private stack: PackStack;
-  private textures = new Map<string, Promise<ImageData>>();
-  private animations = new Map<string, Animation | undefined>();
+  #stack: PackStack;
+  #textures = new Map<string, Promise<ImageData>>();
+  #animations = new Map<string, Animation | undefined>();
 
-  public constructor(stack: PackStack) {
-    this.stack = stack;
+  constructor(stack: PackStack) {
+    this.#stack = stack;
   }
 
-  public frame(id: string, tick: number): Frame | undefined {
+  frame(id: string, tick: number): Frame | undefined {
     const path = assetPath(id, "textures", ".png");
 
-    if (!this.animations.has(path)) {
-      this.animations.set(
+    if (!this.#animations.has(path)) {
+      this.#animations.set(
         path,
-        this.stack.json<{ animation?: Animation }>(`${path}.mcmeta`)?.animation
+        this.#stack.json<{ animation?: Animation }>(`${path}.mcmeta`)?.animation
       );
     }
 
-    const animation = this.animations.get(path);
-    const file = this.stack.get(path);
+    const animation = this.#animations.get(path);
+    const file = this.#stack.get(path);
     if (!animation || !file) return undefined;
 
     const { width, height } = pngSize(file);
     return frameAt(width, height, animation, tick);
   }
 
-  public get(id: string, tick = 0): Promise<ImageData> {
+  get(id: string, tick = 0): Promise<ImageData> {
     const frame = this.frame(id, tick);
 
     // Blended frames change every tick, so keeping them would only grow the map
-    if (frame?.blend) return this.load(id, frame);
+    if (frame?.blend) return this.#load(id, frame);
 
     const key = frame ? `${id}@${frame.index}` : id;
-    let texture = this.textures.get(key);
+    let texture = this.#textures.get(key);
 
     if (!texture) {
-      texture = this.load(id, frame);
-      this.textures.set(key, texture);
+      texture = this.#load(id, frame);
+      this.#textures.set(key, texture);
     }
 
     return texture;
   }
 
-  private async load(id: string, frame?: Frame) {
+  async #load(id: string, frame?: Frame) {
     const path = assetPath(id, "textures", ".png");
-    const file = this.stack.get(path);
+    const file = this.#stack.get(path);
     if (!file) throw new Error(`The texture ${path} isn't in the pack`);
 
     const image = context(await decodePng(file));
-    const animation = this.animations.get(path);
+    const animation = this.#animations.get(path);
 
     const read = (index: number) => {
       const rect = frameRect(image.canvas.width, image.canvas.height, animation, index);
