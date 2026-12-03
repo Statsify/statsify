@@ -9,6 +9,16 @@
 import { isRetryableStatus } from "@statsify/logger";
 import type { RestClient } from "tiny-discord";
 
+export class DiscordAPIError extends Error {
+  public constructor(
+    message: string,
+    public readonly code: number,
+    public readonly retryable?: boolean
+  ) {
+    super(message);
+  }
+}
+
 export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T => {
   if (response.headers["content-type"] !== "application/json") return null as T;
 
@@ -24,10 +34,11 @@ export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T =
     message += ` | ${error}`;
   }
 
-  throw Object.assign(new Error(message), {
-    code: typeof body.code === "number" ? body.code : undefined,
-    retryable: response.status === undefined ? undefined : isRetryableStatus(response.status),
-  });
+  throw new DiscordAPIError(
+    message,
+    body.code,
+    response.status === undefined ? undefined : isRetryableStatus(response.status)
+  );
 };
 
 export const parseDiscordError = (error: any = {}, errorKey = ""): string => {

@@ -7,23 +7,13 @@
  */
 
 import { Redis } from "ioredis";
-import { CurrentHistoricalType } from "@statsify/api-client";
-import type { Constructor } from "@statsify/util";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
-import { SimpleIntervalJob, Task } from "toad-scheduler";
-import {
-  incrementRequestAttributes,
-  settleAll,
-  withRequestEvent,
-} from "@statsify/logger";
+import { incrementRequestAttributes, withRequestEvent } from "@statsify/logger";
 
 const redis = new Redis(process.env.REDIS_URL!);
 
-const runLimit = async (
-  constructors: Constructor[],
-  prefixes?: CurrentHistoricalType[],
-) => {
-  for (const [i, constructor] of constructors.entries()) {
+const limit = async () => {
+  for (const constructor of [Player, Guild]) {
     const oldLeaderboardPipeline = redis.pipeline();
     const limitLeaderboardPipeline = redis.pipeline();
 
@@ -31,22 +21,16 @@ const runLimit = async (
     const fields = scanMetadata(constructor);
 
     for (const [key, value] of fields) {
-      const path = prefixes
-        ? `${prefixes[i]}:${name}.${key}`
-        : `${name}.${key}`;
-      if (
-        !value.leaderboard.enabled ||
-        (prefixes ? !value.historical.enabled : false)
-      )
-        oldLeaderboardPipeline.del(path);
+      if (!value.leaderboard.enabled)
+        oldLeaderboardPipeline.unlink(`${name}.${key}`);
     }
 
     // oxlint-disable-next-line no-await-in-loop
     await oldLeaderboardPipeline.exec();
 
-    const leaderboards = prefixes
-      ? fields.filter(([, value]) => value.historical.enabled)
-      : fields.filter(([, value]) => value.leaderboard.enabled);
+    const leaderboards = fields.filter(
+      ([, value]) => value.leaderboard.enabled,
+    );
 
     let memberCount = 0;
 
@@ -54,17 +38,14 @@ const runLimit = async (
       if (!value.leaderboard.enabled) continue;
 
       const path = `${name}.${key}`;
-      const { sort } = value.leaderboard;
-      let { limit } = value.leaderboard;
+      const { sort, limit } = value.leaderboard;
       if (limit === Number.POSITIVE_INFINITY) continue;
-
-      // Reduce historical leaderboard max size
-      if (prefixes) limit = Math.floor(limit / 10);
 
       memberCount += limit;
 
+      // Rank ranges are inclusive, so both keep exactly `limit` members
       if (sort === "DESC") {
-        limitLeaderboardPipeline.zremrangebyrank(path, 0, -limit);
+        limitLeaderboardPipeline.zremrangebyrank(path, 0, -(limit + 1));
       } else {
         limitLeaderboardPipeline.zremrangebyrank(path, limit, -1);
       }
@@ -80,23 +61,11 @@ const runLimit = async (
   }
 };
 
-const limit = () =>
-  withRequestEvent(
-    () =>
-      settleAll([
-        runLimit([Player, Guild]),
-        runLimit(
-          [Player, Player, Player],
-          [
-            CurrentHistoricalType.DAILY,
-            CurrentHistoricalType.WEEKLY,
-            CurrentHistoricalType.MONTHLY,
-          ],
-        ),
-      ]),
-    () => ({ message: "cron limit-redis", sampleRate: 1 }),
-  );
+const runLimits = () =>
+  withRequestEvent(limit, () => ({
+    message: "cron limit-redis",
+    sampleRate: 1,
+  }));
 
-const task = new Task("leaderboard limiting", limit);
-const job = new SimpleIntervalJob({ minutes: 10, runImmediately: true }, task);
-job.start();
+runLimits();
+setInterval(runLimits, 10 * 60 * 1000);

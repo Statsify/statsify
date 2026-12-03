@@ -380,15 +380,22 @@ export abstract class AbstractCommandListener {
       this.logger.error(err);
     });
 
-    client.on("interaction", (event) => {
-      const interaction = new Interaction(this.rest, event.interaction, this.applicationId);
+    client.on("interaction", async (event) => {
+      const interaction = new Interaction(
+        this.rest,
+        event.interaction,
+        this.applicationId,
+        (response) => event.reply(response)
+      );
 
-      return this.onInteraction(interaction, async (response) => {
-        await interaction.reply(response);
-
-        event.response.statusCode = 204;
-        event.response.end();
-      });
+      try {
+        await this.onInteraction(interaction, (response) => interaction.reply(response));
+      } finally {
+        if (!event.response.writableEnded) {
+          event.response.statusCode = 500;
+          event.response.end();
+        }
+      }
     });
   }
 

@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { Agent, type Response, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import {
   GameCounts,
@@ -15,18 +16,8 @@ import {
   Status,
   Watchdog,
 } from "@statsify/schemas";
-import { HttpService } from "@nestjs/axios";
 import { Injectable } from "@nestjs/common";
-import {
-  type Observable,
-  type OperatorFunction,
-  catchError,
-  lastValueFrom,
-  map,
-  of,
-  tap,
-  throwError,
-} from "rxjs";
+import { type APIData, config } from "@statsify/util";
 import {
   appendRequestAttribute,
   incrementRequestAttributes,
@@ -34,25 +25,27 @@ import {
   setRequestAttributes,
   setRequestError,
 } from "@statsify/logger";
-import type { APIData } from "@statsify/util";
 
-const recover = <T, F>(fallback: F): OperatorFunction<T, T | F> =>
-  catchError((error) => {
-    const status: number | undefined = error.cause?.response?.status;
+export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
-    setRequestError(error, {
-      code: status,
-      retryable: error.cause !== undefined && isRetryableStatus(status),
-    });
+const HYPIXEL_API_URL = "https://api.hypixel.net/";
+const hypixelApiKey = await config("hypixelApi.key");
+const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
-    return of(fallback);
+const recover = <F>(fallback: F) => (error: Error & { cause?: { status?: number } }) => {
+  const status = error.cause?.status;
+
+  setRequestError(error, {
+    code: status,
+    retryable: error.cause !== undefined && isRetryableStatus(status),
   });
+
+  return fallback;
+};
 
 @Injectable()
 export class HypixelService {
   private resources = new Map<string, APIData>();
-
-  public constructor(private readonly httpService: HttpService) {}
 
   public shouldCache(expirey: number, cache: CacheLevel): boolean {
     return (
@@ -62,112 +55,101 @@ export class HypixelService {
   }
 
   public getPlayer(tag: string) {
-    return lastValueFrom(
-      this.request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag }).pipe(
-        map((data) => {
-          if (data.player) return new Player(data.player);
-          return null;
-        }),
-        recover(null)
-      )
-    );
+    return this.request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
+      .then((data) => {
+        if (data.player) return new Player(data.player);
+        return null;
+      })
+      .catch(recover(null));
   }
 
   public getGuild(tag: string, type: "name" | "id" | "player") {
-    return lastValueFrom(
-      this.request<APIData>("/guild", { [type]: tag }).pipe(
-        map((data) => {
-          if (data.guild) return new Guild(data.guild);
-          return null;
-        }),
-        recover(null)
-      )
-    );
+    return this.request<APIData>("/guild", { [type]: tag })
+      .then((data) => {
+        if (data.guild) return new Guild(data.guild);
+        return null;
+      })
+      .catch(recover(null));
   }
 
   public getRecentGames(uuid: string): Promise<RecentGame[]> {
-    return lastValueFrom(
-      this.request<APIData>("/recentgames", { uuid }).pipe(
-        map((data) => {
-          if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
-          return [];
-        }),
-        recover([])
-      )
-    );
+    return this.request<APIData>("/recentgames", { uuid })
+      .then((data) => {
+        if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
+        return [];
+      })
+      .catch(recover([]));
   }
 
   public getStatus(uuid: string) {
-    return lastValueFrom(
-      this.request<APIData>("/status", { uuid }).pipe(
-        map((data) => {
-          if (data.session) return new Status(data.session);
-          return null;
-        }),
-        recover(null)
-      )
-    );
+    return this.request<APIData>("/status", { uuid })
+      .then((data) => {
+        if (data.session) return new Status(data.session);
+        return null;
+      })
+      .catch(recover(null));
   }
 
   public getWatchdog() {
-    return lastValueFrom(
-      this.request<APIData>("/watchdogstats").pipe(
-        map((data) => new Watchdog(data)),
-        recover(null)
-      )
-    );
+    return this.request<APIData>("/watchdogstats")
+      .then((data) => new Watchdog(data))
+      .catch(recover(null));
   }
 
   public getGameCounts() {
-    return lastValueFrom(
-      this.request<APIData>("/gamecounts").pipe(
-        map((data) => {
-          if (data.games) return new GameCounts(data.games);
-          return null;
-        }),
-        recover(null)
-      )
-    );
+    return this.request<APIData>("/gamecounts")
+      .then((data) => {
+        if (data.games) return new GameCounts(data.games);
+        return null;
+      })
+      .catch(recover(null));
   }
 
   public async getResources(resource: string, forceUpdate = false) {
     if (this.resources.has(resource) && !forceUpdate) return this.resources.get(resource);
 
-    const resource$ = this.request<APIData>(`/resources/${resource}`).pipe(
-      map((data) => data),
+    const resourceData = await this.request<APIData>(`/resources/${resource}`).catch(
       recover(null)
     );
-
-    const resourceData = await lastValueFrom(resource$);
 
     if (resourceData) this.resources.set(resource, resourceData);
 
     return this.resources.get(resource);
   }
 
-  private request<T>(url: string, params?: Record<string, unknown>): Observable<T> {
-    const start = performance.now();
+  private async request<T>(url: string, params?: Record<string, string>): Promise<T> {
+    const requestUrl = new URL(url, HYPIXEL_API_URL);
+    requestUrl.search = new URLSearchParams(params).toString();
 
-    return this.httpService.get(url, { params }).pipe(
-      tap({
-        next: (res) => this.recordRequest(start, res.status, res.headers["ratelimit-remaining"]),
-        error: (err) =>
-          this.recordRequest(
-            start,
-            err.response?.status,
-            err.response?.headers["ratelimit-remaining"]
-          ),
-      }),
-      map((res) => res.data),
-      catchError((err) =>
-        throwError(
-          () =>
-            new Error(`Fetching ${url} failed with reason: ${err.message}`, {
-              cause: err,
-            })
-        )
-      )
-    );
+    const start = performance.now();
+    let response: Response | undefined;
+
+    try {
+      response = await fetch(requestUrl, {
+        headers: { "API-Key": hypixelApiKey },
+        dispatcher: keepAliveAgent,
+        signal: AbortSignal.timeout(hypixelApiTimeout),
+      });
+
+      if (!response.ok) {
+        throw Object.assign(new Error(`Request failed with status code ${response.status}`), {
+          status: response.status,
+        });
+      }
+
+      const body = await response.json() as T;
+      return body;
+    } catch (err) {
+      throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {
+        cause: err,
+      });
+    } finally {
+      this.recordRequest(
+        start,
+        response?.status,
+        response?.headers.get("ratelimit-remaining") ?? undefined
+      );
+    }
   }
 
   private recordRequest(start: number, status?: number, rateLimitRemaining?: string) {

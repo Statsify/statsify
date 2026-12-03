@@ -18,6 +18,9 @@ Sentry.init({
   // Redis spans each command, so a player save gets one per leaderboard
   integrations: (integrations) => [
     ...integrations.filter((integration) => integration.name !== "Redis"),
+    Sentry.httpIntegration({
+      ignoreIncomingRequests: (urlPath) => urlPath.startsWith("/healthz"),
+    }),
     nodeProfilingIntegration(),
   ],
   // Only sampled traces get profiled, so tracesSampleRate still sets the volume

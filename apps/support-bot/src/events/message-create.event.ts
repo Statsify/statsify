@@ -14,7 +14,6 @@ import {
 } from "discord-api-types/v10";
 import { setRequestAttributes } from "@statsify/logger";
 import { Service } from "typedi";
-import { SimpleIntervalJob, Task } from "toad-scheduler";
 import { config } from "@statsify/util";
 
 const GUILD_ID = await config("supportBot.guild");
@@ -23,8 +22,7 @@ const MEMBER_ROLE = await config("supportBot.memberRole");
 @Service()
 export class MessageCreateEventListener extends AbstractEventListener<GatewayDispatchEvents.MessageCreate> {
   public event = GatewayDispatchEvents.MessageCreate as const;
-  private cache: Set<string>;
-  private readonly job: SimpleIntervalJob;
+  private readonly cache = new Set<string>();
 
   public constructor(
     private readonly apiService: ApiService,
@@ -32,14 +30,7 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
   ) {
     super();
 
-    this.cache = new Set();
-
-    const task = new Task("resetNameUpdateCache", () => {
-      this.cache = new Set();
-    });
-
-    this.job = new SimpleIntervalJob({ minutes: 30 }, task);
-    this.job.start();
+    setInterval(() => this.cache.clear(), 30 * 60 * 1000);
   }
 
   public async onEvent(data: GatewayMessageCreateDispatchData): Promise<void> {
