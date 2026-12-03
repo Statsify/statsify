@@ -16,7 +16,11 @@ import {
 } from "@nestjs/swagger";
 import { Auth } from "#auth";
 import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
-import { ErrorResponse, GetSkinTexturesResponse, PlayerNotFoundException } from "@statsify/api-client";
+import {
+  ErrorResponse,
+  GetSkinTexturesResponse,
+  PlayerNotFoundException,
+} from "@statsify/api-client";
 import { HeadDto, KartRenderDto, PlayerDto, SkinRenderDto, WarlordsRenderDto } from "#dtos";
 import { SkinService } from "./skin.service.js";
 
@@ -69,7 +73,10 @@ export class SkinController {
 
   @Get("/warlords")
   @Auth()
-  @ApiOperation({ summary: "Get a Warlords Render of the Player in Their Class's Helmet and Armor, Holding a Weapon, or the Weapon Alone" })
+  @ApiOperation({
+    summary:
+      "Get a Warlords Render of the Player in Their Class's Helmet and Armor, Holding a Weapon, or the Weapon Alone",
+  })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
   public async getWarlordsRender(@Query() options: WarlordsRenderDto) {
