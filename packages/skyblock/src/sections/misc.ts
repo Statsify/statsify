@@ -31,10 +31,7 @@ const BESTIARY_MOBS = new Set(FAMILIES.flatMap(({ ids }) => ids.map(toMobId)));
 type BestiaryCounts = Record<string, number | string | undefined>;
 
 // The bestiary counts the mobs it lists, and player_stats counts the rest.
-function getTopCounts(
-  bestiary: BestiaryCounts | undefined,
-  counts: Record<string, number> = {},
-) {
+function getTopCounts(bestiary: BestiaryCounts | undefined, counts: Record<string, number> = {}) {
   const tracked = bestiary !== undefined && Object.keys(bestiary).length > 0;
   // Two families on different pages share a name, so counts add up by name.
   const byName = new Map<string, number>();
@@ -183,16 +180,10 @@ function getCommunityUpgrades(profile: RawProfile): MiscSection["upgrades"] {
 // tree_gifts keeps milestone_tier_claimed beside the trees' counts.
 const getTreeGifts = (gifts: Record<string, unknown> = {}) =>
   Object.fromEntries(
-    Object.entries(gifts).filter(
-      (entry): entry is [string, number] => typeof entry[1] === "number",
-    ),
+    Object.entries(gifts).filter((entry): entry is [string, number] => typeof entry[1] === "number")
   );
 
-export function getMisc(
-  profile: RawProfile,
-  member: RawMember,
-  items: ItemsResource,
-): MiscSection {
+export function getMisc(profile: RawProfile, member: RawMember, items: ItemsResource): MiscSection {
   const stats = member.player_stats ?? {};
   const auctions = stats.auctions ?? {};
   const winter = stats.winter ?? {};
@@ -206,7 +197,7 @@ export function getMisc(
     highestDamage: stats.highest_damage,
     highestCriticalDamage: stats.highest_critical_damage,
     auctions: Object.fromEntries(
-      AUCTION_STATS.map((stat) => [stat, auctions[AUCTION_KEYS[stat]] ?? 0]),
+      AUCTION_STATS.map((stat) => [stat, auctions[AUCTION_KEYS[stat]] ?? 0])
     ) as MiscSection["auctions"],
     gifts: {
       given: stats.gifts?.total_given ?? 0,

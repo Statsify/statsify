@@ -61,13 +61,9 @@ export function getFishing(member: RawMember): FishingSection | null {
   return {
     trophyFish: Object.entries(TROPHY_FISH).map(([id, name]) => {
       const tiers = Object.fromEntries(
-        TROPHY_TIERS.map((tier) => [
-          tier,
-          caught(`${id.toLowerCase()}_${tier}`),
-        ]),
+        TROPHY_TIERS.map((tier) => [tier, caught(`${id.toLowerCase()}_${tier}`)])
       ) as TrophyFish["tiers"];
-      const best =
-        TROPHY_TIERS.findLast((tier) => tiers[tier] > 0) ?? TROPHY_TIERS[0];
+      const best = TROPHY_TIERS.findLast((tier) => tiers[tier] > 0) ?? TROPHY_TIERS[0];
 
       return { id, name, tiers, texture: getTrophyFishTexture(id, best) };
     }),
@@ -76,10 +72,7 @@ export function getFishing(member: RawMember): FishingSection | null {
       id,
       name: prettify(id),
       tiers: Object.fromEntries(
-        TROPHY_TIERS.map((tier) => [
-          tier,
-          tasks.has(`TROPHY_${id}_${tier.toUpperCase()}`),
-        ]),
+        TROPHY_TIERS.map((tier) => [tier, tasks.has(`TROPHY_${id}_${tier.toUpperCase()}`)])
       ) as TrophyFrog["tiers"],
     })),
     trophyFrogsCaught: fished.trophy_frog,

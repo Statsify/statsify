@@ -34,8 +34,7 @@ export function getChocolate(member: RawMember): ChocolateSection | null {
   const easter = member.events?.easter;
   const counts = new Map<string, number>();
   for (const [rabbit, count] of Object.entries(easter?.rabbits ?? {})) {
-    if (typeof count === "number" && ALL_RABBITS.has(rabbit))
-      counts.set(rabbit, count);
+    if (typeof count === "number" && ALL_RABBITS.has(rabbit)) counts.set(rabbit, count);
   }
   const found = new Set(counts.keys());
 
@@ -66,13 +65,9 @@ export function getChocolate(member: RawMember): ChocolateSection | null {
       level: easter.employees?.[employee] ?? 0,
     })),
     timeTower: easter.time_tower?.level ?? 0,
-    duplicates: add(
-      ...[...counts.values()].map((count) => Math.max(0, count - 1)),
-    ),
+    duplicates: add(...[...counts.values()].map((count) => Math.max(0, count - 1))),
     eggLocations: add(
-      ...Object.values(easter.rabbits?.collected_locations ?? {}).map(
-        (spots) => spots.length,
-      ),
+      ...Object.values(easter.rabbits?.collected_locations ?? {}).map((spots) => spots.length)
     ),
   };
 }

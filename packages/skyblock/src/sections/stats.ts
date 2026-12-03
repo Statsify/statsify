@@ -33,12 +33,7 @@ import {
   getSelectedPowerStats,
   readBag,
 } from "./accessories.js";
-import {
-  parsePieceBonuses,
-  parseStatLine,
-  parseStatName,
-  sumStats,
-} from "#lore";
+import { parsePieceBonuses, parseStatLine, parseStatName, sumStats } from "#lore";
 import { decodeSlots } from "#items";
 import { getAttributeLevel } from "./attributes.js";
 import { getDungeons } from "./dungeons.js";
@@ -51,7 +46,7 @@ import type { RawMember, RawProfile } from "#raw";
 
 // Vampire's level stats are Rift Time, a Rift-only stat.
 const STAT_SLAYERS = SLAYER_BOSSES.filter(
-  (boss): boss is Exclude<SlayerBoss, "vampire"> => boss !== "vampire",
+  (boss): boss is Exclude<SlayerBoss, "vampire"> => boss !== "vampire"
 );
 
 export const STAT_SOURCES = [
@@ -85,13 +80,10 @@ export type StatSource = (typeof STAT_SOURCES)[number];
 const sumValues = (values: StatValue[]) =>
   sumStats(values.map(({ stat, value }) => ({ [stat]: value })));
 
-const sumLevels = (levels: Stats[], level: number) =>
-  sumStats(levels.slice(0, level));
+const sumLevels = (levels: Stats[], level: number) => sumStats(levels.slice(0, level));
 
 const scaleStats = (stats: Stats, factor: number): Stats =>
-  Object.fromEntries(
-    Object.entries(stats).map(([stat, value]) => [stat, value * factor]),
-  );
+  Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
 
 function getLoreStats(items: Slots): Stats {
   const values: StatValue[] = [];
@@ -130,7 +122,7 @@ const getTuningStats = (points: Record<string, number>) =>
       .map(([key, count]) => {
         const [stat, perPoint] = TUNING[key];
         return { [stat]: count * perPoint };
-      }),
+      })
   );
 
 // Only the essence perks that count everywhere, per level.
@@ -152,7 +144,7 @@ const getEssenceStats = (perks: Record<string, number | boolean>) =>
   sumStats(
     Object.entries(perks)
       .filter(([perk]) => ESSENCE_PERKS[perk])
-      .map(([perk, level]) => scaleStats(ESSENCE_PERKS[perk], Number(level))),
+      .map(([perk, level]) => scaleStats(ESSENCE_PERKS[perk], Number(level)))
   );
 
 const getTreeStats = (nodes: TreeNode[], layout: TreeLayout) =>
@@ -162,8 +154,8 @@ const getTreeStats = (nodes: TreeNode[], layout: TreeLayout) =>
       .flatMap(({ id, level }) =>
         (layout[id]?.stats ?? []).map((stat) => ({
           [stat.id]: stat.base + stat.perLevel * level,
-        })),
-      ),
+        }))
+      )
   );
 
 // Base stats NEU leaves out, plus its Magic Find, which the wiki puts at 0.
@@ -183,8 +175,7 @@ const CATACOMBS_HEALTH = { perLevel: 2, maxLevel: 50 };
 const LEVEL_STATS = { health: 5, strengthEvery: 5 };
 const PEPPER_HEALTH = 1;
 
-const getHealthLevels = (levels: Stats[]) =>
-  levels.map(({ health }) => (health ? { health } : {}));
+const getHealthLevels = (levels: Stats[]) => levels.map(({ health }) => (health ? { health } : {}));
 
 // Only Health is current in NEU's Zombie, Spider and Enderman tables.
 const SLAYER_LEVELS = {
@@ -235,10 +226,7 @@ const SLAYER_LEVELS = {
       { health: 7 },
     ],
   },
-} satisfies Record<
-  (typeof STAT_SLAYERS)[number],
-  { neu: Stats[]; wiki: Stats[] }
->;
+} satisfies Record<(typeof STAT_SLAYERS)[number], { neu: Stats[]; wiki: Stats[] }>;
 
 // Each boss tier killed once gives 1 Combat Wisdom, or 2 from tier IV up.
 function getSlayerTierWisdom(bosses: Record<SlayerBoss, { kills: number[] }>) {
@@ -269,7 +257,7 @@ const getPetScoreMagicFind = (score: number) =>
     0,
     ...Object.entries(PET_SCORE_STEPS)
       .filter(([at]) => score >= Number(at))
-      .map(([, magicFind]) => magicFind),
+      .map(([, magicFind]) => magicFind)
   );
 
 interface AttributeStat {
@@ -300,7 +288,7 @@ function getAttributeStats(member: RawMember): AttributeStat[] {
 // Lore shows stats to two places, so each value rounds the same way.
 function toTotals(
   sources: Partial<Record<StatSource, Stats>>,
-  attributes: AttributeStat[],
+  attributes: AttributeStat[]
 ): StatTotal[] {
   const totals: StatTotal[] = [];
 
@@ -331,18 +319,14 @@ function toTotals(
 export function getStats(
   profile: RawProfile,
   member: RawMember,
-  items: ItemsResource,
+  items: ItemsResource
 ): StatsSection {
   const inventory = member.inventory;
   const bag = readBag(member, items);
   const storage = member.accessory_bag_storage;
-  const power = bag
-    ? sumPowerStats(storage?.selected_power, bag.accessoryPower)
-    : undefined;
+  const power = bag ? sumPowerStats(storage?.selected_power, bag.accessoryPower) : undefined;
   const tuning = getTuningStats(storage?.tuning?.slot_0 ?? {});
-  const inventoryItems = inventory?.inv_contents
-    ? decodeSlots(inventory.inv_contents)
-    : [];
+  const inventoryItems = inventory?.inv_contents ? decodeSlots(inventory.inv_contents) : [];
 
   // The API has no held slot, so the first weapon in the hotbar counts.
   const weapon = inventoryItems
@@ -360,8 +344,7 @@ export function getStats(
   const catacombs = getDungeons(member).catacombs.level;
   const level = toSkyBlockLevel(member.leveling?.experience ?? 0).level;
   const peppers = member.player_data?.reaper_peppers_eaten ?? 0;
-  const bestiaryMilestone =
-    member.bestiary?.milestone?.last_claimed_milestone ?? 0;
+  const bestiaryMilestone = member.bestiary?.milestone?.last_claimed_milestone ?? 0;
   const slayerTiers = getSlayerTierWisdom(slayers);
 
   const slayerStats = STAT_SLAYERS.map((boss) => {
@@ -378,15 +361,13 @@ export function getStats(
       mangrove_fortune: Number(perks.agatha_mangrove_fortune ?? 0),
       helix_fortune: Number(perks.miria_helix_fortune ?? 0),
     },
-    FORTUNE_PER_UPGRADE,
+    FORTUNE_PER_UPGRADE
   );
 
   const sources: Partial<Record<StatSource, Stats>> = {
     base: BASE,
     wikiBase: WIKI_BASE,
-    armor: inventory?.inv_armor
-      ? getLoreStats(decodeSlots(inventory.inv_armor))
-      : undefined,
+    armor: inventory?.inv_armor ? getLoreStats(decodeSlots(inventory.inv_armor)) : undefined,
     equipment: inventory?.equipment_contents
       ? getLoreStats(decodeSlots(inventory.equipment_contents))
       : undefined,
@@ -396,14 +377,10 @@ export function getStats(
     tuning,
     skills: skills
       ? sumStats(
-          SKILLS.map((skill) =>
-            sumLevels(STAT_TABLES.skills[skill], skills.skills[skill].level),
-          ),
+          SKILLS.map((skill) => sumLevels(STAT_TABLES.skills[skill], skills.skills[skill].level))
         )
       : undefined,
-    ...Object.fromEntries(
-      slayerStats.map(({ boss, neu, wiki }) => [boss, sumStats([neu, wiki])]),
-    ),
+    ...Object.fromEntries(slayerStats.map(({ boss, neu, wiki }) => [boss, sumStats([neu, wiki])])),
     slayerTiers: { combat_wisdom: slayerTiers },
     pet: pets.activeStats,
     petScore: { magic_find: getPetScoreMagicFind(pets.score) },
@@ -412,9 +389,7 @@ export function getStats(
     hotf: getTreeStats(getHotf(member)?.nodes ?? [], HOTF_LAYOUT),
     bestiary: { health: BESTIARY_HEALTH * bestiaryMilestone },
     catacombs: {
-      health:
-        CATACOMBS_HEALTH.perLevel *
-        Math.min(catacombs, CATACOMBS_HEALTH.maxLevel),
+      health: CATACOMBS_HEALTH.perLevel * Math.min(catacombs, CATACOMBS_HEALTH.maxLevel),
     },
     level: {
       health: LEVEL_STATS.health * level,
@@ -431,9 +406,7 @@ export function getStats(
   if (power) unverified.push("power");
   if (Object.keys(tuning).length > 0) unverified.push("tuning");
   unverified.push(
-    ...slayerStats
-      .filter(({ wiki }) => Object.keys(wiki).length > 0)
-      .map(({ boss }) => boss),
+    ...slayerStats.filter(({ wiki }) => Object.keys(wiki).length > 0).map(({ boss }) => boss)
   );
   if (slayerTiers > 0) unverified.push("slayerTiers");
   if (pets.score >= UNVERIFIED_PET_SCORE) unverified.push("petScore");

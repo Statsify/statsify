@@ -15,16 +15,10 @@ import type { MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const getGardenIcons = ({ garden }: MemberView) =>
-  garden?.garden?.crops
-    .map(({ texture }) => texture)
-    .filter((texture) => texture !== undefined) ?? [];
+  garden?.garden?.crops.map(({ texture }) => texture).filter((texture) => texture !== undefined) ??
+  [];
 
-export const SkyBlockGardenProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockGardenProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const section = profile.member.garden;
   const garden = section?.garden;
 
@@ -47,9 +41,7 @@ export const SkyBlockGardenProfile = ({
         name={profile.displayName}
         sidebar={memberSidebar}
         text={t(
-          profile.gardenFetchedAt === undefined
-            ? "skyblock.gardenNotLoaded"
-            : "skyblock.noGarden",
+          profile.gardenFetchedAt === undefined ? "skyblock.gardenNotLoaded" : "skyblock.noGarden"
         )}
       />
     );
@@ -57,11 +49,7 @@ export const SkyBlockGardenProfile = ({
 
   const sidebar: SidebarItem[] = [
     ...memberSidebar,
-    [
-      t("skyblock.plots"),
-      `${t(garden.plots.unlocked)}§7/${t(garden.plots.total)}`,
-      "§e",
-    ],
+    [t("skyblock.plots"), `${t(garden.plots.unlocked)}§7/${t(garden.plots.total)}`, "§e"],
     [t("skyblock.visitorsServed"), t(garden.visitors.served), "§a"],
     [t("skyblock.uniqueVisitors"), t(garden.visitors.unique), "§a"],
   ];
@@ -87,12 +75,7 @@ export const SkyBlockGardenProfile = ({
   });
 
   const composter = garden.composter.map(({ name, level, maxLevel }) => (
-    <Table.td
-      title={name}
-      value={`${t(level)}§7/${t(maxLevel)}`}
-      color="§2"
-      size="small"
-    />
+    <Table.td title={name} value={`${t(level)}§7/${t(maxLevel)}`} color="§2" size="small" />
   ));
 
   return (

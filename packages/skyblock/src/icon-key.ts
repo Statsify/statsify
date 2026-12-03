@@ -21,9 +21,7 @@ const MAX_DAMAGE = 32_767;
 
 // One spelling per texture, so each has a single edge cache entry.
 const NUMBER = "(0|[1-9]\\d{0,4})";
-const ITEM_KEY = new RegExp(
-  `^item-${NUMBER}-${NUMBER}(?:-(0|[1-9a-f][\\da-f]{0,5}))?$`,
-);
+const ITEM_KEY = new RegExp(`^item-${NUMBER}-${NUMBER}(?:-(0|[1-9a-f][\\da-f]{0,5}))?$`);
 // Texture URLs drop a hash's leading zeros, so some are under 64 long.
 const HEAD_KEY = /^head-([\da-f]{1,64})$/;
 
@@ -60,8 +58,7 @@ const decodeModel = (encoded: string) => {
 
 function legacyKey(texture: ItemTexture) {
   if (texture.kind === "head") return `head-${texture.skin}`;
-  const color =
-    texture.color === undefined ? "" : `-${texture.color.toString(16)}`;
+  const color = texture.color === undefined ? "" : `-${texture.color.toString(16)}`;
   return `item-${texture.id}-${texture.damage}${color}`;
 }
 

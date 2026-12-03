@@ -27,10 +27,9 @@ export function getHotf(member: RawMember): HotfSection | null {
   const nodes = tree?.nodes?.[`foraging${suffix}`] ?? {};
   // Hypixel creates all five loadouts at once, so one counts once it's used.
   const used = Object.entries(tree?.tokens_spent ?? {}).filter(
-    ([key, spent]) => /^forest(_\d+)?$/.test(key) && spent > 0,
+    ([key, spent]) => /^forest(_\d+)?$/.test(key) && spent > 0
   );
-  const loadouts = new Set([...used.map(([key]) => key), `forest${suffix}`])
-    .size;
+  const loadouts = new Set([...used.map(([key]) => key), `forest${suffix}`]).size;
 
   const getWhispers = (type: Whisper) => {
     const pool = member.foraging_core?.whispers?.[type];
@@ -50,14 +49,11 @@ export function getHotf(member: RawMember): HotfSection | null {
     loadout: { selected: slot, total: Math.max(slot, loadouts) },
     tokens: {
       spent: tree?.tokens_spent?.[`forest${suffix}`] ?? 0,
-      total: add(
-        CENTER_TOKENS[centerLevel],
-        ...TIER_TOKENS.slice(0, level.level),
-      ),
+      total: add(CENTER_TOKENS[centerLevel], ...TIER_TOKENS.slice(0, level.level)),
     },
     ability: tree?.selected_ability?.[`foraging${suffix}`],
     whispers: Object.fromEntries(
-      WHISPERS.map((type) => [type, getWhispers(type)]),
+      WHISPERS.map((type) => [type, getWhispers(type)])
     ) as HotfSection["whispers"],
     nodes: getTreeNodes(HOTF_LAYOUT, nodes),
   };

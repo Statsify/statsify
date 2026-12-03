@@ -19,8 +19,7 @@ export class SkyBlockProfileDto extends createZodDto(
   CachedPlayerDto.schema.extend({
     profile: z.string().max(36).optional().meta({
       example: "Strawberry",
-      description:
-        "A profile id or cute name; the player's selected profile by default",
+      description: "A profile id or cute name; the player's selected profile by default",
     }),
     sections: z
       .string()
@@ -30,7 +29,7 @@ export class SkyBlockProfileDto extends createZodDto(
         example: "skills,networth",
         description: `Comma-separated sections of the member to compute: ${SKYBLOCK_SECTIONS.join(", ")}`,
       }),
-  }),
+  })
 ) {}
 
 export class SkyBlockPriceDto extends createZodDto(
@@ -39,28 +38,27 @@ export class SkyBlockPriceDto extends createZodDto(
       example: "HYPERION",
       description: "A price key from /skyblock/items",
     }),
-  }),
+  })
 ) {}
 
 export class SkyBlockIconDto extends createZodDto(
   z.object({
     texture: z.string().max(MAX_ICON_KEY_LENGTH).meta({
       example: "v2~item-276-0",
-      description:
-        "v2~<1.8 key>[~<base64url item_model>[~<model state>]], or a 1.8 key",
+      description: "v2~<1.8 key>[~<base64url item_model>[~<model state>]], or a 1.8 key",
     }),
     size: z.coerce.number().pipe(z.literal(ICON_SIZES)),
     glint: z.coerce
       .number()
       .pipe(z.literal([0, 1]))
       .default(0),
-  }),
+  })
 ) {}
 
 export class SkyBlockItemsDto extends createZodDto(
   z.object({
     query: z.string().max(100).meta({ example: "hyperion" }),
-  }),
+  })
 ) {}
 
 export class SkyBlockLeaderboardDto extends createZodDto(
@@ -69,5 +67,5 @@ export class SkyBlockLeaderboardDto extends createZodDto(
     field: leaderboardField(SkyBlockStats),
     page: z.coerce.number().int().min(0).default(0),
     position: z.coerce.number().int().min(1).optional(),
-  }),
+  })
 ) {}

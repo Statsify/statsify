@@ -13,17 +13,11 @@ import { formatFraction } from "./components/ItemGrid.js";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const SkyBlockSummaryProfile = ({
-  profile,
-  t,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { skills, dungeons, slayers, accessories, networth } = profile.member;
 
   const missing = (color: string) =>
-    profile.newProfile
-      ? { value: t(0), color }
-      : { value: t("skyblock.apiOff"), color: "§c" };
+    profile.newProfile ? { value: t(0), color } : { value: t("skyblock.apiOff"), color: "§c" };
   const notReady = { value: t("skyblock.notReady"), color: "§7" };
 
   const getAccessoryPower = () => {
@@ -35,12 +29,7 @@ export const SkyBlockSummaryProfile = ({
     profile.bank === undefined
       ? missing("§6")
       : {
-          value: formatFraction(
-            t,
-            Math.floor(profile.bank),
-            profile.bankLimit,
-            "§6",
-          ),
+          value: formatFraction(t, Math.floor(profile.bank), profile.bankLimit, "§6"),
           color: "§6",
         };
 
@@ -61,21 +50,16 @@ export const SkyBlockSummaryProfile = ({
 
   sidebar.push([t("skyblock.bankTier"), prettify(profile.bankTier), "§6"]);
 
-  const firstJoin = profile.firstJoin
-    ? format(profile.firstJoin, "MM/dd/yy")
-    : t("skyblock.none");
+  const firstJoin = profile.firstJoin ? format(profile.firstJoin, "MM/dd/yy") : t("skyblock.none");
 
   const { members } = profile;
-  const current = members.filter(
-    ({ removed, invited }) => !removed && !invited,
-  ).length;
+  const current = members.filter(({ removed, invited }) => !removed && !invited).length;
   const left = members.filter(({ removed }) => removed).length;
   const invited = members.filter(({ invited }) => invited).length;
 
   const coop = [t(current)];
   if (left > 0) coop.push(`§7${t("skyblock.membersLeft", { count: left })}`);
-  if (invited > 0)
-    coop.push(`§7${t("skyblock.membersInvited", { count: invited })}`);
+  if (invited > 0) coop.push(`§7${t("skyblock.membersInvited", { count: invited })}`);
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
@@ -83,9 +67,7 @@ export const SkyBlockSummaryProfile = ({
         <Table.tr>
           <Table.td
             title={t("skyblock.networth")}
-            {...(networth
-              ? { value: t(Math.floor(networth.total)), color: "§6" }
-              : notReady)}
+            {...(networth ? { value: t(Math.floor(networth.total)), color: "§6" } : notReady)}
           />
           <Table.td
             title={t("skyblock.nonCosmeticNetworth")}
@@ -100,9 +82,7 @@ export const SkyBlockSummaryProfile = ({
         <Table.tr>
           <Table.td
             title={t("skyblock.skillAverage")}
-            {...(skills
-              ? { value: t(skills.average), color: "§a" }
-              : missing("§a"))}
+            {...(skills ? { value: t(skills.average), color: "§a" } : missing("§a"))}
           />
           <Table.td
             title={t("skyblock.catacombs")}
@@ -116,15 +96,8 @@ export const SkyBlockSummaryProfile = ({
           />
         </Table.tr>
         <Table.tr>
-          <Table.td
-            title={t("skyblock.slayerXp")}
-            value={t(slayers!.xp)}
-            color="§5"
-          />
-          <Table.td
-            title={t("skyblock.accessoryPower")}
-            {...getAccessoryPower()}
-          />
+          <Table.td title={t("skyblock.slayerXp")} value={t(slayers!.xp)} color="§5" />
+          <Table.td title={t("skyblock.accessoryPower")} {...getAccessoryPower()} />
           <Table.td
             title={t("skyblock.fairySouls")}
             value={
@@ -136,16 +109,8 @@ export const SkyBlockSummaryProfile = ({
           />
         </Table.tr>
         <Table.tr>
-          <Table.td
-            title={t("skyblock.firstJoin")}
-            value={firstJoin}
-            color="§b"
-          />
-          <Table.td
-            title={t("skyblock.coopMembers")}
-            value={coop.join(" §8• ")}
-            color="§e"
-          />
+          <Table.td title={t("skyblock.firstJoin")} value={firstJoin} color="§b" />
+          <Table.td title={t("skyblock.coopMembers")} value={coop.join(" §8• ")} color="§e" />
         </Table.tr>
       </Table.table>
     </Card>

@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ACCESSORY_UPGRADES,
-  ATTRIBUTE_SHARDS,
-  IGNORED_ACCESSORIES,
-  POWERS,
-} from "#data";
+import { ACCESSORY_UPGRADES, ATTRIBUTE_SHARDS, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { prettify } from "@statsify/util";
 import { decodeInventory } from "#nbt";
@@ -83,18 +78,10 @@ const getUpgrades = (id: string) => ACCESSORY_UPGRADES[id] ?? [];
 const isVariant = (a: string, b: string) => getUpgrades(b).includes(a);
 
 // Of two variants, the one with more accessory power counts, then the first id.
-const isPreferredVariant = (
-  variant: string,
-  id: string,
-  power: (id: string) => number,
-) =>
+const isPreferredVariant = (variant: string, id: string, power: (id: string) => number) =>
   power(variant) > power(id) || (power(variant) === power(id) && variant < id);
 
-function getAccessoryPower(
-  id: string,
-  rarity: Rarity | undefined,
-  contacts: number,
-) {
+function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: number) {
   const power = (rarity && ACCESSORY_POWER[rarity]) ?? 0;
   if (id === "HEGEMONY_ARTIFACT") return power * 2;
   if (id === "ABICASE") return power + Math.floor(contacts / 2);
@@ -107,7 +94,7 @@ const getPowerScale = (accessoryPower: number) =>
 
 function getPowerStats(
   { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
-  accessoryPower: number,
+  accessoryPower: number
 ) {
   const scale = getPowerScale(accessoryPower);
   const listedScale = getPowerScale(listedAt);
@@ -212,12 +199,12 @@ const getLearnedPowerStats = (perUnit: Stats, accessoryPower: number) =>
       name: prettify(id),
       color,
       value: perUnit[id]! * getPowerScale(accessoryPower),
-    }),
+    })
   );
 
 export function getSelectedPowerStats(
   power: string | undefined,
-  accessoryPower: number,
+  accessoryPower: number
 ): PowerStat[] | undefined {
   if (!power) return undefined;
 
@@ -230,17 +217,11 @@ export function getSelectedPowerStats(
 
 // Rift-only and ignored accessories can't go in the bag.
 const isCandidate = (id: string, item: ItemsResource["items"][string]) =>
-  item.category === "ACCESSORY" &&
-  !item.riftOnly &&
-  !IGNORED_ACCESSORIES.has(id);
+  item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
 function getStoredAccessories(member: RawMember, items: ItemsResource) {
-  const {
-    inv_contents,
-    ender_chest_contents,
-    personal_vault_contents,
-    backpack_contents,
-  } = member.inventory ?? {};
+  const { inv_contents, ender_chest_contents, personal_vault_contents, backpack_contents } =
+    member.inventory ?? {};
   const blobs = [
     inv_contents,
     ender_chest_contents,
@@ -268,8 +249,7 @@ export function readBag(member: RawMember, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
-  const contacts =
-    member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
+  const contacts = member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
   const power = ({ id, rarity }: { id: string; rarity?: Rarity }) =>
     getAccessoryPower(id, rarity, contacts);
 
@@ -312,18 +292,14 @@ export function readBag(member: RawMember, items: ItemsResource): Bag | null {
   // A consumed Rift Prism comes back to the bag as a Rare.
   const accessoryPower = add(
     ...active.map(power),
-    prism.length * getAccessoryPower("RIFT_PRISM", "RARE", 0),
+    prism.length * getAccessoryPower("RIFT_PRISM", "RARE", 0)
   );
 
   return { accessoryPower, active, inactive, owned, counted, contacts };
 }
 
 // An accessory in the inventory gives its stats but no accessory power.
-export function getHeldAccessories(
-  inventory: Slots,
-  items: ItemsResource,
-  owned: Set<string>,
-) {
+export function getHeldAccessories(inventory: Slots, items: ItemsResource, owned: Set<string>) {
   const held = new Map<string, ItemView>();
 
   for (const view of inventory) {
@@ -344,9 +320,8 @@ export function getHighestTiers(accessories: ItemView[]) {
     ({ id }, index) =>
       !getUpgrades(id).some(
         (upgrade) =>
-          indexes.has(upgrade) &&
-          (!isVariant(id, upgrade) || indexes.get(upgrade)! < index),
-      ),
+          indexes.has(upgrade) && (!isVariant(id, upgrade) || indexes.get(upgrade)! < index)
+      )
   );
 }
 
@@ -355,7 +330,7 @@ function getSteps(
   { active, owned, contacts }: Bag,
   member: RawMember,
   items: ItemsResource,
-  prices: PriceMap | undefined,
+  prices: PriceMap | undefined
 ) {
   const bestStored = new Map<string, ItemView>();
   for (const view of getStoredAccessories(member, items)) {
@@ -366,8 +341,7 @@ function getSteps(
     }
   }
 
-  const storedPower = (id: string) =>
-    getAccessoryPower(id, bestStored.get(id)?.rarity, contacts);
+  const storedPower = (id: string) => getAccessoryPower(id, bestStored.get(id)?.rarity, contacts);
   const outsideBag = new Map(
     [...bestStored].filter(
       ([id]) =>
@@ -375,9 +349,9 @@ function getSteps(
           (upgrade) =>
             bestStored.has(upgrade) &&
             isVariant(id, upgrade) &&
-            isPreferredVariant(upgrade, id, storedPower),
-        ),
-    ),
+            isPreferredVariant(upgrade, id, storedPower)
+        )
+    )
   );
 
   const steps: MissingAccessory[] = [];
@@ -401,8 +375,7 @@ function getSteps(
     const view = outsideBag.get(id);
     const rarity = view?.rarity ?? item.tier;
     // A recombobulated lower tier can be worth as much as the next one up.
-    const gain =
-      getAccessoryPower(id, rarity, contacts) - (replaces?.power ?? 0);
+    const gain = getAccessoryPower(id, rarity, contacts) - (replaces?.power ?? 0);
     const texture = resourceTexture(item);
     if (gain <= 0 || !texture) continue;
 
@@ -440,15 +413,13 @@ const IN_PLACE_UPGRADES: Record<string, InPlaceUpgrade> = {
   BOOK_OF_PROGRESSION: {
     unit: "level",
     tiers: { UNCOMMON: 100, RARE: 200, EPIC: 300, LEGENDARY: 400, MYTHIC: 500 },
-    getProgress: (_, member) =>
-      toSkyBlockLevel(member.leveling?.experience ?? 0).level,
+    getProgress: (_, member) => toSkyBlockLevel(member.leveling?.experience ?? 0).level,
   },
   // The Codex follows the milestone claimed, which can lag the bestiary.
   BEASTSLAYERS_CODEX: {
     unit: "milestone",
     tiers: { UNCOMMON: 100, RARE: 150, EPIC: 200, LEGENDARY: 250, MYTHIC: 300 },
-    getProgress: (_, member) =>
-      member.bestiary?.milestone?.last_claimed_milestone ?? 0,
+    getProgress: (_, member) => member.bestiary?.milestone?.last_claimed_milestone ?? 0,
   },
   PULSE_RING: {
     unit: "charges",
@@ -469,11 +440,7 @@ const IN_PLACE_UPGRADES: Record<string, InPlaceUpgrade> = {
   },
 };
 
-function getInPlaceSteps(
-  { active, contacts }: Bag,
-  member: RawMember,
-  items: ItemsResource,
-) {
+function getInPlaceSteps({ active, contacts }: Bag, member: RawMember, items: ItemsResource) {
   const steps: MissingAccessory[] = [];
 
   for (const view of active) {
@@ -482,12 +449,10 @@ function getInPlaceSteps(
     const texture = item && resourceTexture(item);
     if (!upgrade || !view.rarity || !texture) continue;
 
-    const recombobulated = Number(
-      Boolean(upgrade.recombobulates && view.recombobulated),
-    );
+    const recombobulated = Number(Boolean(upgrade.recombobulates && view.recombobulated));
     const base = RARITIES.indexOf(view.rarity) - recombobulated;
     const next = Object.entries(upgrade.tiers).find(
-      ([tier]) => RARITIES.indexOf(tier as Rarity) > base,
+      ([tier]) => RARITIES.indexOf(tier as Rarity) > base
     );
     if (!next) continue;
 
@@ -521,8 +486,7 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   const best: T[] = [];
   for (const step of sorted) {
     const sameChain = best.some(
-      ({ id }) =>
-        getUpgrades(id).includes(step.id) || getUpgrades(step.id).includes(id),
+      ({ id }) => getUpgrades(id).includes(step.id) || getUpgrades(step.id).includes(id)
     );
     if (!sameChain) best.push(step);
   }
@@ -530,15 +494,12 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   return best;
 }
 
-const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(
-  ({ attribute }) => attribute === "tuning_box",
-)!;
+const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute === "tuning_box")!;
 
 // Upgrades can link a chain's tiers and variants in any order.
 function countChains(ids: string[]) {
   const roots = new Map(ids.map((id) => [id, id]));
-  const getRoot = (id: string): string =>
-    roots.get(id) === id ? id : getRoot(roots.get(id)!);
+  const getRoot = (id: string): string => (roots.get(id) === id ? id : getRoot(roots.get(id)!));
 
   for (const id of ids) {
     for (const upgrade of getUpgrades(id)) {
@@ -554,14 +515,13 @@ function getTuningTotal(
   member: RawMember,
   accessoryPower: number,
   enrichments: number,
-  spent: number,
+  spent: number
 ) {
   const box = getAttributeLevel(TUNING_BOX, member);
   const maxBox = ATTRIBUTE_SHARDS.levels[TUNING_BOX.rarity].length;
   if (box > 0 && box < maxBox) return;
 
-  const total =
-    Math.floor(accessoryPower / 10) + enrichments + (box === 0 ? 0 : 13);
+  const total = Math.floor(accessoryPower / 10) + enrichments + (box === 0 ? 0 : 13);
   return total < spent ? undefined : total;
 }
 
@@ -570,7 +530,7 @@ export function getAccessorySteps(
   member: RawMember,
   items: ItemsResource,
   prices: PriceMap,
-  market: boolean,
+  market: boolean
 ) {
   const bag = readBag(member, items);
   if (!bag) return null;
@@ -586,7 +546,7 @@ export function getAccessories(
   member: RawMember,
   items: ItemsResource,
   prices: PriceMap,
-  market: boolean,
+  market: boolean
 ): AccessoriesSection | null {
   const bag = readBag(member, items);
   if (!bag) return null;
@@ -598,41 +558,28 @@ export function getAccessories(
   ].toSorted(
     (a, b) =>
       Number(b.outsideBag) - Number(a.outsideBag) ||
-      (a.coinsPerAccessoryPower ?? Infinity) -
-        (b.coinsPerAccessoryPower ?? Infinity) ||
+      (a.coinsPerAccessoryPower ?? Infinity) - (b.coinsPerAccessoryPower ?? Infinity) ||
       b.accessoryPower - a.accessoryPower ||
-      a.name.localeCompare(b.name),
+      a.name.localeCompare(b.name)
   );
 
   const storage = member.accessory_bag_storage;
   const tuning = storage?.tuning?.slot_0 ?? {};
   const tuningPoints = add(...Object.values(tuning));
   const enrichments = bag.active.filter((view) => view.enrichment).length;
-  const listed = Object.keys(items.items).filter((id) =>
-    isCandidate(id, items.items[id]),
-  );
+  const listed = Object.keys(items.items).filter((id) => isCandidate(id, items.items[id]));
 
   return {
     accessoryPower: bag.accessoryPower,
     highestAccessoryPower: storage?.highest_magical_power,
     selectedPower: storage?.selected_power,
-    powerStats: getSelectedPowerStats(
-      storage?.selected_power,
-      bag.accessoryPower,
-    ),
+    powerStats: getSelectedPowerStats(storage?.selected_power, bag.accessoryPower),
     tuning,
     tuningPoints,
-    tuningTotal: getTuningTotal(
-      member,
-      bag.accessoryPower,
-      enrichments,
-      tuningPoints,
-    ),
+    tuningTotal: getTuningTotal(member, bag.accessoryPower, enrichments, tuningPoints),
     enrichments,
     unenriched: bag.active.filter(
-      (view) =>
-        !view.enrichment &&
-        RARITIES.indexOf(view.rarity!) >= RARITIES.indexOf("LEGENDARY"),
+      (view) => !view.enrichment && RARITIES.indexOf(view.rarity!) >= RARITIES.indexOf("LEGENDARY")
     ).length,
     recombobulated: bag.active.filter((view) => view.recombobulated).length,
     unique: bag.counted.size,
@@ -650,12 +597,7 @@ if (import.meta.vitest) {
 
   suite("countChains", () => {
     it("should join an accessory's tiers and variants however their upgrades link them", () => {
-      const power = [
-        "POWER_TALISMAN",
-        "POWER_RING",
-        "POWER_ARTIFACT",
-        "POWER_RELIC",
-      ];
+      const power = ["POWER_TALISMAN", "POWER_RING", "POWER_ARTIFACT", "POWER_RELIC"];
       const dante = ["DANTE_TALISMAN", "DANTE_RING"];
 
       expect(countChains([])).toBe(0);

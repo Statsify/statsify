@@ -13,10 +13,7 @@ import type { RawMember, RawSlayerBoss } from "#raw";
 import { SLAYER_BOSSES, type SlayersSection } from "#types";
 
 // A level past a boss's usual ones is claimed as level_<n>_special.
-function countUnclaimedLevels(
-  level: number,
-  claimed: RawSlayerBoss["claimed_levels"] = {},
-) {
+function countUnclaimedLevels(level: number, claimed: RawSlayerBoss["claimed_levels"] = {}) {
   let unclaimed = 0;
   for (let n = 1; n <= level; n++) {
     if (!claimed[`level_${n}`] && !claimed[`level_${n}_special`]) unclaimed++;
@@ -29,10 +26,7 @@ export function getSlayers(member: RawMember): SlayersSection {
     const thresholds = LEVELING.slayer_xp[boss];
     const raw = member.slayer?.slayer_bosses?.[boss];
     const xp = raw?.xp ?? 0;
-    const tiers = Array.from(
-      { length: LEVELING.slayer_to_highest_tier[boss] },
-      (_, i) => i,
-    );
+    const tiers = Array.from({ length: LEVELING.slayer_to_highest_tier[boss] }, (_, i) => i);
     const level = getLevel(xp, toLevelCosts(thresholds), thresholds.length);
     return [
       boss,

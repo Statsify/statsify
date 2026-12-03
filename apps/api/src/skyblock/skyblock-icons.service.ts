@@ -6,13 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HttpService } from "@nestjs/axios";
+import { IMAGE_DOWNLOAD_TIMEOUT } from "@statsify/rendering";
 import { InjectRedis } from "#redis";
-import {
-  Injectable,
-  type OnModuleDestroy,
-  type OnModuleInit,
-} from "@nestjs/common";
+import { Injectable, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { Redis } from "ioredis";
 import {
@@ -22,7 +18,8 @@ import {
   refreshResourcePacks,
   setHeadSource,
 } from "@statsify/skyblock/icons";
-import { lastValueFrom } from "rxjs";
+import { fetch } from "undici";
+import { keepAliveAgent } from "#hypixel";
 import type { IconSize } from "@statsify/skyblock/icon-key";
 import type { Image } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
@@ -46,8 +43,7 @@ export interface Icon {
 
 // A pack icon changes with the packs, and before they load it's 1.8's.
 export function iconCacheControl(icon: Icon, legacy: boolean) {
-  if (!legacy)
-    return icon.packs ? `public, max-age=${PACK_ICON_SECONDS}` : "no-store";
+  if (!legacy) return icon.packs ? `public, max-age=${PACK_ICON_SECONDS}` : "no-store";
   return icon.standIn
     ? `public, max-age=${FAILED_HEAD_SECONDS}`
     : "public, max-age=31536000, immutable";
@@ -55,13 +51,14 @@ export function iconCacheControl(icon: Icon, legacy: boolean) {
 
 @Injectable()
 export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger("SkyBlockIconsService");
+  readonly #logger = new Logger("SkyBlockIconsService");
   private packCheck?: NodeJS.Timeout;
 
-  public constructor(
-    private readonly httpService: HttpService,
-    @InjectRedis() private readonly redis: Redis,
-  ) {}
+  readonly #redis: Redis;
+
+  constructor(@InjectRedis() redis: Redis) {
+    this.#redis = redis;
+  }
 
   public async onModuleInit() {
     setHeadSource((hash, decode) => this.getHead(hash, decode));
@@ -77,7 +74,7 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
     texture: ItemTexture,
     size: IconSize,
     glint: boolean,
-    legacy: boolean,
+    legacy: boolean
   ): Promise<Icon | undefined> {
     const packs = !legacy && hasResourcePacks();
     const icon = await getItemIcon(texture, { size, glint, legacy });
@@ -93,32 +90,35 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
 
   private async getHead(
     hash: string,
-    decode: (skin: Buffer) => Promise<Image>,
+    decode: (skin: Buffer) => Promise<Image>
   ): Promise<Image | undefined> {
     const [stored, failed] = await Promise.all([
-      this.redis.getBuffer(headKey(hash)),
-      this.redis.exists(failedHeadKey(hash)),
+      this.#redis.getBuffer(headKey(hash)),
+      this.#redis.exists(failedHeadKey(hash)),
     ]);
     if (stored) return decode(stored);
     if (failed) return undefined;
 
-    const response = await lastValueFrom(
-      this.httpService.get<ArrayBuffer>(`${SKIN_URL}${hash}`, {
-        responseType: "arraybuffer",
-      }),
-    ).catch((error) => {
-      this.logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
-      return undefined;
-    });
+    const skin = await fetch(`${SKIN_URL}${hash}`, {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
+        return Buffer.from(await response.arrayBuffer());
+      })
+      .catch((error) => {
+        this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
+        return undefined;
+      });
 
-    const skin = response && Buffer.from(response.data);
     const image = skin && (await decode(skin).catch(() => undefined));
     if (!skin || !image) {
-      await this.redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
+      await this.#redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
       return undefined;
     }
 
-    await this.redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
+    await this.#redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
     return image;
   }
 }

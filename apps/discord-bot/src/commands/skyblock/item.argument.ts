@@ -19,20 +19,18 @@ import {
 import { Container } from "typedi";
 
 export class ItemArgument extends AbstractArgument {
-  public name = "item";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "item";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.skyblock-item");
   }
 
-  public async autocompleteHandler(
-    context: CommandContext,
-  ): Promise<APIApplicationCommandOptionChoice[]> {
+  async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
     const query = context.option<string>(this.name, "");
     if (!query) return [];
 

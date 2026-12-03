@@ -42,32 +42,17 @@ const splitGoalName = (name: string) => {
 
   const middle = name.length / 2;
   const split = spaces.reduce((best, index) =>
-    Math.abs(index - middle) < Math.abs(best - middle) ? index : best,
+    Math.abs(index - middle) < Math.abs(best - middle) ? index : best
   );
   return [name.slice(0, split), name.slice(split + 1)];
 };
 
 // Table.td's small cell, with the name over several lines
-const GoalCell = ({
-  lines,
-  value,
-  color,
-}: {
-  lines: string[];
-  value: string;
-  color: string;
-}) => (
-  <box
-    direction="column"
-    location="center"
-    width="100%"
-    padding={{ left: 5, right: 5 }}
-  >
+const GoalCell = ({ lines, value, color }: { lines: string[]; value: string; color: string }) => (
+  <box direction="column" location="center" width="100%" padding={{ left: 5, right: 5 }}>
     <>
       {lines.map((line, index) => (
-        <text
-          margin={{ top: index === 0 ? 6 : 0, bottom: 2, left: 1, right: 1 }}
-        >
+        <text margin={{ top: index === 0 ? 6 : 0, bottom: 2, left: 1, right: 1 }}>
           {line && `${color}${line}`}
         </text>
       ))}
@@ -76,28 +61,17 @@ const GoalCell = ({
   </box>
 );
 
-export const SkyBlockBingoProfile = ({
-  bingo,
-  now,
-  t,
-  ...card
-}: SkyBlockBingoProfileProps) => {
+export const SkyBlockBingoProfile = ({ bingo, now, t, ...card }: SkyBlockBingoProfileProps) => {
   const { player, goals, end } = bingo;
   const personal = goals.filter(({ community }) => !community).length;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.bingo.points"), t(player?.points ?? 0), "§6"],
-    [
-      t("skyblock.bingo.goals"),
-      `${t(player?.completed ?? 0)}§7/${t(personal)}`,
-      "§a",
-    ],
+    [t("skyblock.bingo.goals"), `${t(player?.completed ?? 0)}§7/${t(personal)}`, "§a"],
     [t("skyblock.bingo.events"), t(player?.events ?? 0), "§d"],
     [
       t("skyblock.bingo.timeLeft"),
-      now < end
-        ? formatTime(end - now, { entries: 2 })
-        : t("skyblock.bingo.over"),
+      now < end ? formatTime(end - now, { entries: 2 }) : t("skyblock.bingo.over"),
       "§e",
     ],
   ];

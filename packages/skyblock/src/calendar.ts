@@ -89,8 +89,7 @@ const CYCLES = {
   century: getYearCycle(100, 100),
 } satisfies Record<string, Cycle>;
 
-const getDayOfYear = (month: number, day: number) =>
-  month * MONTH_DAYS + day - 1;
+const getDayOfYear = (month: number, day: number) => month * MONTH_DAYS + day - 1;
 
 const TERM: Cycle = {
   every: YEAR_DAYS,
@@ -113,10 +112,7 @@ const PERK_EVENTS = {
 
 type PerkEvent = keyof typeof PERK_EVENTS;
 
-export type SkyBlockEvent =
-  | (typeof EVENTS)[number]["key"]
-  | keyof typeof CYCLES
-  | PerkEvent;
+export type SkyBlockEvent = (typeof EVENTS)[number]["key"] | keyof typeof CYCLES | PerkEvent;
 
 export interface EventTime {
   key: SkyBlockEvent;
@@ -143,9 +139,7 @@ export function getNextEvents(time: number, mayor?: MayorView): EventTime[] {
 
   const perkEvents: PerkEvent[] = [];
   for (const { name } of perks) {
-    const entry = Object.entries(PERK_EVENTS).find(
-      ([, event]) => event.perk === name,
-    );
+    const entry = Object.entries(PERK_EVENTS).find(([, event]) => event.perk === name);
     if (entry) perkEvents.push(entry[0] as PerkEvent);
   }
 
@@ -156,7 +150,7 @@ export function getNextEvents(time: number, mayor?: MayorView): EventTime[] {
     ...EVENTS.map(({ key, month, day, days }) =>
       key === "harvestFeast" && grandFeast
         ? { key, ...TERM }
-        : { key, every: YEAR_DAYS, at: [getDayOfYear(month, day)], days },
+        : { key, every: YEAR_DAYS, at: [getDayOfYear(month, day)], days }
     ),
     ...Object.entries(CYCLES).map(([key, cycle]) => ({
       key: key as keyof typeof CYCLES,
@@ -169,8 +163,7 @@ export function getNextEvents(time: number, mayor?: MayorView): EventTime[] {
   return cycles
     .map(({ key, every, at, days }) => {
       const starts = at.map(
-        (offset) =>
-          offset + every * (Math.floor((now - offset - days) / every) + 1),
+        (offset) => offset + every * (Math.floor((now - offset - days) / every) + 1)
       );
       const start = Math.min(...starts);
       return {
@@ -228,12 +221,8 @@ if (import.meta.vitest) {
     });
 
     it("should move a past event to next year", () => {
-      expect(findStart("newYear")).toBe(
-        getDayStart({ year: 10, month: 11, day: 29 }),
-      );
-      expect(findStart("electionOver")).toBe(
-        getDayStart({ year: 11, month: 2, day: 27 }),
-      );
+      expect(findStart("newYear")).toBe(getDayStart({ year: 10, month: 11, day: 29 }));
+      expect(findStart("electionOver")).toBe(getDayStart({ year: 11, month: 2, day: 27 }));
     });
 
     it("should run the Harvest Feast through a Grand Feast term only", () => {
@@ -253,7 +242,7 @@ if (import.meta.vitest) {
         end: getDayStart({ year: 10, month: 2, day: 27 }),
       });
       expect(getFeast(getDayStart({ year: 10, month: 3, day: 1 }))?.start).toBe(
-        getDayStart({ year: 10, month: 6, day: 1 }),
+        getDayStart({ year: 10, month: 6, day: 1 })
       );
     });
 
@@ -266,27 +255,19 @@ if (import.meta.vitest) {
         },
         term: 9,
       };
-      expect(findAt("darkAuction", spring8)).toBe(
-        getDayStart({ year: 10, month: 0, day: 10 }),
-      );
-      expect(findAt("cult", spring8)).toBe(
-        getDayStart({ year: 10, month: 0, day: 14 }),
-      );
+      expect(findAt("darkAuction", spring8)).toBe(getDayStart({ year: 10, month: 0, day: 10 }));
+      expect(findAt("cult", spring8)).toBe(getDayStart({ year: 10, month: 0, day: 14 }));
       expect(findAt("fishingFestival", spring8, marina)).toBe(
-        getDayStart({ year: 10, month: 1, day: 1 }),
+        getDayStart({ year: 10, month: 1, day: 1 })
       );
       expect(
-        findAt(
-          "fishingFestival",
-          getDayStart({ year: 10, month: 2, day: 5 }),
-          marina,
-        ),
+        findAt("fishingFestival", getDayStart({ year: 10, month: 2, day: 5 }), marina)
       ).toBeUndefined();
+      expect(findAt("yearOfTheSeal", getDayStart({ year: 401, month: 1, day: 1 }))).toBe(
+        getDayStart({ year: 402, month: 0, day: 1 })
+      );
       expect(
-        findAt("yearOfTheSeal", getDayStart({ year: 401, month: 1, day: 1 })),
-      ).toBe(getDayStart({ year: 402, month: 0, day: 1 }));
-      expect(
-        findAt("yearOfTheSeal", getDayStart({ year: 400, month: 11, day: 31 })),
+        findAt("yearOfTheSeal", getDayStart({ year: 400, month: 11, day: 31 }))
       ).toBeUndefined();
     });
   });

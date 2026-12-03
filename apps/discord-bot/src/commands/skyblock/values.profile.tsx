@@ -9,16 +9,8 @@
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
-import {
-  INVENTORIES,
-  RARITY_COLORS,
-  formatProfileName,
-} from "@statsify/skyblock/display";
-import {
-  ItemGrid,
-  getGridRows,
-  formatPriceAge,
-} from "./components/ItemGrid.js";
+import { INVENTORIES, RARITY_COLORS, formatProfileName } from "@statsify/skyblock/display";
+import { ItemGrid, getGridRows, formatPriceAge } from "./components/ItemGrid.js";
 import { add } from "@statsify/math";
 import { removeFormatting } from "@statsify/util";
 import type { Image } from "skia-canvas";
@@ -31,20 +23,12 @@ import { FormattedGame, type User } from "@statsify/schemas";
 const MISSING_PETS = 12;
 const RANKS = 16;
 
-const SKYBLOCK_PREFIX = new RegExp(
-  `^${removeFormatting(FormattedGame.SKYBLOCK)} `,
-);
+const SKYBLOCK_PREFIX = new RegExp(`^${removeFormatting(FormattedGame.SKYBLOCK)} `);
 
 export const getMissingPetIcons = ({ values }: MemberView) =>
-  values?.missingPets.slice(0, MISSING_PETS).map(({ texture }) => texture) ??
-  [];
+  values?.missingPets.slice(0, MISSING_PETS).map(({ texture }) => texture) ?? [];
 
-export const SkyBlockValuesProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
+export const SkyBlockValuesProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const values = profile.member.values!;
   const totals = values.inventories?.totals ?? {};
   const sacks = add(...Object.values(values.inventories?.sacks ?? {}));
@@ -68,7 +52,7 @@ export const SkyBlockValuesProfile = ({
         value={t(Math.floor(total))}
         color="§6"
         size="small"
-      />,
+      />
     );
   }
 
@@ -79,16 +63,14 @@ export const SkyBlockValuesProfile = ({
         value={t(Math.floor(sacks))}
         color="§6"
         size="small"
-      />,
+      />
     );
   }
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       {cells.length > 0 ? (
-        <Table.table>
-          {getGridRows(cells, 4, { spreadLastRow: true })}
-        </Table.table>
+        <Table.table>{getGridRows(cells, 4, { spreadLastRow: true })}</Table.table>
       ) : (
         <></>
       )}
@@ -134,9 +116,7 @@ export const SkyBlockRanksProfile = ({
   t,
   ...card
 }: SkyBlockRanksProfileProps) => {
-  const profileNames = new Map(
-    profiles.map((profile) => [profile.id, formatProfileName(profile)]),
-  );
+  const profileNames = new Map(profiles.map((profile) => [profile.id, formatProfileName(profile)]));
 
   const cells: JSX.Element[] = [];
   for (const { name, rank, value, id } of rankings) {
@@ -152,7 +132,7 @@ export const SkyBlockRanksProfile = ({
         value={`§e#${t(rank)} §7${shown} §7(${profileName}§7)`}
         color="§f"
         size="small"
-      />,
+      />
     );
     if (cells.length === RANKS) break;
   }

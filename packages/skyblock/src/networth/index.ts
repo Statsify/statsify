@@ -37,13 +37,7 @@ import { hasMarket } from "../profiles.js";
 import { normalizeItemText } from "#lore";
 import { prettify } from "@statsify/util";
 import { toToolkitItemView } from "#items";
-import type {
-  RawItem,
-  RawItemsResource,
-  RawMember,
-  RawNbt,
-  RawPet,
-} from "#raw";
+import type { RawItem, RawItemsResource, RawMember, RawNbt, RawPet } from "#raw";
 import {
   NETWORTH_SECTION,
   SECTIONS,
@@ -59,15 +53,13 @@ type Priced = Omit<Item, "item"> & { item?: RawItem; petData?: RawPet };
 
 type Parsed = RawItem | RawPet | { id: string; amount: number };
 
-let networthPrices:
-  | { asOf: number; prices: Record<string, number> }
-  | undefined;
+let networthPrices: { asOf: number; prices: Record<string, number> } | undefined;
 
 // The library takes plain coins, so this builds them once per price map.
 function toNetworthPrices(map: PriceMap): Record<string, number> {
   if (networthPrices?.asOf !== map.asOf) {
     const prices = Object.fromEntries(
-      Object.entries(map.entries).map(([key, { coins }]) => [key, coins]),
+      Object.entries(map.entries).map(([key, { coins }]) => [key, coins])
     );
     networthPrices = { asOf: map.asOf, prices };
   }
@@ -77,7 +69,7 @@ function toNetworthPrices(map: PriceMap): Record<string, number> {
 
 function getPricedTexture(
   { id, item, petData }: Priced,
-  items: ItemsResource,
+  items: ItemsResource
 ): ItemTexture | undefined {
   // A toolkit's items are bare ExtraAttributes, with no id to draw.
   if (item?.id !== undefined) return getItemTexture(item);
@@ -97,15 +89,9 @@ function getPricedTexture(
 }
 
 // These replace an item's base price, so their entries repeat the new base.
-const BASE_PRICE_TYPES = new Set([
-  "SHENS_AUCTION",
-  "ENCHANT",
-  "CROWN_OF_AVARICE",
-]);
+const BASE_PRICE_TYPES = new Set(["SHENS_AUCTION", "ENCHANT", "CROWN_OF_AVARICE"]);
 
-function getModifiers(
-  calculation: Item["calculation"] = [],
-): NetworthItem["modifiers"] {
+function getModifiers(calculation: Item["calculation"] = []): NetworthItem["modifiers"] {
   const sums = new Map<string, number>();
   for (const { type, price } of calculation) {
     if (BASE_PRICE_TYPES.has(type) || type.includes("MIDAS_")) continue;
@@ -119,10 +105,7 @@ function getModifiers(
     .toSorted((a, b) => b.price - a.price);
 }
 
-const toNetworthItem = (
-  priced: Priced,
-  items: ItemsResource,
-): NetworthItem => ({
+const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => ({
   id: priced.id,
   name: normalizeItemText(priced.name),
   count: priced.count ?? 1,
@@ -138,7 +121,7 @@ const toNetworthItem = (
 function getUnpriced(
   parsed: Items,
   map: PriceMap,
-  items: ItemsResource,
+  items: ItemsResource
 ): Pick<NetworthSection, "unpriced" | "unpricedCount"> {
   const counts = new Map<string, number>();
   let unpricedCount = 0;
@@ -184,7 +167,7 @@ const NETWORTH: Section<"networth"> = {
     const calculator = ProfileNetworthCalculator.fromPreParsed(
       member,
       parsed,
-      profile.banking?.balance ?? 0,
+      profile.banking?.balance ?? 0
     );
     const options = { prices: toNetworthPrices(prices), includeItemData: true };
     const [total, nonCosmetic] = await Promise.all([
@@ -216,23 +199,19 @@ const NETWORTH: Section<"networth"> = {
               .slice(0, TOP_ITEMS)
               .map((priced) => toNetworthItem(priced, items)),
           },
-        ]),
+        ])
       ),
       petPrices: Object.fromEntries(
         ((total.types.pets?.items ?? []) as Priced[])
           .filter(({ petData }) => petData?.uuid)
-          .map(({ petData, price }) => [petData!.uuid, price]),
+          .map(({ petData, price }) => [petData!.uuid, price])
       ),
       ...getUnpriced(parsed, prices, items),
     };
   },
 };
 
-function getCheapestRarity(
-  type: string,
-  rarities: (typeof PET_STATS)[string],
-  map: PriceMap,
-) {
+function getCheapestRarity(type: string, rarities: (typeof PET_STATS)[string], map: PriceMap) {
   let cheapest: { rarity: Rarity; price: number } | undefined;
   for (const rarity of Object.keys(rarities) as Rarity[]) {
     const entry = map.entries[petKey({ tier: rarity, type }, 1)];
@@ -248,18 +227,12 @@ function getMissingPets(
   member: RawMember,
   map: PriceMap,
   items: ItemsResource,
-  market: boolean,
+  market: boolean
 ): MissingPet[] {
   const owned = new Set(member.pets_data?.pets?.map(({ type }) => type));
-  const missing = Object.entries(PET_STATS).filter(
-    ([type]) => !owned.has(type),
-  );
+  const missing = Object.entries(PET_STATS).filter(([type]) => !owned.has(type));
 
-  const toMissingPet = (
-    type: string,
-    rarity: Rarity,
-    price?: number,
-  ): MissingPet => ({
+  const toMissingPet = (type: string, rarity: Rarity, price?: number): MissingPet => ({
     type,
     name: getPetName(type),
     rarity,
@@ -271,9 +244,7 @@ function getMissingPets(
   if (!market) {
     const pets: MissingPet[] = [];
     for (const [type, rarities] of missing) {
-      const rarity = RARITIES.find(
-        (rarity) => rarity in rarities && getPetScorePoints(rarity) > 0,
-      );
+      const rarity = RARITIES.find((rarity) => rarity in rarities && getPetScorePoints(rarity) > 0);
       if (rarity) pets.push(toMissingPet(type, rarity));
     }
     return pets.toSorted((a, b) => a.name.localeCompare(b.name));
@@ -343,27 +314,21 @@ function getEquipment(member: RawMember) {
     blobs.push(...EQUIPMENT_PIECES.map((piece) => set[piece]));
   }
 
-  return blobs
-    .filter((blob) => blob !== undefined)
-    .flatMap((blob) => decodeInventory(blob));
+  return blobs.filter((blob) => blob !== undefined).flatMap((blob) => decodeInventory(blob));
 }
 
 async function getInventoryValues(
   member: RawMember,
   map: PriceMap,
-  items: ItemsResource,
+  items: ItemsResource
 ): Promise<InventoryValues | null> {
   // Networth leaves out a tool its toolkit doesn't hold.
   const unheld = new Set<RawItem>();
-  const inventories = await getInventoryPages(
-    member,
-    decodeInventory,
-    (blob, held) => {
-      const item = toToolkitItem(blob, items);
-      if (item && !held) unheld.add(item);
-      return item;
-    },
-  );
+  const inventories = await getInventoryPages(member, decodeInventory, (blob, held) => {
+    const item = toToolkitItem(blob, items);
+    if (item && !held) unheld.add(item);
+    return item;
+  });
   if (!inventories) return null;
 
   const options = { prices: toNetworthPrices(map) };
@@ -377,16 +342,14 @@ async function getInventoryValues(
   const [priced, pricedIcons, pricedEquipment] = await Promise.all([
     Promise.all(
       Object.entries(inventories).map(async ([id, pages]) => {
-        const prices = await Promise.all(
-          pages.map((page) => Promise.all(page.map(price))),
-        );
+        const prices = await Promise.all(pages.map((page) => Promise.all(page.map(price))));
         return [id, prices] as const;
-      }),
+      })
     ),
     Promise.all(
       sortByKey(member.inventory?.backpack_icons).map((blob) =>
-        price(decodeInventory(blob)[0] ?? null),
-      ),
+        price(decodeInventory(blob)[0] ?? null)
+      )
     ),
     Promise.all(getEquipment(member).map(price)),
   ]);
@@ -412,7 +375,7 @@ async function getInventoryValues(
   const pages: InventoryValues["pages"] = Object.fromEntries(
     priced
       .toSorted(([a], [b]) => getNetworthOrder(a) - getNetworthOrder(b))
-      .map(([id, pages]) => [id, pages.map((page) => page.map(getWorth))]),
+      .map(([id, pages]) => [id, pages.map((page) => page.map(getWorth))])
   );
   const backpackIcons = pricedIcons.map(getWorth);
 
@@ -420,17 +383,12 @@ async function getInventoryValues(
     Object.entries(pages).map(([id, pages]) => [
       id,
       add(...pages.flat().map((coins) => coins ?? 0)),
-    ]),
+    ])
   );
-  totals.backpacks = add(
-    totals.backpacks ?? 0,
-    ...backpackIcons.map((coins) => coins ?? 0),
-  );
+  totals.backpacks = add(totals.backpacks ?? 0, ...backpackIcons.map((coins) => coins ?? 0));
 
   const sacks: InventoryValues["sacks"] = {};
-  for (const [id, count] of Object.entries(
-    member.inventory?.sacks_counts ?? {},
-  )) {
+  for (const [id, count] of Object.entries(member.inventory?.sacks_counts ?? {})) {
     const coins = map.entries[id]?.coins;
     if (count > 0 && coins) sacks[id] = count * coins;
   }

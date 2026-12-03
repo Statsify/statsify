@@ -7,11 +7,7 @@
  */
 
 // Builds never fetch the sources, so run this by hand and commit the output.
-import {
-  MINECRAFT_DATA,
-  MINECRAFT_DATA_SHA,
-  TEXTURE_UNITS,
-} from "./sync/textures.ts";
+import { MINECRAFT_DATA, MINECRAFT_DATA_SHA, TEXTURE_UNITS } from "./sync/textures.ts";
 import { fetchOk } from "./sync/fetch.ts";
 import { NEU_BEFORE_REMOVAL, NEU_REPO, NEU_UNITS } from "./sync/neu.ts";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -25,10 +21,7 @@ export interface SyncContext {
   neu: string;
   readJson: <T>(path: string) => Promise<T>;
   write: (file: string, data: unknown) => void;
-  setBoards: (
-    kind: "collections" | "bestiary",
-    list: { key: string; name: string }[],
-  ) => void;
+  setBoards: (kind: "collections" | "bestiary", list: { key: string; name: string }[]) => void;
 }
 
 interface Source {
@@ -40,9 +33,7 @@ interface Source {
   syncedAt: string;
 }
 
-type Unit = (
-  sync: SyncContext,
-) => Promise<Pick<Source, "skills" | "collections"> | void>;
+type Unit = (sync: SyncContext) => Promise<Pick<Source, "skills" | "collections"> | void>;
 
 const SOURCES: Record<string, Record<string, Unit>> = {
   neu: NEU_UNITS,
@@ -50,16 +41,10 @@ const SOURCES: Record<string, Record<string, Unit>> = {
   textures: TEXTURE_UNITS,
 };
 
-const UNITS: Record<string, Unit> = Object.assign(
-  {},
-  ...Object.values(SOURCES),
-);
+const UNITS: Record<string, Unit> = Object.assign({}, ...Object.values(SOURCES));
 
 const out = new URL("../src/generated/", import.meta.url);
-const boardsFile = new URL(
-  "../../schemas/src/skyblock/boards.json",
-  import.meta.url,
-);
+const boardsFile = new URL("../../schemas/src/skyblock/boards.json", import.meta.url);
 
 // A source name picks every unit it has.
 function pickUnits(names: string[]) {
@@ -83,23 +68,18 @@ function pickUnits(names: string[]) {
 // It runs on a full NEU-REPO commit SHA, so NOTICE.md pins what it read.
 const [sha = "", ...names] = process.argv.slice(2);
 if (!/^[\da-f]{40}$/.test(sha)) {
-  throw new Error(
-    "usage: node scripts/sync-data.ts <full NEU-REPO commit sha> [unit or source…]",
-  );
+  throw new Error("usage: node scripts/sync-data.ts <full NEU-REPO commit sha> [unit or source…]");
 }
 
 const picked = pickUnits(names);
 const full = picked.size === Object.keys(UNITS).length;
 
 // A partial run keeps every other file, so it must use the recorded pins.
-const recorded = JSON.parse(
-  await readFile(new URL("source.json", out), "utf8"),
-) as Source;
-const repinned =
-  sha !== recorded.sha || MINECRAFT_DATA_SHA !== recorded.minecraftData.sha;
+const recorded = JSON.parse(await readFile(new URL("source.json", out), "utf8")) as Source;
+const repinned = sha !== recorded.sha || MINECRAFT_DATA_SHA !== recorded.minecraftData.sha;
 if (!full && repinned) {
   throw new Error(
-    `a partial run takes the recorded pins: NEU-REPO ${recorded.sha}, minecraft-data ${recorded.minecraftData.sha}`,
+    `a partial run takes the recorded pins: NEU-REPO ${recorded.sha}, minecraft-data ${recorded.minecraftData.sha}`
   );
 }
 
@@ -110,7 +90,7 @@ const sorted = (value: unknown): unknown => {
   return Object.fromEntries(
     Object.entries(value)
       .toSorted(([a], [b]) => a.localeCompare(b))
-      .map(([key, child]) => [key, sorted(child)]),
+      .map(([key, child]) => [key, sorted(child)])
   );
 };
 
@@ -123,9 +103,7 @@ const write = (file: string, data: unknown) => {
 // A shared key merges two boards, and a dropped one keeps its old scores.
 function checkBoards(kind: string, old: string[][], next: string[][]) {
   const keys = next.map(([key]) => key);
-  const shared = [
-    ...new Set(keys.filter((key, index) => keys.indexOf(key) !== index)),
-  ];
+  const shared = [...new Set(keys.filter((key, index) => keys.indexOf(key) !== index))];
   if (shared.length > 0) {
     throw new Error(`${kind} boards share keys: ${shared.join(", ")}`);
   }
@@ -133,7 +111,7 @@ function checkBoards(kind: string, old: string[][], next: string[][]) {
   const removed = old.map(([key]) => key).filter((key) => !keys.includes(key));
   if (removed.length > 0 && process.env.ALLOW_REMOVED_BOARDS !== "1") {
     throw new Error(
-      `${kind} boards removed: ${removed.join(", ")}. Rerun with ALLOW_REMOVED_BOARDS=1 to drop them anyway.`,
+      `${kind} boards removed: ${removed.join(", ")}. Rerun with ALLOW_REMOVED_BOARDS=1 to drop them anyway.`
     );
   }
 }
@@ -147,13 +125,8 @@ const dir = await mkdtemp(join(tmpdir(), "neu-repo-"));
 
 try {
   if ([...picked].some((name) => !Object.hasOwn(TEXTURE_UNITS, name))) {
-    const response = await fetchOk(
-      `https://codeload.github.com/${NEU_REPO}/tar.gz/${sha}`,
-    );
-    await writeFile(
-      join(dir, "repo.tar.gz"),
-      Buffer.from(await response.arrayBuffer()),
-    );
+    const response = await fetchOk(`https://codeload.github.com/${NEU_REPO}/tar.gz/${sha}`);
+    await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await response.arrayBuffer()));
     execFileSync("tar", ["-xzf", "repo.tar.gz", "--strip-components=1"], {
       cwd: dir,
     });
@@ -173,9 +146,7 @@ try {
   };
 
   const sync: SyncContext = { neu: dir, readJson, write, setBoards };
-  const results = await Promise.all(
-    [...picked].map((name) => UNITS[name](sync)),
-  );
+  const results = await Promise.all([...picked].map((name) => UNITS[name](sync)));
   const versions = results.find(Boolean);
   if (boardsChanged) {
     await writeFile(boardsFile, `${JSON.stringify(boards, null, 2)}\n`);
@@ -200,9 +171,7 @@ try {
     pending.set("NOTICE.md", formatNotice(source, license));
   }
 
-  await Promise.all(
-    Array.from(pending, ([file, text]) => writeFile(new URL(file, out), text)),
-  );
+  await Promise.all(Array.from(pending, ([file, text]) => writeFile(new URL(file, out), text)));
 
   console.log(`synced ${sha}: ${[...picked].join(", ")}`);
 } finally {

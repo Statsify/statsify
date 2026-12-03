@@ -27,17 +27,11 @@ const formatPetName = ({ name, rarity, skinColor }: PetView) =>
 
 export const getPetIcons = (member: MemberView) =>
   getTopPets(member).flatMap(({ texture, heldItemTexture }) =>
-    heldItemTexture ? [texture, heldItemTexture] : [texture],
+    heldItemTexture ? [texture, heldItemTexture] : [texture]
   );
 
-export const SkyBlockPetsProfile = ({
-  profile,
-  t,
-  icons,
-  ...card
-}: SkyBlockProfileProps) => {
-  const { score, active, pets, totalXp, skinned, candyUsed, activeStats } =
-    profile.member.pets!;
+export const SkyBlockPetsProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
+  const { score, active, pets, totalXp, skinned, candyUsed, activeStats } = profile.member.pets!;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.petScore"), t(score), "§b"],
@@ -45,20 +39,14 @@ export const SkyBlockPetsProfile = ({
     [t("skyblock.skinnedPets"), t(skinned), "§d"],
     [t("skyblock.totalPetXp"), t(Math.floor(totalXp)), "§d"],
     [t("skyblock.petCandyUsed"), t(candyUsed), "§c"],
-    [
-      t("skyblock.activePet"),
-      active ? formatPetName(active) : t("skyblock.none"),
-      "§e",
-    ],
+    [t("skyblock.activePet"), active ? formatPetName(active) : t("skyblock.none"), "§e"],
   ];
 
-  const stats = PLAYER_STATS.filter(({ id }) => activeStats?.[id]).map(
-    ({ id, color }) => ({
-      name: prettify(id),
-      color,
-      value: activeStats![id]!,
-    }),
-  );
+  const stats = PLAYER_STATS.filter(({ id }) => activeStats?.[id]).map(({ id, color }) => ({
+    name: prettify(id),
+    color,
+    value: activeStats![id]!,
+  }));
 
   const items = getTopPets(profile.member).map((pet) => {
     const level = `§7${t("skyblock.petLevel", { level: t(pet.level.level) })}`;
@@ -74,11 +62,7 @@ export const SkyBlockPetsProfile = ({
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
-      {stats.length > 0 ? (
-        <StatLines label={t("skyblock.activePet")} stats={stats} t={t} />
-      ) : (
-        <></>
-      )}
+      {stats.length > 0 ? <StatLines label={t("skyblock.activePet")} stats={stats} t={t} /> : <></>}
       {items.length > 0 ? (
         <ItemGrid items={items} icons={icons} columns={3} stacked />
       ) : (

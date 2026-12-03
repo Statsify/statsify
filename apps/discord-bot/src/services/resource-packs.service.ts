@@ -30,13 +30,13 @@ export class ResourcePacksService {
 
       if (update.status === "held") {
         this.logger.warn(
-          `Hypixel's new pack has a changed license (${update.license}), so it waits for a review`,
+          `Hypixel's new pack has a changed license (${update.license}), so it waits for a review`
         );
       }
 
       if (update.status === "activated" && update.failedItems.length > 0) {
         this.logger.warn(
-          `The new packs can't draw ${update.failedItems.length} items: ${update.failedItems.join(", ")}`,
+          `The new packs can't draw ${update.failedItems.length} items: ${update.failedItems.join(", ")}`
         );
       }
 

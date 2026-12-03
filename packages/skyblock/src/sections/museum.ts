@@ -22,11 +22,7 @@ const DONATIONS_PER_TURN = 50;
 const XP_PER_MILESTONE = 100;
 
 // Donating an item's upgrade counts as donating the item.
-function isDonated(
-  key: string,
-  donated: Set<string>,
-  museum: ItemsResource["museum"],
-) {
+function isDonated(key: string, donated: Set<string>, museum: ItemsResource["museum"]) {
   const seen = new Set<string>();
   let at: string | undefined = key;
 
@@ -39,10 +35,7 @@ function isDonated(
   return false;
 }
 
-function getMuseumCategories(
-  donated: Set<string>,
-  museum: ItemsResource["museum"],
-) {
+function getMuseumCategories(donated: Set<string>, museum: ItemsResource["museum"]) {
   const categories = new Map<string, MuseumCategory>();
 
   for (const [key, { category, xp }] of Object.entries(museum)) {
@@ -69,13 +62,13 @@ function getMuseumCategories(
 
 export async function getMuseum(
   museum: RawMuseumMember | undefined,
-  items: ItemsResource,
+  items: ItemsResource
 ): Promise<MuseumView | null> {
   if (!museum?.items && !museum?.special) return null;
 
   const donations: MuseumView["items"] = [];
   for (const [index, [id, { donated_time, items: blob }]] of Object.entries(
-    museum.items ?? {},
+    museum.items ?? {}
   ).entries()) {
     // oxlint-disable-next-line no-await-in-loop -- yields to other requests
     if (index > 0 && index % DONATIONS_PER_TURN === 0) await setImmediate();
@@ -87,18 +80,13 @@ export async function getMuseum(
     });
   }
 
-  const donated = getMuseumCategories(
-    new Set(donations.map(({ id }) => id)),
-    items.museum,
-  );
+  const donated = getMuseumCategories(new Set(donations.map(({ id }) => id)), items.museum);
   const xp = add(...donated.map((category) => category.xp));
 
   return {
     value: museum.value ?? 0,
     appraisal: museum.appraisal ?? false,
-    items: donations.toSorted(
-      (a, b) => (b.donatedAt ?? 0) - (a.donatedAt ?? 0),
-    ),
+    items: donations.toSorted((a, b) => (b.donatedAt ?? 0) - (a.donatedAt ?? 0)),
     special: (museum.special ?? []).map(({ donated_time, items: blob }) => ({
       donatedAt: donated_time,
       items: blob ? decodeSlots(blob) : [],
