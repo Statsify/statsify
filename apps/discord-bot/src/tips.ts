@@ -41,7 +41,7 @@ export const tips: Tip[] = [
   },
   {
     message: { content: (t) => t("tips.sessions") },
-    disabled: ["session", "daily", "weekly", "monthly", "yesterday", "lastday", "lastweek", "lastmonth", "reset"],
+    disabled: ["session", "reset"],
   },
   {
     message: { content: (t) => t("tips.invite") },

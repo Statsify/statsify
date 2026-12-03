@@ -11,27 +11,27 @@ import type { APIData } from "@statsify/util";
 
 export class PlayerSocials {
   @Field({ store: { required: false } })
-  public discord?: string;
+  discord?: string;
 
   @Field({ store: { required: false } })
-  public forums?: string;
+  forums?: string;
 
   @Field({ store: { required: false } })
-  public instagram?: string;
+  instagram?: string;
 
   @Field({ store: { required: false } })
-  public tiktok?: string;
+  tiktok?: string;
 
   @Field({ store: { required: false } })
-  public twitch?: string;
+  twitch?: string;
 
   @Field({ store: { required: false } })
-  public twitter?: string;
+  twitter?: string;
 
   @Field({ store: { required: false } })
-  public youtube?: string;
+  youtube?: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.discord = data.DISCORD;
     this.forums = data.HYPIXEL;
     this.instagram = data.INSTAGRAM;

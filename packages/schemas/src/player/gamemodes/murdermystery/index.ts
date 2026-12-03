@@ -35,31 +35,31 @@ export const MURDER_MYSTERY_MODES = new GameModes([
 export type MurderMysteryModes = ExtractGameModes<typeof MURDER_MYSTERY_MODES>;
 
 export class MurderMystery {
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  @Field()
+  tokens: number;
 
   @Field({ store: { default: "§7✪" } })
-  public prefix: string;
+  prefix: string;
 
   @Field()
-  public knife: MurderMysteryKnife;
+  knife: MurderMysteryKnife;
 
   @Field()
-  public overall: OverallMurderMysteryMode;
+  overall: OverallMurderMysteryMode;
 
   @Field()
-  public classic: ClassicMurderMysteryMode;
+  classic: ClassicMurderMysteryMode;
 
   @Field()
-  public assassins: AssassinsMurderMysteryMode;
+  assassins: AssassinsMurderMysteryMode;
 
   @Field()
-  public doubleUp: ClassicMurderMysteryMode;
+  doubleUp: ClassicMurderMysteryMode;
 
   @Field()
-  public infection: InfectionMurderMysteryMode;
+  infection: InfectionMurderMysteryMode;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.tokens = data.coins;
 
     this.knife = new MurderMysteryKnife(data);

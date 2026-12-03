@@ -12,5 +12,5 @@ import { SuccessResponse } from "./success.response.js";
 
 export class GetStatusResponse extends SuccessResponse {
   @ApiProperty()
-  public status: Status;
+  status: Status;
 }

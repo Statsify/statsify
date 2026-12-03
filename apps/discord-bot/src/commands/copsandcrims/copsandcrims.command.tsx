@@ -17,11 +17,11 @@ import { CopsAndCrimsProfile } from "./copsandcrims.profile.js";
 
 @Command({ description: (t) => t("commands.copsandcrims") })
 export class CopsAndCrimsCommand extends BaseHypixelCommand<CopsAndCrimsModes> {
-  public constructor() {
+  constructor() {
     super(COPS_AND_CRIMS_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<CopsAndCrimsModes>
   ): JSX.Element {

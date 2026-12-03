@@ -15,16 +15,16 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class WarlordsChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public support: number;
+  support: number;
 
   @Field(challengeFieldData)
-  public brute: number;
+  brute: number;
 
   @Field(challengeFieldData)
-  public capture: number;
+  capture: number;
 
   @Field(challengeFieldData)
-  public carry: number;
+  carry: number;
 
   @Field({
     leaderboard: {
@@ -32,9 +32,9 @@ export class WarlordsChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.support = challenges.BATTLEGROUND__support_challenge;
     this.brute = challenges.BATTLEGROUND__brute_challenge;
     this.capture = challenges.BATTLEGROUND__capture_challenge;

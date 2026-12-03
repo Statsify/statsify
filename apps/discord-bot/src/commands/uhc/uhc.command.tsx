@@ -17,11 +17,11 @@ import { UHCProfile } from "./uhc.profile.js";
 
 @Command({ description: (t) => t("commands.uhc") })
 export class UHCCommand extends BaseHypixelCommand<UHCModes> {
-  public constructor() {
+  constructor() {
     super(UHC_MODES);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<UHCModes, never>
   ): JSX.Element {

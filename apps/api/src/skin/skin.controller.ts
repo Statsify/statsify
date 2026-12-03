@@ -23,14 +23,18 @@ import { SkinService } from "./skin.service.js";
 @Controller("/skin")
 @ApiTags("Skins")
 export class SkinController {
-  public constructor(private readonly skinService: SkinService) {}
+  readonly #skinService: SkinService;
+
+  constructor(skinService: SkinService) {
+    this.#skinService = skinService;
+  }
 
   @Get("/head")
   @Auth()
   @ApiOperation({ summary: "Get a Player Head" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getHead(@Query() { uuid, size }: HeadDto) {
-    const head = await this.skinService.getHead(uuid, size);
+  async getHead(@Query() { uuid, size }: HeadDto) {
+    const head = await this.#skinService.getHead(uuid, size);
 
     return new StreamableFile(head, { type: "image/png" });
   }
@@ -39,7 +43,7 @@ export class SkinController {
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
   public async getStoredHead(@Query() { uuid, size }: HeadDto) {
-    const head = await this.skinService.getStoredHead(uuid, size);
+    const head = await this.#skinService.getStoredHead(uuid, size);
     return new StreamableFile(head, { type: "image/png" });
   }
 
@@ -47,8 +51,8 @@ export class SkinController {
   @Auth()
   @ApiOperation({ summary: "Get a Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getRender(@Query() { uuid }: UuidDto) {
-    const render = await this.skinService.getRender(uuid, false);
+  async getRender(@Query() { uuid }: UuidDto) {
+    const render = await this.#skinService.getRender(uuid, false);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -56,7 +60,7 @@ export class SkinController {
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
   public async getStoredRender(@Query() { uuid }: UuidDto) {
-    const render = await this.skinService.getStoredRender(uuid);
+    const render = await this.#skinService.getStoredRender(uuid);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -64,8 +68,8 @@ export class SkinController {
   @Auth()
   @ApiOperation({ summary: "Get an Extruded Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getExtrudedRender(@Query() { uuid }: UuidDto) {
-    const render = await this.skinService.getRender(uuid, true);
+  async getExtrudedRender(@Query() { uuid }: UuidDto) {
+    const render = await this.#skinService.getRender(uuid, true);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -75,8 +79,8 @@ export class SkinController {
   @ApiOkResponse({ type: GetSkinTexturesResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: PlayerNotFoundException })
-  public async getTextures(@Query() { player }: PlayerDto) {
-    const skin = await this.skinService.getSkin(player);
+  async getTextures(@Query() { player }: PlayerDto) {
+    const skin = await this.#skinService.getSkin(player);
     return { success: !!skin, skin };
   }
 }

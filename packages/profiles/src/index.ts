@@ -8,6 +8,7 @@
 
 export * from "./components/index.js";
 export * from "./fonts.js";
+export * from "./format-date-time.js";
 export * from "./localize.js";
 export * from "./profiles/general.profile.js";
 export * from "./profiles/signature.profile.js";
