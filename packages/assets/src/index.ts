@@ -24,7 +24,7 @@ const inferAssetSource = (file: string): AssetSource =>
 export const getAssetPath = (path: string, source?: AssetSource) => {
   source ??= inferAssetSource(path);
   return join(ASSETS_PATH, source, path);
-}
+};
 
 const getImage = (path: string) => loadImage(getAssetPath(path));
 
@@ -81,10 +81,7 @@ export function getLogo(
   return loadImage(getLogoPath(userOrLogoOrPath, size));
 }
 
-export function getLogoPath(
-  userOrLogoOrPath: User | UserLogo | string | null,
-  size = 26
-): string {
+export function getLogoPath(userOrLogoOrPath: User | UserLogo | string | null, size = 26): string {
   let path: string | undefined;
   let logo: UserLogo | undefined;
 

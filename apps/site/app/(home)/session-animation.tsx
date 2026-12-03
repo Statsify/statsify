@@ -9,7 +9,14 @@
 "use client";
 
 import { Chevron } from "~/components/icons/chevron";
-import { ObjectSegmentWithTransition, cubicBezier, motion, useAnimate, useInView, useMotionValue } from "motion/react";
+import {
+  ObjectSegmentWithTransition,
+  cubicBezier,
+  motion,
+  useAnimate,
+  useInView,
+  useMotionValue,
+} from "motion/react";
 import { WoolWarsPreview } from "./previews/woolwars";
 import { useEffect, useRef } from "react";
 
@@ -43,19 +50,23 @@ export function SessionAnimation() {
         [daysBack, 7, { duration: 2.5, ease: cubicBezier(0.21, 0.73, 0.63, 0.89) }],
       ]);
 
-      return () => { controls.cancel(); };
+      return () => {
+        controls.cancel();
+      };
     }
-    
+
     const controls = animate([
       ...typingRefs.current.map(
         (ref) => [ref, { y: 10, opacity: 0 }, { duration: 0 }] satisfies ObjectSegmentWithTransition
-        ),
-        [profileRef.current, { opacity: 0, y: 20, filter: "blur(5px)" }, { duration: 0 }],
-        [searchRef.current, { opacity: 1 }, { duration: 0 }],
-        [daysBack, 0, { duration: 0 }],
-      ]);
+      ),
+      [profileRef.current, { opacity: 0, y: 20, filter: "blur(5px)" }, { duration: 0 }],
+      [searchRef.current, { opacity: 1 }, { duration: 0 }],
+      [daysBack, 0, { duration: 0 }],
+    ]);
 
-    return () => { controls.cancel(); };
+    return () => {
+      controls.cancel();
+    };
   }, [inView, animate, daysBack]);
 
   return (

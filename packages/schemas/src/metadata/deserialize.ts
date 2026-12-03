@@ -11,14 +11,8 @@ import { scanMetadata } from "./metadata-scanner.js";
 import { roundTo } from "@statsify/math";
 import type { FieldMetadata } from "./metadata.interface.js";
 
-export const deserialize = <T>(
-  constructor: Constructor<T>,
-  instance: Flatten<T>,
-): T => {
-  const metadataEntries = scanMetadata(constructor) as [
-    keyof Flatten<T>,
-    FieldMetadata,
-  ][];
+export const deserialize = <T>(constructor: Constructor<T>, instance: Flatten<T>): T => {
+  const metadataEntries = scanMetadata(constructor) as [keyof Flatten<T>, FieldMetadata][];
 
   const deserialized: Flatten<T> = {} as Flatten<T>;
 
@@ -37,10 +31,7 @@ export const deserialize = <T>(
     if (deserialized[key] === undefined) deserialized[key] = defaultValue;
 
     // If the value is numimercal round it to 2 digits of precision
-    if (typeof deserialized[key] === "number")
-      deserialized[key] = roundTo(
-        deserialized[key],
-      );
+    if (typeof deserialized[key] === "number") deserialized[key] = roundTo(deserialized[key]);
   }
 
   // Unflatten the object to return the original type

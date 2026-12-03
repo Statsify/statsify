@@ -51,12 +51,21 @@ export function Background({
     opacity.jump(1);
     oldBackground.current = background;
     const controls = animate(opacity, 0, { duration: 0.4 });
-    return () => { controls.stop(); };
+    return () => {
+      controls.stop();
+    };
   }, [background, opacity]);
 
   return (
     <div className={cn("absolute w-full pointer-events-none -z-50", className)}>
-      <Image src={Backgrounds[background]} alt="" fill={true} className="object-cover object-top" style={{ mask }} priority />
+      <Image
+        src={Backgrounds[background]}
+        alt=""
+        fill={true}
+        className="object-cover object-top"
+        style={{ mask }}
+        priority
+      />
       {/* Crossfade between oldBackground and currentBackground */}
       {oldBackground.current && oldBackground.current !== background && (
         <motion.div style={{ opacity }}>

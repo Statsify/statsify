@@ -22,11 +22,7 @@ import { User, UserTier } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { CommandResolvable } from "./command.resolvable.js";
-import type {
-  InteractionServer,
-  RestClient,
-  WebsocketShard,
-} from "tiny-discord";
+import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 
 export type InteractionHook = (
   interaction: Interaction
@@ -253,7 +249,9 @@ export abstract class AbstractCommandListener {
     return this.onMessageComponent(interaction);
   }
 
-  protected async onAutocomplete(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
+  protected async onAutocomplete(
+    interaction: Interaction
+  ): Promise<InteractionServer.InteractionReply> {
     const defaultResponse = {
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
       data: { choices: [] },
@@ -289,8 +287,7 @@ export abstract class AbstractCommandListener {
     }
 
     if (interaction.isAutocompleteInteraction()) return this.onAutocomplete(interaction);
-    if (interaction.isMessageComponentInteraction())
-      return this.onMessageComponent(interaction);
+    if (interaction.isMessageComponentInteraction()) return this.onMessageComponent(interaction);
     if (interaction.isModalInteraction()) return this.onModal(interaction);
 
     return { type: InteractionResponseType.Pong };
@@ -301,24 +298,28 @@ export abstract class AbstractCommandListener {
       this.logger.error(err);
     });
 
-    client.on("interaction", (event) => void (async () => {
-      const interaction = new Interaction(
-        this.#rest,
-        event.interaction,
-        this.#applicationId,
-        (response) => event.reply(response)
-      );
+    client.on(
+      "interaction",
+      (event) =>
+        void (async () => {
+          const interaction = new Interaction(
+            this.#rest,
+            event.interaction,
+            this.#applicationId,
+            (response) => event.reply(response)
+          );
 
-      try {
-        const response = await this.#onInteraction(interaction);
-        await interaction.reply(response);
-      } finally {
-        if (!event.response.writableEnded) {
-          event.response.statusCode = 500;
-          event.response.end();
-        }
-      }
-    })());
+          try {
+            const response = await this.#onInteraction(interaction);
+            await interaction.reply(response);
+          } finally {
+            if (!event.response.writableEnded) {
+              event.response.statusCode = 500;
+              event.response.end();
+            }
+          }
+        })()
+    );
   }
 
   #handleWebsocketShard(client: WebsocketShard) {
@@ -327,23 +328,25 @@ export abstract class AbstractCommandListener {
       const data = event.data as WebsocketShard.ShardReady;
       const user = data.user as APIUser;
 
-      this.logger.log(
-        `Connected to gateway with WebsocketShard on ${user.username}`
-      );
+      this.logger.log(`Connected to gateway with WebsocketShard on ${user.username}`);
     });
 
-    client.on("event", (event) => void (async () => {
-      if (event.t !== GatewayDispatchEvents.InteractionCreate) return;
+    client.on(
+      "event",
+      (event) =>
+        void (async () => {
+          if (event.t !== GatewayDispatchEvents.InteractionCreate) return;
 
-      const interaction = new Interaction(
-        this.#rest,
-        event.d as InteractionServer.InteractionData,
-        this.#applicationId
-      );
+          const interaction = new Interaction(
+            this.#rest,
+            event.d as InteractionServer.InteractionData,
+            this.#applicationId
+          );
 
-      const response = await this.#onInteraction(interaction);
-      interaction.reply(response);
-    })());
+          const response = await this.#onInteraction(interaction);
+          interaction.reply(response);
+        })()
+    );
   }
 
   protected abstract onCommand(interaction: Interaction): Promise<void> | void;

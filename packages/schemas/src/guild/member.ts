@@ -62,11 +62,13 @@ export class GuildMember {
     this.weekly = 0;
     this.monthly = 0;
 
-    for (const [index, [day, exp]] of Object.entries(data.expHistory as Record<string, number>).entries()) {
-        this.expHistory[index] = exp;
-        this.expHistoryDays[index] = day;
-        if (index === 0) this.daily = exp;
-        this.weekly += exp;
+    for (const [index, [day, exp]] of Object.entries(
+      data.expHistory as Record<string, number>
+    ).entries()) {
+      this.expHistory[index] = exp;
+      this.expHistoryDays[index] = day;
+      if (index === 0) this.daily = exp;
+      this.weekly += exp;
     }
   }
 

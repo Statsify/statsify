@@ -16,8 +16,12 @@ export function Command({ command }: { command: string }) {
 
   useEffect(() => {
     if (!copied) return;
-    const id = setTimeout(() => { setCopied(false); }, 1500);
-    return () => { clearTimeout(id); };
+    const id = setTimeout(() => {
+      setCopied(false);
+    }, 1500);
+    return () => {
+      clearTimeout(id);
+    };
   }, [copied]);
 
   return (

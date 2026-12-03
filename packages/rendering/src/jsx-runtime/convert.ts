@@ -98,9 +98,7 @@ const processSideData = (data: SideData) => {
 
   const remainingPixelPercentRatio = data.staticLength / data.percentSpaceLeft;
 
-  return (
-    (Math.max(data.highestPixelToPercentRatio, remainingPixelPercentRatio)) + data.paddedLength
-  );
+  return Math.max(data.highestPixelToPercentRatio, remainingPixelPercentRatio) + data.paddedLength;
 };
 
 export const elementToNode = (
