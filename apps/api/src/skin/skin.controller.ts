@@ -47,7 +47,7 @@ export class SkinController {
   @Auth()
   @ApiOperation({ summary: "Get a Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getRender(@Query() { uuid, ...options }: SkinRenderDto) {
+  async getRender(@Query() { uuid, ...options }: SkinRenderDto) {
     const render = await this.#skinService.getRender(uuid, false, options);
     return new StreamableFile(render, { type: "image/png" });
   }
@@ -56,7 +56,7 @@ export class SkinController {
   @Auth()
   @ApiOperation({ summary: "Get an Extruded Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
-  public async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
+  async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
     const render = await this.#skinService.getRender(uuid, true, options);
     return new StreamableFile(render, { type: "image/png" });
   }
@@ -66,7 +66,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Turbo Kart Racers Kart Render, with the Player Seated in It" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
-  public async getKartRender(@Query() options: KartRenderDto) {
+  async getKartRender(@Query() options: KartRenderDto) {
     const render = await this.#skinService.getKartRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
