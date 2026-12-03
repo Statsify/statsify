@@ -33,6 +33,10 @@
     "fmt": {
       "outputs": [],
       "dependsOn": []
+    },
+    "fmt:ci": {
+      "outputs": [],
+      "dependsOn": []
     }
   }
 }

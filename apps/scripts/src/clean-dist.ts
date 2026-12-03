@@ -15,11 +15,9 @@ const DIST = "dist";
 const SRC = "src";
 
 // src/a.ts builds to dist/a.js and dist/a.js.map, which all share the stem "a"
-const stem = (path: string) =>
-  path.replace(/\.map$/, "").replace(/\.[^./\\]+$/, "");
+const stem = (path: string) => path.replace(/\.map$/, "").replace(/\.[^./\\]+$/, "");
 
-const entries = (dir: string) =>
-  readdirSync(dir, { recursive: true, withFileTypes: true });
+const entries = (dir: string) => readdirSync(dir, { recursive: true, withFileTypes: true });
 
 const files = (dir: string) =>
   entries(dir)
@@ -41,6 +39,5 @@ if (existsSync(DIST)) {
     if (readdirSync(folder).length === 0) rmdirSync(folder);
   }
 
-  if (orphans.length > 0)
-    console.log(`Removed ${orphans.length} orphaned files from dist`);
+  if (orphans.length > 0) console.log(`Removed ${orphans.length} orphaned files from dist`);
 }
