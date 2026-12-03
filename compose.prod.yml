@@ -10,10 +10,7 @@ x-app: &app
   volumes:
     - /home/config.js:/app/config.js:ro
   logging:
-    driver: json-file
-    options:
-      max-size: 10m
-      max-file: "3"
+    driver: local
 
 x-release: &release
   RELEASE: ${RELEASE:-}
