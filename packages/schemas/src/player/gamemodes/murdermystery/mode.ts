@@ -13,27 +13,27 @@ import { ratio } from "@statsify/math";
 
 export class BaseMurderMysteryMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public bowKills: number;
+  bowKills: number;
 
   @Field()
-  public goldPickedUp: number;
+  goldPickedUp: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.goldPickedUp = data[`coins_pickedup${mode}`];
@@ -51,27 +51,27 @@ export class BaseMurderMysteryMode {
 
 export class StandardMurderMysteryMode extends BaseMurderMysteryMode {
   @Field()
-  public trapKills: number;
+  trapKills: number;
 
   @Field()
-  public thrownKnifeKills: number;
+  thrownKnifeKills: number;
 
   @Field()
-  public heroKills: number;
+  heroKills: number;
 
   @Field()
-  public detectiveWins: number;
+  detectiveWins: number;
 
   @Field()
-  public murdererWins: number;
+  murdererWins: number;
 
   @Field()
-  public killsAsMurderer: number;
+  killsAsMurderer: number;
 
   @Field()
-  public suicides: number;
+  suicides: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     mode = mode ? `_${mode}` : mode;
 
@@ -88,9 +88,9 @@ export class StandardMurderMysteryMode extends BaseMurderMysteryMode {
 
 export class OverallMurderMysteryMode extends StandardMurderMysteryMode {
   @Field()
-  public heroWins: number;
+  heroWins: number;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     super(data, "");
     this.heroWins = ap.murdermystery_countermeasures;
   }
@@ -104,7 +104,7 @@ export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
       limit: 50_000,
     },
   })
-  public fastestDetectiveWin: number;
+  fastestDetectiveWin: number;
 
   @Field({
     leaderboard: {
@@ -113,9 +113,9 @@ export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
       limit: 50_000,
     },
   })
-  public fastestMurdererWin: number;
+  fastestMurdererWin: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     mode = mode ? `_${mode}` : mode;
 
@@ -128,21 +128,21 @@ export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
 
 export class InfectionMurderMysteryMode extends BaseMurderMysteryMode {
   @Field()
-  public alphaWins: number;
+  alphaWins: number;
 
   @Field()
-  public killsAsAlpha: number;
+  killsAsAlpha: number;
 
   @Field()
-  public killsAsSurvivor: number;
+  killsAsSurvivor: number;
 
   @Field()
-  public killsAsInfected: number;
+  killsAsInfected: number;
 
   @Field()
-  public lastAliveGames: number;
+  lastAliveGames: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
 
     this.alphaWins = data.alpha_wins_MURDER_INFECTION;
@@ -155,15 +155,15 @@ export class InfectionMurderMysteryMode extends BaseMurderMysteryMode {
 
 export class AssassinsMurderMysteryMode extends BaseMurderMysteryMode {
   @Field()
-  public trapKills: number;
+  trapKills: number;
 
   @Field()
-  public thrownKnifeKills: number;
+  thrownKnifeKills: number;
 
   @Field()
-  public knifeKills: number;
+  knifeKills: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
 
     this.trapKills = data.trap_kills_MURDER_ASSASSINS;
@@ -228,15 +228,15 @@ const KNIFE_NAMES: Record<string, string> = {
 
 export class MurderMysteryKnife {
   @Field({ store: { default: "none" } })
-  public kind: string;
+  kind: string;
 
   @Field({ store: { default: KNIFE_NAMES.none } })
-  public name: string;
+  name: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.kind = data.active_knife_skin?.replace("knife_skin_", "") ?? "none";
 
     if (this.kind === "random_cosmetic") {
