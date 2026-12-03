@@ -58,17 +58,19 @@ const getGlyphRuns = (
 };
 
 interface Glyph {
-  isAscii: boolean;
   width: number;
-  scale: number;
   runs: Uint8Array;
 }
 
+type GlyphSet = "ascii" | "unicode";
+
 export class FontRenderer {
-  private glyphs: Map<string, Glyph>;
+  private glyphs: Record<GlyphSet, Map<string, Glyph>>;
+  private scales: Record<GlyphSet, number>;
 
   public constructor(private gradient: boolean) {
-    this.glyphs = new Map();
+    this.glyphs = { ascii: new Map(), unicode: new Map() };
+    this.scales = { ascii: 1, unicode: 1 };
   }
 
   public async loadImages(fontPath: string) {
@@ -99,8 +101,8 @@ export class FontRenderer {
 
     for (const upperUnicode of Object.keys(sizes.unicode)) {
       const isAscii = upperUnicode in sizes.ascii;
-      const { start = 0, width } =
-        sizes[isAscii ? "ascii" : "unicode"][upperUnicode];
+      const set: GlyphSet = isAscii ? "ascii" : "unicode";
+      const { start = 0, width } = sizes[set][upperUnicode];
 
       if (!width) continue;
 
@@ -111,6 +113,7 @@ export class FontRenderer {
 
       const { x, y } = this.getCharacterIndexLocation(unicode, isAscii);
       const scale = page.width / 256;
+      this.scales[set] = scale;
 
       const runs = getGlyphRuns(
         page,
@@ -120,7 +123,7 @@ export class FontRenderer {
         16 * scale
       );
 
-      this.glyphs.set(unicode, { isAscii, width: width * scale, scale, runs });
+      this.glyphs[set].set(unicode, { width: width * scale, runs });
     }
   }
 
@@ -261,11 +264,16 @@ export class FontRenderer {
   }
 
   private getCharacterMetadata(char: string, size: number) {
-    const glyph = this.glyphs.get(this.getUnicode(char));
+    const unicode = this.getUnicode(char);
+    const asciiGlyph = this.glyphs.ascii.get(unicode);
+    const isAscii = asciiGlyph !== undefined;
+    const glyph = asciiGlyph ?? this.glyphs.unicode.get(unicode);
 
     if (!glyph) return null;
 
-    return { ...glyph, size: glyph.scale === 1 ? size / 2 : size };
+    const scale = this.scales[isAscii ? "ascii" : "unicode"];
+
+    return { ...glyph, isAscii, scale, size: scale === 1 ? size / 2 : size };
   }
 
   private getCharacterSpacing(
