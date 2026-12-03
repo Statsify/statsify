@@ -21,11 +21,15 @@ export interface RedisPlayer {
 
 @Injectable()
 export class PlayerSearchService {
-  public constructor(@InjectRedis() private readonly redis: Redis) {}
+  readonly #redis: Redis;
 
-  public async get(query: string): Promise<string[]> {
+  constructor(@InjectRedis() redis: Redis) {
+    this.#redis = redis;
+  }
+
+  async get(query: string): Promise<string[]> {
     try {
-      return (await this.redis.call(
+      return (await this.#redis.call(
         "FT.SUGGET",
         "player:autocomplete",
         query,
@@ -40,11 +44,11 @@ export class PlayerSearchService {
     }
   }
 
-  public async add(player: RedisPlayer) {
+  async add(player: RedisPlayer) {
     if (player.username.length < 3 || player.username.length > 16) return;
 
     try {
-      await this.redis.call(
+      await this.#redis.call(
         "FT.SUGADD",
         "player:autocomplete",
         player.username,
@@ -56,8 +60,8 @@ export class PlayerSearchService {
     }
   }
 
-  public delete(name: string) {
-    return this.redis.call("FT.SUGDEL", "player:autocomplete", name).catch((e) => {
+  delete(name: string) {
+    return this.#redis.call("FT.SUGDEL", "player:autocomplete", name).catch((e) => {
       setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));
     });
   }

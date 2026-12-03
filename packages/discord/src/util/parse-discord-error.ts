@@ -10,12 +10,13 @@ import { isRetryableStatus } from "@statsify/logger";
 import type { RestClient } from "tiny-discord";
 
 export class DiscordAPIError extends Error {
-  public constructor(
-    message: string,
-    public readonly code: number,
-    public readonly retryable?: boolean
-  ) {
+  readonly code: number;
+  readonly retryable?: boolean;
+
+  constructor(message: string, code: number, retryable?: boolean) {
     super(message);
+    this.code = code;
+    this.retryable = retryable;
   }
 }
 

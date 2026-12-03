@@ -15,19 +15,19 @@ import type { GameChallenges } from "../game-challenges.js";
 
 export class QuakeChallenges implements GameChallenges {
   @Field(challengeFieldData)
-  public powerup: number;
+  powerup: number;
 
   @Field(challengeFieldData)
-  public killingStreak: number;
+  killingStreak: number;
 
   @Field({
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "Don't Blink" },
   })
-  public dontBlink: number;
+  dontBlink: number;
 
   @Field(challengeFieldData)
-  public combo: number;
+  combo: number;
 
   @Field({
     leaderboard: {
@@ -35,9 +35,9 @@ export class QuakeChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.powerup = challenges.QUAKECRAFT__powerup_challenge;
     this.killingStreak = challenges.QUAKECRAFT__killing_streak_challenge;
     this.dontBlink = challenges["QUAKECRAFT__don't_blink_challenge"];

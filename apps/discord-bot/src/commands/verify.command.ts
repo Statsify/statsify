@@ -56,28 +56,34 @@ const VERIFY_BUTTON = new ButtonBuilder()
 
 @Command({ description: (t) => t("commands.verify"), cooldown: 5 })
 export class VerifyCommand {
-  public constructor(
-    private readonly apiService: ApiService,
-    private readonly memberService: MemberService
-  ) {}
+  readonly #apiService: ApiService;
+  readonly #memberService: MemberService;
 
-  public async run(): Promise<IMessage> {
+  constructor(
+    apiService: ApiService,
+    memberService: MemberService
+  ) {
+    this.#apiService = apiService;
+    this.#memberService = memberService;
+  }
+
+  async run(): Promise<IMessage> {
     const row = new ActionRowBuilder([VERIFY_BUTTON]);
 
     return {
-      content: (t) => `# [${t("verification.instructions.title")}](${VERIFY_VIDEO}) ${t("emojis:socials.h1.youtube")}\n${this.verificationSteps(t, false)}`,
+      content: (t) => `# [${t("verification.instructions.title")}](${VERIFY_VIDEO}) ${t("emojis:socials.h1.youtube")}\n${this.#verificationSteps(t, false)}`,
       components: [row],
     };
   }
 
-  public registerComponentListeners(listener: AbstractCommandListener) {
+  registerComponentListeners(listener: AbstractCommandListener) {
     listener.addHook(VERIFY_BUTTON.getCustomId(), (interaction) => ({
       type: InteractionResponseType.Modal,
       data: VERIFY_MODAL.build(interaction.t()),
     }));
 
     listener.addHook(VERIFY_MODAL.getCustomId(), async (interaction) => {
-      const savedUser = await this.apiService.getUser(interaction.getUserId());
+      const savedUser = await this.#apiService.getUser(interaction.getUserId());
       if (savedUser?.locale) interaction.setLocale(savedUser.locale);
       setRequestAttributes({ "statsify.user.tier": User.getTierName(savedUser) });
 
@@ -86,7 +92,7 @@ export class VerifyCommand {
       const code = data.components[0].components[0].value as string;
 
       if (!/^\d{4}$/.test(code)) {
-        const error = this.invalidCodeError();
+        const error = this.#invalidCodeError();
 
         return interaction.sendFollowup({
           ...error,
@@ -95,10 +101,10 @@ export class VerifyCommand {
       }
 
       const userId = interaction.getUserId();
-      const user = await this.apiService.verifyUser(code, userId);
+      const user = await this.#apiService.verifyUser(code, userId);
 
       if (!user) {
-        const error = this.invalidCodeError();
+        const error = this.#invalidCodeError();
 
         return interaction.sendFollowup({
           ...error,
@@ -106,14 +112,14 @@ export class VerifyCommand {
         });
       }
 
-      await this.memberService
+      await this.#memberService
         .addRole(SUPPORT_BOT_GUILD_ID, userId, SUPPORT_BOT_MEMBER_ROLE_ID)
-        .then(() => this.apiService.updateUser(userId, { serverMember: true }))
+        .then(() => this.#apiService.updateUser(userId, { serverMember: true }))
         .catch(() => null);
 
-      const player = await this.apiService.getPlayer(user.uuid as string);
+      const player = await this.#apiService.getPlayer(user.uuid as string);
 
-      const displayName = this.apiService.emojiDisplayName(t, player.displayName);
+      const displayName = this.#apiService.emojiDisplayName(t, player.displayName);
 
       const embed = new EmbedBuilder()
         .description((t) => t("verification.successfulVerification", { displayName }))
@@ -123,7 +129,7 @@ export class VerifyCommand {
     });
   }
 
-  private verificationSteps(t: LocalizeFunction, inEmbed: boolean): string {
+  #verificationSteps(t: LocalizeFunction, inEmbed: boolean): string {
     const minecraft = inEmbed ? t("emojis:socials.embed.minecraft") : t("emojis:socials.minecraft");
     const check = inEmbed ? t("emojis:socials.embed.check") : t("emojis:socials.check");
     const discord = inEmbed ? t("emojis:socials.embed.discord") : t("emojis:socials.discord");
@@ -135,7 +141,7 @@ export class VerifyCommand {
     ].join("\n");
   }
 
-  private invalidCodeError() {
+  #invalidCodeError() {
     const button = new ButtonBuilder()
       .label((t) => t("verification.invalidCode.button"))
       .style(ButtonStyle.Link)
@@ -144,7 +150,7 @@ export class VerifyCommand {
 
     return new ErrorMessage(
       (t) => t("verification.invalidCode.title"),
-      (t) => `${t("verification.invalidCode.description")}\n\n${this.verificationSteps(t, true)}`,
+      (t) => `${t("verification.invalidCode.description")}\n\n${this.#verificationSteps(t, true)}`,
       { buttons: [button] }
     );
   }

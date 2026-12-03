@@ -60,6 +60,11 @@ export interface ExecuteCommandOptions {
 export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
   protected readonly logger = new Logger("CommandListener");
+  #client: WebsocketShard | InteractionServer;
+  #rest: RestClient;
+  protected commands: Map<string, CommandResolvable>;
+  #applicationId: string;
+  #port?: number;
 
   protected constructor(
     client: InteractionServer,
@@ -75,37 +80,43 @@ export abstract class AbstractCommandListener {
     applicationId: string
   );
   protected constructor(
-    private client: WebsocketShard | InteractionServer,
-    private rest: RestClient,
-    protected commands: Map<string, CommandResolvable>,
-    private applicationId: string,
-    private port?: number
+    client: WebsocketShard | InteractionServer,
+    rest: RestClient,
+    commands: Map<string, CommandResolvable>,
+    applicationId: string,
+    port?: number
   ) {
+    this.#client = client;
+    this.#rest = rest;
+    this.commands = commands;
+    this.#applicationId = applicationId;
+    this.#port = port;
+
     this.hooks = new Map();
 
     if (port) {
-      this.handleInteractionServer(this.client as InteractionServer);
+      this.#handleInteractionServer(this.#client as InteractionServer);
     } else {
-      this.handleWebsocketShard(this.client as WebsocketShard);
+      this.#handleWebsocketShard(this.#client as WebsocketShard);
     }
   }
 
-  public addHook(id: string, hook: InteractionHook) {
+  addHook(id: string, hook: InteractionHook) {
     this.hooks.set(id, hook);
   }
 
-  public removeHook(id: string) {
+  removeHook(id: string) {
     this.hooks.delete(id);
   }
 
-  public listen() {
-    if (this.port !== undefined) {
-      this.logger.log(`Listening with InteractionServer on port ${this.port}`);
-      return (this.client as InteractionServer).listen(this.port as number);
+  listen() {
+    if (this.#port !== undefined) {
+      this.logger.log(`Listening with InteractionServer on port ${this.#port}`);
+      return (this.#client as InteractionServer).listen(this.#port as number);
     }
 
     this.logger.log("Connecting to gateway with WebsocketShard");
-    return (this.client as WebsocketShard).connect();
+    return (this.#client as WebsocketShard).connect();
   }
 
   protected getCommandAndData(
@@ -300,7 +311,7 @@ export abstract class AbstractCommandListener {
     };
   }
 
-  private handleInteraction(interaction: Interaction): InteractionHandling {
+  #handleInteraction(interaction: Interaction): InteractionHandling {
     if (interaction.isCommandInteraction()) {
       setRequestAttributes({ "discord.interaction.type": "command" });
 
@@ -337,7 +348,7 @@ export abstract class AbstractCommandListener {
     return [{ type: InteractionResponseType.Pong }];
   }
 
-  private onInteraction(
+  #onInteraction(
     interaction: Interaction,
     acknowledge: (response: InteractionServer.InteractionReply) => Promise<unknown>
   ) {
@@ -352,7 +363,7 @@ export abstract class AbstractCommandListener {
           "discord.locale": interaction.getLocale(),
         });
 
-        const [response, work] = this.handleInteraction(interaction);
+        const [response, work] = this.#handleInteraction(interaction);
 
         const acknowledged = (async () => {
           await acknowledge(await response);
@@ -375,21 +386,21 @@ export abstract class AbstractCommandListener {
     );
   }
 
-  private handleInteractionServer(client: InteractionServer) {
+  #handleInteractionServer(client: InteractionServer) {
     client.on("error", (err) => {
       this.logger.error(err);
     });
 
     client.on("interaction", async (event) => {
       const interaction = new Interaction(
-        this.rest,
+        this.#rest,
         event.interaction,
-        this.applicationId,
+        this.#applicationId,
         (response) => event.reply(response)
       );
 
       try {
-        await this.onInteraction(interaction, (response) => interaction.reply(response));
+        await this.#onInteraction(interaction, (response) => interaction.reply(response));
       } finally {
         if (!event.response.writableEnded) {
           event.response.statusCode = 500;
@@ -399,7 +410,7 @@ export abstract class AbstractCommandListener {
     });
   }
 
-  private handleWebsocketShard(client: WebsocketShard) {
+  #handleWebsocketShard(client: WebsocketShard) {
     client.on("ready", (event) => {
       if (event.type === "resume") return;
       const data = event.data as WebsocketShard.ShardReady;
@@ -414,12 +425,12 @@ export abstract class AbstractCommandListener {
       if (event.t !== GatewayDispatchEvents.InteractionCreate) return;
 
       const interaction = new Interaction(
-        this.rest,
+        this.#rest,
         event.d as InteractionServer.InteractionData,
-        this.applicationId
+        this.#applicationId
       );
 
-      return this.onInteraction(interaction, (response) => interaction.reply(response));
+      return this.#onInteraction(interaction, (response) => interaction.reply(response));
     });
   }
 

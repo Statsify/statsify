@@ -11,48 +11,48 @@ import type { APIData } from "@statsify/util";
 
 export class BuildBattleGuessTheBuild {
   @Field()
-  public wins: number;
+  wins: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_guess_the_build;
   }
 }
 
 export class BuildBattleMultiplayerMode {
   @Field()
-  public wins: number;
+  wins: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     this.wins = data[`wins_${mode}_normal`];
   }
 }
 
 export class BuildBattleOverall {
   @Field()
-  public wins: number;
+  wins: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins;
   }
 }
 
 export class BuildBattlePro {
   @Field()
-  public wins: number;
+  wins: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.wins = data.wins_solo_pro;
   }
 }
 
 export class BuildBattleSpeedBuilders {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public perfectBuilds: number;
+  perfectBuilds: number;
 
-  public constructor(data: APIData, achievements: APIData) {
+  constructor(data: APIData, achievements: APIData) {
     this.wins = data.wins_speed_builders;
     this.perfectBuilds = achievements.buildbattle_speed_builders_perfectionist;
   }
