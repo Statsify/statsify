@@ -21,30 +21,6 @@ import {
 import { formatBestTime } from "#lib/format-best-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
-const PRACTICE_MODES = [
-  [
-    { field: "bridging", key: "stats.bridging" },
-    { field: "fireballJumping", key: "stats.fireballJumping" },
-  ],
-  [
-    { field: "mlg", key: "stats.mlg" },
-    { field: "pearlClutching", key: "stats.pearlClutching" },
-  ],
-] as const;
-
-const BRIDGING_RECORDS = [
-  [
-    { field: "straightShort", key: "stats.straightShort" },
-    { field: "straightMedium", key: "stats.straightMedium" },
-    { field: "straightLong", key: "stats.straightLong" },
-  ],
-  [
-    { field: "diagonalShort", key: "stats.diagonalShort" },
-    { field: "diagonalMedium", key: "stats.diagonalMedium" },
-    { field: "diagonalLong", key: "stats.diagonalLong" },
-  ],
-] as const;
-
 interface BedWarsPracticeProfileProps extends BaseProfileProps {
   mode: GameMode<BedWarsModes>;
 }
@@ -69,6 +45,30 @@ export const BedWarsPracticeProfile = ({
     [t("stats.blocksPlaced"), t(practice.blocksPlaced), "§e"],
   ];
 
+  const practiceModes = [
+    [
+      { field: "bridging", title: t("stats.bridging") },
+      { field: "fireballJumping", title: t("stats.fireballJumping") },
+    ],
+    [
+      { field: "mlg", title: t("stats.mlg") },
+      { field: "pearlClutching", title: t("stats.pearlClutching") },
+    ],
+  ] as const;
+
+  const bridgingRecords = [
+    [
+      { field: "straightShort", title: t("stats.straightShort") },
+      { field: "straightMedium", title: t("stats.straightMedium") },
+      { field: "straightLong", title: t("stats.straightLong") },
+    ],
+    [
+      { field: "diagonalShort", title: t("stats.diagonalShort") },
+      { field: "diagonalMedium", title: t("stats.diagonalMedium") },
+      { field: "diagonalLong", title: t("stats.diagonalLong") },
+    ],
+  ] as const;
+
   return (
     <Container background={background}>
       <Header
@@ -81,10 +81,10 @@ export const BedWarsPracticeProfile = ({
       />
       <Table.table>
         <>
-          {PRACTICE_MODES.map((row) => (
+          {practiceModes.map((row) => (
             <Table.tr>
-              {row.map(({ field, key }) => (
-                <Table.ts title={`§6${t(key)}`}>
+              {row.map(({ field, title }) => (
+                <Table.ts title={`§6${title}`}>
                   <Table.tr>
                     <Table.td
                       title={t("stats.successes")}
@@ -111,11 +111,11 @@ export const BedWarsPracticeProfile = ({
           ))}
         </>
         <Table.ts title={`§6${t("stats.bridgingRecords")}`}>
-          {BRIDGING_RECORDS.map((row) => (
+          {bridgingRecords.map((row) => (
             <Table.tr>
-              {row.map(({ field, key }) => (
+              {row.map(({ field, title }) => (
                 <Table.td
-                  title={t(key)}
+                  title={title}
                   value={formatBestTime(t, practice.bridgingRecords[field])}
                   color={field.startsWith("straight") ? "§e" : "§d"}
                   size="small"
