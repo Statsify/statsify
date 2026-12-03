@@ -8,7 +8,13 @@
 
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
-import { GameTitle, createPrefixProgression, cycleColors, defaultPrefix, getFormattedPrefix } from "#prefixes";
+import {
+  GameTitle,
+  createPrefixProgression,
+  cycleColors,
+  defaultPrefix,
+  getFormattedPrefix,
+} from "#prefixes";
 import { Progression } from "#progression";
 import { WarlordsCaptureTheFlag, WarlordsDomination, WarlordsTeamDeathmatch } from "./mode.js";
 import { WarlordsMage, WarlordsPaladin, WarlordsShaman, WarlordsWarrior } from "./class.js";
@@ -28,7 +34,8 @@ export const WARLORDS_MODES = new GameModes([
 
 export type WarlordsModes = ExtractGameModes<typeof WARLORDS_MODES>;
 
-const warlordsRainbow = (text: string) => cycleColors(text, ["c", "6", "e", "a", "2", "b", "d", "9"]);
+const warlordsRainbow = (text: string) =>
+  cycleColors(text, ["c", "6", "e", "a", "2", "b", "d", "9"]);
 
 const titles: GameTitle[] = [
   { req: 0, fmt: (n) => `§8${n}`, title: "Rookie" },

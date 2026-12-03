@@ -8,11 +8,7 @@
 
 import _positions from "../../positions.json" with { type: "json" };
 import _sizes from "../../sizes.json" with { type: "json" };
-import {
-  type CanvasRenderingContext2D,
-  type Image,
-  ImageData,
-} from "skia-canvas";
+import { type CanvasRenderingContext2D, type Image, ImageData } from "skia-canvas";
 import { type TextNode, type Token, tokens } from "./tokens.js";
 import { join } from "node:path";
 import { loadImage } from "#hooks";
@@ -99,7 +95,7 @@ export class FontRenderer {
           if (!CHARACTERS_BY_PAGE.has(id)) return;
 
           this.#pages.set(id, await loadImage(join(fontPath, file)));
-        }),
+        })
     );
   }
 
@@ -122,23 +118,10 @@ export class FontRenderer {
     return { width, height };
   }
 
-  fillText(
-    ctx: CanvasRenderingContext2D,
-    nodes: TextNode[],
-    x: number,
-    y: number
-  ) {
+  fillText(ctx: CanvasRenderingContext2D, nodes: TextNode[], x: number, y: number) {
     const largestSize = Math.max(...nodes.map((node) => node.size));
 
-    for (const {
-      text,
-      color,
-      bold,
-      italic,
-      underline,
-      strikethrough,
-      size,
-    } of nodes) {
+    for (const { text, color, bold, italic, underline, strikethrough, size } of nodes) {
       const adjustY = y + size + (largestSize - size) * 5;
 
       for (const char of text) {
@@ -191,11 +174,7 @@ export class FontRenderer {
         }
       }
 
-      const effect = token?.effect(
-        part,
-        matches as RegExpMatchArray,
-        defaultState
-      );
+      const effect = token?.effect(part, matches as RegExpMatchArray, defaultState);
       let text = effect?.text ?? part;
 
       text = text.slice(matches ? matches[0].length : 1);
@@ -235,10 +214,7 @@ export class FontRenderer {
     const isAscii = id === "ascii";
     const set = isAscii ? "ascii" : "unicode";
     const runs: number[] = [];
-    const glyphs = new Map<
-      string,
-      { width: number; start: number; end: number }
-    >();
+    const glyphs = new Map<string, { width: number; start: number; end: number }>();
 
     for (const upperUnicode of CHARACTERS_BY_PAGE.get(id)!) {
       const { start = 0, width } = sizes[set][upperUnicode];
@@ -249,13 +225,7 @@ export class FontRenderer {
       const runsStart = runs.length;
 
       runs.push(
-        ...getGlyphRuns(
-          page,
-          (start + x * 16) * scale,
-          y * 16 * scale,
-          width * scale,
-          16 * scale
-        )
+        ...getGlyphRuns(page, (start + x * 16) * scale, y * 16 * scale, width * scale, 16 * scale)
       );
 
       glyphs.set(unicode, {
@@ -331,11 +301,7 @@ export class FontRenderer {
     return gap;
   }
 
-  #measureCharacter(
-    char: string,
-    textSize: number,
-    bold: boolean
-  ): number {
+  #measureCharacter(char: string, textSize: number, bold: boolean): number {
     const metadata = this.#getCharacterMetadata(char, textSize);
 
     if (!metadata) return 0;
@@ -437,20 +403,10 @@ export class FontRenderer {
       y += 2 * scale * size;
     }
 
-    this.#fillPlainCharacter(
-      ctx,
-      runs,
-      characterX,
-      characterY,
-      scale,
-      size,
-      color,
-      italic
-    );
+    this.#fillPlainCharacter(ctx, runs, characterX, characterY, scale, size, color, italic);
 
     if (underline) this.#fillUnderline(ctx, x, y, width, scale, size, color);
-    if (strikethrough)
-      this.#fillStrikethrough(ctx, x, y, width, scale, size, color);
+    if (strikethrough) this.#fillStrikethrough(ctx, x, y, width, scale, size, color);
 
     if (bold) {
       this.#fillPlainCharacter(
@@ -478,18 +434,8 @@ export class FontRenderer {
           italic
         );
 
-      if (underline)
-        this.#fillUnderline(ctx, x + boldOffset, y, width, scale, size, color);
-      if (strikethrough)
-        this.#fillStrikethrough(
-          ctx,
-          x + boldOffset,
-          y,
-          width,
-          scale,
-          size,
-          color
-        );
+      if (underline) this.#fillUnderline(ctx, x + boldOffset, y, width, scale, size, color);
+      if (strikethrough) this.#fillStrikethrough(ctx, x + boldOffset, y, width, scale, size, color);
     }
   }
 
@@ -525,12 +471,7 @@ export class FontRenderer {
           offset *= scale * size;
         }
 
-        ctx.rect(
-          x + offset + runX * size,
-          y + runY * size,
-          length * size,
-          size
-        );
+        ctx.rect(x + offset + runX * size, y + runY * size, length * size, size);
       }
 
       ctx.closePath();
@@ -597,11 +538,6 @@ export class FontRenderer {
   ) {
     ctx.fillStyle = color;
 
-    ctx.fillRect(
-      x,
-      y + 6 * scale * size,
-      width * size + 2 * scale * size,
-      2 * scale * size
-    );
+    ctx.fillRect(x, y + 6 * scale * size, width * size + 2 * scale * size, 2 * scale * size);
   }
 }
