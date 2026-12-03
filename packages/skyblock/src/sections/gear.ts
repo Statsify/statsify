@@ -16,16 +16,35 @@ const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
-// 1.8 numbers armor from 298, helmet to boots for each material in turn.
-const FIRST_ARMOR_ID = 298;
-const ARMOR_MATERIALS = [
+const LEGACY_ARMOR = [
   "leather",
   "chainmail",
   "iron",
   "diamond",
   "gold",
 ] as const;
+const HYPIXEL_ARMOR = ["copper", "netherite"] as const;
 const SKIN_SLOTS = ["helmet", "chestplate", "leggings", "boots"] as const;
+
+type ArmorMaterial = (typeof LEGACY_ARMOR | typeof HYPIXEL_ARMOR)[number];
+
+const armorIds = (
+  materials: readonly ArmorMaterial[],
+  first: number,
+  stride: number,
+) =>
+  materials.flatMap((material, set) =>
+    SKIN_SLOTS.map(
+      (_, slot) => [first + set * stride + slot, { material, slot }] as const,
+    ),
+  );
+
+const ARMOR_IDS = new Map([
+  // 1.8 numbers armor from 298, helmet to boots for each material in turn.
+  ...armorIds(LEGACY_ARMOR, 298, 4),
+  // Hypixel numbers copper and netherite from 501, five tools before armor.
+  ...armorIds(HYPIXEL_ARMOR, 506, 9),
+]);
 
 // 1.8's mob skulls by damage, where 3 is the player head.
 const SKULL_ID = 397;
@@ -39,7 +58,7 @@ const SKULLS = [
 
 type SkinArmorPiece =
   | {
-      material: (typeof ARMOR_MATERIALS)[number];
+      material: ArmorMaterial;
       color?: number;
       enchanted: boolean;
     }
@@ -64,13 +83,14 @@ function toSkinArmor(armor: Slots): SkinArmor {
     const skull = isSkull ? SKULLS[texture.damage] : undefined;
     if (skull) return { skull };
 
-    const offset = texture.id - FIRST_ARMOR_ID;
-    if (offset % 4 !== slot) return;
+    const piece = ARMOR_IDS.get(texture.id);
+    if (piece?.slot !== slot) return;
 
-    const material = ARMOR_MATERIALS[Math.floor(offset / 4)];
-    return (
-      material && { material, color: texture.color, enchanted: item.glint }
-    );
+    return {
+      material: piece.material,
+      color: texture.color,
+      enchanted: item.glint,
+    };
   });
 
   return Object.fromEntries(
@@ -188,6 +208,31 @@ if (import.meta.vitest) {
         leggings: { material: "gold", enchanted: false },
         boots: { material: "diamond", enchanted: false },
       });
+    });
+
+    it("should map Hypixel's copper and netherite armor ids", () => {
+      expect(
+        toSkinArmor([
+          { ...item, texture: { kind: "item", id: 506, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 516, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 508, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 518, damage: 0 } },
+        ]),
+      ).toEqual({
+        helmet: { material: "copper", enchanted: false },
+        chestplate: { material: "netherite", enchanted: false },
+        leggings: { material: "copper", enchanted: false },
+        boots: { material: "netherite", enchanted: false },
+      });
+
+      expect(
+        toSkinArmor([
+          { ...item, texture: { kind: "item", id: 510, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 505, damage: 0 } },
+          null,
+          null,
+        ]),
+      ).toEqual({});
     });
 
     it("should leave off a piece in the wrong slot or a bare player head", () => {
