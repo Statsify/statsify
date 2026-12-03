@@ -14,21 +14,21 @@ const countOptions = { leaderboard: { limit: 10_000 } } as const;
 
 class BedWarsPracticeMode {
   @Field(countOptions)
-  public successes: number;
+  successes: number;
 
   @Field(countOptions)
-  public fails: number;
+  fails: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public successRate: number;
+  successRate: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.successes = data.successful_attempts;
     this.fails = data.failed_attempts;
     BedWarsPracticeMode.applyRatios(this);
   }
 
-  public static applyRatios(data: BedWarsPracticeMode) {
+  static applyRatios(data: BedWarsPracticeMode) {
     data.successRate = ratio(
       data.successes,
       add(data.successes, data.fails),
@@ -44,24 +44,24 @@ const recordOptions = {
 
 class BedWarsPracticeBridgingRecords {
   @Field(recordOptions)
-  public straightShort: number;
+  straightShort: number;
 
   @Field(recordOptions)
-  public straightMedium: number;
+  straightMedium: number;
 
   @Field(recordOptions)
-  public straightLong: number;
+  straightLong: number;
 
   @Field(recordOptions)
-  public diagonalShort: number;
+  diagonalShort: number;
 
   @Field(recordOptions)
-  public diagonalMedium: number;
+  diagonalMedium: number;
 
   @Field(recordOptions)
-  public diagonalLong: number;
+  diagonalLong: number;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.straightShort =
       data["bridging_distance_30:elevation_NONE:angle_STRAIGHT:"];
     this.straightMedium =
@@ -79,27 +79,27 @@ class BedWarsPracticeBridgingRecords {
 
 export class BedWarsPractice {
   @Field()
-  public overall: BedWarsPracticeMode;
+  overall: BedWarsPracticeMode;
 
   @Field()
-  public bridging: BedWarsPracticeMode;
+  bridging: BedWarsPracticeMode;
 
   @Field()
-  public fireballJumping: BedWarsPracticeMode;
+  fireballJumping: BedWarsPracticeMode;
 
   @Field({ leaderboard: { name: "MLG" } })
-  public mlg: BedWarsPracticeMode;
+  mlg: BedWarsPracticeMode;
 
   @Field()
-  public pearlClutching: BedWarsPracticeMode;
+  pearlClutching: BedWarsPracticeMode;
 
   @Field(countOptions)
-  public blocksPlaced: number;
+  blocksPlaced: number;
 
   @Field()
-  public bridgingRecords: BedWarsPracticeBridgingRecords;
+  bridgingRecords: BedWarsPracticeBridgingRecords;
 
-  public constructor(data: APIData = {}) {
+  constructor(data: APIData = {}) {
     this.bridging = new BedWarsPracticeMode(data.bridging);
     this.fireballJumping = new BedWarsPracticeMode(data.fireball_jumping);
     this.mlg = new BedWarsPracticeMode(data.mlg);

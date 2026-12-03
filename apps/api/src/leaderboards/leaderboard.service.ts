@@ -25,11 +25,15 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 @Injectable()
 export abstract class LeaderboardService {
-  private readonly logger = new Logger("LeaderboardService");
+  readonly #logger = new Logger("LeaderboardService");
 
-  public constructor(@InjectRedis() protected readonly redis: Redis) {}
+  protected readonly redis: Redis;
 
-  public async addLeaderboards<T>(
+  constructor(@InjectRedis() redis: Redis) {
+    this.redis = redis;
+  }
+
+  async addLeaderboards<T>(
     constructor: Constructor<T>,
     instance: Flatten<T>,
     idField: keyof T,
@@ -60,7 +64,7 @@ export abstract class LeaderboardService {
       pipeline.zadd(key, value, id);
 
       if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
-        const time = this.getLeaderboardExpiryTime(metadata.leaderboard);
+        const time = this.#getLeaderboardExpiryTime(metadata.leaderboard);
         pipeline.expireat(key, time);
       }
     }
@@ -70,7 +74,7 @@ export abstract class LeaderboardService {
     child?.finish();
   }
 
-  public async getLeaderboard<T>(
+  async getLeaderboard<T>(
     constructor: Constructor<T>,
     field: string,
     input: number | string,
@@ -181,7 +185,7 @@ export abstract class LeaderboardService {
     const missing = leaderboard.length - data.length;
 
     if (missing > 0) {
-      this.logger.warn(
+      this.#logger.warn(
         `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
       );
     }
@@ -198,7 +202,7 @@ export abstract class LeaderboardService {
     };
   }
 
-  public async getLeaderboardRankings<T>(
+  async getLeaderboardRankings<T>(
     constructor: Constructor<T>,
     fields: string[],
     id: string
@@ -311,7 +315,7 @@ export abstract class LeaderboardService {
     return response;
   }
 
-  private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
+  #getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 

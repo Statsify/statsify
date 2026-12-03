@@ -12,5 +12,5 @@ import { Watchdog } from "@statsify/schemas";
 
 export class GetWatchdogResponse extends SuccessResponse {
   @ApiProperty()
-  public watchdog: Watchdog;
+  watchdog: Watchdog;
 }

@@ -46,99 +46,99 @@ export type MegaWallsModes = ExtractGameModes<typeof MEGAWALLS_MODES>;
 
 export class MegaWalls {
   @Field()
-  public coins: number;
+  coins: number;
 
   @Field({ leaderboard: { limit: 50_000 } })
-  public mythicFavor: number;
+  mythicFavor: number;
 
   @Field({ store: { default: "none" } })
-  public class: string;
+  class: string;
 
   @Field()
-  public overall: MegaWallsOverall;
+  overall: MegaWallsOverall;
 
   @Field({ store: { required: false } })
-  public angel: MegaWallsKit;
+  angel: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public arcanist: MegaWallsKit;
+  arcanist: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public assassin: MegaWallsKit;
+  assassin: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public automaton: MegaWallsKit;
+  automaton: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public blaze: MegaWallsKit;
+  blaze: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public cow: MegaWallsKit;
+  cow: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public creeper: MegaWallsKit;
+  creeper: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public dragon: MegaWallsKit;
+  dragon: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public dreadlord: MegaWallsKit;
+  dreadlord: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public enderman: MegaWallsKit;
+  enderman: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public golem: MegaWallsKit;
+  golem: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public herobrine: MegaWallsKit;
+  herobrine: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public hunter: MegaWallsKit;
+  hunter: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public moleman: MegaWallsKit;
+  moleman: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public phoenix: MegaWallsKit;
+  phoenix: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public pigman: MegaWallsKit;
+  pigman: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public pirate: MegaWallsKit;
+  pirate: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public renegade: MegaWallsKit;
+  renegade: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public shaman: MegaWallsKit;
+  shaman: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public shark: MegaWallsKit;
+  shark: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public sheep: MegaWallsKit;
+  sheep: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public skeleton: MegaWallsKit;
+  skeleton: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public snowman: MegaWallsKit;
+  snowman: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public spider: MegaWallsKit;
+  spider: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public squid: MegaWallsKit;
+  squid: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public werewolf: MegaWallsKit;
+  werewolf: MegaWallsKit;
 
   @Field({ store: { required: false } })
-  public zombie: MegaWallsKit;
+  zombie: MegaWallsKit;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.coins = data.coins;
     this.mythicFavor = data.mythic_favor;
     this.class = data.chosen_class ?? "none";

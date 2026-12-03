@@ -27,20 +27,20 @@ const SERVER_STATUS_API_URL = "https://api.mcsrvstat.us/2/";
   args: [ServerArgument],
 })
 export class ServerCommand {
-  private mappings: ServerMappingsServer[];
+  #mappings: ServerMappingsServer[];
 
-  public constructor() {
+  constructor() {
     getServerMappings().then((mappings) => {
-      this.mappings = mappings;
+      this.#mappings = mappings;
       return undefined;
     });
   }
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  async run(context: CommandContext): Promise<IMessage> {
     const t = context.t();
     const user = context.getUser();
 
-    const server = await this.getServer(context.option<string>("server"));
+    const server = await this.#getServer(context.option<string>("server"));
 
     const [serverLogo, background] = await Promise.all([
       server.icon ? loadImage(server.icon) : undefined,
@@ -62,11 +62,11 @@ export class ServerCommand {
     return { files: [{ name: "server.png", data: buffer, type: "image/png" }] };
   }
 
-  private async getServer(tag: string) {
+  async #getServer(tag: string) {
     tag = tag.toLowerCase();
     const [hostname] = tag.split(":");
 
-    const mappedServer = this.mappings.find(
+    const mappedServer = this.#mappings.find(
       (s) =>
         s.name.toLowerCase() === tag ||
         s.addresses.some(

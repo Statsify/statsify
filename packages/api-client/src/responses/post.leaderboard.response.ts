@@ -10,29 +10,29 @@ import { ApiProperty } from "@nestjs/swagger";
 
 export class LeaderboardItem {
   @ApiProperty()
-  public id: string;
+  id: string;
 
   @ApiProperty({
     type: [Number],
     description: "The leaderboard fields returned",
     isArray: true,
   })
-  public fields: number[];
+  fields: number[];
 
   @ApiProperty({
     description:
       "The player's formatted name, it also includes prefixes like bedwars star or duels title",
   })
-  public name: string;
+  name: string;
 
   @ApiProperty()
-  public position: number;
+  position: number;
 
   @ApiProperty({
     required: false,
     description: "Whether the player was the searched for player",
   })
-  public highlight?: boolean;
+  highlight?: boolean;
 }
 
 export class PostLeaderboardResponse {
@@ -40,14 +40,14 @@ export class PostLeaderboardResponse {
     type: [String],
     description: "The name of the requested leaderboard fields",
   })
-  public fields: string[];
+  fields: string[];
 
   @ApiProperty({ type: [LeaderboardItem] })
-  public data: LeaderboardItem[];
+  data: LeaderboardItem[];
 
   @ApiProperty()
-  public page: number;
+  page: number;
 
   @ApiProperty()
-  public name: string;
+  name: string;
 }
