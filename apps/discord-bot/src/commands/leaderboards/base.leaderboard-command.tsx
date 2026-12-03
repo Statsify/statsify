@@ -23,10 +23,7 @@ import {
   LeaderboardProfileProps,
   LeaderboardType,
 } from "./leaderboard.profile.js";
-import {
-  LeaderboardQuery,
-  PostLeaderboardResponse,
-} from "@statsify/api-client";
+import { LeaderboardQuery, PostLeaderboardResponse } from "@statsify/api-client";
 import { Guild, Player, User, parseLeaderboardValue } from "@statsify/schemas";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -81,10 +78,7 @@ export class BaseLeaderboardCommand {
       type,
     };
 
-    const up = new ButtonBuilder()
-      .emoji(t("emojis:up"))
-      .style(ButtonStyle.Success)
-      .disable(true);
+    const up = new ButtonBuilder().emoji(t("emojis:up")).style(ButtonStyle.Success).disable(true);
 
     const down = new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger);
 
@@ -100,46 +94,39 @@ export class BaseLeaderboardCommand {
       .emoji(t("emojis:search.value"))
       .style(ButtonStyle.Primary);
 
-    const row = new ActionRowBuilder([
-      up,
-      down,
-      searchDocument,
-      searchPosition,
-      searchValue,
-    ]);
+    const row = new ActionRowBuilder([up, down, searchDocument, searchPosition, searchValue]);
 
     let currentPage = 0;
 
-    const changePage =
-      (fn: () => LeaderboardParams) => async (interaction: Interaction) => {
-        if (user?.locale) interaction.setLocale(user.locale);
+    const changePage = (fn: () => LeaderboardParams) => async (interaction: Interaction) => {
+      if (user?.locale) interaction.setLocale(user.locale);
 
-        const params = fn();
+      const params = fn();
 
-        const [message, page] = await this.#getLeaderboardMessage(
-          user,
-          cache,
-          type,
-          getLeaderboard,
-          field,
-          params,
-          props,
-          getLeaderboardDataIcon
-        );
+      const [message, page] = await this.#getLeaderboardMessage(
+        user,
+        cache,
+        type,
+        getLeaderboard,
+        field,
+        params,
+        props,
+        getLeaderboardDataIcon
+      );
 
-        if (interaction.getUserId() === userId && !message.ephemeral) {
-          up.disable(page === 0);
-          currentPage = page || currentPage;
+      if (interaction.getUserId() === userId && !message.ephemeral) {
+        up.disable(page === 0);
+        currentPage = page || currentPage;
 
-          context.reply({
-            ...message,
-            components: [row],
-            attachments: [],
-          });
-        } else {
-          interaction.sendFollowup({ ...message, ephemeral: true });
-        }
-      };
+        context.reply({
+          ...message,
+          components: [row],
+          attachments: [],
+        });
+      } else {
+        interaction.sendFollowup({ ...message, ephemeral: true });
+      }
+    };
 
     const [message, page] = await this.#getLeaderboardMessage(
       user,
@@ -229,9 +216,7 @@ export class BaseLeaderboardCommand {
     listener.addHook(documentModal.getCustomId(), async (interaction) => {
       const data = interaction.getData();
       const documentInput = data.components[0].components[0].value;
-      changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(
-        interaction
-      );
+      changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(interaction);
     });
 
     listener.addHook(positionModal.getCustomId(), async (interaction) => {
@@ -251,20 +236,14 @@ export class BaseLeaderboardCommand {
         });
       }
 
-      changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(
-        interaction
-      );
+      changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
     });
 
     listener.addHook(valueModal.getCustomId(), async (interaction) => {
       const data = interaction.getData();
       const valueInput = data.components[0].components[0].value;
 
-      const value = parseLeaderboardValue(
-        type === "player" ? Player : Guild,
-        field,
-        valueInput
-      );
+      const value = parseLeaderboardValue(type === "player" ? Player : Guild, field, valueInput);
 
       if (user?.locale) interaction.setLocale(user.locale);
 
@@ -277,9 +256,7 @@ export class BaseLeaderboardCommand {
         });
       }
 
-      changePage(() => ({ input: value, type: LeaderboardQuery.VALUE }))(
-        interaction
-      );
+      changePage(() => ({ input: value, type: LeaderboardQuery.VALUE }))(interaction);
     });
 
     setTimeout(() => {
@@ -345,9 +322,9 @@ export class BaseLeaderboardCommand {
     if (!leaderboard) {
       const message = {
         ...new ErrorMessage(
-          params.type === LeaderboardQuery.VALUE ?
-            "errors.leaderboardValueNotFound" :
-            `errors.${type}LeaderboardNotFound`
+          params.type === LeaderboardQuery.VALUE
+            ? "errors.leaderboardValueNotFound"
+            : `errors.${type}LeaderboardNotFound`
         ),
         ephemeral: true,
       };
@@ -364,14 +341,14 @@ export class BaseLeaderboardCommand {
       return [message, null];
     }
 
-    const leaderboardData = getLeaderboardDataIcon ?
-      await Promise.all(
-        leaderboard.data.map(async (d) => ({
-          ...d,
-          icon: await getLeaderboardDataIcon(d.id),
-        }))
-      ) :
-      leaderboard.data;
+    const leaderboardData = getLeaderboardDataIcon
+      ? await Promise.all(
+          leaderboard.data.map(async (d) => ({
+            ...d,
+            icon: await getLeaderboardDataIcon(d.id),
+          }))
+        )
+      : leaderboard.data;
 
     const canvas = render(
       <LeaderboardProfile

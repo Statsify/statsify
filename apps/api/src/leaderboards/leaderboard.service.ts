@@ -90,10 +90,7 @@ export abstract class LeaderboardService {
       sort,
       name,
       hidden,
-    } = getLeaderboardField(
-      constructor,
-      field
-    ) as LeaderboardEnabledMetadata;
+    } = getLeaderboardField(constructor, field) as LeaderboardEnabledMetadata;
 
     let top: number;
     let bottom: number;
@@ -120,12 +117,7 @@ export abstract class LeaderboardService {
         break;
       }
       case LeaderboardQuery.VALUE:
-        highlight = await this.searchLeaderboardValue(
-          constructor,
-          field,
-          input as number,
-          sort
-        );
+        highlight = await this.searchLeaderboardValue(constructor, field, input as number, sort);
         top = highlight - (highlight % PAGE_SIZE);
         bottom = top + PAGE_SIZE;
         break;
@@ -143,16 +135,13 @@ export abstract class LeaderboardService {
       getLeaderboardField(constructor, k, false)
     );
 
-    const extraDisplayMetadata = extraDisplay ?
-      getLeaderboardField(constructor, extraDisplay, false) :
-      undefined;
+    const extraDisplayMetadata = extraDisplay
+      ? getLeaderboardField(constructor, extraDisplay, false)
+      : undefined;
 
     const additionalStats = await this.getAdditionalStats(
       leaderboard.map(({ id }) => id),
-      [
-        ...additionalFields.filter((k) => k !== field),
-        ...(extraDisplay ? [extraDisplay] : []),
-      ]
+      [...additionalFields.filter((k) => k !== field), ...(extraDisplay ? [extraDisplay] : [])]
     );
 
     const data = [];
@@ -212,11 +201,7 @@ export abstract class LeaderboardService {
     };
   }
 
-  async getLeaderboardRankings<T>(
-    constructor: Constructor<T>,
-    fields: string[],
-    id: string
-  ) {
+  async getLeaderboardRankings<T>(constructor: Constructor<T>, fields: string[], id: string) {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
 
     const child = transaction?.startChild({
@@ -265,9 +250,7 @@ export abstract class LeaderboardService {
 
       const numberValue = Number(value);
 
-      const formattedValue = metadata.formatter ?
-        metadata.formatter(numberValue) :
-        numberValue;
+      const formattedValue = metadata.formatter ? metadata.formatter(numberValue) : numberValue;
 
       rankings.push({
         field: fields[index],
@@ -280,10 +263,7 @@ export abstract class LeaderboardService {
     return rankings;
   }
 
-  protected abstract searchLeaderboardInput(
-    input: string,
-    field: string
-  ): Promise<number>;
+  protected abstract searchLeaderboardInput(input: string, field: string): Promise<number>;
 
   protected abstract getAdditionalStats(
     ids: string[],
@@ -307,9 +287,9 @@ export abstract class LeaderboardService {
     const name = constructor.name.toLowerCase();
     field = `${name}.${field}`;
 
-    const scores = await (sort === "ASC" ?
-      this.redis.zrange(field, top, bottom, "WITHSCORES") :
-      this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
+    const scores = await (sort === "ASC"
+      ? this.redis.zrange(field, top, bottom, "WITHSCORES")
+      : this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
 
     child?.finish();
 
@@ -334,9 +314,9 @@ export abstract class LeaderboardService {
     const key = `${constructor.name.toLowerCase()}.${field}`;
 
     const [position, size] = await Promise.all([
-      sort === "ASC" ?
-        this.redis.zcount(key, "-inf", `(${value}`) :
-        this.redis.zcount(key, `(${value}`, "+inf"),
+      sort === "ASC"
+        ? this.redis.zcount(key, "-inf", `(${value}`)
+        : this.redis.zcount(key, `(${value}`, "+inf"),
       this.redis.zcard(key),
     ]);
 
