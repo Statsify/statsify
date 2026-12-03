@@ -41,16 +41,14 @@ export class AvailableCommand {
     if (isInvalidLength || invalidName) {
       base.color(0xb7_6b_a3).field(
         (t) => t("stats.status"),
-        (t) =>
-          `\`${t(
-            `embeds.available.${isInvalidLength ? "tooLong" : "invalidCharacters"}`
-          )}\``
+        (t) => `\`${t(`embeds.available.${isInvalidLength ? "tooLong" : "invalidCharacters"}`)}\``
       );
 
       return { embeds: [base] };
     }
 
-    const uuid = await this.#apiService.getPlayerSkinTextures(name.trim())
+    const uuid = await this.#apiService
+      .getPlayerSkinTextures(name.trim())
       .then((player) => player.uuid.replaceAll("-", ""))
       .catch(() => undefined);
 
@@ -59,10 +57,7 @@ export class AvailableCommand {
 
       base
         .field((t) => t("minecraft.uuid"), `\`${uuid}\``)
-        .field(
-          "NameMC",
-          (t) => `[\`${t("here")}\`](https://namemc.com/profile/${uuid})`
-        )
+        .field("NameMC", (t) => `[\`${t("here")}\`](https://namemc.com/profile/${uuid})`)
         .field(
           (t) => t("stats.status"),
           (t) => `\`${t("minecraft.unavailable")}\``

@@ -28,7 +28,7 @@ export class GuildLeaderboardSubCommand extends BaseLeaderboardCommand {
   async leaderboard(context: CommandContext) {
     const leaderboard = context.option<string>("leaderboard");
 
-    const field = leaderboard.replaceAll(' ', ".");
+    const field = leaderboard.replaceAll(" ", ".");
     const background = await getBackground("hypixel", "overall");
 
     return this.createLeaderboard({

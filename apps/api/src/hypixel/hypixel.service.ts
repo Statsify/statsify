@@ -9,14 +9,7 @@
 import * as Sentry from "@sentry/node";
 import { Agent, fetch } from "undici";
 import { CacheLevel, MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
-import {
-  GameCounts,
-  Guild,
-  Player,
-  RecentGame,
-  Status,
-  Watchdog,
-} from "@statsify/schemas";
+import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { type APIData, config } from "@statsify/util";
@@ -33,10 +26,7 @@ export class HypixelService {
   #resources = new Map<string, APIData>();
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
-    return (
-      cache !== CacheLevel.LIVE &&
-      (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey)
-    );
+    return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
   }
 
   getPlayer(tag: string) {
@@ -146,7 +136,7 @@ export class HypixelService {
 
       if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
 
-      const body = await response.json() as T;
+      const body = (await response.json()) as T;
       return body;
     } catch (err) {
       throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {

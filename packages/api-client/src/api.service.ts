@@ -7,11 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import {
-  CacheLevel,
-  GuildQuery,
-  LeaderboardQuery,
-} from "./constants.js";
+import { CacheLevel, GuildQuery, LeaderboardQuery } from "./constants.js";
 import {
   DeletePlayerResponse,
   GetCommandUsageResponse,
@@ -68,7 +64,7 @@ interface UpdateUser {
   locale?: string | null;
 }
 
-const isProduction = await config("environment") === "prod";
+const isProduction = (await config("environment")) === "prod";
 
 export class ApiService {
   #apiRoute: string;
@@ -121,11 +117,9 @@ export class ApiService {
   }
 
   getPlayerAutocomplete(query: string) {
-    return this.#requestKey<GetPlayerSearchResponse, "players">(
-      "/player/search",
-      "players",
-      { query }
-    );
+    return this.#requestKey<GetPlayerSearchResponse, "players">("/player/search", "players", {
+      query,
+    });
   }
 
   getGuild(tag: string, type: GuildQuery) {
@@ -136,11 +130,7 @@ export class ApiService {
   }
 
   public getGuildAutocomplete(query: string) {
-    return this.#requestKey<GetGuildSearchResponse, "guilds">(
-      "/guild/search",
-      "guilds",
-      { query }
-    );
+    return this.#requestKey<GetGuildSearchResponse, "guilds">("/guild/search", "guilds", { query });
   }
 
   getGuildLeaderboard(
@@ -182,13 +172,10 @@ export class ApiService {
   }
 
   async getPlayerHead(uuid: string, size?: number) {
-    return this.#requestImage(
-      isProduction ? "https://api.statsify.net/skin/head" : "/skin/head",
-      {
-        uuid,
-        size,
-      }
-    );
+    return this.#requestImage(isProduction ? "https://api.statsify.net/skin/head" : "/skin/head", {
+      uuid,
+      size,
+    });
   }
 
   getPlayerSkin(uuid: string, user: User | null) {
@@ -211,24 +198,12 @@ export class ApiService {
     });
   }
 
-  resetPlayerSession(
-    tag: string
-  ) {
-    return this.#request<GetPlayerResponse>(
-      "/session",
-      { player: tag },
-      "PATCH"
-    );
+  resetPlayerSession(tag: string) {
+    return this.#request<GetPlayerResponse>("/session", { player: tag }, "PATCH");
   }
 
-  deletePlayerSession(
-    id: string
-  ) {
-    return this.#request<SuccessResponse>(
-      "/session",
-      { id },
-      "DELETE"
-    );
+  deletePlayerSession(id: string) {
+    return this.#request<SuccessResponse>("/session", { id }, "DELETE");
   }
 
   getKey() {
@@ -291,11 +266,9 @@ export class ApiService {
   }
 
   getCommandUsage() {
-    return this.#requestKey<GetCommandUsageResponse, "usage">(
-      "/commands",
-      "usage",
-      {}
-    ).catch(() => null);
+    return this.#requestKey<GetCommandUsageResponse, "usage">("/commands", "usage", {}).catch(
+      () => null
+    );
   }
 
   incrementCommand(command: string) {
