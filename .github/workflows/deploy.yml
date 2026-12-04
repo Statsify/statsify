@@ -9,7 +9,9 @@ permissions:
   checks: write
   contents: write
 
-concurrency: deploy
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -34,4 +36,7 @@ jobs:
         run: docker compose -f compose.prod.yml build --pull
 
       - name: Start containers
-        run: docker compose -f compose.prod.yml up -d --remove-orphans --wait --wait-timeout 600
+        run: docker compose -f compose.prod.yml up -d --remove-orphans --wait --wait-timeout 420
+
+      - name: Remove old build cache
+        run: docker builder prune -f --filter "until=168h"
