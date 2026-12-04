@@ -23,9 +23,9 @@ RUN pnpm runtime set node "$(cat /tmp/node-version)" -g \
   && pnpm add -g "$(cat /tmp/turbo)"
 
 FROM node AS prune
+WORKDIR /src
 RUN --mount=type=bind,target=/src,rw \
-  cd /src \
-  && turbo prune api discord-bot support-bot verify-server scripts --docker --out-dir /prune
+  turbo prune api discord-bot support-bot verify-server scripts --docker --out-dir /prune
 
 FROM os AS supercronic
 ARG TARGETARCH
