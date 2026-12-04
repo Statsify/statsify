@@ -62,9 +62,15 @@ if (cluster.isPrimary) {
     ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // The blur leaves no detail a half-size copy loses, and profiles stretch it to fit
+    const output = new Canvas(Math.round(canvas.width / 2), Math.round(canvas.height / 2));
+    const outputCtx = output.getContext("2d");
+    outputCtx.imageSmoothingQuality = "high";
+    outputCtx.drawImage(canvas, 0, 0, output.width, output.height);
+
     await writeFile(
       join(BACKGROUNDS_OUTPUT_PATH, `${parse(path).name}.webp`),
-      await canvas.toBuffer("webp", { quality: 0.9 })
+      await output.toBuffer("webp", { quality: 1 })
     );
   }
 
