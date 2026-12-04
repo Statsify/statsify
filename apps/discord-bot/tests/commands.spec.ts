@@ -17,6 +17,7 @@ import { z } from "zod";
 
 const MAX_COMMAND_CHARACTERS = 4000;
 const MAX_OPTIONS = 25;
+// t() returns the key itself when locales/en-US doesn't have it.
 const LOCALE_KEY = /^[\w-]+(\.[\w-]+)+$/;
 
 // Importing the locales makes `vitest --changed` rerun this for translations.
@@ -41,7 +42,7 @@ const textSchema = z.string().min(1).max(100);
 
 const descriptionSchema = textSchema.refine(
   (description) => !LOCALE_KEY.test(description),
-  "Missing translation"
+  "Locale key missing from en-US"
 );
 
 const choiceSchema = z.object({
