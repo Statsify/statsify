@@ -60,7 +60,5 @@ const limit = async () => {
   }
 };
 
-const runLimits = () => limit().catch((error) => logger.error(error));
-
-runLimits();
-setInterval(runLimits, 10 * 60 * 1000);
+await limit();
+await redis.quit();
