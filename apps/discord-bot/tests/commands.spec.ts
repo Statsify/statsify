@@ -50,13 +50,13 @@ const descriptionSchema = textSchema.refine(
 
 const choiceSchema = z.object({
   name: textSchema,
-  value: z.union([z.string().max(32), z.number()]),
+  value: z.union([z.string().max(100), z.number()]),
 });
 
 const optionSchema = z.object({
   name: z
     .string()
-    .regex(/^[-_\p{L}\p{N}]{3,32}$/u)
+    .regex(/^[-_\p{L}\p{N}]{1,32}$/u)
     .lowercase(),
   description: descriptionSchema,
   description_localizations: z.record(z.string(), descriptionSchema),
