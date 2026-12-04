@@ -29,7 +29,6 @@ const modules = import.meta.glob<Record<string, unknown>>("../src/commands/**/*.
 
 Container.set(RestClient, {});
 
-// The loader reads locales relative to the bot's folder.
 process.chdir(join(import.meta.dirname, ".."));
 await Container.get(I18nLoaderService).init();
 
