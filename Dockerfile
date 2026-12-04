@@ -43,6 +43,15 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
   && mkdir /out \
   && cp target/release/libstatsify_skin_renderer.so "/out/skin-renderer.linux-$arch-gnu.node"
 
+FROM os AS supercronic
+ARG TARGETARCH
+ADD --chmod=755 https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${TARGETARCH} /supercronic
+RUN case "$TARGETARCH" in \
+    amd64) sum=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f ;; \
+    arm64) sum=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d ;; \
+  esac \
+  && echo "$sum  /supercronic" | sha256sum -c -
+
 FROM node AS build
 WORKDIR /app
 COPY --from=prune /prune/json/ /prune/pnpm-lock.yaml ./
@@ -116,6 +125,7 @@ USER statsify
 
 FROM app AS scripts
 WORKDIR /app/apps/scripts
+COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 COPY --from=build /prod/scripts .
 ARG RELEASE COMMIT_SHA
 ENV RELEASE=${RELEASE} COMMIT_SHA=${COMMIT_SHA} SENTRY_RELEASE=${RELEASE:-${COMMIT_SHA}}

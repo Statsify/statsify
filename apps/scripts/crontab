@@ -1,0 +1,1 @@
+*/10 * * * * node --enable-source-maps src/limit-redis.ts

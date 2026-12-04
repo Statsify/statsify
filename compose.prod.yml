@@ -112,7 +112,7 @@ services:
       args:
         RELEASE: ${RELEASE:-}
         COMMIT_SHA: ${COMMIT_SHA:-}
-    command: ["node", "--enable-source-maps", "src/limit-redis.ts"]
+    command: ["supercronic", "crontab"]
     restart: unless-stopped
     network_mode: host
     init: true
