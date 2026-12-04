@@ -20,7 +20,7 @@ x-release: &release
 x-healthcheck: &healthcheck
   interval: 10s
   timeout: 5s
-  start_period: 2m
+  start_period: 3m
 
 services:
   api:
