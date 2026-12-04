@@ -17,7 +17,6 @@ import { z } from "zod";
 
 const MAX_COMMAND_CHARACTERS = 4000;
 const MAX_OPTIONS = 25;
-// t() returns the key itself when locales/en-US doesn't have it.
 const LOCALE_KEY = /^[\w-]+(\.[\w-]+)+$/;
 
 // importing the locales makes `vitest --changed` rerun this for translations.
