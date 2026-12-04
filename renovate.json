@@ -7,6 +7,14 @@
   ],
   "labels": ["dependencies"],
   "schedule": ["before 12pm on Sunday"],
+  "packageRules": [
+    {
+      "description": "NODE_VERSION in the Dockerfile has to match the lockfile's node, which the build checks",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["node"],
+      "enabled": false
+    }
+  ],
   "npm": {
     "rangeStrategy": "bump",
     "packageRules": [
