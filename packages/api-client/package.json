@@ -23,13 +23,13 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@nestjs/common": "^11.1.6",
-    "@nestjs/swagger": "^11.2.0",
-    "@sentry/node": "^7.118.0",
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@sentry/node": "catalog:",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "undici": "^8.14.0"
+    "@swc/helpers": "catalog:",
+    "undici": "catalog:"
   }
 }

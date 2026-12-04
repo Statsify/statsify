@@ -11,12 +11,12 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@sentry/node": "^7.118.0",
+    "@sentry/node": "catalog:",
     "@statsify/util": "workspace:^",
-    "chalk": "6.0.1",
-    "date-fns": "^4.1.0"
+    "chalk": "catalog:",
+    "date-fns": "catalog:"
   },
   "devDependencies": {
-    "@nestjs/common": "^11.1.6"
+    "@nestjs/common": "catalog:"
   }
 }
