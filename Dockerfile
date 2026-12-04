@@ -96,7 +96,6 @@ FROM supercronic-${TARGETARCH} AS supercronic
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production
 ENV FORCE_COLOR=3
-ENV NODE_OPTIONS=--unhandled-rejections=warn
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/* && \
