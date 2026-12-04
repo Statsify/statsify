@@ -63,8 +63,7 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
 
 # pnpm deploy would copy the workspace packages into node_modules, where node won't strip their types
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    rm -rf node_modules apps/*/node_modules packages/*/node_modules && \
-    pnpm install --prefer-offline --frozen-lockfile --prod
+    pnpm prune --prod
 
 # blur the backgrounds without the workspace, so it only reruns when the assets or skia-canvas change
 FROM base AS backgrounds
