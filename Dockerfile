@@ -5,7 +5,12 @@ ARG TURBO_VERSION=2.11.13
 # renovate: datasource=npm depName=skia-canvas
 ARG SKIA_CANVAS_VERSION=4.0.0
 ARG RUST_VERSION=1.99
-ARG SUPERCRONIC_VERSION=0.2.52
+# renovate: datasource=github-release-attachments depName=aptible/supercronic
+ARG SUPERCRONIC_AMD64_TAG=v0.2.52
+ARG SUPERCRONIC_AMD64_SHA256=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f
+# renovate: datasource=github-release-attachments depName=aptible/supercronic
+ARG SUPERCRONIC_ARM64_TAG=v0.2.52
+ARG SUPERCRONIC_ARM64_SHA256=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d
 
 FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 
@@ -74,15 +79,19 @@ COPY apps/scripts/src/blur-backgrounds.ts src/
 COPY assets /app/assets
 RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 
-FROM debian:bookworm-slim AS supercronic
-ARG SUPERCRONIC_VERSION
-ARG TARGETARCH
-ADD --chmod=755 https://github.com/aptible/supercronic/releases/download/v${SUPERCRONIC_VERSION}/supercronic-linux-${TARGETARCH} /supercronic
-RUN case "$TARGETARCH" in \
-      amd64) sum=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f ;; \
-      arm64) sum=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d ;; \
-    esac && \
-    echo "$sum  /supercronic" | sha256sum -c -
+FROM scratch AS supercronic-amd64
+ARG SUPERCRONIC_AMD64_TAG
+ARG SUPERCRONIC_AMD64_SHA256
+ADD --checksum=sha256:${SUPERCRONIC_AMD64_SHA256} --chmod=755 \
+    https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_AMD64_TAG}/supercronic-linux-amd64 /supercronic
+
+FROM scratch AS supercronic-arm64
+ARG SUPERCRONIC_ARM64_TAG
+ARG SUPERCRONIC_ARM64_SHA256
+ADD --checksum=sha256:${SUPERCRONIC_ARM64_SHA256} --chmod=755 \
+    https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_ARM64_TAG}/supercronic-linux-arm64 /supercronic
+
+FROM supercronic-${TARGETARCH} AS supercronic
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production
