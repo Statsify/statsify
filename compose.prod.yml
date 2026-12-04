@@ -22,9 +22,8 @@ services:
         [
           "CMD",
           "node",
-          "--input-type=module",
           "-e",
-          "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('api.port') + '/healthz').catch(() => undefined); process.exit(res?.ok ? 0 : 1);",
+          "fetch('http://127.0.0.1:3000/healthz').then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))",
         ]
       interval: 10s
       timeout: 5s
@@ -50,9 +49,8 @@ services:
         [
           "CMD",
           "node",
-          "--input-type=module",
           "-e",
-          "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('discordBot.port')).catch(() => undefined); process.exit(res?.status === 401 ? 0 : 1);",
+          "fetch('http://127.0.0.1:4000').then((res) => process.exit(res.status === 401 ? 0 : 1), () => process.exit(1))",
         ]
       interval: 10s
       timeout: 5s
@@ -92,18 +90,6 @@ services:
       - /home/config.js:/app/config.js:ro
     logging:
       driver: local
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "--input-type=module",
-          "-e",
-          "import { config } from '@statsify/util'; import { connect } from 'node:net'; connect(25565, await config('verifyServer.hostIp')).on('connect', () => process.exit(0)).on('error', () => process.exit(1));",
-        ]
-      interval: 10s
-      timeout: 5s
-      start_period: 3m
 
   leaderboard-limiting:
     image: statsify-scripts
