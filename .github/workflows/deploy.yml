@@ -32,7 +32,7 @@ jobs:
         run: docker compose -f compose.prod.yml build
 
       - name: Restart apps
-        run: docker compose -f compose.prod.yml up -d --wait --wait-timeout 300 --remove-orphans
+        run: docker compose -f compose.prod.yml up -d --wait --wait-timeout 420 --remove-orphans
 
       - name: Prune old images
         run: docker image prune -f && docker builder prune -f --filter until=168h
