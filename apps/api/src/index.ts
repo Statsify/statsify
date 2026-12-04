@@ -104,6 +104,5 @@ SwaggerModule.setup("swagger", app, cleanupOpenApiDoc(document));
 
 await app.listen(process.env.PORT ?? (await config("api.port")));
 
-// Only after startup, so a failed start exits and the process gets restarted
 process.on("uncaughtException", handleError);
 process.on("unhandledRejection", handleError);
