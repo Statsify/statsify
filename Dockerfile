@@ -1,30 +1,18 @@
 ARG PNPM_VERSION=12.16.1
 ARG NODE_VERSION=24.22.3
+# renovate: datasource=npm depName=turbo
+ARG TURBO_VERSION=2.11.13
+# renovate: datasource=npm depName=skia-canvas
+ARG SKIA_CANVAS_VERSION=4.0.0
 ARG RUST_VERSION=1.99
 ARG SUPERCRONIC_VERSION=0.2.52
 
 FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 
-FROM mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2 AS yq
-
-# read node, turbo and skia-canvas versions from the lockfile
-FROM node:${NODE_VERSION}-bookworm-slim AS versions
-ARG NODE_VERSION
-COPY --from=yq /usr/bin/yq /usr/local/bin/yq
-RUN --mount=type=bind,source=pnpm-lock.yaml,target=/tmp/pnpm-lock.yaml \
-    mkdir /versions && \
-    yq -e 'select(.importers["."].devDependencies) | .importers["."].devDependencies.node.version | sub("^runtime:"; "")' \
-      /tmp/pnpm-lock.yaml > /versions/node && \
-    yq -e 'select(.importers["."].devDependencies) | .importers["."].devDependencies.turbo.version' \
-      /tmp/pnpm-lock.yaml > /versions/turbo && \
-    yq -e 'select(.importers["apps/scripts"]) | .importers["apps/scripts"].dependencies.skia-canvas.version | sub("[(].*$"; "")' \
-      /tmp/pnpm-lock.yaml > /versions/skia-canvas && \
-    if [ "$(cat /versions/node)" != "${NODE_VERSION}" ]; then \
-      echo "NODE_VERSION ${NODE_VERSION} doesn't match the lockfile's node $(cat /versions/node)" && exit 1; \
-    fi
-
 # install rust
 FROM rust:${RUST_VERSION}-slim-bookworm AS base
+ARG NODE_VERSION
+ARG TURBO_VERSION
 
 # set rust env
 ENV RUSTUP_HOME="/usr/local/rustup"
@@ -39,9 +27,8 @@ ENV TURBO_TELEMETRY_DISABLED=1
 # install pnpm, node and turbo
 COPY --from=pnpm-bin /opt/pnpm /opt/pnpm
 RUN for bin in pnpm pn pnpx pnx; do [ -f "/opt/pnpm/$bin" ] && ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin" || true; done
-COPY --from=versions /versions/node /versions/turbo /tmp/
-RUN pnpm runtime set node "$(cat /tmp/node)" -g
-RUN pnpm add -g "turbo@$(cat /tmp/turbo)"
+RUN pnpm runtime set node "${NODE_VERSION}" -g
+RUN pnpm add -g "turbo@${TURBO_VERSION}"
 RUN pnpm config set store-dir /var/cache/pnpm/store && \
     pnpm config set cache-dir /var/cache/pnpm/cache
 
@@ -82,9 +69,9 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 # blur the backgrounds without the workspace, so it only reruns when the assets or skia-canvas change
 FROM base AS backgrounds
 WORKDIR /app/apps/scripts
-COPY --from=versions /versions/skia-canvas /tmp/
+ARG SKIA_CANVAS_VERSION
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm add "skia-canvas@$(cat /tmp/skia-canvas)"
+    pnpm add "skia-canvas@${SKIA_CANVAS_VERSION}"
 COPY apps/scripts/src/blur-backgrounds.ts src/
 COPY assets /app/assets
 RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds

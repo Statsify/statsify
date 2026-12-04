@@ -3,16 +3,28 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    "group:allNonMajor"
+    "group:allNonMajor",
+    "customManagers:dockerfileVersions"
   ],
   "labels": ["dependencies"],
   "schedule": ["before 12pm on Sunday"],
   "packageRules": [
     {
-      "description": "NODE_VERSION in the Dockerfile has to match the lockfile's node, which the build checks",
-      "matchManagers": ["dockerfile"],
+      "description": "Keep the Dockerfile's versions in the same update as package.json",
       "matchPackageNames": ["node"],
-      "enabled": false
+      "groupName": "node"
+    },
+    {
+      "matchPackageNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
+      "groupName": "pnpm"
+    },
+    {
+      "matchPackageNames": ["turbo"],
+      "groupName": "turbo"
+    },
+    {
+      "matchPackageNames": ["skia-canvas"],
+      "groupName": "skia-canvas"
     }
   ],
   "npm": {
