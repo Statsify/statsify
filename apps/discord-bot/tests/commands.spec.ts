@@ -9,12 +9,11 @@
 /// <reference types="vite/client" />
 
 import { Container } from "typedi";
-import { I18nLoaderService, scanCommands } from "@statsify/discord";
+import { I18nLoaderService, isCommandClass, scanCommands } from "@statsify/discord";
 import { RestClient } from "tiny-discord";
 import { expect, it, suite } from "vitest";
 import { join } from "node:path";
 import { z } from "zod";
-import type { Constructor } from "@statsify/util";
 
 const MAX_COMMAND_CHARACTERS = 4000;
 const MAX_OPTIONS = 25;
@@ -35,10 +34,7 @@ await Container.get(I18nLoaderService).init();
 
 const commands = Object.values(modules)
   .flatMap((module) => Object.values(module))
-  .filter(
-    (value): value is Constructor<object> =>
-      typeof value === "function" && !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
-  )
+  .filter(isCommandClass)
   .map((constructor) => scanCommands(Container.get(constructor), constructor).toJSON());
 
 const textSchema = z.string().min(1).max(100);
