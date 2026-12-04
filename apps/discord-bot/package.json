@@ -59,5 +59,9 @@
     "skia-canvas": "catalog:",
     "tiny-discord": "catalog:",
     "typedi": "catalog:"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8",
+    "zod": "catalog:"
   }
 }

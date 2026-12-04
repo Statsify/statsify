@@ -69,7 +69,6 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm prune --prod
 
-# blur the backgrounds without the workspace, so it only reruns when the assets or skia-canvas change
 FROM base AS backgrounds
 WORKDIR /app/apps/scripts
 ARG SKIA_CANVAS_VERSION
@@ -121,7 +120,6 @@ USER statsify
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
-# the bots write commands.json next to their code
 RUN chown statsify:statsify .
 USER statsify
 

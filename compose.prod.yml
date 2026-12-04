@@ -39,7 +39,6 @@ services:
         target: /app/config.js
     logging:
       driver: local
-    # The interaction server only listens once commands are posted, so any answer means it's up
     healthcheck:
       test: ["CMD", "curl", "-so", "/dev/null", "http://127.0.0.1:4000"]
       interval: 10s
