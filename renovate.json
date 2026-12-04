@@ -31,10 +31,6 @@
     {
       "matchPackageNames": ["turbo"],
       "groupName": "turbo"
-    },
-    {
-      "matchPackageNames": ["skia-canvas"],
-      "groupName": "skia-canvas"
     }
   ],
   "npm": {
