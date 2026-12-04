@@ -10,14 +10,8 @@ import { scanMetadata } from "./metadata-scanner.js";
 import type { Constructor, Flatten } from "@statsify/util";
 import type { FieldMetadata } from "./metadata.interface.js";
 
-export const serialize = <T>(
-  constructor: Constructor<T>,
-  instance: Flatten<T>,
-): Flatten<T> => {
-  const metadataEntries = scanMetadata(constructor) as [
-    keyof Flatten<T>,
-    FieldMetadata,
-  ][];
+export const serialize = <T>(constructor: Constructor<T>, instance: Flatten<T>): Flatten<T> => {
+  const metadataEntries = scanMetadata(constructor) as [keyof Flatten<T>, FieldMetadata][];
 
   const serialized: Flatten<T> = {} as Flatten<T>;
 
@@ -52,26 +46,26 @@ if (import.meta.vitest) {
   suite("serialize", () => {
     class TesterB {
       @Field()
-      public field1: number;
+      field1: number;
     }
 
     class Tester {
       @Field()
-      public field1: string = "field1";
+      field1: string = "field1";
 
       @Field()
-      public field2: number = 0;
+      field2: number = 0;
 
       @Field({ leaderboard: { enabled: false } })
-      public field3: number = 3;
+      field3: number = 3;
 
       @Field({ store: { store: false } })
-      public field4: number;
+      field4: number;
 
       @Field()
-      public field5: TesterB;
+      field5: TesterB;
 
-      public constructor() {
+      constructor() {
         this.field5 = new TesterB();
       }
     }

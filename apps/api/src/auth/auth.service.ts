@@ -23,18 +23,16 @@ import { createHash, randomUUID } from "node:crypto";
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger("AuthGuard");
+  private readonly redis: Redis;
 
-  public constructor(@InjectRedis() private readonly redis: Redis) {}
+  constructor(@InjectRedis() redis: Redis) {
+    this.redis = redis;
+  }
 
-  public async limited(apiKey: string, weight: number, role: AuthRole) {
+  async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.hash(apiKey);
 
-    const [name, ...keyInfo] = await this.redis.hmget(
-      `key:${hash}`,
-      "name",
-      "role",
-      "limit"
-    );
+    const [name, ...keyInfo] = await this.redis.hmget(`key:${hash}`, "name", "role", "limit");
 
     if (name === null) throw new UnauthorizedException();
 
@@ -85,7 +83,7 @@ export class AuthService {
     };
   }
 
-  public async createKey(name: string): Promise<string> {
+  async createKey(name: string): Promise<string> {
     const apiKey = randomUUID().replaceAll("-", "");
     const hash = this.hash(apiKey);
 
@@ -104,7 +102,7 @@ export class AuthService {
     return apiKey;
   }
 
-  public async getKey(apiKey: string): Promise<Key> {
+  async getKey(apiKey: string): Promise<Key> {
     const hash = this.hash(apiKey);
     const key = `ratelimit:${hash}`;
 
@@ -126,8 +124,7 @@ export class AuthService {
 
     const time = Date.now();
 
-    const resetTime =
-      60_000 - (time - Number((requests[1] as [Error | null, number])[1]));
+    const resetTime = 60_000 - (time - Number((requests[1] as [Error | null, number])[1]));
 
     return {
       name,

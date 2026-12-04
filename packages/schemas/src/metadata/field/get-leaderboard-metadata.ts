@@ -13,10 +13,7 @@ import type {
   LeaderboardMetadata,
   TypeMetadata,
 } from "../metadata.interface.js";
-import type {
-  HistoricalOptions,
-  LeaderboardOptions,
-} from "../field.options.js";
+import type { HistoricalOptions, LeaderboardOptions } from "../field.options.js";
 
 const getLeaderboardName = (field: string) => {
   const ratioIndex = RATIOS.indexOf(field);
@@ -28,7 +25,8 @@ const getLeaderboardName = (field: string) => {
 const getDefaultLeaderboardLimit = (propertyKey: string) => {
   switch (propertyKey) {
     case "exp":
-      return 1_000_000;
+    case "coins":
+      return 100_000;
 
     case "wins":
     case "wlr":
@@ -38,19 +36,19 @@ const getDefaultLeaderboardLimit = (propertyKey: string) => {
     case "fkdr":
     case "bedsBroken":
     case "bblr":
-      return 500_000;
+    case "tokens":
+      return 50_000;
 
     case "losses":
     case "deaths":
     case "finalDeaths":
     case "bedsLost":
     case "assists":
-    case "coins":
     case "lootChests":
-      return 100_000;
+      return 10_000;
 
     default:
-      return 50_000;
+      return 5_000;
   }
 };
 
@@ -58,15 +56,13 @@ export const getLeaderboardMetadata = (
   typeMetadata: TypeMetadata,
   propertyKey: string,
   leaderboardOptions?: LeaderboardOptions,
-  historicalOptions?: HistoricalOptions,
+  historicalOptions?: HistoricalOptions
 ): { leaderboard: LeaderboardMetadata; historical: HistoricalMetadata } => {
-  const fieldName =
-    leaderboardOptions?.fieldName ?? getLeaderboardName(propertyKey);
+  const fieldName = leaderboardOptions?.fieldName ?? getLeaderboardName(propertyKey);
   const name = leaderboardOptions?.name ?? fieldName;
 
   const historicalFieldName = historicalOptions?.fieldName ?? fieldName;
-  const historicalName =
-    historicalOptions?.name ?? leaderboardOptions?.name ?? historicalFieldName;
+  const historicalName = historicalOptions?.name ?? leaderboardOptions?.name ?? historicalFieldName;
 
   let leaderboard: LeaderboardMetadata;
   let historical: LeaderboardMetadata;
@@ -102,8 +98,7 @@ export const getLeaderboardMetadata = (
       additionalFields: leaderboardOptions?.additionalFields || [],
       extraDisplay: leaderboardOptions?.extraDisplay,
       formatter: leaderboardOptions?.formatter,
-      limit:
-        leaderboardOptions?.limit ?? getDefaultLeaderboardLimit(propertyKey),
+      limit: leaderboardOptions?.limit ?? getDefaultLeaderboardLimit(propertyKey),
       resetEvery: leaderboardOptions?.resetEvery,
     };
   }

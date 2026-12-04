@@ -8,7 +8,7 @@
 
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
-import type { DeepFlatten } from "./flatten.js";
+import type { DeepFlatten } from "./flatten.ts";
 import { pathToFileURL } from "node:url";
 
 export interface Config {
@@ -196,13 +196,6 @@ export interface Config {
     hostIp: string;
   };
 
-  rankEmojis?: {
-    /**
-     * The Discord Bot token used to create servers for the rank emojis
-     */
-    botToken?: string;
-  };
-
   sentry?: {
     /**
      * The Sentry Dsn used by the Discord Bot
@@ -299,7 +292,7 @@ export interface ConfigOptions<T extends keyof FlatConfig> {
 
 export const config = async <T extends keyof FlatConfig>(
   key: T,
-  { required = true, default: defaultValue }: ConfigOptions<T> = {},
+  { required = true, default: defaultValue }: ConfigOptions<T> = {}
 ): Promise<FlatConfig[T]> => {
   // Don't load the config while testing
   if (process.env.VITEST) return defaultValue as FlatConfig[T];
@@ -315,7 +308,7 @@ export const config = async <T extends keyof FlatConfig>(
       throw new Error(
         `Missing required environment variable: ${key as string} | Add ${
           key as string
-        } to your config`,
+        } to your config`
       );
   }
 

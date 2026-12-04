@@ -11,7 +11,13 @@ import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { add } from "@statsify/math";
-import { getFormattedLevel, getIntendedLevelFormatted, getLevel, getLevelProgress, parseKit } from "./util.js";
+import {
+  getFormattedLevel,
+  getIntendedLevelFormatted,
+  getLevel,
+  getLevelProgress,
+  parseKit,
+} from "./util.js";
 import type { APIData } from "@statsify/util";
 
 export const SKYWARS_MODES = new GameModes([
@@ -19,6 +25,7 @@ export const SKYWARS_MODES = new GameModes([
   { api: "solo" },
   { api: "doubles" },
   { api: "mini", hypixel: "mini_normal" },
+  { api: "challenges" },
 
   { hypixel: "solo_insane_lucky", formatted: "Lucky Solo" },
   { hypixel: "teams_insane_lucky", formatted: "Lucky Doubles" },
@@ -53,69 +60,67 @@ export class SkyWars {
       additionalFields: ["this.level"],
     },
   })
-  public exp: number;
-
-  @Field({ historical: { enabled: false } })
-  public coins: number;
-
-  @Field({
-    leaderboard: { additionalFields: ["this.opals"] },
-    historical: { enabled: false },
-  })
-  public souls: number;
-
-  @Field({
-    leaderboard: { additionalFields: ["this.souls"] },
-    historical: { enabled: false },
-  })
-  public opals: number;
+  exp: number;
 
   @Field()
-  public heads: number;
+  coins: number;
 
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  @Field({
+    leaderboard: { additionalFields: ["this.opals"], limit: 50_000 },
+  })
+  souls: number;
+
+  @Field({
+    leaderboard: { additionalFields: ["this.souls"], limit: 50_000 },
+  })
+  opals: number;
 
   @Field()
-  public potionsBrewed: number;
+  heads: number;
+
+  @Field()
+  tokens: number;
+
+  @Field()
+  potionsBrewed: number;
 
   @Field({
     leaderboard: { enabled: false },
     historical: { enabled: false, fieldName: "Levels Gained" },
   })
-  public level: number;
+  level: number;
 
   @Field({ store: { default: getIntendedLevelFormatted(0) } })
-  public naturalLevelFormatted: string;
+  naturalLevelFormatted: string;
 
   @Field()
-  public levelFormatted: string;
+  levelFormatted: string;
 
   @Field()
-  public nextLevelFormatted: string;
+  nextLevelFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public overall: SkyWarsMode;
+  overall: SkyWarsMode;
 
   @Field()
-  public solo: SkyWarsMode;
+  solo: SkyWarsMode;
 
   @Field()
-  public doubles: SkyWarsMode;
+  doubles: SkyWarsMode;
 
   @Field()
-  public mini: SkyWarsMini;
+  mini: SkyWarsMini;
 
   @Field()
-  public challenges: ChallengesSkyWars;
+  challenges: ChallengesSkyWars;
 
   @Field()
-  public emblem: string;
+  emblem: string;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.exp = data.skywars_experience ?? 0;
     this.coins = data.coins;
     this.souls = data.souls;
@@ -145,20 +150,15 @@ export class SkyWars {
 
     this.progression = getLevelProgress(this.exp, this.level);
 
-    const normalKit = parseKit(
-      data.activeKit_SOLO_random ? "random" : data.activeKit_SOLO
-    );
-    const insaneKit = parseKit(
-      data.activeKit_TEAMS_random ? "random" : data.activeKit_TEAMS
-    );
+    const normalKit = parseKit(data.activeKit_SOLO_random ? "random" : data.activeKit_SOLO);
+    const insaneKit = parseKit(data.activeKit_TEAMS_random ? "random" : data.activeKit_TEAMS);
 
     const soloInsaneWins = data.wins_solo_insane;
     const soloNormalWins = data.wins_solo_normal;
     const doublesInsaneWins = data.wins_team_insane;
     const doublesNormalWins = data.wins_team_normal;
 
-    const chooseKit = (insane = 0, normal = 0) =>
-      insane > normal ? insaneKit : normalKit;
+    const chooseKit = (insane = 0, normal = 0) => (insane > normal ? insaneKit : normalKit);
 
     this.overall = new SkyWarsMode(data, "");
 

@@ -39,10 +39,6 @@
       "outputs": [],
       "dependsOn": ["build", "^test"]
     },
-    "test:coverage": {
-      "outputs": ["coverage"],
-      "dependsOn": ["build", "^test:coverage"]
-    },
     "lint": {
       "outputs": [],
       "dependsOn": []
@@ -52,6 +48,10 @@
       "dependsOn": []
     },
     "fmt": {
+      "outputs": [],
+      "dependsOn": []
+    },
+    "fmt:ci": {
       "outputs": [],
       "dependsOn": []
     }

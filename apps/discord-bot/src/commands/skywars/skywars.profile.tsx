@@ -20,7 +20,7 @@ import { formatTime, prettify } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface SkyWarsProfileProps extends BaseProfileProps {
-  mode: GameMode<SkyWarsModes>;
+  mode: Exclude<GameMode<SkyWarsModes>, { api: "challenges" }>;
 }
 
 export const SkyWarsProfile = ({
@@ -54,9 +54,7 @@ export const SkyWarsProfile = ({
         badge={badge}
         sidebar={sidebar}
         title={`§l${FormattedGame.SKYWARS} Stats §r(${mode.formatted})`}
-        description={`§7${t("stats.level")}: ${
-          skywars.levelFormatted
-        }\n${formatProgression({
+        description={`§7${t("stats.level")}: ${skywars.levelFormatted}\n${formatProgression({
           t,
           label: t("stats.progression.exp"),
           progression: skywars.progression,
@@ -78,11 +76,7 @@ export const SkyWarsProfile = ({
         </Table.tr>
         <Table.tr>
           <Table.td title={t("stats.assists")} value={t(stats.assists)} color="§a" />
-          <Table.td
-            title={t("stats.playtime")}
-            value={formatTime(stats.playtime)}
-            color="§c"
-          />
+          <Table.td title={t("stats.playtime")} value={formatTime(stats.playtime)} color="§c" />
           <Table.td title={t("stats.kit")} value={prettify(stats.kit)} color="§6" />
         </Table.tr>
         <Historical.progression

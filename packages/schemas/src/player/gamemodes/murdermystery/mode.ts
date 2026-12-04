@@ -13,27 +13,27 @@ import { ratio } from "@statsify/math";
 
 export class BaseMurderMysteryMode {
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public bowKills: number;
+  bowKills: number;
 
   @Field()
-  public goldPickedUp: number;
+  goldPickedUp: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 
     this.goldPickedUp = data[`coins_pickedup${mode}`];
@@ -51,27 +51,27 @@ export class BaseMurderMysteryMode {
 
 export class StandardMurderMysteryMode extends BaseMurderMysteryMode {
   @Field()
-  public trapKills: number;
+  trapKills: number;
 
   @Field()
-  public thrownKnifeKills: number;
+  thrownKnifeKills: number;
 
   @Field()
-  public heroKills: number;
+  heroKills: number;
 
   @Field()
-  public detectiveWins: number;
+  detectiveWins: number;
 
   @Field()
-  public murdererWins: number;
+  murdererWins: number;
 
   @Field()
-  public killsAsMurderer: number;
+  killsAsMurderer: number;
 
   @Field()
-  public suicides: number;
+  suicides: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     mode = mode ? `_${mode}` : mode;
 
@@ -88,9 +88,9 @@ export class StandardMurderMysteryMode extends BaseMurderMysteryMode {
 
 export class OverallMurderMysteryMode extends StandardMurderMysteryMode {
   @Field()
-  public heroWins: number;
+  heroWins: number;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     super(data, "");
     this.heroWins = ap.murdermystery_countermeasures;
   }
@@ -98,45 +98,49 @@ export class OverallMurderMysteryMode extends StandardMurderMysteryMode {
 
 export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
   @Field({
-    leaderboard: { sort: "ASC", formatter: formatTime },
-    historical: { enabled: false },
+    leaderboard: {
+      sort: "ASC",
+      formatter: formatTime,
+      limit: 50_000,
+    },
   })
-  public fastestDetectiveWin: number;
+  fastestDetectiveWin: number;
 
   @Field({
-    leaderboard: { sort: "ASC", formatter: formatTime },
-    historical: { enabled: false },
+    leaderboard: {
+      sort: "ASC",
+      formatter: formatTime,
+      limit: 50_000,
+    },
   })
-  public fastestMurdererWin: number;
+  fastestMurdererWin: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
     mode = mode ? `_${mode}` : mode;
 
-    this.fastestDetectiveWin =
-      (data[`quickest_detective_win_time_seconds${mode}`] ?? 0) * 1000;
-    this.fastestMurdererWin =
-      (data[`quickest_murderer_win_time_seconds${mode}`] ?? 0) * 1000;
+    this.fastestDetectiveWin = (data[`quickest_detective_win_time_seconds${mode}`] ?? 0) * 1000;
+    this.fastestMurdererWin = (data[`quickest_murderer_win_time_seconds${mode}`] ?? 0) * 1000;
   }
 }
 
 export class InfectionMurderMysteryMode extends BaseMurderMysteryMode {
   @Field()
-  public alphaWins: number;
+  alphaWins: number;
 
   @Field()
-  public killsAsAlpha: number;
+  killsAsAlpha: number;
 
   @Field()
-  public killsAsSurvivor: number;
+  killsAsSurvivor: number;
 
   @Field()
-  public killsAsInfected: number;
+  killsAsInfected: number;
 
   @Field()
-  public lastAliveGames: number;
+  lastAliveGames: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
 
     this.alphaWins = data.alpha_wins_MURDER_INFECTION;
@@ -149,15 +153,15 @@ export class InfectionMurderMysteryMode extends BaseMurderMysteryMode {
 
 export class AssassinsMurderMysteryMode extends BaseMurderMysteryMode {
   @Field()
-  public trapKills: number;
+  trapKills: number;
 
   @Field()
-  public thrownKnifeKills: number;
+  thrownKnifeKills: number;
 
   @Field()
-  public knifeKills: number;
+  knifeKills: number;
 
-  public constructor(data: APIData, mode: string) {
+  constructor(data: APIData, mode: string) {
     super(data, mode);
 
     this.trapKills = data.trap_kills_MURDER_ASSASSINS;
@@ -173,64 +177,64 @@ const KNIFE_EXP_LIMITS: Record<string, number> = {
 };
 
 const KNIFE_NAMES: Record<string, string> = {
-  "none": "Default Iron Sword",
+  none: "Default Iron Sword",
   "10000_spoons": "10,000 Spoons",
-  "apple": "Unfortunately Colored Jacket",
-  "basted_turkey": "Basted Turkey",
-  "blaze_stick": "Blaze Rod",
-  "bloody_brick": "Bloody Brick",
-  "bone": "Big Bone",
-  "campfire_leftovers": "Campfire Leftovers",
-  "carrot_on_stick": "Somewhat Sharp Rock",
-  "cheapo": "Cheapo Sword",
-  "cheese": "Freshly Frozen Baguette",
-  "chewed_bush": "Chewed Up Bush",
-  "diamond_shovel": "Only the Best",
-  "earthen_dagger": "Earthen Dagger",
-  "easter_basket": "Easter Basket",
-  "farming_implement": "Farming Implement",
-  "feather": "Jagged Knife",
-  "fragile_plant": "Fragile Plant",
-  "frisbee": "Frisbee",
-  "glistening_melon": "Glistening Melon",
-  "gold_digger": "Gold Digger",
-  "grilled_steak": "Grilled Steak",
-  "grimoire": "Grimoire",
-  "ice_shard": "Ice Shard",
-  "mvp": "MVP Diamond Sword",
-  "mouse_trap": "Mouse Trap",
-  "prickly": "Prickly",
-  "pumpkin_pie": "Pumpkin Pie",
-  "rudolphs_nose": "Rudolph's Nose",
-  "rudolphs_snack": "Rudolph's Favorite Snack",
-  "salmon": "Salmon",
-  "scythe": "The Scythe",
-  "shears": "Shears",
-  "shiny_snack": "Sparkly Snack",
-  "shovel": "Shovel",
-  "shred": "Shred",
-  "stake": "Stake",
-  "stick_with_hat": "Stick with a Hat",
-  "stick": "Stick",
-  "sweet_treat": "Sweet Treat",
-  "timber": "Timber",
-  "vip": "VIP Golden Sword",
-  "wood_axe": "Wooden Axe",
-  "double_death_scythe": "Double Death Scythe",
-  "spray_painted_shovel": "Gold Spray Painted Shovel",
+  apple: "Unfortunately Colored Jacket",
+  basted_turkey: "Basted Turkey",
+  blaze_stick: "Blaze Rod",
+  bloody_brick: "Bloody Brick",
+  bone: "Big Bone",
+  campfire_leftovers: "Campfire Leftovers",
+  carrot_on_stick: "Somewhat Sharp Rock",
+  cheapo: "Cheapo Sword",
+  cheese: "Freshly Frozen Baguette",
+  chewed_bush: "Chewed Up Bush",
+  diamond_shovel: "Only the Best",
+  earthen_dagger: "Earthen Dagger",
+  easter_basket: "Easter Basket",
+  farming_implement: "Farming Implement",
+  feather: "Jagged Knife",
+  fragile_plant: "Fragile Plant",
+  frisbee: "Frisbee",
+  glistening_melon: "Glistening Melon",
+  gold_digger: "Gold Digger",
+  grilled_steak: "Grilled Steak",
+  grimoire: "Grimoire",
+  ice_shard: "Ice Shard",
+  mvp: "MVP Diamond Sword",
+  mouse_trap: "Mouse Trap",
+  prickly: "Prickly",
+  pumpkin_pie: "Pumpkin Pie",
+  rudolphs_nose: "Rudolph's Nose",
+  rudolphs_snack: "Rudolph's Favorite Snack",
+  salmon: "Salmon",
+  scythe: "The Scythe",
+  shears: "Shears",
+  shiny_snack: "Sparkly Snack",
+  shovel: "Shovel",
+  shred: "Shred",
+  stake: "Stake",
+  stick_with_hat: "Stick with a Hat",
+  stick: "Stick",
+  sweet_treat: "Sweet Treat",
+  timber: "Timber",
+  vip: "VIP Golden Sword",
+  wood_axe: "Wooden Axe",
+  double_death_scythe: "Double Death Scythe",
+  spray_painted_shovel: "Gold Spray Painted Shovel",
 };
 
 export class MurderMysteryKnife {
   @Field({ store: { default: "none" } })
-  public kind: string;
+  kind: string;
 
   @Field({ store: { default: KNIFE_NAMES.none } })
-  public name: string;
+  name: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.kind = data.active_knife_skin?.replace("knife_skin_", "") ?? "none";
 
     if (this.kind === "random_cosmetic") {

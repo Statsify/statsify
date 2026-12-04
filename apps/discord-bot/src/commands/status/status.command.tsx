@@ -6,13 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiService,
-  Command,
-  CommandContext,
-  IMessage,
-  PlayerArgument,
-} from "@statsify/discord";
+import { ApiService, Command, CommandContext, IMessage, PlayerArgument } from "@statsify/discord";
 import { StatusProfile } from "./status.profile.js";
 import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -25,18 +19,22 @@ import { render } from "@statsify/rendering";
   cooldown: 10,
 })
 export class StatusCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
 
-  public async run(context: CommandContext): Promise<IMessage> {
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  async run(context: CommandContext): Promise<IMessage> {
     const t = context.t();
     const user = context.getUser();
 
-    const status = await this.apiService.getStatus(context.option("player"), user);
+    const status = await this.#apiService.getStatus(context.option("player"), user);
 
     const [logo, skin, badge, background, gameIcons] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(status.uuid, user),
-      this.apiService.getUserBadge(status.uuid),
+      this.#apiService.getPlayerSkin(status.uuid, user),
+      this.#apiService.getUserBadge(status.uuid),
       getBackground(...mapGameIdToBackground(status.game.id ?? "LIMBO")),
       getAllGameIcons(),
     ]);
