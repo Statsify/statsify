@@ -3,10 +3,6 @@
 FROM ghcr.io/pnpm/pnpm:12.16.1@sha256:33081d3d2c96ba582d316cfd630f0f43961d9c60ff919b50edd1835a1462976b AS pnpm
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
-# Node 26's binary links libatomic, which slim images leave out
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends libatomic1 \
-  && rm -rf /var/lib/apt/lists/*
 
 # Only the lockfile versions the stages below use, so other lockfile changes keep the cache
 FROM os AS versions
@@ -62,7 +58,7 @@ COPY apps/scripts/src/blur-backgrounds.ts src/
 COPY --parents assets/*/backgrounds assets/*/LICENSE /app/
 RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
 # The image's Node has to match the lockfile's, which the build uses
 RUN --mount=type=bind,from=versions,source=/node-version,target=/tmp/node-version \
   test "$(node -v)" = "v$(cat /tmp/node-version)"
