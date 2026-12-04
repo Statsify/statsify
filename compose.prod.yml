@@ -10,8 +10,6 @@ services:
     network_mode: host
     init: true
     environment:
-      FORCE_COLOR: 3
-      NODE_OPTIONS: --unhandled-rejections=warn
       SENTRY_RELEASE: ${TAG:?}
     volumes:
       - /home/config.js:/app/config.js:ro
@@ -19,7 +17,7 @@ services:
     logging:
       driver: local
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/healthz').then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))"]
+      test: ["CMD", "curl", "-fso", "/dev/null", "http://127.0.0.1:3000/healthz"]
       interval: 10s
       timeout: 5s
       start_period: 3m
@@ -33,13 +31,17 @@ services:
     network_mode: host
     init: true
     environment:
-      FORCE_COLOR: 3
-      NODE_OPTIONS: --unhandled-rejections=warn
       SENTRY_RELEASE: ${TAG:?}
     volumes:
       - /home/config.js:/app/config.js:ro
     logging:
       driver: local
+    # The interaction server only listens once commands are posted, so any answer means it's up
+    healthcheck:
+      test: ["CMD", "curl", "-so", "/dev/null", "http://127.0.0.1:4000"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
 
   support-bot:
     image: statsify-support-bot:${TAG:?}
@@ -50,8 +52,6 @@ services:
     network_mode: host
     init: true
     environment:
-      FORCE_COLOR: 3
-      NODE_OPTIONS: --unhandled-rejections=warn
       SENTRY_RELEASE: ${TAG:?}
     volumes:
       - /home/config.js:/app/config.js:ro
@@ -67,8 +67,6 @@ services:
     network_mode: host
     init: true
     environment:
-      FORCE_COLOR: 3
-      NODE_OPTIONS: --unhandled-rejections=warn
       SENTRY_RELEASE: ${TAG:?}
     volumes:
       - /home/config.js:/app/config.js:ro
@@ -80,13 +78,11 @@ services:
     build:
       context: .
       target: scripts
-    command: ["node", "--enable-source-maps", "src/limit-redis.ts"]
+    command: ["supercronic", "crontab"]
     restart: unless-stopped
     network_mode: host
     init: true
     environment:
-      FORCE_COLOR: 3
-      NODE_OPTIONS: --unhandled-rejections=warn
       SENTRY_RELEASE: ${TAG:?}
     volumes:
       - /home/config.js:/app/config.js:ro

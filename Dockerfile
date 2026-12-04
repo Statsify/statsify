@@ -1,15 +1,24 @@
 ARG PNPM_VERSION=12.16.1
 ARG NODE_VERSION=24.22.3
-ARG TURBO_VERSION=2.11.13
 ARG RUST_VERSION=1.99
-ARG CARGO_CHEF_VERSION=0.1.78
+ARG SUPERCRONIC_VERSION=0.2.52
 
 FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 
-# install rust and cargo-chef
-FROM lukemathwalker/cargo-chef:${CARGO_CHEF_VERSION}-rust-${RUST_VERSION}-slim-bookworm AS base
+# read node, turbo and skia-canvas versions from the lockfile
+FROM node:${NODE_VERSION}-bookworm-slim AS versions
 ARG NODE_VERSION
-ARG TURBO_VERSION
+RUN --mount=type=bind,source=pnpm-lock.yaml,target=/tmp/pnpm-lock.yaml \
+    mkdir /versions && \
+    grep -m1 -o 'node@runtime:[0-9.]*' /tmp/pnpm-lock.yaml | cut -d: -f2 > /versions/node && \
+    grep -m1 -o '^  turbo@[0-9.]*' /tmp/pnpm-lock.yaml | cut -d@ -f2 > /versions/turbo && \
+    grep -m1 -o '^  skia-canvas@[0-9.]*' /tmp/pnpm-lock.yaml | cut -d@ -f2 > /versions/skia-canvas && \
+    if [ "$(cat /versions/node)" != "${NODE_VERSION}" ]; then \
+      echo "NODE_VERSION ${NODE_VERSION} doesn't match the lockfile's node $(cat /versions/node)" && exit 1; \
+    fi
+
+# install rust
+FROM rust:${RUST_VERSION}-slim-bookworm AS base
 
 # set rust env
 ENV RUSTUP_HOME="/usr/local/rustup"
@@ -21,26 +30,14 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PNPM_HOME:$PATH"
 ENV TURBO_TELEMETRY_DISABLED=1
 
-# install pnpm and node
+# install pnpm, node and turbo
 COPY --from=pnpm-bin /opt/pnpm /opt/pnpm
 RUN for bin in pnpm pn pnpx pnx; do [ -f "/opt/pnpm/$bin" ] && ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin" || true; done
-RUN pnpm runtime set node "${NODE_VERSION}" -g
-RUN pnpm add -g "turbo@${TURBO_VERSION}"
+COPY --from=versions /versions/node /versions/turbo /tmp/
+RUN pnpm runtime set node "$(cat /tmp/node)" -g
+RUN pnpm add -g "turbo@$(cat /tmp/turbo)"
 RUN pnpm config set store-dir /var/cache/pnpm/store && \
     pnpm config set cache-dir /var/cache/pnpm/cache
-
-FROM base AS rust-planner
-WORKDIR /app
-COPY . .
-RUN cargo chef prepare --recipe-path recipe.json
-
-FROM base AS rust-cacher
-WORKDIR /app
-COPY --from=rust-planner /app/recipe.json recipe.json
-RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
-    --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
-    HOST_TARGET=$(rustc -vV | awk '/host:/ {print $2}') && \
-    cargo chef cook --release --target "${HOST_TARGET}" --recipe-path recipe.json
 
 FROM base AS pnpm-fetcher
 WORKDIR /app
@@ -50,12 +47,12 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 
 # export a folder with only the apps' packages and dependencies
 FROM base AS pruner
-WORKDIR /app
-COPY . .
-RUN turbo prune api discord-bot support-bot verify-server scripts --docker --out-dir /pruned
+RUN --mount=type=bind,target=/src,rw \
+    cd /src && \
+    turbo prune api discord-bot support-bot verify-server scripts --docker --out-dir /pruned
 
 # build every app
-FROM rust-cacher AS builder
+FROM base AS builder
 WORKDIR /app
 # forces pnpm-fetcher to run before builder, not needed otherwise
 COPY --from=pnpm-fetcher /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
@@ -66,6 +63,8 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 
 COPY --from=pruner /pruned/full/ .
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=cargo-target,target=/app/target \
     --mount=type=cache,id=turbo,target=/app/.turbo/cache \
     turbo run build --filter=api --filter=discord-bot --filter=support-bot
 
@@ -74,18 +73,35 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     rm -rf node_modules apps/*/node_modules packages/*/node_modules && \
     pnpm install --prefer-offline --frozen-lockfile --prod
 
-# blur the backgrounds without the workspace, so it only reruns when the assets change
+# blur the backgrounds without the workspace, so it only reruns when the assets or skia-canvas change
 FROM base AS backgrounds
 WORKDIR /app/apps/scripts
-RUN --mount=type=bind,source=apps/scripts/package.json,target=/tmp/package.json \
-    --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm add "skia-canvas@$(node -p "require('/tmp/package.json').dependencies['skia-canvas']")"
+COPY --from=versions /versions/skia-canvas /tmp/
+RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
+    pnpm add "skia-canvas@$(cat /tmp/skia-canvas)"
 COPY apps/scripts/src/blur-backgrounds.ts src/
 COPY assets /app/assets
 RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 
+FROM debian:bookworm-slim AS supercronic
+ARG SUPERCRONIC_VERSION
+ARG TARGETARCH
+ADD --chmod=755 https://github.com/aptible/supercronic/releases/download/v${SUPERCRONIC_VERSION}/supercronic-linux-${TARGETARCH} /supercronic
+RUN case "$TARGETARCH" in \
+      amd64) sum=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f ;; \
+      arm64) sum=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d ;; \
+    esac && \
+    echo "$sum  /supercronic" | sha256sum -c -
+
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production
+ENV FORCE_COLOR=3
+ENV NODE_OPTIONS=--unhandled-rejections=warn
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/* && \
+    groupadd --system --gid 10001 statsify && \
+    useradd --system --uid 10001 --gid statsify --no-create-home statsify
 WORKDIR /app
 COPY --from=backgrounds /app/assets assets
 COPY locales locales
@@ -101,19 +117,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
+USER statsify
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
+# the bots write commands.json next to their code
+RUN chown statsify:statsify .
+USER statsify
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
 WORKDIR /app/apps/support-bot
+RUN chown statsify:statsify .
+USER statsify
 
 FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
+USER statsify
 
 FROM runtime AS scripts
+COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 COPY --from=builder /app/apps/scripts apps/scripts
 WORKDIR /app/apps/scripts
+USER statsify
