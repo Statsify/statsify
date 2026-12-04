@@ -5,14 +5,20 @@ ARG SUPERCRONIC_VERSION=0.2.52
 
 FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 
+FROM mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2 AS yq
+
 # read node, turbo and skia-canvas versions from the lockfile
 FROM node:${NODE_VERSION}-bookworm-slim AS versions
 ARG NODE_VERSION
+COPY --from=yq /usr/bin/yq /usr/local/bin/yq
 RUN --mount=type=bind,source=pnpm-lock.yaml,target=/tmp/pnpm-lock.yaml \
     mkdir /versions && \
-    grep -m1 -o 'node@runtime:[0-9.]*' /tmp/pnpm-lock.yaml | cut -d: -f2 > /versions/node && \
-    grep -m1 -o '^  turbo@[0-9.]*' /tmp/pnpm-lock.yaml | cut -d@ -f2 > /versions/turbo && \
-    grep -m1 -o '^  skia-canvas@[0-9.]*' /tmp/pnpm-lock.yaml | cut -d@ -f2 > /versions/skia-canvas && \
+    yq -e 'select(.importers["."].devDependencies) | .importers["."].devDependencies.node.version | sub("^runtime:"; "")' \
+      /tmp/pnpm-lock.yaml > /versions/node && \
+    yq -e 'select(.importers["."].devDependencies) | .importers["."].devDependencies.turbo.version' \
+      /tmp/pnpm-lock.yaml > /versions/turbo && \
+    yq -e 'select(.importers["apps/scripts"]) | .importers["apps/scripts"].dependencies.skia-canvas.version | sub("[(].*$"; "")' \
+      /tmp/pnpm-lock.yaml > /versions/skia-canvas && \
     if [ "$(cat /versions/node)" != "${NODE_VERSION}" ]; then \
       echo "NODE_VERSION ${NODE_VERSION} doesn't match the lockfile's node $(cat /versions/node)" && exit 1; \
     fi
