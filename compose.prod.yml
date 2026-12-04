@@ -1,61 +1,94 @@
 name: statsify
 
 services:
-  redis:
-    image: redis:8
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - "./data/redis:/data"
-    command: redis-server --requirepass statsify
-  mongodb:
-    image: mongo:latest
-    restart: unless-stopped
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: statsify
-      MONGO_INITDB_ROOT_PASSWORD: statsify
-    volumes:
-      - "./data/mongodb:/data/db"
   api:
-    image: statsify-api:dev
+    image: statsify-api:${TAG:?}
     build:
       context: .
       target: api
-    ports:
-      - "3000:3000"
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      FORCE_COLOR: 3
+      NODE_OPTIONS: --unhandled-rejections=warn
+      SENTRY_RELEASE: ${TAG:?}
     volumes:
-      - ./config.js:/app/config.js:ro
-      - ./media:/app/media
-      - ./assets:/app/assets
+      - /home/config.js:/app/config.js:ro
+      - /media:/media
+    logging:
+      driver: local
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/healthz').then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
+
   discord-bot:
-    image: statsify-discord-bot:dev
+    image: statsify-discord-bot:${TAG:?}
     build:
       context: .
       target: discord-bot
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      FORCE_COLOR: 3
+      NODE_OPTIONS: --unhandled-rejections=warn
+      SENTRY_RELEASE: ${TAG:?}
     volumes:
-      - ./config.js:/app/config.js:ro
-      - ./assets:/app/assets
-      - ./locales:/app/locales
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local
+
   support-bot:
-    image: statsify-support-bot:dev
+    image: statsify-support-bot:${TAG:?}
     build:
       context: .
       target: support-bot
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      FORCE_COLOR: 3
+      NODE_OPTIONS: --unhandled-rejections=warn
+      SENTRY_RELEASE: ${TAG:?}
     volumes:
-      - ./config.js:/app/config.js:ro
-      - ./assets:/app/assets
-      - ./locales:/app/locales
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local
+
   verify-server:
-    image: statsify-verify-server:dev
+    image: statsify-verify-server:${TAG:?}
     build:
       context: .
       target: verify-server
-    ports:
-      - "25565:25565"
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      FORCE_COLOR: 3
+      NODE_OPTIONS: --unhandled-rejections=warn
+      SENTRY_RELEASE: ${TAG:?}
     volumes:
-      - ./config.js:/app/config.js:ro
-      - ./assets:/app/assets
-  
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local
+
+  leaderboard-limiting:
+    image: statsify-scripts:${TAG:?}
+    build:
+      context: .
+      target: scripts
+    command: ["node", "--enable-source-maps", "src/limit-redis.ts"]
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      FORCE_COLOR: 3
+      NODE_OPTIONS: --unhandled-rejections=warn
+      SENTRY_RELEASE: ${TAG:?}
+    volumes:
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local

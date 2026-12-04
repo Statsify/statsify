@@ -13,7 +13,6 @@
     ".": "./src/index.ts",
     "./jsx-runtime": "./src/jsx-runtime/index.ts"
   },
-  "files": ["dist", "positions.json", "sizes.json"],
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",

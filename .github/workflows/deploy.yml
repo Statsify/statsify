@@ -9,6 +9,8 @@ permissions:
   checks: write
   contents: write
 
+concurrency: deploy
+
 jobs:
   deploy:
     name: Deploy
@@ -21,17 +23,15 @@ jobs:
           token: ${{ secrets.REPO_PAT }}
           submodules: recursive
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      # Compose reads TAG from here, so compose commands run in this checkout use the deployed images
+      - name: Save the deployed commit
+        run: echo "TAG=$GITHUB_SHA" > .env
 
-      - name: Build Code
-        run: pnpm scripts purge-repo --dist && pnpm build --force
+      - name: Remove old images
+        run: docker image prune -af --filter "until=336h"
 
-      - name: Prepare Assets
-        run: pnpm scripts blur-backgrounds
+      - name: Build images
+        run: docker compose -f compose.prod.yml build --pull
 
-      - name: Move Config
-        run: cp /home/config.js ./config.js
-
-      - name: Restart PM2
-        run: npx pm2 restart pm2.config.cjs
+      - name: Start containers
+        run: docker compose -f compose.prod.yml up -d --remove-orphans --wait --wait-timeout 600

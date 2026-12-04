@@ -16,7 +16,6 @@
     "blur-backgrounds": "node src/blur-backgrounds.ts"
   },
   "dependencies": {
-    "@statsify/assets": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",

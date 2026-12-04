@@ -371,9 +371,6 @@ importers:
 
   apps/scripts:
     dependencies:
-      '@statsify/assets':
-        specifier: workspace:^
-        version: link:../../packages/assets
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger

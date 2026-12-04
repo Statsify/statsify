@@ -4,7 +4,7 @@ ARG TURBO_VERSION=2.11.13
 ARG RUST_VERSION=1.99
 ARG CARGO_CHEF_VERSION=0.1.78
 
-FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin 
+FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 
 # install rust and cargo-chef
 FROM lukemathwalker/cargo-chef:${CARGO_CHEF_VERSION}-rust-${RUST_VERSION}-slim-bookworm AS base
@@ -48,76 +48,50 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm fetch
 
-# export folders for each app with minimal amount of dependencies
+# export a folder with only the apps' packages and dependencies
 FROM base AS pruner
 WORKDIR /app
 COPY . .
-RUN turbo prune api --docker --out-dir /pruned/api && \
-    turbo prune discord-bot --docker --out-dir /pruned/discord-bot && \
-    turbo prune support-bot --docker --out-dir /pruned/support-bot && \
-    turbo prune verify-server --docker --out-dir /pruned/verify-server
+RUN turbo prune api discord-bot support-bot verify-server scripts --docker --out-dir /pruned
 
-# build api
-FROM rust-cacher AS api-builder
+# build every app
+FROM rust-cacher AS builder
 WORKDIR /app
-# forces pnpm-fetcher to run before api-builder, not needed otherwise
+# forces pnpm-fetcher to run before builder, not needed otherwise
 COPY --from=pnpm-fetcher /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
-COPY --from=pruner /pruned/api/json/ .
-COPY --from=pruner /pruned/api/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=pruner /pruned/json/ .
+COPY --from=pruner /pruned/pnpm-lock.yaml ./pnpm-lock.yaml
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm install --prefer-offline --frozen-lockfile
 
-COPY --from=pruner /pruned/api/full/ .
+COPY --from=pruner /pruned/full/ .
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=turbo,target=/app/.turbo/cache \
+    turbo run build --filter=api --filter=discord-bot --filter=support-bot
+
+# pnpm deploy would copy the workspace packages into node_modules, where node won't strip their types
+RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
+    rm -rf node_modules apps/*/node_modules packages/*/node_modules && \
+    pnpm install --prefer-offline --frozen-lockfile --prod
+
+# blur the backgrounds without the workspace, so it only reruns when the assets change
+FROM base AS backgrounds
+WORKDIR /app/apps/scripts
+RUN --mount=type=bind,source=apps/scripts/package.json,target=/tmp/package.json \
     --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    --mount=type=cache,id=turbo,target=/app/.turbo/cache \
-    turbo run build --filter=api && \
-    pnpm deploy --prefer-offline --filter=api --prod /prod/api
-
-# build discord-bot
-FROM pnpm-fetcher AS discord-bot-builder
-WORKDIR /app
-COPY --from=pruner /pruned/discord-bot/json/ .
-COPY --from=pruner /pruned/discord-bot/pnpm-lock.yaml ./pnpm-lock.yaml
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm install --prefer-offline --frozen-lockfile
-
-COPY --from=pruner /pruned/discord-bot/full/ .
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    --mount=type=cache,id=turbo,target=/app/.turbo/cache \
-    turbo run build --filter=discord-bot && \
-    pnpm deploy --prefer-offline --filter=discord-bot --prod /prod/discord-bot
-
-# build support-bot
-FROM pnpm-fetcher AS support-bot-builder
-WORKDIR /app
-COPY --from=pruner /pruned/support-bot/json/ .
-COPY --from=pruner /pruned/support-bot/pnpm-lock.yaml ./pnpm-lock.yaml
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm install --prefer-offline --frozen-lockfile
-
-COPY --from=pruner /pruned/support-bot/full/ .
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    --mount=type=cache,id=turbo,target=/app/.turbo/cache \
-    turbo run build --filter=support-bot && \
-    pnpm deploy --prefer-offline --filter=support-bot --prod /prod/support-bot
-
-# build verify-server
-FROM pnpm-fetcher AS verify-server-builder
-WORKDIR /app
-COPY --from=pruner /pruned/verify-server/json/ .
-COPY --from=pruner /pruned/verify-server/pnpm-lock.yaml ./pnpm-lock.yaml
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm install --prefer-offline --frozen-lockfile
-
-COPY --from=pruner /pruned/verify-server/full/ .
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    --mount=type=cache,id=turbo,target=/app/.turbo/cache \
-    turbo run build --filter=verify-server && \
-    pnpm deploy --prefer-offline --filter=verify-server --prod /prod/verify-server
+    pnpm add "skia-canvas@$(node -p "require('/tmp/package.json').dependencies['skia-canvas']")"
+COPY apps/scripts/src/blur-backgrounds.ts src/
+COPY assets /app/assets
+RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=backgrounds /app/assets assets
+COPY locales locales
+COPY --from=builder /app/node_modules node_modules
+COPY --from=builder /app/packages packages
+CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS api
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -125,21 +99,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libvulkan1 \
     mesa-vulkan-drivers \
     && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
-COPY --from=api-builder /prod/api ./
-CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS discord-bot
+COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
-COPY --from=discord-bot-builder /prod/discord-bot ./
-CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS support-bot
+COPY --from=builder /app/apps/support-bot apps/support-bot
 WORKDIR /app/apps/support-bot
-COPY --from=support-bot-builder /prod/support-bot ./
-CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS verify-server
+COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
-COPY --from=verify-server-builder /prod/verify-server ./
-CMD ["node", "--enable-source-maps", "."]
+
+FROM runtime AS scripts
+COPY --from=builder /app/apps/scripts apps/scripts
+WORKDIR /app/apps/scripts

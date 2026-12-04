@@ -49,6 +49,21 @@ $ pnpm test
 $ pnpm typecheck
 ```
 
+## 🚢 Deploying
+* Pushing a `v*` tag builds an image for each app on the server and runs them with `compose.prod.yml`
+* The apps read the server's `/home/config.js`, mounted read-only, so restart them after changing it
+* Mongo runs on the server and Redis in its own compose project, so deploys never restart them
+* Run compose commands from the deploy checkout, where `.env` holds the deployed commit
+* To roll back, run the Deploy workflow on the older tag
+
+```bash
+# Following an app's logs
+$ docker compose -f compose.prod.yml logs -f {service name}
+
+# Restarting an app
+$ docker compose -f compose.prod.yml restart {service name}
+```
+
 ## 💁 Contributing
 * Follow the guidelines in [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md)
 * If you are unsure of anything join our [`Discord`] and then message, `@jacobkoshy`
