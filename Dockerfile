@@ -77,7 +77,10 @@ RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 
 FROM os AS runtime
 ENV NODE_ENV=production FORCE_COLOR=3 NODE_OPTIONS=--unhandled-rejections=warn
-RUN groupadd --system --gid 10001 statsify \
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl \
+  && rm -rf /var/lib/apt/lists/* \
+  && groupadd --system --gid 10001 statsify \
   && useradd --system --uid 10001 --gid statsify --no-create-home statsify
 CMD ["node", "--enable-source-maps", "."]
 
