@@ -26,11 +26,6 @@
       "outputs": ["dist/**"],
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
     },
-    "site#build": {
-      "env": ["API_URL", "API_KEY"],
-      "outputs": [".next/**"],
-      "dependsOn": ["^build", "@statsify/skin-renderer#build:wasm"]
-    },
     "typecheck": {
       "outputs": [],
       "dependsOn": ["^typecheck"]
