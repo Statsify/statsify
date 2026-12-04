@@ -201,7 +201,7 @@ abandon_slot() {
 
 prune_images() {
   local keep=" $(slot_tag blue) $(slot_tag green) " image
-  docker images --filter "label=org.opencontainers.image.source=https://github.com/Statsify/statsify" \
+  docker images --filter "reference=statsify-*" \
     --format '{{.Repository}}:{{.Tag}}' | while read -r image; do
     [[ "$keep" == *" ${image##*:} "* ]] || docker rmi "$image" > /dev/null || true
   done
