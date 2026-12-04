@@ -120,7 +120,6 @@ USER statsify
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
-# the bots write commands.json next to their code
 RUN chown statsify:statsify .
 USER statsify
 
