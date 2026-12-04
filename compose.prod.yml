@@ -4,10 +4,8 @@ services:
   api:
     image: statsify-api
     build:
+      target: api
       args:
-        APP: api
-        BUILD: api-build
-        RUNTIME: api-runtime
         RELEASE: ${RELEASE:-}
         COMMIT_SHA: ${COMMIT_SHA:-}
     restart: unless-stopped
@@ -35,8 +33,8 @@ services:
   discord-bot:
     image: statsify-discord-bot
     build:
+      target: discord-bot
       args:
-        APP: discord-bot
         RELEASE: ${RELEASE:-}
         COMMIT_SHA: ${COMMIT_SHA:-}
     restart: unless-stopped
@@ -63,8 +61,8 @@ services:
   support-bot:
     image: statsify-support-bot
     build:
+      target: support-bot
       args:
-        APP: support-bot
         RELEASE: ${RELEASE:-}
         COMMIT_SHA: ${COMMIT_SHA:-}
     restart: unless-stopped
@@ -83,8 +81,8 @@ services:
   verify-server:
     image: statsify-verify-server
     build:
+      target: verify-server
       args:
-        APP: verify-server
         RELEASE: ${RELEASE:-}
         COMMIT_SHA: ${COMMIT_SHA:-}
     restart: unless-stopped
@@ -110,8 +108,8 @@ services:
   leaderboard-limiting:
     image: statsify-scripts
     build:
+      target: scripts
       args:
-        APP: scripts
         RELEASE: ${RELEASE:-}
         COMMIT_SHA: ${COMMIT_SHA:-}
     command: ["node", "--enable-source-maps", "src/limit-redis.ts"]
