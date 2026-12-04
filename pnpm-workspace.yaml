@@ -3,6 +3,10 @@ packages:
   - packages/**
   - '!packages/skin-renderer/pkg'
 
+catalog:
+  skia-canvas: 4.0.0
+  turbo: 2.11.13
+
 allowBuilds:
   '@nestjs/core': true
   '@scarf/scarf': true

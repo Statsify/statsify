@@ -15,14 +15,12 @@ import { connect } from "mongoose";
 import { generateCode } from "./generate-code.ts";
 import { getLogoPath } from "@statsify/assets";
 import { getModelForClass } from "@typegoose/typegoose";
+import { once } from "node:events";
 import { readFileSync } from "node:fs";
 
 const logger = new Logger("verify-server");
 
 const handleError = logger.error.bind(logger);
-
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
 
 const codeCreatedMessage = (code: string, time: Date) => {
   // Add on the expirey time to the time provided by mongo
@@ -88,6 +86,11 @@ const server = createServer({
     };
   },
 });
+
+await once(server, "listening");
+
+process.on("uncaughtException", handleError);
+process.on("unhandledRejection", handleError);
 
 logger.log("Server Started");
 
