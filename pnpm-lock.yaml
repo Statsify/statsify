@@ -162,6 +162,12 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    turbo:
+      specifier: 2.11.13
+      version: 2.11.13
+
 importers:
 
   .:
@@ -200,7 +206,7 @@ importers:
         specifier: ^1.68.0
         version: 1.95.0
       turbo:
-        specifier: ^2.9.16
+        specifier: 'catalog:'
         version: 2.11.13
       typescript:
         specifier: ^7.0.2

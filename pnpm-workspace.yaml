@@ -3,6 +3,9 @@ packages:
   - packages/**
   - '!packages/skin-renderer/pkg'
 
+catalog:
+  turbo: 2.11.13
+
 allowBuilds:
   '@nestjs/core': true
   '@scarf/scarf': true
