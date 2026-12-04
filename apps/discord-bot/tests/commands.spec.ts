@@ -20,7 +20,7 @@ const MAX_OPTIONS = 25;
 // t() returns the key itself when locales/en-US doesn't have it.
 const LOCALE_KEY = /^[\w-]+(\.[\w-]+)+$/;
 
-// Importing the locales makes `vitest --changed` rerun this for translations.
+// importing the locales makes `vitest --changed` rerun this for translations.
 import.meta.glob("../../../locales/*/*.json", { eager: true });
 
 const modules = import.meta.glob<Record<string, unknown>>("../src/commands/**/*.command.{ts,tsx}", {
