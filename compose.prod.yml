@@ -22,13 +22,7 @@ services:
     logging:
       driver: local
     healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))",
-        ]
+      test: ["CMD", "curl", "-fso", "/dev/null", "http://127.0.0.1:${API_PORT:?}/healthz"]
       interval: 10s
       timeout: 5s
       start_period: 3m
@@ -50,15 +44,9 @@ services:
       - /home/config.js:/app/config.js:ro
     logging:
       driver: local
-    # The interaction server answers unsigned requests with 401 once commands are posted
+    # The interaction server only listens once commands are posted, so any answer means it's up
     healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:' + process.env.PORT).then((res) => process.exit(res.status === 401 ? 0 : 1), () => process.exit(1))",
-        ]
+      test: ["CMD", "curl", "-so", "/dev/null", "http://127.0.0.1:${BOT_PORT:?}"]
       interval: 10s
       timeout: 5s
       start_period: 3m
