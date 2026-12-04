@@ -11,8 +11,10 @@ services:
     init: true
     environment:
       SENTRY_RELEASE: ${TAG:?}
+    secrets:
+      - source: config
+        target: /app/config.js
     volumes:
-      - /home/config.js:/app/config.js:ro
       - /media:/media
     logging:
       driver: local
@@ -32,8 +34,9 @@ services:
     init: true
     environment:
       SENTRY_RELEASE: ${TAG:?}
-    volumes:
-      - /home/config.js:/app/config.js:ro
+    secrets:
+      - source: config
+        target: /app/config.js
     logging:
       driver: local
     # The interaction server only listens once commands are posted, so any answer means it's up
@@ -72,8 +75,9 @@ services:
     init: true
     environment:
       SENTRY_RELEASE: ${TAG:?}
-    volumes:
-      - /home/config.js:/app/config.js:ro
+    secrets:
+      - source: config
+        target: /app/config.js
     logging:
       driver: local
 
@@ -87,8 +91,9 @@ services:
     init: true
     environment:
       SENTRY_RELEASE: ${TAG:?}
-    volumes:
-      - /home/config.js:/app/config.js:ro
+    secrets:
+      - source: config
+        target: /app/config.js
     logging:
       driver: local
 
@@ -103,11 +108,14 @@ services:
     init: true
     environment:
       SENTRY_RELEASE: ${TAG:?}
-    volumes:
-      - /home/config.js:/app/config.js:ro
+    secrets:
+      - source: config
+        target: /app/config.js
     logging:
       driver: local
 
 secrets:
+  config:
+    file: /home/config.js
   tunnel-token:
     file: /home/tunnel-token
