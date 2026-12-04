@@ -13,10 +13,12 @@ import { I18nLoaderService, scanCommands } from "@statsify/discord";
 import { RestClient } from "tiny-discord";
 import { expect, it, suite } from "vitest";
 import { join } from "node:path";
+import { z } from "zod";
 import type { Constructor } from "@statsify/util";
 
 const MAX_COMMAND_CHARACTERS = 4000;
 const MAX_OPTIONS = 25;
+const LOCALE_KEY = /^[\w-]+(\.[\w-]+)+$/;
 
 // Importing the locales makes `vitest --changed` rerun this for translations.
 import.meta.glob("../../../locales/*/*.json", { eager: true });
@@ -39,18 +41,45 @@ const commands = Object.values(modules)
   )
   .map((constructor) => scanCommands(Container.get(constructor), constructor).toJSON());
 
-interface Option {
-  name: string;
-  description: string;
-  description_localizations: Record<string, string>;
-  choices?: { name: string; value: string | number }[];
-  options?: Option[];
-}
+const textSchema = z.string().min(1).max(100);
 
-const getOptions = (option: Option): Option[] => [
-  option,
-  ...(option.options ?? []).flatMap(getOptions),
-];
+const descriptionSchema = textSchema.refine(
+  (description) => !LOCALE_KEY.test(description),
+  "Missing translation"
+);
+
+const choiceSchema = z.object({
+  name: textSchema,
+  value: z.union([z.string().max(32), z.number()]),
+});
+
+const optionSchema = z.object({
+  name: z
+    .string()
+    .regex(/^[-_\p{L}\p{N}]{3,32}$/u)
+    .lowercase(),
+  description: descriptionSchema,
+  description_localizations: z.record(z.string(), descriptionSchema),
+  choices: z.optional(z.array(choiceSchema).max(MAX_OPTIONS)),
+  get options() {
+    return z.optional(z.array(optionSchema).max(MAX_OPTIONS));
+  },
+});
+
+type Option = z.infer<typeof optionSchema>;
+
+function getCharacters(option: Option): number {
+  const descriptions = [option.description, ...Object.values(option.description_localizations)];
+  const choices = option.choices ?? [];
+  const options = option.options ?? [];
+
+  return (
+    option.name.length +
+    Math.max(...descriptions.map((description) => description.length)) +
+    choices.reduce((sum, { name, value }) => sum + name.length + `${value}`.length, 0) +
+    options.reduce((sum, child) => sum + getCharacters(child), 0)
+  );
+}
 
 suite("commands", () => {
   it("should load", () => {
@@ -58,32 +87,6 @@ suite("commands", () => {
   });
 
   it.each(commands)("should fit Discord's limits in /$name", (command) => {
-    let size = 0;
-
-    for (const option of getOptions(command)) {
-      const descriptions = [option.description, ...Object.values(option.description_localizations)];
-      const choices = option.choices ?? [];
-
-      expect.soft(option.name).toMatch(/^[-_\p{L}\p{N}]{3,32}$/u);
-      expect.soft(option.name).toBe(option.name.toLowerCase());
-      expect.soft(option.description).not.toMatch(/^[\w-]+(\.[\w-]+)+$/);
-      expect.soft(option.options?.length ?? 0).toBeLessThanOrEqual(MAX_OPTIONS);
-      expect.soft(choices.length).toBeLessThanOrEqual(MAX_OPTIONS);
-
-      for (const text of [...descriptions, ...choices.map((choice) => choice.name)]) {
-        expect.soft(text.length, text).toBeGreaterThan(0);
-        expect.soft(text.length, text).toBeLessThanOrEqual(100);
-      }
-
-      const values = choices.map((choice) => choice.value);
-
-      for (const value of values.filter((value) => typeof value === "string"))
-        expect.soft(value.length, value).toBeLessThanOrEqual(32);
-
-      size += option.name.length + Math.max(...descriptions.map((text) => text.length));
-      size += choices.reduce((sum, { name, value }) => sum + name.length + `${value}`.length, 0);
-    }
-
-    expect(size).toBeLessThanOrEqual(MAX_COMMAND_CHARACTERS);
+    expect(getCharacters(optionSchema.parse(command))).toBeLessThanOrEqual(MAX_COMMAND_CHARACTERS);
   });
 });
