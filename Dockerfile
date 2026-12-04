@@ -4,11 +4,12 @@ FROM ghcr.io/pnpm/pnpm:12.16.1@sha256:33081d3d2c96ba582d316cfd630f0f43961d9c60ff
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
 
-# Only the lockfile's Node and turbo versions go on, so other lockfile changes keep the cache
+# Only the lockfile versions the stages below use, so other lockfile changes keep the cache
 FROM os AS versions
 RUN --mount=type=bind,source=pnpm-lock.yaml,target=/tmp/pnpm-lock.yaml \
   grep -m1 -o 'node@runtime:[0-9.]*' /tmp/pnpm-lock.yaml | cut -d: -f2 > /node-version \
-  && grep -m1 -o '^  turbo@[0-9.]*' /tmp/pnpm-lock.yaml | tr -d ' ' > /turbo
+  && grep -m1 -o '^  turbo@[0-9.]*' /tmp/pnpm-lock.yaml | tr -d ' ' > /turbo \
+  && grep -m1 -o '^  skia-canvas@[0-9.]*' /tmp/pnpm-lock.yaml | tr -d ' ' > /skia-canvas
 
 FROM rust:1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS node
 ENV PNPM_HOME=/pnpm CI=true TURBO_TELEMETRY_DISABLED=1
@@ -51,14 +52,16 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 
 FROM node AS backgrounds
 WORKDIR /app/apps/scripts
-RUN --mount=type=bind,source=apps/scripts/package.json,target=/tmp/package.json \
-  --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-  pnpm add "skia-canvas@$(sed -n 's/.*"skia-canvas": "\(.*\)".*/\1/p' /tmp/package.json)"
+COPY --from=versions /skia-canvas /tmp/
+RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm pnpm add "$(cat /tmp/skia-canvas)"
 COPY apps/scripts/src/blur-backgrounds.ts src/
 COPY --parents assets/*/backgrounds assets/*/LICENSE /app/
 RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 
 FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime
+# The image's Node has to match the lockfile's, which the build uses
+RUN --mount=type=bind,from=versions,source=/node-version,target=/tmp/node-version \
+  test "$(node -v)" = "v$(cat /tmp/node-version)"
 ENV NODE_ENV=production FORCE_COLOR=3 NODE_OPTIONS=--unhandled-rejections=warn
 RUN apt-get update \
   && apt-get install -y --no-install-recommends curl \

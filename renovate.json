@@ -7,6 +7,14 @@
   ],
   "labels": ["dependencies"],
   "schedule": ["before 12pm on Sunday"],
+  "packageRules": [
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "enabled": false
+    }
+  ],
   "npm": {
     "rangeStrategy": "bump",
     "packageRules": [
