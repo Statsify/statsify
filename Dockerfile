@@ -2,8 +2,6 @@ ARG PNPM_VERSION=12.16.1
 ARG NODE_VERSION=24.22.3
 # renovate: datasource=npm depName=turbo
 ARG TURBO_VERSION=2.11.13
-# renovate: datasource=npm depName=skia-canvas
-ARG SKIA_CANVAS_VERSION=4.0.0
 ARG RUST_VERSION=1.99
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
 ARG SUPERCRONIC_AMD64_TAG=v0.2.52
@@ -69,13 +67,9 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm prune --prod
 
-FROM base AS backgrounds
-WORKDIR /app/apps/scripts
-ARG SKIA_CANVAS_VERSION
-RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm add "skia-canvas@${SKIA_CANVAS_VERSION}"
-COPY apps/scripts/src/blur-backgrounds.ts src/
+FROM builder AS backgrounds
 COPY assets /app/assets
+WORKDIR /app/apps/scripts
 RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
 
 FROM scratch AS supercronic-amd64
