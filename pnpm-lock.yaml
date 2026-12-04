@@ -164,6 +164,9 @@ settings:
 
 catalogs:
   default:
+    skia-canvas:
+      specifier: 4.0.0
+      version: 4.0.0
     turbo:
       specifier: 2.11.13
       version: 2.11.13
@@ -302,7 +305,7 @@ importers:
         specifier: ^7.8.1
         version: 7.8.2
       skia-canvas:
-        specifier: 4.0.0
+        specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       undici:
         specifier: ^8.14.0
@@ -366,7 +369,7 @@ importers:
         specifier: ^0.2.2
         version: 0.2.2
       skia-canvas:
-        specifier: 4.0.0
+        specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
         specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
@@ -402,7 +405,7 @@ importers:
         specifier: ^5.7.0
         version: 5.11.1(supports-color@7.2.0)
       skia-canvas:
-        specifier: 4.0.0
+        specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
         specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
@@ -523,7 +526,7 @@ importers:
         specifier: ^0.2.2
         version: 0.2.2
       skia-canvas:
-        specifier: 4.0.0
+        specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
         specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
@@ -595,7 +598,7 @@ importers:
         specifier: workspace:^
         version: link:../schemas
       skia-canvas:
-        specifier: 4.0.0
+        specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
 
   packages/discord:
@@ -634,7 +637,7 @@ importers:
         specifier: ^0.2.2
         version: 0.2.2
       skia-canvas:
-        specifier: 4.0.0
+        specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
         specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
@@ -680,7 +683,7 @@ importers:
         specifier: workspace:^
         version: link:../util
       skia-canvas:
-        specifier: 4.0.0
+        specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       typedi:
         specifier: ^0.10.0

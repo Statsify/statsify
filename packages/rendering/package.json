@@ -24,7 +24,7 @@
     "@sentry/node": "^7.118.0",
     "@statsify/assets": "workspace:^",
     "@statsify/util": "workspace:^",
-    "skia-canvas": "4.0.0",
+    "skia-canvas": "catalog:",
     "typedi": "^0.10.0"
   }
 }

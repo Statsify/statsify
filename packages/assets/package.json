@@ -13,6 +13,6 @@
   "dependencies": {
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
-    "skia-canvas": "4.0.0"
+    "skia-canvas": "catalog:"
   }
 }

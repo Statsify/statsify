@@ -41,7 +41,7 @@
     "discord-api-types": "^0.38.22",
     "mongoose": "^8.5.2",
     "reflect-metadata": "^0.2.2",
-    "skia-canvas": "4.0.0",
+    "skia-canvas": "catalog:",
     "tiny-discord": "https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776",
     "typedi": "^0.10.0"
   }
