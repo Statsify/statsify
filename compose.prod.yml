@@ -1,83 +1,124 @@
 name: statsify
 
-x-app: &app
-  restart: unless-stopped
-  network_mode: host
-  init: true
-  environment:
-    FORCE_COLOR: 3
-    NODE_OPTIONS: --unhandled-rejections=warn
-  volumes:
-    - /home/config.js:/app/config.js:ro
-  logging:
-    driver: local
-
-x-release: &release
-  RELEASE: ${RELEASE:-}
-  COMMIT_SHA: ${COMMIT_SHA:-}
-
-x-healthcheck: &healthcheck
-  interval: 10s
-  timeout: 5s
-  start_period: 3m
-
 services:
   api:
-    <<: *app
     image: statsify-api
     build:
       args:
-        <<: *release
         APP: api
         BUILD: api-build
         RUNTIME: api-runtime
-    healthcheck:
-      <<: *healthcheck
-      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('api.port') + '/healthz').catch(() => undefined); process.exit(res?.ok ? 0 : 1);"]
+        RELEASE: ${RELEASE:-}
+        COMMIT_SHA: ${COMMIT_SHA:-}
+    restart: unless-stopped
+    network_mode: host
+    init: true
     volumes:
       - /home/config.js:/app/config.js:ro
       # The same path as api.mediaRoot in the config
       - /media:/media
+    logging:
+      driver: local
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "--input-type=module",
+          "-e",
+          "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('api.port') + '/healthz').catch(() => undefined); process.exit(res?.ok ? 0 : 1);",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
 
   discord-bot:
-    <<: *app
     image: statsify-discord-bot
     build:
       args:
-        <<: *release
         APP: discord-bot
+        RELEASE: ${RELEASE:-}
+        COMMIT_SHA: ${COMMIT_SHA:-}
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    volumes:
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local
     # The interaction server answers unsigned requests with 401 once commands are posted
     healthcheck:
-      <<: *healthcheck
-      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('discordBot.port')).catch(() => undefined); process.exit(res?.status === 401 ? 0 : 1);"]
+      test:
+        [
+          "CMD",
+          "node",
+          "--input-type=module",
+          "-e",
+          "import { config } from '@statsify/util'; const res = await fetch('http://127.0.0.1:' + await config('discordBot.port')).catch(() => undefined); process.exit(res?.status === 401 ? 0 : 1);",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
 
   support-bot:
-    <<: *app
     image: statsify-support-bot
     build:
       args:
-        <<: *release
         APP: support-bot
+        RELEASE: ${RELEASE:-}
+        COMMIT_SHA: ${COMMIT_SHA:-}
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    volumes:
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local
     healthcheck:
-      <<: *healthcheck
       test: ["CMD", "test", "-f", "/tmp/support-bot.ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
 
   verify-server:
-    <<: *app
     image: statsify-verify-server
     build:
       args:
-        <<: *release
         APP: verify-server
+        RELEASE: ${RELEASE:-}
+        COMMIT_SHA: ${COMMIT_SHA:-}
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    volumes:
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local
     healthcheck:
-      <<: *healthcheck
-      test: ["CMD", "node", "--input-type=module", "-e", "import { config } from '@statsify/util'; import { connect } from 'node:net'; connect(25565, await config('verifyServer.hostIp')).on('connect', () => process.exit(0)).on('error', () => process.exit(1));"]
+      test:
+        [
+          "CMD",
+          "node",
+          "--input-type=module",
+          "-e",
+          "import { config } from '@statsify/util'; import { connect } from 'node:net'; connect(25565, await config('verifyServer.hostIp')).on('connect', () => process.exit(0)).on('error', () => process.exit(1));",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
 
   leaderboard-limiting:
-    <<: *app
     image: statsify-scripts
     build:
       args:
-        <<: *release
         APP: scripts
+        RELEASE: ${RELEASE:-}
+        COMMIT_SHA: ${COMMIT_SHA:-}
     command: ["node", "--enable-source-maps", "src/limit-redis.ts"]
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    volumes:
+      - /home/config.js:/app/config.js:ro
+    logging:
+      driver: local
