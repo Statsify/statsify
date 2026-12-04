@@ -19,6 +19,8 @@ cd "$(dirname "$0")/.."
 STATE=/var/lib/statsify
 EDGE="$STATE/edge"
 SHARED_SERVICES=(support-bot verify-server leaderboard-limiting)
+# Keep above the healthcheck's start_period plus its retries, so the healthcheck rules first
+WAIT_TIMEOUT=420
 
 log() { echo "==> $*"; }
 
@@ -99,8 +101,8 @@ shared_stable() {
 
 start_shared() {
   local tag="$1"
-  shared_compose "$tag" up -d --wait --wait-timeout 300 --no-build --pull never "${SHARED_SERVICES[@]}" \
-    && shared_stable "$tag"
+  shared_compose "$tag" up -d --wait --wait-timeout "$WAIT_TIMEOUT" --no-build --pull never \
+    "${SHARED_SERVICES[@]}" && shared_stable "$tag"
 }
 
 # Called where errexit is off (left of ||), so every step checks its own result.
@@ -179,7 +181,7 @@ drain_and_stop() {
 start_slot() {
   local slot="$1" tag="$2"
   log "Starting $tag in $slot"
-  slot_compose "$slot" "$tag" up -d --wait --wait-timeout 300 --remove-orphans \
+  slot_compose "$slot" "$tag" up -d --wait --wait-timeout "$WAIT_TIMEOUT" --remove-orphans \
     --force-recreate --no-build --pull never \
     || { log "$tag isn't healthy in $slot, leaving the live slot as it is"; return 1; }
 }
@@ -192,7 +194,7 @@ abandon_slot() {
   [ -n "$live_tag" ] || return 0
 
   log "Posting the commands of $live_tag again"
-  slot_compose "$slot" "$live_tag" up -d --wait --wait-timeout 300 --force-recreate \
+  slot_compose "$slot" "$live_tag" up -d --wait --wait-timeout "$WAIT_TIMEOUT" --force-recreate \
     --no-build --pull never discord-bot \
     || log "WARNING: $live_tag didn't post its commands again, deploy or roll back to fix them"
   slot_compose "$slot" "$live_tag" stop || true
