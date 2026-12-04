@@ -50,9 +50,6 @@ $ pnpm typecheck
 ```
 
 ## 🚢 Deploying
-* Pushing a `v*` tag builds the images on the server and restarts the apps with `compose.prod.yml`
-* To roll back, run the Deploy workflow from the previous tag
-* The apps read the server's `/home/config.js`, so restart them after changing it
 
 ```bash
 # Following an app's logs
