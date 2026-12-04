@@ -155,7 +155,6 @@ restore_edge() {
   drain_edge "$tag"
 }
 
-# Old nginx workers exit once their requests finish, so a slot stops only after that
 drain_edge() {
   local tag="$1"
   for _ in $(seq 150); do
@@ -210,7 +209,6 @@ prune_images() {
   docker builder prune -f --filter until=168h > /dev/null
 }
 
-# An interrupted run can leave the file ahead of nginx, so nginx catches up first
 reconcile_edge() {
   if [ -f "$EDGE/upstreams.conf" ] && [ -n "$(shared_compose unused ps -q edge)" ]; then
     reload_edge unused
@@ -238,7 +236,6 @@ deploy() {
     [ $? -eq 2 ] || abandon_slot "$idle" "$tag"
     exit 1
   }
-  # Recorded only after the switch, so a rollback never picks a release that failed
   echo "$tag" > "$STATE/$idle.tag"
   if [ -n "$live" ]; then drain_and_stop "$live" || log "WARNING: $live didn't stop"; fi
 
