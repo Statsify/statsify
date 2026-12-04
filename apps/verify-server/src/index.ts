@@ -89,7 +89,6 @@ const server = createServer({
 
 await once(server, "listening");
 
-// Only after startup, so a failed start exits and the process gets restarted
 process.on("uncaughtException", handleError);
 process.on("unhandledRejection", handleError);
 

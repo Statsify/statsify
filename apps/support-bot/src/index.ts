@@ -82,6 +82,5 @@ Container.get(TicketService).init();
 
 await listener.listen();
 
-// Only after startup, so a failed start exits and the process gets restarted
 process.on("uncaughtException", handleError);
 process.on("unhandledRejection", handleError);
