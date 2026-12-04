@@ -9,7 +9,7 @@
 import { CachedPlayerDto } from "./cached-player.dto.js";
 import { ICON_SIZES, MAX_ICON_KEY_LENGTH } from "@statsify/skyblock/icon-key";
 import { PlayerDto } from "./player.dto.js";
-import { SKYBLOCK_SECTIONS } from "@statsify/skyblock";
+import { RARITIES, SKYBLOCK_SECTIONS } from "@statsify/skyblock";
 import { SkyBlockStats } from "@statsify/schemas";
 import { createZodDto } from "nestjs-zod";
 import { leaderboardField } from "./leaderboard-field.js";
@@ -52,6 +52,12 @@ export class SkyBlockIconDto extends createZodDto(
       .number()
       .pipe(z.literal([0, 1]))
       .default(0),
+  })
+) {}
+
+export class SkyBlockTooltipDto extends createZodDto(
+  z.object({
+    rarity: z.enum(RARITIES).optional().meta({ description: "The plain tooltip when left out" }),
   })
 ) {}
 

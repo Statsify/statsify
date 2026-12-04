@@ -14,6 +14,7 @@ import { Redis } from "ioredis";
 import {
   SKIN_URL,
   getItemIcon,
+  getTooltip,
   hasResourcePacks,
   refreshResourcePacks,
   setHeadSource,
@@ -22,7 +23,7 @@ import { fetch } from "undici";
 import { keepAliveAgent } from "#hypixel";
 import type { IconSize } from "@statsify/skyblock/icon-key";
 import type { Image } from "skia-canvas";
-import type { ItemTexture } from "@statsify/skyblock";
+import type { ItemTexture, Rarity } from "@statsify/skyblock";
 
 const HEAD_SECONDS = 30 * 24 * 60 * 60;
 // A head that didn't load draws Steve this long before its skin is retried.
@@ -41,9 +42,12 @@ export interface Icon {
   packs: boolean;
 }
 
-// A pack icon changes with the packs, and before they load it's 1.8's.
+// A pack image changes with the packs, and before they load it's 1.8's.
+export const packCacheControl = (packs: boolean) =>
+  packs ? `public, max-age=${PACK_ICON_SECONDS}` : "no-store";
+
 export function iconCacheControl(icon: Icon, legacy: boolean) {
-  if (!legacy) return icon.packs ? `public, max-age=${PACK_ICON_SECONDS}` : "no-store";
+  if (!legacy) return packCacheControl(icon.packs);
   return icon.standIn
     ? `public, max-age=${FAILED_HEAD_SECONDS}`
     : "public, max-age=31536000, immutable";
@@ -82,6 +86,12 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
 
     const png = await icon.canvas.toBuffer("png");
     return { png, standIn: icon.standIn, packs };
+  }
+
+  async getTooltip(rarity?: Rarity) {
+    const packs = hasResourcePacks();
+    const tooltip = await getTooltip(rarity);
+    return { png: await tooltip.toBuffer("png"), packs };
   }
 
   #refreshPacks() {

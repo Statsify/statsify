@@ -7,7 +7,13 @@
  */
 
 // Its own entry, so importing @statsify/skyblock doesn't load skia-canvas.
-import { ItemRenderer, type ItemStack, legacyItem, setCanvasBackend } from "@statsify/textures";
+import {
+  ItemRenderer,
+  type ItemStack,
+  type PackStack,
+  legacyItem,
+  setCanvasBackend,
+} from "@statsify/textures";
 import { activeResourcePacks, loadResourcePacks } from "@statsify/assets/resource-packs";
 import { createCanvas, downloadImage, loadImage } from "@statsify/rendering";
 import { Canvas } from "skia-canvas";
@@ -16,7 +22,8 @@ import { TEXTURE_PATHS } from "#data";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { canvasFromImage, loadPng, skiaCanvas } from "@statsify/textures/node";
 import type { CanvasRenderingContext2D, Image } from "skia-canvas";
-import type { ItemTexture } from "#types";
+import type { ItemTexture, Rarity } from "#types";
+import { drawTooltipSprite } from "./tooltip.js";
 
 setCanvasBackend(skiaCanvas);
 
@@ -384,6 +391,7 @@ function getLegacyIcon(texture: ItemTexture, size: number, glint: boolean) {
 }
 
 let packs: ItemRenderer | undefined;
+let packStack: PackStack | undefined;
 let packsId: string | undefined;
 
 const loadSkin = async (url: string) => {
@@ -397,10 +405,13 @@ export async function refreshResourcePacks() {
 
   const loaded = await loadResourcePacks();
   packs = loaded && new ItemRenderer(loaded.stack, undefined, loadSkin);
+  packStack = loaded?.stack;
   packsId = loaded?.id;
 }
 
 export const hasResourcePacks = () => packs !== undefined;
+
+export const getTooltip = (rarity?: Rarity) => drawTooltipSprite(packStack, rarity);
 
 function toItemStack(texture: ItemTexture, glint: boolean) {
   const { model: itemModel, customData } = texture;

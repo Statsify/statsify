@@ -31,6 +31,7 @@ import {
   SkyBlockIconDto,
   SkyBlockPriceDto,
   SkyBlockProfileDto,
+  SkyBlockTooltipDto,
 } from "#dtos";
 import {
   ErrorResponse,
@@ -43,7 +44,11 @@ import {
   SkyBlockNotFoundException,
   SkyBlockUnavailableException,
 } from "@statsify/api-client";
-import { SkyBlockIconsService, iconCacheControl } from "./skyblock-icons.service.js";
+import {
+  SkyBlockIconsService,
+  iconCacheControl,
+  packCacheControl,
+} from "./skyblock-icons.service.js";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
 import { SkyBlockResourcesService } from "./skyblock-resources.service.js";
 import { SkyBlockService } from "./skyblock.service.js";
@@ -169,6 +174,18 @@ export class SkyBlockController {
 
     reply.header("Cache-Control", iconCacheControl(icon, legacy));
     return new StreamableFile(icon.png, { type: "image/png" });
+  }
+
+  @Get("/tooltip")
+  @Auth({ role: AuthRole.WORKER, weight: 0 })
+  @ApiExcludeEndpoint()
+  async getTooltip(
+    @Query() { rarity }: SkyBlockTooltipDto,
+    @Res({ passthrough: true }) reply: FastifyReply
+  ) {
+    const { png, packs } = await this.#iconsService.getTooltip(rarity);
+    reply.header("Cache-Control", packCacheControl(packs));
+    return new StreamableFile(png, { type: "image/png" });
   }
 
   @ApiOperation({ summary: "Get What a SkyBlock Item is Worth" })
