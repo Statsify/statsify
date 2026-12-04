@@ -61,7 +61,6 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=turbo,target=/app/.turbo/cache \
     turbo run build --filter=api --filter=discord-bot --filter=support-bot
 
-# pnpm deploy would copy the workspace packages into node_modules, where node won't strip their types
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm prune --prod
 
