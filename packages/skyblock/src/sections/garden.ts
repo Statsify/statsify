@@ -15,9 +15,8 @@ import {
   type Rarity,
 } from "#types";
 import { getLevel } from "#leveling";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import { resourceItem } from "#textures";
-import type { RawGarden, RawMember } from "#raw";
 
 // The composter menu's order, since the synced table's keys are sorted.
 const COMPOSTER_UPGRADES = [
@@ -87,15 +86,16 @@ const getSkinName = (items: ItemsResource, id: string, kind: "Barn" | "Greenhous
   getSkinItemName(items, id, kind) ?? ITEMLESS_SKIN_NAMES[id] ?? prettify(id);
 
 export function getGarden(
-  member: RawMember,
-  garden: RawGarden | null | undefined,
+  member: APIData,
+  garden: APIData | null | undefined,
   items: ItemsResource
 ): GardenSection {
   const player = member.garden_player_data;
   const analyzed = new Set(player?.analyzed_greenhouse_crops);
 
   // The list also holds plants that aren't mutations, like a Dead Plant.
-  const mutations = (player?.discovered_greenhouse_crops ?? []).filter(
+  const discovered: string[] = player?.discovered_greenhouse_crops ?? [];
+  const mutations = discovered.filter(
     (id) => items.items[id.toUpperCase()]?.category === "MUTATION"
   );
 
@@ -112,9 +112,10 @@ export function getGarden(
   };
 }
 
-function toGardenView(garden: RawGarden, items: ItemsResource): GardenView {
+function toGardenView(garden: APIData, items: ItemsResource): GardenView {
   const commissions = garden.commission_data;
-  const { selected_barn_skin: selected, unlocked_barn_skins: unlockedSkins = [] } = garden;
+  const selected: string | undefined = garden.selected_barn_skin;
+  const unlockedSkins: string[] = garden.unlocked_barn_skins ?? [];
 
   return {
     level: getLevel(garden.garden_experience ?? 0, GARDEN.garden_exp, GARDEN.garden_exp.length),
@@ -146,7 +147,7 @@ function toGardenView(garden: RawGarden, items: ItemsResource): GardenView {
     visitors: {
       unique: commissions?.unique_npcs_served ?? 0,
       served: commissions?.total_completed ?? 0,
-      list: Object.entries(commissions?.visits ?? {})
+      list: Object.entries<number>(commissions?.visits ?? {})
         .map(([id, visits]) => ({
           id,
           name: VISITOR_NAMES[id] ?? prettify(id),

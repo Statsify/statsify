@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { RawMember } from "#raw";
 import type { RiftSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 // The wiki's counts, since Hypixel doesn't send how many there are to find.
 export const RIFT_TOTALS = {

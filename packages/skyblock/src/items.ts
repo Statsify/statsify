@@ -11,8 +11,7 @@ import { decodeInventory } from "#nbt";
 import { getItemTexture, resourceTexture, skinHash } from "#textures";
 import { RARITY_COLORS } from "./display.js";
 import { normalizeItemText } from "#lore";
-import { removeFormatting } from "@statsify/util";
-import type { RawItem, RawItemAttributes, RawItemsResource, RawNbt } from "#raw";
+import { removeFormatting, type APIData } from "@statsify/util";
 
 const RARITY_NAMES = new Map<string, Rarity>([
   ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
@@ -63,16 +62,14 @@ const DRILL_PARTS = [
 
 // A slot named for one gem holds its quality, while COMBAT_0 names its gem
 // in COMBAT_0_gem.
-function getGems(raw: unknown): ItemView["gems"] {
-  if (!raw || typeof raw !== "object") return;
-  const slots = raw as Record<string, unknown>;
+function getGems(slots: APIData | undefined): ItemView["gems"] {
+  if (!slots || typeof slots !== "object") return;
 
   const gems: NonNullable<ItemView["gems"]> = [];
   for (const [key, value] of Object.entries(slots)) {
     if (key === "unlocked_slots" || key.endsWith("_gem")) continue;
 
-    const quality =
-      typeof value === "string" ? value : (value as { quality?: unknown } | null)?.quality;
+    const quality = typeof value === "string" ? value : value?.quality;
     if (typeof quality !== "string") continue;
 
     const slot = key.replace(/_\d+$/, "");
@@ -83,7 +80,7 @@ function getGems(raw: unknown): ItemView["gems"] {
   return gems.length > 0 ? gems : undefined;
 }
 
-function getItemDetails(attributes: RawItemAttributes) {
+function getItemDetails(attributes: APIData) {
   const counters: Record<string, number> = {};
   for (const key of COUNTERS) {
     const value = nbtNumber(attributes[key]);
@@ -93,7 +90,7 @@ function getItemDetails(attributes: RawItemAttributes) {
   const drillParts = DRILL_PARTS.map((part) => attributes[part])
     .filter((id) => typeof id === "string")
     .map((id) => id.toUpperCase());
-  const [rune] = Object.entries(attributes.runes ?? {});
+  const [rune] = Object.entries<number>(attributes.runes ?? {});
 
   return {
     reforge: attributes.modifier,
@@ -113,7 +110,7 @@ function getItemDetails(attributes: RawItemAttributes) {
   };
 }
 
-export function toItemView(item: RawItem): ItemView {
+export function toItemView(item: APIData): ItemView {
   const attributes = item.tag?.ExtraAttributes ?? {};
   const id = attributes.id ?? `minecraft:${item.id}:${item.Damage}`;
   const lore = (item.tag?.display?.Lore ?? []).map(normalizeItemText);
@@ -131,10 +128,7 @@ export function toItemView(item: RawItem): ItemView {
 }
 
 // A toolkit's tool has no name or lore, so the items resource draws it.
-export function toToolkitItemView(
-  attributes: RawItemAttributes,
-  items: ItemsResource
-): ItemView | null {
+export function toToolkitItemView(attributes: APIData, items: ItemsResource): ItemView | null {
   const resource = attributes.id ? items.items[attributes.id] : undefined;
   const texture = resource && resourceTexture(resource);
   if (!attributes.id || !resource || !texture) return null;
@@ -155,11 +149,11 @@ export function toToolkitItemView(
   };
 }
 
-export function decodeSlots(blob: RawNbt): Slots {
+export function decodeSlots(blob: APIData): Slots {
   return decodeInventory(blob).map((item) => item && toItemView(item));
 }
 
-export function parseItemsResource(raw: RawItemsResource): ItemsResource {
+export function parseItemsResource(raw: APIData): ItemsResource {
   // The museum keeps an armor set under the set's key, which its pieces name.
   const museum: Record<string, string> = {};
   for (const { id, museum_data: data } of raw.items) {
@@ -189,7 +183,7 @@ export function parseItemsResource(raw: RawItemsResource): ItemsResource {
           glowing,
           generator,
           generator_tier,
-        }) => [
+        }: APIData) => [
           id,
           {
             name,
