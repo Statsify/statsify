@@ -21,6 +21,7 @@
     "@orpc/tanstack-query": "1.15.7",
     "@radix-ui/react-slot": "^1.2.4",
     "@sentry/tanstackstart-react": "11.8.0",
+    "@statsify/config": "workspace:^",
     "@statsify/contract": "workspace:^",
     "@statsify/profiles": "workspace:^",
     "@statsify/schemas": "workspace:^",

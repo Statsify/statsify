@@ -13,7 +13,7 @@ import { Container } from "typedi";
 import { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 import { Logger } from "@statsify/logger";
 import { VerifyCommand } from "#commands/verify.command";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { loadFonts } from "@statsify/profiles";
 import { join } from "node:path";
 
