@@ -31,12 +31,12 @@ import { SkyBlockService } from "./skyblock.service.js";
 @Controller("/skyblock")
 @ApiTags("SkyBlock")
 export class SkyBlockController {
-  readonly #skyblockService: SkyBlockService;
-  readonly #pricesService: SkyBlockPricesService;
+  private readonly skyblockService: SkyBlockService;
+  private readonly pricesService: SkyBlockPricesService;
 
   constructor(skyblockService: SkyBlockService, pricesService: SkyBlockPricesService) {
-    this.#skyblockService = skyblockService;
-    this.#pricesService = pricesService;
+    this.skyblockService = skyblockService;
+    this.pricesService = pricesService;
   }
 
   @ApiOperation({
@@ -56,7 +56,7 @@ export class SkyBlockController {
   async getProfiles(@Query() { player, cache }: CachedPlayerDto) {
     return {
       success: true,
-      player: await this.#skyblockService.getProfiles(player, cache),
+      player: await this.skyblockService.getProfiles(player, cache),
     };
   }
 
@@ -75,7 +75,7 @@ export class SkyBlockController {
   @Auth({ role: AuthRole.WORKER, weight: 3 })
   @Get("/profile")
   async getProfile(@Query() { player, profile: name, sections, cache }: SkyBlockProfileDto) {
-    const profile = await this.#skyblockService.getProfile(player, sections, cache, name);
+    const profile = await this.skyblockService.getProfile(player, sections, cache, name);
 
     return {
       success: true,
@@ -97,7 +97,7 @@ export class SkyBlockController {
   @Auth({ role: AuthRole.WORKER, weight: 1 })
   @Get("/price")
   async getPrice(@Query() { item }: SkyBlockPriceDto) {
-    const price = await this.#pricesService.getPrice(item);
+    const price = await this.pricesService.getPrice(item);
 
     return {
       success: true,

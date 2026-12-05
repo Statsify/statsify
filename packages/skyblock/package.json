@@ -64,10 +64,10 @@
     "@statsify/math": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
+    "@swc/helpers": "catalog:",
     "lru-cache": "^11.5.3",
     "prismarine-nbt": "2.8.0",
-    "skia-canvas": "4.0.0",
+    "skia-canvas": "catalog:",
     "skyhelper-networth": "2.11.1"
   }
 }
