@@ -20,7 +20,7 @@ const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
-export class HypixelRequestError extends Error {
+class HypixelRequestError extends Error {
   readonly response: Response;
 
   constructor(response: Response) {

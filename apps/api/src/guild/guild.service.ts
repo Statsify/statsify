@@ -72,7 +72,7 @@ export class GuildService {
       type === GuildQuery.PLAYER &&
       !cachedGuild &&
       cache !== CacheLevel.LIVE &&
-      (await this.redis.exists(guildlessKey(tag)))
+      (await this.redis.exists(guildlessKey(tag))) > 0
     ) {
       throw new GuildNotFoundException(displayName);
     }
@@ -259,10 +259,8 @@ export class GuildService {
         .exec();
     }
 
-    return await Promise.all([
-      this.guildModel.deleteOne({ id: cachedGuild.id }).lean().exec(),
-      this.guildLeaderboardService.addLeaderboards(Guild, flatten(cachedGuild), "id", true),
-    ]);
+    await this.guildLeaderboardService.addLeaderboards(Guild, flatten(cachedGuild), "id", true);
+    return await this.guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
   private async getMemberName(member: GuildMember, cachedMember?: GuildMember) {
