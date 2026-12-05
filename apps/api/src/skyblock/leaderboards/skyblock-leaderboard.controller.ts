@@ -9,7 +9,7 @@
 import { Auth, AuthRole } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
 import { LeaderboardQuery } from "@statsify/api-client";
-import { SkyBlockLeaderboardDto } from "#dtos";
+import { PlayerDto, SkyBlockLeaderboardDto } from "#dtos";
 import { SkyBlockLeaderboardService } from "./skyblock-leaderboard.service.js";
 import { SkyBlockStats } from "@statsify/schemas";
 
@@ -39,5 +39,11 @@ export class SkyBlockLeaderboardController {
     }
 
     return this.skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
+  }
+
+  @Post("/rankings")
+  @Auth({ role: AuthRole.WORKER, weight: 5 })
+  getSkyBlockRankings(@Body() { player }: PlayerDto) {
+    return this.skyblockLeaderboardService.getPlayerRankings(player);
   }
 }
