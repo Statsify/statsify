@@ -604,9 +604,9 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
-      '@swc/helpers':
-        specifier: 'catalog:'
-        version: 0.5.24
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
       undici:
         specifier: 'catalog:'
         version: 8.14.1
