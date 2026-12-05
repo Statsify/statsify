@@ -8,9 +8,8 @@
 
 import _positions from "../../positions.json" with { type: "json" };
 import _sizes from "../../sizes.json" with { type: "json" };
-import type { Canvas, CanvasRenderingContext2D, ImageData } from "skia-canvas";
+import { type CanvasRenderingContext2D, type Image, ImageData } from "skia-canvas";
 import { type TextNode, type Token, tokens } from "./tokens.ts";
-import { createCanvas } from "../canvas.ts";
 import { join } from "node:path";
 import { loadImage } from "../hooks/loadImage.ts";
 import { readdir } from "node:fs/promises";
@@ -29,40 +28,72 @@ interface Sizes {
   unicode: CharacterSizes;
 }
 
+interface GlyphPage {
+  scale: number;
+  bounds: Uint32Array;
+  runs: Uint8Array;
+}
+
+const GLYPHS_PER_PAGE = 256;
+
+const ASCII_LOCATIONS = new Map(
+  positions.flatMap((row, y) => row.map((unicode, x) => [unicode, { x, y }] as const))
+);
+
+const CHARACTERS_BY_PAGE = Map.groupBy(Object.keys(sizes.unicode), (unicode) =>
+  unicode in sizes.ascii ? "ascii" : unicode.slice(0, 2).toLowerCase()
+);
+
+const getGlyphRuns = (
+  page: ImageData,
+  left: number,
+  top: number,
+  width: number,
+  height: number
+) => {
+  const runs: number[] = [];
+  const isOpaque = (x: number, y: number) =>
+    page.data[((top + y) * page.width + left + x) * 4 + 3] !== 0;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!isOpaque(x, y)) continue;
+
+      const start = x;
+      while (x < width && isOpaque(x, y)) x++;
+
+      runs.push(start, y, x - start);
+    }
+  }
+
+  return runs;
+};
+
 export class FontRenderer {
-  #images: Map<string, Canvas>;
+  #pages: Map<string, GlyphPage>;
 
   #gradient: boolean;
 
   constructor(gradient: boolean) {
     this.#gradient = gradient;
 
-    this.#images = new Map();
+    this.#pages = new Map();
   }
 
   async loadImages(fontPath: string) {
     const files = await readdir(fontPath);
 
-    const pictures = await Promise.all(
+    await Promise.all(
       files
         .filter((file) => file.endsWith(".png"))
         .map(async (file) => {
-          const image = await loadImage(join(fontPath, file));
           const id = file.replace("unicode_page_", "").replace(".png", "");
-          return [id, image] as const;
+          const characters = CHARACTERS_BY_PAGE.get(id);
+          if (!characters) return;
+
+          this.#loadPage(id, characters, await loadImage(join(fontPath, file)));
         })
     );
-
-    for (const [id, image] of pictures) {
-      const canvas = createCanvas(image.width, image.height);
-      const ctx = canvas.getContext("2d");
-
-      ctx.imageSmoothingEnabled = false;
-
-      ctx.drawImage(image, 0, 0);
-
-      this.#images.set(id, canvas);
-    }
   }
 
   measureText(nodes: TextNode[]): { width: number; height: number } {
@@ -169,24 +200,32 @@ export class FontRenderer {
     return unicode.toUpperCase() in sizes.ascii;
   }
 
-  #getTextureScale(canvas: Canvas) {
-    return canvas.width / 256;
-  }
+  #loadPage(id: string, characters: string[], image: Image) {
+    const page = new ImageData(image);
+    const scale = page.width / 256;
+    const isAscii = id === "ascii";
+    const runs: number[] = [];
+    const bounds = new Uint32Array(GLYPHS_PER_PAGE * 2);
 
-  #getCharacterImage(unicode: string, isAscii: boolean) {
-    return isAscii ? this.#images.get("ascii") : this.#images.get(`${unicode[0]}${unicode[1]}`);
+    for (const upperUnicode of characters) {
+      const { start = 0, width } = sizes[isAscii ? "ascii" : "unicode"][upperUnicode];
+      if (!width) continue;
+
+      const { x, y } = this.#getCharacterIndexLocation(upperUnicode.toLowerCase(), isAscii);
+      const slot = (y * 16 + x) * 2;
+
+      bounds[slot] = runs.length;
+      runs.push(
+        ...getGlyphRuns(page, (start + x * 16) * scale, y * 16 * scale, width * scale, 16 * scale)
+      );
+      bounds[slot + 1] = runs.length;
+    }
+
+    this.#pages.set(id, { scale, bounds, runs: Uint8Array.from(runs) });
   }
 
   #getCharacterIndexLocation(unicode: string, isAscii: boolean) {
-    if (isAscii) {
-      const y = positions.findIndex((row) => row.includes(unicode));
-      const x = positions[y].indexOf(unicode);
-
-      return {
-        x,
-        y,
-      };
-    }
+    if (isAscii) return ASCII_LOCATIONS.get(unicode)!;
 
     return {
       x: Number.parseInt(unicode[3], 16),
@@ -197,29 +236,20 @@ export class FontRenderer {
   #getCharacterMetadata(char: string, size: number) {
     const unicode = this.#getUnicode(char);
     const isAscii = this.#isAscii(unicode);
-    const image = this.#getCharacterImage(unicode, isAscii);
+    const page = this.#pages.get(isAscii ? "ascii" : unicode.slice(0, 2));
+    const width = sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()]?.width;
 
-    if (!image) return null;
+    if (!page || !width) return null;
 
     const { x, y } = this.#getCharacterIndexLocation(unicode, isAscii);
-
-    const scale = this.#getTextureScale(image);
-
-    const characterSize = sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()];
-
-    if (!characterSize?.width) return null;
-
-    const startOffset = characterSize.start ?? 0;
-    const width = characterSize.width;
+    const slot = (y * 16 + x) * 2;
+    const { scale, bounds, runs } = page;
 
     return {
-      x: (startOffset + x * 16) * scale,
-      y: y * 16 * scale,
+      runs: runs.subarray(bounds[slot], bounds[slot + 1]),
       width: width * scale,
-      height: 16 * scale,
-      scale,
       isAscii,
-      image,
+      scale,
       size: scale === 1 ? size / 2 : size,
     };
   }
@@ -277,15 +307,13 @@ export class FontRenderer {
 
     if (!metadata) return 0;
 
-    const { x: charX, y: charY, width, height, scale, isAscii, image, size } = metadata;
-
-    const imageData = image.getContext("2d").getImageData(charX, charY, width, height);
+    const { width, scale, isAscii, runs, size } = metadata;
 
     ctx.filter = this.#gradient ? "brightness(15%)" : "brightness(25%)";
 
     this.#fillFormattedCharacter(
       ctx,
-      imageData,
+      runs,
       x,
       y,
       width,
@@ -304,7 +332,7 @@ export class FontRenderer {
 
     this.#fillFormattedCharacter(
       ctx,
-      imageData,
+      runs,
       x,
       y,
       width,
@@ -324,7 +352,7 @@ export class FontRenderer {
 
   #fillFormattedCharacter(
     ctx: CanvasRenderingContext2D,
-    imageData: ImageData,
+    runs: Uint8Array,
     x: number,
     y: number,
     width: number,
@@ -350,17 +378,7 @@ export class FontRenderer {
       y += 2 * scale * size;
     }
 
-    this.#fillPlainCharacter(
-      ctx,
-      imageData,
-      characterX,
-      characterY,
-      width,
-      scale,
-      size,
-      color,
-      italic
-    );
+    this.#fillPlainCharacter(ctx, runs, characterX, characterY, scale, size, color, italic);
 
     if (underline) this.#fillUnderline(ctx, x, y, width, scale, size, color);
     if (strikethrough) this.#fillStrikethrough(ctx, x, y, width, scale, size, color);
@@ -368,10 +386,9 @@ export class FontRenderer {
     if (bold) {
       this.#fillPlainCharacter(
         ctx,
-        imageData,
+        runs,
         characterX + scale * size,
         characterY,
-        width,
         scale,
         size,
         color,
@@ -383,10 +400,9 @@ export class FontRenderer {
       if (isAscii)
         this.#fillPlainCharacter(
           ctx,
-          imageData,
+          runs,
           characterX + boldOffset,
           characterY,
-          width,
           scale,
           size,
           color,
@@ -400,45 +416,37 @@ export class FontRenderer {
 
   #fillPlainCharacter(
     ctx: CanvasRenderingContext2D,
-    imageData: ImageData,
+    runs: Uint8Array,
     x: number,
     y: number,
-    width: number,
     scale: number,
     size: number,
     color: Fill,
     italic: boolean
   ) {
-    function createLetterPath(filter?: (x: number, y: number) => boolean) {
+    function createLetterPath(filter?: (y: number) => boolean) {
       ctx.beginPath();
 
-      for (let i = 0; i < imageData.data.length; i += 4) {
-        if (imageData.data[i + 3] === 0) continue;
+      for (let i = 0; i < runs.length; i += 3) {
+        const runX = runs[i];
+        const runY = runs[i + 1];
+        const length = runs[i + 2];
 
-        const canvasX = (i / 4) % width;
-        const canvasY = Math.floor(i / 4 / width);
-
-        if (filter && !filter(canvasX, canvasY)) continue;
+        if (filter && !filter(runY)) continue;
 
         let offset = 0;
 
         if (italic) {
-          if (canvasY < 2 * scale) offset = 2;
-          else if (canvasY < 6 * scale) offset = 1;
-          else if (canvasY < 10 * scale) offset = 0;
-          else if (canvasY < 14 * scale) offset = -1;
-          else if (canvasY < 16 * scale) offset = -2;
+          if (runY < 2 * scale) offset = 2;
+          else if (runY < 6 * scale) offset = 1;
+          else if (runY < 10 * scale) offset = 0;
+          else if (runY < 14 * scale) offset = -1;
+          else if (runY < 16 * scale) offset = -2;
 
           offset *= scale * size;
         }
 
-        const charX = x + offset + canvasX * size;
-        const charY = y + canvasY * size;
-
-        ctx.moveTo(charX, charY);
-        ctx.lineTo(charX + size, charY);
-        ctx.lineTo(charX + size, charY + size);
-        ctx.lineTo(charX, charY + size);
+        ctx.rect(x + offset + runX * size, y + runY * size, length * size, size);
       }
 
       ctx.closePath();
@@ -452,11 +460,11 @@ export class FontRenderer {
 
     ctx.globalCompositeOperation = "soft-light";
 
-    createLetterPath((_, y) => y < 4 * scale);
+    createLetterPath((y) => y < 4 * scale);
     ctx.fillStyle = GRADIENT_TOP_OVERLAY;
     ctx.fill();
 
-    createLetterPath((_, y) => y > 10 * scale);
+    createLetterPath((y) => y > 10 * scale);
     ctx.fillStyle = GRADIENT_BOTTOM_OVERLAY;
     ctx.fill();
 
