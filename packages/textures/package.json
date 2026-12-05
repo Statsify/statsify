@@ -1,0 +1,41 @@
+{
+  "name": "@statsify/textures",
+  "version": "0.0.0",
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./src/node.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "scripts": {
+    "build": "swc src --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check",
+    "generate": "pnpm build && node scripts/generate-minecraft-data.ts"
+  },
+  "dependencies": {
+    "@swc/helpers": "catalog:",
+    "fflate": "^0.8.3",
+    "idb": "^8.0.4"
+  },
+  "devDependencies": {
+    "skia-canvas": "catalog:"
+  },
+  "peerDependencies": {
+    "skia-canvas": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "skia-canvas": {
+      "optional": true
+    }
+  }
+}
