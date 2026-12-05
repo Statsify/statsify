@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 
 const DISCORD_API = "https://discord.com/api/v10";
 const DISCORD_TIMEOUT_MS = 10_000;

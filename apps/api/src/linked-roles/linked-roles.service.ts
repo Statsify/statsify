@@ -22,7 +22,8 @@ import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Logger } from "@statsify/logger";
 import { type Player, RoleConnection, User, getRoleConnectionMetadata } from "@statsify/schemas";
 import { PlayerService } from "#player";
-import { type Circular, config } from "@statsify/util";
+import type { Circular } from "@statsify/util";
+import { config } from "@statsify/config";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import type { ReturnModelType } from "@typegoose/typegoose";
 

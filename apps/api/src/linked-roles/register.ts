@@ -9,7 +9,7 @@
 import { ApplicationRoleConnectionMetadataType } from "discord-api-types/v10";
 import { ROLE_CONNECTION_METADATA } from "@statsify/schemas";
 import { RestClient } from "tiny-discord";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 
 const applicationId = await config("discordBot.applicationId");
 const token = await config("discordBot.token");
