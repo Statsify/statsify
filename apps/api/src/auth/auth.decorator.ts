@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiSecurity } from "@nestjs/swagger";
 import { AuthGuard } from "./auth.guard.js";
 import { AuthRole } from "./auth.role.js";
 import { SetMetadata, UseGuards, applyDecorators } from "@nestjs/common";
@@ -35,7 +34,6 @@ export function Auth({
     SetMetadata("auth-weight", weight),
     SetMetadata("auth-role", role),
     SetMetadata("auth-site-unlimited", siteUnlimited),
-    UseGuards(AuthGuard),
-    ApiSecurity("ApiKey")
+    UseGuards(AuthGuard)
   );
 }
