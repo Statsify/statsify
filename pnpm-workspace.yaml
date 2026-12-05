@@ -2,10 +2,11 @@ packages:
   - apps/**
   - packages/**
   - '!packages/skin-renderer/pkg'
+  - '!apps/site/.next'
+  - '!apps/site/.open-next'
 
 catalog:
   '@nestjs/common': ^11.1.6
-  '@nestjs/swagger': ^11.2.0
   '@sentry/node': ^7.118.0
   '@swc/helpers': ^0.5.23
   '@typegoose/typegoose': ^12.6.0
@@ -26,9 +27,9 @@ catalog:
 
 allowBuilds:
   '@nestjs/core': true
-  '@scarf/scarf': true
   '@swc/core': true
   esbuild: true
   sharp: true
   skia-canvas: true
   unrs-resolver: true
+  workerd: false

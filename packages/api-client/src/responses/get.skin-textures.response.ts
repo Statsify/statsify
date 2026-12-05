@@ -6,11 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { Skin } from "@statsify/schemas";
 import { SuccessResponse } from "./success.response.js";
 
 export class GetSkinTexturesResponse extends SuccessResponse {
-  @ApiProperty()
   skin: Skin;
 }
