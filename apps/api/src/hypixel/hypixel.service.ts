@@ -180,7 +180,7 @@ export class HypixelService {
   // Hypixel answers a profile with no Garden with a 404.
   async getSkyBlockGarden(profileId: string) {
     try {
-      const { garden } = await this.#request<{ garden: RawGarden }>(
+      const { garden } = await this.request<{ garden: RawGarden }>(
         "/v2/skyblock/garden",
         { profile: profileId },
         { timeout: SKYBLOCK_TIMEOUT_MS }
