@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { FontRenderer, createInstructions } from "../src/index.ts";
+import { createInstructions, lex } from "../src/index.ts";
 import { expect, it, suite } from "vitest";
 
 suite("createInstructions with no relative sizes", () => {
@@ -168,10 +168,9 @@ suite("JSX Fragments", () => {
   });
 });
 
-suite("FontRenderer", () => {
+suite("lex", () => {
   it("resets formatting without inheriting mutated parser state", () => {
-    const renderer = new FontRenderer(false);
-    const nodes = renderer.lex("§l[100]§r Player");
+    const nodes = lex("§l[100]§r Player");
 
     expect(nodes).toEqual([
       expect.objectContaining({ text: "[100]", bold: true }),
@@ -180,9 +179,7 @@ suite("FontRenderer", () => {
   });
 
   it("reads codes in either case and keeps the text after an unknown one", () => {
-    const renderer = new FontRenderer(false);
-
-    expect(renderer.lex("§Lbold§zstill bold§Rplain§")).toEqual([
+    expect(lex("§Lbold§zstill bold§Rplain§")).toEqual([
       expect.objectContaining({ text: "bold", bold: true }),
       expect.objectContaining({ text: "still bold", bold: true }),
       expect.objectContaining({ text: "plain", bold: false }),
