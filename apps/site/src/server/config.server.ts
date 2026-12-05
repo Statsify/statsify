@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { readFile } from "node:fs/promises";
-import { repoRoot } from "./repo-root.server";
+import { config } from "@statsify/config";
 
 interface SiteConfig {
   apiRoute: string;
@@ -21,16 +17,6 @@ interface SiteConfig {
   turnstileSecretKey: string;
   tracesSampleRate: number;
   environment: string;
-}
-
-interface RawConfig {
-  apiClient?: { route?: string };
-  site?: {
-    apiKey?: string;
-    turnstile?: { siteKey?: string; secretKey?: string };
-  };
-  sentry?: { siteDsn?: string; tracesSampleRate?: number };
-  environment?: string;
 }
 
 const TEST_CONFIG: SiteConfig = {
@@ -52,36 +38,34 @@ export function siteConfig(): Promise<SiteConfig> {
 async function load(): Promise<SiteConfig> {
   if (process.env.VITEST) return TEST_CONFIG;
 
-  const raw = await readRawConfig();
-  if (!raw.site?.apiKey && raw.environment !== "dev")
+  const [
+    apiRoute,
+    apiKey,
+    turnstileSiteKey,
+    turnstileSecretKey,
+    sentryDsn,
+    tracesSampleRate,
+    environment,
+  ] = await Promise.all([
+    config("apiClient.route", { default: "http://localhost:3000" }),
+    config("site.apiKey", { required: false }),
+    config("site.turnstile.siteKey", { required: false }),
+    config("site.turnstile.secretKey", { required: false }),
+    config("sentry.siteDsn", { required: false }),
+    config("sentry.tracesSampleRate", { required: false }),
+    config("environment", { default: "prod" }),
+  ]);
+
+  if (!apiKey && environment !== "dev")
     throw new Error("[site] site.apiKey must be set outside dev");
 
   return {
-    apiRoute: raw.apiClient?.route || "http://localhost:3000",
-    apiKey: raw.site?.apiKey ?? "",
-    turnstileSiteKey: raw.site?.turnstile?.siteKey ?? "",
-    turnstileSecretKey: raw.site?.turnstile?.secretKey ?? "",
-    sentryDsn: raw.sentry?.siteDsn || undefined,
-    tracesSampleRate: raw.sentry?.tracesSampleRate ?? 0.1,
-    environment: raw.environment ?? "prod",
+    apiRoute,
+    apiKey: apiKey ?? "",
+    turnstileSiteKey: turnstileSiteKey ?? "",
+    turnstileSecretKey: turnstileSecretKey ?? "",
+    sentryDsn,
+    tracesSampleRate: tracesSampleRate ?? 0.1,
+    environment,
   };
-}
-
-async function readRawConfig(): Promise<RawConfig> {
-  const root = repoRoot();
-
-  const json = join(root, "config.json");
-  if (existsSync(json)) return JSON.parse(await readFile(json, "utf8")) as RawConfig;
-
-  const js = join(root, "config.js");
-  if (existsSync(js)) {
-    const module = (await import(/* @vite-ignore */ pathToFileURL(js).href)) as {
-      default: RawConfig;
-    };
-    return module.default;
-  }
-
-  throw new Error(
-    "No config file detected! Copy config.schema.js to config.js in the repository root."
-  );
 }
