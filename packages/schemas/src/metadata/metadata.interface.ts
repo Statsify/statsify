@@ -8,8 +8,6 @@
 
 import type { Constructor } from "@statsify/util";
 
-export type Getter<T> = (target: T) => any;
-
 type NonHistoricalMetadata = "resetEvery" | "extraDisplay";
 
 export type HistoricalDisabledMetadata = Omit<LeaderboardDisabledMetadata, NonHistoricalMetadata>;
