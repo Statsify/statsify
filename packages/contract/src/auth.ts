@@ -32,7 +32,7 @@ export const [authMeta, getAuthMeta] = defineMeta(
 
 export const auth = {
   createKey: oc
-    .meta(openapi({ method: "POST", path: "/auth/key" }))
+    .meta(openapi({ method: "POST", path: "/auth/key", successStatus: 201 }))
     .meta(authMeta({ role: AuthRole.ADMIN }))
     .input(z.object({ name: z.string() }))
     .output(type<string>()),
