@@ -95,6 +95,7 @@ export const OverallQuests = createQuestsInstance(QuestTime.Overall, questModes)
 
 export interface GameQuests {
   total: number;
+  progress?: Record<string, number>;
 }
 
 export type GenericQuestInstance = {
@@ -162,4 +163,4 @@ export class Quests {
   }
 }
 
-export { HYPIXEL_TIME_ZONE, QuestTime, getWeeklyQuestReset } from "./util.js";
+export { HYPIXEL_TIME_ZONE, QUEST_TARGETS, QuestTime, getWeeklyQuestReset } from "./util.js";
