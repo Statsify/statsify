@@ -16,10 +16,10 @@
   },
   "dependencies": {
     "@statsify/assets": "workspace:^",
+    "@statsify/config": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
-    "@statsify/util": "workspace:^",
     "chalk": "catalog:",
     "inquirer": "^14.3.0",
     "ioredis": "catalog:",
