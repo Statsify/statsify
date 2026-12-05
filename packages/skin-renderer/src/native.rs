@@ -1,24 +1,64 @@
-use async_once::AsyncOnce;
-use lazy_static::lazy_static;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use statsify_render_core::camera::Camera;
+use statsify_render_core::renderer::native::NativeBackend;
+use statsify_render_core::renderer::Renderer;
+use tokio::sync::OnceCell;
 
-use crate::model::{ModelKind, ModelOuterLayer};
-use crate::renderer::native::NativeBackend;
-use crate::renderer::SkinRenderer;
+use crate::armor::Armor;
+use crate::model::{Model, ModelKind, ModelOuterLayer};
+use crate::pose::Pose;
 
-lazy_static! {
-  static ref SKIN_RENDERER: AsyncOnce<SkinRenderer<NativeBackend>> = AsyncOnce::new(async {
-    SkinRenderer::new(460, 800)
-      .await
-      .expect("skin renderer initialized")
-  });
+static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
+
+pub(crate) async fn renderer() -> crate::error::Result<&'static Renderer<NativeBackend>> {
+  Ok(
+    SKIN_RENDERER
+      .get_or_try_init(|| Renderer::new(460, 800))
+      .await?,
+  )
+}
+
+#[napi(object)]
+#[derive(Default)]
+pub struct RenderOptions {
+  pub armor: Option<Armor>,
+  /// Enchantment glint texture (PNG), needed when an armor piece is enchanted.
+  pub glint: Option<Uint8Array>,
+  /// Cape texture (PNG).
+  pub cape: Option<Uint8Array>,
+  /// Camera angle around the player in radians: 0 faces the front, π the back.
+  /// Defaults to -0.3.
+  pub yaw: Option<f64>,
+  #[napi(ts_type = "'standing' | 'punch' | 'sneak' | 'jump' | 'swim' | 'fly'")]
+  pub pose: Option<Pose>,
 }
 
 #[napi]
-pub async fn render_skin(skin: &[u8], slim: bool, extruded: bool) -> Result<Buffer> {
-  let renderer = SKIN_RENDERER.get().await;
+pub async fn render_skin(
+  skin: Uint8Array,
+  slim: bool,
+  extruded: bool,
+  options: Option<RenderOptions>,
+) -> Result<Buffer> {
+  let renderer = renderer().await?;
+  let options = options.unwrap_or_default();
 
+  // Loading and rendering block the thread, so they run off napi's async workers
+  let buffer = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
+    .await
+    .map_err(|error| crate::error::Error::RenderPanicked(error.to_string()))??;
+
+  Ok(buffer.into())
+}
+
+fn draw_skin(
+  renderer: &Renderer<NativeBackend>,
+  skin: &[u8],
+  slim: bool,
+  extruded: bool,
+  options: RenderOptions,
+) -> Result<Vec<u8>> {
   let model_kind = if slim {
     ModelKind::Slim
   } else {
@@ -31,8 +71,40 @@ pub async fn render_skin(skin: &[u8], slim: bool, extruded: bool) -> Result<Buff
     ModelOuterLayer::D2
   };
 
-  let model = renderer.load_skin(skin, model_kind, model_outer_layer)?;
-  let buffer = renderer.render(&model).await?;
+  let armor = options.armor.unwrap_or_default();
 
-  Ok(buffer.into())
+  let yaw = options
+    .yaw
+    .map(|yaw| narrow(yaw).ok_or(crate::error::Error::InvalidYaw))
+    .transpose()?;
+
+  let model = Model::load(
+    renderer,
+    skin,
+    model_kind,
+    model_outer_layer,
+    &armor,
+    options.glint.as_deref(),
+    options.cape.as_deref(),
+    options.pose.unwrap_or_default(),
+  )?;
+
+  let camera = match yaw {
+    Some(yaw) => renderer.camera().with_theta(yaw),
+    None => renderer.camera(),
+  };
+
+  let camera = Camera::Orbital(camera.fitted(model.points(), model.camera_radius()));
+
+  let buffer = renderer
+    .render(&model.draw_items(), &camera)
+    .map_err(crate::error::Error::from)?;
+
+  Ok(buffer)
+}
+
+// Checked after narrowing, since a huge f64 becomes an f32 infinity
+fn narrow(value: f64) -> Option<f32> {
+  let value = value as f32;
+  value.is_finite().then_some(value)
 }

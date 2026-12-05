@@ -3,27 +3,21 @@
   "version": "0.0.0",
   "type": "module",
   "main": "src/index.ts",
-  "exports": {
-    ".": "./src/index.ts",
-    "./resource-packs": "./src/resource-packs.ts"
-  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
-    "blur-backgrounds": "node src/blur-backgrounds.ts"
+    "blur-backgrounds": "node src/blur-backgrounds.ts",
+    "packs": "node src/resource-packs.ts",
+    "packs:update": "node src/resource-packs.ts --update"
   },
   "dependencies": {
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/textures": "workspace:^",
-    "fflate": "^0.8.3",
-    "proper-lockfile": "^4.1.2",
+    "@statsify/util": "workspace:^",
     "skia-canvas": "catalog:"
-  },
-  "devDependencies": {
-    "@types/proper-lockfile": "^4.1.4"
   }
 }

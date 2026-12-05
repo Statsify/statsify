@@ -2,40 +2,43 @@
   "name": "@statsify/textures",
   "version": "0.0.0",
   "type": "module",
-  "types": "./src/index.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./dist/index.js"
-    },
-    "./node": {
-      "types": "./src/node.ts",
-      "default": "./dist/node.js"
+      "types": "./index.d.ts",
+      "default": "./index.cjs"
     }
   },
   "scripts": {
-    "build": "swc src --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint",
-    "lint:ci": "oxlint --format=github",
-    "generate": "pnpm build && node scripts/generate-minecraft-data.ts"
-  },
-  "dependencies": {
-    "@swc/helpers": "^0.5.23",
-    "fflate": "^0.8.3",
-    "idb": "^8.0.4",
-    "lru-cache": "^11.5.3",
-    "mojangson": "^2.1.0"
+    "build:napi": "napi build --platform --release && mv index.js index.cjs",
+    "build:napi:debug": "napi build --platform && mv index.js index.cjs",
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy -- -D warnings",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check",
+    "test": "cargo test",
+    "atlas": "node scripts/atlas.ts"
   },
   "devDependencies": {
-    "skia-canvas": "4.0.0"
+    "@statsify/minecraft-font": "workspace:^",
+    "@statsify/minecraft-models": "workspace:^"
   },
-  "peerDependencies": {
-    "skia-canvas": "4.0.0"
-  },
-  "peerDependenciesMeta": {
-    "skia-canvas": {
-      "optional": true
-    }
+  "napi": {
+    "binaryName": "textures",
+    "dtsHeaderFile": "header.d.ts",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-gnu",
+      "i686-pc-windows-msvc",
+      "armv7-unknown-linux-gnueabihf",
+      "aarch64-linux-android",
+      "x86_64-unknown-freebsd",
+      "aarch64-unknown-linux-musl",
+      "aarch64-pc-windows-msvc",
+      "armv7-linux-androideabi"
+    ]
   }
 }
