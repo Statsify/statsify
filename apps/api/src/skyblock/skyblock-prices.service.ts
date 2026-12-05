@@ -55,18 +55,18 @@ interface MarketReads {
 
 @Injectable()
 export class SkyBlockPricesService implements OnModuleDestroy {
-  readonly #logger = new Logger("SkyBlockPricesService");
+  private readonly logger = new Logger("SkyBlockPricesService");
   // A process keeps what it unzipped, since unzipping per request is slow.
-  #map?: PriceMap;
-  #bazaar?: Copy<Bazaar>;
-  #items?: Copy<RawItemsResource>;
-  #loadedItems?: LoadedItems;
-  #worker?: Worker;
+  private map?: PriceMap;
+  private bazaar?: Copy<Bazaar>;
+  private items?: Copy<RawItemsResource>;
+  private loadedItems?: LoadedItems;
+  private worker?: Worker;
 
-  readonly #hypixelService: HypixelService;
-  readonly #searchService: SkyBlockSearchService;
-  readonly #copiesService: SkyBlockCopiesService;
-  readonly #redis: Redis;
+  private readonly hypixelService: HypixelService;
+  private readonly searchService: SkyBlockSearchService;
+  private readonly copiesService: SkyBlockCopiesService;
+  private readonly redis: Redis;
 
   constructor(
     hypixelService: HypixelService,
@@ -74,49 +74,49 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     copiesService: SkyBlockCopiesService,
     @InjectRedis() redis: Redis
   ) {
-    this.#hypixelService = hypixelService;
-    this.#searchService = searchService;
-    this.#copiesService = copiesService;
-    this.#redis = redis;
+    this.hypixelService = hypixelService;
+    this.searchService = searchService;
+    this.copiesService = copiesService;
+    this.redis = redis;
   }
 
   async onModuleDestroy() {
-    await this.#worker?.terminate();
+    await this.worker?.terminate();
   }
 
   // A rebuild reuses the bazaar and items reads a caller already started.
   async getPriceMap(reads: MarketReads = {}): Promise<PriceMap | undefined> {
-    const asOf = Number(await this.#redis.hget(PRICES_KEY, "asOf"));
-    if (asOf > (this.#map?.asOf ?? 0)) {
-      const data = await this.#redis.hgetBuffer(PRICES_KEY, "data");
-      if (data) this.#map = await gunzipJson<PriceMap>(data);
+    const asOf = Number(await this.redis.hget(PRICES_KEY, "asOf"));
+    if (asOf > (this.map?.asOf ?? 0)) {
+      const data = await this.redis.hgetBuffer(PRICES_KEY, "data");
+      if (data) this.map = await gunzipJson<PriceMap>(data);
     }
 
-    if (!this.#map || Date.now() - this.#map.asOf > PRICES_REFRESH_MS) {
-      void this.#rebuild(reads).catch((error) => this.#logger.error(error));
+    if (!this.map || Date.now() - this.map.asOf > PRICES_REFRESH_MS) {
+      void this.rebuild(reads).catch((error) => this.logger.error(error));
     }
 
-    return this.#map;
+    return this.map;
   }
 
   async getItems(): Promise<LoadedItems | undefined> {
-    this.#items = await this.#copiesService.get(
+    this.items = await this.copiesService.get(
       ITEMS_KEY,
       ITEMS_REFRESH_MS,
-      () => this.#fetchItems(),
-      this.#items
+      () => this.fetchItems(),
+      this.items
     );
 
-    const raw = this.#items?.value;
-    if (raw && raw !== this.#loadedItems?.raw) {
-      this.#loadedItems = { raw, parsed: parseItemsResource(raw) };
+    const raw = this.items?.value;
+    if (raw && raw !== this.loadedItems?.raw) {
+      this.loadedItems = { raw, parsed: parseItemsResource(raw) };
     }
 
-    return this.#loadedItems;
+    return this.loadedItems;
   }
 
   async getPrice(id: string): Promise<PriceView> {
-    const reads = { bazaar: this.#getBazaar(), items: this.getItems() };
+    const reads = { bazaar: this.getBazaar(), items: this.getItems() };
     const [map, bazaar, loaded] = await Promise.all([
       this.getPriceMap(reads),
       reads.bazaar,
@@ -133,38 +133,38 @@ export class SkyBlockPricesService implements OnModuleDestroy {
     throw new SkyBlockNotFoundException(described ? "price" : "item", described?.name);
   }
 
-  async #getBazaar(): Promise<Bazaar | undefined> {
-    this.#bazaar = await this.#copiesService.get(
+  private async getBazaar(): Promise<Bazaar | undefined> {
+    this.bazaar = await this.copiesService.get(
       BAZAAR_KEY,
       BAZAAR_REFRESH_MS,
-      () => this.#hypixelService.getSkyBlockBazaar().then(parseBazaar),
-      this.#bazaar
+      () => this.hypixelService.getSkyBlockBazaar().then(parseBazaar),
+      this.bazaar
     );
 
-    return this.#bazaar?.value;
+    return this.bazaar?.value;
   }
 
   // A response that doesn't parse is never stored, so the last good one stays.
-  async #fetchItems() {
-    const raw = await this.#hypixelService.getSkyBlockItems();
+  private async fetchItems() {
+    const raw = await this.hypixelService.getSkyBlockItems();
     parseItemsResource(raw);
     return raw;
   }
 
-  async #rebuild(reads: MarketReads) {
-    const lock = await this.#redis.set(LOCK_KEY, "1", "PX", LOCK_MS, "NX");
+  private async rebuild(reads: MarketReads) {
+    const lock = await this.redis.set(LOCK_KEY, "1", "PX", LOCK_MS, "NX");
     if (lock !== "OK") return;
 
     try {
       const [bazaar, loaded] = await Promise.all([
-        reads.bazaar ?? this.#getBazaar(),
+        reads.bazaar ?? this.getBazaar(),
         reads.items ?? this.getItems(),
       ]);
       if (!bazaar || !loaded) {
         throw new Error("no bazaar or items resource to build prices with");
       }
 
-      const result = await this.#build({
+      const result = await this.build({
         timeout: SKYBLOCK_TIMEOUT_MS,
         bazaar,
         items: loaded.parsed,
@@ -176,28 +176,28 @@ export class SkyBlockPricesService implements OnModuleDestroy {
 
       // Under half the last map's BIN prices means the pull was cut short.
       const bins = binCount(map);
-      const previous = this.#map ? binCount(this.#map) : 0;
+      const previous = this.map ? binCount(this.map) : 0;
       if (bins < previous / 2) {
         throw new Error(`a rebuild priced ${bins} BIN keys, the last map ${previous}`);
       }
 
-      await this.#redis.hset(PRICES_KEY, { data, asOf: result.asOf });
-      this.#map = map;
-      await this.#searchService.update(map, loaded.parsed);
+      await this.redis.hset(PRICES_KEY, { data, asOf: result.asOf });
+      this.map = map;
+      await this.searchService.update(map, loaded.parsed);
     } finally {
-      await this.#redis.set(LOCK_KEY, "1", "PX", LOCK_MS);
+      await this.redis.set(LOCK_KEY, "1", "PX", LOCK_MS);
     }
   }
 
-  #build(request: RebuildRequest): Promise<RebuildResult> {
+  private build(request: RebuildRequest): Promise<RebuildResult> {
     const url = new URL("skyblock-prices.worker.js", import.meta.url);
-    const worker = (this.#worker ??= new Worker(url, {
+    const worker = (this.worker ??= new Worker(url, {
       resourceLimits: { maxOldGenerationSizeMb: 128 },
     }));
 
     return new Promise((resolve, reject) => {
       const fail = (error: Error) => {
-        this.#worker = undefined;
+        this.worker = undefined;
         reject(error);
       };
 

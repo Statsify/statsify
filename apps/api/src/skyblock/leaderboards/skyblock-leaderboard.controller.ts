@@ -22,10 +22,10 @@ import { SkyBlockStats } from "@statsify/schemas";
 @Controller("/skyblock/leaderboards")
 @ApiTags("SkyBlock")
 export class SkyBlockLeaderboardController {
-  readonly #skyblockLeaderboardService: SkyBlockLeaderboardService;
+  private readonly skyblockLeaderboardService: SkyBlockLeaderboardService;
 
   constructor(skyblockLeaderboardService: SkyBlockLeaderboardService) {
-    this.#skyblockLeaderboardService = skyblockLeaderboardService;
+    this.skyblockLeaderboardService = skyblockLeaderboardService;
   }
 
   @Post()
@@ -51,7 +51,7 @@ export class SkyBlockLeaderboardController {
       type = LeaderboardQuery.PAGE;
     }
 
-    return this.#skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
+    return this.skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
   }
 
   @Post("/rankings")
@@ -64,6 +64,6 @@ export class SkyBlockLeaderboardController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.WORKER, weight: 5 })
   getSkyBlockRankings(@Body() { player }: PlayerDto) {
-    return this.#skyblockLeaderboardService.getPlayerRankings(player);
+    return this.skyblockLeaderboardService.getPlayerRankings(player);
   }
 }
