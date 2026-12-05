@@ -22,7 +22,7 @@ export interface GuildListProfileProps {
 
 export const GuildListProfile = ({ guild, background, logo, user, t }: GuildListProfileProps) => {
   // The width of each member row
-  const WIDTH = 900;
+  const WIDTH = 1600;
 
   const header = (
     <box width="100%">
