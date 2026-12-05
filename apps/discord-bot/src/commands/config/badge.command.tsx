@@ -107,10 +107,12 @@ export class BadgeCommand {
 
     const customEmoji = emoji.match(CUSTOM_EMOJI_REGEX);
 
-    const badge = customEmoji
-      ? await this.#getCustomEmojiBadge(customEmoji[1])
-      : await this.#getPixelEmojiBadge(emoji);
+    if (customEmoji) {
+      const badge = await this.#getCustomEmojiBadge(customEmoji[1]);
+      return this.#setBadge(context, user, badge);
+    }
 
+    const badge = await this.#getPixelEmojiBadge(emoji);
     return this.#setBadge(context, user, badge);
   }
 
