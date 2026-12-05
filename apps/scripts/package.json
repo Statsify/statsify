@@ -11,6 +11,7 @@
     "fmt:ci": "oxfmt --check",
     "api-key": "node src/api-key.ts",
     "limit-redis": "node src/limit-redis.ts",
+    "linked-roles": "node src/linked-roles.ts",
     "purge-repo": "node src/purge-repo.ts",
     "blur-backgrounds": "node src/blur-backgrounds.ts"
   },
@@ -21,6 +22,7 @@
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
     "chalk": "catalog:",
+    "discord-api-types": "catalog:",
     "inquirer": "^14.3.0",
     "ioredis": "catalog:",
     "skia-canvas": "catalog:",

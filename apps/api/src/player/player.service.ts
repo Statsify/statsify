@@ -11,6 +11,7 @@ import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
 import { HypixelService } from "#hypixel";
 import { Inject, Injectable, NotFoundException, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
+import { LinkedRolesService } from "#linked-roles";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
 import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
@@ -23,6 +24,7 @@ export class PlayerService {
   private readonly hypixelService: HypixelService;
   private readonly playerLeaderboardService: Circular<PlayerLeaderboardService>;
   private readonly playerSearchService: PlayerSearchService;
+  private readonly linkedRolesService: Circular<LinkedRolesService>;
   private readonly playerModel: PlayerModel;
 
   constructor(
@@ -30,11 +32,14 @@ export class PlayerService {
     @Inject(forwardRef(() => PlayerLeaderboardService))
     playerLeaderboardService: Circular<PlayerLeaderboardService>,
     playerSearchService: PlayerSearchService,
+    @Inject(forwardRef(() => LinkedRolesService))
+    linkedRolesService: Circular<LinkedRolesService>,
     @InjectModel(Player) playerModel: PlayerModel
   ) {
     this.hypixelService = hypixelService;
     this.playerLeaderboardService = playerLeaderboardService;
     this.playerSearchService = playerSearchService;
+    this.linkedRolesService = linkedRolesService;
     this.playerModel = playerModel;
   }
 
@@ -171,6 +176,7 @@ export class PlayerService {
       promises.push(this.playerSearchService.add(flatPlayer as RedisPlayer));
 
     await Promise.all(promises);
+    void this.linkedRolesService.onPlayerSave(player);
     return flatPlayer;
   }
 

@@ -8,6 +8,7 @@
 
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { LinkedRolesService } from "#linked-roles";
 import { User, VerifyCode } from "@statsify/schemas";
 import { config, flatten } from "@statsify/util";
 import { getLogoPath } from "@statsify/assets";
@@ -20,14 +21,17 @@ const mediaRoute = await config("api.mediaRoot");
 export class UserService {
   private readonly userModel: ReturnModelType<typeof User>;
   private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>;
+  private readonly linkedRolesService: LinkedRolesService;
 
   constructor(
     @InjectModel(User) userModel: ReturnModelType<typeof User>,
     @InjectModel(VerifyCode)
-    verifyCodeModel: ReturnModelType<typeof VerifyCode>
+    verifyCodeModel: ReturnModelType<typeof VerifyCode>,
+    linkedRolesService: LinkedRolesService
   ) {
     this.userModel = userModel;
     this.verifyCodeModel = verifyCodeModel;
+    this.linkedRolesService = linkedRolesService;
   }
 
   get(idOrUuid: string): Promise<User | null> {
@@ -107,6 +111,8 @@ export class UserService {
       .lean()
       .exec();
 
+    void this.linkedRolesService.onVerify(id, uuid);
+
     return user;
   }
 
@@ -121,6 +127,8 @@ export class UserService {
       )
       .lean()
       .exec();
+
+    if (user) void this.linkedRolesService.onUnverify(user.id);
 
     return user;
   }
