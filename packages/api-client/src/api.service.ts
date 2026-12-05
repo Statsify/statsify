@@ -7,16 +7,15 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { CacheLevel, GuildQuery, LeaderboardQuery } from "./constants.js";
+import { AutocompleteType, CacheLevel, GuildQuery, LeaderboardQuery } from "./constants.js";
 import {
   DeletePlayerResponse,
+  GetAutocompleteResponse,
   GetCommandUsageResponse,
   GetGamecountsResponse,
   GetGuildResponse,
-  GetGuildSearchResponse,
   GetKeyResponse,
   GetPlayerResponse,
-  GetPlayerSearchResponse,
   GetSessionResponse,
   GetSkinTexturesResponse,
   GetStatusResponse,
@@ -115,12 +114,6 @@ export class ApiService {
     );
   }
 
-  getPlayerAutocomplete(query: string) {
-    return this.#requestKey<GetPlayerSearchResponse, "players">("/player/search", "players", {
-      query,
-    });
-  }
-
   getGuild(tag: string, type: GuildQuery) {
     return this.#requestKey<GetGuildResponse, "guild">("/guild", "guild", {
       guild: tag,
@@ -128,8 +121,22 @@ export class ApiService {
     });
   }
 
-  getGuildAutocomplete(query: string) {
-    return this.#requestKey<GetGuildSearchResponse, "guilds">("/guild/search", "guilds", { query });
+  getAutocomplete(type: AutocompleteType, id: string, query: string) {
+    return this.#requestKey<GetAutocompleteResponse, "names">("/autocomplete", "names", {
+      type,
+      id,
+      query,
+    });
+  }
+
+  addAutocompleteHistory(type: AutocompleteType, id: string, name: string) {
+    return this.#request<SuccessResponse>("/autocomplete/history", {}, "POST", {
+      body: { type, id, name },
+    });
+  }
+
+  clearAutocompleteHistory(id: string) {
+    return this.#request<SuccessResponse>("/autocomplete/history", { id }, "DELETE");
   }
 
   getGuildLeaderboard(
