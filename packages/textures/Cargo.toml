@@ -1,0 +1,29 @@
+[package]
+name = "statsify-textures"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+image = { workspace = true, default-features = false, features = ["png"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { workspace = true }
+statsify-minecraft-font = { path = "../minecraft-font", default-features = false }
+statsify-minecraft-models = { path = "../minecraft-models" }
+thiserror = { workspace = true }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2.100"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+napi = { version = "3.2.4", features = ["serde-json"] }
+napi-derive = "3.2.4"
+
+[build-dependencies]
+napi-build = "2.2.0"
+
+[lints]
+workspace = true

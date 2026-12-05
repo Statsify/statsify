@@ -6,7 +6,7 @@ edition = "2021"
 [dependencies]
 cgmath = { workspace = true }
 image = { workspace = true, default-features = false, features = ["png"] }
-serde_json = "1.0.154"
+serde_json = { workspace = true }
 statsify-render-core = { path = "../render-core", default-features = false }
 thiserror = { workspace = true }
 
