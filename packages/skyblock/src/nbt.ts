@@ -8,7 +8,7 @@
 
 import nbt from "prismarine-nbt";
 import { gunzipSync } from "node:zlib";
-import type { RawItem, RawItemAttributes } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const fromBase64 = (data: string | { data: string }) =>
   Buffer.from(typeof data === "string" ? data : data.data, "base64");
@@ -27,7 +27,7 @@ function decodeItems(buffer: Buffer): (RawItem | null)[] {
   if (!i) throw new TypeError("not an inventory blob: its NBT has no item list");
 
   // An empty slot simplifies to {}.
-  return i.map((slot) => ("id" in slot ? (slot as RawItem) : null));
+  return i.map((slot: APIData) => ("id" in slot ? slot : null));
 }
 
 export const decodeInventory = (data: string | { data: string }) => decodeItems(fromBase64(data));

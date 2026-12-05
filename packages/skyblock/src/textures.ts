@@ -9,7 +9,7 @@
 import { MATERIAL_IDS, PET_TEXTURES } from "#data";
 import { prettify } from "@statsify/util";
 import { RARITIES, type ItemTexture, type ItemsResource, type Rarity } from "#types";
-import type { RawItem } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export function skinHash(value: string): string | undefined {
   const { textures } = JSON.parse(Buffer.from(value, "base64").toString("utf8")) as {
@@ -19,7 +19,7 @@ export function skinHash(value: string): string | undefined {
   return textures?.SKIN?.url?.split("/").at(-1);
 }
 
-export function getItemTexture(item: RawItem): ItemTexture {
+export function getItemTexture(item: APIData): ItemTexture {
   const value = item.tag?.SkullOwner?.Properties?.textures?.[0]?.Value;
   const skin = value && skinHash(value);
   if (skin) return { kind: "head", skin };

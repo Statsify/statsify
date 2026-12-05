@@ -27,7 +27,7 @@ const BAGS = {
 
 const toPages = <T>(slots: T[]) => (slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]]);
 
-export const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
+export const sortByKey = (blobs: Record<string, APIData> = {}) =>
   Object.entries(blobs)
     .toSorted(([a], [b]) => Number(a) - Number(b))
     .map(([, blob]) => blob);
@@ -106,7 +106,7 @@ export async function getInventories(
   );
   if (!inventory || !pages) return null;
 
-  const sacks = Object.entries(inventory.sacks_counts ?? {})
+  const sacks = Object.entries<number>(inventory.sacks_counts ?? {})
     .filter(([, count]) => count > 0)
     .map(([id, count]) => {
       const resource = items.items[id];

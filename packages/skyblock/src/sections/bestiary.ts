@@ -10,7 +10,7 @@ import { BESTIARY } from "#data";
 import { add } from "@statsify/math";
 import { countTiersReached } from "#leveling";
 import type { BestiarySection } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 function getBestiaryTier(kills: number, cap: number, bracket: number[]) {
   const thresholds = bracket.filter((needed) => needed <= cap);
@@ -18,7 +18,7 @@ function getBestiaryTier(kills: number, cap: number, bracket: number[]) {
   return { tier, maxTier: thresholds.length, next: thresholds[tier] };
 }
 
-export function getBestiary(member: RawMember): BestiarySection {
+export function getBestiary(member: APIData): BestiarySection {
   const kills = member.bestiary?.kills ?? {};
 
   const pages = BESTIARY.pages.map(({ category, name, families }) => ({

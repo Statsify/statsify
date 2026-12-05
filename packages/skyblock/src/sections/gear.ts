@@ -10,10 +10,9 @@ import { decodeSlots, toItemView } from "#items";
 import { TUNING } from "./accessories.js";
 import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting, type APIData } from "@statsify/util";
 import { sortByKey } from "./inventories.js";
 import type { GearSection, ItemView, Loadout, Slots } from "#types";
-import type { RawMember, RawNbt } from "#raw";
 
 const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
 
@@ -32,7 +31,7 @@ const isWeaponLine = (line: string) => WEAPON_LINE.test(removeFormatting(line).t
 export const isWeapon = (item: ItemView) => isWeaponLine(item.lore.at(-1) ?? "");
 
 // A weapon's lore is read before its view is built, since most items aren't.
-function getWeapons({ inventory }: RawMember) {
+function getWeapons({ inventory }: APIData) {
   const blobs = [
     inventory?.inv_contents,
     inventory?.ender_chest_contents,
@@ -52,17 +51,9 @@ function getWeapons({ inventory }: RawMember) {
   return weapons;
 }
 
-interface SavedSets<Piece extends string> {
-  equipped_set?: number;
-  [slot: `${number}`]: Partial<Record<Piece, RawNbt>>;
-}
-
-function getSavedSets<Piece extends string>(
-  { equipped_set: wornSlot, ...saved }: SavedSets<Piece>,
-  pieces: Piece[],
-  worn: Slots
-) {
-  const sets = Object.entries(saved)
+function getSavedSets({ equipped_set, ...saved }: APIData, pieces: string[], worn: Slots) {
+  const wornSlot: number | undefined = equipped_set;
+  const sets = Object.entries<APIData>(saved)
     .map(([slot, set]) => ({
       slot: Number(slot),
       // The worn set's pieces are on the player, not in its slot.
@@ -79,10 +70,7 @@ function getSavedSets<Piece extends string>(
   return { sets, wornSlot };
 }
 
-function getWardrobe(
-  member: RawMember,
-  worn: Slots
-): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
+function getWardrobe(member: APIData, worn: Slots): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
   const loadout = member.loadout?.armor;
 
   if (loadout) {
@@ -110,7 +98,7 @@ function getWardrobe(
 }
 
 function getEquipmentSets(
-  member: RawMember,
+  member: APIData,
   worn: Slots
 ): Pick<GearSection, "equipmentSets" | "equipmentSlot"> {
   const { sets, wornSlot } = getSavedSets(
@@ -125,20 +113,18 @@ function getEquipmentSets(
   return { equipmentSets, equipmentSlot: wornSlot };
 }
 
-function getLoadoutTuning(points: unknown) {
+function getLoadoutTuning(points: APIData | undefined) {
   if (!points || typeof points !== "object") return;
 
   // A tuning slot keeps its purchase_ts beside the points.
-  const stats = Object.entries(points as Record<string, number>).filter(
-    ([key, value]) => key in TUNING && value > 0
-  );
+  const stats = Object.entries<number>(points).filter(([key, value]) => key in TUNING && value > 0);
   return stats.length > 0 ? Object.fromEntries(stats) : undefined;
 }
 
-function getLoadouts(member: RawMember): Loadout[] {
+function getLoadouts(member: APIData): Loadout[] {
   const tuning = member.accessory_bag_storage?.tuning ?? {};
 
-  return Object.values(member.loadout?.loadouts ?? {})
+  return Object.values<APIData>(member.loadout?.loadouts ?? {})
     .map((loadout) => {
       const slot = loadout.tuning_points_slot;
       const points = slot === undefined ? undefined : tuning[`slot_${slot}`];
@@ -158,7 +144,7 @@ function getLoadouts(member: RawMember): Loadout[] {
     .toSorted((a, b) => a.id - b.id);
 }
 
-export function getGear(member: RawMember): GearSection | null {
+export function getGear(member: APIData): GearSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
