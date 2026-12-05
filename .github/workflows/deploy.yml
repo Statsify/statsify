@@ -33,8 +33,16 @@ jobs:
       - name: Build images
         run: docker compose -f compose.prod.yml build --pull
 
-      - name: Start containers
-        run: docker compose -f compose.prod.yml up -d --remove-orphans --wait --wait-timeout 420
+      - name: Switch slots
+        run: |
+          live=statsify-green idle=statsify-blue
+          if docker compose ls -q | grep -qx statsify-blue; then live=statsify-blue idle=statsify-green; fi
+          docker compose -f compose.prod.yml -p "$idle" up -d --wait --wait-timeout 420 api discord-bot tunnel \
+            || { docker compose -f compose.prod.yml -p "$idle" stop; exit 1; }
+          docker compose -f compose.prod.yml -p "$live" stop
+
+      - name: Restart shared apps
+        run: docker compose -f compose.prod.yml up -d --remove-orphans --wait --wait-timeout 420 support-bot verify-server leaderboard-limiting
 
       - name: Remove old build cache
         run: docker builder prune -f --filter "until=168h"
