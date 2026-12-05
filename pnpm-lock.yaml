@@ -398,6 +398,9 @@ importers:
       '@statsify/math':
         specifier: workspace:^
         version: link:../../packages/math
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../../packages/profiles
       '@statsify/rendering':
         specifier: workspace:^
         version: link:../../packages/rendering
@@ -474,6 +477,9 @@ importers:
       '@statsify/contract':
         specifier: workspace:^
         version: link:../../packages/contract
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../../packages/profiles
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
@@ -501,6 +507,9 @@ importers:
       i18next:
         specifier: 26.5.3
         version: 26.5.3(typescript@7.0.2)
+      ioredis:
+        specifier: 5.7.0
+        version: 5.7.0(supports-color@8.1.1)
       motion:
         specifier: ^12.23.25
         version: 12.43.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -776,6 +785,9 @@ importers:
       '@statsify/logger':
         specifier: workspace:^
         version: link:../logger
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../profiles
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
@@ -831,6 +843,48 @@ importers:
       '@statsify/util':
         specifier: workspace:^
         version: link:../util
+
+  packages/profiles:
+    dependencies:
+      '@date-fns/tz':
+        specifier: ^1.5.0
+        version: 1.5.0
+      '@statsify/api-client':
+        specifier: workspace:^
+        version: link:../api-client
+      '@statsify/assets':
+        specifier: workspace:^
+        version: link:../assets
+      '@statsify/math':
+        specifier: workspace:^
+        version: link:../math
+      '@statsify/rendering':
+        specifier: workspace:^
+        version: link:../rendering
+      '@statsify/schemas':
+        specifier: workspace:^
+        version: link:../schemas
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
+      '@swc/helpers':
+        specifier: 'catalog:'
+        version: 0.5.24
+      date-fns:
+        specifier: ^4.1.0
+        version: 4.4.0
+      i18next:
+        specifier: ^27.2.1
+        version: 27.2.1(typescript@7.0.2)
+      piscina:
+        specifier: 4.9.4
+        version: 4.9.4
+      skia-canvas:
+        specifier: 4.0.0
+        version: 4.0.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      typedi:
+        specifier: ^0.10.0
+        version: 0.10.0
 
   packages/rendering:
     dependencies:
@@ -1867,6 +1921,9 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
+
+  '@ioredis/commands@1.11.0':
+    resolution: {integrity: sha512-tuMmOu6dtyGFv/fzCjtapCJj/zgoHaFsqs3wKsroJSRXtlLmyL/t+B7uaQiavGk1F3WWFQcUqZwk92bpp9jKcA==}
 
   '@ioredis/commands@2.4.0':
     resolution: {integrity: sha512-fyu7ZM5RvtsYZ3pz4DFlPqSGB3aoVD9ir0vL6/TLtRo8EMuC7f0Z+qGBskDkUL/gJs5fzelxityZAfNNUCrVrQ==}
@@ -4999,6 +5056,10 @@ packages:
   cloudflare@5.2.0:
     resolution: {integrity: sha512-dVzqDpPFYR9ApEC9e+JJshFJZXcw4HzM8W+3DHzO5oy9+8rLC53G7x6fEf9A7/gSuSCxuvndzui5qJKftfIM9A==}
 
+  cluster-key-slot@1.1.2:
+    resolution: {integrity: sha512-RMr0FhtfXemyinomL4hrWcYJxmX6deFdCxpJzhDttxgO1+bcCnkk+9drydLVDmAMG7NE6aN/fl4F7ucU/90gAA==}
+    engines: {node: '>=0.10.0'}
+
   colorette@2.0.20:
     resolution: {integrity: sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w==}
 
@@ -5700,6 +5761,10 @@ packages:
   inspect-with-kind@1.0.5:
     resolution: {integrity: sha512-MAQUJuIo7Xqk8EVNP+6d3CKq9c80hi4tjIbIAT6lmGW9W6WzlHiu9PS8uSuUYU+Do+j1baiFp3H25XEVxDIG2g==}
 
+  ioredis@5.7.0:
+    resolution: {integrity: sha512-NUcA93i1lukyXU+riqEyPtSEkyFq8tX90uL659J+qpCZ3rEdViB/APC58oAhIh3+bJln2hzdlZbBZsGNrlsR8g==}
+    engines: {node: '>=12.22.0'}
+
   ioredis@6.1.1:
     resolution: {integrity: sha512-aLLXoW/hhTysX3B2DFhVRZSaJ2J58xWDh7Z96Eyvph8sYQI7TBTzQ2emR7dqdHO+2+JpfVJut5zaXHYFJQRhVQ==}
     engines: {node: '>=20.0.0'}
@@ -6004,8 +6069,14 @@ packages:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
 
+  lodash.defaults@4.2.0:
+    resolution: {integrity: sha512-qjxPLHd3r5DnsdGacqOMU6pb/avJzdh9tFX2ymgoZE27BmjXrNy/y4LoaiTeAb+O3gL8AfpJGtqfX/ae2leYYQ==}
+
   lodash.includes@4.3.0:
     resolution: {integrity: sha512-W3Bx6mdkRTGtlJISOvVD/lbqjTlPPUDTMnlXZFnVwi9NKJ6tiAk6LVdlhZMm17VZisqhKcgzpO5Wz91PCt5b0w==}
+
+  lodash.isarguments@3.1.0:
+    resolution: {integrity: sha512-chi4NHZlZqZD18a0imDHnZPrDeBbTtVN7GXMwuGdRH9qotxAjYs3aVLKc7zNOG9eddR5Ksd8rvFEBc9SsggPpg==}
 
   lodash.isboolean@3.0.3:
     resolution: {integrity: sha512-Bz5mupy2SVbPHURB98VAcw+aHh4vRV5IPNhILUCsOzRmsTmSQ17jIuqopAentWoehktxGd9e/hbIXq980/1QJg==}
@@ -6794,6 +6865,10 @@ packages:
 
   redis-errors@1.2.0:
     resolution: {integrity: sha512-1qny3OExCf0UvUV/5wpYKf2YwPcOqXzkwKKSmKHiE6ZMQs5heeE/c8eXK+PNllPvmjgAbfnsbpkGZWy8cBpn9w==}
+    engines: {node: '>=4'}
+
+  redis-parser@3.0.0:
+    resolution: {integrity: sha512-DJnGAeenTdpMEH6uAJRK/uiyEIH9WVsUmoLwzudwGJUwZPp80PDBWPHXSAGNPwNvIXAbe7MSUB1zQFugFml66A==}
     engines: {node: '>=4'}
 
   reflect-metadata@0.2.2:
@@ -8902,6 +8977,8 @@ snapshots:
   '@inquirer/type@4.3.1(@types/node@26.6.11)':
     optionalDependencies:
       '@types/node': 26.6.11
+
+  '@ioredis/commands@1.11.0': {}
 
   '@ioredis/commands@2.4.0': {}
 
@@ -11633,6 +11710,8 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
+  cluster-key-slot@1.1.2: {}
+
   colorette@2.0.20: {}
 
   combined-stream@1.0.8:
@@ -12404,6 +12483,20 @@ snapshots:
     dependencies:
       kind-of: 6.0.3
 
+  ioredis@5.7.0(supports-color@8.1.1):
+    dependencies:
+      '@ioredis/commands': 1.11.0
+      cluster-key-slot: 1.1.2
+      debug: 4.4.3(supports-color@8.1.1)
+      denque: 2.1.0
+      lodash.defaults: 4.2.0
+      lodash.isarguments: 3.1.0
+      redis-errors: 1.2.0
+      redis-parser: 3.0.0
+      standard-as-callback: 2.1.0
+    transitivePeerDependencies:
+      - supports-color
+
   ioredis@6.1.1(supports-color@8.1.1):
     dependencies:
       '@ioredis/commands': 2.4.0
@@ -12643,7 +12736,11 @@ snapshots:
     dependencies:
       p-locate: 5.0.0
 
+  lodash.defaults@4.2.0: {}
+
   lodash.includes@4.3.0: {}
+
+  lodash.isarguments@3.1.0: {}
 
   lodash.isboolean@3.0.3: {}
 
@@ -13348,6 +13445,10 @@ snapshots:
   real-require@1.0.0: {}
 
   redis-errors@1.2.0: {}
+
+  redis-parser@3.0.0:
+    dependencies:
+      redis-errors: 1.2.0
 
   reflect-metadata@0.2.2: {}
 

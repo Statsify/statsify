@@ -36,7 +36,7 @@ import {
   SidebarItem,
 } from "#components";
 import { HistoricalTimes } from "@statsify/api-client";
-import { Palette, getColorPalette } from "../../themes/palette.js";
+import { type Palette, getColorPalette } from "#themes";
 import { addDays } from "date-fns";
 import { ratio } from "@statsify/math";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";

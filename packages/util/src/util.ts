@@ -160,6 +160,40 @@ export const abbreviationNumber = (num: number, decimals = 2): [num: number, suf
   ];
 };
 
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+const getNumberFormat = (locale: string | undefined, digits: number) => {
+  const key = `${locale}|${digits}`;
+  let numberFormat = numberFormats.get(key);
+
+  if (!numberFormat) {
+    numberFormat = Intl.NumberFormat(locale, {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits,
+    });
+
+    numberFormats.set(key, numberFormat);
+  }
+
+  return numberFormat;
+};
+
+/**
+ * The bot's number format: thousands separators for the locale, two decimals for fractions,
+ * and an abbreviated form (`1.23M`) from a million up.
+ */
+export const formatNumber = (value: number, locale?: string): string => {
+  const hasDecimals = value >= 1_000_000 || !Number.isInteger(+value);
+  const numberFormat = getNumberFormat(locale, hasDecimals ? 2 : 0);
+
+  if (value >= 1_000_000) {
+    const [number, suffix] = abbreviationNumber(value);
+    return `${numberFormat.format(number)}${suffix}`;
+  }
+
+  return numberFormat.format(value);
+};
+
 export const ordinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
@@ -274,6 +308,17 @@ if (import.meta.vitest) {
       expect(normalizeUuid("069A79F4-44E9-4726-A5BE-FCA90E38AAF5")).toBe(
         "069a79f444e94726a5befca90e38aaf5"
       );
+    });
+  });
+
+  suite("formatNumber", () => {
+    it("should match the bot's number format", () => {
+      expect(formatNumber(0, "en-US")).toBe("0");
+      expect(formatNumber(1234, "en-US")).toBe("1,234");
+      expect(formatNumber(12.5, "en-US")).toBe("12.50");
+      expect(formatNumber(1_234_567, "en-US")).toBe("1.23M");
+      expect(formatNumber(2_500_000_000, "en-US")).toBe("2.50B");
+      expect(formatNumber(1234, "de")).toBe("1.234");
     });
   });
 
