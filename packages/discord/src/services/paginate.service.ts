@@ -20,7 +20,7 @@ import {
   SelectMenuBuilder,
   SelectMenuOptionBuilder,
 } from "#messages";
-import { COMPONENT_LIFETIME, Interaction, parseCustomId } from "#interaction";
+import { COMPONENT_LIFETIME, type Interaction, parseCustomId } from "#interaction";
 import type { AbstractCommandListener, CommandContext, InteractionHook } from "#command";
 
 type PaginateInteractionContent = IMessage | Message | EmbedBuilder | Canvas;

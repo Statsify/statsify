@@ -352,10 +352,12 @@ export abstract class AbstractCommandListener {
     const hook = this.hooks.get(customId);
     const parsed = parseCustomId(customId);
 
-    const res = hook ? hook(interaction) : this.routes.get(parsed.route)?.(interaction, parsed);
+    const response = hook
+      ? hook(interaction)
+      : this.routes.get(parsed.route)?.(interaction, parsed);
 
-    if (res instanceof PendingReply) return res.reply;
-    if (res && !(res instanceof Promise)) return res;
+    if (response instanceof PendingReply) return response.reply;
+    if (response && !(response instanceof Promise)) return response;
 
     return { type: InteractionResponseType.DeferredMessageUpdate };
   }
