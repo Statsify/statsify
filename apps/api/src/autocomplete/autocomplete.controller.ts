@@ -6,15 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { AutocompleteDto, AutocompleteHistoryDto, UserIdDto } from "#dtos";
 import { AutocompleteService } from "./autocomplete.service.js";
 import { Body, Controller, Delete, Get, Post, Query } from "@nestjs/common";
-import { GetAutocompleteResponse, SuccessResponse } from "@statsify/api-client";
 
 @Controller("/autocomplete")
-@ApiTags("Autocomplete")
 export class AutocompleteController {
   private readonly autocompleteService: AutocompleteService;
 
@@ -22,10 +19,6 @@ export class AutocompleteController {
     this.autocompleteService = autocompleteService;
   }
 
-  @ApiOperation({
-    summary: "Get Player or Guild Names Ranked for a Discord User",
-  })
-  @ApiOkResponse({ type: GetAutocompleteResponse })
   @Auth({ role: AuthRole.ADMIN, weight: 0 })
   @Get()
   async getNames(@Query() { type, id, query }: AutocompleteDto) {
@@ -37,8 +30,6 @@ export class AutocompleteController {
     };
   }
 
-  @ApiOperation({ summary: "Record a Discord User's Player or Guild Lookup" })
-  @ApiOkResponse({ type: SuccessResponse })
   @Auth({ role: AuthRole.ADMIN, weight: 0 })
   @Post("/history")
   async addHistory(@Body() { type, id, name }: AutocompleteHistoryDto) {
@@ -46,8 +37,6 @@ export class AutocompleteController {
     return { success: true };
   }
 
-  @ApiOperation({ summary: "Clear a Discord User's Lookups" })
-  @ApiOkResponse({ type: SuccessResponse })
   @Auth({ role: AuthRole.ADMIN, weight: 0 })
   @Delete("/history")
   async clearHistory(@Query() { id }: UserIdDto) {
