@@ -9,10 +9,10 @@
 import {
   Controller,
   Get,
+  Header,
   NotFoundException,
   Query,
   Redirect,
-  Render,
   Req,
   Res,
 } from "@nestjs/common";
@@ -24,10 +24,43 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 
 const STATE_COOKIE = "linked_roles_state";
 
-const MESSAGES = {
-  linked: "Your Hypixel stats are linked. You can go back to Discord now.",
-  unverified: "Link your Minecraft account with /verify in Discord first, then connect again.",
-  failed: "Linking didn't work. Go back to Discord and try connecting again.",
+const page = (message: string) => `<html>
+  <head>
+    <title>Statsify Linked Roles</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1e1f22;
+        color: #f2f3f5;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+
+      p {
+        max-width: 32rem;
+        padding: 0 1.5rem;
+        font-size: 1.25rem;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <p>${message}</p>
+  </body>
+</html>`;
+
+const PAGES = {
+  linked: page("Your Hypixel stats are linked. You can go back to Discord now."),
+  unverified: page(
+    "Link your Minecraft account with /verify in Discord first, then connect again."
+  ),
+  failed: page("Linking didn't work. Go back to Discord and try connecting again."),
 };
 
 // The Developer Portal's Linked Roles Verification URL points here
@@ -53,7 +86,7 @@ export class LinkedRolesController {
   }
 
   @Get("/callback")
-  @Render("linked-roles.handlebars")
+  @Header("content-type", "text/html; charset=utf-8")
   async callback(
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
@@ -65,20 +98,20 @@ export class LinkedRolesController {
     const expectedState = readCookie(request, STATE_COOKIE);
     reply.header("set-cookie", stateCookie("", 0));
 
-    if (!code || !state || state !== expectedState) return { message: MESSAGES.failed };
+    if (!code || !state || state !== expectedState) return PAGES.failed;
 
     try {
       const tokens = await exchangeCode(code);
-      if (!tokens) return { message: MESSAGES.failed };
+      if (!tokens) return PAGES.failed;
 
       const connection = await this.linkedRolesService.connect(tokens);
-      if (!connection) return { message: MESSAGES.unverified };
+      if (!connection) return PAGES.unverified;
 
       const pushed = await this.linkedRolesService.pushLatest(connection);
-      return { message: pushed ? MESSAGES.linked : MESSAGES.failed };
+      return pushed ? PAGES.linked : PAGES.failed;
     } catch (error) {
       this.logger.error(error);
-      return { message: MESSAGES.failed };
+      return PAGES.failed;
     }
   }
 }
