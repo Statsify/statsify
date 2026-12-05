@@ -31,9 +31,7 @@ export class ServerArgument extends AbstractArgument {
     getServerMappings().catch(() => undefined);
   }
 
-  async autocompleteHandler(
-    context: CommandContext
-  ): Promise<APIApplicationCommandOptionChoice[]> {
+  async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
     // Discord drops autocomplete answers after 3 seconds
     const servers = await Promise.race([getServerMappings(), setTimeout(250)]).catch(
       () => undefined
