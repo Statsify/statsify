@@ -20,7 +20,8 @@
     "lint": "cargo clippy --fix --allow-dirty",
     "lint:ci": "cargo clippy --fix --allow-dirty",
     "fmt": "cargo fmt",
-    "fmt:ci": "cargo fmt --check"
+    "fmt:ci": "cargo fmt --check",
+    "test": "cargo test"
   },
   "napi": {
     "binaryName": "skin-renderer",

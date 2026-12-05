@@ -13,9 +13,9 @@ enum SkinFormat {
 
 impl SkinFormat {
   fn try_from_image(image: &DynamicImage) -> Option<Self> {
-    match image.height() {
-      32 => Some(Self::Legacy),
-      64 => Some(Self::Modern),
+    match image.dimensions() {
+      (64, 32) => Some(Self::Legacy),
+      (64, 64) => Some(Self::Modern),
       _ => None,
     }
   }
@@ -45,13 +45,8 @@ fn process_skin(skin: DynamicImage) -> Result<DynamicImage> {
   };
 
   // Fix skins with opaque backgrounds and transparent skins
-  // This is marked as unsafe since it doesn't perform any bounds checking when
-  // accessing pixels This is safe to do since the skin is guaranteed to be
-  // 64x64 or 64x32
-  unsafe {
-    fix_opaque_skin(&mut skin, format);
-    fix_transparent_skin(&mut skin);
-  }
+  fix_opaque_skin(&mut skin, format);
+  fix_transparent_skin(&mut skin);
 
   Ok(skin)
 }
@@ -86,20 +81,12 @@ fn convert_legacy_skin(legacy_skin: DynamicImage) -> ImageResult<DynamicImage> {
 
 // See https://github.com/bs-community/skinview3d/issues/93
 /// Fixes skins with opaque backgrounds by making the background transparent.
-unsafe fn fix_opaque_skin(skin: &mut DynamicImage, original_format: SkinFormat) {
+fn fix_opaque_skin(skin: &mut DynamicImage, original_format: SkinFormat) {
   // if the skin has any transparent pixels then it's not an opaque skin
-  let width = original_format.width();
-  let height = original_format.height();
+  let original = rect!(0, 0, original_format.width(), original_format.height());
 
-  for x in 0..width {
-    for y in 0..height {
-      let pixel = unsafe { skin.unsafe_get_pixel(x, y) };
-      let opacity = pixel[3];
-
-      if opacity == 0 {
-        return;
-      }
-    }
+  if pixels_in(skin, original).any(|(x, y)| skin.get_pixel(x, y)[3] == 0) {
+    return;
   }
 
   let transparent = Rgba([0, 0, 0, 0]);
@@ -147,64 +134,74 @@ unsafe fn fix_opaque_skin(skin: &mut DynamicImage, original_format: SkinFormat) 
   ];
 
   for &region in &REQUIRED_REGIONS {
-    unsafe {
-      unsafe_fill_rect(skin, region, transparent);
-    }
+    fill_rect(skin, region, transparent);
   }
 
   if matches!(original_format, SkinFormat::Modern) {
     for &region in &REQUIRED_REGIONS_MODERN {
-      unsafe {
-        unsafe_fill_rect(skin, region, transparent);
-      }
+      fill_rect(skin, region, transparent);
     }
   }
 }
 
-unsafe fn fix_transparent_skin(skin: &mut DynamicImage) {
-  unsafe {
-    unsafe_remove_transparency(skin, rect!(0, 8, 32, 8));
-    unsafe_remove_transparency(skin, rect!(8, 0, 16, 8));
-    unsafe_remove_transparency(skin, rect!(0, 20, 56, 12));
-    unsafe_remove_transparency(skin, rect!(4, 16, 8, 4));
-    unsafe_remove_transparency(skin, rect!(20, 16, 16, 4));
-    unsafe_remove_transparency(skin, rect!(44, 16, 8, 4));
-    unsafe_remove_transparency(skin, rect!(16, 52, 32, 12));
-    unsafe_remove_transparency(skin, rect!(20, 48, 8, 4));
-    unsafe_remove_transparency(skin, rect!(36, 48, 8, 4));
+fn fix_transparent_skin(skin: &mut DynamicImage) {
+  remove_transparency(skin, rect!(0, 8, 32, 8));
+  remove_transparency(skin, rect!(8, 0, 16, 8));
+  remove_transparency(skin, rect!(0, 20, 56, 12));
+  remove_transparency(skin, rect!(4, 16, 8, 4));
+  remove_transparency(skin, rect!(20, 16, 16, 4));
+  remove_transparency(skin, rect!(44, 16, 8, 4));
+  remove_transparency(skin, rect!(16, 52, 32, 12));
+  remove_transparency(skin, rect!(20, 48, 8, 4));
+  remove_transparency(skin, rect!(36, 48, 8, 4));
+}
+
+fn pixels_in(image: &DynamicImage, rect: Rect) -> impl Iterator<Item = (u32, u32)> {
+  let right = image.width().min(rect.x + rect.width);
+  let bottom = image.height().min(rect.y + rect.height);
+
+  (rect.x..right).flat_map(move |x| (rect.y..bottom).map(move |y| (x, y)))
+}
+
+fn fill_rect(image: &mut DynamicImage, rect: Rect, pixel: Rgba<u8>) {
+  for (x, y) in pixels_in(image, rect) {
+    image.put_pixel(x, y, pixel);
   }
 }
 
-unsafe fn unsafe_fill_rect(image: &mut DynamicImage, rect: Rect, pixel: Rgba<u8>) {
-  for x in rect.x..rect.x + rect.width {
-    for y in rect.y..rect.y + rect.height {
-      unsafe {
-        image.unsafe_put_pixel(x, y, pixel);
-      }
+fn remove_transparency(image: &mut DynamicImage, rect: Rect) {
+  for (x, y) in pixels_in(image, rect) {
+    let mut pixel = image.get_pixel(x, y);
+    let opacity = pixel[3];
+
+    if opacity == 255 {
+      continue;
     }
+
+    let opacity = opacity as f32 / 255.0;
+
+    pixel[0] = (opacity * pixel[0] as f32) as u8;
+    pixel[1] = (opacity * pixel[1] as f32) as u8;
+    pixel[2] = (opacity * pixel[2] as f32) as u8;
+    pixel[3] = 255;
+
+    image.put_pixel(x, y, pixel);
   }
 }
 
-unsafe fn unsafe_remove_transparency(image: &mut DynamicImage, rect: Rect) {
-  for x in rect.x..rect.x + rect.width {
-    for y in rect.y..rect.y + rect.height {
-      let mut pixel = unsafe { image.unsafe_get_pixel(x, y) };
-      let opacity = pixel[3];
+#[cfg(test)]
+mod tests {
+  use super::*;
 
-      if opacity == 255 {
-        continue;
-      }
+  #[test]
+  fn rejects_other_sizes() {
+    for (width, height) in [(128, 64), (32, 64), (128, 32), (32, 32), (64, 128)] {
+      let skin = DynamicImage::new_rgba8(width, height);
 
-      let opacity = opacity as f32 / 255.0;
-
-      pixel[0] = (opacity * pixel[0] as f32) as u8;
-      pixel[1] = (opacity * pixel[1] as f32) as u8;
-      pixel[2] = (opacity * pixel[2] as f32) as u8;
-      pixel[3] = 255;
-
-      unsafe {
-        image.unsafe_put_pixel(x, y, pixel);
-      }
+      assert!(
+        matches!(process_skin(skin), Err(Error::InvalidSkinTexture)),
+        "{width}x{height}"
+      );
     }
   }
 }
