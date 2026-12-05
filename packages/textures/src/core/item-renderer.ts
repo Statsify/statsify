@@ -247,6 +247,16 @@ export class ItemRenderer {
         ?.files.has(legacy) ?? false;
   }
 
+  animates(item: ItemStack) {
+    return (
+      Boolean(item.enchanted) ||
+      this.#models
+        .resolve(item)
+        .flatMap(textureIds)
+        .some((id) => this.#textures.frame(id, 0))
+    );
+  }
+
   async render(item: ItemStack, scale: number, tick = 0): Promise<OffscreenCanvas> {
     const icon = await this.#base(item, scale, tick);
     if (!item.enchanted) return icon;
