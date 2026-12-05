@@ -8,7 +8,7 @@
 
 import { Auth } from "#auth";
 import { Controller, Get, Query } from "@nestjs/common";
-import { GuildDto } from "#dtos";
+import { GuildDto, GuildSearchDto } from "#dtos";
 import { GuildService } from "./guild.service.js";
 
 @Controller("/guild")
@@ -27,6 +27,17 @@ export class GuildController {
     return {
       success: !!guild,
       guild,
+    };
+  }
+
+  @Auth({ weight: 0 })
+  @Get("/search")
+  async searchGuilds(@Query() { query }: GuildSearchDto) {
+    const guilds = await this.guildService.search(query);
+
+    return {
+      success: true,
+      guilds: guilds.map((guild) => guild.name),
     };
   }
 }

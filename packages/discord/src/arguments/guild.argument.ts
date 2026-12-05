@@ -6,21 +6,46 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIApplicationCommandOptionChoice } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
+import { ApiService } from "#services";
 import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { ChoiceArgument } from "./choice.argument.js";
-import { GuildQuery } from "@statsify/api-client";
+import type { CommandContext } from "#command";
+import { Container } from "typedi";
+import { GuildQuery, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { LocalizationString } from "#messages";
+import { PlayerArgument } from "./player.argument.js";
+import { autocompleteNames } from "./autocomplete.js";
+
+const apiClient = Container.get(ApiService);
 
 class GuildQueryArgument extends AbstractArgument {
   description: LocalizationString;
   name = "query";
   type = ApplicationCommandOptionType.String;
   required = false;
+  autocomplete = true;
+
+  #playerArgument = new PlayerArgument(this.name);
 
   constructor() {
     super();
     this.description = (t) => t("arguments.guild-query");
+  }
+
+  async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
+    const type = context.option<GuildQuery>("type");
+
+    if (type === GuildQuery.PLAYER) return this.#playerArgument.autocompleteHandler(context);
+    if (type === GuildQuery.ID) return [];
+
+    const query = context.option<string>(this.name);
+    if (!query) return [];
+
+    return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, (trimmed) =>
+      apiClient.getGuildAutocomplete(trimmed)
+    );
   }
 }
 

@@ -8,7 +8,7 @@
 
 import * as Sentry from "@sentry/node";
 import { Agent, fetch } from "undici";
-import { CacheLevel } from "@statsify/api-client";
+import { CacheLevel, MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
@@ -31,7 +31,9 @@ export class HypixelService {
   }
 
   getPlayer(tag: string) {
-    return this.request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
+    const type = tag.length > MAX_PLAYER_NAME_LENGTH ? "uuid" : "name";
+
+    return this.request<APIData>("/player", { [type]: tag })
       .then((data) => {
         if (data.player) return new Player(data.player);
         return null;

@@ -13,6 +13,7 @@ import {
   EmbedBuilder,
   MojangPlayerArgument,
 } from "@statsify/discord";
+import { MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { minecraftHeadAttachment } from "#lib/minecraft-head";
 
 @Command({
@@ -30,11 +31,11 @@ export class AvailableCommand {
     const name = context.option<string>("player");
 
     const base = new EmbedBuilder().field(
-      (t) => `${t("minecraft.username")} [${name.length}/16]`,
+      (t) => `${t("minecraft.username")} [${name.length}/${MAX_PLAYER_NAME_LENGTH}]`,
       `\`${name}\``
     );
 
-    const isInvalidLength = name.length > 16;
+    const isInvalidLength = name.length > MAX_PLAYER_NAME_LENGTH;
     const invalidName = !/^\w+$/i.test(name);
 
     if (isInvalidLength || invalidName) {

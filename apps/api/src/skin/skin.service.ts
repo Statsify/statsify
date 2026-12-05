@@ -10,7 +10,7 @@ import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
-import { PlayerNotFoundException } from "@statsify/api-client";
+import { MAX_PLAYER_NAME_LENGTH, PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
@@ -57,7 +57,7 @@ export class SkinService {
 
   async getSkin(tag: string): Promise<Skin> {
     tag = tag.replaceAll("-", "").toLowerCase();
-    const isUsername = tag.length <= 16;
+    const isUsername = tag.length <= MAX_PLAYER_NAME_LENGTH;
 
     const cachedSkin = await this.skinModel
       .findOne()
