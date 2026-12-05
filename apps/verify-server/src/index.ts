@@ -73,17 +73,18 @@ const server = createServer({
   },
   beforeLogin: (client) => {
     // Only perform writes when the name is compress
-    const { write, end } = client;
+    const write = client.write.bind(client);
+    const end = client.end.bind(client);
 
     client.write = (name, params) => {
-      if (name === "compress") write.call(client, name, params);
+      if (name === "compress") write(name, params);
     };
 
     client.end = (reason) => {
       client.write = write;
       // minecraft-protocol moves clients before 1.20.2 to play right after login success
       client.state = states.LOGIN;
-      end.call(client, reason);
+      end(reason);
     };
   },
 });
