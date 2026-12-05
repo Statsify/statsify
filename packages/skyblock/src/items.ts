@@ -10,8 +10,7 @@ import { RARITIES, type ItemView, type ItemsResource, type Rarity, type Slots } 
 import { getItemTexture, skinHash } from "#textures";
 import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
-import { removeFormatting } from "@statsify/util";
-import type { RawItem, RawItemsResource, RawNbt } from "#raw";
+import { removeFormatting, type APIData } from "@statsify/util";
 
 const RARITY_NAMES = new Map<string, Rarity>([
   ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
@@ -34,7 +33,7 @@ function nbtNumber(value: unknown): number | undefined {
   return undefined;
 }
 
-export function toItemView(item: RawItem): ItemView {
+export function toItemView(item: APIData): ItemView {
   const attributes = item.tag?.ExtraAttributes ?? {};
   const id = attributes.id ?? `minecraft:${item.id}:${item.Damage}`;
   const lore = (item.tag?.display?.Lore ?? []).map(normalizeItemText);
@@ -57,11 +56,11 @@ export function toItemView(item: RawItem): ItemView {
   };
 }
 
-export function decodeSlots(blob: RawNbt): Slots {
+export function decodeSlots(blob: APIData): Slots {
   return decodeInventory(blob).map((item) => item && toItemView(item));
 }
 
-export function parseItemsResource(raw: RawItemsResource): ItemsResource {
+export function parseItemsResource(raw: APIData): ItemsResource {
   // The museum keeps an armor set under the set's key, which its pieces name.
   const museum: Record<string, string> = {};
   for (const { id, museum_data: data } of raw.items) {
@@ -89,7 +88,7 @@ export function parseItemsResource(raw: RawItemsResource): ItemsResource {
           rift_transferrable,
           npc_sell_price,
           glowing,
-        }) => [
+        }: APIData) => [
           id,
           {
             name,

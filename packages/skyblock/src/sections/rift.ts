@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { RawMember } from "#raw";
 import type { RiftSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 // Hypixel doesn't send how many souls, timecharms or cats there are to find.
-export function getRift(member: RawMember): RiftSection | null {
+export function getRift(member: APIData): RiftSection | null {
   const stats = member.player_stats?.rift;
   const rift = member.rift;
   if (!stats?.visits) return null;

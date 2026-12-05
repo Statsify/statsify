@@ -11,9 +11,9 @@ import { add } from "@statsify/math";
 import { RARITIES, type ItemsResource, type PetView, type PetsSection } from "#types";
 import { getPetName } from "#data";
 import { getPetTexture, resourceTexture } from "#textures";
-import type { RawMember, RawPet } from "#raw";
+import type { APIData } from "@statsify/util";
 
-function toPetView(pet: RawPet, items: ItemsResource | undefined): PetView {
+function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   const rarity = boostedRarity(pet);
   const heldItem = pet.heldItem ? items?.items[pet.heldItem] : undefined;
 
@@ -32,7 +32,7 @@ function toPetView(pet: RawPet, items: ItemsResource | undefined): PetView {
   };
 }
 
-export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
+export function getPets(member: APIData, items?: ItemsResource): PetsSection {
   const raw = [...(member.pets_data?.pets ?? [])];
   // The Rift keeps Montezuma apart, and its active means summoned there.
   const montezuma = member.rift?.dead_cats?.montezuma;

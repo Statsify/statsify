@@ -10,7 +10,7 @@ import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import { type HotmSection, POWDERS, type TreeLayout, type TreeNode } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export function getTreeNodes(
   layout: TreeLayout,
@@ -37,7 +37,7 @@ const CORE_TOKENS = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 // A Crystal Nucleus run places each of these once.
 const NUCLEUS_CRYSTALS = ["amber", "amethyst", "jade", "sapphire", "topaz"] as const;
 
-export function getHotm(member: RawMember): HotmSection {
+export function getHotm(member: APIData): HotmSection {
   const tree = member.skill_tree;
   // Members from before loadouts keep their tree in mining_core.
   const core = member.mining_core ?? {};
@@ -55,7 +55,7 @@ export function getHotm(member: RawMember): HotmSection {
   const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
     /^mountain(_\d+)?$/.test(key)
   ).length;
-  const crystals = Object.entries(core.crystals ?? {});
+  const crystals = Object.entries<APIData>(core.crystals ?? {});
   const glacite = member.glacite_player_data;
 
   return {
@@ -102,8 +102,8 @@ export function getHotm(member: RawMember): HotmSection {
     ),
     kingQuests: core.biomes?.goblin?.king_quests_completed ?? 0,
     glacite: {
-      corpses: add(...Object.values(glacite?.corpses_looted ?? {})),
-      corpsesByType: Object.entries(glacite?.corpses_looted ?? {})
+      corpses: add(...Object.values<number>(glacite?.corpses_looted ?? {})),
+      corpsesByType: Object.entries<number>(glacite?.corpses_looted ?? {})
         .map(([type, count]) => ({ type, count }))
         .toSorted((a, b) => b.count - a.count),
       fossils: glacite?.fossils_donated?.length ?? 0,
