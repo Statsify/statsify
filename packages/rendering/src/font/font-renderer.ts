@@ -36,6 +36,10 @@ interface GlyphPage {
 
 const GLYPHS_PER_PAGE = 256;
 
+const ASCII_LOCATIONS = new Map(
+  positions.flatMap((row, y) => row.map((unicode, x) => [unicode, { x, y }] as const))
+);
+
 const CHARACTERS_BY_PAGE = Map.groupBy(Object.keys(sizes.unicode), (unicode) =>
   unicode in sizes.ascii ? "ascii" : unicode.slice(0, 2).toLowerCase()
 );
@@ -221,15 +225,7 @@ export class FontRenderer {
   }
 
   #getCharacterIndexLocation(unicode: string, isAscii: boolean) {
-    if (isAscii) {
-      const y = positions.findIndex((row) => row.includes(unicode));
-      const x = positions[y].indexOf(unicode);
-
-      return {
-        x,
-        y,
-      };
-    }
+    if (isAscii) return ASCII_LOCATIONS.get(unicode)!;
 
     return {
       x: Number.parseInt(unicode[3], 16),
