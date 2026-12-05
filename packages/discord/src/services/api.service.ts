@@ -21,10 +21,10 @@ import {
   StatusNotFoundException,
   SuccessResponse,
 } from "@statsify/api-client";
-import { Color, User } from "@statsify/schemas";
+import { User } from "@statsify/schemas";
 import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
-import { removeFormatting } from "@statsify/util";
+import { minecraftColors, removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
@@ -234,8 +234,9 @@ export class ApiService extends StatsifyApiService {
 
     if (COLORED_RANKS.includes(unformattedRank)) {
       const rankColor = unformattedRank === "MVP++" && rank.startsWith("§b") ? "b" : "";
-      const plusColor = new Color(`§${rank[rank.indexOf("+") - 1]}`);
-      emoji = t(`emojis:ranks.${rankColor}${unformattedRank}_${plusColor.id}`);
+      const plusColorCode = `§${rank[rank.indexOf("+") - 1]}`;
+      const plusColor = minecraftColors.find((color) => color.code === plusColorCode);
+      emoji = t(`emojis:ranks.${rankColor}${unformattedRank}_${plusColor?.id}`);
     } else {
       emoji = t(`emojis:ranks.${unformattedRank}`);
       emoji += " ";
