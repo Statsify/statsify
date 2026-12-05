@@ -11,13 +11,15 @@ import { add } from "@statsify/math";
 import { countTiersReached } from "#leveling";
 import { getCoopMembers } from "../profiles.ts";
 import { resourceTexture } from "#textures";
-import type { ItemTexture, ItemsResource } from "#types";
+import { type ItemTexture, type ItemsResource, KUUDRA_TIERS } from "#types";
 import type { APIData } from "@statsify/util";
 
 export interface CollectionsSection {
   categories: { id: string; items: CollectionView[] }[];
   maxed: number;
   total: number;
+  // The boss collections are the member's own.
+  bossCollections: number;
 }
 
 interface CollectionView {
@@ -27,6 +29,21 @@ interface CollectionView {
   amount: number;
   tier: number;
   maxTier: number;
+}
+
+const BOSS_FLOORS = ["1", "2", "3", "4", "5", "6", "7"];
+
+function countBossCollections(member: APIData) {
+  const types = member.dungeons?.dungeon_types;
+  const kuudra = member.nether_island_player_data?.kuudra_completed_tiers ?? {};
+
+  const floors = BOSS_FLOORS.filter(
+    (floor) =>
+      (types?.catacombs?.tier_completions?.[floor] ?? 0) > 0 ||
+      (types?.master_catacombs?.tier_completions?.[floor] ?? 0) > 0
+  );
+  const kuudraStarted = KUUDRA_TIERS.some((tier) => (kuudra[tier] ?? 0) > 0);
+  return floors.length + Number(kuudraStarted);
 }
 
 // Each entry is "<collection>_<tier>", and one found at no tier yet is -1.
@@ -78,6 +95,7 @@ export function getCollections(
     categories,
     maxed: all.filter(({ tier, maxTier }) => tier === maxTier).length,
     total: all.length,
+    bossCollections: countBossCollections(member),
   };
 }
 

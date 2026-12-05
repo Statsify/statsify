@@ -6,9 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES, POWERS } from "#data";
+import { ACCESSORY_UPGRADES, ATTRIBUTE_SHARDS, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
+import { getAttributeLevel } from "./attributes.ts";
 import { getHotmLevel } from "./hotm.ts";
 import { getItemCost } from "#prices";
 import { getSlayerLevel } from "./slayers.ts";
@@ -32,6 +33,7 @@ export interface AccessoriesSection {
   selectedPower?: string;
   powerStats?: PowerStat[];
   tuningPoints: number;
+  tuningTotal?: number;
   enrichments: number;
   pricesAsOf: number;
   market: boolean;
@@ -332,6 +334,23 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   return best;
 }
 
+const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute === "tuning_box")!;
+
+// Nothing lists what Tuning Box I to IX give.
+function getTuningTotal(
+  member: APIData,
+  accessoryPower: number,
+  enrichments: number,
+  spent: number
+) {
+  const box = getAttributeLevel(TUNING_BOX, member);
+  const maxBox = ATTRIBUTE_SHARDS.levels[TUNING_BOX.rarity].length;
+  if (box > 0 && box < maxBox) return;
+
+  const total = Math.floor(accessoryPower / 10) + enrichments + (box === 0 ? 0 : 13);
+  return total < spent ? undefined : total;
+}
+
 export function getAccessorySteps(
   member: APIData,
   items: ItemsResource,
@@ -369,14 +388,17 @@ export function getAccessories(
 
   const storage = member.accessory_bag_storage;
   const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
+  const tuningPoints = add(...Object.values(tuning));
+  const enrichments = bag.active.filter((view) => view.enrichment).length;
   const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
 
   return {
     accessoryPower: bag.accessoryPower,
     selectedPower: storage?.selected_power,
     powerStats: stone && getPowerStats(stone, bag.accessoryPower),
-    tuningPoints: add(...Object.values(tuning)),
-    enrichments: bag.active.filter((view) => view.enrichment).length,
+    tuningPoints,
+    tuningTotal: getTuningTotal(member, bag.accessoryPower, enrichments, tuningPoints),
+    enrichments,
     pricesAsOf: prices.asOf,
     market,
     activeCount: bag.activeCount,

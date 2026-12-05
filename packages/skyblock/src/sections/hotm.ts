@@ -22,7 +22,7 @@ export interface HotmSection {
   nodes: TreeNode[];
   crystals: { found: number; placed: number };
   nucleusRuns: number;
-  glacite: { corpses: number; fossils: number; mineshafts: number };
+  glacite: { corpses: number; fossils: number; maxFossils: number; mineshafts: number };
 }
 
 export function getTreeNodes(
@@ -41,6 +41,9 @@ export function getTreeNodes(
     };
   });
 }
+
+// The wiki's Fossils page lists eight fossils.
+const FOSSILS = 8;
 
 const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const TOKENS_PER_CORE_LEVEL = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
@@ -116,6 +119,7 @@ export function getHotm(member: APIData): HotmSection {
     glacite: {
       corpses: add(...Object.values<number>(glacite?.corpses_looted ?? {})),
       fossils: glacite?.fossils_donated?.length ?? 0,
+      maxFossils: FOSSILS,
       mineshafts: glacite?.mineshafts_entered ?? 0,
     },
   };

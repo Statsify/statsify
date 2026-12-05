@@ -286,7 +286,8 @@ export function getSkyBlockTitle(
   profile: SkyBlockProfileView,
   card: SkyBlockCard
 ) {
-  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${formatProfileName(profile)}§r)`;
+  // The Header puts the profile on its own line only where that's narrower.
+  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)}\n§r(${formatProfileName(profile)}§r)`;
 }
 
 export function getSkyBlockBackground() {

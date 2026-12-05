@@ -46,13 +46,13 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     return this.#getPlayerService();
   }
 
-  async getKnownPlayers(uuids: string[]): Promise<Set<string>> {
+  async getKnownPlayers(uuids: string[]): Promise<Map<string, string | undefined>> {
     const players = await this.#playerModel
       .find({ uuid: { $in: uuids } })
-      .select({ uuid: true })
+      .select({ uuid: true, rank: true })
       .lean()
       .exec();
-    return new Set(players.map(({ uuid }) => uuid));
+    return new Map(players.map(({ uuid, rank }) => [uuid, rank]));
   }
 
   async addMembers(

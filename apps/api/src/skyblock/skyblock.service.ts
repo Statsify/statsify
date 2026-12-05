@@ -22,6 +22,7 @@ import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
 import { Logger } from "@statsify/logger";
 import {
+  type Player,
   SkyBlockGarden,
   SkyBlockMuseum,
   SkyBlockProfiles,
@@ -35,6 +36,7 @@ import {
   getGameMode,
   isMember,
   toMemberStats,
+  toPlayerExtras,
   toProfileSummary,
   toProfilesView,
 } from "@statsify/skyblock";
@@ -43,6 +45,7 @@ import { gunzipJson, gzipJson } from "./zip.ts";
 import { hasMuseum } from "@statsify/skyblock/display";
 import type {
   MemberView,
+  PlayerExtras,
   PlayerRef,
   PriceMap,
   SectionInput,
@@ -58,11 +61,28 @@ const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
-const SECTION_VERSION = 5;
+const SECTION_VERSION = 6;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const STORED_COPIES = ["museum", "garden"] as const;
 
 type StoredCopy = (typeof STORED_COPIES)[number];
+
+// Mongo leaves out the default rank.
+const isRanked = (rank: string | undefined) => rank !== undefined && rank !== "DEFAULT";
+
+interface SkyBlockPlayer extends PlayerRef {
+  ranked?: boolean;
+  extras?: PlayerExtras;
+}
+
+function toSkyBlockPlayer({ uuid, displayName, rank, skyblock }: Player): SkyBlockPlayer {
+  return {
+    uuid,
+    displayName,
+    ranked: isRanked(rank),
+    extras: skyblock && toPlayerExtras(skyblock),
+  };
+}
 
 const isFresh = (fetchedAt: number, cache: CacheLevel) =>
   cache === CacheLevel.CACHE_ONLY ||
@@ -147,7 +167,8 @@ export class SkyBlockService {
   }
 
   async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    return this.getProfilesFor(await this.#getPlayer(tag), cache);
+    const { uuid, displayName } = await this.#getPlayer(tag);
+    return this.getProfilesFor({ uuid, displayName }, cache);
   }
 
   async getProfilesFor(player: PlayerRef, cache: CacheLevel): Promise<SkyBlockProfilesView> {
@@ -167,7 +188,7 @@ export class SkyBlockService {
   }
 
   async getProfileFor(
-    player: PlayerRef,
+    { ranked, extras, ...player }: SkyBlockPlayer,
     sections: SkyBlockSection[],
     cache: CacheLevel,
     profileName?: string,
@@ -219,6 +240,7 @@ export class SkyBlockService {
       prices,
       items: items?.parsed,
       rawItems: items?.raw,
+      ranked,
     };
 
     const computed = await Promise.all(
@@ -237,6 +259,7 @@ export class SkyBlockService {
       fetchedAt,
       stale,
       ...toProfileSummary(profile, player.uuid),
+      player: extras,
       member: {
         apiSettings: getApiSettings(profile, member, museum && { members: museum.data }),
         ...Object.fromEntries(computed),
@@ -279,15 +302,14 @@ export class SkyBlockService {
     return { profiles, ...stored };
   }
 
-  async #getPlayer(tag: string): Promise<PlayerRef> {
+  async #getPlayer(tag: string): Promise<SkyBlockPlayer> {
     const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
-      uuid: true,
       displayName: true,
+      rank: true,
+      skyblock: true,
     });
     if (!player) throw new PlayerNotFoundException();
-
-    const { uuid, displayName } = player;
-    return { uuid, displayName };
+    return toSkyBlockPlayer(player);
   }
 
   async #getStoredProfiles(
@@ -380,6 +402,7 @@ export class SkyBlockService {
               prices,
               items: loaded?.parsed,
               rawItems: loaded?.raw,
+              ranked: isRanked(players.get(member)),
             };
 
             const computed = await Promise.all(
