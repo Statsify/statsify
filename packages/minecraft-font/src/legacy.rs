@@ -14,7 +14,7 @@ const FONT_FOLDER: &str = "assets/minecraft/textures/font";
 const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
 const TEXT_HEIGHT: u32 = 8;
 const GLYPH_SIZE_COLUMNS: u32 = 16;
-const SPACE_ADVANCE: i32 = 4 * UNITS_PER_PIXEL;
+const SPACE_WIDTH: f32 = 4.0;
 const STRIKEOUT_TOP: i32 = 4 * UNITS_PER_PIXEL;
 // 1.8.9 offsets bold unicode glyphs by a full pixel too, unless the player forces the unicode font.
 const BOLD: i32 = UNITS_PER_PIXEL;
@@ -58,7 +58,14 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
     .map(|(page, path)| Ok((page, image::open(path)?.into_rgba8())))
     .collect::<Result<Vec<_>>>()?;
 
+  // 1.8.9's pages draw most Unicode spaces as labeled boxes, so every space gets the 4px space.
+  let spaces = ('\0'..=char::MAX)
+    .filter(|character| character.is_whitespace())
+    .map(|character| (character.to_string(), SPACE_WIDTH))
+    .collect();
+
   let mut glyphs = BTreeMap::new();
+  modern::add_spaces(spaces, selection, &mut glyphs)?;
   modern::add_bitmap(
     packs,
     ASCII,
@@ -68,10 +75,6 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
     selection,
     &mut glyphs,
   )?;
-
-  if let Some(space) = glyphs.get_mut(&' ') {
-    space.advance = SPACE_ADVANCE;
-  }
 
   for (page, image) in &pages {
     let cell = image.width() / 16;

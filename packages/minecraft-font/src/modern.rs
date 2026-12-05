@@ -118,7 +118,7 @@ fn is_wanted(character: char, selection: &Selection, glyphs: &BTreeMap<char, Gly
   selection.contains(character as u32) && !glyphs.contains_key(&character)
 }
 
-fn add_spaces(
+pub fn add_spaces(
   advances: HashMap<String, f32>,
   selection: &Selection,
   glyphs: &mut BTreeMap<char, Glyph>,
