@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./loadImage.js";
-export * from "./useChildren.js";
-export * from "./useComponentSize.js";
-export * from "./useGradient.js";
+export * from "./loadImage.ts";
+export * from "./useChildren.ts";
+export * from "./useComponentSize.ts";
+export * from "./useGradient.ts";

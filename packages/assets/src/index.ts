@@ -70,7 +70,7 @@ export function getBackground(pathOrGame: string, mode?: string, seed?: string):
 }
 
 export function getBackgroundPath(pathOrGame: string, mode?: string, seed?: string): string {
-  if (!HAS_PRIVATE_ASSETS) return getAssetPath("out/backgrounds/background.png");
+  if (!HAS_PRIVATE_ASSETS) return getAssetPath("out/backgrounds/background.webp");
 
   if (typeof mode === "string") {
     const path = `${pathOrGame}_${mode}_`;
@@ -87,7 +87,7 @@ export function getBackgroundPath(pathOrGame: string, mode?: string, seed?: stri
     return getAssetPath(`out/backgrounds/${background}`);
   }
 
-  return getAssetPath(`out/backgrounds/${pathOrGame}.png`);
+  return getAssetPath(`out/backgrounds/${pathOrGame}.webp`);
 }
 
 export function getLogo(
