@@ -702,6 +702,19 @@ importers:
         specifier: 'catalog:'
         version: 0.10.0
 
+  packages/hypixel-data:
+    dependencies:
+      '@swc/helpers':
+        specifier: 'catalog:'
+        version: 0.5.24
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
+    devDependencies:
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
+
   packages/logger:
     dependencies:
       '@sentry/node':
