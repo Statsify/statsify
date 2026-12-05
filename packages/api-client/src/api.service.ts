@@ -189,7 +189,9 @@ export class ApiService {
   }
 
   getSkyBlockHead(hash: string) {
-    return this.#requestImage("/skyblock/head", { hash });
+    return this.#request<Buffer>("/skyblock/head", { hash }, "GET", {
+      responseType: "arraybuffer",
+    });
   }
 
   getSkyBlockLeaderboard(

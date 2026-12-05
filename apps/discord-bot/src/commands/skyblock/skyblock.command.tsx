@@ -30,7 +30,7 @@ import {
   getSkyBlockTitle,
 } from "./cards.js";
 import { ItemArgument } from "./item.argument.js";
-import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
+import { type ItemIcons, loadItemIcon, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
 import { SkyBlockBingoProfile } from "./bingo.profile.js";
 import { SkyBlockCalendarProfile } from "./calendar.profile.js";
@@ -38,7 +38,7 @@ import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-lea
 import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
 import { SkyBlockRanksProfile } from "./values.profile.js";
 import { hasMuseum } from "@statsify/skyblock/display";
-import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
+import { setHeadSource } from "@statsify/skyblock/icons";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -471,7 +471,7 @@ export class SkyBlockCommand {
     const price = await this.#apiService.getSkyBlockPrice(context.option("item"));
 
     const [icon, logo, background] = await Promise.all([
-      price.texture && getItemIcon(price.texture, { size: PRICE_ICON_SIZE }),
+      price.texture && loadItemIcon(price.texture, PRICE_ICON_SIZE),
       getLogo(user),
       getSkyBlockBackground(),
     ]);
@@ -479,7 +479,7 @@ export class SkyBlockCommand {
     const canvas = render(
       <SkyBlockPriceProfile
         price={price}
-        icon={icon?.canvas}
+        icon={icon}
         background={background}
         logo={logo}
         user={user}

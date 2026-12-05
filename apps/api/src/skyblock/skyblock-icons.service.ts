@@ -7,22 +7,12 @@
  */
 
 import { FAILED_HEAD_SECONDS, SkyBlockHeadsService } from "./skyblock-heads.service.js";
-import { Injectable, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
-import { Logger } from "@statsify/logger";
-import {
-  getItemIcon,
-  getTooltip,
-  hasResourcePacks,
-  refreshResourcePacks,
-  setHeadSource,
-} from "@statsify/skyblock/icons";
+import { Injectable, type OnModuleInit } from "@nestjs/common";
+import { getItemIcon, getTooltip, hasResourcePacks, setHeadSource } from "@statsify/skyblock/icons";
 import type { IconSize } from "@statsify/skyblock/icon-key";
 import type { ItemTexture, Rarity } from "@statsify/skyblock";
 
 const PACK_ICON_SECONDS = 10 * 60;
-
-// The bot updates the packs, so the API only watches for a new generation.
-const PACK_CHECK_MS = 60 * 1000;
 
 export interface Icon {
   png: Buffer;
@@ -30,7 +20,7 @@ export interface Icon {
   packs: boolean;
 }
 
-// A pack image changes with the packs, and before they load it's 1.8's.
+// A pack image changes with the packs, and without them it's 1.8's.
 export const packCacheControl = (packs: boolean) =>
   packs ? `public, max-age=${PACK_ICON_SECONDS}` : "no-store";
 
@@ -42,24 +32,15 @@ export function iconCacheControl(icon: Icon, legacy: boolean) {
 }
 
 @Injectable()
-export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger("SkyBlockIconsService");
-  private packCheck?: NodeJS.Timeout;
-
+export class SkyBlockIconsService implements OnModuleInit {
   private readonly headsService: SkyBlockHeadsService;
 
   constructor(headsService: SkyBlockHeadsService) {
     this.headsService = headsService;
   }
 
-  async onModuleInit() {
+  onModuleInit() {
     setHeadSource((hash) => this.headsService.getHead(hash));
-    await this.refreshPacks();
-    this.packCheck = setInterval(() => void this.refreshPacks(), PACK_CHECK_MS);
-  }
-
-  onModuleDestroy() {
-    clearInterval(this.packCheck);
   }
 
   async getIcon(
@@ -68,21 +49,17 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
     glint: boolean,
     legacy: boolean
   ): Promise<Icon | undefined> {
-    const packs = !legacy && hasResourcePacks();
-    const icon = await getItemIcon(texture, { size, glint, legacy });
+    const [packs, icon] = await Promise.all([
+      hasResourcePacks(),
+      getItemIcon(texture, { size, glint, legacy }),
+    ]);
     if (!icon) return undefined;
 
-    const png = await icon.canvas.toBuffer("png");
-    return { png, standIn: icon.standIn, packs };
+    return { ...icon, packs: !legacy && packs };
   }
 
   async getTooltip(rarity?: Rarity) {
-    const packs = hasResourcePacks();
-    const tooltip = await getTooltip(rarity);
-    return { png: await tooltip.toBuffer("png"), packs };
-  }
-
-  private refreshPacks() {
-    return refreshResourcePacks().catch((error) => this.logger.error(error));
+    const [packs, png] = await Promise.all([hasResourcePacks(), getTooltip(rarity)]);
+    return { png, packs };
   }
 }

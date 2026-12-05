@@ -23,3 +23,6 @@ export const getAssetPath = (path: string, source?: AssetSource) => {
   source ??= inferAssetSource(path);
   return join(ASSETS_PATH, source, path);
 };
+
+export const getResourcePackPath = (id: string) =>
+  getAssetPath(`resource-packs/${id.toLowerCase()}.zip`, "public");

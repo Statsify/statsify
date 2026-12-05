@@ -7,28 +7,34 @@
  */
 
 import { getItemIcon } from "@statsify/skyblock/icons";
-import type { Canvas } from "skia-canvas";
+import { loadImage } from "@statsify/rendering";
+import type { Image } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
 
 // Keyed by the texture object, since render() can't wait on getItemIcon.
-export type ItemIcons = Map<ItemTexture, Canvas>;
+export type ItemIcons = Map<ItemTexture, Image>;
 
 const ICON_SIZE = 32;
 
+export async function loadItemIcon(texture: ItemTexture, size = ICON_SIZE) {
+  const icon = await getItemIcon(texture, { size });
+  return icon && loadImage(icon.png);
+}
+
 export async function loadItemIcons(textures: ItemTexture[], size = ICON_SIZE): Promise<ItemIcons> {
-  const canvases = await Promise.all(textures.map((texture) => getItemIcon(texture, { size })));
+  const images = await Promise.all(textures.map((texture) => loadItemIcon(texture, size)));
 
   const icons: ItemIcons = new Map();
   for (const [index, texture] of textures.entries()) {
-    const icon = canvases[index];
-    if (icon) icons.set(texture, icon.canvas);
+    const image = images[index];
+    if (image) icons.set(texture, image);
   }
 
   return icons;
 }
 
 export interface ItemSlotProps {
-  icon?: Canvas;
+  icon?: Image;
   size?: number;
 }
 

@@ -22,7 +22,7 @@ import { fetchOk } from "./fetch.ts";
 import { roundTo } from "@statsify/math";
 import { getBestiaryBoards } from "@statsify/skyblock";
 import { join } from "node:path";
-import { legacyItem } from "@statsify/textures";
+import { legacyItem } from "@statsify/hypixel-data";
 import { readdir } from "node:fs/promises";
 import { skinHash } from "#textures";
 import type { SyncContext } from "../sync-data.ts";

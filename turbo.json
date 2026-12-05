@@ -28,7 +28,7 @@
     },
     "api#build": {
       "outputs": ["dist/**"],
-      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi", "@statsify/textures#build:napi"]
     },
     "discord-bot#build": {
       "outputs": ["dist/**"],

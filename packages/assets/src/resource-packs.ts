@@ -9,9 +9,8 @@
 import type { APIData } from "@statsify/util";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { getAssetPath, getResourcePackPath } from "./paths.ts";
 import { existsSync } from "node:fs";
-import { getAssetPath } from "./paths.ts";
-import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { readZipFile } from "@statsify/textures";
 
@@ -55,7 +54,7 @@ function verify(zip: Uint8Array, pack: PinnedPack, source: string) {
 }
 
 async function download(id: string, pack: PinnedPack) {
-  const path = join(OUT, `${id.toLowerCase()}.zip`);
+  const path = getResourcePackPath(id);
 
   if (existsSync(path)) {
     const zip = await readFile(path);
