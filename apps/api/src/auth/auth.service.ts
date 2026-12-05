@@ -11,11 +11,10 @@ import {
   ForbiddenException,
   HttpException,
   Injectable,
-  InternalServerErrorException,
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
-import { InjectRedis, type RedisClient } from "#redis";
+import { InjectRedis, type RedisClient, pipelineValues } from "#redis";
 import { Key } from "@statsify/schemas";
 import { createHash, randomUUID } from "node:crypto";
 
@@ -52,15 +51,7 @@ export class AuthService {
     pipeline.hincrby(`key:${hash}`, "requests", weight);
     pipeline.expire(key, expirey / 1000);
 
-    const pipelineResult = await pipeline.exec();
-
-    if (!pipelineResult) throw new InternalServerErrorException();
-
-    const requests = pipelineResult[2];
-
-    if (requests[0]) throw new InternalServerErrorException();
-
-    const window = requests[1] as [member: string, score: number][];
+    const window = pipelineValues(await pipeline.exec())[2] as [member: string, score: number][];
 
     const weightedTotal = window.reduce((acc, [member]) => acc + Number(member.split(":")[1]), 0);
 
@@ -109,15 +100,10 @@ export class AuthService {
     pipeline.hmget(`key:${hash}`, "name", "requests", "limit");
     pipeline.zrange(key, 0, -1, "WITHSCORES");
 
-    const pipelineResult = await pipeline.exec();
-
-    if (!pipelineResult) throw new InternalServerErrorException();
-
-    const [keydata, requests] = pipelineResult;
-
-    const [name, lifetimeRequests, limit] = keydata[1] as [string, number, number];
-
-    const window = requests[1] as [member: string, score: number][];
+    const [[name, lifetimeRequests, limit], window] = pipelineValues(await pipeline.exec()) as [
+      [string, string, string],
+      [member: string, score: number][],
+    ];
 
     const recentRequests = window.reduce((acc, [member]) => acc + Number(member.split(":")[1]), 0);
 
