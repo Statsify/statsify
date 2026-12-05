@@ -13,7 +13,7 @@ catalog:
   chalk: ^6.0.1
   date-fns: ^4.1.0
   discord-api-types: ^0.38.22
-  ioredis: ^5.7.0
+  ioredis: ^6.1.1
   mongoose: ^8.18.0
   reflect-metadata: ^0.2.2
   skia-canvas: 4.0.0

@@ -8,7 +8,7 @@
 
 import * as Sentry from "@sentry/node";
 import { Constructor, Flatten } from "@statsify/util";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import {
   HYPIXEL_TIME_ZONE,
@@ -18,7 +18,6 @@ import {
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Logger } from "@statsify/logger";
-import { Redis } from "ioredis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
@@ -27,9 +26,9 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 export abstract class LeaderboardService {
   private readonly logger = new Logger("LeaderboardService");
 
-  protected readonly redis: Redis;
+  protected readonly redis: RedisClient;
 
-  constructor(@InjectRedis() redis: Redis) {
+  constructor(@InjectRedis() redis: RedisClient) {
     this.redis = redis;
   }
 
@@ -236,7 +235,7 @@ export abstract class LeaderboardService {
       const rank = responses[i + 1][1];
       const value = responses[i][1];
 
-      if (rank === undefined || rank === null || !value) continue;
+      if (rank === undefined || rank === null || value === undefined || value === null) continue;
 
       const index = i / 2;
       const metadata = leaderboardFields[index];
@@ -288,16 +287,7 @@ export abstract class LeaderboardService {
 
     child?.finish();
 
-    const response: { id: string; score: number; index: number }[] = [];
-
-    for (let i = 0; i < scores.length; i += 2) {
-      const id = scores[i];
-      const score = Number(scores[i + 1]);
-
-      response.push({ id, score, index: i / 2 + top });
-    }
-
-    return response;
+    return scores.map(([id, score], i) => ({ id, score, index: i + top }));
   }
 
   private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
