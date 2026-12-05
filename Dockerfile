@@ -70,7 +70,6 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm prune --prod && \
     rm node_modules/.modules.yaml node_modules/.pnpm-workspace-state-v1.json
 
-# starting from builder would redo the blur on every code change
 FROM deps AS backgrounds
 COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
