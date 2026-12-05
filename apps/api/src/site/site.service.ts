@@ -59,7 +59,8 @@ import { ORPCError } from "@orpc/nest";
 import { PLAYER_COOLDOWN_MS, type PlayerGuild, buildPlayerPage } from "./player-page.js";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SkinService } from "#skin";
-import { config, flatten, isUuid, normalizeUuid, removeFormatting } from "@statsify/util";
+import { flatten, isUuid, normalizeUuid, removeFormatting } from "@statsify/util";
+import { config } from "@statsify/config";
 import { isIPv6 } from "node:net";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
