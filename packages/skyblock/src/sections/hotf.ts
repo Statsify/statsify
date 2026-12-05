@@ -10,12 +10,8 @@ import { HOTF_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import { getTreeNodes } from "./hotm.ts";
-import type { Level, TreeNode } from "#types";
+import { type Level, type TreeNode, WHISPERS, type Whisper } from "#types";
 import type { APIData } from "@statsify/util";
-
-export const WHISPERS = ["forest", "desert"] as const;
-
-export type Whisper = (typeof WHISPERS)[number];
 
 export interface HotfSection {
   level: Level;

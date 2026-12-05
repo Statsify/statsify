@@ -8,7 +8,7 @@
 
 export * from "./types.ts";
 export { buildPriceMap, parseBazaar, toPriceView } from "./prices.ts";
-export { describeKey } from "./price-keys.ts";
+export { describeKey, labelVariants } from "./price-keys.ts";
 export { findProfile, toProfileSummary, toProfilesView } from "./profiles.ts";
 export { parseItemsResource } from "./items.ts";
 export {
@@ -26,12 +26,11 @@ export {
   type DojoTest,
   type Faction,
 } from "./sections/crimson.ts";
-export { DUNGEON_CLASSES, type DungeonClass, type DungeonFloor } from "./sections/dungeons.ts";
 export type { InactiveAccessory } from "./sections/accessories.ts";
-export { TROPHY_TIERS, getFishing, type FishingSection } from "./sections/fishing.ts";
-export { WHISPERS, getHotf, type HotfSection, type Whisper } from "./sections/hotf.ts";
-export { POWDERS, type HotmSection, type Powder } from "./sections/hotm.ts";
+export { getFishing, type FishingSection } from "./sections/fishing.ts";
+export { getGear } from "./sections/gear.ts";
+export { getHotf, type HotfSection } from "./sections/hotf.ts";
 export { getJacob, type JacobSection, type JacobBracket } from "./sections/jacob.ts";
-export { SKILLS, type Skill } from "./sections/skills.ts";
-export { SLAYER_BOSSES, type SlayerBoss } from "./sections/slayers.ts";
-export type { NetworthSection } from "./networth/index.ts";
+export { getMuseum } from "./sections/museum.ts";
+export type { DungeonFloor } from "./sections/dungeons.ts";
+export type { HotmSection } from "./sections/hotm.ts";

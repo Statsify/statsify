@@ -8,16 +8,13 @@
 
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
+import { type Catch, TROPHY_TIERS, type TrophyTier } from "#types";
 import type { APIData } from "@statsify/util";
-
-export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
-
-type TrophyTier = (typeof TROPHY_TIERS)[number];
 
 export interface FishingSection {
   trophyFish: TrophyFish[];
   trophyFishCaught: number;
-  itemsFished: Record<"total" | "normal" | "treasure" | "largeTreasure" | "outstanding", number>;
+  itemsFished: Record<"total" | Catch, number>;
   seaCreatureKills: number;
   seaCreatures: { name: string; kills: number }[];
 }

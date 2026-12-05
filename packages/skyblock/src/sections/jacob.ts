@@ -8,15 +8,11 @@
 
 import { prettify, type APIData } from "@statsify/util";
 import { resourceTexture } from "#textures";
-import type { ItemTexture, ItemsResource } from "#types";
+import { type ItemTexture, type ItemsResource, JACOB_MEDALS, type JacobMedal } from "#types";
 
 const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
-
-const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
-
-type JacobMedal = (typeof JACOB_MEDALS)[number];
 
 export interface JacobSection {
   // Medals count only the unspent ones.

@@ -9,7 +9,8 @@
 import { Card, EmptyCard } from "./components/Card.js";
 import type { SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
-import { ItemGrid, MEDAL_COLORS } from "./components/ItemGrid.js";
+import { ItemGrid } from "./components/ItemGrid.js";
+import { MEDAL_COLORS } from "@statsify/skyblock/display";
 import type { MemberView } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { RARITIES, type ItemsResource, type PriceMap } from "#types";
+import { RARITIES, type ItemMatch, type ItemsResource, type PriceMap } from "#types";
 import { getPetLevel } from "#leveling";
 import { getPetName } from "#data";
 import { getPetTexture, resourceTexture } from "#textures";
@@ -247,8 +247,32 @@ export function describeKey(key: string, items: ItemsResource) {
   };
 }
 
+export function labelVariants(name: string, keys: Omit<ItemMatch, "name">[]): ItemMatch[] {
+  if (keys.length === 1) return [{ ...keys[0], name }];
+
+  const rarities = new Set(keys.map(({ rarity }) => rarity));
+  if (rarities.size === keys.length && !rarities.has(undefined)) {
+    return keys.map((key) => ({
+      ...key,
+      name: `${name} (${prettify(key.rarity!)})`,
+    }));
+  }
+
+  const words = keys.map(({ id }) => id.split("_"));
+  const shared = words[0].filter((word) => words.every((other) => other.includes(word)));
+
+  return keys.map((key, index) => {
+    const differs = words[index].filter((word) => !shared.includes(word));
+    if (differs.length === 0) return { ...key, name };
+    return { ...key, name: `${name} (${prettify(differs.join("_"))})` };
+  });
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
+
+  const getNames = (name: string, keys: Omit<ItemMatch, "name">[]) =>
+    labelVariants(name, keys).map((match) => match.name);
 
   const skull = { id: 397, Count: 1, Damage: 3 };
   const item = (id: string, attributes: Record<string, unknown> = {}) => ({
@@ -390,6 +414,30 @@ if (import.meta.vitest) {
         "LVL_200_LEGENDARY_GOLDEN_DRAGON",
       ]);
       expect(lookupKeys({ id: 1, Count: 1, Damage: 0 }, map)).toEqual([]);
+    });
+  });
+
+  suite("labelVariants", () => {
+    it("should keep a name only one key has", () => {
+      expect(getNames("Apple", [{ id: "APPLE", rarity: "COMMON" }])).toEqual(["Apple"]);
+    });
+
+    it("should tell keys apart by rarity", () => {
+      expect(
+        getNames("Salmon Helmet", [
+          { id: "SALMON_HELMET_NEW", rarity: "RARE" },
+          { id: "SALMON_HELMET", rarity: "EPIC" },
+        ])
+      ).toEqual(["Salmon Helmet (Rare)", "Salmon Helmet (Epic)"]);
+    });
+
+    it("should tell keys apart by the words their ids don't share", () => {
+      expect(
+        getNames("Melon", [
+          { id: "MELON_BLOCK", rarity: "COMMON" },
+          { id: "BUILDER_MELON", rarity: "COMMON" },
+        ])
+      ).toEqual(["Melon (Block)", "Melon (Builder)"]);
     });
   });
 }

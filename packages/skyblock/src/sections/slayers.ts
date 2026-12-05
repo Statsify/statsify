@@ -9,12 +9,8 @@
 import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel, toLevelCosts } from "#leveling";
-import type { Level } from "#types";
+import { SLAYER_BOSSES, type Level, type SlayerBoss } from "#types";
 import type { APIData } from "@statsify/util";
-
-export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "vampire"] as const;
-
-export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
 
 export interface SlayersSection {
   xp: number;

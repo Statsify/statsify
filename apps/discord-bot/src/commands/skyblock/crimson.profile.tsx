@@ -9,16 +9,12 @@
 import { Card, EmptyCard } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { ItemSlot } from "./components/ItemSlot.js";
+import { FACTION_COLORS } from "@statsify/skyblock/display";
 import { arrayGroup, prettify } from "@statsify/util";
-import type { DojoTest, Faction, KUUDRA_TIERS, MemberView } from "@statsify/skyblock";
+import type { DojoTest, KUUDRA_TIERS, MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 type KuudraTier = (typeof KUUDRA_TIERS)[number];
-
-const FACTION_COLORS: Record<Faction, string> = {
-  mages: "§5",
-  barbarians: "§c",
-};
 
 export const getCrimsonIcons = ({ crimson }: MemberView) =>
   crimson?.kuudra.map(({ texture }) => texture) ?? [];
