@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import { Agent, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
@@ -112,14 +111,7 @@ export class HypixelService {
   }
 
   private async request<T>(url: string, params?: Record<string, string>): Promise<T> {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
     const requestUrl = new URL(url, HYPIXEL_API_URL);
-
-    const child = transaction?.startChild({
-      op: "http.client",
-      description: `GET ${requestUrl}`,
-    });
-
     requestUrl.search = new URLSearchParams(params).toString();
 
     try {
@@ -128,9 +120,6 @@ export class HypixelService {
         dispatcher: keepAliveAgent,
         signal: AbortSignal.timeout(hypixelApiTimeout),
       });
-
-      child?.setHttpStatus(response.status);
-      child?.finish();
 
       if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
 

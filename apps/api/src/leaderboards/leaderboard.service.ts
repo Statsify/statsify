@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
+import * as Sentry from "@sentry/nestjs";
 import { Constructor, Flatten } from "@statsify/util";
 import { InjectRedis, type RedisClient, pipelineValues } from "#redis";
 import { Injectable } from "@nestjs/common";
@@ -45,13 +45,6 @@ export abstract class LeaderboardService {
     remove = false
   ) {
     const fields = getLeaderboardFields(constructor);
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
-      op: "redis",
-      description: `add ${constructor.name} leaderboards`,
-    });
-
     const pipeline = this.redis.pipeline();
     const name = constructor.name.toLowerCase();
 
@@ -74,9 +67,10 @@ export abstract class LeaderboardService {
       }
     }
 
-    const results = await pipeline.exec();
-
-    child?.finish();
+    const results = await Sentry.startSpan(
+      { op: "redis", name: `add ${constructor.name} leaderboards` },
+      () => pipeline.exec()
+    );
 
     pipelineValues(results);
   }
@@ -206,13 +200,6 @@ export abstract class LeaderboardService {
   }
 
   async getLeaderboardRankings<T>(constructor: Constructor<T>, fields: string[], id: string) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
-      op: "redis",
-      description: `get ${constructor.name} rankings`,
-    });
-
     const pipeline = this.redis.pipeline();
     const constructorName = constructor.name.toLowerCase();
 
@@ -233,9 +220,10 @@ export abstract class LeaderboardService {
       }
     }
 
-    const results = await pipeline.exec();
-
-    child?.finish();
+    const results = await Sentry.startSpan(
+      { op: "redis", name: `get ${constructor.name} rankings` },
+      () => pipeline.exec()
+    );
 
     const responses = pipelineValues(results);
     const rankings = [];
@@ -302,21 +290,16 @@ export abstract class LeaderboardService {
     bottom: number,
     sort = "DESC"
   ) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
-      op: "redis",
-      description: `get ${constructor.name} leaderboards`,
-    });
-
     const name = constructor.name.toLowerCase();
     field = `${name}.${field}`;
 
-    const scores = await (sort === "ASC"
-      ? this.redis.zrange(field, top, bottom, "WITHSCORES")
-      : this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
-
-    child?.finish();
+    const scores = await Sentry.startSpan(
+      { op: "redis", name: `get ${constructor.name} leaderboards` },
+      () =>
+        sort === "ASC"
+          ? this.redis.zrange(field, top, bottom, "WITHSCORES")
+          : this.redis.zrevrange(field, top, bottom, "WITHSCORES")
+    );
 
     return scores.map(([id, score], i) => ({ id, score, index: i + top }));
   }
