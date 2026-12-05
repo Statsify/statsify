@@ -260,7 +260,6 @@ type QuestResets = Record<Exclude<QuestTime, typeof QuestTime.Overall>, number> 
 
 let questResets: QuestResets | undefined;
 
-// Every reset is at a New York midnight, so the cutoffs only change once a day
 const getQuestResets = (): QuestResets => {
   const now = Date.now();
   if (questResets && now < questResets.expiresAt) return questResets;
