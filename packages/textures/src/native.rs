@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::io::Cursor;
+use std::io::{Cursor, Read};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -202,4 +202,20 @@ impl Textures {
       scales,
     })
   }
+}
+
+/// A file in a zip or jar, or null when it has none at that path.
+#[napi]
+pub fn read_zip_file(zip: Uint8Array, path: String) -> Result<Option<Buffer>> {
+  let mut archive = zip::ZipArchive::new(Cursor::new(&*zip)).map_err(crate::Error::from)?;
+
+  let mut file = match archive.by_name(&path) {
+    Ok(file) => file,
+    Err(zip::result::ZipError::FileNotFound) => return Ok(None),
+    Err(error) => return Err(crate::Error::from(error).into()),
+  };
+
+  let mut bytes = Vec::new();
+  file.read_to_end(&mut bytes).map_err(crate::Error::from)?;
+  Ok(Some(bytes.into()))
 }

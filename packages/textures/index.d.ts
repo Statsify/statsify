@@ -125,3 +125,6 @@ export interface PotionEffect {
   id: string
   amplifier?: number
 }
+
+/** A file in a zip or jar, or null when it has none at that path. */
+export declare function readZipFile(zip: Uint8Array, path: string): Buffer | null
