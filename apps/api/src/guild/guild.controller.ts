@@ -30,8 +30,6 @@ export class GuildController {
     };
   }
 
-  @ApiOperation({ summary: "Get Stored Guild Names Starting With a Query" })
-  @ApiOkResponse({ type: GetGuildSearchResponse })
   @Auth({ weight: 0 })
   @Get("/search")
   async searchGuilds(@Query() { query }: GuildSearchDto) {
