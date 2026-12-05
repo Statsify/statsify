@@ -1,0 +1,12 @@
+{
+  "name": "@statsify/minecraft-font",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "generate:site": "cargo run --release -- legacy --pack ../../assets/private/minecraft-textures/default --positions ../rendering/positions.json --out ../../apps/site/public/fonts",
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy --fix --allow-dirty",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check"
+  }
+}
