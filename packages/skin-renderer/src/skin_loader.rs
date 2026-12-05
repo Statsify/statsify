@@ -48,8 +48,7 @@ pub fn load_skin_from_memory(skin: &[u8]) -> Result<DynamicImage> {
 
 pub const CAPE_SIZE: (u32, u32) = (64, 32);
 
-// Capes use a 64x32 layout or a doubling of it. Smaller canvases (often 46x22) are
-// padded from the top left to the next size up, as the game does.
+// Like the game, pad a cape from the top left to 64x32 or the next doubling that fits it
 pub fn load_cape_from_memory(cape: &[u8]) -> Result<DynamicImage> {
   let cape = load_texture_from_memory(cape)?;
 

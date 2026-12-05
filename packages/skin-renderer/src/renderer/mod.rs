@@ -475,8 +475,7 @@ impl SkinRenderer<native::NativeBackend> {
     Self::create(backend).await
   }
 
-  // Renders run on several threads at once, so each gets its own camera and light
-  // instead of rewriting the shared ones
+  // Renders run concurrently, so each gets its own camera and light instead of the shared ones
   pub async fn render(&self, model: &Model, yaw: Option<f32>) -> Result<SkinRender> {
     let camera = OrbitalCamera::new(
       (0.0, 0.0, 0.0).into(),
