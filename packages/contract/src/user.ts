@@ -63,7 +63,7 @@ export const user = {
 
   setBadge: admin
     .meta(openapi({ method: "PUT", path: "/user/badge", inputStructure: "detailed" }))
-    .input(z.object({ query: UserInput, body: z.instanceof(Buffer) }))
+    .input(z.object({ query: UserInput, body: z.instanceof(Blob) }))
     .output(type<PutUserBadgeResponse>()),
 
   deleteBadge: admin

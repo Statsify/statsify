@@ -10,9 +10,9 @@ import { contract } from "@statsify/contract";
 import { implement } from "@orpc/server";
 import type { AuthService } from "#auth";
 import type { CommandsService } from "#commands";
-import type { FastifyReply, FastifyRequest } from "fastify";
 import type { GuildLeaderboardService, GuildService } from "#guild";
 import type { HypixelService } from "#hypixel";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import type { SessionService } from "#session";
 import type { SkinService } from "#skin";
@@ -33,8 +33,8 @@ export interface Services {
 }
 
 export interface Context extends Services {
-  request: FastifyRequest;
-  reply: FastifyReply;
+  request: IncomingMessage;
+  response: ServerResponse;
 }
 
 export const os = implement(contract).$context<Context>();
