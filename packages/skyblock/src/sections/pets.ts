@@ -9,13 +9,14 @@
 import { boostedRarity, getPetLevel, getPetScore } from "#leveling";
 import { RARITIES, type ItemTexture, type ItemsResource, type Level, type Rarity } from "#types";
 import { getPetName } from "#data";
-import { getPetTexture } from "#textures";
+import { getPetTexture, resourceTexture } from "#textures";
 import type { APIData } from "@statsify/util";
 
 export interface PetsSection {
   score: number;
   active?: PetView;
   pets: PetView[];
+  totalXp: number;
 }
 
 interface PetView {
@@ -24,12 +25,15 @@ interface PetView {
   name: string;
   rarity: Rarity;
   level: Level;
+  heldItemTexture?: ItemTexture;
+  candyUsed: number;
   active: boolean;
   texture: ItemTexture;
 }
 
 function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   const rarity = boostedRarity(pet);
+  const heldItem = pet.heldItem ? items?.items[pet.heldItem] : undefined;
 
   return {
     uuid: pet.uuid ?? undefined,
@@ -37,13 +41,19 @@ function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
     name: getPetName(pet.type),
     rarity,
     level: getPetLevel(pet, rarity),
+    heldItemTexture: heldItem && resourceTexture(heldItem),
+    candyUsed: pet.candyUsed ?? 0,
     active: pet.active,
     texture: getPetTexture(pet.type, rarity, { skin: pet.skin, items }),
   };
 }
 
 export function getPets(member: APIData, items?: ItemsResource): PetsSection {
-  const raw: APIData[] = member.pets_data?.pets ?? [];
+  const raw = [...(member.pets_data?.pets ?? [])];
+  // The Rift keeps Montezuma apart, and its active means summoned there.
+  const montezuma = member.rift?.dead_cats?.montezuma;
+  if (montezuma) raw.push({ ...montezuma, active: false });
+
   const pets = raw
     .map((pet) => toPetView(pet, items))
     .sort(
@@ -57,5 +67,6 @@ export function getPets(member: APIData, items?: ItemsResource): PetsSection {
     score: getPetScore(member),
     active: pets.find((pet) => pet.active),
     pets,
+    totalXp: member.player_stats?.pets?.total_exp_gained ?? 0,
   };
 }

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES } from "#data";
+import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
 import { getHotmLevel } from "./hotm.ts";
@@ -14,15 +14,29 @@ import { getItemCost } from "#prices";
 import { getSlayerLevel } from "./slayers.ts";
 import { resourceTexture } from "#textures";
 import { toItemView } from "#items";
-import type { ItemCost, ItemTexture, ItemView, ItemsResource, PriceMap, Rarity } from "#types";
+import type {
+  InactiveAccessory,
+  ItemCost,
+  ItemTexture,
+  ItemView,
+  ItemsResource,
+  PowerStat,
+  PriceMap,
+  Rarity,
+} from "#types";
 import type { APIData } from "@statsify/util";
 
 export interface AccessoriesSection {
   accessoryPower: number;
   selectedPower?: string;
+  // Only a Power learned from a stone has these.
+  powerStats?: PowerStat[];
+  tuningPoints: number;
+  enrichments: number;
   pricesAsOf: number;
   market: boolean;
   activeCount: number;
+  inactive: InactiveAccessory[];
   missing: MissingAccessory[];
 }
 
@@ -51,6 +65,7 @@ interface Bag {
   accessoryPower: number;
   activeCount: number;
   active: ItemView[];
+  inactive: InactiveAccessory[];
   owned: Set<string>;
   contacts: number;
 }
@@ -78,6 +93,30 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
   if (id === "HEGEMONY_ARTIFACT") return power * 2;
   if (id === "ABICASE") return power + Math.floor(contacts / 2);
   return power;
+}
+
+// The wiki's scaling of a Power's stats with accessory power.
+const getPowerScale = (accessoryPower: number) =>
+  29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
+
+function getPowerStats(
+  { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
+  accessoryPower: number
+) {
+  const scale = getPowerScale(accessoryPower);
+  const listedScale = getPowerScale(listedAt);
+  const scaled = stats.map((stat) => ({
+    ...stat,
+    value: (stat.value * scale) / listedScale,
+  }));
+
+  for (const extra of bonus) {
+    const stat = scaled.find(({ name }) => name === extra.name);
+    if (stat) stat.value = add(stat.value, extra.value);
+    else scaled.push({ ...extra });
+  }
+
+  return scaled;
 }
 
 const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
@@ -126,16 +165,27 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
   const counted = new Set(hasPrism ? ["RIFT_PRISM"] : []);
   const owned = new Set([...counted, ...views.map(({ id }) => id)]);
   const active: typeof views = [];
+  const inactive: InactiveAccessory[] = [];
 
-  for (const view of views) {
-    const replaced =
-      counted.has(view.id) ||
-      getUpgrades(view.id).some(
-        (id) => counted.has(id) || (owned.has(id) && !isVariant(view.id, id))
-      );
+  for (const { power, ...view } of views) {
+    const upgrades = getUpgrades(view.id);
+    const replacedBy =
+      upgrades.find((id) => counted.has(id)) ??
+      upgrades.find((id) => owned.has(id) && !isVariant(view.id, id));
 
-    if (!replaced) {
-      active.push(view);
+    if (counted.has(view.id)) {
+      inactive.push({ ...view, reason: "duplicate" });
+    } else if (replacedBy) {
+      const replacement = items.items[replacedBy];
+      if (!replacement) continue;
+
+      inactive.push({
+        ...view,
+        reason: "replaced",
+        replacedBy: { id: replacedBy, name: replacement.name },
+      });
+    } else {
+      active.push({ ...view, power });
       counted.add(view.id);
     }
   }
@@ -158,6 +208,7 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     accessoryPower,
     activeCount: eligible.length + Number(hasPrism),
     active,
+    inactive,
     owned,
     contacts,
   };
@@ -276,12 +327,19 @@ export function getAccessories(
   );
 
   const storage = member.accessory_bag_storage;
+  const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
+  const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
+
   return {
     accessoryPower: bag.accessoryPower,
     selectedPower: storage?.selected_power,
+    powerStats: stone && getPowerStats(stone, bag.accessoryPower),
+    tuningPoints: add(...Object.values(tuning)),
+    enrichments: bag.active.filter((view) => view.enrichment).length,
     pricesAsOf: prices.asOf,
     market,
     activeCount: bag.activeCount,
+    inactive: bag.inactive,
     missing: keepBestPerChain(steps),
   };
 }

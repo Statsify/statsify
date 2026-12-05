@@ -8,7 +8,7 @@
 
 import { FormattedGame } from "@statsify/schemas";
 import { SkyBlockAccessoriesProfile, getAccessoryIcons } from "./accessories.profile.js";
-import { SkyBlockDungeonsProfile } from "./dungeons.profile.js";
+import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
 import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
@@ -66,7 +66,13 @@ export interface SkyBlockCard {
   sections: SkyBlockSection[];
   settings: CardSetting[];
   icons?: (member: MemberView) => ItemTexture[];
-  profile: SkyBlockProfile | { label: LocalizationString; profile: SkyBlockProfile }[];
+  profile: SkyBlockProfile | SkyBlockSubPage[];
+}
+
+interface SkyBlockSubPage {
+  label: LocalizationString;
+  profile: SkyBlockProfile;
+  icons?: SkyBlockCard["icons"];
 }
 
 export const SKYBLOCK_CARDS = {
@@ -121,14 +127,25 @@ export const SKYBLOCK_CARDS = {
         label: (t) => t("skyblock.masterMode"),
         profile: (props) => <SkyBlockDungeonsProfile {...props} mode="master" />,
       },
+      { label: (t) => t("skyblock.essence"), profile: SkyBlockEssenceProfile },
     ],
   },
   accessories: {
     title: (t) => t("skyblock.titles.accessories"),
     sections: ["accessories"],
     settings: ["inventory"],
-    icons: getAccessoryIcons,
-    profile: SkyBlockAccessoriesProfile,
+    profile: [
+      {
+        label: (t) => t("skyblock.accessories"),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="missing" />,
+        icons: getAccessoryIcons("missing"),
+      },
+      {
+        label: (t) => t("skyblock.inactive"),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="inactive" />,
+        icons: getAccessoryIcons("inactive"),
+      },
+    ],
   },
   level: {
     title: (t) => t("skyblock.titles.level"),

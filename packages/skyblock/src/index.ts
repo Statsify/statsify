@@ -19,7 +19,7 @@ export {
   type SectionInput,
   type SkyBlockSection,
 } from "./sections/index.ts";
-export { DUNGEON_CLASSES } from "./sections/dungeons.ts";
+export { DUNGEON_CLASSES, type DungeonClass, type DungeonFloor } from "./sections/dungeons.ts";
 export { POWDERS, type HotmSection, type Powder } from "./sections/hotm.ts";
 export { SKILLS, type Skill } from "./sections/skills.ts";
 export { SLAYER_BOSSES, type SlayerBoss } from "./sections/slayers.ts";

@@ -29,13 +29,20 @@ export const SKILLS = [
 
 export type Skill = (typeof SKILLS)[number];
 
+interface SkillLevel extends Level {
+  unverified: boolean;
+}
+
 export interface SkillsSection {
   average: number;
-  skills: Record<Skill, Level>;
+  skills: Record<Skill, SkillLevel>;
 }
 
 const COSMETIC_SKILLS: Skill[] = ["runecrafting", "social"];
 const AVERAGED = SKILLS.filter((skill) => !COSMETIC_SKILLS.includes(skill));
+
+// Past 50 and the three log unlocks, the cap rests on the shop perks.
+const FORAGING_VERIFIED = 53;
 
 const getSkillXp = (member: APIData, skill: Skill) =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
@@ -82,12 +89,19 @@ export function getSkills(profile: APIData, member: APIData): SkillsSection | nu
   );
 
   const skills = Object.fromEntries(
-    SKILLS.map((skill) => {
+    SKILLS.map((skill): [string, SkillLevel] => {
       const xp =
         skill === "social"
           ? add(...accepted.map((other) => getSkillXp(other, skill)))
           : getSkillXp(member, skill);
-      return [skill, getLevel(xp, getXpTable(skill), getLevelCap(skill, member))];
+      const level = getLevel(xp, getXpTable(skill), getLevelCap(skill, member));
+      return [
+        skill,
+        {
+          ...level,
+          unverified: skill === "foraging" && level.level > FORAGING_VERIFIED,
+        },
+      ];
     })
   ) as SkillsSection["skills"];
 
