@@ -12,9 +12,9 @@ import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
-import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
+import { IMAGE_DOWNLOAD_TIMEOUT, loadImage, renderHead } from "@statsify/rendering";
 import { fetch } from "undici";
-import { getMinecraftTexturePath } from "@statsify/assets";
+import { getDefaultSkin } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { renderSkin } from "@statsify/skin-renderer";
 import type { ReturnModelType } from "@typegoose/typegoose";
@@ -30,29 +30,15 @@ export class SkinService {
   }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
-    const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.resolveSkin(skin?.skinUrl, skin?.slim ?? false))
-      .catch(() => this.resolveSkin(undefined, false));
-
-    const canvas = createCanvas(size, size);
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.drawImage(skin, 8, 8, 8, 8, 0, 0, size, size);
-    ctx.drawImage(skin, 40, 8, 8, 8, 0, 0, size, size);
-
-    return canvas.toBuffer("png");
+    const { skin } = await this.getSkinImage(uuid);
+    return renderHead(skin, size);
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    const skin = await this.getSkin(uuid);
-    const { skin: image } = await this.resolveSkin(skin.skinUrl, skin.slim);
+    const { skin, slim } = await this.getSkinImage(uuid);
     // This field is set by loadImage from `@statsify/rendering`
-    const { _data: buffer } = image as unknown as { _data: Buffer };
-    return renderSkin(buffer, skin.slim ?? false, extruded);
+    const { _data: buffer } = skin as unknown as { _data: Buffer };
+    return renderSkin(buffer, slim, extruded);
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -85,23 +71,22 @@ export class SkinService {
     return skin;
   }
 
-  private async resolveSkin(
-    skinUrl?: string,
-    slim?: boolean
-  ): Promise<{ skin: Image; slim: boolean }> {
-    if (!skinUrl) {
-      return {
-        skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
-        slim: false,
-      };
+  private async getSkinImage(uuid: string): Promise<{ skin: Image; slim: boolean }> {
+    const skin = await this.getSkin(uuid).catch((error) => {
+      if (error instanceof PlayerNotFoundException) return;
+      if (error instanceof InternalServerErrorException) return;
+      throw error;
+    });
+
+    if (skin?.skinUrl) {
+      const image = await this.requestTexture(skin.skinUrl)
+        .then((texture) => loadImage(texture))
+        .catch(() => undefined);
+      if (image) return { skin: image, slim: skin.slim ?? false };
     }
 
-    const skin = await loadImage(await this.requestTexture(skinUrl));
-
-    return {
-      skin,
-      slim: slim ?? false,
-    };
+    const { texture, slim } = getDefaultSkin(uuid);
+    return { skin: await loadImage(texture), slim };
   }
 
   private async requestTexture(url: string) {
