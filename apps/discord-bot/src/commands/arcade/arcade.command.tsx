@@ -39,10 +39,7 @@ export class ArcadeCommand extends BaseHypixelCommand<ArcadeModes> {
     return getArcadeSubModeEmojis(mode, submodes);
   }
 
-  override getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<ArcadeModes>
-  ): JSX.Element {
+  override getProfile(base: BaseProfileProps, { mode }: ProfileData<ArcadeModes>): JSX.Element {
     return <ArcadeProfile {...base} mode={mode} />;
   }
 }
