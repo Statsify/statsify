@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import { resourceTexture } from "#textures";
 import { type ItemsResource, JACOB_MEDALS, type JacobSection } from "#types";
 import type { RawMember } from "#raw";
@@ -17,8 +17,8 @@ export type JacobBracket = (typeof JACOB_BRACKETS)[number];
 
 export function getJacob(member: RawMember, items?: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;
-  const brackets = jacob?.unique_brackets ?? {};
-  const bests = jacob?.personal_bests ?? {};
+  const brackets: Record<string, string[]> = jacob?.unique_brackets ?? {};
+  const bests: Record<string, number> = jacob?.personal_bests ?? {};
   const crops = new Set([...Object.values(brackets).flat(), ...Object.keys(bests)]);
   const contests = Object.keys(jacob?.contests ?? {}).length;
 

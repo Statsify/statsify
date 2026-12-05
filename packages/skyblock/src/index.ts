@@ -7,7 +7,6 @@
  */
 
 export * from "./types.js";
-export * from "./raw.js";
 export { buildPriceMap, type SeenIndex } from "./auctions.js";
 export { describeKey, labelVariants, parseBazaar, toPriceView } from "./prices.js";
 export { decodeInventory } from "./nbt.js";

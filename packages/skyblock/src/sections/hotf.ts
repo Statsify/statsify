@@ -22,7 +22,7 @@ export function getHotf(member: RawMember): HotfSection | null {
   const suffix = slot === 1 ? "" : `_${slot}`;
   const nodes = tree?.nodes?.[`foraging${suffix}`] ?? {};
   // Hypixel creates all five loadouts at once, so one counts once it's used.
-  const used = Object.entries(tree?.tokens_spent ?? {}).filter(
+  const used = Object.entries<number>(tree?.tokens_spent ?? {}).filter(
     ([key, spent]) => /^forest(_\d+)?$/.test(key) && spent > 0
   );
   const loadouts = new Set([...used.map(([key]) => key), `forest${suffix}`]).size;

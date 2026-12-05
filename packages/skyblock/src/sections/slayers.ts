@@ -12,7 +12,7 @@ import { getLevel, toLevelCosts } from "#leveling";
 import type { RawMember } from "#raw";
 import { SLAYER_BOSSES, type SlayersSection } from "#types";
 
-export function getSlayers(member: RawMember): SlayersSection {
+export function getSlayers(member: APIData): SlayersSection {
   const bosses = SLAYER_BOSSES.map((boss) => {
     const thresholds = LEVELING.slayer_xp[boss];
     const raw = member.slayer?.slayer_bosses?.[boss];

@@ -34,7 +34,7 @@ function nbtNumber(value: unknown): number | undefined {
   return undefined;
 }
 
-export function toItemView(item: RawItem): ItemView {
+export function toItemView(item: APIData): ItemView {
   const attributes = item.tag?.ExtraAttributes ?? {};
   const id = attributes.id ?? `minecraft:${item.id}:${item.Damage}`;
   const lore = (item.tag?.display?.Lore ?? []).map(normalizeItemText);

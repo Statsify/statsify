@@ -37,7 +37,7 @@ function getGrade(score: number) {
   return GRADES.find(([, lowest]) => score >= lowest)![0];
 }
 
-function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloor[] {
+function getFloors(type: APIData | undefined, first: number): DungeonFloor[] {
   return Array.from({ length: 8 - first }, (_, i) => {
     const key = String(first + i);
     const completions = type?.tier_completions?.[key] ?? 0;
@@ -59,18 +59,20 @@ function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloo
   });
 }
 
-function getMostDamage(type: RawDungeonType | undefined) {
+function getMostDamage(type: APIData | undefined) {
   return Object.fromEntries(
     DUNGEON_CLASSES.map((name) => [
       name,
-      Math.max(0, ...Object.values(type?.[`most_damage_${name}`] ?? {})),
+      Math.max(0, ...Object.values<number>(type?.[`most_damage_${name}`] ?? {})),
     ])
   ) as Record<DungeonClass, number>;
 }
 
-function getWatcherKills(type: RawDungeonType | undefined) {
+function getWatcherKills(type: APIData | undefined) {
   // Hypixel's "total" often falls short of the floors' sum.
-  const floors = Object.entries(type?.watcher_kills ?? {}).filter(([floor]) => floor !== "total");
+  const floors = Object.entries<number>(type?.watcher_kills ?? {}).filter(
+    ([floor]) => floor !== "total"
+  );
   return add(...floors.map(([, kills]) => kills));
 }
 
@@ -95,7 +97,7 @@ function getEssence(member: RawMember): Essence[] {
   }));
 }
 
-export function getDungeons(member: RawMember): DungeonsSection {
+export function getDungeons(member: APIData): DungeonsSection {
   const dungeons = member.dungeons;
   const types = dungeons?.dungeon_types;
 

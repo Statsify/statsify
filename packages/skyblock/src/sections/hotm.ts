@@ -37,7 +37,7 @@ const CORE_TOKENS = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 // A Crystal Nucleus run places each of these once.
 const NUCLEUS_CRYSTALS = ["amber", "amethyst", "jade", "sapphire", "topaz"] as const;
 
-export function getHotm(member: RawMember): HotmSection {
+export function getHotm(member: APIData): HotmSection {
   const tree = member.skill_tree;
   // Members from before loadouts keep their tree in mining_core.
   const core = member.mining_core ?? {};
