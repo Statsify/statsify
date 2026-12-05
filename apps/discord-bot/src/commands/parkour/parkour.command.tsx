@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BaseHypixelCommand,
-  BaseProfileProps,
-  ProfileData,
-} from "#commands/base.hypixel-command";
+import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
 import { GameId, PARKOUR_MODES, ParkourModes } from "@statsify/schemas";
 import { ParkourProfile } from "./parkour.profile.js";
@@ -23,15 +19,15 @@ interface PreProfileData {
 
 @Command({ description: (t) => t("commands.parkour") })
 export class ParkourCommand extends BaseHypixelCommand<ParkourModes, PreProfileData> {
-  public constructor() {
+  constructor() {
     super(PARKOUR_MODES);
   }
 
-  public async getPreProfileData(): Promise<PreProfileData> {
+  async getPreProfileData(): Promise<PreProfileData> {
     return { gameIcons: await getAllGameIcons() };
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
     { data }: ProfileData<ParkourModes, PreProfileData>
   ): JSX.Element {

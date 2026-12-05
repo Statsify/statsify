@@ -13,7 +13,7 @@ import { minecraftColors } from "@statsify/util";
 
 @Command({ description: (t) => t("commands.colors") })
 export class ColorsCommand {
-  public async run() {
+  async run() {
     const embed = new EmbedBuilder()
       .title((t) => t("embeds.colors.title"))
       .description((t) => {
@@ -30,9 +30,7 @@ export class ColorsCommand {
         desc += "\n";
         desc += `${t("emojis:colors.k")} \`§k\` • ${t("embeds.colors.obfuscated")}\n`;
         desc += `${t("emojis:colors.l")} \`§l\` • **${t("embeds.colors.bold")}**\n`;
-        desc += `${t("emojis:colors.m")} \`§m\` • ~~${t(
-          "embeds.colors.strikethrough"
-        )}~~\n`;
+        desc += `${t("emojis:colors.m")} \`§m\` • ~~${t("embeds.colors.strikethrough")}~~\n`;
         desc += `${t("emojis:colors.n")} \`§n\` • __${t("embeds.colors.underline")}__\n`;
         desc += `${t("emojis:colors.o")} \`§o\` • *${t("embeds.colors.italic")}*\n`;
         desc += `${t("emojis:colors.r")} \`§r\` • ${t("embeds.colors.reset")}\n`;

@@ -41,7 +41,7 @@ interface GuildTopPageState {
 
 export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
   @SubCommand({ description: (t) => t("commands.guild-top"), args: GuildArgument })
-  public async top(context: CommandContext) {
+  async top(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
     const t = context.t();
@@ -67,15 +67,15 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     const down = new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger);
 
     const modes: [GuildTopKey, string][] = [
-      ["daily", "Today"],
-      ["weekly", "This Week"],
-      ["monthly", "This Month"],
-      [1, "Yesterday"],
-      [2, "2 days ago"],
-      [3, "3 days ago"],
-      [4, "4 days ago"],
-      [5, "5 days ago"],
-      [6, "6 days ago"],
+      ["daily", t("stats.guild.today")],
+      ["weekly", t("stats.guild.thisWeek")],
+      ["monthly", t("stats.guild.thisMonth")],
+      [1, t("stats.guild.yesterday")],
+      [2, t("stats.guild.daysAgo", { days: t(2) })],
+      [3, t("stats.guild.daysAgo", { days: t(3) })],
+      [4, t("stats.guild.daysAgo", { days: t(4) })],
+      [5, t("stats.guild.daysAgo", { days: t(5) })],
+      [6, t("stats.guild.daysAgo", { days: t(6) })],
     ];
 
     const dropdown = new SelectMenuBuilder();
@@ -92,8 +92,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     const components = [new ActionRowBuilder().component(dropdown)];
 
     const pageCount = Math.ceil(guild.members.length / GUILD_TOP_PAGE_SIZE);
-    if (pageCount > 1)
-      components.push(new ActionRowBuilder().component(up).component(down));
+    if (pageCount > 1) components.push(new ActionRowBuilder().component(up).component(down));
 
     let page = 0;
     let modeIndex = 0;
@@ -103,34 +102,34 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
     const changePage =
       (fn: (interaction: Interaction) => Partial<GuildTopPageState>) =>
-        async (interaction: Interaction) => {
-          if (user?.locale) interaction.setLocale(user.locale);
+      async (interaction: Interaction) => {
+        if (user?.locale) interaction.setLocale(user.locale);
 
-          const state = fn(interaction);
+        const state = fn(interaction);
 
-          const mode = modes[state.modeIndex ?? modeIndex];
+        const mode = modes[state.modeIndex ?? modeIndex];
 
-          const message = await this.getGuildTopPageMessage(
-            cache,
-            components,
-            props,
-            mode[1],
-            mode[0],
-            state.page ?? page,
-            theme
-          );
+        const message = await this.#getGuildTopPageMessage(
+          cache,
+          components,
+          props,
+          mode[1],
+          mode[0],
+          state.page ?? page,
+          theme
+        );
 
-          if (interaction.getUserId() === userId) {
-            if (state.page !== undefined) page = state.page;
-            if (state.modeIndex !== undefined) modeIndex = state.modeIndex;
+        if (interaction.getUserId() === userId) {
+          if (state.page !== undefined) page = state.page;
+          if (state.modeIndex !== undefined) modeIndex = state.modeIndex;
 
-            dropdown.activeOption(modeIndex);
+          dropdown.activeOption(modeIndex);
 
-            context.reply(message);
-          } else {
-            interaction.sendFollowup({ ...message, components: [], ephemeral: true });
-          }
-        };
+          context.reply(message);
+        } else {
+          interaction.sendFollowup({ ...message, components: [], ephemeral: true });
+        }
+      };
 
     listener.addHook(
       up.getCustomId(),
@@ -159,7 +158,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       listener.removeHook(dropdown.getCustomId());
     }, 300_000);
 
-    const message = await this.getGuildTopPageMessage(
+    const message = await this.#getGuildTopPageMessage(
       cache,
       components,
       props,
@@ -180,7 +179,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     return this.apiService.getGuild(query, type, user);
   }
 
-  private async getGuildTopPageMessage(
+  async #getGuildTopPageMessage(
     cache: Map<string, Buffer>,
     components: ActionRowBuilder[],
     props: BaseGuildTopProfileProps,
@@ -196,7 +195,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     if (cache.has(cacheKey)) {
       image = cache.get(cacheKey)!;
     } else {
-      image = await this.generateGuildTopPage(props, title, key, page, theme);
+      image = await this.#generateGuildTopPage(props, title, key, page, theme);
       cache.set(cacheKey, image);
     }
 
@@ -207,7 +206,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     };
   }
 
-  private async generateGuildTopPage(
+  async #generateGuildTopPage(
     props: BaseGuildTopProfileProps,
     title: string,
     key: GuildTopKey,
@@ -220,7 +219,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
           ({
             name: m.displayName,
             value: typeof key === "string" ? m[key] : m.expHistory[key],
-          } as GuildTopMember)
+          }) as GuildTopMember
       )
       .sort((a, b) => b.value - a.value)
       .slice(page * GUILD_TOP_PAGE_SIZE, (page + 1) * GUILD_TOP_PAGE_SIZE);

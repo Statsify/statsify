@@ -23,6 +23,7 @@ import {
   User,
   UserPalette,
   WeeklyQuests,
+  getWeeklyQuestReset,
   scanMetadata,
 } from "@statsify/schemas";
 import {
@@ -34,9 +35,9 @@ import {
   type HistoricalTimeData,
   SidebarItem,
 } from "#components";
-import { DateTime } from "luxon";
 import { HistoricalTimes } from "@statsify/api-client";
 import { Palette, getColorPalette } from "../../themes/palette.js";
+import { addDays } from "date-fns";
 import { ratio } from "@statsify/math";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 import type { Constructor } from "@statsify/util";
@@ -127,11 +128,7 @@ const NormalTable = ({ quests, t, gameIcons, colorPalette, time }: NormalTablePr
         );
       }
 
-      return [
-        k as GameId,
-        `${textColor}${t(completed)}/${t(total)}`,
-        { color: boxColor },
-      ];
+      return [k as GameId, `${textColor}${t(completed)}/${t(total)}`, { color: boxColor }];
     });
 
   return <GameList entries={entries} gameIcons={gameIcons} />;
@@ -160,9 +157,11 @@ const GameTable = ({ quests, t, game, time, logos: [cross, check] }: GameTablePr
             {completions > 0 ? "§a" : "§c"}§l{name}
           </text>
           <div width="remaining" />
-          {isOverall ?
-            <text>{t(completions)}</text> :
-            <img margin={2} image={completions === 0 ? cross : check} />}
+          {isOverall ? (
+            <text>{t(completions)}</text>
+          ) : (
+            <img margin={2} image={completions === 0 ? cross : check} />
+          )}
         </box>
       );
     });
@@ -198,10 +197,16 @@ export const QuestsProfile = ({
       historicalTime = "LIVE";
       break;
 
-    case QuestTime.Weekly:
+    case QuestTime.Weekly: {
       period = "weekly";
-      historicalTime = { timeType: HistoricalTimes.WEEKLY };
+      const startTime = getWeeklyQuestReset();
+      historicalTime = {
+        timeType: HistoricalTimes.WEEKLY,
+        startTime,
+        endTime: addDays(startTime, 6),
+      };
       break;
+    }
 
     case QuestTime.Daily:
       period = "daily";
@@ -217,9 +222,9 @@ export const QuestsProfile = ({
   const { api, formatted } = mode;
   let table: JSX.Element;
 
-  const colorPalette = User.isDiamond(user) ?
-    getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT) :
-    undefined;
+  const colorPalette = User.isDiamond(user)
+    ? getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT)
+    : undefined;
 
   switch (api) {
     case "overall":
@@ -235,45 +240,18 @@ export const QuestsProfile = ({
       break;
 
     default:
-      table = (
-        <GameTable
-          quests={quests[period][api]}
-          game={api}
-          time={time}
-          logos={logos}
-          t={t}
-        />
-      );
+      table = <GameTable quests={quests[period][api]} game={api} time={time} logos={logos} t={t} />;
       break;
   }
 
   const sidebar: SidebarItem[] = [[t("stats.total"), t(quests.total), "§b"]];
 
   if (api !== "overall") {
-    sidebar.push([
-      t("stats.game-total", { game: formatted }),
-      t(quests[period][api].total),
-      "§a",
-    ]);
+    sidebar.push([t("stats.game-total", { game: formatted }), t(quests[period][api].total), "§a"]);
   }
 
   const title =
-    api in FormattedGame ?
-      `§l${FormattedGame[api as keyof typeof FormattedGame]}` :
-      formatted;
-
-  if (time === QuestTime.Weekly) {
-    const dt = DateTime.now().setZone("America/New_York").startOf("week");
-
-    (historicalTime as HistoricalTimeData).startTime =
-      dt.plus({ days: 4 }).toMillis() < Date.now() ?
-        dt.plus({ days: 4 }) :
-        dt.minus({ days: 3 });
-
-    (historicalTime as HistoricalTimeData).endTime = (
-      historicalTime as HistoricalTimeData
-    ).startTime!.plus({ days: 6 });
-  }
+    api in FormattedGame ? `§l${FormattedGame[api as keyof typeof FormattedGame]}` : formatted;
 
   return (
     <Container background={background}>

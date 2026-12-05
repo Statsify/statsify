@@ -6,25 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BaseHypixelCommand,
-  BaseProfileProps,
-  ProfileData,
-} from "#commands/base.hypixel-command";
+import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
 import { WOOLGAMES_MODES, WoolGamesModes } from "@statsify/schemas";
 import { WoolGamesProfile } from "./woolgames.profile.js";
 
 @Command({ description: (t) => t("commands.woolgames") })
 export class WoolGamesCommand extends BaseHypixelCommand<WoolGamesModes> {
-  public constructor() {
+  constructor() {
     super(WOOLGAMES_MODES);
   }
 
-  public getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<WoolGamesModes>
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<WoolGamesModes>): JSX.Element {
     return <WoolGamesProfile {...base} mode={mode} />;
   }
 }

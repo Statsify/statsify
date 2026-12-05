@@ -6,16 +6,23 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import inquirer from "inquirer";
 import { config } from "@statsify/util";
 import { createHash, randomUUID } from "node:crypto";
-import { inquirerConfirmation, inquirerLogger } from "./utils.js";
+import { inquirerConfirmation, inquirerLogger } from "./utils.ts";
 
-const redis = new Redis(config("database.redisUrl"));
+const redis = new Redis(await config("database.redisUrl"));
+
+interface NewKey {
+  name: string;
+  key: string;
+  role: keyof typeof roles;
+  limit: number;
+}
 
 // TODO unify functions (one createKey)
-const createKey = async ({ name, key, role, limit }) => {
+const createKey = async ({ name, key, role, limit }: NewKey) => {
   const activeKeys = await getKeyNames();
 
   if (activeKeys.includes(name)) {
@@ -45,7 +52,7 @@ const createKey = async ({ name, key, role, limit }) => {
   return true;
 };
 
-const getKeys = async () => {
+const getKeys = async (): Promise<Record<string, Record<string, string>>> => {
   const keys = await redis.keys("key:*");
 
   const pipeline = redis.pipeline();
@@ -58,7 +65,9 @@ const getKeys = async () => {
 
   return Object.assign(
     {},
-    ...keyValues.map((key, index) => ({ [keys[index].replace("key:", "")]: key[1] }))
+    ...keyValues!.map((key, index) => ({
+      [keys[index].replace("key:", "")]: key[1],
+    }))
   );
 };
 
@@ -108,7 +117,7 @@ const keyManager = async () => {
 
   const { method } = await inquirer.prompt([
     {
-      type: "list",
+      type: "select",
       name: "method",
       message: "API Key Action?",
       choices: availableMethods,
@@ -153,7 +162,7 @@ const createNewKey = async () => {
       default: defaultKeyValue,
     },
     {
-      type: "list",
+      type: "select",
       name: "role",
       message: "API Key Role?",
       choices: Object.keys(roles),
@@ -179,13 +188,14 @@ const createNewKey = async () => {
 const deleteKey = async () => {
   const { deletedKey } = await inquirer.prompt([
     {
-      type: "list",
+      type: "select",
       name: "deletedKey",
       message: "Which API Key?",
       choices: await getKeyNames(),
     },
   ]);
 
+  // @ts-expect-error false is passed as the message
   if (!(await inquirerConfirmation(false))) return;
 
   const activeKeys = await getKeys();
@@ -196,10 +206,7 @@ const deleteKey = async () => {
     if (currentKey.name === deletedKey) {
       // oxlint-disable-next-line no-await-in-loop
       await redis.del(`key:${key}`);
-      inquirerLogger(
-        "Deleted Key!",
-        `Key with ID of ${deletedKey} has been deleted (${key})`
-      );
+      inquirerLogger("Deleted Key!", `Key with ID of ${deletedKey} has been deleted (${key})`);
       return;
     }
   }
@@ -208,9 +215,7 @@ const deleteKey = async () => {
 const listKeys = async () => {
   const activeKeys = await getKeys();
 
-  const idToRole = Object.fromEntries(
-    Object.entries(roles).map(([key, value]) => [value, key])
-  );
+  const idToRole = Object.fromEntries(Object.entries(roles).map(([key, value]) => [value, key]));
 
   for (const key in activeKeys) {
     let currentKey = activeKeys[key];
@@ -226,13 +231,13 @@ const listKeys = async () => {
 const editKey = async () => {
   const { editedKey, field } = await inquirer.prompt([
     {
-      type: "list",
+      type: "select",
       name: "editedKey",
       message: "Which API Key?",
       choices: await getKeyNames(),
     },
     {
-      type: "list",
+      type: "select",
       name: "field",
       message: "Which Field?",
       choices: ["name", "role", "limit"],

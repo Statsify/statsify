@@ -10,24 +10,23 @@ import * as Sentry from "@sentry/node";
 import handlebars from "handlebars";
 import packageJson from "../package.json" with { type: "json" };
 import { AppModule } from "./app.module.js";
+import { BadRequestException } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
 import { Logger } from "@statsify/logger";
 import { NestFactory } from "@nestjs/core";
 import { SentryInterceptor } from "./sentry/index.js";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
-import { ValidationPipe } from "@nestjs/common";
+import { cleanupOpenApiDoc, createZodValidationPipe } from "nestjs-zod";
 import { config } from "@statsify/util";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
+import type { ZodError } from "zod";
 
 const directory = import.meta.dirname;
 
 const logger = new Logger("api");
 const handleError = logger.error.bind(logger);
-
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
 
 const sentryDsn = await config("sentry.apiDsn", { required: false });
 
@@ -59,16 +58,22 @@ const adapter = new FastifyAdapter({ bodyLimit: 5e6 });
 // This parses the content for when PNGs are sent to the API
 adapter
   .getInstance()
-  .addContentTypeParser("image/png", { parseAs: "buffer" }, (_, body, done) =>
-    done(null, body)
-  );
+  .addContentTypeParser("image/png", { parseAs: "buffer" }, (_, body, done) => done(null, body));
 
 const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
   logger: new Logger(),
 });
 
-// Validation using `class-validator` and `class-transformer`
-app.useGlobalPipes(new ValidationPipe({ transform: true }));
+const ZodValidationPipe = createZodValidationPipe({
+  createValidationException: (error) =>
+    new BadRequestException(
+      (error as ZodError).issues.map(({ path, message }) =>
+        path.length > 0 ? `${path.join(".")}: ${message}` : message
+      )
+    ),
+});
+
+app.useGlobalPipes(new ZodValidationPipe());
 
 // Sentry
 app.useGlobalInterceptors(new SentryInterceptor());
@@ -95,6 +100,9 @@ app.setViewEngine({
 
 const document = SwaggerModule.createDocument(app, redoc);
 
-SwaggerModule.setup("swagger", app, document);
+SwaggerModule.setup("swagger", app, cleanupOpenApiDoc(document));
 
 await app.listen(await config("api.port"));
+
+process.on("uncaughtException", handleError);
+process.on("unhandledRejection", handleError);

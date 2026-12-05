@@ -11,14 +11,8 @@ import { scanMetadata } from "./metadata-scanner.js";
 import { roundTo } from "@statsify/math";
 import type { FieldMetadata } from "./metadata.interface.js";
 
-export const deserialize = <T>(
-  constructor: Constructor<T>,
-  instance: Flatten<T>,
-): T => {
-  const metadataEntries = scanMetadata(constructor) as [
-    keyof Flatten<T>,
-    FieldMetadata,
-  ][];
+export const deserialize = <T>(constructor: Constructor<T>, instance: Flatten<T>): T => {
+  const metadataEntries = scanMetadata(constructor) as [keyof Flatten<T>, FieldMetadata][];
 
   const deserialized: Flatten<T> = {} as Flatten<T>;
 
@@ -38,9 +32,7 @@ export const deserialize = <T>(
 
     // If the value is numimercal round it to 2 digits of precision
     if (typeof deserialized[key] === "number")
-      deserialized[key] = roundTo(
-        deserialized[key] as unknown as number,
-      ) as any;
+      deserialized[key] = roundTo(deserialized[key] as unknown as number) as any;
   }
 
   // Unflatten the object to return the original type
@@ -55,26 +47,26 @@ if (import.meta.vitest) {
   suite("deserialize", () => {
     class TesterB {
       @Field()
-      public field1: number;
+      field1: number;
     }
 
     class Tester {
       @Field()
-      public field1: string = "field1";
+      field1: string = "field1";
 
       @Field()
-      public field2: number = 0;
+      field2: number = 0;
 
       @Field({ leaderboard: { enabled: false } })
-      public field3: number = 3;
+      field3: number = 3;
 
       @Field({ store: { store: false } })
-      public field4: number;
+      field4: number;
 
       @Field()
-      public field5: TesterB;
+      field5: TesterB;
 
-      public constructor() {
+      constructor() {
         this.field5 = new TesterB();
       }
     }

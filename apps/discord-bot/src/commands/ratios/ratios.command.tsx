@@ -44,12 +44,7 @@ import {
   SubCommand,
 } from "@statsify/discord";
 import { Constructor, prettify } from "@statsify/util";
-import {
-  GamesWithBackgrounds,
-  MODES_TO_API,
-  MODES_TO_FORMATTED,
-  mapBackground,
-} from "#constants";
+import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { getBackground, getLogo } from "@statsify/assets";
@@ -60,11 +55,15 @@ const args = [PlayerArgument];
 
 @Command({ description: (t) => t("commands.ratios") })
 export class RatiosCommand {
-  public constructor(private readonly apiService: ApiService) {}
+  readonly #apiService: ApiService;
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
 
   @SubCommand({ description: (t) => t("commands.ratios-arcade"), args })
-  public arcade(context: CommandContext) {
-    return this.run(context, ARCADE_MODES);
+  arcade(context: CommandContext) {
+    return this.#run(context, ARCADE_MODES);
   }
 
   @SubCommand({
@@ -72,26 +71,23 @@ export class RatiosCommand {
     args,
     group: "classic",
   })
-  public arenabrawl(context: CommandContext) {
-    return this.run(context, ARENA_BRAWL_MODES);
+  arenabrawl(context: CommandContext) {
+    return this.#run(context, ARENA_BRAWL_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-bedwars"), args })
-  public bedwars(context: CommandContext) {
-    return this.run(context, BEDWARS_MODES);
+  bedwars(context: CommandContext) {
+    return this.#run(context, BEDWARS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-blitzsg"), args })
-  public blitzsg(context: CommandContext) {
-    return this.run(context, BLITZSG_MODES, (player, modes) => {
+  blitzsg(context: CommandContext) {
+    return this.#run(context, BLITZSG_MODES, (player, modes) => {
       const { blitzsg } = player.stats;
       const [overall, ...kits] = modes;
 
       const filteredKits = kits
-        .sort(
-          (a, b) =>
-            (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp
-        )
+        .sort((a, b) => (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp)
         .slice(0, 24);
 
       return [overall, ...filteredKits];
@@ -99,23 +95,23 @@ export class RatiosCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-copsandcrims"), args })
-  public copsandcrims(context: CommandContext) {
-    return this.run(context, COPS_AND_CRIMS_MODES);
+  copsandcrims(context: CommandContext) {
+    return this.#run(context, COPS_AND_CRIMS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-duels"), args })
-  public duels(context: CommandContext) {
-    return this.run(context, DUELS_MODES);
+  duels(context: CommandContext) {
+    return this.#run(context, DUELS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-megawalls"), args })
-  public megawalls(context: CommandContext) {
-    return this.run(context, MEGAWALLS_MODES, filterMegaWallsKits);
+  megawalls(context: CommandContext) {
+    return this.#run(context, MEGAWALLS_MODES, filterMegaWallsKits);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-murdermystery"), args })
-  public murdermystery(context: CommandContext) {
-    return this.run(context, MURDER_MYSTERY_MODES);
+  murdermystery(context: CommandContext) {
+    return this.#run(context, MURDER_MYSTERY_MODES);
   }
 
   @SubCommand({
@@ -123,38 +119,38 @@ export class RatiosCommand {
     args,
     group: "classic",
   })
-  public paintball(context: CommandContext) {
-    return this.run(context, PAINTBALL_MODES);
+  paintball(context: CommandContext) {
+    return this.#run(context, PAINTBALL_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-pit"), args })
-  public pit(context: CommandContext) {
-    return this.run(context, PIT_MODES);
+  pit(context: CommandContext) {
+    return this.#run(context, PIT_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-quake"), args, group: "classic" })
-  public quake(context: CommandContext) {
-    return this.run(context, QUAKE_MODES);
+  quake(context: CommandContext) {
+    return this.#run(context, QUAKE_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-skywars"), args })
-  public skywars(context: CommandContext) {
-    return this.run(context, SKYWARS_MODES);
+  skywars(context: CommandContext) {
+    return this.#run(context, SKYWARS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-smashheroes"), args })
-  public smashheroes(context: CommandContext) {
-    return this.run(context, SMASH_HEROES_MODES);
+  smashheroes(context: CommandContext) {
+    return this.#run(context, SMASH_HEROES_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-speeduhc"), args })
-  public speeduhc(context: CommandContext) {
-    return this.run(context, SPEED_UHC_MODES);
+  speeduhc(context: CommandContext) {
+    return this.#run(context, SPEED_UHC_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-uhc"), args })
-  public uhc(context: CommandContext) {
-    return this.run(context, UHC_MODES);
+  uhc(context: CommandContext) {
+    return this.#run(context, UHC_MODES);
   }
 
   @SubCommand({
@@ -162,44 +158,44 @@ export class RatiosCommand {
     args,
     group: "classic",
   })
-  public vampirez(context: CommandContext) {
-    return this.run(context, VAMPIREZ_MODES);
+  vampirez(context: CommandContext) {
+    return this.#run(context, VAMPIREZ_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-walls"), args, group: "classic" })
-  public walls(context: CommandContext) {
-    return this.run(context, WALLS_MODES);
+  walls(context: CommandContext) {
+    return this.#run(context, WALLS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-warlords"), args })
-  public warlords(context: CommandContext) {
-    return this.run(context, WARLORDS_MODES);
+  warlords(context: CommandContext) {
+    return this.#run(context, WARLORDS_MODES);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-woolgames"), args })
-  public woolgames(context: CommandContext) {
-    return this.run(context, WOOLGAMES_MODES);
+  woolgames(context: CommandContext) {
+    return this.#run(context, WOOLGAMES_MODES);
   }
 
-  private async run<T extends GamesWithBackgrounds>(
+  async #run<T extends GamesWithBackgrounds>(
     context: CommandContext,
     modes: GameModes<T>,
     filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[]
   ) {
     const user = context.getUser();
-    const player = await this.apiService.getPlayer(context.option("player"), user);
+    const player = await this.#apiService.getPlayer(context.option("player"), user);
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
     ]);
 
     const key = MODES_TO_API.get(modes);
 
     if (!key) throw new Error("Add mode to MODES_TO_API");
 
-    const ratiosPerMode = this.getRatiosPerMode(key, modes);
+    const ratiosPerMode = this.#getRatiosPerMode(key, modes);
 
     const allModes = ratiosPerMode.map(([mode]) => mode);
     const displayedModes = filterModes ? filterModes(player, allModes) : allModes;
@@ -210,7 +206,7 @@ export class RatiosCommand {
         const background = await getBackground(...mapBackground(modes, mode.api));
 
         const game = player.stats[key];
-        const stats = this.getModeStats(game, mode);
+        const stats = this.#getModeStats(game, mode);
 
         const ratios = ratiosPerMode[index][1];
 
@@ -245,7 +241,7 @@ export class RatiosCommand {
     return paginate(context, pages);
   }
 
-  private getModeStats(game: PlayerStats[keyof PlayerStats], mode: GameModeWithSubModes<any>) {
+  #getModeStats(game: PlayerStats[keyof PlayerStats], mode: GameModeWithSubModes<any>) {
     if (mode.submodes.length > 0) {
       const modeStats = game[mode.api as keyof typeof game];
       return modeStats[mode.submodes[0].api as keyof typeof game] ?? modeStats;
@@ -255,10 +251,7 @@ export class RatiosCommand {
     return mode.api === "overall" ? stats || game : stats;
   }
 
-  private getRatiosPerMode<T extends GamesWithBackgrounds>(
-    key: keyof PlayerStats,
-    modes: GameModes<T>
-  ) {
+  #getRatiosPerMode<T extends GamesWithBackgrounds>(key: keyof PlayerStats, modes: GameModes<T>) {
     const gameClass = Reflect.getMetadata("design:type", PlayerStats.prototype, key);
 
     const ratioModes: [mode: GameModeWithSubModes<T>, ratios: Ratio[]][] = [];
@@ -267,15 +260,11 @@ export class RatiosCommand {
     for (const mode of gameModes) {
       if (!mode.api) continue;
 
-      const modeClass = this.getModeClass(mode, gameClass);
+      const modeClass = this.#getModeClass(mode, gameClass);
       if (!modeClass) continue;
 
       const ratios = LEADERBOARD_RATIOS.filter(([numerator, denominator]) => {
-        const numeratorType = Reflect.getMetadata(
-          "design:type",
-          modeClass.prototype,
-          numerator
-        );
+        const numeratorType = Reflect.getMetadata("design:type", modeClass.prototype, numerator);
 
         const denominatorType = Reflect.getMetadata(
           "design:type",
@@ -294,7 +283,10 @@ export class RatiosCommand {
     return ratioModes;
   }
 
-  private getModeClass<T extends GamesWithBackgrounds>(mode: GameModeWithSubModes<T>, gameClass: Constructor<any>) {
+  #getModeClass<T extends GamesWithBackgrounds>(
+    mode: GameModeWithSubModes<T>,
+    gameClass: Constructor<any>
+  ) {
     const apiType = Reflect.getMetadata("design:type", gameClass.prototype, mode.api);
     const modeType = mode.api === "overall" ? apiType || gameClass : apiType;
 

@@ -6,31 +6,32 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { isObject } from "./util.js";
-import type { APIData } from "./types.js";
+import { isObject } from "./util.ts";
+import type { APIData } from "./types.ts";
 
 export type Flatten<T> = Record<string | keyof T, any>;
 
-export type DeepFlatten<T> = {
-  [K in keyof T]-?: (
-    x: NonNullable<T[K]> extends infer V ?
-      V extends object ?
-        V extends readonly any[] ?
-          Pick<T, K> :
-          DeepFlatten<V> extends infer FV ?
-            {
-              [P in keyof FV as `${Extract<K, string | number>}.${Extract<
-                P,
-                string | number
-              >}`]: FV[P];
-            } :
-            never :
-        Pick<T, K> :
-      never
-  ) => void;
-} extends Record<keyof T, (y: infer O) => void> ?
-  { [K in keyof O]: O[K] } :
-  never;
+export type DeepFlatten<T> =
+  {
+    [K in keyof T]-?: (
+      x: NonNullable<T[K]> extends infer V
+        ? V extends object
+          ? V extends readonly any[]
+            ? Pick<T, K>
+            : DeepFlatten<V> extends infer FV
+              ? {
+                  [P in keyof FV as `${Extract<K, string | number>}.${Extract<
+                    P,
+                    string | number
+                  >}`]: FV[P];
+                }
+              : never
+          : Pick<T, K>
+        : never
+    ) => void;
+  } extends Record<keyof T, (y: infer O) => void>
+    ? { [K in keyof O]: O[K] }
+    : never;
 
 /**
  *

@@ -12,6 +12,7 @@ import { readdir } from "node:fs/promises";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import type { CommandResolvable } from "./command.resolvable.js";
+import type { Constructor } from "@statsify/util";
 import { scanCommands } from "./command.builder.js";
 import { pathToFileURL } from "node:url";
 
@@ -25,7 +26,14 @@ export async function loadCommands(dir: string) {
     commands
       .flat()
       .filter((command) => command !== undefined)
-      .map((command) => [command.name, command] as const),
+      .map((command) => [command.name, command] as const)
+  );
+}
+
+export function isCommandClass(value: unknown): value is Constructor<object> {
+  // try to filter out function exports since classes will not have a writeable prototype.
+  return (
+    typeof value === "function" && !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
   );
 }
 
@@ -34,14 +42,7 @@ async function importCommand(file: string) {
 
   return Object.keys(command)
     .filter((key) => key !== "default")
-    .filter((key) => {
-      const value = command[key];
-      // try to filter out function exports since classes will not have a writeable prototype.
-      return (
-        typeof value === "function" &&
-        !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
-      );
-    })
+    .filter((key) => isCommandClass(command[key]))
     .map((key) => {
       try {
         const constructor = command[key];
@@ -70,7 +71,7 @@ async function getCommandFileUrls(dir: string): Promise<string[]> {
       } else if (file.endsWith(".command.js")) {
         toLoad.push(pathToFileURL(path).href);
       }
-    }),
+    })
   );
 
   return toLoad;

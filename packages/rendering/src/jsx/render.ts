@@ -10,17 +10,11 @@ import * as Sentry from "@sentry/node";
 import type { Canvas, CanvasRenderingContext2D } from "skia-canvas";
 import { Container } from "typedi";
 import { FontRenderer } from "#font";
-import { IntrinsicRenders, intrinsicRenders } from "./instrinsics.js";
-import { createCanvas } from "../canvas.js";
-import { createInstructions } from "./create-instructions.js";
-import { getPositionalDelta, getTotalSize } from "./util.js";
-import { noop } from "@statsify/util";
-import type {
-  ComputedThemeContext,
-  ElementNode,
-  Instruction,
-  Theme,
-} from "./types.js";
+import { type IntrinsicRenders, intrinsicRenders } from "./instrinsics.ts";
+import { createCanvas } from "../canvas.ts";
+import { createInstructions } from "./create-instructions.ts";
+import { getPositionalDelta, getTotalSize } from "./util.ts";
+import type { ComputedThemeContext, ElementNode, Instruction, Theme } from "./types.ts";
 
 const renderRecursive = (
   ctx: CanvasRenderingContext2D,
@@ -103,9 +97,7 @@ const renderRecursive = (
         const oppositeSide = side === "x" ? "y" : "x";
         const delta =
           instruction[oppositeSide].size -
-          (child[oppositeSide].size +
-            child[oppositeSide].margin2 +
-            child[oppositeSide].padding2);
+          (child[oppositeSide].size + child[oppositeSide].margin2 + child[oppositeSide].padding2);
 
         applyDelta(delta, oppositeSide);
         renderRecursive(ctx, context, intrinsicElements, child, x, y);
@@ -143,22 +135,13 @@ export function render(node: ElementNode, theme?: Theme): Canvas {
   ctx.imageSmoothingEnabled = false;
 
   const context: ComputedThemeContext = {
-    renderer: noop(),
     ...theme?.context,
+    renderer: theme?.context.renderer ?? Container.get(FontRenderer),
     canvasWidth: width,
     canvasHeight: height,
   };
 
-  if (!context.renderer) context.renderer = Container.get(FontRenderer);
-
-  renderRecursive(
-    ctx,
-    context,
-    { ...intrinsicRenders, ...theme?.elements },
-    instructions,
-    0,
-    0
-  );
+  renderRecursive(ctx, context, { ...intrinsicRenders, ...theme?.elements }, instructions, 0, 0);
 
   renderTransaction?.finish();
 

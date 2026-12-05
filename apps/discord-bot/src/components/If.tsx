@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { noop } from "@statsify/util";
 import { useChildren } from "@statsify/rendering";
 
 export interface IfProps<T> {
@@ -14,15 +13,12 @@ export interface IfProps<T> {
   children: JSX.Children | JSX.Children<(data: T) => JSX.Children>;
 }
 
-export function If<T>({
-  children: _children,
-  condition,
-}: IfProps<T>): JSX.Element | null {
+export function If<T>({ children: _children, condition }: IfProps<T>): JSX.Element | null {
   const children = useChildren(_children);
 
   if (condition) {
     return <>{typeof children[0] === "function" ? children[0](condition) : children}</>;
   }
 
-  return noop();
+  return null;
 }

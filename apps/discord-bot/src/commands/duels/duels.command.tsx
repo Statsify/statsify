@@ -41,7 +41,7 @@ const getModeIcons = async (): Promise<DuelsModeIcons> => {
     paths.map(async (mode) => [
       mode.replace(".png", ""),
       await loadImage(getAssetPath(`duels/${mode}`)),
-    ]),
+    ])
   );
 
   const icons = Object.fromEntries(modIconEntries);
@@ -51,32 +51,27 @@ const getModeIcons = async (): Promise<DuelsModeIcons> => {
 };
 
 @Command({ description: (t) => t("commands.duels") })
-export class DuelsCommand extends BaseHypixelCommand<
-  DuelsModes,
-  PreProfileData
-> {
-  public constructor() {
+export class DuelsCommand extends BaseHypixelCommand<DuelsModes, PreProfileData> {
+  constructor() {
     super(DUELS_MODES);
   }
 
-  public async getPreProfileData(): Promise<PreProfileData> {
+  async getPreProfileData(): Promise<PreProfileData> {
     return { modeIcons: await getModeIcons() };
   }
 
-  public getModeEmojis(modes: GameModeWithSubModes<DuelsModes>[]): ModeEmoji[] {
+  getModeEmojis(modes: GameModeWithSubModes<DuelsModes>[]): ModeEmoji[] {
     return getDuelsModeEmojis(modes);
   }
 
-  public getProfile(
+  getProfile(
     base: BaseProfileProps,
-    { mode, data }: ProfileData<DuelsModes, PreProfileData>,
+    { mode, data }: ProfileData<DuelsModes, PreProfileData>
   ): JSX.Element {
     return <DuelsProfile {...base} mode={mode} modeIcons={data.modeIcons} />;
   }
 }
 
-export function getDuelsModeEmojis(
-  modes: GameModeWithSubModes<DuelsModes>[],
-): ModeEmoji[] {
+export function getDuelsModeEmojis(modes: GameModeWithSubModes<DuelsModes>[]): ModeEmoji[] {
   return modes.map((m) => (t) => t(`emojis:duels.${m.api}`));
 }
