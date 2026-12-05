@@ -35,7 +35,7 @@ export const player = {
     .output(type<GetPlayerResponse>()),
 
   update: oc
-    .meta(openapi({ method: "POST", path: "/player" }))
+    .meta(openapi({ method: "POST", path: "/player", successStatus: 201 }))
     .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))
     // The rest of the Hypixel player passes through to `new Player()`
     .input(z.looseObject({ uuid: z.string(), playername: z.string(), displayname: z.string() }))
@@ -72,7 +72,7 @@ export const player = {
     .output(type<GetPlayerSearchResponse>()),
 
   leaderboard: oc
-    .meta(openapi({ method: "POST", path: "/player/leaderboards" }))
+    .meta(openapi({ method: "POST", path: "/player/leaderboards", successStatus: 201 }))
     .meta(authMeta({ weight: 3 }))
     .input(
       z.object({
@@ -85,7 +85,7 @@ export const player = {
     .output(type<LeaderboardResponse>()),
 
   rankings: oc
-    .meta(openapi({ method: "POST", path: "/player/leaderboards/rankings" }))
+    .meta(openapi({ method: "POST", path: "/player/leaderboards/rankings", successStatus: 201 }))
     .meta(authMeta({ weight: 5 }))
     .input(UuidInput.extend({ fields: leaderboardFields(Player) }))
     .output(type<PostLeaderboardRankingsResponse[]>()),

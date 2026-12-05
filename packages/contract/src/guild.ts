@@ -37,7 +37,7 @@ export const guild = {
     .output(type<{ success: boolean; guild: Guild | null }>()),
 
   leaderboard: oc
-    .meta(openapi({ method: "POST", path: "/guild/leaderboards" }))
+    .meta(openapi({ method: "POST", path: "/guild/leaderboards", successStatus: 201 }))
     .meta(authMeta({ weight: 10 }))
     .input(
       z.object({
@@ -50,7 +50,7 @@ export const guild = {
     .output(type<LeaderboardResponse>()),
 
   rankings: oc
-    .meta(openapi({ method: "POST", path: "/guild/leaderboards/rankings" }))
+    .meta(openapi({ method: "POST", path: "/guild/leaderboards/rankings", successStatus: 201 }))
     .meta(authMeta({ weight: 3 }))
     .input(z.object({ fields: leaderboardFields(Guild), id: z.string().length(24) }))
     .output(type<PostLeaderboardRankingsResponse[]>()),
