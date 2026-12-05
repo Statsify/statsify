@@ -51,6 +51,14 @@ const fields = entries.reduce(
   {} as Record<keyof PlayerStats, [Fuse<LeaderboardChoice>, LeaderboardChoice[]]>
 );
 
+function getAliases(key: string, modes: GameModes<any>): string[] {
+  const [modeKey, submodeKey] = key.split(".");
+  const mode = modes.getModes().find(({ api }) => api === modeKey);
+  const submode = mode?.submodes.find(({ api }) => api === submodeKey);
+
+  return [...(mode?.aliases ?? []), ...(submode?.aliases ?? [])];
+}
+
 export class PlayerLeaderboardArgument extends AbstractArgument {
   name = "leaderboard";
   description: LocalizationString;
@@ -70,7 +78,7 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
     if (modes) {
       this.#list = this.#list.map((choice) => ({
         ...choice,
-        aliases: this.#getAliases(choice.value, modes),
+        aliases: getAliases(choice.value, modes),
       }));
       this.#fuse = new Fuse(this.#list, FUSE_OPTIONS);
     }
@@ -97,18 +105,6 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
       choices = fuse.search(query).map((result) => result.item);
     }
 
-    return this.#toChoices(choices.slice(0, 25));
-  }
-
-  #getAliases(key: string, modes: GameModes<any>): string[] {
-    const [modeKey, submodeKey] = key.split(".");
-    const mode = modes.getModes().find(({ api }) => api === modeKey);
-    const submode = mode?.submodes.find(({ api }) => api === submodeKey);
-
-    return [...(mode?.aliases ?? []), ...(submode?.aliases ?? [])];
-  }
-
-  #toChoices(choices: LeaderboardChoice[]): APIApplicationCommandOptionChoice[] {
-    return choices.map(({ name, value }) => ({ name, value }));
+    return choices.slice(0, 25).map(({ name, value }) => ({ name, value }));
   }
 }
