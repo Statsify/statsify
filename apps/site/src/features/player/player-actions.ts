@@ -29,7 +29,7 @@ const ACTION_TIMEOUT_MS = 10_000;
 // answer" with the button back, not a spinner for good.
 export const BROWSER_TIMEOUT_MS = 12_000;
 
-// nginx must pass Cloudflare's CF-Connecting-IP through.
+// Only the Cloudflare Tunnel reaches the site on 127.0.0.1, so this header can't be forged.
 function clientIp(): string {
   return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
 }
