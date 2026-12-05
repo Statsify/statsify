@@ -13,11 +13,11 @@ import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class GuildLeaderboardService extends LeaderboardService {
-  private readonly guildModel = getModelForClass(Guild);
+  readonly #guildModel = getModelForClass(Guild);
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (!GUILD_ID_REGEX.test(input)) {
-      const guild = await this.guildModel
+      const guild = await this.#guildModel
         .findOne()
         .where("nameToLower")
         .equals(input.toLowerCase())
@@ -52,7 +52,7 @@ export class GuildLeaderboardService extends LeaderboardService {
     selector.id = true;
     selector.nameFormatted = true;
 
-    const guilds = await this.guildModel
+    const guilds = await this.#guildModel
       .find({ id: { $in: ids } })
       .select(selector)
       .lean()

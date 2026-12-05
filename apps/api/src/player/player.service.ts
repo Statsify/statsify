@@ -15,19 +15,19 @@ import { PlayerSearchService, RedisPlayer } from "./search/player-search.service
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class PlayerService {
-  private readonly hypixelService: HypixelService;
-  private readonly playerLeaderboardService: PlayerLeaderboardService;
-  private readonly playerSearchService: PlayerSearchService;
-  private readonly playerModel = getModelForClass(Player);
+  readonly #hypixelService: HypixelService;
+  readonly #playerLeaderboardService: PlayerLeaderboardService;
+  readonly #playerSearchService: PlayerSearchService;
+  readonly #playerModel = getModelForClass(Player);
 
   constructor(
     hypixelService: HypixelService,
     playerLeaderboardService: PlayerLeaderboardService,
     playerSearchService: PlayerSearchService
   ) {
-    this.hypixelService = hypixelService;
-    this.playerLeaderboardService = playerLeaderboardService;
-    this.playerSearchService = playerSearchService;
+    this.#hypixelService = hypixelService;
+    this.#playerLeaderboardService = playerLeaderboardService;
+    this.#playerSearchService = playerSearchService;
   }
 
   /**
@@ -50,13 +50,13 @@ export class PlayerService {
       selector.expiresAt = true;
     }
 
-    const mongoPlayer = await this.findMongoDocument(tag, selector);
+    const mongoPlayer = await this.#findMongoDocument(tag, selector);
 
-    if (mongoPlayer && this.hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
+    if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
       return deserialize(Player, mongoPlayer);
     }
 
-    const player = await this.hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
+    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
 
     if (player) {
       player.expiresAt = Date.now() + 120_000;
@@ -64,7 +64,7 @@ export class PlayerService {
       player.guildId = mongoPlayer?.guildId;
 
       if (mongoPlayer && mongoPlayer.username !== player.username)
-        await this.playerSearchService.delete(mongoPlayer.username);
+        await this.#playerSearchService.delete(mongoPlayer.username);
 
       const flatPlayer = await this.saveOne(player, true);
 
@@ -81,13 +81,13 @@ export class PlayerService {
   async update(data: APIData) {
     const player = new Player(data);
 
-    const mongoPlayer = await this.findMongoDocument(player.uuid, {
+    const mongoPlayer = await this.#findMongoDocument(player.uuid, {
       username: true,
       guildId: true,
     });
 
     if (mongoPlayer && mongoPlayer.username !== player.username)
-      await this.playerSearchService.delete(mongoPlayer.username);
+      await this.#playerSearchService.delete(mongoPlayer.username);
 
     player.guildId = mongoPlayer?.guildId;
     player.expiresAt = Date.now() + 120_000;
@@ -96,7 +96,7 @@ export class PlayerService {
   }
 
   getPlayers(start: number, end: number) {
-    return this.playerLeaderboardService["getLeaderboardFromRedis"](
+    return this.#playerLeaderboardService["getLeaderboardFromRedis"](
       Player,
       "stats.general.networkExp",
       start,
@@ -115,8 +115,8 @@ export class PlayerService {
     if (!player) throw new PlayerNotFoundException();
 
     const [status, games] = await Promise.all([
-      this.hypixelService.getStatus(player.uuid),
-      this.hypixelService.getRecentGames(player.uuid),
+      this.#hypixelService.getStatus(player.uuid),
+      this.#hypixelService.getRecentGames(player.uuid),
     ]);
 
     if (!status) throw new StatusNotFoundException(player);
@@ -136,14 +136,14 @@ export class PlayerService {
    * @description Deletes a player from mongo and redis
    */
   async delete(tag: string) {
-    const player = await this.findMongoDocument(tag, {});
+    const player = await this.#findMongoDocument(tag, {});
 
     if (!player) return false;
 
     await Promise.all([
-      this.playerModel.deleteOne({ uuid: player.uuid }).exec(),
-      this.playerSearchService.delete(player.username),
-      this.playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
+      this.#playerSearchService.delete(player.username),
+      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
     ]);
 
     return true;
@@ -155,24 +155,26 @@ export class PlayerService {
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
     const promises = [
-      this.playerModel.replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true }).exec(),
-      this.playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
+      this.#playerModel
+        .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
+        .exec(),
+      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 
     if (registerAutocomplete)
-      promises.push(this.playerSearchService.add(flatPlayer as RedisPlayer));
+      promises.push(this.#playerSearchService.add(flatPlayer as RedisPlayer));
 
     await Promise.all(promises);
     return flatPlayer;
   }
 
-  async findMongoDocument(
+  async #findMongoDocument(
     tag: string,
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {
     const type = tag.length > 16 ? "uuid" : "usernameToLower";
 
-    const mongoPlayer: Player | null = await this.playerModel
+    const mongoPlayer: Player | null = await this.#playerModel
       .findOne()
       .where(type)
       .equals(tag.replaceAll("-", "").toLowerCase())
