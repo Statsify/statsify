@@ -9,7 +9,7 @@
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
 import { type FishingSection, TROPHY_HUNTER_RANKS, TROPHY_TIERS, type TrophyFish } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // Odger's rewards list the ranks claimed from 1, and a stray 99 isn't one.
 function getTrophyHunter(rewards: number[] = []) {
@@ -17,7 +17,7 @@ function getTrophyHunter(rewards: number[] = []) {
   return TROPHY_HUNTER_RANKS[Math.max(0, ...ranks) - 1];
 }
 
-export function getFishing(member: RawMember): FishingSection | null {
+export function getFishing(member: APIData): FishingSection | null {
   const trophy = member.trophy_fish ?? {};
   const caught = (key: string) => Number(trophy[key] ?? 0);
   const fished = member.player_stats?.items_fished ?? {};

@@ -10,13 +10,13 @@ import { ATTRIBUTE_SHARDS } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import type { AttributesSection } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 type AttributeShard = (typeof ATTRIBUTE_SHARDS.shards)[number];
 
 export function getAttributeLevel(
   { attribute, rarity, unconsumable }: AttributeShard,
-  member: RawMember
+  member: APIData
 ) {
   if (unconsumable) return 0;
 
@@ -25,9 +25,10 @@ export function getAttributeLevel(
   return getLevel(syphoned, levels, levels.length).level;
 }
 
-export function getAttributes(member: RawMember): AttributesSection {
-  const owned = new Map(
-    (member.shards?.owned ?? []).map(({ type, amount_owned }) => [type, amount_owned ?? 0])
+export function getAttributes(member: APIData): AttributesSection {
+  const shards: APIData[] = member.shards?.owned ?? [];
+  const owned = new Map<string, number>(
+    shards.map(({ type, amount_owned }) => [type, amount_owned ?? 0])
   );
 
   const attributes = ATTRIBUTE_SHARDS.shards.map((shard) => {

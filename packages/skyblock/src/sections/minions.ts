@@ -11,7 +11,7 @@ import { countTiersReached } from "#leveling";
 import { getCoopMembers } from "../profiles.js";
 import { resourceTexture } from "#textures";
 import type { ItemsResource, MinionsSection } from "#types";
-import type { RawProfile } from "#raw";
+import type { APIData } from "@statsify/util";
 
 type ResourceItem = ItemsResource["items"][string];
 
@@ -35,7 +35,7 @@ const parseCraft = (craft: string) => {
 };
 
 // Minion slots are the island's, so a tier any member crafted counts once.
-export function getMinions(profile: RawProfile, items: ItemsResource): MinionsSection {
+export function getMinions(profile: APIData, items: ItemsResource): MinionsSection {
   const minions = new Map<string, { tier1?: ResourceItem; maxTier: number }>();
   for (const item of Object.values(items.items)) {
     if (!item.generator || item.generatorTier === undefined) continue;
@@ -48,7 +48,7 @@ export function getMinions(profile: RawProfile, items: ItemsResource): MinionsSe
   const crafted = new Map<string, Set<number>>();
   const members: MinionsSection["members"] = [];
   for (const [uuid, member] of getCoopMembers(profile)) {
-    const own = new Set(member.player_data?.crafted_generators);
+    const own = new Set<string>(member.player_data?.crafted_generators);
     if (own.size > 0) members.push({ uuid, amount: own.size });
 
     for (const craft of own) {
@@ -74,11 +74,10 @@ export function getMinions(profile: RawProfile, items: ItemsResource): MinionsSe
 
   const unique = add(...views.map(({ tiers }) => tiers.length));
   const { slots, next } = getCraftedSlots(unique);
+  const upgrades: APIData[] = profile.community_upgrades?.upgrade_states ?? [];
   const community = Math.max(
     0,
-    ...(profile.community_upgrades?.upgrade_states ?? [])
-      .filter(({ upgrade }) => upgrade === "minion_slots")
-      .map(({ tier }) => tier)
+    ...upgrades.filter(({ upgrade }) => upgrade === "minion_slots").map(({ tier }) => tier)
   );
 
   return {
