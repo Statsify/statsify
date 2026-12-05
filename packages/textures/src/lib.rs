@@ -2,7 +2,8 @@
 
 //! Draws Minecraft items from resource packs: flat and 3D models with their tints, the
 //! enchantment glint, animated textures, and the models 26.3 draws in code (chests, shulker boxes,
-//! banners, shields and heads).
+//! banners, shields and heads). Draws inventories and item tooltips around them, with the packs'
+//! font.
 //!
 //! A [`PackStack`] layers packs as the game does, lowest priority first. It needs a 26.3 pack,
 //! which has the item model definitions; older packs load into 26.3's layout and retexture it.
@@ -10,6 +11,7 @@
 mod canvas;
 mod error;
 mod glint;
+mod inventory;
 mod item_stack;
 mod items;
 mod legacy;
@@ -20,10 +22,13 @@ mod raster;
 mod renderer;
 mod snbt;
 mod special;
+mod text;
 mod textures;
 mod tint;
+mod tooltip;
 
 pub use error::{Error, Result};
+pub use inventory::{InventoryLayout, InventoryRenderer, InventorySize, LAYOUTS, TITLE_ORIGIN};
 pub use item_stack::{BannerLayer, ItemStack, PotionEffect};
 pub use legacy::{legacy_name, max_damage};
 pub use pack::{asset_path, namespaced, without_namespace, Layout, Pack, PackStack};

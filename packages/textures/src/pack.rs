@@ -1,7 +1,9 @@
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
 
 use serde_json::Value;
+use statsify_minecraft_font::Resources;
 use statsify_minecraft_models::ModelSource;
 
 use crate::{legacy, Error, Result};
@@ -323,6 +325,13 @@ impl PackStack {
 impl ModelSource for PackStack {
   fn model(&self, name: &str) -> Option<&[u8]> {
     self.get(&asset_path(name, "models", ".json"))
+  }
+}
+
+impl Resources for PackStack {
+  fn read_all(&self, path: &str) -> statsify_minecraft_font::Result<Vec<Cow<'_, [u8]>>> {
+    let files = self.packs.iter().rev().filter_map(|pack| pack.get(path));
+    Ok(files.map(Cow::Borrowed).collect())
   }
 }
 

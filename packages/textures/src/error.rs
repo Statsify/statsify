@@ -33,6 +33,15 @@ pub enum Error {
   #[error("Drawing {0} needs its skin")]
   MissingSkin(String),
 
+  #[error("No pack has {0}")]
+  MissingFile(String),
+
+  #[error("The packs have no English name for {0}")]
+  MissingName(String),
+
+  #[error("The packs' default font is invalid: {0}")]
+  Font(String),
+
   #[error(transparent)]
   Model(#[from] statsify_minecraft_models::Error),
 
