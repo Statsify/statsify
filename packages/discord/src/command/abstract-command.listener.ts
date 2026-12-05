@@ -254,7 +254,7 @@ export abstract class AbstractCommandListener {
   protected onMessageComponent(interaction: Interaction): InteractionHandling {
     const hook = this.hooks.get(interaction.getCustomId());
 
-    const res =
+    const reply =
       hook &&
       Sentry.startSpan(
         {
@@ -265,9 +265,9 @@ export abstract class AbstractCommandListener {
         () => hook(interaction)
       );
 
-    if (res && !(res instanceof Promise)) return [res];
+    if (reply && !(reply instanceof Promise)) return [reply];
 
-    const work = res?.catch((err) => {
+    const work = reply?.catch((err) => {
       if (!(err instanceof Message)) throw err;
       setDefaultOutcome("message");
     });
