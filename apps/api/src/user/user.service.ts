@@ -72,7 +72,7 @@ export class UserService {
 
     if (!user) throw new NotFoundException("user");
 
-    await this.userModel.updateOne({ hasBadge: true }).where("id").equals(user.id).lean().exec();
+    await this.userModel.updateOne({ id: user.id }, { hasBadge: true }).lean().exec();
 
     await writeFile(getBadgePath(user.id), badge);
   }
@@ -104,7 +104,11 @@ export class UserService {
 
     // Link the discord id to the UUID
     const user = await this.userModel
-      .findOneAndUpdate({ id }, { id, uuid, verifiedAt: Date.now() }, { upsert: true, new: true })
+      .findOneAndUpdate(
+        { id },
+        { id, uuid, verifiedAt: Date.now() },
+        { upsert: true, returnDocument: "after" }
+      )
       .lean()
       .exec();
 
@@ -118,7 +122,7 @@ export class UserService {
       .findOneAndUpdate(
         { [type]: tag },
         { $unset: { uuid: "" }, unverifiedAt: Date.now() },
-        { new: true }
+        { returnDocument: "after" }
       )
       .lean()
       .exec();

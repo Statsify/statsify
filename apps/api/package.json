@@ -72,11 +72,11 @@
   "dependencies": {
     "@fastify/static": "^10.1.8",
     "@fastify/view": "^12.0.1",
-    "@m8a/nestjs-typegoose": "^12.0.1",
+    "@m8a/nestjs-typegoose": "^13.0.0",
     "@nestjs/common": "catalog:",
-    "@nestjs/core": "^11.2.12",
-    "@nestjs/mongoose": "^11.0.4",
-    "@nestjs/platform-fastify": "^11.2.12",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/mongoose": "^12.0.2",
+    "@nestjs/platform-fastify": "^12.6.3",
     "@nestjs/swagger": "catalog:",
     "@nestjs/terminus": "^12.2.0",
     "@sentry/node": "catalog:",
@@ -105,6 +105,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.2.12"
+    "@nestjs/testing": "^12.6.3"
   }
 }
