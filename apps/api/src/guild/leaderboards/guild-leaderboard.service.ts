@@ -9,27 +9,26 @@
 import { InjectModel, type MongoModel } from "#mongo";
 import { GUILD_ID_REGEX, GuildNotFoundException } from "@statsify/api-client";
 import { GuildSchema } from "@statsify/schemas";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { Redis } from "ioredis";
 import { flatten } from "@statsify/util";
 
 @Injectable()
 export class GuildLeaderboardService extends LeaderboardService {
-  readonly #guildModel: MongoModel<typeof GuildSchema>;
+  private readonly guildModel: MongoModel<typeof GuildSchema>;
 
   constructor(
     @InjectModel(GuildSchema) guildModel: MongoModel<typeof GuildSchema>,
-    @InjectRedis() redis: Redis
+    @InjectRedis() redis: RedisClient
   ) {
     super(redis);
-    this.#guildModel = guildModel;
+    this.guildModel = guildModel;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (!GUILD_ID_REGEX.test(input)) {
-      const guild = await this.#guildModel
+      const guild = await this.guildModel
         .findOne()
         .where("nameToLower")
         .equals(input.toLowerCase())
@@ -64,7 +63,7 @@ export class GuildLeaderboardService extends LeaderboardService {
     selector.id = true;
     selector.nameFormatted = true;
 
-    const guilds = await this.#guildModel
+    const guilds = await this.guildModel
       .find({ id: { $in: ids } })
       .select(selector)
       .lean()

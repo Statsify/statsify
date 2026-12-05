@@ -13,6 +13,14 @@ export const leaderboardField = (schema: ObjectSchema) =>
   z.enum(
     getLeaderboardFields(schema).map(({ path }) => path),
     {
-      error: "Invalid leaderboard field",
+      error: (issue) =>
+        issue.input === undefined
+          ? "Required"
+          : `unknown leaderboard field: ${JSON.stringify(issue.input)}`,
     }
   );
+
+export const leaderboardFields = (schema: ObjectSchema) =>
+  z
+    .array(leaderboardField(schema))
+    .refine((fields) => new Set(fields).size === fields.length, "duplicate leaderboard field");

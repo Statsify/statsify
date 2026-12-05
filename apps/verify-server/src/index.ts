@@ -17,17 +17,15 @@ import {
 } from "@statsify/schemas";
 import { config, formatTime } from "@statsify/util";
 import { connect, model } from "mongoose";
-import { generateCode } from "./generate-code.js";
+import { generateCode } from "./generate-code.ts";
 import { getLogoPath } from "@statsify/assets";
+import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { toMongoose } from "@statsify/schemas/mongoose";
 
 const logger = new Logger("verify-server");
 
 const handleError = logger.error.bind(logger);
-
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
 
 const codeCreatedMessage = (code: string, time: Date) => {
   // Add on the expirey time to the time provided by mongo
@@ -96,6 +94,11 @@ const server = createServer({
     };
   },
 });
+
+await once(server, "listening");
+
+process.on("uncaughtException", handleError);
+process.on("unhandledRejection", handleError);
 
 logger.log("Server Started");
 
