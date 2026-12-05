@@ -7,27 +7,47 @@
  */
 
 import { Auth, AuthRole } from "#auth";
-import { CachedPlayerDto, SkyBlockHeadDto, SkyBlockPriceDto, SkyBlockProfileDto } from "#dtos";
-import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
-import { SkyBlockHeadsService } from "./skyblock-heads.service.js";
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  NotFoundException,
+  Query,
+  Res,
+  StreamableFile,
+} from "@nestjs/common";
+import {
+  CachedPlayerDto,
+  SkyBlockHeadDto,
+  SkyBlockIconDto,
+  SkyBlockPriceDto,
+  SkyBlockProfileDto,
+} from "#dtos";
+import { FAILED_HEAD_SECONDS, SkyBlockHeadsService } from "./skyblock-heads.service.js";
+import { SkyBlockIconsService } from "./skyblock-icons.service.js";
 import { SkyBlockNotFoundException } from "@statsify/api-client";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
 import { SkyBlockService } from "./skyblock.service.js";
+import { parseIconKey } from "@statsify/skyblock/icon-key";
+import type { FastifyReply } from "fastify";
 
 @Controller("/skyblock")
 export class SkyBlockController {
   private readonly skyblockService: SkyBlockService;
   private readonly pricesService: SkyBlockPricesService;
   private readonly headsService: SkyBlockHeadsService;
+  private readonly iconsService: SkyBlockIconsService;
 
   constructor(
     skyblockService: SkyBlockService,
     pricesService: SkyBlockPricesService,
-    headsService: SkyBlockHeadsService
+    headsService: SkyBlockHeadsService,
+    iconsService: SkyBlockIconsService
   ) {
     this.skyblockService = skyblockService;
     this.pricesService = pricesService;
     this.headsService = headsService;
+    this.iconsService = iconsService;
   }
 
   @Auth({ role: AuthRole.WORKER, weight: 2 })
@@ -48,6 +68,27 @@ export class SkyBlockController {
       success: true,
       profile,
     };
+  }
+
+  @Get("/icons")
+  @Auth({ role: AuthRole.WORKER, weight: 0 })
+  async getIcon(
+    @Query() { texture: key, size, glint }: SkyBlockIconDto,
+    @Res({ passthrough: true }) reply: FastifyReply
+  ) {
+    const texture = parseIconKey(key);
+    if (!texture) throw new BadRequestException("texture must be an icon key");
+
+    const icon = await this.iconsService.getIcon(texture, size, glint === 1);
+    if (!icon) throw new NotFoundException("no texture");
+
+    reply.header(
+      "Cache-Control",
+      icon.standIn
+        ? `public, max-age=${FAILED_HEAD_SECONDS}`
+        : "public, max-age=31536000, immutable"
+    );
+    return new StreamableFile(icon.png, { type: "image/png" });
   }
 
   @Auth({ role: AuthRole.WORKER, weight: 1 })

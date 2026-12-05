@@ -6,8 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { RARITIES, type ItemView, type ItemsResource, type Rarity } from "#types";
+import { RARITIES, type ItemView, type ItemsResource, type Rarity, type Slots } from "#types";
 import { getItemTexture, skinHash } from "#textures";
+import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
 
@@ -39,7 +40,6 @@ export function toItemView(item: APIData): ItemView {
 
   return {
     id,
-    uuid: attributes.uuid,
     name: normalizeItemText(item.tag?.display?.Name ?? id),
     lore,
     rarity: getLoreRarity(lore),
@@ -51,12 +51,27 @@ export function toItemView(item: APIData): ItemView {
     recombobulated: Boolean(attributes.rarity_upgrades),
     enchantments: attributes.enchantments,
     enrichment: attributes.talisman_enrichment,
+    hotPotato: nbtNumber(attributes.hot_potato_count),
+    obtainedAt: nbtNumber(attributes.timestamp),
   };
 }
 
+export function decodeSlots(blob: APIData): Slots {
+  return decodeInventory(blob).map((item) => item && toItemView(item));
+}
+
 export function parseItemsResource(raw: APIData): ItemsResource {
+  // The museum keeps an armor set under the set's key, which its pieces name.
+  const museum: Record<string, string> = {};
+  for (const { id, museum_data: data } of raw.items) {
+    if (!data?.category) continue;
+    if (data.donation_xp !== undefined) museum[id] = data.category;
+    for (const set of Object.keys(data.armor_set_donation_xp ?? {})) museum[set] = data.category;
+  }
+
   return {
     lastUpdated: raw.lastUpdated,
+    museum,
     items: Object.fromEntries(
       raw.items.map(
         ({
@@ -72,6 +87,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
           origin,
           rift_transferrable,
           npc_sell_price,
+          glowing,
         }: APIData) => [
           id,
           {
@@ -84,6 +100,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
             skin: skin && skinHash(skin.value),
             riftOnly: origin === "RIFT" && !rift_transferrable ? true : undefined,
             npcPrice: npc_sell_price,
+            glowing,
           },
         ]
       )

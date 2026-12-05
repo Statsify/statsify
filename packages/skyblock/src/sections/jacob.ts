@@ -8,15 +8,11 @@
 
 import { prettify, type APIData } from "@statsify/util";
 import { resourceTexture } from "#textures";
-import type { ItemsResource, JacobSection } from "#types";
+import { type ItemsResource, JACOB_MEDALS, type JacobSection } from "#types";
 
 export const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
-
-export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
-
-export type JacobMedal = (typeof JACOB_MEDALS)[number];
 
 export function getJacob(member: APIData, items?: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;

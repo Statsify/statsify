@@ -8,10 +8,10 @@
 
 export * from "./types.js";
 export { buildPriceMap, type SeenIndex } from "./auctions.js";
-export { describeKey, parseBazaar, toPriceView } from "./prices.js";
+export { describeKey, labelVariants, parseBazaar, toPriceView } from "./prices.js";
 export { decodeInventory } from "./nbt.js";
 export { getLevel } from "./leveling.js";
-export { findProfile, toProfileSummary, toProfilesView } from "./profiles.js";
+export { findProfile, getGameMode, toProfileSummary, toProfilesView } from "./profiles.js";
 export { parseItemsResource, toItemView } from "./items.js";
 export { getItemTexture, resourceTexture } from "./textures.js";
 export {
@@ -26,18 +26,16 @@ export {
 export { getAccessories } from "./sections/accessories.js";
 export { getChocolate } from "./sections/chocolate.js";
 export { getCrimson, type Faction } from "./sections/crimson.js";
-export { DUNGEON_CLASSES, getDungeons, type DungeonClass } from "./sections/dungeons.js";
-export { TROPHY_TIERS, getFishing, type TrophyTier } from "./sections/fishing.js";
-export { WHISPERS, getHotf, type Whisper } from "./sections/hotf.js";
-export { POWDERS, getHotm, type Powder } from "./sections/hotm.js";
-export {
-  JACOB_BRACKETS,
-  JACOB_MEDALS,
-  getJacob,
-  type JacobBracket,
-  type JacobMedal,
-} from "./sections/jacob.js";
+export { getDungeons } from "./sections/dungeons.js";
+export { EXPERIMENTS, type Experiment } from "./sections/experiments.js";
+export { getFishing } from "./sections/fishing.js";
+export { getGear } from "./sections/gear.js";
+export { getHotf } from "./sections/hotf.js";
+export { getHotm } from "./sections/hotm.js";
+export { getInventories } from "./sections/inventories.js";
+export { JACOB_BRACKETS, getJacob, type JacobBracket } from "./sections/jacob.js";
 export { getSkyBlockLevel } from "./sections/level.js";
+export { getMuseum } from "./sections/museum.js";
 export { getPets } from "./sections/pets.js";
-export { SKILLS, getSkills, type Skill } from "./sections/skills.js";
-export { SLAYER_BOSSES, getSlayers, type SlayerBoss } from "./sections/slayers.js";
+export { getSkills } from "./sections/skills.js";
+export { getSlayers } from "./sections/slayers.js";

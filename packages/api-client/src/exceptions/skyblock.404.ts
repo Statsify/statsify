@@ -11,7 +11,11 @@ import { NotFoundException } from "./base.404.js";
 export class SkyBlockNotFoundException extends NotFoundException {
   itemName?: string;
 
-  constructor(message: "skyblock" | "profile" | "item" | "price" | "head", itemName?: string) {
+  // not_fetched: a CACHE_ONLY lookup found no stored copy to read.
+  constructor(
+    message: "skyblock" | "not_fetched" | "profile" | "item" | "price" | "head",
+    itemName?: string
+  ) {
     super({ message, itemName });
   }
 }

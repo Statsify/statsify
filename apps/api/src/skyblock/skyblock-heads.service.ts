@@ -17,7 +17,8 @@ import { keepAliveAgent } from "#hypixel";
 
 // A skin texture's URL is its hash, so a stored skin never goes stale.
 const HEAD_SECONDS = 30 * 24 * 60 * 60;
-const FAILED_HEAD_SECONDS = 5 * 60;
+// A head that didn't load draws Steve this long before its skin is retried.
+export const FAILED_HEAD_SECONDS = 5 * 60;
 
 const headKey = (hash: string) => `skyblock:head:${hash}`;
 const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;

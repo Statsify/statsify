@@ -9,25 +9,8 @@
 import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
-import type { SkillLevel, SkillsSection } from "#types";
+import { SKILLS, type Skill, type SkillLevel, type SkillsSection } from "#types";
 import type { APIData } from "@statsify/util";
-
-export const SKILLS = [
-  "farming",
-  "mining",
-  "combat",
-  "foraging",
-  "fishing",
-  "enchanting",
-  "alchemy",
-  "taming",
-  "carpentry",
-  "hunting",
-  "runecrafting",
-  "social",
-] as const;
-
-export type Skill = (typeof SKILLS)[number];
 
 // Runecrafting and Social are cosmetic, so the average leaves them out.
 const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== "social");
