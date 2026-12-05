@@ -8,9 +8,7 @@
 
 import { getPetLevel } from "#leveling";
 import type { Bazaar, ItemsResource, PriceEntry } from "#types";
-import type { RawBazaar, RawItem, RawPet } from "#raw";
-
-type Attributes = NonNullable<NonNullable<RawItem["tag"]>["ExtraAttributes"]>;
+import type { APIData } from "@statsify/util";
 
 const COLOR_HATS = new Set([
   "PARTY_HAT_CRAB",
@@ -39,22 +37,24 @@ export interface Bins {
   listings: number;
 }
 
-export function parseBazaar(raw: RawBazaar): Bazaar {
+export function parseBazaar(raw: APIData): Bazaar {
   return {
     lastUpdated: raw.lastUpdated,
     products: Object.fromEntries(
-      Object.entries(raw.products).map(([id, { buy_summary, sell_summary, quick_status }]) => [
-        id,
-        {
+      Object.entries<APIData>(raw.products).map(
+        ([id, { buy_summary, sell_summary, quick_status }]) => [
           id,
-          instantBuy: buy_summary[0]?.pricePerUnit,
-          instantSell: sell_summary[0]?.pricePerUnit,
-          buyPrice: quick_status.buyPrice,
-          sellPrice: quick_status.sellPrice,
-          buyMovingWeek: quick_status.buyMovingWeek,
-          sellMovingWeek: quick_status.sellMovingWeek,
-        },
-      ])
+          {
+            id,
+            instantBuy: buy_summary[0]?.pricePerUnit,
+            instantSell: sell_summary[0]?.pricePerUnit,
+            buyPrice: quick_status.buyPrice,
+            sellPrice: quick_status.sellPrice,
+            buyMovingWeek: quick_status.buyMovingWeek,
+            sellMovingWeek: quick_status.sellMovingWeek,
+          },
+        ]
+      )
     ),
   };
 }
@@ -63,23 +63,23 @@ export function parseBazaar(raw: RawBazaar): Bazaar {
 const toUpperCase = (value: unknown) => String(value).toUpperCase();
 
 // Pet keys use the API's tier, without Tier Boost.
-const petKey = (pet: RawPet, level: number) =>
+const petKey = (pet: APIData, level: number) =>
   `LVL_${level}_${pet.tier}_${pet.type}${pet.skin ? `_SKINNED_${pet.skin}` : ""}`;
 
-const bookKeys = (attributes: Attributes) =>
+const bookKeys = (attributes: APIData) =>
   Object.entries(attributes.enchantments ?? {}).map(
     ([name, level]) => `ENCHANTMENT_${toUpperCase(name)}_${level}`
   );
 
-function runeKey(attributes: Attributes) {
-  const runes = (attributes.runes ?? {}) as Record<string, number>;
+function runeKey(attributes: APIData) {
+  const runes: Record<string, number> = attributes.runes ?? {};
   const [rune] = Object.entries(runes);
   return rune && toUpperCase(`RUNE_${rune[0]}_${rune[1]}`);
 }
 
-const cakeKey = (attributes: Attributes) => `NEW_YEAR_CAKE_${attributes.new_years_cake}`;
+const cakeKey = (attributes: APIData) => `NEW_YEAR_CAKE_${attributes.new_years_cake}`;
 
-function hatKey(id: string, attributes: Attributes) {
+function hatKey(id: string, attributes: APIData) {
   if (COLOR_HATS.has(id) && attributes.party_hat_color) {
     return `${id}_${toUpperCase(attributes.party_hat_color)}`;
   }
@@ -91,7 +91,7 @@ function hatKey(id: string, attributes: Attributes) {
   return undefined;
 }
 
-function editionKey(id: string, attributes: Attributes) {
+function editionKey(id: string, attributes: APIData) {
   const editioned = id === "DCTR_SPACE_HELM" || id === "ANCIENT_ELEVATOR";
   if (editioned && attributes.edition !== undefined) return `${id}_EDITIONED`;
   if (id === "CREATIVE_MIND" && !attributes.edition) {
@@ -102,7 +102,7 @@ function editionKey(id: string, attributes: Attributes) {
 }
 
 // Crowns are priced only at 0 and 1B coins, and interpolated between.
-function crownKey(attributes: Attributes) {
+function crownKey(attributes: APIData) {
   const coins = Number(attributes.collected_coins ?? 0);
   if (coins === 0) return CROWNS[0];
   if (coins >= 1_000_000_000) return CROWNS[1];
@@ -110,20 +110,20 @@ function crownKey(attributes: Attributes) {
 }
 
 // A Midas weapon bought at the Dark Auction's max bid has its own key.
-function midasKey(id: string, attributes: Attributes) {
+function midasKey(id: string, attributes: APIData) {
   const { maxBid, key } = MIDAS_WEAPONS[id];
   const paid = Number(attributes.winning_bid ?? 0) + Number(attributes.additional_coins ?? 0);
   return paid >= maxBid ? key : id;
 }
 
-const skinnedKey = (id: string, attributes: Attributes) => `${id}_SKINNED_${attributes.skin}`;
+const skinnedKey = (id: string, attributes: APIData) => `${id}_SKINNED_${attributes.skin}`;
 
-function parsePetInfo(attributes: Attributes | undefined) {
+function parsePetInfo(attributes: APIData | undefined): APIData | undefined {
   if (typeof attributes?.petInfo !== "string") return;
-  return JSON.parse(attributes.petInfo) as RawPet;
+  return JSON.parse(attributes.petInfo);
 }
 
-export function listingKey(item: RawItem): string | undefined {
+export function listingKey(item: APIData): string | undefined {
   const attributes = item.tag?.ExtraAttributes;
   const pet = parsePetInfo(attributes);
   if (pet) {
