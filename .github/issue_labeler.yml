@@ -7,9 +7,6 @@
 "support-bot":
   - "### Which package is the feature request for\\?\\n\\n.*support-bot"
 
-"scripts":
-  - "### Which package is the feature request for\\?\\n\\n.*scripts"
-
 "site":
   - "### Which package is the feature request for\\?\\n\\n.*site"
 
@@ -24,6 +21,9 @@
 
 "@statsify/catalog":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/catalog"
+
+"@statsify/config":
+  - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/config"
 
 "@statsify/contract":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/contract"
