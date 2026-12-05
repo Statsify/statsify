@@ -7,12 +7,10 @@
  */
 
 import { AddKeyDto, KeyHeaderDto, KeyParamDto } from "#dtos";
-import { ApiExcludeEndpoint, ApiOkResponse, ApiOperation } from "@nestjs/swagger";
 import { Auth } from "./auth.decorator.js";
 import { AuthRole } from "./auth.role.js";
 import { AuthService } from "./auth.service.js";
 import { Body, Controller, Get, Headers, Post, Query } from "@nestjs/common";
-import { GetKeyResponse } from "@statsify/api-client";
 
 @Controller("/auth")
 export class AuthController {
@@ -24,15 +22,12 @@ export class AuthController {
 
   @Post("/key")
   @Auth({ role: AuthRole.ADMIN })
-  @ApiExcludeEndpoint()
   async createKey(@Body() { name }: AddKeyDto): Promise<string> {
     return this.authService.createKey({ name });
   }
 
-  @ApiOperation({ summary: "Get the Key Information", tags: ["Auth"] })
   @Get("/key")
   @Auth()
-  @ApiOkResponse({ type: GetKeyResponse })
   async getKey(@Query() { key }: KeyParamDto, @Headers() { "x-api-key": keyHeader }: KeyHeaderDto) {
     const keyData = await this.authService.getKey((key ?? keyHeader)!);
 
