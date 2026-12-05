@@ -59,7 +59,7 @@ export class SiteController {
   @Implement(contract.player.session)
   playerSession() {
     return implement(contract.player.session).handler(({ input }) =>
-      this.#siteService.session(input.uuid)
+      this.siteService.session(input.uuid)
     );
   }
 
@@ -67,7 +67,7 @@ export class SiteController {
   @Implement(contract.player.sessionGame)
   playerSessionGame() {
     return implement(contract.player.sessionGame).handler(({ input }) =>
-      this.#siteService.sessionGame(input)
+      this.siteService.sessionGame(input)
     );
   }
 
@@ -99,7 +99,7 @@ export class SiteController {
   @Implement(contract.guild.page)
   guildPage() {
     return implement(contract.guild.page).handler(({ input }) =>
-      this.#siteService.guild(input.name)
+      this.siteService.guild(input.name)
     );
   }
 
@@ -107,7 +107,7 @@ export class SiteController {
   @Implement(contract.guild.lookup)
   lookupGuild() {
     return implement(contract.guild.lookup).handler(({ input }) =>
-      this.#siteService.lookupGuild(input.name, input.clientIp)
+      this.siteService.lookupGuild(input.name, input.clientIp)
     );
   }
 
@@ -123,7 +123,7 @@ export class SiteController {
   @Implement(contract.search.guilds)
   suggestGuilds() {
     return implement(contract.search.guilds).handler(({ input }) =>
-      this.#siteService.suggestGuilds(input.query)
+      this.siteService.suggestGuilds(input.query)
     );
   }
 
