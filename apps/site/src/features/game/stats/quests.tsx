@@ -165,4 +165,5 @@ export const QUESTS_PAGE: StatsGame<Quests, Mode> = {
   Page,
   heading: gameHeading,
   level: () => null,
+  record: () => null,
 };

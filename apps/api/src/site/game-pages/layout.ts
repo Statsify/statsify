@@ -15,9 +15,10 @@ import {
   shapeKeys,
   statAt,
 } from "@statsify/catalog";
-import { FormattedGame, type Player, type PlayerStats } from "@statsify/schemas";
 import { freshness } from "../cooldown.js";
+import { gameName, spaceJoinedNames } from "../names.js";
 import type { GameContent, GameStats, GameStatsPage } from "@statsify/contract";
+import type { Player, PlayerStats } from "@statsify/schemas";
 
 export const selectedMode = (
   game: Game,
@@ -119,7 +120,7 @@ function mostPlayed(player: Player, game: Game, modes: { key: string }[], spec: 
 export function pageName(layout: PageEntry): string {
   if (layout.name) return layout.name;
   if (!layout.game.id) throw new Error(`${layout.game.key} has neither a name nor a game id`);
-  return FormattedGame[layout.game.id];
+  return gameName(layout.game.id);
 }
 
 function pageFrame(player: Player, entry: PageEntry, mode: string, submode: string | undefined) {
@@ -128,7 +129,7 @@ function pageFrame(player: Player, entry: PageEntry, mode: string, submode: stri
   const modeSpec = modes.find(({ key }) => key === mode);
   if (!modeSpec) throw new Error(`${game.key} has no ${mode} page`);
 
-  const name = (key: string) => entry.modeNames?.[key] ?? modeName(game, key);
+  const name = (key: string) => entry.modeNames?.[key] ?? spaceJoinedNames(modeName(game, key));
   const submodes = modeSpec.submodes ?? [];
   const sub = submodes.length > 0 ? (submode ?? submodes[0].key) : undefined;
   const selected = entry.selected?.(player.stats);
@@ -204,7 +205,7 @@ export function buildGameContent({ game, lists = {} }: PageEntry): GameContent {
     ranked: [...playerFields()]
       .filter(([path, { leaderboard }]) => path.startsWith(prefix) && leaderboard.enabled)
       .map(([path]) => below(path)),
-    names: Object.fromEntries(named.map(({ path, name }) => [below(path), name])),
+    names: Object.fromEntries(named.map(({ path, name }) => [below(path), spaceJoinedNames(name)])),
     lists,
   };
 }

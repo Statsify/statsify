@@ -14,6 +14,7 @@ import { preloadStatsGame } from "~/features/game/game-data";
 import { reportRouteError } from "~/lib/sentry";
 import { routeTree } from "./routeTree.gen";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import type { StreamState } from "~/features/leaderboards/leaderboard-data";
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -58,5 +59,14 @@ declare module "@tanstack/react-router" {
 
   interface StaticDataRouteOption {
     tabIcon?: (loaderData: unknown) => string | undefined;
+  }
+
+  interface HistoryState {
+    // When the site's search opened the page, so its player updates as a bot
+    // command would.
+    searchedAt?: number;
+    // The leaderboard pages this visit loaded as it scrolled, so Back finds
+    // them again.
+    leaderboardStream?: StreamState;
   }
 }

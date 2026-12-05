@@ -13,7 +13,7 @@ import {
   WarlordsSpecification,
 } from "@statsify/schemas";
 import { WARLORDS, cardColors } from "@statsify/catalog";
-import { LocalizeFunction } from "../../../types.js";
+import type { LocalizeFunction } from "../../../types.js";
 import { Table } from "../../../components/index.js";
 import type { Constructor } from "@statsify/util";
 

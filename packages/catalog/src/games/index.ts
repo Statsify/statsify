@@ -8,6 +8,7 @@
 
 import {
   type Game,
+  allStats,
   catalogPaths,
   gameStats,
   modeStats,
@@ -191,15 +192,11 @@ if (import.meta.vitest) {
         ),
       );
       const unexplained = Object.values(GAMES)
-        .flatMap((game) => [
-          ...gameStats(game),
-          ...game.shapes.flatMap(({ modes }) =>
-            modes.flatMap((at) => modeStats(game, at)),
-          ),
-        ])
+        .flatMap((game) => allStats(game))
         .filter(
           (stat) =>
-            stat.name === undefined && !english.glossary?.[stat.glossary]?.text,
+            stat.glossary !== undefined &&
+            !english.glossary?.[stat.glossary]?.text,
         )
         .map(({ path, glossary }) => `${path}: glossary.${glossary}`);
 

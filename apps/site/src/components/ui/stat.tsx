@@ -41,7 +41,7 @@ export function StatNumber({
 
 // The link needs a positioned ancestor for its full-cell focus outline.
 export const STAT_LINK =
-  "focus-ring-none after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:after:bg-white/10 active:after:bg-white/10 focus-visible:after:focus-ring";
+  "focus-ring-none after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:after:bg-white/10 active:after:bg-white/10 focus-visible:after:focus-ring-inset";
 
 export function Hidden() {
   const { t } = useTranslation();
@@ -134,9 +134,13 @@ export function InlineStat({
       )}
     >
       <dt className={cn("shrink-0 text-mc-gray after:content-[':']", snap)}>{label}</dt>
-      {/* Room inside the clip for a Hint's focus ring and its hard shadow (6
-          px). */}
-      <dd className={cn("-m-1.5 min-w-0 truncate p-1.5", snap, color)} style={style}>
+      {/* Room inside the clip for a Hint's focus ring, its hard shadow and its
+          44 px tap area: 10 px past a short value
+          and 18 px over and under a 10 px line. */}
+      <dd
+        className={cn("-mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5", snap, color)}
+        style={style}
+      >
         {value}
       </dd>
     </div>

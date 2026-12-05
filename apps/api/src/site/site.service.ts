@@ -14,14 +14,11 @@ import {
   PlayerNotFoundException,
 } from "@statsify/api-client";
 import {
-  FormattedGame,
-  type GameId,
   Guild,
   type LeaderboardEnabledMetadata,
   Player,
   deserialize,
   getLeaderboardField,
-  getLeaderboardFields,
 } from "@statsify/schemas";
 import {
   HOME_PREVIEWS,
@@ -63,13 +60,15 @@ import type {
   ResolveInput,
   ResultCard,
 } from "@statsify/contract";
-import { AUTO_UPDATE_AGE_MS } from "@statsify/contract/refresh";
+import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/nest";
 import { freshness } from "./cooldown.js";
+import { spaceJoinedNames } from "./names.js";
 import { buildGlossary, buildPrestigeSheet } from "./content.js";
 import {
+  LEADERBOARD_GROUPS,
+  buildLeaderboardGroups,
   catalogGlossary,
-  catalogLabel,
   leaderboardColumn,
   leaderboardGame,
   leaderboardIndex,
@@ -170,71 +169,6 @@ const tooManyRequests = (retryAfter: number) =>
     data: { retryAfter },
   });
 
-const gameGroup = (game: GameId) => ({
-  game,
-  name: removeFormatting(FormattedGame[game]),
-});
-
-const LEADERBOARD_GROUPS: Record<string, { game: GameId | null; name: string }> = {
-  arcade: gameGroup("ARCADE"),
-  arenabrawl: gameGroup("ARENA_BRAWL"),
-  bedwars: gameGroup("BEDWARS"),
-  blitzsg: gameGroup("BLITZSG"),
-  buildbattle: gameGroup("BUILD_BATTLE"),
-  challenges: { game: null, name: "Challenges" },
-  copsandcrims: gameGroup("COPS_AND_CRIMS"),
-  duels: gameGroup("DUELS"),
-  general: gameGroup("GENERAL"),
-  megawalls: gameGroup("MEGAWALLS"),
-  murdermystery: gameGroup("MURDER_MYSTERY"),
-  paintball: gameGroup("PAINTBALL"),
-  parkour: gameGroup("PARKOUR"),
-  pit: gameGroup("PIT"),
-  quake: gameGroup("QUAKE"),
-  quests: { game: null, name: "Quests" },
-  skywars: gameGroup("SKYWARS"),
-  smashheroes: gameGroup("SMASH_HEROES"),
-  speeduhc: gameGroup("SPEED_UHC"),
-  tntgames: gameGroup("TNT_GAMES"),
-  turbokartracers: gameGroup("TURBO_KART_RACERS"),
-  uhc: gameGroup("UHC"),
-  vampirez: gameGroup("VAMPIREZ"),
-  walls: gameGroup("WALLS"),
-  warlords: gameGroup("WARLORDS"),
-  woolgames: gameGroup("WOOLGAMES"),
-};
-
-function buildLeaderboardGroups(): LeaderboardGroup[] {
-  const groups = new Map<string, LeaderboardGroup>();
-
-  for (const [field, { leaderboard }] of getLeaderboardFields(Player)) {
-    const [root, statsKey] = field.split(".");
-    if (root !== "stats" || !statsKey) continue;
-
-    let group = groups.get(statsKey);
-
-    if (!group) {
-      group = {
-        key: statsKey,
-        ...(LEADERBOARD_GROUPS[statsKey] ?? { game: null, name: statsKey }),
-        leaderboards: [],
-      };
-      groups.set(statsKey, group);
-    }
-
-    const label = catalogLabel(field);
-    group.leaderboards.push({
-      field,
-      name: removeFormatting(leaderboard.name),
-      ...(label && { label }),
-      ...(leaderboard.enabled &&
-        leaderboard.aliases.length > 0 && { aliases: leaderboard.aliases }),
-    });
-  }
-
-  return [...groups.values()];
-}
-
 const LEADERBOARD_LIST = buildLeaderboardGroups();
 const GLOSSARY = buildGlossary(LEADERBOARD_LIST);
 const PRESTIGE_SHEET = buildPrestigeSheet();
@@ -314,7 +248,7 @@ export class SiteService implements OnApplicationBootstrap {
     return { player: { ...player }, guild };
   }
 
-  async refresh(uuid: string, clientIp: string, auto = false): Promise<PlayerPage> {
+  async refresh(uuid: string, clientIp: string, auto?: AutoUpdate): Promise<PlayerPage> {
     const tag = normalizeUuid(uuid);
     const cached = await this.playerService.getStored(tag);
     if (!cached) throw notFound();
@@ -322,12 +256,12 @@ export class SiteService implements OnApplicationBootstrap {
     // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so
     // it costs no budget.
     if (Date.now() < cached.expiresAt) return this.toPage(cached);
-    // An automatic update can come from a cached page older than the stored
+    // A stale page's update can come from a cached page older than the stored
     // save.
-    if (auto && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS)
+    if (auto === "stale" && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS)
       return this.toPage(cached);
 
-    await this.consumeBudget(clientIp, auto);
+    await this.consumeBudget(clientIp, auto !== undefined);
     const [player] = await Promise.all([
       this.playerService.get(tag, CacheLevel.CACHE),
       this.refreshSkin(tag),
@@ -622,17 +556,19 @@ export class SiteService implements OnApplicationBootstrap {
 
     return {
       field: input.field,
-      name: removeFormatting(metadata.name),
+      formatted: spaceJoinedNames(metadata.name),
+      game: LEADERBOARD_GROUPS[input.field.split(".")[1]]?.game ?? null,
       glossary: catalogGlossary(input.field),
       columns,
-      sort: metadata.sort,
       page: leaderboard.page,
       pages: leaderboard.pages,
       rows,
       gamePage: boardGamePage(input.field),
       index: index && {
         ...index,
-        name: this.leaderboardList().find(({ key }) => key === index.key)!.name,
+        name: removeFormatting(
+          this.leaderboardList().find(({ key }) => key === index.key)!.formatted
+        ),
       },
     };
   }

@@ -45,4 +45,5 @@ export const SMASH_HEROES_PAGE: StatsGame<SmashHeroes, Mode> = {
   Overview,
   Page,
   level: () => null,
+  record: (mode) => mode,
 };

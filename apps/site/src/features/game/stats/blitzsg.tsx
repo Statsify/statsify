@@ -121,4 +121,5 @@ export const BLITZSG_PAGE: StatsGame<BlitzSG, Mode> = {
     progression: blitzsg.progression,
     progress: "stats.progression.kill",
   }),
+  record: (mode) => mode,
 };

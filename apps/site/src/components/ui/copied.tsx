@@ -1,0 +1,46 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { Floating } from "./hint";
+import { useEffect, useState } from "react";
+
+const COPIED_MS = 1500;
+
+// Pages served over plain HTTP have no clipboard, and a browser can refuse.
+export function useCopy<T>() {
+  const [copied, setCopied] = useState<{ mark: T }>();
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(undefined), COPIED_MS);
+    return () => clearTimeout(id);
+  }, [copied]);
+
+  const copy = async (text: string, mark: T) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return false;
+    }
+    setCopied({ mark });
+    return true;
+  };
+
+  return [copied?.mark, copy] as const;
+}
+
+export function Copied({ anchor, children }: { anchor: DOMRect; children: string }) {
+  return (
+    <Floating
+      anchor={anchor}
+      className="pointer-events-none px-2 py-1 text-mc-1 whitespace-nowrap text-mc-white"
+    >
+      {children}
+    </Floating>
+  );
+}

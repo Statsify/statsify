@@ -6,23 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type ClassMetadata,
-  METADATA_KEY,
-  WarlordsMage,
-  WarlordsPaladin,
-  WarlordsShaman,
-  WarlordsWarrior,
-} from "@statsify/schemas";
+import { type ClassMetadata, METADATA_KEY, Warlords } from "@statsify/schemas";
 import type { PageEntry } from "./layout.js";
-import { WARLORDS, WARLORDS_CLASSES, WARLORDS_SPECS } from "@statsify/catalog";
+import { WARLORDS, WARLORDS_CLASSES, WARLORDS_SPECS, getChildClasses } from "@statsify/catalog";
 
-const CLASS_TYPES: Record<string, { prototype: object }> = {
-  mage: WarlordsMage,
-  warrior: WarlordsWarrior,
-  paladin: WarlordsPaladin,
-  shaman: WarlordsShaman,
-};
+const CLASS_TYPES = Object.fromEntries(getChildClasses(Warlords));
 
 const specName = (mode: string, spec: string) =>
   (Reflect.getMetadata(METADATA_KEY, CLASS_TYPES[mode].prototype) as ClassMetadata)[spec]

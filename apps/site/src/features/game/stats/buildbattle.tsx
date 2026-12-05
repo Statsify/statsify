@@ -56,4 +56,5 @@ export const BUILD_BATTLE_PAGE: StatsGame<BuildBattle, Mode> = {
     progression: buildbattle.progression,
     progress: "stats.progression.score",
   }),
+  record: () => "overall",
 };
