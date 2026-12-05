@@ -65,7 +65,9 @@
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
-    "fmt:ci": "oxfmt --check"
+    "fmt:ci": "oxfmt --check",
+    "api-key": "node --enable-source-maps dist/auth/api-key.js",
+    "limit-redis": "node --enable-source-maps dist/leaderboards/limit-redis.js"
   },
   "dependencies": {
     "@fastify/static": "^10.1.8",
@@ -80,6 +82,7 @@
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
+    "@statsify/config": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
@@ -87,9 +90,11 @@
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "@typegoose/typegoose": "catalog:",
+    "chalk": "catalog:",
     "date-fns": "catalog:",
     "fastify": "^5.12.8",
     "handlebars": "^4.7.10",
+    "inquirer": "^14.3.1",
     "ioredis": "catalog:",
     "mongoose": "catalog:",
     "nestjs-zod": "^5.6.0",
