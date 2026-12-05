@@ -9,8 +9,8 @@
 import { type Bins, getPriceEntries, listingKey } from "#prices";
 import { decodeInventory } from "#nbt";
 import type { Bazaar, ItemsResource, PriceMap } from "#types";
-import type { RawAuction, RawAuctionsPage, RawItem } from "#raw";
 import type { NBT } from "prismarine-nbt";
+import type { APIData } from "@statsify/util";
 
 interface Listing {
   key: string;
@@ -21,8 +21,8 @@ interface Listing {
 export type SeenIndex = Map<string, Listing | null>;
 
 // An auction that doesn't decode prices nothing, so it can't stop a rebuild.
-function toListing(auction: RawAuction): Listing | null {
-  let item: RawItem | null;
+function toListing(auction: APIData): Listing | null {
+  let item: APIData | null;
   try {
     [item] = decodeInventory(auction.item_bytes);
   } catch {
@@ -56,7 +56,7 @@ function addListing(bins: Map<string, Bins>, key: string, price: number) {
 
 // Auctions in seen keep their key, so a rebuild only decodes new ones.
 export async function buildPriceMap(
-  pages: AsyncIterable<RawAuctionsPage>,
+  pages: AsyncIterable<APIData>,
   bazaar: Bazaar,
   items: ItemsResource,
   seen: SeenIndex = new Map()

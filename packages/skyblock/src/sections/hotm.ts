@@ -10,7 +10,7 @@ import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import type { HotmSection } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
 
@@ -20,7 +20,7 @@ export type Powder = (typeof POWDERS)[number];
 const TIER_TOKENS = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const CORE_TOKENS = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 
-export function getHotm(member: RawMember): HotmSection {
+export function getHotm(member: APIData): HotmSection {
   const tree = member.skill_tree;
   // Members from before loadouts keep their tree in mining_core.
   const core = member.mining_core ?? {};
