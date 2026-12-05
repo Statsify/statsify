@@ -9,7 +9,7 @@
 import { PETS } from "#data";
 import { type Level, RARITIES, type Rarity } from "#types";
 import { add } from "@statsify/math";
-import type { RawMember, RawPet } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const SKYBLOCK_XP_PER_LEVEL = 100;
 
@@ -81,7 +81,7 @@ export function toSkyBlockLevel(xp: number): Level {
   };
 }
 
-export function boostedRarity(pet: RawPet): Rarity {
+export function boostedRarity(pet: APIData): Rarity {
   const rarity = pet.tier as Rarity;
   if (pet.heldItem !== "PET_ITEM_TIER_BOOST") return rarity;
 
@@ -94,7 +94,7 @@ export function boostedRarity(pet: RawPet): Rarity {
 export const getPetMaxLevel = (type: string) => PETS.custom_pet_leveling[type]?.max_level ?? 100;
 
 // Custom tables add levels past 100, like Golden Dragon's to 200.
-export function getPetLevel(pet: RawPet, rarity = boostedRarity(pet)): Level {
+export function getPetLevel(pet: APIData, rarity = boostedRarity(pet)): Level {
   const custom = PETS.custom_pet_leveling[pet.type] ?? {};
   const offsets = custom.rarity_offset ?? {};
   // Bingo's offsets stop at Legendary, so a boosted Mythic uses the highest.
@@ -109,7 +109,7 @@ export function getPetLevel(pet: RawPet, rarity = boostedRarity(pet)): Level {
 // Common scores 1 up to Mythic's 6, and every other tier 0.
 export const getPetScorePoints = (tier: string) => PET_RARITIES.indexOf(tier as Rarity) + 1;
 
-export function getPetScore(member: RawMember) {
+export function getPetScore(member: APIData) {
   // The score ranks each type's pets by the API's tier, without Tier Boost.
   const best = new Map<string, { points: number; level: number; maxed: boolean }>();
   for (const pet of member.pets_data?.pets ?? []) {
