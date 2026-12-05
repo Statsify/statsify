@@ -9,10 +9,9 @@
 import { Account, AccountProfile, Player, User } from "@statsify/schemas";
 import { type AccountPage, LOGIN_STATE_TTL_SECONDS, SESSION_TTL_SECONDS } from "@statsify/contract";
 import { InjectModel } from "@m8a/nestjs-typegoose";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { ORPCError } from "@orpc/nest";
-import { Redis } from "ioredis";
 import { config, normalizeUuid } from "@statsify/util";
 import { hitWindow, rateLimitAddress } from "./site.service.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -43,29 +42,29 @@ const sessionKey = (session: string) =>
 // act for anyone without that visitor's cookie.
 @Injectable()
 export class AccountService {
-  readonly #accountModel: AccountModel;
-  readonly #profileModel: ProfileModel;
-  readonly #userModel: UserModel;
-  readonly #playerModel: PlayerModel;
-  readonly #redis: Redis;
+  private readonly accountModel: AccountModel;
+  private readonly profileModel: ProfileModel;
+  private readonly userModel: UserModel;
+  private readonly playerModel: PlayerModel;
+  private readonly redis: RedisClient;
 
   constructor(
     @InjectModel(Account) accountModel: AccountModel,
     @InjectModel(AccountProfile) profileModel: ProfileModel,
     @InjectModel(User) userModel: UserModel,
     @InjectModel(Player) playerModel: PlayerModel,
-    @InjectRedis() redis: Redis
+    @InjectRedis() redis: RedisClient
   ) {
-    this.#accountModel = accountModel;
-    this.#profileModel = profileModel;
-    this.#userModel = userModel;
-    this.#playerModel = playerModel;
-    this.#redis = redis;
+    this.accountModel = accountModel;
+    this.profileModel = profileModel;
+    this.userModel = userModel;
+    this.playerModel = playerModel;
+    this.redis = redis;
   }
 
   async startLogin(): Promise<{ state: string }> {
     const state = randomBytes(32).toString("base64url");
-    await this.#redis.set(loginStateKey(state), "1", "EX", LOGIN_STATE_TTL_SECONDS);
+    await this.redis.set(loginStateKey(state), "1", "EX", LOGIN_STATE_TTL_SECONDS);
     return { state };
   }
 
@@ -75,15 +74,15 @@ export class AccountService {
     redirectUri: string,
     clientIp: string
   ): Promise<{ session: string }> {
-    if (!(await this.#redis.getdel(loginStateKey(state)))) throw new ORPCError("UNAUTHORIZED");
+    if (!(await this.redis.getdel(loginStateKey(state)))) throw new ORPCError("UNAUTHORIZED");
 
-    const [attempts] = await hitWindow(this.#redis, loginKey(clientIp), LOGIN_WINDOW_SECONDS);
-    if (attempts > LOGIN_LIMIT || (await this.#redis.exists(DISCORD_COOLDOWN_KEY)))
+    const [attempts] = await hitWindow(this.redis, loginKey(clientIp), LOGIN_WINDOW_SECONDS);
+    if (attempts > LOGIN_LIMIT || (await this.redis.exists(DISCORD_COOLDOWN_KEY)))
       throw new ORPCError("TOO_MANY_REQUESTS");
 
-    const discordId = await discordUserId(this.#redis, code, redirectUri);
+    const discordId = await discordUserId(this.redis, code, redirectUri);
 
-    const account = await this.#accountModel
+    const account = await this.accountModel
       .findOneAndUpdate(
         { discordId },
         {
@@ -99,123 +98,119 @@ export class AccountService {
       .lean()
       .exec();
 
-    await this.#linkVerified(account);
+    await this.linkVerified(account);
 
     const session = randomBytes(32).toString("base64url");
-    await this.#redis.set(sessionKey(session), account.id, "EX", SESSION_TTL_SECONDS);
+    await this.redis.set(sessionKey(session), account.id, "EX", SESSION_TTL_SECONDS);
     return { session };
   }
 
   async logout(session: string): Promise<void> {
-    await this.#redis.del(sessionKey(session));
+    await this.redis.del(sessionKey(session));
   }
 
   async get(session: string): Promise<AccountPage> {
-    const account = await this.#account(session);
-    return this.#page(account.id);
+    const account = await this.account(session);
+    return this.page(account.id);
   }
 
   async claimVerified(session: string): Promise<AccountPage> {
-    const account = await this.#account(session);
-    await this.#linkVerified(account);
-    return this.#page(account.id);
+    const account = await this.account(session);
+    await this.linkVerified(account);
+    return this.page(account.id);
   }
 
   async setPrimary(session: string, input: string): Promise<AccountPage> {
-    const account = await this.#account(session);
+    const account = await this.account(session);
     const uuid = normalizeUuid(input);
-    await this.#requireOwned(account.id, uuid);
+    await this.requireOwned(account.id, uuid);
 
-    await this.#accountModel.updateOne({ id: account.id }, { $set: { primaryUuid: uuid } }).exec();
-    await this.#verifyBot(account.discordId, uuid);
-    return this.#page(account.id);
+    await this.accountModel.updateOne({ id: account.id }, { $set: { primaryUuid: uuid } }).exec();
+    await this.verifyBot(account.discordId, uuid);
+    return this.page(account.id);
   }
 
   async unlink(session: string, input: string): Promise<AccountPage> {
-    const account = await this.#account(session);
+    const account = await this.account(session);
     const uuid = normalizeUuid(input);
-    await this.#requireOwned(account.id, uuid);
+    await this.requireOwned(account.id, uuid);
 
     const primary = account.primaryUuid === uuid;
     if (
       primary &&
-      (await this.#profileModel.exists({
+      (await this.profileModel.exists({
         accountId: account.id,
         uuid: { $ne: uuid },
       }))
     )
       throw new ORPCError("CONFLICT");
 
-    const { matchedCount } = await this.#profileModel
+    const { matchedCount } = await this.profileModel
       .updateOne({ uuid, accountId: account.id }, { $unset: { accountId: "" } })
       .exec();
     if (!matchedCount) throw new ORPCError("NOT_FOUND");
 
     if (primary) {
-      await this.#accountModel
-        .updateOne({ id: account.id }, { $unset: { primaryUuid: "" } })
-        .exec();
-      await this.#verifyBot(account.discordId, undefined);
+      await this.accountModel.updateOne({ id: account.id }, { $unset: { primaryUuid: "" } }).exec();
+      await this.verifyBot(account.discordId, undefined);
     }
 
-    return this.#page(account.id);
+    return this.page(account.id);
   }
 
   async dismissMoved(session: string): Promise<AccountPage> {
-    const account = await this.#account(session);
-    await this.#accountModel.updateOne({ id: account.id }, { $unset: { notices: "" } }).exec();
-    return this.#page(account.id);
+    const account = await this.account(session);
+    await this.accountModel.updateOne({ id: account.id }, { $unset: { notices: "" } }).exec();
+    return this.page(account.id);
   }
 
   async botVerified(discordId: string, uuid: string) {
-    const account = await this.#accountModel.findOne({ discordId }).lean().exec();
-    if (account) return this.#linkVerified(account);
+    const account = await this.accountModel.findOne({ discordId }).lean().exec();
+    if (account) return this.linkVerified(account);
 
-    const profile = await this.#profileModel
+    const profile = await this.profileModel
       .findOneAndUpdate({ uuid, accountId: { $exists: true } }, { $unset: { accountId: "" } })
       .lean()
       .exec();
 
-    if (profile?.accountId) await this.#release(profile.accountId, uuid);
+    if (profile?.accountId) await this.release(profile.accountId, uuid);
   }
 
   // The account keeps no primary rather than its next profile, which would
   // verify the user with the bot again right after they asked not to be.
   async botUnverified(discordId: string, uuid: string) {
-    const account = await this.#accountModel.findOne({ discordId }).lean().exec();
+    const account = await this.accountModel.findOne({ discordId }).lean().exec();
     if (!account) return;
 
-    await this.#profileModel
+    await this.profileModel
       .updateOne({ uuid, accountId: account.id }, { $unset: { accountId: "" } })
       .exec();
     if (account.primaryUuid === uuid)
-      await this.#accountModel
-        .updateOne({ id: account.id }, { $unset: { primaryUuid: "" } })
-        .exec();
+      await this.accountModel.updateOne({ id: account.id }, { $unset: { primaryUuid: "" } }).exec();
   }
 
-  async #account(session: string): Promise<Account> {
-    const id = await this.#redis.get(sessionKey(session));
-    const account = id ? await this.#accountModel.findOne({ id }).lean().exec() : null;
+  private async account(session: string): Promise<Account> {
+    const id = await this.redis.get(sessionKey(session));
+    const account = id ? await this.accountModel.findOne({ id }).lean().exec() : null;
     if (!account) throw new ORPCError("UNAUTHORIZED");
     return account;
   }
 
-  async #requireOwned(accountId: string, uuid: string) {
-    if (!(await this.#profileModel.exists({ uuid, accountId }))) throw new ORPCError("NOT_FOUND");
+  private async requireOwned(accountId: string, uuid: string) {
+    if (!(await this.profileModel.exists({ uuid, accountId }))) throw new ORPCError("NOT_FOUND");
   }
 
-  async #linkVerified(account: Account) {
+  private async linkVerified(account: Account) {
     if (!account.discordId) return;
 
-    const user = await this.#userModel
+    const user = await this.userModel
       .findOne({ id: account.discordId }, { uuid: true, verifiedAt: true })
       .lean()
       .exec();
     if (!user?.uuid) return;
 
     const { uuid } = user;
-    const profile = await this.#profileModel.findOne({ uuid }).lean().exec();
+    const profile = await this.profileModel.findOne({ uuid }).lean().exec();
 
     if (profile?.accountId !== account.id) {
       if (profile?.accountId && profile.linkedAt > (user.verifiedAt ?? 0)) return;
@@ -228,7 +223,7 @@ export class AccountService {
             linkedAt: profile.linkedAt,
           }
         : {};
-      const moved = await this.#profileModel
+      const moved = await this.profileModel
         .updateOne(
           { uuid, ...owner },
           { $set: { accountId: account.id, linkedAt: Date.now() } },
@@ -237,47 +232,41 @@ export class AccountService {
         .exec();
 
       if (!moved.matchedCount && !moved.upsertedCount) return;
-      if (profile?.accountId) await this.#release(profile.accountId, uuid);
-      await this.#accountModel
+      if (profile?.accountId) await this.release(profile.accountId, uuid);
+      await this.accountModel
         .updateOne({ id: account.id }, { $pull: { notices: { uuid } } })
         .exec();
     }
 
     if (account.primaryUuid !== uuid)
-      await this.#accountModel
-        .updateOne({ id: account.id }, { $set: { primaryUuid: uuid } })
-        .exec();
+      await this.accountModel.updateOne({ id: account.id }, { $set: { primaryUuid: uuid } }).exec();
   }
 
-  async #release(accountId: string, uuid: string) {
-    const account = await this.#accountModel
+  private async release(accountId: string, uuid: string) {
+    const account = await this.accountModel
       .findOneAndUpdate({ id: accountId }, { $push: { notices: { uuid, movedAt: Date.now() } } })
       .lean()
       .exec();
 
     if (account?.primaryUuid !== uuid) return;
 
-    const next = await this.#profileModel
-      .findOne({ accountId })
-      .sort({ linkedAt: 1 })
-      .lean()
-      .exec();
+    const next = await this.profileModel.findOne({ accountId }).sort({ linkedAt: 1 }).lean().exec();
 
-    await this.#accountModel
+    await this.accountModel
       .updateOne(
         { id: accountId },
         next ? { $set: { primaryUuid: next.uuid } } : { $unset: { primaryUuid: "" } }
       )
       .exec();
 
-    await this.#verifyBot(account.discordId, next?.uuid);
+    await this.verifyBot(account.discordId, next?.uuid);
   }
 
-  async #verifyBot(discordId: string | undefined, uuid: string | undefined) {
+  private async verifyBot(discordId: string | undefined, uuid: string | undefined) {
     if (!discordId) return;
 
     if (!uuid) {
-      await this.#userModel
+      await this.userModel
         .updateOne(
           { id: discordId, uuid: { $exists: true } },
           { $unset: { uuid: "" }, unverifiedAt: Date.now() }
@@ -286,10 +275,10 @@ export class AccountService {
       return;
     }
 
-    await this.#userModel
+    await this.userModel
       .updateMany({ uuid, id: { $ne: discordId } }, { $unset: { uuid: "" } })
       .exec();
-    await this.#userModel
+    await this.userModel
       .updateOne(
         { id: discordId },
         { id: discordId, uuid, verifiedAt: Date.now() },
@@ -298,17 +287,17 @@ export class AccountService {
       .exec();
   }
 
-  async #page(accountId: string): Promise<AccountPage> {
+  private async page(accountId: string): Promise<AccountPage> {
     const [account, profiles] = await Promise.all([
-      this.#accountModel.findOne({ id: accountId }).lean().exec(),
-      this.#profileModel.find({ accountId }).sort({ linkedAt: 1 }).lean().exec(),
+      this.accountModel.findOne({ id: accountId }).lean().exec(),
+      this.profileModel.find({ accountId }).sort({ linkedAt: 1 }).lean().exec(),
     ]);
 
     if (!account) throw new ORPCError("UNAUTHORIZED");
 
     const notices = account.notices ?? [];
 
-    const players = await this.#playerModel
+    const players = await this.playerModel
       .find(
         { uuid: { $in: [...profiles, ...notices].map(({ uuid }) => uuid) } },
         { uuid: true, username: true, displayName: true }
@@ -336,7 +325,11 @@ export class AccountService {
 }
 
 // The access token is used once here and never kept.
-async function discordUserId(redis: Redis, code: string, redirectUri: string): Promise<string> {
+async function discordUserId(
+  redis: RedisClient,
+  code: string,
+  redirectUri: string
+): Promise<string> {
   const [clientId, clientSecret] = await Promise.all([
     config("site.discordLogin.clientId", { required: false }),
     config("site.discordLogin.clientSecret", { required: false }),

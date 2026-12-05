@@ -17,23 +17,23 @@ import { contract } from "@statsify/contract";
 @Controller("/rpc")
 @ApiExcludeController()
 export class AccountController {
-  readonly #accountService: AccountService;
+  private readonly accountService: AccountService;
 
   constructor(accountService: AccountService) {
-    this.#accountService = accountService;
+    this.accountService = accountService;
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.startLogin)
   startLogin() {
-    return implement(contract.account.startLogin).handler(() => this.#accountService.startLogin());
+    return implement(contract.account.startLogin).handler(() => this.accountService.startLogin());
   }
 
   @Auth(SITE_ONLY)
   @Implement(contract.account.login)
   login() {
     return implement(contract.account.login).handler(({ input }) =>
-      this.#accountService.login(input.state, input.code, input.redirectUri, input.clientIp)
+      this.accountService.login(input.state, input.code, input.redirectUri, input.clientIp)
     );
   }
 
@@ -41,7 +41,7 @@ export class AccountController {
   @Implement(contract.account.logout)
   logout() {
     return implement(contract.account.logout).handler(({ input }) =>
-      this.#accountService.logout(input.session)
+      this.accountService.logout(input.session)
     );
   }
 
@@ -49,7 +49,7 @@ export class AccountController {
   @Implement(contract.account.get)
   get() {
     return implement(contract.account.get).handler(({ input }) =>
-      this.#accountService.get(input.session)
+      this.accountService.get(input.session)
     );
   }
 
@@ -57,7 +57,7 @@ export class AccountController {
   @Implement(contract.account.claimVerified)
   claimVerified() {
     return implement(contract.account.claimVerified).handler(({ input }) =>
-      this.#accountService.claimVerified(input.session)
+      this.accountService.claimVerified(input.session)
     );
   }
 
@@ -65,7 +65,7 @@ export class AccountController {
   @Implement(contract.account.setPrimary)
   setPrimary() {
     return implement(contract.account.setPrimary).handler(({ input }) =>
-      this.#accountService.setPrimary(input.session, input.uuid)
+      this.accountService.setPrimary(input.session, input.uuid)
     );
   }
 
@@ -73,7 +73,7 @@ export class AccountController {
   @Implement(contract.account.unlink)
   unlink() {
     return implement(contract.account.unlink).handler(({ input }) =>
-      this.#accountService.unlink(input.session, input.uuid)
+      this.accountService.unlink(input.session, input.uuid)
     );
   }
 
@@ -81,7 +81,7 @@ export class AccountController {
   @Implement(contract.account.dismissMoved)
   dismissMoved() {
     return implement(contract.account.dismissMoved).handler(({ input }) =>
-      this.#accountService.dismissMoved(input.session)
+      this.accountService.dismissMoved(input.session)
     );
   }
 }
