@@ -13,6 +13,7 @@ import {
 } from "discord-api-types/v10";
 import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/discord";
 import { type ServerMappingsServer, getServerMappings } from "./server.util.js";
+import { setTimeout } from "node:timers/promises";
 
 export class ServerArgument extends AbstractArgument {
   name = "server";
@@ -21,36 +22,38 @@ export class ServerArgument extends AbstractArgument {
   required = true;
   autocomplete = true;
 
-  #servers: ServerMappingsServer[];
-  #fuse: Fuse<ServerMappingsServer>;
+  #fuse?: Fuse<ServerMappingsServer>;
 
   constructor() {
     super();
     this.description = (t) => t("arguments.server");
 
-    getServerMappings().then((servers) => {
-      this.#servers = servers;
-      this.#fuse = new Fuse(this.#servers, {
-        keys: ["id", "name", "addresses", "primaryAddress"],
-        includeScore: false,
-        shouldSort: true,
-        isCaseSensitive: false,
-        threshold: 0.3,
-        ignoreLocation: true,
-      });
-
-      return undefined;
-    });
+    getServerMappings().catch(() => undefined);
   }
 
-  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
+  async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
+    // Discord drops autocomplete answers after 3 seconds
+    const servers = await Promise.race([getServerMappings(), setTimeout(250)]).catch(
+      () => undefined
+    );
+    if (!servers) return [];
+
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) {
-      return this.#servers
+      return servers
         .map((result) => ({ name: result.name, value: result.primaryAddress }))
         .slice(0, 25);
     }
+
+    this.#fuse ??= new Fuse(servers, {
+      keys: ["id", "name", "addresses", "primaryAddress"],
+      includeScore: false,
+      shouldSort: true,
+      isCaseSensitive: false,
+      threshold: 0.3,
+      ignoreLocation: true,
+    });
 
     return this.#fuse
       .search(currentValue)
