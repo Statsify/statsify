@@ -25,7 +25,7 @@ export type ActionResult<T> =
 // The API keeps its budget slot even if the site times out.
 const ACTION_TIMEOUT_MS = 10_000;
 
-// Only the Cloudflare Tunnel reaches the site on 127.0.0.1, so this header can't be forged.
+// Served anywhere but 127.0.0.1 behind the tunnel, a client could forge this header.
 function clientIp(): string {
   return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
 }
