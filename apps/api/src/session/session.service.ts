@@ -66,7 +66,6 @@ export class SessionService {
     tag: string,
     userUuid?: string
   ): Promise<{ player: Player; hypixelUnavailable: boolean }> {
-    // Fetched first, so a name whose stored owner renamed finds the new owner's session
     const { player: newPlayer, hypixelError } = await this.playerService.getWithFallback(
       tag,
       CacheLevel.LIVE
