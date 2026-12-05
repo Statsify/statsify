@@ -51,6 +51,7 @@
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "@typegoose/typegoose": "catalog:",
+    "better-all": "^0.0.9",
     "date-fns": "catalog:",
     "discord-api-types": "catalog:",
     "fuse.js": "^7.0.0",

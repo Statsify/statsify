@@ -211,6 +211,12 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
+  override getPlayerSkin(uuid: string, user: User | null) {
+    return super.getPlayerSkin(uuid, user).catch(() => {
+      throw this.unknownError();
+    });
+  }
+
   override async deletePlayerSession(id: string): Promise<SuccessResponse> {
     return super.deletePlayerSession(id).catch(() => {
       throw new ErrorMessage("verification.requiredVerification");
@@ -255,6 +261,10 @@ export class ApiService extends StatsifyApiService {
     if (this.#isDiscordId(tag)) return [tag.replaceAll(/<@|!|>/g, ""), "discordId"];
 
     throw new ErrorMessage("errors.invalidSearch");
+  }
+
+  selfUuid(tag: string, user: User | null) {
+    return tag ? undefined : user?.uuid;
   }
 
   async resolveTag(tag: string, type: PlayerTag, user: User | null) {
