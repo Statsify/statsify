@@ -78,7 +78,10 @@ export function fromSkyWarsKit(
 
   if (!stored) {
     if (!dumpedKit || !hasDefault(dumpedKit)) return;
-    for (const { slot, item } of dumpedKit.items) if (slot !== undefined) slots[slot] = item;
+    for (const { slot, item } of dumpedKit.items) {
+      if (slot !== undefined) slots[slot] = item;
+    }
+
     return slots;
   }
 

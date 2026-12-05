@@ -44,7 +44,7 @@ const KIT_MODES = ["mw_duel", "blitz_duel", "sw_duel"] as const;
 const KIT_MODE_KEY = new RegExp(`^(${KIT_MODES.join("|")})_(.+)$`);
 
 // Their look depends on a Damage value the token doesn't carry
-const DAMAGE_DEPENDENT = new Set(["potion", "monster_egg"]);
+const DAMAGE_DEPENDENT = ["potion", "monster_egg"];
 
 function duelsMode(key: string) {
   const name = key.replace(/^layout_/, "");
@@ -94,12 +94,13 @@ function endingMaterial(token: string) {
     .map((_, start) => words.slice(start).join("_"))
     .find(
       (material) =>
-        DAMAGE_DEPENDENT.has(material) || legacyMaterialId(material.toUpperCase()) !== undefined
+        DAMAGE_DEPENDENT.includes(material) ||
+        legacyMaterialId(material.toUpperCase()) !== undefined
     );
 }
 
 const bukkitItem = (material: string) =>
-  DAMAGE_DEPENDENT.has(material)
+  DAMAGE_DEPENDENT.includes(material)
     ? undefined
     : hypixelItem(legacyMaterialId(material.toUpperCase())!);
 
