@@ -275,13 +275,11 @@ export abstract class LeaderboardService {
     const key = `leaderboard-demand:${request}:${month}`;
     const name = constructor.name.toLowerCase();
 
-    const counters = new Set(
-      positions.map(([field, position]) => `${name}.${field}:${getDepthBucket(position)}`)
-    );
-
     const pipeline = this.redis.pipeline();
 
-    for (const counter of counters) pipeline.hincrby(key, counter, 1);
+    for (const [field, position] of positions) {
+      pipeline.hincrby(key, `${name}.${field}:${getDepthBucket(position)}`, 1);
+    }
 
     // A failed count must not fail the read it counts
     pipeline
