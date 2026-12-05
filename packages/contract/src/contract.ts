@@ -32,6 +32,8 @@ const Freshness = {
 const PlayerIdentitySchema = z.object({
   uuid: z.string(),
   username: z.string(),
+  // When the API last fetched the player from Hypixel, in ms.
+  updatedAt: z.number(),
 });
 
 const StatRowSchema = z.object({
@@ -105,10 +107,16 @@ const PlayerPageSchema = z.object({
 
 // The full player document is only for server-side card rendering.
 export type PlayerDocument = Record<string, unknown>;
+export type GuildDocument = Record<string, unknown>;
 
-const PlayerDocumentSchema = z.custom<PlayerDocument>(
-  (value) => typeof value === "object" && value !== null
-);
+const isDocument = (value: unknown) => typeof value === "object" && value !== null;
+const PlayerDocumentSchema = z.custom<PlayerDocument>(isDocument);
+const GuildDocumentSchema = z.custom<GuildDocument>(isDocument);
+
+const PlayerFullSchema = z.object({
+  player: PlayerDocumentSchema,
+  guild: GuildDocumentSchema.nullable(),
+});
 
 const ResultCardSchema = z.object({
   ...PlayerName,
@@ -344,10 +352,10 @@ export const contract = {
       .route({
         method: "GET",
         path: "/player/full",
-        summary: "The stored player document",
+        summary: "The stored player and guild documents",
       })
       .input(PlayerInputSchema)
-      .output(PlayerDocumentSchema),
+      .output(PlayerFullSchema),
     refresh: errors
       .route({
         method: "POST",
@@ -430,6 +438,7 @@ export type SiteClient = ContractRouterClient<SiteContract>;
 
 export type PlayerIdentity = z.infer<typeof PlayerIdentitySchema>;
 export type PlayerPage = z.infer<typeof PlayerPageSchema>;
+export type PlayerFull = z.infer<typeof PlayerFullSchema>;
 export type GameSummary = z.infer<typeof GameSummarySchema>;
 export type StatRow = z.infer<typeof StatRowSchema>;
 export type ResultCard = z.infer<typeof ResultCardSchema>;
