@@ -30,7 +30,7 @@ export { getCrimson, type Faction } from "./sections/crimson.js";
 export { getDungeons } from "./sections/dungeons.js";
 export { EXPERIMENTS, type Experiment } from "./sections/experiments.js";
 export { getFishing } from "./sections/fishing.js";
-export { getGear } from "./sections/gear.js";
+export { getArmor, getGear } from "./sections/gear.js";
 export { getHotf } from "./sections/hotf.js";
 export { getHotm } from "./sections/hotm.js";
 export { getInventories } from "./sections/inventories.js";

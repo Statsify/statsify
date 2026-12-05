@@ -9,6 +9,7 @@
 import type { Experiment } from "./sections/experiments.js";
 import type { Faction } from "./sections/crimson.js";
 import type { JacobBracket } from "./sections/jacob.js";
+import type { SkinArmor } from "./sections/gear.js";
 
 // Section registries live here so the display entry can skip the game data.
 export const SKILLS = [
@@ -133,6 +134,7 @@ export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummar
 export interface MemberView {
   apiSettings: ApiSettings;
   accessories?: AccessoriesSection | null;
+  armor?: SkinArmor | null;
   skills?: SkillsSection | null;
   pets?: PetsSection;
   hotm?: HotmSection;
