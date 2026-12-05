@@ -16,7 +16,7 @@ import { type Circular, flatten } from "@statsify/util";
 import { type Guild, Player, getLeaderboardField } from "@statsify/schemas";
 import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import {
   type LeaderboardAdditionalStats,
   LeaderboardService,
@@ -24,23 +24,21 @@ import {
   isRankedScore,
 } from "#leaderboards";
 import { PlayerService } from "#player";
-import { Redis } from "ioredis";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
-  readonly #playerService: Circular<PlayerService>;
-  readonly #playerModel: ReturnModelType<typeof Player>;
+  private readonly playerService: Circular<PlayerService>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
 
   constructor(
-    @Inject(forwardRef(() => PlayerService))
-    playerService: Circular<PlayerService>,
+    @Inject(forwardRef(() => PlayerService)) playerService: Circular<PlayerService>,
     @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
-    @InjectRedis() redis: Redis
+    @InjectRedis() redis: RedisClient
   ) {
     super(redis);
-    this.#playerService = playerService;
-    this.#playerModel = playerModel;
+    this.playerService = playerService;
+    this.playerModel = playerModel;
   }
 
   async getMemberLeaderboard(
@@ -56,8 +54,8 @@ export class PlayerLeaderboardService extends LeaderboardService {
     // Mongo keeps a resetting stat's old value until the player is fetched again,
     // while Redis expires the whole board at the reset.
     const [scores, playerId] = await Promise.all([
-      resetEvery ? this.#getRedisScores(field, memberIds) : this.#getMongoScores(field, memberIds),
-      type === LeaderboardQuery.INPUT ? this.#getPlayerId(input as string) : undefined,
+      resetEvery ? this.getRedisScores(field, memberIds) : this.getMongoScores(field, memberIds),
+      type === LeaderboardQuery.INPUT ? this.getPlayerId(input as string) : undefined,
     ]);
 
     const members = scores
@@ -101,7 +99,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    const uuid = await this.#getPlayerId(input);
+    const uuid = await this.getPlayerId(input);
 
     const ranking = await this.getLeaderboardRankings(Player, [field], uuid);
 
@@ -125,7 +123,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.displayName = true;
     selector.uuid = true;
 
-    const players = await this.#playerModel
+    const players = await this.playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
       .lean()
@@ -141,8 +139,8 @@ export class PlayerLeaderboardService extends LeaderboardService {
     );
   }
 
-  async #getMongoScores(field: string, ids: string[]) {
-    const players = await this.#playerModel
+  private async getMongoScores(field: string, ids: string[]) {
+    const players = await this.playerModel
       .find()
       .where("uuid")
       .in(ids)
@@ -158,7 +156,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
       .filter(({ score }) => isRankedScore(score));
   }
 
-  async #getRedisScores(field: string, ids: string[]) {
+  private async getRedisScores(field: string, ids: string[]) {
     const scores = await this.redis.zmscore(`player.${field}`, ...ids);
     const members: { id: string; score: number }[] = [];
 
@@ -169,10 +167,10 @@ export class PlayerLeaderboardService extends LeaderboardService {
     return members;
   }
 
-  async #getPlayerId(input: string) {
+  private async getPlayerId(input: string) {
     if (input.length > MAX_PLAYER_NAME_LENGTH) return input;
 
-    const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
+    const player = await this.playerService.get(input, CacheLevel.CACHE_ONLY, {
       uuid: true,
     });
 

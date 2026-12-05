@@ -32,18 +32,18 @@ import { toLeaderboardQuery } from "#leaderboards";
 
 @Controller("/guild/leaderboards")
 export class GuildLeaderboardController {
-  readonly #guildLeaderboardService: GuildLeaderboardService;
-  readonly #guildService: GuildService;
-  readonly #playerLeaderboardService: PlayerLeaderboardService;
+  private readonly guildLeaderboardService: GuildLeaderboardService;
+  private readonly guildService: GuildService;
+  private readonly playerLeaderboardService: PlayerLeaderboardService;
 
   constructor(
     guildLeaderboardService: GuildLeaderboardService,
     guildService: GuildService,
     playerLeaderboardService: PlayerLeaderboardService
   ) {
-    this.#guildLeaderboardService = guildLeaderboardService;
-    this.#guildService = guildService;
-    this.#playerLeaderboardService = playerLeaderboardService;
+    this.guildLeaderboardService = guildLeaderboardService;
+    this.guildService = guildService;
+    this.playerLeaderboardService = playerLeaderboardService;
   }
 
   @Post()
@@ -54,7 +54,7 @@ export class GuildLeaderboardController {
   async getGuildLeaderboard(@Body() { field, page, guild, position }: GuildLeaderboardDto) {
     const { input, type } = toLeaderboardQuery(guild, position, page);
 
-    const leaderboard = await this.#guildLeaderboardService.getLeaderboard(
+    const leaderboard = await this.guildLeaderboardService.getLeaderboard(
       Guild,
       field,
       input,
@@ -78,7 +78,7 @@ export class GuildLeaderboardController {
   ) {
     const { input, type } = toLeaderboardQuery(player, position, page);
 
-    const guild = await this.#guildService.get(
+    const guild = await this.guildService.get(
       tag,
       GUILD_ID_REGEX.test(tag) ? GuildQuery.ID : GuildQuery.NAME,
       CacheLevel.CACHE
@@ -86,7 +86,7 @@ export class GuildLeaderboardController {
 
     if (!guild) throw new GuildNotFoundException();
 
-    return this.#playerLeaderboardService.getMemberLeaderboard(guild, field, input, type);
+    return this.playerLeaderboardService.getMemberLeaderboard(guild, field, input, type);
   }
 
   @Post("/rankings")
@@ -95,6 +95,6 @@ export class GuildLeaderboardController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
   async getGuildRanking(@Body() { fields, id }: GuildRankingDto) {
-    return this.#guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);
+    return this.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);
   }
 }

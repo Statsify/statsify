@@ -22,10 +22,10 @@ import { toLeaderboardQuery } from "#leaderboards";
 @Controller("/player/leaderboards")
 @ApiTags("Player Leaderboards")
 export class PlayerLeaderboardsController {
-  readonly #playerLeaderboardService: PlayerLeaderboardService;
+  private readonly playerLeaderboardService: PlayerLeaderboardService;
 
   constructor(playerLeaderboardService: PlayerLeaderboardService) {
-    this.#playerLeaderboardService = playerLeaderboardService;
+    this.playerLeaderboardService = playerLeaderboardService;
   }
 
   @Post()
@@ -36,7 +36,7 @@ export class PlayerLeaderboardsController {
   getPlayerLeaderboard(@Body() { field, page, player, position }: PlayerLeaderboardDto) {
     const { input, type } = toLeaderboardQuery(player, position, page);
 
-    return this.#playerLeaderboardService.getLeaderboard(Player, field, input, type);
+    return this.playerLeaderboardService.getLeaderboard(Player, field, input, type);
   }
 
   @Post("/rankings")
@@ -45,6 +45,6 @@ export class PlayerLeaderboardsController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 5 })
   async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
-    return this.#playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
+    return this.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
   }
 }
