@@ -162,8 +162,7 @@ export class PlayerService {
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
-    // Mongoose doesn't cast update pipelines, so cast here. Nested, since
-    // thousands of dotted keys make its change tracking O(n²)
+    // Mongoose doesn't cast update pipelines, so cast the player here
     const document = new this.playerModel(unflatten(serializedPlayer), null, {
       skipId: true,
     }).toObject();
