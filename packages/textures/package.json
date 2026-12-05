@@ -37,11 +37,11 @@
     "idb": "^8.0.4"
   },
   "devDependencies": {
-    "@types/react": "^19.2.16",
+    "@types/react": "catalog:",
     "skia-canvas": "catalog:"
   },
   "peerDependencies": {
-    "react": "^19.2.1",
+    "react": "catalog:",
     "skia-canvas": "catalog:"
   },
   "peerDependenciesMeta": {

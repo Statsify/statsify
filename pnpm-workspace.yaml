@@ -10,11 +10,13 @@ catalog:
   '@swc/helpers': ^0.5.23
   '@typegoose/typegoose': ^12.6.0
   '@types/node': ^26.6.11
+  '@types/react': ^19.2.16
   chalk: ^6.0.1
   date-fns: ^4.1.0
   discord-api-types: ^0.38.22
   ioredis: ^6.1.1
   mongoose: ^8.18.0
+  react: ^19.2.1
   reflect-metadata: ^0.2.2
   skia-canvas: 4.0.0
   tiny-discord: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
