@@ -10,12 +10,12 @@ import * as Sentry from "@sentry/node";
 import { CommandListener } from "#lib/command.listener";
 import { CommandPoster, I18nLoaderService, loadCommands } from "@statsify/discord";
 import { Container } from "typedi";
-import { FontLoaderService } from "#services";
 import { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 import { Logger } from "@statsify/logger";
 import { VerifyCommand } from "#commands/verify.command";
 import { config } from "@statsify/config";
 import { join } from "node:path";
+import { loadFonts } from "@statsify/rendering";
 
 const directory = import.meta.dirname;
 
@@ -34,9 +34,8 @@ if (sentryDsn) {
   });
 }
 
-await Promise.all(
-  [I18nLoaderService, FontLoaderService].map((service) => Container.get(service).init())
-);
+loadFonts();
+await Container.get(I18nLoaderService).init();
 
 const rest = new RestClient({ token: await config("discordBot.token"), timeout: 60 * 1000 });
 Container.set(RestClient, rest);

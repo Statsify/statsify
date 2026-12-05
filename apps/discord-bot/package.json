@@ -13,10 +13,6 @@
       "types": "./src/commands/*.ts",
       "default": "./dist/commands/*.js"
     },
-    "#services": {
-      "types": "./src/services/index.ts",
-      "default": "./dist/services/index.js"
-    },
     "#constants": {
       "types": "./src/constants.ts",
       "default": "./dist/constants.js"
@@ -49,6 +45,7 @@
     "@statsify/math": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
+    "@statsify/textures": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "@typegoose/typegoose": "catalog:",

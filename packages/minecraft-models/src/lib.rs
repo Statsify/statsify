@@ -1,4 +1,5 @@
-//! Bakes Minecraft 1.8 JSON models and their textures into meshes for a GPU.
+//! Bakes Minecraft 1.8 JSON models and their textures into meshes for a GPU, and reads models with
+//! 1.8's or 26.3's rules into faces for drawing items.
 //!
 //! Positions are in blocks (16 model units) in Minecraft's right-handed axes, x east, y up and z
 //! south, with the model's 0 to 16 block centered on the origin, as 1.8's item renderer centers it
@@ -15,9 +16,10 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-pub use bake::{bake_model, BakedModel, Submesh, Vertex};
-pub use display::{Display, Transform};
+pub use bake::{bake_model, bake_quads, BakedModel, ModelQuads, Quad, Submesh, Vertex};
+pub use display::{Display, GuiLight, Transform};
 pub use error::Error;
+pub use model::Version;
 pub use texture::{load_texture, Texture, ALPHA_CUTOFF};
 
 pub const UNITS_PER_BLOCK: f32 = 16.0;
@@ -30,6 +32,18 @@ pub struct Pack {
   pub models: HashMap<String, String>,
   pub textures: HashMap<String, Vec<u8>>,
   pub mcmeta: HashMap<String, String>,
+}
+
+/// Model files by the names models give their parents, with `minecraft:` left off: `block/furnace`,
+/// `pack:item/dagger`.
+pub trait ModelSource {
+  fn model(&self, name: &str) -> Option<&[u8]>;
+}
+
+impl ModelSource for Pack {
+  fn model(&self, name: &str) -> Option<&[u8]> {
+    self.models.get(name).map(String::as_bytes)
+  }
 }
 
 /// Parses a model or `.mcmeta` file, which 1.8 requires to be an object.

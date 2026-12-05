@@ -6,8 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Container } from "typedi";
-import { FontRenderer, type TextNode } from "#font";
+import { type TextNode, fillText, lex, measureText } from "#font";
 import type * as JSX from "#jsx";
 
 type Text = string | number;
@@ -56,11 +55,8 @@ export const component: JSX.RawFC<TextProps, TextRenderProps, TextProps["childre
       throw new Error(`Invalid text type: ${typeof children}`);
   }
 
-  // Get a generic instance of font renderer just to lex and measure the text
-  const renderer = Container.get(FontRenderer);
-  const nodes = renderer.lex(text, { color, bold, italic, underline, size });
-
-  const { width, height } = renderer.measureText(nodes);
+  const nodes = lex(text, { color, bold, italic, underline, size });
+  const { width, height } = measureText(nodes);
 
   return {
     dimension: {
@@ -74,6 +70,6 @@ export const component: JSX.RawFC<TextProps, TextRenderProps, TextProps["childre
   };
 };
 
-export const render: JSX.Render<TextRenderProps> = (ctx, { text }, { x, y }, { renderer }) => {
-  renderer.fillText(ctx, text, x, y);
+export const render: JSX.Render<TextRenderProps> = (ctx, { text }, { x, y }, { font }) => {
+  fillText(ctx, text, x, y, font);
 };
