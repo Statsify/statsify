@@ -91,7 +91,9 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
           </box>
           <>
             {rows.map((row) => (
-              <div width="100%">{row}</div>
+              <div width="100%" location="left">
+                {row}
+              </div>
             ))}
           </>
         </div>
