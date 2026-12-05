@@ -129,7 +129,7 @@ export interface ItemStack {
   id: string
   /** The item model definition to draw instead of the id's. */
   itemModel?: string
-  /** Hypixel's 1.8.9 items carry this as ExtraAttributes. */
+  /** Hypixel's 1.8.9 items carry this as `ExtraAttributes`. */
   customData?: Record<string, unknown>
   count?: number
   damage?: number
