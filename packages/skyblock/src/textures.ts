@@ -33,7 +33,7 @@ export function skinHash(value: string): string | undefined {
   return textures?.SKIN?.url?.split("/").at(-1);
 }
 
-export function getItemTexture(item: RawItem): ItemTexture {
+export function getItemTexture(item: APIData): ItemTexture {
   const value = item.tag?.SkullOwner?.Properties?.textures?.[0]?.Value;
   const skin = value && skinHash(value);
   if (skin) return { kind: "head", skin };

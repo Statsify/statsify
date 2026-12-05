@@ -20,7 +20,7 @@ import type {
   PriceMap,
   Rarity,
 } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
   COMMON: 3,
@@ -69,7 +69,7 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
 const isCandidate = (id: string, item: ItemsResource["items"][string]) =>
   item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
-function getStoredAccessories(member: RawMember, items: ItemsResource) {
+function getStoredAccessories(member: APIData, items: ItemsResource) {
   const { inv_contents, ender_chest_contents, personal_vault_contents, backpack_contents } =
     member.inventory ?? {};
   const blobs = [

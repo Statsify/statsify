@@ -94,7 +94,7 @@ export function boostedRarity(pet: RawPet): Rarity {
 export const getPetMaxLevel = (type: string) => PETS.custom_pet_leveling[type]?.max_level ?? 100;
 
 // Custom tables add levels past 100, like Golden Dragon's to 200.
-export function getPetLevel(pet: RawPet, rarity = boostedRarity(pet)): Level {
+export function getPetLevel(pet: APIData, rarity = boostedRarity(pet)): Level {
   const custom = PETS.custom_pet_leveling[pet.type] ?? {};
   const offsets = custom.rarity_offset ?? {};
   // Bingo's offsets stop at Legendary, so a boosted Mythic uses the highest.
