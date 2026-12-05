@@ -15,6 +15,5 @@ Sentry.init({
   ...(await sentryOptions("sentry.discordBotDsn")),
   ...redactInteractionTokens,
   integrations: [nodeProfilingIntegration()],
-  // Only sampled traces get profiled, so tracesSampleRate still sets the volume
   profileLifecycle: "trace",
 });
