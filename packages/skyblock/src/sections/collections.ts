@@ -12,7 +12,7 @@ import { countTiersReached } from "#leveling";
 import { getCoopMembers } from "../profiles.js";
 import { resourceTexture } from "#textures";
 import type { CollectionsSection, ItemsResource } from "#types";
-import type { RawMember, RawProfile } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // Each entry is "<collection>_<tier>", and one found at no tier yet is -1.
 function getUnlockedTiers(unlocked: string[]) {
@@ -28,8 +28,8 @@ function getUnlockedTiers(unlocked: string[]) {
 
 // The API still keeps retired collections, so only the resource's are listed.
 export function getCollections(
-  profile: RawProfile,
-  member: RawMember,
+  profile: APIData,
+  member: APIData,
   items?: ItemsResource
 ): CollectionsSection | null {
   if (!member.collection) return null;

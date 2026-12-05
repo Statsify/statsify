@@ -90,7 +90,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
           glowing,
           generator,
           generator_tier,
-        }) => [
+        }: APIData) => [
           id,
           {
             name,

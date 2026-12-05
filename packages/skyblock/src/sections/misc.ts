@@ -9,8 +9,7 @@
 import { BESTIARY } from "#data";
 import { AUCTION_KEYS, AUCTION_STATS, type MiscSection } from "#types";
 import { add } from "@statsify/math";
-import { prettify } from "@statsify/util";
-import type { RawMember } from "#raw";
+import { prettify, type APIData } from "@statsify/util";
 
 const TOP = 20;
 
@@ -20,10 +19,8 @@ const FAMILIES = BESTIARY.pages.flatMap(({ families }) => families);
 const toMobId = (id: string) => id.replace(/_\d+$/, "");
 const BESTIARY_MOBS = new Set(FAMILIES.flatMap(({ ids }) => ids.map(toMobId)));
 
-type BestiaryCounts = Record<string, number | string | undefined>;
-
 // The bestiary counts the mobs it lists, and player_stats counts the rest.
-function getTopCounts(bestiary: BestiaryCounts | undefined, counts: Record<string, number> = {}) {
+function getTopCounts(bestiary: APIData | undefined, counts: Record<string, number> = {}) {
   const tracked = bestiary !== undefined && Object.keys(bestiary).length > 0;
   // Two families on different pages share a name, so counts add up by name.
   const byName = new Map<string, number>();

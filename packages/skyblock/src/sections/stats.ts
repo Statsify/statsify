@@ -403,7 +403,7 @@ interface AttributeStat {
 }
 
 // The wiki scales level I's stats by the level.
-function getAttributeStats(member: RawMember): AttributeStat[] {
+function getAttributeStats(member: APIData): AttributeStat[] {
   const stats: AttributeStat[] = [];
 
   for (const shard of ATTRIBUTE_SHARDS.shards) {

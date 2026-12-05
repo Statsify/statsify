@@ -70,7 +70,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
   // A process keeps what it unzipped, since unzipping per request is slow.
   private map?: PriceMap;
   private bazaar?: Copy<Bazaar>;
-  private items?: Copy<RawItemsResource>;
+  private items?: Copy<APIData>;
   private loadedItems?: LoadedItems;
   private worker?: Worker;
 
