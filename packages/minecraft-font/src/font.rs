@@ -25,6 +25,8 @@ const ASCENDER: i16 = 8 * PIXEL;
 const DESCENDER: i16 = -PIXEL;
 const LOWEST_READABLE_PPEM: u16 = 16;
 const VERSION: &str = "Version 1.000";
+const DESIGNER: &str = "Jacob Koshy";
+const DESIGNER_URL: &str = "https://github.com/jacobk999";
 const BROTLI_QUALITY: usize = 11;
 
 // 1970-01-01 in the font's 1904 epoch, fixed so unchanged inputs give byte-identical fonts.
@@ -272,6 +274,8 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     (NameId::FULL_NAME, format!("{family} {subfamily}")),
     (NameId::VERSION_STRING, VERSION.to_string()),
     (NameId::POSTSCRIPT_NAME, postscript_name),
+    (NameId::DESIGNER, DESIGNER.to_string()),
+    (NameId::DESIGNER_URL, DESIGNER_URL.to_string()),
   ];
 
   let name = Name::new(
