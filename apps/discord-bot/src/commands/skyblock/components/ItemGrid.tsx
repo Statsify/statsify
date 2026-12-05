@@ -20,6 +20,9 @@ export const formatPriceAge = (t: LocalizeFunction, asOf: number) =>
 export const formatProgress = (t: LocalizeFunction, value: number, max: number) =>
   `${value >= max ? "§6" : "§e"}${t(value)}§7/${t(max)}`;
 
+export const formatFraction = (t: LocalizeFunction, value: number, max: number, color: string) =>
+  `${t(value)}§7/${color}${t(max)}`;
+
 interface GridRowsOptions {
   spreadLastRow?: boolean;
 }
