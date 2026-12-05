@@ -72,11 +72,8 @@ export class SkinController {
   @Get("/texture")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
   @ApiExcludeEndpoint()
-  async getTexture(
-    @Query() { uuid }: UuidDto,
-    @Res({ passthrough: true }) reply: FastifyReply
-  ) {
-    const { texture, slim } = await this.#skinService.getStoredTexture(uuid);
+  async getTexture(@Query() { uuid }: UuidDto, @Res({ passthrough: true }) reply: FastifyReply) {
+    const { texture, slim } = await this.skinService.getStoredTexture(uuid);
     // The texture doesn't carry its arm width.
     reply.header("X-Skin-Model", slim ? "slim" : "classic");
     return new StreamableFile(texture, { type: "image/png" });
