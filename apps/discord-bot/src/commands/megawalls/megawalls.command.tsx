@@ -37,7 +37,7 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
     const kit =
       api === "overall" ? (kitKey(megawalls.class) as ApiModeFromGameModes<MegaWallsModes>) : api;
     const level = (megawalls[kit] as MegaWallsKit | undefined)?.kitLevel;
-    return level ? megaWallsKitArmor(kit, level) : undefined;
+    return level === undefined ? undefined : megaWallsKitArmor(kit, level);
   }
 
   getProfile(base: BaseProfileProps, { mode }: ProfileData<MegaWallsModes, never>): JSX.Element {
