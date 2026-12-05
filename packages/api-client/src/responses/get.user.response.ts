@@ -6,11 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { SuccessResponse } from "./success.response.js";
 import { User } from "@statsify/schemas";
 
 export class GetUserResponse extends SuccessResponse {
-  @ApiProperty()
   user: User;
 }
