@@ -8,8 +8,8 @@
 
 import * as Sentry from "@sentry/node";
 import { Constructor, Flatten } from "@statsify/util";
-import { InjectRedis, type RedisClient } from "#redis";
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import { InjectRedis, type RedisClient, pipelineValues } from "#redis";
+import { Injectable } from "@nestjs/common";
 import {
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
@@ -68,9 +68,11 @@ export abstract class LeaderboardService {
       }
     }
 
-    await pipeline.exec();
+    const results = await pipeline.exec();
 
     child?.finish();
+
+    pipelineValues(results);
   }
 
   async getLeaderboard<T>(
@@ -223,19 +225,18 @@ export abstract class LeaderboardService {
       }
     }
 
-    const responses = await pipeline.exec();
+    const results = await pipeline.exec();
 
     child?.finish();
 
-    if (!responses) throw new InternalServerErrorException();
-
+    const responses = pipelineValues(results);
     const rankings = [];
 
     for (let i = 0; i < responses.length; i += 2) {
-      const rank = responses[i + 1][1];
-      const value = responses[i][1];
+      const rank = responses[i + 1];
+      const value = responses[i];
 
-      if (rank === undefined || rank === null || value === undefined || value === null) continue;
+      if (rank === null || value === null) continue;
 
       const index = i / 2;
       const metadata = leaderboardFields[index];
