@@ -46,7 +46,7 @@ async function create(): Promise<LocalizeFunction> {
     },
   });
 
-  // i18next passes its options third, which formatNumber would read as `trim`.
+  // Passed directly, formatNumber would read i18next's options as `trim`.
   instance.services.formatter!.add("number", (value, lng) => formatNumber(value, lng));
 
   return createLocalizeFunction(instance.getFixedT(LANGUAGE), LANGUAGE);
