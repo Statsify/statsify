@@ -2,5 +2,15 @@
 members = ["packages/minecraft-models", "packages/render-core", "packages/skin-renderer", "packages/textures"]
 resolver = "3"
 
+[workspace.dependencies]
+cgmath = "0.18.0"
+image = { version = "0.25.6", default-features = false }
+thiserror = "2.0.12"
+wgpu = "30.0.0"
+winit = "0.29"
+
+[workspace.lints.clippy]
+disallowed_methods = "deny"
+
 [profile.release]
 lto = true
