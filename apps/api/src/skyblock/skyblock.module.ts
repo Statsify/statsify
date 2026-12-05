@@ -10,6 +10,7 @@ import { HypixelModule } from "#hypixel";
 import { Module } from "@nestjs/common";
 import { PlayerModule } from "#player";
 import { SkyBlockController } from "./skyblock.controller.js";
+import { SkyBlockHeadsService } from "./skyblock-heads.service.js";
 import { SkyBlockIconsService } from "./skyblock-icons.service.js";
 import { SkyBlockMuseum, SkyBlockProfiles } from "./skyblock.model.js";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
@@ -25,7 +26,13 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
     TypegooseModule.forFeature([SkyBlockProfiles, SkyBlockMuseum]),
   ],
   controllers: [SkyBlockController, SkyBlockSearchController],
-  providers: [SkyBlockService, SkyBlockPricesService, SkyBlockSearchService, SkyBlockIconsService],
+  providers: [
+    SkyBlockService,
+    SkyBlockPricesService,
+    SkyBlockSearchService,
+    SkyBlockHeadsService,
+    SkyBlockIconsService,
+  ],
   exports: [SkyBlockService, SkyBlockPricesService, SkyBlockSearchService],
 })
 export class SkyBlockModule {}
