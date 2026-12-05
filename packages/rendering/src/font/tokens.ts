@@ -19,7 +19,7 @@ export interface TextNode {
   size: number;
 }
 
-export interface Token {
+interface Token {
   regex: RegExp;
   effect: (
     part: string,
@@ -75,16 +75,7 @@ const size: Token = {
   }),
 };
 
-export const tokens: Token[] = [
-  color,
-  bold,
-  reset,
-  size,
-  italic,
-  underline,
-  strikethrough,
-  obfuscated,
-];
+const tokens: Token[] = [color, bold, reset, size, italic, underline, strikethrough, obfuscated];
 
 export function lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
   const defaultState: Omit<TextNode, "text"> = {
