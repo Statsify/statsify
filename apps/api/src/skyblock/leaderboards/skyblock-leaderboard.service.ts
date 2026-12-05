@@ -57,9 +57,9 @@ const SHOWN_PATHS = Object.fromEntries(
 @Injectable()
 export class SkyBlockLeaderboardService extends LeaderboardService {
   // Without its own decorator, the first parameter takes the base's Redis.
-  readonly #statsModel: ReturnModelType<typeof SkyBlockStats>;
-  readonly #playerModel: ReturnModelType<typeof Player>;
-  readonly #playerService: Circular<PlayerService>;
+  private readonly statsModel: ReturnModelType<typeof SkyBlockStats>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
+  private readonly playerService: Circular<PlayerService>;
 
   constructor(
     @InjectModel(SkyBlockStats) statsModel: ReturnModelType<typeof SkyBlockStats>,
@@ -69,14 +69,14 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     @InjectRedis() redis: Redis
   ) {
     super(redis);
-    this.#statsModel = statsModel;
-    this.#playerModel = playerModel;
-    this.#playerService = playerService;
+    this.statsModel = statsModel;
+    this.playerModel = playerModel;
+    this.playerService = playerService;
   }
 
   // Only a member with a player record has a name to show on a row.
   async getKnownPlayers(uuids: string[]): Promise<Map<string, string | undefined>> {
-    const players = await this.#playerModel
+    const players = await this.playerModel
       .find({ uuid: { $in: uuids } })
       .select({ uuid: true, rank: true })
       .lean()
@@ -92,7 +92,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     removed: string[]
   ) {
     const [stored, gone] = await Promise.all([
-      this.#statsModel
+      this.statsModel
         .find({
           id: {
             $in: rows.map((row) => skyblockStatsId(row.uuid, row.profileId)),
@@ -101,7 +101,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
         .select({ id: true, overall: true, networthAsOf: true })
         .lean()
         .exec(),
-      this.#statsModel
+      this.statsModel
         .find({ uuid, profileId: { $nin: profileIds } })
         .select({ id: true })
         .lean()
@@ -127,7 +127,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
 
     const writes: Promise<unknown>[] = [
       ...members.map((member) =>
-        this.#statsModel
+        this.statsModel
           .replaceOne({ id: member.id }, serialize(SkyBlockStats, member), {
             upsert: true,
           })
@@ -138,17 +138,17 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     ];
 
     if (dropped.length > 0) {
-      writes.push(this.#statsModel.deleteMany({ id: { $in: dropped } }).exec());
+      writes.push(this.statsModel.deleteMany({ id: { $in: dropped } }).exec());
     }
 
     await Promise.all(writes);
   }
 
   async removePlayer(uuid: string) {
-    const rows = await this.#statsModel.find({ uuid }).select({ id: true }).lean().exec();
+    const rows = await this.statsModel.find({ uuid }).select({ id: true }).lean().exec();
 
     await Promise.all([
-      this.#statsModel.deleteMany({ uuid }).exec(),
+      this.statsModel.deleteMany({ uuid }).exec(),
       ...rows.map(({ id }) => this.addLeaderboards(SkyBlockStats, toRemovedRow(id), "id", true)),
     ]);
   }
@@ -170,7 +170,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
       getBoardKey(field),
       data.map(({ id }) => id)
     );
-    const ranks = await this.#getSharedRanks(field, scores.map(Number));
+    const ranks = await this.getSharedRanks(field, scores.map(Number));
     return {
       ...leaderboard,
       data: data.map((row, index) => ({ ...row, position: ranks[index] })),
@@ -266,12 +266,12 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    const player = await this.#playerService.findMongoDocument(input, {
+    const player = await this.playerService.findMongoDocument(input, {
       uuid: true,
     });
     if (!player) throw new PlayerNotFoundException();
 
-    const rank = await this.#getBestRank(player.uuid, field);
+    const rank = await this.getBestRank(player.uuid, field);
     const { limit } = getLeaderboardField(SkyBlockStats, field);
     if (rank === undefined || rank >= limit) {
       throw new PlayerNotFoundException();
@@ -293,12 +293,12 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     for (const field of fields) selector[field] = true;
 
     const [rows, players] = await Promise.all([
-      this.#statsModel
+      this.statsModel
         .find({ id: { $in: ids } })
         .select(selector)
         .lean()
         .exec(),
-      this.#playerModel
+      this.playerModel
         .find({ uuid: { $in: ids.map(skyblockStatsUuid) } })
         .select({ uuid: true, displayName: true })
         .lean()
@@ -319,7 +319,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     );
   }
 
-  async #getSharedRanks(field: string, scores: number[]) {
+  private async getSharedRanks(field: string, scores: number[]) {
     const key = getBoardKey(field);
     const ascending = getLeaderboardField(SkyBlockStats, field).sort === "ASC";
     const distinct = [...new Set(scores)];
@@ -336,8 +336,8 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
   }
 
   // Ranks count from 0, like Redis's, and undefined means no profile ranks.
-  async #getBestRank(uuid: string, field: string) {
-    const rows = await this.#statsModel.find({ uuid }).select({ id: true }).lean().exec();
+  private async getBestRank(uuid: string, field: string) {
+    const rows = await this.statsModel.find({ uuid }).select({ id: true }).lean().exec();
     const key = getBoardKey(field);
     const ascending = getLeaderboardField(SkyBlockStats, field).sort === "ASC";
 
