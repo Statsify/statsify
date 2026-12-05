@@ -21,7 +21,7 @@ import { FontLoaderService, MongoLoaderService, TagService, TicketService } from
 import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { WebSocketManager } from "@discordjs/ws";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { join } from "node:path";
 import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";

@@ -22,7 +22,7 @@ import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { WebSocketManager } from "@discordjs/ws";
 import { VerifyCommand } from "#commands/verify.command";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { join } from "node:path";
 
 const directory = import.meta.dirname;

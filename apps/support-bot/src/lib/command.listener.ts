@@ -15,7 +15,7 @@ import {
 import { ApiService } from "@statsify/api-client";
 import type { API } from "@discordjs/core/http-only";
 import type { WebSocketManager } from "@discordjs/ws";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 
 const applicationId = await config("supportBot.applicationId");
 const apiClientRoute = await config("apiClient.route");
