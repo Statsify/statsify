@@ -13,13 +13,6 @@ import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsi
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { type APIData, config } from "@statsify/util";
-import type {
-  RawBazaar,
-  RawGarden,
-  RawItemsResource,
-  RawMuseum,
-  RawProfile,
-} from "@statsify/skyblock";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -67,7 +60,7 @@ function toSkyBlockError(error: Error) {
 
   const reset = Number(response.headers.get("ratelimit-reset") ?? Number.NaN);
   const retryAfter = Number.isNaN(reset) ? undefined : reset * 1000;
-  const global = (response.body as { global?: boolean } | undefined)?.global === true;
+  const global = (response.body as APIData | undefined)?.global === true;
   return new HypixelThrottledError(retryAfter, global);
 }
 
@@ -163,7 +156,7 @@ export class HypixelService {
   }
 
   async getSkyBlockProfiles(uuid: string) {
-    const { profiles } = await this.getSkyBlock<{ profiles?: RawProfile[] | null }>(
+    const { profiles } = await this.getSkyBlock<{ profiles?: APIData[] | null }>(
       "/v2/skyblock/profiles",
       { params: { uuid } }
     );
@@ -172,7 +165,7 @@ export class HypixelService {
   }
 
   getSkyBlockMuseum(profileId: string) {
-    return this.getSkyBlock<RawMuseum>("/v2/skyblock/museum", {
+    return this.getSkyBlock<APIData>("/v2/skyblock/museum", {
       params: { profile: profileId },
     });
   }
@@ -180,7 +173,7 @@ export class HypixelService {
   // Hypixel answers a profile with no Garden with a 404.
   async getSkyBlockGarden(profileId: string) {
     try {
-      const { garden } = await this.request<{ garden: RawGarden }>(
+      const { garden } = await this.request<{ garden: APIData }>(
         "/v2/skyblock/garden",
         { profile: profileId },
         { timeout: SKYBLOCK_TIMEOUT_MS }
@@ -194,11 +187,11 @@ export class HypixelService {
   }
 
   getSkyBlockBazaar() {
-    return this.getSkyBlock<RawBazaar>("/v2/skyblock/bazaar", { keyless: true });
+    return this.getSkyBlock<APIData>("/v2/skyblock/bazaar", { keyless: true });
   }
 
   getSkyBlockItems() {
-    return this.getSkyBlock<RawItemsResource>("/v2/resources/skyblock/items", {
+    return this.getSkyBlock<APIData>("/v2/resources/skyblock/items", {
       keyless: true,
     });
   }

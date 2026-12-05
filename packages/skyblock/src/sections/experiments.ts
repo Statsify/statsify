@@ -7,7 +7,7 @@
  */
 
 import type { ExperimentsSection } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // The API's names for Superpairs, Chronomatron and Ultrasequencer.
 export const EXPERIMENTS = ["pairings", "simon", "numbers"] as const;
@@ -16,7 +16,7 @@ export type Experiment = (typeof EXPERIMENTS)[number];
 
 const TIERS = 6;
 
-export function getExperiments(member: RawMember): ExperimentsSection | null {
+export function getExperiments(member: APIData): ExperimentsSection | null {
   const raw = member.experimentation;
   if (!raw) return null;
 

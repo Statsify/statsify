@@ -9,13 +9,8 @@
 // Decoding about 45,000 auctions here keeps the API's event loop free.
 import { gzipSync } from "node:zlib";
 import { parentPort } from "node:worker_threads";
-import {
-  type Bazaar,
-  type ItemsResource,
-  type RawAuctionsPage,
-  type SeenIndex,
-  buildPriceMap,
-} from "@statsify/skyblock";
+import { type Bazaar, type ItemsResource, type SeenIndex, buildPriceMap } from "@statsify/skyblock";
+import type { APIData } from "@statsify/util";
 
 export interface RebuildRequest {
   timeout: number;
@@ -30,7 +25,7 @@ const PAGES_IN_FLIGHT = 4;
 
 let seen: SeenIndex | undefined;
 
-async function getPage(page: number, timeout: number) {
+async function getPage(page: number, timeout: number): Promise<APIData> {
   const response = await fetch(`${AUCTIONS_URL}?page=${page}`, {
     signal: AbortSignal.timeout(timeout),
   });
@@ -38,10 +33,10 @@ async function getPage(page: number, timeout: number) {
     throw new Error(`auctions page ${page} answered ${response.status}`);
   }
 
-  return (await response.json()) as RawAuctionsPage;
+  return response.json();
 }
 
-async function* getPages(timeout: number): AsyncGenerator<RawAuctionsPage> {
+async function* getPages(timeout: number): AsyncGenerator<APIData> {
   const first = await getPage(0, timeout);
   if (!Number.isInteger(first.totalPages)) {
     throw new TypeError(`auctions page 0 has no totalPages (${first.totalPages})`);
