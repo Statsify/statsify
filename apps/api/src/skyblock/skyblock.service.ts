@@ -40,9 +40,6 @@ import type {
   MemberView,
   PlayerRef,
   PriceMap,
-  RawGarden,
-  RawMuseum,
-  RawProfile,
   SectionInput,
   SkyBlockProfileView,
   SkyBlockProfilesView,
@@ -342,7 +339,7 @@ export class SkyBlockService {
   // Ranking never fetches, and with a profileId only the player's row ranks.
   private async rankMembers(
     uuid: string,
-    profiles: RawProfile[],
+    profiles: APIData[],
     fetchedAt: number,
     profileId?: string
   ) {
@@ -372,7 +369,7 @@ export class SkyBlockService {
 
     const rows = await Promise.all(
       ranked.flatMap((profile, index) =>
-        Object.entries(profile.members)
+        Object.entries<APIData>(profile.members)
           .filter(
             ([member]) =>
               isMember(profile, member) && players.has(member) && (!profileId || member === uuid)
