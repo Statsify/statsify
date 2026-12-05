@@ -64,3 +64,24 @@ export const getFormattedLevel = (star: number): string => {
 
   return format(star);
 };
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getLevel", () => {
+    it("should start at 1 and prestige every 490k exp", () => {
+      expect(getLevel(0)).toBe(1);
+      expect(getLevel(500)).toBe(1.5);
+      expect(getLevel(485_000)).toBe(100);
+      expect(getLevel(490_000)).toBe(101);
+    });
+  });
+
+  suite("getFormattedLevel", () => {
+    it("should format the level by its prestige", () => {
+      expect(getFormattedLevel(99.9)).toBe("§7[99❤]");
+      expect(getFormattedLevel(100)).toBe("§f[100✙]");
+      expect(getFormattedLevel(1000)).toBe("§0[§f1000☯§0]");
+    });
+  });
+}

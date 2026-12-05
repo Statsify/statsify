@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { FontRenderer, createInstructions } from "../src/index.ts";
+import { FontRenderer, createInstructions, mcShadow, toDecimal } from "../src/index.ts";
 import { expect, it, suite } from "vitest";
 
 suite("createInstructions with no relative sizes", () => {
@@ -187,5 +187,19 @@ suite("FontRenderer", () => {
       expect.objectContaining({ text: "still bold", bold: true }),
       expect.objectContaining({ text: "plain", bold: false }),
     ]);
+  });
+});
+
+suite("toDecimal", () => {
+  it("converts percentages and fractions", () => {
+    expect(toDecimal("12.5%")).toBe(0.125);
+    expect(toDecimal("3/4")).toBe(0.75);
+  });
+});
+
+suite("mcShadow", () => {
+  it("darkens a color to a quarter, like Minecraft's text shadow", () => {
+    expect(mcShadow("#FFFFFF")).toBe("#3F3F3F");
+    expect(mcShadow("#FFAA00")).toBe("#3F2A00");
   });
 });
