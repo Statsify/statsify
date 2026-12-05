@@ -19,5 +19,6 @@ Sentry.init({
     // Each interaction starts its own root span, and the healthcheck needs none
     Sentry.httpIntegration({ ignoreIncomingRequests: () => true }),
     nodeProfilingIntegration(),
+    Sentry.nodeRuntimeMetricsIntegration(),
   ],
 });

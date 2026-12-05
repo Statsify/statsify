@@ -23,6 +23,7 @@ Sentry.init({
       ignoreIncomingRequests: (urlPath) => urlPath.startsWith("/healthz"),
     }),
     nodeProfilingIntegration(),
+    Sentry.nodeRuntimeMetricsIntegration(),
   ],
   // userInfo doesn't cover the client IP headers
   dataCollection: {
