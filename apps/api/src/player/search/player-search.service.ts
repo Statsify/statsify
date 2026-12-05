@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/nestjs";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { setRequestError } from "@statsify/logger";
@@ -28,13 +29,15 @@ export class PlayerSearchService {
 
   async get(query: string): Promise<string[]> {
     try {
-      return (await this.redis.call(
-        "FT.SUGGET",
-        "player:autocomplete",
-        query,
-        ...(query.length > 2 ? ["FUZZY"] : []),
-        "MAX",
-        "25"
+      return (await Sentry.startSpan({ op: "redis", name: "search players" }, () =>
+        this.redis.call(
+          "FT.SUGGET",
+          "player:autocomplete",
+          query,
+          ...(query.length > 2 ? ["FUZZY"] : []),
+          "MAX",
+          "25"
+        )
       )) as string[];
     } catch (e) {
       setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));

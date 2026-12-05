@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/nestjs";
 import { AuthRole } from "./auth.role.js";
 import {
   ForbiddenException,
@@ -34,7 +35,9 @@ export class AuthService {
   async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.hash(apiKey);
 
-    const [name, ...keyInfo] = await this.redis.hmget(`key:${hash}`, "name", "role", "limit");
+    const [name, ...keyInfo] = await Sentry.startSpan({ op: "redis", name: "get api key" }, () =>
+      this.redis.hmget(`key:${hash}`, "name", "role", "limit")
+    );
 
     if (name === null) throw new UnauthorizedException();
 
@@ -60,7 +63,9 @@ export class AuthService {
     pipeline.hincrby(`key:${hash}`, "requests", weight);
     pipeline.expire(key, expirey / 1000);
 
-    const pipelineResult = await pipeline.exec();
+    const pipelineResult = await Sentry.startSpan({ op: "redis", name: "rate limit" }, () =>
+      pipeline.exec()
+    );
 
     if (!pipelineResult) throw new InternalServerErrorException();
 
