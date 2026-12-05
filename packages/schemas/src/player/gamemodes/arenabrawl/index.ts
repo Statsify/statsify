@@ -120,12 +120,14 @@ export class ArenaBrawl {
 
     ArenaBrawlMode.applyRatios(this.overall);
 
+    // oxlint-disable prefer-nullish-coalescing -- an empty Hypixel value means unset
     this.offensive = data.offensive || "none";
     this.utility = data.utility || "none";
     // Hypixel spelled berserk wrong
     this.ultimate = (data.ultimate || "none").replace("bersek", "berserk");
     this.support = data.support || "none";
     this.rune = data.active_rune || "none";
+    // oxlint-enable prefer-nullish-coalescing
     this.keys = data.keys;
     this.magicalChests = data.magical_chest;
     this.coins = data.coins;

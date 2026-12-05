@@ -774,6 +774,7 @@ export class EnderSpleef {
 
   constructor(data: APIData) {
     this.wins = data.wins_ender;
+    // oxlint-disable-next-line prefer-nullish-coalescing -- an empty Hypixel value means unset
     this.trail = data.enderspleef_trail || "none";
     this.blocksBroken = data.blocks_destroyed_ender;
 
@@ -1037,6 +1038,7 @@ export class MiniWalls {
   witherKills: number;
 
   constructor(data: APIData) {
+    // oxlint-disable-next-line prefer-nullish-coalescing -- an empty Hypixel value means unset
     this.kit = data.miniwalls_activeKit || "soldier";
     this.wins = data.wins_mini_walls;
     this.kills = data.kills_mini_walls;

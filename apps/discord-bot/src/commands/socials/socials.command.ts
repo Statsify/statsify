@@ -75,6 +75,7 @@ export class SocialsCommand {
     if (url) return (t) => `[\`${t("here")}\`](${url})`;
 
     const text = social?.replaceAll("`", "").trim();
+    // oxlint-disable-next-line prefer-nullish-coalescing -- a blank link shows N/A too
     return `\`${text || "N/A"}\``;
   }
 }

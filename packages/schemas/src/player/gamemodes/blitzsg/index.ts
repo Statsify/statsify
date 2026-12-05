@@ -243,6 +243,7 @@ export class BlitzSG {
 
   constructor(data: APIData) {
     this.coins = data.coins;
+    // oxlint-disable-next-line prefer-nullish-coalescing -- an empty Hypixel value means unset
     this.kit = data.defaultkit || "none";
 
     this.overall = new BlitzSGOverall(data);

@@ -90,6 +90,7 @@ export class General {
     this.achievementPoints = data.achievementPoints;
 
     this.karma = data.karma;
+    // oxlint-disable-next-line prefer-nullish-coalescing -- 0 exp is stored as 1 too
     this.networkExp = data.networkExp || 1;
     this.networkLevel = getNetworkLevel(this.networkExp);
 

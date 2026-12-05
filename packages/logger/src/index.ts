@@ -50,9 +50,7 @@ export class Logger implements LoggerService {
     this.context = context;
     this.options = options;
 
-    if (!this.options.logLevels) {
-      this.options.logLevels = DEFAULT_LOG_LEVELS;
-    }
+    this.options.logLevels ??= DEFAULT_LOG_LEVELS;
 
     if (context) {
       this.#originalContext = context;

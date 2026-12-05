@@ -18,7 +18,7 @@ import { InjectConnection } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
 
 const PING_TIMEOUT = 2000;
-// use or in case the release is an empty string
+// oxlint-disable-next-line prefer-nullish-coalescing -- the release can be an empty string
 const VERSION = process.env.SENTRY_RELEASE || "dev";
 
 @Controller("/")

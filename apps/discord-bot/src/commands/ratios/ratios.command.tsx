@@ -288,7 +288,7 @@ export class RatiosCommand {
     gameClass: Constructor
   ) {
     const apiType = Reflect.getMetadata("design:type", gameClass.prototype, mode.api);
-    const modeType = mode.api === "overall" ? apiType || gameClass : apiType;
+    const modeType = mode.api === "overall" ? (apiType ?? gameClass) : apiType;
 
     if (mode.submodes.length === 0) return modeType;
 

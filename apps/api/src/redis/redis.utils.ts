@@ -15,11 +15,11 @@ import { Redis } from "ioredis";
 import type { RedisModuleOptions } from "./redis.interfaces.js";
 
 export function getRedisOptionsToken(connection?: string): string {
-  return `${connection || REDIS_MODULE_CONNECTION}_${REDIS_MODULE_OPTIONS_TOKEN}`;
+  return `${connection ?? REDIS_MODULE_CONNECTION}_${REDIS_MODULE_OPTIONS_TOKEN}`;
 }
 
 export function getRedisConnectionToken(connection?: string): string {
-  return `${connection || REDIS_MODULE_CONNECTION}_${REDIS_MODULE_CONNECTION_TOKEN}`;
+  return `${connection ?? REDIS_MODULE_CONNECTION}_${REDIS_MODULE_CONNECTION_TOKEN}`;
 }
 
 export type RedisClient = Redis<"resp3">;
