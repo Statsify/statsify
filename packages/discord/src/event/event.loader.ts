@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import { AbstractEventListener } from "./abstract-event.listener.js";
 import { Container } from "typedi";
 import { GatewayDispatchEvents } from "discord-api-types/v10";
@@ -34,7 +35,7 @@ export async function loadEvents(websocket: WebsocketShard, dir: string) {
     return withRequestEvent(
       () => {
         setRequestAttributes({ "discord.gateway.event": event.t });
-        return listener.onEvent(event.d);
+        return Sentry.startSpan({ op: "gateway", name: event.t }, () => listener.onEvent(event.d));
       },
       () => ({ message: `gateway ${event.t}`, slowMs: SLOW_EVENT_MS })
     );

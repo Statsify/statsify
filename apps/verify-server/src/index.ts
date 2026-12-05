@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
 import { Logger, setRequestAttributes, withRequestEvent } from "@statsify/logger";
 import { UserLogo, VerifyCode } from "@statsify/schemas";
@@ -84,23 +85,26 @@ logger.log("Server Started");
 
 server.on("login", (client) =>
   withRequestEvent(
-    async () => {
-      const uuid = client.uuid.replaceAll("-", "");
-      setRequestAttributes({ "statsify.player": uuid });
+    () =>
+      Sentry.startSpan({ op: "login", name: "login" }, async () => {
+        const uuid = client.uuid.replaceAll("-", "");
+        setRequestAttributes({ "statsify.player": uuid });
 
-      const previousVerifyCode = await verifyCodesModel.findOne({ uuid }).lean().exec();
+        const previousVerifyCode = await verifyCodesModel.findOne({ uuid }).lean().exec();
 
-      if (previousVerifyCode) {
-        setRequestAttributes({ "statsify.verify.code": "existing" });
-        return client.end(codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt));
-      }
+        if (previousVerifyCode) {
+          setRequestAttributes({ "statsify.verify.code": "existing" });
+          return client.end(
+            codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt)
+          );
+        }
 
-      const code = await generateCode(verifyCodesModel);
-      const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
+        const code = await generateCode(verifyCodesModel);
+        const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
 
-      setRequestAttributes({ "statsify.verify.code": "created" });
-      client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
-    },
+        setRequestAttributes({ "statsify.verify.code": "created" });
+        client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
+      }),
     () => ({ message: "login", slowMs: SLOW_LOGIN_MS })
   )
 );
