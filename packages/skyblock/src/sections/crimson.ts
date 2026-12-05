@@ -9,7 +9,7 @@
 import { type CrimsonSection, KUUDRA_TIERS, REPUTATION_RANKS, type ReputationRank } from "#types";
 import { KUUDRA_KEYS } from "#data";
 import { add } from "@statsify/math";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export type Faction = "mages" | "barbarians";
 
@@ -72,7 +72,7 @@ const MINIBOSSES = {
   magma_boss: "magma_boss_500",
 };
 
-export function getCrimson(member: RawMember): CrimsonSection | null {
+export function getCrimson(member: APIData): CrimsonSection | null {
   const island = member.nether_island_player_data;
   const tiers = island?.kuudra_completed_tiers ?? {};
 

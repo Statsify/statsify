@@ -7,7 +7,7 @@
  */
 
 import { normalizeItemText } from "#lore";
-import type { RawElection } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export interface Perk {
   name: string;
@@ -28,7 +28,7 @@ const toPerk = ({ name, description }: Perk): Perk => ({
   description: normalizeItemText(description),
 });
 
-export const toMayorView = ({ mayor }: RawElection): MayorView => ({
+export const toMayorView = ({ mayor }: APIData): MayorView => ({
   mayor: { name: mayor.name, perks: mayor.perks.map(toPerk) },
   minister: mayor.minister && {
     name: mayor.minister.name,

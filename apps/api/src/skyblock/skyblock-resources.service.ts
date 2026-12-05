@@ -9,8 +9,9 @@
 import { type Copy, SkyBlockCopiesService } from "./skyblock-copies.service.js";
 import { HypixelService } from "#hypixel";
 import { Injectable } from "@nestjs/common";
-import { type MayorView, type RawBingoResource, toMayorView } from "@statsify/skyblock";
+import { type MayorView, toMayorView } from "@statsify/skyblock";
 import { getTerm } from "@statsify/skyblock/display";
+import type { APIData } from "@statsify/util";
 
 const ELECTION_KEY = "skyblock:resource:election";
 const BINGO_KEY = "skyblock:resource:bingo";
@@ -27,7 +28,7 @@ const isOutdated = ({ value, fetchedAt }: Copy<MayorView>) =>
 export class SkyBlockResourcesService {
   // A process keeps what it unzipped, since unzipping per request is slow.
   private mayor?: Copy<MayorView>;
-  private bingo?: Copy<RawBingoResource>;
+  private bingo?: Copy<APIData>;
 
   private readonly hypixelService: HypixelService;
   private readonly copiesService: SkyBlockCopiesService;
@@ -49,7 +50,7 @@ export class SkyBlockResourcesService {
     return this.mayor?.value;
   }
 
-  async getBingo(): Promise<RawBingoResource | undefined> {
+  async getBingo(): Promise<APIData | undefined> {
     this.bingo = await this.copiesService.get(
       BINGO_KEY,
       BINGO_REFRESH_MS,

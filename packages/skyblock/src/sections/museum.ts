@@ -61,13 +61,13 @@ function getMuseumCategories(donated: Set<string>, museum: ItemsResource["museum
 }
 
 export async function getMuseum(
-  museum: RawMuseumMember | undefined,
+  museum: APIData | undefined,
   items: ItemsResource
 ): Promise<MuseumView | null> {
   if (!museum?.items && !museum?.special) return null;
 
   const donations: MuseumView["items"] = [];
-  for (const [index, [id, { donated_time, items: blob }]] of Object.entries(
+  for (const [index, [id, { donated_time, items: blob }]] of Object.entries<APIData>(
     museum.items ?? {}
   ).entries()) {
     // oxlint-disable-next-line no-await-in-loop -- yields to other requests
@@ -87,7 +87,7 @@ export async function getMuseum(
     value: museum.value ?? 0,
     appraisal: museum.appraisal ?? false,
     items: donations.toSorted((a, b) => (b.donatedAt ?? 0) - (a.donatedAt ?? 0)),
-    special: (museum.special ?? []).map(({ donated_time, items: blob }) => ({
+    special: (museum.special ?? []).map(({ donated_time, items: blob }: APIData) => ({
       donatedAt: donated_time,
       items: blob ? decodeSlots(blob) : [],
     })),

@@ -18,7 +18,7 @@ import {
   type ItemsResource,
   KUUDRA_TIERS,
 } from "#types";
-import type { RawMember, RawProfile } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // Each boss's tiers come from its wiki page's Collection section.
 const SHORT_TIERS = [25, 50, 100, 150, 250, 1000];
@@ -43,7 +43,7 @@ function toBossCollection(boss: string, amount: number, tiers: number[]): BossCo
 }
 
 // A Master Mode completion counts twice, and a Kuudra tier counts its place.
-function getBossCollections(member: RawMember) {
+function getBossCollections(member: APIData) {
   const types = member.dungeons?.dungeon_types;
   const kuudra = member.nether_island_player_data?.kuudra_completed_tiers ?? {};
 
@@ -72,8 +72,8 @@ function getUnlockedTiers(unlocked: string[]) {
 
 // The API still keeps retired collections, so only the resource's are listed.
 export function getCollections(
-  profile: RawProfile,
-  member: RawMember,
+  profile: APIData,
+  member: APIData,
   items?: ItemsResource
 ): CollectionsSection | null {
   const unlocked = member.player_data?.unlocked_coll_tiers;

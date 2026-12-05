@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { RawMember } from "#raw";
 import type { RiftSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 // The wiki's counts, since Hypixel doesn't send how many there are to find.
 export const RIFT_TOTALS = {
@@ -16,7 +16,7 @@ export const RIFT_TOTALS = {
   catsFound: 9,
 } as const satisfies Partial<Record<keyof RiftSection, number>>;
 
-export function getRift(member: RawMember): RiftSection | null {
+export function getRift(member: APIData): RiftSection | null {
   const stats = member.player_stats?.rift;
   const rift = member.rift;
   if (!stats?.visits) return null;

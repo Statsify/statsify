@@ -13,16 +13,6 @@ import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsi
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { type APIData, config } from "@statsify/util";
-import type {
-  RawBazaar,
-  RawBingoResource,
-  RawElection,
-  RawGarden,
-  RawItemsResource,
-  RawMuseum,
-  RawPlayerBingo,
-  RawProfile,
-} from "@statsify/skyblock";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -70,7 +60,7 @@ function toSkyBlockError(error: Error) {
 
   const reset = Number(response.headers.get("ratelimit-reset") ?? Number.NaN);
   const retryAfter = Number.isNaN(reset) ? undefined : reset * 1000;
-  const global = (response.body as { global?: boolean } | undefined)?.global === true;
+  const global = (response.body as APIData | undefined)?.global === true;
   return new HypixelThrottledError(retryAfter, global);
 }
 
@@ -173,7 +163,7 @@ export class HypixelService {
   }
 
   async getSkyBlockProfiles(uuid: string) {
-    const { profiles } = await this.getSkyBlock<{ profiles?: RawProfile[] | null }>(
+    const { profiles } = await this.getSkyBlock<{ profiles?: APIData[] | null }>(
       "/v2/skyblock/profiles",
       { params: { uuid } }
     );
@@ -182,13 +172,13 @@ export class HypixelService {
   }
 
   getSkyBlockMuseum(profileId: string) {
-    return this.getSkyBlock<RawMuseum>("/v2/skyblock/museum", {
+    return this.getSkyBlock<APIData>("/v2/skyblock/museum", {
       params: { profile: profileId },
     });
   }
 
   getSkyBlockGarden(profileId: string) {
-    const request = this.request<{ garden: RawGarden }>(
+    const request = this.request<{ garden: APIData }>(
       "/v2/skyblock/garden",
       { profile: profileId },
       { timeout: SKYBLOCK_TIMEOUT_MS }
@@ -198,33 +188,33 @@ export class HypixelService {
   }
 
   getSkyBlockBingo(uuid: string) {
-    const request = this.request<RawPlayerBingo>(
+    const request = this.request<APIData>(
       "/v2/skyblock/bingo",
       { uuid },
       { timeout: SKYBLOCK_TIMEOUT_MS }
     );
 
-    return catchNotFound(request.then(({ events }): RawPlayerBingo => ({ events })));
+    return catchNotFound(request.then(({ events }): APIData => ({ events })));
   }
 
   getSkyBlockBazaar() {
-    return this.getSkyBlock<RawBazaar>("/v2/skyblock/bazaar", { keyless: true });
+    return this.getSkyBlock<APIData>("/v2/skyblock/bazaar", { keyless: true });
   }
 
   getSkyBlockItems() {
-    return this.getSkyBlock<RawItemsResource>("/v2/resources/skyblock/items", {
+    return this.getSkyBlock<APIData>("/v2/resources/skyblock/items", {
       keyless: true,
     });
   }
 
   getSkyBlockElection() {
-    return this.getSkyBlock<RawElection>("/v2/resources/skyblock/election", {
+    return this.getSkyBlock<APIData>("/v2/resources/skyblock/election", {
       keyless: true,
     });
   }
 
   getSkyBlockBingoResource() {
-    return this.getSkyBlock<RawBingoResource>("/v2/resources/skyblock/bingo", {
+    return this.getSkyBlock<APIData>("/v2/resources/skyblock/bingo", {
       keyless: true,
     });
   }

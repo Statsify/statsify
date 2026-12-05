@@ -11,13 +11,13 @@ import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import { getTreeNodes } from "./hotm.js";
 import { type HotfSection, WHISPERS, type Whisper } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // The API stores only the tokens spent, so the total comes from these.
 const TIER_TOKENS = [1, 2, 2, 2, 2, 2, 2, 2];
 const CENTER_TOKENS = [0, 1, 1, 1, 1, 2];
 
-export function getHotf(member: RawMember): HotfSection | null {
+export function getHotf(member: APIData): HotfSection | null {
   const tree = member.skill_tree;
   const xp = tree?.experience?.foraging;
   if (xp === undefined) return null;
@@ -26,7 +26,7 @@ export function getHotf(member: RawMember): HotfSection | null {
   const suffix = slot === 1 ? "" : `_${slot}`;
   const nodes = tree?.nodes?.[`foraging${suffix}`] ?? {};
   // Hypixel creates all five loadouts at once, so one counts once it's used.
-  const used = Object.entries(tree?.tokens_spent ?? {}).filter(
+  const used = Object.entries<number>(tree?.tokens_spent ?? {}).filter(
     ([key, spent]) => /^forest(_\d+)?$/.test(key) && spent > 0
   );
   const loadouts = new Set([...used.map(([key]) => key), `forest${suffix}`]).size;

@@ -9,7 +9,7 @@
 import { type ChocolateSection, RARITIES } from "#types";
 import { RABBITS } from "#data";
 import { add } from "@statsify/math";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // In the factory's order
 const EMPLOYEES = [
@@ -30,7 +30,7 @@ const PRESTIGE_CHOCOLATE = [
 // The rabbits record also holds counts like faction_level.
 const ALL_RABBITS = new Set(Object.values(RABBITS).flat());
 
-export function getChocolate(member: RawMember): ChocolateSection | null {
+export function getChocolate(member: APIData): ChocolateSection | null {
   const easter = member.events?.easter;
   const counts = new Map<string, number>();
   for (const [rabbit, count] of Object.entries(easter?.rabbits ?? {})) {
@@ -67,7 +67,9 @@ export function getChocolate(member: RawMember): ChocolateSection | null {
     timeTower: easter.time_tower?.level ?? 0,
     duplicates: add(...[...counts.values()].map((count) => Math.max(0, count - 1))),
     eggLocations: add(
-      ...Object.values(easter.rabbits?.collected_locations ?? {}).map((spots) => spots.length)
+      ...Object.values<string[]>(easter.rabbits?.collected_locations ?? {}).map(
+        (spots) => spots.length
+      )
     ),
   };
 }

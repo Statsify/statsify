@@ -11,7 +11,6 @@ import {
   type ItemsResource,
   type PriceMap,
   type PriceView,
-  type RawItemsResource,
   describeKey,
   parseBazaar,
   parseItemsResource,
@@ -28,6 +27,7 @@ import { SkyBlockSearchService } from "./search/skyblock-search.service.js";
 import { Worker } from "node:worker_threads";
 import { gunzipJson } from "./zip.js";
 import type { RebuildRequest, RebuildResult } from "./skyblock-prices.worker.js";
+import type { APIData } from "@statsify/util";
 
 const PRICES_KEY = "skyblock:prices";
 const LOCK_KEY = "skyblock:prices:lock";
@@ -44,7 +44,7 @@ const binCount = (map: PriceMap) =>
   Object.values(map.entries).filter(({ source }) => source === "bin").length;
 
 interface LoadedItems {
-  raw: RawItemsResource;
+  raw: APIData;
   parsed: ItemsResource;
 }
 
@@ -59,7 +59,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
   // A process keeps what it unzipped, since unzipping per request is slow.
   private map?: PriceMap;
   private bazaar?: Copy<Bazaar>;
-  private items?: Copy<RawItemsResource>;
+  private items?: Copy<APIData>;
   private loadedItems?: LoadedItems;
   private worker?: Worker;
 

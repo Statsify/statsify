@@ -42,7 +42,7 @@ import { getHotm } from "./hotm.js";
 import { getPets } from "./pets.js";
 import { isWeapon } from "./gear.js";
 import { toSkyBlockLevel } from "#leveling";
-import type { RawMember, RawProfile } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // Vampire's level stats are Rift Time, a Rift-only stat.
 const STAT_SLAYERS = SLAYER_BOSSES.filter(
@@ -267,7 +267,7 @@ interface AttributeStat {
 }
 
 // The wiki scales level I's stats by the level.
-function getAttributeStats(member: RawMember): AttributeStat[] {
+function getAttributeStats(member: APIData): AttributeStat[] {
   const stats: AttributeStat[] = [];
 
   for (const shard of ATTRIBUTE_SHARDS.shards) {
@@ -316,11 +316,7 @@ function toTotals(
   return totals;
 }
 
-export function getStats(
-  profile: RawProfile,
-  member: RawMember,
-  items: ItemsResource
-): StatsSection {
+export function getStats(profile: APIData, member: APIData, items: ItemsResource): StatsSection {
   const inventory = member.inventory;
   const bag = readBag(member, items);
   const storage = member.accessory_bag_storage;

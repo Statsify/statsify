@@ -7,7 +7,7 @@
  */
 
 import { normalizeItemText } from "#lore";
-import type { RawBingoResource, RawPlayerBingo } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export interface BingoGoal {
   id: string;
@@ -29,22 +29,22 @@ export interface BingoView {
 }
 
 export function toBingoView(
-  { id, name, start, end, goals }: RawBingoResource,
-  player: RawPlayerBingo | null
+  { id, name, start, end, goals }: APIData,
+  player: APIData | null
 ): BingoView {
-  const event = player?.events.find(({ key }) => key === id);
+  const event = player?.events.find(({ key }: APIData) => key === id);
   const completed = new Set(event?.completed_goals);
 
   return {
     name,
     start,
     end,
-    goals: goals.map(({ id, name, lore, tiers, progress = 0 }) => ({
+    goals: goals.map(({ id, name, lore, tiers, progress = 0 }: APIData) => ({
       id,
       name,
       lore: lore && normalizeItemText(lore),
       community: tiers && {
-        tier: tiers.filter((amount) => progress >= amount).length,
+        tier: tiers.filter((amount: number) => progress >= amount).length,
         tiers: tiers.length,
       },
       completed: completed.has(id),
@@ -60,7 +60,7 @@ export function toBingoView(
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
-  const resource: RawBingoResource = {
+  const resource: APIData = {
     id: 2,
     name: "Card",
     start: 0,
@@ -72,7 +72,7 @@ if (import.meta.vitest) {
     ],
   };
 
-  const player: RawPlayerBingo = {
+  const player: APIData = {
     events: [
       { key: 1, points: 50, completed_goals: ["x", "y"] },
       { key: 2, points: 7, completed_goals: ["a"] },
