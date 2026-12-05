@@ -6,13 +6,16 @@ edition = "2021"
 
 [dependencies]
 bytemuck = { version = "1.23.0", features = ["derive"] }
-cgmath = "0.18.0"
-image = "0.25.6"
-thiserror = "2.0.12"
+cgmath = { workspace = true }
+image = { workspace = true, default-features = true }
+thiserror = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wgpu = { version = "30.0.0", features = ["webgl"] }
-winit = "0.29"
+wgpu = { workspace = true, features = ["webgl"] }
+winit = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-wgpu = "30.0.0"
+wgpu = { workspace = true }
+
+[lints]
+workspace = true
