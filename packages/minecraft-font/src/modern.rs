@@ -1,13 +1,10 @@
 use std::collections::{BTreeMap, HashMap};
-use std::fs::{self, File};
-use std::io::Read;
+use std::io::{Cursor, Read};
 
 use serde::Deserialize;
 
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
-use crate::packs::{Packs, resource_path};
-use crate::subsets::Selection;
-use crate::{Result, SourceFont};
+use crate::{Resources, Result, SourceFont, image, require, resource_path};
 
 const UNIHEX_ROWS: usize = 16;
 const UNIHEX_UNITS_PER_TEXEL: i32 = UNITS_PER_PIXEL / 2;
@@ -61,9 +58,14 @@ fn default_height() -> u32 {
   8
 }
 
-pub fn load(packs: &Packs, font: &str, selection: &Selection) -> Result<SourceFont> {
+/// `font` is a font id like `minecraft:default`.
+pub fn load(
+  resources: &dyn Resources,
+  font: &str,
+  include: &dyn Fn(char) -> bool,
+) -> Result<SourceFont> {
   let mut glyphs = BTreeMap::new();
-  add_font(packs, font, selection, &mut glyphs)?;
+  add_font(resources, font, include, &mut glyphs)?;
   Ok(SourceFont {
     glyphs,
     strikeout_top: STRIKEOUT_TOP,
@@ -71,21 +73,21 @@ pub fn load(packs: &Packs, font: &str, selection: &Selection) -> Result<SourceFo
 }
 
 fn add_font(
-  packs: &Packs,
+  resources: &dyn Resources,
   id: &str,
-  selection: &Selection,
+  include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
   let path = resource_path(id, "font/", ".json");
-  let files = packs.find_all(&path);
+  let files = resources.read_all(&path)?;
 
   if files.is_empty() {
     return Err(format!("no pack has {path}").into());
   }
 
   for file in files {
-    let definition: Definition = serde_json::from_slice(&fs::read(&file)?)
-      .map_err(|error| format!("{}: {error}", file.display()))?;
+    let definition: Definition =
+      serde_json::from_slice(&file).map_err(|error| format!("{path}: {error}"))?;
 
     // Minecraft's font options (uniform, jp) are all off unless the player turns them on.
     let providers = definition
@@ -95,18 +97,18 @@ fn add_font(
 
     for provider in providers {
       match provider.kind {
-        Kind::Reference { id } => add_font(packs, &id, selection, glyphs)?,
-        Kind::Space { advances } => add_spaces(advances, selection, glyphs)?,
+        Kind::Reference { id } => add_font(resources, &id, include, glyphs)?,
+        Kind::Space { advances } => add_spaces(advances, include, glyphs)?,
         Kind::Bitmap {
           file,
           height,
           ascent,
           chars,
-        } => add_bitmap(packs, &file, height, ascent, &chars, selection, glyphs)?,
+        } => add_bitmap(resources, &file, height, ascent, &chars, include, glyphs)?,
         Kind::Unihex {
           hex_file,
           size_overrides,
-        } => add_unihex(packs, &hex_file, &size_overrides, selection, glyphs)?,
+        } => add_unihex(resources, &hex_file, &size_overrides, include, glyphs)?,
       }
     }
   }
@@ -114,13 +116,17 @@ fn add_font(
   Ok(())
 }
 
-fn is_wanted(character: char, selection: &Selection, glyphs: &BTreeMap<char, Glyph>) -> bool {
-  selection.contains(character as u32) && !glyphs.contains_key(&character)
+fn is_wanted(
+  character: char,
+  include: &dyn Fn(char) -> bool,
+  glyphs: &BTreeMap<char, Glyph>,
+) -> bool {
+  include(character) && !glyphs.contains_key(&character)
 }
 
-pub fn add_spaces(
+pub(crate) fn add_spaces(
   advances: HashMap<String, f32>,
-  selection: &Selection,
+  include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
   for (key, advance) in advances {
@@ -130,7 +136,7 @@ pub fn add_spaces(
       return Err(format!("space advance key {key:?} must be one character").into());
     };
 
-    if is_wanted(character, selection, glyphs) {
+    if is_wanted(character, include, glyphs) {
       let glyph = Glyph {
         bitmap: Bitmap::default(),
         units_per_texel: UNITS_PER_PIXEL,
@@ -146,16 +152,16 @@ pub fn add_spaces(
   Ok(())
 }
 
-pub fn add_bitmap(
-  packs: &Packs,
+pub(crate) fn add_bitmap(
+  resources: &dyn Resources,
   file: &str,
   height: u32,
   ascent: i32,
   chars: &[String],
-  selection: &Selection,
+  include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
-  let image = packs.image(&resource_path(file, "textures/", ""))?;
+  let image = image(resources, &resource_path(file, "textures/", ""))?;
   let rows = chars
     .iter()
     .map(|row| row.chars().collect::<Vec<_>>())
@@ -174,7 +180,7 @@ pub fn add_bitmap(
 
   for (row, line) in rows.iter().enumerate() {
     for (column, &character) in line.iter().enumerate() {
-      if !is_wanted(character, selection, glyphs) {
+      if !is_wanted(character, include, glyphs) {
         continue;
       }
 
@@ -206,15 +212,16 @@ pub fn add_bitmap(
 }
 
 fn add_unihex(
-  packs: &Packs,
+  resources: &dyn Resources,
   hex_file: &str,
   overrides: &[SizeOverride],
-  selection: &Selection,
+  include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
-  let mut archive = zip::ZipArchive::new(File::open(
-    packs.require(&resource_path(hex_file, "", ""))?,
-  )?)?;
+  let mut archive = zip::ZipArchive::new(Cursor::new(require(
+    resources,
+    &resource_path(hex_file, "", ""),
+  )?))?;
   let mut provided = BTreeMap::new();
   let mut contents = String::new();
 
@@ -235,7 +242,7 @@ fn add_unihex(
       let codepoint = u32::from_str_radix(codepoint, 16)?;
 
       let Some(character) =
-        char::from_u32(codepoint).filter(|&character| is_wanted(character, selection, glyphs))
+        char::from_u32(codepoint).filter(|&character| is_wanted(character, include, glyphs))
       else {
         continue;
       };

@@ -1,13 +1,7 @@
 use std::collections::BTreeMap;
-use std::fs;
-use std::path::Path;
-
-use rayon::prelude::*;
 
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
-use crate::packs::Packs;
-use crate::subsets::Selection;
-use crate::{Result, SourceFont, modern};
+use crate::{Resources, Result, SourceFont, modern, require};
 
 const ASCII: &str = "font/ascii.png";
 const FONT_FOLDER: &str = "assets/minecraft/textures/font";
@@ -19,9 +13,14 @@ const STRIKEOUT_TOP: i32 = 4 * UNITS_PER_PIXEL;
 // 1.8.9 offsets bold unicode glyphs by a full pixel too, unless the player forces the unicode font.
 const BOLD: i32 = UNITS_PER_PIXEL;
 
-pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<SourceFont> {
-  let positions: Vec<Vec<String>> = serde_json::from_slice(&fs::read(positions)?)?;
-  let glyph_sizes = fs::read(packs.require(GLYPH_SIZES)?)?;
+/// `positions` is the `ascii.png` layout, like the bot's `packages/rendering/positions.json`.
+pub fn load(
+  resources: &dyn Resources,
+  positions: &[u8],
+  include: &dyn Fn(char) -> bool,
+) -> Result<SourceFont> {
+  let positions: Vec<Vec<String>> = serde_json::from_slice(positions)?;
+  let glyph_sizes = require(resources, GLYPH_SIZES)?;
 
   if glyph_sizes.len() != 0x10000 {
     return Err(
@@ -46,18 +45,6 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
     })
     .collect::<Result<Vec<_>>>()?;
 
-  let pages = (0..=0xFFu32)
-    .into_par_iter()
-    .filter(|page| (page * 256..(page + 1) * 256).any(|codepoint| selection.contains(codepoint)))
-    .filter_map(|page| {
-      Some((
-        page,
-        packs.find(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"))?,
-      ))
-    })
-    .map(|(page, path)| Ok((page, image::open(path)?.into_rgba8())))
-    .collect::<Result<Vec<_>>>()?;
-
   // 1.8.9's pages draw most Unicode spaces as labeled boxes, so every space gets the 4px space.
   let spaces = ('\0'..=char::MAX)
     .filter(|character| character.is_whitespace())
@@ -65,18 +52,30 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
     .collect();
 
   let mut glyphs = BTreeMap::new();
-  modern::add_spaces(spaces, selection, &mut glyphs)?;
+  modern::add_spaces(spaces, include, &mut glyphs)?;
   modern::add_bitmap(
-    packs,
+    resources,
     ASCII,
     TEXT_HEIGHT,
     CELL_TOP / UNITS_PER_PIXEL,
     &ascii,
-    selection,
+    include,
     &mut glyphs,
   )?;
 
-  for (page, image) in &pages {
+  for page in 0..=0xFFu32 {
+    if !(page * 256..(page + 1) * 256)
+      .filter_map(char::from_u32)
+      .any(include)
+    {
+      continue;
+    }
+
+    let Some(png) = resources.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"))? else {
+      continue;
+    };
+
+    let image = image::load_from_memory(&png)?.into_rgba8();
     let cell = image.width() / 16;
     let texel = units_per_texel(cell, TEXT_HEIGHT)?;
     let texels_per_column = cell / GLYPH_SIZE_COLUMNS;
@@ -89,7 +88,7 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
         continue;
       };
 
-      if size == 0 || glyphs.contains_key(&character) || !selection.contains(codepoint) {
+      if size == 0 || glyphs.contains_key(&character) || !include(character) {
         continue;
       }
 

@@ -1,11 +1,8 @@
 mod font;
-mod glyph;
-mod legacy;
-mod modern;
+mod outline;
 mod packs;
 mod subsets;
 
-use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 use std::time::Instant;
@@ -13,17 +10,12 @@ use std::time::Instant;
 use clap::{Args, Parser, Subcommand};
 use rayon::prelude::*;
 
+use statsify_minecraft_font::{Result, legacy, modern};
+
 use crate::font::GlyphSet;
-use crate::glyph::{Glyph, Style};
+use crate::outline::Style;
 use crate::packs::Packs;
 use crate::subsets::{Selection, Subset};
-
-type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
-
-pub struct SourceFont {
-  glyphs: BTreeMap<char, Glyph>,
-  strikeout_top: i32,
-}
 
 #[derive(Parser)]
 #[command(about = "Converts Minecraft font textures into WOFF2 fonts")]
@@ -80,12 +72,18 @@ fn main() -> Result<()> {
   let (options, source) = match Cli::parse().source {
     Source::Legacy { options, positions } => {
       let selection = Selection::new(&options.subsets);
-      let source = legacy::load(&Packs::new(options.packs.clone()), &positions, &selection)?;
+      let source = legacy::load(
+        &Packs::new(options.packs.clone()),
+        &fs::read(positions)?,
+        &|character| selection.contains(character),
+      )?;
       (options, source)
     }
     Source::Modern { options, font } => {
       let selection = Selection::new(&options.subsets);
-      let source = modern::load(&Packs::new(options.packs.clone()), &font, &selection)?;
+      let source = modern::load(&Packs::new(options.packs.clone()), &font, &|character| {
+        selection.contains(character)
+      })?;
       (options, source)
     }
   };

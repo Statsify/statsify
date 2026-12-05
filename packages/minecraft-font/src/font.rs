@@ -16,8 +16,10 @@ use write_fonts::types::{
 };
 use write_fonts::{FontBuilder, OffsetMarker};
 
+use statsify_minecraft_font::{Glyph, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL};
+
 use crate::Result;
-use crate::glyph::{Glyph, SHEAR_RUN_PER_RISE, Style, UNITS_PER_PIXEL};
+use crate::outline::{Style, outline};
 
 const PIXEL: i16 = UNITS_PER_PIXEL as i16;
 const UNITS_PER_EM: u16 = 16 * PIXEL as u16;
@@ -95,7 +97,7 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
   let (mut max_points, mut max_contours) = (0, 0);
 
   for glyph in &set.glyphs {
-    let outline = glyph.outline(style);
+    let outline = outline(glyph, style);
     let advance = u16::try_from(outline.advance)?;
 
     if outline.contours.is_empty() {
