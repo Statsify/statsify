@@ -27,6 +27,7 @@ apps/support-bot/commands.json
 .pnpm-store/
 /target
 /packages/minecraft-font/target
+/packages/rendering/fonts
 /data
 /media
 *.node
