@@ -462,54 +462,50 @@ export class SessionCommand {
 
       const submodeEmojis = getSubModeEmojis ? getSubModeEmojis(mode.api, submodes) : [];
 
-      const subPages = submodes.map(
-        (submode, index): SubPage => ({
-          label: submode.formatted,
-          emoji: submodeEmojis[index],
-          generator: async (t) => {
-            const background = await getBackground(
-              ...mapBackground(
-                modes,
-                mode.api,
-                submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>
-              )
-            );
+      const subPages = submodes.map((submode, index): SubPage => ({
+        label: submode.formatted,
+        emoji: submodeEmojis[index],
+        generator: async (t) => {
+          const background = await getBackground(
+            ...mapBackground(
+              modes,
+              mode.api,
+              submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>
+            )
+          );
 
-            const profile = getProfile(
-              {
-                player,
-                skin,
-                background,
-                logo,
-                t,
-                user,
-                badge,
-                time: {
-                  timeType: HistoricalTimes.SESSION,
-                  sessionReset: player.sessionReset
-                    ? fromUnixTime(player.sessionReset)
-                    : new Date(),
-                },
+          const profile = getProfile(
+            {
+              player,
+              skin,
+              background,
+              logo,
+              t,
+              user,
+              badge,
+              time: {
+                timeType: HistoricalTimes.SESSION,
+                sessionReset: player.sessionReset ? fromUnixTime(player.sessionReset) : new Date(),
               },
-              {
-                api: mode.api,
-                formatted: mode.formatted,
-                hypixel: mode.hypixel,
-                submode,
-              } as GameMode<T>
-            );
+            },
+            {
+              api: mode.api,
+              formatted: mode.formatted,
+              hypixel: mode.hypixel,
+              submode,
+            } as GameMode<T>
+          );
 
-            const canvas = render(profile, getTheme(user));
-            const buffer = await canvas.toBuffer("png");
+          const canvas = render(profile, getTheme(user));
+          const buffer = await canvas.toBuffer("png");
 
-            return {
-              content: getContent(t),
-              files: [{ name: "session.png", data: buffer, type: "image/png" }],
-              attachments: [],
-            };
-          },
-        })
-      );
+          return {
+            content: getContent(t),
+            files: [{ name: "session.png", data: buffer, type: "image/png" }],
+            attachments: [],
+          };
+        },
+      }));
 
       return {
         label: mode.formatted,

@@ -20,10 +20,9 @@ export type DeepFlatten<T> =
             ? Pick<T, K>
             : DeepFlatten<V> extends infer FV
               ? {
-                  [P in keyof FV as `${Extract<K, string | number>}.${Extract<
-                    P,
-                    string | number
-                  >}`]: FV[P];
+                  [
+                    P in keyof FV as `${Extract<K, string | number>}.${Extract<P, string | number>}`
+                  ]: FV[P];
                 }
               : never
           : Pick<T, K>
