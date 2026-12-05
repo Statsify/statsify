@@ -170,7 +170,7 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
-  async search(query: string): Promise<Pick<Guild, "name" | "nameFormatted">[]> {
+  async search(query: string): Promise<Pick<Guild, "name">[]> {
     if (!query) return [];
     const prefix = query.toLowerCase();
 
@@ -178,7 +178,7 @@ export class GuildService {
       .find({ nameToLower: { $gte: prefix, $lt: `${prefix}\uffff` } })
       .sort({ nameToLower: 1 })
       .limit(MAX_AUTOCOMPLETE_CHOICES)
-      .select({ _id: false, name: true, nameFormatted: true })
+      .select({ _id: false, name: true })
       .lean()
       .exec();
   }
