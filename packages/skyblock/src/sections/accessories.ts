@@ -21,7 +21,7 @@ import type {
   PriceMap,
   Rarity,
 } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
   COMMON: 3,
@@ -94,7 +94,7 @@ function getPowerStats(
 const isCandidate = (id: string, item: ItemsResource["items"][string]) =>
   item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
-function getStoredAccessories(member: RawMember, items: ItemsResource) {
+function getStoredAccessories(member: APIData, items: ItemsResource) {
   const { inv_contents, ender_chest_contents, personal_vault_contents, backpack_contents } =
     member.inventory ?? {};
   const blobs = [
@@ -120,7 +120,7 @@ function getStoredAccessories(member: RawMember, items: ItemsResource) {
   return stored;
 }
 
-function readBag(member: RawMember, items: ItemsResource): Bag | null {
+function readBag(member: APIData, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
@@ -176,7 +176,7 @@ function readBag(member: RawMember, items: ItemsResource): Bag | null {
 // Every unowned tier above the bag's best in a chain is a step.
 function getSteps(
   { active, owned, contacts }: Bag,
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap | undefined
 ) {
@@ -259,7 +259,7 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
 
 // Without a market, nothing has a cost.
 export function getAccessorySteps(
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap,
   market: boolean
@@ -267,15 +267,17 @@ export function getAccessorySteps(
   const bag = readBag(member, items);
   if (!bag) return null;
 
+  const highestAccessoryPower: number | undefined =
+    member.accessory_bag_storage?.highest_magical_power;
   return {
     accessoryPower: bag.accessoryPower,
-    highestAccessoryPower: member.accessory_bag_storage?.highest_magical_power,
+    highestAccessoryPower,
     steps: getSteps(bag, member, items, market ? prices : undefined),
   };
 }
 
 export function getAccessories(
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap,
   market: boolean
@@ -293,7 +295,7 @@ export function getAccessories(
   );
 
   const storage = member.accessory_bag_storage;
-  const tuning = storage?.tuning?.slot_0 ?? {};
+  const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
   const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
 
   return {

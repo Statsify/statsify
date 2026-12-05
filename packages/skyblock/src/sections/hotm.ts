@@ -41,7 +41,7 @@ const CORE_TOKENS = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 // A Crystal Nucleus run places each of these once.
 const NUCLEUS_CRYSTALS = ["amber", "amethyst", "jade", "sapphire", "topaz"] as const;
 
-export function getHotm(member: RawMember): HotmSection {
+export function getHotm(member: APIData): HotmSection {
   const tree = member.skill_tree;
   // Members from before loadouts keep their tree in mining_core.
   const core = member.mining_core ?? {};
@@ -59,7 +59,7 @@ export function getHotm(member: RawMember): HotmSection {
   const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
     /^mountain(_\d+)?$/.test(key)
   ).length;
-  const crystals = Object.values(core.crystals ?? {});
+  const crystals = Object.values<APIData>(core.crystals ?? {});
   const glacite = member.glacite_player_data;
 
   return {
@@ -97,7 +97,7 @@ export function getHotm(member: RawMember): HotmSection {
       ...NUCLEUS_CRYSTALS.map((gem) => core.crystals?.[`${gem}_crystal`]?.total_placed ?? 0)
     ),
     glacite: {
-      corpses: add(...Object.values(glacite?.corpses_looted ?? {})),
+      corpses: add(...Object.values<number>(glacite?.corpses_looted ?? {})),
       fossils: glacite?.fossils_donated?.length ?? 0,
       mineshafts: glacite?.mineshafts_entered ?? 0,
     },
