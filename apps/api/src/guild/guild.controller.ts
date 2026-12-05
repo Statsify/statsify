@@ -27,10 +27,10 @@ import { GuildService } from "./guild.service.js";
 @Controller("/guild")
 @ApiTags("Guild")
 export class GuildController {
-  readonly #guildService: GuildService;
+  private readonly guildService: GuildService;
 
   constructor(guildService: GuildService) {
-    this.#guildService = guildService;
+    this.guildService = guildService;
   }
 
   @ApiOperation({ summary: "Get a Guild" })
@@ -41,7 +41,7 @@ export class GuildController {
   @Get()
   @Auth({ weight: 120 })
   async getGuild(@Query() { guild: tag, type, cache }: GuildDto) {
-    const guild = await this.#guildService.get(tag, type, cache);
+    const guild = await this.guildService.get(tag, type, cache);
 
     return {
       success: !!guild,

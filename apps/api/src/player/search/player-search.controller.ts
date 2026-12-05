@@ -16,10 +16,10 @@ import { PlayerSearchService } from "./player-search.service.js";
 @Controller("/player/search")
 @ApiTags("Player")
 export class PlayerSearchController {
-  readonly #playerSearchService: PlayerSearchService;
+  private readonly playerSearchService: PlayerSearchService;
 
   constructor(playerSearchService: PlayerSearchService) {
-    this.#playerSearchService = playerSearchService;
+    this.playerSearchService = playerSearchService;
   }
 
   @ApiOperation({ summary: "Get a Fuzzy Searched List of Players" })
@@ -27,7 +27,7 @@ export class PlayerSearchController {
   @Auth({ weight: 0 })
   @Get()
   async getPlayers(@Query() { query }: PlayerSearchDto) {
-    const players = await this.#playerSearchService.get(query);
+    const players = await this.playerSearchService.get(query);
 
     return {
       success: true,
