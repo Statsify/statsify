@@ -50,7 +50,7 @@ const TITLE_HEIGHT: u32 = 17;
 
 pub const TITLE_ORIGIN: (u32, u32) = (8, 6);
 
-const CHEST_SCREEN: &str = "minecraft:gui/container/generic_54";
+pub(crate) const CHEST_SCREEN: &str = "minecraft:gui/container/generic_54";
 
 // GUI pixels across the chest screen texture, which HD packs draw larger
 const CHEST_SCREEN_SIZE: f64 = 256.0;
