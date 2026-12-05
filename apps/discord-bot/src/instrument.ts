@@ -7,7 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
 import { redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
 

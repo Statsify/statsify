@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
+import * as Sentry from "@sentry/nestjs";
 import { sentryOptions } from "@statsify/logger/sentry";
 
 // Init even without a DSN so withIsolationScope forks instead of sharing one

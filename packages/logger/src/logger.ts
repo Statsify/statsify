@@ -8,7 +8,7 @@
 
 import * as Sentry from "@sentry/node";
 import chalk from "chalk";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { formatDate } from "date-fns";
 import { inspect } from "node:util";
 import type { RequestAttributes } from "./event.ts";

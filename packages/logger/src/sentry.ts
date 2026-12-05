@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import type { NodeOptions } from "@sentry/node";
 
 type SentryDsnKey = Extract<Parameters<typeof config>[0], `sentry.${string}Dsn`>;

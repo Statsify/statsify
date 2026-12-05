@@ -316,6 +316,9 @@ importers:
       '@statsify/assets':
         specifier: workspace:^
         version: link:../../packages/assets
+      '@statsify/config':
+        specifier: workspace:^
+        version: link:../../packages/config
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger
@@ -337,6 +340,9 @@ importers:
       '@typegoose/typegoose':
         specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+      chalk:
+        specifier: 'catalog:'
+        version: 6.0.1
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
@@ -346,6 +352,9 @@ importers:
       handlebars:
         specifier: ^4.7.8
         version: 4.7.10
+      inquirer:
+        specifier: ^14.3.0
+        version: 14.3.1(@types/node@26.6.11)
       ioredis:
         specifier: 'catalog:'
         version: 6.1.1(supports-color@10.2.2)
@@ -389,6 +398,9 @@ importers:
       '@statsify/assets':
         specifier: workspace:^
         version: link:../../packages/assets
+      '@statsify/config':
+        specifier: workspace:^
+        version: link:../../packages/config
       '@statsify/discord':
         specifier: workspace:^
         version: link:../../packages/discord
@@ -444,42 +456,6 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
-
-  apps/scripts:
-    dependencies:
-      '@sentry/node':
-        specifier: 'catalog:'
-        version: 11.8.0
-      '@statsify/assets':
-        specifier: workspace:^
-        version: link:../../packages/assets
-      '@statsify/logger':
-        specifier: workspace:^
-        version: link:../../packages/logger
-      '@statsify/rendering':
-        specifier: workspace:^
-        version: link:../../packages/rendering
-      '@statsify/schemas':
-        specifier: workspace:^
-        version: link:../../packages/schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../../packages/util
-      chalk:
-        specifier: 'catalog:'
-        version: 6.0.1
-      inquirer:
-        specifier: ^14.3.0
-        version: 14.3.1(@types/node@26.6.11)
-      ioredis:
-        specifier: 'catalog:'
-        version: 6.1.1(supports-color@10.2.2)
-      skia-canvas:
-        specifier: 'catalog:'
-        version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      tiny-discord:
-        specifier: 'catalog:'
-        version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
 
   apps/site:
     dependencies:
@@ -562,6 +538,9 @@ importers:
       '@statsify/assets':
         specifier: workspace:^
         version: link:../../packages/assets
+      '@statsify/config':
+        specifier: workspace:^
+        version: link:../../packages/config
       '@statsify/discord':
         specifier: workspace:^
         version: link:../../packages/discord
@@ -610,6 +589,9 @@ importers:
       '@statsify/assets':
         specifier: workspace:^
         version: link:../../packages/assets
+      '@statsify/config':
+        specifier: workspace:^
+        version: link:../../packages/config
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger
@@ -637,15 +619,15 @@ importers:
       '@nestjs/swagger':
         specifier: 'catalog:'
         version: 11.4.8(@fastify/static@8.3.0)(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
+      '@statsify/config':
+        specifier: workspace:^
+        version: link:../config
       '@statsify/rendering':
         specifier: workspace:^
         version: link:../rendering
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../util
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -665,6 +647,12 @@ importers:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
 
+  packages/config:
+    dependencies:
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
+
   packages/discord:
     dependencies:
       '@sentry/node':
@@ -676,6 +664,9 @@ importers:
       '@statsify/assets':
         specifier: workspace:^
         version: link:../assets
+      '@statsify/config':
+        specifier: workspace:^
+        version: link:../config
       '@statsify/logger':
         specifier: workspace:^
         version: link:../logger
@@ -715,9 +706,9 @@ importers:
       '@sentry/node':
         specifier: 'catalog:'
         version: 11.8.0
-      '@statsify/util':
+      '@statsify/config':
         specifier: workspace:^
-        version: link:../util
+        version: link:../config
       chalk:
         specifier: 'catalog:'
         version: 6.0.1

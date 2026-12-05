@@ -8,7 +8,7 @@
 
 import { Redis } from "ioredis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { incrementRequestAttributes, withRequestEvent } from "@statsify/logger";
 
 const redis = new Redis(await config("database.redisUrl"));

@@ -23,7 +23,7 @@ import {
 import { ButtonStyle, InteractionResponseType, TextInputStyle } from "discord-api-types/v10";
 import { STATUS_COLORS, setRequestAttributes } from "@statsify/logger";
 import { User } from "@statsify/schemas";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 
 const SUPPORT_BOT_GUILD_ID = await config("supportBot.guild");
 const SUPPORT_BOT_MEMBER_ROLE_ID = await config("supportBot.memberRole");

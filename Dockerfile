@@ -45,7 +45,7 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 FROM base AS pruner
 RUN --mount=type=bind,target=/src,rw \
     cd /src && \
-    turbo prune api discord-bot support-bot verify-server scripts --docker --out-dir /pruned
+    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
 
 # build every app
 FROM base AS builder
@@ -69,8 +69,7 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 
 FROM builder AS backgrounds
 COPY assets /app/assets
-WORKDIR /app/apps/scripts
-RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
+RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
@@ -130,11 +129,8 @@ WORKDIR /app/apps/verify-server
 USER statsify
 CMD ["node", "--enable-source-maps", "--import", "./src/instrument.ts", "."]
 
-FROM runtime AS scripts
+FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
-COPY --from=builder /app/apps/scripts apps/scripts
-WORKDIR /app/apps/scripts
 COPY <<EOF crontab
-*/10 * * * * node --enable-source-maps --import ./src/instrument.ts src/limit-redis.ts
+*/10 * * * * node --enable-source-maps --import ./dist/leaderboards/limit-redis.instrument.js dist/leaderboards/limit-redis.js
 EOF
-USER statsify
