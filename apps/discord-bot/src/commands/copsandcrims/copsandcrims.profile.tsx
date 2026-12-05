@@ -16,7 +16,7 @@ import {
   formatProgression,
 } from "#components";
 import { CopsAndCrimsModes, FormattedGame, type GameMode } from "@statsify/schemas";
-import { formatRecordTime } from "@statsify/util";
+import { formatRecordTime } from "#lib/format-record-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface CopsAndCrimsProfileProps extends BaseProfileProps {
@@ -102,7 +102,7 @@ export const CopsAndCrimsProfile = ({
             <Historical.exclude time={time}>
               <Table.td
                 title={t("stats.bestTime")}
-                value={formatRecordTime(stats.fastestWin)}
+                value={formatRecordTime(t, stats.fastestWin)}
                 color="§b"
               />
             </Historical.exclude>

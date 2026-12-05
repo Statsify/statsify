@@ -22,14 +22,16 @@ const GeneralProfileHeaderBody = ({ guild, status, t }: GeneralProfileHeaderBody
   const online = status.online ? `§a${t("stats.online")}` : `§c${t("stats.offline")}`;
 
   const firstLogin = formatDateTime(t, status.firstLogin);
-  const lastLogin = status.lastLogin ? formatDateTime(t, status.lastLogin) : "N/A";
+  const lastLogin = status.lastLogin
+    ? formatDateTime(t, status.lastLogin)
+    : t("stats.notAvailable");
 
   return (
     <div height="remaining" width="remaining" direction="row">
       <div width="remaining" height="100%" direction="column">
         <box width="100%" height="50%">
           <text>
-            §7{t("stats.guild.guild")}: §2{guild?.name ?? "N/A"}
+            §7{t("stats.guild.guild")}: §2{guild?.name ?? t("stats.notAvailable")}
           </text>
         </box>
         <box width="100%" height="50%">
