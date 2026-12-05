@@ -9,7 +9,7 @@
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
 import { getTrophyFishTexture } from "#textures";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import {
   type FishingSection,
   TROPHY_HUNTER_RANKS,

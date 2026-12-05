@@ -7,7 +7,7 @@
  */
 
 import { ITEM_MODELS, MATERIAL_IDS, PET_TEXTURES } from "#data";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import {
   PET_SKIN_PREFIX,
   RARITIES,
@@ -16,12 +16,11 @@ import {
   type Rarity,
 } from "#types";
 import { MODEL_STATE } from "./icon-key.js";
-import type { RawItem, RawItemAttributes } from "#raw";
 
 type ItemModel = Pick<ItemTexture, "model" | "customData">;
 
 // NEU's model wins, as an item's own tag keeps the model it was made with.
-function getItemModel(attributes: RawItemAttributes = {}, itemModel?: string): ItemModel {
+function getItemModel(attributes: APIData = {}, itemModel?: string): ItemModel {
   const neuModel = attributes.id === undefined ? undefined : ITEM_MODELS[attributes.id];
   const model = neuModel ?? itemModel;
   if (!model) return {};
@@ -41,7 +40,7 @@ export function skinHash(value: string): string | undefined {
   return textures?.SKIN?.url?.split("/").at(-1);
 }
 
-export function getItemTexture(item: RawItem): ItemTexture {
+export function getItemTexture(item: APIData): ItemTexture {
   const model = getItemModel(item.tag?.ExtraAttributes, item.tag?.ItemModel);
   const value = item.tag?.SkullOwner?.Properties?.textures?.[0]?.Value;
   const skin = value && skinHash(value);
