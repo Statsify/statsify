@@ -128,10 +128,7 @@ export function toItemView(item: APIData): ItemView {
 }
 
 // A toolkit's tool has no name or lore, so the items resource draws it.
-export function toToolkitItemView(
-  attributes: RawItemAttributes,
-  items: ItemsResource
-): ItemView | null {
+export function toToolkitItemView(attributes: APIData, items: ItemsResource): ItemView | null {
   const resource = attributes.id ? items.items[attributes.id] : undefined;
   const texture = resource && resourceTexture(resource);
   if (!attributes.id || !resource || !texture) return null;

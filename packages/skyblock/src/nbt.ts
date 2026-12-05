@@ -10,17 +10,17 @@ import nbt from "prismarine-nbt";
 import { gunzipSync } from "node:zlib";
 import type { APIData } from "@statsify/util";
 
-const fromBase64 = (data: string | { data: string }) =>
+const fromBase64 = (data: string | APIData) =>
   Buffer.from(typeof data === "string" ? data : data.data, "base64");
 
-function decodeCompound(buffer: Buffer) {
+function decodeCompound(buffer: Buffer): APIData {
   // The async gunzip opens a zlib stream per blob, which tripled peak memory.
   return nbt.simplify(nbt.parseUncompressed(gunzipSync(buffer), "big"));
 }
 
-function decodeItems(buffer: Buffer): (RawItem | null)[] {
+function decodeItems(buffer: Buffer): (APIData | null)[] {
   const { i } = decodeCompound(buffer) as {
-    i?: (RawItem | Record<string, never>)[];
+    i?: (APIData | Record<string, never>)[];
   };
 
   // Garden and hunting toolkit blobs are one bare compound, not a slot list.
@@ -30,15 +30,14 @@ function decodeItems(buffer: Buffer): (RawItem | null)[] {
   return i.map((slot: APIData) => ("id" in slot ? slot : null));
 }
 
-export const decodeInventory = (data: string | { data: string }) => decodeItems(fromBase64(data));
+export const decodeInventory = (data: string | APIData) => decodeItems(fromBase64(data));
 
 // An item's nested blob, like a cake bag's cakes, is a gzipped byte array.
 export const decodeNestedInventory = (bytes: number[]) =>
   decodeItems(Buffer.from(Int8Array.from(bytes).buffer));
 
 // A toolkit's tool is its bare ExtraAttributes, with no slot around it.
-export const decodeAttributes = (data: string | { data: string }) =>
-  decodeCompound(fromBase64(data)) as RawItemAttributes;
+export const decodeAttributes = (data: string | APIData) => decodeCompound(fromBase64(data));
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;

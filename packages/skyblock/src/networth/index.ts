@@ -35,9 +35,8 @@ import { getInventoryPages, sortByKey } from "../sections/inventories.js";
 import { getItemTexture, getPetTexture, resourceTexture } from "#textures";
 import { hasMarket } from "../profiles.js";
 import { normalizeItemText } from "#lore";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import { toToolkitItemView } from "#items";
-import type { RawItem, RawItemsResource, RawMember, RawNbt, RawPet } from "#raw";
 import {
   NETWORTH_SECTION,
   SECTIONS,
@@ -225,12 +224,12 @@ function getCheapestRarity(type: string, rarities: (typeof PET_STATS)[string], m
 }
 
 function getMissingPets(
-  member: RawMember,
+  member: APIData,
   map: PriceMap,
   items: ItemsResource,
   market: boolean
 ): MissingPet[] {
-  const owned = new Set(member.pets_data?.pets?.map(({ type }) => type));
+  const owned = new Set<string>(member.pets_data?.pets?.map(({ type }: APIData) => type));
   const missing = Object.entries(PET_STATS).filter(([type]) => !owned.has(type));
 
   const toMissingPet = (type: string, rarity: Rarity, price?: number): MissingPet => ({
@@ -263,7 +262,7 @@ function getMissingPets(
 }
 
 // The library prices a toolkit's tool as an item named from the resource.
-function toToolkitItem(blob: RawNbt, items: ItemsResource): RawItem | null {
+function toToolkitItem(blob: APIData, items: ItemsResource): APIData | null {
   const attributes = decodeAttributes(blob);
   const view = toToolkitItemView(attributes, items);
   if (!view) return null;
@@ -277,7 +276,7 @@ function toToolkitItem(blob: RawNbt, items: ItemsResource): RawItem | null {
 }
 
 // The library adds these years in its profile parse, which items skip.
-function setCakeBagYears(item: RawItem) {
+function setCakeBagYears(item: APIData) {
   const attributes = item.tag?.ExtraAttributes;
   if (!attributes?.new_year_cake_bag_data) return;
 
@@ -308,9 +307,9 @@ function getNetworthOrder(id: string) {
   return index === -1 ? NETWORTH_ORDER.length : index;
 }
 
-function getEquipment(member: RawMember) {
+function getEquipment(member: APIData) {
   const blobs = [member.inventory?.equipment_contents];
-  for (const set of Object.values(member.loadout?.equipment ?? {})) {
+  for (const set of Object.values<APIData>(member.loadout?.equipment ?? {})) {
     if (typeof set === "number") continue;
     blobs.push(...EQUIPMENT_PIECES.map((piece) => set[piece]));
   }
@@ -319,12 +318,12 @@ function getEquipment(member: RawMember) {
 }
 
 async function getInventoryValues(
-  member: RawMember,
+  member: APIData,
   map: PriceMap,
   items: ItemsResource
 ): Promise<InventoryValues | null> {
   // Networth leaves out a tool its toolkit doesn't hold.
-  const unheld = new Set<RawItem>();
+  const unheld = new Set<APIData>();
   const inventories = await getInventoryPages(member, decodeInventory, (blob, held) => {
     const item = toToolkitItem(blob, items);
     if (item && !held) unheld.add(item);
@@ -333,7 +332,7 @@ async function getInventoryValues(
   if (!inventories) return null;
 
   const options = { prices: toNetworthPrices(map) };
-  const price = async (item: RawItem | null) => {
+  const price = async (item: APIData | null) => {
     // The item calculator throws on an item without ExtraAttributes.
     if (!item?.tag?.ExtraAttributes || unheld.has(item)) return null;
     setCakeBagYears(item);
@@ -389,7 +388,7 @@ async function getInventoryValues(
   totals.backpacks = add(totals.backpacks ?? 0, ...backpackIcons.map((coins) => coins ?? 0));
 
   const sacks: InventoryValues["sacks"] = {};
-  for (const [id, count] of Object.entries(member.inventory?.sacks_counts ?? {})) {
+  for (const [id, count] of Object.entries<number>(member.inventory?.sacks_counts ?? {})) {
     const coins = map.entries[id]?.coins;
     if (count > 0 && coins) sacks[id] = count * coins;
   }

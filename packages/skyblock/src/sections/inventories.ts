@@ -6,13 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup, type APIData } from "@statsify/util";
 import { decodeAttributes } from "#nbt";
 import { decodeSlots, toToolkitItemView } from "#items";
 import { resourceItem } from "#textures";
 import { setImmediate } from "node:timers/promises";
 import type { InventoriesSection, InventoryId, ItemsResource } from "#types";
-import type { RawMember, RawNbt, RawToolkit } from "#raw";
 
 // The bags are paged at the size of an ender chest page.
 const PAGE_SIZE = 45;
@@ -35,15 +34,15 @@ export const sortByKey = (blobs: Record<string, APIData> = {}) =>
 // The hotbar comes first in the blob and last on screen.
 const moveHotbarLast = <T>(slots: T[]) => [...slots.slice(9), ...slots.slice(0, 9)];
 
-type GetTool<T> = (blob: RawNbt, held: boolean) => T | null;
+type GetTool<T> = (blob: APIData, held: boolean) => T | null;
 
 // The used-up Hunting Toolkit item sits beside the tools, so it's skipped.
-function getToolkitSlots<T>(toolkit: RawToolkit, getTool: GetTool<T>) {
+function getToolkitSlots<T>(toolkit: APIData, getTool: GetTool<T>) {
   const slots: T[] = [];
   for (const [kind, tools] of Object.entries(toolkit)) {
     if (!Array.isArray(tools) || kind === "HUNTING_TOOLKIT") continue;
 
-    for (const [slot, blob] of (tools as (RawNbt | null)[]).entries()) {
+    for (const [slot, blob] of tools.entries()) {
       // IN_USE marks a tool taken out of the toolkit into an inventory.
       const held = Boolean(toolkit.IS_UNLOCKED) && toolkit.IN_USE?.[kind]?.[slot] !== true;
       const tool = blob && getTool(blob, held);
@@ -54,15 +53,15 @@ function getToolkitSlots<T>(toolkit: RawToolkit, getTool: GetTool<T>) {
 }
 
 export async function getInventoryPages<T>(
-  member: RawMember,
-  getSlots: (blob: RawNbt) => (T | null)[],
+  member: APIData,
+  getSlots: (blob: APIData) => (T | null)[],
   getTool: GetTool<T>
 ) {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
   // Each blob is a synchronous gunzip, so other requests run between them.
-  const decode = async (blob: RawNbt) => {
+  const decode = async (blob: APIData) => {
     await setImmediate();
     return getSlots(blob);
   };
@@ -97,7 +96,7 @@ export async function getInventoryPages<T>(
 }
 
 export async function getInventories(
-  member: RawMember,
+  member: APIData,
   items: ItemsResource
 ): Promise<InventoriesSection | null> {
   const inventory = member.inventory;
