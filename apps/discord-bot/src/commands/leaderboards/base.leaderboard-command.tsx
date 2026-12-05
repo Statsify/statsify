@@ -24,7 +24,7 @@ import {
   LeaderboardType,
 } from "./leaderboard.profile.js";
 import { LeaderboardQuery, PostLeaderboardResponse } from "@statsify/api-client";
-import { Guild, Player, User, parseLeaderboardValue } from "@statsify/schemas";
+import { Guild, Player, type User, parseLeaderboardValue } from "@statsify/schemas";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
