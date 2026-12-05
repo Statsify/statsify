@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatPreciseTime, formatTime } from "@statsify/util";
 import { Field } from "#metadata";
 import {
   type GamePrefix,
@@ -101,7 +101,7 @@ export class PVPRun {
   @Field()
   kdr: number;
 
-  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
+  @Field({ leaderboard: { formatter: formatPreciseTime, limit: 50_000 } })
   record: number;
 
   @Field()
@@ -155,7 +155,7 @@ export class TNTRun {
   @Field()
   wlr: number;
 
-  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
+  @Field({ leaderboard: { formatter: formatPreciseTime, limit: 50_000 } })
   record: number;
 
   @Field()

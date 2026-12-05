@@ -34,6 +34,7 @@ export const QuakeProfile = ({
     [t("stats.godlikes"), t(quake.godlikes), "§3"],
     [t("stats.trigger"), `${t(quake.trigger)}s`, "§b"],
     [t("stats.highestKillstreak"), t(quake.highestKillstreak), "§4"],
+    [t("stats.blocksTraveled"), t(stats.blocksTraveled), "§b"],
   ];
 
   return (
@@ -61,10 +62,17 @@ export const QuakeProfile = ({
         </Table.tr>
         <Table.tr>
           <Table.td title={t("stats.shotsFired")} value={t(stats.shotsFired)} color="§a" />
-          <Table.td title={t("stats.headshots")} value={t(stats.headshots)} color="§c" />
+          <Table.td title={t("stats.headshots")} value={t(stats.headshots)} color="§6" />
+        </Table.tr>
+        <Table.tr>
           <Table.td
             title={t("stats.shotAccuracy")}
             value={`${t(stats.quakeShotAccuracy)}%`}
+            color="§a"
+          />
+          <Table.td
+            title={t("stats.headshotAccuracy")}
+            value={`${t(stats.headshotAccuracy)}%`}
             color="§6"
           />
         </Table.tr>
