@@ -99,7 +99,7 @@ export class User {
   }
 
   static hasCustomBadge(user: User | null): boolean {
-    return this.#isTier(user, UserTier.GOLD) && (user?.hasBadge ?? false);
+    return User.#isTier(user, UserTier.GOLD) && (user?.hasBadge ?? false);
   }
 
   static getLogo(user: User | null) {
