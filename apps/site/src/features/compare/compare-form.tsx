@@ -8,65 +8,73 @@
 
 import { Box } from "~/components/ui/box";
 import { type GameFrame, gameLink, pageSearch } from "~/features/game/game-data";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { localePrefix } from "~/i18n/locales";
 import { useEffect, useId, useRef } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { useRevealOnOpen } from "~/features/player/share-panel";
 import { useTranslation } from "react-i18next";
 
-const localeRoute = getRouteApi("/{-$locale}");
-
-// The form submits to /compare before the page's scripts load.
 export function ComparePanel({ id, page }: { id: string; page: GameFrame }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const search = pageSearch(page);
+
+  return (
+    <Box id={id} title={<h2 className="mc-crisp text-mc-1.5">{t("compare.title")}</h2>}>
+      <CompareForm
+        panelId={id}
+        label={t("compare.player")}
+        onCompare={(b) =>
+          navigate({
+            ...gameLink({ kind: "compare", a: page.username, b }, page.game.key),
+            search,
+          })
+        }
+      />
+    </Box>
+  );
+}
+
+export function CompareForm({
+  panelId,
+  label,
+  onCompare,
+}: {
+  panelId: string;
+  label: string;
+  onCompare: (name: string) => Promise<void>;
+}) {
+  const { t } = useTranslation();
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
-  const { locale } = localeRoute.useRouteContext();
-  const search = pageSearch(page);
-  useRevealOnOpen(id);
-  // Focusing with scroll would move the heading out of view.
+  useRevealOnOpen(panelId);
+  // Focusing the input must leave the panel heading in view.
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
   }, []);
 
   return (
-    <Box id={id} title={<h2 className="mc-crisp text-mc-1.5">{t("compare.title")}</h2>}>
-      <form
-        method="get"
-        action={`${localePrefix(locale)}/compare`}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const b = String(new FormData(event.currentTarget).get("b")).trim();
-          void navigate({
-            ...gameLink({ kind: "compare", a: page.username, b }, page.game.key),
-            search,
-          });
-        }}
-        className="flex flex-wrap items-center gap-3"
-      >
-        <input type="hidden" name="a" value={page.username} />
-        <input type="hidden" name="game" value={page.game.key} />
-        {Object.entries(search).map(
-          ([key, value]) =>
-            value !== undefined && <input key={key} type="hidden" name={key} value={value} />
-        )}
-        <label htmlFor={inputId} className="mc-crisp shrink-0 text-mc-1 text-mc-gray">
-          {t("compare.player")}
-        </label>
-        <input
-          ref={input}
-          id={inputId}
-          name="b"
-          required
-          autoComplete="off"
-          spellCheck={false}
-          className="h-11 min-w-0 grow basis-40 bg-blackify-800 px-3 text-mc-1.5 text-white focus-visible:focus-ring-inset"
-        />
-        <button type="submit" className="mc-submit">
-          {t("compare.submit")}
-        </button>
-      </form>
-    </Box>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void onCompare(String(new FormData(event.currentTarget).get("b")).trim());
+      }}
+      className="flex flex-wrap items-center gap-3"
+    >
+      <label htmlFor={inputId} className="mc-crisp shrink-0 text-mc-1 text-mc-gray">
+        {label}
+      </label>
+      <input
+        ref={input}
+        id={inputId}
+        name="b"
+        required
+        autoComplete="off"
+        spellCheck={false}
+        className="h-11 min-w-0 grow basis-40 bg-blackify-800 px-3 text-mc-1.5 text-white focus-visible:focus-ring-inset"
+      />
+      <button type="submit" className="mc-submit">
+        {t("compare.submit")}
+      </button>
+    </form>
   );
 }
