@@ -33,20 +33,10 @@ export class Player {
   @Field()
   plusColor: Color;
 
-  @Field({
-    docs: {
-      description: "The player's name with their rank color as seen in game lobbies",
-      examples: ["§bj4cobi"],
-    },
-  })
+  @Field()
   prefixName: string;
 
-  @Field({
-    docs: {
-      description: "The player's name with their formatted rank",
-      examples: ["§b[MVP§c+] j4cobi"],
-    },
-  })
+  @Field()
   displayName: string;
 
   @Field()
@@ -61,16 +51,12 @@ export class Player {
   @Field()
   skyblock: PlayerSkyBlock;
 
-  @Field({
-    leaderboard: { enabled: false },
-    docs: { description: "The time the player's cache expires" },
-  })
+  @Field({ leaderboard: { enabled: false } })
   expiresAt: number;
 
   @Field({
     leaderboard: { enabled: false },
     store: { required: false, serialize: false, deserialize: false },
-    docs: { description: "The time the player's session stats last reset" },
   })
   sessionReset?: number;
 

@@ -6,21 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
-import {
-  ErrorResponse,
-  LeaderboardQuery,
-  PostLeaderboardResponse,
-  PostSkyBlockRankingsResponse,
-} from "@statsify/api-client";
+import { LeaderboardQuery } from "@statsify/api-client";
 import { PlayerDto, SkyBlockLeaderboardDto } from "#dtos";
 import { SkyBlockLeaderboardService } from "./skyblock-leaderboard.service.js";
 import { SkyBlockStats } from "@statsify/schemas";
 
 @Controller("/skyblock/leaderboards")
-@ApiTags("SkyBlock")
 export class SkyBlockLeaderboardController {
   private readonly skyblockLeaderboardService: SkyBlockLeaderboardService;
 
@@ -29,12 +22,6 @@ export class SkyBlockLeaderboardController {
   }
 
   @Post()
-  @ApiOperation({
-    summary: "Get a SkyBlock Leaderboard",
-    description: "One row per member of a profile.",
-  })
-  @ApiOkResponse({ type: PostLeaderboardResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.WORKER, weight: 3 })
   getSkyBlockLeaderboard(@Body() { field, page, player, position }: SkyBlockLeaderboardDto) {
     let input: number | string;
@@ -55,13 +42,6 @@ export class SkyBlockLeaderboardController {
   }
 
   @Post("/rankings")
-  @ApiOperation({
-    summary: "Get a Player's SkyBlock Rankings",
-    description:
-      "Every board the player is on, best rank first, each at the player's best profile on it.",
-  })
-  @ApiOkResponse({ type: [PostSkyBlockRankingsResponse] })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.WORKER, weight: 5 })
   getSkyBlockRankings(@Body() { player }: PlayerDto) {
     return this.skyblockLeaderboardService.getPlayerRankings(player);
