@@ -1,4 +1,5 @@
 use cgmath::{Deg, ElementWise, Matrix3, SquareMatrix, Vector3, Zero};
+use statsify_render_core::geometry::{axis_angle, sin_cos};
 
 use crate::display::Display;
 use crate::model::{Axis, Direction, Element, ElementRotation, Model};
@@ -146,20 +147,20 @@ impl BakedRotation {
       };
     };
 
-    let angle = Deg(rotation.angle);
-
-    let matrix = match rotation.axis {
-      Axis::X => Matrix3::from_angle_x(angle),
-      Axis::Y => Matrix3::from_angle_y(angle),
-      Axis::Z => Matrix3::from_angle_z(angle),
+    let axis = match rotation.axis {
+      Axis::X => Vector3::unit_x(),
+      Axis::Y => Vector3::unit_y(),
+      Axis::Z => Vector3::unit_z(),
     };
+
+    let matrix = Matrix3::from(axis_angle(axis, Deg(rotation.angle)));
 
     // `rescale` stretches the two axes across the turn so a rotated face spans the block again. 1.8
     // checks only for 22.5 degrees: every other angle, 0 included, gets the 45-degree factor.
     let stretch = match (rotation.rescale, rotation.angle.abs() == 22.5) {
       (false, _) => 1.0,
-      (true, true) => 1.0 / 22.5f32.to_radians().cos(),
-      (true, false) => 1.0 / 45f32.to_radians().cos(),
+      (true, true) => 1.0 / sin_cos(Deg(22.5)).1,
+      (true, false) => 1.0 / sin_cos(Deg(45.0)).1,
     };
 
     let scale = match rotation.axis {
