@@ -27,22 +27,10 @@ export type HistoricalOptions = Omit<
 
 export type StoreOptions = Partial<StoreMetadata>;
 
-export type DocOptions = Partial<{
-  hide: boolean;
-  examples: string[];
-  enum: any[];
-  enumName: string;
-  description: string;
-  deprecated: boolean;
-  min: number;
-  max: number;
-}>;
-
 export interface FieldOptions {
   type?: TypeOptions;
   leaderboard?: LeaderboardOptions;
   historical?: HistoricalOptions;
   store?: StoreOptions;
-  docs?: DocOptions;
   mongo?: Partial<BasePropOptions>;
 }

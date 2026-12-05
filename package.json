@@ -24,7 +24,6 @@
     "discord-bot": "pnpm --filter discord-bot",
     "support-bot": "pnpm --filter support-bot",
     "site-legacy": "pnpm --filter site-legacy",
-    "scripts": "pnpm --filter scripts",
     "verify-server": "pnpm --filter verify-server"
   },
   "packageManager": "pnpm@12.16.1",
