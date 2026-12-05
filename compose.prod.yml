@@ -98,10 +98,10 @@ services:
       driver: local
 
   leaderboard-limiting:
-    image: statsify-scripts:${TAG:-latest}
+    image: statsify-leaderboard-limiting:${TAG:-latest}
     build:
       context: .
-      target: scripts
+      target: leaderboard-limiting
     command: ["supercronic", "crontab"]
     restart: unless-stopped
     network_mode: host

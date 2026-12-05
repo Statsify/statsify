@@ -334,6 +334,9 @@ importers:
       '@typegoose/typegoose':
         specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+      chalk:
+        specifier: 'catalog:'
+        version: 6.0.1
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
@@ -343,6 +346,9 @@ importers:
       handlebars:
         specifier: ^4.7.8
         version: 4.7.10
+      inquirer:
+        specifier: ^14.3.0
+        version: 14.3.1(@types/node@26.6.11)
       ioredis:
         specifier: 'catalog:'
         version: 6.1.1(supports-color@10.2.2)
@@ -441,39 +447,6 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
-
-  apps/scripts:
-    dependencies:
-      '@statsify/assets':
-        specifier: workspace:^
-        version: link:../../packages/assets
-      '@statsify/config':
-        specifier: workspace:^
-        version: link:../../packages/config
-      '@statsify/logger':
-        specifier: workspace:^
-        version: link:../../packages/logger
-      '@statsify/rendering':
-        specifier: workspace:^
-        version: link:../../packages/rendering
-      '@statsify/schemas':
-        specifier: workspace:^
-        version: link:../../packages/schemas
-      chalk:
-        specifier: 'catalog:'
-        version: 6.0.1
-      inquirer:
-        specifier: ^14.3.0
-        version: 14.3.1(@types/node@26.6.11)
-      ioredis:
-        specifier: 'catalog:'
-        version: 6.1.1(supports-color@10.2.2)
-      skia-canvas:
-        specifier: 'catalog:'
-        version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      tiny-discord:
-        specifier: 'catalog:'
-        version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
 
   apps/site:
     dependencies:
