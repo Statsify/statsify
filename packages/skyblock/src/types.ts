@@ -194,6 +194,7 @@ export interface ItemView {
   // Lore keeps its § codes, normalized as 1.8 draws them.
   lore: string[];
   rarity?: Rarity;
+  glint: boolean;
   texture: ItemTexture;
   reforge?: string;
   // An accessory's enrichment is its stat id.

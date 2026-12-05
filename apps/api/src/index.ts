@@ -91,7 +91,7 @@ const app = createApp(
     playerLeaderboardService,
     playerSearchService,
     sessionService: new SessionService(playerService),
-    skinService: new SkinService(),
+    skinService: new SkinService(redis),
     skyblockService: new SkyBlockService(
       playerService,
       hypixelService,
