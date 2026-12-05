@@ -6,41 +6,34 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIData } from "@statsify/util";
 import { join } from "node:path";
-import { writeFileSync } from "node:fs";
+import { parseQuestTargets } from "./quest-targets.ts";
+import { writeFile } from "node:fs/promises";
 
-interface QuestObjective {
-  id: string;
-  type: string;
-  integer?: number;
+const QUESTS_URL = "https://api.hypixel.net/v2/resources/quests";
+const QUESTS_TIMEOUT = 30_000;
+
+let resource: APIData | undefined;
+
+try {
+  const response = await fetch(QUESTS_URL, { signal: AbortSignal.timeout(QUESTS_TIMEOUT) });
+  if (!response.ok) throw new Error(`Failed to fetch quests: ${response.status}`);
+
+  resource = await response.json();
+} catch (error) {
+  console.error(error);
 }
 
-interface Quest {
-  id: string;
-  objectives: QuestObjective[];
+const targets = parseQuestTargets(resource);
+
+if (targets) {
+  await writeFile(
+    join(import.meta.dirname, "objective-targets.json"),
+    `${JSON.stringify(targets, null, 2)}\n`
+  );
+
+  console.log(`Wrote ${Object.keys(targets).length} quest targets`);
+} else {
+  console.warn("Kept the committed quest targets");
 }
-
-const response = await fetch("https://api.hypixel.net/v2/resources/quests", {
-  signal: AbortSignal.timeout(30_000),
-});
-if (!response.ok) throw new Error(`Failed to fetch quests: ${response.status}`);
-
-const { quests } = (await response.json()) as {
-  quests: Record<string, Quest[]>;
-};
-
-const targets = Object.values(quests)
-  .flat()
-  .filter(({ objectives }) => objectives.length === 1 && objectives[0].type === "IntegerObjective")
-  .map(
-    ({ id, objectives: [objective] }) =>
-      [id, { objective: objective.id, target: objective.integer }] as const
-  )
-  .sort(([a], [b]) => a.localeCompare(b));
-
-writeFileSync(
-  join(import.meta.dirname, "objective-targets.json"),
-  `${JSON.stringify(Object.fromEntries(targets), null, 2)}\n`
-);
-
-console.log(`Wrote ${targets.length} quest targets`);
