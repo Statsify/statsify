@@ -8,11 +8,7 @@
 
 import { prettify } from "@statsify/util";
 
-type ModeMetadata = {
-  aliases?: string[];
-  description?: string;
-  emoji?: string;
-};
+type ModeMetadata = { aliases?: string[] };
 
 export type GameMode<Modes extends Mode[]> = {
   [Key in ApiModeFromGameModes<Modes>]: {
@@ -56,10 +52,16 @@ export class GameModes<Modes extends Mode[]> {
     this.#modes = modes
       .filter((m) => "api" in m)
       .map((m) => ({
-        ...m,
+        hypixel: m.hypixel,
+        api: m.api,
         formatted: m.formatted ?? prettify(m.api),
+        aliases: m.aliases,
         submodes:
-          m.submodes?.map((sm) => ({ ...sm, formatted: sm.formatted ?? prettify(sm.api) })) ?? [],
+          m.submodes?.map((sm) => ({
+            api: sm.api,
+            formatted: sm.formatted ?? prettify(sm.api),
+            aliases: sm.aliases,
+          })) ?? [],
       })) as GameModeWithSubModes<Modes>[];
 
     this.#hypixelModes = Object.fromEntries(
