@@ -7,5 +7,8 @@
     "fmt": "cargo fmt",
     "fmt:ci": "cargo fmt --check",
     "test": "cargo test"
+  },
+  "devDependencies": {
+    "@statsify/render-core": "workspace:^"
   }
 }
