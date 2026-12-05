@@ -127,9 +127,9 @@ export class Guild {
 
     this.tag = data.tag;
     this.tagColor = new Color(data.tagColor ?? "GRAY");
-    this.tagFormatted = this.tag ? `${this.tagColor}[${this.tag}${this.tagColor}]` : "";
+    this.tagFormatted = this.tag ? `${this.tagColor.code}[${this.tag}${this.tagColor.code}]` : "";
 
-    this.nameFormatted = `${this.tagColor}${this.name}${
+    this.nameFormatted = `${this.tagColor.code}${this.name}${
       this.tagFormatted ? ` ${this.tagFormatted}` : ""
     }`;
 

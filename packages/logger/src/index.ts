@@ -217,7 +217,8 @@ export class Logger implements LoggerService {
     const color = ColorByLogLevel[logLevel];
 
     for (const message of messages) {
-      const output = typeof message === "object" ? JSON.stringify(message) : message;
+      // oxlint-disable-next-line no-base-to-string -- objects take the JSON branch
+      const output = typeof message === "object" ? JSON.stringify(message) : String(message);
       const timeStamp = Logger.#getTimeStamp();
 
       const computedMessage = `${chalk.bold(icon)} ${chalk.hex(color.toString(16))(

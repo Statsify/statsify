@@ -62,6 +62,8 @@ interface UpdateUser {
   locale?: string | null;
 }
 
+type QueryParams = Record<string, string | number | boolean | null | undefined>;
+
 const isProduction = (await config("environment")) === "prod";
 
 export class ApiService {
@@ -272,7 +274,7 @@ export class ApiService {
   async #requestKey<T, K extends keyof T>(
     url: string,
     key: K,
-    params?: Record<string, unknown>,
+    params?: QueryParams,
     method: Method = "GET"
   ) {
     const data = await this.#request<T>(url, params, method);
@@ -286,7 +288,7 @@ export class ApiService {
 
   async #request<T>(
     url: string,
-    params: Record<string, unknown> | undefined,
+    params: QueryParams | undefined,
     method: Method = "GET",
     { body, headers, responseType = "json" }: ExtraData = {}
   ): Promise<T> {
@@ -352,7 +354,7 @@ export class ApiService {
     return data;
   }
 
-  async #requestImage(url: string, params?: Record<string, unknown>) {
+  async #requestImage(url: string, params?: QueryParams) {
     const buffer = await this.#request<Buffer>(url, params, "GET", {
       responseType: "arraybuffer",
     });
