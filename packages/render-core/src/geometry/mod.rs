@@ -16,8 +16,7 @@ pub struct Rotation {
   pub pivot: Vector3<f32>,
 }
 
-// Rust folds f32 trig (cgmath's rotations and perspective too) at build time when inlining shows
-// the angle, and glibc's f32 trig can be a bit off from that. Rounded f64 trig gives one answer.
+// Rounded f64 trig gives one answer, where f32 trig (cgmath's too) differs between builds
 pub(crate) fn sin_cos(angle: impl Into<Rad<f32>>) -> (f32, f32) {
   let (sin, cos) = f64::from(angle.into().0).sin_cos();
   (sin as f32, cos as f32)
