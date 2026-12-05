@@ -18,10 +18,7 @@ const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 export const isWeapon = (item: ItemView) =>
   WEAPON_LINE.test(removeFormatting(item.lore.at(-1) ?? "").trim());
 
-function getWardrobe(
-  member: RawMember,
-  worn: Slots
-): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
+function getWardrobe(member: APIData, worn: Slots): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
   const loadout = member.loadout?.armor;
 
   if (loadout) {

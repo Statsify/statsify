@@ -122,7 +122,7 @@ function getStoredAccessories(member: APIData, items: ItemsResource) {
   return stored;
 }
 
-export function readBag(member: RawMember, items: ItemsResource): Bag | null {
+export function readBag(member: APIData, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
