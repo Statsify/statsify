@@ -12,6 +12,7 @@ import { Player, SkyBlockStats } from "@statsify/schemas";
 import { PlayerModule } from "#player";
 import { SkyBlockController } from "./skyblock.controller.js";
 import { SkyBlockCopiesService } from "./skyblock-copies.service.js";
+import { SkyBlockHeadsService } from "./skyblock-heads.service.js";
 import { SkyBlockIconsService } from "./skyblock-icons.service.js";
 import { SkyBlockLeaderboardController } from "./leaderboards/skyblock-leaderboard.controller.js";
 import { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderboard.service.js";
@@ -42,6 +43,7 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
     SkyBlockPricesService,
     SkyBlockResourcesService,
     SkyBlockSearchService,
+    SkyBlockHeadsService,
     SkyBlockIconsService,
     SkyBlockLeaderboardService,
   ],
