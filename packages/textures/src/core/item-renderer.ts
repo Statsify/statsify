@@ -12,12 +12,24 @@ import { context, createCanvas, createImageData, decodePng, hex } from "./canvas
 import { TextureLoader, mixPixels } from "./textures.js";
 import type { IconCache } from "./icon-cache.js";
 import type { ItemStack } from "./item-stack.js";
+import { LRUCache } from "lru-cache";
 import { type PackStack, assetPath, namespaced } from "./pack.js";
 import { tintColor } from "./tints.js";
 
 const SIZE = 16;
 
 export const MS_PER_TICK = 50;
+
+const CACHE_LIMIT = 2000;
+
+function promiseCache<T extends NonNullable<unknown>>() {
+  return new LRUCache<string, T, () => Promise<T>>({
+    max: CACHE_LIMIT,
+    // Without it, an evicted load that's still running rejects as aborted
+    ignoreFetchAbort: true,
+    fetchMethod: (_key, _stale, { context }) => context(),
+  });
+}
 
 interface TintedLayer extends ItemLayer {
   colors: number[];
@@ -226,7 +238,7 @@ export class ItemRenderer {
   #loadSkin?: SkinLoader;
   #models: ModelResolver;
   #textures: TextureLoader;
-  #icons = new Map<string, Promise<OffscreenCanvas>>();
+  #icons = promiseCache<OffscreenCanvas>();
   #legacyGlint: boolean;
   #glint?: Promise<ReturnType<typeof squaredGlint>>;
   #translucentIcons = new WeakMap<OffscreenCanvas, boolean>();
@@ -325,15 +337,9 @@ export class ItemRenderer {
       .filter((part) => part !== undefined)
       .join("/");
 
-    let icon = this.#icons.get(key);
-
-    if (!icon) {
-      icon = this.#load(key, layers, item, scale, tick);
-      this.#icons.set(key, icon);
-      void icon.catch(() => this.#icons.delete(key));
-    }
-
-    return icon;
+    return this.#icons.forceFetch(key, {
+      context: () => this.#load(key, layers, item, scale, tick),
+    });
   }
 
   async #load(key: string, layers: TintedLayer[], item: ItemStack, scale: number, tick: number) {
