@@ -16,10 +16,6 @@ import {
 import { LeaderboardQuery } from "@statsify/api-client";
 import type { LeaderboardType } from "./leaderboard.profile.js";
 
-/**
- * Leaderboard buttons and search modals re-run `/leaderboard <subcommand>`:
- * `lb:<user id>:<page, input or position>:<subcommand>:<leaderboard>`
- */
 export const LEADERBOARD_ROUTE = "lb";
 
 export function leaderboardRoute(listener: AbstractCommandListener): ComponentRoute {

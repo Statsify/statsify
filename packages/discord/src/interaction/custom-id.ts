@@ -38,7 +38,6 @@ if (import.meta.vitest) {
   await import("reflect-metadata");
   const { METADATA_KEY, PlayerStats, getLeaderboardFields } = await import("@statsify/schemas");
 
-  // A leaderboard field that's too long would break its buttons
   it("fits the longest leaderboard field and rejects ids over 100 characters", () => {
     const fields = Object.entries(Reflect.getMetadata(METADATA_KEY, PlayerStats.prototype)).flatMap(
       ([game, { type }]: [string, any]) =>
