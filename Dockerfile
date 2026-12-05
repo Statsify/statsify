@@ -106,7 +106,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fontconfig \
     libvulkan1 \
     mesa-vulkan-drivers \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /media && chown statsify:statsify /media
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
 USER statsify
