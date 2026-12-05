@@ -137,6 +137,6 @@ COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 COPY --from=builder /app/apps/scripts apps/scripts
 WORKDIR /app/apps/scripts
 COPY <<EOF crontab
-*/10 * * * * node --enable-source-maps src/limit-redis.ts
+*/10 * * * * node --enable-source-maps --import ./src/instrument.ts src/limit-redis.ts
 EOF
 USER statsify
