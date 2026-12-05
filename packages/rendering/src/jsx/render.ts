@@ -10,11 +10,11 @@ import * as Sentry from "@sentry/node";
 import type { Canvas, CanvasRenderingContext2D } from "skia-canvas";
 import { Container } from "typedi";
 import { FontRenderer } from "#font";
-import { IntrinsicRenders, intrinsicRenders } from "./instrinsics.js";
-import { createCanvas } from "../canvas.js";
-import { createInstructions } from "./create-instructions.js";
-import { getPositionalDelta, getTotalSize } from "./util.js";
-import type { ComputedThemeContext, ElementNode, Instruction, Theme } from "./types.js";
+import { type IntrinsicRenders, intrinsicRenders } from "./instrinsics.ts";
+import { createCanvas } from "../canvas.ts";
+import { createInstructions } from "./create-instructions.ts";
+import { getPositionalDelta, getTotalSize } from "./util.ts";
+import type { ComputedThemeContext, ElementNode, Instruction, Theme } from "./types.ts";
 
 const renderRecursive = (
   ctx: CanvasRenderingContext2D,
