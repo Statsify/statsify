@@ -70,14 +70,11 @@
     "limit-redis": "node --enable-source-maps dist/leaderboards/limit-redis.js"
   },
   "dependencies": {
-    "@fastify/static": "^10.1.8",
-    "@fastify/view": "^12.0.1",
     "@m8a/nestjs-typegoose": "^13.0.0",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "^12.6.3",
     "@nestjs/mongoose": "^12.0.2",
     "@nestjs/platform-fastify": "^12.6.3",
-    "@nestjs/swagger": "catalog:",
     "@nestjs/terminus": "^12.2.0",
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
@@ -93,7 +90,6 @@
     "chalk": "catalog:",
     "date-fns": "catalog:",
     "fastify": "^5.12.8",
-    "handlebars": "^4.7.10",
     "inquirer": "^14.3.1",
     "ioredis": "catalog:",
     "mongoose": "catalog:",
