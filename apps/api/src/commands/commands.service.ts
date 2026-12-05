@@ -10,7 +10,7 @@ import { Commands } from "@statsify/schemas";
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class CommandsService {
-  private readonly commandsModel = getModelForClass(Commands);
+  readonly #commandsModel = getModelForClass(Commands);
 
   async incrementCommandRun(command: string) {
     const commands = command.split(" ");
@@ -21,14 +21,14 @@ export class CommandsService {
 
     incrementedCommands["usage.commands"] = 1;
 
-    await this.commandsModel
+    await this.#commandsModel
       .updateOne({ name: "commands" }, { $inc: incrementedCommands }, { upsert: true })
       .lean()
       .exec();
   }
 
   async getCommandUsage() {
-    const commands = await this.commandsModel.findOne({ name: "commands" }).lean().exec();
+    const commands = await this.#commandsModel.findOne({ name: "commands" }).lean().exec();
 
     if (!commands) return { commands: 0 };
 

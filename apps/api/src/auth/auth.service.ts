@@ -14,17 +14,17 @@ import type { RedisClient } from "#redis";
 import { createHash, randomUUID } from "node:crypto";
 
 export class AuthService {
-  private readonly logger = new Logger("AuthGuard");
-  private readonly redis: RedisClient;
+  readonly #logger = new Logger("AuthGuard");
+  readonly #redis: RedisClient;
 
   constructor(redis: RedisClient) {
-    this.redis = redis;
+    this.#redis = redis;
   }
 
   async limited(apiKey: string, weight: number, role: AuthRole) {
-    const hash = this.hash(apiKey);
+    const hash = this.#hash(apiKey);
 
-    const [name, ...keyInfo] = await this.redis.hmget(`key:${hash}`, "name", "role", "limit");
+    const [name, ...keyInfo] = await this.#redis.hmget(`key:${hash}`, "name", "role", "limit");
 
     if (name === null) throw new ORPCError("UNAUTHORIZED");
 
@@ -32,7 +32,7 @@ export class AuthService {
 
     if (apiKeyRole < role) throw new ORPCError("FORBIDDEN");
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.#redis.pipeline();
 
     const time = Date.now();
     const expirey = 60_000;
@@ -60,7 +60,7 @@ export class AuthService {
     const resetTime = 60_000 - (time - window[0][1]);
 
     if (weightedTotal > apiKeyLimit) {
-      this.logger.warn(
+      this.#logger.warn(
         `${name} has exceeded their request limit of ${apiKeyLimit} and has requested ${weightedTotal} times`
       );
 
@@ -85,9 +85,9 @@ export class AuthService {
     role?: AuthRole;
     limit?: number;
   }): Promise<string> {
-    const hash = this.hash(apiKey);
+    const hash = this.#hash(apiKey);
 
-    await this.redis.hmset(
+    await this.#redis.hmset(
       `key:${hash}`,
       "name",
       name,
@@ -105,10 +105,10 @@ export class AuthService {
   }
 
   async getKey(apiKey: string): Promise<Key> {
-    const hash = this.hash(apiKey);
+    const hash = this.#hash(apiKey);
     const key = `ratelimit:${hash}`;
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.#redis.pipeline();
     pipeline.hmget(`key:${hash}`, "name", "requests", "limit");
     pipeline.zrange(key, 0, -1, "WITHSCORES");
 
@@ -137,7 +137,7 @@ export class AuthService {
     };
   }
 
-  private hash(apiKey: string): string {
+  #hash(apiKey: string): string {
     return createHash("sha256").update(apiKey).digest("hex");
   }
 }

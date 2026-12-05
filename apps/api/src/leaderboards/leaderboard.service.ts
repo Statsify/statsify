@@ -23,7 +23,7 @@ import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 export abstract class LeaderboardService {
-  private readonly logger = new Logger("LeaderboardService");
+  readonly #logger = new Logger("LeaderboardService");
 
   protected readonly redis: RedisClient;
 
@@ -62,7 +62,7 @@ export abstract class LeaderboardService {
       pipeline.zadd(key, value, id);
 
       if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
-        const time = this.getLeaderboardExpiryTime(metadata.leaderboard);
+        const time = this.#getLeaderboardExpiryTime(metadata.leaderboard);
         pipeline.expireat(key, time);
       }
     }
@@ -177,7 +177,7 @@ export abstract class LeaderboardService {
     const missing = leaderboard.length - data.length;
 
     if (missing > 0) {
-      this.logger.warn(
+      this.#logger.warn(
         `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
       );
     }
@@ -289,7 +289,7 @@ export abstract class LeaderboardService {
     return scores.map(([id, score], i) => ({ id, score, index: i + top }));
   }
 
-  private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
+  #getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 

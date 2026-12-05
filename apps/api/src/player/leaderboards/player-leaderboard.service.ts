@@ -15,17 +15,17 @@ import type { PlayerService } from "#player";
 import type { RedisClient } from "#redis";
 
 export class PlayerLeaderboardService extends LeaderboardService {
-  private readonly getPlayerService: () => PlayerService;
-  private readonly playerModel = getModelForClass(Player);
+  readonly #getPlayerService: () => PlayerService;
+  readonly #playerModel = getModelForClass(Player);
 
   constructor(getPlayerService: () => PlayerService, redis: RedisClient) {
     super(redis);
-    this.getPlayerService = getPlayerService;
+    this.#getPlayerService = getPlayerService;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (input.length <= 16) {
-      const player = await this.getPlayerService().get(input, CacheLevel.CACHE_ONLY, {
+      const player = await this.#getPlayerService().get(input, CacheLevel.CACHE_ONLY, {
         uuid: true,
       });
 
@@ -55,7 +55,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.displayName = true;
     selector.uuid = true;
 
-    const players = await this.playerModel
+    const players = await this.#playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
       .lean()
