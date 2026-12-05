@@ -8,7 +8,7 @@
 
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
-import type { DeepFlatten } from "./flatten.ts";
+import type { DeepFlatten } from "@statsify/util";
 import { pathToFileURL } from "node:url";
 
 export interface Config {
@@ -289,7 +289,7 @@ async function loadConfig(): Promise<{ default: Config }> {
     };
   }
 
-  for (const file of ["config.json", "config.js", "../../config.json", "../../config.js"]) {
+  for (const file of ["config.json", "config.ts", "../../config.json", "../../config.ts"]) {
     const path = resolve(process.cwd(), file);
 
     if (existsSync(path)) {
