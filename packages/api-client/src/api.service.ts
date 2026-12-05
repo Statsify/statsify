@@ -31,7 +31,7 @@ import {
   SuccessResponse,
 } from "#responses";
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
 import type { SkyBlockSection } from "@statsify/skyblock";
 import { loadImage } from "@statsify/rendering";
