@@ -1,14 +1,16 @@
 packages:
   - apps/**
   - packages/**
-  - "!packages/skin-renderer/pkg"
+  - '!packages/skin-renderer/pkg'
+  - '!apps/site/.next'
+  - '!apps/site/.open-next'
 
 catalog:
-  "@nestjs/common": ^11.1.6
-  "@sentry/node": ^7.118.0
-  "@swc/helpers": ^0.5.23
-  "@typegoose/typegoose": ^12.6.0
-  "@types/node": ^26.6.11
+  '@nestjs/common': ^11.1.6
+  '@sentry/node': ^7.118.0
+  '@swc/helpers': ^0.5.23
+  '@typegoose/typegoose': ^12.6.0
+  '@types/node': ^26.6.11
   chalk: ^6.0.1
   date-fns: ^4.1.0
   discord-api-types: ^0.38.22
@@ -24,9 +26,10 @@ catalog:
   zod: ^4.1.5
 
 allowBuilds:
-  "@nestjs/core": true
-  "@swc/core": true
+  '@nestjs/core': true
+  '@swc/core': true
   esbuild: true
   sharp: true
   skia-canvas: true
   unrs-resolver: true
+  workerd: false
