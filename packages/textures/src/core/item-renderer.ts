@@ -218,8 +218,7 @@ function textureIds({ model, special }: ItemLayer) {
   return [...new Set(faces.map((face) => faceTexture(model, face.texture)))];
 }
 
-// The renderer never fetches skins, so the caller picks where they come from
-export type SkinLoader = (url: string) => Promise<Uint8Array>;
+type SkinLoader = (url: string) => Promise<Uint8Array>;
 
 export class ItemRenderer {
   #stack: PackStack;
