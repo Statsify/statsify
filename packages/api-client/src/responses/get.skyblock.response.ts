@@ -8,7 +8,10 @@
 
 import { SuccessResponse } from "./success.response.js";
 import type {
+  BingoView,
   ItemMatch,
+  MayorView,
+  PlayerRef,
   PriceView,
   SkyBlockProfileView,
   SkyBlockProfilesView,
@@ -28,4 +31,12 @@ export class GetSkyBlockPriceResponse extends SuccessResponse {
 
 export class GetSkyBlockItemsResponse extends SuccessResponse {
   items: ItemMatch[];
+}
+
+export class GetSkyBlockMayorResponse extends SuccessResponse {
+  mayor: MayorView;
+}
+
+export class GetSkyBlockBingoResponse extends SuccessResponse {
+  bingo: PlayerRef & BingoView;
 }

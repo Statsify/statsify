@@ -7,6 +7,8 @@
  */
 
 export * from "./types.js";
+export { toBingoView, type BingoGoal, type BingoView } from "./bingo.js";
+export { toMayorView, type MayorView, type Perk } from "./election.js";
 export { buildPriceMap, type SeenIndex } from "./auctions.js";
 export { describeKey, labelVariants, parseBazaar, toPriceView } from "./prices.js";
 export { decodeInventory } from "./nbt.js";

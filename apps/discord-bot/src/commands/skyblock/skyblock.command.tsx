@@ -26,13 +26,17 @@ import {
   type SkyBlockCardName,
   type SkyBlockProfile,
   getSkyBlockBackground,
+  getSkyBlockHeading,
   getSkyBlockTitle,
 } from "./cards.js";
 import { ItemArgument } from "./item.argument.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
+import { SkyBlockBingoProfile } from "./bingo.profile.js";
+import { SkyBlockCalendarProfile } from "./calendar.profile.js";
 import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-leaderboard.argument";
 import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
+import { SkyBlockRanksProfile } from "./values.profile.js";
 import { hasMuseum } from "@statsify/skyblock/display";
 import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
 import { getLogo } from "@statsify/assets";
@@ -223,6 +227,231 @@ export class SkyBlockCommand {
   })
   hotf(context: CommandContext) {
     return this.#run(context, "hotf");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-collections"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  collections(context: CommandContext) {
+    return this.#run(context, "collections");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-minions"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  minions(context: CommandContext) {
+    return this.#run(context, "minions");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-bestiary"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  bestiary(context: CommandContext) {
+    return this.#run(context, "bestiary");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-stats"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  stats(context: CommandContext) {
+    return this.#run(context, "stats");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-attributes"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  attributes(context: CommandContext) {
+    return this.#run(context, "attributes");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-gear"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  gear(context: CommandContext) {
+    return this.#run(context, "gear");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-museum"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  museum(context: CommandContext) {
+    return this.#run(context, "museum");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-rift"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  rift(context: CommandContext) {
+    return this.#run(context, "rift");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-experiments"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  experiments(context: CommandContext) {
+    return this.#run(context, "experiments");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-misc"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  misc(context: CommandContext) {
+    return this.#run(context, "misc");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-values"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  values(context: CommandContext) {
+    return this.#run(context, "values");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-ranks"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  async ranks(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+    const player = await this.#apiService.getSkyBlockProfiles(context.option("player"), user);
+
+    const [rankings, logo, skin, badge, background] = await Promise.all([
+      this.#apiService.getSkyBlockRankings(player.uuid),
+      getLogo(user),
+      this.#apiService.getPlayerSkin(player.uuid, user),
+      this.#apiService.getUserBadge(player.uuid),
+      getSkyBlockBackground(),
+    ]);
+
+    const canvas = render(
+      <SkyBlockRanksProfile
+        rankings={rankings}
+        profiles={player.profiles}
+        displayName={player.displayName}
+        skin={skin}
+        badge={badge}
+        background={background}
+        logo={logo}
+        user={user}
+        t={t}
+        title={getSkyBlockHeading(t, "ranks")}
+      />,
+      getTheme(user)
+    );
+
+    return {
+      files: [
+        {
+          name: "skyblock.png",
+          data: await canvas.toBuffer("png"),
+          type: "image/png",
+        },
+      ],
+    };
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-calendar"),
+    group: "more",
+  })
+  async calendar(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+
+    const [mayor, logo, background] = await Promise.all([
+      this.#apiService.getSkyBlockMayor(),
+      getLogo(user),
+      getSkyBlockBackground(),
+    ]);
+
+    const canvas = render(
+      <SkyBlockCalendarProfile
+        now={Date.now()}
+        mayor={mayor}
+        background={background}
+        logo={logo}
+        user={user}
+        t={t}
+        title={getSkyBlockHeading(t, "calendar")}
+      />,
+      getTheme(user)
+    );
+
+    return {
+      files: [
+        {
+          name: "skyblock.png",
+          data: await canvas.toBuffer("png"),
+          type: "image/png",
+        },
+      ],
+    };
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-bingo"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  async bingo(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+    const bingo = await this.#apiService.getSkyBlockBingo(context.option("player"), user);
+
+    const [logo, skin, badge, background] = await Promise.all([
+      getLogo(user),
+      this.#apiService.getPlayerSkin(bingo.uuid, user),
+      this.#apiService.getUserBadge(bingo.uuid),
+      getSkyBlockBackground(),
+    ]);
+
+    const canvas = render(
+      <SkyBlockBingoProfile
+        bingo={bingo}
+        now={Date.now()}
+        skin={skin}
+        badge={badge}
+        background={background}
+        logo={logo}
+        user={user}
+        t={t}
+        title={`${getSkyBlockHeading(t, "bingo")} §r(§e${bingo.name}§r)`}
+      />,
+      getTheme(user)
+    );
+
+    return {
+      files: [
+        {
+          name: "skyblock.png",
+          data: await canvas.toBuffer("png"),
+          type: "image/png",
+        },
+      ],
+    };
   }
 
   @SubCommand({

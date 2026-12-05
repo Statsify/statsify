@@ -12,3 +12,8 @@ export class PostLeaderboardRankingsResponse {
   value: number | string;
   rank: number;
 }
+
+export class PostSkyBlockRankingsResponse extends PostLeaderboardRankingsResponse {
+  // The player's uuid and the profile's id, joined by a colon.
+  id: string;
+}

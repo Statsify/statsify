@@ -18,15 +18,17 @@ import {
 } from "@nestjs/common";
 import {
   CachedPlayerDto,
+  PlayerDto,
   SkyBlockHeadDto,
   SkyBlockIconDto,
   SkyBlockPriceDto,
   SkyBlockProfileDto,
 } from "#dtos";
 import { FAILED_HEAD_SECONDS, SkyBlockHeadsService } from "./skyblock-heads.service.js";
+import { SkyBlockNotFoundException, SkyBlockUnavailableException } from "@statsify/api-client";
 import { SkyBlockIconsService } from "./skyblock-icons.service.js";
-import { SkyBlockNotFoundException } from "@statsify/api-client";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
+import { SkyBlockResourcesService } from "./skyblock-resources.service.js";
 import { SkyBlockService } from "./skyblock.service.js";
 import { parseIconKey } from "@statsify/skyblock/icon-key";
 import type { FastifyReply } from "fastify";
@@ -35,17 +37,20 @@ import type { FastifyReply } from "fastify";
 export class SkyBlockController {
   private readonly skyblockService: SkyBlockService;
   private readonly pricesService: SkyBlockPricesService;
+  private readonly resourcesService: SkyBlockResourcesService;
   private readonly headsService: SkyBlockHeadsService;
   private readonly iconsService: SkyBlockIconsService;
 
   constructor(
     skyblockService: SkyBlockService,
     pricesService: SkyBlockPricesService,
+    resourcesService: SkyBlockResourcesService,
     headsService: SkyBlockHeadsService,
     iconsService: SkyBlockIconsService
   ) {
     this.skyblockService = skyblockService;
     this.pricesService = pricesService;
+    this.resourcesService = resourcesService;
     this.headsService = headsService;
     this.iconsService = iconsService;
   }
@@ -67,6 +72,27 @@ export class SkyBlockController {
     return {
       success: true,
       profile,
+    };
+  }
+
+  @Auth({ role: AuthRole.WORKER, weight: 1 })
+  @Get("/mayor")
+  async getMayor() {
+    const mayor = await this.resourcesService.getMayor();
+    if (!mayor) throw new SkyBlockUnavailableException("hypixel");
+
+    return {
+      success: true,
+      mayor,
+    };
+  }
+
+  @Auth({ role: AuthRole.WORKER, weight: 2 })
+  @Get("/bingo")
+  async getBingo(@Query() { player }: PlayerDto) {
+    return {
+      success: true,
+      bingo: await this.skyblockService.getBingo(player),
     };
   }
 

@@ -81,6 +81,17 @@ type AuctionStat = keyof typeof AUCTION_KEYS;
 
 export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
 
+export const COLLECTION_CATEGORIES = [
+  "FARMING",
+  "MINING",
+  "COMBAT",
+  "FORAGING",
+  "FISHING",
+  "RIFT",
+] as const;
+
+export type CollectionCategory = (typeof COLLECTION_CATEGORIES)[number];
+
 export const RARITIES = [
   "COMMON",
   "UNCOMMON",

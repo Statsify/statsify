@@ -253,6 +253,27 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
+  override async getSkyBlockBingo(tag: string, user: User | null = null) {
+    const [formattedTag, type] = this.parseTag(tag);
+    const input = await this.resolveTag(formattedTag, type, user);
+
+    return super.getSkyBlockBingo(input).catch((err) => {
+      throw this.#skyBlockError(err, type, tag);
+    });
+  }
+
+  override getSkyBlockRankings(uuid: string) {
+    return super.getSkyBlockRankings(uuid).catch((err) => {
+      throw this.#skyBlockError(err, "uuid", uuid);
+    });
+  }
+
+  override getSkyBlockMayor() {
+    return super.getSkyBlockMayor().catch((err) => {
+      throw this.#skyBlockError(err);
+    });
+  }
+
   getSkyBlockProfile(
     uuid: string,
     sections: SkyBlockSection[],

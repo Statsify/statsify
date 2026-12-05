@@ -18,7 +18,9 @@ import {
   GetPlayerSearchResponse,
   GetSessionResponse,
   GetSkinTexturesResponse,
+  GetSkyBlockBingoResponse,
   GetSkyBlockItemsResponse,
+  GetSkyBlockMayorResponse,
   GetSkyBlockPriceResponse,
   GetSkyBlockProfileResponse,
   GetSkyBlockProfilesResponse,
@@ -27,6 +29,7 @@ import {
   GetWatchdogResponse,
   PostLeaderboardRankingsResponse,
   PostLeaderboardResponse,
+  PostSkyBlockRankingsResponse,
   PutUserBadgeResponse,
   SuccessResponse,
 } from "#responses";
@@ -158,6 +161,25 @@ export class ApiService {
     return this.#requestKey<GetSkyBlockPriceResponse, "price">("/skyblock/price", "price", {
       item,
     });
+  }
+
+  getSkyBlockMayor() {
+    return this.#requestKey<GetSkyBlockMayorResponse, "mayor">("/skyblock/mayor", "mayor");
+  }
+
+  getSkyBlockBingo(player: string) {
+    return this.#requestKey<GetSkyBlockBingoResponse, "bingo">("/skyblock/bingo", "bingo", {
+      player,
+    });
+  }
+
+  getSkyBlockRankings(player: string) {
+    return this.#request<PostSkyBlockRankingsResponse[]>(
+      "/skyblock/leaderboards/rankings",
+      {},
+      "POST",
+      { body: { player } }
+    );
   }
 
   getSkyBlockItems(query: string) {
