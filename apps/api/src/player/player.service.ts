@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, type Circular, type Flatten, flatten } from "@statsify/util";
+import { type APIData, type Circular, type Flatten, flatten, unflatten } from "@statsify/util";
 import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
 import { HypixelService } from "#hypixel";
 import { Inject, Injectable, NotFoundException, forwardRef } from "@nestjs/common";
@@ -162,8 +162,27 @@ export class PlayerService {
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
+    // Mongoose doesn't cast update pipelines, so cast the player here
+    const document = new this.playerModel(unflatten(serializedPlayer), null, {
+      skipId: true,
+    }).toObject();
+
+    // Only guild refreshes write guildId, so keep the stored one
+    delete document.guildId;
+
     const promises = [
-      this.playerModel.replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true }).exec(),
+      this.playerModel.collection.updateOne(
+        { uuid: player.uuid },
+        [
+          {
+            // $literal keeps "$" strings from being read as field paths
+            $replaceWith: {
+              $mergeObjects: [{ $literal: document }, { guildId: "$guildId" }],
+            },
+          },
+        ],
+        { upsert: true }
+      ),
       this.playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 

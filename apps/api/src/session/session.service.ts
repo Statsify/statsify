@@ -11,7 +11,7 @@ import {
   PlayerNotFoundException,
   SessionNotFoundException,
 } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
+import { type Circular, flatten, unflatten } from "@statsify/util";
 import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
@@ -55,7 +55,10 @@ export class SessionService {
 
     const doc = serialize(Player, flatPlayer);
 
-    await this.sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
+    await this.sessionModel
+      .replaceOne({ uuid: doc.uuid }, unflatten(doc), { upsert: true })
+      .lean()
+      .exec();
 
     return deserialize(Player, flatPlayer);
   }
