@@ -19,7 +19,7 @@ import { context, createCanvas, createImageData, decodePng, hex } from "./canvas
 import { TextureLoader, mixPixels } from "./textures.js";
 import type { IconCache } from "./icon-cache.js";
 import type { BannerLayer, ItemStack } from "./item-stack.js";
-import { type PackStack, assetPath, namespaced } from "./pack.js";
+import { PackStack, assetPath, namespaced } from "./pack.js";
 import { dyeColor, tintColor } from "./tints.js";
 
 const SIZE = 16;
@@ -37,7 +37,7 @@ const HEADS: Record<string, { texture: string; hat: boolean }> = {
   zombie: { texture: "entity/zombie/zombie", hat: true },
 };
 
-const DEFAULT_SKIN = "entity/player/wide/steve";
+export const DEFAULT_SKIN = "entity/player/wide/steve";
 
 // A banner in a slot has its flag at the start of its wave
 const FLAG_TILT = (-0.0125 + 0.01) * Math.PI;
@@ -56,8 +56,8 @@ const entityTexture = (folder: string, id: string) => {
   return `${namespace}:entity/${folder}/${name}`;
 };
 
-const GLINT = "misc/enchanted_glint_item";
-const LEGACY_GLINT = "misc/enchanted_item_glint";
+export const GLINT = "misc/enchanted_glint_item";
+export const LEGACY_GLINT = "misc/enchanted_item_glint";
 
 function tinted(pixels: ImageData, color: number) {
   const red = (color >> 16) & 0xff;
@@ -242,29 +242,48 @@ function textureIds({ model, special }: ItemLayer) {
   return [...new Set(faces.map((face) => faceTexture(model, face.texture)))];
 }
 
-type SkinLoader = (url: string) => Promise<Uint8Array>;
+export type SkinLoader = (url: string) => Promise<Uint8Array>;
+
+export interface ItemSource {
+  readonly hash: string;
+  readonly legacyGlint: boolean;
+  readonly models: Pick<ModelResolver, "resolve">;
+  readonly textures: Pick<TextureLoader, "get" | "frame">;
+  drawsFromModels(id: string): boolean;
+  icon(id: string, scale: number): OffscreenCanvas;
+}
 
 export class ItemRenderer {
-  #stack: PackStack;
   #cache?: IconCache;
   #loadSkin?: SkinLoader;
-  #models: ModelResolver;
-  #textures: TextureLoader;
+  readonly legacyGlint: boolean;
+  #hash: string;
+  #source?: ItemSource;
+  #models: Pick<ModelResolver, "resolve">;
+  #textures: Pick<TextureLoader, "get" | "frame">;
   #icons = new Map<string, Promise<OffscreenCanvas>>();
-  #legacyGlint: boolean;
   #glint?: Promise<ReturnType<typeof squaredGlint>>;
   #translucentIcons = new WeakMap<OffscreenCanvas, boolean>();
 
-  constructor(stack: PackStack, cache?: IconCache, loadSkin?: SkinLoader) {
-    this.#stack = stack;
+  constructor(source: PackStack | ItemSource, cache?: IconCache, loadSkin?: SkinLoader) {
     this.#cache = cache;
     this.#loadSkin = loadSkin;
-    this.#models = new ModelResolver(stack);
-    this.#textures = new TextureLoader(stack);
+    this.#hash = source.hash;
+
+    if (!(source instanceof PackStack)) {
+      this.#source = source;
+      this.#models = source.models;
+      this.#textures = source.textures;
+      this.legacyGlint = source.legacyGlint;
+      return;
+    }
+
+    this.#models = new ModelResolver(source);
+    this.#textures = new TextureLoader(source);
 
     const legacy = assetPath(LEGACY_GLINT, "textures", ".png");
-    this.#legacyGlint =
-      stack.packs
+    this.legacyGlint =
+      source.packs
         .findLast(
           ({ files }) => files.has(legacy) || files.has(assetPath(GLINT, "textures", ".png"))
         )
@@ -289,9 +308,9 @@ export class ItemRenderer {
     const canvas = createCanvas(icon.width, icon.height);
     const ctx = context(canvas);
     ctx.drawImage(icon, 0, 0);
-    const { passes, tint } = this.#legacyGlint ? legacyGlint(tick) : modernGlint(tick);
+    const { passes, tint } = this.legacyGlint ? legacyGlint(tick) : modernGlint(tick);
     this.#glint ??= this.#textures
-      .get(this.#legacyGlint ? LEGACY_GLINT : GLINT)
+      .get(this.legacyGlint ? LEGACY_GLINT : GLINT)
       .then((texture) => squaredGlint(texture, tint));
     const glint = await this.#glint;
 
@@ -304,6 +323,9 @@ export class ItemRenderer {
   }
 
   async #base(item: ItemStack, scale: number, tick: number): Promise<OffscreenCanvas> {
+    if (this.#source && !this.#source.drawsFromModels(item.id))
+      return this.#source.icon(item.id, scale);
+
     const resolved = this.#models.resolve(item);
 
     const animated = resolved
@@ -344,7 +366,7 @@ export class ItemRenderer {
     const frames = animated.map(({ index }) => index);
 
     const key = [
-      this.#stack.hash,
+      this.#hash,
       ...layers.map(({ model, colors, special }) =>
         [
           model.id,
@@ -384,11 +406,11 @@ export class ItemRenderer {
   }
 
   async #load(key: string, layers: TintedLayer[], item: ItemStack, scale: number, tick: number) {
-    const cached = await this.#cache?.get(this.#stack.hash, key);
+    const cached = await this.#cache?.get(this.#hash, key);
     if (cached) return cached;
 
     const icon = await this.#draw(layers, item, scale, tick);
-    void this.#cache?.set(this.#stack.hash, key, icon).catch(console.error);
+    void this.#cache?.set(this.#hash, key, icon).catch(console.error);
 
     return icon;
   }
