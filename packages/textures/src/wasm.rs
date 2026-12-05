@@ -45,6 +45,13 @@ impl Pixels {
   pub fn rgba(&self) -> Clamped<Vec<u8>> {
     Clamped(self.0.as_raw().clone())
   }
+
+  /// The pixels as `rgba` gives them, without the copy it makes. This frees the image, so read
+  /// its size first.
+  #[wasm_bindgen(js_name = intoRgba, unchecked_return_type = "Uint8ClampedArray<ArrayBuffer>")]
+  pub fn into_rgba(self) -> Clamped<Vec<u8>> {
+    Clamped(self.0.into_raw())
+  }
 }
 
 /// An inventory's slots and title, and how many pixels make a GUI pixel. Its geometry is in GUI

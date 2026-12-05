@@ -132,11 +132,8 @@ function loadSkins(textures: Textures, items: (ItemStack | undefined)[]) {
 }
 
 function imageData(pixels: Pixels) {
-  try {
-    return new ImageData(pixels.rgba, pixels.width, pixels.height);
-  } finally {
-    pixels.free();
-  }
+  const { width, height } = pixels;
+  return new ImageData(pixels.intoRgba(), width, height);
 }
 
 interface View {
