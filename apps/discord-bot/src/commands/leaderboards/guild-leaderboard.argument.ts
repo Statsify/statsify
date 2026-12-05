@@ -21,7 +21,7 @@ const list = getLeaderboardFields(Guild).map(([key, { leaderboard }]) => ({
 }));
 
 const fuse = new Fuse(list, {
-  keys: ["name", "value"],
+  keys: ["name", "key"],
   includeScore: false,
   shouldSort: true,
   isCaseSensitive: false,
