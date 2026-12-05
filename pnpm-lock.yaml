@@ -712,6 +712,9 @@ importers:
       '@sentry/node':
         specifier: 'catalog:'
         version: 7.120.4
+      '@statsify/assets':
+        specifier: workspace:^
+        version: link:../assets
       '@statsify/util':
         specifier: workspace:^
         version: link:../util
