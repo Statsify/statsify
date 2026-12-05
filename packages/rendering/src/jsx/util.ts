@@ -12,7 +12,7 @@ import type {
   Instruction,
   InstructionBiDirectional,
   Percent,
-} from "./types.js";
+} from "./types.ts";
 
 export const toDecimal = (measurement: Percent | Fraction): number => {
   if (measurement.endsWith("%")) return Number.parseFloat(measurement.replace("%", "")) / 100;
