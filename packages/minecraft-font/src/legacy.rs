@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use rayon::prelude::*;
+
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
 use crate::{Resources, Result, SourceFont, modern, require};
 
@@ -63,19 +65,22 @@ pub fn load(
     &mut glyphs,
   )?;
 
-  for page in 0..=0xFFu32 {
-    if !(page * 256..(page + 1) * 256)
-      .filter_map(char::from_u32)
-      .any(include)
-    {
-      continue;
-    }
+  let pages = (0..=0xFFu32)
+    .filter(|page| {
+      (page * 256..(page + 1) * 256)
+        .filter_map(char::from_u32)
+        .any(include)
+    })
+    .filter_map(|page| {
+      let png = resources.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"));
+      png.transpose().map(|png| Ok((page, png?)))
+    })
+    .collect::<Result<Vec<_>>>()?
+    .into_par_iter()
+    .map(|(page, png)| Ok((page, image::load_from_memory(&png)?.into_rgba8())))
+    .collect::<Result<Vec<_>>>()?;
 
-    let Some(png) = resources.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"))? else {
-      continue;
-    };
-
-    let image = image::load_from_memory(&png)?.into_rgba8();
+  for (page, image) in &pages {
     let cell = image.width() / 16;
     let texel = units_per_texel(cell, TEXT_HEIGHT)?;
     let texels_per_column = cell / GLYPH_SIZE_COLUMNS;
