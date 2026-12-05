@@ -77,6 +77,7 @@ const TAGGED_ATTRIBUTES = new Set<string>([
   "statsify.mode",
   "statsify.submode",
   "statsify.outcome",
+  "statsify.api.client",
   "statsify.api.role",
   "statsify.player",
   "statsify.player.tag",
