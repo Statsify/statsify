@@ -6,11 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup, type APIData } from "@statsify/util";
 import { decodeSlots } from "#items";
 import { resourceItem } from "#textures";
 import type { InventoriesSection, InventoryId, ItemsResource, Slots } from "#types";
-import type { RawMember, RawNbt } from "#raw";
 
 // The bags are paged at the size of an ender chest page.
 const PAGE_SIZE = 45;
@@ -25,12 +24,12 @@ const BAGS = {
 
 const toPages = (slots: Slots) => (slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]]);
 
-const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
+const sortByKey = (blobs: Record<string, APIData> = {}) =>
   Object.entries(blobs)
     .toSorted(([a], [b]) => Number(a) - Number(b))
     .map(([, blob]) => blob);
 
-export function getInventories(member: RawMember, items: ItemsResource): InventoriesSection | null {
+export function getInventories(member: APIData, items: ItemsResource): InventoriesSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
@@ -51,7 +50,7 @@ export function getInventories(member: RawMember, items: ItemsResource): Invento
     if (blob) pages[id] = toPages(decodeSlots(blob));
   }
 
-  const sacks = Object.entries(inventory.sacks_counts ?? {})
+  const sacks = Object.entries<number>(inventory.sacks_counts ?? {})
     .filter(([, count]) => count > 0)
     .map(([id, count]) => {
       const resource = items.items[id];

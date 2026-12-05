@@ -32,27 +32,20 @@ import { getSlayers } from "./slayers.js";
 import { getStats } from "./stats.js";
 import { hasMarket } from "../profiles.js";
 import type { ApiSettings, ItemsResource, MemberView, PriceMap } from "#types";
-import type {
-  RawGarden,
-  RawItemsResource,
-  RawMember,
-  RawMuseum,
-  RawMuseumMember,
-  RawProfile,
-} from "#raw";
+import type { APIData } from "@statsify/util";
 
 export type SectionNeed = "museum" | "garden" | "prices" | "items";
 
 export interface SectionInput {
   uuid: string;
-  profile: RawProfile;
-  member: RawMember;
-  museum?: RawMuseumMember;
+  profile: APIData;
+  member: APIData;
+  museum?: APIData;
   // The Garden is null when the profile has none.
-  garden?: RawGarden | null;
+  garden?: APIData | null;
   prices?: PriceMap;
   items?: ItemsResource;
-  rawItems?: RawItemsResource;
+  rawItems?: APIData;
 }
 
 export interface Section<K extends keyof MemberView> {
@@ -168,11 +161,7 @@ export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
   NETWORTH_SECTION,
 ];
 
-export function getApiSettings(
-  profile: RawProfile,
-  member: RawMember,
-  museum?: RawMuseum
-): ApiSettings {
+export function getApiSettings(profile: APIData, member: APIData, museum?: APIData): ApiSettings {
   const settings: ApiSettings = {
     skills: member.player_data?.experience !== undefined,
     // With the inventory API off, inventory can still hold the sacks bag.

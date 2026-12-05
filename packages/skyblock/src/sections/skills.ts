@@ -12,6 +12,7 @@ import { fractionalLevel, getLevel } from "#leveling";
 import { getCoopMembers } from "../profiles.js";
 import type { RawMember, RawProfile } from "#raw";
 import { SKILLS, type Skill, type SkillLevel, type SkillsSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 // Runecrafting and Social are cosmetic, so the average leaves them out.
 export const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== "social");
@@ -19,7 +20,7 @@ export const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && ski
 // Past 50 and the three log unlocks, the cap rests on the shop perks.
 const FORAGING_VERIFIED = 53;
 
-export const getSkillXp = (member: RawMember, skill: Skill) =>
+export const getSkillXp = (member: APIData, skill: Skill): number =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
 function getXpTable(skill: Skill) {
@@ -28,7 +29,7 @@ function getXpTable(skill: Skill) {
   return LEVELING.leveling_xp;
 }
 
-function getLevelCap(skill: Skill, member: RawMember) {
+function getLevelCap(skill: Skill, member: APIData) {
   const cap = LEVELING.leveling_caps[skill];
   const max = LEVELING.max_levels[skill];
 
@@ -55,7 +56,7 @@ function getLevelCap(skill: Skill, member: RawMember) {
   return cap;
 }
 
-export function getSkills(profile: RawProfile, member: RawMember): SkillsSection | null {
+export function getSkills(profile: APIData, member: APIData): SkillsSection | null {
   if (!member.player_data?.experience) return null;
 
   // Social XP is shared, so it sums every member who accepted the invite.

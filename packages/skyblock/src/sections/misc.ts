@@ -49,7 +49,7 @@ function getTopCounts(bestiary: BestiaryCounts | undefined, counts: Record<strin
     .map(([name, count]) => ({ name, count }));
 }
 
-export function getMisc(member: RawMember): MiscSection {
+export function getMisc(member: APIData): MiscSection {
   const stats = member.player_stats ?? {};
   const auctions = stats.auctions ?? {};
 

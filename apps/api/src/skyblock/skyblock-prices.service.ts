@@ -11,7 +11,6 @@ import {
   type ItemsResource,
   type PriceMap,
   type PriceView,
-  type RawItemsResource,
   describeKey,
   parseBazaar,
   parseItemsResource,
@@ -27,6 +26,7 @@ import { SkyBlockSearchService } from "./search/skyblock-search.service.js";
 import { Worker } from "node:worker_threads";
 import { gunzipJson, gzipJson } from "./zip.js";
 import type { RebuildRequest, RebuildResult } from "./skyblock-prices.worker.js";
+import type { APIData } from "@statsify/util";
 
 const PRICES_KEY = "skyblock:prices";
 const LOCK_KEY = "skyblock:prices:lock";
@@ -55,7 +55,7 @@ function isCurrent<T>(copy: Copy<T> | undefined, maxAge: number) {
 export const getFailureKey = (key: string) => `skyblock:failed:${key}`;
 
 interface LoadedItems {
-  raw: RawItemsResource;
+  raw: APIData;
   parsed: ItemsResource;
 }
 

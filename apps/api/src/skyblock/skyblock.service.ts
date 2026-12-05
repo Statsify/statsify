@@ -44,9 +44,6 @@ import type {
   MemberView,
   PlayerRef,
   PriceMap,
-  RawGarden,
-  RawMuseum,
-  RawProfile,
   SectionInput,
   SkyBlockProfileView,
   SkyBlockProfilesView,
@@ -54,6 +51,7 @@ import type {
 } from "@statsify/skyblock";
 import type { Circular } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
+import type { APIData } from "@statsify/util";
 
 const STORED_FRESH_MS = 300_000;
 const LIVE_REUSE_MS = 60_000;
@@ -94,19 +92,19 @@ function sortSections(sections: SkyBlockSection[], prices: PriceMap | undefined,
 const toIsoTime = (fetchedAt: number) => new Date(fetchedAt).toISOString();
 
 const readProfiles = async ({ data, fetchedAt }: SkyBlockProfiles, stale: boolean) => ({
-  profiles: await gunzipJson<RawProfile[] | null>(data),
+  profiles: await gunzipJson<APIData[] | null>(data),
   fetchedAt,
   stale,
 });
 
 const readMuseum = async ({ data, fetchedAt }: SkyBlockMuseum) => ({
-  museum: { members: await gunzipJson<RawMuseum["members"]>(data) },
+  museum: { members: await gunzipJson<APIData>(data) },
   fetchedAt,
   newlyStored: false,
 });
 
 const readGarden = async ({ data, fetchedAt }: SkyBlockGarden) => ({
-  garden: await gunzipJson<RawGarden | null>(data),
+  garden: await gunzipJson<APIData | null>(data),
   fetchedAt,
 });
 
@@ -342,7 +340,7 @@ export class SkyBlockService {
   // Ranking never fetches, and with a profileId only the player's row ranks.
   private async rankMembers(
     uuid: string,
-    profiles: RawProfile[],
+    profiles: APIData[],
     fetchedAt: number,
     profileId?: string
   ) {
@@ -372,7 +370,7 @@ export class SkyBlockService {
 
     const rows = await Promise.all(
       ranked.flatMap((profile, index) =>
-        Object.entries(profile.members)
+        Object.entries<APIData>(profile.members)
           .filter(
             ([member]) =>
               isMember(profile, member) && players.has(member) && (!profileId || member === uuid)
