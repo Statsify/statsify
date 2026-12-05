@@ -10,23 +10,47 @@ import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
-import { Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Redis } from "ioredis";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
-import { getMinecraftTexturePath } from "@statsify/assets";
+import { getAssetPath, getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
-import { type Armor, type ArmorPiece, renderSkin } from "@statsify/skin-renderer";
-import type { ArmorDto, ArmorPieceDto, SKULLS, SkinRenderDto } from "#dtos";
+import { getHelmetModel, getKartModel, parseSuitPiece } from "./kart-cosmetics.js";
+import { join } from "node:path";
+import {
+  type Armor,
+  type ArmorPiece,
+  type ModelInstance,
+  ModelLibrary,
+  renderScene,
+  renderSkin,
+} from "@statsify/skin-renderer";
+import {
+  type ArmorDto,
+  type ArmorPieceDto,
+  KART_CAMERA,
+  type KartRenderDto,
+  type SKULLS,
+  type SkinRenderDto,
+} from "#dtos";
 import type { ReturnModelType } from "@typegoose/typegoose";
-import { readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 @Injectable()
 export class SkinService {
+  private kartLibrary?: Promise<ModelLibrary>;
+
   private readonly skinModel: ReturnModelType<typeof Skin>;
   private readonly redis: Redis;
 
@@ -74,6 +98,25 @@ export class SkinService {
       armor: resolvedArmor,
       glint: GLINT,
       cape: capeTexture,
+    });
+  }
+
+  async getKartRender({ uuid, ...options }: KartRenderDto): Promise<Buffer> {
+    const kart = resolveKart(options, uuid !== undefined);
+
+    const library = this.getKartLibrary();
+    const [loaded, player, armor] = await Promise.all([
+      library,
+      uuid
+        ? this.getSkin(uuid).then((skin) => this.resolveSkin(skin.skinUrl, skin.slim))
+        : undefined,
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(KART_PACK, kart.suit)),
+    ]);
+
+    return renderKart(loaded, kart, {
+      ...options,
+      player: player && { skin: imageData(player.skin), slim: player.slim, armor },
     });
   }
 
@@ -163,6 +206,16 @@ export class SkinService {
     return { texture: head, enchanted: false, skull: true };
   }
 
+  // Forgets a failed load, so a pack copied in after startup is picked up without a restart
+  private getKartLibrary() {
+    this.kartLibrary ??= loadKartLibrary().catch((error) => {
+      this.kartLibrary = undefined;
+      throw error;
+    });
+
+    return this.kartLibrary;
+  }
+
   private async requestTexture(url: string) {
     const response = await fetch(url.replace(/^http:/, "https:"), {
       dispatcher: keepAliveAgent,
@@ -234,9 +287,13 @@ const UNDYED_LEATHER = 0xa0_65_40;
 // 1.8 has no copper or netherite armor, and the latest client draws it in 1.8's layout
 const MODERN_ARMOR: ArmorPieceDto["material"][] = ["copper", "netherite"];
 
-const getArmorTexturePath = (material: ArmorPieceDto["material"], layer: 1 | 2) => {
+const getArmorTexturePath = (
+  material: ArmorPieceDto["material"],
+  layer: 1 | 2,
+  textures: string
+) => {
   if (!MODERN_ARMOR.includes(material)) {
-    return getMinecraftTexturePath(`textures/models/armor/${material}_layer_${layer}`);
+    return join(textures, `models/armor/${material}_layer_${layer}`);
   }
 
   const model = layer === 1 ? "humanoid" : "humanoid_leggings";
@@ -245,9 +302,10 @@ const getArmorTexturePath = (material: ArmorPieceDto["material"], layer: 1 | 2) 
 
 async function resolveArmorPiece(
   { material, color = UNDYED_LEATHER, enchanted = false }: ArmorPieceDto,
-  layer: 1 | 2
+  layer: 1 | 2,
+  textures = getMinecraftTexturePath("textures")
 ): Promise<ArmorPiece> {
-  const path = getArmorTexturePath(material, layer);
+  const path = getArmorTexturePath(material, layer, textures);
   if (material !== "leather") return { texture: await readFile(`${path}.png`), enchanted };
 
   // The dye tints the base, then the overlay adds the undyed details
@@ -273,6 +331,121 @@ async function resolveArmorPiece(
   ctx.drawImage(overlay, 0, 0);
 
   return { texture: await canvas.toBuffer("png"), enchanted };
+}
+
+// Hypixel's pack listing doesn't carry the Turbo Kart Racers pack, so it's copied in by hand
+const KART_PACK = join(
+  getAssetPath("resource-packs/turbo-kart-racers", "public"),
+  "assets/minecraft"
+);
+
+// The kart is worn by an armor stand the rider sits on: the stand's mounted offset
+// (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
+const KART_MOUNT = -(1.975 * 0.75 - 0.35) * 16;
+
+async function readPackFiles<T>(
+  folder: string,
+  extension: string,
+  read: (path: string) => Promise<T>
+) {
+  const entries = await readdir(join(KART_PACK, folder), { recursive: true });
+  const files = entries.filter((file) => file.endsWith(extension));
+  const contents = await Promise.all(files.map((file) => read(join(KART_PACK, folder, file))));
+
+  return Object.fromEntries(
+    files.map((file, index) => [file.slice(0, -extension.length), contents[index]])
+  );
+}
+
+async function loadKartLibrary(): Promise<ModelLibrary> {
+  // Sentry skips 503s, so any failure but a missing pack has to stay a 500
+  await access(KART_PACK).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") {
+      throw new ServiceUnavailableException("The Turbo Kart Racers pack isn't installed");
+    }
+
+    throw error;
+  });
+
+  const [models, textures, mcmeta] = await Promise.all([
+    readPackFiles("models", ".json", (path) => readFile(path, "utf8")),
+    readPackFiles("textures", ".png", (path) => readFile(path)),
+    readPackFiles("textures", ".png.mcmeta", (path) => readFile(path, "utf8")),
+  ]);
+
+  return new ModelLibrary({ models, textures, mcmeta });
+}
+
+interface KartScene {
+  models: ModelInstance[];
+  suit: Omit<ArmorDto, "helmet">;
+}
+
+function resolveKart(
+  {
+    kart,
+    helmet,
+    jacket,
+    pants,
+    shoes,
+  }: Pick<KartRenderDto, "kart" | "helmet" | "jacket" | "pants" | "shoes">,
+  seated: boolean
+): KartScene {
+  const models: ModelInstance[] = [
+    { model: getKartModel(kart), bone: "root", display: "head", translation: [0, KART_MOUNT, 0] },
+  ];
+
+  const helmetModel = getHelmetModel(helmet);
+  if (helmetModel) models.push({ model: helmetModel, bone: "head", display: "head" });
+
+  const suit = {
+    chestplate: parseSuitPiece(jacket, "JACKET"),
+    leggings: parseSuitPiece(pants, "PANTS"),
+    boots: parseSuitPiece(shoes, "SHOES"),
+  };
+
+  if (!seated && (helmetModel || Object.values(suit).some(Boolean))) {
+    throw new BadRequestException("A helmet or suit needs a uuid to wear it");
+  }
+
+  return { models, suit };
+}
+
+interface KartRenderOptions extends Pick<
+  KartRenderDto,
+  "extruded" | "width" | "height" | "yaw" | "pitch"
+> {
+  player?: { skin: Uint8Array; slim: boolean; armor: Armor };
+}
+
+async function resolvePackArmor(pack: string, pieces: Omit<ArmorDto, "helmet">): Promise<Armor> {
+  const textures = join(pack, "textures");
+  const [chestplate, leggings, boots] = await Promise.all([
+    pieces.chestplate && resolveArmorPiece(pieces.chestplate, 1, textures),
+    pieces.leggings && resolveArmorPiece(pieces.leggings, 2, textures),
+    pieces.boots && resolveArmorPiece(pieces.boots, 1, textures),
+  ]);
+
+  return { chestplate, leggings, boots };
+}
+
+function renderKart(
+  library: ModelLibrary,
+  { models }: KartScene,
+  {
+    player,
+    extruded = false,
+    width = KART_CAMERA.width,
+    height = KART_CAMERA.height,
+    yaw = KART_CAMERA.yaw,
+    pitch = KART_CAMERA.pitch,
+  }: KartRenderOptions
+): Promise<Buffer> {
+  const output = { width, height, yaw, pitch };
+
+  if (!player) return renderScene(library, { models }, output);
+
+  return renderScene(library, { player: { ...player, extruded, pose: "sit" }, models }, output);
 }
 
 interface MojangProfile {

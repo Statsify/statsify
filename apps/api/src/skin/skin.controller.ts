@@ -11,6 +11,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiServiceUnavailableResponse,
   ApiTags,
 } from "@nestjs/swagger";
 import { Auth } from "#auth";
@@ -20,7 +21,7 @@ import {
   GetSkinTexturesResponse,
   PlayerNotFoundException,
 } from "@statsify/api-client";
-import { HeadDto, PlayerDto, SkinRenderDto } from "#dtos";
+import { HeadDto, KartRenderDto, PlayerDto, SkinRenderDto } from "#dtos";
 import { SkinService } from "./skin.service.js";
 
 @Controller("/skin")
@@ -57,6 +58,16 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
     const render = await this.skinService.getRender(uuid, true, options);
+    return new StreamableFile(render, { type: "image/png" });
+  }
+
+  @Get("/kart")
+  @Auth()
+  @ApiOperation({ summary: "Get a Turbo Kart Racers Kart Render, with the Player Seated in It" })
+  @ApiBadRequestResponse({ type: ErrorResponse })
+  @ApiServiceUnavailableResponse({ type: ErrorResponse })
+  async getKartRender(@Query() options: KartRenderDto) {
+    const render = await this.skinService.getKartRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
