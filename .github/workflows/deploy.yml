@@ -26,6 +26,7 @@ jobs:
         with:
           token: ${{ secrets.REPO_PAT }}
           submodules: recursive
+          persist-credentials: false
 
       - name: Remove old images
         run: docker image prune -af --filter "until=336h"
