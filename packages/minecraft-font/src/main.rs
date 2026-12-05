@@ -16,7 +16,7 @@ use rayon::prelude::*;
 use crate::font::GlyphSet;
 use crate::glyph::{Glyph, Style};
 use crate::packs::Packs;
-use crate::subsets::Selection;
+use crate::subsets::{Selection, Subset};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
@@ -65,10 +65,9 @@ struct Options {
     long,
     value_delimiter = ',',
     default_value = "latin",
-    help = "Subsets to include besides Hypixel symbols: all, latin, latin-ext, greek, cyrillic, hebrew, \
-            arabic, devanagari, thai, chinese, japanese, korean, symbols"
+    help = "Subsets to include besides Hypixel symbols"
   )]
-  subsets: Vec<String>,
+  subsets: Vec<Subset>,
   #[arg(long, default_value = "Minecraft", help = "Font family name")]
   family: String,
   #[arg(long, help = "Folder for the WOFF2 files")]
@@ -80,12 +79,12 @@ fn main() -> Result<()> {
 
   let (options, source) = match Cli::parse().source {
     Source::Legacy { options, positions } => {
-      let selection = Selection::new(&options.subsets)?;
+      let selection = Selection::new(&options.subsets);
       let source = legacy::load(&Packs::new(options.packs.clone()), &positions, &selection)?;
       (options, source)
     }
     Source::Modern { options, font } => {
-      let selection = Selection::new(&options.subsets)?;
+      let selection = Selection::new(&options.subsets);
       let source = modern::load(&Packs::new(options.packs.clone()), &font, &selection)?;
       (options, source)
     }

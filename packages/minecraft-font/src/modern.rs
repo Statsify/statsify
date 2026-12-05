@@ -132,12 +132,11 @@ fn add_spaces(
 
     if is_wanted(character, selection, glyphs) {
       let glyph = Glyph {
-        bitmap: Bitmap::empty(),
+        bitmap: Bitmap::default(),
         units_per_texel: UNITS_PER_PIXEL,
         top: 0,
         advance: (advance * UNITS_PER_PIXEL as f32).round() as i32,
         bold_offset: UNITS_PER_PIXEL,
-        bold_advance: UNITS_PER_PIXEL,
       };
 
       glyphs.insert(character, glyph);
@@ -147,7 +146,7 @@ fn add_spaces(
   Ok(())
 }
 
-fn add_bitmap(
+pub fn add_bitmap(
   packs: &Packs,
   file: &str,
   height: u32,
@@ -197,7 +196,6 @@ fn add_bitmap(
         top: ascent * UNITS_PER_PIXEL,
         advance,
         bold_offset: UNITS_PER_PIXEL,
-        bold_advance: UNITS_PER_PIXEL,
       };
 
       glyphs.insert(character, glyph);
@@ -252,9 +250,7 @@ fn add_unihex(
     }
   }
 
-  for (character, glyph) in provided {
-    glyphs.entry(character).or_insert(glyph);
-  }
+  glyphs.extend(provided);
 
   Ok(())
 }
@@ -294,7 +290,6 @@ fn unihex_glyph(bits: &str, size: Option<&SizeOverride>) -> Result<Glyph> {
     top: CELL_TOP,
     advance: ((right - left + 1) as i32 / 2 + 1) * UNITS_PER_PIXEL,
     bold_offset: UNIHEX_UNITS_PER_TEXEL,
-    bold_advance: UNIHEX_UNITS_PER_TEXEL,
   })
 }
 

@@ -1,7 +1,6 @@
 use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, HashMap};
 
-use rayon::prelude::*;
 use write_fonts::read::tables::glyf::CurvePoint;
 use write_fonts::tables::cmap::Cmap;
 use write_fonts::tables::glyf::{self, Bbox, Contour, GlyfLocaBuilder, SimpleGlyph};
@@ -18,14 +17,13 @@ use write_fonts::types::{
 use write_fonts::{FontBuilder, OffsetMarker};
 
 use crate::Result;
-use crate::glyph::{Glyph, Style, UNITS_PER_PIXEL};
+use crate::glyph::{Glyph, SHEAR_RUN_PER_RISE, Style, UNITS_PER_PIXEL};
 
 const PIXEL: i16 = UNITS_PER_PIXEL as i16;
 const UNITS_PER_EM: u16 = 16 * PIXEL as u16;
 const ASCENDER: i16 = 8 * PIXEL;
 const DESCENDER: i16 = -PIXEL;
 const LOWEST_READABLE_PPEM: u16 = 16;
-const ITALIC_SLOPE: f64 = 0.25;
 const VERSION: &str = "Version 1.000";
 const BROTLI_QUALITY: usize = 11;
 
@@ -76,19 +74,17 @@ impl<'a> GlyphSet<'a> {
     self.glyphs.len() + 1
   }
 
-  fn bounds_of(&self, character: char, bounds: &[Option<Bbox>]) -> Option<Bbox> {
-    let (_, id) = self.cmap.iter().find(|&&(mapped, _)| mapped == character)?;
-    bounds[id.to_u32() as usize]
+  fn find_ink_top(&self, character: char, bounds: &[Option<Bbox>]) -> i16 {
+    self
+      .cmap
+      .iter()
+      .find(|&&(mapped, _)| mapped == character)
+      .and_then(|&(_, id)| bounds[id.to_u32() as usize])
+      .map_or(0, |bounds| bounds.y_max)
   }
 }
 
 pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> Result<Vec<u8>> {
-  let outlines = set
-    .glyphs
-    .par_iter()
-    .map(|glyph| glyph.outline(style))
-    .collect::<Vec<_>>();
-
   let mut glyf_builder = GlyfLocaBuilder::new();
   glyf_builder.add_glyph(&glyf::Glyph::Empty)?;
 
@@ -96,7 +92,8 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
   let mut bounds = vec![None];
   let (mut max_points, mut max_contours) = (0, 0);
 
-  for outline in &outlines {
+  for glyph in &set.glyphs {
+    let outline = glyph.outline(style);
     let advance = u16::try_from(outline.advance)?;
 
     if outline.contours.is_empty() {
@@ -164,15 +161,11 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     .filter(|&advance| advance > 0);
   let average_advance = advances.clone().sum::<i32>() / advances.count().max(1) as i32;
 
-  let (caret_slope_rise, caret_slope_run) = if style.is_italic() {
-    ((1.0 / ITALIC_SLOPE) as i16, 1)
+  let (caret_slope_rise, caret_slope_run, italic_angle) = if style.is_italic() {
+    let angle = (1.0 / f64::from(SHEAR_RUN_PER_RISE)).atan().to_degrees();
+    (SHEAR_RUN_PER_RISE as i16, 1, -angle)
   } else {
-    (1, 0)
-  };
-  let italic_angle = if style.is_italic() {
-    -ITALIC_SLOPE.atan().to_degrees()
-  } else {
-    0.0
+    (1, 0, 0.0)
   };
 
   let mut mac_style = MacStyle::empty();
@@ -261,8 +254,8 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     us_win_descent: (-font_bounds.y_min).max(-DESCENDER) as u16,
     ul_code_page_range_1: Some(0),
     ul_code_page_range_2: Some(0),
-    sx_height: Some(set.bounds_of('x', &bounds).map_or(0, |bounds| bounds.y_max)),
-    s_cap_height: Some(set.bounds_of('H', &bounds).map_or(0, |bounds| bounds.y_max)),
+    sx_height: Some(set.find_ink_top('x', &bounds)),
+    s_cap_height: Some(set.find_ink_top('H', &bounds)),
     us_default_char: Some(0),
     us_break_char: Some(u16::from(b' ')),
     us_max_context: Some(0),

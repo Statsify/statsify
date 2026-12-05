@@ -5,14 +5,14 @@ pub const CELL_TOP: i32 = 7 * UNITS_PER_PIXEL;
 
 // Minecraft shears italic quads 1px right at the cell's top and 1px left at its bottom.
 const SHEAR_ORIGIN: i32 = 3 * UNITS_PER_PIXEL;
-const SHEAR_RUN_PER_RISE: i32 = 4;
+pub const SHEAR_RUN_PER_RISE: i32 = 4;
 
 const RIGHT: u8 = 1;
 const DOWN: u8 = 2;
 const LEFT: u8 = 4;
 const UP: u8 = 8;
 
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, Default, PartialEq, Eq, Hash)]
 pub struct Bitmap {
   width: usize,
   height: usize,
@@ -29,14 +29,6 @@ impl Bitmap {
       width,
       height,
       pixels,
-    }
-  }
-
-  pub fn empty() -> Self {
-    Self {
-      width: 0,
-      height: 0,
-      pixels: Vec::new(),
     }
   }
 
@@ -59,14 +51,13 @@ impl Bitmap {
   }
 }
 
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(PartialEq, Eq, Hash)]
 pub struct Glyph {
   pub bitmap: Bitmap,
   pub units_per_texel: i32,
   pub top: i32,
   pub advance: i32,
   pub bold_offset: i32,
-  pub bold_advance: i32,
 }
 
 pub struct Outline {
@@ -137,7 +128,7 @@ impl Glyph {
       bitmap.get(x, y) || (shift > 0 && bitmap.get(x - shift, y))
     });
 
-    let shear = if style.is_italic() { 1 } else { 0 };
+    let shear = i32::from(style.is_italic());
 
     let contours = trace(&styled)
       .into_iter()
@@ -155,14 +146,10 @@ impl Glyph {
       })
       .collect();
 
-    let advance = self.advance
-      + if style.is_bold() {
-        self.bold_advance
-      } else {
-        0
-      };
-
-    Outline { contours, advance }
+    Outline {
+      contours,
+      advance: self.advance + bold,
+    }
   }
 }
 
@@ -311,7 +298,6 @@ mod tests {
       top: CELL_TOP,
       advance: 2 * UNITS_PER_PIXEL,
       bold_offset: UNITS_PER_PIXEL,
-      bold_advance: UNITS_PER_PIXEL,
     }
   }
 

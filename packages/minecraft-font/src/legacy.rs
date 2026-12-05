@@ -1,23 +1,22 @@
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use std::fs;
-use std::ops::Range;
 use std::path::Path;
 
-use image::RgbaImage;
 use rayon::prelude::*;
 
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
 use crate::packs::Packs;
 use crate::subsets::Selection;
-use crate::{Result, SourceFont};
+use crate::{Result, SourceFont, modern};
 
+const ASCII: &str = "font/ascii.png";
 const FONT_FOLDER: &str = "assets/minecraft/textures/font";
 const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
 const TEXT_HEIGHT: u32 = 8;
 const GLYPH_SIZE_COLUMNS: u32 = 16;
 const SPACE_ADVANCE: i32 = 4 * UNITS_PER_PIXEL;
 const STRIKEOUT_TOP: i32 = 4 * UNITS_PER_PIXEL;
-// 1.8.9 offsets every bold copy by 1px; only the forced unicode font option halves it.
+// 1.8.9 offsets bold unicode glyphs by a full pixel too, unless the player forces the unicode font.
 const BOLD: i32 = UNITS_PER_PIXEL;
 
 pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<SourceFont> {
@@ -34,23 +33,18 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
     );
   }
 
-  let mut ascii = Vec::new();
-
-  for (row, codepoints) in positions.iter().enumerate() {
-    for (column, hex) in codepoints.iter().enumerate() {
-      let character = char::from_u32(u32::from_str_radix(hex, 16)?)
-        .ok_or_else(|| format!("{hex} in the ascii layout is not a character"))?;
-
-      if character != '\0' {
-        ascii.push((character, column as u32, row as u32));
-      }
-    }
-  }
-
-  let ascii_chars = ascii
+  let ascii = positions
     .iter()
-    .map(|&(character, ..)| character)
-    .collect::<HashSet<_>>();
+    .map(|row| {
+      row
+        .iter()
+        .map(|hex| {
+          char::from_u32(u32::from_str_radix(hex, 16)?)
+            .ok_or_else(|| format!("{hex} in the ascii layout is not a character").into())
+        })
+        .collect::<Result<String>>()
+    })
+    .collect::<Result<Vec<_>>>()?;
 
   let pages = (0..=0xFFu32)
     .into_par_iter()
@@ -65,39 +59,18 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
     .collect::<Result<Vec<_>>>()?;
 
   let mut glyphs = BTreeMap::new();
+  modern::add_bitmap(
+    packs,
+    ASCII,
+    TEXT_HEIGHT,
+    CELL_TOP / UNITS_PER_PIXEL,
+    &ascii,
+    selection,
+    &mut glyphs,
+  )?;
 
-  let image = packs.image(&format!("{FONT_FOLDER}/ascii.png"))?;
-  let cell = image.width() / 16;
-  let ascii_texel = units_per_texel(cell, TEXT_HEIGHT)?;
-
-  for (character, column, row) in ascii {
-    if !selection.contains(character as u32) {
-      continue;
-    }
-
-    let (x, y) = (column * cell, row * cell);
-
-    let ink_width = (0..cell)
-      .rev()
-      .find(|&dx| (0..cell).any(|dy| image.get_pixel(x + dx, y + dy)[3] != 0))
-      .map_or(0, |dx| dx + 1);
-
-    let width = (0.5 + f64::from(ink_width as f32 * (TEXT_HEIGHT as f32 / cell as f32))) as i32 + 1;
-
-    let glyph = Glyph {
-      bitmap: cut(&image, x, y, 0..ink_width, cell),
-      units_per_texel: ascii_texel,
-      top: CELL_TOP,
-      advance: if character == ' ' {
-        SPACE_ADVANCE
-      } else {
-        width * UNITS_PER_PIXEL
-      },
-      bold_offset: BOLD,
-      bold_advance: BOLD,
-    };
-
-    glyphs.insert(character, glyph);
+  if let Some(space) = glyphs.get_mut(&' ') {
+    space.advance = SPACE_ADVANCE;
   }
 
   for (page, image) in &pages {
@@ -113,26 +86,23 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
         continue;
       };
 
-      if size == 0 || ascii_chars.contains(&character) || !selection.contains(codepoint) {
+      if size == 0 || glyphs.contains_key(&character) || !selection.contains(codepoint) {
         continue;
       }
 
       let (start, end) = (u32::from(size >> 4), u32::from(size & 0xF) + 1);
-      let (x, y) = ((index % 16) * cell, (index / 16) * cell);
+      let x = (index % 16) * cell + start * texels_per_column;
+      let y = (index / 16) * cell;
+      let width = (end - start) * texels_per_column;
 
       let glyph = Glyph {
-        bitmap: cut(
-          image,
-          x,
-          y,
-          start * texels_per_column..end * texels_per_column,
-          cell,
-        ),
+        bitmap: Bitmap::from_fn(width as usize, cell as usize, |dx, dy| {
+          image.get_pixel(x + dx as u32, y + dy as u32)[3] != 0
+        }),
         units_per_texel: texel,
         top: CELL_TOP,
         advance: (end - start) as i32 * UNITS_PER_PIXEL / 2 + UNITS_PER_PIXEL,
         bold_offset: BOLD,
-        bold_advance: BOLD,
       };
 
       glyphs.insert(character, glyph);
@@ -142,11 +112,5 @@ pub fn load(packs: &Packs, positions: &Path, selection: &Selection) -> Result<So
   Ok(SourceFont {
     glyphs,
     strikeout_top: STRIKEOUT_TOP,
-  })
-}
-
-fn cut(image: &RgbaImage, x: u32, y: u32, columns: Range<u32>, height: u32) -> Bitmap {
-  Bitmap::from_fn(columns.len(), height as usize, |dx, dy| {
-    image.get_pixel(x + columns.start + dx as u32, y + dy as u32)[3] != 0
   })
 }
