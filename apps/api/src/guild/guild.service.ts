@@ -72,7 +72,7 @@ export class GuildService {
       type === GuildQuery.PLAYER &&
       !cachedGuild &&
       cache !== CacheLevel.LIVE &&
-      (await this.redis.exists(guildlessKey(tag)))
+      (await this.redis.exists(guildlessKey(tag))) > 0
     ) {
       throw new GuildNotFoundException(displayName);
     }
