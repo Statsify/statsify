@@ -10,9 +10,14 @@ import * as Sentry from "@sentry/node";
 import chalk from "chalk";
 import { config } from "@statsify/config";
 import { format } from "date-fns";
-import type { ConsoleLoggerOptions, LogLevel, LoggerService } from "@nestjs/common";
 
-const DEFAULT_LOG_LEVELS: LogLevel[] = ["log", "error", "warn", "debug", "verbose", "fatal"];
+const DEFAULT_LOG_LEVELS = ["log", "error", "warn", "debug", "verbose", "fatal"] as const;
+
+type LogLevel = (typeof DEFAULT_LOG_LEVELS)[number];
+
+interface LoggerOptions {
+  logLevels?: LogLevel[];
+}
 
 export const STATUS_COLORS = {
   debug: 0xc700e7,
@@ -35,23 +40,21 @@ const ColorByLogLevel: Record<LogLevel, number> = {
 const isProduction = (await config("environment")) === "prod";
 
 /**
- * A logger implementing the NestJS LoggerService interface. However can be used anywhere.
  * Outputs: {icon} {context} {time} {message}
- * @implements {LoggerService}
  */
-export class Logger implements LoggerService {
+export class Logger {
   #originalContext?: string;
   private static lastTimeStampAt?: number;
 
   protected context?: string;
-  protected options: ConsoleLoggerOptions;
+  protected options: LoggerOptions;
 
-  constructor(context?: string, options: ConsoleLoggerOptions = {}) {
+  constructor(context?: string, options: LoggerOptions = {}) {
     this.context = context;
     this.options = options;
 
     if (!this.options.logLevels) {
-      this.options.logLevels = DEFAULT_LOG_LEVELS;
+      this.options.logLevels = [...DEFAULT_LOG_LEVELS];
     }
 
     if (context) {

@@ -6,11 +6,14 @@ packages:
   - '!apps/site/.open-next'
 
 catalog:
-  '@nestjs/common': ^11.1.6
-  '@sentry/node': ^7.118.0
-  '@swc/helpers': ^0.5.23
-  '@typegoose/typegoose': ^12.6.0
-  '@types/node': ^26.6.11
+  "@orpc/client": 2.0.0-beta.54
+  "@orpc/contract": 2.0.0-beta.54
+  "@orpc/openapi": 2.0.0-beta.54
+  "@orpc/server": 2.0.0-beta.54
+  "@sentry/node": ^7.118.0
+  "@swc/helpers": ^0.5.23
+  "@typegoose/typegoose": ^12.6.0
+  "@types/node": ^26.6.11
   chalk: ^6.0.1
   date-fns: ^4.1.0
   discord-api-types: ^0.38.22
@@ -26,8 +29,8 @@ catalog:
   zod: ^4.1.5
 
 allowBuilds:
-  '@nestjs/core': true
   '@swc/core': true
+  "@scarf/scarf": true
   esbuild: true
   sharp: true
   skia-canvas: true

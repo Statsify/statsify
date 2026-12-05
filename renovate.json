@@ -48,14 +48,15 @@
         "enabled": false
       },
       {
-        "matchPackageNames": ["mongoose", "@typegoose/typegoose", "@m8a/nestjs-typegoose"],
+        "matchPackageNames": ["mongoose", "@typegoose/typegoose"],
         "matchUpdateTypes": ["major"],
         "groupName": "mongoose"
       },
       {
-        "matchPackageNames": ["@nestjs/**"],
-        "matchUpdateTypes": ["major"],
-        "groupName": "nest"
+        "description": "oRPC's packages release together, and its betas can break between versions",
+        "matchPackageNames": ["@orpc/**"],
+        "groupName": "orpc",
+        "automerge": false
       }
     ]
   }
