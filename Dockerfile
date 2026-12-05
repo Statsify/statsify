@@ -99,7 +99,6 @@ COPY --from=backgrounds /app/assets assets
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
-CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS api
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -111,23 +110,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
 USER statsify
+CMD ["node", "--enable-source-maps", "--import", "./dist/instrument.js", "."]
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
 RUN chown statsify:statsify .
 USER statsify
+CMD ["node", "--enable-source-maps", "--import", "./dist/instrument.js", "."]
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
 WORKDIR /app/apps/support-bot
 RUN chown statsify:statsify .
 USER statsify
+CMD ["node", "--enable-source-maps", "--import", "./dist/instrument.js", "."]
 
 FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
 USER statsify
+CMD ["node", "--enable-source-maps", "--import", "./src/instrument.ts", "."]
 
 FROM runtime AS scripts
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
