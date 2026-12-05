@@ -18,6 +18,8 @@ import {
   SubPage,
 } from "@statsify/discord";
 import { Container } from "typedi";
+import type { ApiRequestError } from "@statsify/api-client";
+import type { Armor } from "@statsify/hypixel-data";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
@@ -67,6 +69,7 @@ export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
     mode: M,
     submodes: SubModeForMode<T, M>[]
   ): ModeEmoji[];
+  getArmor?(player: Player, mode: ApiModeFromGameModes<T>): Armor | undefined;
 }
 
 @Command({
@@ -90,17 +93,40 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
 
     const player = await this.apiService.getPlayer(context.option("player"), user);
 
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
-    ]);
+    const skins = new Map<string, Promise<Image>>();
+    const skinFor = (armor: Armor): Promise<Image> => {
+      const key = JSON.stringify(armor);
+      if (!skins.has(key)) {
+        skins.set(
+          key,
+          Object.keys(armor).length > 0
+            ? this.apiService
+                .getPlayerSkin(player.uuid, user, armor)
+                .catch((error: ApiRequestError) => {
+                  // The API answers 404 when it can't fetch a worn head's texture
+                  if (error.response?.status === 404) return skinFor({});
+                  throw error;
+                })
+            : this.apiService.getPlayerSkin(player.uuid, user)
+        );
+      }
 
-    const data = (await this.getPreProfileData?.(player)) as K;
+      return skins.get(key)!;
+    };
+
+    const getSkin = (mode: ApiModeFromGameModes<T>) => skinFor(this.getArmor?.(player, mode) ?? {});
 
     const allModes = this.modes.getModes();
     const filteredModes = this.filterModes?.(player, allModes) ?? allModes;
     const emojis = this.getModeEmojis?.(filteredModes) ?? [];
+
+    const [logo, badge] = await Promise.all([
+      getLogo(user),
+      this.apiService.getUserBadge(player.uuid),
+      getSkin(filteredModes[0].api),
+    ]);
+
+    const data = (await this.getPreProfileData?.(player)) as K;
 
     const pages: Page[] = filteredModes.map((mode, index) => {
       const pageInput = {
@@ -126,7 +152,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
             const profile = this.getProfile(
               {
                 player,
-                skin,
+                skin: await getSkin(mode.api),
                 background,
                 logo,
                 t,
@@ -165,7 +191,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
             const profile = this.getProfile(
               {
                 player,
-                skin,
+                skin: await getSkin(mode.api),
                 background,
                 logo,
                 t,
