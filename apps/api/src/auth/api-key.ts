@@ -6,267 +6,148 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import chalk from "chalk";
-import inquirer from "inquirer";
 import { AuthRole } from "./auth.role.js";
 import { AuthService } from "./auth.service.js";
 import { config } from "@statsify/config";
+import { createInterface } from "node:readline/promises";
 import { createRedisConnection } from "#redis";
-import { randomUUID } from "node:crypto";
+import { parseArgs } from "node:util";
+
+const ROLES = Object.keys(AuthRole);
+const ROLE_NAMES = Object.fromEntries(Object.entries(AuthRole).map(([name, id]) => [id, name]));
+
+const USAGE = `Usage: pnpm api-key <command>
+
+  create <name> [--key <key>] [--role <role>] [--limit <limit>]
+  list
+  edit <name> [--rename <name>] [--role <role>] [--limit <limit>]
+  delete <name>
+
+Roles: ${ROLES.join(", ")}`;
+
+const FIELD_OPTIONS = {
+  role: { type: "string" },
+  limit: { type: "string" },
+} as const;
 
 const redis = createRedisConnection({ config: { url: await config("database.redisUrl") } });
 const authService = new AuthService(redis);
 
-interface NewKey {
-  name: string;
-  key: string;
-  role: keyof typeof AuthRole;
-  limit: number;
-}
+const parseNamedArgs = (args: string[], options: Record<string, { type: "string" }> = {}) => {
+  const { positionals, values } = parseArgs({ args, options, allowPositionals: true });
+  if (positionals.length !== 1) throw new Error(USAGE);
+  return { name: positionals[0], values };
+};
 
-const inquirerLogger = (title: string, message: string, newLine = true) => {
-  console.log(
-    `${newLine ? "\n" : ""}${chalk.magenta("!")} ${chalk.bold(title)} ${chalk.magenta(message)}`
+const parseRole = (role: string | undefined) => {
+  if (role === undefined) return;
+  if (!ROLES.includes(role)) throw new Error(`--role must be one of ${ROLES.join(", ")}`);
+  return AuthRole[role as keyof typeof AuthRole];
+};
+
+const parseLimit = (limit: string | undefined) => {
+  if (limit === undefined) return;
+  const value = Number(limit);
+  if (!Number.isInteger(value) || value < 0) throw new Error("--limit must be a whole number");
+  return value;
+};
+
+const getKeys = async () => {
+  const redisKeys = await redis.keys("key:*");
+
+  return Promise.all(
+    redisKeys.map(async (redisKey) => ({ redisKey, fields: await redis.hgetall(redisKey) }))
   );
 };
 
-const inquirerConfirmation = async (message = "Are you sure?", selected = true) =>
-  (
-    await inquirer.prompt([
-      {
-        type: "confirm",
-        name: "confirmation",
-        message,
-        default: selected,
-      },
-    ])
-  ).confirmation;
-
-const createKey = async ({ name, key, role, limit }: NewKey) => {
-  const activeKeys = await getKeyNames();
-
-  if (activeKeys.includes(name)) {
-    inquirerLogger("Duplicate Key!", `The key ID of ${name} already exists!`);
-    return false;
-  } else if (activeKeys.includes(key)) {
-    inquirerLogger("Duplicate Key!", `The key value of ${key} already exists!`);
-    return false;
-  }
-
-  await authService.createKey({ name, apiKey: key, role: AuthRole[role], limit });
-
-  return true;
+const findKey = async (name: string) => {
+  const key = (await getKeys()).find(({ fields }) => fields.name === name);
+  if (!key) throw new Error(`No key is named ${name}`);
+  return key.redisKey;
 };
 
-const getKeys = async (): Promise<Record<string, Record<string, string>>> => {
-  const keys = await redis.keys("key:*");
-
-  const pipeline = redis.pipeline();
-
-  for (const key of keys) {
-    pipeline.hgetall(key);
+const assertNameFree = async (name: string) => {
+  const keys = await getKeys();
+  if (keys.some(({ fields }) => fields.name === name)) {
+    throw new Error(`A key named ${name} already exists`);
   }
-
-  const keyValues = await pipeline.exec();
-
-  return Object.assign(
-    {},
-    ...keyValues!.map((key, index) => ({
-      [keys[index].replace("key:", "")]: key[1],
-    }))
-  );
 };
 
-const getKeyNames = async () => Object.values(await getKeys()).map((key) => key.name);
+const COMMANDS: Record<string, (args: string[]) => Promise<void>> = {
+  async create(args) {
+    const { name, values } = parseNamedArgs(args, { ...FIELD_OPTIONS, key: { type: "string" } });
 
-const defaultKey = () =>
-  (
-    process.env.SUDO_USER ||
-    process.env.C9_USER ||
-    process.env.LOGNAME ||
-    process.env.USER ||
-    process.env.LNAME ||
-    process.env.USERNAME ||
-    randomUUID()
-  )
-    .trim()
-    .toLowerCase() + Math.floor(Math.random() * 1000);
+    await assertNameFree(name);
 
-const keyManager = async () => {
-  if (process.argv.includes("--nonInteractiveKeyCreation")) {
-    const keyStatus = await createKey({
-      name: "testKey",
-      key: "testKey",
-      role: "ADMIN",
-      limit: 999,
+    if (values.key !== undefined && (await authService.hasKey(values.key))) {
+      throw new Error("That key value is already in use");
+    }
+
+    const apiKey = await authService.createKey({
+      name,
+      apiKey: values.key,
+      role: parseRole(values.role),
+      limit: parseLimit(values.limit),
     });
 
-    if (!keyStatus) process.exit(0);
+    console.log(`Created ${name}: ${apiKey}`);
+  },
 
-    inquirerLogger(
-      "New Key!",
-      "testKey with ID of testKey and role of ADMIN with weighted limit of 999 was just created non interactively."
+  async list(args) {
+    parseArgs({ args });
+    const keys = await getKeys();
+
+    console.table(
+      keys.map(({ fields: { name, role, limit, requests } }) => ({
+        name,
+        role: ROLE_NAMES[role],
+        limit,
+        requests,
+      }))
     );
+  },
 
-    process.exit(0);
-  }
+  async edit(args) {
+    const { name, values } = parseNamedArgs(args, { ...FIELD_OPTIONS, rename: { type: "string" } });
+    const redisKey = await findKey(name);
 
-  const availableMethods = ["create"];
+    const changes = Object.entries({
+      name: values.rename,
+      role: parseRole(values.role),
+      limit: parseLimit(values.limit),
+    }).filter(([, value]) => value !== undefined);
 
-  if ((await getKeyNames()).length > 0) availableMethods.push("delete", "edit", "list");
+    if (changes.length === 0) throw new Error("Pass --rename, --role or --limit");
+    if (values.rename !== undefined) await assertNameFree(values.rename);
 
-  const { method } = await inquirer.prompt([
-    {
-      type: "select",
-      name: "method",
-      message: "API Key Action?",
-      choices: availableMethods,
-      default: "create",
-    },
-  ]);
+    await redis.hset(redisKey, Object.fromEntries(changes));
+    console.log(`Updated ${name}`);
+  },
 
-  switch (method) {
-    case "create":
-      await createNewKey();
-      break;
+  async delete(args) {
+    const { name } = parseNamedArgs(args);
+    const redisKey = await findKey(name);
 
-    case "delete":
-      await deleteKey();
-      break;
+    const readline = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await readline.question(`Delete ${name}? (y/N) `);
+    readline.close();
 
-    case "list":
-      await listKeys();
-      break;
+    if (answer.trim().toLowerCase() !== "y") return;
 
-    case "edit":
-      await editKey();
-      break;
-  }
-
-  process.exit(0);
+    await redis.del(redisKey);
+    console.log(`Deleted ${name}`);
+  },
 };
 
-const createNewKey = async () => {
-  const defaultKeyValue = defaultKey();
-  const { key, name, role, limit } = await inquirer.prompt([
-    {
-      type: "input",
-      name: "key",
-      message: "API Key Value?",
-      default: defaultKeyValue,
-    },
-    {
-      type: "input",
-      name: "name",
-      message: "API Key Identifier (internal purposes)?",
-      default: defaultKeyValue,
-    },
-    {
-      type: "select",
-      name: "role",
-      message: "API Key Role?",
-      choices: Object.keys(AuthRole),
-      default: "ADMIN",
-    },
-    {
-      type: "number",
-      name: "limit",
-      message: "Weighted request limit per minute?",
-      default: 999,
-    },
-  ]);
+const [command = "", ...args] = process.argv.slice(2);
 
-  let keyCreated = await createKey({ key, name, role, limit });
-
-  if (keyCreated)
-    inquirerLogger(
-      "New Key!",
-      `${key} with ID of ${name} and role of ${role} with weighted limit of ${limit}.`
-    );
-};
-
-const deleteKey = async () => {
-  const { deletedKey } = await inquirer.prompt([
-    {
-      type: "select",
-      name: "deletedKey",
-      message: "Which API Key?",
-      choices: await getKeyNames(),
-    },
-  ]);
-
-  // @ts-expect-error false is passed as the message
-  if (!(await inquirerConfirmation(false))) return;
-
-  const activeKeys = await getKeys();
-
-  for (const key in activeKeys) {
-    let currentKey = activeKeys[key];
-
-    if (currentKey.name === deletedKey) {
-      // oxlint-disable-next-line no-await-in-loop
-      await redis.del(`key:${key}`);
-      inquirerLogger("Deleted Key!", `Key with ID of ${deletedKey} has been deleted (${key})`);
-      return;
-    }
+try {
+  if (Object.hasOwn(COMMANDS, command)) {
+    await COMMANDS[command](args);
+  } else {
+    console.error(USAGE);
+    process.exitCode = 1;
   }
-};
-
-const listKeys = async () => {
-  const activeKeys = await getKeys();
-
-  const idToRole = Object.fromEntries(Object.entries(AuthRole).map(([key, value]) => [value, key]));
-
-  for (const key in activeKeys) {
-    let currentKey = activeKeys[key];
-    inquirerLogger(
-      `${currentKey.name}`,
-      `with ${idToRole[currentKey.role]} role and weighted limit of ${
-        currentKey.limit
-      } and ${currentKey.requests} lifetime requests.`
-    );
-  }
-};
-
-const editKey = async () => {
-  const { editedKey, field } = await inquirer.prompt([
-    {
-      type: "select",
-      name: "editedKey",
-      message: "Which API Key?",
-      choices: await getKeyNames(),
-    },
-    {
-      type: "select",
-      name: "field",
-      message: "Which Field?",
-      choices: ["name", "role", "limit"],
-    },
-  ]);
-
-  if (!(await inquirerConfirmation("Are you sure?"))) return;
-
-  const activeKeys = await getKeys();
-
-  let currentValue = "";
-  let currentHash = "";
-  for (const key in activeKeys) {
-    if (activeKeys[key].name === editedKey) {
-      currentValue = activeKeys[key][`${field}`];
-      currentHash = key;
-    }
-  }
-
-  const newValue = await inquirer.prompt([
-    {
-      type: "number",
-      name: "newValue",
-      message: `New ${field} value?`,
-      default: currentValue,
-    },
-  ]);
-
-  await redis.hset(`key:${currentHash}`, field, Object.values(newValue)[0]);
-};
-
-await keyManager();
+} finally {
+  redis.disconnect();
+}

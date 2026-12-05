@@ -112,6 +112,10 @@ export class AuthService {
     return apiKey;
   }
 
+  async hasKey(apiKey: string) {
+    return (await this.redis.exists(`key:${this.hash(apiKey)}`)) === 1;
+  }
+
   async getKey(apiKey: string): Promise<Key> {
     const hash = this.hash(apiKey);
     const key = `ratelimit:${hash}`;
