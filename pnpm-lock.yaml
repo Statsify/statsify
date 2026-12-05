@@ -328,6 +328,9 @@ importers:
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
+      discord-api-types:
+        specifier: 'catalog:'
+        version: 0.38.60
       fastify:
         specifier: ^5.5.0
         version: 5.12.8
@@ -352,6 +355,9 @@ importers:
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      tiny-discord:
+        specifier: 'catalog:'
+        version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
       undici:
         specifier: 'catalog:'
         version: 8.14.0

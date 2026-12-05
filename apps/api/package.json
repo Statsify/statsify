@@ -41,6 +41,10 @@
       "types": "./src/leaderboards/index.ts",
       "default": "./dist/leaderboards/index.js"
     },
+    "#linked-roles": {
+      "types": "./src/linked-roles/index.ts",
+      "default": "./dist/linked-roles/index.js"
+    },
     "#sentry": {
       "types": "./src/sentry/index.ts",
       "default": "./dist/sentry/index.js"
@@ -67,7 +71,8 @@
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
     "api-key": "node --enable-source-maps dist/auth/api-key.js",
-    "limit-redis": "node --enable-source-maps dist/leaderboards/limit-redis.js"
+    "limit-redis": "node --enable-source-maps dist/leaderboards/limit-redis.js",
+    "linked-roles": "node --enable-source-maps dist/linked-roles/register.js"
   },
   "dependencies": {
     "@m8a/nestjs-typegoose": "^12.0.0",
@@ -89,6 +94,7 @@
     "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",
     "date-fns": "catalog:",
+    "discord-api-types": "catalog:",
     "fastify": "^5.5.0",
     "inquirer": "^14.3.0",
     "ioredis": "catalog:",
@@ -97,6 +103,7 @@
     "reflect-metadata": "catalog:",
     "rxjs": "^7.8.1",
     "skia-canvas": "catalog:",
+    "tiny-discord": "catalog:",
     "undici": "catalog:",
     "zod": "catalog:"
   },
