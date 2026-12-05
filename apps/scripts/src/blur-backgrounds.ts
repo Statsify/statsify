@@ -10,7 +10,7 @@ import cluster from "node:cluster";
 import os from "node:os";
 import { Canvas, loadImage } from "skia-canvas";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { getAssetPath, HAS_PRIVATE_ASSETS } from "@statsify/assets";
 
 const assetsSource = HAS_PRIVATE_ASSETS ? "private" : "public";
@@ -62,7 +62,10 @@ if (cluster.isPrimary) {
     ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    await writeFile(join(BACKGROUNDS_OUTPUT_PATH, path), await canvas.toBuffer("png"));
+    await writeFile(
+      join(BACKGROUNDS_OUTPUT_PATH, `${parse(path).name}.webp`),
+      await canvas.toBuffer("webp", { quality: 1 })
+    );
   }
 
   console.log(`Cluster ${clusterId} finished`);
