@@ -6,14 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { NotFoundException } from "./base.404.js";
 
 export class SessionNotFoundException extends NotFoundException {
-  @ApiProperty()
   uuid: string;
-
-  @ApiProperty()
   displayName: string;
 
   constructor(uuid: string, displayName: string) {

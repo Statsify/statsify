@@ -6,22 +6,42 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Redis } from "ioredis";
+import chalk from "chalk";
 import inquirer from "inquirer";
-import { config } from "@statsify/util";
-import { createHash, randomUUID } from "node:crypto";
-import { inquirerConfirmation, inquirerLogger } from "./utils.ts";
+import { AuthRole } from "./auth.role.js";
+import { AuthService } from "./auth.service.js";
+import { config } from "@statsify/config";
+import { createRedisConnection } from "#redis";
+import { randomUUID } from "node:crypto";
 
-const redis = new Redis(await config("database.redisUrl"));
+const redis = createRedisConnection({ config: { url: await config("database.redisUrl") } });
+const authService = new AuthService(redis);
 
 interface NewKey {
   name: string;
   key: string;
-  role: keyof typeof roles;
+  role: keyof typeof AuthRole;
   limit: number;
 }
 
-// TODO unify functions (one createKey)
+const inquirerLogger = (title: string, message: string, newLine = true) => {
+  console.log(
+    `${newLine ? "\n" : ""}${chalk.magenta("!")} ${chalk.bold(title)} ${chalk.magenta(message)}`
+  );
+};
+
+const inquirerConfirmation = async (message = "Are you sure?", selected = true) =>
+  (
+    await inquirer.prompt([
+      {
+        type: "confirm",
+        name: "confirmation",
+        message,
+        default: selected,
+      },
+    ])
+  ).confirmation;
+
 const createKey = async ({ name, key, role, limit }: NewKey) => {
   const activeKeys = await getKeyNames();
 
@@ -33,21 +53,7 @@ const createKey = async ({ name, key, role, limit }: NewKey) => {
     return false;
   }
 
-  const hash = createHash("sha256").update(key).digest("hex");
-
-  await redis.hmset(
-    `key:${hash}`,
-    "name",
-    name,
-    "role",
-    roles[role],
-    "limit",
-    limit,
-    "requests",
-    0,
-    "createdAt",
-    Date.now()
-  );
+  await authService.createKey({ name, apiKey: key, role: AuthRole[role], limit });
 
   return true;
 };
@@ -86,18 +92,12 @@ const defaultKey = () =>
     .trim()
     .toLowerCase() + Math.floor(Math.random() * 1000);
 
-const roles = {
-  member: 0,
-  worker: 300,
-  admin: 999,
-};
-
 const keyManager = async () => {
   if (process.argv.includes("--nonInteractiveKeyCreation")) {
     const keyStatus = await createKey({
       name: "testKey",
       key: "testKey",
-      role: "admin",
+      role: "ADMIN",
       limit: 999,
     });
 
@@ -105,7 +105,7 @@ const keyManager = async () => {
 
     inquirerLogger(
       "New Key!",
-      "testKey with ID of testKey and role of admin with weighted limit of 999 was just created non interactively."
+      "testKey with ID of testKey and role of ADMIN with weighted limit of 999 was just created non interactively."
     );
 
     process.exit(0);
@@ -165,8 +165,8 @@ const createNewKey = async () => {
       type: "select",
       name: "role",
       message: "API Key Role?",
-      choices: Object.keys(roles),
-      default: "admin",
+      choices: Object.keys(AuthRole),
+      default: "ADMIN",
     },
     {
       type: "number",
@@ -215,7 +215,7 @@ const deleteKey = async () => {
 const listKeys = async () => {
   const activeKeys = await getKeys();
 
-  const idToRole = Object.fromEntries(Object.entries(roles).map(([key, value]) => [value, key]));
+  const idToRole = Object.fromEntries(Object.entries(AuthRole).map(([key, value]) => [value, key]));
 
   for (const key in activeKeys) {
     let currentKey = activeKeys[key];

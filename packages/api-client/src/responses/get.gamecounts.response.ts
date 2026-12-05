@@ -6,11 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { GameCounts } from "@statsify/schemas";
 import { SuccessResponse } from "./success.response.js";
 
 export class GetGamecountsResponse extends SuccessResponse {
-  @ApiProperty()
   gamecounts: GameCounts;
 }

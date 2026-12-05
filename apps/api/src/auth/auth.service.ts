@@ -82,8 +82,17 @@ export class AuthService {
     };
   }
 
-  async createKey(name: string): Promise<string> {
-    const apiKey = randomUUID().replaceAll("-", "");
+  async createKey({
+    name,
+    apiKey = randomUUID().replaceAll("-", ""),
+    role = AuthRole.MEMBER,
+    limit = 30,
+  }: {
+    name: string;
+    apiKey?: string;
+    role?: AuthRole;
+    limit?: number;
+  }): Promise<string> {
     const hash = this.hash(apiKey);
 
     await this.redis.hmset(
@@ -91,11 +100,13 @@ export class AuthService {
       "name",
       name,
       "role",
-      AuthRole.MEMBER,
+      role,
       "limit",
-      30,
+      limit,
       "requests",
-      0
+      0,
+      "createdAt",
+      Date.now()
     );
 
     return apiKey;

@@ -19,37 +19,13 @@ export type ColorHex = (typeof colors)[number]["hex"];
 export type ColorId = (typeof colors)[number]["id"];
 
 export class Color {
-  @Field({
-    docs: {
-      enum: colors.map((c) => c.code),
-      enumName: "ColorCode",
-      examples: [colors[0].code],
-      description: "A Minecraft color code",
-    },
-    type: () => String,
-  })
+  @Field({ type: () => String })
   code: ColorCode;
 
-  @Field({
-    docs: {
-      enum: colors.map((c) => c.hex),
-      enumName: "ColorHex",
-      examples: [colors[0].hex],
-      description: "A hex color code",
-    },
-    type: () => String,
-  })
+  @Field({ type: () => String })
   hex: ColorHex;
 
-  @Field({
-    docs: {
-      enum: colors.map((c) => c.id),
-      enumName: "ColorId",
-      examples: [colors[0].id],
-      description: "A name of a Minecraft color",
-    },
-    type: () => String,
-  })
+  @Field({ type: () => String })
   id: ColorId;
 
   constructor(code: ColorCode | ColorHex | ColorId) {
