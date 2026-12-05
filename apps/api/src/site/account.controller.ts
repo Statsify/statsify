@@ -7,7 +7,6 @@
  */
 
 import { AccountService } from "./account.service.js";
-import { ApiExcludeController } from "@nestjs/swagger";
 import { Auth } from "#auth";
 import { Controller } from "@nestjs/common";
 import { Implement, implement } from "@orpc/nest";
@@ -15,7 +14,6 @@ import { SITE_ONLY } from "./site.controller.js";
 import { contract } from "@statsify/contract";
 
 @Controller("/rpc")
-@ApiExcludeController()
 export class AccountController {
   private readonly accountService: AccountService;
 
