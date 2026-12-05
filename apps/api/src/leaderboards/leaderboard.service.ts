@@ -7,13 +7,14 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Constructor, Flatten } from "@statsify/util";
+import type { Flatten } from "@statsify/util";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import {
+  type EnabledLeaderboard,
   HYPIXEL_TIME_ZONE,
-  type LeaderboardEnabledMetadata,
-  getLeaderboardField,
+  type ModelSchema,
+  getField,
   getLeaderboardFields,
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
@@ -21,6 +22,22 @@ import { Logger } from "@statsify/logger";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
+
+// The API formats leaderboard values in English until the bot localizes them
+const LOCALE = "en-US";
+
+const getLeaderboardField = (schema: ModelSchema, path: string) => {
+  const field = getField(schema, path);
+  if (!field) throw new Error(`${path} is not a field for ${schema.name}`);
+  return field;
+};
+
+const getEnabledLeaderboard = (schema: ModelSchema, path: string) => {
+  const { leaderboard } = getLeaderboardField(schema, path);
+  if (!leaderboard.enabled)
+    throw new Error(`${path} is not a leaderboard field for ${schema.name}`);
+  return leaderboard;
+};
 
 @Injectable()
 export abstract class LeaderboardService {
@@ -33,27 +50,27 @@ export abstract class LeaderboardService {
   }
 
   async addLeaderboards<T>(
-    constructor: Constructor<T>,
+    schema: ModelSchema,
     instance: Flatten<T>,
     idField: keyof T,
     remove = false
   ) {
-    const fields = getLeaderboardFields(constructor);
+    const fields = getLeaderboardFields(schema);
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
 
     const child = transaction?.startChild({
       op: "redis",
-      description: `add ${constructor.name} leaderboards`,
+      description: `add ${schema.name} leaderboards`,
     });
 
     const pipeline = this.redis.pipeline();
-    const name = constructor.name.toLowerCase();
+    const name = schema.name.toLowerCase();
 
     const id = instance[idField] as unknown as string;
 
-    for (const [field, metadata] of fields) {
-      const value = instance[field] as unknown as number;
-      const key = `${name}.${String(field)}`;
+    for (const { path, leaderboard } of fields) {
+      const value = (instance as Record<string, unknown>)[path];
+      const key = `${name}.${path}`;
 
       if (remove || value === 0 || Number.isNaN(value) || typeof value !== "number") {
         pipeline.zrem(key, id);
@@ -62,8 +79,8 @@ export abstract class LeaderboardService {
 
       pipeline.zadd(key, value, id);
 
-      if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
-        const time = this.getLeaderboardExpiryTime(metadata.leaderboard);
+      if (leaderboard.resetEvery) {
+        const time = this.getLeaderboardExpiryTime(leaderboard);
         pipeline.expireat(key, time);
       }
     }
@@ -73,23 +90,16 @@ export abstract class LeaderboardService {
     child?.finish();
   }
 
-  async getLeaderboard<T>(
-    constructor: Constructor<T>,
+  async getLeaderboard(
+    schema: ModelSchema,
     field: string,
     input: number | string,
     type: LeaderboardQuery
   ) {
     const PAGE_SIZE = 10;
 
-    const {
-      fieldName,
-      additionalFields = [],
-      extraDisplay,
-      formatter,
-      sort,
-      name,
-      hidden,
-    } = getLeaderboardField(constructor, field) as LeaderboardEnabledMetadata;
+    const { fieldName, additionalFields, extraDisplay, format, sort, name, hidden } =
+      getEnabledLeaderboard(schema, field);
 
     let top: number;
     let bottom: number;
@@ -117,20 +127,12 @@ export abstract class LeaderboardService {
       }
     }
 
-    const leaderboard = await this.getLeaderboardFromRedis(
-      constructor,
-      field,
-      top,
-      bottom - 1,
-      sort
-    );
+    const leaderboard = await this.getLeaderboardFromRedis(schema, field, top, bottom - 1, sort);
 
-    const additionalFieldMetadata = additionalFields.map((k) =>
-      getLeaderboardField(constructor, k, false)
-    );
+    const additionalFieldMetadata = additionalFields.map((k) => getLeaderboardField(schema, k));
 
     const extraDisplayMetadata = extraDisplay
-      ? getLeaderboardField(constructor, extraDisplay, false)
+      ? getLeaderboardField(schema, extraDisplay)
       : undefined;
 
     const additionalStats = await this.getAdditionalStats(
@@ -145,18 +147,18 @@ export abstract class LeaderboardService {
       if (!stats) continue;
 
       if (extraDisplay) {
-        const extraDisplayValue = stats[extraDisplay] ?? extraDisplayMetadata?.default;
+        const extraDisplayValue = stats[extraDisplay] ?? extraDisplayMetadata?.store.default;
         // Only add the extra display if it exists
         stats.name = extraDisplayValue ? `${extraDisplayValue}§r ${stats.name}` : stats.name;
       }
 
-      const field = formatter ? formatter(doc.score) : doc.score;
+      const field = format ? format.format(doc.score, LOCALE) : doc.score;
 
       const additionalValues = additionalFields.map((key, index) => {
-        const value = stats[key] ?? additionalFieldMetadata[index].default;
+        const { leaderboard, store } = additionalFieldMetadata[index];
+        const value = stats[key] ?? store.default;
 
-        if (additionalFieldMetadata[index].formatter)
-          return additionalFieldMetadata[index].formatter?.(value);
+        if (leaderboard.format) return leaderboard.format.format(value, LOCALE);
 
         return value;
       });
@@ -179,13 +181,13 @@ export abstract class LeaderboardService {
 
     if (missing > 0) {
       this.logger.warn(
-        `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
+        `${missing} of ${leaderboard.length} rows on ${schema.name} ${field} page ${top / PAGE_SIZE} have no document`
       );
     }
 
     const fields = [];
     if (!hidden) fields.push(fieldName);
-    fields.push(...additionalFieldMetadata.map(({ fieldName }) => fieldName));
+    fields.push(...additionalFieldMetadata.map(({ leaderboard }) => leaderboard.fieldName));
 
     return {
       name,
@@ -195,24 +197,24 @@ export abstract class LeaderboardService {
     };
   }
 
-  async getLeaderboardRankings<T>(constructor: Constructor<T>, fields: string[], id: string) {
+  async getLeaderboardRankings(schema: ModelSchema, fields: string[], id: string) {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
 
     const child = transaction?.startChild({
       op: "redis",
-      description: `get ${constructor.name} rankings`,
+      description: `get ${schema.name} rankings`,
     });
 
     const pipeline = this.redis.pipeline();
-    const constructorName = constructor.name.toLowerCase();
+    const schemaName = schema.name.toLowerCase();
 
-    const leaderboardFields: LeaderboardEnabledMetadata[] = [];
+    const leaderboardFields: EnabledLeaderboard[] = [];
 
     for (const field of fields) {
-      const metadata = getLeaderboardField(constructor, field);
+      const metadata = getEnabledLeaderboard(schema, field);
       leaderboardFields.push(metadata);
 
-      const key = `${constructorName}.${field}`;
+      const key = `${schemaName}.${field}`;
 
       pipeline.zscore(key, id);
 
@@ -244,7 +246,9 @@ export abstract class LeaderboardService {
 
       const numberValue = Number(value);
 
-      const formattedValue = metadata.formatter ? metadata.formatter(numberValue) : numberValue;
+      const formattedValue = metadata.format
+        ? metadata.format.format(numberValue, LOCALE)
+        : numberValue;
 
       rankings.push({
         field: fields[index],
@@ -264,8 +268,8 @@ export abstract class LeaderboardService {
     fields: string[]
   ): Promise<Map<string, LeaderboardAdditionalStats>>;
 
-  private async getLeaderboardFromRedis<T>(
-    constructor: Constructor<T>,
+  private async getLeaderboardFromRedis(
+    schema: ModelSchema,
     field: string,
     top: number,
     bottom: number,
@@ -275,10 +279,10 @@ export abstract class LeaderboardService {
 
     const child = transaction?.startChild({
       op: "redis",
-      description: `get ${constructor.name} leaderboards`,
+      description: `get ${schema.name} leaderboards`,
     });
 
-    const name = constructor.name.toLowerCase();
+    const name = schema.name.toLowerCase();
     field = `${name}.${field}`;
 
     const scores = await (sort === "ASC"
@@ -290,7 +294,7 @@ export abstract class LeaderboardService {
     return scores.map(([id, score], i) => ({ id, score, index: i + top }));
   }
 
-  private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
+  private getLeaderboardExpiryTime(leaderboard: EnabledLeaderboard): number {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 

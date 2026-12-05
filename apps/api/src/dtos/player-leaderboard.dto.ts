@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Player } from "@statsify/schemas";
+import { PlayerSchema } from "@statsify/schemas";
 import { PlayerDto } from "./player.dto.js";
 import { createZodDto } from "nestjs-zod";
 import { leaderboardField } from "./leaderboard-field.js";
@@ -15,7 +15,7 @@ import { z } from "zod";
 export class PlayerLeaderboardDto extends createZodDto(
   z.object({
     player: PlayerDto.schema.shape.player.nullish(),
-    field: leaderboardField(Player),
+    field: leaderboardField(PlayerSchema),
     page: z.coerce.number().int().min(0).default(0),
     position: z.coerce.number().int().min(1).optional(),
   })

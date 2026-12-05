@@ -5,9 +5,9 @@
   "main": "dist/index.js",
   "types": "src/index.ts",
   "imports": {
-    "#metadata": {
-      "types": "./src/metadata/index.ts",
-      "default": "./dist/metadata/index.js"
+    "#definition/*": {
+      "types": "./src/definition/*.ts",
+      "default": "./dist/definition/*.js"
     },
     "#game": {
       "types": "./src/game/index.ts",
@@ -17,21 +17,19 @@
       "types": "./src/color.ts",
       "default": "./dist/color.js"
     },
-    "#progression": {
-      "types": "./src/progression.ts",
-      "default": "./dist/progression.js"
-    },
-    "#player": {
-      "types": "./src/player/index.ts",
-      "default": "./dist/player/index.js"
-    },
-    "#ratios": {
-      "types": "./src/ratios.ts",
-      "default": "./dist/ratios.js"
-    },
     "#prefixes": {
       "types": "./src/player/gamemodes/prefixes.ts",
       "default": "./dist/player/gamemodes/prefixes.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./mongoose": {
+      "types": "./src/definition/mongoose.ts",
+      "default": "./dist/definition/mongoose.js"
     }
   },
   "scripts": {
@@ -44,12 +42,10 @@
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
-    "@nestjs/swagger": "catalog:",
-    "@statsify/logger": "workspace:^",
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
-    "@typegoose/typegoose": "catalog:",
-    "date-fns": "catalog:"
+    "date-fns": "catalog:",
+    "mongoose": "catalog:"
   }
 }

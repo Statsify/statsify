@@ -10,7 +10,6 @@ catalog:
   '@nestjs/swagger': ^11.2.0
   '@sentry/node': ^7.118.0
   '@swc/helpers': ^0.5.23
-  '@typegoose/typegoose': ^12.6.0
   '@types/node': ^26.6.11
   chalk: ^6.0.1
   date-fns: ^4.1.0

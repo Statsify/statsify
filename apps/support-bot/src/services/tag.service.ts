@@ -19,21 +19,18 @@ import {
 import { CommandListener } from "#lib";
 import { Inject, Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
-import { Tag } from "@statsify/schemas";
+import { type Tag, TagSchema } from "@statsify/schemas";
 import { config } from "@statsify/util";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import type { Model } from "mongoose";
 
 const TAG_NAME_REGEX = /^[\da-z_-]{1,32}$/;
 
 @Service()
 export class TagService {
   readonly #commandPoster: CommandPoster;
-  readonly #tagModel: ReturnModelType<typeof Tag>;
+  readonly #tagModel: Model<Tag>;
 
-  constructor(
-    commandPoster: CommandPoster,
-    @Inject(() => Tag) tagModel: ReturnModelType<typeof Tag>
-  ) {
+  constructor(commandPoster: CommandPoster, @Inject(TagSchema.name) tagModel: Model<Tag>) {
     this.#commandPoster = commandPoster;
     this.#tagModel = tagModel;
   }

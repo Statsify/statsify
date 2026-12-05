@@ -1,13 +1,13 @@
 {
   "name": "statsify",
-  "description": "",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
+  "description": "",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Statsify/statsify.git"
   },
+  "type": "module",
   "scripts": {
     "build": "turbo run build --filter=!site",
     "build:watch": "turbo watch build --filter=!site",
@@ -26,14 +26,6 @@
     "scripts": "pnpm --filter scripts",
     "verify-server": "pnpm --filter verify-server"
   },
-  "packageManager": "pnpm@12.16.1",
-  "devEngines": {
-    "runtime": {
-      "name": "node",
-      "version": "26.14.0",
-      "onFail": "download"
-    }
-  },
   "devDependencies": {
     "@napi-rs/cli": "^3.7.0",
     "@rollup/pluginutils": "^5.1.0",
@@ -49,5 +41,13 @@
     "typescript": "catalog:",
     "unplugin": "^3.0.0",
     "vitest": "^5.0.1"
-  }
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.14.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.16.1"
 }

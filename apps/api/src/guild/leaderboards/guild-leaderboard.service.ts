@@ -6,21 +6,20 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { InjectModel, type MongoModel } from "#mongo";
 import { GUILD_ID_REGEX, GuildNotFoundException } from "@statsify/api-client";
-import { Guild } from "@statsify/schemas";
-import { InjectModel } from "@m8a/nestjs-typegoose";
+import { GuildSchema } from "@statsify/schemas";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { flatten } from "@statsify/util";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class GuildLeaderboardService extends LeaderboardService {
-  private readonly guildModel: ReturnModelType<typeof Guild>;
+  private readonly guildModel: MongoModel<typeof GuildSchema>;
 
   constructor(
-    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
+    @InjectModel(GuildSchema) guildModel: MongoModel<typeof GuildSchema>,
     @InjectRedis() redis: RedisClient
   ) {
     super(redis);
@@ -41,7 +40,7 @@ export class GuildLeaderboardService extends LeaderboardService {
       input = guild.id;
     }
 
-    const ranking = await this.getLeaderboardRankings(Guild, [field], input);
+    const ranking = await this.getLeaderboardRankings(GuildSchema, [field], input);
 
     const rank = ranking?.[0]?.rank;
     if (!rank) throw new GuildNotFoundException();

@@ -6,26 +6,25 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { InjectModel, type MongoModel } from "#mongo";
 import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
-import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { PlayerNotFoundException } from "@statsify/api-client";
-import { Skin } from "@statsify/schemas";
+import { type Skin, SkinSchema, compute, skin as parseSkin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { renderSkin } from "@statsify/skin-renderer";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 @Injectable()
 export class SkinService {
-  private readonly skinModel: ReturnModelType<typeof Skin>;
+  private readonly skinModel: MongoModel<typeof SkinSchema>;
 
-  constructor(@InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>) {
+  constructor(@InjectModel(SkinSchema) skinModel: MongoModel<typeof SkinSchema>) {
     this.skinModel = skinModel;
   }
 
@@ -142,7 +141,7 @@ export class SkinService {
 
     const body = (await response.json()) as APIData;
 
-    return new Skin(body);
+    return compute(SkinSchema, parseSkin(body));
   }
 }
 
