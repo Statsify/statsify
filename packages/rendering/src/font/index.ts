@@ -6,5 +6,5 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./font-renderer.js";
-export * from "./tokens.js";
+export * from "./font-renderer.ts";
+export * from "./tokens.ts";
