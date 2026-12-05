@@ -126,7 +126,10 @@ export abstract class AbstractCommandListener {
   showModal(interaction: Interaction, ownerId: string, modal: ModalBuilder) {
     return new PendingReply(
       // Discord drops a click that goes unanswered for 3 seconds
-      Promise.race([this.getUser(ownerId), setTimeout(MODAL_LOCALE_TIMEOUT, null)]).then((user) => {
+      Promise.race([
+        this.getUser(ownerId).catch(() => null),
+        setTimeout(MODAL_LOCALE_TIMEOUT, null),
+      ]).then((user) => {
         if (user?.locale) interaction.setLocale(user.locale);
         return { type: InteractionResponseType.Modal, data: modal.build(interaction.t()) };
       })
@@ -159,7 +162,8 @@ export abstract class AbstractCommandListener {
       let message: IMessage | Message;
 
       if (cached) {
-        if (command.tier) this.tierPrecondition(command, await this.getUser(ownerId));
+        if (command.tier)
+          this.tierPrecondition(command, await this.getUser(ownerId).catch(() => null));
 
         message = cached.message;
         interaction.setLocale(cached.locale);
@@ -173,7 +177,7 @@ export abstract class AbstractCommandListener {
           })),
         };
 
-        const user = await this.getUser(ownerId);
+        const user = await this.getUser(ownerId).catch(() => null);
         this.tierPrecondition(command, user);
 
         const context = new CommandContext(this, interaction, data);
