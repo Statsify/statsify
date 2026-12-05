@@ -4,7 +4,7 @@ use std::io::{Cursor, Read};
 use serde::Deserialize;
 
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
-use crate::{Resources, Result, SourceFont, image, require, resource_path};
+use crate::{Resources, Result, SourceFont, require};
 
 const UNIHEX_ROWS: usize = 16;
 const UNIHEX_UNITS_PER_TEXEL: i32 = UNITS_PER_PIXEL / 2;
@@ -116,6 +116,11 @@ fn add_font(
   Ok(())
 }
 
+fn resource_path(id: &str, folder: &str, extension: &str) -> String {
+  let (namespace, path) = id.split_once(':').unwrap_or(("minecraft", id));
+  format!("assets/{namespace}/{folder}{path}{extension}")
+}
+
 fn is_wanted(
   character: char,
   include: &dyn Fn(char) -> bool,
@@ -161,7 +166,8 @@ pub(crate) fn add_bitmap(
   include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
-  let image = image(resources, &resource_path(file, "textures/", ""))?;
+  let png = require(resources, &resource_path(file, "textures/", ""))?;
+  let image = image::load_from_memory(&png)?.into_rgba8();
   let rows = chars
     .iter()
     .map(|row| row.chars().collect::<Vec<_>>())
