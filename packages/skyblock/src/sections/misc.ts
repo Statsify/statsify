@@ -6,14 +6,16 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { BESTIARY } from "#data";
 import { AUCTION_KEYS, AUCTION_STATS, type AuctionStat } from "#types";
-import type { APIData } from "@statsify/util";
+import { add } from "@statsify/math";
+import { prettify, type APIData } from "@statsify/util";
 
 export interface MiscSection {
   kills: number;
   deaths: number;
-  topKills: { id: string; count: number }[];
-  topDeaths: { id: string; count: number }[];
+  topKills: { name: string; count: number }[];
+  topDeaths: { name: string; count: number }[];
   highestCriticalDamage?: number;
   auctions: Record<AuctionStat, number>;
   gifts: { given: number };
@@ -21,13 +23,38 @@ export interface MiscSection {
 
 const TOP_COUNT_LIMIT = 20;
 
-const getTopCounts = (counts: Record<string, number> = {}) =>
-  Object.entries(counts)
+const FAMILIES = BESTIARY.pages.flatMap(({ families }) => families);
+
+// player_stats drops the level from a kill id.
+const toMobId = (id: string) => id.replace(/_\d+$/, "");
+const BESTIARY_MOBS = new Set(FAMILIES.flatMap(({ ids }) => ids.map(toMobId)));
+
+function getTopCounts(bestiary: APIData | undefined, counts: Record<string, number> = {}) {
+  const tracked = bestiary !== undefined && Object.keys(bestiary).length > 0;
+  // Two families on different pages share a name.
+  const byName = new Map<string, number>();
+  const addCount = (name: string, amount: number) =>
+    byName.set(name, (byName.get(name) ?? 0) + amount);
+
+  if (tracked) {
+    for (const { name, ids } of FAMILIES) {
+      addCount(name, add(...ids.map((id) => Number(bestiary[id] ?? 0))));
+    }
+  }
+
+  for (const [id, amount] of Object.entries(counts)) {
     // Hypixel counts what it can't name under "unknown".
-    .filter(([id]) => id !== "total" && id !== "unknown")
+    if (id === "total" || id === "unknown") continue;
+    if (tracked && BESTIARY_MOBS.has(toMobId(id))) continue;
+    addCount(prettify(id), amount);
+  }
+
+  return [...byName]
+    .filter(([, amount]) => amount > 0)
     .toSorted((a, b) => b[1] - a[1])
     .slice(0, TOP_COUNT_LIMIT)
-    .map(([id, count]) => ({ id, count }));
+    .map(([name, count]) => ({ name, count }));
+}
 
 export function getMisc(member: APIData): MiscSection {
   const stats = member.player_stats ?? {};
@@ -36,12 +63,51 @@ export function getMisc(member: APIData): MiscSection {
   return {
     kills: stats.kills?.total ?? 0,
     deaths: stats.deaths?.total ?? 0,
-    topKills: getTopCounts(stats.kills),
-    topDeaths: getTopCounts(stats.deaths),
+    topKills: getTopCounts(member.bestiary?.kills, stats.kills),
+    topDeaths: getTopCounts(member.bestiary?.deaths, stats.deaths),
     highestCriticalDamage: stats.highest_critical_damage,
     auctions: Object.fromEntries(
       AUCTION_STATS.map((stat) => [stat, auctions[AUCTION_KEYS[stat]] ?? 0])
     ) as MiscSection["auctions"],
     gifts: { given: stats.gifts?.total_given ?? 0 },
   };
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getTopCounts", () => {
+    it("should name bestiary families from the bestiary and the rest from player_stats", () => {
+      const bestiary = {
+        zealot_enderman_55: 30,
+        zealot_bruiser_100: 10,
+        unburried_zombie_30: 4,
+        unburried_zombie_60: 1,
+        enderman_1: 3,
+        enderman_50: 2,
+      };
+      const stats = {
+        total: 999,
+        zealot_enderman: 38,
+        unburried_zombie: 5,
+        enderman: 5,
+        void: 7,
+      };
+
+      expect(getTopCounts(bestiary, stats)).toEqual([
+        { name: "Zealot", count: 40 },
+        { name: "Void", count: 7 },
+        { name: "Enderman", count: 5 },
+        { name: "Crypt Ghoul", count: 4 },
+        { name: "Golden Ghoul", count: 1 },
+      ]);
+    });
+
+    it("should read player_stats alone without a bestiary", () => {
+      expect(getTopCounts(undefined, { enderman: 5, void: 7 })).toEqual([
+        { name: "Void", count: 7 },
+        { name: "Enderman", count: 5 },
+      ]);
+    });
+  });
 }

@@ -246,11 +246,172 @@ export async function readHoppity(readJson: ReadJson) {
   );
 }
 
-export async function readSeaCreatures(readJson: ReadJson) {
-  const { fishing } = await readJson("constants/bestiary.json");
-  return Object.values<APIData>(fishing)
-    .flatMap((page) => page.mobs ?? [])
-    .map(({ name, mobs }: APIData) => ({ name: removeFormatting(name), ids: mobs }));
+// The wiki gives these families a bracket and cap of their own.
+const WIKI_FAMILIES: Record<string, { bracket: string; cap: number }> = {
+  Beeheemoth: { bracket: "CRITTERS_4", cap: 50 },
+  Bogged: { bracket: "4", cap: 1000 },
+  "Cretan Bull": { bracket: "5", cap: 1000 },
+  Flipflopper: { bracket: "CRITTERS_2", cap: 100 },
+  "Grizzly Bear": { bracket: "CRITTERS_5", cap: 25 },
+  Honeyhog: { bracket: "CRITTERS_2", cap: 100 },
+  Lotum: { bracket: "CRITTERS_2", cap: 100 },
+  "Mithril Grubber": { bracket: "3", cap: 300 },
+  "Oasis Rabbit": { bracket: "3", cap: 300 },
+  "Oasis Sheep": { bracket: "3", cap: 300 },
+  "Queen Ant": { bracket: "2", cap: 50 },
+  "Stranded Nymph": { bracket: "5", cap: 1000 },
+  Tidetot: { bracket: "CRITTERS_4", cap: 50 },
+};
+
+// NEU's families leave out these kill ids, which the saves have.
+const MISSING_KILL_IDS: Record<string, string[]> = {
+  "Cretan Bull": ["cretan_bull_40", "cretan_bull_70", "cretan_bull_95"],
+  "Emerald Slime": ["emerald_slime_15"],
+  "Minos Hunter": ["minos_hunter_25", "minos_hunter_80"],
+  "Rain Slime": ["slimey_slime_50"],
+  "Siamese Lynx": ["siamese_lynx_55"],
+  "Stranded Nymph": ["stranded_nymph_40", "stranded_nymph_70", "stranded_nymph_95"],
+  Zealot: ["zealot_special_enderman_55"],
+};
+
+function getBestiaryBrackets({ brackets, bracketSets }: APIData) {
+  const all: Record<string, number[]> = {
+    ...brackets,
+    // The wiki has 12, 16 and 20 kills for bracket 6's tiers 7 to 9.
+    6: [...brackets[6].slice(0, 6), 12, 16, 20, ...brackets[6].slice(9)],
+  };
+
+  for (const [set, tiers] of Object.entries<APIData>(bracketSets)) {
+    for (const [n, kills] of Object.entries<number[]>(tiers)) all[`${set}_${n}`] = kills;
+  }
+
+  return all;
+}
+
+function getFamilyBracket(
+  brackets: Record<string, number[]>,
+  { name, cap }: { name: string; cap: number },
+  given: string
+) {
+  if (brackets[given].includes(cap)) return given;
+
+  const ending = Object.keys(brackets).filter(
+    (key) => key.startsWith("CRITTERS_") && brackets[key].at(-1) === cap
+  );
+  if (ending.length !== 1) {
+    throw new Error(
+      `bestiary: ${name}'s cap ${cap} isn't a step of ${given} or the end of one critter bracket`
+    );
+  }
+
+  return ending[0];
+}
+
+function getBestiaryFamilies(brackets: Record<string, number[]>, mobs: APIData[] = []) {
+  return mobs.map(({ name: formatted, mobs: ids, cap, bracket, bracketType }) => {
+    const name = removeFormatting(formatted);
+    const wiki = WIKI_FAMILIES[name];
+    const given = bracketType ? `${bracketType}_${bracket}` : String(bracket);
+    return {
+      name,
+      ids: [...ids, ...(MISSING_KILL_IDS[name] ?? [])],
+      cap: wiki?.cap ?? cap,
+      bracket: wiki?.bracket ?? getFamilyBracket(brackets, { name, cap }, given),
+    };
+  });
+}
+
+const isBestiaryPage = (value: unknown): value is APIData =>
+  typeof value === "object" && value !== null && "mobs" in value;
+
+// The Fishing and Critter Safari pages list their subpages under a category.
+export async function readBestiary(readJson: ReadJson) {
+  const { brackets, bracketSets, ...islands } = await readJson("constants/bestiary.json");
+  const all = getBestiaryBrackets({ brackets, bracketSets });
+
+  const pages: {
+    category?: string;
+    name: string;
+    families: ReturnType<typeof getBestiaryFamilies>;
+  }[] = [];
+  for (const page of Object.values<APIData>(islands)) {
+    if (!page.hasSubcategories) {
+      pages.push({ name: page.name, families: getBestiaryFamilies(all, page.mobs) });
+      continue;
+    }
+
+    for (const sub of Object.values(page).filter(isBestiaryPage)) {
+      pages.push({
+        category: page.name,
+        name: sub.name,
+        families: getBestiaryFamilies(all, sub.mobs),
+      });
+    }
+  }
+
+  return { brackets: all, pages };
+}
+
+const GRANT_TERM = /^(?:([+-][\d,.]+)[^\s\w%]? )?(?:[^\s\w] )?([A-Z][\w']*(?: [A-Z][\w']*)*)$/;
+
+// An attribute's level I lore can grant stats, as in "Grants +0.5 Magic Find."
+function readAttributeGrants(lore: string[]) {
+  const lines = lore.slice(1).map((line) => removeFormatting(normalizeItemText(line)).trim());
+  const end = lines.findIndex((line) => line.endsWith(".")) + 1;
+  const sentence = lines.slice(0, end).join(" ").replaceAll(/\s+/g, " ");
+  // A "which" clause only describes the stat.
+  const list = /^Grants (.+?)(?: which [^.]+)?\.$/.exec(sentence)?.[1];
+  if (!list) return;
+
+  const grants: { stat: PlayerStat; value: number }[] = [];
+  // One amount covers the stats after it, as in "+1 ☘ Mining, ☘ Farming".
+  let value: number | undefined;
+  for (const term of list.split(/,? and |, /)) {
+    const [, amount, name] = GRANT_TERM.exec(term) ?? [];
+    if (amount) value = Number(amount.replaceAll(",", ""));
+    const stat = name && parseStatName(name);
+    // A conditional grant, like one against some mobs, gives no stats.
+    if (!stat || value === undefined) return;
+    grants.push({ stat, value });
+  }
+
+  return grants;
+}
+
+// NEU still has the old names of these three attributes.
+const ATTRIBUTE_NAMES: Record<string, string> = {
+  almighty: "Almighty",
+  pretty_clothes: "Pretty Clothes",
+  visitor_bait: "Visitor Bait",
+};
+
+// shards.owned keys a shard by its bazaar name, and attributes.stacks keys an
+// attribute by the internal name.
+export async function readAttributeShards(readJson: ReadJson) {
+  const shards = await readJson("constants/attribute_shards.json");
+
+  const read = shards.attributes.map(async (shard: APIData) => {
+    const { bazaarName, displayName, internalName } = shard;
+    const { lore = [] } = await readJson(`items/${internalName}.json`);
+    // Rainbug's bazaar name is empty.
+    const id = bazaarName ? bazaarName.replace(/^SHARD_/, "") : displayName.toUpperCase();
+    const attribute = /^ATTRIBUTE_SHARD_(\w+);\d+$/.exec(internalName)![1].toLowerCase();
+    const unconsumable = shards.unconsumable_attributes.includes(bazaarName);
+
+    return {
+      id,
+      attribute,
+      attributeName: ATTRIBUTE_NAMES[attribute] ?? shard.abilityName,
+      rarity: shard.rarity,
+      grants: readAttributeGrants(lore),
+      unconsumable: unconsumable || undefined,
+    };
+  });
+
+  return {
+    levels: shards.attribute_levelling,
+    shards: await Promise.all(read),
+  };
 }
 
 export function readKuudraKeys(items: APIData[]) {

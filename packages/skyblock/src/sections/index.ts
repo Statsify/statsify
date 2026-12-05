@@ -7,7 +7,10 @@
  */
 
 import { getAccessories, type AccessoriesSection } from "./accessories.ts";
+import { getAttributes, type AttributesSection } from "./attributes.ts";
+import { getBestiary, type BestiarySection } from "./bestiary.ts";
 import { getChocolate, type ChocolateSection } from "./chocolate.ts";
+import { getCollections, type CollectionsSection } from "./collections.ts";
 import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
 import { getExperiments, type ExperimentsSection } from "./experiments.ts";
@@ -17,6 +20,7 @@ import { getGear, type GearSection } from "./gear.ts";
 import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
 import { getJacob, type JacobSection } from "./jacob.ts";
+import { getMinions, type MinionsSection } from "./minions.ts";
 import { getMisc, type MiscSection } from "./misc.ts";
 import { getSkyBlockLevel, type SkyBlockLevelSection } from "./level.ts";
 import { getMuseum, type MuseumView } from "./museum.ts";
@@ -66,6 +70,10 @@ export interface MemberView {
   rift?: RiftSection | null;
   misc?: MiscSection;
   stats?: StatsSection;
+  collections?: CollectionsSection | null;
+  minions?: MinionsSection;
+  bestiary?: BestiarySection;
+  attributes?: AttributesSection;
 }
 
 export interface Section<K extends keyof MemberView> {
@@ -83,9 +91,18 @@ export const SECTIONS: {
     compute: async ({ profile, member, items, prices }) =>
       getAccessories(member, items!, prices!, hasMarket(profile)),
   },
+  attributes: {
+    needs: [],
+    compute: async ({ member }) => getAttributes(member),
+  },
+  bestiary: { needs: [], compute: async ({ member }) => getBestiary(member) },
   chocolate: {
     needs: [],
     compute: async ({ member }) => getChocolate(member),
+  },
+  collections: {
+    needs: ["items"],
+    compute: async ({ profile, member, items }) => getCollections(profile, member, items),
   },
   crimson: { needs: [], compute: async ({ member }) => getCrimson(member) },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
@@ -106,6 +123,10 @@ export const SECTIONS: {
     needs: ["prices", "items"],
     compute: async ({ profile, member, items, prices }) =>
       getSkyBlockLevel(member, items!, prices!, hasMarket(profile)),
+  },
+  minions: {
+    needs: ["items"],
+    compute: async ({ profile, items }) => getMinions(profile, items!),
   },
   misc: { needs: [], compute: async ({ member }) => getMisc(member) },
   museum: {

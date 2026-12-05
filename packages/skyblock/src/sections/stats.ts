@@ -6,7 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HOTF_LAYOUT, HOTM_LAYOUT, PET_ITEMS, PET_STATS, POWERS, STAT_TABLES } from "#data";
+import {
+  ATTRIBUTE_SHARDS,
+  HOTF_LAYOUT,
+  HOTM_LAYOUT,
+  PET_ITEMS,
+  PET_STATS,
+  POWERS,
+  STAT_TABLES,
+} from "#data";
 import {
   type ItemView,
   type ItemsResource,
@@ -25,6 +33,7 @@ import { getSkills } from "./skills.ts";
 import { getSlayers } from "./slayers.ts";
 import { add, roundTo } from "@statsify/math";
 import {
+  TUNING,
   getHeldAccessories,
   getHighestTiers,
   getPowerScale,
@@ -33,6 +42,7 @@ import {
 } from "./accessories.ts";
 import { parsePieceBonuses, parseStatLine, parseStatName } from "#lore";
 import { decodeSlots } from "#items";
+import { getAttributeLevel } from "./attributes.ts";
 import { getDungeons } from "./dungeons.ts";
 import { getHotf } from "./hotf.ts";
 import { getHotm } from "./hotm.ts";
@@ -223,17 +233,6 @@ function getSelectedPowerStats(
   return learned && scaleStats(learned, getPowerScale(accessoryPower));
 }
 
-const TUNING: Record<string, [PlayerStat, number]> = {
-  health: ["health", 5],
-  defense: ["defense", 1],
-  walk_speed: ["speed", 1.5],
-  strength: ["strength", 1],
-  critical_damage: ["crit_damage", 1],
-  critical_chance: ["crit_chance", 0.2],
-  attack_speed: ["attack_speed", 0.3],
-  intelligence: ["intelligence", 2],
-};
-
 const getTuningStats = (points: Record<string, number>) =>
   sumStats(
     Object.entries(points)
@@ -399,8 +398,35 @@ const getPetScoreMagicFind = (score: number) =>
       .map(([, magicFind]) => magicFind)
   );
 
+interface AttributeStat {
+  stat: PlayerStat;
+  value: number;
+}
+
+// The wiki scales level I's stats by the level.
+function getAttributeStats(member: APIData): AttributeStat[] {
+  const stats: AttributeStat[] = [];
+
+  for (const shard of ATTRIBUTE_SHARDS.shards) {
+    const { grants = [] } = shard;
+    if (grants.length === 0) continue;
+
+    const level = getAttributeLevel(shard, member);
+    if (level === 0) continue;
+
+    for (const { stat, value } of grants) {
+      stats.push({ stat, value: value * level });
+    }
+  }
+
+  return stats;
+}
+
 // Each value rounds to two places, as lore shows stats.
-function toTotals(sources: Partial<Record<StatSource, Stats>>): StatTotal[] {
+function toTotals(
+  sources: Partial<Record<StatSource, Stats>>,
+  attributes: AttributeStat[]
+): StatTotal[] {
   const totals: StatTotal[] = [];
 
   for (const { id: stat } of PLAYER_STATS) {
@@ -411,7 +437,12 @@ function toTotals(sources: Partial<Record<StatSource, Stats>>): StatTotal[] {
       if (value !== 0) bySource[source] = value;
     }
 
-    const values = Object.values(bySource);
+    const values = [
+      ...Object.values(bySource),
+      ...attributes
+        .filter(({ stat: granted }) => granted === stat)
+        .map(({ value }) => roundTo(value)),
+    ];
     if (values.length === 0) continue;
 
     totals.push({ stat, total: roundTo(add(...values)) });
@@ -500,5 +531,5 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     fortuneUpgrades,
   };
 
-  return { stats: toTotals(sources), weapon: weapon?.name };
+  return { stats: toTotals(sources, getAttributeStats(member)), weapon: weapon?.name };
 }
