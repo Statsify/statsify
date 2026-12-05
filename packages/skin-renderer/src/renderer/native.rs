@@ -127,8 +127,7 @@ impl Backend for NativeBackend {
       self.texture_extent,
     );
 
-    // Waiting on the GPU blocks the thread, so it runs off napi's async workers. submit goes
-    // with it: it waits on the device lock a running poll holds until its GPU work finishes
+    // Like the poll, submit can block on the device lock, so both run off napi's async workers
     let device = self.device.clone();
     let queue = self.queue.clone();
     let command_buffer = encoder.finish();

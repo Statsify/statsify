@@ -63,9 +63,9 @@ export class SkinService {
   ): Promise<Buffer> {
     const [skin, resolvedArmor] = await Promise.all([this.getSkin(uuid), this.resolveArmor(armor)]);
 
-    const [{ skin: image }, capeImage] = await Promise.all([
+    const [{ skin: image }, capeTexture] = await Promise.all([
       this.resolveSkin(skin.skinUrl, skin.slim),
-      cape && skin.capeUrl ? loadTexture(skin.capeUrl) : undefined,
+      cape && skin.capeUrl ? this.requestTexture(skin.capeUrl) : undefined,
     ]);
 
     return renderSkin(imageData(image), skin.slim ?? false, extruded, {
@@ -73,7 +73,7 @@ export class SkinService {
       pose,
       armor: resolvedArmor,
       glint: GLINT,
-      cape: capeImage && imageData(capeImage),
+      cape: capeTexture,
     });
   }
 
@@ -154,7 +154,7 @@ export class SkinService {
     let head = await this.redis.getBuffer(key);
 
     if (!head) {
-      head = imageData(await loadTexture(`https://textures.minecraft.net/texture/${hash}`));
+      head = await this.requestTexture(`https://textures.minecraft.net/texture/${hash}`);
 
       // The hash pins the image, so this expiry only bounds how many heads Redis keeps
       await this.redis.set(key, head, "EX", 60 * 60 * 24 * 30);
@@ -169,6 +169,7 @@ export class SkinService {
       signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
     });
 
+    if (response.status === 404) throw new NotFoundException("texture");
     if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
 
     return Buffer.from(await response.arrayBuffer());
@@ -211,18 +212,6 @@ const imageData = (image: Image) => {
   return data;
 };
 
-const loadTexture = async (url: string) => {
-  const response = await fetch(url, {
-    dispatcher: keepAliveAgent,
-    signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
-  });
-
-  if (response.status === 404) throw new NotFoundException("texture");
-  if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
-
-  return loadImage(Buffer.from(await response.arrayBuffer()));
-};
-
 const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
 
 const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
@@ -243,10 +232,10 @@ const SKULL_TEXTURES: Record<(typeof SKULLS)[number], Buffer> = {
 const UNDYED_LEATHER = 0xa0_65_40;
 
 // 1.8 has no copper or netherite armor, and 26.3 draws it in 1.8's layout
-const MODERN_ARMOR = new Set<ArmorPieceDto["material"]>(["copper", "netherite"]);
+const MODERN_ARMOR: ArmorPieceDto["material"][] = ["copper", "netherite"];
 
 const getArmorTexturePath = (material: ArmorPieceDto["material"], layer: 1 | 2) => {
-  if (!MODERN_ARMOR.has(material)) {
+  if (!MODERN_ARMOR.includes(material)) {
     return getMinecraftTexturePath(`textures/models/armor/${material}_layer_${layer}`);
   }
 
