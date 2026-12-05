@@ -21,7 +21,7 @@ import { Container } from "typedi";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
-import { getProfileCustomId } from "./profile.route.js";
+import { getProfileCustomId } from "#commands/profile.route";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
 import type {
