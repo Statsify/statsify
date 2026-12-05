@@ -259,21 +259,13 @@ export abstract class LeaderboardService {
     request: "page" | "rankings",
     positions: [field: string, position: number][]
   ) {
-    const month = new Date().toISOString().slice(0, 7);
-    const key = `leaderboard-demand:${request}:${month}`;
     const name = constructor.name.toLowerCase();
 
-    const pipeline = this.redis.pipeline();
-
     for (const [field, position] of positions) {
-      pipeline.hincrby(key, `${name}.${field}:${getDepthBucket(position)}`, 1);
+      Sentry.metrics.count("leaderboard.demand", 1, {
+        attributes: { request, field: `${name}.${field}`, depth: getDepthBucket(position) },
+      });
     }
-
-    // A failed count must not fail the read it counts
-    pipeline
-      .exec()
-      .then(pipelineValues)
-      .catch((error) => this.logger.error(error));
   }
 
   protected abstract searchLeaderboardInput(input: string, field: string): Promise<number>;
