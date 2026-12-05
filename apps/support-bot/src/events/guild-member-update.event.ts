@@ -54,7 +54,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   #serverBoosters: Set<string>;
   #patreons: Set<string>;
 
-  #loadedPremium: boolean;
+  #premiumLoad?: Promise<void>;
   readonly #logger = new Logger("GuildMemberUpdateEventListener");
 
   readonly #userService: UserService;
@@ -84,12 +84,15 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     this.#serverBoosters = new Set();
     this.#patreons = new Set();
-
-    this.#loadedPremium = false;
   }
 
   async onEvent(data: GatewayGuildMemberUpdateDispatchData): Promise<void> {
-    if (!this.#loadedPremium) await this.#loadPremium();
+    this.#premiumLoad ??= this.#loadPremium().catch((error) => {
+      this.#premiumLoad = undefined;
+      throw error;
+    });
+
+    await this.#premiumLoad;
 
     const guildId = data.guild_id;
     if (guildId !== GUILD_ID) return;
@@ -111,8 +114,8 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     // They are a new patreon
     if (!isPatreon && hasPatreonRole) return this.#patreonAdd(memberId);
 
-    // They don't have premium and the role was added
-    if (currentRoleTier && currentRoleTier > (currentTier ?? 0))
+    // They bought, upgraded or downgraded a tier
+    if (currentRoleTier && currentRoleTier !== currentTier)
       return this.#handlePremiumAdd(memberId, currentRoleTier);
 
     if (hasPatreonRole) return;
@@ -124,9 +127,16 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     if (hasServerBoosterRole && !isServerBooster) return this.#serverBoosterAdd(memberId);
   }
 
-  async #loadPremium() {
-    this.#loadedPremium = true;
+  async forget(memberId: string) {
+    // A load that's still running would add them back
+    await this.#premiumLoad?.catch(() => null);
 
+    for (const tier of PREMIUM_TIERS) this.#tiers[tier].delete(memberId);
+    this.#patreons.delete(memberId);
+    this.#serverBoosters.delete(memberId);
+  }
+
+  async #loadPremium() {
     const users = await this.#userService.findAllPremium();
 
     for (const user of users) {
