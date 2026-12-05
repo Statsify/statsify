@@ -206,8 +206,8 @@ impl Textures {
 
 /// A file in a zip or jar, or null when it has none at that path.
 #[napi]
-pub fn read_zip_file(zip: Uint8Array, path: String) -> Result<Option<Buffer>> {
-  let mut archive = zip::ZipArchive::new(Cursor::new(&*zip)).map_err(crate::Error::from)?;
+pub fn read_zip_file(zip: &[u8], path: String) -> Result<Option<Buffer>> {
+  let mut archive = zip::ZipArchive::new(Cursor::new(zip)).map_err(crate::Error::from)?;
 
   let mut file = match archive.by_name(&path) {
     Ok(file) => file,
