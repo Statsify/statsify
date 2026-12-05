@@ -40,7 +40,9 @@ export class GameCountsCommand {
     if (game) {
       const id = findGameId(game);
       if (!id) throw new ErrorMessage("errors.invalidGame");
-      return { embeds: [this.#createGameCountsEmbed(id, gamecounts[id], true)] };
+      return {
+        embeds: [this.#createGameCountsEmbed(id, gamecounts[id], t(`emojis:games.${id}`))],
+      };
     }
 
     const gamecountEntries = Object.entries(gamecounts) as [keyof GameCounts, GamePlayers][];
@@ -86,19 +88,12 @@ export class GameCountsCommand {
     return `\`•\` ${emoji ? `${emoji} ` : ""}**${name}**: \`${count || 0}\``;
   }
 
-  #createGameCountsEmbed(
-    id: keyof GameCounts,
-    { players, modes }: GamePlayers,
-    showTitleEmoji = false
-  ) {
+  #createGameCountsEmbed(id: keyof GameCounts, { players, modes }: GamePlayers, emoji?: string) {
     const name = removeFormatting(FormattedGame[id]);
     const list = Object.entries(modes ?? {}).sort((a, b) => Number(b[1]) - Number(a[1]));
 
     return new EmbedBuilder()
-      .title((t) => {
-        const emoji = showTitleEmoji ? `${t(`emojis:games.${id}`)} ` : "";
-        return `${emoji}${name} ${t("players")}`;
-      })
+      .title((t) => `${emoji ? `${emoji} ` : ""}${name} ${t("players")}`)
       .color(STATUS_COLORS.info)
       .description((t) => {
         const modeCounts = list
