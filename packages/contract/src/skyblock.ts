@@ -7,8 +7,9 @@
  */
 
 import { AuthRole, authMeta } from "./auth.ts";
-import { CacheInput, PlayerInput } from "./inputs.ts";
+import { CacheInput, PlayerInput, leaderboardField } from "./inputs.ts";
 import { SKYBLOCK_SECTIONS } from "@statsify/skyblock";
+import { SkyBlockStats } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -18,6 +19,7 @@ import type {
   GetSkyBlockProfileResponse,
   GetSkyBlockProfilesResponse,
 } from "@statsify/api-client";
+import type { LeaderboardResponse } from "./responses.ts";
 
 export const skyblock = {
   profiles: oc
@@ -76,4 +78,17 @@ export const skyblock = {
     .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))
     .input(z.object({ query: z.string().max(100).meta({ example: "hyperion" }) }))
     .output(type<GetSkyBlockItemsResponse>()),
+
+  leaderboard: oc
+    .meta(openapi({ method: "POST", path: "/skyblock/leaderboards", successStatus: 201 }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 3 }))
+    .input(
+      z.object({
+        player: PlayerInput.shape.player.nullish(),
+        field: leaderboardField(SkyBlockStats),
+        page: z.coerce.number().int().min(0).default(0),
+        position: z.coerce.number().int().min(1).optional(),
+      })
+    )
+    .output(type<LeaderboardResponse>()),
 };

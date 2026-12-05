@@ -30,8 +30,10 @@ import {
 export interface NetworthSection {
   total: number;
   unsoulbound: number;
+  bank: number;
   coins: number;
   nonCosmetic: { total: number };
+  noInventory: boolean;
   museumIncluded: boolean;
   pricesAsOf: number;
   categories: Record<string, { total: number; top: NetworthItem[] }>;
@@ -133,8 +135,10 @@ const NETWORTH: Section<"networth"> = {
     return {
       total: total.networth,
       unsoulbound: total.unsoulboundNetworth,
+      bank: total.bank,
       coins: add(total.purse, total.bank, total.personalBank),
       nonCosmetic: { total: nonCosmetic.networth },
+      noInventory: total.noInventory,
       museumIncluded: museum !== undefined,
       pricesAsOf: prices!.asOf,
       categories: Object.fromEntries(

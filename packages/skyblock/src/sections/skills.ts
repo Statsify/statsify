@@ -22,12 +22,12 @@ export interface SkillsSection {
 }
 
 const COSMETIC_SKILLS: Skill[] = ["runecrafting", "social"];
-const AVERAGED = SKILLS.filter((skill) => !COSMETIC_SKILLS.includes(skill));
+export const AVERAGED = SKILLS.filter((skill) => !COSMETIC_SKILLS.includes(skill));
 
 // Past 50 and the three log unlocks, the cap rests on the shop perks.
 const FORAGING_VERIFIED = 53;
 
-const getSkillXp = (member: APIData, skill: Skill) =>
+export const getSkillXp = (member: APIData, skill: Skill): number =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
 function getXpTable(skill: Skill) {

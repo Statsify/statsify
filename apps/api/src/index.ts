@@ -19,6 +19,7 @@ import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
 import {
   SkyBlockHeadsService,
+  SkyBlockLeaderboardService,
   SkyBlockPricesService,
   SkyBlockSearchService,
   SkyBlockService,
@@ -67,18 +68,27 @@ const redis = await createRedisConnection(await config("database.redisUrl"));
 const hypixelService = new HypixelService();
 const playerSearchService = new PlayerSearchService(redis);
 const playerLeaderboardService = new PlayerLeaderboardService(() => playerService, redis);
-const playerService = new PlayerService(
-  hypixelService,
-  playerLeaderboardService,
-  playerSearchService
-);
-const guildLeaderboardService = new GuildLeaderboardService(redis);
 const skyblockSearchService = new SkyBlockSearchService(redis);
 const skyblockPricesService = new SkyBlockPricesService(
   hypixelService,
   skyblockSearchService,
   redis
 );
+const skyblockLeaderboardService = new SkyBlockLeaderboardService(() => playerService, redis);
+const skyblockService = new SkyBlockService(
+  () => playerService,
+  hypixelService,
+  skyblockPricesService,
+  skyblockLeaderboardService,
+  redis
+);
+const playerService = new PlayerService(
+  hypixelService,
+  playerLeaderboardService,
+  playerSearchService,
+  skyblockService
+);
+const guildLeaderboardService = new GuildLeaderboardService(redis);
 
 const app = createApp(
   {
@@ -92,13 +102,9 @@ const app = createApp(
     playerSearchService,
     sessionService: new SessionService(playerService),
     skinService: new SkinService(),
-    skyblockService: new SkyBlockService(
-      playerService,
-      hypixelService,
-      skyblockPricesService,
-      redis
-    ),
+    skyblockService,
     skyblockHeadsService: new SkyBlockHeadsService(redis),
+    skyblockLeaderboardService,
     skyblockPricesService,
     skyblockSearchService,
     userService: new UserService(),

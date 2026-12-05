@@ -23,7 +23,7 @@ const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) =
   code: minecraftColors.find((color) => color.id === id)!.code,
 }));
 
-const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
+export const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
 
 export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
@@ -44,7 +44,7 @@ function isNewProfile(member: APIData) {
 }
 
 // A member who left keeps a deletion_notice, and an invitee is unconfirmed.
-function isMember(profile: APIData, uuid: string) {
+export function isMember(profile: APIData, uuid: string) {
   const member = profile.members[uuid];
   if (!member) return false;
   return (

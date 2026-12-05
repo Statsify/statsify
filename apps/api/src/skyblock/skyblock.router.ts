@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { SkyBlockNotFoundException } from "@statsify/api-client";
+import { LeaderboardQuery, SkyBlockNotFoundException } from "@statsify/api-client";
+import { SkyBlockStats } from "@statsify/schemas";
 import { authed, png } from "../orpc.ts";
 
 export const skyblockRouter = authed.skyblock.router({
@@ -37,4 +38,24 @@ export const skyblockRouter = authed.skyblock.router({
     success: true,
     items: await context.skyblockSearchService.get(query),
   })),
+
+  leaderboard: authed.skyblock.leaderboard.handler(
+    ({ input: { field, page, player, position }, context }) => {
+      let input: number | string;
+      let type: LeaderboardQuery;
+
+      if (player) {
+        input = player;
+        type = LeaderboardQuery.INPUT;
+      } else if (position) {
+        input = position;
+        type = LeaderboardQuery.POSITION;
+      } else {
+        input = page;
+        type = LeaderboardQuery.PAGE;
+      }
+
+      return context.skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
+    }
+  ),
 });
