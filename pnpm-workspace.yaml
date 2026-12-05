@@ -6,24 +6,24 @@ packages:
   - '!apps/site/.open-next'
 
 catalog:
-  '@nestjs/common': ^11.1.6
-  '@sentry/node': ^7.118.0
-  '@swc/helpers': ^0.5.23
-  '@typegoose/typegoose': ^12.6.0
+  '@nestjs/common': ^11.2.12
+  '@sentry/node': ^7.120.4
+  '@swc/helpers': ^0.5.24
+  '@typegoose/typegoose': ^12.22.0
   '@types/node': ^26.6.11
   chalk: ^6.0.1
-  date-fns: ^4.1.0
-  discord-api-types: ^0.38.22
+  date-fns: ^4.4.0
+  discord-api-types: ^0.38.62
   ioredis: ^6.1.1
-  mongoose: ^8.18.0
+  mongoose: ^8.24.12
   reflect-metadata: ^0.2.2
-  skia-canvas: 4.0.0
+  skia-canvas: 4.0.2
   tiny-discord: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
   turbo: 2.11.13
   typedi: ^0.10.0
   typescript: ^7.0.2
-  undici: ^8.14.0
-  zod: ^4.1.5
+  undici: ^8.14.1
+  zod: ^4.6.7
 
 allowBuilds:
   '@nestjs/core': true
