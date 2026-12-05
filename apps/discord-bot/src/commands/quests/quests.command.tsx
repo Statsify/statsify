@@ -15,7 +15,7 @@ import {
   PlayerArgument,
   SubCommand,
 } from "@statsify/discord";
-import { getProfileCustomId } from "#commands/base.hypixel-command";
+import { getProfileCustomId } from "#commands/profile.route";
 import { QUEST_MODES, QuestTime } from "@statsify/schemas";
 import { QuestProfileProps, QuestsProfile } from "./quests.profile.js";
 import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";

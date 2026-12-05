@@ -7,23 +7,21 @@
  */
 
 import {
-  type AbstractCommandListener,
   ApiService,
   Command,
   CommandContext,
-  type ComponentRoute,
   LocalizationString,
   LocalizeFunction,
   Page,
   paginate,
   PlayerArgument,
   SubPage,
-  createCustomId,
 } from "@statsify/discord";
 import { Container } from "typedi";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
+import { getProfileCustomId } from "./profile.route.js";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
 import type {
@@ -57,22 +55,6 @@ export interface ProfileData<T extends GamesWithBackgrounds, K = never> {
 }
 
 export type ModeEmoji = LocalizationString | false | undefined;
-
-export const PROFILE_ROUTE = "p";
-
-export function profileRoute(listener: AbstractCommandListener): ComponentRoute {
-  return (interaction, { ownerId, values: [command, uuid] }) =>
-    listener.rerunCommand(interaction, ownerId, command.split("."), { player: uuid });
-}
-
-export function getProfileCustomId(
-  context: CommandContext,
-  uuid: string,
-  path = [context.getCommandName()]
-) {
-  return (page: string) =>
-    createCustomId(PROFILE_ROUTE, context.getInteraction().getUserId(), path.join("."), uuid, page);
-}
 
 export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   getPreProfileData?(player: Player): K | Promise<K>;

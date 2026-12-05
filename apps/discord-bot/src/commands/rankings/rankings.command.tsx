@@ -52,7 +52,7 @@ import {
 } from "@statsify/discord";
 import { ButtonStyle } from "discord-api-types/v10";
 import { type GamesWithBackgrounds, mapBackground } from "#constants";
-import { getProfileCustomId } from "#commands/base.hypixel-command";
+import { getProfileCustomId } from "#commands/profile.route";
 import { RankingsProfile } from "./rankings.profile.js";
 import { arrayGroup } from "@statsify/util";
 import { games } from "./games.js";

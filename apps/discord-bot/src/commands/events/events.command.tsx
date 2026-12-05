@@ -17,7 +17,7 @@ import { EVENT_TYPES, GENERAL_MODES } from "@statsify/schemas";
 import { EventsProfile } from "./events.profile.js";
 import { arrayGroup } from "@statsify/util";
 import { getBackground, getLogo } from "@statsify/assets";
-import { getProfileCustomId } from "#commands/base.hypixel-command";
+import { getProfileCustomId } from "#commands/profile.route";
 import { getTheme } from "#themes";
 import { mapBackground } from "#constants";
 import { render } from "@statsify/rendering";

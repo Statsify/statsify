@@ -19,7 +19,7 @@ import {
 import { Container } from "typedi";
 import { GUILD_ROUTE, guildRoute } from "#commands/guild/guild.route";
 import { LEADERBOARD_ROUTE, leaderboardRoute } from "#commands/leaderboards/leaderboard.route";
-import { PROFILE_ROUTE, profileRoute } from "#commands/base.hypixel-command";
+import { PROFILE_ROUTE, profileRoute } from "#commands/profile.route";
 import { STATUS_COLORS } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
 import { config, formatTime } from "@statsify/util";

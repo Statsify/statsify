@@ -45,7 +45,7 @@ import {
 } from "@statsify/discord";
 import { Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
-import { getProfileCustomId } from "#commands/base.hypixel-command";
+import { getProfileCustomId } from "#commands/profile.route";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { getBackground, getLogo } from "@statsify/assets";

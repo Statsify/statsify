@@ -15,7 +15,7 @@ import {
   paginate,
 } from "@statsify/discord";
 import type { Image } from "skia-canvas";
-import { getProfileCustomId } from "#commands/base.hypixel-command";
+import { getProfileCustomId } from "#commands/profile.route";
 import { createCanvas, loadImage } from "@statsify/rendering";
 import type { Skin } from "@statsify/schemas";
 
