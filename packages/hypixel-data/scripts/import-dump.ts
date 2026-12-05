@@ -538,8 +538,6 @@ const dumpedEnchantments = ({ nbt }: DumpItem) =>
     ([, id]) => Number(id)
   );
 
-const sameIds = (a: number[], b: number[]) => a.toSorted().join() === b.toSorted().join();
-
 function skyWarsToken(id: number, damage: number, enchantments: number[]) {
   const material = materials.get(id);
   if (!material) throw new Error(`No Bukkit material for ${id}`);
@@ -624,7 +622,7 @@ const fitting = (listed: Listed, pool: Pooled[]) =>
   pool.filter(
     ({ item }) =>
       (item.count > 1 ? item.count : undefined) === listed.count &&
-      sameIds(dumpedEnchantments(item), listedEnchantments(listed) as number[])
+      dumpedEnchantments(item).toSorted().join() === listedEnchantments(listed).toSorted().join()
   );
 
 function namedListed({ text }: Listed) {
@@ -923,8 +921,21 @@ function menu(title: string, back?: string) {
   );
 }
 
-const MENU_STATUS =
-  /^(Click to (select|purchase|view)!|> Click to activate! <|>>> ACTIVE <<<|SELECTED!|Equipped!|Missing parts!|Cost: .+|Unlocked in .+|[✖✔] .+|Choose an? .+!|Collect all the hats!)$/;
+const MENU_STATUS_LINES = [
+  "Click to (select|purchase|view)!",
+  "> Click to activate! <",
+  ">>> ACTIVE <<<",
+  "SELECTED!",
+  "Equipped!",
+  "Missing parts!",
+  "Cost: .+",
+  "Unlocked in .+",
+  "[✖✔] .+",
+  "Choose an? .+!",
+  "Collect all the hats!",
+];
+
+const MENU_STATUS = new RegExp(`^(${MENU_STATUS_LINES.join("|")})$`);
 
 // Only real enchantments glint, since the menu glints the selected item
 function menuItem(dumped: DumpItem, recolor: boolean): ItemStack {
@@ -1152,18 +1163,29 @@ await Promise.all([
   writeData("speed-uhc.json", count(speedUhc) > 0, speedUhc),
 ]);
 
-console.log(
-  `${Object.keys(output.modes).length} Duels modes, ${Object.keys(tntGames).length} TNT Games modes; kits: ${Object.entries(
-    output.kits
-  )
-    .map(([mode, kits]) => `${mode} ${Object.keys(kits).length}`)
-    .join(
-      ", "
-    )}, blitz ${Object.keys(legacyKits.blitz).length}, megawalls ${Object.keys(legacyKits.megawalls).length}, SkyWars ${Object.keys(skyWarsKits).length}` +
-    `; Quake ${count(quake)} items, Arena ${count(arena)}, TKR ${count(kart)} parts, Speed UHC ${count(speedUhc)} kits` +
-    (missing.length > 0 ? `; not in these dumps: ${missing.join(", ")}` : "") +
-    (unnamed.size > 0
-      ? `; skipped the last screens of ${[...unnamed].join(", ")}, which no picker follows`
-      : "") +
-    (unmatched.length > 0 ? `; left out ${unmatched.join(", ")}, whose names match no item` : "")
-);
+const kitCounts = [
+  ...Object.entries(output.kits).map(([mode, kits]) => `${mode} ${Object.keys(kits).length}`),
+  `blitz ${Object.keys(legacyKits.blitz).length}`,
+  `megawalls ${Object.keys(legacyKits.megawalls).length}`,
+  `SkyWars ${Object.keys(skyWarsKits).length}`,
+];
+
+const summary = [
+  `${Object.keys(output.modes).length} Duels modes, ${Object.keys(tntGames).length} TNT Games modes`,
+  `kits: ${kitCounts.join(", ")}`,
+  [
+    `Quake ${count(quake)} items`,
+    `Arena ${count(arena)}`,
+    `TKR ${count(kart)} parts`,
+    `Speed UHC ${count(speedUhc)} kits`,
+  ].join(", "),
+];
+
+if (missing.length > 0) summary.push(`not in these dumps: ${missing.join(", ")}`);
+if (unnamed.size > 0) {
+  summary.push(`skipped the last screens of ${[...unnamed].join(", ")}, which no picker follows`);
+}
+if (unmatched.length > 0)
+  summary.push(`left out ${unmatched.join(", ")}, whose names match no item`);
+
+console.log(summary.join("; "));
