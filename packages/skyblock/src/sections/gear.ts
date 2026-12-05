@@ -15,6 +15,66 @@ const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
+const LEGACY_ARMOR = ["leather", "chainmail", "iron", "diamond", "gold"] as const;
+const HYPIXEL_ARMOR = ["copper", "netherite"] as const;
+const SKIN_SLOTS = ["helmet", "chestplate", "leggings", "boots"] as const;
+
+type ArmorMaterial = (typeof LEGACY_ARMOR | typeof HYPIXEL_ARMOR)[number];
+
+const armorIds = (materials: readonly ArmorMaterial[], first: number, stride: number) =>
+  materials.flatMap((material, set) =>
+    SKIN_SLOTS.map((_, slot) => [first + set * stride + slot, { material, slot }] as const)
+  );
+
+const ARMOR_IDS = new Map([
+  // 1.8 numbers armor from 298, helmet to boots for each material in turn.
+  ...armorIds(LEGACY_ARMOR, 298, 4),
+  // Hypixel numbers copper and netherite from 501, five tools before armor.
+  ...armorIds(HYPIXEL_ARMOR, 506, 9),
+]);
+
+// 1.8's mob skulls by damage, where 3 is the player head.
+const SKULL_ID = 397;
+const SKULLS = ["skeleton", "wither_skeleton", "zombie", undefined, "creeper"] as const;
+
+type SkinArmorPiece =
+  | {
+      material: ArmorMaterial;
+      color?: number;
+      enchanted: boolean;
+    }
+  | { head: string }
+  | { skull: NonNullable<(typeof SKULLS)[number]> };
+
+export type SkinArmor = Partial<Record<(typeof SKIN_SLOTS)[number], SkinArmorPiece>>;
+
+// The /skin route draws only these, so anything else in a slot is left off.
+function toSkinArmor(armor: Slots): SkinArmor {
+  const pieces = armor.map((item, slot): SkinArmorPiece | undefined => {
+    if (!item) return;
+
+    const { texture } = item;
+    if (texture.kind === "head") {
+      return slot === 0 ? { head: texture.skin } : undefined;
+    }
+
+    const isSkull = slot === 0 && texture.id === SKULL_ID;
+    const skull = isSkull ? SKULLS[texture.damage] : undefined;
+    if (skull) return { skull };
+
+    const piece = ARMOR_IDS.get(texture.id);
+    if (piece?.slot !== slot) return;
+
+    return {
+      material: piece.material,
+      color: texture.color,
+      enchanted: item.glint,
+    };
+  });
+
+  return Object.fromEntries(SKIN_SLOTS.map((slot, index) => [slot, pieces[index]]));
+}
+
 function getWardrobe(member: APIData, worn: Slots): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
   const loadout = member.loadout?.armor;
 
@@ -55,14 +115,21 @@ function getWardrobe(member: APIData, worn: Slots): Pick<GearSection, "wardrobe"
   return { wardrobe, wardrobeSlot };
 }
 
+// The armor inventory runs from the boots up.
+const getWornArmor = (inventory: APIData): Slots =>
+  inventory.inv_armor ? decodeSlots(inventory.inv_armor).toReversed() : [null, null, null, null];
+
+export function getArmor(member: APIData): SkinArmor | null {
+  const inventory = member.inventory;
+  if (!inventory?.inv_contents) return null;
+  return toSkinArmor(getWornArmor(inventory));
+}
+
 export function getGear(member: APIData): GearSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
-  // The armor inventory runs from the boots up.
-  const armor = inventory.inv_armor
-    ? decodeSlots(inventory.inv_armor).toReversed()
-    : [null, null, null, null];
+  const armor = getWornArmor(inventory);
 
   return {
     armor,
@@ -75,4 +142,79 @@ export function getGear(member: APIData): GearSection | null {
         item !== null && WEAPON_LINE.test(removeFormatting(item.lore.at(-1) ?? "").trim())
     ),
   };
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  const item = {
+    id: "",
+    name: "",
+    lore: [],
+    count: 1,
+    glint: false,
+    recombobulated: false,
+  };
+
+  suite("toSkinArmor", () => {
+    it("should map 1.8 armor ids, textured heads and mob skulls", () => {
+      expect(
+        toSkinArmor([
+          { ...item, texture: { kind: "head", skin: "abc123" } },
+          {
+            ...item,
+            glint: true,
+            texture: { kind: "item", id: 299, damage: 0, color: 0xff_00_00 },
+          },
+          { ...item, texture: { kind: "item", id: 316, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 313, damage: 0 } },
+        ])
+      ).toEqual({
+        helmet: { head: "abc123" },
+        chestplate: { material: "leather", color: 0xff_00_00, enchanted: true },
+        leggings: { material: "gold", enchanted: false },
+        boots: { material: "diamond", enchanted: false },
+      });
+    });
+
+    it("should map Hypixel's copper and netherite armor ids", () => {
+      expect(
+        toSkinArmor([
+          { ...item, texture: { kind: "item", id: 506, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 516, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 508, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 518, damage: 0 } },
+        ])
+      ).toEqual({
+        helmet: { material: "copper", enchanted: false },
+        chestplate: { material: "netherite", enchanted: false },
+        leggings: { material: "copper", enchanted: false },
+        boots: { material: "netherite", enchanted: false },
+      });
+
+      expect(
+        toSkinArmor([
+          { ...item, texture: { kind: "item", id: 510, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 505, damage: 0 } },
+          null,
+          null,
+        ])
+      ).toEqual({});
+    });
+
+    it("should leave off a piece in the wrong slot or a bare player head", () => {
+      expect(
+        toSkinArmor([
+          { ...item, texture: { kind: "item", id: 397, damage: 2 } },
+          { ...item, texture: { kind: "item", id: 301, damage: 0 } },
+          { ...item, texture: { kind: "item", id: 397, damage: 4 } },
+          null,
+        ])
+      ).toEqual({ helmet: { skull: "zombie" } });
+
+      expect(
+        toSkinArmor([{ ...item, texture: { kind: "item", id: 397, damage: 3 } }, null, null, null])
+      ).toEqual({});
+    });
+  });
 }
