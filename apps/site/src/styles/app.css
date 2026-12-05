@@ -50,7 +50,7 @@
 
 /* Use sizes on the Minecraft pixel grid: 16, 24, 32, 48, 64 or 112 px. */
 @utility text-mc-* {
-  --mc-text-shadow: --value(number) px --value(number) px
+  --mc-text-shadow: calc(--value(number) * 1px) calc(--value(number) * 1px)
     color-mix(in srgb, currentColor 25%, #000 75%);
   --mc-crisp: --value(--mc-crisp-*);
   font-family: var(--font-minecraft);
