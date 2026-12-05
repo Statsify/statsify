@@ -52,11 +52,7 @@ export function parseLeaderboardValue(constructor: Constructor, key: string, inp
   const { parser, searchBy } = getLeaderboardField(constructor, key);
   const search = input.trim().toLowerCase();
 
-  if (parser) {
-    // In a time, a comma between digits is a decimal comma, like 1:23,45
-    const time = search.replaceAll(/(?<=\d),(?=\d)/g, ".").replaceAll(",", "");
-    return parser(time);
-  }
+  if (parser) return parser(search);
 
   const match = /^(\d*\.?\d+)([kmb])?/.exec(normalizeNumber(search));
   if (!match) return Number.NaN;
