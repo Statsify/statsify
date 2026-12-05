@@ -21,10 +21,10 @@ import { SkyBlockSearchService } from "./skyblock-search.service.js";
 @Controller("/skyblock/items")
 @ApiTags("SkyBlock")
 export class SkyBlockSearchController {
-  readonly #searchService: SkyBlockSearchService;
+  private readonly searchService: SkyBlockSearchService;
 
   constructor(searchService: SkyBlockSearchService) {
-    this.#searchService = searchService;
+    this.searchService = searchService;
   }
 
   @ApiOperation({
@@ -38,7 +38,7 @@ export class SkyBlockSearchController {
   @Auth({ role: AuthRole.WORKER, weight: 0 })
   @Get()
   async getItems(@Query() { query }: SkyBlockItemsDto) {
-    const items = await this.#searchService.get(query);
+    const items = await this.searchService.get(query);
 
     return {
       success: true,

@@ -32,16 +32,16 @@ export interface Icon {
 
 @Injectable()
 export class SkyBlockIconsService implements OnModuleInit {
-  readonly #logger = new Logger("SkyBlockIconsService");
+  private readonly logger = new Logger("SkyBlockIconsService");
 
-  readonly #redis: Redis;
+  private readonly redis: Redis;
 
   constructor(@InjectRedis() redis: Redis) {
-    this.#redis = redis;
+    this.redis = redis;
   }
 
   onModuleInit() {
-    setHeadSource((hash) => this.#getHead(hash));
+    setHeadSource((hash) => this.getHead(hash));
   }
 
   async getIcon(texture: ItemTexture, size: IconSize, glint: boolean): Promise<Icon | undefined> {
@@ -52,10 +52,10 @@ export class SkyBlockIconsService implements OnModuleInit {
     return { png, standIn: icon.standIn };
   }
 
-  async #getHead(hash: string): Promise<Image | undefined> {
+  private async getHead(hash: string): Promise<Image | undefined> {
     const [stored, failed] = await Promise.all([
-      this.#redis.getBuffer(headKey(hash)),
-      this.#redis.exists(failedHeadKey(hash)),
+      this.redis.getBuffer(headKey(hash)),
+      this.redis.exists(failedHeadKey(hash)),
     ]);
     if (stored) return loadImage(stored);
     if (failed) return undefined;
@@ -69,17 +69,17 @@ export class SkyBlockIconsService implements OnModuleInit {
         return Buffer.from(await response.arrayBuffer());
       })
       .catch((error) => {
-        this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
+        this.logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
         return undefined;
       });
 
     const image = skin && (await loadImage(skin).catch(() => undefined));
     if (!skin || !image) {
-      await this.#redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
+      await this.redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
       return undefined;
     }
 
-    await this.#redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
+    await this.redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
     return image;
   }
 }
