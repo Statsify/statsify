@@ -33,7 +33,11 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
   // Hypixel does not always return all the ranks in `guild.ranks` so a special rank map is needed
   const rankMap: Record<string, string[]> = {};
 
-  for (const member of guild.members) {
+  const membersByName = guild.members.toSorted((a, b) =>
+    (a.username ?? "").localeCompare(b.username ?? "", "en", { sensitivity: "base" })
+  );
+
+  for (const member of membersByName) {
     rankMap[member.rank] = rankMap[member.rank] ?? [];
     rankMap[member.rank].push(member.displayName ?? "ERROR");
   }
