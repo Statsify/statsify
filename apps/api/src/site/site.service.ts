@@ -469,7 +469,7 @@ export class SiteService implements OnApplicationBootstrap {
     if (input.period !== undefined && asked === undefined) throw notFound("Period not found");
     const period = asked !== undefined && periods.includes(asked) ? asked : undefined;
 
-    const player = await this.#playerService.getStored(input.uuid);
+    const player = await this.playerService.getStored(input.uuid);
     if (!player) throw notFound();
 
     return {

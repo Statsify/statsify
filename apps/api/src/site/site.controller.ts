@@ -53,7 +53,7 @@ export class SiteController {
   @Auth(SITE_ONLY)
   @Implement(contract.player.game)
   playerGame() {
-    return implement(contract.player.game).handler(({ input }) => this.#siteService.game(input));
+    return implement(contract.player.game).handler(({ input }) => this.siteService.game(input));
   }
 
   @Auth(SITE_ONLY)
@@ -120,7 +120,7 @@ export class SiteController {
   @Implement(contract.content.game)
   gameContent() {
     return implement(contract.content.game).handler(({ input }) =>
-      this.#siteService.gameContent(input)
+      this.siteService.gameContent(input)
     );
   }
 }
