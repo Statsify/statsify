@@ -707,7 +707,7 @@ importers:
         specifier: workspace:^
         version: link:../textures
       '@swc/helpers':
-        specifier: ^0.5.23
+        specifier: 'catalog:'
         version: 0.5.24
       fflate:
         specifier: ^0.8.3
