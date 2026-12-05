@@ -12,8 +12,6 @@ import { UserLogo } from "@statsify/schemas";
 import { getLogoPath } from "@statsify/assets";
 import { readFile } from "node:fs/promises";
 
-const RELEASE = process.env.SENTRY_RELEASE;
-
 @Command({ description: (t) => t("commands.help") })
 export class HelpCommand {
   async run(): Promise<IMessage> {
@@ -38,8 +36,6 @@ export class HelpCommand {
       )
       .color(STATUS_COLORS.info)
       .thumbnail("attachment://logo.png");
-
-    if (RELEASE) embed.footer(RELEASE);
 
     const logo = await readFile(getLogoPath(UserLogo.DEFAULT, 64));
 
