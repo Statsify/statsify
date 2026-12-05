@@ -15,7 +15,6 @@ body:
         - general
         - api
         - discord-bot
-        - scripts
         - site
         - support-bot
         - verify-server
