@@ -25,8 +25,8 @@ apps/discord-bot/commands.json
 apps/support-bot/commands.json
 packages/textures/atlas
 .pnpm-store/
-Cargo.lock
 /target
 /data
+/media
 *.node
 .env

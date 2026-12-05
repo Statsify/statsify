@@ -13,11 +13,13 @@
     "build": "swc src --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
     "@statsify/textures": "workspace:^",
-    "@swc/helpers": "^0.5.23",
+    "@swc/helpers": "catalog:",
     "fflate": "^0.8.3"
   },
   "devDependencies": {

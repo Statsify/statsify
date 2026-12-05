@@ -51,8 +51,6 @@ export const PATTERN_FOLDERS = {
   "minecraft:shield": "shield",
 } as const;
 
-const PATTERNED = new Set(Object.keys(PATTERN_FOLDERS));
-
 const entityTexture = (folder: string, id: string) => {
   const [namespace, name] = namespaced(id).split(":");
   return `${namespace}:entity/${folder}/${name}`;
@@ -244,8 +242,7 @@ function textureIds({ model, special }: ItemLayer) {
   return [...new Set(faces.map((face) => faceTexture(model, face.texture)))];
 }
 
-// The renderer never fetches skins, so the caller picks where they come from
-export type SkinLoader = (url: string) => Promise<Uint8Array>;
+type SkinLoader = (url: string) => Promise<Uint8Array>;
 
 export interface ItemSource {
   readonly hash: string;
@@ -385,7 +382,7 @@ export class ItemRenderer {
       layers.some(({ special }) => special?.type === "minecraft:player_head")
         ? item.skin
         : undefined,
-      layers.some(({ special }) => special && PATTERNED.has(special.type))
+      layers.some(({ special }) => special !== undefined && special.type in PATTERN_FOLDERS)
         ? [
             item.baseColor,
             ...(item.patterns ?? []).map(({ pattern, color }) => `${pattern}:${color}`),
@@ -512,7 +509,7 @@ export class ItemRenderer {
 
     // A shield with only patterns has a white base under them
     if (special.type === "minecraft:shield") {
-      const patterned = item.baseColor !== undefined || Boolean(item.patterns?.length);
+      const patterned = item.baseColor !== undefined || (item.patterns?.length ?? 0) > 0;
       const texture = await this.#textures.get(
         patterned ? "entity/shield/shield_base" : "entity/shield/shield_base_nopattern"
       );
