@@ -23,14 +23,17 @@ export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
     super(BLITZSG_MODES);
   }
 
-  filterModes(
+  override filterModes(
     player: Player,
     modes: GameModeWithSubModes<BlitzSGModes>[]
   ): GameModeWithSubModes<BlitzSGModes>[] {
     return filterBlitzKits(player, modes);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<BlitzSGModes, never>): JSX.Element {
+  override getProfile(
+    base: BaseProfileProps,
+    { mode }: ProfileData<BlitzSGModes, never>
+  ): JSX.Element {
     return <BlitzSGProfile {...base} mode={mode} />;
   }
 }

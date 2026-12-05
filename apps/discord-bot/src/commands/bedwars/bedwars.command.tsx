@@ -19,7 +19,10 @@ export class BedWarsCommand extends BaseHypixelCommand<BedWarsModes> {
     super(BEDWARS_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<BedWarsModes, never>): JSX.Element {
+  override getProfile(
+    base: BaseProfileProps,
+    { mode }: ProfileData<BedWarsModes, never>
+  ): JSX.Element {
     if (mode.api === "challenges") {
       return <BedWarsChallengesProfile {...base} />;
     }

@@ -58,17 +58,17 @@ export class ServerCommand {
   }
 
   async #getServer(tag: string) {
-    tag = tag.toLowerCase();
-    const [hostname] = tag.split(":");
+    const lowerTag = tag.toLowerCase();
+    const [hostname] = lowerTag.split(":");
 
     const mappedServer = this.#mappings.find(
       (s) =>
-        s.name.toLowerCase() === tag ||
+        s.name.toLowerCase() === lowerTag ||
         s.addresses.some((address) => hostname === address || hostname.endsWith(`.${address}`))
     );
 
     const server: Server | null = await fetch(
-      `${SERVER_STATUS_API_URL}${mappedServer?.primaryAddress ?? tag}`,
+      `${SERVER_STATUS_API_URL}${mappedServer?.primaryAddress ?? lowerTag}`,
       { signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT) }
     )
       .then((res) => (res.ok ? res.json() : null))

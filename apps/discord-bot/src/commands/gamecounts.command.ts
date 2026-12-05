@@ -46,8 +46,8 @@ export class GameCountsCommand {
           .color(STATUS_COLORS.info)
           .description(
             (t) =>
-              `${this.#formatGameCount(t("stats.total"), t(players))}\n\n${list
-                .map(([mode, players]) => this.#formatGameCount(mapGame(id, mode), t(players)))
+              `${formatGameCount(t("stats.total"), t(players))}\n\n${list
+                .map(([mode, players]) => formatGameCount(mapGame(id, mode), t(players)))
                 .join("\n")}`
           );
 
@@ -63,18 +63,14 @@ export class GameCountsCommand {
     const list = gamecountEntries
       .toSorted((a, b) => (b[1].players ?? 0) - (a[1].players ?? 0))
       .map(([id, { players }]) =>
-        this.#formatGameCount(
-          removeFormatting(FormattedGame[id]),
-          t(players),
-          t(`emojis:games.${id}`)
-        )
+        formatGameCount(removeFormatting(FormattedGame[id]), t(players), t(`emojis:games.${id}`))
       )
       .join("\n");
 
     const overall = new EmbedBuilder()
       .title((t) => t("embeds.gameCounts.title"))
       .color(STATUS_COLORS.info)
-      .description((t) => `${this.#formatGameCount(t("stats.total"), t(total))}\n\n${list}`);
+      .description((t) => `${formatGameCount(t("stats.total"), t(total))}\n\n${list}`);
 
     const pages: Page[] = [
       {
@@ -86,8 +82,8 @@ export class GameCountsCommand {
 
     return paginate(context, pages);
   }
+}
 
-  #formatGameCount(name: string, count: string, emoji?: string) {
-    return `\`•\` ${emoji ? `${emoji} ` : ""}**${name}**: \`${count || 0}\``;
-  }
+function formatGameCount(name: string, count: string, emoji?: string) {
+  return `\`•\` ${emoji ? `${emoji} ` : ""}**${name}**: \`${count || 0}\``;
 }

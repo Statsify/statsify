@@ -21,6 +21,7 @@ interface NewKey {
   limit: number;
 }
 
+// oxlint-disable-next-line no-warning-comments -- open question, kept on purpose
 // TODO unify functions (one createKey)
 const createKey = async ({ name, key, role, limit }: NewKey) => {
   const activeKeys = await getKeyNames();

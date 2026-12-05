@@ -45,7 +45,7 @@ export class CommandPoster {
 
   async delete(id: string, applicationId: string, guildId?: string) {
     const response = await this.#rest.delete(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands/${id}`
+      `/applications/${applicationId}/${getGuildRoute(guildId)}/commands/${id}`
     );
 
     parseDiscordResponse(response);
@@ -58,13 +58,13 @@ export class CommandPoster {
   ): Promise<APIApplicationCommand[] | null> {
     const commandsToPost = [...commands.values()];
 
-    if (!(await this.#shouldPost(commands, guildId))) {
+    if (!(await shouldPost(commands, guildId))) {
       this.#logger.log("No changes to commands, skipping");
       return null;
     }
 
     const response = await this.#rest.put(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands`,
+      `/applications/${applicationId}/${getGuildRoute(guildId)}/commands`,
       commandsToPost
     );
 
@@ -98,33 +98,33 @@ export class CommandPoster {
     guildId?: string
   ): Promise<APIApplicationCommand> {
     const response = await this.#rest.post(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands/`,
+      `/applications/${applicationId}/${getGuildRoute(guildId)}/commands/`,
       command.toJSON()
     );
 
     return parseDiscordResponse(response);
   }
+}
 
-  async #shouldPost(commands: Map<string, CommandResolvable>, guildId?: string) {
-    const file = await readFile("./commands.json", "utf8").catch(() => null);
-    if (!file) return true;
+async function shouldPost(commands: Map<string, CommandResolvable>, guildId?: string) {
+  const file = await readFile("./commands.json", "utf8").catch(() => null);
+  if (!file) return true;
 
-    const parsed = JSON.parse(file);
+  const parsed = JSON.parse(file);
 
-    if (parsed.guildId !== guildId || Object.keys(parsed.commands).length !== commands.size) {
+  if (parsed.guildId !== guildId || Object.keys(parsed.commands).length !== commands.size) {
+    return true;
+  }
+
+  for (const [key, value] of commands) {
+    if (!parsed.commands[key] || !value.equals(parsed.commands[key])) {
       return true;
     }
-
-    for (const [key, value] of commands) {
-      if (!parsed.commands[key] || !value.equals(parsed.commands[key])) {
-        return true;
-      }
-    }
-
-    return false;
   }
 
-  #getGuildRoute(guildId?: string) {
-    return guildId ? `guilds/${guildId}` : "";
-  }
+  return false;
+}
+
+function getGuildRoute(guildId?: string) {
+  return guildId ? `guilds/${guildId}` : "";
 }

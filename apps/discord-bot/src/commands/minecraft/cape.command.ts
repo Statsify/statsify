@@ -39,16 +39,13 @@ export class CapeCommand {
       user
     );
 
-    const capes = await Promise.all([
-      this.#getOptifineCape(player.username),
-      this.#getMojangCape(player),
-    ]);
+    const capes = await Promise.all([getOptifineCape(player.username), getMojangCape(player)]);
 
     const pages = capes
       .filter((c) => !!c.image)
       .map((c) => ({
         label: c.label,
-        generator: () => this.#renderCape(c.image as Image),
+        generator: () => renderCape(c.image as Image),
       }));
 
     if (pages.length === 0)
@@ -59,38 +56,38 @@ export class CapeCommand {
 
     return paginate(context, pages);
   }
+}
 
-  async #getOptifineCape(username: string) {
-    return {
-      label: "Optifine",
-      image: await loadImage(`http://s.optifine.net/capes/${username}.png`).catch(() => null),
-    };
-  }
+async function getOptifineCape(username: string) {
+  return {
+    label: "Optifine",
+    image: await loadImage(`http://s.optifine.net/capes/${username}.png`).catch(() => null),
+  };
+}
 
-  async #getMojangCape(player: Skin) {
-    const image = player.capeUrl ? await loadImage(player.capeUrl).catch(() => null) : null;
+async function getMojangCape(player: Skin) {
+  const image = player.capeUrl ? await loadImage(player.capeUrl).catch(() => null) : null;
 
-    return { label: "Mojang", image };
-  }
+  return { label: "Mojang", image };
+}
 
-  #renderCape(cape: Image) {
-    const front = getCapeFront(cape);
-    const canvas = createCanvas(640, 1024);
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
+function renderCape(cape: Image) {
+  const front = getCapeFront(cape);
+  const canvas = createCanvas(640, 1024);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
 
-    ctx.drawImage(
-      cape,
-      front.x,
-      front.y,
-      front.width,
-      front.height,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
+  ctx.drawImage(
+    cape,
+    front.x,
+    front.y,
+    front.width,
+    front.height,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
 
-    return canvas;
-  }
+  return canvas;
 }

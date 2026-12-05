@@ -23,11 +23,11 @@ export class ParkourCommand extends BaseHypixelCommand<ParkourModes, PreProfileD
     super(PARKOUR_MODES);
   }
 
-  async getPreProfileData(): Promise<PreProfileData> {
+  override async getPreProfileData(): Promise<PreProfileData> {
     return { gameIcons: await getAllGameIcons() };
   }
 
-  getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { data }: ProfileData<ParkourModes, PreProfileData>
   ): JSX.Element {

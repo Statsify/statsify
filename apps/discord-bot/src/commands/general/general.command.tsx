@@ -22,7 +22,7 @@ export class GeneralCommand extends BaseHypixelCommand<GeneralModes, PreProfileD
     super(GENERAL_MODES);
   }
 
-  async getPreProfileData(player: Player): Promise<PreProfileData> {
+  override async getPreProfileData(player: Player): Promise<PreProfileData> {
     const guild = await this.apiService
       .getGuild(player.uuid, GuildQuery.PLAYER)
       .catch(() => undefined);
@@ -32,7 +32,7 @@ export class GeneralCommand extends BaseHypixelCommand<GeneralModes, PreProfileD
     };
   }
 
-  getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { data }: ProfileData<GeneralModes, PreProfileData>
   ): JSX.Element {

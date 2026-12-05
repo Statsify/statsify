@@ -17,7 +17,7 @@ export class PitCommand extends BaseHypixelCommand<PitModes> {
     super(PIT_MODES);
   }
 
-  getProfile(base: BaseProfileProps): JSX.Element {
+  override getProfile(base: BaseProfileProps): JSX.Element {
     return <PitProfile {...base} />;
   }
 }
