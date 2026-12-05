@@ -66,6 +66,7 @@ export class BowSpleef {
     this.losses = data.deaths_bowspleef;
     this.wlr = ratio(this.wins, this.losses);
 
+    // oxlint-disable-next-line no-unnecessary-condition -- undefined when Hypixel omits it
     const score = this.wins ?? 0;
 
     this.currentPrefix = getFormattedPrefix({ prefixes: prefixes1, score, abbreviation: false });
@@ -123,6 +124,7 @@ export class PVPRun {
     this.kdr = ratio(this.kills, this.deaths);
     this.record = (data.record_pvprun ?? 0) * 1000;
 
+    // oxlint-disable-next-line no-unnecessary-condition -- undefined when Hypixel omits it
     const score = this.wins ?? 0;
 
     this.currentPrefix = getFormattedPrefix({ prefixes: prefixes1, score, abbreviation: false });
@@ -182,8 +184,9 @@ export class TNTRun {
     this.wlr = ratio(this.wins, this.losses);
     this.record = (data.record_tntrun ?? 0) * 1000;
     this.potionsSplashed = data.run_potions_splashed_on_players;
-    this.blocksRan = ap?.tntgames_block_runner;
+    this.blocksRan = ap.tntgames_block_runner;
 
+    // oxlint-disable-next-line no-unnecessary-condition -- undefined when Hypixel omits it
     const score = this.wins ?? 0;
 
     this.currentPrefix = getFormattedPrefix({ prefixes: prefixes1, score, abbreviation: false });
@@ -257,9 +260,10 @@ export class TNTTag {
     this.kills = data.kills_tntag;
     this.deaths = data.deaths_tntag;
     this.kdr = ratio(this.kills, this.deaths);
-    this.tags = ap?.tntgames_clinic;
-    this.powerups = ap?.tntgames_the_upper_hand;
+    this.tags = ap.tntgames_clinic;
+    this.powerups = ap.tntgames_the_upper_hand;
 
+    // oxlint-disable-next-line no-unnecessary-condition -- undefined when Hypixel omits it
     const score = this.wins ?? 0;
 
     this.currentPrefix = getFormattedPrefix({ prefixes: prefixes2, score, abbreviation: false });
@@ -387,8 +391,9 @@ export class Wizards {
     // air_time_capture is stored in ticks
     // 1 tick = 50ms
     this.airTime = (data.air_time_capture ?? 0) * 50;
-    this.powerOrbs = ap?.tntgames_power_hungry;
+    this.powerOrbs = ap.tntgames_power_hungry;
 
+    // oxlint-disable-next-line no-unnecessary-condition -- undefined when Hypixel omits it
     const score = this.wins ?? 0;
 
     this.currentPrefix = getFormattedPrefix({ prefixes: prefixes2, score });

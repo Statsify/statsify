@@ -73,6 +73,6 @@ export class GuildMember {
   }
 
   static isGuildMaster(member: GuildMember): boolean {
-    return !!/^guild\s*master$/i.test(member.rank);
+    return /^guild\s*master$/i.test(member.rank);
   }
 }

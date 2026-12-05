@@ -28,7 +28,7 @@ export class ServerArgument extends AbstractArgument {
     super();
     this.description = (t) => t("arguments.server");
 
-    getServerMappings().then((servers) => {
+    void getServerMappings().then((servers) => {
       this.#servers = servers;
       this.#fuse = new Fuse(this.#servers, {
         keys: ["id", "name", "addresses", "primaryAddress"],

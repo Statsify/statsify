@@ -42,7 +42,7 @@ export class ErrorMessage extends Message {
 
     if (description) {
       embed.title(titleOrKey).description(description);
-    } else {
+    } else if (typeof titleOrKey === "string") {
       embed
         .title((t) => t(`${titleOrKey}.title`))
         .description((t) => t(`${titleOrKey}.description`));

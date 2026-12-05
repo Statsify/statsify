@@ -70,7 +70,7 @@ export const getLeaderboardMetadata = (
   if (typeMetadata.type !== Number || typeMetadata.array) {
     leaderboard = {
       enabled: false,
-      additionalFields: leaderboardOptions?.additionalFields || [],
+      additionalFields: leaderboardOptions?.additionalFields ?? [],
       extraDisplay: leaderboardOptions?.extraDisplay,
       formatter: leaderboardOptions?.formatter,
       resetEvery: leaderboardOptions?.resetEvery,
@@ -80,22 +80,22 @@ export const getLeaderboardMetadata = (
   } else if (leaderboardOptions?.enabled === false) {
     leaderboard = {
       enabled: false,
-      additionalFields: leaderboardOptions?.additionalFields || [],
-      extraDisplay: leaderboardOptions?.extraDisplay,
-      formatter: leaderboardOptions?.formatter,
-      resetEvery: leaderboardOptions?.resetEvery,
+      additionalFields: leaderboardOptions.additionalFields ?? [],
+      extraDisplay: leaderboardOptions.extraDisplay,
+      formatter: leaderboardOptions.formatter,
+      resetEvery: leaderboardOptions.resetEvery,
       fieldName,
       name,
     };
   } else {
     leaderboard = {
       enabled: true,
-      sort: leaderboardOptions?.sort || "DESC",
+      sort: leaderboardOptions?.sort ?? "DESC",
       fieldName,
       name,
       hidden: leaderboardOptions?.hidden,
-      aliases: leaderboardOptions?.aliases || [],
-      additionalFields: leaderboardOptions?.additionalFields || [],
+      aliases: leaderboardOptions?.aliases ?? [],
+      additionalFields: leaderboardOptions?.additionalFields ?? [],
       extraDisplay: leaderboardOptions?.extraDisplay,
       formatter: leaderboardOptions?.formatter,
       limit: leaderboardOptions?.limit ?? getDefaultLeaderboardLimit(propertyKey),

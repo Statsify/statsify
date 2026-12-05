@@ -156,7 +156,7 @@ export class Challenges {
     this.WOOLGAMES = new WoolGamesChallenges(challenges);
 
     this.total = Math.max(
-      Object.values(challenges ?? {}).reduce((p, c) => p + c, 0),
+      Object.values(challenges).reduce((p, c) => p + c, 0),
       ap.general_challenger ?? 0
     );
   }

@@ -126,7 +126,7 @@ export class AuthService {
 
     const [keydata, requests] = pipelineResult;
 
-    const [name, lifetimeRequests, limit] = keydata[1] as [string, number, number];
+    const [name, lifetimeRequests, limit] = keydata[1] as [string, string, string];
 
     const window = requests[1] as [member: string, score: number][];
 
@@ -134,7 +134,7 @@ export class AuthService {
 
     const time = Date.now();
 
-    const resetTime = 60_000 - (time - Number(window[0]?.[1]));
+    const resetTime = 60_000 - (time - window[0]?.[1]);
 
     return {
       name,

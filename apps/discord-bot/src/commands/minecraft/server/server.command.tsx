@@ -30,7 +30,7 @@ export class ServerCommand {
   #mappings: ServerMappingsServer[];
 
   constructor() {
-    getServerMappings().then((mappings) => {
+    void getServerMappings().then((mappings) => {
       this.#mappings = mappings;
       return undefined;
     });

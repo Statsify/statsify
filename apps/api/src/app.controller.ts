@@ -18,7 +18,7 @@ import { InjectConnection } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
 
 const PING_TIMEOUT = 2000;
-// use or in case the release is an empty string
+// oxlint-disable-next-line prefer-nullish-coalescing -- the release can be an empty string
 const VERSION = process.env.SENTRY_RELEASE || "dev";
 
 @Controller("/")
@@ -48,7 +48,7 @@ export class AppController {
   healthz() {
     return this.health.check([
       () =>
-        this.mongoose.pingCheck("mongo", { connection: this.connection, timeout: PING_TIMEOUT }),
+        this.mongoose.pingCheck("mongo", { connection: this.connection }).withTimeout(PING_TIMEOUT),
       () =>
         this.healthIndicator
           .check("redis")

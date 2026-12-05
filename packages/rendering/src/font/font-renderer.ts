@@ -22,7 +22,7 @@ const positions: string[][] = _positions;
 const GRADIENT_TOP_OVERLAY = "rgb(255 255 255 / 0.85)";
 const GRADIENT_BOTTOM_OVERLAY = "rgb(0 0 0 / 0.60)";
 
-type CharacterSizes = Record<string, { start?: number; width?: number }>;
+type CharacterSizes = Partial<Record<string, { start?: number; width?: number }>>;
 
 interface Sizes {
   ascii: CharacterSizes;
@@ -140,7 +140,7 @@ export class FontRenderer {
         }
       }
 
-      const effect = token?.effect(part, matches as RegExpMatchArray, defaultState);
+      const effect = token?.effect(part, matches!, defaultState);
       let text = effect?.text ?? part;
 
       text = text.slice(matches ? matches[0].length : 1);

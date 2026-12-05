@@ -81,13 +81,14 @@ const getKeyNames = async () => Object.values(await getKeys()).map((key) => key.
 
 const defaultKey = () =>
   (
-    process.env.SUDO_USER ||
-    process.env.C9_USER ||
-    process.env.LOGNAME ||
-    process.env.USER ||
-    process.env.LNAME ||
-    process.env.USERNAME ||
-    randomUUID()
+    [
+      process.env.SUDO_USER,
+      process.env.C9_USER,
+      process.env.LOGNAME,
+      process.env.USER,
+      process.env.LNAME,
+      process.env.USERNAME,
+    ].find(Boolean) ?? randomUUID()
   )
     .trim()
     .toLowerCase() + Math.floor(Math.random() * 1000);
@@ -220,7 +221,7 @@ const listKeys = async () => {
   for (const key in activeKeys) {
     let currentKey = activeKeys[key];
     inquirerLogger(
-      `${currentKey.name}`,
+      currentKey.name,
       `with ${idToRole[currentKey.role]} role and weighted limit of ${
         currentKey.limit
       } and ${currentKey.requests} lifetime requests.`

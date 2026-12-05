@@ -212,7 +212,7 @@ export class ThemeCommand {
 
     if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
-    user[mode] = { ...user[mode], [field]: value };
+    user[mode] = Object.assign({}, user[mode], { [field]: value });
     await this.#apiService.updateUser(user.id, { [mode]: user[mode] });
 
     const profile = await this.#getProfile(t, mode, user);
@@ -224,7 +224,7 @@ export class ThemeCommand {
   }
 
   async #getProfile(t: LocalizeFunction, mode: "theme" | "footer", user: User) {
-    if (!user?.uuid) throw new ErrorMessage("errors.unknown");
+    if (!user.uuid) throw new ErrorMessage("errors.unknown");
 
     const [player, skin, badge, logo, background] = await Promise.all([
       this.#apiService.getPlayer(user.uuid),

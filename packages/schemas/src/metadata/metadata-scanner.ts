@@ -30,7 +30,9 @@ export function scanMetadata(target: Constructor) {
 }
 
 function getMetadataEntries(constructor: Constructor, base = "", baseName = ""): MetadataEntry[] {
-  const classMetadata = Reflect.getMetadata(METADATA_KEY, constructor.prototype) as ClassMetadata;
+  const classMetadata = Reflect.getMetadata(METADATA_KEY, constructor.prototype) as
+    | ClassMetadata
+    | undefined;
 
   if (!classMetadata) return [];
 
@@ -89,8 +91,7 @@ function getMetadataEntries(constructor: Constructor, base = "", baseName = ""):
         if (!metadata.leaderboard.additionalFields?.length)
           metadata.leaderboard.additionalFields = value.leaderboard.additionalFields;
 
-        if (!metadata.leaderboard.extraDisplay)
-          metadata.leaderboard.extraDisplay = value.leaderboard.extraDisplay;
+        metadata.leaderboard.extraDisplay ??= value.leaderboard.extraDisplay;
 
         if (value.leaderboard.resetEvery && !metadata.leaderboard.resetEvery)
           metadata.leaderboard.resetEvery = value.leaderboard.resetEvery;

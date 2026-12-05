@@ -34,13 +34,18 @@
       "outputs": [],
       "dependsOn": ["build", "^test"]
     },
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "lint": {
       "outputs": [],
-      "dependsOn": []
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.jsonc"],
+      "dependsOn": ["transit"]
     },
     "lint:ci": {
       "outputs": [],
-      "dependsOn": []
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.jsonc"],
+      "dependsOn": ["transit"]
     },
     "fmt": {
       "outputs": [],

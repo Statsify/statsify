@@ -22,6 +22,8 @@ import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
+const byDayDescending = ([a]: [string, number], [b]: [string, number]) => b.localeCompare(a);
+
 @Injectable()
 export class GuildService {
   private readonly logger = new Logger("GuildService");
@@ -50,10 +52,9 @@ export class GuildService {
     let [cachedGuild, tag, displayName] = await this.getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
-      return {
-        ...deserialize(Guild, flatten(cachedGuild)),
-        cached: true,
-      };
+      const deserializedGuild = deserialize(Guild, flatten(cachedGuild));
+      deserializedGuild.cached = true;
+      return deserializedGuild;
     }
 
     const guild = await this.hypixelService.getGuild(
@@ -71,7 +72,7 @@ export class GuildService {
       [cachedGuild] = await this.getCachedGuild(guild.id, GuildQuery.ID);
     }
 
-    const memberMap = Object.fromEntries(
+    const memberMap: Partial<Record<string, GuildMember>> = Object.fromEntries(
       (cachedGuild?.members ?? []).map((member) => [member.uuid, member])
     );
 
@@ -91,6 +92,7 @@ export class GuildService {
 
       // Merge the exp history from hypixel and the cached guild
       const combinedExpHistory = {
+        // oxlint-disable-next-line no-unnecessary-condition -- a cached Mongo member can lack it
         ...cacheMember?.expHistoryDays?.reduce(
           (acc, day, index) => {
             acc[day] = cacheMember.expHistory[index];
@@ -105,8 +107,7 @@ export class GuildService {
 
       // Add all the days to the guild total exp history
       for (const [index, [day, exp]] of Object.entries(combinedExpHistory)
-        .toSorted()
-        .toReversed()
+        .toSorted(byDayDescending)
         .slice(0, 30)
         .entries()) {
         member.expHistory[index] = exp;
@@ -129,8 +130,7 @@ export class GuildService {
 
     // Get scaled gexp
     for (const [index, [day, exp]] of Object.entries(guildExpHistory)
-      .toSorted()
-      .toReversed()
+      .toSorted(byDayDescending)
       .slice(0, 30)
       .entries()) {
       const scaled = this.scaleGexp(exp);

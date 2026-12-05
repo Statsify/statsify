@@ -117,7 +117,7 @@ export class BridgeDuelsMode extends BowPVPBaseDuelsGameMode {
 
     this.kills = data[`${mode}_bridge_kills`];
     this.deaths = data[`${mode}_bridge_deaths`];
-    this.goals = data[`${mode}_goals`] || data[`${mode}_captures`];
+    this.goals = data[`${mode}_goals`] ?? data[`${mode}_captures`];
 
     PVPBaseDuelsGameMode.applyRatios(this);
   }

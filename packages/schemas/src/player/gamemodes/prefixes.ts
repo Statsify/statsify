@@ -51,7 +51,7 @@ export const createPrefixProgression = (prefixes: Requirement[], score: number) 
 
 export interface FormatPrefixOptions<T extends unknown[] = []> {
   prefixes: Prefixes<T>;
-  score: number;
+  score: number | undefined;
 
   /**
    * Whether to skip the prefix and use the next prefix
@@ -123,4 +123,6 @@ const RAINBOW_COLORS = ["c", "6", "e", "a", "b", "d", "9"];
 export const rainbow = (text: string) => cycleColors(text, RAINBOW_COLORS);
 
 export const cycleColors = (text: string, colors: string[]) =>
-  [...text].map((l, i) => `§${colors[i % colors.length]}${l}`).join("");
+  Array.from(text)
+    .map((l, i) => `§${colors[i % colors.length]}${l}`)
+    .join("");

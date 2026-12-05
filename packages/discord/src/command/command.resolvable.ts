@@ -73,7 +73,7 @@ export class CommandResolvable {
     this.type = ApplicationCommandType.ChatInput;
     this.cooldown = cooldown;
 
-    const argsResolved = (args ?? [])?.map((a) => (a instanceof AbstractArgument ? a : new a()));
+    const argsResolved = (args ?? []).map((a) => (a instanceof AbstractArgument ? a : new a()));
 
     this.args = argsResolved;
     this.options = argsResolved;
@@ -135,25 +135,27 @@ export class CommandResolvable {
 
     for (let i = 0; i < options.length; i++) if (!options[i].equals(otherOptions[i])) return false;
 
-    if (d.description_localizations && other.description_localizations) {
+    // oxlint-disable no-unnecessary-condition -- an older commands.json can lack these fields
+    if (other.description_localizations) {
       for (const key in this.description_localizations)
         if (d.description_localizations[key] !== other.description_localizations[key]) return false;
     }
 
-    if (d.integration_types && other.integration_types) {
+    if (other.integration_types) {
       if (d.integration_types.length !== other.integration_types.length) return false;
 
       for (let i = 0; i < d.integration_types.length; i++)
         if (this.integration_types[i] !== other.integration_types[i]) return false;
     }
 
-    if (d.contexts && other.contexts) {
+    if (other.contexts) {
       if (d.contexts.length !== other.contexts.length) return false;
 
       for (let i = 0; i < d.contexts.length; i++)
         if (this.contexts[i] !== other.contexts[i]) return false;
     }
 
+    // oxlint-enable no-unnecessary-condition
     return true;
   }
 }

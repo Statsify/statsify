@@ -13,7 +13,7 @@ import { minecraftColors } from "@statsify/util";
 
 @Command({ description: (t) => t("commands.colors") })
 export class ColorsCommand {
-  async run() {
+  run() {
     const embed = new EmbedBuilder()
       .title((t) => t("embeds.colors.title"))
       .description((t) => {
@@ -22,7 +22,7 @@ export class ColorsCommand {
         )}**\n`;
 
         for (const color of minecraftColors) {
-          desc += `${t(`emojis:colors.${[color.code.slice(1)]}`)} \`${color.code}\` • \`${
+          desc += `${t(`emojis:colors.${color.code.slice(1)}`)} \`${color.code}\` • \`${
             color.hex
           }\` • \`${mcShadow(color.hex)}\`\n`;
         }

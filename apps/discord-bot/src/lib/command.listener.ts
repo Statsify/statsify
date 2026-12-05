@@ -33,7 +33,7 @@ const port = await config("discordBot.port", { required: false });
 export class CommandListener extends AbstractCommandListener {
   #cooldowns: Map<string, Map<string, number>>;
   readonly #apiService: ApiService;
-  static #instance: CommandListener;
+  static #instance: CommandListener | undefined;
 
   private constructor(
     client: WebsocketShard | InteractionServer,
@@ -48,7 +48,7 @@ export class CommandListener extends AbstractCommandListener {
 
   protected async onCommand(interaction: Interaction): Promise<void> {
     const parentData = interaction.getData();
-    const parentCommand = this.commands.get(parentData.name)!;
+    const parentCommand = this.commands.get(parentData.name);
 
     if (!parentCommand) return;
 
@@ -57,9 +57,11 @@ export class CommandListener extends AbstractCommandListener {
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
+    // oxlint-disable-next-line no-deprecated -- moving to startSpan is a Sentry 8 rework
     const transaction = Sentry.startTransaction({ name: commandName, op: "command" });
 
-    Sentry.configureScope((scope) => scope.setSpan(transaction));
+    // oxlint-disable-next-line no-deprecated -- moving to startSpan is a Sentry 8 rework
+    Sentry.getCurrentScope().setSpan(transaction);
 
     Sentry.setContext("command", {
       command: commandName,
@@ -87,7 +89,7 @@ export class CommandListener extends AbstractCommandListener {
       this.#cooldownPrecondition.bind(this, parentCommand, user, id),
     ];
 
-    this.#apiService.incrementCommand(commandName);
+    void this.#apiService.incrementCommand(commandName);
 
     return this.executeCommand({
       commandName,

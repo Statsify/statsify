@@ -240,9 +240,7 @@ export class MurderMysteryKnife {
     if (this.kind === "random_cosmetic") {
       let max;
 
-      const knifes = Object.entries(
-        data?.knifeSkinPrestiges?.xp ?? ({} as Record<string, number>)
-      ) as [string, number][];
+      const knifes = Object.entries<number>(data.knifeSkinPrestiges?.xp ?? {});
 
       for (const knife of knifes) {
         const value = knife[1];
@@ -255,7 +253,7 @@ export class MurderMysteryKnife {
 
     this.name = KNIFE_NAMES[this.kind] ?? prettify(this.kind);
 
-    const xp = data?.knifeSkinPrestiges?.xp?.[this.kind] ?? 0;
+    const xp = data.knifeSkinPrestiges?.xp?.[this.kind] ?? 0;
     const max = KNIFE_EXP_LIMITS[this.kind] ?? 500;
 
     this.progression = new Progression(xp, max);

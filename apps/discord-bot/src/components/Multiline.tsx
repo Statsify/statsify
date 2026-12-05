@@ -11,7 +11,7 @@ import { Text, useChildren } from "@statsify/rendering";
 export const Multiline = (props: Text.TextProps) => {
   const children = useChildren(props.children);
 
-  if (props.margin === undefined) props.margin = 1;
+  props.margin ??= 1;
 
   const text = children
     .join(" ")

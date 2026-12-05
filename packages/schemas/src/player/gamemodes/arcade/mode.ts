@@ -650,7 +650,7 @@ export class DropperMaps {
   @Field({ leaderboard: { name: "§eWestern§f" } })
   western: DropperMap;
 
-  constructor(mapStats: APIData = {}) {
+  constructor(mapStats?: APIData) {
     this.atlantis = new DropperMap(mapStats?.atlantis);
     this.balloons = new DropperMap(mapStats?.balloons);
     this.bbq = new DropperMap(mapStats?.bbq);
@@ -774,6 +774,7 @@ export class EnderSpleef {
 
   constructor(data: APIData) {
     this.wins = data.wins_ender;
+    // oxlint-disable-next-line prefer-nullish-coalescing -- an empty Hypixel value means unset
     this.trail = data.enderspleef_trail || "none";
     this.blocksBroken = data.blocks_destroyed_ender;
 
@@ -1037,6 +1038,7 @@ export class MiniWalls {
   witherKills: number;
 
   constructor(data: APIData) {
+    // oxlint-disable-next-line prefer-nullish-coalescing -- an empty Hypixel value means unset
     this.kit = data.miniwalls_activeKit || "soldier";
     this.wins = data.wins_mini_walls;
     this.kills = data.kills_mini_walls;
@@ -1192,49 +1194,49 @@ export class PartyGames {
     this.starsEarned = data.total_stars_party;
     this.roundsWon = data.round_wins_party;
 
-    this.animalSlaughterWins = data?.animal_slaughter_round_wins_party;
-    this.anvilSpleefWins = data?.anvil_spleef_round_wins_party;
-    this.avalancheWins = data?.avalanche_round_wins_party;
-    this.bombardmentWins = data?.bombardment_round_wins_party;
-    this.cannonPaintingWins = data?.cannon_painting_round_wins_party;
-    this.chickenRingsWins = data?.chicken_rings_round_wins_party;
-    this.diveWins = data?.dive_round_wins_party;
-    this.fireLeapersWins = data?.fire_leapers_round_wins_party;
-    this.frozenFloorWins = data?.frozen_floor_round_wins_party;
-    this.highGroundWins = data?.high_ground_round_wins_party;
-    this.hoeHoeHoeWins = data?.hoe_hoe_hoe_round_wins_party;
-    this.jigsawRushWins = data?.jigsaw_rush_round_wins_party;
-    this.jungleJumpWins = data?.jungle_jump_round_wins_party;
-    this.labEscapeWins = data?.lab_escape_round_wins_party;
-    this.lawnMoowerWins = data?.lawn_moower_round_wins_party;
-    this.minecartRacingWins = data?.minecart_racing_round_wins_party;
-    this.pigFishingWins = data?.pig_fishing_round_wins_party;
-    this.pigJoustingWins = data?.pig_jousting_round_wins_party;
-    this.rpg16Wins = data?.rpg_16_round_wins_party;
-    this.shootingRangeWins = data?.shooting_range_round_wins_party;
-    this.spiderMazeWins = data?.spider_maze_round_wins_party;
-    this.superSheepWins = data?.super_sheep_round_wins_party;
-    this.theFloorIsLavaWins = data?.the_floor_is_lava_round_wins_party;
-    this.trampolinioWins = data?.trampolinio_round_wins_party;
-    this.volcanoWins = data?.volcano_round_wins_party;
-    this.workshopWins = data?.workshop_round_wins_party;
+    this.animalSlaughterWins = data.animal_slaughter_round_wins_party;
+    this.anvilSpleefWins = data.anvil_spleef_round_wins_party;
+    this.avalancheWins = data.avalanche_round_wins_party;
+    this.bombardmentWins = data.bombardment_round_wins_party;
+    this.cannonPaintingWins = data.cannon_painting_round_wins_party;
+    this.chickenRingsWins = data.chicken_rings_round_wins_party;
+    this.diveWins = data.dive_round_wins_party;
+    this.fireLeapersWins = data.fire_leapers_round_wins_party;
+    this.frozenFloorWins = data.frozen_floor_round_wins_party;
+    this.highGroundWins = data.high_ground_round_wins_party;
+    this.hoeHoeHoeWins = data.hoe_hoe_hoe_round_wins_party;
+    this.jigsawRushWins = data.jigsaw_rush_round_wins_party;
+    this.jungleJumpWins = data.jungle_jump_round_wins_party;
+    this.labEscapeWins = data.lab_escape_round_wins_party;
+    this.lawnMoowerWins = data.lawn_moower_round_wins_party;
+    this.minecartRacingWins = data.minecart_racing_round_wins_party;
+    this.pigFishingWins = data.pig_fishing_round_wins_party;
+    this.pigJoustingWins = data.pig_jousting_round_wins_party;
+    this.rpg16Wins = data.rpg_16_round_wins_party;
+    this.shootingRangeWins = data.shooting_range_round_wins_party;
+    this.spiderMazeWins = data.spider_maze_round_wins_party;
+    this.superSheepWins = data.super_sheep_round_wins_party;
+    this.theFloorIsLavaWins = data.the_floor_is_lava_round_wins_party;
+    this.trampolinioWins = data.trampolinio_round_wins_party;
+    this.volcanoWins = data.volcano_round_wins_party;
+    this.workshopWins = data.workshop_round_wins_party;
 
-    this.anvilSpleefBestTime = data?.anvil_spleef_best_time_party;
-    this.labEscapeBestTime = data?.lab_escape_best_time_party;
-    this.jigsawRushBestTime = data?.jigsaw_rush_best_time_party;
-    this.theFloorIsLavaBestTime = data?.the_floor_is_lava_best_time_party;
-    this.chickenRingsBestTime = data?.chicken_rings_best_time_party;
-    this.jungleJumpBestTime = data?.jungle_jump_best_time_party;
-    this.bombardmentBestTime = data?.bombardment_best_time_party;
-    this.minecartRacingBestTime = data?.minecart_racing_best_time_party;
-    this.spiderMazeBestTime = data?.spider_maze_best_time_party;
+    this.anvilSpleefBestTime = data.anvil_spleef_best_time_party;
+    this.labEscapeBestTime = data.lab_escape_best_time_party;
+    this.jigsawRushBestTime = data.jigsaw_rush_best_time_party;
+    this.theFloorIsLavaBestTime = data.the_floor_is_lava_best_time_party;
+    this.chickenRingsBestTime = data.chicken_rings_best_time_party;
+    this.jungleJumpBestTime = data.jungle_jump_best_time_party;
+    this.bombardmentBestTime = data.bombardment_best_time_party;
+    this.minecartRacingBestTime = data.minecart_racing_best_time_party;
+    this.spiderMazeBestTime = data.spider_maze_best_time_party;
 
-    this.animalSlaughterBestScore = data?.animal_slaughter_best_score_party;
-    this.diveBestScore = data?.dive_best_score_party;
-    this.highGroundBestScore = data?.high_ground_best_score_party;
-    this.hoeHoeHoeBestScore = data?.hoe_hoe_hoe_best_score_party;
-    this.lawnMoowerBestScore = data?.lawn_moower_mowed_best_score_party;
-    this.rpg16BestScore = data?.rpg_16_kills_best_score_party;
+    this.animalSlaughterBestScore = data.animal_slaughter_best_score_party;
+    this.diveBestScore = data.dive_best_score_party;
+    this.highGroundBestScore = data.high_ground_best_score_party;
+    this.hoeHoeHoeBestScore = data.hoe_hoe_hoe_best_score_party;
+    this.lawnMoowerBestScore = data.lawn_moower_mowed_best_score_party;
+    this.rpg16BestScore = data.rpg_16_kills_best_score_party;
   }
 }
 

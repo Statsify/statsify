@@ -50,9 +50,7 @@ export class Logger implements LoggerService {
     this.context = context;
     this.options = options;
 
-    if (!this.options.logLevels) {
-      this.options.logLevels = DEFAULT_LOG_LEVELS;
-    }
+    this.options.logLevels ??= DEFAULT_LOG_LEVELS;
 
     if (context) {
       this.#originalContext = context;
@@ -81,7 +79,7 @@ export class Logger implements LoggerService {
     let normalizedMessage = message;
 
     if (message instanceof Error) {
-      const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
+      const transaction = Sentry.getActiveSpan();
       transaction?.setStatus("internal_error");
 
       Sentry.captureException(message);
@@ -142,7 +140,7 @@ export class Logger implements LoggerService {
     let normalizedMessage = message;
 
     if (message instanceof Error) {
-      const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
+      const transaction = Sentry.getActiveSpan();
       transaction?.setStatus("internal_error");
 
       Sentry.captureException(message);
@@ -217,10 +215,11 @@ export class Logger implements LoggerService {
     const color = ColorByLogLevel[logLevel];
 
     for (const message of messages) {
-      const output = typeof message === "object" ? JSON.stringify(message) : message;
+      // oxlint-disable-next-line no-base-to-string -- objects take the JSON branch
+      const output = typeof message === "object" ? JSON.stringify(message) : String(message);
       const timeStamp = Logger.#getTimeStamp();
 
-      const computedMessage = `${chalk.bold(`${icon}`)} ${chalk.hex(color.toString(16))(
+      const computedMessage = `${chalk.bold(icon)} ${chalk.hex(color.toString(16))(
         context
       )} ${chalk.gray(`${timeStamp}${isProduction ? "" : "ms"}`)} ${output}\n`;
 

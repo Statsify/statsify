@@ -58,7 +58,7 @@ export function getPlayerRank(data: APIData) {
   return rank.length === 0 ? "DEFAULT" : rank;
 }
 
-const RANK_COLOR_MAP: Record<string, Color> = {
+const RANK_COLOR_MAP: Partial<Record<string, Color>> = {
   "MVP+": new Color("RED"),
   "MVP++": new Color("RED"),
   "bMVP++": new Color("RED"),
@@ -70,18 +70,14 @@ const RANK_COLOR_MAP: Record<string, Color> = {
 
 export function getPlusColor(rank: string, plusColor?: ColorId): Color {
   if (plusColor === undefined || rank === "PIG+++" || rank === "VIP") {
-    const rankColor: Color = RANK_COLOR_MAP[rank];
+    const rankColor = RANK_COLOR_MAP[rank];
 
     if (!rankColor) return new Color("GRAY");
 
     return rankColor;
   }
 
-  const rankColor = new Color(plusColor);
-
-  if (!rankColor) return new Color("GRAY");
-
-  return rankColor;
+  return new Color(plusColor);
 }
 
 export function getRankColor(rank: string): Color {

@@ -76,7 +76,7 @@ export class SelectMenuBuilder {
   }
 
   disable(disabled?: boolean): this {
-    this.#disabled = disabled === undefined ? true : disabled;
+    this.#disabled = disabled ?? true;
 
     return this;
   }
@@ -90,7 +90,7 @@ export class SelectMenuBuilder {
   }
 
   getCustomId() {
-    return this.#custom_id as string;
+    return this.#custom_id;
   }
 
   build(locale: LocalizeFunction): APISelectMenuComponent {

@@ -13,6 +13,7 @@
   "jsPlugins": [
     { "name": "license-header", "specifier": "eslint-plugin-license-header" },
   ],
+  "options": { "typeAware": true },
   "rules": {
     // Oxc
     "oxc/no-this-in-exported-function": "error",
@@ -33,14 +34,59 @@
     "typescript/no-confusing-void-expression": "error",
     "typescript/no-deprecated": "error",
     "typescript/no-misused-promises": "error",
-    "typescript/only-throw-error": "error",
+    "typescript/only-throw-error": [
+      "error",
+      {
+        "allow": [
+          {
+            "from": "file",
+            "name": "ErrorMessage",
+            "path": "../../packages/discord/src/util/error.message.ts",
+          },
+        ],
+      },
+    ],
     "typescript/prefer-includes": "error",
     "typescript/prefer-nullish-coalescing": "error",
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/related-getter-setter-pairs": "error",
     "typescript/require-await": "error",
     "typescript/restrict-plus-operands": "error",
-    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": true },
+    ],
+    "typescript/await-thenable": "error",
+    "typescript/no-array-delete": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-implied-eval": "error",
+    "typescript/no-meaningless-void-operator": "error",
+    "typescript/no-misused-spread": [
+      "error",
+      {
+        "allow": [
+          {
+            "from": "file",
+            "name": "Message",
+            "path": "../../packages/discord/src/messages/base.message.ts",
+          },
+          {
+            "from": "file",
+            "name": "ErrorMessage",
+            "path": "../../packages/discord/src/util/error.message.ts",
+          },
+        ],
+      },
+    ],
+    "typescript/no-redundant-type-constituents": "error",
+    "typescript/no-unsafe-unary-minus": "error",
+    "typescript/no-useless-default-assignment": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/restrict-template-expressions": "error",
+    "typescript/unbound-method": "error",
 
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],

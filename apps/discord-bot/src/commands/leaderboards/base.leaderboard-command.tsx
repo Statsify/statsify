@@ -110,16 +110,16 @@ export class BaseLeaderboardCommand {
 
       if (interaction.getUserId() === userId && !message.ephemeral) {
         up.disable(page === 0);
-        currentPage = page || currentPage;
+        currentPage = page ?? currentPage;
         const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
 
-        context.reply({
+        await context.reply({
           ...message,
           components: [row],
           attachments: [],
         });
       } else {
-        interaction.sendFollowup({ ...message, ephemeral: true });
+        await interaction.sendFollowup({ ...message, ephemeral: true });
       }
     };
 
@@ -190,10 +190,12 @@ export class BaseLeaderboardCommand {
       data: positionModal.build(t),
     }));
 
-    listener.addHook(documentModal.getCustomId(), async (interaction) => {
+    listener.addHook(documentModal.getCustomId(), (interaction) => {
       const data = interaction.getData();
       const documentInput = data.components[0].components[0].value;
-      changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(interaction);
+      return changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(
+        interaction
+      );
     });
 
     listener.addHook(positionModal.getCustomId(), async (interaction) => {
@@ -213,7 +215,7 @@ export class BaseLeaderboardCommand {
         });
       }
 
-      changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
+      return changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
     });
 
     const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
@@ -226,7 +228,7 @@ export class BaseLeaderboardCommand {
       listener.removeHook(documentModal.getCustomId());
       listener.removeHook(positionModal.getCustomId());
 
-      context.reply({ embeds: [], components: [] });
+      void context.reply({ embeds: [], components: [] });
       cache.clear();
     }, 300_000);
 
@@ -285,7 +287,7 @@ export class BaseLeaderboardCommand {
       return [message, null];
     }
 
-    if (!leaderboard?.data.length) {
+    if (leaderboard.data.length === 0) {
       const message = {
         ...new ErrorMessage("errors.leaderboardEmpty"),
         ephemeral: true,
@@ -297,6 +299,7 @@ export class BaseLeaderboardCommand {
     const leaderboardData = getLeaderboardDataIcon
       ? await Promise.all(
           leaderboard.data.map(async (d) => ({
+            // oxlint-disable-next-line no-misused-spread -- API JSON, not a class instance
             ...d,
             icon: await getLeaderboardDataIcon(d.id),
           }))

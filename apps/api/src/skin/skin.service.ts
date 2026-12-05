@@ -31,7 +31,7 @@ export class SkinService {
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.resolveSkin(skin?.skinUrl, skin?.slim ?? false))
+      .then((skin) => this.resolveSkin(skin.skinUrl, skin.slim ?? false))
       .catch(() => this.resolveSkin(undefined, false));
 
     const canvas = createCanvas(size, size);

@@ -41,7 +41,7 @@ export const SMASH_HEROES_MODES = new GameModes([
 
 export type SmashHeroesModes = ExtractGameModes<typeof SMASH_HEROES_MODES>;
 
-const SmashHeroesClass = {
+const SmashHeroesClass: Partial<Record<string, string>> = {
   BOTMUN: "Botmon",
   CAKE_MONSTER: "Cake Monster",
   DUSK_CRAWLER: "Void Crawler",
@@ -58,7 +58,7 @@ const SmashHeroesClass = {
   SPODERMAN: "Spooderman",
   THE_BULK: "Bulk",
   TINMAN: "Tinman",
-} as const;
+};
 
 export class SmashHeroes {
   @Field()
@@ -158,7 +158,8 @@ export class SmashHeroes {
 
     this.coins = data.coins;
     this.level = data.smashLevel;
-    this.kit = SmashHeroesClass[data.active_class as keyof typeof SmashHeroesClass] ?? "none";
+    this.kit = SmashHeroesClass[data.active_class] ?? "none";
+    // oxlint-disable-next-line no-unnecessary-condition -- undefined when Hypixel omits it
     this.levelFormatted = formatLevel(this.level ?? 0);
   }
 }
