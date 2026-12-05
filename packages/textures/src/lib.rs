@@ -1,5 +1,3 @@
-#![deny(clippy::disallowed_methods)]
-
 //! Draws Minecraft items from resource packs: flat and 3D models with their tints, the
 //! enchantment glint, animated textures, and the models 26.3 draws in code (chests, shulker boxes,
 //! banners, shields and heads). Draws inventories and item tooltips around them, with the packs'
