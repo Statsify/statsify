@@ -23,7 +23,11 @@ import {
   LeaderboardProfileProps,
   LeaderboardType,
 } from "./leaderboard.profile.js";
-import { LeaderboardQuery, PostLeaderboardResponse } from "@statsify/api-client";
+import {
+  LeaderboardQuery,
+  MAX_PLAYER_NAME_LENGTH,
+  PostLeaderboardResponse,
+} from "@statsify/api-client";
 import { User } from "@statsify/schemas";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -162,7 +166,7 @@ export class BaseLeaderboardCommand {
             .label((t) => t(`leaderboard.${type}Input.label`))
             .placeholder((t) => t(`leaderboard.${type}Input.placeholder`))
             .minLength(1)
-            .maxLength(type === "player" ? 16 : 36)
+            .maxLength(type === "player" ? MAX_PLAYER_NAME_LENGTH : 36)
             .required(true)
         )
       );

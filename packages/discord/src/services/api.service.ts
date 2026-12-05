@@ -15,6 +15,7 @@ import {
   GuildNotFoundException,
   GuildQuery,
   LeaderboardQuery,
+  MAX_PLAYER_NAME_LENGTH,
   PlayerNotFoundException,
   SessionNotFoundException,
   ApiService as StatsifyApiService,
@@ -250,7 +251,7 @@ export class ApiService extends StatsifyApiService {
     const length = tag.length;
 
     if (length >= 32 && length <= 36) return [tag.replaceAll("-", ""), "uuid"];
-    if (length <= 16) return [tag, "username"];
+    if (length <= MAX_PLAYER_NAME_LENGTH) return [tag, "username"];
 
     if (this.#isDiscordId(tag)) return [tag.replaceAll(/<@|!|>/g, ""), "discordId"];
 
