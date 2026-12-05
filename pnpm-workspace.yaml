@@ -2,6 +2,8 @@ packages:
   - apps/**
   - packages/**
   - '!packages/skin-renderer/pkg'
+  - '!apps/site/.next'
+  - '!apps/site/.open-next'
 
 catalog:
   '@nestjs/common': ^11.1.6
@@ -34,3 +36,4 @@ allowBuilds:
   sharp: true
   skia-canvas: true
   unrs-resolver: true
+  workerd: false
