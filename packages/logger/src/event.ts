@@ -93,11 +93,10 @@ type StringAttribute = {
 
 const logger = new Logger("Event");
 
-// Every request's scope starts as a copy of this process-wide one
-const defaultScope = Sentry.getIsolationScope();
+const processScope = Sentry.getIsolationScope();
 
 export const setRequestAttributes = (attributes: RequestAttributes) => {
-  if (Sentry.getIsolationScope() === defaultScope) return;
+  if (Sentry.getIsolationScope() === processScope) return;
 
   const entries = Object.entries(attributes).filter(([, value]) => value !== undefined);
 
