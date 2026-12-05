@@ -26,7 +26,7 @@ export class AuthController {
   @Auth({ role: AuthRole.ADMIN })
   @ApiExcludeEndpoint()
   async createKey(@Body() { name }: AddKeyDto): Promise<string> {
-    return this.authService.createKey(name);
+    return this.authService.createKey({ name });
   }
 
   @ApiOperation({ summary: "Get the Key Information", tags: ["Auth"] })
