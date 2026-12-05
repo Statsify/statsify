@@ -33,8 +33,8 @@ import {
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/util";
 import { Agent, fetch } from "undici";
-import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
 import type { SkyBlockSection } from "@statsify/skyblock";
+import { loadImage } from "@statsify/rendering";
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -402,7 +402,6 @@ export class ApiService {
   async #requestImage(url: string, params?: Record<string, unknown>) {
     const buffer = await this.#request<Buffer>(url, params, "GET", {
       responseType: "arraybuffer",
-      timeout: IMAGE_DOWNLOAD_TIMEOUT,
     });
 
     return loadImage(buffer);
