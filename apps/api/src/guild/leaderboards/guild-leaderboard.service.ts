@@ -9,10 +9,9 @@
 import { GUILD_ID_REGEX, GuildNotFoundException } from "@statsify/api-client";
 import { Guild } from "@statsify/schemas";
 import { InjectModel } from "@m8a/nestjs-typegoose";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { Redis } from "ioredis";
 import { flatten } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
@@ -22,7 +21,7 @@ export class GuildLeaderboardService extends LeaderboardService {
 
   constructor(
     @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
-    @InjectRedis() redis: Redis
+    @InjectRedis() redis: RedisClient
   ) {
     super(redis);
     this.guildModel = guildModel;

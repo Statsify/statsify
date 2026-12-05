@@ -10,11 +10,10 @@ import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
 import { type Circular, flatten } from "@statsify/util";
 import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { Player } from "@statsify/schemas";
 import { PlayerService } from "#player";
-import { Redis } from "ioredis";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
@@ -25,7 +24,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   constructor(
     @Inject(forwardRef(() => PlayerService)) playerService: Circular<PlayerService>,
     @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
-    @InjectRedis() redis: Redis
+    @InjectRedis() redis: RedisClient
   ) {
     super(redis);
     this.playerService = playerService;
