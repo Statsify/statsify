@@ -2,8 +2,8 @@ packages:
   - apps/**
   - packages/**
   - '!packages/skin-renderer/pkg'
-  - '!apps/site/.next'
-  - '!apps/site/.open-next'
+  - '!apps/site-legacy/.next'
+  - '!apps/site-legacy/.open-next'
 
 catalog:
   '@nestjs/common': ^11.1.6
