@@ -10,7 +10,7 @@ import { formatTime } from "@statsify/util";
 import type { LocalizeFunction } from "@statsify/discord";
 
 export const formatRecordTime = (t: LocalizeFunction, time: number): string =>
-  time ? formatTime(time) : t("stats.notAvailable");
+  time > 0 ? formatTime(time) : t("stats.notAvailable");
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
