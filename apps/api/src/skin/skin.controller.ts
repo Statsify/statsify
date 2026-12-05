@@ -97,7 +97,7 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
   async getSmashRender(@Query() options: SmashRenderDto) {
-    const render = await this.#skinService.getSmashRender(options);
+    const render = await this.skinService.getSmashRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
