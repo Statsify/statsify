@@ -19,7 +19,6 @@ import { describeKey, lookupKeys } from "#prices";
 import { getItemTexture, getPetTexture, resourceTexture } from "#textures";
 import { prettify, type APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, NetworthItem, NetworthSection, PriceMap } from "#types";
-import type { RawItem, RawItemsResource, RawPet } from "#raw";
 import {
   NETWORTH_SECTION,
   SECTIONS,
