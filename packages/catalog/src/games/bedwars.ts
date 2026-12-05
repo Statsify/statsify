@@ -32,7 +32,7 @@ const CHALLENGES: Record<string, StatEntry> = {
 
 const PRACTICE_MODE: Record<string, StatEntry> = {
   successes: { color: "§a" },
-  fails: { color: "§c" },
+  fails: { color: "§c", glossary: "practiceFails" },
   successRate: { color: "§6", suffix: "%" },
 };
 
@@ -61,7 +61,7 @@ export const BEDWARS: Game<BedWarsModes> = {
   modes: BEDWARS_MODES,
   game: {
     // The level's leaderboard ranks EXP instead of the formatted level.
-    exp: { color: "§b" },
+    exp: { color: "§b", glossary: "level" },
     tokens: { color: "§2" },
     "slumber.tickets": {
       color: "§b",

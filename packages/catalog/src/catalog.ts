@@ -44,6 +44,7 @@ type ReadValue<T> = (value: unknown, parent: Record<string, unknown>) => T;
 export interface StatEntry {
   color: ColorCode | ReadValue<ColorCode>;
   label?: string;
+  glossary?: string;
   name?: string;
   // A cap may be another field in the same group, such as slumber.wallet.
   of?: string | number;
@@ -81,6 +82,7 @@ export interface Stat {
   // The player document path is also the leaderboard key.
   path: string;
   label: string;
+  glossary: string;
   name?: string;
   color: StatEntry["color"];
   of?: string | number;
@@ -135,11 +137,13 @@ function resolve(key: string, base: string, entry: StatEntry): Stat {
   const formatter = leaderboard.formatter as
     | ((value: unknown) => string)
     | undefined;
+  const label = entry.label ?? `stats.${key.slice(key.lastIndexOf(".") + 1)}`;
 
   return {
     key,
     path,
-    label: entry.label ?? `stats.${key.slice(key.lastIndexOf(".") + 1)}`,
+    label,
+    glossary: entry.glossary ?? label.slice(label.lastIndexOf(".") + 1),
     name: entry.name,
     color: entry.color,
     of,

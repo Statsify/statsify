@@ -38,13 +38,14 @@ function Overview({ mode }: { mode: Mode }) {
 
   return (
     <Sidebar>
-      <Stat path="total" color="§b" />
+      <Stat path="total" color="§b" glossary="challengesTotal" />
       {mode !== "overall" && (
         <Stat
           path={`${mode}.total`}
           label="stats.game-total"
           params={{ game: modeName(page, mode) }}
           color="§a"
+          glossary="challengesTotal"
         />
       )}
     </Sidebar>

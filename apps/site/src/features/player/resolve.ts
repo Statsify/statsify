@@ -8,6 +8,7 @@
 
 import { ORPCError } from "@orpc/client";
 import { orpc, rpc } from "~/lib/orpc";
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { isUuid } from "@statsify/util/util";
 import type { PlayerIdentity } from "@statsify/contract";
 
@@ -28,3 +29,35 @@ export async function resolvePlayer(name: string): Promise<PlayerIdentity | null
 
 export const playerPageQuery = (uuid: string) =>
   orpc.player.page.queryOptions({ input: { uuid }, staleTime: PAGE_STALE_MS });
+
+// The resolve's own edge TTL.
+const RESOLVE_STALE_MS = 60_000;
+
+type PlayerRef = Pick<PlayerIdentity, "uuid" | "username">;
+
+// Lower case, as the API matches names.
+const resolveKey = (name: string) => ["player-resolve", name.toLowerCase()];
+
+export const resolveQuery = (name: string) =>
+  queryOptions({
+    queryKey: resolveKey(name),
+    queryFn: async ({ client }): Promise<PlayerRef | null> => {
+      const identity = await resolvePlayer(name.toLowerCase());
+      if (!identity) return null;
+
+      const player = { uuid: identity.uuid, username: identity.username };
+      // The answer by name is the answer by UUID too, and the other way round.
+      client.setQueryData(resolveKey(isUuid(name) ? player.username : player.uuid), player);
+      return player;
+    },
+    staleTime: RESOLVE_STALE_MS,
+  });
+
+// A player resolved in the last minute or already shown (`rememberPlayer`)
+// needs no request, so a tap on a player is one round trip, not two.
+export const ensurePlayer = (queryClient: QueryClient, name: string): Promise<PlayerRef | null> =>
+  queryClient.fetchQuery(resolveQuery(name));
+
+export function rememberPlayer(queryClient: QueryClient, { uuid, username }: PlayerRef) {
+  for (const key of [uuid, username]) queryClient.setQueryData(resolveKey(key), { uuid, username });
+}

@@ -314,7 +314,11 @@ export const ARCADE: Game<ArcadeModes> = {
         trail: selection("§6"),
         bigShot: { color: "§a" },
         tripleShot: { color: "§c" },
-        powerupActivations: { color: "§6", label: "stats.total" },
+        powerupActivations: {
+          color: "§6",
+          label: "stats.total",
+          glossary: "powerupActivations",
+        },
       },
     },
     {
@@ -405,7 +409,10 @@ export const ARCADE: Game<ArcadeModes> = {
       stats: PIXEL_PARTY,
     },
     // Only the Overall ranking colors the total by rank.
-    { modes: ["seasonal"], stats: { totalWins: { color: "§a" } } },
+    {
+      modes: ["seasonal"],
+      stats: { totalWins: { color: "§a", glossary: "seasonalWins" } },
+    },
     {
       modes: ["seasonal.easterSimulator"],
       stats: { wins: { color: "§d" }, eggsFound: { color: "§e" } },
