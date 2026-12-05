@@ -9,13 +9,12 @@
 import { prettify, type APIData } from "@statsify/util";
 import { resourceTexture } from "#textures";
 import { type ItemsResource, JACOB_MEDALS, type JacobSection } from "#types";
-import type { RawMember } from "#raw";
 
 export const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
 
-export function getJacob(member: RawMember, items?: ItemsResource): JacobSection | null {
+export function getJacob(member: APIData, items?: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;
   const brackets: Record<string, string[]> = jacob?.unique_brackets ?? {};
   const bests: Record<string, number> = jacob?.personal_bests ?? {};

@@ -11,9 +11,9 @@ import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import { getTreeNodes } from "./hotm.js";
 import { type HotfSection, WHISPERS, type Whisper } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
-export function getHotf(member: RawMember): HotfSection | null {
+export function getHotf(member: APIData): HotfSection | null {
   const tree = member.skill_tree;
   const xp = tree?.experience?.foraging;
   if (xp === undefined) return null;

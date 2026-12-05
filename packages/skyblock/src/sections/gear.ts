@@ -7,24 +7,20 @@
  */
 
 import { decodeSlots } from "#items";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting, type APIData } from "@statsify/util";
 import type { GearSection, ItemView, Slots } from "#types";
-import type { RawMember } from "#raw";
 
 const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
 
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
-function getWardrobe(
-  member: RawMember,
-  worn: Slots
-): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
+function getWardrobe(member: APIData, worn: Slots): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
   const loadout = member.loadout?.armor;
 
   if (loadout) {
     const { equipped_set: wardrobeSlot, ...sets } = loadout;
-    const wardrobe = Object.entries(sets)
+    const wardrobe = Object.entries<APIData>(sets)
       .map(([slot, set]) => ({
         slot: Number(slot),
         // The worn set's pieces are on the player, not in its slot.
@@ -59,7 +55,7 @@ function getWardrobe(
   return { wardrobe, wardrobeSlot };
 }
 
-export function getGear(member: RawMember): GearSection | null {
+export function getGear(member: APIData): GearSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 

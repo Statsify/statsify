@@ -9,9 +9,9 @@
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
 import { type FishingSection, TROPHY_TIERS, type TrophyFish } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
-export function getFishing(member: RawMember): FishingSection | null {
+export function getFishing(member: APIData): FishingSection | null {
   const trophy = member.trophy_fish ?? {};
   const caught = (key: string) => Number(trophy[key] ?? 0);
   const fished = member.player_stats?.items_fished ?? {};

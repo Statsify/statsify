@@ -17,7 +17,7 @@ import {
   type DungeonsSection,
   type Essence,
 } from "#types";
-import type { RawDungeonType, RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 
@@ -76,7 +76,7 @@ function getWatcherKills(type: APIData | undefined) {
   return add(...floors.map(([, kills]) => kills));
 }
 
-function getEssenceAmount(member: RawMember, type: string) {
+function getEssenceAmount(member: APIData, type: string) {
   // Hypixel still sends Fossil Essence as the old, unrounded Fossil Dust.
   if (type === "FOSSIL") {
     return Math.floor(member.glacite_player_data?.fossil_dust ?? 0);
@@ -86,7 +86,7 @@ function getEssenceAmount(member: RawMember, type: string) {
   return member.currencies?.essence?.[type]?.current ?? 0;
 }
 
-function getEssence(member: RawMember): Essence[] {
+function getEssence(member: APIData): Essence[] {
   const perks = member.player_data?.perks;
 
   return Object.entries(ESSENCE_SHOPS).map(([type, shop]) => ({

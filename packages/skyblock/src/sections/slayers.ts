@@ -9,8 +9,8 @@
 import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel, toLevelCosts } from "#leveling";
-import type { RawMember } from "#raw";
 import { SLAYER_BOSSES, type SlayersSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 export function getSlayers(member: APIData): SlayersSection {
   const bosses = SLAYER_BOSSES.map((boss) => {
