@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { authed } from "../orpc.ts";
+import { SkyBlockNotFoundException } from "@statsify/api-client";
+import { authed, png } from "../orpc.ts";
 
 export const skyblockRouter = authed.skyblock.router({
   profiles: authed.skyblock.profiles.handler(async ({ input: { player, cache }, context }) => ({
@@ -25,6 +26,12 @@ export const skyblockRouter = authed.skyblock.router({
     success: true,
     price: await context.skyblockPricesService.getPrice(item),
   })),
+
+  head: authed.skyblock.head.handler(async ({ input: { hash }, context }) => {
+    const head = await context.skyblockHeadsService.getHead(hash);
+    if (!head) throw new SkyBlockNotFoundException("head");
+    return png(head);
+  }),
 
   items: authed.skyblock.items.handler(async ({ input: { query }, context }) => ({
     success: true,

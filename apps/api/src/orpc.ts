@@ -16,7 +16,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import type { SessionService } from "#session";
 import type { SkinService } from "#skin";
-import type { SkyBlockPricesService, SkyBlockSearchService, SkyBlockService } from "#skyblock";
+import type {
+  SkyBlockHeadsService,
+  SkyBlockPricesService,
+  SkyBlockSearchService,
+  SkyBlockService,
+} from "#skyblock";
 import type { UserService } from "#user";
 import type { RedisClient } from "#redis";
 import type { Connection as MongoConnection } from "mongoose";
@@ -34,6 +39,7 @@ export interface Services {
   sessionService: SessionService;
   skinService: SkinService;
   skyblockService: SkyBlockService;
+  skyblockHeadsService: SkyBlockHeadsService;
   skyblockPricesService: SkyBlockPricesService;
   skyblockSearchService: SkyBlockSearchService;
   userService: UserService;

@@ -6,23 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PET_TEXTURES } from "#data";
+import { MATERIAL_IDS, PET_TEXTURES } from "#data";
 import { RARITIES, type ItemTexture, type ItemsResource, type Rarity } from "#types";
 import type { APIData } from "@statsify/util";
-
-const MATERIAL_IDS: Record<string, number> = {
-  BOOK: 340,
-  COMPASS: 345,
-  DISPENSER: 23,
-  DROPPER: 158,
-  ENCHANTED_BOOK: 403,
-  GOLD_BARDING: 418,
-  GOLD_NUGGET: 371,
-  IRON_BARDING: 417,
-  PAPER: 339,
-  SKULL_ITEM: 397,
-  STRING: 287,
-};
 
 const DYE_COLOR_MASK = 0xf8_f8_f8;
 
@@ -56,10 +42,17 @@ export function resourceTexture({
   skin,
   material,
   durability,
+  color,
 }: ItemsResource["items"][string]): ItemTexture | undefined {
   if (skin) return { kind: "head", skin };
   const id = MATERIAL_IDS[material];
-  return id === undefined ? undefined : { kind: "item", id, damage: durability ?? 0 };
+  if (id === undefined) return undefined;
+
+  const damage = durability ?? 0;
+  if (color === undefined) return { kind: "item", id, damage };
+
+  const [red, green, blue] = color.split(",").map(Number);
+  return { kind: "item", id, damage, color: (red << 16) | (green << 8) | blue };
 }
 
 interface PetTextureOptions {

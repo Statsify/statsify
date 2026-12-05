@@ -15,7 +15,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./networth": "./src/networth/index.ts"
+    "./networth": "./src/networth/index.ts",
+    "./icons": "./src/icons/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -26,9 +27,13 @@
     "sync-data": "node scripts/sync-data.ts"
   },
   "dependencies": {
+    "@statsify/assets": "workspace:^",
     "@statsify/math": "workspace:^",
+    "@statsify/rendering": "workspace:^",
     "@statsify/util": "workspace:^",
+    "lru-cache": "^11.5.3",
     "prismarine-nbt": "2.8.0",
+    "skia-canvas": "catalog:",
     "skyhelper-networth": "2.11.1"
   }
 }
