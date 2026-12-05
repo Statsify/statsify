@@ -42,6 +42,7 @@ export type RequestAttributes = {
   "statsify.api.role"?: string;
   "statsify.player"?: string;
   "statsify.player.tag"?: string;
+  "statsify.guild"?: string;
   "statsify.guild.tag"?: string;
   "statsify.guild.members.unresolved"?: number;
   "statsify.cache.level"?: string;
@@ -79,6 +80,7 @@ const TAGGED_ATTRIBUTES = new Set<string>([
   "statsify.api.role",
   "statsify.player",
   "statsify.player.tag",
+  "statsify.guild",
   "statsify.guild.tag",
   "statsify.cache.hit",
 ] satisfies (keyof RequestAttributes)[]);

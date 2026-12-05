@@ -90,7 +90,6 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     const user = context.getUser();
 
     const player = await this.apiService.getPlayer(context.option("player"), user);
-    setRequestAttributes({ "statsify.player": player.uuid });
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),
