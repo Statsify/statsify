@@ -67,7 +67,7 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
   async getKartRender(@Query() options: KartRenderDto) {
-    const render = await this.#skinService.getKartRender(options);
+    const render = await this.skinService.getKartRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
 

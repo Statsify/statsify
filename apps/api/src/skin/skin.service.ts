@@ -104,11 +104,11 @@ export class SkinService {
   async getKartRender({ uuid, ...options }: KartRenderDto): Promise<Buffer> {
     const kart = resolveKart(options, uuid !== undefined);
 
-    const library = this.#getKartLibrary();
+    const library = this.getKartLibrary();
     const [loaded, player, armor] = await Promise.all([
       library,
       uuid
-        ? this.getSkin(uuid).then((skin) => this.#resolveSkin(skin.skinUrl, skin.slim))
+        ? this.getSkin(uuid).then((skin) => this.resolveSkin(skin.skinUrl, skin.slim))
         : undefined,
       // The armor waits on the library so a missing pack answers 503, not ENOENT
       library.then(() => resolvePackArmor(KART_PACK, kart.suit)),
