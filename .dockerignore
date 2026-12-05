@@ -1,0 +1,17 @@
+**/.git
+**/node_modules
+**/dist
+**/.turbo
+**/.next
+**/*.tsbuildinfo
+**/.env
+**/commands.json
+/config.js
+/config.json
+/coverage
+/data
+/media
+/target
+assets/*/out
+packages/skin-renderer/pkg
+**/*.node
