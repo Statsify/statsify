@@ -7,7 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Agent, fetch } from "undici";
+import { Agent, type Headers, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
@@ -20,6 +20,46 @@ export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
+
+// A big co-op's profiles run to several MB, past the default timeout.
+export const SKYBLOCK_TIMEOUT_MS = 10_000;
+
+export class HypixelResponseError extends Error {
+  readonly status: number;
+  readonly headers: Headers;
+  readonly body: unknown;
+
+  constructor(status: number, headers: Headers, body: unknown) {
+    super(`Request failed with status code ${status}`);
+    this.status = status;
+    this.headers = headers;
+    this.body = body;
+  }
+}
+
+export class HypixelUnavailableError extends Error {}
+
+export class HypixelThrottledError extends HypixelUnavailableError {
+  readonly retryAfter: number | undefined;
+
+  constructor(retryAfter: number | undefined, global: boolean) {
+    super(global ? "Hypixel throttled every key" : "Hypixel throttled the key");
+    this.retryAfter = retryAfter;
+  }
+}
+
+function toSkyBlockError(error: Error) {
+  const response = error.cause instanceof HypixelResponseError ? error.cause : undefined;
+  if (response?.status !== 429) {
+    const message = `Hypixel did not answer (${String(error)})`;
+    return new HypixelUnavailableError(message, { cause: error });
+  }
+
+  const reset = Number(response.headers.get("ratelimit-reset") ?? Number.NaN);
+  const retryAfter = Number.isNaN(reset) ? undefined : reset * 1000;
+  const global = (response.body as APIData | undefined)?.global === true;
+  return new HypixelThrottledError(retryAfter, global);
+}
 
 @Injectable()
 export class HypixelService {
@@ -112,7 +152,47 @@ export class HypixelService {
     return this.resources.get(resource);
   }
 
-  private async request<T>(url: string, params?: Record<string, string>): Promise<T> {
+  async getSkyBlockProfiles(uuid: string) {
+    const { profiles } = await this.getSkyBlock<{ profiles?: APIData[] | null }>(
+      "/v2/skyblock/profiles",
+      { params: { uuid } }
+    );
+
+    return profiles ?? null;
+  }
+
+  getSkyBlockMuseum(profileId: string) {
+    return this.getSkyBlock<APIData>("/v2/skyblock/museum", {
+      params: { profile: profileId },
+    });
+  }
+
+  getSkyBlockBazaar() {
+    return this.getSkyBlock<APIData>("/v2/skyblock/bazaar", { keyless: true });
+  }
+
+  getSkyBlockItems() {
+    return this.getSkyBlock<APIData>("/v2/resources/skyblock/items", {
+      keyless: true,
+    });
+  }
+
+  private async getSkyBlock<T>(
+    url: string,
+    { params, keyless }: { params?: Record<string, string>; keyless?: boolean } = {}
+  ) {
+    try {
+      return await this.request<T>(url, params, { timeout: SKYBLOCK_TIMEOUT_MS, keyless });
+    } catch (error) {
+      throw toSkyBlockError(error as Error);
+    }
+  }
+
+  private async request<T>(
+    url: string,
+    params?: Record<string, string>,
+    { timeout, keyless }: { timeout?: number; keyless?: boolean } = {}
+  ): Promise<T> {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
     const requestUrl = new URL(url, HYPIXEL_API_URL);
 
@@ -125,15 +205,18 @@ export class HypixelService {
 
     try {
       const response = await fetch(requestUrl, {
-        headers: { "API-Key": hypixelApiKey },
+        headers: keyless ? {} : { "API-Key": hypixelApiKey },
         dispatcher: keepAliveAgent,
-        signal: AbortSignal.timeout(hypixelApiTimeout),
+        signal: AbortSignal.timeout(timeout ?? hypixelApiTimeout),
       });
 
       child?.setHttpStatus(response.status);
       child?.finish();
 
-      if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
+      if (!response.ok) {
+        const body = await response.json().catch(() => undefined);
+        throw new HypixelResponseError(response.status, response.headers, body);
+      }
 
       const body = (await response.json()) as T;
       return body;
