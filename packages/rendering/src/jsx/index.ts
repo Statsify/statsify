@@ -6,13 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./create-instructions.js";
+export * from "./create-instructions.ts";
 export {
   type IntrinsicElement,
   type IntrinsicProps,
   type IntrinsicRenders,
   intrinsicElements,
-} from "./instrinsics.js";
-export * from "./render.js";
-export * from "./types.js";
-export * from "./util.js";
+} from "./instrinsics.ts";
+export * from "./render.ts";
+export * from "./types.ts";
+export * from "./util.ts";
