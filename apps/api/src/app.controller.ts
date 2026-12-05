@@ -16,22 +16,21 @@ import {
   MongooseHealthIndicator,
 } from "@nestjs/terminus";
 import { InjectConnection } from "@m8a/nestjs-typegoose";
-import { InjectRedis } from "#redis";
-import type { Redis } from "ioredis";
+import { InjectRedis, type RedisClient } from "#redis";
 
 const PING_TIMEOUT = 2000;
 
 @Controller("/")
 export class AppController {
   private readonly connection: Connection;
-  private readonly redis: Redis;
+  private readonly redis: RedisClient;
   private readonly health: HealthCheckService;
   private readonly healthIndicator: HealthIndicatorService;
   private readonly mongoose: MongooseHealthIndicator;
 
   constructor(
     @InjectConnection() connection: Connection,
-    @InjectRedis() redis: Redis,
+    @InjectRedis() redis: RedisClient,
     health: HealthCheckService,
     healthIndicator: HealthIndicatorService,
     mongoose: MongooseHealthIndicator
