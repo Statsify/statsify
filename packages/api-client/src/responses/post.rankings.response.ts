@@ -6,18 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
-
 export class PostLeaderboardRankingsResponse {
-  @ApiProperty({ description: "The name of the requested ranking" })
   field: string;
-
-  @ApiProperty()
   name: string;
-
-  @ApiProperty()
   value: number | string;
-
-  @ApiProperty()
   rank: number;
 }
