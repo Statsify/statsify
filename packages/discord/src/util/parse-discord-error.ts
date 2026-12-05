@@ -6,14 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { isRetryableStatus } from "@statsify/logger";
 import type { RestClient } from "tiny-discord";
 
 export class DiscordAPIError extends Error {
   readonly code: number;
+  readonly retryable?: boolean;
 
-  constructor(message: string, code: number) {
+  constructor(message: string, code: number, retryable?: boolean) {
     super(message);
     this.code = code;
+    this.retryable = retryable;
   }
 }
 
@@ -32,7 +35,11 @@ export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T =
     message += ` | ${error}`;
   }
 
-  throw new DiscordAPIError(message, body.code);
+  throw new DiscordAPIError(
+    message,
+    body.code,
+    response.status === undefined ? undefined : isRetryableStatus(response.status)
+  );
 };
 
 export const parseDiscordError = (error: any = {}, errorKey = ""): string => {

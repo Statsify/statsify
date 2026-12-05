@@ -35,7 +35,7 @@ export const redactInteractionTokens = {
   },
 } satisfies NodeOptions;
 
-export const sentryOptions = async (app: SentryApp<"Dsn">) => {
+export const sentryOptions = async (app: SentryApp<"Dsn">, { tracing = true } = {}) => {
   const dsn = await config(`sentry.${app}Dsn`, { required: false });
 
   return {
@@ -48,7 +48,9 @@ export const sentryOptions = async (app: SentryApp<"Dsn">) => {
       databaseQueryData: false,
     },
     normalizeDepth: 3,
-    tracesSampleRate: await config(`sentry.${app}TracesSampleRate`, { default: 0.25 }),
+    tracesSampleRate: tracing
+      ? await config(`sentry.${app}TracesSampleRate`, { default: 0.25 })
+      : undefined,
     environment: await config("environment"),
   } satisfies NodeOptions;
 };

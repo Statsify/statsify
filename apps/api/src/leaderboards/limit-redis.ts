@@ -8,10 +8,9 @@
 
 import { Redis } from "ioredis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
-import { Logger } from "@statsify/logger";
 import { config } from "@statsify/config";
+import { incrementRequestAttributes, withRequestEvent } from "@statsify/logger";
 
-const logger = new Logger("Redis Limiter");
 const redis = new Redis(await config("database.redisUrl"));
 
 const limit = async () => {
@@ -53,12 +52,16 @@ const limit = async () => {
     // oxlint-disable-next-line no-await-in-loop
     await limitLeaderboardPipeline.exec();
 
-    logger.log(`Limited ${leaderboards.length} ${name} leaderboards`);
-    logger.log(
-      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`
-    );
+    incrementRequestAttributes({
+      "statsify.leaderboard.count": leaderboards.length,
+      "statsify.leaderboard.member_limit": memberCount,
+    });
   }
 };
 
-await limit();
+await withRequestEvent(limit, () => ({
+  message: "cron limit-redis",
+  sampleRate: 1,
+}));
+
 await redis.quit();

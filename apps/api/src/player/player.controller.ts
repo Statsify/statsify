@@ -10,6 +10,7 @@ import { Auth, AuthRole } from "#auth";
 import { Body, Controller, Delete, Get, Post, Query } from "@nestjs/common";
 import { CachedPlayerDto, PlayerDto, PlayerGroupDto, UpdatePlayerDto } from "#dtos";
 import { PlayerNotFoundException } from "@statsify/api-client";
+import { setRequestAttributes } from "@statsify/logger";
 
 import { PlayerService } from "./player.service.js";
 
@@ -24,7 +25,9 @@ export class PlayerController {
   @Auth()
   @Get()
   async getPlayer(@Query() { player: tag, cache }: CachedPlayerDto) {
-    const player = await this.playerService.get(tag, cache);
+    const { player, cached } = await this.playerService.lookup(tag, cache);
+
+    if (cached) setRequestAttributes({ "statsify.cache.hit": true });
 
     if (!player) throw new PlayerNotFoundException();
 

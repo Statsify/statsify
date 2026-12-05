@@ -6,10 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/nestjs";
 import { AppModule } from "./app.module.js";
 import { BadRequestException } from "@nestjs/common";
 import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
-import { Logger } from "@statsify/logger";
+import {
+  Logger,
+  NestLogger,
+  type RequestOutcome,
+  emitRequestEvent,
+  getRequestAttributes,
+  setRequestAttributes,
+} from "@statsify/logger";
 import { NestFactory } from "@nestjs/core";
 import { SentryInterceptor } from "./sentry/index.js";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
@@ -20,7 +28,14 @@ import { mkdir } from "node:fs/promises";
 import type { ZodError } from "zod";
 
 const logger = new Logger("api");
-const handleError = logger.error.bind(logger);
+
+const SLOW_REQUEST_MS = 2500;
+
+const getOutcome = (status: number): RequestOutcome => {
+  if (status >= 500) return "error";
+  if (status >= 400) return "message";
+  return "success";
+};
 
 const mediaRoot = await config("api.mediaRoot");
 
@@ -39,8 +54,55 @@ adapter
   .getInstance()
   .addContentTypeParser("image/png", { parseAs: "buffer" }, (_, body, done) => done(null, body));
 
+// A Nest interceptor would miss requests the guards reject
+adapter.getInstance().addHook("onRequest", (request, reply, done) => {
+  // Sentry's http integration gives each request its own scope, but only when a DSN is set
+  const scope = Sentry.isEnabled()
+    ? Sentry.getIsolationScope()
+    : Sentry.getIsolationScope().clone();
+
+  Sentry.withIsolationScope(scope, () => {
+    // reply.elapsedTime stays 0 unless something registers an onResponse hook
+    const start = performance.now();
+    const { player, uuid, guild, cache } = request.query as Record<string, string | undefined>;
+
+    setRequestAttributes({
+      "http.request.method": request.method,
+      "http.route": request.routeOptions.url,
+      "statsify.player.tag": player ?? uuid,
+      "statsify.guild.tag": guild,
+      "statsify.cache.level": cache,
+    });
+
+    // close fires on aborts too but can run in another request's async context
+    reply.raw.once("close", () =>
+      Sentry.withIsolationScope(scope, () => {
+        const status = reply.statusCode;
+        const { "statsify.outcome": outcome } = getRequestAttributes();
+
+        setRequestAttributes(
+          reply.raw.writableFinished
+            ? {
+                "http.response.status_code": status,
+                "statsify.outcome": outcome ?? getOutcome(status),
+              }
+            : { "statsify.outcome": "error", "error.type": "RequestAborted" }
+        );
+
+        emitRequestEvent({
+          message: [request.method, request.routeOptions.url].filter(Boolean).join(" "),
+          durationMs: performance.now() - start,
+          slowMs: SLOW_REQUEST_MS,
+        });
+      })
+    );
+
+    done();
+  });
+});
+
 const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
-  logger: new Logger(),
+  logger: new NestLogger(),
 });
 
 const ZodValidationPipe = createZodValidationPipe({
@@ -59,5 +121,5 @@ app.useGlobalInterceptors(new SentryInterceptor());
 
 await app.listen(await config("api.port"));
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));

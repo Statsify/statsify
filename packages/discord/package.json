@@ -43,6 +43,7 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
+    "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",
