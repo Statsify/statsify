@@ -49,7 +49,7 @@ import { Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, type RatiosProfileProps, type RatioWithStats } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
-import { formatDuelsMode } from "#commands/duels/duels.profile";
+import { formatDuelsMode } from "../duels/duels.profile.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
