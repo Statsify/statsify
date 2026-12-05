@@ -38,8 +38,8 @@ import potpack from "potpack";
 
 // Each atlas's minecraft-textures folders, lowest priority first
 const ATLASES: Record<string, string[]> = {
-  "vanilla-26.3": ["26.3"],
-  "vanilla-1.8.9": ["26.3", "1.8.9"],
+  "vanilla-latest": ["latest"],
+  "vanilla-1.8.9": ["latest", "1.8.9"],
 };
 
 const { values, positionals } = parseArgs({
