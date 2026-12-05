@@ -35,11 +35,8 @@ interface Glyph {
   runs: Uint8Array;
 }
 
-const getPageId = (unicode: string, isAscii: boolean) =>
-  isAscii ? "ascii" : unicode.slice(0, 2).toLowerCase();
-
 const CHARACTERS_BY_PAGE = Map.groupBy(Object.keys(sizes.unicode), (unicode) =>
-  getPageId(unicode, unicode in sizes.ascii)
+  unicode in sizes.ascii ? "ascii" : unicode.slice(0, 2).toLowerCase()
 );
 
 const getGlyphRuns = (
@@ -72,8 +69,6 @@ export class FontRenderer {
 
   #scales: Record<GlyphSet, number>;
 
-  #pages: Map<string, Image>;
-
   #gradient: boolean;
 
   constructor(gradient: boolean) {
@@ -81,7 +76,6 @@ export class FontRenderer {
 
     this.#glyphs = { ascii: new Map(), unicode: new Map() };
     this.#scales = { ascii: 1, unicode: 1 };
-    this.#pages = new Map();
   }
 
   async loadImages(fontPath: string) {
@@ -92,9 +86,10 @@ export class FontRenderer {
         .filter((file) => file.endsWith(".png"))
         .map(async (file) => {
           const id = file.replace("unicode_page_", "").replace(".png", "");
-          if (!CHARACTERS_BY_PAGE.has(id)) return;
+          const characters = CHARACTERS_BY_PAGE.get(id);
+          if (!characters) return;
 
-          this.#pages.set(id, await loadImage(join(fontPath, file)));
+          this.#loadGlyphs(id, characters, await loadImage(join(fontPath, file)));
         })
     );
   }
@@ -203,12 +198,7 @@ export class FontRenderer {
     return unicode.toUpperCase() in sizes.ascii;
   }
 
-  #readPage(id: string) {
-    const image = this.#pages.get(id);
-    if (!image) return;
-
-    this.#pages.delete(id);
-
+  #loadGlyphs(id: string, characters: string[], image: Image) {
     const page = new ImageData(image);
     const scale = page.width / 256;
     const isAscii = id === "ascii";
@@ -216,7 +206,7 @@ export class FontRenderer {
     const runs: number[] = [];
     const glyphs = new Map<string, { width: number; start: number; end: number }>();
 
-    for (const upperUnicode of CHARACTERS_BY_PAGE.get(id)!) {
+    for (const upperUnicode of characters) {
       const { start = 0, width } = sizes[set][upperUnicode];
       if (!width) continue;
 
@@ -268,9 +258,6 @@ export class FontRenderer {
     const unicode = this.#getUnicode(char);
     const isAscii = this.#isAscii(unicode);
     const set = isAscii ? "ascii" : "unicode";
-
-    if (!this.#glyphs[set].has(unicode)) this.#readPage(getPageId(unicode, isAscii));
-
     const glyph = this.#glyphs[set].get(unicode);
     if (!glyph) return null;
 
