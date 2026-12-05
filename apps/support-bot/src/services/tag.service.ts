@@ -120,7 +120,6 @@ export class TagService {
     const tag = await this.#tagModel.findOne().where("name").equals(originalName).lean().exec();
 
     if (!tag) throw new ErrorMessage("errors.tagNotFound");
-    if (newName === originalName) return;
 
     await this.create(newName, tag.content, tag.attachment);
     await this.delete(originalName);
