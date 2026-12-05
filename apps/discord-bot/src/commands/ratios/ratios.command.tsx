@@ -43,7 +43,7 @@ import {
   PlayerArgument,
   SubCommand,
 } from "@statsify/discord";
-import { type APIData, Constructor, prettify } from "@statsify/util";
+import { type APIData, type Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
