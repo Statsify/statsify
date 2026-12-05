@@ -53,10 +53,10 @@ import type { FastifyReply } from "fastify";
 @Controller("/skyblock")
 @ApiTags("SkyBlock")
 export class SkyBlockController {
-  readonly #skyblockService: SkyBlockService;
-  readonly #pricesService: SkyBlockPricesService;
-  readonly #resourcesService: SkyBlockResourcesService;
-  readonly #iconsService: SkyBlockIconsService;
+  private readonly skyblockService: SkyBlockService;
+  private readonly pricesService: SkyBlockPricesService;
+  private readonly resourcesService: SkyBlockResourcesService;
+  private readonly iconsService: SkyBlockIconsService;
 
   constructor(
     skyblockService: SkyBlockService,
@@ -64,10 +64,10 @@ export class SkyBlockController {
     resourcesService: SkyBlockResourcesService,
     iconsService: SkyBlockIconsService
   ) {
-    this.#skyblockService = skyblockService;
-    this.#pricesService = pricesService;
-    this.#resourcesService = resourcesService;
-    this.#iconsService = iconsService;
+    this.skyblockService = skyblockService;
+    this.pricesService = pricesService;
+    this.resourcesService = resourcesService;
+    this.iconsService = iconsService;
   }
 
   @ApiOperation({
@@ -87,7 +87,7 @@ export class SkyBlockController {
   async getProfiles(@Query() { player, cache }: CachedPlayerDto) {
     return {
       success: true,
-      player: await this.#skyblockService.getProfiles(player, cache),
+      player: await this.skyblockService.getProfiles(player, cache),
     };
   }
 
@@ -106,7 +106,7 @@ export class SkyBlockController {
   @Auth({ role: AuthRole.WORKER, weight: 3 })
   @Get("/profile")
   async getProfile(@Query() { player, profile: name, sections, cache }: SkyBlockProfileDto) {
-    const profile = await this.#skyblockService.getProfile(player, sections, cache, name);
+    const profile = await this.skyblockService.getProfile(player, sections, cache, name);
 
     return {
       success: true,
@@ -126,7 +126,7 @@ export class SkyBlockController {
   @Auth({ role: AuthRole.WORKER, weight: 1 })
   @Get("/mayor")
   async getMayor() {
-    const mayor = await this.#resourcesService.getMayor();
+    const mayor = await this.resourcesService.getMayor();
     if (!mayor) throw new SkyBlockUnavailableException("hypixel");
 
     return {
@@ -149,7 +149,7 @@ export class SkyBlockController {
   async getBingo(@Query() { player }: PlayerDto) {
     return {
       success: true,
-      bingo: await this.#skyblockService.getBingo(player),
+      bingo: await this.skyblockService.getBingo(player),
     };
   }
 
@@ -163,7 +163,7 @@ export class SkyBlockController {
     const texture = parseIconKey(key);
     if (!texture) throw new BadRequestException("texture must be an icon key");
 
-    const icon = await this.#iconsService.getIcon(texture, size, glint === 1);
+    const icon = await this.iconsService.getIcon(texture, size, glint === 1);
     if (!icon) throw new NotFoundException("no texture");
 
     reply.header(
@@ -189,7 +189,7 @@ export class SkyBlockController {
   @Auth({ role: AuthRole.WORKER, weight: 1 })
   @Get("/price")
   async getPrice(@Query() { item }: SkyBlockPriceDto) {
-    const price = await this.#pricesService.getPrice(item);
+    const price = await this.pricesService.getPrice(item);
 
     return {
       success: true,

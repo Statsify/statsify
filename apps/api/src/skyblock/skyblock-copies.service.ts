@@ -24,12 +24,12 @@ export interface Copy<T> {
 
 @Injectable()
 export class SkyBlockCopiesService {
-  readonly #logger = new Logger("SkyBlockCopiesService");
+  private readonly logger = new Logger("SkyBlockCopiesService");
 
-  readonly #redis: Redis;
+  private readonly redis: Redis;
 
   constructor(@InjectRedis() redis: Redis) {
-    this.#redis = redis;
+    this.redis = redis;
   }
 
   // An outdated copy waits for the refetch, and stays if the refetch fails.
@@ -45,28 +45,28 @@ export class SkyBlockCopiesService {
 
     let copy = last;
     if (!isCurrent(copy)) {
-      copy = (await this.#readStored<T>(key, copy?.fetchedAt)) ?? copy;
+      copy = (await this.readStored<T>(key, copy?.fetchedAt)) ?? copy;
     }
 
     if (isCurrent(copy)) return copy;
-    if (await this.#redis.exists(getFailureKey(key))) return copy;
+    if (await this.redis.exists(getFailureKey(key))) return copy;
 
     // Only a failed request backs off, not a failed write to Redis.
     const refetch = fetch().then(
       async (value) => {
         const fetched = { value, fetchedAt: Date.now() };
-        await this.#store(key, fetched);
+        await this.store(key, fetched);
         return fetched;
       },
       async (error) => {
-        await this.#redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
+        await this.redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
         throw error;
       }
     );
 
     // A stale copy answers at once, since a Hypixel timeout outlasts the bot's.
     if (copy && !isOutdated(copy)) {
-      void refetch.catch((error) => this.#logger.error(error));
+      void refetch.catch((error) => this.logger.error(error));
       return copy;
     }
 
@@ -75,20 +75,20 @@ export class SkyBlockCopiesService {
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
-      this.#logger.error(error);
+      this.logger.error(error);
       return copy;
     }
   }
 
-  async #readStored<T>(key: string, since = 0): Promise<Copy<T> | undefined> {
-    const [data, storedAt] = await this.#redis.hmgetBuffer(key, "data", "fetchedAt");
+  private async readStored<T>(key: string, since = 0): Promise<Copy<T> | undefined> {
+    const [data, storedAt] = await this.redis.hmgetBuffer(key, "data", "fetchedAt");
     const fetchedAt = Number(storedAt?.toString());
     if (!data || !(fetchedAt > since)) return;
 
     return { value: await gunzipJson<T>(data), fetchedAt };
   }
 
-  async #store<T>(key: string, { value, fetchedAt }: Copy<T>) {
-    await this.#redis.hset(key, { data: await gzipJson(value), fetchedAt });
+  private async store<T>(key: string, { value, fetchedAt }: Copy<T>) {
+    await this.redis.hset(key, { data: await gzipJson(value), fetchedAt });
   }
 }
