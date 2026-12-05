@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { animate, motion, useMotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { cn } from "~/lib/util";
 import { useEffect, useRef } from "react";
 
@@ -32,31 +32,48 @@ export function Background({
   className,
   mask,
   priority = false,
+  viewport = false,
 }: {
   background: BackgroundName;
   className?: string;
   mask?: string;
   priority?: boolean;
+  // It sizes the image to the viewport, since a content-sized one would shift
+  // on pages whose content changes height in place.
+  viewport?: boolean;
 }) {
   const oldBackground = useRef<BackgroundName | undefined>(undefined);
   const opacity = useMotionValue(0);
+  const reduceMotion = useReducedMotion();
 
+  // With reduced motion the new background replaces the old one without the
+  // crossfade.
   useEffect(() => {
     opacity.jump(1);
     oldBackground.current = background;
-    const controls = animate(opacity, 0, { duration: 0.4 });
+    const controls = animate(opacity, 0, { duration: reduceMotion ? 0 : 0.4 });
     return () => controls.stop();
-  }, [background, opacity]);
+  }, [background, opacity, reduceMotion]);
+
+  const image = viewport
+    ? "absolute inset-x-0 top-0 h-svh w-full object-cover object-top"
+    : "absolute inset-0 size-full object-cover object-top";
 
   return (
-    <div className={cn("absolute w-full pointer-events-none -z-50", className)}>
+    <div
+      className={cn(
+        "absolute w-full pointer-events-none -z-50",
+        viewport && "overflow-hidden",
+        className
+      )}
+    >
       <img
         src={getBackgroundSrc(background)}
         alt=""
         fetchPriority={priority ? "high" : undefined}
         loading={priority ? undefined : "lazy"}
         decoding="async"
-        className="absolute inset-0 size-full object-cover object-top"
+        className={image}
         style={{ mask }}
       />
       {oldBackground.current && oldBackground.current !== background && (
@@ -64,7 +81,7 @@ export function Background({
           <img
             src={getBackgroundSrc(oldBackground.current)}
             alt=""
-            className="absolute inset-0 size-full object-cover object-top"
+            className={image}
             style={{ mask }}
           />
         </motion.div>

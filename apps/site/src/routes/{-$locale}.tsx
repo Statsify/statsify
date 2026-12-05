@@ -9,24 +9,27 @@
 import { DEFAULT_LOCALE, type Locale, isSupportedLocale } from "~/i18n/locales";
 import { Footer } from "~/components/ui/footer";
 import { Header } from "~/components/header";
+import { NavigationProgress } from "~/components/navigation-progress";
 import { I18nextProvider } from "react-i18next";
+import { type LocaleData, getLocaleData } from "~/i18n/locale-data";
 import { NotFound } from "~/components/not-found";
 import {
   type AnyRouteMatch,
+  type NotFoundRouteProps,
   Outlet,
   createFileRoute,
+  isNotFound,
   notFound,
   redirect,
   useRouter,
 } from "@tanstack/react-router";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { createI18n } from "~/i18n/i18n";
-import { getLocaleData } from "~/i18n/locale-data";
 import { canonicalLink, oembedLink, socialMeta } from "~/lib/social-meta";
 import { startClientSentry } from "~/lib/sentry";
-import { useEffect, useMemo } from "react";
 
 export const Route = createFileRoute("/{-$locale}")({
-  beforeLoad: ({ params, location }): { locale: Locale } => {
+  beforeLoad: async ({ params, location }): Promise<{ locale: Locale }> => {
     const { locale } = params;
 
     if (locale === undefined) return { locale: DEFAULT_LOCALE };
@@ -39,7 +42,12 @@ export const Route = createFileRoute("/{-$locale}")({
       });
     }
 
-    if (!isSupportedLocale(locale)) throw notFound();
+    // The loader won't run, so the 404 brings the English layout's data along
+    // (see `LocaleNotFound`).
+    if (!isSupportedLocale(locale))
+      throw notFound({
+        data: await getLocaleData({ data: { locale: DEFAULT_LOCALE } }),
+      });
 
     return { locale };
   },
@@ -47,8 +55,20 @@ export const Route = createFileRoute("/{-$locale}")({
   staleTime: Infinity,
   // Pages with their own image (player, Bingo) override these Open Graph
   // defaults.
-  head: ({ loaderData, matches }) => {
-    if (!loaderData) return {};
+  head: ({ loaderData, matches, match }) => {
+    if (!loaderData) {
+      const data = isNotFound(match.error)
+        ? (match.error.data as LocaleData | undefined)
+        : undefined;
+      if (!data) return {};
+      const words = createI18n(DEFAULT_LOCALE, data.resources);
+      return {
+        meta: [
+          { title: words.t("meta.notFound.page") },
+          { name: "description", content: words.t("notFound.description") },
+        ],
+      };
+    }
     // In English like every page's head, from the server's `site.json`.
     const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t("meta.description");
     // An index route's pathname ends in a slash its URL doesn't have.
@@ -74,13 +94,43 @@ export const Route = createFileRoute("/{-$locale}")({
       ],
     };
   },
-  notFoundComponent: NotFound,
+  notFoundComponent: LocaleNotFound,
   component: LocaleLayout,
 });
 
 function LocaleLayout() {
   const { locale } = Route.useRouteContext();
-  const { resources, sentry } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+
+  return (
+    <LocaleShell locale={locale} data={data}>
+      <Outlet />
+    </LocaleShell>
+  );
+}
+
+// An unknown locale prefix's 404 replaces the layout, so it draws the layout
+// from the data the 404 carries.
+function LocaleNotFound({ data }: NotFoundRouteProps) {
+  if (!data || typeof data !== "object" || !("resources" in data)) return <NotFound />;
+
+  return (
+    <LocaleShell locale={DEFAULT_LOCALE} data={data as LocaleData}>
+      <NotFound />
+    </LocaleShell>
+  );
+}
+
+function LocaleShell({
+  locale,
+  data,
+  children,
+}: {
+  locale: Locale;
+  data: LocaleData;
+  children: ReactNode;
+}) {
+  const { resources, sentry } = data;
   const router = useRouter();
 
   const i18n = useMemo(() => createI18n(locale, resources), [locale, resources]);
@@ -89,8 +139,9 @@ function LocaleLayout() {
 
   return (
     <I18nextProvider i18n={i18n}>
+      <NavigationProgress />
       <Header />
-      <Outlet />
+      {children}
       <Footer />
     </I18nextProvider>
   );

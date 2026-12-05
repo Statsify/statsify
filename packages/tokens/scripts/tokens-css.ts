@@ -28,6 +28,8 @@ for (const size of type.scale) theme.push(`--text-${size}: ${size}px;`);
 
 // No utility is made from these, so they're plain variables, not theme ones.
 const root = [
+  `--panel-bevel: ${panel.bevel}px;`,
+  `--panel-shadow-offset: ${panel.shadow}px;`,
   `--panel-background: ${panel.background};`,
   `--panel-shadow: rgb(0 0 0 / ${panel.shadowOpacity});`,
   `--panel-overlay: linear-gradient(180deg, ${panel.overlay.from} 0%, ${panel.overlay.to} 100%);`,

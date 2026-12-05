@@ -9,13 +9,15 @@
 import { Box } from "~/components/ui/box";
 import { Button } from "~/components/ui/button";
 import { IMAGE_VARIANTS } from "@statsify/profiles/protocol";
+import { cn } from "~/lib/util";
 import { normalizeUuid } from "@statsify/util/util";
 import { getRouteApi } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PlayerPage } from "@statsify/contract";
 
-const LABEL = "text-16 font-medium text-mc-gray";
+const LABEL = "text-mc-1 text-mc-white";
+const HELP = "text-mc-1 text-mc-gray";
 const COPIED_MS = 2000;
 
 const localeRoute = getRouteApi("/{-$locale}");
@@ -32,9 +34,9 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
   const profile = `${origin}/player/${page.username}`;
   const alt = t("player.signature.alt", { name: page.username });
 
-  const snippets: [label: string, text: string][] = [
+  const forum = `[URL=${profile}][IMG]${image}[/IMG][/URL]`;
+  const more: [label: string, text: string][] = [
     [t("player.signature.url"), image],
-    [t("player.signature.bbcode"), `[URL=${profile}][IMG]${image}[/IMG][/URL]`],
     [t("player.signature.markdown"), `[![${alt}](${image})](${profile})`],
     [
       t("player.signature.html"),
@@ -45,10 +47,10 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
 
   return (
     <Box
-      title={<span className="text-mc-1 lg:text-mc-1.5">{t("player.signature.title")}</span>}
+      title={<h2 className="text-mc-1.5">{t("player.signature.title")}</h2>}
       className="content:flex content:flex-col content:gap-4"
     >
-      <p className={LABEL}>{t("player.signature.description")}</p>
+      <p className={HELP}>{t("player.signature.description")}</p>
       <img
         src={`/sig/${uuid}.png`}
         alt={alt}
@@ -58,11 +60,27 @@ export function SignaturePanel({ page }: { page: PlayerPage }) {
         decoding="async"
         className="h-auto max-w-full self-center"
       />
-      <dl className="flex flex-col gap-3">
-        {snippets.map(([label, text]) => (
-          <Snippet key={label} label={label} text={text} />
-        ))}
+      <dl>
+        <Snippet label={t("player.signature.bbcode")} text={forum} />
       </dl>
+      <details className="group">
+        <summary
+          className={cn(
+            LABEL,
+            "flex min-h-11 cursor-pointer list-none items-center gap-2 select-none [&::-webkit-details-marker]:hidden"
+          )}
+        >
+          <span aria-hidden className="text-mc-1 text-mc-gray group-open:rotate-90">
+            {">"}
+          </span>
+          {t("player.signature.more")}
+        </summary>
+        <dl className="flex flex-col gap-3 pt-2">
+          {more.map(([label, text]) => (
+            <Snippet key={label} label={label} text={text} />
+          ))}
+        </dl>
+      </details>
     </Box>
   );
 }
@@ -94,9 +112,9 @@ function Snippet({ label, text }: { label: string; text: string }) {
           value={text}
           aria-label={label}
           onFocus={(event) => event.currentTarget.select()}
-          className="min-w-0 grow rounded-xs bg-black/30 px-3 py-2 font-mono text-16 text-mc-white outline-none focus:ring-2 focus:ring-mc-aqua"
+          className="h-11 min-w-0 grow bg-blackify-800 px-3 text-mc-1 text-mc-white outline-none -outline-offset-2 focus:outline-2 focus:outline-white/60"
         />
-        <Button asChild className="sm:w-36">
+        <Button asChild size="small" className="sm:min-w-32">
           <button type="button" onClick={copy}>
             {copied ? t("player.signature.copied") : t("player.signature.copy")}
           </button>
