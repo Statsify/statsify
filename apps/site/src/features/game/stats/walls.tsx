@@ -53,4 +53,5 @@ export const WALLS_PAGE: StatsGame<Walls, Mode> = {
     progression: walls.progression,
     progress: "stats.progression.win",
   }),
+  record: () => "",
 };

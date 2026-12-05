@@ -74,4 +74,5 @@ export const PAINTBALL_PAGE: StatsGame<Paintball, Mode> = {
     progression: paintball.progression,
     progress: "stats.progression.kill",
   }),
+  record: () => "",
 };

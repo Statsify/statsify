@@ -8,7 +8,7 @@
 
 import { ARCADE, cardColors } from "@statsify/catalog";
 import { CreeperAttack } from "@statsify/schemas";
-import { LocalizeFunction } from "../../../types.js";
+import type { LocalizeFunction } from "../../../types.js";
 import { Table } from "../../../components/index.js";
 
 const color = cardColors(ARCADE, "creeperAttack");
@@ -21,7 +21,11 @@ interface CreeperAttackTableProps {
 export const CreeperAttackTable = ({ stats, t }: CreeperAttackTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td title={t("stats.maxWave")} value={t(stats.maxWave)} color={color("maxWave")} />
+      <Table.td
+        title={t("stats.maxWave")}
+        value={t(stats.maxWave)}
+        color={color("maxWave")}
+      />
     </Table.tr>
   </Table.table>
 );

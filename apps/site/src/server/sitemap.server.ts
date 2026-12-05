@@ -71,10 +71,13 @@ async function sitemap(name: SitemapName, origin: string): Promise<string> {
   );
 }
 
-// Paged and `around` pages are noindex, so only first pages are listed.
+// The paged, `around` and `?mode=` variants are `noindex`, so they stay out.
 async function leaderboardPaths(): Promise<string[]> {
   const groups = await rpcServerClient.leaderboard.list();
-  return groups.flatMap((group) => group.leaderboards.map(({ field }) => `/leaderboards/${field}`));
+  return groups.flatMap((group) => [
+    `/leaderboards/${group.key}`,
+    ...group.leaderboards.map(({ field }) => `/leaderboards/${field}`),
+  ]);
 }
 
 const xmlDocument = (root: string, entries: string[]) =>

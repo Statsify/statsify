@@ -10,7 +10,7 @@ import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import minifiedContract from "@statsify/contract/minified";
 import type { SiteClient } from "@statsify/contract";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { createORPCClient } from "@orpc/client";
+import { ORPCError, createORPCClient } from "@orpc/client";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { rpcServerClient } from "~/server/rpc.server";
 
@@ -28,3 +28,9 @@ const getClient = createIsomorphicFn()
 export const rpc = getClient();
 
 export const orpc = createTanstackQueryUtils(rpc);
+
+export const orNull = <T>(call: Promise<T>, codes: string[] = ["NOT_FOUND"]): Promise<T | null> =>
+  call.catch((error: unknown) => {
+    if (error instanceof ORPCError && codes.includes(error.code)) return null;
+    throw error;
+  });

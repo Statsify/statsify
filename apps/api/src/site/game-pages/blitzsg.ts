@@ -7,11 +7,11 @@
  */
 
 import { BLITZSG } from "@statsify/catalog";
-import type { PageEntry } from "./layout.js";
+import { type PageEntry, selectedMode } from "./layout.js";
 
 export const BLITZSG_PAGE: PageEntry = {
   game: BLITZSG,
-  selected: ({ blitzsg }) => blitzsg.kit.toLowerCase().replaceAll(/[^a-z]/g, ""),
+  selected: ({ blitzsg }) => selectedMode(BLITZSG, blitzsg.kit),
   // Hypixel's kit keys keep the spaces in Shadow Knight and Hype Train.
   modeNames: { shadowknight: "Shadow Knight", hypetrain: "Hype Train" },
   mostPlayed: {},

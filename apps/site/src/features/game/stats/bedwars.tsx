@@ -204,4 +204,5 @@ export const BEDWARS_PAGE: StatsGame<BedWars, Mode> = {
           next: bedwars.nextLevelFormatted,
           progression: bedwars.progression,
         },
+  record: (mode) => (mode === "challenges" || mode === "practice" ? "overall" : mode),
 };

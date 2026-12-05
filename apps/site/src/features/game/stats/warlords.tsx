@@ -213,4 +213,5 @@ export const WARLORDS_PAGE: StatsGame<Warlords, Mode> = {
     progression: warlords.progression,
     progress: "stats.progression.win",
   }),
+  record: (mode) => (mode === "overall" ? "" : mode),
 };

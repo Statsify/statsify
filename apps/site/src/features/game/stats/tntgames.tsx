@@ -237,4 +237,5 @@ export const TNT_GAMES_PAGE: StatsGame<TNTGames, Mode> = {
           progression: tntgames[mode].progression,
           progress: "stats.progression.win",
         },
+  record: (mode) => (mode === "overall" ? "" : mode),
 };

@@ -9,19 +9,9 @@
 import type { HistoricalTimeData } from "./components/Historical/Header.js";
 import type { Canvas, Image } from "skia-canvas";
 import type { Player, User } from "@statsify/schemas";
-import type { TOptions } from "i18next";
+import type { LocalizeFunction } from "./localize.js";
 
-interface ILocalizeFunction {
-  (key: string | string[]): string;
-  (
-    key: string | string[],
-    options?: (TOptions & { returnDetails?: true; returnObjects?: true }) | string
-  ): string;
-  (key: string | string[], defaultValue?: string, options?: TOptions | string): string;
-  (key: number): string;
-}
-
-export type LocalizeFunction = ILocalizeFunction & { locale: string };
+export type { LocalizeFunction };
 
 export type ProfileTime = "LIVE" | HistoricalTimeData;
 
