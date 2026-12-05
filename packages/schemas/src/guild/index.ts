@@ -14,6 +14,7 @@ import { GuildAchievements } from "./achievements.js";
 import { GuildMember } from "./member.js";
 import { GuildRank } from "./rank.js";
 import { Progression } from "#progression";
+import { createLevelParser } from "../util/parse-leaderboard-value.js";
 import { getLevel } from "./util.js";
 import type { APIData } from "@statsify/util";
 
@@ -44,7 +45,7 @@ export class Guild {
       hidden: true,
       additionalFields: ["level"],
       limit,
-      searchBy: (exp: number) => getLevel(exp).level,
+      parser: createLevelParser((exp: number) => getLevel(exp).level),
     },
   })
   exp: number;

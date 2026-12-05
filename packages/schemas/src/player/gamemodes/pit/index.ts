@@ -21,6 +21,7 @@ import {
   getRenownShopCost,
 } from "./util.js";
 import { add, ratio } from "@statsify/math";
+import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 
 export const PIT_MODES = new GameModes([
   { api: "overall" },
@@ -40,7 +41,7 @@ export class Pit {
         const level = getLevel(prestige, exp);
         return getLevelFormatted(level, prestige);
       },
-      searchBy: getPrestige,
+      parser: createLevelParser(getPrestige),
     },
     historical: {
       hidden: false,

@@ -108,11 +108,6 @@ export interface LeaderboardEnabledMetadata extends BaseLeaderboardMetadata {
    * Reads a leaderboard search back into a score, the reverse of the formatter.
    */
   parser?: (input: string) => number;
-
-  /**
-   * Maps a score to what users search by, like a level, and must never drop as the score rises.
-   */
-  searchBy?: (score: number) => number;
 }
 
 export type LeaderboardMetadata = LeaderboardDisabledMetadata | LeaderboardEnabledMetadata;

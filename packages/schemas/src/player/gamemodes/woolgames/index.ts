@@ -14,6 +14,7 @@ import { Progression } from "#progression";
 import { SheepWars } from "./sheepwars.js";
 import { WoolWars } from "./woolwars.js";
 import { add } from "@statsify/math";
+import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 import { getExpReq, getFormattedLevel, getLevel } from "./util.js";
 
 export const WOOLGAMES_MODES = new GameModes([
@@ -50,7 +51,7 @@ export class WoolGames {
       fieldName: "Level",
       hidden: true,
       formatter: (exp: number) => getFormattedLevel(Math.floor(getLevel(exp))),
-      searchBy: getLevel,
+      parser: createLevelParser(getLevel),
       additionalFields: ["this.wins", "this.playtime"],
     },
     historical: {
