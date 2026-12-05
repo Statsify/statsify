@@ -166,6 +166,10 @@ export class ApiService {
     });
   }
 
+  getSkyBlockHead(hash: string) {
+    return this.#requestImage("/skyblock/head", { hash });
+  }
+
   getGuild(tag: string, type: GuildQuery) {
     return this.#requestKey<GetGuildResponse, "guild">("/guild", "guild", {
       guild: tag,

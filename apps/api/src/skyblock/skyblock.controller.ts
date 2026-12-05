@@ -7,8 +7,10 @@
  */
 
 import { Auth, AuthRole } from "#auth";
-import { CachedPlayerDto, SkyBlockPriceDto, SkyBlockProfileDto } from "#dtos";
-import { Controller, Get, Query } from "@nestjs/common";
+import { CachedPlayerDto, SkyBlockHeadDto, SkyBlockPriceDto, SkyBlockProfileDto } from "#dtos";
+import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
+import { SkyBlockHeadsService } from "./skyblock-heads.service.js";
+import { SkyBlockNotFoundException } from "@statsify/api-client";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
 import { SkyBlockService } from "./skyblock.service.js";
 
@@ -16,10 +18,16 @@ import { SkyBlockService } from "./skyblock.service.js";
 export class SkyBlockController {
   private readonly skyblockService: SkyBlockService;
   private readonly pricesService: SkyBlockPricesService;
+  private readonly headsService: SkyBlockHeadsService;
 
-  constructor(skyblockService: SkyBlockService, pricesService: SkyBlockPricesService) {
+  constructor(
+    skyblockService: SkyBlockService,
+    pricesService: SkyBlockPricesService,
+    headsService: SkyBlockHeadsService
+  ) {
     this.skyblockService = skyblockService;
     this.pricesService = pricesService;
+    this.headsService = headsService;
   }
 
   @Auth({ role: AuthRole.WORKER, weight: 2 })
@@ -51,5 +59,13 @@ export class SkyBlockController {
       success: true,
       price,
     };
+  }
+
+  @Auth({ role: AuthRole.WORKER, weight: 0 })
+  @Get("/head")
+  async getHead(@Query() { hash }: SkyBlockHeadDto) {
+    const head = await this.headsService.getHead(hash);
+    if (!head) throw new SkyBlockNotFoundException("head");
+    return new StreamableFile(head, { type: "image/png" });
   }
 }
