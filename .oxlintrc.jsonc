@@ -56,6 +56,37 @@
       "error",
       { "considerDefaultExhaustiveForUnions": true },
     ],
+    "typescript/await-thenable": "error",
+    "typescript/no-array-delete": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-implied-eval": "error",
+    "typescript/no-meaningless-void-operator": "error",
+    "typescript/no-misused-spread": [
+      "error",
+      {
+        "allow": [
+          {
+            "from": "file",
+            "name": "Message",
+            "path": "../../packages/discord/src/messages/base.message.ts",
+          },
+          {
+            "from": "file",
+            "name": "ErrorMessage",
+            "path": "../../packages/discord/src/util/error.message.ts",
+          },
+        ],
+      },
+    ],
+    "typescript/no-redundant-type-constituents": "error",
+    "typescript/no-unsafe-unary-minus": "error",
+    "typescript/no-useless-default-assignment": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/restrict-template-expressions": "error",
+    "typescript/unbound-method": "error",
 
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],
