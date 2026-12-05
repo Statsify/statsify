@@ -264,23 +264,30 @@ type QuestResets = Record<Exclude<QuestTime, typeof QuestTime.Overall>, number> 
   expiresAt: number;
 };
 
+const getQuestResetsAt = (at: number): QuestResets => {
+  const day = startOfDay(at, { in: HYPIXEL_TIME_ZONE });
+
+  return {
+    [QuestTime.Daily]: day.getTime(),
+    [QuestTime.Weekly]: getWeeklyQuestReset(at).getTime(),
+    [QuestTime.Monthly]: startOfMonth(at, { in: HYPIXEL_TIME_ZONE }).getTime(),
+    expiresAt: addDays(day, 1).getTime(),
+  };
+};
+
 let questResets: QuestResets | undefined;
 
 const getQuestResets = (): QuestResets => {
   const now = Date.now();
   if (questResets && now < questResets.expiresAt) return questResets;
 
-  const day = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
-
-  questResets = {
-    [QuestTime.Daily]: day.getTime(),
-    [QuestTime.Weekly]: getWeeklyQuestReset(now).getTime(),
-    [QuestTime.Monthly]: startOfMonth(now, { in: HYPIXEL_TIME_ZONE }).getTime(),
-    expiresAt: addDays(day, 1).getTime(),
-  };
+  questResets = getQuestResetsAt(now);
 
   return questResets;
 };
+
+export const questPeriodStart = (time: QuestTime, at = Date.now()): number | undefined =>
+  time === QuestTime.Overall ? undefined : getQuestResetsAt(at)[time];
 
 const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
   if (!quest?.completions) return 0;

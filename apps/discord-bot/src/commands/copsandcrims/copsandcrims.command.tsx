@@ -9,7 +9,7 @@
 import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { COPS_AND_CRIMS_MODES, CopsAndCrimsModes } from "@statsify/schemas";
 import { Command } from "@statsify/discord";
-import { CopsAndCrimsProfile } from "./copsandcrims.profile.js";
+import { CopsAndCrimsProfile } from "@statsify/profiles";
 
 @Command({ description: (t) => t("commands.copsandcrims") })
 export class CopsAndCrimsCommand extends BaseHypixelCommand<CopsAndCrimsModes> {

@@ -43,6 +43,10 @@ import {
 } from "@nestjs/common";
 import type {
   BingoPlayer,
+  GameContent,
+  GameContentInput,
+  GameInput,
+  GameStatsPage,
   GuildPreview,
   HomePreviews,
   LeaderboardGroup,
@@ -56,7 +60,17 @@ import type {
   ResultCard,
 } from "@statsify/contract";
 import { ORPCError } from "@orpc/nest";
-import { PLAYER_COOLDOWN_MS, type PlayerGuild, buildPlayerPage } from "./player-page.js";
+import { freshness } from "./cooldown.js";
+import { type PlayerGuild, buildPlayerPage, gameNav } from "./player-page.js";
+import {
+  GAME_PAGES,
+  buildGameContent,
+  buildStatsPage,
+  findGamePage,
+  pageModes,
+  pagePeriods,
+  pageSubmodes,
+} from "./game-pages/index.js";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SkinService } from "#skin";
 import { flatten, isUuid, normalizeUuid, removeFormatting } from "@statsify/util";
@@ -106,6 +120,8 @@ const CARD_FIELDS = {
 };
 
 const missKey = (nameLower: string) => `site:miss:${nameLower}`;
+const pageKey = (keys: string[], key: string) =>
+  keys.find((known) => known.toLowerCase() === key.toLowerCase());
 
 // Group IPv6 addresses by /64 so one connection cannot rotate addresses.
 export function rateLimitAddress(clientIp: string): string {
@@ -201,6 +217,11 @@ function buildLeaderboardGroups(): LeaderboardGroup[] {
 }
 
 const LEADERBOARD_LIST = buildLeaderboardGroups();
+/* oxlint-disable-next-line statsify-style/no-process-state --
+ * a lookup built once from code, like the list above */
+const GAME_CONTENT = new Map<string, GameContent>(
+  GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)])
+);
 
 // Only `refresh` and `lookup` call Hypixel, each after `consumeBudget`.
 @Injectable()
@@ -339,7 +360,7 @@ export class SiteService implements OnApplicationBootstrap {
     return {
       uuid: player.uuid,
       username: player.username,
-      updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
+      updatedAt: freshness(player).updatedAt,
     };
   }
 
@@ -426,9 +447,42 @@ export class SiteService implements OnApplicationBootstrap {
           classic: { ...hard.classic },
         },
       },
-      updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
-      expiresAt: player.expiresAt,
+      ...freshness(player),
     };
+  }
+
+  async game(input: GameInput): Promise<GameStatsPage> {
+    const layout = findGamePage(input.game);
+    if (!layout) throw notFound("Game not found");
+
+    const modes = pageModes(layout).map(({ key }) => key);
+    const mode = input.mode === undefined ? modes[0] : pageKey(modes, input.mode);
+    if (mode === undefined) throw notFound("Mode not found");
+
+    const submodes = pageSubmodes(layout, mode) ?? [];
+    const submode = input.submode === undefined ? undefined : pageKey(submodes, input.submode);
+    if (input.submode !== undefined && submode === undefined) throw notFound("Mode not found");
+
+    // Monthly can be valid for Quests yet unavailable for the selected game.
+    const periods = layout.periods?.(mode) ?? [];
+    const asked =
+      input.period === undefined ? undefined : pageKey(pagePeriods(layout), input.period);
+    if (input.period !== undefined && asked === undefined) throw notFound("Period not found");
+    const period = asked !== undefined && periods.includes(asked) ? asked : undefined;
+
+    const player = await this.playerService.getStored(input.uuid);
+    if (!player) throw notFound();
+
+    return {
+      ...buildStatsPage(player, layout, mode, submode, period),
+      games: gameNav(player.stats),
+    };
+  }
+
+  gameContent({ game }: GameContentInput): GameContent {
+    const content = GAME_CONTENT.get(game);
+    if (!content) throw notFound("Game not found");
+    return content;
   }
 
   async homePreviews(): Promise<HomePreviews> {
@@ -548,7 +602,7 @@ export class SiteService implements OnApplicationBootstrap {
       player && {
         uuid: player.uuid,
         username: player.username,
-        updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
+        updatedAt: freshness(player).updatedAt,
       }
     );
   }

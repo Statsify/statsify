@@ -25,6 +25,9 @@ const BACKGROUNDS = [
 
 export type BackgroundName = (typeof BACKGROUNDS)[number];
 
+export const backgroundFor = (name: string): BackgroundName =>
+  BACKGROUNDS.find((background) => background === name) ?? "general";
+
 const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
 export function Background({

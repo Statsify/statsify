@@ -37,11 +37,14 @@ const PlayerIdentitySchema = z.object({
 });
 
 const StatRowSchema = z.object({
-  // This is a `stats.*` key in `locales/<lng>/default.json`.
   key: z.string(),
+  name: z.string().optional(),
   // String values use Minecraft formatting.
   value: z.union([z.number(), z.string()]),
+  hidden: z.boolean().optional(),
   suffix: z.string().optional(),
+  color: z.string(),
+  leaderboard: z.string().nullable(),
 });
 
 const GameSummarySchema = z.object({
@@ -49,6 +52,7 @@ const GameSummarySchema = z.object({
   name: z.string(),
   level: z.string().optional(),
   rows: z.array(StatRowSchema).max(4),
+  page: z.string().optional(),
 });
 
 const PlayerPageSchema = z.object({
@@ -172,6 +176,79 @@ const ProgressionSchema = z.object({
   percent: z.number(),
 });
 
+const StatCellSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  // The leaderboard keeps the full label when a row shows a shorter one.
+  short: z.string().optional(),
+  name: z.string().optional(),
+  params: z.record(z.string(), z.string()).optional(),
+  // Numeric values are localized by the site and strings arrive formatted.
+  value: z.union([z.number(), z.string()]),
+  hidden: z.boolean().optional(),
+  suffix: z.string().optional(),
+  trim: z.boolean().optional(),
+  of: z.number().optional(),
+  color: z.string(),
+  leaderboard: z.string().nullable(),
+  icon: z.string().optional(),
+  inline: z.boolean().optional(),
+});
+
+export const StatSectionSchema = z.object({
+  title: z.string().nullable(),
+  name: z.string().optional(),
+  color: z.string().optional(),
+  rows: z.array(z.array(StatCellSchema)),
+  rowTitles: z.array(z.string().nullable()).optional(),
+});
+
+const ModeOptionSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  selected: z.boolean().optional(),
+  mostPlayed: z.enum(["gamesPlayed", "winsLosses", "wins"]).optional(),
+});
+
+export type GameStats = {
+  [key: string]: number | string | boolean | null | GameStats;
+};
+
+export const GameStatsPageSchema = z.object({
+  ...PlayerName,
+  game: z.object({
+    key: z.string(),
+    // Pages such as Challenges have no Hypixel game ID.
+    id: z.string().nullable(),
+    name: z.string(),
+  }),
+  // The first option is the default in each switcher.
+  modes: z.array(ModeOptionSchema),
+  mode: z.string(),
+  submodes: z.array(ModeOptionSchema),
+  submode: z.string().nullable(),
+  periods: z.array(z.string()).optional(),
+  period: z.string().optional(),
+  // The window ends at the last player fetch, even after a period resets.
+  window: z.object({ start: z.number(), end: z.number() }).optional(),
+  games: z.array(
+    z.object({
+      key: z.string(),
+      id: z.string().nullable(),
+      name: z.string(),
+      played: z.boolean(),
+    }),
+  ),
+  ...Freshness,
+  stats: z.custom<GameStats>(isDocument),
+});
+
+const GameContentSchema = z.object({
+  ranked: z.array(z.string()),
+  names: z.record(z.string(), z.string()),
+  lists: z.record(z.string(), z.array(z.string())),
+});
+
 const PreviewPlayer = { uuid: z.string(), prefixName: z.string() };
 const WinLoss = { wins: Count, losses: Count, wlr: Count };
 
@@ -285,6 +362,17 @@ const ResolveInputSchema = z.union([
   z.object({ uuid: UuidSchema }),
 ]);
 const PlayerInputSchema = z.object({ uuid: UuidSchema });
+const GameInputSchema = z.object({
+  uuid: UuidSchema,
+  game: z.string().min(1).max(32),
+  mode: z.string().min(1).max(32).optional(),
+  submode: z.string().min(1).max(32).optional(),
+  // A valid period unavailable in the selected mode falls back to its first.
+  period: z.string().min(1).max(32).optional(),
+});
+const GameContentInputSchema = z.object({
+  game: z.string().min(1).max(32),
+});
 const RefreshInputSchema = z.object({
   uuid: UuidSchema,
   clientIp: ClientIpSchema,
@@ -381,6 +469,15 @@ export const contract = {
       .meta({ edgeTtl: 300 })
       .input(PlayerInputSchema)
       .output(BingoPlayerSchema),
+    game: errors
+      .route({
+        method: "GET",
+        path: "/player/game",
+        summary: "One game's page for a player, in one mode",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(GameInputSchema)
+      .output(GameStatsPageSchema),
   },
   search: {
     suggest: site
@@ -431,6 +528,17 @@ export const contract = {
       .meta({ edgeTtl: 600 })
       .output(HomePreviewsSchema),
   },
+  content: {
+    game: errors
+      .route({
+        method: "GET",
+        path: "/content/game",
+        summary: "What every player's page of a game shares",
+      })
+      .meta({ edgeTtl: 3600 })
+      .input(GameContentInputSchema)
+      .output(GameContentSchema),
+  },
 };
 
 type SiteContract = typeof contract;
@@ -447,8 +555,14 @@ export type LeaderboardPage = z.infer<typeof LeaderboardPageSchema>;
 
 export type ResolveInput = z.infer<typeof ResolveInputSchema>;
 export type LeaderboardPageInput = z.infer<typeof LeaderboardPageInputSchema>;
+export type GameInput = z.infer<typeof GameInputSchema>;
+export type GameContentInput = z.infer<typeof GameContentInputSchema>;
 
 export type BingoPlayer = z.infer<typeof BingoPlayerSchema>;
+export type GameStatsPage = z.infer<typeof GameStatsPageSchema>;
+export type GameContent = z.infer<typeof GameContentSchema>;
+export type StatSection = z.infer<typeof StatSectionSchema>;
+export type StatCell = z.infer<typeof StatCellSchema>;
 export type HomePreviews = z.infer<typeof HomePreviewsSchema>;
 export type PreviewIdentity = z.infer<typeof PreviewIdentitySchema>;
 export type BedWarsPreview = z.infer<typeof BedWarsPreviewSchema>;

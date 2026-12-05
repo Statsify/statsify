@@ -12,6 +12,7 @@ import { onShutdown, shuttingDown } from "./shutdown.server";
 import { siteConfig } from "./config.server";
 
 export const RENDER_QUEUE_LIMIT = 48;
+export const RENDER_TIMEOUT_MS = 14_000;
 
 const POOL = Symbol.for("statsify.site.renderPool");
 
@@ -29,6 +30,7 @@ export function renderPool(): Promise<RenderPool> {
       worker: createRequire(import.meta.url).resolve("@statsify/profiles/worker"),
       size: renderWorkers,
       queueLimit: RENDER_QUEUE_LIMIT,
+      timeoutMs: RENDER_TIMEOUT_MS,
     });
     onShutdown(() => pool.close());
     return pool;

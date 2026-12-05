@@ -6,12 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiModeFromGameModes,
-  DUELS_MODES,
-  DuelsModes,
-  GameModeWithSubModes,
-} from "@statsify/schemas";
+import { DUELS_MODES, DuelsModes, GameModeWithSubModes } from "@statsify/schemas";
 import {
   BaseHypixelCommand,
   BaseProfileProps,
@@ -19,13 +14,10 @@ import {
   ProfileData,
 } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
-import { DuelsProfile } from "./duels.profile.js";
+import { DuelsProfile, type DuelsModeIcons } from "@statsify/profiles";
 import { getAssetPath } from "@statsify/assets";
 import { loadImage } from "@statsify/rendering";
 import { readdir } from "node:fs/promises";
-import type { Image } from "skia-canvas";
-
-export type DuelsModeIcons = Record<ApiModeFromGameModes<DuelsModes>, Image>;
 
 interface PreProfileData {
   modeIcons: DuelsModeIcons;
