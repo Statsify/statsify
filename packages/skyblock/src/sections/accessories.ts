@@ -295,7 +295,7 @@ export function getAccessories(
   );
 
   const storage = member.accessory_bag_storage;
-  const tuning = storage?.tuning?.slot_0 ?? {};
+  const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
   const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
 
   return {

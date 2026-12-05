@@ -109,7 +109,7 @@ export function getPetLevel(pet: APIData, rarity = boostedRarity(pet)): Level {
 // Common scores 1 up to Mythic's 6, and every other tier 0.
 export const getPetScorePoints = (tier: string) => PET_RARITIES.indexOf(tier as Rarity) + 1;
 
-export function getPetScore(member: RawMember) {
+export function getPetScore(member: APIData) {
   // The wiki's Rift Ferret page says Tier Boost counts (unverified).
   const best = new Map<string, { points: number; level: number; maxed: boolean }>();
   for (const pet of member.pets_data?.pets ?? []) {
