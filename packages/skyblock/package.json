@@ -48,7 +48,7 @@
   "dependencies": {
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
+    "@swc/helpers": "catalog:",
     "prismarine-nbt": "2.8.0"
   }
 }
