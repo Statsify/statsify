@@ -7,7 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Logger, captureError, isProduction } from "./logger.js";
+import { Logger, captureError, isProduction } from "./logger.ts";
 
 export type RequestOutcome = "success" | "message" | "error";
 type SampleReason = "error" | "slow" | "unresolved" | "user" | "sampled";

@@ -6,10 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { setRequestError } from "@statsify/logger";
-import { Redis } from "ioredis";
 
 const REDI_SEARCH_NOT_INSTALLED =
   "This error was most likely caused because RediSearch is not installed.";
@@ -21,15 +20,15 @@ export interface RedisPlayer {
 
 @Injectable()
 export class PlayerSearchService {
-  readonly #redis: Redis;
+  private readonly redis: RedisClient;
 
-  constructor(@InjectRedis() redis: Redis) {
-    this.#redis = redis;
+  constructor(@InjectRedis() redis: RedisClient) {
+    this.redis = redis;
   }
 
   async get(query: string): Promise<string[]> {
     try {
-      return (await this.#redis.call(
+      return (await this.redis.call(
         "FT.SUGGET",
         "player:autocomplete",
         query,
@@ -48,14 +47,14 @@ export class PlayerSearchService {
     if (player.username.length < 3 || player.username.length > 16) return;
 
     try {
-      await this.#redis.call("FT.SUGADD", "player:autocomplete", player.username, "1", "INCR");
+      await this.redis.call("FT.SUGADD", "player:autocomplete", player.username, "1", "INCR");
     } catch (e) {
       setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));
     }
   }
 
   delete(name: string) {
-    return this.#redis.call("FT.SUGDEL", "player:autocomplete", name).catch((e) => {
+    return this.redis.call("FT.SUGDEL", "player:autocomplete", name).catch((e) => {
       setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));
     });
   }

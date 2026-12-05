@@ -34,9 +34,6 @@ const directory = import.meta.dirname;
 
 const logger = new Logger("api");
 
-process.on("uncaughtException", (error) => logger.error(error));
-process.on("unhandledRejection", (reason) => logger.error(reason));
-
 const SLOW_REQUEST_MS = 2500;
 
 const getOutcome = (status: number): RequestOutcome => {
@@ -152,3 +149,6 @@ const document = SwaggerModule.createDocument(app, redoc);
 SwaggerModule.setup("swagger", app, cleanupOpenApiDoc(document));
 
 await app.listen(await config("api.port"));
+
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));

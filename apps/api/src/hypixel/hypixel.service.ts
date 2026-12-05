@@ -40,14 +40,14 @@ const recover =
 
 @Injectable()
 export class HypixelService {
-  #resources = new Map<string, APIData>();
+  private resources = new Map<string, APIData>();
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
     return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
   }
 
   getPlayer(tag: string) {
-    return this.#request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
+    return this.request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
       .then((data) => {
         if (data.player) return new Player(data.player);
         return null;
@@ -56,7 +56,7 @@ export class HypixelService {
   }
 
   getGuild(tag: string, type: "name" | "id" | "player") {
-    return this.#request<APIData>("/guild", { [type]: tag })
+    return this.request<APIData>("/guild", { [type]: tag })
       .then((data) => {
         if (data.guild) return new Guild(data.guild);
         return null;
@@ -65,7 +65,7 @@ export class HypixelService {
   }
 
   getRecentGames(uuid: string): Promise<RecentGame[]> {
-    return this.#request<APIData>("/recentgames", { uuid })
+    return this.request<APIData>("/recentgames", { uuid })
       .then((data) => {
         if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
         return [];
@@ -74,7 +74,7 @@ export class HypixelService {
   }
 
   getStatus(uuid: string) {
-    return this.#request<APIData>("/status", { uuid })
+    return this.request<APIData>("/status", { uuid })
       .then((data) => {
         if (data.session) return new Status(data.session);
         return null;
@@ -83,13 +83,13 @@ export class HypixelService {
   }
 
   getWatchdog() {
-    return this.#request<APIData>("/watchdogstats")
+    return this.request<APIData>("/watchdogstats")
       .then((data) => new Watchdog(data))
       .catch(recover(null));
   }
 
   getGameCounts() {
-    return this.#request<APIData>("/gamecounts")
+    return this.request<APIData>("/gamecounts")
       .then((data) => {
         if (data.games) return new GameCounts(data.games);
         return null;
@@ -98,18 +98,16 @@ export class HypixelService {
   }
 
   async getResources(resource: string, forceUpdate = false) {
-    if (this.#resources.has(resource) && !forceUpdate) return this.#resources.get(resource);
+    if (this.resources.has(resource) && !forceUpdate) return this.resources.get(resource);
 
-    const resourceData = await this.#request<APIData>(`/resources/${resource}`).catch(
-      recover(null)
-    );
+    const resourceData = await this.request<APIData>(`/resources/${resource}`).catch(recover(null));
 
-    if (resourceData) this.#resources.set(resource, resourceData);
+    if (resourceData) this.resources.set(resource, resourceData);
 
-    return this.#resources.get(resource);
+    return this.resources.get(resource);
   }
 
-  async #request<T>(url: string, params?: Record<string, string>): Promise<T> {
+  private async request<T>(url: string, params?: Record<string, string>): Promise<T> {
     const requestUrl = new URL(url, HYPIXEL_API_URL);
     requestUrl.search = new URLSearchParams(params).toString();
 
@@ -136,7 +134,7 @@ export class HypixelService {
         cause: err,
       });
     } finally {
-      this.#recordRequest(
+      this.recordRequest(
         start,
         response?.status,
         response?.headers.get("ratelimit-remaining") ?? undefined
@@ -144,7 +142,7 @@ export class HypixelService {
     }
   }
 
-  #recordRequest(start: number, status?: number, rateLimitRemaining?: string) {
+  private recordRequest(start: number, status?: number, rateLimitRemaining?: string) {
     incrementRequestAttributes({
       "hypixel.request.count": 1,
       "hypixel.request.duration_ms": Math.round(performance.now() - start),

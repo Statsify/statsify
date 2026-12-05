@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type LogLevel, Logger } from "./logger.js";
+import { type LogLevel, Logger } from "./logger.ts";
 import type { LoggerService } from "@nestjs/common";
 
 const STACK_PATTERN = /\n\s+at /;

@@ -11,7 +11,7 @@ import chalk from "chalk";
 import { config } from "@statsify/util";
 import { formatDate } from "date-fns";
 import { inspect } from "node:util";
-import type { RequestAttributes } from "./event.js";
+import type { RequestAttributes } from "./event.ts";
 
 const LOG_LEVELS = ["log", "error", "warn", "debug", "verbose", "fatal"] as const;
 

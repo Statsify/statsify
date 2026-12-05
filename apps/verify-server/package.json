@@ -3,10 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "main": "dist/index.js",
+  "main": "src/index.ts",
   "scripts": {
-    "start": "node --enable-source-maps --import ./dist/instrument.js .",
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
+    "start": "node --enable-source-maps --import ./src/instrument.ts .",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -14,14 +13,13 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@sentry/node": "^11.8.0",
+    "@sentry/node": "catalog:",
     "@statsify/assets": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "@typegoose/typegoose": "^12.6.0",
+    "@typegoose/typegoose": "catalog:",
     "minecraft-protocol": "1.68.0",
-    "mongoose": "^8.5.2"
+    "mongoose": "catalog:"
   }
 }

@@ -28,7 +28,7 @@ import {
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/util";
 import { Agent, fetch } from "undici";
-import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
+import { loadImage } from "@statsify/rendering";
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -38,7 +38,6 @@ interface ExtraData {
   headers?: Record<string, string>;
   body?: Record<string, any> | Buffer;
   responseType?: "json" | "arraybuffer";
-  timeout?: number;
 }
 
 export class ApiRequestError extends Error {
@@ -288,7 +287,7 @@ export class ApiService {
     url: string,
     params: Record<string, unknown> | undefined,
     method: Method = "GET",
-    { body, headers, responseType = "json", timeout = 10_000 }: ExtraData = {}
+    { body, headers, responseType = "json" }: ExtraData = {}
   ): Promise<T> {
     const baseUrl = this.#apiRoute.endsWith("/") ? this.#apiRoute : `${this.#apiRoute}/`;
     const requestUrl = new URL(url.replace(/^\//, ""), baseUrl);
@@ -315,7 +314,7 @@ export class ApiService {
       },
       body: isJson ? JSON.stringify(body) : body && new Uint8Array(body),
       dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(timeout),
+      signal: AbortSignal.timeout(10_000),
     }).catch((error) => {
       throw toRequestError(error);
     });
@@ -345,7 +344,6 @@ export class ApiService {
   async #requestImage(url: string, params?: Record<string, unknown>) {
     const buffer = await this.#request<Buffer>(url, params, "GET", {
       responseType: "arraybuffer",
-      timeout: IMAGE_DOWNLOAD_TIMEOUT,
     });
 
     return loadImage(buffer);

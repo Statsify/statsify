@@ -6,6 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export { type LogLevel, Logger, STATUS_COLORS } from "./logger.js";
-export * from "./event.js";
-export * from "./nest-logger.js";
+export { type LogLevel, Logger, STATUS_COLORS } from "./logger.ts";
+export * from "./event.ts";
+export * from "./nest-logger.ts";
