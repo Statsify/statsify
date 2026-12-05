@@ -26,6 +26,7 @@ import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
 import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
+import { isRetryableStatus, setRequestError, setUncapturedRequestError } from "@statsify/logger";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
 
@@ -51,12 +52,12 @@ export class ApiService extends StatsifyApiService {
     return super
       .getCachedPlayer(input, User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE)
       .catch((err) => {
-        if (!err.response || !err.response.data) throw this.unknownError();
+        if (!err.response || !err.response.data) throw this.unknownError(err);
         const error = err.response.data as PlayerNotFoundException;
 
         if (error.message === "player") throw this.missingPlayer(type, tag);
 
-        throw this.unknownError();
+        throw this.unknownError(err);
       });
   }
 
@@ -65,7 +66,7 @@ export class ApiService extends StatsifyApiService {
     const input = await this.resolveTag(formattedTag, type, user);
 
     return super.getPlayerSession(input, userUuid).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+      if (!err.response || !err.response.data) throw this.unknownError(err);
       const error = err.response.data as PlayerNotFoundException | SessionNotFoundException;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
@@ -82,7 +83,7 @@ export class ApiService extends StatsifyApiService {
         );
       }
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
   }
 
@@ -97,7 +98,7 @@ export class ApiService extends StatsifyApiService {
     const input = await this.resolveTag(formattedTag, type, user);
 
     return super.getStatus(input).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+      if (!err.response || !err.response.data) throw this.unknownError(err);
       const error = err.response.data as StatusNotFoundException | PlayerNotFoundException;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
@@ -114,7 +115,7 @@ export class ApiService extends StatsifyApiService {
         );
       }
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
   }
 
@@ -145,7 +146,7 @@ export class ApiService extends StatsifyApiService {
     }
 
     return super.getGuild(input, resolvedType).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+      if (!err.response || !err.response.data) throw this.unknownError(err);
 
       const error = err.response.data as GuildNotFoundException | PlayerNotFoundException;
 
@@ -174,7 +175,7 @@ export class ApiService extends StatsifyApiService {
 
       if (error.message === "player") throw this.missingPlayer(playerType, input);
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
   }
 
@@ -203,12 +204,12 @@ export class ApiService extends StatsifyApiService {
     const input = await this.resolveTag(formattedTag, type, user);
 
     return super.getPlayerSkinTextures(input).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+      if (!err.response || !err.response.data) throw this.unknownError(err);
 
       const error = err.response.data as PlayerNotFoundException;
       if (error.message === "player") throw this.missingPlayer(type, tag);
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
   }
 
@@ -296,7 +297,13 @@ export class ApiService extends StatsifyApiService {
     );
   }
 
-  unknownError() {
+  unknownError(error: unknown) {
+    const isHttpError = error instanceof ApiRequestError;
+    const status = isHttpError ? error.response?.status : undefined;
+    // Errors the API answered are its own to report, so only capture the ones with no response
+    const setError = isHttpError && error.response ? setUncapturedRequestError : setRequestError;
+
+    setError(error, { code: status, retryable: isHttpError && isRetryableStatus(status) });
     return new ErrorMessage("errors.unknown");
   }
 

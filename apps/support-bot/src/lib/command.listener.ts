@@ -58,6 +58,8 @@ export class CommandListener extends AbstractCommandListener {
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
+    this.setCommandOptionsContext(data.options);
+
     const user = await this.#apiService.getUser(id).catch(() => null);
 
     const context = new CommandContext(this, interaction, data);

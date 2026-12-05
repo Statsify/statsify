@@ -7,6 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
+import { config } from "@statsify/config";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
 import { redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
 
@@ -14,6 +15,7 @@ import { redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry"
 Sentry.init({
   ...(await sentryOptions("sentry.discordBotDsn")),
   ...redactInteractionTokens,
+  tracePropagationTargets: [await config("apiClient.route")],
   integrations: [nodeProfilingIntegration()],
   profileLifecycle: "trace",
 });

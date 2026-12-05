@@ -12,16 +12,19 @@ import {
   HttpException,
   Injectable,
   InternalServerErrorException,
-  Logger,
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Key } from "@statsify/schemas";
+import { setRequestAttributes } from "@statsify/logger";
 import { createHash, randomUUID } from "node:crypto";
+
+const AUTH_ROLE_NAMES = Object.fromEntries(
+  Object.entries(AuthRole).map(([name, role]) => [role, name])
+);
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger("AuthGuard");
   private readonly redis: RedisClient;
 
   constructor(@InjectRedis() redis: RedisClient) {
@@ -36,6 +39,11 @@ export class AuthService {
     if (name === null) throw new UnauthorizedException();
 
     const [apiKeyRole, apiKeyLimit] = keyInfo.map(Number);
+
+    setRequestAttributes({
+      "statsify.api.client": name,
+      "statsify.api.role": AUTH_ROLE_NAMES[apiKeyRole],
+    });
 
     if (apiKeyRole < role) throw new ForbiddenException();
 
@@ -66,13 +74,7 @@ export class AuthService {
 
     const resetTime = 60_000 - (time - window[0][1]);
 
-    if (weightedTotal > apiKeyLimit) {
-      this.logger.warn(
-        `${name} has exceeded their request limit of ${apiKeyLimit} and has requested ${weightedTotal} times`
-      );
-
-      throw new HttpException("Too Many Requests", 429);
-    }
+    if (weightedTotal > apiKeyLimit) throw new HttpException("Too Many Requests", 429);
 
     return {
       canActivate: true,

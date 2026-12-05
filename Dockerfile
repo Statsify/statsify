@@ -134,5 +134,5 @@ CMD ["node", "--enable-source-maps", "--import", "./src/instrument.ts", "."]
 FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 COPY <<EOF crontab
-*/10 * * * * node --enable-source-maps dist/leaderboards/limit-redis.js
+*/10 * * * * node --enable-source-maps --import ./dist/leaderboards/limit-redis.instrument.js dist/leaderboards/limit-redis.js
 EOF

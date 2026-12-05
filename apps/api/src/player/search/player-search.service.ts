@@ -8,7 +8,7 @@
 
 import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
-import { Logger } from "@statsify/logger";
+import { setRequestError } from "@statsify/logger";
 
 const REDI_SEARCH_NOT_INSTALLED =
   "This error was most likely caused because RediSearch is not installed.";
@@ -20,7 +20,6 @@ export interface RedisPlayer {
 
 @Injectable()
 export class PlayerSearchService {
-  private logger = new Logger("PlayerSearchService");
   private readonly redis: RedisClient;
 
   constructor(@InjectRedis() redis: RedisClient) {
@@ -38,8 +37,7 @@ export class PlayerSearchService {
         "25"
       )) as string[];
     } catch (e) {
-      this.logger.error(e);
-      this.logger.error(REDI_SEARCH_NOT_INSTALLED);
+      setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));
 
       return [];
     }
@@ -51,15 +49,13 @@ export class PlayerSearchService {
     try {
       await this.redis.call("FT.SUGADD", "player:autocomplete", player.username, "1", "INCR");
     } catch (e) {
-      this.logger.error(e);
-      this.logger.error(REDI_SEARCH_NOT_INSTALLED);
+      setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));
     }
   }
 
   delete(name: string) {
     return this.redis.call("FT.SUGDEL", "player:autocomplete", name).catch((e) => {
-      this.logger.error(e);
-      this.logger.error(REDI_SEARCH_NOT_INSTALLED);
+      setRequestError(new Error(REDI_SEARCH_NOT_INSTALLED, { cause: e }));
     });
   }
 }

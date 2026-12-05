@@ -9,7 +9,7 @@
 import { AbstractEventListener, ApiService, MemberService } from "@statsify/discord";
 import { CacheLevel } from "@statsify/api-client";
 import { GatewayDispatchEvents, GatewayMessageCreateDispatchData } from "discord-api-types/v10";
-import { Logger } from "@statsify/logger";
+import { setRequestAttributes } from "@statsify/logger";
 import { Service } from "typedi";
 import { config } from "@statsify/config";
 
@@ -20,7 +20,6 @@ const MEMBER_ROLE = await config("supportBot.memberRole");
 export class MessageCreateEventListener extends AbstractEventListener<GatewayDispatchEvents.MessageCreate> {
   event = GatewayDispatchEvents.MessageCreate as const;
   readonly #cache = new Set<string>();
-  readonly #logger = new Logger("MessageCreateEventListener");
 
   readonly #apiService: ApiService;
   readonly #memberService: MemberService;
@@ -53,7 +52,11 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
       .catch(() => null);
 
     if (!player) {
-      this.#logger.error(`Could not get player for ${user.id} | ${user.uuid}`);
+      setRequestAttributes({
+        "statsify.outcome": "error",
+        "statsify.user.uuid": user.uuid,
+        "error.message": "Could not get the verified user's player",
+      });
       return;
     }
 
