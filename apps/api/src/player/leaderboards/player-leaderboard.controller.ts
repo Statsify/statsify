@@ -6,22 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
-import {
-  ErrorResponse,
-  LeaderboardQuery,
-  PostLeaderboardRankingsResponse,
-  PostLeaderboardResponse,
-} from "@statsify/api-client";
+import { LeaderboardQuery } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
 import { PlayerLeaderboardDto, PlayerRankingsDto } from "#dtos";
 import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
 import { countLeaderboardDemand } from "#leaderboards";
 
 @Controller("/player/leaderboards")
-@ApiTags("Player Leaderboards")
 export class PlayerLeaderboardsController {
   private readonly playerLeaderboardService: PlayerLeaderboardService;
 
@@ -30,9 +23,6 @@ export class PlayerLeaderboardsController {
   }
 
   @Post()
-  @ApiOperation({ summary: "Get a Player Leaderboard" })
-  @ApiOkResponse({ type: PostLeaderboardResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
   getPlayerLeaderboard(@Body() { field, page, player, position }: PlayerLeaderboardDto) {
     let input: number | string;
@@ -53,9 +43,6 @@ export class PlayerLeaderboardsController {
   }
 
   @Post("/rankings")
-  @ApiOperation({ summary: "Get a Player Rankings" })
-  @ApiOkResponse({ type: [PostLeaderboardRankingsResponse] })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 5 })
   async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
     const rankings = await this.playerLeaderboardService.getLeaderboardRankings(
