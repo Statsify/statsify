@@ -6,11 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { SuccessResponse } from "./success.response.js";
 import { Watchdog } from "@statsify/schemas";
 
 export class GetWatchdogResponse extends SuccessResponse {
-  @ApiProperty()
   watchdog: Watchdog;
 }
