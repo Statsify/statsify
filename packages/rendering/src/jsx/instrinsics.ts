@@ -7,7 +7,7 @@
  */
 
 import { Box, Div, Image, Text } from "#intrinsics";
-import type { PropsWithChildren, RawFC, Render } from "./types.js";
+import type { PropsWithChildren, RawFC, Render } from "./types.ts";
 
 export const intrinsicElements = {
   div: Div.component,

@@ -6,51 +6,36 @@ on:
   workflow_dispatch:
 
 permissions:
-  checks: write
-  contents: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy
     runs-on: core
     environment: production
+    env:
+      TAG: ${{ github.ref_name }}
+      COMPOSE_PROFILES: tunnel
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           token: ${{ secrets.REPO_PAT }}
           submodules: recursive
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Remove old images
+        run: docker image prune -af --filter "until=336h"
 
-      - name: Build Code
-        run: pnpm scripts purge-repo --dist && pnpm build --force
-        env:
-          # So the site's errors match the sourcemaps below; apps/site/turbo.json passes it to the build.
-          VITE_SENTRY_RELEASE: ${{ github.ref_name }}
+      - name: Build images
+        run: docker compose -f compose.prod.yml build --pull
 
-      - name: Upload Site Sourcemaps
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
-          SENTRY_PROJECT: ${{ vars.SENTRY_SITE_PROJECT }}
-        run: |
-          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
-            echo "SENTRY_AUTH_TOKEN is not set, so the site's sourcemaps are not uploaded"
-            exit 0
-          fi
-          npx --yes @sentry/cli@2 sourcemaps upload --release "${{ github.ref_name }}" --url-prefix "~/assets" apps/site/.output/public/assets
+      - name: Start containers
+        run: docker compose -f compose.prod.yml up -d --remove-orphans --wait --wait-timeout 420
 
-      - name: Remove Site Sourcemaps
-        # So the site doesn't serve them.
-        run: rm -f apps/site/.output/public/assets/*.map
-
-      - name: Prepare Assets
-        run: pnpm scripts blur-backgrounds
-
-      - name: Move Config
-        run: cp /home/config.js ./config.js
-
-      - name: Restart PM2
-        run: npx pm2 restart pm2.config.cjs
+      - name: Remove old build cache
+        run: docker builder prune -f --filter "until=168h"

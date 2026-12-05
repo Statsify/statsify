@@ -27,10 +27,10 @@ import { UserService } from "./user.service.js";
 @Controller("/user")
 @ApiTags("User")
 export class UserController {
-  readonly #userService: UserService;
+  private readonly userService: UserService;
 
   constructor(userService: UserService) {
-    this.#userService = userService;
+    this.userService = userService;
   }
 
   @Get()
@@ -39,7 +39,7 @@ export class UserController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   async getUser(@Query() { tag }: UserDto) {
-    const user = await this.#userService.get(tag);
+    const user = await this.userService.get(tag);
 
     return {
       success: !!user,
@@ -53,7 +53,7 @@ export class UserController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   async updateUser(@Query() { tag }: UserDto, @Body() body: UpdateUserDto) {
-    const user = await this.#userService.update(tag, body as Partial<User>);
+    const user = await this.userService.update(tag, body as Partial<User>);
 
     return {
       success: !!user,
@@ -66,7 +66,7 @@ export class UserController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   async getUserBadge(@Query() { tag }: UserDto) {
-    const badge = await this.#userService.getBadge(tag);
+    const badge = await this.userService.getBadge(tag);
 
     return new StreamableFile(badge, { type: "image/png" });
   }
@@ -77,7 +77,7 @@ export class UserController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   async setUserBadge(@Query() { tag }: UserDto, @Body() body: Buffer) {
-    await this.#userService.updateBadge(tag, body);
+    await this.userService.updateBadge(tag, body);
     return { success: true };
   }
 
@@ -87,7 +87,7 @@ export class UserController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   async deleteUserBadge(@Query() { tag }: UserDto) {
-    await this.#userService.deleteBadge(tag);
+    await this.userService.deleteBadge(tag);
     return { success: true };
   }
 
@@ -107,7 +107,7 @@ export class UserController {
       throw new BadRequestException("No code or uuid provided");
     }
 
-    const user = await this.#userService.verifyUser(input, id);
+    const user = await this.userService.verifyUser(input, id);
 
     return {
       success: !!user,
@@ -121,7 +121,7 @@ export class UserController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   async unverifyUser(@Query() { tag }: UserDto) {
-    const user = await this.#userService.unverifyUser(tag);
+    const user = await this.userService.unverifyUser(tag);
 
     return {
       success: !!user,
