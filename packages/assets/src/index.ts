@@ -58,7 +58,7 @@ function getBackgroundPaths() {
 }
 
 export function getBackground(pathOrGame: string, mode?: string): Promise<Image> {
-  if (!HAS_PRIVATE_ASSETS) return getImage("out/backgrounds/background.png");
+  if (!HAS_PRIVATE_ASSETS) return getImage("out/backgrounds/background.webp");
 
   if (typeof mode === "string") {
     const path = `${pathOrGame}_${mode}_`;
@@ -71,7 +71,7 @@ export function getBackground(pathOrGame: string, mode?: string): Promise<Image>
     return getImage(`out/backgrounds/${background}`);
   }
 
-  return getImage(`out/backgrounds/${pathOrGame}.png`);
+  return getImage(`out/backgrounds/${pathOrGame}.webp`);
 }
 
 export function getLogo(

@@ -13,7 +13,7 @@ import type {
   CanvasTexture,
 } from "skia-canvas";
 import type { FontRenderer } from "#font";
-import type { IntrinsicElement, IntrinsicRenders } from "./instrinsics.js";
+import type { IntrinsicElement, IntrinsicRenders } from "./instrinsics.ts";
 
 export interface BaseThemeContext {
   renderer: FontRenderer;

@@ -12,7 +12,6 @@
     "api-key": "node src/api-key.ts",
     "limit-redis": "node src/limit-redis.ts",
     "purge-repo": "node src/purge-repo.ts",
-    "validate-commands": "node src/validate-commands.ts",
     "blur-backgrounds": "node src/blur-backgrounds.ts"
   },
   "dependencies": {
@@ -21,13 +20,10 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "chalk": "^6.0.1",
-    "discord-bot": "workspace:^",
+    "chalk": "catalog:",
     "inquirer": "^14.3.0",
-    "ioredis": "^5.7.0",
-    "skia-canvas": "4.0.0",
-    "tiny-discord": "https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776",
-    "zod": "^4.1.5"
+    "ioredis": "catalog:",
+    "skia-canvas": "catalog:",
+    "tiny-discord": "catalog:"
   }
 }
