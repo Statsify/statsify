@@ -16,10 +16,10 @@ import { GetAutocompleteResponse, SuccessResponse } from "@statsify/api-client";
 @Controller("/autocomplete")
 @ApiTags("Autocomplete")
 export class AutocompleteController {
-  readonly #autocompleteService: AutocompleteService;
+  private readonly autocompleteService: AutocompleteService;
 
   constructor(autocompleteService: AutocompleteService) {
-    this.#autocompleteService = autocompleteService;
+    this.autocompleteService = autocompleteService;
   }
 
   @ApiOperation({
@@ -29,7 +29,7 @@ export class AutocompleteController {
   @Auth({ role: AuthRole.ADMIN, weight: 0 })
   @Get()
   async getNames(@Query() { type, id, query }: AutocompleteDto) {
-    const names = await this.#autocompleteService.suggest(type, id, query);
+    const names = await this.autocompleteService.suggest(type, id, query);
 
     return {
       success: true,
@@ -42,7 +42,7 @@ export class AutocompleteController {
   @Auth({ role: AuthRole.ADMIN, weight: 0 })
   @Post("/history")
   async addHistory(@Body() { type, id, name }: AutocompleteHistoryDto) {
-    await this.#autocompleteService.record(type, id, name);
+    await this.autocompleteService.record(type, id, name);
     return { success: true };
   }
 
@@ -51,7 +51,7 @@ export class AutocompleteController {
   @Auth({ role: AuthRole.ADMIN, weight: 0 })
   @Delete("/history")
   async clearHistory(@Query() { id }: UserIdDto) {
-    await this.#autocompleteService.clear(id);
+    await this.autocompleteService.clear(id);
     return { success: true };
   }
 }

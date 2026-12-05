@@ -10,11 +10,10 @@ import { AutocompleteType, MAX_AUTOCOMPLETE_CHOICES } from "@statsify/api-client
 import { Guild, Player, User } from "@statsify/schemas";
 import { GuildService } from "#guild";
 import { InjectModel } from "@m8a/nestjs-typegoose";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { PlayerSearchService } from "#player";
-import type { Redis } from "ioredis";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 const HISTORY_MS = 14 * 86_400_000;
@@ -57,42 +56,42 @@ const historyKey = (type: AutocompleteType, id: string) => `autocomplete:history
 
 @Injectable()
 export class AutocompleteService {
-  readonly #logger = new Logger("AutocompleteService");
-  readonly #redis: Redis;
-  readonly #playerSearchService: PlayerSearchService;
-  readonly #guildService: GuildService;
-  readonly #userModel: ReturnModelType<typeof User>;
-  readonly #playerModel: ReturnModelType<typeof Player>;
-  readonly #guildModel: ReturnModelType<typeof Guild>;
+  private readonly logger = new Logger("AutocompleteService");
+  private readonly redis: RedisClient;
+  private readonly playerSearchService: PlayerSearchService;
+  private readonly guildService: GuildService;
+  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
+  private readonly guildModel: ReturnModelType<typeof Guild>;
 
   constructor(
-    @InjectRedis() redis: Redis,
+    @InjectRedis() redis: RedisClient,
     playerSearchService: PlayerSearchService,
     guildService: GuildService,
     @InjectModel(User) userModel: ReturnModelType<typeof User>,
     @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
     @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>
   ) {
-    this.#redis = redis;
-    this.#playerSearchService = playerSearchService;
-    this.#guildService = guildService;
-    this.#userModel = userModel;
-    this.#playerModel = playerModel;
-    this.#guildModel = guildModel;
+    this.redis = redis;
+    this.playerSearchService = playerSearchService;
+    this.guildService = guildService;
+    this.userModel = userModel;
+    this.playerModel = playerModel;
+    this.guildModel = guildModel;
   }
 
   suggest(type: AutocompleteType, id: string, query: string): Promise<string[]> {
     return type === AutocompleteType.GUILD
-      ? this.#suggestGuilds(id, query)
-      : this.#suggestPlayers(id, query);
+      ? this.suggestGuilds(id, query)
+      : this.suggestPlayers(id, query);
   }
 
   async record(type: AutocompleteType, id: string, name: string) {
     const now = Date.now();
 
     const [stored, entries] = await Promise.all([
-      this.#findStoredName(type, name),
-      this.#readHistory(type, id, now),
+      this.findStoredName(type, name),
+      this.readHistory(type, id, now),
     ]);
 
     if (!stored) return;
@@ -109,21 +108,21 @@ export class AutocompleteService {
 
     // Sorting before the cut could drop the new name, so it goes in first
     const kept = [recorded, ...others.slice(0, MAX_AUTOCOMPLETE_CHOICES - 1)];
-    await this.#redis.set(historyKey(type, id), JSON.stringify(kept), "PX", HISTORY_MS);
+    await this.redis.set(historyKey(type, id), JSON.stringify(kept), "PX", HISTORY_MS);
   }
 
   async clear(id: string) {
-    await this.#redis.del(
+    await this.redis.del(
       historyKey(AutocompleteType.PLAYER, id),
       historyKey(AutocompleteType.GUILD, id)
     );
   }
 
-  async #suggestPlayers(id: string, query: string) {
+  private async suggestPlayers(id: string, query: string) {
     const [history, guild, global] = await Promise.all([
-      this.#orEmpty(this.#getHistory(AutocompleteType.PLAYER, id), []),
-      this.#orEmpty(this.#getLinkedGuild(id), null),
-      query ? this.#playerSearchService.get(query) : [],
+      this.orEmpty(this.getHistory(AutocompleteType.PLAYER, id), []),
+      this.orEmpty(this.getLinkedGuild(id), null),
+      query ? this.playerSearchService.get(query) : [],
     ]);
 
     // Guild members whose name couldn't be found are stored as `ERROR <uuid>`.
@@ -135,11 +134,11 @@ export class AutocompleteService {
     return blend(query, [...history, ...guildmates], global);
   }
 
-  async #suggestGuilds(id: string, query: string) {
+  private async suggestGuilds(id: string, query: string) {
     const [history, guild, global] = await Promise.all([
-      this.#orEmpty(this.#getHistory(AutocompleteType.GUILD, id), []),
-      this.#orEmpty(this.#getLinkedGuild(id), null),
-      this.#orEmpty(this.#guildService.search(query), []),
+      this.orEmpty(this.getHistory(AutocompleteType.GUILD, id), []),
+      this.orEmpty(this.getLinkedGuild(id), null),
+      this.orEmpty(this.guildService.search(query), []),
     ]);
 
     return blend(
@@ -149,21 +148,21 @@ export class AutocompleteService {
     );
   }
 
-  #orEmpty<T>(read: Promise<T>, empty: T) {
+  private orEmpty<T>(read: Promise<T>, empty: T) {
     return read.catch((error) => {
-      this.#logger.error(error);
+      this.logger.error(error);
       return empty;
     });
   }
 
-  async #getHistory(type: AutocompleteType, id: string) {
+  private async getHistory(type: AutocompleteType, id: string) {
     const now = Date.now();
-    const entries = await this.#readHistory(type, id, now);
+    const entries = await this.readHistory(type, id, now);
     return sortByFrecency(entries, now).map((entry) => entry.name);
   }
 
-  async #readHistory(type: AutocompleteType, id: string, now: number) {
-    const raw = await this.#redis.get(historyKey(type, id));
+  private async readHistory(type: AutocompleteType, id: string, now: number) {
+    const raw = await this.redis.get(historyKey(type, id));
     if (!raw) return [];
 
     return (JSON.parse(raw) as HistoryEntry[])
@@ -174,11 +173,11 @@ export class AutocompleteService {
       .filter((entry) => entry.lookups.length > 0);
   }
 
-  async #findStoredName(type: AutocompleteType, name: string) {
+  private async findStoredName(type: AutocompleteType, name: string) {
     const lower = name.toLowerCase();
 
     if (type === AutocompleteType.PLAYER) {
-      const player = await this.#playerModel
+      const player = await this.playerModel
         .findOne({ usernameToLower: lower })
         .select({ username: true })
         .lean()
@@ -187,7 +186,7 @@ export class AutocompleteService {
       return player?.username;
     }
 
-    const guild = await this.#guildModel
+    const guild = await this.guildModel
       .findOne({ nameToLower: lower })
       .select({ name: true })
       .lean()
@@ -196,11 +195,11 @@ export class AutocompleteService {
     return guild?.name;
   }
 
-  async #getLinkedGuild(id: string) {
-    const user = await this.#userModel.findOne({ id }).select({ uuid: true }).lean().exec();
+  private async getLinkedGuild(id: string) {
+    const user = await this.userModel.findOne({ id }).select({ uuid: true }).lean().exec();
     if (!user?.uuid) return null;
 
-    const player = await this.#playerModel
+    const player = await this.playerModel
       .findOne({ uuid: user.uuid })
       .select({ guildId: true })
       .lean()
@@ -208,7 +207,7 @@ export class AutocompleteService {
 
     if (!player?.guildId) return null;
 
-    return this.#guildModel
+    return this.guildModel
       .findOne({ id: player.guildId })
       .select({ name: true, "members.username": true })
       .lean()
