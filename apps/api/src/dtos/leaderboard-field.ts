@@ -20,3 +20,8 @@ export const leaderboardField = (constructor: Constructor<unknown>) =>
           : `unknown leaderboard field: ${JSON.stringify(issue.input)}`,
     }
   );
+
+export const leaderboardFields = (constructor: Constructor<unknown>) =>
+  z
+    .array(leaderboardField(constructor))
+    .refine((fields) => new Set(fields).size === fields.length, "duplicate leaderboard field");

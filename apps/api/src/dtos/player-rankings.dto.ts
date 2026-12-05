@@ -9,11 +9,8 @@
 import { Player } from "@statsify/schemas";
 import { UuidDto } from "./uuid.dto.js";
 import { createZodDto } from "nestjs-zod";
-import { leaderboardField } from "./leaderboard-field.js";
-import { z } from "zod";
-
-const field = leaderboardField(Player);
+import { leaderboardFields } from "./leaderboard-field.js";
 
 export class PlayerRankingsDto extends createZodDto(
-  UuidDto.schema.extend({ fields: z.array(field).max(field.options.length) })
+  UuidDto.schema.extend({ fields: leaderboardFields(Player) })
 ) {}
