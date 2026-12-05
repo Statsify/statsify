@@ -201,6 +201,22 @@ export interface Config {
      * The Statsify API key the site uses, separate from the bot's key
      */
     apiKey?: string;
+    /**
+     * How many site-initiated Hypixel calls (refresh and lookup) are allowed per 5 minutes across
+     * all visitors
+     * @example 15
+     */
+    hypixelBudget?: number;
+    turnstile?: {
+      /**
+       * The Cloudflare Turnstile site key rendered on the player-not-found page
+       */
+      siteKey?: string;
+      /**
+       * The Cloudflare Turnstile secret used to verify lookup tokens
+       */
+      secretKey?: string;
+    };
   };
 
   sentry?: {

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Auth } from "#auth";
+import { Auth, AuthRole } from "#auth";
 import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
 import { HeadDto, PlayerDto, UuidDto } from "#dtos";
 import { SkinService } from "./skin.service.js";
@@ -27,10 +27,24 @@ export class SkinController {
     return new StreamableFile(head, { type: "image/png" });
   }
 
+  @Get("/head/stored")
+  @Auth({ role: AuthRole.SITE, siteUnlimited: true })
+  async getStoredHead(@Query() { uuid, size }: HeadDto) {
+    const head = await this.skinService.getStoredHead(uuid, size);
+    return new StreamableFile(head, { type: "image/png" });
+  }
+
   @Get()
   @Auth()
   async getRender(@Query() { uuid }: UuidDto) {
     const render = await this.skinService.getRender(uuid, false);
+    return new StreamableFile(render, { type: "image/png" });
+  }
+
+  @Get("/stored")
+  @Auth({ role: AuthRole.SITE, siteUnlimited: true })
+  async getStoredRender(@Query() { uuid }: UuidDto) {
+    const render = await this.skinService.getStoredRender(uuid);
     return new StreamableFile(render, { type: "image/png" });
   }
 

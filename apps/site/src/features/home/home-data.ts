@@ -6,41 +6,29 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ARCADE_PREVIEW,
-  BEDWARS_PREVIEW,
-  DUELS_PREVIEW,
-  GUILD_MEMBER_PREVIEW,
-  LEADERBOARD_PREVIEW,
-  SESSION_PREVIEW,
-  SKYWARS_PREVIEW,
-} from "./preview-constants";
-import { createServerFn } from "@tanstack/react-start";
-import { getGuild, getLeaderboard, getPlayer } from "~/server/api.server";
+import { reportRouteError } from "~/lib/sentry";
+import { rpc } from "~/lib/orpc";
+import type { HomePreviews } from "@statsify/contract";
 
-async function previewPlayer(uuid: string) {
-  const player = await getPlayer(uuid);
-  if (!player) throw new Error(`Preview player ${uuid} is not in the database`);
-  return player;
-}
+export type HomeData = HomePreviews & {
+  unavailable?: true;
+};
 
-export const getHomeData = createServerFn({ method: "GET" }).handler(async () => {
-  const [bedwars, skywars, duels, arcade, session, guild, leaderboard] = await Promise.all([
-    previewPlayer(BEDWARS_PREVIEW),
-    previewPlayer(SKYWARS_PREVIEW),
-    previewPlayer(DUELS_PREVIEW),
-    previewPlayer(ARCADE_PREVIEW),
-    previewPlayer(SESSION_PREVIEW),
-    getGuild(GUILD_MEMBER_PREVIEW),
-    getLeaderboard(LEADERBOARD_PREVIEW),
-  ]);
+const NO_PREVIEWS: HomeData = {
+  players: {
+    bedwars: null,
+    skywars: null,
+    duels: null,
+    arcade: null,
+    session: null,
+  },
+  guild: null,
+  leaderboard: null,
+  unavailable: true,
+};
 
-  return {
-    players: [bedwars, skywars, duels, arcade],
-    sessionPlayer: session,
-    guild,
-    leaderboard,
-  };
-});
-
-export type HomeData = Awaited<ReturnType<typeof getHomeData>>;
+export const getHomeData = (): Promise<HomeData> =>
+  rpc.home.previews().catch((error: unknown) => {
+    reportRouteError(error);
+    return NO_PREVIEWS;
+  });

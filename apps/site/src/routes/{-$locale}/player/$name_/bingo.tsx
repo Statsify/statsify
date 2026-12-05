@@ -8,23 +8,39 @@
 
 import { Bingo } from "~/features/bingo/bingo";
 import { BoardSearchSchema } from "~/features/bingo/board-search";
+import { loadBingoPlayer } from "~/features/bingo/bingo-data";
 import { BingoLayout } from "~/features/bingo/bingo-layout";
 import { BingoSkeleton } from "~/features/bingo/bingo-skeleton";
 import { PlayerNotFound } from "~/features/bingo/player-not-found";
+import { RefreshBar } from "~/features/player/refresh-bar";
 import { SANS_PRELOAD } from "~/lib/fonts";
+import { REDIRECT_HEADERS, possessive } from "~/lib/player-route";
 import { cacheHeaders } from "~/lib/cache";
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { getBingoPlayer } from "~/features/bingo/bingo-data";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { refreshBingo } from "~/features/player/player-actions";
+import { useState } from "react";
+import type { BingoPlayer } from "@statsify/contract";
 
 const EDGE_TTL_SECONDS = 300;
 
-const formatPossessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
-
-export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
+// Bingo needs its own not-found page outside the player's layout.
+export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
   validateSearch: BoardSearchSchema,
   loader: async ({ params }) => {
-    const player = await getBingoPlayer({ data: { name: params.name } });
+    const player = await loadBingoPlayer(params.name);
+
     if (!player) throw notFound();
+
+    if (player.username !== params.name) {
+      throw redirect({
+        to: "/{-$locale}/player/$name/bingo",
+        params: { name: player.username },
+        search: true,
+        statusCode: 301,
+        headers: REDIRECT_HEADERS,
+      });
+    }
+
     return player;
   },
   staleTime: EDGE_TTL_SECONDS * 1000,
@@ -33,11 +49,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
       ? {
           meta: [
             {
-              title: `${formatPossessive(loaderData.username)} Bingo Stats | Statsify`,
+              title: `${possessive(loaderData.username)} Bingo Stats | Statsify`,
             },
             {
               name: "description",
-              content: `View ${formatPossessive(loaderData.username)} Hypixel 13th Anniversary Bingo Tasks.`,
+              content: `View ${possessive(loaderData.username)} Hypixel 13th Anniversary Bingo Tasks.`,
             },
           ],
           links: [
@@ -60,9 +76,23 @@ export const Route = createFileRoute("/{-$locale}/player/$name/bingo")({
 
 function BingoPage() {
   const player = Route.useLoaderData();
+  return <BingoBoards key={`${player.uuid}:${player.updatedAt}`} initial={player} />;
+}
+
+function BingoBoards({ initial }: { initial: BingoPlayer }) {
+  const [player, setPlayer] = useState(initial);
+
+  const refresh = async (token: string | undefined) => {
+    const result = await refreshBingo({ data: { uuid: player.uuid, token } });
+    if (result.ok) setPlayer(result.data);
+    return result;
+  };
 
   return (
     <BingoLayout name={player.username}>
+      <div className="w-[80%]">
+        <RefreshBar updatedAt={player.updatedAt} expiresAt={player.expiresAt} refresh={refresh} />
+      </div>
       <Bingo player={player} />
     </BingoLayout>
   );
