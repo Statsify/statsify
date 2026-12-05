@@ -16,12 +16,12 @@ import {
   formatProgression,
   lineXpBar,
 } from "#components";
-import { DateTime } from "luxon";
 import { GameId, Guild, GuildMember, Progression, User } from "@statsify/schemas";
 import { GexpTable } from "./gexp.table.js";
 import { LocalizeFunction } from "@statsify/discord";
 import { StyleLocation } from "@statsify/rendering";
 import { arrayGroup, wordGroup } from "@statsify/util";
+import { formatDateTime } from "#lib/format-date-time";
 import { ratio } from "@statsify/math";
 import type { Image } from "skia-canvas";
 
@@ -143,10 +143,7 @@ const GuildOverallPage = ({
   skin,
   t,
 }: GuildOverallPageProps) => {
-  const format = "LL/dd/yy',' hh:mm a";
-  const createdAt = DateTime.fromMillis(guild.createdAt).toFormat(format, {
-    locale: t.locale,
-  });
+  const createdAt = formatDateTime(t, guild.createdAt);
   const preferredGames = guild.preferredGames.map((g) => gameIcons[g]);
   const formattedRanking = ranking ? ` §8[§7#§f${t(ranking)}§8]` : "";
 
@@ -161,9 +158,8 @@ const GuildOverallPage = ({
               <text {...text}>{guildMaster.displayName}</text>
             </div>
             <text {...text}>{`§3${t("stats.guild.createdOn")}: §7${createdAt}`}</text>
-            <text {...text}>{`§9${t("stats.guild.members")}: §f${t(
-              guild.members.length
-            )}§8/§f125`}
+            <text {...text}>
+              {`§9${t("stats.guild.members")}: §f${t(guild.members.length)}§8/§f125`}
             </text>
             <text {...text}>
               {`§2${t("stats.guild.gexp")}:§f ${t(guild.exp)}${formattedRanking}`}
@@ -176,9 +172,7 @@ const GuildOverallPage = ({
             <GuildBlock title="Guild Description" height="100%">
               <box {...box}>
                 {wordGroup(description, 10).map((m) => (
-                  <text {...text}>
-                    {m.replaceAll(LINK_REGEX, (match) => `§b§u${match}§r`)}
-                  </text>
+                  <text {...text}>{m.replaceAll(LINK_REGEX, (match) => `§b§u${match}§r`)}</text>
                 ))}
               </box>
             </GuildBlock>
@@ -189,16 +183,8 @@ const GuildOverallPage = ({
         <Table.table>
           <Table.tr>
             <Table.td title={t("stats.guild.daily")} value={t(guild.daily)} color="§2" />
-            <Table.td
-              title={t("stats.guild.weekly")}
-              value={t(guild.weekly)}
-              color="§2"
-            />
-            <Table.td
-              title={t("stats.guild.monthly")}
-              value={t(guild.monthly)}
-              color="§2"
-            />
+            <Table.td title={t("stats.guild.weekly")} value={t(guild.weekly)} color="§2" />
+            <Table.td title={t("stats.guild.monthly")} value={t(guild.monthly)} color="§2" />
           </Table.tr>
         </Table.table>
       </GuildBlock>
@@ -360,9 +346,7 @@ const formatGuildAchievementTitle = (name: string, tier: string) =>
   tier ? `${name} ${tier}` : name;
 
 const formatGuildAchievement = (achievement: Progression, t: LocalizeFunction) =>
-  achievement.max ?
-    `${t(achievement.current)}§7/${t(achievement.max)}` :
-    t(achievement.current);
+  achievement.max ? `${t(achievement.current)}§7/${t(achievement.max)}` : t(achievement.current);
 
 const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
   const { achievements } = guild;
@@ -379,7 +363,10 @@ const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
               color="§e"
             />
             <Table.td
-              title={formatGuildAchievementTitle("Experience Kings", achievements.experienceKingsTier)}
+              title={formatGuildAchievementTitle(
+                "Experience Kings",
+                achievements.experienceKingsTier
+              )}
               value={formatGuildAchievement(achievements.experienceKingsProgression, t)}
               color="§e"
             />
@@ -401,11 +388,7 @@ const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
       <GuildBlock width="100%" title="Guild Quests">
         <Table.table>
           <Table.tr>
-            <Table.td
-              title="Quests Completed"
-              value={t(guild.questParticipation)}
-              color="§b"
-            />
+            <Table.td title="Quests Completed" value={t(guild.questParticipation)} color="§b" />
           </Table.tr>
         </Table.table>
       </GuildBlock>
@@ -415,9 +398,7 @@ const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
             {ranks.map((rank) => (
               <box width={`1/${ranks.length}`}>
                 <text>
-                  {`${guild.tagColor.code}${rank.name}${
-                    rank.tag ? ` [${rank.tag}]` : ""
-                  }`}
+                  {`${guild.tagColor.code}${rank.name}${rank.tag ? ` [${rank.tag}]` : ""}`}
                 </text>
               </box>
             ))}

@@ -35,31 +35,31 @@ export const MURDER_MYSTERY_MODES = new GameModes([
 export type MurderMysteryModes = ExtractGameModes<typeof MURDER_MYSTERY_MODES>;
 
 export class MurderMystery {
-  @Field({ historical: { enabled: false } })
-  public tokens: number;
+  @Field()
+  tokens: number;
 
   @Field({ store: { default: "§7✪" } })
-  public prefix: string;
+  prefix: string;
 
   @Field()
-  public knife: MurderMysteryKnife;
+  knife: MurderMysteryKnife;
 
   @Field()
-  public overall: OverallMurderMysteryMode;
+  overall: OverallMurderMysteryMode;
 
   @Field()
-  public classic: ClassicMurderMysteryMode;
+  classic: ClassicMurderMysteryMode;
 
   @Field()
-  public assassins: AssassinsMurderMysteryMode;
+  assassins: AssassinsMurderMysteryMode;
 
   @Field()
-  public doubleUp: ClassicMurderMysteryMode;
+  doubleUp: ClassicMurderMysteryMode;
 
   @Field()
-  public infection: InfectionMurderMysteryMode;
+  infection: InfectionMurderMysteryMode;
 
-  public constructor(data: APIData, ap: APIData) {
+  constructor(data: APIData, ap: APIData) {
     this.tokens = data.coins;
 
     this.knife = new MurderMysteryKnife(data);
@@ -117,8 +117,7 @@ const PREFIX_SCHEME: Record<string, (prefix: string) => string> = {
   prefixscheme_ruthless_light_purple: (prefix) => `§d${prefix}`,
   prefixscheme_dried_dark_red: (prefix) => `§4${prefix}`,
   prefixscheme_guilty_blood_red: (prefix) => `§c${prefix}`,
-  prefixscheme_killer_khroma: (prefix) =>
-    cycleColors(prefix, ["§c", "§6", "§e", "§a", "§d"]),
+  prefixscheme_killer_khroma: (prefix) => cycleColors(prefix, ["§c", "§6", "§e", "§a", "§d"]),
 };
 
 const PREFIX_ICON: Record<string, string> = {
@@ -136,22 +135,11 @@ const PREFIX_ICON: Record<string, string> = {
   prefixicon_florin: "ƒ",
 };
 
-function createPrefix(
-  iconKey: string,
-  schemeKey: string,
-  statKey: string,
-  mm: MurderMystery
-) {
-  const icon =
-    iconKey in PREFIX_ICON ?
-      PREFIX_ICON[iconKey] :
-      PREFIX_ICON.prefixicon_default;
+function createPrefix(iconKey: string, schemeKey: string, statKey: string, mm: MurderMystery) {
+  const icon = iconKey in PREFIX_ICON ? PREFIX_ICON[iconKey] : PREFIX_ICON.prefixicon_default;
   const scheme =
-    schemeKey in PREFIX_SCHEME ?
-      PREFIX_SCHEME[schemeKey] :
-      PREFIX_SCHEME.prefixscheme_none;
-  const statFn =
-    statKey in PREFIX_STAT ? PREFIX_STAT[statKey] : PREFIX_STAT.prefixstat_none;
+    schemeKey in PREFIX_SCHEME ? PREFIX_SCHEME[schemeKey] : PREFIX_SCHEME.prefixscheme_none;
+  const statFn = statKey in PREFIX_STAT ? PREFIX_STAT[statKey] : PREFIX_STAT.prefixstat_none;
   const stat = statFn(mm);
 
   let formattedStat: string = "";

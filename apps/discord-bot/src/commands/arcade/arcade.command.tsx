@@ -6,7 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ARCADE_MODES, ApiModeFromGameModes, ArcadeModes, GameModeWithSubModes, SubModeForMode } from "@statsify/schemas";
+import {
+  ARCADE_MODES,
+  ApiModeFromGameModes,
+  ArcadeModes,
+  GameModeWithSubModes,
+  SubModeForMode,
+} from "@statsify/schemas";
 import { ArcadeProfile } from "./arcade.profile.js";
 import {
   BaseHypixelCommand,
@@ -18,25 +24,22 @@ import { Command } from "@statsify/discord";
 
 @Command({ description: (t) => t("commands.arcade") })
 export class ArcadeCommand extends BaseHypixelCommand<ArcadeModes> {
-  public constructor() {
+  constructor() {
     super(ARCADE_MODES);
   }
 
-  public getModeEmojis(modes: GameModeWithSubModes<ArcadeModes>[]): ModeEmoji[] {
+  getModeEmojis(modes: GameModeWithSubModes<ArcadeModes>[]): ModeEmoji[] {
     return getArcadeModeEmojis(modes);
   }
 
-  public getSubModeEmojis<M extends ApiModeFromGameModes<ArcadeModes>>(
+  getSubModeEmojis<M extends ApiModeFromGameModes<ArcadeModes>>(
     mode: M,
     submodes: SubModeForMode<ArcadeModes, M>[]
   ): ModeEmoji[] {
     return getArcadeSubModeEmojis(mode, submodes);
   }
 
-  public getProfile(
-    base: BaseProfileProps,
-    { mode }: ProfileData<ArcadeModes>
-  ): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<ArcadeModes>): JSX.Element {
     return <ArcadeProfile {...base} mode={mode} />;
   }
 }

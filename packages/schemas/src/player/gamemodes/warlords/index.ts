@@ -8,7 +8,13 @@
 
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
-import { GameTitle, createPrefixProgression, cycleColors, defaultPrefix, getFormattedPrefix } from "#prefixes";
+import {
+  GameTitle,
+  createPrefixProgression,
+  cycleColors,
+  defaultPrefix,
+  getFormattedPrefix,
+} from "#prefixes";
 import { Progression } from "#progression";
 import { WarlordsCaptureTheFlag, WarlordsDomination, WarlordsTeamDeathmatch } from "./mode.js";
 import { WarlordsMage, WarlordsPaladin, WarlordsShaman, WarlordsWarrior } from "./class.js";
@@ -28,7 +34,8 @@ export const WARLORDS_MODES = new GameModes([
 
 export type WarlordsModes = ExtractGameModes<typeof WARLORDS_MODES>;
 
-const warlordsRainbow = (text: string) => cycleColors(text, ["c", "6", "e", "a", "2", "b", "d", "9"]);
+const warlordsRainbow = (text: string) =>
+  cycleColors(text, ["c", "6", "e", "a", "2", "b", "d", "9"]);
 
 const titles: GameTitle[] = [
   { req: 0, fmt: (n) => `§8${n}`, title: "Rookie" },
@@ -47,66 +54,66 @@ const titles: GameTitle[] = [
 
 export class Warlords {
   @Field({ store: { default: "warrior" } })
-  public class: string;
+  class: string;
 
-  @Field({ historical: { enabled: false } })
-  public coins: number;
+  @Field()
+  coins: number;
 
   @Field({ store: { default: defaultPrefix(titles) } })
-  public titleFormatted: string;
+  titleFormatted: string;
 
   @Field()
-  public progression: Progression;
+  progression: Progression;
 
   @Field()
-  public nextTitleFormatted: string;
+  nextTitleFormatted: string;
 
   @Field()
-  public mage: WarlordsMage;
+  mage: WarlordsMage;
 
   @Field()
-  public warrior: WarlordsWarrior;
+  warrior: WarlordsWarrior;
 
   @Field()
-  public paladin: WarlordsPaladin;
+  paladin: WarlordsPaladin;
 
   @Field()
-  public shaman: WarlordsShaman;
+  shaman: WarlordsShaman;
 
   @Field()
-  public domination: WarlordsDomination;
+  domination: WarlordsDomination;
 
   @Field()
-  public captureTheFlag: WarlordsCaptureTheFlag;
+  captureTheFlag: WarlordsCaptureTheFlag;
 
   @Field()
-  public teamDeathmatch: WarlordsTeamDeathmatch;
+  teamDeathmatch: WarlordsTeamDeathmatch;
 
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public assists: number;
+  assists: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.class = data.chosen_class || "warrior";
     this.coins = data.coins;
 

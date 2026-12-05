@@ -12,51 +12,51 @@ import { ratio } from "@statsify/math";
 
 export class SheepWars {
   @Field()
-  public gamesPlayed: number;
+  gamesPlayed: number;
 
   @Field()
-  public wins: number;
+  wins: number;
 
   @Field()
-  public losses: number;
+  losses: number;
 
   @Field()
-  public wlr: number;
+  wlr: number;
 
   @Field()
-  public kills: number;
+  kills: number;
 
   @Field()
-  public deaths: number;
+  deaths: number;
 
   @Field()
-  public kdr: number;
+  kdr: number;
 
   @Field()
-  public explosiveKills: number;
+  explosiveKills: number;
 
   @Field()
-  public voidKills: number;
+  voidKills: number;
 
   @Field()
-  public bowKills: number;
+  bowKills: number;
 
   @Field()
-  public meleeKills: number;
+  meleeKills: number;
 
   @Field()
-  public sheepThrown: number;
+  sheepThrown: number;
 
   @Field()
-  public sheepKilled: number;
+  sheepKilled: number;
 
   @Field()
-  public magicWool: number;
+  magicWool: number;
 
   @Field({ store: { default: "none" } })
-  public kit: string;
+  kit: string;
 
-  public constructor(data: APIData = {}, ap: APIData = {}) {
+  constructor(data: APIData = {}, ap: APIData = {}) {
     this.gamesPlayed = data.stats?.games_played;
     this.wins = data.stats?.wins;
     this.losses = data.stats?.losses;

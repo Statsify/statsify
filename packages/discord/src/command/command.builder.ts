@@ -9,20 +9,11 @@
 import { ApplicationIntegrationType } from "discord-api-types/v9";
 import { CommandResolvable } from "./command.resolvable.js";
 import { InteractionContextType } from "discord-api-types/v10";
-import type {
-  CommandMetadata,
-  SubCommandMetadata,
-} from "./command.interface.js";
+import type { CommandMetadata, SubCommandMetadata } from "./command.interface.js";
 import type { Constructor } from "@statsify/util";
 
-export function scanCommands<T extends object>(
-  target: T,
-  constructor: Constructor<T>,
-) {
-  const commandMetadata = Reflect.getMetadata(
-    "statsify:command",
-    constructor,
-  ) as CommandMetadata;
+export function scanCommands<T extends object>(target: T, constructor: Constructor<T>) {
+  const commandMetadata = Reflect.getMetadata("statsify:command", constructor) as CommandMetadata;
 
   if (!commandMetadata) {
     throw new Error(`Command metadata not found on ${constructor.name}`);
@@ -30,10 +21,10 @@ export function scanCommands<T extends object>(
 
   const commandResolvable = new CommandResolvable(commandMetadata, target);
 
-  const subcommandMetadata = Reflect.getMetadata(
-    "statsify:subcommand",
-    target,
-  ) as Record<string, SubCommandMetadata>;
+  const subcommandMetadata = Reflect.getMetadata("statsify:subcommand", target) as Record<
+    string,
+    SubCommandMetadata
+  >;
 
   if (!subcommandMetadata) return commandResolvable;
 
@@ -72,8 +63,7 @@ if (import.meta.vitest) {
 
   const { Command } = await import("./command.decorator.js");
   const { SubCommand } = await import("./subcommand.decorator.js");
-  const { AbstractArgument } =
-    await import("../arguments/abstract.argument.js");
+  const { AbstractArgument } = await import("../arguments/abstract.argument.js");
 
   const { ApplicationCommandOptionType, ApplicationCommandType } =
     await import("discord-api-types/v10");
@@ -109,7 +99,7 @@ if (import.meta.vitest) {
       @Command({ description: "test" })
       class TestCommand {
         @SubCommand({ description: "test" })
-        public subcommand() {
+        subcommand() {
           //
         }
       }
@@ -139,17 +129,17 @@ if (import.meta.vitest) {
       @Command({ description: "test" })
       class TestCommand {
         @SubCommand({ description: "test", group: "group" })
-        public subcommand() {
+        subcommand() {
           //
         }
 
         @SubCommand({ description: "test", group: "group" })
-        public subcommand2() {
+        subcommand2() {
           //
         }
 
         @SubCommand({ description: "test", group: "group2" })
-        public subcommand3() {
+        subcommand3() {
           //
         }
       }
@@ -215,10 +205,10 @@ if (import.meta.vitest) {
 
     it("should read arguments", () => {
       class Arg extends AbstractArgument {
-        public name = "test";
-        public description = "test";
-        public required = true;
-        public type = ApplicationCommandOptionType.String;
+        name = "test";
+        description = "test";
+        required = true;
+        type = ApplicationCommandOptionType.String;
       }
 
       @Command({ description: "test", args: [Arg] })
@@ -241,6 +231,27 @@ if (import.meta.vitest) {
           },
         ],
       });
+    });
+
+    it("should detect added arguments", () => {
+      class Arg extends AbstractArgument {
+        name = "test";
+        description = "test";
+        required = true;
+        type = ApplicationCommandOptionType.String;
+      }
+
+      @Command({ name: "test", description: "test" })
+      class OldCommand {}
+
+      @Command({ name: "test", description: "test", args: [Arg] })
+      class NewCommand {}
+
+      expect(
+        scanCommands(new NewCommand(), NewCommand).equals(
+          scanCommands(new OldCommand(), OldCommand)
+        )
+      ).toBe(false);
     });
   });
 }

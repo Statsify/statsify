@@ -8,13 +8,11 @@
 
 import type { ReturnModelType } from "@typegoose/typegoose";
 import type { VerifyCode } from "@statsify/schemas";
+import { randomInt } from "node:crypto";
 
-const createCode = () =>
-  Math.floor(Math.random() * (9999 - 1000 + 1) + 1000).toString();
+const createCode = () => randomInt(1000, 10_000).toString();
 
-export const generateCode = async (
-  verifyCodesModel: ReturnModelType<typeof VerifyCode>,
-) => {
+export const generateCode = async (verifyCodesModel: ReturnModelType<typeof VerifyCode>) => {
   let code = createCode();
 
   // Make sure the code is unique by serially checking if each generated code already exists

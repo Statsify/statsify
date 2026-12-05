@@ -7,7 +7,7 @@
  */
 
 import { Box, Div, Image, Text } from "#intrinsics";
-import type { PropsWithChildren, RawFC, Render } from "./types.js";
+import type { PropsWithChildren, RawFC, Render } from "./types.ts";
 
 export const intrinsicElements = {
   div: Div.component,
@@ -19,9 +19,9 @@ export const intrinsicElements = {
 export type IntrinsicElements = typeof intrinsicElements;
 
 export type IntrinsicProps = {
-  [key in IntrinsicElement]: IntrinsicElements[key] extends RawFC<infer P, any, infer C> ?
-    PropsWithChildren<P, C> :
-    never;
+  [key in IntrinsicElement]: IntrinsicElements[key] extends RawFC<infer P, any, infer C>
+    ? PropsWithChildren<P, C>
+    : never;
 };
 
 export type IntrinsicElement = keyof IntrinsicElements;

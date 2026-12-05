@@ -6,11 +6,19 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { noop } from "@statsify/util";
 import type { RestClient } from "tiny-discord";
 
+export class DiscordAPIError extends Error {
+  readonly code: number;
+
+  constructor(message: string, code: number) {
+    super(message);
+    this.code = code;
+  }
+}
+
 export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T => {
-  if (response.headers["content-type"] !== "application/json") return noop();
+  if (response.headers["content-type"] !== "application/json") return null as T;
 
   // @ts-expect-error tiny-discord doesn't have a proper types yet
   if (response.status >= 200 && response.status < 300) return response.body.json as T;
@@ -24,7 +32,7 @@ export const parseDiscordResponse = <T>(response: RestClient.RequestResult): T =
     message += ` | ${error}`;
   }
 
-  throw new Error(message);
+  throw new DiscordAPIError(message, body.code);
 };
 
 export const parseDiscordError = (error: any = {}, errorKey = ""): string => {
@@ -49,11 +57,10 @@ export const parseDiscordError = (error: any = {}, errorKey = ""): string => {
     else if ("_errors" in value) {
       // Discord's api uses dangling underscores when reporting errors
       // oxlint-disable-next-line no-underscore-dangle
-      for (const error of value._errors) { 
+      for (const error of value._errors) {
         message += parseDiscordError(error, nextKey);
       }
-    }
-    else message += parseDiscordError(value, nextKey);
+    } else message += parseDiscordError(value, nextKey);
   }
 
   return message;

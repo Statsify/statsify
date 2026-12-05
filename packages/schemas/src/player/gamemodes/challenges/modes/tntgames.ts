@@ -18,28 +18,28 @@ export class TNTGamesChallenges implements GameChallenges {
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "TNT Run" },
   })
-  public tntRun: number;
+  tntRun: number;
 
   @Field({
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "PVP Run" },
   })
-  public pvpRun: number;
+  pvpRun: number;
 
   @Field(challengeFieldData)
-  public bowSpleef: number;
+  bowSpleef: number;
 
   @Field({
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "TNT Tag" },
   })
-  public tntTag: number;
+  tntTag: number;
 
   @Field({
     ...challengeFieldData,
     leaderboard: { ...challengeFieldData.leaderboard, name: "TNT Wizards" },
   })
-  public tntWizards: number;
+  tntWizards: number;
 
   @Field({
     leaderboard: {
@@ -47,21 +47,15 @@ export class TNTGamesChallenges implements GameChallenges {
       name: "Total",
     },
   })
-  public total: number;
+  total: number;
 
-  public constructor(challenges: APIData) {
+  constructor(challenges: APIData) {
     this.tntRun = challenges.TNTGAMES__tnt_run_challenge;
     this.pvpRun = challenges.TNTGAMES__pvp_run_challenge;
     this.bowSpleef = challenges.TNTGAMES__bow_spleef_challenge;
     this.tntTag = challenges.TNTGAMES__tnt_tag_challenge;
     this.tntWizards = challenges.TNTGAMES__tnt_wizards_challenge;
 
-    this.total = add(
-      this.tntRun,
-      this.pvpRun,
-      this.bowSpleef,
-      this.tntTag,
-      this.tntWizards
-    );
+    this.total = add(this.tntRun, this.pvpRun, this.bowSpleef, this.tntTag, this.tntWizards);
   }
 }

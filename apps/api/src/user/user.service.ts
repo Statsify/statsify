@@ -18,18 +18,24 @@ const mediaRoute = await config("api.mediaRoot");
 
 @Injectable()
 export class UserService {
-  public constructor(
-    @InjectModel(User) private readonly userModel: ReturnModelType<typeof User>,
-    @InjectModel(VerifyCode)
-    private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>
-  ) {}
+  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>;
 
-  public get(idOrUuid: string): Promise<User | null> {
+  constructor(
+    @InjectModel(User) userModel: ReturnModelType<typeof User>,
+    @InjectModel(VerifyCode)
+    verifyCodeModel: ReturnModelType<typeof VerifyCode>
+  ) {
+    this.userModel = userModel;
+    this.verifyCodeModel = verifyCodeModel;
+  }
+
+  get(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
     return this.userModel.findOne().where(type).equals(tag).lean().exec();
   }
 
-  public update(idOrUuid: string, user: Partial<User>): Promise<User | null> {
+  update(idOrUuid: string, user: Partial<User>): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
 
     return this.userModel
@@ -38,7 +44,7 @@ export class UserService {
       .exec();
   }
 
-  public async getBadge(idOrUuid: string): Promise<Buffer> {
+  async getBadge(idOrUuid: string): Promise<Buffer> {
     const [tag, type] = parseTag(idOrUuid);
     const user = await this.userModel.findOne().where(type).equals(tag).lean().exec();
 
@@ -59,23 +65,18 @@ export class UserService {
     return readFile(badgePath);
   }
 
-  public async updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
+  async updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
     const [tag, type] = parseTag(idOrUuid);
     const user = await this.userModel.findOne().where(type).equals(tag).lean().exec();
 
     if (!user) throw new NotFoundException("user");
 
-    await this.userModel
-      .updateOne({ hasBadge: true })
-      .where("id")
-      .equals(user.id)
-      .lean()
-      .exec();
+    await this.userModel.updateOne({ hasBadge: true }).where("id").equals(user.id).lean().exec();
 
     await writeFile(getBadgePath(user.id), badge);
   }
 
-  public async deleteBadge(idOrUuid: string): Promise<void> {
+  async deleteBadge(idOrUuid: string): Promise<void> {
     const [tag, type] = parseTag(idOrUuid);
 
     const user = await this.userModel
@@ -88,14 +89,11 @@ export class UserService {
     await rm(getBadgePath(user.id), { force: true });
   }
 
-  public async verifyUser(
-    uuidOrCode: string,
-    id: string,
-  ): Promise<User | null> {
+  async verifyUser(uuidOrCode: string, id: string): Promise<User | null> {
     const uuid =
-      uuidOrCode.length >= 32 ?
-        uuidOrCode.replaceAll("-", "") :
-        await this.getUuidFromCode(uuidOrCode);
+      uuidOrCode.length >= 32
+        ? uuidOrCode.replaceAll("-", "")
+        : await this.getUuidFromCode(uuidOrCode);
 
     // Unverify anyone previously linked to this UUID
     await this.userModel
@@ -105,25 +103,21 @@ export class UserService {
 
     // Link the discord id to the UUID
     const user = await this.userModel
-      .findOneAndUpdate(
-        { id },
-        { id, uuid, verifiedAt: Date.now() },
-        { upsert: true, new: true }
-      )
+      .findOneAndUpdate({ id }, { id, uuid, verifiedAt: Date.now() }, { upsert: true, new: true })
       .lean()
       .exec();
 
     return user;
   }
 
-  public async unverifyUser(idOrUuid: string): Promise<User | null> {
+  async unverifyUser(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
 
     const user = await this.userModel
       .findOneAndUpdate(
         { [type]: tag },
         { $unset: { uuid: "" }, unverifiedAt: Date.now() },
-        { new: true },
+        { new: true }
       )
       .lean()
       .exec();

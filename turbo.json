@@ -1,12 +1,30 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json", ".swcrc"],
+  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock"],
   "ui": "tui",
+  "futureFlags": {
+    "pruneIncludesGlobalFiles": true
+  },
+  "globalPassThroughEnv": [
+    "RUSTUP_HOME",
+    "CARGO_HOME",
+    "CARGO_TARGET_DIR"
+  ],
   "tasks": {
     "build": {
       "env": ["API_URL", "API_KEY"],
-      "outputs": ["dist/**", ".next/**", "pkg/**"],
+      "outputs": ["dist/**", ".next/**"],
       "dependsOn": ["^build"]
+    },
+    "@statsify/skin-renderer#build:napi": {
+      "outputs": ["*.node", "index.cjs", "index.d.ts"]
+    },
+    "@statsify/skin-renderer#build:wasm": {
+      "outputs": ["pkg/**"]
+    },
+    "api#build": {
+      "outputs": ["dist/**"],
+      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
     },
     "typecheck": {
       "outputs": [],
@@ -15,10 +33,6 @@
     "test": {
       "outputs": [],
       "dependsOn": ["build", "^test"]
-    },
-    "test:coverage": {
-      "outputs": ["coverage"],
-      "dependsOn": ["build", "^test:coverage"]
     },
     "lint": {
       "outputs": [],
@@ -29,6 +43,10 @@
       "dependsOn": []
     },
     "fmt": {
+      "outputs": [],
+      "dependsOn": []
+    },
+    "fmt:ci": {
       "outputs": [],
       "dependsOn": []
     }

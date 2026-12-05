@@ -8,19 +8,9 @@
 
 import * as Sentry from "@sentry/node";
 import { CommandListener } from "#lib";
-import {
-  CommandPoster,
-  I18nLoaderService,
-  loadCommands,
-  loadEvents,
-} from "@statsify/discord";
+import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@statsify/discord";
 import { Container } from "typedi";
-import {
-  FontLoaderService,
-  MongoLoaderService,
-  TagService,
-  TicketService,
-} from "#services";
+import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
 import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { RestClient, WebsocketShard } from "tiny-discord";
@@ -33,9 +23,6 @@ const directory = import.meta.dirname;
 
 const logger = new Logger("support-bot");
 const handleError = logger.error.bind(logger);
-
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
 
 setGlobalOptions({ schemaOptions: { _id: false } });
 
@@ -78,9 +65,7 @@ await poster.post(
 const websocket = new WebsocketShard({
   token: await config("supportBot.token"),
   intents:
-    GatewayIntentBits.Guilds |
-    GatewayIntentBits.GuildMessages |
-    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.Guilds | GatewayIntentBits.GuildMessages | GatewayIntentBits.GuildMembers,
 });
 
 await loadEvents(websocket, join(directory, "./events"));
@@ -88,3 +73,6 @@ const listener = CommandListener.create(websocket, rest, commands);
 Container.get(TicketService).init();
 
 await listener.listen();
+
+process.on("uncaughtException", handleError);
+process.on("unhandledRejection", handleError);

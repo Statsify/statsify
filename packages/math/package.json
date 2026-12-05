@@ -1,17 +1,16 @@
 {
   "name": "@statsify/math",
   "version": "0.0.0",
-  "main": "dist/index.js",
-  "types": "src/index.ts",
   "type": "module",
+  "main": "src/index.ts",
   "scripts": {
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23"
+    "@statsify/util": "workspace:^"
   }
 }

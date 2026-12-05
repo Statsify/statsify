@@ -2,24 +2,24 @@
   "name": "verify-server",
   "version": "0.0.0",
   "private": true,
-  "main": "dist/index.js",
   "type": "module",
+  "main": "src/index.ts",
   "scripts": {
     "start": "node --enable-source-maps .",
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "lint:ci": "oxlint --format=github"
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@sentry/node": "^7.118.0",
+    "@sentry/node": "catalog:",
     "@statsify/assets": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "@typegoose/typegoose": "^12.6.0",
-    "minecraft-protocol": "1.61.0",
-    "mongoose": "^8.5.2"
+    "@typegoose/typegoose": "catalog:",
+    "minecraft-protocol": "1.68.0",
+    "mongoose": "catalog:"
   }
 }

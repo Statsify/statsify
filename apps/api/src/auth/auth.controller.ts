@@ -16,12 +16,16 @@ import { GetKeyResponse } from "@statsify/api-client";
 
 @Controller("/auth")
 export class AuthController {
-  public constructor(private readonly authService: AuthService) {}
+  private readonly authService: AuthService;
+
+  constructor(authService: AuthService) {
+    this.authService = authService;
+  }
 
   @Post("/key")
   @Auth({ role: AuthRole.ADMIN })
   @ApiExcludeEndpoint()
-  public async createKey(@Body() { name }: AddKeyDto): Promise<string> {
+  async createKey(@Body() { name }: AddKeyDto): Promise<string> {
     return this.authService.createKey(name);
   }
 
@@ -29,11 +33,8 @@ export class AuthController {
   @Get("/key")
   @Auth()
   @ApiOkResponse({ type: GetKeyResponse })
-  public async getKey(
-    @Query() { key }: KeyParamDto,
-    @Headers() { "x-api-key": keyHeader }: KeyHeaderDto
-  ) {
-    const keyData = await this.authService.getKey(key ?? keyHeader);
+  async getKey(@Query() { key }: KeyParamDto, @Headers() { "x-api-key": keyHeader }: KeyHeaderDto) {
+    const keyData = await this.authService.getKey((key ?? keyHeader)!);
 
     return {
       success: !!keyData,

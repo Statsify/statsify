@@ -10,58 +10,57 @@ import { type APIData, formatTime } from "@statsify/util";
 import { Field } from "#metadata";
 import { add, ratio } from "@statsify/math";
 
-const limit = 10_000;
+const limit = 1_000;
 
 export class MegaWallsKit {
   @Field({ leaderboard: { limit } })
-  public wins: number;
+  wins: number;
 
   @Field({ leaderboard: { limit } })
-  public losses: number;
+  losses: number;
 
   @Field({ leaderboard: { limit } })
-  public wlr: number;
+  wlr: number;
 
   @Field({ leaderboard: { limit } })
-  public kills: number;
+  kills: number;
 
   @Field({ leaderboard: { limit } })
-  public deaths: number;
+  deaths: number;
 
   @Field({ leaderboard: { limit } })
-  public kdr: number;
+  kdr: number;
 
   @Field({ leaderboard: { limit } })
-  public finalKills: number;
+  finalKills: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public finalAssists: number;
+  finalAssists: number;
 
   @Field({ leaderboard: { limit } })
-  public finalDeaths: number;
+  finalDeaths: number;
 
   @Field({ leaderboard: { limit } })
-  public fkdr: number;
+  fkdr: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public assists: number;
+  assists: number;
 
   @Field({
-    leaderboard: { limit, formatter: formatTime },
-    historical: { enabled: false },
+    leaderboard: { limit: 10_000, formatter: formatTime },
   })
-  public playtime: number;
+  playtime: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public witherDamage: number;
+  witherDamage: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public witherKills: number;
+  witherKills: number;
 
   @Field({ leaderboard: { limit } })
-  public points: number;
+  points: number;
 
-  public constructor(data: APIData, kit: string) {
+  constructor(data: APIData, kit: string) {
     kit = kit ? `${kit}_` : kit;
 
     this.wins = data[`${kit}wins`];
@@ -85,7 +84,7 @@ export class MegaWallsKit {
     MegaWallsKit.applyRatios(this);
   }
 
-  public static applyRatios(kit: MegaWallsKit) {
+  static applyRatios(kit: MegaWallsKit) {
     kit.kdr = ratio(kit.kills, kit.deaths);
     kit.fkdr = ratio(kit.finalKills, kit.finalDeaths);
   }
@@ -93,42 +92,42 @@ export class MegaWallsKit {
 
 export class MegaWallsOverall extends MegaWallsKit {
   @Field()
-  public declare wins: number;
+  declare wins: number;
 
   @Field()
-  public declare losses: number;
+  declare losses: number;
 
   @Field()
-  public declare wlr: number;
+  declare wlr: number;
 
   @Field()
-  public declare kills: number;
+  declare kills: number;
 
   @Field()
-  public declare deaths: number;
+  declare deaths: number;
 
   @Field()
-  public declare kdr: number;
+  declare kdr: number;
 
   @Field()
-  public declare finalKills: number;
+  declare finalKills: number;
 
   @Field()
-  public declare finalAssists: number;
+  declare finalAssists: number;
 
   @Field()
-  public declare finalDeaths: number;
+  declare finalDeaths: number;
 
   @Field()
-  public declare fkdr: number;
+  declare fkdr: number;
 
   @Field()
-  public declare assists: number;
+  declare assists: number;
 
   @Field({ leaderboard: { formatter: formatTime } })
-  public declare playtime: number;
+  declare playtime: number;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     super(data, "");
 
     this.finalDeaths = add(data.final_deaths, data.finalDeaths);

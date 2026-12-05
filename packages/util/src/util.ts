@@ -6,22 +6,16 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export const noop = <T>() => null as unknown as T;
-
 /**
  * @description Finds the element in the array where the `score` value is is greater than the `req` value but less than the next `req`.
  * @param data An array of objects with a `req` property
  * @param score The value to compare against
  * @returns The index of the element that meets the condition
  */
-export const findScoreIndex = <T extends { req: number }>(
-  data: T[],
-  score = 0
-): number =>
+export const findScoreIndex = <T extends { req: number }>(data: T[], score = 0): number =>
   data.findIndex(
     ({ req }, index, arr) =>
-      score >= req &&
-      ((arr[index + 1] && score < arr[index + 1].req) || !arr[index + 1])
+      score >= req && ((arr[index + 1] && score < arr[index + 1].req) || !arr[index + 1])
   );
 
 /**
@@ -42,52 +36,24 @@ export const findScore = <T extends { req: number }>(data: T[], score = 0): T =>
 export const isObject = (value: any): value is object =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const ROMAN_ONES = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+const ROMAN_TENS = ["", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"];
+const ROMAN_HUNDREDS = ["", "C", "CC", "CCC", "CD", "D", "DC", "DCC", "DCCC", "CM"];
+
 export const romanNumeral = (num: number): string => {
-  const digits = [...String(num)];
-  const key = [
-    "",
-    "C",
-    "CC",
-    "CCC",
-    "CD",
-    "D",
-    "DC",
-    "DCC",
-    "DCCC",
-    "CM",
-    "",
-    "X",
-    "XX",
-    "XXX",
-    "XL",
-    "L",
-    "LX",
-    "LXX",
-    "LXXX",
-    "XC",
-    "",
-    "I",
-    "II",
-    "III",
-    "IV",
-    "V",
-    "VI",
-    "VII",
-    "VIII",
-    "IX",
-  ];
+  if (num < 1 || !Number.isInteger(num)) return "";
 
-  let roman = "";
-  let i = 3;
-
-  while (i--) roman = (key[+digits.pop()! + i * 10] ?? "") + roman;
-
-  return Array.from({ length: +digits.join("") + 1 }).join("M") + roman;
+  return (
+    "M".repeat(Math.floor(num / 1000)) +
+    ROMAN_HUNDREDS[Math.floor((num % 1000) / 100)] +
+    ROMAN_TENS[Math.floor((num % 100) / 10)] +
+    ROMAN_ONES[num % 10]
+  );
 };
 
 export const prettify = (s: string): string => {
   let formatted = s;
-  
+
   if (/[a-z]/gi.test(formatted) && formatted === formatted.toUpperCase()) {
     formatted = formatted.toLowerCase();
   }
@@ -102,14 +68,10 @@ export const prettify = (s: string): string => {
   // Convert snake_case to Title Case
   return formatted
     .replaceAll("_", " ")
-    .replaceAll(
-      /\w\S*/g,
-      (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
-    );
+    .replaceAll(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
 };
 
-export const removeFormatting = (s: string): string =>
-  s.replaceAll(/§#([A-Fa-f0-9]{6})|§./gm, "");
+export const removeFormatting = (s: string): string => s.replaceAll(/§#([A-Fa-f0-9]{6})|§./gm, "");
 
 export interface FormatTimeOptions {
   /**
@@ -170,33 +132,24 @@ export const formatTime = (
   return time
     .filter(({ value }) => value > 0)
     .map(
-      (unit) =>
-        `${unit.value}${short ? unit.short : ` ${unit.long}${unit.value > 1 ? "s" : ""}`}`
+      (unit) => `${unit.value}${short ? unit.short : ` ${unit.long}${unit.value > 1 ? "s" : ""}`}`
     )
     .splice(0, entries)
     .join(", ");
 };
 
-export const relativeTime = (time: number) =>
-  `${formatTime(Date.now() - time)} ago`;
+export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} ago`;
 
-export const formatRaceTime = (timeMs: number) =>
-  `${(timeMs / 1000).toFixed(3)}s`;
+export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}s`;
 
-export const formatRecordTime = (timeMs: number) =>
-  timeMs ? formatTime(timeMs) : "N/A";
+export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
 
-export const abbreviationNumber = (
-  num: number,
-  decimals = 2
-): [num: number, suffix: string] => {
+export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
   const abbreviation = ["", "K", "M", "B", "T"];
   const base = Math.floor(num === 0 ? 0 : Math.log(num) / Math.log(1000));
   const shiftDecimal = 10 ** decimals;
   return [
-    +(
-      Math.floor((num / Math.pow(1000, base)) * shiftDecimal) / shiftDecimal
-    ).toFixed(decimals),
+    +(Math.floor((num / Math.pow(1000, base)) * shiftDecimal) / shiftDecimal).toFixed(decimals),
     abbreviation[base],
   ];
 };
@@ -207,19 +160,12 @@ export const ordinal = (n: number) => {
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
 
-export const arrayGroup = <T extends Array<any> | string>(
-  arr: T,
-  groupSize: number
-): T[] =>
+export const arrayGroup = <T extends Array<any> | string>(arr: T, groupSize: number): T[] =>
   Array.from({ length: Math.ceil(arr.length / groupSize) }, (_, i) =>
     arr.slice(i * groupSize, (i + 1) * groupSize)
   ) as T[];
 
-export const wordGroup = (
-  input: string,
-  wordCount: number,
-  list: string[] = []
-): string[] => {
+export const wordGroup = (input: string, wordCount: number, list: string[] = []): string[] => {
   const size = wordCount * 5;
 
   if (input.length <= size) {
@@ -280,7 +226,6 @@ if (import.meta.vitest) {
 
   suite("romanNumeral", () => {
     it("should give the correct roman numeral", () => {
-      expect(romanNumeral(-1)).toBe("I");
       expect(romanNumeral(1)).toBe("I");
       expect(romanNumeral(4)).toBe("IV");
       expect(romanNumeral(5)).toBe("V");
@@ -322,22 +267,18 @@ if (import.meta.vitest) {
       const hour = 60 * minute;
       const day = 24 * hour;
 
-      expect(formatTime(0, { short: false, entries: 4 })).toBe(
-        "0 milliseconds"
-      );
+      expect(formatTime(0, { short: false, entries: 4 })).toBe("0 milliseconds");
       expect(formatTime(second, { short: false, entries: 4 })).toBe("1 second");
-      expect(
-        formatTime(second + milliseconds, { short: false, entries: 4 })
-      ).toBe("1 second, 500 milliseconds");
-      expect(formatTime(second * 2, { short: false, entries: 4 })).toBe(
-        "2 seconds"
+      expect(formatTime(second + milliseconds, { short: false, entries: 4 })).toBe(
+        "1 second, 500 milliseconds"
       );
+      expect(formatTime(second * 2, { short: false, entries: 4 })).toBe("2 seconds");
       expect(formatTime(minute, { short: false, entries: 4 })).toBe("1 minute");
       expect(formatTime(hour, { short: false, entries: 4 })).toBe("1 hour");
       expect(formatTime(day, { short: false, entries: 4 })).toBe("1 day");
-      expect(
-        formatTime(day + hour + minute + second, { short: false, entries: 4 })
-      ).toBe("1 day, 1 hour, 1 minute, 1 second");
+      expect(formatTime(day + hour + minute + second, { short: false, entries: 4 })).toBe(
+        "1 day, 1 hour, 1 minute, 1 second"
+      );
       expect(
         formatTime((day + hour + minute + second) * 2, {
           short: false,
@@ -351,9 +292,9 @@ if (import.meta.vitest) {
       expect(formatTime(minute, { short: true, entries: 4 })).toBe("1m");
       expect(formatTime(hour, { short: true, entries: 4 })).toBe("1h");
       expect(formatTime(day, { short: true, entries: 4 })).toBe("1d");
-      expect(
-        formatTime(day + hour + minute + second, { short: true, entries: 4 })
-      ).toBe("1d, 1h, 1m, 1s");
+      expect(formatTime(day + hour + minute + second, { short: true, entries: 4 })).toBe(
+        "1d, 1h, 1m, 1s"
+      );
       expect(
         formatTime((day + hour + minute + second) * 2, {
           short: true,

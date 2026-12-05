@@ -26,19 +26,27 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 export class GuildService {
   private readonly logger = new Logger("GuildService");
 
-  public constructor(
-    private readonly hypixelService: HypixelService,
-    private readonly playerService: PlayerService,
-    private readonly guildLeaderboardService: GuildLeaderboardService,
-    @InjectModel(Guild) private readonly guildModel: ReturnModelType<typeof Guild>,
-    @InjectModel(Player) private readonly playerModel: ReturnModelType<typeof Player>
-  ) {}
+  private readonly hypixelService: HypixelService;
+  private readonly playerService: PlayerService;
+  private readonly guildLeaderboardService: GuildLeaderboardService;
+  private readonly guildModel: ReturnModelType<typeof Guild>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
 
-  public async get(
-    inputtedTag: string,
-    type: GuildQuery,
-    cache: CacheLevel
-  ): Promise<Guild | null> {
+  constructor(
+    hypixelService: HypixelService,
+    playerService: PlayerService,
+    guildLeaderboardService: GuildLeaderboardService,
+    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>
+  ) {
+    this.hypixelService = hypixelService;
+    this.playerService = playerService;
+    this.guildLeaderboardService = guildLeaderboardService;
+    this.guildModel = guildModel;
+    this.playerModel = playerModel;
+  }
+
+  async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
     let [cachedGuild, tag, displayName] = await this.getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
@@ -82,10 +90,13 @@ export class GuildService {
       }
 
       // Merge the exp history from hypixel and the cached guild
-      const combinedExpHistory: Record<string, number> = {
+      const combinedExpHistory = {
         ...cacheMember?.expHistoryDays?.reduce(
-          (acc, day, index) => ({ ...acc, [day]: cacheMember.expHistory[index] }),
-          {}
+          (acc, day, index) => {
+            acc[day] = cacheMember.expHistory[index];
+            return acc;
+          },
+          {} as Record<string, number>
         ),
         ...Object.fromEntries(
           member.expHistoryDays.map((day, index) => [day, member.expHistory[index]])
@@ -93,7 +104,11 @@ export class GuildService {
       };
 
       // Add all the days to the guild total exp history
-      for (const [index, [day, exp]] of Object.entries(combinedExpHistory).toSorted().toReversed().slice(0, 30).entries()) {
+      for (const [index, [day, exp]] of Object.entries(combinedExpHistory)
+        .toSorted()
+        .toReversed()
+        .slice(0, 30)
+        .entries()) {
         member.expHistory[index] = exp;
         member.expHistoryDays[index] = day;
         guildExpHistory[day] = guildExpHistory[day] ? guildExpHistory[day] + exp : exp;
@@ -113,23 +128,27 @@ export class GuildService {
       .exec();
 
     // Get scaled gexp
-   for (const [index, [day, exp]] of Object.entries(guildExpHistory).toSorted().toReversed().slice(0, 30).entries()) {
+    for (const [index, [day, exp]] of Object.entries(guildExpHistory)
+      .toSorted()
+      .toReversed()
+      .slice(0, 30)
+      .entries()) {
       const scaled = this.scaleGexp(exp);
-    
+
       guild.expHistory[index] = exp;
       guild.expHistoryDays[index] = day;
       guild.scaledExpHistory[index] = scaled;
-    
+
       if (index === 0) {
         guild.daily = exp;
         guild.scaledDaily = scaled;
       }
-    
+
       if (index < 7) {
         guild.weekly += exp;
         guild.scaledWeekly += scaled;
       }
-    
+
       guild.monthly += exp;
       guild.scaledMonthly += scaled;
     }
@@ -187,11 +206,7 @@ export class GuildService {
     return [guild, tag];
   }
 
-  private async handleGuildNotFound(
-    cachedGuild: Guild | null,
-    tag: string,
-    type: GuildQuery
-  ) {
+  private async handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
     // There is nothing to delete so just escape
     if (!cachedGuild) return;
 

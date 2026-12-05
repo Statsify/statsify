@@ -15,12 +15,10 @@ import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/
 import { Guild, getLeaderboardFields } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
-const list = getLeaderboardFields(Guild).map(
-  ([key, { leaderboard }]) => ({
-    value: key,
-    name: removeFormatting(leaderboard.name),
-  })
-);
+const list = getLeaderboardFields(Guild).map(([key, { leaderboard }]) => ({
+  value: key,
+  name: removeFormatting(leaderboard.name),
+}));
 
 const fuse = new Fuse(list, {
   keys: ["name", "key"],
@@ -32,20 +30,18 @@ const fuse = new Fuse(list, {
 });
 
 export class GuildLeaderboardArgument extends AbstractArgument {
-  public name = "leaderboard";
-  public description: LocalizationString;
-  public type = ApplicationCommandOptionType.String;
-  public required = true;
-  public autocomplete = true;
+  name = "leaderboard";
+  description: LocalizationString;
+  type = ApplicationCommandOptionType.String;
+  required = true;
+  autocomplete = true;
 
-  public constructor() {
+  constructor() {
     super();
     this.description = (t) => t("arguments.guild-leaderboard");
   }
 
-  public autocompleteHandler(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] {
+  autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
     const currentValue = context.option<string>(this.name, "").toLowerCase();
 
     if (!currentValue) return list.slice(0, 25);

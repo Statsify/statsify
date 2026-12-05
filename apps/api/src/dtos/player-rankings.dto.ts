@@ -6,15 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum } from "class-validator";
-import { Player, getLeaderboardFields } from "@statsify/schemas";
+import { Player } from "@statsify/schemas";
 import { UuidDto } from "./uuid.dto.js";
+import { createZodDto } from "nestjs-zod";
+import { leaderboardFields } from "./leaderboard-field.js";
 
-const fields = getLeaderboardFields(Player).map(([key]) => key);
-
-export class PlayerRankingsDto extends UuidDto {
-  @ApiProperty({ enum: fields, type: [String] })
-  @IsEnum(fields, { each: true })
-  public fields: string[];
-}
+export class PlayerRankingsDto extends createZodDto(
+  UuidDto.schema.extend({ fields: leaderboardFields(Player) })
+) {}

@@ -11,45 +11,45 @@ import type { APIData } from "@statsify/util";
 
 export class GuildMember {
   @Field()
-  public rank: string;
+  rank: string;
 
   @Field()
-  public uuid: string;
+  uuid: string;
 
   @Field()
-  public displayName?: string;
+  displayName?: string;
 
   @Field()
-  public username?: string;
+  username?: string;
 
   @Field({ leaderboard: { enabled: false } })
-  public joinTime: number;
+  joinTime: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public questParticipation: number;
+  questParticipation: number;
 
   @Field({ type: () => [Number], leaderboard: { enabled: false } })
-  public expHistory: number[];
+  expHistory: number[];
 
   @Field({ type: () => [String] })
-  public expHistoryDays: string[];
+  expHistoryDays: string[];
 
   @Field({ leaderboard: { enabled: false } })
-  public daily: number;
+  daily: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public weekly: number;
+  weekly: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public monthly: number;
+  monthly: number;
 
   @Field({ leaderboard: { enabled: false } })
-  public expiresAt: number;
+  expiresAt: number;
 
   @Field()
-  public guildId?: string;
+  guildId?: string;
 
-  public constructor(data: APIData) {
+  constructor(data: APIData) {
     this.rank = data.rank;
     this.uuid = data.uuid;
     this.joinTime = data.joined;
@@ -62,15 +62,17 @@ export class GuildMember {
     this.weekly = 0;
     this.monthly = 0;
 
-    for (const [index, [day, exp]] of Object.entries(data.expHistory as Record<string, number>).entries()) {
-        this.expHistory[index] = exp;
-        this.expHistoryDays[index] = day;
-        if (index === 0) this.daily = exp;
-        this.weekly += exp;
+    for (const [index, [day, exp]] of Object.entries(
+      data.expHistory as Record<string, number>
+    ).entries()) {
+      this.expHistory[index] = exp;
+      this.expHistoryDays[index] = day;
+      if (index === 0) this.daily = exp;
+      this.weekly += exp;
     }
   }
 
-  public static isGuildMaster(member: GuildMember): boolean {
+  static isGuildMaster(member: GuildMember): boolean {
     return !!/^guild\s*master$/i.test(member.rank);
   }
 }
