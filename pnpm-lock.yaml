@@ -773,6 +773,10 @@ importers:
         version: link:../render-core
 
   packages/textures:
+    dependencies:
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
     devDependencies:
       '@statsify/minecraft-font':
         specifier: workspace:^
@@ -780,6 +784,9 @@ importers:
       '@statsify/minecraft-models':
         specifier: workspace:^
         version: link:../minecraft-models
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
 
   packages/util: {}
 

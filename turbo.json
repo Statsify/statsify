@@ -30,6 +30,10 @@
       "outputs": ["pkg/**"],
       "dependsOn": ["^build"]
     },
+    "@statsify/textures#typecheck": {
+      "outputs": [],
+      "dependsOn": ["^typecheck", "@statsify/textures#build:wasm"]
+    },
     "api#build": {
       "outputs": ["dist/**"],
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
