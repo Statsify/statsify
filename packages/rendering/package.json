@@ -2,41 +2,18 @@
   "name": "@statsify/rendering",
   "version": "0.0.0",
   "type": "module",
-  "types": "./src/index.ts",
   "imports": {
-    "#colors": {
-      "types": "./src/colors/index.ts",
-      "default": "./dist/colors/index.js"
-    },
-    "#intrinsics": {
-      "types": "./src/intrinsics/index.ts",
-      "default": "./dist/intrinsics/index.js"
-    },
-    "#font": {
-      "types": "./src/font/index.ts",
-      "default": "./dist/font/index.js"
-    },
-    "#hooks": {
-      "types": "./src/hooks/index.ts",
-      "default": "./dist/hooks/index.js"
-    },
-    "#jsx": {
-      "types": "./src/jsx/index.ts",
-      "default": "./dist/jsx/index.js"
-    }
+    "#colors": "./src/colors/index.ts",
+    "#intrinsics": "./src/intrinsics/index.ts",
+    "#font": "./src/font/index.ts",
+    "#hooks": "./src/hooks/index.ts",
+    "#jsx": "./src/jsx/index.ts"
   },
   "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "default": "./dist/index.js"
-    },
-    "./jsx-runtime": {
-      "types": "./src/jsx-runtime/index.ts",
-      "default": "./dist/jsx-runtime/index.js"
-    }
+    ".": "./src/index.ts",
+    "./jsx-runtime": "./src/jsx-runtime/index.ts"
   },
   "scripts": {
-    "build": "swc src --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -44,11 +21,10 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@sentry/node": "^7.120.4",
+    "@sentry/node": "catalog:",
     "@statsify/assets": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.24",
-    "skia-canvas": "4.0.2",
-    "typedi": "^0.10.0"
+    "skia-canvas": "catalog:",
+    "typedi": "catalog:"
   }
 }
