@@ -7,7 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Agent, fetch } from "undici";
+import { Agent, type Response, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
@@ -19,6 +19,15 @@ export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
+
+class HypixelRequestError extends Error {
+  readonly response: Response;
+
+  constructor(response: Response) {
+    super(`Request failed with status code ${response.status}`);
+    this.response = response;
+  }
+}
 
 @Injectable()
 export class HypixelService {
@@ -41,6 +50,7 @@ export class HypixelService {
       });
   }
 
+  // Other failures reject because null makes the caller drop the cached guild
   getGuild(tag: string, type: "name" | "id" | "player") {
     return this.request<APIData>("/guild", { [type]: tag })
       .then((data) => {
@@ -49,7 +59,11 @@ export class HypixelService {
       })
       .catch((err) => {
         this.logger.error(err);
-        return null;
+
+        const status = err.cause?.response?.status;
+        if (status === 400 || status === 422) return null;
+
+        throw err;
       });
   }
 
@@ -132,7 +146,7 @@ export class HypixelService {
       child?.setHttpStatus(response.status);
       child?.finish();
 
-      if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
+      if (!response.ok) throw new HypixelRequestError(response);
 
       const body = (await response.json()) as T;
       return body;
