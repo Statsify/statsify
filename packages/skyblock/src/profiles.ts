@@ -40,14 +40,17 @@ function isNew(member: APIData) {
   return member.leveling !== undefined && !member.leveling.experience && !skillXp && !inventoryOff;
 }
 
-// A member who left keeps a deletion_notice, and an invitee is unconfirmed.
+const isPending = (member: APIData) => member.profile?.coop_invitation?.confirmed === false;
+
+// Co-op sums count ex-members too, so this keeps everyone who accepted.
+export const getCoopMembers = (profile: APIData) =>
+  Object.entries<APIData>(profile.members).filter(([, member]) => !isPending(member));
+
+// A member who left keeps a deletion_notice.
 export function isMember(profile: APIData, uuid: string) {
   const member = profile.members[uuid];
   if (!member) return false;
-  return (
-    member.profile?.deletion_notice === undefined &&
-    member.profile?.coop_invitation?.confirmed !== false
-  );
+  return member.profile?.deletion_notice === undefined && !isPending(member);
 }
 
 function getLevelColor(level: number) {
@@ -65,7 +68,7 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     cuteName: profile.cute_name,
     gameMode: getGameMode(profile),
     selected: profile.selected ?? false,
-    members: Object.entries<APIData>(profile.members).map(([id, other]) => ({
+    members: getCoopMembers(profile).map(([id, other]) => ({
       uuid: id,
       removed: other.profile?.deletion_notice !== undefined,
     })),

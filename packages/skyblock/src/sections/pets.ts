@@ -19,6 +19,7 @@ function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
 
   return {
     uuid: pet.uuid ?? undefined,
+    uniqueId: pet.uniqueId ?? undefined,
     type: pet.type,
     name: getPetName(pet.type),
     rarity,

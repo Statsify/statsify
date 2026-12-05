@@ -88,6 +88,8 @@ export function parseItemsResource(raw: APIData): ItemsResource {
           rift_transferrable,
           npc_sell_price,
           glowing,
+          generator,
+          generator_tier,
         }: APIData) => [
           id,
           {
@@ -101,6 +103,8 @@ export function parseItemsResource(raw: APIData): ItemsResource {
             riftOnly: origin === "RIFT" && !rift_transferrable ? true : undefined,
             npcPrice: npc_sell_price,
             glowing,
+            generator,
+            generatorTier: generator_tier,
           },
         ]
       )

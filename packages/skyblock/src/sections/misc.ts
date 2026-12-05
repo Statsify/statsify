@@ -6,17 +6,45 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { BESTIARY } from "#data";
 import { AUCTION_KEYS, AUCTION_STATS, type MiscSection } from "#types";
-import type { APIData } from "@statsify/util";
+import { add } from "@statsify/math";
+import { prettify, type APIData } from "@statsify/util";
 
 const TOP = 20;
 
-const getTopCounts = (counts: Record<string, number> = {}) =>
-  Object.entries(counts)
-    .filter(([id]) => id !== "total")
+const FAMILIES = BESTIARY.pages.flatMap(({ families }) => families);
+
+// player_stats drops the level from a kill id, so one id can span families.
+const toMobId = (id: string) => id.replace(/_\d+$/, "");
+const BESTIARY_MOBS = new Set(FAMILIES.flatMap(({ ids }) => ids.map(toMobId)));
+
+// The bestiary counts the mobs it lists, and player_stats counts the rest.
+function getTopCounts(bestiary: APIData | undefined, counts: Record<string, number> = {}) {
+  const tracked = bestiary !== undefined && Object.keys(bestiary).length > 0;
+  // Two families on different pages share a name, so counts add up by name.
+  const byName = new Map<string, number>();
+  const addCount = (name: string, amount: number) =>
+    byName.set(name, (byName.get(name) ?? 0) + amount);
+
+  if (tracked) {
+    for (const { name, ids } of FAMILIES) {
+      addCount(name, add(...ids.map((id) => Number(bestiary[id] ?? 0))));
+    }
+  }
+
+  for (const [id, amount] of Object.entries(counts)) {
+    if (id === "total") continue;
+    if (tracked && BESTIARY_MOBS.has(toMobId(id))) continue;
+    addCount(prettify(id), amount);
+  }
+
+  return [...byName]
+    .filter(([, amount]) => amount > 0)
     .toSorted((a, b) => b[1] - a[1])
     .slice(0, TOP)
-    .map(([id, count]) => ({ id, count }));
+    .map(([name, count]) => ({ name, count }));
+}
 
 export function getMisc(member: APIData): MiscSection {
   const stats = member.player_stats ?? {};
@@ -25,8 +53,8 @@ export function getMisc(member: APIData): MiscSection {
   return {
     kills: stats.kills?.total ?? 0,
     deaths: stats.deaths?.total ?? 0,
-    topKills: getTopCounts(stats.kills),
-    topDeaths: getTopCounts(stats.deaths),
+    topKills: getTopCounts(member.bestiary?.kills, stats.kills),
+    topDeaths: getTopCounts(member.bestiary?.deaths, stats.deaths),
     highestDamage: stats.highest_damage,
     highestCriticalDamage: stats.highest_critical_damage,
     auctions: Object.fromEntries(
@@ -43,4 +71,43 @@ export function getMisc(member: APIData): MiscSection {
     candy: stats.candy_collected?.total ?? 0,
     soulflow: member.item_data?.soulflow ?? 0,
   };
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getTopCounts", () => {
+    it("should name bestiary families from the bestiary and the rest from player_stats", () => {
+      const bestiary = {
+        zealot_enderman_55: 30,
+        zealot_bruiser_100: 10,
+        unburried_zombie_30: 4,
+        unburried_zombie_60: 1,
+        enderman_1: 3,
+        enderman_50: 2,
+      };
+      const stats = {
+        total: 999,
+        zealot_enderman: 38,
+        unburried_zombie: 5,
+        enderman: 5,
+        void: 7,
+      };
+
+      expect(getTopCounts(bestiary, stats)).toEqual([
+        { name: "Zealot", count: 40 },
+        { name: "Void", count: 7 },
+        { name: "Enderman", count: 5 },
+        { name: "Crypt Ghoul", count: 4 },
+        { name: "Golden Ghoul", count: 1 },
+      ]);
+    });
+
+    it("should read player_stats alone without a bestiary", () => {
+      expect(getTopCounts(undefined, { enderman: 5, void: 7 })).toEqual([
+        { name: "Void", count: 7 },
+        { name: "Enderman", count: 5 },
+      ]);
+    });
+  });
 }
