@@ -61,10 +61,7 @@ export class SkinService {
     extruded: boolean,
     { yaw, pose, cape, armor = {} }: Omit<SkinRenderDto, "uuid">
   ): Promise<Buffer> {
-    const [skin, resolvedArmor] = await Promise.all([
-      this.getSkin(uuid),
-      this.resolveArmor(armor),
-    ]);
+    const [skin, resolvedArmor] = await Promise.all([this.getSkin(uuid), this.resolveArmor(armor)]);
 
     const [{ skin: image }, capeTexture] = await Promise.all([
       this.resolveSkin(skin.skinUrl, skin.slim),
