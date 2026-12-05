@@ -9,6 +9,12 @@ ARG SUPERCRONIC_AMD64_SHA256=e618162b8c48b42027460defcfebf68349011c99c65e263a996
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
 ARG SUPERCRONIC_ARM64_TAG=v0.2.52
 ARG SUPERCRONIC_ARM64_SHA256=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d
+# renovate: datasource=github-release-attachments depName=wasm-bindgen/wasm-pack
+ARG WASM_PACK_AMD64_TAG=v0.15.1
+ARG WASM_PACK_AMD64_SHA256=410101009739b9d01c7d5affaaad6e9c9a24b4cba6791a4805db8e89b9bf7af2
+# renovate: datasource=github-release-attachments depName=wasm-bindgen/wasm-pack
+ARG WASM_PACK_ARM64_TAG=v0.15.1
+ARG WASM_PACK_ARM64_SHA256=7004853c7925ae1984033b5f25866ec604bbc921ef956d5e6c5595bc5af6d30c
 
 FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 
@@ -45,7 +51,7 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 FROM base AS pruner
 RUN --mount=type=bind,target=/src,rw \
     cd /src && \
-    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
+    turbo prune api discord-bot support-bot verify-server site --docker --out-dir /pruned
 
 FROM base AS deps
 WORKDIR /app
@@ -74,6 +80,41 @@ FROM deps AS backgrounds
 COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
+
+FROM scratch AS wasm-pack-amd64
+ARG WASM_PACK_AMD64_TAG
+ARG WASM_PACK_AMD64_SHA256
+ADD --checksum=sha256:${WASM_PACK_AMD64_SHA256} \
+    https://github.com/wasm-bindgen/wasm-pack/releases/download/${WASM_PACK_AMD64_TAG}/wasm-pack-${WASM_PACK_AMD64_TAG}-x86_64-unknown-linux-musl.tar.gz /wasm-pack.tar.gz
+
+FROM scratch AS wasm-pack-arm64
+ARG WASM_PACK_ARM64_TAG
+ARG WASM_PACK_ARM64_SHA256
+ADD --checksum=sha256:${WASM_PACK_ARM64_SHA256} \
+    https://github.com/wasm-bindgen/wasm-pack/releases/download/${WASM_PACK_ARM64_TAG}/wasm-pack-${WASM_PACK_ARM64_TAG}-aarch64-unknown-linux-musl.tar.gz /wasm-pack.tar.gz
+
+FROM wasm-pack-${TARGETARCH} AS wasm-pack
+
+FROM deps AS site-builder
+RUN --mount=type=bind,from=wasm-pack,target=/wasm-pack \
+    tar -xzf /wasm-pack/wasm-pack.tar.gz -C /usr/local/bin --strip-components=1 --wildcards "*/wasm-pack" && \
+    rustup target add wasm32-unknown-unknown
+COPY --from=pruner /pruned/full/ .
+ARG VITE_SENTRY_RELEASE
+RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=cargo-target,target=/app/target \
+    --mount=type=cache,id=turbo,target=/app/.turbo/cache \
+    turbo run build --filter=site
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
+WORKDIR /app/apps/site
+RUN --mount=type=secret,id=sentry-auth-token,env=SENTRY_AUTH_TOKEN \
+    --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
+    if [ -n "$SENTRY_AUTH_TOKEN" ]; then \
+      pnpm dlx @sentry/cli@2 sourcemaps upload --release "$VITE_SENTRY_RELEASE" --url-prefix "~/assets" .output/public/assets; \
+    fi && \
+    rm -f .output/public/assets/*.map
 
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
@@ -129,6 +170,14 @@ FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
 USER statsify
+
+FROM runtime AS site
+# the site finds the repository root by this file
+COPY pnpm-workspace.yaml pnpm-workspace.yaml
+COPY --from=site-builder /app/apps/site apps/site
+WORKDIR /app/apps/site
+USER statsify
+CMD ["node", "--enable-source-maps", ".output/server/index.mjs"]
 
 FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
