@@ -18,16 +18,15 @@ jobs:
     name: Deploy
     runs-on: core
     environment: production
+    env:
+      TAG: ${{ github.sha }}
+      COMPOSE_PROFILES: tunnel
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           token: ${{ secrets.REPO_PAT }}
           submodules: recursive
-
-      # Compose reads these from here, so compose commands run in this checkout match the deploy
-      - name: Save the deploy settings
-        run: printf 'TAG=%s\nCOMPOSE_PROFILES=tunnel\n' "$GITHUB_SHA" > .env
 
       - name: Remove old images
         run: docker image prune -af --filter "until=336h"
