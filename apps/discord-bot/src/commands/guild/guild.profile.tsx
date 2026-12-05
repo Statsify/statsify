@@ -19,7 +19,7 @@ import {
 import { GameId, Guild, GuildMember, Progression, User } from "@statsify/schemas";
 import { GexpTable } from "./gexp.table.js";
 import { LocalizeFunction } from "@statsify/discord";
-import { StyleLocation } from "@statsify/rendering";
+import { type StyleLocation, useComponentWidth } from "@statsify/rendering";
 import { arrayGroup, wordGroup } from "@statsify/util";
 import { formatDateTime } from "#lib/format-date-time";
 import { ratio } from "@statsify/math";
@@ -350,39 +350,52 @@ const formatGuildAchievement = (achievement: Progression, t: LocalizeFunction) =
 
 const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
   const { achievements } = guild;
-  const ranksGroups = arrayGroup(guild.ranks, 3);
+
+  const achievementCells = (
+    [
+      ["Prestige", achievements.prestigeTier, achievements.prestigeProgression],
+      [
+        "Experience Kings",
+        achievements.experienceKingsTier,
+        achievements.experienceKingsProgression,
+      ],
+      ["Winners", achievements.winnersTier, achievements.winnersProgression],
+      ["Family", achievements.familyTier, achievements.familyProgression],
+    ] as const
+  ).map(([name, tier, progression]) => (
+    <Table.td
+      title={formatGuildAchievementTitle(name, tier)}
+      value={formatGuildAchievement(progression, t)}
+      color="§e"
+    />
+  ));
+
+  const rankLabels = guild.ranks.map((rank) => `${rank.name}${rank.tag ? ` [${rank.tag}]` : ""}`);
+  const rankWidth = Math.max(
+    ...rankLabels.map((label) =>
+      useComponentWidth(
+        <box>
+          <text>{label}</text>
+        </box>
+      )
+    )
+  );
+  const achievementWidth = Math.max(...achievementCells.map((cell) => useComponentWidth(cell)));
+  const nameWidth = useComponentWidth(
+    <box>
+      <text>§^4^{guild.nameFormatted}</text>
+    </box>
+  );
+  const widthWithoutRanks = Math.max(2 * achievementWidth, nameWidth);
+  const rankRows = arrayGroup(rankLabels, 3 * rankWidth > widthWithoutRanks ? 2 : 3);
 
   return (
     <>
       <GuildBlock width="100%" title="Guild Achievements">
         <Table.table>
-          <Table.tr>
-            <Table.td
-              title={formatGuildAchievementTitle("Prestige", achievements.prestigeTier)}
-              value={formatGuildAchievement(achievements.prestigeProgression, t)}
-              color="§e"
-            />
-            <Table.td
-              title={formatGuildAchievementTitle(
-                "Experience Kings",
-                achievements.experienceKingsTier
-              )}
-              value={formatGuildAchievement(achievements.experienceKingsProgression, t)}
-              color="§e"
-            />
-          </Table.tr>
-          <Table.tr>
-            <Table.td
-              title={formatGuildAchievementTitle("Winners", achievements.winnersTier)}
-              value={formatGuildAchievement(achievements.winnersProgression, t)}
-              color="§e"
-            />
-            <Table.td
-              title={formatGuildAchievementTitle("Family", achievements.familyTier)}
-              value={formatGuildAchievement(achievements.familyProgression, t)}
-              color="§e"
-            />
-          </Table.tr>
+          {arrayGroup(achievementCells, 2).map((row) => (
+            <Table.tr>{row}</Table.tr>
+          ))}
         </Table.table>
       </GuildBlock>
       <GuildBlock width="100%" title="Guild Quests">
@@ -393,13 +406,11 @@ const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
         </Table.table>
       </GuildBlock>
       <GuildBlock width="100%" title="Guild Ranks">
-        {ranksGroups.map((ranks) => (
+        {rankRows.map((row) => (
           <div width="100%">
-            {ranks.map((rank) => (
-              <box width={`1/${ranks.length}`}>
-                <text>
-                  {`${guild.tagColor.code}${rank.name}${rank.tag ? ` [${rank.tag}]` : ""}`}
-                </text>
+            {row.map((label) => (
+              <box width={`1/${row.length}`}>
+                <text>{`${guild.tagColor.code}${label}`}</text>
               </box>
             ))}
           </div>
