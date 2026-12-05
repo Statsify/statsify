@@ -34,10 +34,10 @@ import { SkinService } from "./skin.service.js";
 @Controller("/skin")
 @ApiTags("Skins")
 export class SkinController {
-  readonly #skinService: SkinService;
+  private readonly skinService: SkinService;
 
   constructor(skinService: SkinService) {
-    this.#skinService = skinService;
+    this.skinService = skinService;
   }
 
   @Get("/head")
@@ -45,7 +45,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Player Head" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   async getHead(@Query() { uuid, size }: HeadDto) {
-    const head = await this.#skinService.getHead(uuid, size);
+    const head = await this.skinService.getHead(uuid, size);
 
     return new StreamableFile(head, { type: "image/png" });
   }
@@ -55,7 +55,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get a Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   async getRender(@Query() { uuid, ...options }: SkinRenderDto) {
-    const render = await this.#skinService.getRender(uuid, false, options);
+    const render = await this.skinService.getRender(uuid, false, options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -64,7 +64,7 @@ export class SkinController {
   @ApiOperation({ summary: "Get an Extruded Player Render" })
   @ApiBadRequestResponse({ type: ErrorResponse })
   async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
-    const render = await this.#skinService.getRender(uuid, true, options);
+    const render = await this.skinService.getRender(uuid, true, options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -74,7 +74,7 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
   async getKartRender(@Query() options: KartRenderDto) {
-    const render = await this.#skinService.getKartRender(options);
+    const render = await this.skinService.getKartRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -87,7 +87,7 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
   async getWarlordsRender(@Query() options: WarlordsRenderDto) {
-    const render = await this.#skinService.getWarlordsRender(options);
+    const render = await this.skinService.getWarlordsRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -97,7 +97,7 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
   async getSmashRender(@Query() options: SmashRenderDto) {
-    const render = await this.#skinService.getSmashRender(options);
+    const render = await this.skinService.getSmashRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
@@ -108,7 +108,7 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: PlayerNotFoundException })
   async getTextures(@Query() { player }: PlayerDto) {
-    const skin = await this.#skinService.getSkin(player);
+    const skin = await this.skinService.getSkin(player);
     return { success: !!skin, skin };
   }
 }

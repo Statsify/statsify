@@ -47,8 +47,7 @@ impl ArmorLayer {
   pub fn inflation(self) -> f32 {
     match self {
       ArmorLayer::Outer => 1.0,
-      // The game's leggings sit 0.5 out, where the flat outer layer reaches on
-      // the body's sides, so they move just past it
+      // The game's 0.5 would sit on the flat outer layer's sides, so leggings go just past it
       ArmorLayer::Inner => 0.55,
     }
   }
