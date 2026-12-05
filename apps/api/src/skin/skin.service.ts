@@ -338,7 +338,7 @@ const SKULL_TEXTURES: Record<(typeof SKULLS)[number], Buffer> = {
 
 const UNDYED_LEATHER = 0xa0_65_40;
 
-// 1.8 has no copper or netherite armor, and 26.3 draws it in 1.8's layout
+// 1.8 has no copper or netherite armor, and the latest client draws it in 1.8's layout
 const MODERN_ARMOR: ArmorPieceDto["material"][] = ["copper", "netherite"];
 
 const getArmorTexturePath = (
@@ -351,7 +351,7 @@ const getArmorTexturePath = (
   }
 
   const model = layer === 1 ? "humanoid" : "humanoid_leggings";
-  return getMinecraftTexturePath(`textures/entity/equipment/${model}/${material}`, "26.3");
+  return getMinecraftTexturePath(`textures/entity/equipment/${model}/${material}`, "latest");
 };
 
 async function resolveArmorPiece(
