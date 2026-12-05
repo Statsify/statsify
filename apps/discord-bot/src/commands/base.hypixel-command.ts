@@ -54,8 +54,6 @@ export interface ProfileData<T extends GamesWithBackgrounds, K = never> {
 }
 
 export type ModeEmoji = LocalizationString | false | undefined;
-export const localizeKey = (key?: string): LocalizationString | undefined =>
-  key ? (t) => t(key) : undefined;
 
 export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   getPreProfileData?(player: Player): K | Promise<K>;
@@ -69,6 +67,7 @@ export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
     mode: M,
     submodes: SubModeForMode<T, M>[]
   ): ModeEmoji[];
+  getModeDescriptions?(modes: GameModeWithSubModes<T>[]): LocalizationString[];
 }
 
 @Command({
@@ -103,12 +102,13 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     const allModes = this.modes.getModes();
     const filteredModes = this.filterModes?.(player, allModes) ?? allModes;
     const emojis = this.getModeEmojis?.(filteredModes) ?? [];
+    const descriptions = this.getModeDescriptions?.(filteredModes) ?? [];
 
     const pages: Page[] = filteredModes.map((mode, index) => {
       const pageInput = {
         label: mode.formatted,
-        description: localizeKey(mode.description),
-        emoji: emojis[index] ?? localizeKey(mode.emoji),
+        description: descriptions[index],
+        emoji: emojis[index],
       };
 
       const filteredSubmodes = this.filterSubmodes?.(player, mode) ?? mode.submodes;
@@ -148,8 +148,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       const subPages = filteredSubmodes.map(
         (submode, index): SubPage => ({
           label: submode.formatted,
-          description: localizeKey(submode.description),
-          emoji: submodeEmojis[index] ?? localizeKey(submode.emoji),
+          emoji: submodeEmojis[index],
           generator: async (t) => {
             const background = await getBackground(
               ...mapBackground(

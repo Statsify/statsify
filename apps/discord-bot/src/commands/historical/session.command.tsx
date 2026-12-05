@@ -44,6 +44,7 @@ import {
   Command,
   CommandContext,
   EmbedBuilder,
+  type LocalizationString,
   type LocalizeFunction,
   Page,
   paginate,
@@ -80,11 +81,16 @@ import { WoolGamesProfile } from "../woolgames/woolgames.profile.js";
 import { filterBlitzKits } from "../blitzsg/blitzsg.command.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { fromUnixTime } from "date-fns";
+import {
+  getArcadeModeDescriptions,
+  getArcadeModeEmojis,
+  getArcadeSubModeEmojis,
+} from "../arcade/arcade.command.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getDuelsModeEmojis } from "../duels/duels.command.js";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
-import { type BaseProfileProps, type ModeEmoji, localizeKey } from "#commands/base.hypixel-command";
+import type { BaseProfileProps, ModeEmoji } from "#commands/base.hypixel-command";
 import type { HistoricalTimeData } from "#components";
 
 @Command({ description: "session stats" })
@@ -109,6 +115,9 @@ export class SessionCommand {
           return mode.submodes.filter((submode) => submode.api !== "roundWins");
         return mode.submodes;
       },
+      getModeEmojis: getArcadeModeEmojis,
+      getSubModeEmojis: getArcadeSubModeEmojis,
+      getModeDescriptions: getArcadeModeDescriptions,
     });
   }
 
@@ -372,6 +381,7 @@ export class SessionCommand {
     filterSubmodes,
     getModeEmojis,
     getSubModeEmojis,
+    getModeDescriptions,
   }: {
     context: CommandContext;
     modes: GameModes<T>;
@@ -389,6 +399,7 @@ export class SessionCommand {
       mode: M,
       submodes: SubModeForMode<T, M>[]
     ): ModeEmoji[];
+    getModeDescriptions?(modes: GameModeWithSubModes<T>[]): LocalizationString[];
   }) {
     const user = context.getUser();
 
@@ -407,6 +418,7 @@ export class SessionCommand {
     const allModes = modes.getModes();
     const displayedModes = filterModes ? filterModes(player, allModes) : allModes;
     const modeEmojis = getModeEmojis ? getModeEmojis(displayedModes) : [];
+    const modeDescriptions = getModeDescriptions ? getModeDescriptions(displayedModes) : [];
 
     const getContent = (t: LocalizeFunction) => {
       if (player.isNew)
@@ -420,8 +432,8 @@ export class SessionCommand {
     const pages: Page[] = displayedModes.map((mode, index) => {
       const pageInput = {
         label: mode.formatted,
-        description: localizeKey(mode.description),
-        emoji: modeEmojis[index] ?? localizeKey(mode.emoji),
+        description: modeDescriptions[index],
+        emoji: modeEmojis[index],
       };
 
       const submodes = filterSubmodes?.(player, mode) ?? mode.submodes;
@@ -467,8 +479,7 @@ export class SessionCommand {
       const subPages = submodes.map(
         (submode, index): SubPage => ({
           label: submode.formatted,
-          description: localizeKey(submode.description),
-          emoji: submodeEmojis[index] ?? localizeKey(submode.emoji),
+          emoji: submodeEmojis[index],
           generator: async (t) => {
             const background = await getBackground(
               ...mapBackground(
