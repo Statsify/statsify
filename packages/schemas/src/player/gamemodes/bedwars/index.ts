@@ -82,6 +82,7 @@ export class BedWars {
       fieldName: "Level",
       hidden: true,
       formatter: (exp: number) => getIntendedFormattedLevel(Math.floor(getLevel(exp))),
+      searchBy: getLevel,
       additionalFields: ["this.overall.wins", "this.overall.finalKills", "this.overall.fkdr"],
     },
     historical: {

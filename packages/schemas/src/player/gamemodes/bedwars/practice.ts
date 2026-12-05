@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatRaceTime } from "@statsify/util";
+import { type APIData, formatRaceTime, parseTime } from "@statsify/util";
 import { Field } from "#metadata";
 import { add, deepAdd, ratio } from "@statsify/math";
 
@@ -34,7 +34,7 @@ class BedWarsPracticeMode {
 }
 
 const recordOptions = {
-  leaderboard: { sort: "ASC", formatter: formatRaceTime, limit: 50_000 },
+  leaderboard: { sort: "ASC", formatter: formatRaceTime, parser: parseTime, limit: 50_000 },
   historical: { enabled: false },
 } as const;
 

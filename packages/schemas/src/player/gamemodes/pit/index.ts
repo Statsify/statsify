@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatTime, parseTime } from "@statsify/util";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
@@ -40,6 +40,7 @@ export class Pit {
         const level = getLevel(prestige, exp);
         return getLevelFormatted(level, prestige);
       },
+      searchBy: getPrestige,
     },
     historical: {
       hidden: false,
@@ -123,7 +124,7 @@ export class Pit {
   })
   totalMysticsEnchanted: number;
 
-  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
+  @Field({ leaderboard: { formatter: formatTime, parser: parseTime, limit: 50_000 } })
   playtime: number;
 
   @Field({ leaderboard: { limit: 50_000 } })
