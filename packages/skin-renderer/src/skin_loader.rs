@@ -75,8 +75,7 @@ pub fn load_cape_from_memory(cape: &[u8]) -> Result<DynamicImage> {
   Ok(padded)
 }
 
-// A worn player head is a skin, so it gets the cleanup the game gives the wearer's own.
-// Of the vanilla mob skulls, only the skeletons' open bottom changes, and the neck covers it.
+// Player heads get the game's skin cleanup, which changes no visible pixel of a mob skull
 pub fn load_skull_from_memory(skull: &[u8]) -> Result<DynamicImage> {
   let skull = load_texture_from_memory(skull)?;
 
