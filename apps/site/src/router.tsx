@@ -31,7 +31,7 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     defaultPreload: "intent",
-    defaultNotFoundComponent: NotFound,
+    defaultNotFoundComponent: () => <NotFound />,
     defaultErrorComponent: ErrorPage,
     // On the server, the error page reports a failed loader itself.
     defaultOnCatch: reportRouteError,
@@ -54,5 +54,9 @@ export function getRouter() {
 declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;
+  }
+
+  interface StaticDataRouteOption {
+    tabIcon?: (loaderData: unknown) => string | undefined;
   }
 }

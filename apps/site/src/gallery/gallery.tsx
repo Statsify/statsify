@@ -24,6 +24,7 @@ import {
   TITLES,
 } from "./fixtures";
 import { Background } from "~/components/ui/background";
+import { BingoPlayerNotFound } from "~/features/bingo/player-not-found";
 import { Board } from "~/components/icons/board";
 import { Box } from "~/components/ui/box";
 import { Brand, Logo, Wordmark } from "~/components/icons/logo";
@@ -35,22 +36,29 @@ import { Command } from "~/components/ui/command";
 import { Discord } from "~/components/icons/discord";
 import { Divider } from "~/components/ui/divider";
 import { ErrorPage } from "~/components/error-page";
-import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
+import { FilterBox, wordMatcher } from "~/components/filter-box";
+import { FindPlayer, PageNav } from "~/features/leaderboards/leaderboard-table";
 import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
+import { GameGrid } from "~/features/player/player-page";
 import {
   FoldedList,
   GameHeader,
-  GameNav,
   LevelPanel,
   ListLines,
   ListPanel,
   ListStat,
   ModeSwitcher,
+  NeverPlayed,
+  NoStatMatches,
   StatPanel,
 } from "~/features/game/game-page";
+import { GameNav } from "~/features/game/game-nav";
 import { GitHub } from "~/components/icons/github";
 import { InlineStat, StatCell } from "~/components/ui/stat";
+import { LeaderboardCards } from "~/features/leaderboards/leaderboard-cards";
+import { ListFailed, NoMatches } from "~/features/leaderboards/leaderboard-index";
 import { LogoError } from "~/components/icons/logo-error";
+import { LookupButton, PlayerNotFoundView } from "~/features/player/player-not-found";
 import { Menu } from "~/components/icons/menu";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { Nametag } from "~/components/ui/nametag";
@@ -75,9 +83,9 @@ import { YouTube } from "~/components/icons/youtube";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 import { orpc } from "~/lib/orpc";
 import { removeFormatting } from "@statsify/util/util";
-import { wordMatcher } from "~/components/filter-box";
+import { useTranslation } from "react-i18next";
 import type { ActionResult } from "~/features/player/player-actions";
-import type { StatCell as Stat } from "@statsify/contract";
+import type { PlayerIdentity, StatCell as Stat } from "@statsify/contract";
 
 const CAPTION = "text-mc-1 text-mc-gray";
 
@@ -104,11 +112,17 @@ const SECTIONS = [
   { id: "home", title: "Home pieces", Content: HomeSection },
   { id: "media", title: "Skins, icons and backgrounds", Content: MediaSection },
   { id: "errors", title: "Errors", Content: ErrorSection },
+  {
+    id: "lookups",
+    title: "Unknown players and lookups",
+    Content: LookupSection,
+  },
+  { id: "empty", title: "Empty states", Content: EmptySection },
   { id: "navigation", title: "Navigation", Content: NavigationSection },
 ];
 
 export function Gallery() {
-  // `LeaderboardTable` scrolls its highlighted row into view on mount.
+  // `LeaderboardCards` scrolls its highlighted row into view on mount.
   useEffect(() => {
     if (!globalThis.location.hash) globalThis.scrollTo(0, 0);
   }, []);
@@ -477,22 +491,27 @@ function GameSection() {
           <StatPanel section={{ title: null, rows: [[TOKENS]] }} username={username} />
         </Demo>
       </div>
-      <Demo label="Games: the player's game pages in the registry's order, links from md up, a Games button on phones, one never played dimmed">
+      <Demo label="Games: a button over the player's game pages in the registry's order, one never played dimmed">
         <div className="relative">
-          <GameNav page={GAME_PAGE} />
+          <GameNav games={GAME_PAGE.games} username={username} current={GAME_PAGE.game.key} />
         </div>
       </Demo>
-      <Demo label="The Games button open on phones: a grid of the pages, the current one marked">
-        <div className="max-md:min-h-56">
+      <Demo label="The Games button open: a grid of the pages, the current one marked">
+        <div className="min-h-56">
           <div className="relative">
-            <GameNav page={GAME_PAGE} open />
+            <GameNav
+              games={GAME_PAGE.games}
+              username={username}
+              current={GAME_PAGE.game.key}
+              open
+            />
           </div>
         </div>
       </Demo>
-      <Demo label="24 pages, open: past 10, the Games button at every width">
+      <Demo label="24 pages, open: the grid at every width">
         <div className="min-h-[41rem] sm:min-h-[29rem] lg:min-h-[23rem] xl:min-h-[20rem]">
           <div className="relative">
-            <GameNav page={{ ...GAME_PAGE, games: GAME_NAV_ALL }} open />
+            <GameNav games={GAME_NAV_ALL} username={username} current={GAME_PAGE.game.key} open />
           </div>
         </div>
       </Demo>
@@ -619,6 +638,24 @@ function SearchSection() {
   );
 }
 
+// The refresh action's outcomes, without the API.
+const ok = async (): Promise<ActionResult<unknown>> => ({
+  ok: true,
+  data: null,
+});
+const limited = async (): Promise<ActionResult<unknown>> => ({
+  ok: false,
+  code: "TOO_MANY_REQUESTS",
+  retryAfter: 125,
+});
+const answerUnavailable = async (): Promise<ActionResult<never>> => ({
+  ok: false,
+  code: "UNAVAILABLE",
+});
+const failing = async (): Promise<ActionResult<unknown>> => {
+  throw new Error("The gallery's refresh always fails");
+};
+
 function RefreshSection() {
   // Built once, so the countdowns run against the clock the page loaded with.
   const [now] = useState(() => Date.now());
@@ -630,14 +667,10 @@ function RefreshSection() {
   return (
     <div className="flex flex-col gap-6">
       <Demo label="Ready">
-        <RefreshBar {...expired} refresh={async () => ({ ok: true, data: null })} />
+        <RefreshBar {...expired} refresh={ok} />
       </Demo>
       <Demo label="Cooling down after an update">
-        <RefreshBar
-          updatedAt={now - 25_000}
-          expiresAt={now + 95_000}
-          refresh={async () => ({ ok: true, data: null })}
-        />
+        <RefreshBar updatedAt={now - 25_000} expiresAt={now + 95_000} refresh={ok} />
       </Demo>
       <Demo label="Updating">
         <AfterClick>
@@ -646,29 +679,17 @@ function RefreshSection() {
       </Demo>
       <Demo label="Over the Hypixel budget">
         <AfterClick>
-          <RefreshBar
-            {...expired}
-            refresh={async () => ({
-              ok: false,
-              code: "TOO_MANY_REQUESTS",
-              retryAfter: 125,
-            })}
-          />
+          <RefreshBar {...expired} refresh={limited} />
         </AfterClick>
       </Demo>
-      <Demo label="Hypixel didn't answer">
+      <Demo label="Hypixel didn't answer, or nothing answered within 10 s: the page keeps its stats">
         <AfterClick>
-          <RefreshBar {...expired} refresh={async () => ({ ok: false, code: "UNAVAILABLE" })} />
+          <RefreshBar {...expired} refresh={answerUnavailable} />
         </AfterClick>
       </Demo>
-      <Demo label="Failed">
+      <Demo label="Failed (a 500 or a dropped connection)">
         <AfterClick>
-          <RefreshBar
-            {...expired}
-            refresh={async () => {
-              throw new Error("The gallery's refresh always fails");
-            }}
-          />
+          <RefreshBar {...expired} refresh={failing} />
         </AfterClick>
       </Demo>
     </div>
@@ -692,10 +713,10 @@ function LeaderboardSection() {
   return (
     <>
       <Demo label="Rows: the top three, a highlighted row, a long name and nine digits">
-        <LeaderboardTable page={LEADERBOARD_PAGE} />
+        <LeaderboardCards page={LEADERBOARD_PAGE} />
       </Demo>
       <Demo label="Empty">
-        <LeaderboardTable page={{ ...LEADERBOARD_PAGE, rows: [] }} />
+        <LeaderboardCards page={{ ...LEADERBOARD_PAGE, rows: [] }} />
       </Demo>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Demo label="Page nav, first page">
@@ -880,12 +901,92 @@ function ErrorSection() {
           <NotFound />
         </div>
       </Demo>
-      <Demo label="Error, with Try again">
+      <Demo label="Error, with Try again: the API is down, or a page fails to load">
         <div className="flex flex-col">
           <ErrorPage error={new Error("The gallery's error")} reset={() => {}} />
         </div>
       </Demo>
     </>
+  );
+}
+
+// The lookup's outcomes, without the API or Turnstile.
+const lookupResult = (result: ActionResult<PlayerIdentity>) => async () => result;
+const LOOKUPS = [
+  ["Looking up", () => new Promise<ActionResult<PlayerIdentity>>(() => {})],
+  ["Hypixel doesn't know the name", lookupResult({ ok: false, code: "NOT_FOUND" })],
+  ["Hypixel didn't answer, or nothing answered within 10 s", answerUnavailable],
+  [
+    "Over the Hypixel budget, with the wait",
+    lookupResult({ ok: false, code: "TOO_MANY_REQUESTS", retryAfter: 125 }),
+  ],
+  ["The verification didn't go through", lookupResult({ ok: false, code: "VERIFICATION" })],
+  [
+    "Failed (a 500 or a dropped connection)",
+    async (): Promise<ActionResult<PlayerIdentity>> => {
+      throw new Error("The gallery's lookup always fails");
+    },
+  ],
+] as const;
+
+function LookupSection() {
+  return (
+    <>
+      <Demo label="An unknown player, with the lookup (no Turnstile widget in the gallery)">
+        <div className="flex flex-col">
+          <PlayerNotFoundView name="zzznotaplayer" turnstileSiteKey="" lookup={LOOKUPS[0][1]} />
+        </div>
+      </Demo>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {LOOKUPS.map(([label, lookup]) => (
+          <Demo key={label} label={label}>
+            <AfterClick>
+              <LookupButton name="zzznotaplayer" turnstileSiteKey="" lookup={lookup} />
+            </AfterClick>
+          </Demo>
+        ))}
+      </div>
+      <Demo label="Bingo: an unknown player, sent to their player page to look them up">
+        <div className="flex flex-col">
+          <BingoPlayerNotFound name="zzznotaplayer" />
+        </div>
+      </Demo>
+    </>
+  );
+}
+
+function EmptySection() {
+  const { t } = useTranslation();
+
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <Demo label="A player with no game stats">
+        <GameGrid games={[]} username="ZeroStats" />
+      </Demo>
+      <Demo label="A game the player has never played (also Quests with none done)">
+        <NeverPlayed name="ZeroStats" game="BedWars" />
+      </Demo>
+      <Demo label="A game page's filter that matches nothing">
+        <div className="flex flex-col gap-4">
+          <FilterBox
+            value="zzz"
+            onChange={() => {}}
+            label={t("game.filter")}
+            count={t("filter.count", { shown: "0", total: "12" })}
+          />
+          <NoStatMatches query="zzz" />
+        </div>
+      </Demo>
+      <Demo label="Leaderboards: a filter that matches nothing">
+        <NoMatches query="zzzz" />
+      </Demo>
+      <Demo label="Leaderboards: the list for the filter didn't load">
+        <div className="flex flex-col gap-4">
+          <FilterBox value="bw" onChange={() => {}} label={t("leaderboards.filter")} />
+          <ListFailed />
+        </div>
+      </Demo>
+    </div>
   );
 }
 

@@ -13,7 +13,7 @@ import { API_TIMEOUT_MS } from "./rpc.server";
 import { siteConfig } from "./config.server";
 
 export async function proxySkin(
-  path: "/skin/stored" | "/skin/head/stored",
+  path: "/skin/stored" | "/skin/head/stored" | "/skin/texture",
   search: URLSearchParams,
   fixed: Record<string, string> = {}
 ): Promise<Response> {
@@ -62,11 +62,13 @@ export async function proxySkin(
     });
   }
 
+  const model = upstream.headers.get("X-Skin-Model");
   return new Response(upstream.body, {
     status: 200,
     headers: {
       "Content-Type": upstream.headers.get("content-type") ?? "image/png",
       "Cache-Control": "public, max-age=3600",
+      ...(model && { "X-Skin-Model": model }),
     },
   });
 }

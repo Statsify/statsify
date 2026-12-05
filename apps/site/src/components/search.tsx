@@ -9,24 +9,25 @@
 /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role --
  * the input is an APG combobox, and <datalist> can't hold styled links. */
 
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
 import { cn } from "~/lib/util";
 import { orpc } from "~/lib/orpc";
 import { useDebounce } from "~/hooks/use-debounce";
 import { useOutisdeClick } from "~/hooks/use-outside-click";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
 
-/**
- * Where a submitted name goes: the player page, its Bingo boards, or the
- * `/player?q=` result cards.
- */
-type SearchTarget = "player" | "bingo" | "results";
+type SearchTarget = "player" | "bingo" | "results" | GameTarget;
+
+interface GameTarget {
+  game: string;
+  search: { mode?: string; submode?: string; period?: string };
+}
 
 // The keyboard scrolling reads `itemHeight`, so it must match `item`.
 const SIZES = {
@@ -62,29 +63,42 @@ function usePlayerSuggestions(input: string, focused: boolean) {
   );
 }
 
-function useSearchNavigation(target: SearchTarget) {
-  const navigate = useNavigate();
+function getSearchLink(name: string, target: SearchTarget) {
+  if (typeof target === "object") {
+    return linkOptions({
+      to: "/{-$locale}/player/$name/$game",
+      params: { name, game: target.game },
+      search: target.search,
+    });
+  }
 
-  return (name: string) => {
-    switch (target) {
-      case "bingo":
-        return navigate({
-          to: "/{-$locale}/player/$name/bingo",
-          params: { name },
-        });
-      case "results":
-        return navigate({ to: "/{-$locale}/player", search: { q: name } });
-      case "player":
-        return navigate({ to: "/{-$locale}/player/$name", params: { name } });
-    }
-  };
+  switch (target) {
+    case "bingo":
+      return linkOptions({
+        to: "/{-$locale}/player/$name/bingo",
+        params: { name },
+      });
+    case "results":
+      return linkOptions({ to: "/{-$locale}/player", search: { q: name } });
+    case "player":
+      return linkOptions({ to: "/{-$locale}/player/$name", params: { name } });
+  }
 }
+
+const isTyping = (event: KeyboardEvent) =>
+  event.isComposing ||
+  event.ctrlKey ||
+  event.metaKey ||
+  event.altKey ||
+  (event.target instanceof HTMLElement &&
+    (event.target.isContentEditable || event.target.matches("input, textarea, select")));
 
 type SearchProps = {
   className?: string;
   defaultValue?: string;
   disabled?: boolean;
   compact?: boolean;
+  shortcut?: boolean;
   placeholder?: string;
 } & (
   | { target?: SearchTarget; onSearch?: never }
@@ -97,27 +111,58 @@ export function Search({
   disabled,
   target = "player",
   compact = false,
+  shortcut = false,
   placeholder,
   onSearch,
 }: SearchProps) {
   const { t } = useTranslation();
   const size = SIZES[compact ? "compact" : "regular"];
+  // A box with its own placeholder (a leaderboard's "find a player") is named
+  // by it, apart from the site's search.
+  const label = placeholder ?? t("search.label");
+  const inputRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState(defaultValue);
   const [query, setQuery] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
   const suggestions = usePlayerSuggestions(query, focused);
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
-  const navigateTo = useSearchNavigation(target);
-  const go = onSearch ?? navigateTo;
+  const navigate = useNavigate();
+  const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const count = suggestions.data?.length ?? 0;
 
-  const ref = useOutisdeClick<HTMLFormElement>(() => {
+  const close = () => {
     setFocused(false);
     setSelected(undefined);
-  });
+  };
+  // The result cards' box keeps a submitted name, since the cards below are for
+  // it.
+  const done = (keep = false) => {
+    close();
+    if (!keep) {
+      setInput("");
+      setQuery("");
+    }
+    inputRef.current?.blur();
+  };
+
+  const ref = useOutisdeClick<HTMLFormElement>(close);
+
+  useEffect(() => {
+    if (!shortcut) return;
+
+    const focus = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.defaultPrevented || isTyping(event)) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    };
+
+    document.addEventListener("keydown", focus);
+    return () => document.removeEventListener("keydown", focus);
+  }, [shortcut]);
 
   function onSelectionChange(selected: number) {
     setSelected(selected);
@@ -136,6 +181,8 @@ export function Search({
   }
 
   return (
+    /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+       -- onBlur only closes the sheet when focus leaves the whole search */
     <form
       ref={ref}
       className={cn("relative", className)}
@@ -144,32 +191,42 @@ export function Search({
         const formData = new FormData(event.currentTarget);
         const query = String(formData.get("search") ?? "").trim();
         if (!query) return;
+        done(target === "results" && !onSearch);
         void go(query);
+      }}
+      // Focus going nowhere (a click on the page) is the outside click's to
+      // judge.
+      onBlur={(event) => {
+        if (
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          close();
       }}
     >
       <div
-        className={cn(
-          "flex items-center bg-blackify-800 -outline-offset-2 focus-within:outline-2 focus-within:outline-white/60",
-          size.bar
-        )}
+        className={cn("flex items-center bg-blackify-800 focus-within:focus-ring-inset", size.bar)}
       >
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
+          ref={inputRef}
           name="search"
+          aria-keyshortcuts={shortcut ? "/" : undefined}
           placeholder={placeholder ?? t("search.placeholder")}
           className={cn(
-            "placeholder:text-mc-gray text-white outline-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
+            "placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
             size.text
           )}
           value={input}
           onChange={(event) => {
             setQuery(event.target.value);
             setInput(event.target.value);
+            setFocused(true);
           }}
           // Enter isn't handled here, since it submits the form natively.
           onKeyDown={(event) => {
             if (event.key === "Escape") {
-              setSelected(undefined);
+              close();
               return;
             }
 
@@ -195,14 +252,14 @@ export function Search({
           enterKeyHint="search"
           disabled={disabled}
           onFocus={() => setFocused(true)}
-          aria-label={t("search.label")}
+          aria-label={label}
         />
       </div>
       <div
         ref={containerRef}
         id={listId}
         role="listbox"
-        aria-label={t("search.label")}
+        aria-label={label}
         hidden={!focused || count === 0}
         className={cn(
           "absolute z-100 w-full overflow-auto bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0_/_0.5)]",
@@ -218,6 +275,7 @@ export function Search({
             target={target}
             compact={compact}
             onSearch={onSearch}
+            onPick={() => done()}
           />
         ))}
       </div>
@@ -232,6 +290,7 @@ function SearchPlayer({
   target,
   compact,
   onSearch,
+  onPick,
 }: {
   id: string;
   player: string;
@@ -239,6 +298,7 @@ function SearchPlayer({
   target: SearchTarget;
   compact: boolean;
   onSearch?: (name: string) => unknown;
+  onPick: () => void;
 }) {
   const size = SIZES[compact ? "compact" : "regular"];
   const className = cn(
@@ -247,13 +307,19 @@ function SearchPlayer({
   );
   const text = cn("text-white selection:bg-white/50", size.text);
 
+  // Rows are reached with the arrow keys (`aria-activedescendant`), so Tab
+  // leaves the box rather than walking them.
   if (onSearch) {
     return (
       <button
         id={id}
         type="button"
         role="option"
-        onClick={() => void onSearch(player)}
+        tabIndex={-1}
+        onClick={() => {
+          onPick();
+          void onSearch(player);
+        }}
         aria-selected={selected}
         className={className}
       >
@@ -262,28 +328,14 @@ function SearchPlayer({
     );
   }
 
-  // A suggestion opens its page, even when the target is the result cards.
-  if (target === "bingo") {
-    return (
-      <Link
-        id={id}
-        role="option"
-        to="/{-$locale}/player/$name/bingo"
-        params={{ name: player }}
-        aria-selected={selected}
-        className={className}
-      >
-        <p className={text}>{player}</p>
-      </Link>
-    );
-  }
-
+  // A suggestion opens the page it names, never the result cards.
   return (
     <Link
+      {...getSearchLink(player, target === "results" ? "player" : target)}
       id={id}
       role="option"
-      to="/{-$locale}/player/$name"
-      params={{ name: player }}
+      tabIndex={-1}
+      onClick={onPick}
       aria-selected={selected}
       className={className}
     >

@@ -6,32 +6,77 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { Hint, Spoken, useHint } from "./hint";
 import { Link } from "@tanstack/react-router";
 import { cn } from "~/lib/util";
+import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode } from "react";
+
+export const glossaryKey = (label: string) => label.slice(label.lastIndexOf(".") + 1);
+
+export function useStatName(): (label: string) => string | undefined {
+  const { t, i18n } = useTranslation();
+
+  return (label) => {
+    const key = `default:glossary.${glossaryKey(label)}.name`;
+    return i18n.exists(key) ? t(key) : undefined;
+  };
+}
+
+export function StatNumber({
+  value,
+  trim = false,
+  linked = false,
+}: {
+  value: number;
+  trim?: boolean;
+  linked?: boolean;
+}) {
+  const n = useNumberFormat(trim);
+  const exact = useExactNumber();
+  const Short = linked ? Spoken : Hint;
+  return <Short full={exact(value)}>{n(value)}</Short>;
+}
 
 // The link needs a positioned ancestor for its full-cell focus outline.
 export const STAT_LINK =
-  "outline-none after:absolute after:-inset-1 hover:after:bg-white/10 focus-visible:after:outline-2 focus-visible:after:outline-white/60";
+  "focus-ring-none after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:after:bg-white/10 active:after:bg-white/10 focus-visible:after:focus-ring";
 
 export function Hidden() {
   const { t } = useTranslation();
   return <span className="text-mc-gray">{t("default:stats.hidden")}</span>;
 }
 
+// Even widths keep centered Minecraft 24 text off half pixels, which blur.
+export const SNAP_LARGE = "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-start";
+
+// Each word gets its own even box, so a wrapped title stays on whole pixels.
+function SnappedLabel({ label }: { label: string }) {
+  return label.split(" ").map((word, index) => (
+    <Fragment key={index}>
+      {index > 0 && " "}
+      <span className={cn("lg:inline-block", SNAP_LARGE)}>{word}</span>
+    </Fragment>
+  ));
+}
+
 // Cells render `<dt>` and `<dd>`, so they go inside a `<dl>`.
 export function StatCell({
   label,
   value,
+  info,
   color = "text-mc-white",
   style,
+  large = false,
   className,
 }: {
   label: ReactNode;
   value: ReactNode;
+  info?: ReactNode;
   color?: string;
   style?: CSSProperties;
+  large?: boolean;
   className?: string;
 }) {
   return (
@@ -43,8 +88,20 @@ export function StatCell({
       )}
       style={style}
     >
-      <dt className="line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word">{label}</dt>
-      <dd className="max-w-full text-mc-2">{value}</dd>
+      <dt
+        className={cn(
+          "line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word",
+          large && "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5"
+        )}
+      >
+        {large && typeof label === "string" ? <SnappedLabel label={label} /> : label}
+      </dt>
+      {/* A `<dl>` holds only terms and details, so the control goes in the
+          `<dd>`. */}
+      <dd className={cn("max-w-full text-mc-2", large && cn("lg:text-mc-3", SNAP_LARGE))}>
+        {value}
+        {info}
+      </dd>
     </div>
   );
 }
@@ -54,18 +111,32 @@ export function InlineStat({
   value,
   color = "text-mc-white",
   style,
+  large = false,
   className,
 }: {
-  label: string;
+  label: ReactNode;
   value: ReactNode;
   color?: string;
   style?: CSSProperties;
+  large?: boolean;
   className?: string;
 }) {
+  // The row is an even box (`SNAP_LARGE`), and its label and value whole
+  // pixels, so the value starts on one too.
+  const snap = large && "lg:w-[calc-size(fit-content,round(up,size,1px))]";
+
   return (
-    <div className={cn("flex min-w-0 items-baseline gap-1 text-mc-1", className)}>
-      <dt className="shrink-0 text-mc-gray after:content-[':']">{label}</dt>
-      <dd className={cn("min-w-0 truncate", color)} style={style}>
+    <div
+      className={cn(
+        "flex min-w-0 items-baseline gap-1 text-mc-1",
+        large && cn("lg:max-w-full lg:text-mc-1.5", SNAP_LARGE),
+        className
+      )}
+    >
+      <dt className={cn("shrink-0 text-mc-gray after:content-[':']", snap)}>{label}</dt>
+      {/* Room inside the clip for a Hint's focus ring and its hard shadow (6
+          px). */}
+      <dd className={cn("-m-1.5 min-w-0 truncate p-1.5", snap, color)} style={style}>
         {value}
       </dd>
     </div>
@@ -76,24 +147,37 @@ export function LeaderboardLink({
   field,
   username,
   stat,
+  full,
+  exact,
   children,
 }: {
   field: string;
   username: string;
   stat: string;
+  full?: string;
+  exact?: string;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  // Over the whole cell the link covers, not just its text.
+  const { props, tooltip } = useHint(
+    [full, exact].filter(Boolean).join(": ") || undefined,
+    (link) => link.closest(".relative") ?? link
+  );
 
   return (
-    <Link
-      to="/{-$locale}/leaderboards/$field"
-      params={{ field }}
-      search={{ around: username }}
-      className={STAT_LINK}
-    >
-      {children}
-      <span className="sr-only"> {t("game.leaderboard", { stat })}</span>
-    </Link>
+    <>
+      <Link
+        to="/{-$locale}/leaderboards/$field"
+        params={{ field }}
+        search={{ around: username }}
+        className={STAT_LINK}
+        {...props}
+      >
+        {children}
+        <span className="sr-only"> {t("game.leaderboard", { stat: full ?? stat })}</span>
+      </Link>
+      {tooltip}
+    </>
   );
 }

@@ -6,17 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { z } from "zod";
+import type { Category, Difficulty } from "./boards";
 
 export const CATEGORIES = ["casual", "pvp", "classic"] as const;
 export const DIFFICULTIES = ["easy", "hard"] as const;
 
-/* eslint-disable-next-line unicorn/prefer-top-level-await --
- * zod's fallback value, not a promise */
-const knownOrUndefined = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
-
-// A bad value such as `?difficulty=1` falls back to the default board.
-export const BoardSearchSchema = z.object({
-  category: knownOrUndefined(z.enum(CATEGORIES)),
-  difficulty: knownOrUndefined(z.enum(DIFFICULTIES)),
+// A hand check, since zod would weigh on every first load.
+export const validateBoardSearch = (
+  search: Record<string, unknown>
+): { category?: Category; difficulty?: Difficulty } => ({
+  category: CATEGORIES.find((category) => category === search.category),
+  difficulty: DIFFICULTIES.find((difficulty) => difficulty === search.difficulty),
 });
