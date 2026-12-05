@@ -44,6 +44,8 @@ const TRANSLATORS = (
   .map(([flag, lang, tr]) => `${flag} ${lang}: ${tr.map((t) => `\`${t}\``).join(", ")}`)
   .join("\n");
 
+const RELEASE = process.env.SENTRY_RELEASE;
+
 @Command({ description: (t) => t("commands.ping") })
 export class PingCommand {
   async run(): Promise<IMessage> {
@@ -63,6 +65,8 @@ export class PingCommand {
       )
       .color(STATUS_COLORS.info)
       .thumbnail("attachment://logo.png");
+
+    if (RELEASE) embed.footer(RELEASE);
 
     const logo = await readFile(getLogoPath(UserLogo.DEFAULT, 64));
 
