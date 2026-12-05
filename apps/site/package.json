@@ -30,24 +30,24 @@
     "@tanstack/react-router": "1.170.45",
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.169.3",
-    "date-fns": "^4.1.0",
+    "date-fns": "catalog:",
     "i18next": "26.5.3",
     "motion": "^12.23.25",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-i18next": "17.1.0",
     "tailwind-merge": "^3.6.0",
-    "zod": "^4.1.5"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.3",
-    "@types/node": "^25.9.1",
+    "@types/node": "catalog:",
     "@types/react": "^19.2.16",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "6.1.2",
     "nitro": "3.0.260903-beta",
     "tailwindcss": "4.3.3",
-    "typescript": "^7.0.2",
+    "typescript": "catalog:",
     "vite": "8.3.4"
   }
 }
