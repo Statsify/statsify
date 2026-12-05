@@ -118,7 +118,7 @@ export class PlayerService {
   }
 
   async getDisplayNames(usernames: string[]): Promise<Map<string, string>> {
-    const players: Pick<Player, "usernameToLower" | "displayName">[] = await this.#playerModel
+    const players: Pick<Player, "usernameToLower" | "displayName">[] = await this.playerModel
       .find({ usernameToLower: { $in: usernames.map((name) => name.toLowerCase()) } })
       .select({ _id: false, usernameToLower: true, displayName: true })
       .lean()
