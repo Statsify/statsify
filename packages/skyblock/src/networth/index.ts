@@ -17,9 +17,8 @@ import { add } from "@statsify/math";
 import { boostedRarity } from "#leveling";
 import { describeKey, lookupKeys } from "#prices";
 import { getItemTexture, getPetTexture, resourceTexture } from "#textures";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, NetworthItem, NetworthSection, PriceMap } from "#types";
-import type { RawItem, RawItemsResource, RawPet } from "#raw";
 import {
   NETWORTH_SECTION,
   SECTIONS,
@@ -33,9 +32,9 @@ const TOP_ITEMS = 10;
 const ESSENCE_HEAD = "c4db4adfa9bf48ff5d41707ae34ea78bd2371659fcd8cd8934749af4cce9b";
 
 // Sacks and essence come back with neither item nor petData.
-type Priced = Omit<Item, "item"> & { item?: RawItem; petData?: RawPet };
+type Priced = Omit<Item, "item"> & { item?: APIData; petData?: APIData };
 
-type Parsed = RawItem | RawPet | { id: string; amount: number };
+type Parsed = APIData | { id: string; amount: number };
 
 let networthPrices: { asOf: number; prices: Record<string, number> } | undefined;
 
@@ -108,7 +107,7 @@ function getUnpriced(
 let networthItemsUpdated: number | undefined;
 
 // Our patch stops the library fetching the items resource itself.
-function setNetworthItems(resource: RawItemsResource) {
+function setNetworthItems(resource: APIData) {
   if (networthItemsUpdated === resource.lastUpdated) return;
   setItems(resource.items);
   networthItemsUpdated = resource.lastUpdated;

@@ -17,9 +17,8 @@ import { PET_TEXTURES, SKYBLOCK_XP, getPetName } from "#data";
 import { getAccessorySteps, keepBestPerChain } from "./accessories.js";
 import { getItemCost, getPetKeyName, parsePetKey } from "#prices";
 import { getPetTexture } from "#textures";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import type { ItemsResource, PriceMap, SkyBlockLevelSection } from "#types";
-import type { RawMember } from "#raw";
 
 type Source = SkyBlockLevelSection["sources"][number];
 
@@ -34,7 +33,7 @@ const getGainOverHighest = (current: number, highest: number | undefined, added:
   Math.max(0, current + added - Math.max(current, highest ?? 0));
 
 function getAccessorySources(
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap,
   market: boolean
@@ -65,13 +64,13 @@ function getAccessorySources(
   return keepBestPerChain(ranked).filter(({ outsideBag, cost }) => !market || outsideBag || cost);
 }
 
-function getPetSources(member: RawMember, prices: PriceMap, market: boolean) {
+function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
   const score = getPetScore(member);
   const getPetXp = (points: number) =>
     getGainOverHighest(score, member.leveling?.highest_pet_score, points) *
     SKYBLOCK_XP.pet_score_xp;
 
-  const owned = new Set((member.pets_data?.pets ?? []).map(({ type }) => type));
+  const owned = new Set<string>((member.pets_data?.pets ?? []).map(({ type }: APIData) => type));
   const best = new Map<string, Source>();
 
   if (!market) {
@@ -125,7 +124,7 @@ function getPetSources(member: RawMember, prices: PriceMap, market: boolean) {
 
 // Without a market, pets show at their highest scored tier with no cost.
 export function getSkyBlockLevel(
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap,
   market: boolean
