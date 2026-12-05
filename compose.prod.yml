@@ -97,6 +97,36 @@ services:
     logging:
       driver: local
 
+  site:
+    image: statsify-site:${TAG:-latest}
+    build:
+      context: .
+      target: site
+      args:
+        VITE_SENTRY_RELEASE: ${TAG:-}
+        SENTRY_ORG: ${SENTRY_ORG:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+      secrets:
+        - sentry-auth-token
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    stop_grace_period: 5s
+    environment:
+      PORT: 3100
+      HOST: 127.0.0.1
+      SERVER_SHUTDOWN_TIMEOUT: 3
+    secrets:
+      - source: config
+        target: /app/config.ts
+    logging:
+      driver: local
+    healthcheck:
+      test: ["CMD", "curl", "-fso", "/dev/null", "http://127.0.0.1:3100/robots.txt"]
+      interval: 10s
+      timeout: 5s
+      start_period: 1m
+
   leaderboard-limiting:
     image: statsify-leaderboard-limiting:${TAG:-latest}
     build:
@@ -122,3 +152,5 @@ secrets:
     file: /home/config.js
   tunnel-token:
     file: /home/tunnel-token
+  sentry-auth-token:
+    environment: SENTRY_AUTH_TOKEN
