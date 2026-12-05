@@ -15,6 +15,8 @@ import type { LocalizeFunction } from "../types.js";
 // Relative to the app's working directory, like the bot's.
 const LOCALES = "../../locales";
 const LANGUAGE = "en-US";
+// The bot's namespaces: `number` and other shared strings live in untranslated.json.
+const NAMESPACES = ["default", "untranslated"];
 
 let localizer: Promise<LocalizeFunction> | undefined;
 
@@ -25,21 +27,27 @@ export function getLocalizeFunction(): Promise<LocalizeFunction> {
 }
 
 async function create(): Promise<LocalizeFunction> {
-  const file = await readFile(`${LOCALES}/${LANGUAGE}/default.json`, "utf8");
+  const [defaults, untranslated] = await Promise.all(
+    NAMESPACES.map((ns) => readFile(`${LOCALES}/${LANGUAGE}/${ns}.json`, "utf8"))
+  );
   const instance = i18next.createInstance();
 
   await instance.init({
     lng: LANGUAGE,
-    resources: { [LANGUAGE]: { default: JSON.parse(file) } },
-    ns: ["default"],
+    resources: {
+      [LANGUAGE]: { default: JSON.parse(defaults), untranslated: JSON.parse(untranslated) },
+    },
+    ns: NAMESPACES,
     defaultNS: "default",
+    fallbackNS: "untranslated",
     initAsync: false,
     interpolation: {
       escapeValue: false,
     },
   });
 
-  instance.services.formatter!.add("number", formatNumber);
+  // i18next passes its options third, which formatNumber would read as `trim`.
+  instance.services.formatter!.add("number", (value, lng) => formatNumber(value, lng));
 
   return createLocalizeFunction(instance.getFixedT(LANGUAGE), LANGUAGE);
 }
