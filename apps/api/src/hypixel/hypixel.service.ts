@@ -38,6 +38,20 @@ const recover =
     return fallback;
   };
 
+const recordRequest = (start: number, status?: number, rateLimitRemaining?: string) => {
+  incrementRequestAttributes({
+    "hypixel.request.count": 1,
+    "hypixel.request.duration_ms": Math.round(performance.now() - start),
+  });
+
+  if (status === undefined) return;
+
+  appendRequestAttribute("hypixel.response.status_codes", `${status}`, ",");
+
+  if (rateLimitRemaining !== undefined)
+    setRequestAttributes({ "hypixel.ratelimit.remaining": Number(rateLimitRemaining) });
+};
+
 @Injectable()
 export class HypixelService {
   private resources = new Map<string, APIData>();
@@ -134,25 +148,11 @@ export class HypixelService {
         cause: err,
       });
     } finally {
-      this.recordRequest(
+      recordRequest(
         start,
         response?.status,
         response?.headers.get("ratelimit-remaining") ?? undefined
       );
     }
-  }
-
-  private recordRequest(start: number, status?: number, rateLimitRemaining?: string) {
-    incrementRequestAttributes({
-      "hypixel.request.count": 1,
-      "hypixel.request.duration_ms": Math.round(performance.now() - start),
-    });
-
-    if (status === undefined) return;
-
-    appendRequestAttribute("hypixel.response.status_codes", `${status}`, ",");
-
-    if (rateLimitRemaining !== undefined)
-      setRequestAttributes({ "hypixel.ratelimit.remaining": Number(rateLimitRemaining) });
   }
 }
