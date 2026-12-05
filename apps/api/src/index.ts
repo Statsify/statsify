@@ -85,7 +85,8 @@ const app = createApp(
   redis
 );
 
-await app.listen({ port: await config("api.port") });
+// Without a host, Node listens on every interface, not just loopback
+app.listen(await config("api.port"), "127.0.0.1");
 
 process.on("uncaughtException", handleError);
 process.on("unhandledRejection", handleError);

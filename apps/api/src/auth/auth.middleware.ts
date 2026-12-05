@@ -17,20 +17,19 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
   }
 
   const { weight = 1, role = AuthRole.MEMBER } = getAuthMeta(procedure) ?? {};
-  const { request, reply, authService } = context;
+  const { request, response, authService } = context;
 
-  const apiKey: string =
-    (request.headers["x-api-key"] as string) ?? (request.query as Record<string, string>)["key"];
+  const apiKey =
+    (request.headers["x-api-key"] as string | undefined) ??
+    new URL(request.url!, "http://localhost").searchParams.get("key");
 
   if (!apiKey) throw new ORPCError("UNAUTHORIZED");
 
   const keyInfo = await authService.limited(apiKey, weight, role);
 
-  reply.headers({
-    "x-ratelimit-used": keyInfo.used,
-    "x-ratelimit-total": keyInfo.limit,
-    "x-ratelimit-timeout": keyInfo.resetTime,
-  });
+  response.setHeader("x-ratelimit-used", keyInfo.used);
+  response.setHeader("x-ratelimit-total", keyInfo.limit);
+  response.setHeader("x-ratelimit-timeout", keyInfo.resetTime);
 
   return next();
 });

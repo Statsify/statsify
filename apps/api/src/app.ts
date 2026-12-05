@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import Fastify from "fastify";
 import mongoose from "mongoose";
 import {
   type AnyORPCError,
@@ -14,8 +13,9 @@ import {
   DEFAULT_ERROR_STATUS,
   ValidationError,
 } from "@orpc/server";
-import { OpenAPIHandler } from "@orpc/openapi/fastify";
-import { STATUS_CODES } from "node:http";
+import { OpenAPIHandler } from "@orpc/openapi/node";
+import { RequestLimitHandlerPlugin } from "@orpc/server/plugins";
+import { STATUS_CODES, type ServerResponse, createServer } from "node:http";
 import { authMiddleware, authRouter } from "#auth";
 import { commandsRouter } from "#commands";
 import { guildRouter } from "#guild";
@@ -32,6 +32,9 @@ import type { RedisClient } from "#redis";
 import type { Services } from "./orpc.js";
 
 const PING_TIMEOUT = 2000;
+const BODY_LIMIT = 5e6;
+// Node's 5 second default can close a connection the tunnel is about to reuse
+const KEEP_ALIVE_TIMEOUT = 72_000;
 // Compose sets an empty string when there's no tag, so `??` would never fall back.
 const VERSION = process.env.SENTRY_RELEASE || "dev";
 
@@ -47,46 +50,57 @@ const router = os.use(authMiddleware).router({
 });
 
 const handler = new OpenAPIHandler(router, {
+  plugins: [new RequestLimitHandlerPlugin({ maxBodySize: BODY_LIMIT })],
   interceptors: [sentryInterceptor],
   errorResponseBodyEncoder: toErrorResponse,
 });
 
 export function createApp(services: Services, redis: RedisClient) {
-  const app = Fastify({ bodyLimit: 5e6 });
+  const server = createServer(async (request, response) => {
+    const { pathname } = new URL(request.url!, "http://localhost");
 
-  // Fastify answers 415 to badge uploads without a parser for their content type
-  app.addContentTypeParser("image/png", { parseAs: "buffer" }, (_, body, done) => done(null, body));
+    if (request.method === "GET" && pathname === "/") {
+      return send(response, 200, { version: VERSION, uptime: Math.floor(process.uptime()) });
+    }
 
-  app.get("/", () => ({ version: VERSION, uptime: Math.floor(process.uptime()) }));
+    if (request.method === "GET" && pathname === "/healthz") {
+      const [mongo, cache] = await Promise.allSettled([
+        ping(() => mongoose.connection.db!.admin().ping()),
+        ping(() => redis.ping()),
+      ]);
 
-  app.get("/healthz", async (_, reply) => {
-    const [mongo, cache] = await Promise.allSettled([
-      ping(() => mongoose.connection.db!.admin().ping()),
-      ping(() => redis.ping()),
-    ]);
+      const healthy = mongo.status === "fulfilled" && cache.status === "fulfilled";
 
-    const healthy = mongo.status === "fulfilled" && cache.status === "fulfilled";
+      return send(response, healthy ? 200 : 503, {
+        status: healthy ? "ok" : "error",
+        details: {
+          mongo: { status: mongo.status === "fulfilled" ? "up" : "down" },
+          redis: { status: cache.status === "fulfilled" ? "up" : "down" },
+        },
+      });
+    }
 
-    return reply.status(healthy ? 200 : 503).send({
-      status: healthy ? "ok" : "error",
-      details: {
-        mongo: { status: mongo.status === "fulfilled" ? "up" : "down" },
-        redis: { status: cache.status === "fulfilled" ? "up" : "down" },
-      },
+    const { matched } = await handler.handle(request, response, {
+      context: { ...services, request, response },
+    });
+
+    if (matched) return;
+
+    send(response, 404, {
+      statusCode: 404,
+      error: STATUS_CODES[404],
+      message: `Route ${request.method}:${request.url} not found`,
     });
   });
 
-  app.all("/*", async (request, reply) => {
-    const { matched } = await handler.handle(request, reply, {
-      context: { ...services, request, reply },
-    });
+  server.keepAliveTimeout = KEEP_ALIVE_TIMEOUT;
 
-    if (matched) return reply;
+  return server;
+}
 
-    return reply.callNotFound();
-  });
-
-  return app;
+function send(response: ServerResponse, statusCode: number, body: object) {
+  response.writeHead(statusCode, { "content-type": "application/json; charset=utf-8" });
+  response.end(JSON.stringify(body));
 }
 
 async function ping(check: () => Promise<unknown>) {

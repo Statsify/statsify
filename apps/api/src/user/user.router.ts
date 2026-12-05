@@ -34,7 +34,7 @@ export const userRouter = os.user.router({
   ),
 
   setBadge: os.user.setBadge.handler(async ({ input: { query, body }, context }) => {
-    await context.userService.updateBadge(query.tag, body);
+    await context.userService.updateBadge(query.tag, Buffer.from(await body.arrayBuffer()));
     return { success: true };
   }),
 
