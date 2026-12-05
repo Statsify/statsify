@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { InternalServerErrorException } from "@nestjs/common";
 import {
   REDIS_MODULE_CONNECTION,
   REDIS_MODULE_CONNECTION_TOKEN,
@@ -28,14 +27,4 @@ export type RedisClient = Redis<"resp3">;
 export function createRedisConnection(options: RedisModuleOptions): RedisClient {
   const config = { ...options.config, protocol: 3, replyMapping: "resp3" } as const;
   return config.url ? new Redis(config.url, config) : new Redis(config);
-}
-
-// ioredis resolves a pipeline even when its commands fail
-export function pipelineValues(results: [error: Error | null, value: unknown][] | null) {
-  if (!results) throw new InternalServerErrorException();
-
-  return results.map(([error, value]) => {
-    if (error) throw error;
-    return value;
-  });
 }

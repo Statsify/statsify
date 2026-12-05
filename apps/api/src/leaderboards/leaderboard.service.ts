@@ -8,8 +8,8 @@
 
 import * as Sentry from "@sentry/nestjs";
 import { Constructor, Flatten } from "@statsify/util";
-import { InjectRedis, type RedisClient, pipelineValues } from "#redis";
-import { Injectable } from "@nestjs/common";
+import { InjectRedis, type RedisClient } from "#redis";
+import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import {
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
@@ -67,12 +67,9 @@ export abstract class LeaderboardService {
       }
     }
 
-    const results = await Sentry.startSpan(
-      { op: "redis", name: `add ${constructor.name} leaderboards` },
-      () => pipeline.exec()
+    await Sentry.startSpan({ op: "redis", name: `add ${constructor.name} leaderboards` }, () =>
+      pipeline.exec()
     );
-
-    pipelineValues(results);
   }
 
   async getLeaderboard<T>(
@@ -220,19 +217,20 @@ export abstract class LeaderboardService {
       }
     }
 
-    const results = await Sentry.startSpan(
+    const responses = await Sentry.startSpan(
       { op: "redis", name: `get ${constructor.name} rankings` },
       () => pipeline.exec()
     );
 
-    const responses = pipelineValues(results);
+    if (!responses) throw new InternalServerErrorException();
+
     const rankings = [];
 
     for (let i = 0; i < responses.length; i += 2) {
-      const rank = responses[i + 1];
-      const value = responses[i];
+      const rank = responses[i + 1][1];
+      const value = responses[i][1];
 
-      if (rank === null || value === null) continue;
+      if (rank === undefined || rank === null || value === undefined || value === null) continue;
 
       const index = i / 2;
       const metadata = leaderboardFields[index];
