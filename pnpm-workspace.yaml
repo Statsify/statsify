@@ -25,6 +25,14 @@ catalog:
   undici: ^8.14.1
   zod: ^4.6.7
 
+strictPeerDependencies: true
+
+peerDependencyRules:
+  allowedVersions:
+    '@m8a/nestjs-typegoose>@nestjs/common': '12'
+    '@m8a/nestjs-typegoose>@nestjs/core': '12'
+    'nestjs-zod>@nestjs/common': '12'
+
 allowBuilds:
   '@nestjs/core': true
   '@swc/core': true
