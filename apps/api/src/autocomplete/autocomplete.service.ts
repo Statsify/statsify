@@ -8,7 +8,7 @@
 
 import { AutocompleteType, MAX_AUTOCOMPLETE_CHOICES } from "@statsify/api-client";
 import { Guild, Player, User } from "@statsify/schemas";
-import { GuildService } from "#guild";
+import { GuildService, MISSING_MEMBER_NAME_PREFIX } from "#guild";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
@@ -124,10 +124,12 @@ export class AutocompleteService {
       query ? this.playerSearchService.get(query) : [],
     ]);
 
-    // Guild members whose name couldn't be found are stored as `ERROR <uuid>`.
     const guildmates = (guild?.members ?? [])
       .map((member) => member.username)
-      .filter((username): username is string => !!username && !username.startsWith("ERROR "))
+      .filter(
+        (username): username is string =>
+          !!username && !username.startsWith(MISSING_MEMBER_NAME_PREFIX)
+      )
       .sort((a, b) => a.localeCompare(b));
 
     return blend(query, [...history, ...guildmates], global);

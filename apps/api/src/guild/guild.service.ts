@@ -23,6 +23,8 @@ import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
+export const MISSING_MEMBER_NAME_PREFIX = "ERROR ";
+
 @Injectable()
 export class GuildService {
   private readonly logger = new Logger("GuildService");
@@ -270,7 +272,7 @@ export class GuildService {
     if (!member.username) {
       this.logger.error(`Could not get username data for: ${member.uuid}`);
 
-      member.username = `ERROR ${member.uuid}`;
+      member.username = `${MISSING_MEMBER_NAME_PREFIX}${member.uuid}`;
       member.displayName = member.username;
 
       // Try again in 10 minutes
