@@ -151,7 +151,6 @@ const FACE_CORNERS: Record<Direction, (from: Vec3, to: Vec3) => Vec3[]> = {
   ],
 };
 
-// The uvs a face gets from its element's position when it lists none
 const DEFAULT_UVS: Record<Direction, (from: Vec3, to: Vec3) => [number, number, number, number]> = {
   down: (f, t) => [f[0], 16 - t[2], t[0], 16 - f[2]],
   up: (f, t) => [f[0], f[2], t[0], t[2]],

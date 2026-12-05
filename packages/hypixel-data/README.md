@@ -65,8 +65,8 @@ its classes come back undefined.
 ## Data
 
 Every `data/*.json` comes from the game: open the layout editors, kit menus and shop menus with the
-StatsifyDump module running, then `pnpm build` and `node scripts/import-dump.ts <dump.json> …` with
-the last export of each dump session. Open each kit's editor from its picker before moving anything:
+StatsifyDump module running, then `pnpm build`, `node scripts/import-dump.ts <dump.json> …` with
+the last export of each dump session, and `pnpm fmt`. Open each kit's editor from its picker before moving anything:
 the picker shown next names the kit, and only an unsaved kit shows the default. Blitz's and Mega
 Walls' editors open from each kit's Upgrades or Class page, which gives the level. An item's
 `tooltip` holds the lines under its name as the game drew them.
