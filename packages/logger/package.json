@@ -2,19 +2,11 @@
   "name": "@statsify/logger",
   "version": "0.0.0",
   "type": "module",
-  "types": "./src/index.ts",
   "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "default": "./dist/index.js"
-    },
-    "./sentry": {
-      "types": "./src/sentry.ts",
-      "default": "./dist/sentry.js"
-    }
+    ".": "./src/index.ts",
+    "./sentry": "./src/sentry.ts"
   },
   "scripts": {
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -22,13 +14,12 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@sentry/node": "^11.8.0",
+    "@sentry/node": "catalog:",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "chalk": "6.0.1",
-    "date-fns": "^4.1.0"
+    "chalk": "catalog:",
+    "date-fns": "catalog:"
   },
   "devDependencies": {
-    "@nestjs/common": "^11.1.6"
+    "@nestjs/common": "catalog:"
   }
 }

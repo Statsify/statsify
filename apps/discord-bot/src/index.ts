@@ -21,9 +21,6 @@ const directory = import.meta.dirname;
 const logger = new Logger("discord-bot");
 const handleError = logger.error.bind(logger);
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
-
 await Promise.all(
   [I18nLoaderService, FontLoaderService].map((service) => Container.get(service).init())
 );
@@ -56,3 +53,6 @@ const verifyCommand = Container.get(VerifyCommand);
 verifyCommand.registerComponentListeners(listener);
 
 await listener.listen();
+
+process.on("uncaughtException", handleError);
+process.on("unhandledRejection", handleError);

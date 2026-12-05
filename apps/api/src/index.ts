@@ -27,9 +27,6 @@ const directory = import.meta.dirname;
 const logger = new Logger("api");
 const handleError = logger.error.bind(logger);
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
-
 const mediaRoot = await config("api.mediaRoot");
 
 await mkdir(join(mediaRoot, "badges"), { recursive: true });
@@ -90,3 +87,6 @@ const document = SwaggerModule.createDocument(app, redoc);
 SwaggerModule.setup("swagger", app, cleanupOpenApiDoc(document));
 
 await app.listen(await config("api.port"));
+
+process.on("uncaughtException", handleError);
+process.on("unhandledRejection", handleError);

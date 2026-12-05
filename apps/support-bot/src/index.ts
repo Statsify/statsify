@@ -23,9 +23,6 @@ const directory = import.meta.dirname;
 const logger = new Logger("support-bot");
 const handleError = logger.error.bind(logger);
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
-
 setGlobalOptions({ schemaOptions: { _id: false } });
 
 const rest = new RestClient({ token: await config("supportBot.token") });
@@ -63,3 +60,6 @@ const listener = CommandListener.create(websocket, rest, commands);
 Container.get(TicketService).init();
 
 await listener.listen();
+
+process.on("uncaughtException", handleError);
+process.on("unhandledRejection", handleError);
