@@ -27,21 +27,21 @@ const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 @Injectable()
 export class SkinService {
-  readonly #skinModel: ReturnModelType<typeof Skin>;
-  readonly #redis: Redis;
+  private readonly skinModel: ReturnModelType<typeof Skin>;
+  private readonly redis: Redis;
 
   constructor(
     @InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>,
     @InjectRedis() redis: Redis
   ) {
-    this.#skinModel = skinModel;
-    this.#redis = redis;
+    this.skinModel = skinModel;
+    this.redis = redis;
   }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
-      .catch(() => this.#resolveSkin(undefined, false));
+      .then((skin) => this.resolveSkin(skin?.skinUrl, skin?.slim ?? false))
+      .catch(() => this.resolveSkin(undefined, false));
 
     const canvas = createCanvas(size, size);
     const ctx = canvas.getContext("2d");
@@ -61,13 +61,10 @@ export class SkinService {
     extruded: boolean,
     { yaw, pose, cape, armor = {} }: Omit<SkinRenderDto, "uuid">
   ): Promise<Buffer> {
-    const [skin, resolvedArmor] = await Promise.all([
-      this.getSkin(uuid),
-      this.#resolveArmor(armor),
-    ]);
+    const [skin, resolvedArmor] = await Promise.all([this.getSkin(uuid), this.resolveArmor(armor)]);
 
     const [{ skin: image }, capeImage] = await Promise.all([
-      this.#resolveSkin(skin.skinUrl, skin.slim),
+      this.resolveSkin(skin.skinUrl, skin.slim),
       cape && skin.capeUrl ? loadTexture(skin.capeUrl) : undefined,
     ]);
 
@@ -84,7 +81,7 @@ export class SkinService {
     tag = tag.replaceAll("-", "").toLowerCase();
     const isUsername = tag.length <= 16;
 
-    const cachedSkin = await this.#skinModel
+    const cachedSkin = await this.skinModel
       .findOne()
       .where(isUsername ? "usernameToLower" : "uuid")
       .equals(tag)
@@ -95,9 +92,9 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.#getUuid(tag) : tag;
+    const uuid = isUsername ? await this.getUuid(tag) : tag;
 
-    const skin = await this.#requestSkin(uuid).catch((error) => {
+    const skin = await this.requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;
       throw error;
     });
@@ -105,12 +102,15 @@ export class SkinService {
     // Cache for 3 hours
     skin.expiresAt = Date.now() + 1000 * 60 * 60 * 3;
 
-    await this.#skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
+    await this.skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
 
     return skin;
   }
 
-  async #resolveSkin(skinUrl?: string, slim?: boolean): Promise<{ skin: Image; slim: boolean }> {
+  private async resolveSkin(
+    skinUrl?: string,
+    slim?: boolean
+  ): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
       return {
         skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
@@ -118,7 +118,7 @@ export class SkinService {
       };
     }
 
-    const skin = await loadImage(await this.#requestTexture(skinUrl));
+    const skin = await loadImage(await this.requestTexture(skinUrl));
 
     return {
       skin,
@@ -126,9 +126,9 @@ export class SkinService {
     };
   }
 
-  async #resolveArmor(armor: ArmorDto): Promise<Armor> {
+  private async resolveArmor(armor: ArmorDto): Promise<Armor> {
     const [helmet, chestplate, leggings, boots] = await Promise.all([
-      this.#resolveHelmet(armor.helmet),
+      this.resolveHelmet(armor.helmet),
       armor.chestplate && resolveArmorPiece(armor.chestplate, 1),
       armor.leggings && resolveArmorPiece(armor.leggings, 2),
       armor.boots && resolveArmorPiece(armor.boots, 1),
@@ -137,9 +137,9 @@ export class SkinService {
     return { helmet, chestplate, leggings, boots };
   }
 
-  async #resolveHelmet(helmet: ArmorDto["helmet"]): Promise<ArmorPiece | undefined> {
+  private async resolveHelmet(helmet: ArmorDto["helmet"]): Promise<ArmorPiece | undefined> {
     if (!helmet) return;
-    if (helmet.head !== undefined) return this.#resolveHead(helmet.head);
+    if (helmet.head !== undefined) return this.resolveHead(helmet.head);
 
     // 1.8 draws no glint on a worn skull or player head
     if (helmet.skull !== undefined) {
@@ -149,21 +149,21 @@ export class SkinService {
     return resolveArmorPiece(helmet, 1);
   }
 
-  async #resolveHead(hash: string): Promise<ArmorPiece> {
+  private async resolveHead(hash: string): Promise<ArmorPiece> {
     const key = `head:${hash}`;
-    let head = await this.#redis.getBuffer(key);
+    let head = await this.redis.getBuffer(key);
 
     if (!head) {
       head = imageData(await loadTexture(`https://textures.minecraft.net/texture/${hash}`));
 
       // The hash pins the image, so this expiry only bounds how many heads Redis keeps
-      await this.#redis.set(key, head, "EX", 60 * 60 * 24 * 30);
+      await this.redis.set(key, head, "EX", 60 * 60 * 24 * 30);
     }
 
     return { texture: head, enchanted: false, skull: true };
   }
 
-  async #requestTexture(url: string) {
+  private async requestTexture(url: string) {
     const response = await fetch(url.replace(/^http:/, "https:"), {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
@@ -174,7 +174,7 @@ export class SkinService {
     return Buffer.from(await response.arrayBuffer());
   }
 
-  async #getUuid(username: string): Promise<string> {
+  private async getUuid(username: string): Promise<string> {
     const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
@@ -187,7 +187,7 @@ export class SkinService {
     return body.id;
   }
 
-  async #requestSkin(uuid: string) {
+  private async requestSkin(uuid: string) {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
       {
