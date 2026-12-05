@@ -1,4 +1,5 @@
 use cgmath::{Deg, Matrix4, Vector3};
+use statsify_render_core::geometry::axis_angle;
 
 use crate::UNITS_PER_BLOCK;
 
@@ -52,10 +53,12 @@ impl Transform {
     let [x, y, z] = self.rotation;
     let (translation, [sx, sy, sz]) = self.clamped();
 
+    let rotation = axis_angle(Vector3::unit_y(), Deg(y))
+      * axis_angle(Vector3::unit_x(), Deg(x))
+      * axis_angle(Vector3::unit_z(), Deg(z));
+
     let matrix = Matrix4::from_translation(Vector3::from(translation))
-      * Matrix4::from_angle_y(Deg(y))
-      * Matrix4::from_angle_x(Deg(x))
-      * Matrix4::from_angle_z(Deg(z))
+      * Matrix4::from(rotation)
       * Matrix4::from_nonuniform_scale(sx, sy, sz);
 
     matrix.into()
