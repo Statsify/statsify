@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiExcludeController } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Controller } from "@nestjs/common";
 import { Implement, implement } from "@orpc/nest";
@@ -18,7 +17,6 @@ const SITE_ONLY = { role: AuthRole.SITE, siteUnlimited: true };
 // A developer key can't call these, so it can't spend the site's Hypixel
 // budget.
 @Controller("/rpc")
-@ApiExcludeController()
 export class SiteController {
   private readonly siteService: SiteService;
 

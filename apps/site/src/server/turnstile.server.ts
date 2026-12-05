@@ -20,7 +20,7 @@ export async function verifyTurnstile(
   if (!turnstileSecretKey) {
     if (environment === "dev") return true;
     console.error(
-      "site.turnstile.secretKey is missing from config.js; refusing the Hypixel lookup"
+      "site.turnstile.secretKey is missing from config.ts; refusing the Hypixel lookup"
     );
     return false;
   }
