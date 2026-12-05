@@ -18,7 +18,7 @@ import { boostedRarity } from "#leveling";
 import { describeKey, lookupKeys } from "#prices";
 import { getItemTexture, getPetTexture, resourceTexture } from "#textures";
 import { normalizeItemText } from "#lore";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, NetworthItem, NetworthSection, PriceMap } from "#types";
 import {
   NETWORTH_SECTION,

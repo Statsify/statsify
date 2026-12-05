@@ -9,8 +9,7 @@
 import { RARITIES, type ItemView, type ItemsResource, type Rarity } from "#types";
 import { getItemTexture, skinHash } from "#textures";
 import { normalizeItemText } from "#lore";
-import { removeFormatting } from "@statsify/util";
-import type { RawItem, RawItemsResource } from "#raw";
+import { removeFormatting, type APIData } from "@statsify/util";
 
 const RARITY_NAMES = new Map<string, Rarity>([
   ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
