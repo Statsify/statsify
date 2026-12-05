@@ -8,7 +8,7 @@
 
 import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 
-// nginx passes Cloudflare's `CF-Connecting-IP` through.
+// Only the Cloudflare Tunnel reaches the site on 127.0.0.1, so this header can't be forged.
 export function clientIp(): string {
   return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
 }
