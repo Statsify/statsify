@@ -251,7 +251,7 @@ export class ThemeCommand {
       name: `${mode}.png`,
       data: await canvas.toBuffer("png"),
       type: "image/png",
-      description: t(`altText.${mode}`),
+      description: mode === "theme" ? t("altText.theme") : t("altText.footer"),
     };
   }
 }
