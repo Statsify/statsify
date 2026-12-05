@@ -2,7 +2,7 @@ name: statsify
 
 services:
   api:
-    image: statsify-api:${TAG:?}
+    image: statsify-api:${TAG:-latest}
     build:
       context: .
       target: api
@@ -10,7 +10,7 @@ services:
     network_mode: host
     init: true
     environment:
-      SENTRY_RELEASE: ${TAG:?}
+      SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
         target: /app/config.js
@@ -25,7 +25,7 @@ services:
       start_period: 3m
 
   discord-bot:
-    image: statsify-discord-bot:${TAG:?}
+    image: statsify-discord-bot:${TAG:-latest}
     build:
       context: .
       target: discord-bot
@@ -33,7 +33,7 @@ services:
     network_mode: host
     init: true
     environment:
-      SENTRY_RELEASE: ${TAG:?}
+      SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
         target: /app/config.js
@@ -66,7 +66,7 @@ services:
       start_period: 1m
 
   support-bot:
-    image: statsify-support-bot:${TAG:?}
+    image: statsify-support-bot:${TAG:-latest}
     build:
       context: .
       target: support-bot
@@ -74,7 +74,7 @@ services:
     network_mode: host
     init: true
     environment:
-      SENTRY_RELEASE: ${TAG:?}
+      SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
         target: /app/config.js
@@ -82,7 +82,7 @@ services:
       driver: local
 
   verify-server:
-    image: statsify-verify-server:${TAG:?}
+    image: statsify-verify-server:${TAG:-latest}
     build:
       context: .
       target: verify-server
@@ -90,7 +90,7 @@ services:
     network_mode: host
     init: true
     environment:
-      SENTRY_RELEASE: ${TAG:?}
+      SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
         target: /app/config.js
@@ -98,7 +98,7 @@ services:
       driver: local
 
   leaderboard-limiting:
-    image: statsify-scripts:${TAG:?}
+    image: statsify-scripts:${TAG:-latest}
     build:
       context: .
       target: scripts
@@ -107,7 +107,7 @@ services:
     network_mode: host
     init: true
     environment:
-      SENTRY_RELEASE: ${TAG:?}
+      SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
         target: /app/config.js
