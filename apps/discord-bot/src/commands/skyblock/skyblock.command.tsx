@@ -31,7 +31,7 @@ import {
 import { ItemArgument } from "./item.argument.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
-import { getItemIcon } from "@statsify/skyblock/icons";
+import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -83,6 +83,7 @@ export class SkyBlockCommand {
 
   constructor(apiService: ApiService) {
     this.#apiService = apiService;
+    setHeadSource((hash) => apiService.getSkyBlockHead(hash));
   }
 
   @SubCommand({
