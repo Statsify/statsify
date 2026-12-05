@@ -105,7 +105,7 @@ COPY --from=backgrounds /app/assets assets
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
-CMD ["node", "--enable-source-maps", "."]
+CMD ["node", "--enable-source-maps", "--import", "./dist/instrument.js", "."]
 
 FROM runtime AS api
 RUN mkdir -p /media && chown statsify:statsify /media
@@ -129,6 +129,7 @@ FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
 USER statsify
+CMD ["node", "--enable-source-maps", "--import", "./src/instrument.ts", "."]
 
 FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic

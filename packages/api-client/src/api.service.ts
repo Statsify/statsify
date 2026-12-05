@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import { CacheLevel, GuildQuery, LeaderboardQuery } from "./constants.js";
 import {
   DeletePlayerResponse,
@@ -290,13 +289,6 @@ export class ApiService {
     method: Method = "GET",
     { body, headers, responseType = "json" }: ExtraData = {}
   ): Promise<T> {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
-      op: "http.client",
-      description: `${method} ${url}`,
-    });
-
     const baseUrl = this.#apiRoute.endsWith("/") ? this.#apiRoute : `${this.#apiRoute}/`;
     const requestUrl = new URL(url.replace(/^\//, ""), baseUrl);
 
@@ -326,9 +318,6 @@ export class ApiService {
     }).catch((error) => {
       throw toRequestError(error);
     });
-
-    child?.setHttpStatus(response.status);
-    child?.finish();
 
     if (!response.ok) {
       const data = await response.json().catch(() => undefined);

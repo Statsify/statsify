@@ -219,6 +219,12 @@ export interface Config {
      * The percentage of transactions to send to Sentry
      */
     tracesSampleRate?: number;
+
+    /**
+     * The percentage of API and Discord Bot processes that profile sampled transactions
+     * @default 1
+     */
+    profileSessionSampleRate?: number;
   };
 
   /**
