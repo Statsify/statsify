@@ -6,26 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiBadRequestResponse,
-  ApiExcludeEndpoint,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
-import {
-  ErrorResponse,
-  GetSkinTexturesResponse,
-  PlayerNotFoundException,
-} from "@statsify/api-client";
 import { HeadDto, PlayerDto, UuidDto } from "#dtos";
 import { SkinService } from "./skin.service.js";
 
 @Controller("/skin")
-@ApiTags("Skins")
 export class SkinController {
   private readonly skinService: SkinService;
 
@@ -35,8 +21,6 @@ export class SkinController {
 
   @Get("/head")
   @Auth()
-  @ApiOperation({ summary: "Get a Player Head" })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   async getHead(@Query() { uuid, size }: HeadDto) {
     const head = await this.skinService.getHead(uuid, size);
 
@@ -45,7 +29,6 @@ export class SkinController {
 
   @Get("/head/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
-  @ApiExcludeEndpoint()
   async getStoredHead(@Query() { uuid, size }: HeadDto) {
     const head = await this.skinService.getStoredHead(uuid, size);
     return new StreamableFile(head, { type: "image/png" });
@@ -53,8 +36,6 @@ export class SkinController {
 
   @Get()
   @Auth()
-  @ApiOperation({ summary: "Get a Player Render" })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   async getRender(@Query() { uuid }: UuidDto) {
     const render = await this.skinService.getRender(uuid, false);
     return new StreamableFile(render, { type: "image/png" });
@@ -62,7 +43,6 @@ export class SkinController {
 
   @Get("/stored")
   @Auth({ role: AuthRole.SITE, siteUnlimited: true })
-  @ApiExcludeEndpoint()
   async getStoredRender(@Query() { uuid }: UuidDto) {
     const render = await this.skinService.getStoredRender(uuid);
     return new StreamableFile(render, { type: "image/png" });
@@ -70,8 +50,6 @@ export class SkinController {
 
   @Get("/extruded")
   @Auth()
-  @ApiOperation({ summary: "Get an Extruded Player Render" })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   async getExtrudedRender(@Query() { uuid }: UuidDto) {
     const render = await this.skinService.getRender(uuid, true);
     return new StreamableFile(render, { type: "image/png" });
@@ -79,10 +57,6 @@ export class SkinController {
 
   @Get("/textures")
   @Auth()
-  @ApiOperation({ summary: "Get a Player's Texture Information" })
-  @ApiOkResponse({ type: GetSkinTexturesResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiNotFoundResponse({ type: PlayerNotFoundException })
   async getTextures(@Query() { player }: PlayerDto) {
     const skin = await this.skinService.getSkin(player);
     return { success: !!skin, skin };

@@ -6,10 +6,6 @@
   - changed-files:
     - any-glob-to-any-file: apps/discord-bot/**/*
 
-"scripts":
-  - changed-files:
-    - any-glob-to-any-file: apps/scripts/**/*
-
 "site":
   - changed-files:
     - any-glob-to-any-file: apps/site*/**/*
@@ -33,6 +29,10 @@
 "@statsify/catalog":
   - changed-files:
     - any-glob-to-any-file: packages/catalog/**/*
+
+"@statsify/config":
+  - changed-files:
+    - any-glob-to-any-file: packages/config/**/*
 
 "@statsify/contract":
   - changed-files:
