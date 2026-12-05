@@ -40,7 +40,7 @@ export function RecentPlayers({ onClear }: { onClear?: () => void }) {
         <section aria-labelledby={headingId} className={cn("flex flex-col", BOX_GAP)}>
           {/* Clear's ring sits inside, as the box clips. */}
           <Box className={cn(CELL, "content:justify-between content:gap-4 content:py-0")}>
-            <h2 id={headingId} className="text-mc-1.5 font-bold">
+            <h2 id={headingId} className="mc-crisp text-mc-1.5 font-bold">
               {t("search.recent.title")}
             </h2>
             <button
@@ -49,7 +49,7 @@ export function RecentPlayers({ onClear }: { onClear?: () => void }) {
                 clearPlayers();
                 onClear?.();
               }}
-              className="min-h-11 min-w-11 text-end text-mc-1 text-mc-gray underline hover:text-mc-white focus-visible:focus-ring-inset"
+              className="mc-crisp min-h-11 min-w-11 text-end text-mc-1 text-mc-gray underline hover:text-mc-white focus-visible:focus-ring-inset"
             >
               {t("search.recent.clear")}
             </button>

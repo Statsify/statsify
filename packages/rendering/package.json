@@ -12,8 +12,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./jsx-runtime": "./src/jsx-runtime/index.ts",
-    "./colors": "./src/colors/index.ts"
+    "./jsx-runtime": "./src/jsx-runtime/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

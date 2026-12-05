@@ -21,7 +21,6 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@statsify/rendering": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:"
   }

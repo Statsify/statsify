@@ -28,7 +28,7 @@ export function Nametag({
       )}
     >
       {head}
-      <MinecraftText className="text-mc-3 lg:text-mc-4">{prefixName}</MinecraftText>
+      <MinecraftText className="mc-crisp text-mc-3 lg:text-mc-4">{prefixName}</MinecraftText>
     </Box>
   );
 }

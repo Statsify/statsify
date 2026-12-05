@@ -8,6 +8,7 @@
 
 import type { GameFrame, Heading } from "~/features/game/game-data";
 import type {
+  GuildSuggestion,
   LeaderboardPage,
   PlayerPage,
   ResultCard,
@@ -36,6 +37,15 @@ export const SUGGESTIONS: Suggestion[] = [
   { name: "AnnaBanana", displayName: "§7AnnaBanana" },
   { name: "annoyingorange", displayName: null },
   { name: "Antlers", displayName: "§b[MVP] Antlers" },
+];
+
+export const GUILD_SUGGESTIONS: GuildSuggestion[] = [
+  { name: "Statsify", nameFormatted: "§6Statsify §6[STAT§6]" },
+  { name: "Stardust", nameFormatted: "§eStardust §e[STAR§e]" },
+  {
+    name: LONG_NAME.repeat(2),
+    nameFormatted: `§3${LONG_NAME.repeat(2)} §3[WWWWWW§3]`,
+  },
 ];
 
 export const RESULT_CARDS: ResultCard[] = [
@@ -263,6 +273,8 @@ export const GAME_LEVEL: Level = {
   leaderboard: "stats.bedwars.exp",
 };
 
+export const WLR = bedwars("wlr", 2.75, "§6");
+
 export const GAME_PAGE: GalleryGamePage = {
   uuid: ANRIE_UUID,
   username: "anrie",
@@ -299,7 +311,7 @@ export const GAME_PAGE: GalleryGamePage = {
     {
       title: null,
       rows: [
-        [bedwars("wins", 3_325, "§a"), bedwars("losses", 1_207, "§c"), bedwars("wlr", 2.75, "§6")],
+        [bedwars("wins", 3_325, "§a"), bedwars("losses", 1_207, "§c"), WLR],
         [
           { ...bedwars("finalKills", 6_980, "§a"), short: "stats.kills" },
           { ...bedwars("finalDeaths", 1_520, "§c"), short: "stats.deaths" },

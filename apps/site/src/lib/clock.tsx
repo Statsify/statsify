@@ -41,34 +41,36 @@ function createClock(
       document.querySelector(`#${CSS.escape(id)}`)!.textContent =
         now < expiresAt ? "" : ` · ${ago}`;
     },
-    refresh({
+    updated({
       id,
       updatedAt,
-      lockedUntil,
       locale,
       updated,
+    }: {
+      id: string;
+      updatedAt: number;
+      locale: string;
+      updated: string;
+    }) {
+      const time = relativeTime(updatedAt, Date.now(), locale);
+      document.querySelector(`#${CSS.escape(id)}-updated`)!.textContent = fill(updated, time);
+    },
+    refresh({
+      id,
+      lockedUntil,
       refresh,
       refreshIn,
     }: {
       id: string;
-      updatedAt: number;
       lockedUntil: number;
-      locale: string;
-      updated: string;
       refresh: string;
       refreshIn: string;
     }) {
-      const now = Date.now();
-      const remaining = Math.max(0, Math.ceil((lockedUntil - now) / 1000));
-      const label = remaining ? fill(refreshIn, countdown(remaining)) : refresh;
-      const time = relativeTime(updatedAt, now, locale);
-      document.querySelector(`#${CSS.escape(id)}-updated`)!.textContent = fill(updated, time);
-
+      const remaining = Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+      const text = remaining ? countdown(remaining) : refresh;
       const button = document.querySelector(`#${CSS.escape(id)}-button`)!;
-      // Only the label's own text: the button's shadows are elements beside it.
-      for (const node of button.childNodes) {
-        if (node.nodeType === Node.TEXT_NODE) node.textContent = label;
-      }
+      button.querySelector("[data-clock=countdown]")!.textContent = text;
+      button.setAttribute("aria-label", remaining ? fill(refreshIn, text) : refresh);
       button.setAttribute("aria-disabled", String(remaining > 0));
     },
   };

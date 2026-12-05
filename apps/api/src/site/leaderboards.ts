@@ -6,7 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GameId, Player, getLeaderboardFields, getLeaderboardNames } from "@statsify/schemas";
+import {
+  EVENT_TYPES,
+  type GameId,
+  Player,
+  getLeaderboardFields,
+  getLeaderboardNames,
+} from "@statsify/schemas";
 import { GAMES, type Stat, allStats, modeName } from "@statsify/catalog";
 import { gameName, spaceJoinedNames } from "./names.js";
 import { prettify, removeFormatting } from "@statsify/util";
@@ -60,12 +66,10 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
     ["", { key: "", name: null, leaderboards: [] }],
   ]);
 
-  for (const { api } of game?.modes.getModes() ?? []) {
-    modes.set(api, {
-      key: api,
-      name: removeFormatting(spaceJoinedNames(modeName(game, api))),
-      leaderboards: [],
-    });
+  for (const api of indexModeKeys(group.key)) {
+    const name =
+      api === EVENTS ? "Events" : removeFormatting(spaceJoinedNames(modeName(game, api)));
+    modes.set(api, { key: api, name, leaderboards: [] });
   }
 
   for (const { field } of leaderboards) {
@@ -74,10 +78,28 @@ export function leaderboardGame({ leaderboards, ...group }: LeaderboardGroup): L
     mode.leaderboards.push({ field, name: nameBelow(field, level, mode.name) });
   }
 
+  modes.get(EVENTS)?.leaderboards.sort((a, b) => eventOrder(a.field) - eventOrder(b.field));
+
   return {
     ...group,
     modes: [...modes.values()].filter((mode) => mode.leaderboards.length > 0),
   };
+}
+
+const EVENTS = "events";
+
+// General's seasonal events get a list of their own beside its modes.
+function indexModeKeys(key: string): string[] {
+  const modes = GAMES[key]?.modes.getModes().map(({ api }) => api) ?? [];
+  return key === "general" ? [...modes, EVENTS] : modes;
+}
+
+// Newest first, as `EVENT_TYPES` lists them, then the undated Silver.
+function eventOrder(field: string): number {
+  const index = EVENT_TYPES.findIndex(({ key }) =>
+    field.startsWith(`stats.general.events.${key}.`)
+  );
+  return index === -1 ? EVENT_TYPES.length : index;
 }
 
 function modeKey(field: string, isMode: (key: string) => boolean): string {
@@ -91,7 +113,7 @@ function modeKey(field: string, isMode: (key: string) => boolean): string {
 export function leaderboardIndex(field: string): { key: string; mode: string } | undefined {
   const [root, key] = field.split(".");
   if (root !== "stats" || !key) return;
-  const modes = new Set(GAMES[key]?.modes.getModes().map(({ api }) => api));
+  const modes = new Set(indexModeKeys(key));
   return { key, mode: modeKey(field, (mode) => modes.has(mode)) };
 }
 

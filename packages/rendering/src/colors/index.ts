@@ -6,9 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export const BOX_BACKGROUND = "rgba(0, 10, 5, 0.5)";
-export const BOX_SHADOW_OPACITY = 0.84;
-
 export type RGB = [number, number, number];
 
 export type RGBA = [number, number, number, number];

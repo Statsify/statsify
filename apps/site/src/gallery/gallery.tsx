@@ -12,6 +12,7 @@ import {
   GAME_LEVEL,
   GAME_NAV_ALL,
   GAME_PAGE,
+  GUILD_SUGGESTIONS,
   LEADERBOARD_PAGE,
   MANY_MODES,
   OJAKEY_UUID,
@@ -22,6 +23,7 @@ import {
   SUBMODE_PAGE,
   SUGGESTIONS,
   TITLES,
+  WLR,
 } from "./fixtures";
 import { Background } from "~/components/ui/background";
 import { BingoPlayerNotFound } from "~/features/bingo/player-not-found";
@@ -31,19 +33,25 @@ import { Brand, Logo, Wordmark } from "~/components/icons/logo";
 import { Button } from "~/components/ui/button";
 import { Caret } from "~/components/icons/caret";
 import { Carousel } from "~/components/ui/carousel";
+import { Check } from "~/components/icons/check";
 import { Chevron } from "~/components/icons/chevron";
 import { Command } from "~/components/ui/command";
+import { Copied, useCopy } from "~/components/ui/copied";
+import { Cross } from "~/components/icons/cross";
 import { Discord } from "~/components/icons/discord";
 import { Divider } from "~/components/ui/divider";
 import { ErrorPage } from "~/components/error-page";
 import { FilterBox, wordMatcher } from "~/components/filter-box";
 import { FindPlayer, PageNav } from "~/features/leaderboards/leaderboard-table";
+import { Forums } from "~/components/icons/forums";
 import { GAME_ICONS, GameIcon } from "~/components/ui/game-icon";
 import { GameGrid } from "~/features/player/player-page";
 import { GameHeader, LevelPanel, NeverPlayed, NoStatMatches } from "~/features/game/game-page";
 import { GameNav } from "~/features/game/game-nav";
 import { GitHub } from "~/components/icons/github";
+import { Hint } from "~/components/ui/hint";
 import { InlineStat, StatCell } from "~/components/ui/stat";
+import { Instagram } from "~/components/icons/instagram";
 import { LeaderboardBoxes } from "~/features/leaderboards/leaderboard-boxes";
 import { ListFailed, NoMatches } from "~/features/leaderboards/leaderboard-index";
 import { LogoError } from "~/components/icons/logo-error";
@@ -53,12 +61,14 @@ import { MinecraftText } from "~/components/ui/minecraft-text";
 import { ModeSwitcher } from "~/features/game/mode-switcher";
 import { Nametag } from "~/components/ui/nametag";
 import { NotFound } from "~/components/not-found";
+import { PanelToggle } from "~/features/player/share-panel";
 import { Patreon } from "~/components/icons/patreon";
 import { ProgressBar } from "~/components/navigation-progress";
 import { Progression } from "~/components/ui/progression";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { RefreshBar } from "~/features/player/refresh-bar";
+import { RefreshIcon } from "~/components/icons/refresh";
 import { ResultCards } from "~/features/player/result-card";
 import { Search } from "~/components/search";
 import { SearchIcon } from "~/components/icons/search";
@@ -68,6 +78,9 @@ import { Skin, SkinBust, SkinHead } from "~/components/ui/skin";
 import { FoldedList, ListLines, ListPanel, ListStat, StatPanel } from "~/features/game/stat-panel";
 import { Tab, Tabs } from "~/components/ui/tabs";
 import { TableData } from "~/components/ui/table";
+import { TextLink } from "~/features/content/text-page";
+import { TikTok } from "~/components/icons/tiktok";
+import { Twitch } from "~/components/icons/twitch";
 import { Twitter } from "~/components/icons/twitter";
 import { YouTube } from "~/components/icons/youtube";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
@@ -78,14 +91,15 @@ import { useTranslation } from "react-i18next";
 import type { ActionResult } from "~/features/player/player-actions";
 import type { PlayerIdentity, StatCell as Stat } from "@statsify/contract";
 
-const CAPTION = "text-mc-1 text-mc-gray";
+const CAPTION = "mc-crisp text-mc-1 text-mc-gray";
 
 const MINECRAFT_SIZES = [
-  ["text-mc-1", "16"],
-  ["text-mc-1.5", "24"],
-  ["text-mc-2", "32"],
-  ["text-mc-3", "48"],
-  ["text-mc-4", "64"],
+  ["mc-crisp text-mc-1", "16"],
+  ["mc-crisp text-mc-snap-1.25", "20"],
+  ["mc-crisp text-mc-1.5", "24"],
+  ["mc-crisp text-mc-2", "32"],
+  ["mc-crisp text-mc-3", "48"],
+  ["mc-crisp text-mc-4", "64"],
 ] as const;
 
 const SECTIONS = [
@@ -93,6 +107,11 @@ const SECTIONS = [
   { id: "colors", title: "Colors and codes", Content: ColorSection },
   { id: "panels", title: "Panels", Content: PanelSection },
   { id: "buttons", title: "Buttons", Content: ButtonSection },
+  {
+    id: "controls",
+    title: "Links, toggles and popups",
+    Content: ControlSection,
+  },
   { id: "stats", title: "Stat cells", Content: StatSection },
   { id: "games", title: "Game pages", Content: GameSection },
   { id: "search", title: "Search", Content: SearchSection },
@@ -117,7 +136,7 @@ export function Gallery() {
     <div className="grow">
       <div className="w-container flex flex-col gap-12 px-4 py-6 text-mc-white md:px-8">
         <header className="flex flex-col gap-4">
-          <h1 className="text-mc-3 font-bold">Component gallery</h1>
+          <h1 className="mc-crisp text-mc-3 font-bold">Component gallery</h1>
           <p className={CAPTION}>
             Dev server only. Every shared component in every state, on the fixture players.
           </p>
@@ -127,7 +146,7 @@ export function Gallery() {
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className="flex min-h-11 items-center text-mc-1 hover:underline"
+                    className="mc-crisp flex min-h-11 items-center text-mc-1 hover:underline"
                   >
                     {title}
                   </a>
@@ -156,7 +175,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
     >
       <Background background="general" className="inset-0" />
       <div className="absolute inset-0 bg-[rgb(17_17_17_/0.7)] -z-10" />
-      <h2 id={`${id}-title`} className="text-mc-2 font-bold">
+      <h2 id={`${id}-title`} className="mc-crisp text-mc-2 font-bold">
         {title}
       </h2>
       {children}
@@ -224,7 +243,7 @@ function TypeSection() {
           Minecraft {px} <span className="font-bold">Bold {px}</span>
         </p>
       ))}
-      <p className="text-mc-1">Fallback: Łódź, Ğ, Привет, Ελλάδα, ไทย, 你好</p>
+      <p className="mc-crisp text-mc-1">Fallback: Łódź, Ğ, Привет, Ελλάδα, ไทย, 你好</p>
     </div>
   );
 }
@@ -236,12 +255,12 @@ function ColorSection() {
         {minecraftColors.map(({ code, hex }) => (
           <li key={code} className="flex items-center gap-2">
             <span className="size-8 shrink-0" style={{ backgroundColor: hex }} />
-            <MinecraftText className="text-mc-1">{`${code}${code.slice(1)}`}</MinecraftText>
+            <MinecraftText className="mc-crisp text-mc-1">{`${code}${code.slice(1)}`}</MinecraftText>
           </li>
         ))}
       </ul>
       <Demo label="Formatting codes, hex colors and sizes">
-        <p className="text-mc-2">
+        <p className="mc-crisp text-mc-2">
           <MinecraftText>
             {
               "§lBold§r §oItalic§r §nUnderline§r §mStrike§r §#ff55aaHex§r §^4^Size 4§r §6[2,904✫] §b[MVP§c+§b] anrie"
@@ -250,7 +269,7 @@ function ColorSection() {
         </p>
       </Demo>
       <Demo label="An unknown code stays as text">
-        <p className="text-mc-2">
+        <p className="mc-crisp text-mc-2">
           <MinecraftText>{"§zNot a code §aGreen"}</MinecraftText>
         </p>
       </Demo>
@@ -263,22 +282,37 @@ function PanelSection() {
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Demo label="Default">
-          <Box>A panel</Box>
+          <Box className="content:mc-crisp">A panel</Box>
         </Demo>
         <Demo label="With a title">
-          <Box title={<span className="text-mc-1.5">Title</span>}>A panel with a header</Box>
+          <Box title={<span className="mc-crisp text-mc-1.5">Title</span>}>
+            A panel with a header
+          </Box>
         </Demo>
         <Demo label="Square bottom (tabs)">
-          <Box borderRadius={{ bottom: 0 }}>A panel with a square bottom</Box>
+          <Box className="content:mc-crisp" borderRadius={{ bottom: 0 }}>
+            A panel with a square bottom
+          </Box>
         </Demo>
         <Demo label="Red">
-          <Box variant="red">A red panel</Box>
+          <Box className="content:mc-crisp" variant="red">
+            A red panel
+          </Box>
         </Demo>
         <Demo label="Green">
-          <Box variant="green">A green panel</Box>
+          <Box className="content:mc-crisp" variant="green">
+            A green panel
+          </Box>
         </Demo>
         <Demo label="Pink">
-          <Box variant="pink">A pink panel</Box>
+          <Box className="content:mc-crisp" variant="pink">
+            A pink panel
+          </Box>
+        </Demo>
+        <Demo label="Highlight (your row on a leaderboard)">
+          <Box className="content:mc-crisp" variant="highlight">
+            A highlighted panel
+          </Box>
         </Demo>
       </div>
       <Demo label="Dividers">
@@ -352,10 +386,104 @@ function ButtonSection() {
   );
 }
 
+function CopyDemo() {
+  const [copied, copy] = useCopy<DOMRect>();
+
+  return (
+    <>
+      <Button
+        size="small"
+        onClick={(event) => copy("/bedwars anrie", event.currentTarget.getBoundingClientRect())}
+      >
+        Copy
+      </Button>
+      {copied && <Copied anchor={copied}>Copied!</Copied>}
+    </>
+  );
+}
+
+function ControlSection() {
+  const { t } = useTranslation();
+  const [difficulty, setDifficulty] = useState("easy");
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Demo label="Text link">
+          <p className="mc-crisp text-mc-1.5">
+            <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
+          </p>
+        </Demo>
+        <Demo label="Text link, hover" force="hover">
+          <p className="mc-crisp text-mc-1.5">
+            <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
+          </p>
+        </Demo>
+        <Demo label="Text link, keyboard focus" force="focus-visible">
+          <p className="mc-crisp text-mc-1.5">
+            <TextLink to="/{-$locale}/leaderboards">Leaderboards</TextLink>
+          </p>
+        </Demo>
+        <Demo label="A link the server redirects elsewhere">
+          <p className="mc-crisp text-mc-1.5">
+            <TextLink href="/discord">Discord</TextLink>
+          </p>
+        </Demo>
+        <Demo label="Panel toggles: Share closed, Skin open">
+          <div className="flex gap-4">
+            <PanelToggle open={false} controls="gallery-share" onToggle={() => {}}>
+              Share
+            </PanelToggle>
+            <PanelToggle open controls="gallery-skin" onToggle={() => {}}>
+              Skin
+            </PanelToggle>
+          </div>
+        </Demo>
+        <Demo
+          label="Bingo difficulty: Easy picked, Hard in its dimmed color"
+          className="sm:col-span-2 lg:col-span-1"
+        >
+          <Tabs tab={difficulty} onTabChange={setDifficulty}>
+            <Tab tab="easy" className="min-w-0 text-mc-green/50 aria-pressed:text-mc-green">
+              Easy
+            </Tab>
+            <Tab tab="hard" className="min-w-0 text-mc-red/80 aria-pressed:text-mc-red">
+              Hard
+            </Tab>
+          </Tabs>
+        </Demo>
+        <Demo label="Tooltip: hover, tap or Tab to the shortened text">
+          <p className="mc-crisp text-mc-1.5">
+            <Hint full="Final Kill/Death Ratio">FKDR</Hint>
+          </p>
+        </Demo>
+        <Demo label="Copied: press Copy">
+          <CopyDemo />
+        </Demo>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Demo label="Stat explainer: press the ?">
+          <StatPanel section={{ title: null, rows: [[WLR]] }} username={GAME_PAGE.username} />
+        </Demo>
+        <Demo label="Filter box with its count">
+          <FilterBox
+            value="kills"
+            onChange={() => {}}
+            label={t("game.filter")}
+            count={t("filter.count", { shown: "12", total: "340" })}
+          />
+        </Demo>
+      </div>
+    </>
+  );
+}
+
 function StatSection() {
   return (
     <>
-      <Box title={<MinecraftText className="text-mc-1.5">{"§l§cBed§fWars"}</MinecraftText>}>
+      <Box
+        title={<MinecraftText className="mc-crisp text-mc-1.5">{"§l§cBed§fWars"}</MinecraftText>}
+      >
         <dl className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4">
           <StatCell label="Wins" value="2,904" color="text-mc-green" />
           <StatCell label="Losses" value="1,207" color="text-mc-red" />
@@ -586,8 +714,13 @@ function SearchSection() {
       defaultOptions: { queries: { staleTime: Infinity, retry: false } },
     });
     queryClient.setQueryData(orpc.search.suggest.queryKey({ input: { query: "an" } }), SUGGESTIONS);
+    queryClient.setQueryData(
+      orpc.search.guilds.queryKey({ input: { query: "st" } }),
+      GUILD_SUGGESTIONS
+    );
     return queryClient;
   });
+  const [sheet, setSheet] = useState<"players" | "guilds" | "recent">("players");
 
   return (
     <QueryClientProvider client={client}>
@@ -610,10 +743,30 @@ function SearchSection() {
         <Demo label="Keyboard focus" force="focus-visible">
           <Search compact />
         </Demo>
-        <Demo label="Open, with suggestions" className="min-h-96 lg:col-span-2">
-          <Focused>
-            <Search compact defaultValue="an" className="max-w-96" />
-          </Focused>
+        <Demo
+          label="Open: players, guilds, or recently viewed in an empty box"
+          className="min-h-96 lg:col-span-2"
+        >
+          <div className="flex flex-col gap-4">
+            <Tabs tab={sheet} onTabChange={setSheet}>
+              <Tab tab="players" className="min-w-0">
+                Players
+              </Tab>
+              <Tab tab="guilds" className="min-w-0">
+                Guilds
+              </Tab>
+              <Tab tab="recent" className="min-w-0">
+                Recent
+              </Tab>
+            </Tabs>
+            <Focused key={sheet}>
+              {sheet === "players" && <Search compact defaultValue="an" className="max-w-96" />}
+              {sheet === "guilds" && (
+                <Search compact target="guild" defaultValue="st" className="max-w-96" />
+              )}
+              {sheet === "recent" && <Search compact recent className="max-w-96" />}
+            </Focused>
+          </div>
         </Demo>
       </div>
     </QueryClientProvider>
@@ -774,7 +927,7 @@ function HomeSection() {
           <Nametag prefixName="§b[MVP§c+§b] anrie" />
         </Demo>
         <Demo label="Command chip">
-          <p className="text-mc-1.5">
+          <p className="mc-crisp text-mc-1.5">
             Run <Command command="/bedwars" /> in any server.
           </p>
         </Demo>
@@ -803,20 +956,9 @@ function HomeSection() {
   );
 }
 
-const ICONS = [
-  Logo,
-  LogoError,
-  Board,
-  Caret,
-  Chevron,
-  Discord,
-  GitHub,
-  Menu,
-  Patreon,
-  SearchIcon,
-  Twitter,
-  YouTube,
-];
+const ICONS = [Logo, LogoError, Board, Caret, Check, Chevron, Cross, Menu, RefreshIcon, SearchIcon];
+const SOCIAL_ICONS = [Discord, GitHub, Patreon, Twitter, YouTube];
+const PLACEHOLDER_ICONS = [Forums, Instagram, TikTok, Twitch];
 
 function MediaSection() {
   return (
@@ -851,15 +993,25 @@ function MediaSection() {
           ))}
         </ul>
       </Demo>
-      <Demo label="Icons">
-        <ul className="flex flex-wrap items-center gap-4">
-          {ICONS.map((Icon) => (
-            <li key={Icon.name}>
-              <Icon className="size-8" />
-            </li>
-          ))}
-        </ul>
-      </Demo>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {(
+          [
+            ["Icons", ICONS],
+            ["Social", SOCIAL_ICONS],
+            ["Social, placeholders", PLACEHOLDER_ICONS],
+          ] as const
+        ).map(([label, icons]) => (
+          <Demo key={label} label={label}>
+            <ul className="flex flex-wrap items-center gap-4">
+              {icons.map((Icon) => (
+                <li key={Icon.name}>
+                  <Icon className="size-8" />
+                </li>
+              ))}
+            </ul>
+          </Demo>
+        ))}
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {(["general", "bedwars", "bingo"] as const).map((background) => (
           <Demo key={background} label={`Background: ${background}`}>

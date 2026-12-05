@@ -60,8 +60,8 @@ export function PlayerSection({ players }: { players: Players }) {
       className="flex-col lg:flex-row justify-between items-center"
     >
       <div className="flex flex-col gap-4 max-w-100 xl:max-w-120 text-mc-white">
-        <h2 className="text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">Players</h2>
-        <p className="text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
+        <h2 className="mc-crisp text-mc-4 lg:text-mc-7 font-bold text-mc-yellow">Players</h2>
+        <p className="mc-crisp text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
           Statsify has a profile for every Hypixel game. Run <Command command="/bedwars" /> to see
           your BedWars stats. Use <Command command="/verify" /> to link your Minecraft account, so
           commands show your stats without typing your name.
