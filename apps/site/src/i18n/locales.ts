@@ -18,6 +18,8 @@ export function isSupportedLocale(value: string | undefined): value is Locale {
   return SUPPORTED_LOCALES.some((locale) => locale === value);
 }
 
+export const localePrefix = (locale: string) => (locale === DEFAULT_LOCALE ? "" : `/${locale}`);
+
 export function localeFromPath(pathname: string): Locale {
   const [, first] = pathname.split("/");
   return isSupportedLocale(first) ? first : DEFAULT_LOCALE;

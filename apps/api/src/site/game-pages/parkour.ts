@@ -11,5 +11,6 @@ import type { PageEntry } from "./layout.js";
 
 export const PARKOUR_PAGE: PageEntry = {
   game: PARKOUR,
+  modes: PARKOUR.modes.getApiModes().map((key) => ({ key, session: false })),
   lists: { lobbies: Object.keys(PARKOUR.game) },
 };

@@ -59,7 +59,7 @@ const widestRow = (rows: Stat[][]) =>
 
 type Heading = Pick<StatSection, "title" | "name" | "color">;
 
-function SectionTitle({ section }: { section: Heading }) {
+export function SectionTitle({ section }: { section: Heading }) {
   const { t } = useTranslation();
   if (section.name) return <MinecraftText>{section.name}</MinecraftText>;
   if (section.title === null) return null;
@@ -288,7 +288,7 @@ export function StatPanel({
   );
 }
 
-function useStatLabel(cell: Stat): {
+export function useStatLabel(cell: Stat): {
   text: string;
   full?: string;
   node: ReactNode;
@@ -311,7 +311,7 @@ export function useLabelText(): (cell: Stat) => string {
       : removeFormatting(cell.name);
 }
 
-function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
+export function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   if (cell.hidden) return <Hidden />;
   // Text the API formatted takes the stat's color, unless it brings its own (a
   // level, a §7 N/A).

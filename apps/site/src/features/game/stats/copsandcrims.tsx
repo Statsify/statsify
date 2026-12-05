@@ -59,6 +59,7 @@ function GunGame() {
           label="stats.bestTime"
           color="§b"
           format={formatRecordTime}
+          session={false}
         />
       </StatRow>
       <StatRow>

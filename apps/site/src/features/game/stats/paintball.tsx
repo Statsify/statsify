@@ -27,9 +27,11 @@ function Overview() {
   );
 }
 
-function Perks() {
-  return (
-    <StatTable name="§6Perks">
+function Page() {
+  // Not a component, so MainTable can tell a session leaves this table out and
+  // let the headline take its row.
+  const perks = (
+    <StatTable name="§6Perks" session={false}>
       <StatRow>
         <Stat path="perks.adrenaline" color="§4" />
         <Stat path="perks.endurance" color="§d" />
@@ -43,11 +45,9 @@ function Perks() {
       </StatRow>
     </StatTable>
   );
-}
 
-function Page() {
   return (
-    <MainTable aside={<Perks />}>
+    <MainTable aside={perks}>
       <StatRow>
         <Stat path="wins" color="§a" />
         <Stat path="shotsFired" color="§c" />
