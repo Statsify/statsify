@@ -438,9 +438,6 @@ importers:
 
   apps/scripts:
     dependencies:
-      '@statsify/assets':
-        specifier: workspace:^
-        version: link:../../packages/assets
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger
@@ -462,9 +459,6 @@ importers:
       ioredis:
         specifier: 'catalog:'
         version: 6.1.1(supports-color@10.2.2)
-      skia-canvas:
-        specifier: 'catalog:'
-        version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       tiny-discord:
         specifier: 'catalog:'
         version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776

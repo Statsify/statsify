@@ -2,16 +2,14 @@
   "name": "@statsify/assets",
   "version": "0.0.0",
   "type": "module",
-  "exports": {
-    ".": "./src/index.ts",
-    "./paths": "./src/paths.ts"
-  },
+  "main": "src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
-    "fmt:ci": "oxfmt --check"
+    "fmt:ci": "oxfmt --check",
+    "blur-backgrounds": "node src/blur-backgrounds.ts"
   },
   "dependencies": {
     "@statsify/logger": "workspace:^",

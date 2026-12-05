@@ -69,8 +69,7 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 
 FROM builder AS backgrounds
 COPY assets /app/assets
-WORKDIR /app/apps/scripts
-RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
+RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
