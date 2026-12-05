@@ -15,7 +15,7 @@ import type { LocalizeFunction } from "../types.js";
 // Relative to the app's working directory, like the bot's.
 const LOCALES = "../../locales";
 const LANGUAGE = "en-US";
-// The bot's namespaces: `number` and other shared strings live in untranslated.json.
+// Without untranslated.json every number on a card reads "number".
 const NAMESPACES = ["default", "untranslated"];
 
 let localizer: Promise<LocalizeFunction> | undefined;
@@ -46,7 +46,7 @@ async function create(): Promise<LocalizeFunction> {
     },
   });
 
-  // i18next passes its options third, which formatNumber would read as `trim`.
+  // Passed directly, formatNumber would read i18next's options as `trim`.
   instance.services.formatter!.add("number", (value, lng) => formatNumber(value, lng));
 
   return createLocalizeFunction(instance.getFixedT(LANGUAGE), LANGUAGE);
