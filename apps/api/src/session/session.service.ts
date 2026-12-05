@@ -11,31 +11,20 @@ import {
   PlayerNotFoundException,
   SessionNotFoundException,
 } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
-import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
-import { InjectModel } from "@m8a/nestjs-typegoose";
+import { ORPCError } from "@orpc/server";
 import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { Session } from "./session.model.js";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import { flatten } from "@statsify/util";
+import { getModelForClass } from "@typegoose/typegoose";
 
-type PlayerModel = ReturnModelType<typeof Player>;
-
-@Injectable()
 export class SessionService {
-  private readonly playerService: Circular<PlayerService>;
-  private readonly sessionModel: PlayerModel;
-  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly playerService: PlayerService;
+  private readonly sessionModel = getModelForClass(Session);
+  private readonly userModel = getModelForClass(User);
 
-  constructor(
-    @Inject(forwardRef(() => PlayerService))
-    playerService: Circular<PlayerService>,
-    @InjectModel(Session) sessionModel: PlayerModel,
-    @InjectModel(User) userModel: ReturnModelType<typeof User>
-  ) {
+  constructor(playerService: PlayerService) {
     this.playerService = playerService;
-    this.sessionModel = sessionModel;
-    this.userModel = userModel;
   }
 
   async getAndReset(tag: string) {
@@ -100,7 +89,7 @@ export class SessionService {
   async delete(discordId: string) {
     const user = await this.userModel.findOne().where("id").equals(discordId).lean().exec();
 
-    if (!user || !user.uuid) throw new UnauthorizedException();
+    if (!user || !user.uuid) throw new ORPCError("UNAUTHORIZED");
 
     await this.sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
   }

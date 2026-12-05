@@ -15,8 +15,5 @@
     "@statsify/config": "workspace:^",
     "chalk": "catalog:",
     "date-fns": "catalog:"
-  },
-  "devDependencies": {
-    "@nestjs/common": "catalog:"
   }
 }

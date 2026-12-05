@@ -6,36 +6,28 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, type Circular, type Flatten, flatten } from "@statsify/util";
-import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
+import { type APIData, type Flatten, flatten } from "@statsify/util";
+import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
 import { HypixelService } from "#hypixel";
-import { Inject, Injectable, NotFoundException, forwardRef } from "@nestjs/common";
-import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
 import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import { getModelForClass } from "@typegoose/typegoose";
 
-type PlayerModel = ReturnModelType<typeof Player>;
-
-@Injectable()
 export class PlayerService {
   private readonly hypixelService: HypixelService;
-  private readonly playerLeaderboardService: Circular<PlayerLeaderboardService>;
+  private readonly playerLeaderboardService: PlayerLeaderboardService;
   private readonly playerSearchService: PlayerSearchService;
-  private readonly playerModel: PlayerModel;
+  private readonly playerModel = getModelForClass(Player);
 
   constructor(
     hypixelService: HypixelService,
-    @Inject(forwardRef(() => PlayerLeaderboardService))
-    playerLeaderboardService: Circular<PlayerLeaderboardService>,
-    playerSearchService: PlayerSearchService,
-    @InjectModel(Player) playerModel: PlayerModel
+    playerLeaderboardService: PlayerLeaderboardService,
+    playerSearchService: PlayerSearchService
   ) {
     this.hypixelService = hypixelService;
     this.playerLeaderboardService = playerLeaderboardService;
     this.playerSearchService = playerSearchService;
-    this.playerModel = playerModel;
   }
 
   /**
@@ -120,7 +112,7 @@ export class PlayerService {
       status: true,
     });
 
-    if (!player) throw new NotFoundException("player");
+    if (!player) throw new PlayerNotFoundException();
 
     const [status, games] = await Promise.all([
       this.hypixelService.getStatus(player.uuid),

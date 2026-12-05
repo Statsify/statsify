@@ -6,6 +6,5 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./session.controller.js";
-export * from "./session.module.js";
+export * from "./session.router.js";
 export * from "./session.service.js";

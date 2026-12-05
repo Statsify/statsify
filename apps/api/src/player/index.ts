@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./player.controller.js";
-export * from "./player.module.js";
+export * from "./leaderboards/player-leaderboard.service.js";
+export * from "./player.router.js";
 export * from "./player.service.js";
+export * from "./search/player-search.service.js";

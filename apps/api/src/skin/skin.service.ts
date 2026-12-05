@@ -8,26 +8,20 @@
 
 import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
-import { InjectModel } from "@m8a/nestjs-typegoose";
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
+import { getModelForClass } from "@typegoose/typegoose";
 import { renderSkin } from "@statsify/skin-renderer";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
-@Injectable()
 export class SkinService {
-  private readonly skinModel: ReturnModelType<typeof Skin>;
-
-  constructor(@InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>) {
-    this.skinModel = skinModel;
-  }
+  private readonly skinModel = getModelForClass(Skin);
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
@@ -122,7 +116,7 @@ export class SkinService {
     });
 
     if (response.status === 404) throw new PlayerNotFoundException();
-    if (!response.ok) throw new InternalServerErrorException();
+    if (!response.ok) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const body = (await response.json()) as MojangProfile;
     return body.id;
@@ -138,7 +132,7 @@ export class SkinService {
     );
 
     if (response.status === 204) throw new PlayerNotFoundException();
-    if (response.status !== 200) throw new InternalServerErrorException();
+    if (response.status !== 200) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const body = (await response.json()) as APIData;
 

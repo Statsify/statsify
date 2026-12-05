@@ -15,35 +15,28 @@ import {
 import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/schemas";
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.js";
 import { HypixelService } from "#hypixel";
-import { InjectModel } from "@m8a/nestjs-typegoose";
-import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import { getModelForClass } from "@typegoose/typegoose";
 
-@Injectable()
 export class GuildService {
   private readonly logger = new Logger("GuildService");
 
   private readonly hypixelService: HypixelService;
   private readonly playerService: PlayerService;
   private readonly guildLeaderboardService: GuildLeaderboardService;
-  private readonly guildModel: ReturnModelType<typeof Guild>;
-  private readonly playerModel: ReturnModelType<typeof Player>;
+  private readonly guildModel = getModelForClass(Guild);
+  private readonly playerModel = getModelForClass(Player);
 
   constructor(
     hypixelService: HypixelService,
     playerService: PlayerService,
-    guildLeaderboardService: GuildLeaderboardService,
-    @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
-    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>
+    guildLeaderboardService: GuildLeaderboardService
   ) {
     this.hypixelService = hypixelService;
     this.playerService = playerService;
     this.guildLeaderboardService = guildLeaderboardService;
-    this.guildModel = guildModel;
-    this.playerModel = playerModel;
   }
 
   async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {

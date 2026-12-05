@@ -8,8 +8,6 @@
 
 import * as Sentry from "@sentry/node";
 import { Constructor, Flatten } from "@statsify/util";
-import { InjectRedis, type RedisClient } from "#redis";
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import {
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
@@ -18,17 +16,18 @@ import {
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Logger } from "@statsify/logger";
+import { ORPCError } from "@orpc/server";
+import type { RedisClient } from "#redis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
-@Injectable()
 export abstract class LeaderboardService {
   private readonly logger = new Logger("LeaderboardService");
 
   protected readonly redis: RedisClient;
 
-  constructor(@InjectRedis() redis: RedisClient) {
+  constructor(redis: RedisClient) {
     this.redis = redis;
   }
 
@@ -227,7 +226,7 @@ export abstract class LeaderboardService {
 
     child?.finish();
 
-    if (!responses) throw new InternalServerErrorException();
+    if (!responses) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const rankings = [];
 
