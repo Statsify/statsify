@@ -89,8 +89,7 @@ const bookKeys = (attributes: APIData) =>
   );
 
 function runeKey(attributes: APIData) {
-  const runes: Record<string, number> = attributes.runes ?? {};
-  const [rune] = Object.entries(runes);
+  const [rune] = Object.entries(attributes.runes ?? {});
   return rune && toUpperCase(`RUNE_${rune[0]}_${rune[1]}`);
 }
 

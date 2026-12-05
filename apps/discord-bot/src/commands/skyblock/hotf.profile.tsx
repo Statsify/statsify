@@ -24,7 +24,7 @@ export const SkyBlockHotfProfile = ({ profile, t, ...card }: SkyBlockProfileProp
   const { level, centerLevel, loadout, tokens, ability, whispers, nodes } = hotf;
 
   const sidebar: SidebarItem[] = [
-    [t("skyblock.tokensSpent"), t(tokens.spent), "§a"],
+    [t("skyblock.tokensSpent"), `${t(tokens.spent)}§7/§a${t(tokens.total)}`, "§a"],
     [t("skyblock.centerOfTheForest"), t(centerLevel), "§6"],
     [t("skyblock.ability"), ability ? prettify(ability) : t("skyblock.none"), "§e"],
   ];

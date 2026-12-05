@@ -19,6 +19,8 @@ export const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && ski
 // Past 50 and the three log unlocks, the cap rests on the shop perks.
 const FORAGING_VERIFIED = 53;
 
+const UNRANKED_RUNECRAFTING_CAP = 3;
+
 export const getSkillXp = (member: APIData, skill: Skill): number =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
@@ -28,7 +30,9 @@ function getXpTable(skill: Skill) {
   return LEVELING.leveling_xp;
 }
 
-function getLevelCap(skill: Skill, member: APIData) {
+function getLevelCap(skill: Skill, member: APIData, ranked: boolean) {
+  if (skill === "runecrafting" && !ranked) return UNRANKED_RUNECRAFTING_CAP;
+
   const cap = LEVELING.leveling_caps[skill];
   const max = LEVELING.max_levels[skill];
 
@@ -55,7 +59,7 @@ function getLevelCap(skill: Skill, member: APIData) {
   return cap;
 }
 
-export function getSkills(profile: APIData, member: APIData): SkillsSection | null {
+export function getSkills(profile: APIData, member: APIData, ranked = true): SkillsSection | null {
   if (!member.player_data?.experience) return null;
 
   // Social XP is shared, so it sums every member who accepted the invite.
@@ -67,7 +71,8 @@ export function getSkills(profile: APIData, member: APIData): SkillsSection | nu
         skill === "social"
           ? add(...accepted.map(([, other]) => getSkillXp(other, skill)))
           : getSkillXp(member, skill);
-      const level = getLevel(xp, getXpTable(skill), getLevelCap(skill, member));
+      const cap = getLevelCap(skill, member, ranked);
+      const level = getLevel(xp, getXpTable(skill), cap);
       return [
         skill,
         {

@@ -17,7 +17,7 @@ import type {
   SlayerBoss,
   Whisper,
 } from "#types";
-import type { Faction } from "./sections/crimson.js";
+import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.js";
 import type { JacobBracket } from "./sections/jacob.js";
 
 // Pages take registries from here, since the root pulls NBT decoding along.
@@ -30,9 +30,11 @@ export {
   PLAYER_STATS,
   POWDERS,
   RARITIES,
+  REPUTATION_RANKS,
   SKILLS,
   SLAYER_BOSSES,
   STAT_GROUPS,
+  TROPHY_HUNTER_RANKS,
   TROPHY_TIERS,
   WHISPERS,
 } from "#types";
@@ -94,6 +96,24 @@ export const FACTION_COLORS: Record<Faction, string> = {
   barbarians: "§c",
 };
 
+export const DOJO_GRADE_COLORS: Record<DojoGrade, string> = {
+  S: "§6",
+  A: "§5",
+  B: "§a",
+  C: "§9",
+  D: "§e",
+  F: "§c",
+};
+
+// Black is dark gray, which reads on the cards' dark backgrounds.
+export const DOJO_BELT_COLORS: Record<DojoBelt, string> = {
+  white: "§f",
+  yellow: "§e",
+  green: "§a",
+  blue: "§9",
+  brown: "§6",
+  black: "§8",
+};
 // Trophy fish tiers share four of these colors.
 export const MEDAL_COLORS: Record<JacobBracket, string> = {
   bronze: "§c",

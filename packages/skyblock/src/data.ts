@@ -32,6 +32,8 @@ import type { PlayerStat, PowerStat, Rarity, Skill, SlayerBoss, Stats, TreeLayou
 
 export const LEVELING = leveling as {
   catacombs: number[];
+  // fairy_souls is the most a profile can collect.
+  fairy_souls: number;
   HOTF: number[];
   HOTM: number[];
   leveling_caps: Record<string, number>;
