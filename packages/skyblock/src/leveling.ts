@@ -8,7 +8,7 @@
 
 import { PETS } from "#data";
 import { type Level, RARITIES, type Rarity } from "#types";
-import type { RawPet } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export const SKYBLOCK_XP_PER_LEVEL = 100;
 
@@ -66,14 +66,14 @@ export const fractionalLevel = ({ level, progress, xpForNext }: Level) =>
 export const toLevelCosts = (thresholds: number[]) =>
   thresholds.map((threshold, i) => threshold - (thresholds[i - 1] ?? 0));
 
-export function boostedRarity(pet: RawPet): Rarity {
+export function boostedRarity(pet: APIData): Rarity {
   const rarity = pet.tier as Rarity;
   if (pet.heldItem !== "PET_ITEM_TIER_BOOST") return rarity;
   return PET_RARITIES[RARITIES.indexOf(rarity) + 1] ?? rarity;
 }
 
 // Custom tables add levels past 100, like Golden Dragon's to 200.
-export function getPetLevel(pet: RawPet, rarity: Rarity): Level {
+export function getPetLevel(pet: APIData, rarity: Rarity): Level {
   const custom = PETS.custom_pet_leveling[pet.type] ?? {};
   const offset = custom.rarity_offset?.[rarity] ?? PETS.pet_rarity_offset[rarity];
   const maxLevel = custom.max_level ?? 100;

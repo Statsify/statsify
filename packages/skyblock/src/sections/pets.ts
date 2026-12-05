@@ -11,10 +11,9 @@ import { PET_RARITIES, boostedRarity, getPetLevel } from "#leveling";
 import { RARITIES, type ItemsResource, type PetView, type PetsSection, type Rarity } from "#types";
 import { add } from "@statsify/math";
 import { getPetTexture } from "#textures";
-import { prettify } from "@statsify/util";
-import type { RawMember, RawPet } from "#raw";
+import { prettify, type APIData } from "@statsify/util";
 
-function toPetView(pet: RawPet, items: ItemsResource | undefined): PetView {
+function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   const rarity = boostedRarity(pet);
 
   return {
@@ -34,8 +33,8 @@ function toPetView(pet: RawPet, items: ItemsResource | undefined): PetView {
 // Common scores 1 up to Mythic's 6, and every other tier 0.
 const petScorePoints = (tier: string) => PET_RARITIES.indexOf(tier as Rarity) + 1;
 
-export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
-  const raw = member.pets_data?.pets ?? [];
+export function getPets(member: APIData, items?: ItemsResource): PetsSection {
+  const raw: APIData[] = member.pets_data?.pets ?? [];
   const views = raw.map((pet) => toPetView(pet, items));
 
   // The score ranks each type's pets by the API's tier, without Tier Boost.

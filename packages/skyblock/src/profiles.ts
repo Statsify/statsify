@@ -8,9 +8,8 @@
 
 import { LEVELING } from "#data";
 import { SKYBLOCK_XP_PER_LEVEL } from "#leveling";
-import { minecraftColors } from "@statsify/util";
+import { minecraftColors, type APIData } from "@statsify/util";
 import type { Freshness, GameMode, PlayerRef, ProfileSummary, SkyBlockProfilesView } from "#types";
-import type { RawMember, RawProfile } from "#raw";
 
 const GAME_MODES: Record<string, GameMode> = {
   normal: "normal",
@@ -24,11 +23,11 @@ const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) =
   code: minecraftColors.find((color) => color.id === id)!.code,
 }));
 
-export const getGameMode = ({ game_mode }: RawProfile): GameMode =>
+export const getGameMode = ({ game_mode }: APIData): GameMode =>
   GAME_MODES[game_mode ?? "normal"] ?? "normal";
 
-function isNew(member: RawMember) {
-  const skillXp = Object.entries(member.player_data?.experience ?? {}).some(
+function isNew(member: APIData) {
+  const skillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
     ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0
   );
   // With the inventory API off, inventory can still hold the sacks bag.
@@ -39,7 +38,7 @@ function isNew(member: RawMember) {
 }
 
 // A member who left keeps a deletion_notice, and an invitee is unconfirmed.
-function isMember(profile: RawProfile, uuid: string) {
+function isMember(profile: APIData, uuid: string) {
   const member = profile.members[uuid];
   if (!member) return false;
   return (
@@ -53,7 +52,7 @@ function getLevelColor(level: number) {
   return bracket.code;
 }
 
-export function toProfileSummary(profile: RawProfile, uuid: string): ProfileSummary {
+export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
   const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
@@ -63,7 +62,7 @@ export function toProfileSummary(profile: RawProfile, uuid: string): ProfileSumm
     cuteName: profile.cute_name,
     gameMode: getGameMode(profile),
     selected: profile.selected ?? false,
-    members: Object.entries(profile.members).map(([id, other]) => ({
+    members: Object.entries<APIData>(profile.members).map(([id, other]) => ({
       uuid: id,
       removed: other.profile?.deletion_notice !== undefined,
     })),
@@ -80,7 +79,7 @@ export function toProfileSummary(profile: RawProfile, uuid: string): ProfileSumm
 
 export function toProfilesView(
   player: PlayerRef,
-  profiles: RawProfile[],
+  profiles: APIData[],
   freshness: Freshness
 ): SkyBlockProfilesView {
   return {
@@ -93,12 +92,12 @@ export function toProfilesView(
 }
 
 export function findProfile(
-  profiles: RawProfile[],
+  profiles: APIData[],
   uuid: string,
   profile?: string
-): RawProfile | undefined {
+): APIData | undefined {
   const own = profiles.filter((candidate) => isMember(candidate, uuid));
-  const xp = ({ members }: RawProfile) => members[uuid].leveling?.experience ?? 0;
+  const xp = ({ members }: APIData) => members[uuid].leveling?.experience ?? 0;
 
   if (profile === undefined) {
     const selected = own.find(({ selected }) => selected);

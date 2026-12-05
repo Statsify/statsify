@@ -9,8 +9,8 @@
 import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
-import type { RawMember, RawProfile } from "#raw";
 import type { SkillLevel, SkillsSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 export const SKILLS = [
   "farming",
@@ -35,7 +35,7 @@ const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== 
 // The extra cap seems to skip the shop's unlocks, so past 53 is a guess.
 const FORAGING_VERIFIED = 53;
 
-const getSkillXp = (member: RawMember, skill: Skill) =>
+const getSkillXp = (member: APIData, skill: Skill) =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
 function getXpTable(skill: Skill) {
@@ -44,7 +44,7 @@ function getXpTable(skill: Skill) {
   return LEVELING.leveling_xp;
 }
 
-function getLevelCap(skill: Skill, member: RawMember) {
+function getLevelCap(skill: Skill, member: APIData) {
   const cap = LEVELING.leveling_caps[skill];
   const max = LEVELING.max_levels[skill];
 
@@ -67,11 +67,11 @@ function getLevelCap(skill: Skill, member: RawMember) {
   return cap;
 }
 
-export function getSkills(profile: RawProfile, member: RawMember): SkillsSection | null {
+export function getSkills(profile: APIData, member: APIData): SkillsSection | null {
   if (!member.player_data?.experience) return null;
 
   // Social XP is shared, so it sums every member who accepted the invite.
-  const accepted = Object.values(profile.members).filter(
+  const accepted = Object.values<APIData>(profile.members).filter(
     (other) => other.profile?.coop_invitation?.confirmed !== false
   );
 

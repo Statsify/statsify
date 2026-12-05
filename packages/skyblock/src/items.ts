@@ -8,8 +8,7 @@
 
 import { RARITIES, type ItemView, type ItemsResource, type Rarity } from "#types";
 import { getItemTexture, skinHash } from "#textures";
-import { removeFormatting } from "@statsify/util";
-import type { RawItem, RawItemsResource } from "#raw";
+import { removeFormatting, type APIData } from "@statsify/util";
 
 // Longest first, so "VERY SPECIAL" wins over "SPECIAL".
 const RARITY_NAMES = RARITIES.map((rarity) => rarity.replace("_", " ")).toSorted(
@@ -32,7 +31,7 @@ function nbtNumber(value: unknown): number | undefined {
   return undefined;
 }
 
-export function toItemView(item: RawItem): ItemView {
+export function toItemView(item: APIData): ItemView {
   const attributes = item.tag?.ExtraAttributes ?? {};
   const id = attributes.id ?? `minecraft:${item.id}:${item.Damage}`;
   const lore = item.tag?.display?.Lore ?? [];
@@ -53,7 +52,7 @@ export function toItemView(item: RawItem): ItemView {
   };
 }
 
-export function parseItemsResource(raw: RawItemsResource): ItemsResource {
+export function parseItemsResource(raw: APIData): ItemsResource {
   return {
     lastUpdated: raw.lastUpdated,
     items: Object.fromEntries(
@@ -70,7 +69,7 @@ export function parseItemsResource(raw: RawItemsResource): ItemsResource {
           skin,
           origin,
           rift_transferrable,
-        }) => [
+        }: APIData) => [
           id,
           {
             name,

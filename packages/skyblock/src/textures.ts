@@ -8,7 +8,7 @@
 
 import { PET_TEXTURES } from "#data";
 import { RARITIES, type ItemTexture, type ItemsResource, type Rarity } from "#types";
-import type { RawItem, RawPet } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // 1.8 ids for the items resource's accessory materials.
 const MATERIAL_IDS: Record<string, number> = {
@@ -33,7 +33,7 @@ export function skinHash(value: string): string | undefined {
   return textures?.SKIN?.url?.split("/").at(-1);
 }
 
-export function getItemTexture(item: RawItem): ItemTexture {
+export function getItemTexture(item: APIData): ItemTexture {
   const value = item.tag?.SkullOwner?.Properties?.textures?.[0]?.Value;
   const skin = value && skinHash(value);
   if (skin) return { kind: "head", skin };
@@ -59,7 +59,7 @@ export function resourceTexture({
 }
 
 export function getPetTexture(
-  pet: RawPet,
+  pet: APIData,
   rarity: Rarity,
   items: ItemsResource | undefined
 ): ItemTexture {

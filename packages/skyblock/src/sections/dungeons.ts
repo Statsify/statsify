@@ -10,13 +10,13 @@ import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
 import type { DungeonFloor, DungeonsSection } from "#types";
-import type { RawDungeonType, RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 
-function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloor[] {
+function getFloors(type: APIData | undefined, first: number): DungeonFloor[] {
   return Array.from({ length: 8 - first }, (_, i) => {
     const key = String(first + i);
     const completions = type?.tier_completions?.[key] ?? 0;
@@ -33,7 +33,7 @@ function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloo
   });
 }
 
-export function getDungeons(member: RawMember): DungeonsSection {
+export function getDungeons(member: APIData): DungeonsSection {
   const dungeons = member.dungeons;
   const types = dungeons?.dungeon_types;
 

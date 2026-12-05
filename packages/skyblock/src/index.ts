@@ -7,7 +7,6 @@
  */
 
 export * from "./types.js";
-export * from "./raw.js";
 export { decodeInventory } from "./nbt.js";
 export { getLevel } from "./leveling.js";
 export { findProfile, toProfileSummary, toProfilesView } from "./profiles.js";
