@@ -81,7 +81,7 @@ function itemStack({ id, Count, Damage, tag }: LegacyItem): ItemStack | undefine
     ...item,
     // 1.8 colors a banner by its Base before its Damage
     id: banner?.Base === undefined ? item.id : namespaced(`${legacyDye(banner.Base)}_banner`),
-    patterns: patterns?.length ? patterns : undefined,
+    patterns: patterns !== undefined && patterns.length > 0 ? patterns : undefined,
     count: Count,
     name: tag?.display?.Name,
     lore: tag?.display?.Lore,
