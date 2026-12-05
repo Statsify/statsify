@@ -180,6 +180,24 @@ export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummar
 
 export type Slots = (ItemView | null)[];
 
+const INVENTORIES = [
+  "inventory",
+  "enderChest",
+  "backpacks",
+  "personalVault",
+  "accessoryBag",
+  "potionBag",
+  "fishingBag",
+  "quiver",
+  "sacksBag",
+  "farmingToolkit",
+  "huntingToolkit",
+  "riftInventory",
+  "riftEnderChest",
+] as const;
+
+export type InventoryId = (typeof INVENTORIES)[number];
+
 export interface ApiSettings {
   skills: boolean;
   inventory: boolean;
