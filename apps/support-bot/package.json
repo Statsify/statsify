@@ -28,9 +28,9 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@discordjs/core": "^2.7.0",
-    "@discordjs/ws": "^2.0.4",
-    "@sentry/node": "^7.118.0",
+    "@discordjs/core": "catalog:",
+    "@discordjs/ws": "catalog:",
+    "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/discord": "workspace:^",
@@ -38,12 +38,12 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "@typegoose/typegoose": "^12.6.0",
-    "discord-api-types": "^0.38.22",
-    "mongoose": "^8.5.2",
-    "reflect-metadata": "^0.2.2",
-    "skia-canvas": "4.0.0",
-    "typedi": "^0.10.0"
+    "@swc/helpers": "catalog:",
+    "@typegoose/typegoose": "catalog:",
+    "discord-api-types": "catalog:",
+    "mongoose": "catalog:",
+    "reflect-metadata": "catalog:",
+    "skia-canvas": "catalog:",
+    "typedi": "catalog:"
   }
 }
