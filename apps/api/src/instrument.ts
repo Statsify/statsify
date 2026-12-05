@@ -23,7 +23,6 @@ Sentry.init({
     }),
     nodeProfilingIntegration(),
   ],
-  // Only sampled traces get profiled, so tracesSampleRate still sets the volume
   profileLifecycle: "trace",
   // userInfo doesn't cover the client IP headers
   dataCollection: {
