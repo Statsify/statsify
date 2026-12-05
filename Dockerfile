@@ -70,10 +70,15 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm prune --prod && \
     rm node_modules/.modules.yaml node_modules/.pnpm-workspace-state-v1.json
 
-FROM deps AS backgrounds
+FROM deps AS assets
 COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
+COPY --from=pruner /pruned/full/packages/schemas/src/player/gamemodes/quests \
+    packages/schemas/src/player/gamemodes/quests
+# A new run id each deploy fetches the quests again instead of reusing the cached layer
+ARG GITHUB_RUN_ID
+RUN pnpm --filter @statsify/schemas regen-quest-targets
 
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
@@ -101,10 +106,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     groupadd --system --gid 10001 statsify && \
     useradd --system --uid 10001 --gid statsify --no-create-home statsify
 WORKDIR /app
-COPY --from=backgrounds /app/assets assets
+COPY --from=assets /app/assets assets
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
+COPY --from=assets /app/packages/schemas/src/player/gamemodes/quests/objective-targets.json \
+    packages/schemas/dist/player/gamemodes/quests/
 CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS api
