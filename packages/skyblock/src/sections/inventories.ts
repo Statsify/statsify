@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup, type APIData } from "@statsify/util";
 import { decodeSlots } from "#items";
 import { resourceItem } from "#textures";
 import type { InventoriesSection, InventoryId, ItemsResource, Slots } from "#types";

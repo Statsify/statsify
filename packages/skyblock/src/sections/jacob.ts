@@ -8,6 +8,7 @@
 
 import { resourceItem } from "#textures";
 import { type ItemsResource, JACOB_MEDALS, type JacobSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 export const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 

@@ -13,13 +13,6 @@ import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsi
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { type APIData, config } from "@statsify/util";
-import type {
-  RawBazaar,
-  RawGarden,
-  RawItemsResource,
-  RawMuseum,
-  RawProfile,
-} from "@statsify/skyblock";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -180,7 +173,7 @@ export class HypixelService {
   // Hypixel answers a profile with no Garden with a 404.
   async getSkyBlockGarden(profileId: string) {
     try {
-      const { garden } = await this.request<{ garden: RawGarden }>(
+      const { garden } = await this.request<{ garden: APIData }>(
         "/v2/skyblock/garden",
         { profile: profileId },
         { timeout: SKYBLOCK_TIMEOUT_MS }

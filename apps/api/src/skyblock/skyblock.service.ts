@@ -27,9 +27,6 @@ import { gunzipJson, gzipJson } from "./zip.js";
 import type {
   MemberView,
   PlayerRef,
-  RawGarden,
-  RawMuseum,
-  RawProfile,
   SectionInput,
   SkyBlockProfileView,
   SkyBlockProfilesView,
@@ -74,7 +71,7 @@ const readMuseum = async ({ data, fetchedAt }: SkyBlockMuseum) => ({
 });
 
 const readGarden = async ({ data, fetchedAt }: SkyBlockGarden) => ({
-  garden: await gunzipJson<RawGarden | null>(data),
+  garden: await gunzipJson<APIData | null>(data),
   fetchedAt,
 });
 

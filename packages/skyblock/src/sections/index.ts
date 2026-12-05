@@ -27,24 +27,17 @@ import { getSkills } from "./skills.js";
 import { getSlayers } from "./slayers.js";
 import { hasMarket } from "../profiles.js";
 import type { ApiSettings, ItemsResource, MemberView, PriceMap } from "#types";
-import type {
-  RawGarden,
-  RawItemsResource,
-  RawMember,
-  RawMuseum,
-  RawMuseumMember,
-  RawProfile,
-} from "#raw";
+import type { APIData } from "@statsify/util";
 
 export type SectionNeed = "museum" | "garden" | "prices" | "items";
 
 export interface SectionInput {
   uuid: string;
-  profile: RawProfile;
-  member: RawMember;
-  museum?: RawMuseumMember;
+  profile: APIData;
+  member: APIData;
+  museum?: APIData;
   // The Garden is null when the profile has none.
-  garden?: RawGarden | null;
+  garden?: APIData | null;
   prices?: PriceMap;
   items?: ItemsResource;
   rawItems?: APIData;
