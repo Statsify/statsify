@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { getTotalSize, toDecimal } from "./util.js";
-import type { ElementNode, Instruction } from "./types.js";
+import { getTotalSize, toDecimal } from "./util.ts";
+import type { ElementNode, Instruction } from "./types.ts";
 
 export const createInstructions = (node: ElementNode, component = node.component): Instruction => {
   const hasDefinedWidth = typeof node.x.size === "number";
@@ -52,7 +52,6 @@ export const createInstructions = (node: ElementNode, component = node.component
       }
 
       child[side].size = paddlessSideLength * toDecimal(child[side].size);
-      remainingSide -= child[side].size;
     }
 
     remainingSide -= child[side].size!;

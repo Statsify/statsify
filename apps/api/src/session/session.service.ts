@@ -23,9 +23,9 @@ type PlayerModel = ReturnModelType<typeof Player>;
 
 @Injectable()
 export class SessionService {
-  readonly #playerService: Circular<PlayerService>;
-  readonly #sessionModel: PlayerModel;
-  readonly #userModel: ReturnModelType<typeof User>;
+  private readonly playerService: Circular<PlayerService>;
+  private readonly sessionModel: PlayerModel;
+  private readonly userModel: ReturnModelType<typeof User>;
 
   constructor(
     @Inject(forwardRef(() => PlayerService))
@@ -33,13 +33,13 @@ export class SessionService {
     @InjectModel(Session) sessionModel: PlayerModel,
     @InjectModel(User) userModel: ReturnModelType<typeof User>
   ) {
-    this.#playerService = playerService;
-    this.#sessionModel = sessionModel;
-    this.#userModel = userModel;
+    this.playerService = playerService;
+    this.sessionModel = sessionModel;
+    this.userModel = userModel;
   }
 
   async getAndReset(tag: string) {
-    const player = await this.#playerService.get(tag, CacheLevel.LIVE);
+    const player = await this.playerService.get(tag, CacheLevel.LIVE);
     if (!player) throw new PlayerNotFoundException();
     return this.resetPlayer(player);
   }
@@ -55,20 +55,20 @@ export class SessionService {
 
     const doc = serialize(Player, flatPlayer);
 
-    await this.#sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
+    await this.sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
 
     return deserialize(Player, flatPlayer);
   }
 
   async get(tag: string, userUuid?: string): Promise<Player | null> {
-    const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
+    const player = await this.playerService.get(tag, CacheLevel.CACHE_ONLY, {
       uuid: true,
       displayName: true,
     });
 
     if (!player) throw new PlayerNotFoundException();
 
-    let oldPlayer = (await this.#sessionModel
+    let oldPlayer = (await this.sessionModel
       .findOne({ uuid: player.uuid })
       .lean()
       .exec()) as Player;
@@ -78,7 +78,7 @@ export class SessionService {
     if (!oldPlayer && userUuid !== player.uuid)
       throw new SessionNotFoundException(player.uuid, player.displayName);
 
-    const newPlayer = await this.#playerService.get(player.uuid, CacheLevel.LIVE);
+    const newPlayer = await this.playerService.get(player.uuid, CacheLevel.LIVE);
 
     if (!newPlayer) throw new PlayerNotFoundException();
 
@@ -98,10 +98,10 @@ export class SessionService {
   }
 
   async delete(discordId: string) {
-    const user = await this.#userModel.findOne().where("id").equals(discordId).lean().exec();
+    const user = await this.userModel.findOne().where("id").equals(discordId).lean().exec();
 
     if (!user?.uuid) throw new UnauthorizedException();
 
-    await this.#sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
+    await this.sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
   }
 }

@@ -9,9 +9,10 @@
 import { Redis } from "ioredis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
+import { config } from "@statsify/util";
 
 const logger = new Logger("Redis Limiter");
-const redis = new Redis(process.env.REDIS_URL!);
+const redis = new Redis(await config("database.redisUrl"));
 
 const limit = async () => {
   for (const constructor of [Player, Guild]) {
@@ -59,11 +60,5 @@ const limit = async () => {
   }
 };
 
-const runLimits = () => {
-  limit().catch((error) => {
-    logger.error(error);
-  });
-};
-
-runLimits();
-setInterval(runLimits, 10 * 60 * 1000);
+await limit();
+await redis.quit();

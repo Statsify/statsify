@@ -15,25 +15,23 @@ import {
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Key } from "@statsify/schemas";
-import { Redis } from "ioredis";
 import { createHash, randomUUID } from "node:crypto";
 
 @Injectable()
 export class AuthService {
-  readonly #logger = new Logger("AuthGuard");
+  private readonly logger = new Logger("AuthGuard");
+  private readonly redis: RedisClient;
 
-  readonly #redis: Redis;
-
-  constructor(@InjectRedis() redis: Redis) {
-    this.#redis = redis;
+  constructor(@InjectRedis() redis: RedisClient) {
+    this.redis = redis;
   }
 
   async limited(apiKey: string, weight: number, role: AuthRole) {
-    const hash = this.#hash(apiKey);
+    const hash = this.hash(apiKey);
 
-    const [name, ...keyInfo] = await this.#redis.hmget(`key:${hash}`, "name", "role", "limit");
+    const [name, ...keyInfo] = await this.redis.hmget(`key:${hash}`, "name", "role", "limit");
 
     if (name === null) throw new UnauthorizedException();
 
@@ -41,7 +39,7 @@ export class AuthService {
 
     if (apiKeyRole < role) throw new ForbiddenException();
 
-    const pipeline = this.#redis.pipeline();
+    const pipeline = this.redis.pipeline();
 
     const time = Date.now();
     const expirey = 60_000;
@@ -62,14 +60,14 @@ export class AuthService {
 
     if (requests[0]) throw new InternalServerErrorException();
 
-    const weightedTotal = (requests[1] as string[])
-      .filter((_, i) => i % 2 === 0)
-      .reduce((acc, key) => acc + Number(key.split(":")[1]), 0);
+    const window = requests[1] as [member: string, score: number][];
 
-    const resetTime = 60_000 - (time - (requests[1] as [Error | null, number])[1]);
+    const weightedTotal = window.reduce((acc, [member]) => acc + Number(member.split(":")[1]), 0);
+
+    const resetTime = 60_000 - (time - window[0][1]);
 
     if (weightedTotal > apiKeyLimit) {
-      this.#logger.warn(
+      this.logger.warn(
         `${name} has exceeded their request limit of ${apiKeyLimit} and has requested ${weightedTotal} times`
       );
 
@@ -86,9 +84,9 @@ export class AuthService {
 
   async createKey(name: string): Promise<string> {
     const apiKey = randomUUID().replaceAll("-", "");
-    const hash = this.#hash(apiKey);
+    const hash = this.hash(apiKey);
 
-    await this.#redis.hmset(
+    await this.redis.hmset(
       `key:${hash}`,
       "name",
       name,
@@ -104,10 +102,10 @@ export class AuthService {
   }
 
   async getKey(apiKey: string): Promise<Key> {
-    const hash = this.#hash(apiKey);
+    const hash = this.hash(apiKey);
     const key = `ratelimit:${hash}`;
 
-    const pipeline = this.#redis.pipeline();
+    const pipeline = this.redis.pipeline();
     pipeline.hmget(`key:${hash}`, "name", "requests", "limit");
     pipeline.zrange(key, 0, -1, "WITHSCORES");
 
@@ -119,13 +117,13 @@ export class AuthService {
 
     const [name, lifetimeRequests, limit] = keydata[1] as [string, string, string];
 
-    const recentRequests = (requests[1] as string[])
-      .filter((_, i) => i % 2 === 0)
-      .reduce((acc, key) => acc + Number(key.split(":")[1]), 0);
+    const window = requests[1] as [member: string, score: number][];
+
+    const recentRequests = window.reduce((acc, [member]) => acc + Number(member.split(":")[1]), 0);
 
     const time = Date.now();
 
-    const resetTime = 60_000 - (time - Number((requests[1] as string[])[1]));
+    const resetTime = 60_000 - (time - Number(window[0]?.[1]));
 
     return {
       name,
@@ -136,7 +134,7 @@ export class AuthService {
     };
   }
 
-  #hash(apiKey: string): string {
+  private hash(apiKey: string): string {
     return createHash("sha256").update(apiKey).digest("hex");
   }
 }
