@@ -44,6 +44,7 @@
     "@sentry/profiling-node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
+    "@statsify/config": "workspace:^",
     "@statsify/discord": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/math": "workspace:^",
