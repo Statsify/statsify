@@ -9,14 +9,14 @@
 import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel, toLevelCosts } from "#leveling";
-import type { RawMember } from "#raw";
 import type { SlayersSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "vampire"] as const;
 
 export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
 
-export function getSlayers(member: RawMember): SlayersSection {
+export function getSlayers(member: APIData): SlayersSection {
   const bosses = SLAYER_BOSSES.map((boss) => {
     const thresholds = LEVELING.slayer_xp[boss];
     const raw = member.slayer?.slayer_bosses?.[boss];
