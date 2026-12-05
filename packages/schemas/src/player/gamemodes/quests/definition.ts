@@ -9,7 +9,7 @@
 import { type APIData, removeFormatting } from "@statsify/util";
 import { type NumberSchema, type ObjectSchema, type Refs, s } from "#definition/s";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { startOfDay, startOfMonth, startOfWeek } from "date-fns";
+import { addDays, startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { add } from "@statsify/math";
 import { tz } from "@date-fns/tz";
 
@@ -56,28 +56,33 @@ export const HYPIXEL_TIME_ZONE = tz("America/New_York");
 export const getWeeklyQuestReset = (now = Date.now()) =>
   startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
 
+type QuestResets = Record<Exclude<QuestTime, typeof QuestTime.Overall>, number> & {
+  expiresAt: number;
+};
+
+let questResets: QuestResets | undefined;
+
+const getQuestResets = (): QuestResets => {
+  const now = Date.now();
+  if (questResets && now < questResets.expiresAt) return questResets;
+
+  const day = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
+
+  questResets = {
+    [QuestTime.Daily]: day.getTime(),
+    [QuestTime.Weekly]: getWeeklyQuestReset(now).getTime(),
+    [QuestTime.Monthly]: startOfMonth(now, { in: HYPIXEL_TIME_ZONE }).getTime(),
+    expiresAt: addDays(day, 1).getTime(),
+  };
+
+  return questResets;
+};
+
 const getQuestCountDuring = (time: QuestTime, quest?: { completions?: { time: number }[] }) => {
   if (!quest?.completions) return 0;
   if (time === QuestTime.Overall) return quest.completions.length;
 
-  const now = Date.now();
-  let start: Date;
-
-  switch (time) {
-    case QuestTime.Daily:
-      start = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
-      break;
-
-    case QuestTime.Weekly:
-      start = getWeeklyQuestReset(now);
-      break;
-
-    case QuestTime.Monthly:
-      start = startOfMonth(now, { in: HYPIXEL_TIME_ZONE });
-      break;
-  }
-
-  const millis = start.getTime();
+  const millis = getQuestResets()[time];
 
   return quest.completions.filter((ms) => ms.time >= millis).length;
 };
@@ -514,14 +519,12 @@ export const QuestsSchema = s
       .number()
       .color("§b")
       .leaderboard({ name: "Total Quests", fieldName: "Quests", limit: 50_000 }),
-    weeklyTotal: s
-      .number()
-      .leaderboard({
-        name: "Weekly Quests",
-        fieldName: "Quests",
-        resetEvery: "friday",
-        limit: 50_000,
-      }),
+    weeklyTotal: s.number().leaderboard({
+      name: "Weekly Quests",
+      fieldName: "Quests",
+      resetEvery: "friday",
+      limit: 50_000,
+    }),
     dailyTotal: s
       .number()
       .leaderboard({ name: "Daily Quests", fieldName: "Quests", resetEvery: "day", limit: 50_000 }),
