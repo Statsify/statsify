@@ -9,11 +9,11 @@ catalog:
   '@sentry/node': ^7.120.4
   '@swc/helpers': ^0.5.24
   '@typegoose/typegoose': ^13.5.0
-  '@types/node': ^25.9.12
+  '@types/node': ^26.6.11
   chalk: ^6.0.1
   date-fns: ^4.4.0
   discord-api-types: ^0.38.62
-  ioredis: ^5.11.1
+  ioredis: ^6.1.1
   mongoose: ~9.9.5
   reflect-metadata: ^0.2.2
   skia-canvas: 4.0.2

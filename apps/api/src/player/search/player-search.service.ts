@@ -6,10 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
-import { Redis } from "ioredis";
 
 const REDI_SEARCH_NOT_INSTALLED =
   "This error was most likely caused because RediSearch is not installed.";
@@ -22,9 +21,9 @@ export interface RedisPlayer {
 @Injectable()
 export class PlayerSearchService {
   private logger = new Logger("PlayerSearchService");
-  private readonly redis: Redis;
+  private readonly redis: RedisClient;
 
-  constructor(@InjectRedis() redis: Redis) {
+  constructor(@InjectRedis() redis: RedisClient) {
     this.redis = redis;
   }
 

@@ -15,17 +15,16 @@ import {
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
-import { InjectRedis } from "#redis";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Key } from "@statsify/schemas";
-import { Redis } from "ioredis";
 import { createHash, randomUUID } from "node:crypto";
 
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger("AuthGuard");
-  private readonly redis: Redis;
+  private readonly redis: RedisClient;
 
-  constructor(@InjectRedis() redis: Redis) {
+  constructor(@InjectRedis() redis: RedisClient) {
     this.redis = redis;
   }
 
@@ -61,11 +60,11 @@ export class AuthService {
 
     if (requests[0]) throw new InternalServerErrorException();
 
-    const weightedTotal = (requests[1] as string[])
-      .filter((_, i) => i % 2 === 0)
-      .reduce((acc, key) => acc + Number(key.split(":")[1]), 0);
+    const window = requests[1] as [member: string, score: number][];
 
-    const resetTime = 60_000 - (time - (requests[1] as [Error | null, number])[1]);
+    const weightedTotal = window.reduce((acc, [member]) => acc + Number(member.split(":")[1]), 0);
+
+    const resetTime = 60_000 - (time - window[0][1]);
 
     if (weightedTotal > apiKeyLimit) {
       this.logger.warn(
@@ -118,13 +117,13 @@ export class AuthService {
 
     const [name, lifetimeRequests, limit] = keydata[1] as [string, number, number];
 
-    const recentRequests = (requests[1] as string[])
-      .filter((_, i) => i % 2 === 0)
-      .reduce((acc, key) => acc + Number(key.split(":")[1]), 0);
+    const window = requests[1] as [member: string, score: number][];
+
+    const recentRequests = window.reduce((acc, [member]) => acc + Number(member.split(":")[1]), 0);
 
     const time = Date.now();
 
-    const resetTime = 60_000 - (time - Number((requests[1] as [Error | null, number])[1]));
+    const resetTime = 60_000 - (time - Number(window[0]?.[1]));
 
     return {
       name,

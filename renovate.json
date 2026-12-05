@@ -8,6 +8,7 @@
   ],
   "labels": ["dependencies"],
   "schedule": ["before 12pm on Sunday"],
+  "minimumReleaseAge": "1 day",
   "customManagers": [
     {
       "customType": "regex",
