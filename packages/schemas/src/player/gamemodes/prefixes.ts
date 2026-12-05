@@ -123,4 +123,6 @@ const RAINBOW_COLORS = ["c", "6", "e", "a", "b", "d", "9"];
 export const rainbow = (text: string) => cycleColors(text, RAINBOW_COLORS);
 
 export const cycleColors = (text: string, colors: string[]) =>
-  [...text].map((l, i) => `§${colors[i % colors.length]}${l}`).join("");
+  Array.from(text)
+    .map((l, i) => `§${colors[i % colors.length]}${l}`)
+    .join("");

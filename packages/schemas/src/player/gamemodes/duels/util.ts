@@ -205,7 +205,7 @@ const solidColorScheme = (color: string): Scheme => ({
 const gradientColorScheme = (colors: string[]): Scheme => ({
   title: (icon, title, bold) => {
     icon = icon ? `${icon} ` : "";
-    const chunks = [...`${icon}${title}`];
+    const chunks = `${icon}${title}`.split("");
     if (bold) chunks[icon.length] = `§l${chunks[icon.length]}`;
 
     const colorWidth = Math.floor(chunks.length / colors.length);

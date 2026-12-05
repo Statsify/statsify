@@ -21,7 +21,7 @@ import { WoolWarsPreview } from "./previews/woolwars";
 import { useEffect, useRef } from "react";
 
 const text = "/session woolgames";
-const SPLIT_TEXT = [...text];
+const SPLIT_TEXT = text.split("");
 
 export function SessionAnimation() {
   const [scope, animate] = useAnimate();

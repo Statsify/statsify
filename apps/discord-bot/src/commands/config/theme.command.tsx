@@ -212,7 +212,7 @@ export class ThemeCommand {
 
     if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
-    user[mode] = { ...user[mode], [field]: value };
+    user[mode] = Object.assign({}, user[mode], { [field]: value });
     await this.#apiService.updateUser(user.id, { [mode]: user[mode] });
 
     const profile = await this.#getProfile(t, mode, user);

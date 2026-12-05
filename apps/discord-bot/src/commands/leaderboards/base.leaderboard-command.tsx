@@ -299,6 +299,7 @@ export class BaseLeaderboardCommand {
     const leaderboardData = getLeaderboardDataIcon
       ? await Promise.all(
           leaderboard.data.map(async (d) => ({
+            // oxlint-disable-next-line no-misused-spread -- API JSON, not a class instance
             ...d,
             icon: await getLeaderboardDataIcon(d.id),
           }))
