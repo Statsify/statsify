@@ -74,7 +74,7 @@ const processQuests = (
   fieldPrefix?: string
 ) => {
   for (const quest of options) {
-    const k = quest.propertyKey ?? quest.field;
+    const k = quest.propertyKey;
     const field = fieldPrefix ? `${fieldPrefix}_${quest.field}` : quest.field;
 
     instance[k] = getQuestCountDuring(time, quests[field]);
@@ -102,7 +102,7 @@ const assignQuestMetadata = (
       },
     });
 
-    decorator(constructor.prototype, quest.propertyKey ?? quest.field);
+    decorator(constructor.prototype, quest.propertyKey);
   }
 };
 

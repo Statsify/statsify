@@ -71,7 +71,7 @@ export class SessionService {
     let oldPlayer = (await this.sessionModel
       .findOne({ uuid: player.uuid })
       .lean()
-      .exec()) as Player;
+      .exec()) as Player | null;
 
     let isNew = false;
 

@@ -30,7 +30,9 @@ export function scanMetadata(target: Constructor) {
 }
 
 function getMetadataEntries(constructor: Constructor, base = "", baseName = ""): MetadataEntry[] {
-  const classMetadata = Reflect.getMetadata(METADATA_KEY, constructor.prototype) as ClassMetadata;
+  const classMetadata = Reflect.getMetadata(METADATA_KEY, constructor.prototype) as
+    | ClassMetadata
+    | undefined;
 
   if (!classMetadata) return [];
 

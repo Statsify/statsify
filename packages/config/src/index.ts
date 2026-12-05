@@ -283,7 +283,7 @@ async function loadConfig(): Promise<{ default: Config }> {
   throw new Error("No config file detected!");
 }
 
-let cfg: Config;
+let cfg: Config | undefined;
 
 export interface ConfigOptions<T extends keyof FlatConfig> {
   required?: boolean;
@@ -296,7 +296,7 @@ export const config = async <T extends keyof FlatConfig>(
 ): Promise<FlatConfig[T]> => {
   // Don't load the config while testing
   if (process.env.VITEST) return defaultValue!;
-  if (!cfg) cfg = await loadConfig().then((c) => c.default);
+  cfg ??= await loadConfig().then((c) => c.default);
 
   const raw = (key as string).split(".").reduce((a: any, b) => a?.[b], cfg);
   const value = raw === "" || raw === null ? undefined : raw;

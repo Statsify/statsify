@@ -43,8 +43,10 @@ export const unroundedRatio = (n1 = 0, n2 = 0, multiply = 1) => {
  */
 export const ratio = (n1 = 0, n2 = 0, multiply = 1) => roundTo(unroundedRatio(n1, n2, multiply));
 
+// oxlint-disable-next-line no-unnecessary-condition -- fields Hypixel omits are undefined
 export const add = (...args: number[]): number => args.reduce((a, b) => (a ?? 0) + (b ?? 0), 0);
 
+// oxlint-disable-next-line no-unnecessary-condition -- fields Hypixel omits are undefined
 export const sub = (...args: number[]): number => args.reduce((a, b) => (a ?? 0) - (b ?? 0));
 
 /**

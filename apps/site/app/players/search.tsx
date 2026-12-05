@@ -53,7 +53,7 @@ export function Search({
   const [input, setInput] = useState(defaultValue);
   const [query, setQuery] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
-  const suggestions = usePlayerSuggestions(query ?? "", focused);
+  const suggestions = usePlayerSuggestions(query, focused);
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();

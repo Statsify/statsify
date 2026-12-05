@@ -155,7 +155,7 @@ export abstract class LeaderboardService {
         const value = stats[key] ?? additionalFieldMetadata[index].default;
 
         if (additionalFieldMetadata[index].formatter)
-          return additionalFieldMetadata[index].formatter?.(value);
+          return additionalFieldMetadata[index].formatter(value);
 
         return value;
       });

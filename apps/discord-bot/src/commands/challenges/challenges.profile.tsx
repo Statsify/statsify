@@ -39,7 +39,7 @@ import {
 } from "@statsify/schemas";
 import { Container, Footer, GameList, Header, SidebarItem, Table } from "#components";
 
-import { arrayGroup, prettify } from "@statsify/util";
+import { arrayGroup } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 import type { Image } from "skia-canvas";
 import type { LocalizeFunction } from "@statsify/discord";
@@ -60,7 +60,7 @@ const NormalTable = ({ challenges, t, gameIcons }: NormalTableProps) => {
   void total;
 
   const entries: [GameId, any][] = Object.entries(challengesByGame)
-    .sort((a, b) => (b[1]?.total ?? 0) - (a[1]?.total ?? 0))
+    .sort((a, b) => b[1].total - a[1].total)
     .map(([k, v]) => [k as GameId, t(v.total)]);
 
   return <GameList entries={entries} gameIcons={gameIcons} />;
@@ -109,7 +109,7 @@ const GameTable = ({ gameChallenges, mode, t }: GameTableProps) => {
       .map(([challenge, completions]) => {
         const [, field] = metadata.find(([k]) => k === challenge)!;
 
-        const realName = field.leaderboard?.name ?? prettify(challenge);
+        const realName = field.leaderboard.name;
         return [realName, t(completions)];
       }),
     GROUP_SIZE

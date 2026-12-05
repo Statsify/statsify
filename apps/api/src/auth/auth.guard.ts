@@ -30,15 +30,16 @@ export class AuthGuard implements CanActivate {
 
     const handler = context.getHandler();
 
-    const weight = this.reflector.get<number>("auth-weight", handler);
-    const role = this.reflector.get<AuthRole>("auth-role", handler);
+    const weight = this.reflector.get<number | undefined>("auth-weight", handler);
+    const role = this.reflector.get<AuthRole | undefined>("auth-role", handler);
 
     if (weight === undefined || role === undefined) return true;
 
     const req = context.switchToHttp().getRequest<FastifyRequest>();
 
-    const apiKey: string =
-      (req.headers["x-api-key"] as string) ?? (req.query as Record<string, string>)["key"];
+    const apiKey: string | undefined =
+      (req.headers["x-api-key"] as string | undefined) ??
+      (req.query as Record<string, string>)["key"];
 
     if (!apiKey) throw new UnauthorizedException();
 

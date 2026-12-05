@@ -72,7 +72,7 @@ export class GuildService {
       [cachedGuild] = await this.getCachedGuild(guild.id, GuildQuery.ID);
     }
 
-    const memberMap = Object.fromEntries(
+    const memberMap: Partial<Record<string, GuildMember>> = Object.fromEntries(
       (cachedGuild?.members ?? []).map((member) => [member.uuid, member])
     );
 
@@ -92,6 +92,7 @@ export class GuildService {
 
       // Merge the exp history from hypixel and the cached guild
       const combinedExpHistory = {
+        // oxlint-disable-next-line no-unnecessary-condition -- a cached Mongo member can lack it
         ...cacheMember?.expHistoryDays?.reduce(
           (acc, day, index) => {
             acc[day] = cacheMember.expHistory[index];

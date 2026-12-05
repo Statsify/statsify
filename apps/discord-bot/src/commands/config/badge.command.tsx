@@ -143,7 +143,7 @@ export class BadgeCommand {
   }
 
   async #getProfile(t: LocalizeFunction, user: User, badge?: Image | Canvas) {
-    if (!user?.uuid) throw new ErrorMessage("errors.unknown");
+    if (!user.uuid) throw new ErrorMessage("errors.unknown");
 
     const [player, skin, logo, background] = await Promise.all([
       this.#apiService.getPlayer(user.uuid),

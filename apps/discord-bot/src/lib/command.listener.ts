@@ -33,7 +33,7 @@ const port = await config("discordBot.port", { required: false });
 export class CommandListener extends AbstractCommandListener {
   #cooldowns: Map<string, Map<string, number>>;
   readonly #apiService: ApiService;
-  static #instance: CommandListener;
+  static #instance: CommandListener | undefined;
 
   private constructor(
     client: WebsocketShard | InteractionServer,
@@ -48,7 +48,7 @@ export class CommandListener extends AbstractCommandListener {
 
   protected async onCommand(interaction: Interaction): Promise<void> {
     const parentData = interaction.getData();
-    const parentCommand = this.commands.get(parentData.name)!;
+    const parentCommand = this.commands.get(parentData.name);
 
     if (!parentCommand) return;
 

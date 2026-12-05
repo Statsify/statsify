@@ -22,7 +22,7 @@ const positions: string[][] = _positions;
 const GRADIENT_TOP_OVERLAY = "rgb(255 255 255 / 0.85)";
 const GRADIENT_BOTTOM_OVERLAY = "rgb(0 0 0 / 0.60)";
 
-type CharacterSizes = Record<string, { start?: number; width?: number }>;
+type CharacterSizes = Partial<Record<string, { start?: number; width?: number }>>;
 
 interface Sizes {
   ascii: CharacterSizes;

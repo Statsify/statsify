@@ -43,7 +43,7 @@ export class GuildLeaderboardService extends LeaderboardService {
 
     const ranking = await this.getLeaderboardRankings(Guild, [field], input);
 
-    const rank = ranking?.[0]?.rank;
+    const rank = ranking.at(0)?.rank;
     if (!rank) throw new GuildNotFoundException();
 
     return rank;

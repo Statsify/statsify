@@ -175,7 +175,10 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     const user = await this.#userService.removePatreon(memberId);
 
-    await this.#handlePremiumRemove(memberId, (user?.tier as PremiumTier) ?? UserTier.IRON);
+    await this.#handlePremiumRemove(
+      memberId,
+      (user?.tier as PremiumTier | undefined) ?? UserTier.IRON
+    );
     if (user?.serverBooster) await this.#handlePremiumAdd(memberId, UserTier.IRON);
   }
 

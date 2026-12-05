@@ -51,7 +51,7 @@ export const createPrefixProgression = (prefixes: Requirement[], score: number) 
 
 export interface FormatPrefixOptions<T extends unknown[] = []> {
   prefixes: Prefixes<T>;
-  score: number;
+  score: number | undefined;
 
   /**
    * Whether to skip the prefix and use the next prefix

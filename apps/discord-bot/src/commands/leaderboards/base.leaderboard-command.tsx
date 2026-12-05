@@ -287,7 +287,7 @@ export class BaseLeaderboardCommand {
       return [message, null];
     }
 
-    if (!leaderboard?.data.length) {
+    if (leaderboard.data.length === 0) {
       const message = {
         ...new ErrorMessage("errors.leaderboardEmpty"),
         ephemeral: true,

@@ -67,7 +67,7 @@ export const SpeedUHCProfile = ({
           <If condition={"assists" in stats}>
             <Table.td
               title={t("stats.assists")}
-              value={t((stats as SpeedUHCMode).assists ?? 0)}
+              value={t((stats as SpeedUHCMode).assists)}
               color="§e"
             />
           </If>

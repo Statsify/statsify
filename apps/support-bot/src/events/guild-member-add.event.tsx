@@ -130,7 +130,7 @@ export class GuildMemberAddEventListener extends AbstractEventListener<GatewayDi
 }
 
 function getDiscordAvatar(member: APIGuildMember): Promise<Image> {
-  const avatar = member.user?.avatar ?? member.avatar;
+  const avatar = member.user.avatar ?? member.avatar;
 
   if (avatar)
     return loadImage(`https://cdn.discordapp.com/avatars/${member.user.id}/${avatar}.png?size=96`);

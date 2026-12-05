@@ -68,10 +68,10 @@ export class CommandPoster {
       commandsToPost
     );
 
-    let cmds: APIApplicationCommand[];
+    let cmds: APIApplicationCommand[] | null;
 
     try {
-      cmds = parseDiscordResponse<APIApplicationCommand[]>(response);
+      cmds = parseDiscordResponse<APIApplicationCommand[] | null>(response);
       // A response could return a non-JSON error, like a 502 page
       if (!cmds) throw new Error(`Discord responded with ${response.status}`);
     } catch (err) {
