@@ -72,6 +72,8 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
             color={color("labEscapeBestTime")}
             size="inline"
           />
+        </Table.tr>
+        <Table.tr>
           <Table.td
             title="Jigsaw Rush"
             value={
@@ -80,8 +82,6 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
             color={color("jigsawRushBestTime")}
             size="inline"
           />
-        </Table.tr>
-        <Table.tr>
           <Table.td
             title="The Floor Is Lava"
             value={
@@ -92,6 +92,8 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
             color={color("theFloorIsLavaBestTime")}
             size="inline"
           />
+        </Table.tr>
+        <Table.tr>
           <Table.td
             title="Chicken Rings"
             value={
@@ -130,6 +132,8 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
             color={color("minecartRacingBestTime")}
             size="inline"
           />
+        </Table.tr>
+        <Table.tr>
           <Table.td
             title="Spider Maze"
             value={
@@ -154,20 +158,22 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
             color={color("diveBestScore")}
             size="inline"
           />
+        </Table.tr>
+        <Table.tr>
           <Table.td
             title="High Ground"
             value={t(stats.highGroundBestScore)}
             color={color("highGroundBestScore")}
             size="inline"
           />
-        </Table.tr>
-        <Table.tr>
           <Table.td
             title="Hoe Hoe Hoe"
             value={t(stats.hoeHoeHoeBestScore)}
             color={color("hoeHoeHoeBestScore")}
             size="inline"
           />
+        </Table.tr>
+        <Table.tr>
           <Table.td
             title="Lawn Moower"
             value={t(stats.lawnMoowerBestScore)}

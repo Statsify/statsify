@@ -14,7 +14,7 @@ import {
 } from "@statsify/util";
 import { Field } from "#metadata";
 import { FormattedGame } from "#game";
-import { startOfDay, startOfMonth, startOfWeek } from "date-fns";
+import { addDays, startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { tz } from "@date-fns/tz";
 
 interface Quest {
@@ -282,11 +282,33 @@ export const questPeriodStart = (time: QuestTime, at = Date.now()): number | und
   return start.getTime();
 };
 
-export const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
-  if (!quest?.completions) return 0;
+type QuestResets = Record<Exclude<QuestTime, typeof QuestTime.Overall>, number> & {
+  expiresAt: number;
+};
 
-  const millis = questPeriodStart(time);
-  if (millis === undefined) return quest.completions.length;
+let questResets: QuestResets | undefined;
+
+const getQuestResets = (): QuestResets => {
+  const now = Date.now();
+  if (questResets && now < questResets.expiresAt) return questResets;
+
+  const day = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
+
+  questResets = {
+    [QuestTime.Daily]: day.getTime(),
+    [QuestTime.Weekly]: getWeeklyQuestReset(now).getTime(),
+    [QuestTime.Monthly]: startOfMonth(now, { in: HYPIXEL_TIME_ZONE }).getTime(),
+    expiresAt: addDays(day, 1).getTime(),
+  };
+
+  return questResets;
+};
+
+const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
+  if (!quest?.completions) return 0;
+  if (time === QuestTime.Overall) return quest.completions.length;
+
+  const millis = getQuestResets()[time];
 
   return quest.completions.filter((ms) => ms.time >= millis).length;
 };

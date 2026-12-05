@@ -78,15 +78,15 @@ function drawHead(skin: Image, size: number): Promise<Buffer> {
 
 @Injectable()
 export class SkinService {
-  readonly #playerService: PlayerService;
-  readonly #skinModel: ReturnModelType<typeof Skin>;
+  private readonly playerService: PlayerService;
+  private readonly skinModel: ReturnModelType<typeof Skin>;
 
   constructor(
     playerService: PlayerService,
     @InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>
   ) {
-    this.#playerService = playerService;
-    this.#skinModel = skinModel;
+    this.playerService = playerService;
+    this.skinModel = skinModel;
   }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
@@ -102,28 +102,28 @@ export class SkinService {
    * Minecraft's session server, so the site's traffic doesn't spend its rate limit.
    */
   async getStoredHead(uuid: string, size: number): Promise<Buffer> {
-    const stored = await this.#getStoredSkin(uuid);
+    const stored = await this.getStoredSkin(uuid);
     const { skin } = await resolveSkin(uuid, stored?.skinUrl, stored?.slim);
     return drawHead(skin, size);
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    return this.#renderSkinTexture(uuid, await this.getSkin(uuid), extruded);
+    return this.renderSkinTexture(uuid, await this.getSkin(uuid), extruded);
   }
 
   async getStoredRender(uuid: string): Promise<Buffer> {
-    return this.#renderSkinTexture(uuid, await this.#getStoredSkin(uuid), false);
+    return this.renderSkinTexture(uuid, await this.getStoredSkin(uuid), false);
   }
 
   async getStoredTexture(uuid: string): Promise<{ texture: Buffer; slim: boolean }> {
-    return this.#getSkinTexture(uuid, await this.#getStoredSkin(uuid));
+    return this.getSkinTexture(uuid, await this.getStoredSkin(uuid));
   }
 
   async getSkin(tag: string): Promise<Skin> {
     const isUsername = !isUuid(tag);
     const key = isUsername ? tag.toLowerCase() : normalizeUuid(tag);
 
-    const cachedSkin = await this.#skinModel
+    const cachedSkin = await this.skinModel
       .findOne()
       .where(isUsername ? "usernameToLower" : "uuid")
       .equals(key)
@@ -134,9 +134,9 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.#playerService.getUuid(key) : key;
+    const uuid = isUsername ? await this.playerService.getUuid(key) : key;
 
-    const skin = await this.#requestSkin(uuid).catch((error) => {
+    const skin = await this.requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;
       throw error;
     });
@@ -144,12 +144,12 @@ export class SkinService {
     // Cache for 3 hours
     skin.expiresAt = Date.now() + 1000 * 60 * 60 * 3;
 
-    await this.#skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
+    await this.skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
 
     return skin;
   }
 
-  async #getSkinTexture(
+  private async getSkinTexture(
     uuid: string,
     skin: Skin | null
   ): Promise<{ texture: Buffer; slim: boolean }> {
@@ -159,20 +159,20 @@ export class SkinService {
     return { texture, slim };
   }
 
-  async #renderSkinTexture(
+  private async renderSkinTexture(
     uuid: string,
     skin: Skin | null,
     extruded: boolean
   ): Promise<Buffer> {
-    const { texture, slim } = await this.#getSkinTexture(uuid, skin);
+    const { texture, slim } = await this.getSkinTexture(uuid, skin);
     return renderSkin(texture, slim, extruded);
   }
 
-  #getStoredSkin(uuid: string): Promise<Skin | null> {
-    return this.#skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
+  private getStoredSkin(uuid: string): Promise<Skin | null> {
+    return this.skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
   }
 
-  async #requestSkin(uuid: string) {
+  private async requestSkin(uuid: string) {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
       {
