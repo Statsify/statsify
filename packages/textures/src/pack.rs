@@ -2,6 +2,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
 
+use image::{ImageFormat, ImageReader};
 use serde_json::Value;
 use statsify_minecraft_font::Resources;
 use statsify_minecraft_models::ModelSource;
@@ -346,12 +347,9 @@ pub(crate) fn parse_json(file: &[u8], path: &str) -> Result<Value> {
 
 /// A PNG's size, read from its header without decoding it.
 pub(crate) fn png_size(file: &[u8], path: &str) -> Result<(u32, u32)> {
-  let header = file
-    .get(16..24)
-    .ok_or_else(|| Error::InvalidPng(path.to_string()))?;
-  let [width, height] = [&header[..4], &header[4..]]
-    .map(|bytes| u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]));
-  Ok((width, height))
+  ImageReader::with_format(Cursor::new(file), ImageFormat::Png)
+    .into_dimensions()
+    .map_err(|_| Error::InvalidPng(path.to_string()))
 }
 
 pub fn namespaced(id: &str) -> String {
