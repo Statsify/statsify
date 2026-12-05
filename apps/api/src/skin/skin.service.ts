@@ -11,6 +11,7 @@ import type { Image } from "skia-canvas";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { PlayerNotFoundException } from "@statsify/api-client";
+import { MOJANG_REQUEST_TIMEOUT, PlayerService } from "#player";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
@@ -19,13 +20,16 @@ import { keepAliveAgent } from "#hypixel";
 import { renderSkin } from "@statsify/skin-renderer";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
-const MOJANG_REQUEST_TIMEOUT = 5_000;
-
 @Injectable()
 export class SkinService {
   private readonly skinModel: ReturnModelType<typeof Skin>;
+  private readonly playerService: PlayerService;
 
-  constructor(@InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>) {
+  constructor(
+    playerService: PlayerService,
+    @InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>
+  ) {
+    this.playerService = playerService;
     this.skinModel = skinModel;
   }
 
@@ -70,7 +74,7 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.getUuid(tag) : tag;
+    const uuid = isUsername ? await this.playerService.getUuid(tag) : tag;
 
     const skin = await this.requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;
@@ -115,19 +119,6 @@ export class SkinService {
     return Buffer.from(await response.arrayBuffer());
   }
 
-  private async getUuid(username: string): Promise<string> {
-    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
-    });
-
-    if (response.status === 404) throw new PlayerNotFoundException();
-    if (!response.ok) throw new InternalServerErrorException();
-
-    const body = (await response.json()) as MojangProfile;
-    return body.id;
-  }
-
   private async requestSkin(uuid: string) {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
@@ -144,11 +135,4 @@ export class SkinService {
 
     return new Skin(body);
   }
-}
-
-interface MojangProfile {
-  id: string;
-  name: string;
-  legacy?: true;
-  demo?: true;
 }

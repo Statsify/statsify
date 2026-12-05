@@ -9,7 +9,7 @@
 import Backend from "i18next-fs-backend";
 import i18next from "i18next";
 import { Service } from "typedi";
-import { abbreviationNumber } from "@statsify/util";
+import { abbreviationNumber, splitTime } from "@statsify/util";
 import { readdir } from "node:fs/promises";
 
 const DEFAULT_LANGUAGE = "en-US";
@@ -53,6 +53,7 @@ export class I18nLoaderService {
     });
 
     i18next.services.formatter!.add("number", formatNumber);
+    i18next.services.formatter!.add("duration", formatDuration);
   }
 }
 
@@ -84,4 +85,36 @@ function formatNumber(value: number, lng: string | undefined): string {
   }
 
   return numberFormat.format(value);
+}
+
+const unitFormats = new Map<string, Intl.NumberFormat>();
+
+function getUnitFormat(lng: string | undefined, unit: string) {
+  const key = `${lng}|${unit}`;
+  let unitFormat = unitFormats.get(key);
+
+  if (!unitFormat) {
+    unitFormat = Intl.NumberFormat(lng, { style: "unit", unit, unitDisplay: "long" });
+    unitFormats.set(key, unitFormat);
+  }
+
+  return unitFormat;
+}
+
+function formatDuration(value: number, lng: string | undefined): string {
+  const { value: amount, long: unit } = splitTime(value).find((unit) => unit.value > 0)!;
+  return getUnitFormat(lng, unit).format(amount);
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("formatDuration", () => {
+    it("should format a duration in its largest unit for the locale", () => {
+      expect(formatDuration(500, "en-US")).toBe("500 milliseconds");
+      expect(formatDuration(60_000, "en-US")).toBe("1 minute");
+      expect(formatDuration(150_000, "en-US")).toBe("2 minutes");
+      expect(formatDuration(7_200_000, "de")).toBe("2 Stunden");
+    });
+  });
 }

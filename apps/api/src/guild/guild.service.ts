@@ -8,8 +8,10 @@
 
 import {
   CacheLevel,
+  GUILD_CACHE_TIME_MS,
   GuildNotFoundException,
   GuildQuery,
+  HypixelUnavailableException,
   PlayerNotFoundException,
 } from "@statsify/api-client";
 import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/schemas";
@@ -17,13 +19,12 @@ import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.servic
 import { HypixelService } from "#hypixel";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
-import { Injectable, ServiceUnavailableException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
-const GUILD_CACHE_TIME_MS = 600_000;
 const guildlessKey = (uuid: string) => `guildless:${uuid}`;
 
 @Injectable()
@@ -53,7 +54,11 @@ export class GuildService {
     this.redis = redis;
   }
 
-  async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
+  async get(
+    inputtedTag: string,
+    type: GuildQuery,
+    cache: CacheLevel
+  ): Promise<{ guild: Guild; hypixelUnavailable: boolean }> {
     let [cachedGuild, tag, displayName] = await this.getCachedGuild(inputtedTag, type);
 
     // A player's saved guild id isn't cleared when they leave
@@ -65,7 +70,7 @@ export class GuildService {
       listsPlayer &&
       this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)
     ) {
-      return this.fromCache(cachedGuild);
+      return { guild: this.fromCache(cachedGuild), hypixelUnavailable: false };
     }
 
     if (
@@ -89,9 +94,11 @@ export class GuildService {
         query,
         queryType.toLowerCase() as Lowercase<GuildQuery>
       );
-    } catch {
-      if (cachedGuild && listsPlayer) return this.fromCache(cachedGuild);
-      throw new ServiceUnavailableException();
+    } catch (error) {
+      if (!cachedGuild || !listsPlayer || !(error instanceof HypixelUnavailableException)) {
+        throw error;
+      }
+      return { guild: this.fromCache(cachedGuild), hypixelUnavailable: true };
     }
 
     if (!guild) {
@@ -201,7 +208,7 @@ export class GuildService {
 
     await this.guildLeaderboardService.addLeaderboards(Guild, serializedGuild, "id");
 
-    return deserialize(Guild, flatGuild);
+    return { guild: deserialize(Guild, flatGuild), hypixelUnavailable: false };
   }
 
   private fromCache(cachedGuild: Guild): Guild {
