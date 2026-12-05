@@ -4,6 +4,11 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./minecraft-colors": "./src/minecraft-colors.ts",
+    "./util": "./src/util.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
