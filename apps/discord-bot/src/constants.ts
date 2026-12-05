@@ -98,8 +98,7 @@ export type GamesWithBackgrounds =
   | WallsModes
   | WarlordsModes
   | WoolGamesModes
-  | QuestModes
-  | ChallengeModes;
+  | QuestModes;
 
 export const mapBackground = <T extends GamesWithBackgrounds, M extends ApiModeFromGameModes<T>>(
   modes: GameModes<T>,

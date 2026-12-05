@@ -28,7 +28,7 @@ export class Color {
   @Field({ type: () => String })
   id: ColorId;
 
-  constructor(code: ColorCode | ColorHex | ColorId) {
+  constructor(code: string) {
     const color = colors.find((c) => c.code === code || c.hex === code || c.id === code)!;
 
     this.code = color?.code;

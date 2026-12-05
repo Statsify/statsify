@@ -13,7 +13,7 @@ export class NotFoundException extends BaseNotFoundException {
   message: string;
   error: string;
 
-  constructor(objectOrError?: string | any) {
+  constructor(objectOrError?: string | object) {
     let error: any = { statusCode: 404, error: "Not Found" };
 
     if (typeof objectOrError === "string") {
