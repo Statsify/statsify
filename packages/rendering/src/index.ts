@@ -6,14 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./colors/index.js";
-export * from "./canvas.js";
-export * from "./font/index.js";
-export * from "./hooks/index.js";
-export * from "./jsx/index.js";
-export * from "./intrinsics/index.js";
+export * from "./colors/index.ts";
+export * from "./canvas.ts";
+export * from "./font/index.ts";
+export * from "./hooks/index.ts";
+export * from "./jsx/index.ts";
+export * from "./intrinsics/index.ts";
 
-import type * as JSXInternal from "./jsx/index.js";
+import type * as JSXInternal from "./jsx/index.ts";
 
 declare global {
   namespace JSX {
