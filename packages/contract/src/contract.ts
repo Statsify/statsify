@@ -9,7 +9,10 @@
 import { type ContractRouterClient, oc } from "@orpc/contract";
 // By its export, not `./refresh.js`: `scripts/minify-contract.ts` runs this
 // file in Node, where that path doesn't exist.
-import { AUTO_UPDATES } from "@statsify/contract/refresh";
+import {
+  AUTO_UPDATES,
+  GUILD_NAME_MAX_LENGTH,
+} from "@statsify/contract/refresh";
 import { UUID_PATTERN } from "@statsify/util/util";
 import { z } from "zod";
 
@@ -110,6 +113,7 @@ const PlayerPageSchema = z.object({
     })
     .partial(),
   games: z.array(GameSummarySchema),
+  session: z.object({ start: z.number() }).nullable(),
   ...Freshness,
 });
 
@@ -129,6 +133,11 @@ const PlayerFullSchema = z.object({
 const SuggestionSchema = z.object({
   name: z.string(),
   displayName: z.string().nullable(),
+});
+
+const GuildSuggestionSchema = z.object({
+  name: z.string(),
+  nameFormatted: z.string(),
 });
 
 const ResultCardSchema = z.object({
@@ -295,8 +304,19 @@ export const GameStatsPageSchema = z.object({
       played: z.boolean(),
     }),
   ),
+  // Sessions carry gains and do not link to leaderboards for all-time totals.
+  session: z.object({ start: z.number() }).optional(),
   ...Freshness,
   stats: z.custom<GameStats>(isDocument),
+});
+
+const SessionPageSchema = z.object({
+  ...PlayerName,
+  // Session timestamps are in milliseconds.
+  start: z.number(),
+  overview: StatSectionSchema,
+  games: z.array(GameSummarySchema),
+  ...Freshness,
 });
 
 const GameContentSchema = z.object({
@@ -377,10 +397,9 @@ const GuildPreviewMemberSchema = z.object({
   monthly: Count,
 });
 
-const GuildPreviewSchema = z.object({
+const GuildSummary = {
   name: z.string(),
   nameFormatted: z.string(),
-  tagFormatted: z.string(),
   tagColor: z.string(),
   description: z.string(),
   createdAt: z.number(),
@@ -391,14 +410,40 @@ const GuildPreviewSchema = z.object({
   weekly: Count,
   monthly: Count,
   preferredGames: z.array(z.object({ id: z.string(), name: z.string() })),
-  memberCount: z.number(),
-  topDaily: z.array(GuildPreviewMemberSchema),
   /**
    * The guild master's Minecraft-formatted name, or null when no member on
    * record has the rank or a name.
    */
   master: z.string().nullable(),
+  memberCount: z.number(),
+};
+
+const GuildPreviewSchema = z.object({
+  ...GuildSummary,
+  tagFormatted: z.string(),
+  topDaily: z.array(GuildPreviewMemberSchema),
   member: GuildPreviewMemberSchema.nullable(),
+});
+
+const GuildMemberRowSchema = GuildPreviewMemberSchema.extend({
+  username: z.string(),
+  // The guild master takes priority over custom ranks.
+  rankPriority: z.number(),
+});
+
+const GuildPageSchema = z.object({
+  ...GuildSummary,
+  scaledDaily: Count,
+  scaledWeekly: Count,
+  scaledMonthly: Count,
+  // The date keys use Hypixel's day boundaries.
+  history: z.array(z.object({ day: z.string(), exp: Count })),
+  expByGame: z.array(
+    z.object({ id: z.string(), name: z.string(), exp: Count }),
+  ),
+  // Stored members without names count toward memberCount.
+  members: z.array(GuildMemberRowSchema),
+  updatedAt: z.number(),
 });
 
 const HomePreviewsSchema = z.object({
@@ -483,6 +528,8 @@ const GameInputSchema = z.object({
   // A valid period unavailable in the selected mode falls back to its first.
   period: z.string().min(1).max(32).optional(),
 });
+const SessionGameInputSchema = GameInputSchema.omit({ period: true });
+
 const GameContentInputSchema = z.object({
   game: z.string().min(1).max(32),
 });
@@ -496,7 +543,14 @@ const LookupInputSchema = z.object({
   name: z.union([UsernameSchema, UuidSchema]),
   clientIp: ClientIpSchema,
 });
+export const GuildInputSchema = z.object({
+  name: z.string().trim().min(1).max(GUILD_NAME_MAX_LENGTH),
+});
+const GuildLookupInputSchema = GuildInputSchema.extend({
+  clientIp: ClientIpSchema,
+});
 const SuggestInputSchema = z.object({ query: z.string().trim().max(16) });
+const GuildSuggestInputSchema = z.object({ query: z.string().trim().max(32) });
 const CardsInputSchema = z.object({
   names: z.array(UsernameSchema).min(1).max(25),
 });
@@ -528,7 +582,7 @@ const errors = site.errors({
   },
 });
 
-// GET procedures only read Mongo and Redis, so the edge may cache them.
+// Procedures that can call Hypixel must stay server-only.
 export const contract = {
   player: {
     resolve: errors
@@ -591,6 +645,43 @@ export const contract = {
       .meta({ edgeTtl: 60 })
       .input(GameInputSchema)
       .output(GameStatsPageSchema),
+    session: errors
+      .route({
+        method: "GET",
+        path: "/player/session",
+        summary: "The games a player's session covers",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(PlayerInputSchema)
+      .output(SessionPageSchema),
+    sessionGame: errors
+      .route({
+        method: "GET",
+        path: "/player/session/game",
+        summary: "One game's page for a player's session, in one mode",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(SessionGameInputSchema)
+      .output(GameStatsPageSchema),
+  },
+  guild: {
+    page: errors
+      .route({
+        method: "GET",
+        path: "/guild/page",
+        summary: "The guild page view model",
+      })
+      .meta({ edgeTtl: 60 })
+      .input(GuildInputSchema)
+      .output(GuildPageSchema),
+    lookup: errors
+      .route({
+        method: "POST",
+        path: "/guild/lookup",
+        summary: "Look a guild the API hasn't stored up on Hypixel by name",
+      })
+      .input(GuildLookupInputSchema)
+      .output(z.object({ name: z.string() })),
   },
   search: {
     suggest: site
@@ -602,6 +693,15 @@ export const contract = {
       .meta({ edgeTtl: 30 })
       .input(SuggestInputSchema)
       .output(z.array(SuggestionSchema).max(25)),
+    guilds: site
+      .route({
+        method: "GET",
+        path: "/search/guilds",
+        summary: "Guild name autocomplete",
+      })
+      .meta({ edgeTtl: 30 })
+      .input(GuildSuggestInputSchema)
+      .output(z.array(GuildSuggestionSchema).max(25)),
     cards: site
       .route({
         method: "GET",
@@ -688,6 +788,7 @@ export type PlayerFull = z.infer<typeof PlayerFullSchema>;
 export type GameSummary = z.infer<typeof GameSummarySchema>;
 export type StatRow = z.infer<typeof StatRowSchema>;
 export type Suggestion = z.infer<typeof SuggestionSchema>;
+export type GuildSuggestion = z.infer<typeof GuildSuggestionSchema>;
 export type ResultCard = z.infer<typeof ResultCardSchema>;
 export type LeaderboardGroup = z.infer<typeof LeaderboardGroupSchema>;
 export type LeaderboardGame = z.infer<typeof LeaderboardGameSchema>;
@@ -698,10 +799,12 @@ export type ResolveInput = z.infer<typeof ResolveInputSchema>;
 export type LeaderboardPageInput = z.infer<typeof LeaderboardPageInputSchema>;
 export type LeaderboardGameInput = z.infer<typeof LeaderboardGameInputSchema>;
 export type GameInput = z.infer<typeof GameInputSchema>;
+export type SessionGameInput = z.infer<typeof SessionGameInputSchema>;
 export type GameContentInput = z.infer<typeof GameContentInputSchema>;
 
 export type BingoPlayer = z.infer<typeof BingoPlayerSchema>;
 export type GameStatsPage = z.infer<typeof GameStatsPageSchema>;
+export type SessionPage = z.infer<typeof SessionPageSchema>;
 export type GameContent = z.infer<typeof GameContentSchema>;
 export type StatSection = z.infer<typeof StatSectionSchema>;
 export type StatCell = z.infer<typeof StatCellSchema>;
@@ -716,3 +819,5 @@ export type DuelsPreview = z.infer<typeof DuelsPreviewSchema>;
 export type ArcadePreview = z.infer<typeof ArcadePreviewSchema>;
 export type GuildPreview = z.infer<typeof GuildPreviewSchema>;
 export type GuildPreviewMember = z.infer<typeof GuildPreviewMemberSchema>;
+export type GuildPage = z.infer<typeof GuildPageSchema>;
+export type GuildMemberRow = z.infer<typeof GuildMemberRowSchema>;

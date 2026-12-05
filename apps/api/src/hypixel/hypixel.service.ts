@@ -53,7 +53,7 @@ export class HypixelService {
       });
   }
 
-  getGuild(tag: string, type: "name" | "id" | "player") {
+  getGuild(tag: string, type: "name" | "id" | "player", { throwOnError = false } = {}) {
     return this.request<APIData>("/guild", { [type]: tag })
       .then((data) => {
         if (data.guild) return new Guild(data.guild);
@@ -61,6 +61,7 @@ export class HypixelService {
       })
       .catch((err) => {
         this.logger.error(err);
+        if (throwOnError) throw new HypixelUnavailableError(err);
         return null;
       });
   }

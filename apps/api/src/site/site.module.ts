@@ -12,6 +12,7 @@ import { GuildModule } from "#guild";
 import { Module } from "@nestjs/common";
 import { ORPCError, ORPCModule, onError } from "@orpc/nest";
 import { PlayerModule } from "#player";
+import { SessionModule } from "#session";
 import { SkinModule } from "#skin";
 import { SiteController } from "./site.controller.js";
 import { SiteService } from "./site.service.js";
@@ -22,6 +23,7 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
     GuildModule,
     PlayerModule,
     SkinModule,
+    SessionModule,
     TypegooseModule.forFeature([Player, Guild]),
     // oRPC handles errors before they reach the global Sentry interceptor.
     ORPCModule.forRoot({

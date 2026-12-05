@@ -9,6 +9,7 @@
 import * as Sentry from "@sentry/node";
 import {
   CacheLevel,
+  GuildNotFoundException,
   GuildQuery,
   LeaderboardQuery,
   PlayerNotFoundException,
@@ -17,6 +18,7 @@ import {
   Guild,
   type LeaderboardEnabledMetadata,
   Player,
+  createHistoricalPlayer,
   deserialize,
   getLeaderboardField,
 } from "@statsify/schemas";
@@ -32,6 +34,7 @@ import {
 import { GuildService } from "#guild";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
+import { SessionService, getSessionStart } from "#session";
 import { HypixelUnavailableError } from "#hypixel";
 import {
   Injectable,
@@ -45,7 +48,9 @@ import type {
   GameInput,
   GameStatsPage,
   Glossary,
+  GuildPage,
   GuildPreview,
+  GuildSuggestion,
   HomePreviews,
   LeaderboardGame,
   LeaderboardGameInput,
@@ -59,10 +64,13 @@ import type {
   PrestigeSheet,
   ResolveInput,
   ResultCard,
+  SessionGameInput,
+  SessionPage,
   Suggestion,
 } from "@statsify/contract";
 import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
 import { ORPCError } from "@orpc/nest";
+import { buildGuildPage } from "./guild-page.js";
 import { freshness } from "./cooldown.js";
 import { spaceJoinedNames } from "./names.js";
 import { buildGlossary, buildPrestigeSheet } from "./content.js";
@@ -74,7 +82,13 @@ import {
   leaderboardGame,
   leaderboardIndex,
 } from "./leaderboards.js";
-import { type PlayerGuild, buildPlayerPage, gameNav } from "./player-page.js";
+import {
+  type PlayerGuild,
+  buildPlayerPage,
+  gameNav,
+  gamePanels,
+  sessionOverview,
+} from "./player-page.js";
 import {
   GAME_PAGES,
   boardGamePage,
@@ -105,8 +119,13 @@ const MISS_TTL_SECONDS = 15 * 60;
 const DEFAULT_HYPIXEL_BUDGET = 15;
 const BUDGET_WINDOW_SECONDS = 5 * 60;
 const BUDGET_KEY = "site:hypixel:budget";
+const REFUND_BUDGET = `
+  if redis.call("PEXPIRETIME", KEYS[1]) == tonumber(ARGV[1]) then
+    redis.call("DECRBY", KEYS[1], ARGV[2])
+  end
+`;
 
-// Enough for a school or mobile network whose visitors share one address.
+// Multiple visitors can share an address at a school or on a mobile network.
 const IP_LIMIT = 10;
 const IP_WINDOW_SECONDS = BUDGET_WINDOW_SECONDS;
 
@@ -159,9 +178,32 @@ export function rateLimitAddress(clientIp: string): string {
 
 const notFound = (message = "Player not found") => new ORPCError("NOT_FOUND", { message });
 
-const hypixelUnavailable = () =>
+function resolveGamePage(input: GameInput, session = false) {
+  const layout = findGamePage(input.game);
+  if (!layout) throw notFound("Game not found");
+
+  const modes = pageModes(layout, session).map(({ key }) => key);
+  const mode = input.mode === undefined ? modes[0] : pageKey(modes, input.mode);
+  if (mode === undefined) throw notFound("Mode not found");
+
+  // A mode without submodes has no second page to ask for.
+  const submodes = pageSubmodes(layout, mode) ?? [];
+  const submode = input.submode === undefined ? undefined : pageKey(submodes, input.submode);
+  if (input.submode !== undefined && submode === undefined) throw notFound("Mode not found");
+
+  // A period can belong to the game without belonging to this mode.
+  const periods = layout.periods?.(mode) ?? [];
+  const asked = input.period === undefined ? undefined : pageKey(pagePeriods(layout), input.period);
+  if (input.period !== undefined && asked === undefined) throw notFound("Period not found");
+  const period = asked !== undefined && periods.includes(asked) ? asked : undefined;
+
+  return { layout, mode, submode, period };
+}
+
+const hypixelUnavailable = (cause?: HypixelUnavailableError) =>
   new ORPCError("SERVICE_UNAVAILABLE", {
     message: "Hypixel didn't answer, try again shortly",
+    cause,
   });
 
 const tooManyRequests = (retryAfter: number) =>
@@ -179,7 +221,6 @@ const GAME_CONTENT = new Map<string, GameContent>(
   GAME_PAGES.map((entry) => [entry.game.key, buildGameContent(entry)])
 );
 
-// Only `refresh` and `lookup` call Hypixel, each after `consumeBudget`.
 @Injectable()
 export class SiteService implements OnApplicationBootstrap {
   private readonly hypixelBudget = config("site.hypixelBudget", {
@@ -191,6 +232,7 @@ export class SiteService implements OnApplicationBootstrap {
   private readonly playerLeaderboardService: PlayerLeaderboardService;
   private readonly playerSearchService: PlayerSearchService;
   private readonly guildService: GuildService;
+  private readonly sessionService: SessionService;
   private readonly skinService: SkinService;
   private readonly playerModel: PlayerModel;
   private readonly guildModel: GuildModel;
@@ -201,6 +243,7 @@ export class SiteService implements OnApplicationBootstrap {
     playerLeaderboardService: PlayerLeaderboardService,
     playerSearchService: PlayerSearchService,
     guildService: GuildService,
+    sessionService: SessionService,
     skinService: SkinService,
     @InjectModel(Player) playerModel: PlayerModel,
     @InjectModel(Guild) guildModel: GuildModel,
@@ -210,6 +253,7 @@ export class SiteService implements OnApplicationBootstrap {
     this.playerLeaderboardService = playerLeaderboardService;
     this.playerSearchService = playerSearchService;
     this.guildService = guildService;
+    this.sessionService = sessionService;
     this.skinService = skinService;
     this.playerModel = playerModel;
     this.guildModel = guildModel;
@@ -236,14 +280,14 @@ export class SiteService implements OnApplicationBootstrap {
   async page(uuid: string): Promise<PlayerPage> {
     const player = await this.playerService.getStored(uuid);
     if (!player) throw notFound();
-    return this.toPage(player);
+    return this.toPage(player, this.findGuild(player.guildId));
   }
 
   async full(uuid: string): Promise<PlayerFull> {
     const player = await this.playerService.getStored(uuid);
     if (!player) throw notFound();
 
-    const document = player.guildId ? await this.findGuild(player.guildId) : null;
+    const document = await this.findGuild(player.guildId);
     const guild: GuildDocument | null = document && { ...document };
 
     return { player: { ...player }, guild };
@@ -254,24 +298,28 @@ export class SiteService implements OnApplicationBootstrap {
     const cached = await this.playerService.getStored(tag);
     if (!cached) throw notFound();
 
-    // Inside the API's own cooldown `CACHE` would not call Hypixel anyway, so
-    // it costs no budget.
-    if (Date.now() < cached.expiresAt) return this.toPage(cached);
-    // A stale page's update can come from a cached page older than the stored
-    // save.
-    if (auto === "stale" && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS)
-      return this.toPage(cached);
+    // The stored player can be newer than the page that asked to refresh it.
+    const upToDate =
+      Date.now() < cached.expiresAt ||
+      (auto === "stale" && Date.now() - freshness(cached).updatedAt < AUTO_UPDATE_AGE_MS);
+    if (upToDate) return this.toPage(cached, this.findGuild(cached.guildId));
 
-    await this.consumeBudget(clientIp, auto !== undefined);
+    const budgetExpiresAt = await this.consumeBudget(clientIp, {
+      auto: auto !== undefined,
+      calls: 2,
+    });
     const [player] = await Promise.all([
       this.playerService.get(tag, CacheLevel.CACHE),
       this.refreshSkin(tag),
     ]);
 
     // PlayerService can return the expired snapshot when Hypixel fails.
-    if (!player || player.expiresAt <= Date.now()) throw hypixelUnavailable();
+    if (!player || player.expiresAt <= Date.now()) {
+      await this.refundBudget(budgetExpiresAt);
+      throw hypixelUnavailable();
+    }
 
-    return this.toPage(player);
+    return this.toPage(player, this.fetchPlayerGuild(tag, budgetExpiresAt, player.guildId));
   }
 
   async lookup(name: string, clientIp: string): Promise<PlayerIdentity> {
@@ -294,7 +342,7 @@ export class SiteService implements OnApplicationBootstrap {
       throw notFound();
     }
 
-    await this.consumeBudget(clientIp);
+    const budgetExpiresAt = await this.consumeBudget(clientIp, { calls: 2 });
 
     let player: Player | null;
 
@@ -306,15 +354,21 @@ export class SiteService implements OnApplicationBootstrap {
         this.refreshSkin(uuid),
       ]);
     } catch (error) {
-      if (error instanceof HypixelUnavailableError) throw hypixelUnavailable();
+      if (error instanceof HypixelUnavailableError) {
+        await this.refundBudget(budgetExpiresAt);
+        throw hypixelUnavailable();
+      }
+
       throw error;
     }
 
     if (!player) {
       await this.rememberMiss(key);
+      await this.refundBudget(budgetExpiresAt);
       throw notFound();
     }
 
+    await this.fetchPlayerGuild(uuid, budgetExpiresAt);
     await this.redis.del(missKey(key));
 
     return {
@@ -322,6 +376,20 @@ export class SiteService implements OnApplicationBootstrap {
       username: player.username,
       updatedAt: freshness(player).updatedAt,
     };
+  }
+
+  async lookupGuild(name: string, clientIp: string): Promise<{ name: string }> {
+    const known = await this.guildService.getStored(name, GuildQuery.NAME, {
+      name: true,
+    });
+
+    if (known) return { name: known.name };
+
+    await this.consumeBudget(clientIp);
+
+    const guild = await this.requestGuild(name, GuildQuery.NAME);
+    if (!guild) throw notFound("Guild not found");
+    return { name: guild.name };
   }
 
   // Hypixel's username lookup is deprecated.
@@ -344,6 +412,20 @@ export class SiteService implements OnApplicationBootstrap {
       name,
       displayName: displayNames.get(name.toLowerCase()) ?? null,
     }));
+  }
+
+  // The index range keeps the prefix literal and stops at the result limit.
+  async suggestGuilds(query: string): Promise<GuildSuggestion[]> {
+    if (!query) return [];
+    const prefix = query.toLowerCase();
+
+    return this.guildModel
+      .find({ nameToLower: { $gte: prefix, $lt: `${prefix}\uffff` } })
+      .sort({ nameToLower: 1 })
+      .limit(25)
+      .select({ _id: false, name: true, nameFormatted: true })
+      .lean()
+      .exec();
   }
 
   async cards(names: string[]): Promise<ResultCard[]> {
@@ -419,24 +501,7 @@ export class SiteService implements OnApplicationBootstrap {
   }
 
   async game(input: GameInput): Promise<GameStatsPage> {
-    const layout = findGamePage(input.game);
-    if (!layout) throw notFound("Game not found");
-
-    const modes = pageModes(layout).map(({ key }) => key);
-    const mode = input.mode === undefined ? modes[0] : pageKey(modes, input.mode);
-    if (mode === undefined) throw notFound("Mode not found");
-
-    const submodes = pageSubmodes(layout, mode) ?? [];
-    const submode = input.submode === undefined ? undefined : pageKey(submodes, input.submode);
-    if (input.submode !== undefined && submode === undefined) throw notFound("Mode not found");
-
-    // Monthly can be valid for Quests yet unavailable for the selected game.
-    const periods = layout.periods?.(mode) ?? [];
-    const asked =
-      input.period === undefined ? undefined : pageKey(pagePeriods(layout), input.period);
-    if (input.period !== undefined && asked === undefined) throw notFound("Period not found");
-    const period = asked !== undefined && periods.includes(asked) ? asked : undefined;
-
+    const { layout, mode, submode, period } = resolveGamePage(input);
     const player = await this.playerService.getStored(input.uuid);
     if (!player) throw notFound();
 
@@ -444,6 +509,55 @@ export class SiteService implements OnApplicationBootstrap {
       ...buildStatsPage(player, layout, mode, submode, period),
       games: gameNav(player.stats),
     };
+  }
+
+  async session(uuid: string): Promise<SessionPage> {
+    const { player, gains, start } = await this.loadSession(uuid);
+    return {
+      uuid: player.uuid,
+      username: player.username,
+      displayName: player.displayName,
+      start,
+      overview: sessionOverview(gains),
+      games: gamePanels(gains.stats, true),
+      ...freshness(player),
+    };
+  }
+
+  async sessionGame(input: SessionGameInput): Promise<GameStatsPage> {
+    const { layout, mode, submode } = resolveGamePage(input, true);
+    const { player, gains, start } = await this.loadSession(input.uuid);
+
+    return {
+      ...buildStatsPage(gains, layout, mode, submode, undefined, {
+        session: true,
+      }),
+      games: gameNav(gains.stats, true),
+      session: { start },
+      // The gains' expiresAt is also a difference.
+      ...freshness(player),
+    };
+  }
+
+  private async loadSession(
+    uuid: string
+  ): Promise<{ player: Player; gains: Player; start: number }> {
+    const [player, started] = await Promise.all([
+      this.playerService.getStored(uuid),
+      this.sessionService.getStored(uuid),
+    ]);
+    if (!player) throw notFound();
+
+    const start = getSessionStart(started?.sessionReset);
+    if (!started || start === undefined) throw notFound("Session not found");
+
+    return { player, gains: createHistoricalPlayer(started, player), start };
+  }
+
+  async guild(name: string): Promise<GuildPage> {
+    const guild = await this.guildService.getStored(name, GuildQuery.NAME);
+    if (!guild) throw notFound("Guild not found");
+    return buildGuildPage(guild);
   }
 
   gameContent({ game }: GameContentInput): GameContent {
@@ -610,13 +724,54 @@ export class SiteService implements OnApplicationBootstrap {
     );
   }
 
-  private async toPage(player: Player): Promise<PlayerPage> {
-    const guild = player.guildId ? await this.findGuild(player.guildId) : null;
-    return buildPlayerPage(player, guild);
+  private async toPage(
+    player: Player,
+    playerGuild: Promise<PlayerGuild | null>
+  ): Promise<PlayerPage> {
+    const [guild, start] = await Promise.all([
+      playerGuild,
+      this.sessionService.getStoredStart(player.uuid),
+    ]);
+
+    return {
+      ...buildPlayerPage(player, guild),
+      session: start === undefined ? null : { start },
+    };
   }
 
-  private findGuild(id: string): Promise<PlayerGuild | null> {
-    return this.guildService.getStored(id, GuildQuery.ID, GUILD_FIELDS);
+  private async findGuild(guildId: string | undefined): Promise<PlayerGuild | null> {
+    return guildId ? this.guildService.getStored(guildId, GuildQuery.ID, GUILD_FIELDS) : null;
+  }
+
+  // The player save must finish before the guild can update its guild ID.
+  private async fetchPlayerGuild(
+    uuid: string,
+    budgetExpiresAt: number,
+    storedGuildId?: string
+  ): Promise<PlayerGuild | null> {
+    try {
+      const guild = await this.requestGuild(uuid, GuildQuery.PLAYER);
+      if (guild?.cached) await this.refundBudget(budgetExpiresAt);
+      return guild;
+    } catch (error) {
+      if (error instanceof ORPCError && error.cause instanceof HypixelUnavailableError) {
+        return this.findGuild(storedGuildId);
+      }
+      throw error;
+    }
+  }
+
+  private async requestGuild(tag: string, type: GuildQuery): Promise<Guild | null> {
+    try {
+      return await this.guildService.get(tag, type, CacheLevel.CACHE, {
+        storedNamesOnly: true,
+        throwOnHypixelError: true,
+      });
+    } catch (error) {
+      if (error instanceof GuildNotFoundException) return null;
+      if (error instanceof HypixelUnavailableError) throw hypixelUnavailable(error);
+      throw error;
+    }
   }
 
   private preview<T>(uuid: string, build: (player: Player) => T): Promise<T | null> {
@@ -655,9 +810,7 @@ export class SiteService implements OnApplicationBootstrap {
     await this.skinService.getSkin(uuid).catch(() => undefined);
   }
 
-  // The per-address check runs first, so a rejected call never eats into the
-  // global budget.
-  private async consumeBudget(clientIp: string, auto = false): Promise<void> {
+  private async consumeBudget(clientIp: string, { auto = false, calls = 1 } = {}): Promise<number> {
     const key = `site:ip:${rateLimitAddress(clientIp)}`;
     const [attempts, ipTtl] = await this.hit(key, IP_WINDOW_SECONDS);
     if (attempts > IP_LIMIT) throw tooManyRequests(ipTtl);
@@ -665,12 +818,23 @@ export class SiteService implements OnApplicationBootstrap {
     const budget = (await this.hypixelBudget) ?? DEFAULT_HYPIXEL_BUDGET;
     // Automatic updates leave a third of the budget for clicks and new names.
     const limit = auto ? Math.floor((budget * 2) / 3) : budget;
-    const [calls, budgetTtl] = await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS);
+    const [spent, budgetTtl, budgetExpiresAt] = await this.hit(
+      BUDGET_KEY,
+      BUDGET_WINDOW_SECONDS,
+      calls
+    );
 
-    if (calls > limit) {
-      await this.hit(BUDGET_KEY, BUDGET_WINDOW_SECONDS, -1);
+    if (budgetExpiresAt <= 0) throw new InternalServerErrorException();
+    if (spent > limit) {
+      await this.refundBudget(budgetExpiresAt, calls);
       throw tooManyRequests(budgetTtl);
     }
+
+    return budgetExpiresAt;
+  }
+
+  private async refundBudget(budgetExpiresAt: number, calls = 1): Promise<void> {
+    await this.redis.eval(REFUND_BUDGET, 1, BUDGET_KEY, budgetExpiresAt, calls);
   }
 
   // Creating the counter and setting its expiry must be atomic.
@@ -678,15 +842,16 @@ export class SiteService implements OnApplicationBootstrap {
     key: string,
     windowSeconds: number,
     by = 1
-  ): Promise<[count: number, ttl: number]> {
+  ): Promise<[count: number, ttl: number, expiresAt: number]> {
     const results = await this.redis
       .multi()
       .set(key, 0, "EX", windowSeconds, "NX")
       .incrby(key, by)
       .ttl(key)
+      .pexpiretime(key)
       .exec();
     if (!results || results.some(([error]) => error)) throw new InternalServerErrorException();
-    return [Number(results[1][1]), Number(results[2][1])];
+    return [Number(results[1][1]), Number(results[2][1]), Number(results[3][1])];
   }
 }
 

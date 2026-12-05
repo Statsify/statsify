@@ -11,6 +11,9 @@ import type { PageEntry } from "./layout.js";
 
 export const BEDWARS_PAGE: PageEntry = {
   game: BEDWARS,
+  modes: BEDWARS.modes
+    .getApiModes()
+    .map((key) => (key === "challenges" ? { key, session: false } : { key })),
   // Core totals four modes, so it cannot be the most played mode.
   mostPlayed: { skip: ["core"] },
   lists: {

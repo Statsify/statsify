@@ -19,7 +19,7 @@ import {
 import { SearchIcon } from "~/components/icons/search";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
-import { colorClass, nameColor } from "~/components/ui/minecraft-text";
+import { MinecraftText, colorClass, nameColor } from "~/components/ui/minecraft-text";
 import { orpc } from "~/lib/orpc";
 import { useDebounce } from "~/hooks/use-debounce";
 import { useRecentPlayers } from "~/features/player/recent";
@@ -28,6 +28,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryState } from "~/features/leaderboards/leaderboard-data";
+import type { GuildSuggestion } from "@statsify/contract";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
@@ -65,7 +66,7 @@ export const SEARCH_SCRIPT = `{
   });
 }`;
 
-type SearchTarget = "player" | "bingo" | "results" | GameTarget;
+type SearchTarget = "player" | "bingo" | "results" | "guild" | GameTarget;
 
 interface GameTarget {
   game: string;
@@ -100,7 +101,12 @@ const SIZES = {
   },
 } as const;
 
-type SearchedPlayer = { name: string; color?: string };
+type SearchRow = { name: string; color?: string } | GuildSuggestion;
+
+const SUGGESTION_OPTIONS = {
+  retry: false,
+  gcTime: SEARCH_CACHE_TIME_MS,
+} as const;
 
 /**
  * The history state of a page the search opens: its player updates as for a bot
@@ -138,6 +144,8 @@ function getSearchLink(name: string, target: SearchTarget) {
         params: { name },
         state: searchState,
       });
+    case "guild":
+      return linkOptions({ to: "/{-$locale}/guild/$name", params: { name } });
   }
 }
 
@@ -151,16 +159,10 @@ const isTyping = (event: KeyboardEvent) =>
 
 type SearchProps = {
   className?: string;
-  /**
-   * The page's own text for the box (`?q=`, a board's player), which it shows
-   * again on another page without a draft.
-   */
   defaultValue?: string;
   disabled?: boolean;
   compact?: boolean;
   shortcut?: boolean;
-  // Until something is typed, the sheet lists the players this device viewed
-  // last.
   recent?: boolean;
   placeholder?: string;
 } & (
@@ -209,29 +211,37 @@ export function Search({
   });
   const [query, setQuery] = useState(initial.value);
   const [focused, setFocused] = useState(initial.focused);
+  const guilds = target === "guild";
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
   const queryLength = debouncedQuery.trim().length;
-  const suggestions = useQuery(
+  const placeholderData = queryLength > 0 ? keepPreviousData : undefined;
+  const playerSuggestions = useQuery(
     orpc.search.suggest.queryOptions({
+      ...SUGGESTION_OPTIONS,
       input: { query: debouncedQuery },
-      enabled: focused && queryLength > 0 && queryLength <= 16,
-      retry: false,
-      gcTime: SEARCH_CACHE_TIME_MS,
-      placeholderData: queryLength > 0 ? keepPreviousData : undefined,
+      enabled: focused && !guilds && queryLength > 0 && queryLength <= 16,
+      placeholderData,
     })
   );
+  const guildSuggestions = useQuery(
+    orpc.search.guilds.queryOptions({
+      ...SUGGESTION_OPTIONS,
+      input: { query: debouncedQuery },
+      enabled: focused && guilds && queryLength > 0 && queryLength <= 32,
+      placeholderData,
+    })
+  );
+  const suggested: SearchRow[] | undefined = guilds
+    ? guildSuggestions.data
+    : playerSuggestions.data?.map(({ name, displayName }) => ({
+        name,
+        color: displayName === null ? undefined : nameColor(displayName),
+      }));
   const recentPlayers = useRecentPlayers();
   // Arrow-key selection leaves the typed query empty, so the recent players
   // stay visible.
-  let players: SearchedPlayer[] | undefined;
-  if (query.trim() !== "") {
-    players = suggestions.data?.map(({ name, displayName }) => ({
-      name,
-      color: displayName === null ? undefined : nameColor(displayName),
-    }));
-  } else if (recent) {
-    players = recentPlayers ?? undefined;
-  }
+  const recentRows = recent ? (recentPlayers ?? undefined) : undefined;
+  const rows = query.trim() === "" ? recentRows : suggested;
   // The name the arrows put in the box, until the query changes.
   const [selection, setSelection] = useState<{ query: string; name: string }>();
   const selected = selection?.query === query ? selection.name : undefined;
@@ -239,22 +249,18 @@ export function Search({
   const [completing, setCompleting] = useState(false);
   const typed = query.toLowerCase();
   const match =
-    completing &&
-    query.trim() &&
-    !suggestions.data?.some(({ name }) => name.toLowerCase() === typed)
-      ? suggestions.data?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name
+    completing && query.trim() && !suggested?.some(({ name }) => name.toLowerCase() === typed)
+      ? suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name
       : undefined;
   const completion = match === undefined ? undefined : query + match.slice(query.length);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
   const optionId = (index: number) => `${listId}-${index}`;
-  const count = players?.length ?? 0;
+  const count = rows?.length ?? 0;
   const open = focused && count > 0;
   const active =
-    open && selected !== undefined
-      ? (players?.findIndex(({ name }) => name === selected) ?? -1)
-      : -1;
+    open && selected !== undefined ? (rows?.findIndex(({ name }) => name === selected) ?? -1) : -1;
   // Heads load for the rows in view, not all 25: each one is a request, and the
   // edge allows a visitor 60 in 10 seconds.
   const [firstRow, setFirstRow] = useState(0);
@@ -334,7 +340,7 @@ export function Search({
   }, [shortcut]);
 
   function onSelectionChange(selected: number) {
-    if (players) setSelection({ query, name: players[selected].name });
+    if (rows) setSelection({ query, name: rows[selected].name });
     setCompleting(false);
 
     const visible = containerRef.current?.clientHeight ?? 0;
@@ -465,11 +471,11 @@ export function Search({
           size.sheet
         )}
       >
-        {players?.map((player, index) => (
-          <SearchPlayer
-            key={player.name}
+        {rows?.map((row, index) => (
+          <SearchOption
+            key={row.name}
             id={optionId(index)}
-            player={player}
+            row={row}
             head={index >= firstRow && index < firstRow + size.rows}
             selected={active === index}
             target={target}
@@ -491,9 +497,9 @@ export function Search({
   );
 }
 
-function SearchPlayer({
+function SearchOption({
   id,
-  player,
+  row,
   head,
   selected = false,
   target,
@@ -502,8 +508,8 @@ function SearchPlayer({
   onPick,
 }: {
   id: string;
-  player: SearchedPlayer;
-  // A row out of view keeps its head's slot but loads no head.
+  row: SearchRow;
+  // Load player heads only for visible rows.
   head: boolean;
   selected?: boolean;
   target: SearchTarget;
@@ -516,22 +522,27 @@ function SearchPlayer({
     "relative flex items-center w-full hover:bg-white/10 active:bg-white/5 aria-selected:bg-white/10 aria-selected:before:content-[''] aria-selected:before:absolute aria-selected:before:bg-blueify-500 aria-selected:before:h-full aria-selected:before:w-1 aria-selected:before:left-0",
     size.item
   );
-  const content = (
-    <>
-      <span className={cn("shrink-0", size.headSlot)}>
-        {head && <SkinHead name={player.name} size={size.head} />}
-      </span>
-      <p
-        className={cn(
-          player.color ? colorClass(player.color) : "text-white",
-          "selection:bg-white/50",
-          size.text
-        )}
-      >
-        {player.name}
+  const content =
+    "nameFormatted" in row ? (
+      <p className={cn("selection:bg-white/50", size.text)}>
+        <MinecraftText>{row.nameFormatted}</MinecraftText>
       </p>
-    </>
-  );
+    ) : (
+      <>
+        <span className={cn("shrink-0", size.headSlot)}>
+          {head && <SkinHead name={row.name} size={size.head} />}
+        </span>
+        <p
+          className={cn(
+            row.color ? colorClass(row.color) : "text-white",
+            "selection:bg-white/50",
+            size.text
+          )}
+        >
+          {row.name}
+        </p>
+      </>
+    );
 
   // Rows are reached with the arrow keys (`aria-activedescendant`), so Tab
   // leaves the box rather than walking them.
@@ -544,7 +555,7 @@ function SearchPlayer({
         tabIndex={-1}
         onClick={() => {
           onPick();
-          void onSearch(player.name);
+          void onSearch(row.name);
         }}
         aria-selected={selected}
         className={className}
@@ -557,7 +568,7 @@ function SearchPlayer({
   // A suggestion opens the page it names, never the result cards.
   return (
     <Link
-      {...getSearchLink(player.name, target === "results" ? "player" : target)}
+      {...getSearchLink(row.name, target === "results" ? "player" : target)}
       id={id}
       role="option"
       tabIndex={-1}

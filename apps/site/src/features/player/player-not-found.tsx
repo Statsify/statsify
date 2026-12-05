@@ -7,25 +7,20 @@
  */
 
 import { Box } from "~/components/ui/box";
-import { Button } from "~/components/ui/button";
 import { Error, ErrorText } from "~/components/ui/error";
+import { type HypixelLookupAction, HypixelLookup } from "~/components/hypixel-lookup";
 import { Skin } from "~/components/ui/skin";
-import { Turnstile } from "~/components/turnstile";
-import { formatCountdown } from "~/i18n/format";
 import { PLACEHOLDER_UUID, isPlayerTag } from "~/lib/uuid";
 import { HOLD_SCRIPT } from "./recent";
 import { RecentPlayers } from "./recent-players";
 import { cn } from "~/lib/util";
-import { getRouteApi, useHydrated, useNavigate, useParams } from "@tanstack/react-router";
-import { type ActionResult, BROWSER_TIMEOUT_MS, lookupPlayer } from "./player-actions";
-import { type ReactNode, useState } from "react";
+import { useHydrated, useNavigate, useParams } from "@tanstack/react-router";
+import { lookupPlayer } from "./player-actions";
+import type { ReactNode } from "react";
 import { rememberPlayer } from "./resolve";
-import { useNow } from "./refresh-bar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { PlayerIdentity } from "@statsify/contract";
-
-const localeRoute = getRouteApi("/{-$locale}");
 
 export function UnknownPlayer({ name }: { name: string }) {
   return (
@@ -39,12 +34,6 @@ export function UnknownPlayer({ name }: { name: string }) {
     </div>
   );
 }
-
-type Lookup = (
-  name: string,
-  token: string | undefined,
-  deadline: AbortSignal
-) => Promise<ActionResult<PlayerIdentity>>;
 
 export function PlayerNotFound() {
   const { name = "" } = useParams({ strict: false });
@@ -60,13 +49,15 @@ export function PlayerNotFound() {
 export function PlayerNotFoundView({
   name,
   lookup,
+  onFound,
   turnstileSiteKey,
   search,
   recent = false,
   children,
 }: {
   name: string;
-  lookup?: Lookup;
+  lookup?: HypixelLookupAction<PlayerIdentity>;
+  onFound?: (identity: PlayerIdentity) => Promise<void>;
   turnstileSiteKey?: string;
   search?: ReactNode;
   recent?: boolean;
@@ -96,7 +87,12 @@ export function PlayerNotFoundView({
         </ErrorText>
         {valid &&
           (children ?? (
-            <LookupButton name={name} lookup={lookup} turnstileSiteKey={turnstileSiteKey} />
+            <LookupButton
+              name={name}
+              lookup={lookup}
+              onFound={onFound}
+              turnstileSiteKey={turnstileSiteKey}
+            />
           ))}
       </div>
       {recent && <RecentPlayers />}
@@ -114,133 +110,37 @@ function HoldScript() {
   );
 }
 
-type LookupState =
-  | { status: "idle" }
-  | { status: "pending" }
-  | { status: "unknown" }
-  | { status: "unavailable" }
-  | { status: "verification" }
-  | { status: "error" }
-  | { status: "limited"; until: number };
-
 export function LookupButton({
   name,
-  lookup,
-  turnstileSiteKey: siteKey,
+  lookup = lookupPlayer,
+  onFound,
+  turnstileSiteKey,
 }: {
   name: string;
-  lookup?: Lookup;
+  lookup?: HypixelLookupAction<PlayerIdentity>;
+  onFound?: (identity: PlayerIdentity) => Promise<void>;
   turnstileSiteKey?: string;
 }) {
-  const configured = localeRoute.useLoaderData().turnstileSiteKey;
-  const turnstileSiteKey = siteKey ?? configured;
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string>();
-  const [widgetKey, setWidgetKey] = useState(0);
-  const [widgetFailed, setWidgetFailed] = useState(false);
-  // The widget's script loads on the first touch, hover or focus of the
-  // button, so a visitor who only reads the page doesn't fetch it.
-  const [wanted, setWanted] = useState(false);
-  const want = () => setWanted(true);
-  const [state, setState] = useState<LookupState>({ status: "idle" });
-  const until = state.status === "limited" ? state.until : 0;
-  const now = useNow(until);
-  const remaining = now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
-  const needsToken = turnstileSiteKey !== "" && token === undefined;
-  // Until the widget is wanted the button takes focus and presses, which load
-  // it.
-  const disabled = state.status === "pending" || (wanted && needsToken) || remaining > 0;
-
-  async function run() {
-    setState({ status: "pending" });
-
-    const deadline = AbortSignal.timeout(BROWSER_TIMEOUT_MS);
-    const request = lookup
-      ? lookup(name, token, deadline)
-      : lookupPlayer({ data: { name, token }, signal: deadline });
-    const result = await request.catch(() => undefined);
-
-    // Turnstile tokens are single-use: a fresh widget for the next attempt.
-    setToken(undefined);
-    setWidgetKey((key) => key + 1);
-
-    // A hung request reads as Hypixel not answering.
-    if (!result) {
-      setState({ status: deadline.aborted ? "unavailable" : "error" });
-      return;
-    }
-
-    if (result.ok) {
-      // The page it opens would otherwise find the "not found" it remembers for
-      // the name.
-      rememberPlayer(queryClient, result.data);
-      // The page that was asked for (a game page keeps its game and mode) under
-      // the name Hypixel gave.
-      await navigate({
-        to: ".",
-        params: (previous) => ({ ...previous, name: result.data.username }),
-        search: true,
-      });
-      return;
-    }
-
-    if (result.code === "TOO_MANY_REQUESTS") {
-      setState({
-        status: "limited",
-        until: Date.now() + result.retryAfter * 1000,
-      });
-      return;
-    }
-
-    if (result.code === "NOT_FOUND") setState({ status: "unknown" });
-    else if (result.code === "UNAVAILABLE") setState({ status: "unavailable" });
-    else setState({ status: "verification" });
-  }
-
-  let message: string | undefined;
-  // Without Cloudflare's script there's no token, so the button can't be
-  // pressed at all.
-  if (widgetFailed) message = t("player.notFound.verifyFailed");
-  else if (state.status === "unknown") message = t("player.notFound.unknown", { name });
-  else if (state.status === "unavailable") message = t("player.notFound.unavailable");
-  else if (state.status === "verification") message = t("player.notFound.verify");
-  else if (state.status === "error") message = t("player.notFound.error");
-  else if (state.status === "limited" && remaining > 0)
-    message = t("player.notFound.limited", {
-      time: formatCountdown(remaining),
-    });
+  const navigate = useNavigate();
 
   return (
-    <div className="flex w-full max-w-100 flex-col items-center gap-3 self-center">
-      {turnstileSiteKey && wanted && (
-        <Turnstile
-          key={widgetKey}
-          siteKey={turnstileSiteKey}
-          onToken={setToken}
-          onLoadError={() => setWidgetFailed(true)}
-          className="w-full"
-        />
-      )}
-      <Button asChild variant="primary" className="w-full">
-        <button
-          type="button"
-          disabled={disabled}
-          onPointerEnter={want}
-          onPointerDown={want}
-          onFocus={want}
-          onClick={() => {
-            if (needsToken) want();
-            else void run();
-          }}
-        >
-          {state.status === "pending"
-            ? t("player.notFound.lookingUp")
-            : t("player.notFound.lookup")}
-        </button>
-      </Button>
-      <output className="block text-mc-1 text-mc-red text-center empty:hidden">{message}</output>
-    </div>
+    <HypixelLookup
+      name={name}
+      lookup={lookup}
+      onFound={(identity) => {
+        // Replace the cached miss before opening the player page.
+        rememberPlayer(queryClient, identity);
+        if (onFound) return onFound(identity);
+        return navigate({
+          to: ".",
+          params: (previous) => ({ ...previous, name: identity.username }),
+          search: true,
+        });
+      }}
+      unknown={t("player.notFound.unknown", { name })}
+      turnstileSiteKey={turnstileSiteKey}
+    />
   );
 }

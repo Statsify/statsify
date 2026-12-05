@@ -24,6 +24,26 @@ export function useStatName(): (label: string) => string | undefined {
   };
 }
 
+export function Difference({
+  value,
+  suffix,
+  className,
+}: {
+  value: number;
+  suffix?: string;
+  className?: string;
+}) {
+  const n = useNumberFormat(true);
+
+  return (
+    <span className={cn("ms-2 text-mc-1", value > 0 ? "text-mc-green" : "text-mc-red", className)}>
+      {value > 0 ? "+" : "-"}
+      {n(Math.abs(value))}
+      {suffix}
+    </span>
+  );
+}
+
 export function StatNumber({
   value,
   trim = false,

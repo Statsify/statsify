@@ -18,5 +18,6 @@ import { TypegooseModule } from "@m8a/nestjs-typegoose";
   imports: [forwardRef(() => PlayerModule), TypegooseModule.forFeature([Session, Player, User])],
   controllers: [SessionController],
   providers: [SessionService],
+  exports: [SessionService],
 })
 export class SessionModule {}

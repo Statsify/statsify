@@ -27,6 +27,7 @@ function Overview({ mode }: { mode: Mode }) {
         <Stat
           path={`${mode}.winstreak`}
           color="§a"
+          session={false}
           shown={(arenabrawl) => arenabrawl[mode].winstreak > 0}
         />
       )}
@@ -36,7 +37,7 @@ function Overview({ mode }: { mode: Mode }) {
 
 function Page({ mode }: { mode: Mode }) {
   const skills = (
-    <StatTable title="game.sections.skills" color="§6">
+    <StatTable title="game.sections.skills" color="§6" session={false}>
       <StatRow>
         <Stat path="offensive" color="§c" format={prettify} />
         <Stat path="utility" color="§e" format={prettify} />

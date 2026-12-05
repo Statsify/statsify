@@ -21,6 +21,7 @@ const PAGES = [
   { key: "players", to: "/{-$locale}/player" },
   { key: "leaderboards", to: "/{-$locale}/leaderboards" },
   { key: "bingo", to: "/{-$locale}/bingo" },
+  { key: "guilds", to: "/{-$locale}/guild" },
 ] as const;
 
 // The server redirects vanity paths to other sites, so these are plain anchors.
@@ -33,8 +34,8 @@ const LINKS = [
 const NAV_LINK =
   "flex min-h-11 min-w-11 items-center justify-center opacity-80 transition-opacity hover:opacity-100 hover:underline";
 
-// These pages have a search of their own, so the header leaves its search out.
-const OWN_SEARCH = /^\/player\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
+// Pages with their own search hide the header search.
+const OWN_SEARCH = /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
 
 function pathWithoutLocale(pathname: string) {
   const [, first = "", ...rest] = pathname.split("/");
