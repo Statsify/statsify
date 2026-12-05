@@ -14,7 +14,14 @@ import {
 import { type Circular, flatten } from "@statsify/util";
 import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
-import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
+import {
+  Player,
+  PlayerLayouts,
+  User,
+  createHistoricalPlayer,
+  deserialize,
+  serialize,
+} from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { Session } from "./session.model.js";
 import type { ReturnModelType } from "@typegoose/typegoose";
@@ -50,7 +57,7 @@ export class SessionService {
    * @returns The flattened player data
    */
   async resetPlayer(player: Player) {
-    const flatPlayer = flatten(player);
+    const flatPlayer = flatten({ ...player, layouts: new PlayerLayouts({}) });
     flatPlayer.sessionReset = Math.round(Date.now() / 1000);
 
     const doc = serialize(Player, flatPlayer);
