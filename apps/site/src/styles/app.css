@@ -139,7 +139,8 @@
 @utility text-mc-* {
   font-family: var(--font-minecraft);
   font-size: calc(16px * --value(number));
-  text-shadow: --value(number) px --value(number) px color-mix(in srgb, currentColor 25%, #000 75%);
+  text-shadow: calc(--value(number) * 1px) calc(--value(number) * 1px)
+    color-mix(in srgb, currentColor 25%, #000 75%);
 }
 
 @utility grid-areas-stack {
