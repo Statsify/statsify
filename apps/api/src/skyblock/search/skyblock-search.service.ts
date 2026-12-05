@@ -27,16 +27,16 @@ const MAX_MATCHES = 25;
 
 @Injectable()
 export class SkyBlockSearchService {
-  readonly #logger = new Logger("SkyBlockSearchService");
+  private readonly logger = new Logger("SkyBlockSearchService");
 
-  readonly #redis: Redis;
+  private readonly redis: Redis;
 
   constructor(@InjectRedis() redis: Redis) {
-    this.#redis = redis;
+    this.redis = redis;
   }
 
   async get(query: string): Promise<ItemMatch[]> {
-    const reply = (await this.#redis
+    const reply = (await this.redis
       .call(
         "FT.SUGGET",
         AUTOCOMPLETE_KEY,
@@ -47,7 +47,7 @@ export class SkyBlockSearchService {
         "WITHPAYLOADS"
       )
       .catch((error) => {
-        this.#logger.error(error);
+        this.logger.error(error);
         throw new SkyBlockUnavailableException("market");
       })) as string[] | null;
 
@@ -59,7 +59,7 @@ export class SkyBlockSearchService {
   // Each rebuild fills a new key and renames it, so a search never sees half.
   async update(map: PriceMap, items: ItemsResource) {
     const next = `${AUTOCOMPLETE_KEY}:next`;
-    const pipeline = this.#redis.pipeline().del(next);
+    const pipeline = this.redis.pipeline().del(next);
 
     const described = Object.keys(map.entries)
       .map((key) => describeKey(key, items))

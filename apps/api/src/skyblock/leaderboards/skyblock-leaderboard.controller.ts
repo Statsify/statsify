@@ -17,10 +17,10 @@ import { SkyBlockStats } from "@statsify/schemas";
 @Controller("/skyblock/leaderboards")
 @ApiTags("SkyBlock")
 export class SkyBlockLeaderboardController {
-  readonly #skyblockLeaderboardService: SkyBlockLeaderboardService;
+  private readonly skyblockLeaderboardService: SkyBlockLeaderboardService;
 
   constructor(skyblockLeaderboardService: SkyBlockLeaderboardService) {
-    this.#skyblockLeaderboardService = skyblockLeaderboardService;
+    this.skyblockLeaderboardService = skyblockLeaderboardService;
   }
 
   @Post()
@@ -46,6 +46,6 @@ export class SkyBlockLeaderboardController {
       type = LeaderboardQuery.PAGE;
     }
 
-    return this.#skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
+    return this.skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
   }
 }
