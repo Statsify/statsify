@@ -6,30 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiBadRequestResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Body, Controller, Delete, Get, Post, Query } from "@nestjs/common";
 import { CachedPlayerDto, PlayerDto, PlayerGroupDto, UpdatePlayerDto } from "#dtos";
-import {
-  DeletePlayerResponse,
-  ErrorResponse,
-  GetPlayerResponse,
-  GetStatusResponse,
-  PlayerNotFoundException,
-  StatusNotFoundException,
-} from "@statsify/api-client";
+import { PlayerNotFoundException } from "@statsify/api-client";
 import { setRequestAttributes } from "@statsify/logger";
 
 import { PlayerService } from "./player.service.js";
 
 @Controller("/player")
-@ApiTags("Player")
 export class PlayerController {
   private readonly playerService: PlayerService;
 
@@ -37,10 +22,6 @@ export class PlayerController {
     this.playerService = playerService;
   }
 
-  @ApiOperation({ summary: "Get a Player" })
-  @ApiOkResponse({ type: GetPlayerResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiNotFoundResponse({ type: PlayerNotFoundException })
   @Auth()
   @Get()
   async getPlayer(@Query() { player: tag, cache }: CachedPlayerDto) {
@@ -56,23 +37,18 @@ export class PlayerController {
     };
   }
 
-  @ApiOperation({ summary: "Update a Player" })
   @Auth({ role: AuthRole.WORKER, weight: 0 })
   @Post()
   updatePlayer(@Body() player: UpdatePlayerDto) {
     return this.playerService.update(player);
   }
 
-  @ApiOperation({ summary: "Get a Group of Players" })
   @Auth({ role: AuthRole.WORKER, weight: 10 })
   @Get("/group")
   getPlayerGroup(@Query() { start, end }: PlayerGroupDto) {
     return this.playerService.getPlayers(start, end);
   }
 
-  @ApiOperation({ summary: "Deletes a Player" })
-  @ApiOkResponse({ type: DeletePlayerResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.ADMIN })
   @Delete()
   async deletePlayer(@Query() { player }: PlayerDto) {
@@ -83,11 +59,6 @@ export class PlayerController {
     };
   }
 
-  @ApiOperation({ summary: "Get the Status of a Player" })
-  @ApiOkResponse({ type: GetStatusResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiNotFoundResponse({ type: StatusNotFoundException })
-  @ApiNotFoundResponse({ type: PlayerNotFoundException })
   @Auth({ weight: 2 })
   @Get("/status")
   async getStatus(@Query() { player: tag }: PlayerDto) {

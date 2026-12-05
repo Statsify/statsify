@@ -47,16 +47,17 @@ RUN --mount=type=bind,target=/src,rw \
     cd /src && \
     turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
 
-# build every app
-FROM base AS builder
+FROM base AS deps
 WORKDIR /app
-# forces pnpm-fetcher to run before builder, not needed otherwise
+# forces pnpm-fetcher to run before deps, not needed otherwise
 COPY --from=pnpm-fetcher /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY --from=pruner /pruned/json/ .
 COPY --from=pruner /pruned/pnpm-lock.yaml ./pnpm-lock.yaml
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm install --prefer-offline --frozen-lockfile
 
+# build every app
+FROM deps AS builder
 COPY --from=pruner /pruned/full/ .
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
@@ -64,11 +65,14 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=turbo,target=/app/.turbo/cache \
     turbo run build --filter=api --filter=discord-bot --filter=support-bot
 
+# pnpm stamps these files with the time
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm prune --prod
+    pnpm prune --prod && \
+    rm node_modules/.modules.yaml node_modules/.pnpm-workspace-state-v1.json
 
-FROM builder AS backgrounds
-COPY assets /app/assets
+FROM deps AS backgrounds
+COPY --from=pruner /pruned/full/packages/assets packages/assets
+COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
 FROM scratch AS supercronic-amd64
@@ -90,6 +94,9 @@ ENV NODE_ENV=production
 ENV FORCE_COLOR=3
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    fontconfig \
+    libvulkan1 \
+    mesa-vulkan-drivers \
     && rm -rf /var/lib/apt/lists/* && \
     groupadd --system --gid 10001 statsify && \
     useradd --system --uid 10001 --gid statsify --no-create-home statsify
@@ -101,12 +108,7 @@ COPY --from=builder /app/packages packages
 CMD ["node", "--enable-source-maps", "--import", "./dist/instrument.js", "."]
 
 FROM runtime AS api
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    fontconfig \
-    libvulkan1 \
-    mesa-vulkan-drivers \
-    && rm -rf /var/lib/apt/lists/* && \
-    mkdir -p /media && chown statsify:statsify /media
+RUN mkdir -p /media && chown statsify:statsify /media
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
 USER statsify

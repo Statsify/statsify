@@ -11,6 +11,6 @@ import { sentryOptions } from "@statsify/logger/sentry";
 
 // Init even without a DSN so withIsolationScope forks instead of sharing one
 Sentry.init({
-  ...(await sentryOptions("sentry.verifyServerDsn")),
+  ...(await sentryOptions("verifyServer")),
   tracePropagationTargets: [],
 });

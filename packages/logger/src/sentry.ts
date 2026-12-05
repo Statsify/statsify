@@ -9,7 +9,10 @@
 import { config } from "@statsify/config";
 import type { NodeOptions } from "@sentry/node";
 
-type SentryDsnKey = Extract<Parameters<typeof config>[0], `sentry.${string}Dsn`>;
+type SentryApp<
+  Suffix extends string,
+  Key = Parameters<typeof config>[0],
+> = Key extends `sentry.${infer App}${Suffix}` ? App : never;
 
 // Interaction and webhook paths carry the token, which can reply as the bot
 const INTERACTION_TOKEN = /(?<=\/(?:interactions|webhooks)\/\d+\/)[^/?]+/;
@@ -32,8 +35,8 @@ export const redactInteractionTokens = {
   },
 } satisfies NodeOptions;
 
-export const sentryOptions = async (dsnKey: SentryDsnKey, { tracing = true } = {}) => {
-  const dsn = await config(dsnKey, { required: false });
+export const sentryOptions = async (app: SentryApp<"Dsn">, { tracing = true } = {}) => {
+  const dsn = await config(`sentry.${app}Dsn`, { required: false });
 
   return {
     dsn,
@@ -46,14 +49,19 @@ export const sentryOptions = async (dsnKey: SentryDsnKey, { tracing = true } = {
     },
     normalizeDepth: 3,
     tracesSampleRate: tracing
-      ? await config("sentry.tracesSampleRate", { required: dsn !== undefined })
+      ? await config(`sentry.${app}TracesSampleRate`, { default: 0.25 })
       : undefined,
-    profileSessionSampleRate: await config("sentry.profileSessionSampleRate", {
-      default: 1,
-    }),
     environment: await config("environment"),
   } satisfies NodeOptions;
 };
+
+export const profilingOptions = async (app: SentryApp<"ProfileSessionSampleRate">) =>
+  ({
+    profileSessionSampleRate: await config(`sentry.${app}ProfileSessionSampleRate`, {
+      default: 1,
+    }),
+    profileLifecycle: "trace",
+  }) satisfies NodeOptions;
 
 if (import.meta.vitest) {
   const { it, expect } = import.meta.vitest;

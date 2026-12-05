@@ -7,11 +7,8 @@
  */
 
 import * as Sentry from "@sentry/nestjs";
-import handlebars from "handlebars";
-import packageJson from "../package.json" with { type: "json" };
 import { AppModule } from "./app.module.js";
 import { BadRequestException } from "@nestjs/common";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
 import {
   Logger,
@@ -24,13 +21,11 @@ import {
 import { NestFactory } from "@nestjs/core";
 import { SentryInterceptor } from "./sentry/index.js";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
-import { cleanupOpenApiDoc, createZodValidationPipe } from "nestjs-zod";
 import { config } from "@statsify/config";
+import { createZodValidationPipe } from "nestjs-zod";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
 import type { ZodError } from "zod";
-
-const directory = import.meta.dirname;
 
 const logger = new Logger("api");
 
@@ -123,30 +118,6 @@ app.useGlobalPipes(new ZodValidationPipe());
 
 // Sentry
 app.useGlobalInterceptors(new SentryInterceptor());
-
-// Swagger/Redoc docs
-const redoc = new DocumentBuilder()
-  .setTitle("Statsify API")
-  .setVersion(packageJson.version)
-  .setDescription(
-    "# Introduction\nThis is the official Statsify API documentation. [Website](https://statsify.net/) - [GitHub](https://github.com/Statsify/statsify)\n# Authentication\n\n<!-- ReDoc-Inject: <security-definitions> -->"
-  )
-  .addSecurity("ApiKey", {
-    type: "apiKey",
-    in: "header",
-    name: "x-api-key",
-  })
-  .build();
-
-// Fastify template renderer for Redoc
-app.setViewEngine({
-  engine: { handlebars },
-  templates: join(directory, "..", "views"),
-});
-
-const document = SwaggerModule.createDocument(app, redoc);
-
-SwaggerModule.setup("swagger", app, cleanupOpenApiDoc(document));
 
 await app.listen(await config("api.port"));
 
