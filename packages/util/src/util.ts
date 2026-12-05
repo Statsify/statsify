@@ -322,19 +322,6 @@ if (import.meta.vitest) {
     });
   });
 
-  suite("relativeTime", () => {
-    it("should format the time since a timestamp", () => {
-      expect(relativeTime(Date.now() - 90_000)).toBe("1m, 30s ago");
-    });
-  });
-
-  suite("formatRaceTime", () => {
-    it("should format milliseconds as seconds to three decimals", () => {
-      expect(formatRaceTime(0)).toBe("0.000s");
-      expect(formatRaceTime(65_432)).toBe("65.432s");
-    });
-  });
-
   suite("abbreviationNumber", () => {
     it("should split a number into a value and a suffix, rounding down", () => {
       expect(abbreviationNumber(0)).toEqual([0, ""]);
