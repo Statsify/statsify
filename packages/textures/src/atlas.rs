@@ -329,7 +329,7 @@ impl ItemRenderer {
 
     let icons = (if flat { &[1] } else { scales })
       .iter()
-      .map(|&scale| self.render(&item, scale, 0, &Skins::new()))
+      .map(|&scale| draw(self.stack(), &resolved, &item, scale, 0.0, &Skins::new()))
       .collect::<Result<_>>()?;
 
     let item_layers = match branches(self.stack(), id)? {
