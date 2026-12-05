@@ -1,0 +1,124 @@
+name: statsify
+
+services:
+  api:
+    image: statsify-api:${TAG:-latest}
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      SENTRY_RELEASE: ${TAG:-}
+    secrets:
+      - source: config
+        target: /app/config.js
+    volumes:
+      - media:/media
+    logging:
+      driver: local
+    healthcheck:
+      test: ["CMD", "curl", "-fso", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
+
+  discord-bot:
+    image: statsify-discord-bot:${TAG:-latest}
+    build:
+      context: .
+      target: discord-bot
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      SENTRY_RELEASE: ${TAG:-}
+    secrets:
+      - source: config
+        target: /app/config.js
+    logging:
+      driver: local
+    healthcheck:
+      test: ["CMD", "curl", "-so", "/dev/null", "http://127.0.0.1:4000"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    command: ["tunnel", "run"]
+    profiles: [tunnel]
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      NO_AUTOUPDATE: "true"
+      TUNNEL_METRICS: 127.0.0.1:20241
+      TUNNEL_TOKEN_FILE: /run/secrets/tunnel-token
+    secrets:
+      - tunnel-token
+    logging:
+      driver: local
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 1m
+
+  support-bot:
+    image: statsify-support-bot:${TAG:-latest}
+    build:
+      context: .
+      target: support-bot
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      SENTRY_RELEASE: ${TAG:-}
+    secrets:
+      - source: config
+        target: /app/config.js
+    logging:
+      driver: local
+
+  verify-server:
+    image: statsify-verify-server:${TAG:-latest}
+    build:
+      context: .
+      target: verify-server
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      SENTRY_RELEASE: ${TAG:-}
+    secrets:
+      - source: config
+        target: /app/config.js
+    logging:
+      driver: local
+
+  leaderboard-limiting:
+    image: statsify-scripts:${TAG:-latest}
+    build:
+      context: .
+      target: scripts
+    command: ["supercronic", "crontab"]
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      SENTRY_RELEASE: ${TAG:-}
+    secrets:
+      - source: config
+        target: /app/config.js
+    logging:
+      driver: local
+
+volumes:
+  media:
+
+secrets:
+  config:
+    file: /home/config.js
+  tunnel-token:
+    file: /home/tunnel-token
