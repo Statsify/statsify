@@ -150,7 +150,7 @@ export class Interaction {
       await this.#api.interactions.editReply(
         this.#applicationId,
         this.#data.token,
-        this.convertToApiData(data)
+        this.#convertToEditData(data)
       );
     } catch (error) {
       // Users can delete the reply before the bot edits it on its own
@@ -179,7 +179,7 @@ export class Interaction {
     await this.#api.interactions.editReply(
       this.#applicationId,
       this.#data.token,
-      this.convertToApiData(data),
+      this.#convertToEditData(data),
       messageId
     );
   }
@@ -192,5 +192,10 @@ export class Interaction {
   convertToApiData(m: Message | IMessage) {
     const message = m instanceof Message ? m : new Message(m);
     return message.toAPI(getLocalizeFunction(this.getLocale()));
+  }
+
+  // An edit's flags only accept SUPPRESS_EMBEDS and IS_COMPONENTS_V2
+  #convertToEditData(data: Message | IMessage) {
+    return this.convertToApiData({ ...data, ephemeral: undefined });
   }
 }

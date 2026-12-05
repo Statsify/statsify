@@ -333,11 +333,6 @@
   },
   "overall": "Overall",
   "players": "Гравці",
-  "socials": {
-    "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
-    "premium": "[Premium](<https://statsify.net/premium>)",
-    "website": "[Website](https://statsify.net/)"
-  },
   "stats": {
     "achievementPoints": "Очки досягнень",
     "adrenaline": "Адреналін",

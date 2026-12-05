@@ -68,7 +68,15 @@ import {
   WarlordsModes,
   WoolGamesModes,
 } from "@statsify/schemas";
+import { ButtonBuilder, STATSIFY_LINKS } from "@statsify/discord";
+import { ButtonStyle } from "discord-api-types/v10";
 import { prettify } from "@statsify/util";
+
+export const linkButton = (link: keyof typeof STATSIFY_LINKS, url: string = STATSIFY_LINKS[link]) =>
+  new ButtonBuilder()
+    .label((t) => t(`embeds.links.${link}`))
+    .style(ButtonStyle.Link)
+    .url(url);
 
 const getDefaultApiMode = <T extends Mode[]>(modes: GameModes<T>) => modes.getApiModes()[0];
 
