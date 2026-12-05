@@ -9,7 +9,7 @@
 import { Redis } from "ioredis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 
 const logger = new Logger("Redis Limiter");
 const redis = new Redis(await config("database.redisUrl"));
