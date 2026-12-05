@@ -26,37 +26,37 @@ const isOutdated = ({ value, fetchedAt }: Copy<MayorView>) =>
 @Injectable()
 export class SkyBlockResourcesService {
   // A process keeps what it unzipped, since unzipping per request is slow.
-  #mayor?: Copy<MayorView>;
-  #bingo?: Copy<RawBingoResource>;
+  private mayor?: Copy<MayorView>;
+  private bingo?: Copy<RawBingoResource>;
 
-  readonly #hypixelService: HypixelService;
-  readonly #copiesService: SkyBlockCopiesService;
+  private readonly hypixelService: HypixelService;
+  private readonly copiesService: SkyBlockCopiesService;
 
   constructor(hypixelService: HypixelService, copiesService: SkyBlockCopiesService) {
-    this.#hypixelService = hypixelService;
-    this.#copiesService = copiesService;
+    this.hypixelService = hypixelService;
+    this.copiesService = copiesService;
   }
 
   async getMayor(): Promise<MayorView | undefined> {
-    this.#mayor = await this.#copiesService.get(
+    this.mayor = await this.copiesService.get(
       ELECTION_KEY,
       ELECTION_REFRESH_MS,
-      () => this.#hypixelService.getSkyBlockElection().then(toMayorView),
-      this.#mayor,
+      () => this.hypixelService.getSkyBlockElection().then(toMayorView),
+      this.mayor,
       isOutdated
     );
 
-    return this.#mayor?.value;
+    return this.mayor?.value;
   }
 
   async getBingo(): Promise<RawBingoResource | undefined> {
-    this.#bingo = await this.#copiesService.get(
+    this.bingo = await this.copiesService.get(
       BINGO_KEY,
       BINGO_REFRESH_MS,
-      () => this.#hypixelService.getSkyBlockBingoResource(),
-      this.#bingo
+      () => this.hypixelService.getSkyBlockBingoResource(),
+      this.bingo
     );
 
-    return this.#bingo?.value;
+    return this.bingo?.value;
   }
 }

@@ -55,23 +55,23 @@ export function iconCacheControl(icon: Icon, legacy: boolean) {
 
 @Injectable()
 export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
-  readonly #logger = new Logger("SkyBlockIconsService");
-  #packCheck?: NodeJS.Timeout;
+  private readonly logger = new Logger("SkyBlockIconsService");
+  private packCheck?: NodeJS.Timeout;
 
-  readonly #redis: Redis;
+  private readonly redis: Redis;
 
   constructor(@InjectRedis() redis: Redis) {
-    this.#redis = redis;
+    this.redis = redis;
   }
 
   async onModuleInit() {
-    setHeadSource((hash, decode) => this.#getHead(hash, decode));
-    await this.#refreshPacks();
-    this.#packCheck = setInterval(() => void this.#refreshPacks(), PACK_CHECK_MS);
+    setHeadSource((hash, decode) => this.getHead(hash, decode));
+    await this.refreshPacks();
+    this.packCheck = setInterval(() => void this.refreshPacks(), PACK_CHECK_MS);
   }
 
   onModuleDestroy() {
-    clearInterval(this.#packCheck);
+    clearInterval(this.packCheck);
   }
 
   async getIcon(
@@ -94,17 +94,17 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
     return { png: await tooltip.toBuffer("png"), packs };
   }
 
-  #refreshPacks() {
-    return refreshResourcePacks().catch((error) => this.#logger.error(error));
+  private refreshPacks() {
+    return refreshResourcePacks().catch((error) => this.logger.error(error));
   }
 
-  async #getHead(
+  private async getHead(
     hash: string,
     decode: (skin: Buffer) => Promise<Image>
   ): Promise<Image | undefined> {
     const [stored, failed] = await Promise.all([
-      this.#redis.getBuffer(headKey(hash)),
-      this.#redis.exists(failedHeadKey(hash)),
+      this.redis.getBuffer(headKey(hash)),
+      this.redis.exists(failedHeadKey(hash)),
     ]);
     if (stored) return decode(stored);
     if (failed) return undefined;
@@ -118,17 +118,17 @@ export class SkyBlockIconsService implements OnModuleInit, OnModuleDestroy {
         return Buffer.from(await response.arrayBuffer());
       })
       .catch((error) => {
-        this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
+        this.logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
         return undefined;
       });
 
     const image = skin && (await decode(skin).catch(() => undefined));
     if (!skin || !image) {
-      await this.#redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
+      await this.redis.set(failedHeadKey(hash), "1", "EX", FAILED_HEAD_SECONDS);
       return undefined;
     }
 
-    await this.#redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
+    await this.redis.set(headKey(hash), skin, "EX", HEAD_SECONDS);
     return image;
   }
 }
