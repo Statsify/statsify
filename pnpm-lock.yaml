@@ -444,6 +444,9 @@ importers:
       '@sentry/tanstackstart-react':
         specifier: 11.8.0
         version: 11.8.0(@babel/core@7.29.7(supports-color@8.1.1))(react@19.3.1)(rollup@4.61.0)
+      '@statsify/config':
+        specifier: workspace:^
+        version: link:../../packages/config
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
