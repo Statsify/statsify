@@ -242,7 +242,7 @@ function textureIds({ model, special }: ItemLayer) {
   return [...new Set(faces.map((face) => faceTexture(model, face.texture)))];
 }
 
-type SkinLoader = (url: string) => Promise<Uint8Array>;
+export type SkinLoader = (url: string) => Promise<Uint8Array>;
 
 export interface ItemSource {
   readonly hash: string;
