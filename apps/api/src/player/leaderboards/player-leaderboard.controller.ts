@@ -18,6 +18,7 @@ import {
 import { Player } from "@statsify/schemas";
 import { PlayerLeaderboardDto, PlayerRankingsDto } from "#dtos";
 import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
+import { countLeaderboardDemand } from "#leaderboards";
 
 @Controller("/player/leaderboards")
 @ApiTags("Player Leaderboards")
@@ -63,7 +64,7 @@ export class PlayerLeaderboardsController {
       uuid
     );
 
-    this.playerLeaderboardService.countDemand(
+    countLeaderboardDemand(
       Player,
       "rankings",
       rankings.map(({ field, rank }) => [field, rank])
