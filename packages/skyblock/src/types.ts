@@ -56,6 +56,28 @@ export interface Level {
   progress: number;
 }
 
+// Prices are per unit.
+export type PriceEntry =
+  | { coins: number; source: "bin"; listings: number }
+  | { coins: number; source: "bazaar"; buy: number }
+  | { coins: number; source: "npc" };
+
+export interface PriceMap {
+  asOf: number;
+  entries: Record<string, PriceEntry>;
+}
+
+interface BazaarProduct {
+  instantBuy?: number;
+  instantSell?: number;
+  buyPrice: number;
+  sellPrice: number;
+  buyMovingWeek: number;
+  sellMovingWeek: number;
+}
+
+export type Bazaar = Record<string, BazaarProduct>;
+
 export interface ItemView {
   id: string;
   rarity?: Rarity;
@@ -82,6 +104,7 @@ export interface ItemsResource {
       category?: string;
       requirements?: ItemRequirement[];
       riftOnly?: boolean;
+      npcPrice?: number;
     }
   >;
 }

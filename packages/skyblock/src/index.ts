@@ -7,6 +7,7 @@
  */
 
 export * from "./types.ts";
+export { buildPriceMap, parseBazaar } from "./prices.ts";
 export { toProfileSummary } from "./profiles.ts";
 export { parseItemsResource } from "./items.ts";
 export { SECTIONS, getApiSettings, type MemberView, type SectionInput } from "./sections/index.ts";
