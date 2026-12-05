@@ -60,7 +60,15 @@ export class MegaWallsKit {
   @Field({ leaderboard: { limit } })
   points: number;
 
+  @Field({
+    leaderboard: { enabled: false },
+    historical: { enabled: false },
+    store: { default: 1 },
+  })
+  kitLevel: number;
+
   constructor(data: APIData, kit: string) {
+    this.kitLevel = data.classes?.[kit]?.skill_level_d;
     kit = kit ? `${kit}_` : kit;
 
     this.wins = data[`${kit}wins`];

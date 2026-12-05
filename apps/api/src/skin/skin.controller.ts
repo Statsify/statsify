@@ -8,7 +8,7 @@
 
 import { Auth } from "#auth";
 import { Controller, Get, Query, StreamableFile } from "@nestjs/common";
-import { HeadDto, PlayerDto, UuidDto } from "#dtos";
+import { HeadDto, PlayerDto, SkinRenderDto } from "#dtos";
 import { SkinService } from "./skin.service.js";
 
 @Controller("/skin")
@@ -29,15 +29,15 @@ export class SkinController {
 
   @Get()
   @Auth()
-  async getRender(@Query() { uuid }: UuidDto) {
-    const render = await this.skinService.getRender(uuid, false);
+  async getRender(@Query() { uuid, ...options }: SkinRenderDto) {
+    const render = await this.skinService.getRender(uuid, false, options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
   @Get("/extruded")
   @Auth()
-  async getExtrudedRender(@Query() { uuid }: UuidDto) {
-    const render = await this.skinService.getRender(uuid, true);
+  async getExtrudedRender(@Query() { uuid, ...options }: SkinRenderDto) {
+    const render = await this.skinService.getRender(uuid, true, options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
