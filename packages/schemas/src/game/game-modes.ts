@@ -8,6 +8,8 @@
 
 import { prettify } from "@statsify/util";
 
+type ModeMetadata = { aliases?: string[] };
+
 export type GameMode<Modes extends Mode[]> = {
   [Key in ApiModeFromGameModes<Modes>]: {
     api: Key;
@@ -23,10 +25,10 @@ export type GameModeWithSubModes<Modes extends Mode[]> = {
     formatted: string;
     hypixel?: string;
     submodes: SubModeForMode<Modes, Key>[];
-  };
+  } & ModeMetadata;
 }[ApiModeFromGameModes<Modes>];
 
-export type Mode =
+export type Mode = (
   | {
       hypixel: string;
       formatted: string;
@@ -36,9 +38,11 @@ export type Mode =
       api: string;
       formatted?: string;
       submodes?: SubMode[];
-    };
+    }
+) &
+  ModeMetadata;
 
-type SubMode = { api: string; formatted?: string };
+type SubMode = { api: string; formatted?: string } & ModeMetadata;
 
 export class GameModes<Modes extends Mode[]> {
   #modes: GameModeWithSubModes<Modes>[];
@@ -51,9 +55,13 @@ export class GameModes<Modes extends Mode[]> {
         hypixel: m.hypixel,
         api: m.api,
         formatted: m.formatted ?? prettify(m.api),
+        aliases: m.aliases,
         submodes:
-          m.submodes?.map((sm) => ({ api: sm.api, formatted: sm.formatted ?? prettify(sm.api) })) ??
-          [],
+          m.submodes?.map((sm) => ({
+            api: sm.api,
+            formatted: sm.formatted ?? prettify(sm.api),
+            aliases: sm.aliases,
+          })) ?? [],
       })) as GameModeWithSubModes<Modes>[];
 
     this.#hypixelModes = Object.fromEntries(
@@ -97,7 +105,7 @@ export type SubModeForMode<T extends Mode[], M extends ApiModeFromGameModes<T>> 
   ExtractSubModes<T, M>,
 ] extends [never]
   ? never
-  : ExtractSubModes<T, M> & { formatted: string };
+  : ExtractSubModes<T, M> & ModeMetadata & { formatted: string };
 
 export type ApiSubModeForMode<
   T extends Mode[],
