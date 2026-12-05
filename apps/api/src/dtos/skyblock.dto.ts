@@ -55,6 +55,13 @@ export class SkyBlockIconDto extends createZodDto(
   })
 ) {}
 
+export class SkyBlockHeadDto extends createZodDto(
+  z.object({
+    // Texture URLs drop a hash's leading zeros, so some are under 64 long.
+    hash: z.string().regex(/^[\da-f]{1,64}$/),
+  })
+) {}
+
 export class SkyBlockItemsDto extends createZodDto(
   z.object({
     query: z.string().max(100).meta({ example: "hyperion" }),

@@ -46,7 +46,6 @@ export function SkinHead({
       alt="skin"
       src={`/api/skin/head?uuid=${uuid}&size=${size}`}
       style={{ imageRendering: "pixelated" }}
-      unoptimized
       className={className}
     />
   );
