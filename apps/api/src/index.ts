@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import { AppModule } from "./app.module.js";
 import { BadRequestException } from "@nestjs/common";
 import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
@@ -22,21 +21,6 @@ import type { ZodError } from "zod";
 
 const logger = new Logger("api");
 const handleError = logger.error.bind(logger);
-
-const sentryDsn = await config("sentry.apiDsn", { required: false });
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [
-      new Sentry.Integrations.Http({ tracing: false, breadcrumbs: true }),
-      new Sentry.Integrations.Mongo({ useMongoose: true }),
-    ],
-    normalizeDepth: 3,
-    tracesSampleRate: await config("sentry.tracesSampleRate"),
-    environment: await config("environment"),
-  });
-}
 
 const mediaRoot = await config("api.mediaRoot");
 

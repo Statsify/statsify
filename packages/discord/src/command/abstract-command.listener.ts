@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import {
   type APIUser,
   ApplicationCommandOptionType,
@@ -136,8 +135,6 @@ export abstract class AbstractCommandListener {
     preconditions = [],
     message,
   }: ExecuteCommandOptions) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
     try {
       for (const precondition of preconditions) {
         precondition();
@@ -146,7 +143,6 @@ export abstract class AbstractCommandListener {
       const response = await command.execute(context);
 
       if (typeof response !== "object") return;
-      transaction?.finish();
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
@@ -156,14 +152,10 @@ export abstract class AbstractCommandListener {
         content: response?.content ?? tip?.content,
       });
     } catch (err) {
-      if (err instanceof Message) {
-        transaction?.finish();
-        return context.reply(err);
-      }
+      if (err instanceof Message) return context.reply(err);
 
       this.logger.error(`An error occurred when running "${commandName}"`);
       this.logger.error(err);
-      transaction?.finish();
     }
   }
 

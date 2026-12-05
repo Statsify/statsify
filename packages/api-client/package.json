@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
-    "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
