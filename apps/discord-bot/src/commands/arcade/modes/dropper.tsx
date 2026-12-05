@@ -64,21 +64,17 @@ const DROPPER_MAPS = scanMetadata(DropperMaps)
   )
   .sort(([a], [b]) => a.localeCompare(b));
 
-const DROPPER_MAP_COLUMNS = 3;
-
 const HARD_DROPPER_MAP_GROUPS = arrayGroup(
   DROPPER_MAPS.filter(([, name]) => name.startsWith("§c")),
-  DROPPER_MAP_COLUMNS
+  4
 );
-
 const MEDIUM_DROPPER_MAP_GROUPS = arrayGroup(
   DROPPER_MAPS.filter(([, name]) => name.startsWith("§e")),
-  DROPPER_MAP_COLUMNS
+  4
 );
-
 const EASY_DROPPER_MAP_GROUPS = arrayGroup(
   DROPPER_MAPS.filter(([, name]) => name.startsWith("§a")),
-  DROPPER_MAP_COLUMNS
+  4
 );
 
 interface DropperMapsTableProps {

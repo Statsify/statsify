@@ -9,7 +9,6 @@
 import { Historical, Table } from "#components";
 import { LocalizeFunction } from "@statsify/discord";
 import { MultiPVPDuelsGameMode, PVPBaseDuelsGameMode } from "@statsify/schemas";
-import { SingleDuelsGameModeTable } from "./single-duels-game-mode.table.js";
 import { prettify } from "@statsify/util";
 import type { ProfileTime } from "#commands/base.hypixel-command";
 
@@ -55,13 +54,10 @@ interface MultiDuelsGameModeTableProps {
 }
 
 export const MultiDuelsGameModeTable = ({ stats, t, time }: MultiDuelsGameModeTableProps) => {
-  const modes = ["solo", "doubles"] as const;
+  const modes = ["overall", "solo", "doubles"] as const;
 
   return (
     <Table.table>
-      <Table.ts title={`§6${prettify("overall")}`}>
-        <SingleDuelsGameModeTable stats={stats.overall} t={t} time={time} />
-      </Table.ts>
       <Table.tr>
         {modes.map((mode) => (
           <MultiDuelsGameModeModeTable title={mode} stats={stats[mode]} t={t} time={time} />
