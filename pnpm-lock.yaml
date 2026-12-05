@@ -407,6 +407,9 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
+      '@statsify/textures':
+        specifier: workspace:^
+        version: link:../../packages/textures
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
@@ -778,6 +781,12 @@ importers:
       '@statsify/render-core':
         specifier: workspace:^
         version: link:../render-core
+
+  packages/textures:
+    devDependencies:
+      '@statsify/minecraft-models':
+        specifier: workspace:^
+        version: link:../minecraft-models
 
   packages/util: {}
 

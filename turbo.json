@@ -22,9 +22,17 @@
     "@statsify/skin-renderer#build:wasm": {
       "outputs": ["pkg/**"]
     },
+    "@statsify/textures#build:napi": {
+      "outputs": ["*.node", "index.cjs", "index.d.ts"],
+      "dependsOn": ["^build"]
+    },
     "api#build": {
       "outputs": ["dist/**"],
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+    },
+    "discord-bot#build": {
+      "outputs": ["dist/**"],
+      "dependsOn": ["^build", "@statsify/textures#build:napi"]
     },
     "typecheck": {
       "outputs": [],
