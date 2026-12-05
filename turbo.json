@@ -1,13 +1,6 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": [
-    "pnpm-lock.yaml",
-    "tsconfig.base.json",
-    ".swcrc",
-    "Cargo.toml",
-    "Cargo.lock",
-    "config.schema.ts"
-  ],
+  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock"],
   "ui": "tui",
   "futureFlags": {
     "pruneIncludesGlobalFiles": true
