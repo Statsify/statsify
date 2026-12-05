@@ -23,6 +23,19 @@ import { getTheme } from "#themes";
 import { mapBackground } from "#constants";
 import { render } from "@statsify/rendering";
 
+const PAGE_LABELS: Record<FishingPage, (t: LocalizeFunction) => string> = {
+  overview: (t) => t("stats.fishing.pages.overview"),
+  mythicals: (t) => t("stats.fishing.pages.mythicals"),
+  specialsOne: (t) => t("stats.fishing.pages.specialsOne"),
+  specialsTwo: (t) => t("stats.fishing.pages.specialsTwo"),
+  collections: (t) => t("stats.fishing.pages.collections"),
+  catchesOne: (t) => t("stats.fishing.pages.catchesOne"),
+  catchesTwo: (t) => t("stats.fishing.pages.catchesTwo"),
+  environments: (t) => t("stats.fishing.pages.environments"),
+  seasonal: (t) => t("stats.fishing.pages.seasonal"),
+  yearly: (t) => t("stats.fishing.pages.yearly"),
+};
+
 const yearsLabel = (years: FishingSeasonalYear[]) =>
   years.length === 1 ? years[0].year : `${years[0].year}-${years.at(-1)!.year}`;
 
@@ -75,7 +88,7 @@ export class FishingCommand {
     return paginate(
       context,
       pages.map((page): Page => {
-        const label = (t: LocalizeFunction) => t(`stats.fishing.pages.${page}`);
+        const label = PAGE_LABELS[page];
 
         if (page === "yearly") {
           return {

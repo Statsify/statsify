@@ -18,6 +18,7 @@ import {
   FISHING_SPECIAL_FISH,
   type Fishing,
   type FishingCatchType,
+  type FishingEnvironment,
   type FishingEnvironmentStats,
   type FishingEvent,
   type FishingRod,
@@ -45,19 +46,6 @@ export const FISHING_PAGES = [
 
 export type FishingPage = (typeof FISHING_PAGES)[number];
 
-const FISHING_PAGE_TITLES = {
-  overview: "stats.fishing.overviewTitle",
-  mythicals: "stats.fishing.pages.mythicals",
-  specialsOne: "stats.fishing.specialFish",
-  specialsTwo: "stats.fishing.specialFish",
-  collections: "stats.fishing.pages.collections",
-  catchesOne: "stats.fishing.catches",
-  catchesTwo: "stats.fishing.catches",
-  environments: "stats.fishing.pages.environments",
-  seasonal: "stats.fishing.pages.seasonal",
-  yearly: "stats.fishing.pages.yearly",
-} as const satisfies Record<FishingPage, string>;
-
 const CATCH_TYPE_COLORS = {
   fish: "§e",
   junk: "§c",
@@ -73,17 +61,6 @@ const ENVIRONMENT_COLORS = {
   ice: "§b",
 } as const;
 
-const ENCHANTS = [
-  ["luck", "§e"],
-  ["lure", "§e"],
-  ["mythicalHook", "§d"],
-  ["collector", "§a"],
-  ["dumpsterDiver", "§7"],
-  ["vulcansBlessing", "§c"],
-  ["neptunesFury", "§b"],
-  ["herbivore", "§2"],
-] as const satisfies [keyof Fishing["enchants"], string][];
-
 const DEFAULT_ROD: FishingRod = "fishing_rod_3000";
 const SPECIALS_PER_PAGE = 24;
 
@@ -98,8 +75,15 @@ interface FishingProfileProps extends BaseProfileProps {
   seasonalYears: FishingSeasonalYear[];
 }
 
+interface FishingLabels {
+  catchTypes: Record<keyof typeof CATCH_TYPE_COLORS, string>;
+  environments: Record<FishingEnvironment, string>;
+  events: Record<FishingEvent, string>;
+}
+
 interface PageProps {
   t: LocalizeFunction;
+  labels: FishingLabels;
   fishing: Fishing;
   seasonalYears: FishingSeasonalYear[];
 }
@@ -157,164 +141,205 @@ const eventStats = (years: FishingSeasonalYear[], events: FishingEvent[]) =>
 const eventTotal = (years: FishingSeasonalYear[], event: FishingEvent) =>
   add(...years.map((year) => year[event].total));
 
-const Overview = ({ t, fishing }: PageProps) => (
-  <Table.table>
-    <Table.ts title={`§b${t("stats.fishing.lifetimeCatches")}`}>
-      {arrayGroup([...FISHING_CATCH_TYPES, "mythical" as const], 3).map((types) => (
-        <Table.tr>
-          {types.map((type) => (
-            <Table.td
-              title={t(`stats.fishing.catchTypes.${type}`)}
-              value={t(fishing[type])}
-              color={CATCH_TYPE_COLORS[type]}
-            />
-          ))}
-        </Table.tr>
-      ))}
-    </Table.ts>
-    <Table.ts title={`§b${t("stats.fishing.environmentBreakdown")}`}>
-      {FISHING_ENVIRONMENTS.map((environment) => {
-        const name = t(`stats.fishing.environments.${environment}`);
-        const stats = fishing[environment];
+const Overview = ({ t, labels, fishing }: PageProps) => {
+  const enchants = [
+    { field: "luck", title: t("stats.fishing.enchants.luck"), color: "§e" },
+    { field: "lure", title: t("stats.fishing.enchants.lure"), color: "§e" },
+    { field: "mythicalHook", title: t("stats.fishing.enchants.mythicalHook"), color: "§d" },
+    { field: "collector", title: t("stats.fishing.enchants.collector"), color: "§a" },
+    { field: "dumpsterDiver", title: t("stats.fishing.enchants.dumpsterDiver"), color: "§7" },
+    { field: "vulcansBlessing", title: t("stats.fishing.enchants.vulcansBlessing"), color: "§c" },
+    { field: "neptunesFury", title: t("stats.fishing.enchants.neptunesFury"), color: "§b" },
+    { field: "herbivore", title: t("stats.fishing.enchants.herbivore"), color: "§2" },
+  ] as const;
 
-        return (
+  return (
+    <Table.table>
+      <Table.ts title={`§b${t("stats.fishing.lifetimeCatches")}`}>
+        {arrayGroup([...FISHING_CATCH_TYPES, "mythical" as const], 3).map((types) => (
           <Table.tr>
-            <Table.td
-              title={`${name} ${t("stats.fishing.catchTypes.fish")}`}
-              value={t(stats.fish)}
-              color={CATCH_TYPE_COLORS.fish}
-            />
-            <Table.td
-              title={`${name} ${t("stats.fishing.catchTypes.junk")}`}
-              value={t(stats.junk)}
-              color={CATCH_TYPE_COLORS.junk}
-            />
-            <Table.td
-              title={`${name} ${t("stats.total")}`}
-              value={t(stats.total)}
-              color={ENVIRONMENT_COLORS[environment]}
-            />
+            {types.map((type) => (
+              <Table.td
+                title={labels.catchTypes[type]}
+                value={t(fishing[type])}
+                color={CATCH_TYPE_COLORS[type]}
+              />
+            ))}
           </Table.tr>
-        );
-      })}
-    </Table.ts>
-    <Table.ts title={`§b${t("stats.fishing.rodPerks")}`}>
-      {arrayGroup([...ENCHANTS], 3).map((row) => (
-        <Table.tr>
-          {row.map(([enchant, color]) => (
-            <Table.td
-              title={t(`stats.fishing.enchants.${enchant}`)}
-              value={t(fishing.enchants[enchant])}
-              color={color}
-            />
-          ))}
-        </Table.tr>
-      ))}
-    </Table.ts>
-    <Table.ts title={`§b${t("stats.fishing.fireproofing.title")}`}>
-      <Table.tr>
-        <Table.td
-          title={t("stats.fishing.fireproofing.scales")}
-          value={t(fishing.fireproofing.scales)}
-          color="§e"
-        />
-        <Table.td
-          title={t("stats.fishing.fireproofing.sealant")}
-          value={t(fishing.fireproofing.sealant)}
-          color="§a"
-        />
-        <Table.td
-          title={t("stats.fishing.fireproofing.flame")}
-          value={t(fishing.fireproofing.flame)}
-          color="§c"
-        />
-      </Table.tr>
-    </Table.ts>
-  </Table.table>
-);
-
-const Mythicals = ({ t, fishing }: PageProps) => (
-  <Table.table>
-    {arrayGroup([...FISHING_MYTHICAL_FISH], 3).map((row) => (
-      <Table.tr>
-        {row.map((mythical) => {
-          const catches = fishing.mythicals[mythical.id];
-          const weight = fishing.mythicalWeights[mythical.id];
-          const maxed = "maxWeight" in mythical && weight >= mythical.maxWeight;
+        ))}
+      </Table.ts>
+      <Table.ts title={`§b${t("stats.fishing.environmentBreakdown")}`}>
+        {FISHING_ENVIRONMENTS.map((environment) => {
+          const name = labels.environments[environment];
+          const stats = fishing[environment];
 
           return (
-            <Table.ts title={`§d${mythical.name}`}>
-              <box width="100%" direction="column" padding={{ left: 8, right: 8 }}>
-                <Multiline>
-                  {[
-                    `§7${t("stats.fishing.rarity")}: §b${t(`stats.fishing.rarities.${mythical.rarity}`)}`,
-                    `§7${t("stats.fishing.catches")}: §6${t(catches)}`,
-                    `§7${t("stats.fishing.share")}: §6${t(ratio(catches, fishing.mythical, 100))}%`,
-                    ...(weight
-                      ? [
-                          `§7${t("stats.fishing.maxWeight")}: §6${t(weight)}kg${maxed ? ` §a${t("stats.fishing.maxed")}` : ""}`,
-                        ]
-                      : []),
-                  ].join("\n")}
-                </Multiline>
-              </box>
-            </Table.ts>
+            <Table.tr>
+              <Table.td
+                title={`${name} ${labels.catchTypes.fish}`}
+                value={t(stats.fish)}
+                color={CATCH_TYPE_COLORS.fish}
+              />
+              <Table.td
+                title={`${name} ${labels.catchTypes.junk}`}
+                value={t(stats.junk)}
+                color={CATCH_TYPE_COLORS.junk}
+              />
+              <Table.td
+                title={`${name} ${t("stats.total")}`}
+                value={t(stats.total)}
+                color={ENVIRONMENT_COLORS[environment]}
+              />
+            </Table.tr>
           );
         })}
-      </Table.tr>
-    ))}
-  </Table.table>
-);
+      </Table.ts>
+      <Table.ts title={`§b${t("stats.fishing.rodPerks")}`}>
+        {arrayGroup([...enchants], 3).map((row) => (
+          <Table.tr>
+            {row.map(({ field, title, color }) => (
+              <Table.td title={title} value={t(fishing.enchants[field])} color={color} />
+            ))}
+          </Table.tr>
+        ))}
+      </Table.ts>
+      <Table.ts title={`§b${t("stats.fishing.fireproofing.title")}`}>
+        <Table.tr>
+          <Table.td
+            title={t("stats.fishing.fireproofing.scales")}
+            value={t(fishing.fireproofing.scales)}
+            color="§e"
+          />
+          <Table.td
+            title={t("stats.fishing.fireproofing.sealant")}
+            value={t(fishing.fireproofing.sealant)}
+            color="§a"
+          />
+          <Table.td
+            title={t("stats.fishing.fireproofing.flame")}
+            value={t(fishing.fireproofing.flame)}
+            color="§c"
+          />
+        </Table.tr>
+      </Table.ts>
+    </Table.table>
+  );
+};
+
+const Mythicals = ({ t, fishing }: PageProps) => {
+  const rarities = {
+    common: t("stats.fishing.rarities.common"),
+    uncommon: t("stats.fishing.rarities.uncommon"),
+    rare: t("stats.fishing.rarities.rare"),
+    ultra_rare: t("stats.fishing.rarities.ultra_rare"),
+  };
+
+  return (
+    <Table.table>
+      {arrayGroup([...FISHING_MYTHICAL_FISH], 3).map((row) => (
+        <Table.tr>
+          {row.map((mythical) => {
+            const catches = fishing.mythicals[mythical.id];
+            const weight = fishing.mythicalWeights[mythical.id];
+            const maxed = "maxWeight" in mythical && weight >= mythical.maxWeight;
+
+            return (
+              <Table.ts title={`§d${mythical.name}`}>
+                <box width="100%" direction="column" padding={{ left: 8, right: 8 }}>
+                  <Multiline>
+                    {[
+                      `§7${t("stats.fishing.rarity")}: §b${rarities[mythical.rarity]}`,
+                      `§7${t("stats.fishing.catches")}: §6${t(catches)}`,
+                      `§7${t("stats.fishing.share")}: §6${t(ratio(catches, fishing.mythical, 100))}%`,
+                      ...(weight
+                        ? [
+                            `§7${t("stats.fishing.maxWeight")}: §6${t(weight)}kg${maxed ? ` §a${t("stats.fishing.maxed")}` : ""}`,
+                          ]
+                        : []),
+                    ].join("\n")}
+                  </Multiline>
+                </box>
+              </Table.ts>
+            );
+          })}
+        </Table.tr>
+      ))}
+    </Table.table>
+  );
+};
 
 const Specials = ({
   t,
+  labels,
   fishing,
   specialFish,
 }: PageProps & { specialFish: (typeof FISHING_SPECIAL_FISH)[number][] }) => {
+  const sources = {
+    ...labels.events,
+    anytime: t("stats.fishing.sources.anytime"),
+    fishingFriday: t("stats.fishing.sources.fishingFriday"),
+    denseVegetation: t("stats.fishing.sources.denseVegetation"),
+  };
+
   const items = specialFish.map((fish) => ({
     name: prettify(fish.id),
     unlocked: fishing.specialFish[fish.id],
-    source: t(`stats.fishing.sources.${fish.source}`),
-    detail: `§7${t("stats.fishing.foundIn")}: ${ENVIRONMENT_COLORS[fish.environment]}${t(`stats.fishing.environments.${fish.environment}`)}`,
+    source: sources[fish.source],
+    detail: `§7${t("stats.fishing.foundIn")}: ${ENVIRONMENT_COLORS[fish.environment]}${labels.environments[fish.environment]}`,
   }));
 
   return <CollectionTable t={t} items={items} columns={3} />;
 };
 
-const Collections = ({ t, fishing }: PageProps) => (
-  <Table.table>
-    <Table.ts title={`§b${t("stats.fishing.fishingRods")}`}>
-      <CollectionTable
-        t={t}
-        columns={2}
-        items={FISHING_RODS.map((id) => ({
-          name: rodName(id),
-          unlocked: isRodUnlocked(fishing, id),
-          active: fishing.activeRod === id,
-          detail: `§7${t(`stats.fishing.rodRequirements.${id}`)}`,
-        }))}
-      />
-    </Table.ts>
-    <Table.ts title={`§b${t("stats.fishing.hookTrails")}`}>
-      <CollectionTable
-        t={t}
-        columns={4}
-        items={FISHING_HOOK_TRAILS.map((id) => ({
-          name: hookTrailName(id),
-          unlocked: fishing.hookTrails[id],
-          active: fishing.activeHookTrail === id,
-        }))}
-      />
-    </Table.ts>
-  </Table.table>
-);
+const Collections = ({ t, fishing }: PageProps) => {
+  const rodRequirements: Record<FishingRod, string> = {
+    fishing_rod_3000: t("stats.fishing.rodRequirements.fishing_rod_3000"),
+    inaugural_ice_fishing_rod: t("stats.fishing.rodRequirements.inaugural_ice_fishing_rod"),
+    fishing_rod_springtime: t("stats.fishing.rodRequirements.fishing_rod_springtime"),
+    fishing_rod_haunted: t("stats.fishing.rodRequirements.fishing_rod_haunted"),
+    fishing_rod_festive: t("stats.fishing.rodRequirements.fishing_rod_festive"),
+    fishing_rod_solar: t("stats.fishing.rodRequirements.fishing_rod_solar"),
+    fishing_rod_overgrown: t("stats.fishing.rodRequirements.fishing_rod_overgrown"),
+    fishing_rod_zoologist: t("stats.fishing.rodRequirements.fishing_rod_zoologist"),
+  };
+
+  return (
+    <Table.table>
+      <Table.ts title={`§b${t("stats.fishing.fishingRods")}`}>
+        <CollectionTable
+          t={t}
+          columns={2}
+          items={FISHING_RODS.map((id) => ({
+            name: rodName(id),
+            unlocked: isRodUnlocked(fishing, id),
+            active: fishing.activeRod === id,
+            detail: `§7${rodRequirements[id]}`,
+          }))}
+        />
+      </Table.ts>
+      <Table.ts title={`§b${t("stats.fishing.hookTrails")}`}>
+        <CollectionTable
+          t={t}
+          columns={4}
+          items={FISHING_HOOK_TRAILS.map((id) => ({
+            name: hookTrailName(id),
+            unlocked: fishing.hookTrails[id],
+            active: fishing.activeHookTrail === id,
+          }))}
+        />
+      </Table.ts>
+    </Table.table>
+  );
+};
 
 const CatchSection = ({
   t,
+  labels,
   fishing,
   type,
 }: {
   t: LocalizeFunction;
+  labels: FishingLabels;
   fishing: Fishing;
   type: FishingCatchType;
 }) => {
@@ -322,7 +347,7 @@ const CatchSection = ({
   const color = CATCH_TYPE_COLORS[type];
 
   return (
-    <Table.ts title={`§b${t(`stats.fishing.catchTypes.${type}`)} §7- ${color}${t(fishing[type])}`}>
+    <Table.ts title={`§b${labels.catchTypes[type]} §7- ${color}${t(fishing[type])}`}>
       {arrayGroup([...FISHING_ITEMS[type]], 3).map((row) => (
         <Table.tr>
           {row.map((id) => (
@@ -334,25 +359,25 @@ const CatchSection = ({
   );
 };
 
-const Catches = ({ t, fishing, types }: PageProps & { types: FishingCatchType[] }) => (
+const Catches = ({ t, labels, fishing, types }: PageProps & { types: FishingCatchType[] }) => (
   <Table.table>
     {types.map((type) => (
-      <CatchSection t={t} fishing={fishing} type={type} />
+      <CatchSection t={t} labels={labels} fishing={fishing} type={type} />
     ))}
   </Table.table>
 );
 
-const Environments = ({ t, fishing }: PageProps) => (
+const Environments = ({ t, labels, fishing }: PageProps) => (
   <Table.table>
     <Table.ts title={`§b${t("stats.fishing.environmentDetails")}`}>
       {FISHING_ENVIRONMENTS.map((environment) => {
-        const name = t(`stats.fishing.environments.${environment}`);
+        const name = labels.environments[environment];
 
         return (
           <Table.tr>
             {(["treasure", "plant", "creature"] as const).map((type) => (
               <Table.td
-                title={`${name} ${t(`stats.fishing.catchTypes.${type}`)}`}
+                title={`${name} ${labels.catchTypes[type]}`}
                 value={t(fishing[environment][type])}
                 color={CATCH_TYPE_COLORS[type]}
               />
@@ -366,15 +391,16 @@ const Environments = ({ t, fishing }: PageProps) => (
 
 interface CatchTypeRowProps {
   t: LocalizeFunction;
+  labels: FishingLabels;
   stats: FishingEnvironmentStats[];
   types: (keyof typeof CATCH_TYPE_COLORS)[];
 }
 
-const CatchTypeRow = ({ t, stats, types }: CatchTypeRowProps) => (
+const CatchTypeRow = ({ t, labels, stats, types }: CatchTypeRowProps) => (
   <Table.tr>
     {types.map((type) => (
       <Table.td
-        title={t(`stats.fishing.catchTypes.${type}`)}
+        title={labels.catchTypes[type]}
         value={t(add(...stats.map((environment) => environment[type])))}
         color={CATCH_TYPE_COLORS[type]}
       />
@@ -382,12 +408,13 @@ const CatchTypeRow = ({ t, stats, types }: CatchTypeRowProps) => (
   </Table.tr>
 );
 
-const Seasonal = ({ t, fishing }: PageProps) => (
+const Seasonal = ({ t, labels, fishing }: PageProps) => (
   <Table.table>
     {[
       <Table.ts title={`§b${t("stats.fishing.seasonalCatchTypes")}`}>
         <CatchTypeRow
           t={t}
+          labels={labels}
           stats={eventStats(fishing.seasonal, [...FISHING_EVENTS])}
           types={[...FISHING_CATCH_TYPES]}
         />
@@ -398,10 +425,20 @@ const Seasonal = ({ t, fishing }: PageProps) => (
             const stats = eventStats(fishing.seasonal, [event]);
             return (
               <Table.ts
-                title={`${EVENT_COLORS[event]}${t(`stats.fishing.events.${event}`)} §7- §f${t(eventTotal(fishing.seasonal, event))}`}
+                title={`${EVENT_COLORS[event]}${labels.events[event]} §7- §f${t(eventTotal(fishing.seasonal, event))}`}
               >
-                <CatchTypeRow t={t} stats={stats} types={["fish", "junk", "treasure"]} />
-                <CatchTypeRow t={t} stats={stats} types={["plant", "creature", "mythical"]} />
+                <CatchTypeRow
+                  t={t}
+                  labels={labels}
+                  stats={stats}
+                  types={["fish", "junk", "treasure"]}
+                />
+                <CatchTypeRow
+                  t={t}
+                  labels={labels}
+                  stats={stats}
+                  types={["plant", "creature", "mythical"]}
+                />
               </Table.ts>
             );
           })}
@@ -411,7 +448,7 @@ const Seasonal = ({ t, fishing }: PageProps) => (
   </Table.table>
 );
 
-const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
+const Yearly = ({ t, labels, fishing, seasonalYears }: PageProps) => {
   const total = add(...fishing.seasonal.map((year) => year.total));
 
   return (
@@ -421,7 +458,7 @@ const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
           <Table.tr>
             {FISHING_EVENTS.map((event) => (
               <Table.td
-                title={t(`stats.fishing.events.${event}`)}
+                title={labels.events[event]}
                 value={t(eventTotal(fishing.seasonal, event))}
                 color={EVENT_COLORS[event]}
               />
@@ -433,7 +470,7 @@ const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
             <Table.tr>
               {FISHING_EVENTS.map((event) => (
                 <Table.td
-                  title={t(`stats.fishing.events.${event}`)}
+                  title={labels.events[event]}
                   value={t(year[event].total)}
                   color={EVENT_COLORS[event]}
                 />
@@ -443,13 +480,13 @@ const Yearly = ({ t, fishing, seasonalYears }: PageProps) => {
               {[
                 ...FISHING_ENVIRONMENTS.map((environment) => (
                   <Table.td
-                    title={t(`stats.fishing.environments.${environment}`)}
+                    title={labels.environments[environment]}
                     value={t(add(...FISHING_EVENTS.map((event) => year[event][environment].total)))}
                     color={ENVIRONMENT_COLORS[environment]}
                   />
                 )),
                 <Table.td
-                  title={t("stats.fishing.catchTypes.mythical")}
+                  title={labels.catchTypes.mythical}
                   value={t(
                     add(
                       ...eventStats([year], [...FISHING_EVENTS]).map(
@@ -503,9 +540,44 @@ export const FishingProfile = ({
   const unlockedRods = FISHING_RODS.filter((id) => isRodUnlocked(fishing, id)).length;
   const unlockedHookTrails = FISHING_HOOK_TRAILS.filter((id) => fishing.hookTrails[id]).length;
 
+  const labels: FishingLabels = {
+    catchTypes: {
+      fish: t("stats.fishing.catchTypes.fish"),
+      junk: t("stats.fishing.catchTypes.junk"),
+      treasure: t("stats.fishing.catchTypes.treasure"),
+      plant: t("stats.fishing.catchTypes.plant"),
+      creature: t("stats.fishing.catchTypes.creature"),
+      mythical: t("stats.fishing.catchTypes.mythical"),
+    },
+    environments: {
+      water: t("stats.fishing.environments.water"),
+      lava: t("stats.fishing.environments.lava"),
+      ice: t("stats.fishing.environments.ice"),
+    },
+    events: {
+      halloween: t("stats.fishing.events.halloween"),
+      christmas: t("stats.fishing.events.christmas"),
+      easter: t("stats.fishing.events.easter"),
+      summer: t("stats.fishing.events.summer"),
+    },
+  };
+
+  const titles: Record<FishingPage, string> = {
+    overview: t("stats.fishing.overviewTitle"),
+    mythicals: t("stats.fishing.pages.mythicals"),
+    specialsOne: t("stats.fishing.specialFish"),
+    specialsTwo: t("stats.fishing.specialFish"),
+    collections: t("stats.fishing.pages.collections"),
+    catchesOne: t("stats.fishing.catches"),
+    catchesTwo: t("stats.fishing.catches"),
+    environments: t("stats.fishing.pages.environments"),
+    seasonal: t("stats.fishing.pages.seasonal"),
+    yearly: t("stats.fishing.pages.yearly"),
+  };
+
   const sidebar: SidebarItem[] = [
     [t("stats.fishing.totalCatches"), t(fishing.totalCatches), "§b"],
-    [t("stats.fishing.catchTypes.mythical"), t(fishing.mythical), "§6"],
+    [labels.catchTypes.mythical, t(fishing.mythical), "§6"],
     [
       t("stats.fishing.specialFish"),
       `${t(fishing.special)}/${t(FISHING_SPECIAL_FISH.length)}`,
@@ -533,11 +605,11 @@ export const FishingProfile = ({
         name={player.prefixName}
         badge={badge}
         sidebar={sidebar}
-        title={`§l${FormattedGame.FISHING} §f${t(FISHING_PAGE_TITLES[page])}`}
+        title={`§l${FormattedGame.FISHING} §f${titles[page]}`}
         description={`§7${t("stats.fishing.page", { page: t(pageNumber + 1), pages: t(pageCount) })}`}
         time={time}
       />
-      <Content t={t} fishing={fishing} seasonalYears={seasonalYears} />
+      <Content t={t} labels={labels} fishing={fishing} seasonalYears={seasonalYears} />
       <Footer logo={logo} user={user} />
     </Container>
   );

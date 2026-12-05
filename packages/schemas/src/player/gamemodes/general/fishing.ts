@@ -11,6 +11,7 @@ import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
 export const FISHING_ENVIRONMENTS = ["water", "lava", "ice"] as const;
+export type FishingEnvironment = (typeof FISHING_ENVIRONMENTS)[number];
 
 export const FISHING_EVENTS = ["halloween", "christmas", "easter", "summer"] as const;
 export type FishingEvent = (typeof FISHING_EVENTS)[number];

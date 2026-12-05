@@ -177,15 +177,5 @@
   "socials": {
     "discord": "[Discord](<https://discord.com/invite/5VgxMQY>)",
     "github": "[GitHub](<https://github.com/Statsify/statsify>)"
-  },
-  "stats": {
-    "fishing": {
-      "sources": {
-        "christmas": "$t(stats.fishing.events.christmas)",
-        "easter": "$t(stats.fishing.events.easter)",
-        "halloween": "$t(stats.fishing.events.halloween)",
-        "summer": "$t(stats.fishing.events.summer)"
-      }
-    }
   }
 }
