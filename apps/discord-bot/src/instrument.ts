@@ -7,6 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
+import { config } from "@statsify/config";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
 import { profilingOptions, redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
 
@@ -15,6 +16,7 @@ Sentry.init({
   ...(await sentryOptions("discordBot")),
   ...(await profilingOptions("discordBot")),
   ...redactInteractionTokens,
+  tracePropagationTargets: [await config("apiClient.route")],
   integrations: [
     // Each interaction starts its own root span, and the healthcheck needs none
     Sentry.httpIntegration({ ignoreIncomingRequests: () => true }),

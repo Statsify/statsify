@@ -18,6 +18,11 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
 
+interface PlayerLookup {
+  player: Player | null;
+  cached?: boolean;
+}
+
 @Injectable()
 export class PlayerService {
   private readonly hypixelService: HypixelService;
@@ -49,6 +54,15 @@ export class PlayerService {
     cacheLevel: CacheLevel,
     selector?: Record<string, boolean>
   ): Promise<Player | null> {
+    const { player } = await this.lookup(tag, cacheLevel, selector);
+    return player;
+  }
+
+  async lookup(
+    tag: string,
+    cacheLevel: CacheLevel,
+    selector?: Record<string, boolean>
+  ): Promise<PlayerLookup> {
     // ensure we have all the necessary data to replace the player document if we don't do a cache only request
     if (selector && Object.keys(selector).length > 0) {
       selector.uuid = true;
@@ -61,7 +75,7 @@ export class PlayerService {
     const mongoPlayer = await this.findMongoDocument(tag, selector);
 
     if (mongoPlayer && this.hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
-      return deserialize(Player, mongoPlayer);
+      return { player: deserialize(Player, mongoPlayer), cached: true };
     }
 
     const player = await this.hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
@@ -78,12 +92,12 @@ export class PlayerService {
 
       flatPlayer.isNew = !mongoPlayer;
 
-      return deserialize(Player, flatPlayer);
+      return { player: deserialize(Player, flatPlayer) };
     } else if (mongoPlayer) {
-      return deserialize(Player, mongoPlayer);
+      return { player: deserialize(Player, mongoPlayer) };
     }
 
-    return null;
+    return { player: null };
   }
 
   async update(data: APIData) {

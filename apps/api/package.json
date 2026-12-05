@@ -67,7 +67,7 @@
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
     "api-key": "node --enable-source-maps dist/auth/api-key.js",
-    "limit-redis": "node --enable-source-maps dist/leaderboards/limit-redis.js"
+    "limit-redis": "node --enable-source-maps --import ./dist/leaderboards/limit-redis.instrument.js dist/leaderboards/limit-redis.js"
   },
   "dependencies": {
     "@m8a/nestjs-typegoose": "^12.0.0",

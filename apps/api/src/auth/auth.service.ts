@@ -6,22 +6,26 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/nestjs";
 import { AuthRole } from "./auth.role.js";
 import {
   ForbiddenException,
   HttpException,
   Injectable,
   InternalServerErrorException,
-  Logger,
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Key } from "@statsify/schemas";
+import { setRequestAttributes } from "@statsify/logger";
 import { createHash, randomUUID } from "node:crypto";
+
+const AUTH_ROLE_NAMES = Object.fromEntries(
+  Object.entries(AuthRole).map(([name, role]) => [role, name])
+);
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger("AuthGuard");
   private readonly redis: RedisClient;
 
   constructor(@InjectRedis() redis: RedisClient) {
@@ -31,11 +35,18 @@ export class AuthService {
   async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.hash(apiKey);
 
-    const [name, ...keyInfo] = await this.redis.hmget(`key:${hash}`, "name", "role", "limit");
+    const [name, ...keyInfo] = await Sentry.startSpan({ op: "redis", name: "get api key" }, () =>
+      this.redis.hmget(`key:${hash}`, "name", "role", "limit")
+    );
 
     if (name === null) throw new UnauthorizedException();
 
     const [apiKeyRole, apiKeyLimit] = keyInfo.map(Number);
+
+    setRequestAttributes({
+      "statsify.api.client": name,
+      "statsify.api.role": AUTH_ROLE_NAMES[apiKeyRole],
+    });
 
     if (apiKeyRole < role) throw new ForbiddenException();
 
@@ -52,7 +63,9 @@ export class AuthService {
     pipeline.hincrby(`key:${hash}`, "requests", weight);
     pipeline.expire(key, expirey / 1000);
 
-    const pipelineResult = await pipeline.exec();
+    const pipelineResult = await Sentry.startSpan({ op: "redis", name: "rate limit" }, () =>
+      pipeline.exec()
+    );
 
     if (!pipelineResult) throw new InternalServerErrorException();
 
@@ -66,13 +79,7 @@ export class AuthService {
 
     const resetTime = 60_000 - (time - window[0][1]);
 
-    if (weightedTotal > apiKeyLimit) {
-      this.logger.warn(
-        `${name} has exceeded their request limit of ${apiKeyLimit} and has requested ${weightedTotal} times`
-      );
-
-      throw new HttpException("Too Many Requests", 429);
-    }
+    if (weightedTotal > apiKeyLimit) throw new HttpException("Too Many Requests", 429);
 
     return {
       canActivate: true,
