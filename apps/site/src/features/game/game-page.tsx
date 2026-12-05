@@ -349,7 +349,7 @@ export function GameHeader({
     >
       <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
       <div className="flex min-w-0 grow flex-col">
-        <h1 className="flex flex-col gap-2">
+        <h1 className="flex flex-col gap-2 text-balance">
           <Link
             to="/{-$locale}/player/$name"
             params={{ name: page.username }}

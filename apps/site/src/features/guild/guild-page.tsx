@@ -306,6 +306,9 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
       }
     >
       {members.length > 0 && (
+        <p className="mc-crisp mb-2 text-mc-1 text-mc-gray lg:hidden">{t("guild.scrollHint")}</p>
+      )}
+      {members.length > 0 && (
         <section
           aria-label={t("guild.members")}
           /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex --
