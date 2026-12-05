@@ -8,6 +8,12 @@
 
 import _positions from "../../positions.json" with { type: "json" };
 import { type CanvasRenderingContext2D, FontLibrary } from "skia-canvas";
+import {
+  PIXEL_EMOJI_SIZE,
+  type PixelEmoji,
+  loadPixelEmojis,
+  withoutVariationSelector,
+} from "./emoji.ts";
 import type { TextNode } from "./tokens.ts";
 import { createCanvas } from "../canvas.ts";
 import { join } from "node:path";
@@ -36,20 +42,40 @@ const GRADIENT_BANDS = [
   { top: 5.5, bottom: 8, overlay: GRADIENT_BOTTOM },
 ];
 
-const measureContext = createCanvas().getContext("2d");
+const EMOJI = /\p{RGI_Emoji}/gv;
+const EMOJI_HEIGHT = 9;
+const EMOJI_ASCENT = 8;
 
-interface Run {
-  node: TextNode;
+const measureContext = createCanvas().getContext("2d");
+const textEmojis = new Map<string, PixelEmoji>();
+
+interface Part {
   text: string;
   ascii: boolean;
+  emoji?: PixelEmoji;
+}
+
+interface Run extends Part {
+  node: TextNode;
   width: number;
 }
 
-export function loadFonts() {
+export async function loadFonts() {
   for (const pack of readdirSync(FONTS_PATH)) {
     const folder = join(FONTS_PATH, pack);
     FontLibrary.use(readdirSync(folder).map((file) => join(folder, file)));
   }
+
+  // The Minecraft font goes first and has nothing above U+FFFF, so only BMP emoji need checking.
+  for (const [key, emoji] of await loadPixelEmojis()) {
+    if (key.length > 1 || !hasMinecraftGlyph(key)) textEmojis.set(key, emoji);
+  }
+}
+
+function hasMinecraftGlyph(character: string) {
+  measureContext.font = `16px "${DEFAULT_FONT.family}"`;
+  const { width, lines } = measureContext.measureText(character);
+  return width > 0 && lines[0].runs[0].family === DEFAULT_FONT.family;
 }
 
 export function measureText(nodes: TextNode[]): { width: number; height: number } {
@@ -87,15 +113,32 @@ function* runs(ctx: CanvasRenderingContext2D, nodes: TextNode[], family: string)
     const { bold, italic, size } = node;
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
 
-    for (const { text, ascii } of splitByAscii(node.text)) {
-      yield { node, text, ascii, width: ctx.measureText(text).width };
+    for (const part of split(node.text)) {
+      const width = part.emoji ? (EMOJI_HEIGHT + 1) * size : ctx.measureText(part.text).width;
+      yield { ...part, node, width };
     }
   }
 }
 
+function split(text: string) {
+  const parts: Part[] = [];
+  let start = 0;
+
+  for (const { 0: match, index } of text.matchAll(EMOJI)) {
+    const emoji = textEmojis.get(withoutVariationSelector(match));
+    if (!emoji) continue;
+
+    parts.push(...splitByAscii(text.slice(start, index)), { text: match, ascii: false, emoji });
+    start = index + match.length;
+  }
+
+  parts.push(...splitByAscii(text.slice(start)));
+  return parts;
+}
+
 // Spaces stay in the current run, so right-to-left sentences are shaped as one.
 function splitByAscii(text: string) {
-  const parts: { text: string; ascii: boolean }[] = [];
+  const parts: Part[] = [];
 
   for (const character of text) {
     const ascii = ASCII.has(character);
@@ -110,7 +153,7 @@ function splitByAscii(text: string) {
 
 function fillRun(
   ctx: CanvasRenderingContext2D,
-  { node, text, ascii, width }: Run,
+  { node, text, ascii, emoji, width }: Run,
   x: number,
   top: number,
   shadow: boolean,
@@ -124,10 +167,26 @@ function fillRun(
   const baseline = glyphTop + 7 * size;
 
   ctx.filter = shadow ? `brightness(${gradient ? 15 : 25}%)` : "none";
-  ctx.fillStyle = color;
-  ctx.fillText(text, glyphX, baseline);
 
-  if (gradient) {
+  if (emoji) {
+    const height = EMOJI_HEIGHT * size;
+    ctx.drawImage(
+      emoji.atlas,
+      emoji.x,
+      emoji.y,
+      PIXEL_EMOJI_SIZE,
+      PIXEL_EMOJI_SIZE,
+      glyphX,
+      baseline - EMOJI_ASCENT * size,
+      height,
+      height
+    );
+  } else {
+    ctx.fillStyle = color;
+    ctx.fillText(text, glyphX, baseline);
+  }
+
+  if (gradient && !emoji) {
     for (const band of GRADIENT_BANDS) {
       ctx.save();
       ctx.beginPath();

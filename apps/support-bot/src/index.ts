@@ -42,11 +42,10 @@ if (sentryDsn) {
 const rest = new RestClient({ token: await config("supportBot.token") });
 Container.set(RestClient, rest);
 
-loadFonts();
-
-await Promise.all(
-  [I18nLoaderService, MongoLoaderService].map((service) => Container.get(service).init())
-);
+await Promise.all([
+  loadFonts(),
+  ...[I18nLoaderService, MongoLoaderService].map((service) => Container.get(service).init()),
+]);
 
 const commands = await loadCommands(join(directory, "./commands"));
 
