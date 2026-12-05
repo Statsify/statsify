@@ -74,7 +74,8 @@ export class PlayerService {
       if (mongoPlayer && mongoPlayer.username !== player.username)
         await this.playerSearchService.delete(mongoPlayer.username);
 
-      const flatPlayer = await this.saveOne(player, true);
+      // A selector only loads part of the stored document
+      const flatPlayer = await this.saveOne(player, true, selector ? undefined : mongoPlayer);
 
       flatPlayer.isNew = !mongoPlayer;
 
@@ -157,14 +158,14 @@ export class PlayerService {
     return true;
   }
 
-  async saveOne(player: Player, registerAutocomplete: boolean) {
+  async saveOne(player: Player, registerAutocomplete: boolean, previous?: Flatten<Player> | null) {
     // Serialize and flatten the player
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
     const promises = [
       this.playerModel.replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true }).exec(),
-      this.playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
+      this.playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false, previous),
     ];
 
     if (registerAutocomplete)
