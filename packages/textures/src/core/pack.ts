@@ -324,10 +324,10 @@ export const namespaced = (id: string) => (id.includes(":") ? id : `minecraft:${
 
 export const withoutNamespace = (id: string) => id.replace(/^minecraft:/, "");
 
-const ID_KEYS = new Set(["type", "property", "component", "predicate"]);
+const ID_KEYS = ["type", "property", "component", "predicate"];
 
 export const namespaceIds = (key: string, value: unknown) =>
-  ID_KEYS.has(key) && typeof value === "string" ? namespaced(value) : value;
+  ID_KEYS.includes(key) && typeof value === "string" ? namespaced(value) : value;
 
 export function assetPath(id: string, folder: string, extension: string) {
   const [namespace, path] = namespaced(id).split(":");

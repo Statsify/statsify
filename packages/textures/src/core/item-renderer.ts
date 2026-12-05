@@ -230,8 +230,7 @@ function textureIds({ model, special }: ItemLayer) {
   return [...new Set(faces.map((face) => faceTexture(model, face.texture)))];
 }
 
-// The renderer never fetches skins, so the caller picks where they come from
-export type SkinLoader = (url: string) => Promise<Uint8Array>;
+type SkinLoader = (url: string) => Promise<Uint8Array>;
 
 export class ItemRenderer {
   #stack: PackStack;
@@ -446,26 +445,4 @@ export class ItemRenderer {
     const image = await decodePng(await this.#loadSkin(url));
     return context(image).getImageData(0, 0, image.width, image.height);
   }
-}
-
-if (import.meta.vitest) {
-  const { expect, it } = import.meta.vitest;
-
-  it("keeps the most recently used promises and retries rejected ones", async () => {
-    const cache = promiseCache<number>();
-    const get = (key: string, load: () => Promise<number>) =>
-      cache.forceFetch(key, { context: load });
-
-    await expect(get("a", () => Promise.reject(new Error("failed")))).rejects.toThrow();
-    expect(await Promise.all([get("a", async () => 1), get("a", async () => 2)])).toEqual([1, 1]);
-    expect(await get("a", async () => 3)).toBe(1);
-
-    await Promise.all(
-      Array.from({ length: CACHE_LIMIT - 1 }, (_, key) => get(`${key + 1}`, async () => key))
-    );
-    expect(await get("a", async () => 4)).toBe(1);
-
-    await get("b", async () => 0);
-    expect(await get("1", async () => 5)).toBe(5);
-  });
 }

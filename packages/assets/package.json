@@ -2,20 +2,12 @@
   "name": "@statsify/assets",
   "version": "0.0.0",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "src/index.ts",
+  "main": "src/index.ts",
   "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "default": "./dist/index.js"
-    },
-    "./resource-packs": {
-      "types": "./src/resource-packs.ts",
-      "default": "./dist/resource-packs.js"
-    }
+    ".": "./src/index.ts",
+    "./resource-packs": "./src/resource-packs.ts"
   },
   "scripts": {
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -26,10 +18,9 @@
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/textures": "workspace:^",
-    "@swc/helpers": "^0.5.23",
     "fflate": "^0.8.3",
     "proper-lockfile": "^4.1.2",
-    "skia-canvas": "4.0.0"
+    "skia-canvas": "catalog:"
   },
   "devDependencies": {
     "@types/proper-lockfile": "^4.1.4"
