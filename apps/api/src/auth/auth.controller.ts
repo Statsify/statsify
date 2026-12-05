@@ -23,7 +23,7 @@ export class AuthController {
   @Post("/key")
   @Auth({ role: AuthRole.ADMIN })
   async createKey(@Body() { name }: AddKeyDto): Promise<string> {
-    return this.authService.createKey(name);
+    return this.authService.createKey({ name });
   }
 
   @Get("/key")

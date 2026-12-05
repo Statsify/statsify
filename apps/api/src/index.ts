@@ -14,7 +14,7 @@ import { Logger } from "@statsify/logger";
 import { NestFactory } from "@nestjs/core";
 import { SentryInterceptor } from "./sentry/index.js";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { createZodValidationPipe } from "nestjs-zod";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";

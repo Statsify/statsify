@@ -10,7 +10,7 @@ import { AuthRole } from "./auth.role.js";
 import { AuthService } from "./auth.service.js";
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 @Injectable()
