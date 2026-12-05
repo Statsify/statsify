@@ -125,12 +125,21 @@ export function getRenownShopCost(renownUnlocks: RenownUnlock[]) {
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
-  suite("prestige and level", () => {
-    it("finds the prestige for the xp and the level within it", () => {
+  suite("getPrestige", () => {
+    it("should find the prestige for the xp", () => {
       expect(getPrestige(17_526_330)).toBe(25);
-      expect(getPrestige(FINAL_PRESTIGE_XP)).toBe(50);
-      expect(getPrestigeReq(-1)).toBe(0);
+      expect(getPrestige(11_787_293_080)).toBe(50);
+    });
+  });
 
+  suite("getPrestigeReq", () => {
+    it("should need no xp before the first prestige", () => {
+      expect(getPrestigeReq(-1)).toBe(0);
+    });
+  });
+
+  suite("getLevel", () => {
+    it("should find the level within the prestige", () => {
       expect(getLevel(0, 65_950)).toBe(120);
       expect(getLevel(0, 64_450)).toBe(119);
       expect(getLevel(0, 64_449)).toBe(118);

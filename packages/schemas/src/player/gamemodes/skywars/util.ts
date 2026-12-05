@@ -520,7 +520,7 @@ if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   suite("getLevel", () => {
-    it("matches the level Hypixel shows for the xp, up to the cap", () => {
+    it("should match the level Hypixel shows for the xp, up to the cap", () => {
       expect(getLevel(0)).toBe(1);
       expect(getLevel(10)).toBe(2);
       expect(getLevel(26_759)).toBe(18);

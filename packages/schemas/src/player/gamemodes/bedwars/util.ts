@@ -439,7 +439,7 @@ if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   suite("getLevel", () => {
-    it("matches the star Hypixel shows for the exp", () => {
+    it("should match the star Hypixel shows for the exp", () => {
       expect(getLevel(0)).toBe(0);
       expect(getLevel(500)).toBe(1);
       expect(Math.floor(getLevel(486_999))).toBe(99);

@@ -136,7 +136,7 @@ if (import.meta.vitest) {
   ];
 
   suite("createPrefixProgression", () => {
-    it("measures progress from the current requirement to the next", () => {
+    it("should measure progress from the current requirement to the next", () => {
       expect(createPrefixProgression(prefixes, 0)).toEqual({ current: 0, max: 100, percent: 0 });
       expect(createPrefixProgression(prefixes, 100)).toEqual({ current: 0, max: 900, percent: 0 });
       expect(createPrefixProgression(prefixes, 550)).toEqual({
@@ -150,7 +150,7 @@ if (import.meta.vitest) {
   });
 
   suite("getFormattedPrefix", () => {
-    it("picks the prefix for the score and formats its number", () => {
+    it("should pick the prefix for the score and formats its number", () => {
       expect(getFormattedPrefix({ prefixes, score: 100 })).toBe("§f[100]");
       expect(getFormattedPrefix({ prefixes, score: 12_345 })).toBe("§6[10K]");
 

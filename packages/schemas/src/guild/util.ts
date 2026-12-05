@@ -42,7 +42,7 @@ if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   suite("getLevel", () => {
-    it("walks the gexp table, then 3M per level up to the cap", () => {
+    it("should walk the gexp table, then 3M per level up to the cap", () => {
       expect(getLevel(0)).toEqual({ level: 0, current: 0, max: 100_000 });
       expect(getLevel(100_000)).toEqual({ level: 1, current: 0, max: 150_000 });
       expect(getLevel(23_000_000)).toEqual({ level: 15, current: 0, max: 3_000_000 });

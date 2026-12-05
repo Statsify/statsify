@@ -27,7 +27,7 @@ if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   suite("getLevelIndex", () => {
-    it("finds the title for the score", () => {
+    it("should find the title for the score", () => {
       expect(getLevelIndex(49)).toBe(0);
       expect(getLevelIndex(50)).toBe(1);
       expect(getLevelIndex(85_550)).toBe(9);

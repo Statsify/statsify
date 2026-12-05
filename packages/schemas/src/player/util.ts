@@ -150,7 +150,7 @@ if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   suite("getPlayerRank", () => {
-    it("prefers the prefix, then the staff rank, then MVP++, then the newest package", () => {
+    it("should prefer the prefix, then the staff rank, then MVP++, then the newest package", () => {
       expect(getPlayerRank({})).toBe("DEFAULT");
       expect(getPlayerRank({ packageRank: "NONE", newPackageRank: "NONE" })).toBe("DEFAULT");
       expect(getPlayerRank({ packageRank: "VIP_PLUS" })).toBe("VIP+");
@@ -175,7 +175,7 @@ if (import.meta.vitest) {
   });
 
   suite("getDisplayName", () => {
-    it("formats the rank with its plus color and adds no space for default players", () => {
+    it("should format the rank with its plus color and add no space for default players", () => {
       expect(getDisplayName("Steve", "MVP+", "§c")).toBe("§b[MVP§c+§b] Steve");
       expect(getDisplayName("Steve", "VIP+", "§c")).toBe("§a[VIP§6+§a] Steve");
       expect(getDisplayName("Steve", "DEFAULT", "§c")).toBe("§7Steve");

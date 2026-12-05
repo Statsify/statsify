@@ -203,7 +203,7 @@ if (import.meta.vitest) {
   });
 
   suite("findScoreIndex", () => {
-    it("finds the index of the last req the score reaches", () => {
+    it("should find the index of the last req the score reaches", () => {
       const scores = [{ req: 5 }, { req: 10 }, { req: 20 }];
 
       expect(findScoreIndex(scores, 4)).toBe(-1);
@@ -323,20 +323,20 @@ if (import.meta.vitest) {
   });
 
   suite("relativeTime", () => {
-    it("formats the time since a timestamp", () => {
+    it("should format the time since a timestamp", () => {
       expect(relativeTime(Date.now() - 90_000)).toBe("1m, 30s ago");
     });
   });
 
   suite("formatRaceTime", () => {
-    it("formats milliseconds as seconds to three decimals", () => {
+    it("should format milliseconds as seconds to three decimals", () => {
       expect(formatRaceTime(0)).toBe("0.000s");
       expect(formatRaceTime(65_432)).toBe("65.432s");
     });
   });
 
   suite("abbreviationNumber", () => {
-    it("splits a number into a value and a suffix, rounding down", () => {
+    it("should split a number into a value and a suffix, rounding down", () => {
       expect(abbreviationNumber(0)).toEqual([0, ""]);
       expect(abbreviationNumber(999)).toEqual([999, ""]);
       expect(abbreviationNumber(1000)).toEqual([1, "K"]);
@@ -347,7 +347,7 @@ if (import.meta.vitest) {
   });
 
   suite("ordinal", () => {
-    it("adds the English ordinal suffix", () => {
+    it("should add the English ordinal suffix", () => {
       expect(ordinal(1)).toBe("1st");
       expect(ordinal(2)).toBe("2nd");
       expect(ordinal(3)).toBe("3rd");
@@ -361,7 +361,7 @@ if (import.meta.vitest) {
   });
 
   suite("arrayGroup", () => {
-    it("splits an array or string into groups of a size", () => {
+    it("should split an array or string into groups of a size", () => {
       expect(arrayGroup([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
       expect(arrayGroup([1, 2, 3, 4], 2)).toEqual([
         [1, 2],
@@ -373,7 +373,7 @@ if (import.meta.vitest) {
   });
 
   suite("wordGroup", () => {
-    it("breaks text into lines of about five characters per word", () => {
+    it("should break text into lines of about five characters per word", () => {
       expect(wordGroup("short", 2)).toEqual(["short"]);
       expect(wordGroup("the quick brown fox", 2)).toEqual(["the quick ", "brown fox"]);
       expect(wordGroup("abcdefghijkl", 1)).toEqual(["abcde", "fghij", "kl"]);
