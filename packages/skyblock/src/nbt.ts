@@ -10,15 +10,18 @@ import nbt from "prismarine-nbt";
 import { gunzipSync } from "node:zlib";
 import type { APIData } from "@statsify/util";
 
-function decodeCompound(data: string | APIData): APIData {
-  const buffer = Buffer.from(typeof data === "string" ? data : data.data, "base64");
+const fromBase64 = (data: string | APIData) =>
+  Buffer.from(typeof data === "string" ? data : data.data, "base64");
 
+function decodeCompound(buffer: Buffer): APIData {
   // The async gunzip opens a zlib stream per blob, which tripled peak memory.
   return nbt.simplify(nbt.parseUncompressed(gunzipSync(buffer), "big"));
 }
 
-export function decodeInventory(data: string | APIData): (APIData | null)[] {
-  const { i } = decodeCompound(data);
+function decodeItems(buffer: Buffer): (APIData | null)[] {
+  const { i } = decodeCompound(buffer) as {
+    i?: (APIData | Record<string, never>)[];
+  };
 
   // Garden and hunting toolkit blobs are one bare compound, not a slot list.
   if (!i) throw new TypeError("not an inventory blob: its NBT has no item list");
@@ -27,8 +30,14 @@ export function decodeInventory(data: string | APIData): (APIData | null)[] {
   return i.map((slot: APIData) => ("id" in slot ? slot : null));
 }
 
+export const decodeInventory = (data: string | APIData) => decodeItems(fromBase64(data));
+
+// An item's nested blob, like a cake bag's cakes, is a gzipped byte array.
+export const decodeNestedInventory = (bytes: number[]) =>
+  decodeItems(Buffer.from(Int8Array.from(bytes).buffer));
+
 // A toolkit's tool is its bare ExtraAttributes, with no slot around it.
-export const decodeAttributes = (data: string | APIData) => decodeCompound(data);
+export const decodeAttributes = (data: string | APIData) => decodeCompound(fromBase64(data));
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
@@ -55,6 +64,25 @@ if (import.meta.vitest) {
     it("should keep empty slots", () => {
       const items = decodeInventory(blob([slot, {}]).toString("base64"));
       expect(items).toMatchObject([{ id: 354, Count: 1 }, null]);
+    });
+  });
+
+  suite("decodeNestedInventory", () => {
+    it("should decode a byte array blob", () => {
+      const year = { new_years_cake: { type: "int", value: 12 } };
+      const cake = {
+        ...slot,
+        tag: {
+          type: "compound",
+          value: { ExtraAttributes: { type: "compound", value: year } },
+        },
+      };
+
+      const bytes = [...new Int8Array(blob([cake, {}]))];
+      expect(decodeNestedInventory(bytes)).toMatchObject([
+        { tag: { ExtraAttributes: { new_years_cake: 12 } } },
+        null,
+      ]);
     });
   });
 }
