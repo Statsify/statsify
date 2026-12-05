@@ -9,7 +9,7 @@
 import { LEVELING } from "#data";
 import { toSkyBlockLevel } from "#leveling";
 import { minecraftColors, type APIData } from "@statsify/util";
-import type { GameMode, ProfileSummary } from "#types";
+import type { Freshness, GameMode, PlayerRef, ProfileSummary, SkyBlockProfilesView } from "#types";
 
 const GAME_MODES: Record<string, GameMode> = {
   normal: "normal",
@@ -43,6 +43,16 @@ function isNewProfile(member: APIData) {
   );
 }
 
+// A member who left keeps a deletion_notice, and an invitee is unconfirmed.
+function isMember(profile: APIData, uuid: string) {
+  const member = profile.members[uuid];
+  if (!member) return false;
+  return (
+    member.profile?.deletion_notice === undefined &&
+    member.profile?.coop_invitation?.confirmed !== false
+  );
+}
+
 export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
@@ -61,4 +71,72 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     bank: profile.banking?.balance,
     personalBank: member.profile?.bank_account,
   };
+}
+
+export function toProfilesView(
+  player: PlayerRef,
+  profiles: APIData[],
+  freshness: Freshness
+): SkyBlockProfilesView {
+  return {
+    ...player,
+    ...freshness,
+    profiles: profiles
+      .filter((profile) => isMember(profile, player.uuid))
+      .map((profile) => toProfileSummary(profile, player.uuid)),
+  };
+}
+
+function selectProfile<T extends Pick<ProfileSummary, "id" | "cuteName" | "selected" | "xp">>(
+  profiles: T[],
+  segment?: string
+): T | undefined {
+  if (segment !== undefined) {
+    const name = segment.toLowerCase();
+    return profiles.find(
+      ({ id, cuteName }) => id.toLowerCase() === name || cuteName.toLowerCase() === name
+    );
+  }
+
+  let highest: T | undefined;
+  for (const profile of profiles) {
+    if (profile.selected) return profile;
+    if (!highest || profile.xp > highest.xp) highest = profile;
+  }
+
+  return highest;
+}
+
+export function findProfile(
+  profiles: APIData[],
+  uuid: string,
+  profile?: string
+): APIData | undefined {
+  const own = profiles
+    .filter((candidate) => isMember(candidate, uuid))
+    .map((raw) => ({
+      raw,
+      id: raw.profile_id,
+      cuteName: raw.cute_name,
+      selected: raw.selected ?? false,
+      xp: raw.members[uuid].leveling?.experience ?? 0,
+    }));
+  return selectProfile(own, profile)?.raw;
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("selectProfile", () => {
+    it("should match either name and prefer the selected profile over XP", () => {
+      const first = { id: "aB", cuteName: "Kiwi", xp: 10, selected: false };
+      const second = { id: "cd", cuteName: "Pear", xp: 0, selected: true };
+      expect(selectProfile([first, second], "Ab")).toBe(first);
+      expect(selectProfile([first, second], "PEAR")).toBe(second);
+      expect(selectProfile([first, second], "")).toBeUndefined();
+      expect(selectProfile([first, second])).toBe(second);
+      expect(selectProfile([first, { ...second, selected: false }])).toBe(first);
+      expect(selectProfile([])).toBeUndefined();
+    });
+  });
 }

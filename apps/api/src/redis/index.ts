@@ -7,7 +7,7 @@
  */
 
 import { Logger } from "@statsify/logger";
-import { createClient } from "redis";
+import { RESP_TYPES, createClient } from "redis";
 
 const logger = new Logger("Redis");
 
@@ -20,3 +20,8 @@ export async function createRedisConnection(url: string) {
   await client.connect();
   return client;
 }
+
+export const withBuffers = (client: RedisClient) =>
+  client.withTypeMapping({ [RESP_TYPES.BLOB_STRING]: Buffer });
+
+export type BufferRedisClient = ReturnType<typeof withBuffers>;

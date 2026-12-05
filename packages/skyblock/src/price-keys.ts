@@ -204,7 +204,7 @@ export const getPetKeyName = ({ type, rarity, level }: PetKey) =>
   `[Lvl ${level}] ${prettify(rarity)} ${getPetName(type)}`;
 
 // "__proto__" typed into /price mustn't read the prototype.
-const getOwn = <T>(record: Record<string, T>, key: string) =>
+export const getOwn = <T>(record: Record<string, T>, key: string) =>
   Object.hasOwn(record, key) ? record[key] : undefined;
 
 function getItemName(key: string, { name, tier, category }: ItemsResource["items"][string]) {
