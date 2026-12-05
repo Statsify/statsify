@@ -65,25 +65,34 @@ pub fn load(
   include: &dyn Fn(char) -> bool,
 ) -> Result<SourceFont> {
   let mut glyphs = BTreeMap::new();
-  add_font(resources, font, include, &mut glyphs)?;
+  add_font(resources, font, include, &mut Vec::new(), &mut glyphs)?;
   Ok(SourceFont {
     glyphs,
     strikeout_top: STRIKEOUT_TOP,
   })
 }
 
+// `chain` holds only the fonts being expanded, so two branches can still share a font.
 fn add_font(
   resources: &dyn Resources,
   id: &str,
   include: &dyn Fn(char) -> bool,
+  chain: &mut Vec<String>,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
   let path = resource_path(id, "font/", ".json");
+
+  if chain.contains(&path) {
+    return Err(format!("{path} references itself through {}", chain.join(" -> ")).into());
+  }
+
   let files = resources.read_all(&path)?;
 
   if files.is_empty() {
     return Err(format!("no pack has {path}").into());
   }
+
+  chain.push(path.clone());
 
   for file in files {
     let definition: Definition =
@@ -97,7 +106,7 @@ fn add_font(
 
     for provider in providers {
       match provider.kind {
-        Kind::Reference { id } => add_font(resources, &id, include, glyphs)?,
+        Kind::Reference { id } => add_font(resources, &id, include, chain, glyphs)?,
         Kind::Space { advances } => add_spaces(advances, include, glyphs)?,
         Kind::Bitmap {
           file,
@@ -112,6 +121,8 @@ fn add_font(
       }
     }
   }
+
+  chain.pop();
 
   Ok(())
 }
@@ -322,7 +333,61 @@ fn ink_columns(rows: &[u32], bit_width: u32) -> (u32, u32) {
 
 #[cfg(test)]
 mod tests {
+  use std::borrow::Cow;
+
   use super::*;
+
+  struct Fonts(&'static [(&'static str, &'static str)]);
+
+  impl Resources for Fonts {
+    fn read_all(&self, path: &str) -> Result<Vec<Cow<'_, [u8]>>> {
+      Ok(
+        self
+          .0
+          .iter()
+          .filter(|(font, _)| path == format!("assets/minecraft/font/{font}.json"))
+          .map(|(_, json)| Cow::Borrowed(json.as_bytes()))
+          .collect(),
+      )
+    }
+  }
+
+  #[test]
+  fn loads_a_font_two_references_share() {
+    let fonts = Fonts(&[
+      (
+        "main",
+        r#"{"providers":[{"type":"reference","id":"a"},{"type":"reference","id":"b"}]}"#,
+      ),
+      ("a", r#"{"providers":[{"type":"reference","id":"space"}]}"#),
+      ("b", r#"{"providers":[{"type":"reference","id":"space"}]}"#),
+      (
+        "space",
+        r#"{"providers":[{"type":"space","advances":{" ":4}}]}"#,
+      ),
+    ]);
+
+    assert!(
+      load(&fonts, "main", &|_| true)
+        .unwrap()
+        .glyphs
+        .contains_key(&' ')
+    );
+  }
+
+  #[test]
+  fn rejects_a_reference_loop() {
+    let fonts = Fonts(&[
+      ("a", r#"{"providers":[{"type":"reference","id":"b"}]}"#),
+      (
+        "b",
+        r#"{"providers":[{"type":"reference","id":"minecraft:a"}]}"#,
+      ),
+    ]);
+
+    let error = load(&fonts, "a", &|_| true).err().unwrap().to_string();
+    assert!(error.starts_with("assets/minecraft/font/a.json references itself"));
+  }
 
   #[test]
   fn measures_unihex_ink() {
