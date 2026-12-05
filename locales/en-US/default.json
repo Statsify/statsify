@@ -193,7 +193,7 @@
       "title": "Higher Tier Required"
     },
     "invalidGame": {
-      "description": "That game couldn't be found! Pick one from the list.",
+      "description": "That game couldn't be found!",
       "title": "Invalid Game"
     },
     "invalidGuild": {
