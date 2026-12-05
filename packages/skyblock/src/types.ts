@@ -116,6 +116,7 @@ export interface ProfileSummary {
 
 export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummary {
   member: MemberView;
+  gardenFetchedAt?: number;
   marketDown?: Exclude<keyof MemberView, "apiSettings">[];
 }
 

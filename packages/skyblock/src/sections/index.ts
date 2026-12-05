@@ -12,6 +12,7 @@ import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
 import { getExperiments, type ExperimentsSection } from "./experiments.ts";
 import { getFishing, type FishingSection } from "./fishing.ts";
+import { getGarden, type GardenSection } from "./garden.ts";
 import { getGear, type GearSection } from "./gear.ts";
 import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
@@ -28,13 +29,14 @@ import type { ApiSettings, ItemsResource, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
 import type { NetworthSection } from "../networth/index.ts";
 
-type SectionNeed = "museum" | "prices" | "items";
+type SectionNeed = "museum" | "garden" | "prices" | "items";
 
 export interface SectionInput {
   uuid: string;
   profile: APIData;
   member: APIData;
   museum?: APIData;
+  garden?: APIData | null;
   prices?: PriceMap;
   items?: ItemsResource;
   rawItems?: APIData;
@@ -54,6 +56,7 @@ export interface MemberView {
   crimson?: CrimsonSection | null;
   fishing?: FishingSection | null;
   jacob?: JacobSection | null;
+  garden?: GardenSection;
   chocolate?: ChocolateSection | null;
   hotf?: HotfSection | null;
   gear?: GearSection | null;
@@ -86,6 +89,10 @@ export const SECTIONS: {
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
   experiments: { needs: [], compute: async ({ member }) => getExperiments(member) },
   fishing: { needs: [], compute: async ({ member }) => getFishing(member) },
+  garden: {
+    needs: ["garden", "items"],
+    compute: async ({ member, garden, items }) => getGarden(member, garden, items!),
+  },
   gear: { needs: [], compute: async ({ member }) => getGear(member) },
   hotf: { needs: [], compute: async ({ member }) => getHotf(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
