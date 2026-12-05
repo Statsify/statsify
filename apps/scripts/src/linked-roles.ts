@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { ApplicationRoleConnectionMetadataType } from "discord-api-types/v10";
 import { ROLE_CONNECTION_METADATA } from "@statsify/schemas";
 import { RestClient } from "tiny-discord";
 import { config } from "@statsify/util";
@@ -18,11 +19,11 @@ const client = new RestClient({ token });
 // Replaces every record, so a removed one drops out of servers' roles
 const response = await client.put(
   `/applications/${applicationId}/role-connections/metadata`,
-  ROLE_CONNECTION_METADATA.map(({ key, name, description, type }) => ({
+  ROLE_CONNECTION_METADATA.map(({ key, name, description }) => ({
     key,
     name,
     description,
-    type,
+    type: ApplicationRoleConnectionMetadataType.IntegerGreaterThanOrEqual,
   }))
 );
 

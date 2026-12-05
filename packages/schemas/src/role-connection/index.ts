@@ -11,9 +11,6 @@ import { getLevel } from "../player/gamemodes/bedwars/util.js";
 import { getNetworkExp } from "../player/gamemodes/general/util.js";
 import type { Player } from "../player/index.js";
 
-// Discord's ApplicationRoleConnectionMetadataType.IntegerGreaterThanOrEqual
-const INTEGER_GREATER_THAN_OR_EQUAL = 2;
-
 // Ordered so Discord's "at least" check reads as "this rank or higher"
 const RANK_TIERS = [
   ["None", ["DEFAULT"]],
@@ -36,7 +33,6 @@ export const ROLE_CONNECTION_METADATA = [
     key: "network_level",
     name: "Network Level",
     description: "Hypixel network level",
-    type: INTEGER_GREATER_THAN_OR_EQUAL,
     value: ({ stats: { general } }: Player) => {
       // networkLevel is rounded to 2 decimals, so 249.996 is stored as 250
       const level = Math.floor(general.networkLevel);
@@ -47,7 +43,6 @@ export const ROLE_CONNECTION_METADATA = [
     key: "bedwars_stars",
     name: "BedWars Stars",
     description: "BedWars stars on Hypixel",
-    type: INTEGER_GREATER_THAN_OR_EQUAL,
     // From exp, since a deserialized level is rounded to 2 decimals
     value: (player: Player) => Math.floor(getLevel(player.stats.bedwars.exp)),
   },
@@ -55,7 +50,6 @@ export const ROLE_CONNECTION_METADATA = [
     key: "hypixel_rank",
     name: "Hypixel Rank",
     description: `Rank by number: ${RANK_TIERS.map(([name], tier) => `${tier} ${name}`).join(", ")}`,
-    type: INTEGER_GREATER_THAN_OR_EQUAL,
     // Other ranks are one-off prefixes like PIG+++, which get no tier
     value: (player: Player) => RANK_TO_TIER.get(player.rank),
   },
