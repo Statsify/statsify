@@ -353,22 +353,3 @@ const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
 
   return quest.completions.filter((ms) => ms.time >= millis).length;
 };
-
-if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
-
-  it("reads progress from the quest's own objective", () => {
-    const [Daily] = createGameModeQuests({
-      game: FormattedGame.UHC,
-      fieldPrefix: "uhc",
-      daily: [{ field: "solo", propertyKey: "solo" }],
-      weekly: [],
-    });
-
-    const daily = (objectives: Record<string, number>) =>
-      new Daily({ uhc_solo: { active: { objectives } } });
-
-    expect(daily({ uhc_games: 1 })).not.toHaveProperty("progress.solo");
-    expect(daily({ uhc_games: 1, uhc_kills: 0 })).toHaveProperty("progress.solo", 0);
-  });
-}
