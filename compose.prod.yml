@@ -13,7 +13,7 @@ services:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
-        target: /app/config.js
+        target: /app/config.ts
     volumes:
       - media:/media
     logging:
@@ -36,7 +36,7 @@ services:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
-        target: /app/config.js
+        target: /app/config.ts
     logging:
       driver: local
     healthcheck:
@@ -77,7 +77,7 @@ services:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
-        target: /app/config.js
+        target: /app/config.ts
     logging:
       driver: local
 
@@ -93,15 +93,15 @@ services:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
-        target: /app/config.js
+        target: /app/config.ts
     logging:
       driver: local
 
   leaderboard-limiting:
-    image: statsify-scripts:${TAG:-latest}
+    image: statsify-leaderboard-limiting:${TAG:-latest}
     build:
       context: .
-      target: scripts
+      target: leaderboard-limiting
     command: ["supercronic", "crontab"]
     restart: unless-stopped
     network_mode: host
@@ -110,7 +110,7 @@ services:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
-        target: /app/config.js
+        target: /app/config.ts
     logging:
       driver: local
 
