@@ -28,12 +28,13 @@ interface Sizes {
   unicode: CharacterSizes;
 }
 
-type GlyphSet = keyof Sizes;
-
-interface Glyph {
-  width: number;
+interface GlyphPage {
+  scale: number;
+  bounds: Uint32Array;
   runs: Uint8Array;
 }
+
+const GLYPHS_PER_PAGE = 256;
 
 const CHARACTERS_BY_PAGE = Map.groupBy(Object.keys(sizes.unicode), (unicode) =>
   unicode in sizes.ascii ? "ascii" : unicode.slice(0, 2).toLowerCase()
@@ -65,17 +66,14 @@ const getGlyphRuns = (
 };
 
 export class FontRenderer {
-  #glyphs: Record<GlyphSet, Map<string, Glyph>>;
-
-  #scales: Record<GlyphSet, number>;
+  #pages: Map<string, GlyphPage>;
 
   #gradient: boolean;
 
   constructor(gradient: boolean) {
     this.#gradient = gradient;
 
-    this.#glyphs = { ascii: new Map(), unicode: new Map() };
-    this.#scales = { ascii: 1, unicode: 1 };
+    this.#pages = new Map();
   }
 
   async loadImages(fontPath: string) {
@@ -89,7 +87,7 @@ export class FontRenderer {
           const characters = CHARACTERS_BY_PAGE.get(id);
           if (!characters) return;
 
-          this.#loadGlyphs(id, characters, await loadImage(join(fontPath, file)));
+          this.#loadPage(id, characters, await loadImage(join(fontPath, file)));
         })
     );
   }
@@ -198,43 +196,28 @@ export class FontRenderer {
     return unicode.toUpperCase() in sizes.ascii;
   }
 
-  #loadGlyphs(id: string, characters: string[], image: Image) {
+  #loadPage(id: string, characters: string[], image: Image) {
     const page = new ImageData(image);
     const scale = page.width / 256;
     const isAscii = id === "ascii";
-    const set = isAscii ? "ascii" : "unicode";
     const runs: number[] = [];
-    const glyphs = new Map<string, { width: number; start: number; end: number }>();
+    const bounds = new Uint32Array(GLYPHS_PER_PAGE * 2);
 
     for (const upperUnicode of characters) {
-      const { start = 0, width } = sizes[set][upperUnicode];
+      const { start = 0, width } = sizes[isAscii ? "ascii" : "unicode"][upperUnicode];
       if (!width) continue;
 
-      const unicode = upperUnicode.toLowerCase();
-      const { x, y } = this.#getCharacterIndexLocation(unicode, isAscii);
-      const runsStart = runs.length;
+      const { x, y } = this.#getCharacterIndexLocation(upperUnicode.toLowerCase(), isAscii);
+      const slot = (y * 16 + x) * 2;
 
+      bounds[slot] = runs.length;
       runs.push(
         ...getGlyphRuns(page, (start + x * 16) * scale, y * 16 * scale, width * scale, 16 * scale)
       );
-
-      glyphs.set(unicode, {
-        width: width * scale,
-        start: runsStart,
-        end: runs.length,
-      });
+      bounds[slot + 1] = runs.length;
     }
 
-    const pageRuns = Uint8Array.from(runs);
-
-    for (const [unicode, { width, start, end }] of glyphs) {
-      this.#glyphs[set].set(unicode, {
-        width,
-        runs: pageRuns.subarray(start, end),
-      });
-    }
-
-    this.#scales[set] = scale;
+    this.#pages.set(id, { scale, bounds, runs: Uint8Array.from(runs) });
   }
 
   #getCharacterIndexLocation(unicode: string, isAscii: boolean) {
@@ -257,13 +240,22 @@ export class FontRenderer {
   #getCharacterMetadata(char: string, size: number) {
     const unicode = this.#getUnicode(char);
     const isAscii = this.#isAscii(unicode);
-    const set = isAscii ? "ascii" : "unicode";
-    const glyph = this.#glyphs[set].get(unicode);
-    if (!glyph) return null;
+    const page = this.#pages.get(isAscii ? "ascii" : unicode.slice(0, 2));
+    const width = sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()]?.width;
 
-    const scale = this.#scales[set];
+    if (!page || !width) return null;
 
-    return { ...glyph, isAscii, scale, size: scale === 1 ? size / 2 : size };
+    const { x, y } = this.#getCharacterIndexLocation(unicode, isAscii);
+    const slot = (y * 16 + x) * 2;
+    const { scale, bounds, runs } = page;
+
+    return {
+      runs: runs.subarray(bounds[slot], bounds[slot + 1]),
+      width: width * scale,
+      isAscii,
+      scale,
+      size: scale === 1 ? size / 2 : size,
+    };
   }
 
   #getCharacterSpacing(
