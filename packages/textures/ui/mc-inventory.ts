@@ -236,6 +236,7 @@ export class McInventory extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.#drawing++;
     this.#observer.unobserve(this.#canvas);
     this.unhover();
     this.#onScreen = false;
@@ -376,9 +377,9 @@ export class McInventory extends HTMLElement {
   }
 
   async #draw() {
+    const drawing = ++this.#drawing;
     if (!this.isConnected || !this.#textures) return;
 
-    const drawing = ++this.#drawing;
     const textures = this.#textures;
     const size = this.#size();
     const shown = this.#items.slice(0, size.rows * size.cols);
