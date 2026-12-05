@@ -8,12 +8,12 @@
 
 import { Guild } from "@statsify/schemas";
 import { createZodDto } from "nestjs-zod";
-import { leaderboardField } from "./leaderboard-field.js";
+import { leaderboardFields } from "./leaderboard-field.js";
 import { z } from "zod";
 
 export class GuildRankingDto extends createZodDto(
   z.object({
-    fields: z.array(leaderboardField(Guild)),
+    fields: leaderboardFields(Guild),
     id: z.string().length(24),
   })
 ) {}

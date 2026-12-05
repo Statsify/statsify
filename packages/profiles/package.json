@@ -42,11 +42,11 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "date-fns": "^4.1.0",
+    "@swc/helpers": "catalog:",
+    "date-fns": "catalog:",
     "i18next": "^27.2.1",
     "piscina": "4.9.4",
-    "skia-canvas": "4.0.0",
-    "typedi": "^0.10.0"
+    "skia-canvas": "catalog:",
+    "typedi": "catalog:"
   }
 }
