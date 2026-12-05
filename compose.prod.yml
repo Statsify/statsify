@@ -15,7 +15,7 @@ services:
       - source: config
         target: /app/config.js
     volumes:
-      - /media:/media
+      - media:/media
     logging:
       driver: local
     healthcheck:
@@ -112,6 +112,9 @@ services:
         target: /app/config.js
     logging:
       driver: local
+
+volumes:
+  media:
 
 secrets:
   config:
