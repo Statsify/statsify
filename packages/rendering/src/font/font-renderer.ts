@@ -9,9 +9,9 @@
 import _positions from "../../positions.json" with { type: "json" };
 import _sizes from "../../sizes.json" with { type: "json" };
 import { type CanvasRenderingContext2D, type Image, ImageData } from "skia-canvas";
-import { type TextNode, type Token, tokens } from "./tokens.js";
+import { type TextNode, type Token, tokens } from "./tokens.ts";
 import { join } from "node:path";
-import { loadImage } from "#hooks";
+import { loadImage } from "../hooks/loadImage.ts";
 import { readdir } from "node:fs/promises";
 import type { Fill } from "#jsx";
 
