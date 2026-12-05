@@ -1385,8 +1385,8 @@ export class ZombiesMapDifficulty {
   @Field()
   totalRounds: number;
 
-  constructor(data: APIData, map?: string, difficulty?: string) {
-    const mode = map ? `_${map}${difficulty ? `_${difficulty}` : ""}` : "";
+  constructor(data: APIData, map: string, difficulty?: string) {
+    const mode = `_${map}${difficulty ? `_${difficulty}` : ""}`;
 
     this.wins = data[`wins_zombies${mode}`];
     this.fastestWin = (data[`fastest_time_30_zombies${mode}`] ?? 0) * 1000;
@@ -1411,7 +1411,7 @@ export class ZombiesMap {
   @Field()
   overall: ZombiesMapDifficulty;
 
-  constructor(data: APIData, map?: string) {
+  constructor(data: APIData, map: string) {
     this.normal = new ZombiesMapDifficulty(data, map, "normal");
     this.hard = new ZombiesMapDifficulty(data, map, "hard");
     this.rip = new ZombiesMapDifficulty(data, map, "rip");
@@ -1427,9 +1427,38 @@ export class ZombiesMap {
   }
 }
 
+export class ZombiesOverall {
+  @Field({ leaderboard: { limit: 500_000 } })
+  wins: number;
+
+  @Field({ leaderboard: { enabled: false } })
+  kills: number;
+
+  @Field({ leaderboard: { enabled: false } })
+  deaths: number;
+
+  @Field({ leaderboard: { enabled: false } })
+  bestRound: number;
+
+  @Field()
+  doorsOpened: number;
+
+  @Field()
+  totalRounds: number;
+
+  constructor(data: APIData) {
+    this.wins = data.wins_zombies;
+    this.kills = data.zombie_kills_zombies;
+    this.deaths = data.deaths_zombies;
+    this.bestRound = data.best_round_zombies;
+    this.doorsOpened = data.doors_opened_zombies;
+    this.totalRounds = data.total_rounds_survived_zombies;
+  }
+}
+
 export class Zombies {
   @Field()
-  overall: ZombiesMapDifficulty;
+  overall: ZombiesOverall;
 
   @Field()
   deadEnd: ZombiesMap;
@@ -1444,7 +1473,7 @@ export class Zombies {
   prison: ZombiesMap;
 
   constructor(data: APIData) {
-    this.overall = new ZombiesMapDifficulty(data);
+    this.overall = new ZombiesOverall(data);
     this.deadEnd = new ZombiesMap(data, "deadend");
     this.badBlood = new ZombiesMap(data, "badblood");
 
