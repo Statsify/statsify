@@ -27,7 +27,7 @@
     },
     "api#build": {
       "outputs": ["dist/**"],
-      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+      "dependsOn": ["clean", "^build", "@statsify/skin-renderer#build:napi"]
     },
     "typecheck": {
       "outputs": [],
