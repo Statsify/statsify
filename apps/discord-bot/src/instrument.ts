@@ -15,5 +15,9 @@ Sentry.init({
   ...(await sentryOptions("discordBot")),
   ...(await profilingOptions("discordBot")),
   ...redactInteractionTokens,
-  integrations: [nodeProfilingIntegration()],
+  integrations: [
+    // Each interaction starts its own root span, and the healthcheck needs none
+    Sentry.httpIntegration({ ignoreIncomingRequests: () => true }),
+    nodeProfilingIntegration(),
+  ],
 });
