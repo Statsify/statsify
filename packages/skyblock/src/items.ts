@@ -166,7 +166,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
     }
 
     // Sponge's equipment gives a point less than its armor, with no upgrade.
-    for (const [set, xp] of Object.entries(data.armor_set_donation_xp ?? {})) {
+    for (const [set, xp] of Object.entries<number>(data.armor_set_donation_xp ?? {})) {
       const seen = museum[set];
       museum[set] = {
         category,

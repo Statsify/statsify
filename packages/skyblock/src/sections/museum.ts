@@ -15,7 +15,7 @@ import {
   type MuseumCategory,
   type MuseumView,
 } from "#types";
-import type { RawMuseumMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const DONATIONS_PER_TURN = 50;
 

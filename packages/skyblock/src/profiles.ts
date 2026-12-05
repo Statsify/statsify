@@ -82,16 +82,16 @@ const BANK_LIMITS: Record<BankTier, number> = {
 };
 
 // The members' tasks can disagree, so the highest tier any member has counts.
-function getBankTier(profile: RawProfile): BankTier {
+function getBankTier(profile: APIData): BankTier {
   const tasks = new Set<string>();
-  for (const member of Object.values(profile.members)) {
+  for (const member of Object.values<APIData>(profile.members)) {
     for (const task of member.leveling?.completed_tasks ?? []) tasks.add(task);
   }
 
   return BANK_TIERS.findLast((tier) => tasks.has(`BANK_UPGRADE_${tier}`)) ?? "STARTER";
 }
 
-export function toProfileSummary(profile: RawProfile, uuid: string): ProfileSummary {
+export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
   const { level } = toSkyBlockLevel(xp);

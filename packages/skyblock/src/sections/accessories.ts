@@ -403,7 +403,7 @@ interface InPlaceUpgrade {
   unit: TierUnit;
   // The tiers are before a recombobulator.
   tiers: Partial<Record<Rarity, number>>;
-  getProgress: (view: ItemView, member: RawMember) => number;
+  getProgress: (view: ItemView, member: APIData) => number;
   // The others drop back a tier when recombobulated.
   recombobulates?: boolean;
 }
@@ -440,7 +440,7 @@ const IN_PLACE_UPGRADES: Record<string, InPlaceUpgrade> = {
   },
 };
 
-function getInPlaceSteps({ active, contacts }: Bag, member: RawMember, items: ItemsResource) {
+function getInPlaceSteps({ active, contacts }: Bag, member: APIData, items: ItemsResource) {
   const steps: MissingAccessory[] = [];
 
   for (const view of active) {

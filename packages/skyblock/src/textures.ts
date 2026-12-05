@@ -7,7 +7,7 @@
  */
 
 import { MATERIAL_IDS, PET_TEXTURES } from "#data";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import {
   PET_SKIN_PREFIX,
   RARITIES,
@@ -15,7 +15,6 @@ import {
   type ItemsResource,
   type Rarity,
 } from "#types";
-import type { RawItem } from "#raw";
 
 export function skinHash(value: string): string | undefined {
   const { textures } = JSON.parse(Buffer.from(value, "base64").toString("utf8")) as {

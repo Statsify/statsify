@@ -8,7 +8,7 @@
 
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import {
   type FishingSection,
   TROPHY_HUNTER_RANKS,
@@ -16,7 +16,6 @@ import {
   type TrophyFish,
   type TrophyFrog,
 } from "#types";
-import type { RawMember } from "#raw";
 
 // Hypixel keeps only each tier's first catch, as a TROPHY_<FROG>_<TIER> task.
 const TROPHY_FROGS = [
