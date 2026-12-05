@@ -22,7 +22,9 @@ export function getRedisConnectionToken(connection?: string): string {
   return `${connection || REDIS_MODULE_CONNECTION}_${REDIS_MODULE_CONNECTION_TOKEN}`;
 }
 
-export function createRedisConnection(options: RedisModuleOptions) {
-  const { config } = options;
+export type RedisClient = Redis<"resp3">;
+
+export function createRedisConnection(options: RedisModuleOptions): RedisClient {
+  const config = { ...options.config, protocol: 3, replyMapping: "resp3" } as const;
   return config.url ? new Redis(config.url, config) : new Redis(config);
 }
