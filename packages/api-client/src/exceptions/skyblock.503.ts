@@ -6,34 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { ServiceUnavailableException } from "@nestjs/common";
 
-const SKYBLOCK_UNAVAILABLE_REASONS = ["throttled", "hypixel", "market"] as const;
-
-type SkyBlockUnavailableReason = (typeof SKYBLOCK_UNAVAILABLE_REASONS)[number];
+type SkyBlockUnavailableReason = "throttled" | "hypixel" | "market";
 
 export class SkyBlockUnavailableException extends ServiceUnavailableException {
-  @ApiProperty()
   statusCode: number;
-
-  @ApiProperty()
   message: string;
-
-  @ApiProperty()
   error: string;
-
-  @ApiProperty({
-    enum: SKYBLOCK_UNAVAILABLE_REASONS,
-    description:
-      "throttled: Hypixel answered 429. hypixel: it failed or timed out. market: no prices, bazaar or items resource yet, or the item search failed.",
-  })
   reason: SkyBlockUnavailableReason;
-
-  @ApiProperty({
-    required: false,
-    description: "Milliseconds until a retry can succeed, when known",
-  })
   retryAfter?: number;
 
   constructor(reason: SkyBlockUnavailableReason, retryAfter?: number) {
