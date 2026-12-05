@@ -3,10 +3,36 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    "group:allNonMajor"
+    "group:allNonMajor",
+    "customManagers:dockerfileVersions"
   ],
   "labels": ["dependencies"],
   "schedule": ["before 12pm on Sunday"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update a Dockerfile release download's tag and its sha256 together",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nARG \\w+_TAG=(?<currentValue>\\S+)\\nARG \\w+_SHA256=(?<currentDigest>[a-f0-9]{64})\\n"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Keep the Dockerfile's versions in the same update as package.json",
+      "matchPackageNames": ["node"],
+      "groupName": "node"
+    },
+    {
+      "matchPackageNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
+      "groupName": "pnpm"
+    },
+    {
+      "matchPackageNames": ["turbo"],
+      "groupName": "turbo"
+    }
+  ],
   "npm": {
     "rangeStrategy": "bump",
     "packageRules": [
