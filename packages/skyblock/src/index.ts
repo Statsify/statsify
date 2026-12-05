@@ -50,3 +50,5 @@ export { getMuseum } from "./sections/museum.ts";
 export { getStats } from "./sections/stats.ts";
 export type { DungeonFloor } from "./sections/dungeons.ts";
 export type { HotmSection } from "./sections/hotm.ts";
+export type { PetView } from "./sections/pets.ts";
+export type { MissingAccessory } from "./sections/accessories.ts";

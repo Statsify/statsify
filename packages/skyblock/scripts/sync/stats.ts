@@ -48,15 +48,18 @@ function toLevelStats(table: APIData, levels: number) {
   return stats;
 }
 
-export async function readStats(readJson: ReadJson, skills: APIData) {
-  const [misc, bonuses, leveling] = await Promise.all([
-    readJson("constants/misc.json"),
+export async function readStats(
+  readJson: ReadJson,
+  skills: APIData,
+  baseStats: Record<string, number>
+) {
+  const [bonuses, leveling] = await Promise.all([
     readJson("constants/bonuses.json"),
     readJson("constants/leveling.json"),
   ]);
 
   return {
-    base: readNeuStats(misc.base_stats),
+    base: readNeuStats(baseStats),
     skills: Object.fromEntries(
       Object.entries<APIData>(skills).map(([id, { levels }]) => [
         id.toLowerCase(),
