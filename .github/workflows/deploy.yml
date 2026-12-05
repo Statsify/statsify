@@ -25,9 +25,9 @@ jobs:
           token: ${{ secrets.REPO_PAT }}
           submodules: recursive
 
-      # Compose reads TAG from here, so compose commands run in this checkout use the deployed images
-      - name: Save the deployed commit
-        run: echo "TAG=$GITHUB_SHA" > .env
+      # Compose reads these from here, so compose commands run in this checkout match the deploy
+      - name: Save the deploy settings
+        run: printf 'TAG=%s\nCOMPOSE_PROFILES=tunnel\n' "$GITHUB_SHA" > .env
 
       - name: Remove old images
         run: docker image prune -af --filter "until=336h"
