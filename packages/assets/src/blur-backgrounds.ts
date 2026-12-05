@@ -11,7 +11,7 @@ import os from "node:os";
 import { Canvas, loadImage } from "skia-canvas";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join, parse } from "node:path";
-import { getAssetPath, HAS_PRIVATE_ASSETS } from "@statsify/assets";
+import { getAssetPath, HAS_PRIVATE_ASSETS } from "./paths.ts";
 
 const assetsSource = HAS_PRIVATE_ASSETS ? "private" : "public";
 const BACKGROUNDS_PATH = getAssetPath("backgrounds", assetsSource);
