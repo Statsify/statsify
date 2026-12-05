@@ -12,11 +12,9 @@ import {
   SkyBlockNotFoundException,
   SkyBlockUnavailableException,
 } from "@statsify/api-client";
-import {
-  FAILURE_BACKOFF,
-  type SkyBlockPricesService,
-  getFailureKey,
-} from "./skyblock-prices.service.ts";
+import { FAILURE_BACKOFF, getFailureKey } from "./skyblock-copies.service.ts";
+import type { SkyBlockPricesService } from "./skyblock-prices.service.ts";
+import type { SkyBlockResourcesService } from "./skyblock-resources.service.ts";
 import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
@@ -35,6 +33,7 @@ import {
   getApiSettings,
   getGameMode,
   isMember,
+  toBingoView,
   toMemberStats,
   toPlayerExtras,
   toProfileSummary,
@@ -44,6 +43,7 @@ import { type ReturnModelType, getModelForClass } from "@typegoose/typegoose";
 import { gunzipJson, gzipJson } from "./zip.ts";
 import { hasMuseum } from "@statsify/skyblock/display";
 import type {
+  BingoView,
   MemberView,
   PlayerExtras,
   PlayerRef,
@@ -60,8 +60,9 @@ import type { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderb
 const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
+const BINGO_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
-const SECTION_VERSION = 6;
+const SECTION_VERSION = 7;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const STORED_COPIES = ["museum", "garden"] as const;
 
@@ -136,6 +137,7 @@ export class SkyBlockService {
   readonly #getPlayerService: () => PlayerService;
   readonly #hypixelService: HypixelService;
   readonly #pricesService: SkyBlockPricesService;
+  readonly #resourcesService: SkyBlockResourcesService;
   readonly #leaderboardService: SkyBlockLeaderboardService;
   readonly #redis: RedisClient;
   readonly #buffers: BufferRedisClient;
@@ -144,12 +146,14 @@ export class SkyBlockService {
     getPlayerService: () => PlayerService,
     hypixelService: HypixelService,
     pricesService: SkyBlockPricesService,
+    resourcesService: SkyBlockResourcesService,
     leaderboardService: SkyBlockLeaderboardService,
     redis: RedisClient
   ) {
     this.#getPlayerService = getPlayerService;
     this.#hypixelService = hypixelService;
     this.#pricesService = pricesService;
+    this.#resourcesService = resourcesService;
     this.#leaderboardService = leaderboardService;
     this.#redis = redis;
     this.#buffers = withBuffers(redis);
@@ -269,6 +273,19 @@ export class SkyBlockService {
     };
   }
 
+  async getBingo(tag: string): Promise<PlayerRef & BingoView> {
+    const [resource, { uuid, displayName, bingo }] = await Promise.all([
+      this.#resourcesService.getBingo(),
+      this.#getPlayer(tag).then(async (player) => ({
+        ...player,
+        bingo: await this.#getPlayerBingo(player.uuid),
+      })),
+    ]);
+
+    if (!resource) throw new SkyBlockUnavailableException("hypixel");
+    return { uuid, displayName, ...toBingoView(resource, bingo) };
+  }
+
   // undefined means a lookup would refetch now.
   getNextRefetchAt(uuid: string): Promise<number | undefined> {
     return this.#getRefetchAt(
@@ -300,6 +317,20 @@ export class SkyBlockService {
     if (!profiles) throw new SkyBlockNotFoundException("skyblock");
 
     return { profiles, ...stored };
+  }
+
+  async #getPlayerBingo(uuid: string) {
+    const key = `skyblock:bingo:${uuid}`;
+    const cached = await this.#buffers.get(key);
+    if (cached) return gunzipJson<APIData | null>(cached);
+
+    const bingo = await this.#hypixelService.getSkyBlockBingo(uuid).catch((error) => {
+      throw error instanceof HypixelUnavailableError ? toUnavailable(error) : error;
+    });
+    await this.#redis.set(key, await gzipJson(bingo), {
+      expiration: { type: "EX", value: BINGO_CACHE_SECONDS },
+    });
+    return bingo;
   }
 
   async #getPlayer(tag: string): Promise<SkyBlockPlayer> {
