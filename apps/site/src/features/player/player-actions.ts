@@ -29,7 +29,7 @@ const ACTION_TIMEOUT_MS = 10_000;
 // answer" with the button back, not a spinner for good.
 export const BROWSER_TIMEOUT_MS = 12_000;
 
-// Only the Cloudflare Tunnel reaches the site on 127.0.0.1, so this header can't be forged.
+// Served anywhere but 127.0.0.1 behind the tunnel, a client could forge this header.
 function clientIp(): string {
   return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
 }
