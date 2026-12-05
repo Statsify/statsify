@@ -9,11 +9,13 @@
 import chalk from "chalk";
 import inquirer from "inquirer";
 import { AuthRole } from "./auth.role.js";
-import { Redis } from "ioredis";
+import { AuthService } from "./auth.service.js";
 import { config } from "@statsify/util";
-import { createHash, randomUUID } from "node:crypto";
+import { createRedisConnection } from "#redis";
+import { randomUUID } from "node:crypto";
 
-const redis = new Redis(await config("database.redisUrl"));
+const redis = createRedisConnection({ config: { url: await config("database.redisUrl") } });
+const authService = new AuthService(redis);
 
 interface NewKey {
   name: string;
@@ -40,7 +42,6 @@ const inquirerConfirmation = async (message = "Are you sure?", selected = true) 
     ])
   ).confirmation;
 
-// TODO unify functions (one createKey)
 const createKey = async ({ name, key, role, limit }: NewKey) => {
   const activeKeys = await getKeyNames();
 
@@ -52,21 +53,7 @@ const createKey = async ({ name, key, role, limit }: NewKey) => {
     return false;
   }
 
-  const hash = createHash("sha256").update(key).digest("hex");
-
-  await redis.hmset(
-    `key:${hash}`,
-    "name",
-    name,
-    "role",
-    AuthRole[role],
-    "limit",
-    limit,
-    "requests",
-    0,
-    "createdAt",
-    Date.now()
-  );
+  await authService.createKey({ name, apiKey: key, role: AuthRole[role], limit });
 
   return true;
 };
