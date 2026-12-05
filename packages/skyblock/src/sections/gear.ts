@@ -75,10 +75,7 @@ function toSkinArmor(armor: Slots): SkinArmor {
   return Object.fromEntries(SKIN_SLOTS.map((slot, index) => [slot, pieces[index]]));
 }
 
-function getWardrobe(
-  member: RawMember,
-  worn: Slots
-): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
+function getWardrobe(member: APIData, worn: Slots): Pick<GearSection, "wardrobe" | "wardrobeSlot"> {
   const loadout = member.loadout?.armor;
 
   if (loadout) {
@@ -119,16 +116,16 @@ function getWardrobe(
 }
 
 // The armor inventory runs from the boots up.
-const getWornArmor = (inventory: NonNullable<RawMember["inventory"]>): Slots =>
+const getWornArmor = (inventory: APIData): Slots =>
   inventory.inv_armor ? decodeSlots(inventory.inv_armor).toReversed() : [null, null, null, null];
 
-export function getArmor(member: RawMember): SkinArmor | null {
+export function getArmor(member: APIData): SkinArmor | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
   return toSkinArmor(getWornArmor(inventory));
 }
 
-export function getGear(member: RawMember): GearSection | null {
+export function getGear(member: APIData): GearSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
