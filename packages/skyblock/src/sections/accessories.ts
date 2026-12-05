@@ -22,6 +22,7 @@ import type {
   PowerStat,
   PriceMap,
   Rarity,
+  Slots,
 } from "#types";
 import type { APIData } from "@statsify/util";
 
@@ -97,10 +98,10 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
 }
 
 // The wiki's scaling of a Power's stats with accessory power.
-const getPowerScale = (accessoryPower: number) =>
+export const getPowerScale = (accessoryPower: number) =>
   29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
 
-function getPowerStats(
+export function getPowerStats(
   { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
   accessoryPower: number
 ) {
@@ -149,7 +150,7 @@ function getStoredAccessories(member: APIData, items: ItemsResource) {
   return stored;
 }
 
-function readBag(member: APIData, items: ItemsResource): Bag | null {
+export function readBag(member: APIData, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
@@ -213,6 +214,33 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     owned,
     contacts,
   };
+}
+
+// An accessory in the inventory gives its stats but no accessory power.
+export function getHeldAccessories(inventory: Slots, items: ItemsResource, owned: Set<string>) {
+  const held = new Map<string, ItemView>();
+
+  for (const view of inventory) {
+    if (!view || held.has(view.id) || owned.has(view.id)) continue;
+
+    const resource = items.items[view.id];
+    if (resource && isBagAccessory(view.id, resource)) held.set(view.id, view);
+  }
+
+  return [...held.values()];
+}
+
+// Of two variants that replace each other, the first one listed counts.
+export function getHighestTiers(accessories: ItemView[]) {
+  const indexes = new Map(accessories.map(({ id }, index) => [id, index]));
+
+  return accessories.filter(
+    ({ id }, index) =>
+      !getUpgrades(id).some(
+        (upgrade) =>
+          indexes.has(upgrade) && (!isVariant(id, upgrade) || indexes.get(upgrade)! < index)
+      )
+  );
 }
 
 function getSteps(

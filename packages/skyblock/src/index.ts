@@ -32,5 +32,6 @@ export { getGear, type GearSection } from "./sections/gear.ts";
 export { getHotf, type HotfSection } from "./sections/hotf.ts";
 export { getJacob, type JacobSection, type JacobBracket } from "./sections/jacob.ts";
 export { getMuseum } from "./sections/museum.ts";
+export { getStats } from "./sections/stats.ts";
 export type { DungeonFloor } from "./sections/dungeons.ts";
 export type { HotmSection } from "./sections/hotm.ts";
