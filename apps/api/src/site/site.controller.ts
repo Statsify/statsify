@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiExcludeController } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Controller } from "@nestjs/common";
 import { Implement, implement } from "@orpc/nest";
@@ -16,7 +15,6 @@ import { contract } from "@statsify/contract";
 export const SITE_ONLY = { role: AuthRole.SITE, siteUnlimited: true };
 
 @Controller("/rpc")
-@ApiExcludeController()
 export class SiteController {
   private readonly siteService: SiteService;
 

@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { readFile } from "node:fs/promises";
-import { repoRoot } from "./repo-root.server";
+import { config } from "@statsify/config";
 
 interface SiteConfig {
   apiRoute: string;
@@ -28,21 +24,6 @@ interface SiteConfig {
   tracesSampleRate: number;
   environment: string;
   renderWorkers: number;
-}
-
-interface RawConfig {
-  database?: { redisUrl?: string };
-  apiClient?: { route?: string };
-  site?: {
-    apiKey?: string;
-    publicUrl?: string;
-    indexable?: boolean;
-    turnstile?: { siteKey?: string; secretKey?: string };
-    discordLogin?: { clientId?: string };
-    renderWorkers?: unknown;
-  };
-  sentry?: { siteDsn?: string; tracesSampleRate?: number };
-  environment?: string;
 }
 
 const TEST_CONFIG: SiteConfig = {
@@ -69,32 +50,58 @@ export function siteConfig(): Promise<SiteConfig> {
 async function load(): Promise<SiteConfig> {
   if (process.env.VITEST) return TEST_CONFIG;
 
-  const raw = await readRawConfig();
-  if (!raw.site?.apiKey && raw.environment !== "dev")
+  const [
+    apiRoute,
+    redisUrl,
+    publicUrl,
+    indexable,
+    apiKey,
+    turnstileSiteKey,
+    turnstileSecretKey,
+    discordClientId,
+    sentryDsn,
+    tracesSampleRate,
+    environment,
+    renderWorkers,
+  ] = await Promise.all([
+    config("apiClient.route", { default: "http://localhost:3000" }),
+    config("database.redisUrl", { default: "redis://localhost:6379" }),
+    config("site.publicUrl", { required: false }),
+    config("site.indexable", { required: false }),
+    config("site.apiKey", { required: false }),
+    config("site.turnstile.siteKey", { required: false }),
+    config("site.turnstile.secretKey", { required: false }),
+    config("site.discordLogin.clientId", { required: false }),
+    config("sentry.siteDsn", { required: false }),
+    config("sentry.tracesSampleRate", { required: false }),
+    config("environment", { default: "prod" }),
+    config("site.renderWorkers", { required: false }),
+  ]);
+
+  if (!apiKey && environment !== "dev")
     throw new Error("[site] site.apiKey must be set outside dev");
 
   return {
-    apiRoute: raw.apiClient?.route || "http://localhost:3000",
-    redisUrl: raw.database?.redisUrl || "redis://localhost:6379",
-    publicUrl: getPublicUrl(raw),
-    indexable: raw.site?.indexable ?? true,
-    apiKey: raw.site?.apiKey ?? "",
-    turnstileSiteKey: raw.site?.turnstile?.siteKey ?? "",
-    turnstileSecretKey: raw.site?.turnstile?.secretKey ?? "",
-    discordClientId: raw.site?.discordLogin?.clientId ?? "",
-    sentryDsn: raw.sentry?.siteDsn || undefined,
-    tracesSampleRate: raw.sentry?.tracesSampleRate ?? 0.1,
-    environment: raw.environment ?? "prod",
-    renderWorkers: parseRenderWorkers(raw.site?.renderWorkers),
+    apiRoute,
+    redisUrl,
+    publicUrl: getPublicUrl(publicUrl, environment),
+    indexable: indexable ?? true,
+    apiKey: apiKey ?? "",
+    turnstileSiteKey: turnstileSiteKey ?? "",
+    turnstileSecretKey: turnstileSecretKey ?? "",
+    discordClientId: discordClientId ?? "",
+    sentryDsn,
+    tracesSampleRate: tracesSampleRate ?? 0.1,
+    environment,
+    renderWorkers: parseRenderWorkers(renderWorkers),
   };
 }
 
 const DEFAULT_RENDER_WORKERS = 2;
 
-function getPublicUrl(raw: RawConfig): string {
-  const url = raw.site?.publicUrl;
+function getPublicUrl(url: string | undefined, environment: string): string {
   if (url) return url.replace(/\/$/, "");
-  if (raw.environment !== "dev")
+  if (environment !== "dev")
     throw new Error("[site] site.publicUrl must be set outside dev, e.g. https://statsify.net");
   return "http://localhost:7828";
 }
@@ -103,23 +110,4 @@ function parseRenderWorkers(value: unknown): number {
   if (value === undefined) return DEFAULT_RENDER_WORKERS;
   if (value === 1 || value === 2 || value === 3) return value;
   throw new Error(`[site] site.renderWorkers must be 1, 2 or 3, not ${JSON.stringify(value)}`);
-}
-
-async function readRawConfig(): Promise<RawConfig> {
-  const root = repoRoot();
-
-  const json = join(root, "config.json");
-  if (existsSync(json)) return JSON.parse(await readFile(json, "utf8")) as RawConfig;
-
-  const js = join(root, "config.js");
-  if (existsSync(js)) {
-    const module = (await import(/* @vite-ignore */ pathToFileURL(js).href)) as {
-      default: RawConfig;
-    };
-    return module.default;
-  }
-
-  throw new Error(
-    "No config file detected! Copy config.schema.js to config.js in the repository root."
-  );
 }
