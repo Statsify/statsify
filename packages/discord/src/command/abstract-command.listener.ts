@@ -20,6 +20,7 @@ import { type IMessage, Message } from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
 import {
   Logger,
+  getRequestAttributes,
   setDefaultOutcome,
   setRequestAttributes,
   settleAll,
@@ -54,7 +55,7 @@ export interface ExecuteCommandOptions {
 }
 
 export abstract class AbstractCommandListener {
-  protected hooks: Map<string, InteractionHook>;
+  protected hooks: Map<string, { hook: InteractionHook; command?: string }>;
   protected readonly logger = new Logger("CommandListener");
   #client: WebsocketShard | InteractionServer;
   #rest: RestClient;
@@ -98,7 +99,7 @@ export abstract class AbstractCommandListener {
   }
 
   addHook(id: string, hook: InteractionHook) {
-    this.hooks.set(id, hook);
+    this.hooks.set(id, { hook, command: getRequestAttributes()["discord.command"] });
   }
 
   removeHook(id: string) {
@@ -159,6 +160,9 @@ export abstract class AbstractCommandListener {
     message,
   }: ExecuteCommandOptions) {
     setRequestAttributes({ "discord.command": commandName });
+
+    const span = Sentry.getActiveSpan();
+    if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), commandName);
 
     try {
       for (const precondition of preconditions) {
@@ -252,17 +256,20 @@ export abstract class AbstractCommandListener {
   }
 
   protected onMessageComponent(interaction: Interaction): InteractionHandling {
-    const hook = this.hooks.get(interaction.getCustomId());
+    const entry = this.hooks.get(interaction.getCustomId());
+    setRequestAttributes({ "discord.command": entry?.command });
 
     const reply =
-      hook &&
+      entry &&
       Sentry.startSpan(
         {
           op: "component",
-          name: interaction.isModalInteraction() ? "modal" : "component",
+          name: [interaction.isModalInteraction() ? "modal" : "component", entry.command]
+            .filter(Boolean)
+            .join(" "),
           parentSpan: null,
         },
-        () => hook(interaction)
+        () => entry.hook(interaction)
       );
 
     if (reply && !(reply instanceof Promise)) return [reply];
