@@ -17,12 +17,12 @@ pub struct Rotation {
 }
 
 // Rounded f64 trig gives one answer, where f32 trig (cgmath's too) differs between builds
-pub(crate) fn sin_cos(angle: impl Into<Rad<f32>>) -> (f32, f32) {
+pub fn sin_cos(angle: impl Into<Rad<f32>>) -> (f32, f32) {
   let (sin, cos) = f64::from(angle.into().0).sin_cos();
   (sin as f32, cos as f32)
 }
 
-pub(crate) fn tan(angle: impl Into<Rad<f32>>) -> f32 {
+pub fn tan(angle: impl Into<Rad<f32>>) -> f32 {
   f64::from(angle.into().0).tan() as f32
 }
 
