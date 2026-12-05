@@ -76,8 +76,7 @@ export function fillText(
     const left = Math.round(cursor);
     const top = Math.round(y + size + (largestSize - size) * 5);
 
-    fillRun(ctx, run, left, top, true, gradient);
-    fillRun(ctx, run, left, top, false, gradient);
+    for (const shadow of [true, false]) fillRun(ctx, run, left, top, shadow, gradient);
 
     cursor += run.width;
   }
