@@ -18,27 +18,27 @@ const mediaRoute = await config("api.mediaRoot");
 
 @Injectable()
 export class UserService {
-  readonly #userModel: ReturnModelType<typeof User>;
-  readonly #verifyCodeModel: ReturnModelType<typeof VerifyCode>;
+  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>;
 
   constructor(
     @InjectModel(User) userModel: ReturnModelType<typeof User>,
     @InjectModel(VerifyCode)
     verifyCodeModel: ReturnModelType<typeof VerifyCode>
   ) {
-    this.#userModel = userModel;
-    this.#verifyCodeModel = verifyCodeModel;
+    this.userModel = userModel;
+    this.verifyCodeModel = verifyCodeModel;
   }
 
   get(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
-    return this.#userModel.findOne().where(type).equals(tag).lean().exec();
+    return this.userModel.findOne().where(type).equals(tag).lean().exec();
   }
 
   update(idOrUuid: string, user: Partial<User>): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
 
-    return this.#userModel
+    return this.userModel
       .findOneAndUpdate({ [type]: tag }, { $set: flatten(user) })
       .lean()
       .exec();
@@ -46,7 +46,7 @@ export class UserService {
 
   async getBadge(idOrUuid: string): Promise<Buffer> {
     const [tag, type] = parseTag(idOrUuid);
-    const user = await this.#userModel.findOne().where(type).equals(tag).lean().exec();
+    const user = await this.userModel.findOne().where(type).equals(tag).lean().exec();
 
     if (!user) throw new NotFoundException("user");
 
@@ -67,11 +67,11 @@ export class UserService {
 
   async updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
     const [tag, type] = parseTag(idOrUuid);
-    const user = await this.#userModel.findOne().where(type).equals(tag).lean().exec();
+    const user = await this.userModel.findOne().where(type).equals(tag).lean().exec();
 
     if (!user) throw new NotFoundException("user");
 
-    await this.#userModel.updateOne({ hasBadge: true }).where("id").equals(user.id).lean().exec();
+    await this.userModel.updateOne({ hasBadge: true }).where("id").equals(user.id).lean().exec();
 
     await writeFile(getBadgePath(user.id), badge);
   }
@@ -79,7 +79,7 @@ export class UserService {
   async deleteBadge(idOrUuid: string): Promise<void> {
     const [tag, type] = parseTag(idOrUuid);
 
-    const user = await this.#userModel
+    const user = await this.userModel
       .findOneAndUpdate({ [type]: tag }, { hasBadge: false })
       .lean()
       .exec();
@@ -92,16 +92,16 @@ export class UserService {
   async verifyUser(uuidOrCode: string, id: string): Promise<User | null> {
     const uuid = isUuid(uuidOrCode)
       ? normalizeUuid(uuidOrCode)
-      : await this.#getUuidFromCode(uuidOrCode);
+      : await this.getUuidFromCode(uuidOrCode);
 
     // Unverify anyone previously linked to this UUID
-    await this.#userModel
+    await this.userModel
       .updateMany({ uuid }, { $unset: { uuid: "" } })
       .lean()
       .exec();
 
     // Link the discord id to the UUID
-    const user = await this.#userModel
+    const user = await this.userModel
       .findOneAndUpdate({ id }, { id, uuid, verifiedAt: Date.now() }, { upsert: true, new: true })
       .lean()
       .exec();
@@ -112,7 +112,7 @@ export class UserService {
   async unverifyUser(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
 
-    const user = await this.#userModel
+    const user = await this.userModel
       .findOneAndUpdate(
         { [type]: tag },
         { $unset: { uuid: "" }, unverifiedAt: Date.now() },
@@ -124,8 +124,8 @@ export class UserService {
     return user;
   }
 
-  async #getUuidFromCode(code: string): Promise<string> {
-    const verifyCode = await this.#verifyCodeModel
+  private async getUuidFromCode(code: string): Promise<string> {
+    const verifyCode = await this.verifyCodeModel
       .findOneAndDelete()
       .where("code")
       .equals(code)

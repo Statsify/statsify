@@ -16,44 +16,43 @@ import {
   MongooseHealthIndicator,
 } from "@nestjs/terminus";
 import { InjectConnection } from "@m8a/nestjs-typegoose";
-import { InjectRedis } from "#redis";
-import type { Redis } from "ioredis";
+import { InjectRedis, type RedisClient } from "#redis";
 
 const PING_TIMEOUT = 2000;
 
 @Controller("/")
 export class AppController {
-  readonly #connection: Connection;
-  readonly #redis: Redis;
-  readonly #health: HealthCheckService;
-  readonly #healthIndicator: HealthIndicatorService;
-  readonly #mongoose: MongooseHealthIndicator;
+  private readonly connection: Connection;
+  private readonly redis: RedisClient;
+  private readonly health: HealthCheckService;
+  private readonly healthIndicator: HealthIndicatorService;
+  private readonly mongoose: MongooseHealthIndicator;
 
   constructor(
     @InjectConnection() connection: Connection,
-    @InjectRedis() redis: Redis,
+    @InjectRedis() redis: RedisClient,
     health: HealthCheckService,
     healthIndicator: HealthIndicatorService,
     mongoose: MongooseHealthIndicator
   ) {
-    this.#connection = connection;
-    this.#redis = redis;
-    this.#health = health;
-    this.#healthIndicator = healthIndicator;
-    this.#mongoose = mongoose;
+    this.connection = connection;
+    this.redis = redis;
+    this.health = health;
+    this.healthIndicator = healthIndicator;
+    this.mongoose = mongoose;
   }
 
   @Get("healthz")
   @HealthCheck({ swaggerDocumentation: false })
   @ApiExcludeEndpoint()
   healthz() {
-    return this.#health.check([
+    return this.health.check([
       () =>
-        this.#mongoose.pingCheck("mongo", { connection: this.#connection, timeout: PING_TIMEOUT }),
+        this.mongoose.pingCheck("mongo", { connection: this.connection, timeout: PING_TIMEOUT }),
       () =>
-        this.#healthIndicator
+        this.healthIndicator
           .check("redis")
-          .attempt(() => this.#redis.ping())
+          .attempt(() => this.redis.ping())
           .withTimeout(PING_TIMEOUT),
     ]);
   }
