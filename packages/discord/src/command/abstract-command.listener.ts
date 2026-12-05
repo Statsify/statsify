@@ -248,9 +248,9 @@ export abstract class AbstractCommandListener {
     res?.catch(async (err) => {
       if (err instanceof Message) return interaction.sendFollowup({ ...err, ephemeral: true });
 
-      await Promise.allSettled([
-        interaction.sendFollowup({ ...new ErrorMessage("errors.unknown"), ephemeral: true }),
-      ]);
+      await interaction
+        .sendFollowup({ ...new ErrorMessage("errors.unknown"), ephemeral: true })
+        .catch(() => null);
 
       throw err;
     });
