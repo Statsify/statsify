@@ -1,5 +1,7 @@
 [workspace]
 members = ["packages/skin-renderer"]
+# The Docker build blurs the backgrounds in a stage without the other crates
+exclude = ["packages/backgrounds"]
 resolver = "3"
 
 [profile.release]

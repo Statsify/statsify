@@ -1,0 +1,12 @@
+{
+  "name": "@statsify/backgrounds",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "blur-backgrounds": "cargo run --release",
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy --fix --allow-dirty",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check"
+  }
+}

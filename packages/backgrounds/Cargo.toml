@@ -1,0 +1,17 @@
+[package]
+name = "statsify-backgrounds"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "blur-backgrounds"
+path = "src/main.rs"
+
+[dependencies]
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "rayon"] }
+image-webp = "0.2.5"
+rayon = "1.12.0"
+
+[profile.release]
+lto = true

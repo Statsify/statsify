@@ -70,10 +70,14 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm prune --prod && \
     rm node_modules/.modules.yaml node_modules/.pnpm-workspace-state-v1.json
 
-FROM deps AS backgrounds
-COPY --from=pruner /pruned/full/packages/assets packages/assets
-COPY assets assets
-RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
+FROM rust:${RUST_VERSION}-slim-bookworm AS backgrounds
+WORKDIR /app/packages/backgrounds
+COPY packages/backgrounds .
+COPY assets /app/assets
+RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=backgrounds-target,target=/app/packages/backgrounds/target \
+    cargo run --release && rm -rf /app/assets/*/backgrounds
 
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
