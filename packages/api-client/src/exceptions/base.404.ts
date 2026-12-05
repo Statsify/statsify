@@ -6,17 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { NotFoundException as BaseNotFoundException } from "@nestjs/common";
 
 export class NotFoundException extends BaseNotFoundException {
-  @ApiProperty()
   statusCode: number;
-
-  @ApiProperty()
   message: string;
-
-  @ApiProperty()
   error: string;
 
   constructor(objectOrError?: string | any) {

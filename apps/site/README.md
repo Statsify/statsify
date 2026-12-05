@@ -19,7 +19,7 @@ Design tokens come from `@statsify/tokens`; fonts in `public/fonts/` are Minecra
 The site reads everything through the API's `/rpc` procedures and never calls Hypixel itself, so it needs the API running.
 
 1. Start MongoDB and Redis (`compose.dev.yml`).
-2. Copy `config.schema.js` to `config.js` at the repo root and fill in the keys below. With `api.ignoreAuth: true` the API accepts any request, so `site.apiKey` can stay empty on your machine.
+2. Copy `config.schema.ts` to `config.ts` at the repo root and fill in the keys below. With `api.ignoreAuth: true` the API accepts any request, so `site.apiKey` can stay empty on your machine.
 3. From the root: `pnpm build`, then `pnpm api start` and `pnpm site dev`.
 
 A fresh database has no players. Open `/player/<name>` and use "Look up on Hypixel": with `environment: "dev"` there's no Turnstile widget, and the API needs `hypixelApi.key` for the lookup.

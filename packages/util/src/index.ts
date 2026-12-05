@@ -10,6 +10,5 @@ export * from "./flatten.ts";
 export * from "./unflatten.ts";
 export * from "./minecraft-colors.ts";
 export * from "./format-codes.ts";
-export * from "./config.ts";
 export * from "./util.ts";
 export * from "./types.ts";
