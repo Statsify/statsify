@@ -9,10 +9,9 @@
 import { BaseSection } from "./base-section";
 import { Command } from "~/components/ui/command";
 import { SessionAnimation } from "../session-animation";
-import type { Json } from "~/lib/json";
-import type { Player } from "@statsify/schemas";
+import type { PreviewIdentity } from "@statsify/contract";
 
-export function SessionSection({ player }: { player: Json<Player> }) {
+export function SessionSection({ player }: { player: PreviewIdentity }) {
   return (
     <BaseSection background="woolgames" className="flex-col items-center relative">
       <div className="mx-4 lg:mx-0 flex flex-col gap-4 max-w-120 xl:max-w-200 text-mc-white text-center lg:text-start">

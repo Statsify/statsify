@@ -22,14 +22,12 @@ import { Tab, Tabs } from "~/components/ui/tabs";
 import { cn } from "~/lib/util";
 import { getRouteApi } from "@tanstack/react-router";
 import { prettify } from "@statsify/util/util";
-import type { BingoPlayer } from "./bingo-data";
+import type { BingoPlayer } from "@statsify/contract";
 import type { ComponentProps } from "react";
-
-type BingoStats = Record<string, number>;
 
 type TaskInfo = Pick<Task, "game" | "name" | "description" | "progress">;
 
-const route = getRouteApi("/{-$locale}/player/$name/bingo");
+const route = getRouteApi("/{-$locale}/player/$name_/bingo");
 
 const BOARD_SIZE = 4;
 const POSITIONS = [...Array.from({ length: BOARD_SIZE }).keys()];
@@ -131,7 +129,7 @@ function CategoryOverview({ player, category, onSelect }: CategoryOverviewProps)
       <div className="flex flex-col justify-center items-center gap-1">
         {DIFFICULTIES.map((difficulty) => {
           const { tasks } = boards[difficulty][category];
-          const bingo: BingoStats = player.bingo[difficulty][category];
+          const bingo = player.bingo[difficulty][category];
           const completion = tasks.filter((task) => bingo[task.field] >= task.progress).length;
 
           return (
@@ -162,7 +160,7 @@ function BingoBoard({
   difficulty: Difficulty;
 }) {
   const board = boards[difficulty][category];
-  const bingo: BingoStats = player.bingo[difficulty][category];
+  const bingo = player.bingo[difficulty][category];
 
   const completed = board.tasks.map((task) => bingo[task.field] >= task.progress);
   const isLineComplete = (line: number[]) => line.every((index) => completed[index]);

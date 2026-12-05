@@ -8,6 +8,7 @@
 
 export const AuthRole = {
   MEMBER: 0,
+  SITE: 100,
   WORKER: 300,
   ADMIN: 999,
 } as const;

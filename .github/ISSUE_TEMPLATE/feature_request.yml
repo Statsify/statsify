@@ -21,6 +21,7 @@ body:
         - "@statsify/api-client"
         - "@statsify/assets"
         - "@statsify/config"
+        - "@statsify/contract"
         - "@statsify/discord"
         - "@statsify/logger"
         - "@statsify/math"

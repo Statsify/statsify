@@ -13,6 +13,8 @@ interface SiteConfig {
   // The site's own Statsify API key, never the bot's.
   apiKey: string;
   sentryDsn?: string;
+  turnstileSiteKey: string;
+  turnstileSecretKey: string;
   tracesSampleRate: number;
   environment: string;
 }
@@ -20,6 +22,8 @@ interface SiteConfig {
 const TEST_CONFIG: SiteConfig = {
   apiRoute: "http://localhost:3000",
   apiKey: "",
+  turnstileSiteKey: "",
+  turnstileSecretKey: "",
   tracesSampleRate: 1,
   environment: "dev",
 };
@@ -34,17 +38,32 @@ export function siteConfig(): Promise<SiteConfig> {
 async function load(): Promise<SiteConfig> {
   if (process.env.VITEST) return TEST_CONFIG;
 
-  const [apiRoute, apiKey, sentryDsn, tracesSampleRate, environment] = await Promise.all([
+  const [
+    apiRoute,
+    apiKey,
+    turnstileSiteKey,
+    turnstileSecretKey,
+    sentryDsn,
+    tracesSampleRate,
+    environment,
+  ] = await Promise.all([
     config("apiClient.route", { default: "http://localhost:3000" }),
     config("site.apiKey", { required: false }),
+    config("site.turnstile.siteKey", { required: false }),
+    config("site.turnstile.secretKey", { required: false }),
     config("sentry.siteDsn", { required: false }),
     config("sentry.tracesSampleRate", { required: false }),
     config("environment", { default: "prod" }),
   ]);
 
+  if (!apiKey && environment !== "dev")
+    throw new Error("[site] site.apiKey must be set outside dev");
+
   return {
     apiRoute,
     apiKey: apiKey ?? "",
+    turnstileSiteKey: turnstileSiteKey ?? "",
+    turnstileSecretKey: turnstileSecretKey ?? "",
     sentryDsn,
     tracesSampleRate: tracesSampleRate ?? 0.1,
     environment,
