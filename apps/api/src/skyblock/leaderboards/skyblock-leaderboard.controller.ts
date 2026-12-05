@@ -64,6 +64,6 @@ export class SkyBlockLeaderboardController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ role: AuthRole.WORKER, weight: 5 })
   getSkyBlockRankings(@Body() { player }: PlayerDto) {
-    return this.#skyblockLeaderboardService.getPlayerRankings(player);
+    return this.skyblockLeaderboardService.getPlayerRankings(player);
   }
 }

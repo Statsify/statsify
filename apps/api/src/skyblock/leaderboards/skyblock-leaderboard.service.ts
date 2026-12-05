@@ -179,12 +179,12 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
 
   // Each board counts once, at the player's best profile on it.
   async getPlayerRankings(tag: string) {
-    const player = await this.#playerService.findMongoDocument(tag, {
+    const player = await this.playerService.findMongoDocument(tag, {
       uuid: true,
     });
     if (!player) throw new PlayerNotFoundException();
 
-    const rows = await this.#statsModel
+    const rows = await this.statsModel
       .find({ uuid: player.uuid })
       .select({ id: true, gameMode: true, ...SHOWN_PATHS })
       .lean()
