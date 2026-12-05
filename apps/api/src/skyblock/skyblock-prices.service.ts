@@ -11,7 +11,6 @@ import {
   type ItemsResource,
   type PriceMap,
   type PriceView,
-  type RawItemsResource,
   describeKey,
   parseBazaar,
   parseItemsResource,
@@ -27,6 +26,7 @@ import { SkyBlockSearchService } from "./search/skyblock-search.service.js";
 import { Worker } from "node:worker_threads";
 import { gunzipJson, gzipJson } from "./zip.js";
 import type { RebuildRequest, RebuildResult } from "./skyblock-prices.worker.js";
+import type { APIData } from "@statsify/util";
 
 const PRICES_KEY = "skyblock:prices";
 const LOCK_KEY = "skyblock:prices:lock";
@@ -52,11 +52,11 @@ function isCurrent<T>(copy: Copy<T> | undefined, maxAge: number) {
 }
 
 interface LoadedItems {
-  raw: RawItemsResource;
+  raw: APIData;
   parsed: ItemsResource;
 }
 
-const loadItems = ({ value, fetchedAt }: Copy<RawItemsResource>) => ({
+const loadItems = ({ value, fetchedAt }: Copy<APIData>) => ({
   value: { raw: value, parsed: parseItemsResource(value) },
   fetchedAt,
 });
@@ -110,7 +110,7 @@ export class SkyBlockPricesService implements OnModuleDestroy {
 
   async getItems(): Promise<LoadedItems | undefined> {
     if (!isCurrent(this.items, ITEMS_REFRESH_MS)) {
-      const stored = await this.readStored<RawItemsResource>(ITEMS_KEY, this.items?.fetchedAt);
+      const stored = await this.readStored<APIData>(ITEMS_KEY, this.items?.fetchedAt);
       if (stored) this.items = loadItems(stored);
     }
 

@@ -7,9 +7,8 @@
  */
 
 import { decodeSlots } from "#items";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting, type APIData } from "@statsify/util";
 import type { GearSection, ItemView, Slots } from "#types";
-import type { RawMember } from "#raw";
 
 const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
 
@@ -84,7 +83,7 @@ function getWardrobe(
 
   if (loadout) {
     const { equipped_set: wardrobeSlot, ...sets } = loadout;
-    const wardrobe = Object.entries(sets)
+    const wardrobe = Object.entries<APIData>(sets)
       .map(([slot, set]) => ({
         slot: Number(slot),
         // The worn set's pieces are on the player, not in its slot.

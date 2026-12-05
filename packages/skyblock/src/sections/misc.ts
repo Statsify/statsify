@@ -7,7 +7,7 @@
  */
 
 import { AUCTION_KEYS, AUCTION_STATS, type MiscSection } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const TOP = 20;
 
@@ -18,7 +18,7 @@ const getTopCounts = (counts: Record<string, number> = {}) =>
     .slice(0, TOP)
     .map(([id, count]) => ({ id, count }));
 
-export function getMisc(member: RawMember): MiscSection {
+export function getMisc(member: APIData): MiscSection {
   const stats = member.player_stats ?? {};
   const auctions = stats.auctions ?? {};
 
