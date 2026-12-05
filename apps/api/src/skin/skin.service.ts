@@ -86,7 +86,7 @@ export class SkinService {
     return this.save(skin);
   }
 
-  async #refresh({ uuid, expiresAt }: Skin) {
+  private async refresh({ uuid, expiresAt }: Skin) {
     const { modifiedCount } = await this.skinModel
       .updateOne({ uuid, expiresAt }, { expiresAt: Date.now() + RETRY_AFTER })
       .exec();
@@ -103,7 +103,7 @@ export class SkinService {
     );
   }
 
-  async #save(skin: Skin): Promise<Skin> {
+  private async save(skin: Skin): Promise<Skin> {
     skin.expiresAt = Date.now() + REFRESH_AFTER;
     await this.skinModel.replaceOne({ uuid: skin.uuid }, skin, { upsert: true }).lean().exec();
     return skin;
