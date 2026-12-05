@@ -9,10 +9,6 @@
       "types": "./src/types.ts",
       "default": "./dist/types.js"
     },
-    "#raw": {
-      "types": "./src/raw.ts",
-      "default": "./dist/raw.js"
-    },
     "#data": {
       "types": "./src/data.ts",
       "default": "./dist/data.js"

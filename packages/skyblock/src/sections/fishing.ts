@@ -17,7 +17,6 @@ import {
   type TrophyFish,
   type TrophyFrog,
 } from "#types";
-import type { RawMember } from "#raw";
 
 // Hypixel keeps only each tier's first catch, as a TROPHY_<FROG>_<TIER> task.
 const TROPHY_FROGS = [
@@ -41,7 +40,7 @@ function getTrophyHunter(rewards: number[] = []) {
   return TROPHY_HUNTER_RANKS[Math.max(0, ...ranks) - 1];
 }
 
-export function getFishing(member: RawMember): FishingSection | null {
+export function getFishing(member: APIData): FishingSection | null {
   const trophy = member.trophy_fish ?? {};
   const caught = (key: string) => Number(trophy[key] ?? 0);
   const fished = member.player_stats?.items_fished ?? {};
