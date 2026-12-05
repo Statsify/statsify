@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ROOT } from "./utils.ts";
 import { join } from "node:path";
 import { writeFileSync } from "node:fs";
 
@@ -40,7 +39,7 @@ const targets = Object.values(quests)
   .sort(([a], [b]) => a.localeCompare(b));
 
 writeFileSync(
-  join(ROOT, "packages/schemas/src/player/gamemodes/quests/objective-targets.json"),
+  join(import.meta.dirname, "objective-targets.json"),
   `${JSON.stringify(Object.fromEntries(targets), null, 2)}\n`
 );
 
