@@ -87,7 +87,7 @@ export class CommandListener extends AbstractCommandListener {
       this.#cooldownPrecondition.bind(this, parentCommand, user, id),
     ];
 
-    this.#apiService.incrementCommand(commandName);
+    void this.#apiService.incrementCommand(commandName);
 
     return this.executeCommand({
       commandName,
