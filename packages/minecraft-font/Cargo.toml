@@ -25,6 +25,3 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
 [profile.release]
 lto = true
-
-# The Docker build prunes this package, so it can't be a member of the root workspace.
-[workspace]
