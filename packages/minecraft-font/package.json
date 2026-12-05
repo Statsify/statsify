@@ -6,7 +6,7 @@
     "generate:bot": "sh generate-bot.sh",
     "generate:site": "cargo run --release -- legacy --pack ../../assets/private/minecraft-textures/default --positions ../rendering/positions.json --out ../../apps/site/public/fonts",
     "lint": "cargo clippy --fix --allow-dirty",
-    "lint:ci": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy -- -D warnings",
     "fmt": "cargo fmt",
     "fmt:ci": "cargo fmt --check",
     "test": "cargo test"
