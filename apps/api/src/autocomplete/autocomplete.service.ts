@@ -36,15 +36,14 @@ const blend = (query: string, personal: string[], global: string[]) => {
   const seen = new Set<string>();
   const names: string[] = [];
 
-  const push = (name: string) => {
+  const matches = personal.filter((name) => name.toLowerCase().startsWith(prefix));
+
+  for (const name of [...matches, ...global]) {
     const lower = name.toLowerCase();
-    if (seen.has(lower)) return;
+    if (seen.has(lower)) continue;
     seen.add(lower);
     names.push(name);
-  };
-
-  for (const name of personal) if (name.toLowerCase().startsWith(prefix)) push(name);
-  for (const name of global) push(name);
+  }
 
   const exact = names.findIndex((name) => name.toLowerCase() === prefix);
   if (exact > 0) names.unshift(...names.splice(exact, 1));
