@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIData } from "@statsify/util";
 import { ARMOR, SLOTS, hypixelItem, inRange, kitKey } from "./kits.js";
 import type { ItemStack } from "./item-stack.js";
 import { legacyMaterialId } from "./legacy-items.js";
@@ -106,7 +107,7 @@ const bukkitItem = (material: string) =>
     : hypixelItem(legacyMaterialId(material.toUpperCase())!);
 
 export function fromDuelsKit(
-  stored: Readonly<Record<string, string>> | null | undefined,
+  stored: APIData | null | undefined,
   key: string
 ): (ItemStack | undefined)[] | undefined {
   const slots: (ItemStack | undefined)[] = Array.from({ length: SLOTS });

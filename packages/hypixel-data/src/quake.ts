@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIData } from "@statsify/util";
 import type { ItemStack } from "./item-stack.js";
 import dumped from "../data/quake.json" with { type: "json" };
 import { kitKey } from "./kits.js";
@@ -45,11 +46,9 @@ const partKey = (part: QuakePart, id: string) => {
   return RENAMED[part]?.[key] ?? key;
 };
 
-export function fromQuakeLoadout(
-  quake: Readonly<Partial<Record<QuakePart, string | null>>>
-): (ItemStack | undefined)[] {
+export function fromQuakeLoadout(quake: APIData): (ItemStack | undefined)[] {
   return LOADOUT.map((part) => {
-    const id = quake[part];
+    const id = quake?.[part];
     return id ? PARTS[part][partKey(part, id)] : undefined;
   });
 }
