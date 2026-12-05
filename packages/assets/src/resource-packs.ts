@@ -16,7 +16,7 @@ import {
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { existsSync } from "node:fs";
-import { getAssetPath } from "./index.js";
+import { getAssetPath } from "./index.ts";
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { skiaCanvas } from "@statsify/textures/node";
 import { unzipSync } from "fflate";
