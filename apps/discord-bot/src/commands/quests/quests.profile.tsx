@@ -156,21 +156,27 @@ const GameTable = ({ quests, t, game, time, logos: [cross, check] }: GameTablePr
       const name = questMetadata[time][game][quest].leaderboard.name;
       const progress = quests.progress?.[quest];
 
+      let status: JSX.Element;
+
+      if (isOverall) {
+        status = <text>{t(completions)}</text>;
+      } else if (completions === 0 && progress) {
+        status = (
+          <text>
+            §6{t(progress)}/{t(targets[quest])}
+          </text>
+        );
+      } else {
+        status = <img margin={2} image={completions === 0 ? cross : check} />;
+      }
+
       return (
         <box width="100%">
           <text align="left">
             {completions > 0 ? "§a" : "§c"}§l{name}
           </text>
           <div width="remaining" />
-          {isOverall ? (
-            <text>{t(completions)}</text>
-          ) : completions === 0 && progress ? (
-            <text>
-              §6{t(progress)}/{t(targets[quest])}
-            </text>
-          ) : (
-            <img margin={2} image={completions === 0 ? cross : check} />
-          )}
+          {status}
         </box>
       );
     });
