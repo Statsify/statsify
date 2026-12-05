@@ -6,30 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiBadRequestResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiServiceUnavailableResponse,
-  ApiTags,
-} from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { CachedPlayerDto, SkyBlockPriceDto, SkyBlockProfileDto } from "#dtos";
 import { Controller, Get, Query } from "@nestjs/common";
-import {
-  ErrorResponse,
-  GetSkyBlockPriceResponse,
-  GetSkyBlockProfileResponse,
-  GetSkyBlockProfilesResponse,
-  SkyBlockNotFoundException,
-  SkyBlockUnavailableException,
-} from "@statsify/api-client";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
 import { SkyBlockService } from "./skyblock.service.js";
 
 @Controller("/skyblock")
-@ApiTags("SkyBlock")
 export class SkyBlockController {
   private readonly skyblockService: SkyBlockService;
   private readonly pricesService: SkyBlockPricesService;
@@ -39,18 +22,6 @@ export class SkyBlockController {
     this.pricesService = pricesService;
   }
 
-  @ApiOperation({
-    summary: "Get a Player's SkyBlock Profiles",
-    description:
-      "When Hypixel can't be asked, the stored copy is returned with stale set and its fetchedAt.",
-  })
-  @ApiOkResponse({ type: GetSkyBlockProfilesResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiNotFoundResponse({
-    type: SkyBlockNotFoundException,
-    description: "player or skyblock",
-  })
-  @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 2 })
   @Get("/profiles")
   async getProfiles(@Query() { player, cache }: CachedPlayerDto) {
@@ -60,18 +31,6 @@ export class SkyBlockController {
     };
   }
 
-  @ApiOperation({
-    summary: "Get a SkyBlock Profile",
-    description:
-      "The requested sections of the player's member, computed from the stored copy of their profiles.",
-  })
-  @ApiOkResponse({ type: GetSkyBlockProfileResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiNotFoundResponse({
-    type: SkyBlockNotFoundException,
-    description: "player, skyblock or profile",
-  })
-  @ApiServiceUnavailableResponse({ type: SkyBlockUnavailableException })
   @Auth({ role: AuthRole.WORKER, weight: 3 })
   @Get("/profile")
   async getProfile(@Query() { player, profile: name, sections, cache }: SkyBlockProfileDto) {
@@ -83,17 +42,6 @@ export class SkyBlockController {
     };
   }
 
-  @ApiOperation({ summary: "Get What a SkyBlock Item is Worth" })
-  @ApiOkResponse({ type: GetSkyBlockPriceResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiNotFoundResponse({
-    type: SkyBlockNotFoundException,
-    description: "item or price",
-  })
-  @ApiServiceUnavailableResponse({
-    type: SkyBlockUnavailableException,
-    description: "market",
-  })
   @Auth({ role: AuthRole.WORKER, weight: 1 })
   @Get("/price")
   async getPrice(@Query() { item }: SkyBlockPriceDto) {

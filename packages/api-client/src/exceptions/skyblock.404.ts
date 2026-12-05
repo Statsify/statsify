@@ -6,14 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { NotFoundException } from "./base.404.js";
 
 export class SkyBlockNotFoundException extends NotFoundException {
-  @ApiProperty({
-    required: false,
-    description: "The item's name, for a key with no price",
-  })
   itemName?: string;
 
   constructor(message: "skyblock" | "profile" | "item" | "price", itemName?: string) {
