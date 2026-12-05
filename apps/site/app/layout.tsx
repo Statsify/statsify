@@ -33,21 +33,21 @@ export const viewport: Viewport = {
 
 const MinecraftFont = localFont({
   src: [
-    { style: "Regular", weight: "400", path: "../public/fonts/Minecraft.ttf" },
+    { style: "Regular", weight: "400", path: "../public/fonts/Minecraft.woff2" },
     {
       style: "Bold",
       weight: "600",
-      path: "../public/fonts/Minecraft Bold.ttf",
+      path: "../public/fonts/Minecraft Bold.woff2",
     },
     {
       style: "Italic",
       weight: "400",
-      path: "../public/fonts/Minecraft Italic.ttf",
+      path: "../public/fonts/Minecraft Italic.woff2",
     },
     {
       style: "Italic",
       weight: "600",
-      path: "../public/fonts/Minecraft Bold Italic.ttf",
+      path: "../public/fonts/Minecraft Bold Italic.woff2",
     },
   ],
   preload: true,
