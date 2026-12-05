@@ -164,12 +164,63 @@ settings:
 
 catalogs:
   default:
+    '@nestjs/common':
+      specifier: ^11.1.6
+      version: 11.2.12
+    '@nestjs/swagger':
+      specifier: ^11.2.0
+      version: 11.4.8
+    '@sentry/node':
+      specifier: ^7.118.0
+      version: 7.120.4
+    '@swc/helpers':
+      specifier: ^0.5.23
+      version: 0.5.24
+    '@typegoose/typegoose':
+      specifier: ^12.6.0
+      version: 12.22.0
+    '@types/node':
+      specifier: ^25.9.1
+      version: 25.9.12
+    chalk:
+      specifier: ^6.0.1
+      version: 6.0.1
+    date-fns:
+      specifier: ^4.1.0
+      version: 4.4.0
+    discord-api-types:
+      specifier: ^0.38.22
+      version: 0.38.60
+    ioredis:
+      specifier: ^5.7.0
+      version: 5.7.0
+    mongoose:
+      specifier: ^8.18.0
+      version: 8.24.11
+    reflect-metadata:
+      specifier: ^0.2.2
+      version: 0.2.2
     skia-canvas:
       specifier: 4.0.0
       version: 4.0.0
+    tiny-discord:
+      specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
+      version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
     turbo:
       specifier: 2.11.13
       version: 2.11.13
+    typedi:
+      specifier: ^0.10.0
+      version: 0.10.0
+    typescript:
+      specifier: ^7.0.2
+      version: 7.0.2
+    undici:
+      specifier: ^8.14.0
+      version: 8.14.0
+    zod:
+      specifier: ^4.1.5
+      version: 4.6.7
 
 importers:
 
@@ -188,7 +239,7 @@ importers:
         specifier: 1.15.40
         version: 1.15.40(@swc/helpers@0.5.24)
       '@types/node':
-        specifier: ^25.9.1
+        specifier: 'catalog:'
         version: 25.9.12
       '@vitest/coverage-v8':
         specifier: ^5.0.1
@@ -212,7 +263,7 @@ importers:
         specifier: 'catalog:'
         version: 2.11.13
       typescript:
-        specifier: ^7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       unplugin:
         specifier: ^3.0.0
@@ -233,7 +284,7 @@ importers:
         specifier: ^12.0.0
         version: 12.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@typegoose/typegoose@12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@7.2.0)))(mongoose@8.24.11(socks@2.8.11)(supports-color@7.2.0))
       '@nestjs/common':
-        specifier: ^11.1.6
+        specifier: 'catalog:'
         version: 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
       '@nestjs/core':
         specifier: ^11.1.6
@@ -245,13 +296,13 @@ importers:
         specifier: ^11.1.6
         version: 11.2.12(@fastify/static@8.3.0)(@fastify/view@11.1.1)(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))
       '@nestjs/swagger':
-        specifier: ^11.2.0
+        specifier: 'catalog:'
         version: 11.4.8(@fastify/static@8.3.0)(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
       '@nestjs/terminus':
         specifier: ^12.2.0
         version: 12.2.0(e4bd259dc12a4fba11838449cbf5e0f6)
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/api-client':
         specifier: workspace:^
@@ -275,13 +326,13 @@ importers:
         specifier: workspace:^
         version: link:../../packages/util
       '@swc/helpers':
-        specifier: ^0.5.23
+        specifier: 'catalog:'
         version: 0.5.24
       '@typegoose/typegoose':
-        specifier: ^12.6.0
+        specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@7.2.0))
       date-fns:
-        specifier: ^4.1.0
+        specifier: 'catalog:'
         version: 4.4.0
       fastify:
         specifier: ^5.5.0
@@ -290,16 +341,16 @@ importers:
         specifier: ^4.7.8
         version: 4.7.10
       ioredis:
-        specifier: 5.7.0
+        specifier: 'catalog:'
         version: 5.7.0(supports-color@7.2.0)
       mongoose:
-        specifier: ^8.5.2
+        specifier: 'catalog:'
         version: 8.24.11(socks@2.8.11)(supports-color@7.2.0)
       nestjs-zod:
         specifier: ^5.6.0
         version: 5.6.0(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/swagger@11.4.8(@fastify/static@8.3.0)(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2))(rxjs@7.8.2)(zod@4.6.7)
       reflect-metadata:
-        specifier: ^0.2.2
+        specifier: 'catalog:'
         version: 0.2.2
       rxjs:
         specifier: ^7.8.1
@@ -308,10 +359,10 @@ importers:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       undici:
-        specifier: ^8.14.0
+        specifier: 'catalog:'
         version: 8.14.0
       zod:
-        specifier: ^4.1.5
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       '@nestjs/testing':
@@ -321,7 +372,7 @@ importers:
   apps/discord-bot:
     dependencies:
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/api-client':
         specifier: workspace:^
@@ -348,41 +399,41 @@ importers:
         specifier: workspace:^
         version: link:../../packages/util
       '@swc/helpers':
-        specifier: ^0.5.23
+        specifier: 'catalog:'
         version: 0.5.24
       '@typegoose/typegoose':
-        specifier: ^12.6.0
+        specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@7.2.0))
       date-fns:
-        specifier: ^4.1.0
+        specifier: 'catalog:'
         version: 4.4.0
       discord-api-types:
-        specifier: ^0.38.22
+        specifier: 'catalog:'
         version: 0.38.60
       fuse.js:
         specifier: ^7.0.0
         version: 7.5.0
       mongoose:
-        specifier: ^8.5.2
+        specifier: 'catalog:'
         version: 8.24.11(socks@2.8.11)(supports-color@7.2.0)
       reflect-metadata:
-        specifier: ^0.2.2
+        specifier: 'catalog:'
         version: 0.2.2
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
-        specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
+        specifier: 'catalog:'
         version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
       typedi:
-        specifier: ^0.10.0
+        specifier: 'catalog:'
         version: 0.10.0
     devDependencies:
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@25.9.12)(jiti@2.7.0)
       zod:
-        specifier: ^4.1.5
+        specifier: 'catalog:'
         version: 4.6.7
 
   apps/scripts:
@@ -403,19 +454,19 @@ importers:
         specifier: workspace:^
         version: link:../../packages/util
       chalk:
-        specifier: ^6.0.1
+        specifier: 'catalog:'
         version: 6.0.1
       inquirer:
         specifier: ^14.3.0
         version: 14.3.1(@types/node@25.9.12)
       ioredis:
-        specifier: ^5.7.0
+        specifier: 'catalog:'
         version: 5.11.1(supports-color@7.2.0)
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
-        specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
+        specifier: 'catalog:'
         version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
 
   apps/site:
@@ -439,7 +490,7 @@ importers:
         specifier: ^2.0.0
         version: 2.1.0(next@16.4.6(@types/node@25.9.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       date-fns:
-        specifier: ^4.1.0
+        specifier: 'catalog:'
         version: 4.4.0
       motion:
         specifier: ^14.14.0
@@ -457,7 +508,7 @@ importers:
         specifier: ^3.6.0
         version: 3.7.1
       zod:
-        specifier: ^4.1.5
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       '@statsify/api-client':
@@ -467,7 +518,7 @@ importers:
         specifier: 4.3.0
         version: 4.3.0
       '@types/node':
-        specifier: ^25.9.1
+        specifier: 'catalog:'
         version: 25.9.12
       '@types/react':
         specifier: ^19.2.16
@@ -476,7 +527,7 @@ importers:
         specifier: ^19.2.3
         version: 19.3.0(@types/react@19.3.3)
       mongoose:
-        specifier: ^8.18.0
+        specifier: 'catalog:'
         version: 8.24.11(socks@2.8.11)(supports-color@7.2.0)
       postcss:
         specifier: ^8.5.15
@@ -485,13 +536,13 @@ importers:
         specifier: ^4.3.0
         version: 4.3.5
       typescript:
-        specifier: ^7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
 
   apps/support-bot:
     dependencies:
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/api-client':
         specifier: workspace:^
@@ -515,34 +566,34 @@ importers:
         specifier: workspace:^
         version: link:../../packages/util
       '@swc/helpers':
-        specifier: ^0.5.23
+        specifier: 'catalog:'
         version: 0.5.24
       '@typegoose/typegoose':
-        specifier: ^12.6.0
+        specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@7.2.0))
       discord-api-types:
-        specifier: ^0.38.22
+        specifier: 'catalog:'
         version: 0.38.60
       mongoose:
-        specifier: ^8.5.2
+        specifier: 'catalog:'
         version: 8.24.11(socks@2.8.11)(supports-color@7.2.0)
       reflect-metadata:
-        specifier: ^0.2.2
+        specifier: 'catalog:'
         version: 0.2.2
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
-        specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
+        specifier: 'catalog:'
         version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
       typedi:
-        specifier: ^0.10.0
+        specifier: 'catalog:'
         version: 0.10.0
 
   apps/verify-server:
     dependencies:
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/assets':
         specifier: workspace:^
@@ -557,25 +608,25 @@ importers:
         specifier: workspace:^
         version: link:../../packages/util
       '@typegoose/typegoose':
-        specifier: ^12.6.0
+        specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@7.2.0))
       minecraft-protocol:
         specifier: 1.68.0
         version: 1.68.0(supports-color@7.2.0)
       mongoose:
-        specifier: ^8.5.2
+        specifier: 'catalog:'
         version: 8.24.11(socks@2.8.11)(supports-color@7.2.0)
 
   packages/api-client:
     dependencies:
       '@nestjs/common':
-        specifier: ^11.1.6
+        specifier: 'catalog:'
         version: 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
       '@nestjs/swagger':
-        specifier: ^11.2.0
+        specifier: 'catalog:'
         version: 11.4.8(@fastify/static@8.3.0)(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/rendering':
         specifier: workspace:^
@@ -587,10 +638,10 @@ importers:
         specifier: workspace:^
         version: link:../util
       '@swc/helpers':
-        specifier: ^0.5.23
+        specifier: 'catalog:'
         version: 0.5.24
       undici:
-        specifier: ^8.14.0
+        specifier: 'catalog:'
         version: 8.14.0
 
   packages/assets:
@@ -608,7 +659,7 @@ importers:
   packages/discord:
     dependencies:
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/api-client':
         specifier: workspace:^
@@ -626,10 +677,10 @@ importers:
         specifier: workspace:^
         version: link:../util
       '@swc/helpers':
-        specifier: ^0.5.23
+        specifier: 'catalog:'
         version: 0.5.24
       discord-api-types:
-        specifier: ^0.38.22
+        specifier: 'catalog:'
         version: 0.38.60
       i18next:
         specifier: ^27.2.1
@@ -638,35 +689,35 @@ importers:
         specifier: ^2.3.2
         version: 2.7.3
       reflect-metadata:
-        specifier: ^0.2.2
+        specifier: 'catalog:'
         version: 0.2.2
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       tiny-discord:
-        specifier: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
+        specifier: 'catalog:'
         version: https://codeload.github.com/timotejroiko/tiny-discord/tar.gz/d10ed4c4dff53c9bb0c24846457afaffbadb2776
       typedi:
-        specifier: ^0.10.0
+        specifier: 'catalog:'
         version: 0.10.0
 
   packages/logger:
     dependencies:
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/util':
         specifier: workspace:^
         version: link:../util
       chalk:
-        specifier: 6.0.1
+        specifier: 'catalog:'
         version: 6.0.1
       date-fns:
-        specifier: ^4.1.0
+        specifier: 'catalog:'
         version: 4.4.0
     devDependencies:
       '@nestjs/common':
-        specifier: ^11.1.6
+        specifier: 'catalog:'
         version: 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
 
   packages/math:
@@ -678,7 +729,7 @@ importers:
   packages/rendering:
     dependencies:
       '@sentry/node':
-        specifier: ^7.118.0
+        specifier: 'catalog:'
         version: 7.120.4
       '@statsify/assets':
         specifier: workspace:^
@@ -690,7 +741,7 @@ importers:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       typedi:
-        specifier: ^0.10.0
+        specifier: 'catalog:'
         version: 0.10.0
 
   packages/schemas:
@@ -699,7 +750,7 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
       '@nestjs/swagger':
-        specifier: ^11.2.0
+        specifier: 'catalog:'
         version: 11.4.8(@fastify/static@8.3.0)(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
       '@statsify/logger':
         specifier: workspace:^
@@ -711,13 +762,13 @@ importers:
         specifier: workspace:^
         version: link:../util
       '@swc/helpers':
-        specifier: ^0.5.23
+        specifier: 'catalog:'
         version: 0.5.24
       '@typegoose/typegoose':
-        specifier: ^12.6.0
+        specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@7.2.0))
       date-fns:
-        specifier: ^4.1.0
+        specifier: 'catalog:'
         version: 4.4.0
 
   packages/skin-renderer: {}

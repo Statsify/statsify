@@ -13,13 +13,13 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@sentry/node": "^7.118.0",
+    "@sentry/node": "catalog:",
     "@statsify/assets": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@typegoose/typegoose": "^12.6.0",
+    "@typegoose/typegoose": "catalog:",
     "minecraft-protocol": "1.68.0",
-    "mongoose": "^8.5.2"
+    "mongoose": "catalog:"
   }
 }

@@ -20,10 +20,10 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "chalk": "^6.0.1",
+    "chalk": "catalog:",
     "inquirer": "^14.3.0",
-    "ioredis": "^5.7.0",
+    "ioredis": "catalog:",
     "skia-canvas": "catalog:",
-    "tiny-discord": "https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776"
+    "tiny-discord": "catalog:"
   }
 }
