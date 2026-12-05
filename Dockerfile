@@ -65,7 +65,7 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=turbo,target=/app/.turbo/cache \
     turbo run build --filter=api --filter=discord-bot --filter=support-bot
 
-# pnpm stamps these files with the time, which would change the node_modules layer every build
+# pnpm stamps these files with the time
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm prune --prod && \
     rm node_modules/.modules.yaml node_modules/.pnpm-workspace-state-v1.json
