@@ -23,9 +23,9 @@ type PlayerModel = ReturnModelType<typeof Player>;
 
 @Injectable()
 export class SessionService {
-  readonly #playerService: Circular<PlayerService>;
-  readonly #sessionModel: PlayerModel;
-  readonly #userModel: ReturnModelType<typeof User>;
+  private readonly playerService: Circular<PlayerService>;
+  private readonly sessionModel: PlayerModel;
+  private readonly userModel: ReturnModelType<typeof User>;
 
   constructor(
     @Inject(forwardRef(() => PlayerService))
@@ -33,16 +33,13 @@ export class SessionService {
     @InjectModel(Session) sessionModel: PlayerModel,
     @InjectModel(User) userModel: ReturnModelType<typeof User>
   ) {
-    this.#playerService = playerService;
-    this.#sessionModel = sessionModel;
-    this.#userModel = userModel;
+    this.playerService = playerService;
+    this.sessionModel = sessionModel;
+    this.userModel = userModel;
   }
 
   async getAndReset(tag: string) {
-    const { player, hypixelError } = await this.#playerService.getWithFallback(
-      tag,
-      CacheLevel.LIVE
-    );
+    const { player, hypixelError } = await this.playerService.getWithFallback(tag, CacheLevel.LIVE);
     // A cached baseline would count games played before the reset in the new session
     if (hypixelError) throw hypixelError;
     if (!player) throw new PlayerNotFoundException();
@@ -60,7 +57,7 @@ export class SessionService {
 
     const doc = serialize(Player, flatPlayer);
 
-    await this.#sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
+    await this.sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
 
     return deserialize(Player, flatPlayer);
   }
@@ -70,14 +67,14 @@ export class SessionService {
     userUuid?: string
   ): Promise<{ player: Player; hypixelUnavailable: boolean }> {
     // Fetched first, so a name whose stored owner renamed finds the new owner's session
-    const { player: newPlayer, hypixelError } = await this.#playerService.getWithFallback(
+    const { player: newPlayer, hypixelError } = await this.playerService.getWithFallback(
       tag,
       CacheLevel.LIVE
     );
 
     if (!newPlayer) throw new PlayerNotFoundException();
 
-    let oldPlayer = (await this.#sessionModel
+    let oldPlayer = (await this.sessionModel
       .findOne({ uuid: newPlayer.uuid })
       .lean()
       .exec()) as Player;
@@ -105,10 +102,10 @@ export class SessionService {
   }
 
   async delete(discordId: string) {
-    const user = await this.#userModel.findOne().where("id").equals(discordId).lean().exec();
+    const user = await this.userModel.findOne().where("id").equals(discordId).lean().exec();
 
     if (!user || !user.uuid) throw new UnauthorizedException();
 
-    await this.#sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
+    await this.sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
   }
 }

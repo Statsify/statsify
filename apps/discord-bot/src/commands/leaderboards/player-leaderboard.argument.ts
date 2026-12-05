@@ -20,7 +20,7 @@ const entries = Object.entries(
 );
 
 const FUSE_OPTIONS = {
-  keys: ["name", "value"],
+  keys: ["name", "key"],
   includeScore: false,
   shouldSort: true,
   isCaseSensitive: false,
