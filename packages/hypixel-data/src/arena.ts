@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIData } from "@statsify/util";
 import type { ItemStack } from "./item-stack.js";
 import dumped from "../data/arena.json" with { type: "json" };
 import { kitKey } from "./kits.js";
@@ -28,11 +29,9 @@ const RENAMED: Record<string, string | undefined> = {
   tank: "defence",
 };
 
-export function fromArenaLoadout(
-  arena: Readonly<Partial<Record<ArenaSlot, string | null>>>
-): (ItemStack | undefined)[] {
+export function fromArenaLoadout(arena: APIData): (ItemStack | undefined)[] {
   return LOADOUT.map((slot) => {
-    const id = arena[slot];
+    const id = arena?.[slot];
     if (!id) return undefined;
 
     const item = MENUS[slot][kitKey(RENAMED[id] ?? id)];

@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIData } from "@statsify/util";
 import { ARMOR, inRange } from "./kits.js";
 import type { ItemStack } from "./item-stack.js";
 import dumped from "../data/tnt-games.json" with { type: "json" };
@@ -22,7 +23,7 @@ const MODES = dumped as Record<string, TntGamesMode>;
 export const TNT_GAMES_LAYOUTS = Object.entries(MODES).map(([key, { name }]) => ({ key, name }));
 
 export function fromTntGamesLayout(
-  stored: Readonly<Record<string, string>> | null | undefined,
+  stored: APIData | null | undefined,
   key: string
 ): (ItemStack | undefined)[] {
   const mode = MODES[key];

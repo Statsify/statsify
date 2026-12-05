@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIData } from "@statsify/util";
 import type { ItemStack } from "./item-stack.js";
 import dumped from "../data/turbo-kart-racers.json" with { type: "json" };
 
@@ -48,11 +49,9 @@ function kartPart(stored: string) {
   return parts.find(matches)?.item;
 }
 
-export function fromTurboKartRacersKart(
-  stats: Readonly<Partial<Record<(typeof KART)[number], string | null>>>
-): (ItemStack | undefined)[] {
+export function fromTurboKartRacersKart(stats: APIData): (ItemStack | undefined)[] {
   return KART.map((key) => {
-    const stored = stats[key];
+    const stored = stats?.[key];
     return stored ? kartPart(stored) : undefined;
   });
 }
