@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
-use std::io::{Cursor, Read};
+use std::io::{BufRead, BufReader, Cursor};
 
 use serde::Deserialize;
 
@@ -240,19 +240,30 @@ fn add_unihex(
     &resource_path(hex_file, "", ""),
   )?))?;
   let mut provided = BTreeMap::new();
-  let mut contents = String::new();
+  let mut buffer = String::new();
 
   for index in 0..archive.len() {
-    let mut entry = archive.by_index(index)?;
+    let entry = archive.by_index(index)?;
 
     if !entry.name()?.ends_with(".hex") {
       continue;
     }
 
-    contents.clear();
-    entry.read_to_string(&mut contents)?;
+    let mut reader = BufReader::new(entry);
 
-    for line in contents.lines().filter(|line| !line.is_empty()) {
+    loop {
+      buffer.clear();
+
+      if reader.read_line(&mut buffer)? == 0 {
+        break;
+      }
+
+      let line = buffer.trim_end_matches(['\n', '\r']);
+
+      if line.is_empty() {
+        continue;
+      }
+
       let (codepoint, bits) = line
         .split_once(':')
         .ok_or_else(|| format!("{hex_file}: bad line {line:?}"))?;
