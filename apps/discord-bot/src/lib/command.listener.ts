@@ -17,6 +17,9 @@ import {
   Interaction,
 } from "@statsify/discord";
 import { Container } from "typedi";
+import { GUILD_ROUTE, guildRoute } from "#commands/guild/guild.route";
+import { LEADERBOARD_ROUTE, leaderboardRoute } from "#commands/leaderboards/leaderboard.route";
+import { PROFILE_ROUTE, profileRoute } from "#commands/profile.route";
 import { STATUS_COLORS } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
 import { config, formatTime } from "@statsify/util";
@@ -43,6 +46,10 @@ export class CommandListener extends AbstractCommandListener {
 
     this.#apiService = Container.get(ApiService);
     this.#cooldowns = new Map();
+
+    this.addRoute(PROFILE_ROUTE, profileRoute(this));
+    this.addRoute(LEADERBOARD_ROUTE, leaderboardRoute(this));
+    this.addRoute(GUILD_ROUTE, guildRoute(this));
   }
 
   protected async onCommand(interaction: Interaction): Promise<void> {
@@ -95,6 +102,10 @@ export class CommandListener extends AbstractCommandListener {
       preconditions,
       message: this.#getTipResponse(commandName, user),
     });
+  }
+
+  protected getUser(id: string) {
+    return this.#apiService.getUser(id);
   }
 
   #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {

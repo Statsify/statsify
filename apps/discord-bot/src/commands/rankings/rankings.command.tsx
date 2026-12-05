@@ -52,6 +52,7 @@ import {
 } from "@statsify/discord";
 import { ButtonStyle } from "discord-api-types/v10";
 import { type GamesWithBackgrounds, mapBackground } from "#constants";
+import { getProfileCustomId } from "#commands/profile.route";
 import { RankingsProfile } from "./rankings.profile.js";
 import { arrayGroup } from "@statsify/util";
 import { games } from "./games.js";
@@ -309,7 +310,11 @@ export class RankingsCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
+    const player = await this.#apiService.getPlayer(
+      context.option("player"),
+      user,
+      context.getCacheLevel()
+    );
 
     const isGameNotAll = game !== "all";
 
@@ -361,6 +366,7 @@ export class RankingsCommand {
             getTheme(user)
           )
       ),
+      getProfileCustomId(context, player.uuid, ["rankings", context.getCommandName()]),
       new ButtonBuilder().emoji(t("emojis:up")).style(ButtonStyle.Success),
       new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger),
       true
