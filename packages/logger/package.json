@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@sentry/node": "catalog:",
-    "@statsify/util": "workspace:^",
+    "@statsify/config": "workspace:^",
     "chalk": "catalog:",
     "date-fns": "catalog:"
   },

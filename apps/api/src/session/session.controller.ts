@@ -6,20 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { Controller, Delete, Get, Patch, Query } from "@nestjs/common";
-import {
-  ErrorResponse,
-  GetPlayerResponse,
-  GetSessionResponse,
-  SuccessResponse,
-} from "@statsify/api-client";
 import { PlayerDto, SessionDto, UserIdDto } from "#dtos";
 import { SessionService } from "./session.service.js";
 
 @Controller("/session")
-@ApiTags("session")
 export class SessionController {
   private readonly sessionService: SessionService;
 
@@ -27,9 +19,6 @@ export class SessionController {
     this.sessionService = sessionService;
   }
 
-  @ApiOperation({ summary: "Get the Session stats of a Player" })
-  @ApiOkResponse({ type: GetSessionResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Get()
   @Auth({ weight: 2 })
   async getSession(@Query() { player: tag, userUuid }: SessionDto) {
@@ -41,9 +30,6 @@ export class SessionController {
     };
   }
 
-  @ApiOperation({ summary: "Reset the Session stats of a Player" })
-  @ApiOkResponse({ type: GetPlayerResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Patch()
   @Auth({ role: AuthRole.MEMBER })
   async resetSession(@Query() { player: tag }: PlayerDto) {
@@ -51,9 +37,6 @@ export class SessionController {
     return { success: !!player, player };
   }
 
-  @ApiOperation({ summary: "Delete the Session stats of a Player" })
-  @ApiOkResponse({ type: SuccessResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Delete()
   @Auth({ role: AuthRole.MEMBER })
   async deleteSession(@Query() { id }: UserIdDto) {

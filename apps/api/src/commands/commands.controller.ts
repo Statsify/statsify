@@ -6,14 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth, AuthRole } from "#auth";
 import { CommandDto } from "#dtos";
 import { CommandsService } from "./commands.service.js";
 import { Controller, Get, Patch, Query } from "@nestjs/common";
 
 @Controller("/commands")
-@ApiTags("Commands")
 export class CommandsController {
   private readonly commandService: CommandsService;
 
@@ -22,7 +20,6 @@ export class CommandsController {
   }
 
   @Get()
-  @ApiOperation({ summary: "Get Command Usage" })
   @Auth({ role: AuthRole.ADMIN })
   async getCommandUsage() {
     const usage = await this.commandService.getCommandUsage();
@@ -34,7 +31,6 @@ export class CommandsController {
   }
 
   @Patch()
-  @ApiOperation({ summary: "Increment Command Usage" })
   @Auth({ role: AuthRole.ADMIN })
   async patchCommandRun(@Query() { command }: CommandDto) {
     await this.commandService.incrementCommandRun(command);

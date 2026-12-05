@@ -6,14 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Auth } from "#auth";
 import { Controller, Get } from "@nestjs/common";
-import { ErrorResponse, GetGamecountsResponse, GetWatchdogResponse } from "@statsify/api-client";
 import { HypixelService } from "#hypixel";
 
 @Controller("/hypixelresources")
-@ApiTags("Hypixel Resources")
 export class HypixelResourcesController {
   private readonly hypixelService: HypixelService;
 
@@ -22,9 +19,6 @@ export class HypixelResourcesController {
   }
 
   @Get("/watchdog")
-  @ApiOperation({ summary: "Get Watchdog Stats" })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiOkResponse({ type: GetWatchdogResponse })
   @Auth()
   async getWatchdog() {
     const watchdog = await this.hypixelService.getWatchdog();
@@ -36,9 +30,6 @@ export class HypixelResourcesController {
   }
 
   @Get("/gamecounts")
-  @ApiOperation({ summary: "Get Hypixel Game Counts" })
-  @ApiBadRequestResponse({ type: ErrorResponse })
-  @ApiOkResponse({ type: GetGamecountsResponse })
   @Auth()
   async getGameCounts() {
     const gamecounts = await this.hypixelService.getGameCounts();

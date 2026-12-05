@@ -15,12 +15,12 @@ body:
         - general
         - api
         - discord-bot
-        - scripts
         - site
         - support-bot
         - verify-server
         - "@statsify/api-client"
         - "@statsify/assets"
+        - "@statsify/config"
         - "@statsify/discord"
         - "@statsify/logger"
         - "@statsify/math"

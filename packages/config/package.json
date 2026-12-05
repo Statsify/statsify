@@ -1,0 +1,17 @@
+{
+  "name": "@statsify/config",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
+  },
+  "dependencies": {
+    "@statsify/util": "workspace:^"
+  }
+}

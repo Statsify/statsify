@@ -6,21 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { NotFoundException } from "./base.404.js";
 import { Player, PlayerStatus } from "@statsify/schemas";
 
 export class StatusNotFoundException extends NotFoundException {
-  @ApiProperty()
   uuid: string;
-
-  @ApiProperty()
   displayName: string;
-
-  @ApiProperty()
   prefixName: string;
-
-  @ApiProperty()
   actions: PlayerStatus;
 
   constructor(player: Player) {
