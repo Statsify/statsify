@@ -3,6 +3,28 @@ packages:
   - packages/**
   - '!packages/skin-renderer/pkg'
 
+catalog:
+  '@discordjs/core': ^2.7.0
+  '@discordjs/ws': ^2.0.4
+  '@nestjs/common': ^11.1.6
+  '@nestjs/swagger': ^11.2.0
+  '@sentry/node': ^7.118.0
+  '@swc/helpers': ^0.5.23
+  '@typegoose/typegoose': ^12.6.0
+  '@types/node': ^26.6.11
+  chalk: ^6.0.1
+  date-fns: ^4.1.0
+  discord-api-types: ^0.38.22
+  ioredis: ^6.1.1
+  mongoose: ^8.18.0
+  reflect-metadata: ^0.2.2
+  skia-canvas: 4.0.0
+  turbo: 2.11.13
+  typedi: ^0.10.0
+  typescript: ^7.0.2
+  undici: ^8.14.0
+  zod: ^4.1.5
+
 allowBuilds:
   '@nestjs/core': true
   '@scarf/scarf': true
