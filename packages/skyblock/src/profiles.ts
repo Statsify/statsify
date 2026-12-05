@@ -7,7 +7,7 @@
  */
 
 import { LEVELING } from "#data";
-import { SKYBLOCK_XP_PER_LEVEL } from "#leveling";
+import { toSkyBlockLevel } from "#leveling";
 import { minecraftColors, type APIData } from "@statsify/util";
 import type { Freshness, GameMode, PlayerRef, ProfileSummary, SkyBlockProfilesView } from "#types";
 
@@ -25,6 +25,9 @@ const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) =
 
 export const getGameMode = ({ game_mode }: APIData): GameMode =>
   GAME_MODES[game_mode ?? "normal"] ?? "normal";
+
+// Ironman, stranded and bingo profiles can't use the Auction House or Bazaar.
+export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
 function isNew(member: APIData) {
   const skillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
@@ -55,7 +58,7 @@ function getLevelColor(level: number) {
 export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
-  const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
+  const { level } = toSkyBlockLevel(xp);
 
   return {
     id: profile.profile_id,
