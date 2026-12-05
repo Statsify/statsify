@@ -35,7 +35,7 @@
  * SOFTWARE.
  */
 
-import { Options as SwcOptions, transform } from "@swc/core";
+import { type Options as SwcOptions, transform } from "@swc/core";
 import { createFilter } from "@rollup/pluginutils";
 import { createUnplugin } from "unplugin";
 import { dirname, join, resolve } from "node:path";

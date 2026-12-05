@@ -45,12 +45,12 @@
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
-    "@nestjs/swagger": "^11.2.0",
+    "@nestjs/swagger": "catalog:",
     "@statsify/logger": "workspace:^",
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.23",
-    "@typegoose/typegoose": "^12.6.0",
-    "date-fns": "^4.1.0"
+    "@swc/helpers": "catalog:",
+    "@typegoose/typegoose": "catalog:",
+    "date-fns": "catalog:"
   }
 }

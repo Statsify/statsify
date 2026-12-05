@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "noEmit": true,
     "allowJs": true,
     "erasableSyntaxOnly": true,
     "esModuleInterop": true,
@@ -14,6 +15,7 @@
     "resolveJsonModule": true,
     "strictPropertyInitialization": false,
     "allowSyntheticDefaultImports": true,
+    "allowImportingTsExtensions": true,
     "noImplicitReturns": true,
     "target": "esnext",
     "strict": true,
