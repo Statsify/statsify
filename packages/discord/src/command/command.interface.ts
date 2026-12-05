@@ -24,6 +24,10 @@ export interface CommandOptions {
    * @default true
    */
   guildCommand?: boolean;
+  /**
+   * @default true
+   */
+  slashCommand?: boolean;
 
   /**
    * Also adds a user command with this name, shown when you right-click a user. It runs this
@@ -45,7 +49,10 @@ export interface CommandOptions {
   preview?: string;
 }
 
-export interface SubCommandOptions extends Omit<CommandOptions, "cooldown" | "contextMenu"> {
+export interface SubCommandOptions extends Omit<
+  CommandOptions,
+  "cooldown" | "contextMenu" | "slashCommand"
+> {
   group?: string;
 }
 

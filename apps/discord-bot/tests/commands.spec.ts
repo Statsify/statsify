@@ -42,9 +42,10 @@ const constructors = Object.values(modules)
   .flatMap((module) => Object.values(module))
   .filter(isCommandClass);
 
-const commands = constructors.map((constructor) =>
-  scanCommands(Container.get(constructor), constructor).toJSON()
-);
+const commands = constructors
+  .map((constructor) => scanCommands(Container.get(constructor), constructor))
+  .filter((command) => command !== undefined)
+  .map((command) => command.toJSON());
 
 const userCommands = constructors
   .map((constructor) => scanContextMenu(Container.get(constructor), constructor))
