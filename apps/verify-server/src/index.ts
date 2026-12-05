@@ -15,7 +15,8 @@ import {
   VerifyCodeSchema,
   verifyCode as createVerifyCode,
 } from "@statsify/schemas";
-import { config, formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/util";
+import { config } from "@statsify/config";
 import { connect, model } from "mongoose";
 import { generateCode } from "./generate-code.ts";
 import { getLogoPath } from "@statsify/assets";

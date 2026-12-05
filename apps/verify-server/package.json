@@ -15,6 +15,7 @@
   "dependencies": {
     "@sentry/node": "catalog:",
     "@statsify/assets": "workspace:^",
+    "@statsify/config": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",

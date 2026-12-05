@@ -30,7 +30,7 @@ import { CommandListener } from "#lib";
 import { Inject, Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
 import { type Ticket, TicketSchema } from "@statsify/schemas";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import type { Model } from "mongoose";
 
 @Service()

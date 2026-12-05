@@ -19,7 +19,7 @@ import { SessionModule } from "#session";
 import { SkinModule } from "#skin";
 import { TerminusModule } from "@nestjs/terminus";
 import { UserModule } from "#user";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 
 const mongoUri = await config("database.mongoUri");
 const redisUrl = await config("database.redisUrl");

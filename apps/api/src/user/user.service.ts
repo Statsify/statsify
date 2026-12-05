@@ -9,7 +9,8 @@
 import { InjectModel, type MongoModel } from "#mongo";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { User, UserTier, hasTier, UserSchema, VerifyCodeSchema } from "@statsify/schemas";
-import { config, flatten } from "@statsify/util";
+import { flatten } from "@statsify/util";
+import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
 import { readFile, rm, writeFile } from "node:fs/promises";
 

@@ -20,7 +20,7 @@ import { CommandListener } from "#lib";
 import { Inject, Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
 import { type Tag, TagSchema } from "@statsify/schemas";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import type { Model } from "mongoose";
 
 const TAG_NAME_REGEX = /^[\da-z_-]{1,32}$/;
