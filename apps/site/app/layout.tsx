@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: "Statsify",
   description:
     "Statsify is the largest Hypixel Discord bot for viewing your Hypixel Network stats, leaderboards, sessions, and more. Easily track stats in BedWars, SkyWars, Duels, and all other minigames to see your progression and improvement over time.",
-  icons: "../public/logos/logo_64.png",
+  icons: "/logos/logo_64.png",
   creator: "Statsify Team",
 };
 
@@ -31,9 +31,9 @@ export const viewport: Viewport = {
 
 const MinecraftFont = localFont({
   src: [
-    { style: "Regular", weight: "400", path: "../public/fonts/Minecraft.ttf" },
+    { style: "normal", weight: "400", path: "../public/fonts/Minecraft.ttf" },
     {
-      style: "Bold",
+      style: "normal",
       weight: "600",
       path: "../public/fonts/Minecraft Bold.ttf",
     },
