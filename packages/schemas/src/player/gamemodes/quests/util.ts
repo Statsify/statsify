@@ -260,30 +260,19 @@ export const HYPIXEL_TIME_ZONE = tz("America/New_York");
 export const getWeeklyQuestReset = (now = Date.now()) =>
   startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
 
-export const questPeriodStart = (time: QuestTime, at = Date.now()): number | undefined => {
-  if (time === QuestTime.Overall) return undefined;
-
-  let start: Date;
-
-  switch (time) {
-    case QuestTime.Daily:
-      start = startOfDay(at, { in: HYPIXEL_TIME_ZONE });
-      break;
-
-    case QuestTime.Weekly:
-      start = getWeeklyQuestReset(at);
-      break;
-
-    case QuestTime.Monthly:
-      start = startOfMonth(at, { in: HYPIXEL_TIME_ZONE });
-      break;
-  }
-
-  return start.getTime();
-};
-
 type QuestResets = Record<Exclude<QuestTime, typeof QuestTime.Overall>, number> & {
   expiresAt: number;
+};
+
+const getQuestResetsAt = (at: number): QuestResets => {
+  const day = startOfDay(at, { in: HYPIXEL_TIME_ZONE });
+
+  return {
+    [QuestTime.Daily]: day.getTime(),
+    [QuestTime.Weekly]: getWeeklyQuestReset(at).getTime(),
+    [QuestTime.Monthly]: startOfMonth(at, { in: HYPIXEL_TIME_ZONE }).getTime(),
+    expiresAt: addDays(day, 1).getTime(),
+  };
 };
 
 let questResets: QuestResets | undefined;
@@ -292,17 +281,13 @@ const getQuestResets = (): QuestResets => {
   const now = Date.now();
   if (questResets && now < questResets.expiresAt) return questResets;
 
-  const day = startOfDay(now, { in: HYPIXEL_TIME_ZONE });
-
-  questResets = {
-    [QuestTime.Daily]: day.getTime(),
-    [QuestTime.Weekly]: getWeeklyQuestReset(now).getTime(),
-    [QuestTime.Monthly]: startOfMonth(now, { in: HYPIXEL_TIME_ZONE }).getTime(),
-    expiresAt: addDays(day, 1).getTime(),
-  };
+  questResets = getQuestResetsAt(now);
 
   return questResets;
 };
+
+export const questPeriodStart = (time: QuestTime, at = Date.now()): number | undefined =>
+  time === QuestTime.Overall ? undefined : getQuestResetsAt(at)[time];
 
 const getQuestCountDuring = (time: QuestTime, quest: Quest | undefined) => {
   if (!quest?.completions) return 0;
