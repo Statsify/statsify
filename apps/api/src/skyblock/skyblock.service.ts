@@ -133,16 +133,16 @@ const readGarden = async ({ data, fetchedAt }: SkyBlockGarden) => ({
 
 @Injectable()
 export class SkyBlockService {
-  readonly #logger = new Logger("SkyBlockService");
+  private readonly logger = new Logger("SkyBlockService");
 
-  readonly #playerService: Circular<PlayerService>;
-  readonly #hypixelService: HypixelService;
-  readonly #pricesService: SkyBlockPricesService;
-  readonly #leaderboardService: SkyBlockLeaderboardService;
-  readonly #profilesModel: ReturnModelType<typeof SkyBlockProfiles>;
-  readonly #museumModel: ReturnModelType<typeof SkyBlockMuseum>;
-  readonly #gardenModel: ReturnModelType<typeof SkyBlockGarden>;
-  readonly #redis: Redis;
+  private readonly playerService: Circular<PlayerService>;
+  private readonly hypixelService: HypixelService;
+  private readonly pricesService: SkyBlockPricesService;
+  private readonly leaderboardService: SkyBlockLeaderboardService;
+  private readonly profilesModel: ReturnModelType<typeof SkyBlockProfiles>;
+  private readonly museumModel: ReturnModelType<typeof SkyBlockMuseum>;
+  private readonly gardenModel: ReturnModelType<typeof SkyBlockGarden>;
+  private readonly redis: Redis;
 
   constructor(
     @Inject(forwardRef(() => PlayerService))
@@ -158,32 +158,32 @@ export class SkyBlockService {
     gardenModel: ReturnModelType<typeof SkyBlockGarden>,
     @InjectRedis() redis: Redis
   ) {
-    this.#gardenModel = gardenModel;
+    this.gardenModel = gardenModel;
 
-    this.#playerService = playerService;
-    this.#hypixelService = hypixelService;
-    this.#pricesService = pricesService;
-    this.#leaderboardService = leaderboardService;
-    this.#profilesModel = profilesModel;
-    this.#museumModel = museumModel;
-    this.#redis = redis;
+    this.playerService = playerService;
+    this.hypixelService = hypixelService;
+    this.pricesService = pricesService;
+    this.leaderboardService = leaderboardService;
+    this.profilesModel = profilesModel;
+    this.museumModel = museumModel;
+    this.redis = redis;
   }
 
   // Museums and Gardens belong to the profile, so they stay.
   async deletePlayer(uuid: string) {
     await Promise.all([
-      this.#profilesModel.deleteOne({ uuid }).exec(),
-      this.#leaderboardService.removePlayer(uuid),
+      this.profilesModel.deleteOne({ uuid }).exec(),
+      this.leaderboardService.removePlayer(uuid),
     ]);
   }
 
   async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    const { uuid, username, displayName } = await this.#getPlayer(tag);
+    const { uuid, username, displayName } = await this.getPlayer(tag);
     return this.getProfilesFor({ uuid, username, displayName }, cache);
   }
 
   async getProfilesFor(player: PlayerRef, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    const { profiles, fetchedAt, stale } = await this.#getPlayerProfiles(player, cache);
+    const { profiles, fetchedAt, stale } = await this.getPlayerProfiles(player, cache);
 
     return toProfilesView(player, profiles, { fetchedAt, stale });
   }
@@ -194,7 +194,7 @@ export class SkyBlockService {
     cache: CacheLevel,
     profileName?: string
   ): Promise<SkyBlockProfileView> {
-    const player = await this.#getPlayer(tag);
+    const player = await this.getPlayer(tag);
     return this.getProfileFor(player, sections, cache, profileName);
   }
 
@@ -202,7 +202,7 @@ export class SkyBlockService {
     tag: string,
     { withDefaults = false } = {}
   ): Promise<SkyBlockPlayer | null> {
-    const document = await this.#playerService.findMongoDocument(tag, {
+    const document = await this.playerService.findMongoDocument(tag, {
       uuid: true,
       username: true,
       displayName: true,
@@ -226,11 +226,11 @@ export class SkyBlockService {
   ): Promise<SkyBlockProfileView> {
     const needs = new Set(sections.flatMap((name) => ALL_SECTIONS[name].needs));
     const reads = {
-      items: needs.has("items") ? this.#pricesService.getItems() : undefined,
+      items: needs.has("items") ? this.pricesService.getItems() : undefined,
     };
     const [{ profiles, fetchedAt, stale }, prices, items] = await Promise.all([
-      this.#getPlayerProfiles(player, cache),
-      needs.has("prices") ? this.#pricesService.getPriceMap(reads) : undefined,
+      this.getPlayerProfiles(player, cache),
+      needs.has("prices") ? this.pricesService.getPriceMap(reads) : undefined,
       reads.items,
     ]);
 
@@ -245,18 +245,18 @@ export class SkyBlockService {
 
     const [museum, garden] = await Promise.all([
       needs.has("museum") && hasMuseum(getGameMode(profile))
-        ? this.#getMuseum(profile.profile_id, cache).then((museum) => {
+        ? this.getMuseum(profile.profile_id, cache).then((museum) => {
             // A stale copy is older than rows a co-op member may have written.
             if (museum?.newlyStored && !stale) {
-              void this.#rankMembers(player.uuid, profiles, fetchedAt, profile.profile_id).catch(
-                (error) => this.#logger.error(error)
+              void this.rankMembers(player.uuid, profiles, fetchedAt, profile.profile_id).catch(
+                (error) => this.logger.error(error)
               );
             }
 
             return museum;
           })
         : undefined,
-      needs.has("garden") ? this.#getGarden(profile.profile_id, cache, requireGarden) : undefined,
+      needs.has("garden") ? this.getGarden(profile.profile_id, cache, requireGarden) : undefined,
     ]);
 
     const input: SectionInput = {
@@ -273,7 +273,7 @@ export class SkyBlockService {
 
     const computed = await Promise.all(
       ready.map(async (name) => {
-        const section = await this.#getSection(name, input, fetchedAt, {
+        const section = await this.getSection(name, input, fetchedAt, {
           museum: museum?.fetchedAt,
           garden: garden?.fetchedAt,
         });
@@ -300,21 +300,21 @@ export class SkyBlockService {
 
   // undefined means a lookup would refetch now.
   getNextRefetchAt(uuid: string): Promise<number | undefined> {
-    return this.#getRefetchAt(
+    return this.getRefetchAt(
       `profiles:${uuid}`,
-      this.#profilesModel.findOne({ uuid }, { fetchedAt: true }).exec()
+      this.profilesModel.findOne({ uuid }, { fetchedAt: true }).exec()
     );
   }
 
   getNextGardenRefetchAt(profileId: string): Promise<number | undefined> {
-    return this.#getRefetchAt(
+    return this.getRefetchAt(
       `garden:${profileId}`,
-      this.#gardenModel.findOne({ profileId }, { fetchedAt: true }).exec()
+      this.gardenModel.findOne({ profileId }, { fetchedAt: true }).exec()
     );
   }
 
-  async #getRefetchAt(key: string, document: Promise<{ fetchedAt: number } | null>) {
-    const [stored, failedFor] = await Promise.all([document, this.#redis.pttl(getFailureKey(key))]);
+  private async getRefetchAt(key: string, document: Promise<{ fetchedAt: number } | null>) {
+    const [stored, failedFor] = await Promise.all([document, this.redis.pttl(getFailureKey(key))]);
 
     if (!stored) return undefined;
     if (isFresh(stored.fetchedAt, CacheLevel.CACHE)) {
@@ -324,25 +324,25 @@ export class SkyBlockService {
     return failedFor > 0 ? Date.now() + failedFor : undefined;
   }
 
-  async #getPlayerProfiles(player: PlayerRef, cache: CacheLevel) {
-    const { profiles, fetchedAt, stale } = await this.#getStoredProfiles(player.uuid, cache);
+  private async getPlayerProfiles(player: PlayerRef, cache: CacheLevel) {
+    const { profiles, fetchedAt, stale } = await this.getStoredProfiles(player.uuid, cache);
     if (!profiles) throw new SkyBlockNotFoundException("skyblock");
 
     return { profiles, fetchedAt, stale };
   }
 
-  async #getPlayer(tag: string): Promise<SkyBlockPlayer> {
+  private async getPlayer(tag: string): Promise<SkyBlockPlayer> {
     const stored = await this.findStoredPlayer(tag, { withDefaults: true });
     if (stored) return stored;
 
-    const player = await this.#playerService.refresh(tag);
+    const player = await this.playerService.refresh(tag);
     if (!player) throw new PlayerNotFoundException();
     return toSkyBlockPlayer(player);
   }
 
-  async #getStoredProfiles(uuid: string, cache: CacheLevel) {
+  private async getStoredProfiles(uuid: string, cache: CacheLevel) {
     const key = `profiles:${uuid}`;
-    const stored = await this.#profilesModel.findOne({ uuid }).exec();
+    const stored = await this.profilesModel.findOne({ uuid }).exec();
 
     if (stored && isFresh(stored.fetchedAt, cache)) {
       return readProfiles(stored, false);
@@ -352,19 +352,19 @@ export class SkyBlockService {
       throw new SkyBlockNotFoundException("not_fetched");
     }
 
-    if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {
+    if (stored && (await this.failedRecently(key, stored.fetchedAt))) {
       return readProfiles(stored, true);
     }
 
     try {
-      const profiles = await this.#hypixelService.getSkyBlockProfiles(uuid);
+      const profiles = await this.hypixelService.getSkyBlockProfiles(uuid);
       const fetchedAt = Date.now();
 
-      const data = await this.#compress(profiles, uuid);
+      const data = await this.compress(profiles, uuid);
       if (data) {
-        await this.#profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
-        void this.#rankMembers(uuid, profiles ?? [], fetchedAt).catch((error) =>
-          this.#logger.error(error)
+        await this.profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
+        void this.rankMembers(uuid, profiles ?? [], fetchedAt).catch((error) =>
+          this.logger.error(error)
         );
       }
 
@@ -372,27 +372,32 @@ export class SkyBlockService {
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
-      await this.#recordFailure(key, error, stored?.fetchedAt);
+      await this.recordFailure(key, error, stored?.fetchedAt);
       if (!stored) throw toUnavailable(error);
       return readProfiles(stored, true);
     }
   }
 
   // Ranking never fetches, and with a profileId only the player's row ranks.
-  async #rankMembers(uuid: string, profiles: RawProfile[], fetchedAt: number, profileId?: string) {
+  private async rankMembers(
+    uuid: string,
+    profiles: RawProfile[],
+    fetchedAt: number,
+    profileId?: string
+  ) {
     const ranked = profileId
       ? profiles.filter((profile) => profile.profile_id === profileId)
       : profiles;
 
-    const items = this.#pricesService.getItems();
+    const items = this.pricesService.getItems();
     const [players, prices, loaded, museums] = await Promise.all([
-      this.#leaderboardService.getKnownPlayers(
+      this.leaderboardService.getKnownPlayers(
         ranked.flatMap((profile) => Object.keys(profile.members))
       ),
-      this.#pricesService.getPriceMap({ items }),
+      this.pricesService.getPriceMap({ items }),
       items,
       Promise.all(
-        ranked.map((profile) => this.#getMuseum(profile.profile_id, CacheLevel.CACHE_ONLY))
+        ranked.map((profile) => this.getMuseum(profile.profile_id, CacheLevel.CACHE_ONLY))
       ),
     ]);
 
@@ -445,7 +450,7 @@ export class SkyBlockService {
     );
 
     // addMembers drops the player's rows on any profile it isn't given.
-    await this.#leaderboardService.addMembers(
+    await this.leaderboardService.addMembers(
       uuid,
       profiles.map((profile) => profile.profile_id),
       rows,
@@ -454,24 +459,24 @@ export class SkyBlockService {
   }
 
   // The museum is optional, so a lookup goes on without it when Hypixel fails.
-  async #getMuseum(profileId: string, cache: CacheLevel) {
+  private async getMuseum(profileId: string, cache: CacheLevel) {
     const key = `museum:${profileId}`;
-    const stored = await this.#museumModel.findOne({ profileId }).exec();
+    const stored = await this.museumModel.findOne({ profileId }).exec();
 
     if (stored && isFresh(stored.fetchedAt, cache)) return readMuseum(stored);
     if (cache === CacheLevel.CACHE_ONLY) return;
 
-    if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {
+    if (stored && (await this.failedRecently(key, stored.fetchedAt))) {
       return readMuseum(stored);
     }
 
     try {
-      const museum = await this.#hypixelService.getSkyBlockMuseum(profileId);
+      const museum = await this.hypixelService.getSkyBlockMuseum(profileId);
       const fetchedAt = Date.now();
 
-      const data = await this.#compress(museum.members, profileId);
+      const data = await this.compress(museum.members, profileId);
       if (data) {
-        await this.#museumModel.replaceOne(
+        await this.museumModel.replaceOne(
           { profileId },
           { profileId, fetchedAt, data },
           { upsert: true }
@@ -482,30 +487,30 @@ export class SkyBlockService {
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
-      await this.#recordFailure(key, error, stored?.fetchedAt);
+      await this.recordFailure(key, error, stored?.fetchedAt);
       return stored ? readMuseum(stored) : undefined;
     }
   }
 
   // A lookup goes on without the Garden unless the caller requires it.
-  async #getGarden(profileId: string, cache: CacheLevel, required: boolean) {
+  private async getGarden(profileId: string, cache: CacheLevel, required: boolean) {
     const key = `garden:${profileId}`;
-    const stored = await this.#gardenModel.findOne({ profileId }).exec();
+    const stored = await this.gardenModel.findOne({ profileId }).exec();
 
     if (stored && isFresh(stored.fetchedAt, cache)) return readGarden(stored);
     if (cache === CacheLevel.CACHE_ONLY) return;
 
-    if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {
+    if (stored && (await this.failedRecently(key, stored.fetchedAt))) {
       return readGarden(stored);
     }
 
     try {
-      const garden = await this.#hypixelService.getSkyBlockGarden(profileId);
+      const garden = await this.hypixelService.getSkyBlockGarden(profileId);
       const fetchedAt = Date.now();
 
-      const data = await this.#compress(garden, profileId);
+      const data = await this.compress(garden, profileId);
       if (data) {
-        await this.#gardenModel.replaceOne(
+        await this.gardenModel.replaceOne(
           { profileId },
           { profileId, fetchedAt, data },
           { upsert: true }
@@ -516,16 +521,16 @@ export class SkyBlockService {
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
-      await this.#recordFailure(key, error, stored?.fetchedAt);
+      await this.recordFailure(key, error, stored?.fetchedAt);
       if (!stored && required) throw toUnavailable(error);
       return stored ? readGarden(stored) : undefined;
     }
   }
 
-  async #failedRecently(key: string, storedAt: number) {
-    const failed = await this.#redis.exists(getFailureKey(key));
+  private async failedRecently(key: string, storedAt: number) {
+    const failed = await this.redis.exists(getFailureKey(key));
     if (failed) {
-      this.#logger.warn(
+      this.logger.warn(
         `Serving ${key} from ${toIsoTime(storedAt)}: a refetch failed under a minute ago`
       );
     }
@@ -533,18 +538,18 @@ export class SkyBlockService {
     return failed > 0;
   }
 
-  async #recordFailure(key: string, error: Error, storedAt?: number) {
-    await this.#redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
+  private async recordFailure(key: string, error: Error, storedAt?: number) {
+    await this.redis.set(getFailureKey(key), "1", "PX", FAILURE_BACKOFF_MS);
 
     const fallback =
       storedAt === undefined ? "no stored copy" : `serving the copy from ${toIsoTime(storedAt)}`;
-    this.#logger.warn(`Couldn't refetch ${key}: ${error.message}; ${fallback}`);
+    this.logger.warn(`Couldn't refetch ${key}: ${error.message}; ${fallback}`);
   }
 
-  async #compress(response: unknown, id: string) {
+  private async compress(response: unknown, id: string) {
     const data = await gzipJson(response);
     if (data.length > MAX_DOCUMENT_BYTES) {
-      this.#logger.warn(`Not storing ${id}'s SkyBlock response: ${data.length} bytes gzipped`);
+      this.logger.warn(`Not storing ${id}'s SkyBlock response: ${data.length} bytes gzipped`);
       return;
     }
 
@@ -552,7 +557,7 @@ export class SkyBlockService {
   }
 
   // Keying on each copy's time stops a section made without it being reused.
-  async #getSection(
+  private async getSection(
     name: SkyBlockSection,
     input: SectionInput,
     fetchedAt: number,
@@ -565,11 +570,11 @@ export class SkyBlockService {
     const version = [fetchedAt, ...copyTimes].join(":");
     const key = `skyblock:section:v${SECTION_VERSION}:${input.uuid}:${input.profile.profile_id}:${name}:${version}`;
 
-    const cached = await this.#redis.getBuffer(key);
+    const cached = await this.redis.getBuffer(key);
     if (cached) return gunzipJson<MemberView[SkyBlockSection]>(cached);
 
     const computed = await section.compute(input);
-    await this.#redis.set(key, await gzipJson(computed), "EX", SECTION_CACHE_SECONDS);
+    await this.redis.set(key, await gzipJson(computed), "EX", SECTION_CACHE_SECONDS);
     return computed;
   }
 }
