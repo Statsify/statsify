@@ -20,6 +20,19 @@ export interface GuildListProfileProps {
   user: User | null;
 }
 
+const MemberBox = ({ member, extra }: { member: string; extra: number }) => (
+  <box
+    padding={{
+      left: 10 + Math.floor(extra / 2),
+      right: 10 + Math.ceil(extra / 2),
+      top: 4,
+      bottom: 4,
+    }}
+  >
+    <text margin={0}>{member}</text>
+  </box>
+);
+
 export const GuildListProfile = ({ guild, background, logo, user, t }: GuildListProfileProps) => {
   // The width of each member row
   const WIDTH = 1600;
@@ -63,27 +76,30 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
         ? `${guildRank.name}${guildRank.tag ? ` [${guildRank.tag}]` : ""}`
         : rankName;
 
-      const rows: JSX.Element[][] = [[]];
-      let currentRowWidth = 0;
+      const rows: { members: string[]; width: number }[] = [{ members: [], width: 0 }];
 
       for (const member of members) {
-        const memberBox = (
-          <box padding={{ left: 10, right: 10, top: 4, bottom: 4 }}>
-            <text margin={0}>{member}</text>
-          </box>
-        );
+        const memberBoxWidth = useComponentWidth(<MemberBox member={member} extra={0} />);
+        const currentRow = rows.at(-1)!;
 
-        const memberBoxWidth = useComponentWidth(memberBox);
-        const currentRow = rows.length - 1;
-
-        if (currentRowWidth + memberBoxWidth > WIDTH) {
-          rows.push([memberBox]);
-          currentRowWidth = memberBoxWidth;
+        if (currentRow.width + memberBoxWidth > WIDTH) {
+          rows.push({ members: [member], width: memberBoxWidth });
         } else {
-          rows[currentRow].push(memberBox);
-          currentRowWidth += memberBoxWidth;
+          currentRow.members.push(member);
+          currentRow.width += memberBoxWidth;
         }
       }
+
+      const justifiedRows = rows.map(({ members, width }, index) => {
+        if (index === rows.length - 1)
+          return members.map((member) => <MemberBox member={member} extra={0} />);
+
+        const extra = (WIDTH - width) / members.length;
+
+        return members.map((member, i) => (
+          <MemberBox member={member} extra={Math.floor(extra * (i + 1)) - Math.floor(extra * i)} />
+        ));
+      });
 
       return (
         <div width="100%" direction="column">
@@ -94,7 +110,7 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
             </text>
           </box>
           <>
-            {rows.map((row) => (
+            {justifiedRows.map((row) => (
               <div width="100%" location="left">
                 {row}
               </div>
