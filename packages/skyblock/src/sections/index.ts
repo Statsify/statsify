@@ -47,7 +47,7 @@ export interface SectionInput {
   garden?: RawGarden | null;
   prices?: PriceMap;
   items?: ItemsResource;
-  rawItems?: RawItemsResource;
+  rawItems?: APIData;
 }
 
 export interface Section<K extends keyof MemberView> {
@@ -140,11 +140,7 @@ export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
   NETWORTH_SECTION,
 ];
 
-export function getApiSettings(
-  profile: RawProfile,
-  member: RawMember,
-  museum?: RawMuseum
-): ApiSettings {
+export function getApiSettings(profile: APIData, member: APIData, museum?: APIData): ApiSettings {
   const settings: ApiSettings = {
     skills: member.player_data?.experience !== undefined,
     // With the inventory API off, inventory can still hold the sacks bag.

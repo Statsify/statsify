@@ -8,7 +8,7 @@
 
 import { type ChocolateSection, RARITIES } from "#types";
 import { RABBITS } from "#data";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // In the factory's order
 const EMPLOYEES = [
@@ -26,7 +26,7 @@ const PRESTIGE_CHOCOLATE = [
   150_000_000, 1_000_000_000, 4_000_000_000, 10_000_000_000, 30_000_000_000,
 ];
 
-export function getChocolate(member: RawMember): ChocolateSection | null {
+export function getChocolate(member: APIData): ChocolateSection | null {
   const easter = member.events?.easter;
   const found = new Set(
     Object.entries(easter?.rabbits ?? {})
