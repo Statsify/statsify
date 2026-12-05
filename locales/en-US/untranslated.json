@@ -169,6 +169,33 @@
       "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
     }
   },
+  "games": {
+    "arcade": "Arcade",
+    "arenabrawl": "Arena Brawl",
+    "bedwars": "BedWars",
+    "blitzsg": "BlitzSG",
+    "buildbattle": "Build Battle",
+    "challenges": "Challenges",
+    "copsandcrims": "Cops and Crims",
+    "duels": "Duels",
+    "general": "General",
+    "megawalls": "MegaWalls",
+    "murdermystery": "Murder Mystery",
+    "paintball": "Paintball",
+    "parkour": "Parkour",
+    "pit": "Pit",
+    "quake": "Quake",
+    "skywars": "SkyWars",
+    "smashheroes": "Smash Heroes",
+    "speeduhc": "Speed UHC",
+    "tntgames": "TNT Games",
+    "turbokartracers": "Turbo Kart Racers",
+    "uhc": "UHC",
+    "vampirez": "VampireZ",
+    "walls": "Walls",
+    "warlords": "Warlords",
+    "woolgames": "WoolGames"
+  },
   "minecraft": {
     "uuid": "UUID"
   },
