@@ -15,7 +15,7 @@ import { getSkills } from "./skills.js";
 import { getSlayers } from "./slayers.js";
 import { hasMarket } from "../profiles.js";
 import type { ApiSettings, ItemsResource, MemberView, PriceMap } from "#types";
-import type { RawItemsResource, RawMember, RawMuseum, RawMuseumMember, RawProfile } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export type SectionNeed = "museum" | "prices" | "items";
 
@@ -26,7 +26,7 @@ export interface SectionInput {
   museum?: APIData;
   prices?: PriceMap;
   items?: ItemsResource;
-  rawItems?: RawItemsResource;
+  rawItems?: APIData;
 }
 
 export interface Section<K extends keyof MemberView> {

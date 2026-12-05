@@ -95,7 +95,7 @@ function getStoredAccessories(member: APIData, items: ItemsResource) {
   return stored;
 }
 
-function readBag(member: RawMember, items: ItemsResource): Bag | null {
+function readBag(member: APIData, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
@@ -143,7 +143,7 @@ function readBag(member: RawMember, items: ItemsResource): Bag | null {
 // Every unowned tier above the bag's best in a chain is a step.
 function getSteps(
   { active, owned, contacts }: Bag,
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap | undefined
 ) {
@@ -226,7 +226,7 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
 
 // Without a market, nothing has a cost.
 export function getAccessorySteps(
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap,
   market: boolean
@@ -234,15 +234,17 @@ export function getAccessorySteps(
   const bag = readBag(member, items);
   if (!bag) return null;
 
+  const highestAccessoryPower: number | undefined =
+    member.accessory_bag_storage?.highest_magical_power;
   return {
     accessoryPower: bag.accessoryPower,
-    highestAccessoryPower: member.accessory_bag_storage?.highest_magical_power,
+    highestAccessoryPower,
     steps: getSteps(bag, member, items, market ? prices : undefined),
   };
 }
 
 export function getAccessories(
-  member: RawMember,
+  member: APIData,
   items: ItemsResource,
   prices: PriceMap,
   market: boolean

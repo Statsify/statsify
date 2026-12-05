@@ -18,10 +18,7 @@ import {
 import { getPetLevel } from "#leveling";
 import { getPetName } from "#data";
 import { getPetTexture, resourceTexture } from "#textures";
-import { prettify, removeFormatting, romanNumeral } from "@statsify/util";
-import type { RawBazaar, RawItem, RawPet } from "#raw";
-
-type Attributes = NonNullable<NonNullable<RawItem["tag"]>["ExtraAttributes"]>;
+import { prettify, removeFormatting, romanNumeral, type APIData } from "@statsify/util";
 
 const COLOR_HATS = new Set([
   "PARTY_HAT_CRAB",
@@ -82,7 +79,7 @@ export function parseBazaar(raw: APIData): Bazaar {
 const toUpperCase = (value: unknown) => String(value).toUpperCase();
 
 // Pet keys use the API's tier, without Tier Boost.
-const petKey = (pet: RawPet, level: number) =>
+const petKey = (pet: APIData, level: number) =>
   `LVL_${level}_${pet.tier}_${pet.type}${pet.skin ? `${SKINNED}${pet.skin}` : ""}`;
 
 const bookKeys = (attributes: APIData) =>
@@ -135,7 +132,7 @@ function midasKey(id: string, attributes: APIData) {
   return paid >= maxBid ? key : id;
 }
 
-const skinnedKey = (id: string, attributes: Attributes) => `${id}${SKINNED}${attributes.skin}`;
+const skinnedKey = (id: string, attributes: APIData) => `${id}${SKINNED}${attributes.skin}`;
 
 function parsePetInfo(attributes: APIData | undefined): APIData | undefined {
   if (typeof attributes?.petInfo !== "string") return;
@@ -169,7 +166,7 @@ export function listingKey(item: APIData): string | undefined {
 }
 
 // This mirrors the networth library's getItemId, which reads the map.
-function getNetworthId(id: string, attributes: Attributes, map: PriceMap) {
+function getNetworthId(id: string, attributes: APIData, map: PriceMap) {
   const price = (key: string) => map.entries[key]?.coins;
 
   // It compares prices[skinned] > prices[id], which is false with no id price.
@@ -199,7 +196,7 @@ function getNetworthId(id: string, attributes: Attributes, map: PriceMap) {
 }
 
 // The library interpolates a pet's price between the priced levels around it.
-function getPetLookupKeys(pet: RawPet, map: PriceMap) {
+function getPetLookupKeys(pet: APIData, map: PriceMap) {
   const { level } = getPetLevel(pet);
   const keyAtLevel = (pricedLevel: number) => {
     const unskinned = petKey({ ...pet, skin: null }, pricedLevel);
@@ -214,7 +211,7 @@ function getPetLookupKeys(pet: RawPet, map: PriceMap) {
 }
 
 // The keys the library reads for an item's base price, before modifiers.
-export function lookupKeys(itemOrPet: RawItem | RawPet, map: PriceMap): string[] {
+export function lookupKeys(itemOrPet: APIData, map: PriceMap): string[] {
   if ("exp" in itemOrPet) return getPetLookupKeys(itemOrPet, map);
 
   const attributes = itemOrPet.tag?.ExtraAttributes;

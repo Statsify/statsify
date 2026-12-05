@@ -10,7 +10,7 @@ import { boostedRarity, getPetLevel, getPetScore } from "#leveling";
 import { RARITIES, type ItemsResource, type PetView, type PetsSection } from "#types";
 import { getPetName } from "#data";
 import { getPetTexture } from "#textures";
-import type { RawMember, RawPet } from "#raw";
+import type { APIData } from "@statsify/util";
 
 function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   const rarity = boostedRarity(pet);
@@ -29,8 +29,9 @@ function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   };
 }
 
-export function getPets(member: RawMember, items?: ItemsResource): PetsSection {
-  const pets = (member.pets_data?.pets ?? [])
+export function getPets(member: APIData, items?: ItemsResource): PetsSection {
+  const raw: APIData[] = member.pets_data?.pets ?? [];
+  const pets = raw
     .map((pet) => toPetView(pet, items))
     .toSorted(
       (a, b) =>

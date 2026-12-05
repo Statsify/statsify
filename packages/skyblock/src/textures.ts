@@ -8,7 +8,7 @@
 
 import { PET_TEXTURES } from "#data";
 import { RARITIES, type ItemTexture, type ItemsResource, type Rarity } from "#types";
-import type { RawItem } from "#raw";
+import type { APIData } from "@statsify/util";
 
 // 1.8 ids for the items resource's accessory materials.
 const MATERIAL_IDS: Record<string, number> = {

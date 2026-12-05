@@ -8,7 +8,7 @@
 
 import { LEVELING } from "#data";
 import { toSkyBlockLevel } from "#leveling";
-import { minecraftColors } from "@statsify/util";
+import { minecraftColors, type APIData } from "@statsify/util";
 import type { Freshness, GameMode, PlayerRef, ProfileSummary, SkyBlockProfilesView } from "#types";
 
 const GAME_MODES: Record<string, GameMode> = {
@@ -27,10 +27,10 @@ export const getGameMode = ({ game_mode }: APIData): GameMode =>
   GAME_MODES[game_mode ?? "normal"] ?? "normal";
 
 // Ironman, stranded and bingo profiles can't use the Auction House or Bazaar.
-export const hasMarket = (profile: RawProfile) => getGameMode(profile) === "normal";
+export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
-function isNew(member: RawMember) {
-  const skillXp = Object.entries(member.player_data?.experience ?? {}).some(
+function isNew(member: APIData) {
+  const skillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
     ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0
   );
   // With the inventory API off, inventory can still hold the sacks bag.
