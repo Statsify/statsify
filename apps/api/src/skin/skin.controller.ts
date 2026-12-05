@@ -80,7 +80,7 @@ export class SkinController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiServiceUnavailableResponse({ type: ErrorResponse })
   async getWarlordsRender(@Query() options: WarlordsRenderDto) {
-    const render = await this.#skinService.getWarlordsRender(options);
+    const render = await this.skinService.getWarlordsRender(options);
     return new StreamableFile(render, { type: "image/png" });
   }
 
