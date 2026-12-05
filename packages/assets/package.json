@@ -8,7 +8,8 @@
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
-    "fmt:ci": "oxfmt --check"
+    "fmt:ci": "oxfmt --check",
+    "blur-backgrounds": "node src/blur-backgrounds.ts"
   },
   "dependencies": {
     "@statsify/logger": "workspace:^",
