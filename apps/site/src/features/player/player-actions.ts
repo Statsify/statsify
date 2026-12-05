@@ -25,7 +25,7 @@ export type ActionResult<T> =
 // The API keeps its budget slot even if the site times out.
 const ACTION_TIMEOUT_MS = 10_000;
 
-// nginx must pass Cloudflare's CF-Connecting-IP through.
+// Only the Cloudflare Tunnel reaches the site on 127.0.0.1, so this header can't be forged.
 function clientIp(): string {
   return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
 }
