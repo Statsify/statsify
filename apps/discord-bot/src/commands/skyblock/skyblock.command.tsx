@@ -34,7 +34,7 @@ import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
 import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-leaderboard.argument";
 import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
 import { hasMuseum } from "@statsify/skyblock/display";
-import { getItemIcon } from "@statsify/skyblock/icons";
+import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -102,6 +102,7 @@ export class SkyBlockCommand {
 
   constructor(apiService: ApiService) {
     this.#apiService = apiService;
+    setHeadSource((hash) => apiService.getSkyBlockHead(hash));
   }
 
   @SubCommand({
