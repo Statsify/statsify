@@ -4,15 +4,22 @@ authors = ["Jacob Koshy <jababakoshy@gmail.com>"]
 version = "0.1.0"
 edition = "2021"
 
+[features]
+default = ["gpu"]
+gpu = ["dep:image", "dep:thiserror", "dep:wgpu", "dep:winit"]
+
 [dependencies]
 bytemuck = { version = "1.23.0", features = ["derive"] }
-cgmath = "0.18.0"
-image = "0.25.6"
-thiserror = "2.0.12"
+cgmath = { workspace = true }
+image = { workspace = true, default-features = false, features = ["png"], optional = true }
+thiserror = { workspace = true, optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wgpu = { version = "30.0.0", features = ["webgl"] }
-winit = "0.29"
+wgpu = { workspace = true, features = ["webgl"], optional = true }
+winit = { workspace = true, optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-wgpu = "30.0.0"
+wgpu = { workspace = true, optional = true }
+
+[lints]
+workspace = true
