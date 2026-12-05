@@ -6,19 +6,51 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ImageVariant, PoolBusyError } from "@statsify/profiles/pool";
+import { type CardChoice, type ImageVariant, PoolBusyError } from "@statsify/profiles/pool";
+import { ORPCError } from "@orpc/client";
+import { unfurlCard } from "~/features/game/game-data";
 import { cacheHeaders } from "~/lib/cache";
 import { isUuid, normalizeUuid } from "@statsify/util/util";
 import { join } from "node:path";
 import { proxySkin } from "./skin.server";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { RENDER_QUEUE_LIMIT, renderPool } from "./render-pool.server";
+import { RENDER_QUEUE_LIMIT, RENDER_TIMEOUT_MS, renderPool } from "./render-pool.server";
 import { redis } from "./redis.server";
 import { repoRoot } from "./repo-root.server";
 import { resolvePlayer } from "~/features/player/resolve";
 import { rpcServerClient } from "./rpc.server";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Redis } from "ioredis";
+
+interface GameImage {
+  game: string;
+  mode: string | null;
+  submode: string | null;
+  period: string | null;
+}
+
+const GAME_PARAM = /^\w{1,32}$/;
+
+// A missing selection uses the general card and an invalid one returns null.
+export function parseGameImage(search: URLSearchParams): GameImage | null | undefined {
+  const game = search.get("game");
+  const mode = search.get("mode");
+  const submode = search.get("submode");
+  const period = search.get("period");
+  if (game === null) return mode === null && submode === null && period === null ? undefined : null;
+  const named = (value: string | null) => value === null || GAME_PARAM.test(value);
+  return GAME_PARAM.test(game) && named(mode) && named(submode) && named(period)
+    ? { game, mode, submode, period }
+    : null;
+}
+
+class GameImageNotFoundError extends Error {
+  constructor() {
+    super("No game page for this image");
+    this.name = "GameImageNotFoundError";
+  }
+}
 
 const PLACEHOLDERS: Record<ImageVariant, string> = {
   og: "og-home.png",
@@ -28,9 +60,14 @@ const PLACEHOLDERS: Record<ImageVariant, string> = {
 
 // Each PNG takes about 300 KB of the leaderboard Redis.
 const CACHE_TTL_SECONDS = 20;
-// Outlasts the pool's 14-second render timeout, so waiters don't render too.
-const LOCK_TTL_MS = 15_000;
+// Outlasts the owner's slowest path: 5 s for the player and skin, the render,
+// and 1 s to cache it.
+const LOCK_TTL_MS = 5000 + RENDER_TIMEOUT_MS + 1000;
 const LOCK_POLL_MS = 100;
+// Frees the lock only while it holds the owner's token, so a late owner can't
+// free the next one's.
+const RELEASE_LOCK = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) end return 0`;
+
 const NO_STORE = { "Cache-Control": "no-store" };
 
 interface ImagePolicy {
@@ -91,7 +128,8 @@ const matchesEtag = (ifNoneMatch: string, etag: string) =>
 export async function playerImageResponse(
   request: Request,
   uuidParam: string,
-  variant: ImageVariant
+  variant: ImageVariant,
+  game?: GameImage
 ): Promise<Response> {
   if (!isUuid(uuidParam)) return new Response(null, { status: 404 });
   const uuid = normalizeUuid(uuidParam);
@@ -101,6 +139,7 @@ export async function playerImageResponse(
     const image = await renderPlayerImage({
       uuid,
       variant,
+      game,
       ifNoneMatch: request.headers.get("If-None-Match"),
     });
 
@@ -128,6 +167,7 @@ export async function playerImageResponse(
 
     if (error instanceof SkinUnavailableError)
       return new Response(null, { status: 502, headers: NO_STORE });
+    if (error instanceof GameImageNotFoundError) return new Response(null, { status: 404 });
 
     throw error;
   }
@@ -137,10 +177,12 @@ export async function playerImageResponse(
 async function renderPlayerImage({
   uuid,
   variant,
+  game,
   ifNoneMatch,
 }: {
   uuid: string;
   variant: ImageVariant;
+  game?: GameImage;
   ifNoneMatch: string | null;
 }): Promise<PlayerImage> {
   const identity = await resolvePlayer(uuid);
@@ -150,26 +192,34 @@ async function renderPlayerImage({
   if (ifNoneMatch && matchesEtag(ifNoneMatch, formatImageEtag(updatedAt)))
     return { kind: "unchanged", updatedAt };
 
-  const key = `site:image:${variant}:${identity.uuid}:${updatedAt}`;
+  // A page without a submode or period keeps its existing cache key.
+  const card = game
+    ? `${game.game}:${game.mode ?? ""}${game.submode === null ? "" : `.${game.submode}`}${game.period === null ? "" : `@${game.period}`}:`
+    : "";
+  const key = `site:image:${variant}:${card}${identity.uuid}:${updatedAt}`;
   const lock = `${key}:lock`;
   const client = await redis();
 
   const cached = await client.getBuffer(key);
   if (cached) return { kind: "card", png: new Uint8Array(cached), updatedAt };
 
-  const locked = (await client.set(lock, "1", "PX", LOCK_TTL_MS, "NX")) === "OK";
+  const token = randomUUID();
+  const takeLock = async () => (await client.set(lock, token, "PX", LOCK_TTL_MS, "NX")) === "OK";
 
-  if (!locked) {
+  if (!(await takeLock())) {
     const waited = await waitForImage(client, key, lock);
     if (waited) return { kind: "card", png: new Uint8Array(waited), updatedAt };
+    // The owner failed or ran out of time: render as the next owner, or answer
+    // busy rather than render unlocked.
+    if (!(await takeLock())) throw new PoolBusyError();
   }
 
   try {
-    const rendered = await renderCard(identity.uuid, variant, updatedAt);
+    const rendered = await renderCard(identity.uuid, variant, updatedAt, game);
     await client.set(key, Buffer.from(rendered), "EX", CACHE_TTL_SECONDS);
     return { kind: "card", png: rendered, updatedAt };
   } finally {
-    if (locked) await client.del(lock);
+    await client.eval(RELEASE_LOCK, 1, lock, token);
   }
 }
 
@@ -213,16 +263,45 @@ async function waitForImage(
   if (Date.now() >= deadline) return null;
   await sleep(LOCK_POLL_MS);
 
+  // Read the lock first because its owner writes the image before releasing it.
+  const held = await client.exists(lock);
   const image = await client.getBuffer(key);
   if (image) return image;
 
-  return (await client.exists(lock)) ? waitForImage(client, key, lock, deadline) : null;
+  return held ? waitForImage(client, key, lock, deadline) : null;
+}
+
+async function gameCard(
+  uuid: string,
+  { game, mode, submode, period }: GameImage
+): Promise<CardChoice> {
+  const page = await rpcServerClient.player
+    .game({
+      uuid,
+      game,
+      mode: mode ?? undefined,
+      submode: submode ?? undefined,
+      period: period ?? undefined,
+    })
+    .catch((error: unknown) => {
+      if (
+        error instanceof ORPCError &&
+        (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
+      ) {
+        throw new GameImageNotFoundError();
+      }
+
+      throw error;
+    });
+
+  return unfurlCard(page);
 }
 
 async function renderCard(
   uuid: string,
   variant: ImageVariant,
-  updatedAt: number
+  updatedAt: number,
+  game?: GameImage
 ): Promise<Uint8Array<ArrayBuffer>> {
   // Loading the player and skin takes a while, so a full queue answers busy
   // first.
@@ -230,13 +309,18 @@ async function renderCard(
   if (renders.pending + loading >= RENDER_QUEUE_LIMIT) throw new PoolBusyError();
 
   loading++;
-  const [full, skin] = await Promise.all([
+  const loads = [
+    game ? gameCard(uuid, game) : { card: "general" as const },
     rpcServerClient.player.full({ uuid }),
     fetchSkin(uuid),
-  ]).finally(() => loading--);
+  ] as const;
+  // A failed load keeps the slot until the others settle, since they still run.
+  await Promise.allSettled(loads);
+  loading--;
+  const [card, full, skin] = await Promise.all(loads);
 
   return renders.render({
-    card: "general",
+    ...card,
     variant,
     player: full.player,
     guild: full.guild,

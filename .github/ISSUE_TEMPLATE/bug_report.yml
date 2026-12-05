@@ -20,6 +20,7 @@ body:
         - verify-server
         - "@statsify/api-client"
         - "@statsify/assets"
+        - "@statsify/catalog"
         - "@statsify/config"
         - "@statsify/contract"
         - "@statsify/discord"

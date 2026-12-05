@@ -18,12 +18,15 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
 
     if (!player) throw notFound();
 
-    // UUIDs, old names and other casings all land on the current name, on the
-    // same page.
+    // Lowercase the game too so an old name and game casing redirect once.
     if (player.username !== params.name) {
       throw redirect({
         to: ".",
-        params: (current) => ({ ...current, name: player.username }),
+        params: ({ game, ...current }) => ({
+          ...current,
+          name: player.username,
+          ...(game && { game: game.toLowerCase() }),
+        }),
         search: true,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
