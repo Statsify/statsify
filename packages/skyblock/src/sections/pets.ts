@@ -12,7 +12,7 @@ import { getPetName } from "#data";
 import { getPetTexture, resourceTexture } from "#textures";
 import type { RawMember, RawPet } from "#raw";
 
-function toPetView(pet: RawPet, items: ItemsResource | undefined): PetView {
+function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   const rarity = boostedRarity(pet);
   const heldItem = pet.heldItem ? items?.items[pet.heldItem] : undefined;
 

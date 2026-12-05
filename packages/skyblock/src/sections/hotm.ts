@@ -10,7 +10,7 @@ import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import type { HotmSection } from "#types";
-import type { RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
 
