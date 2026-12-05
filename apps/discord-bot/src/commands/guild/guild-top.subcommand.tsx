@@ -52,6 +52,22 @@ const GUILD_TOP_MODES: GuildTopMode[] = [
 
 const findModeIndex = (key: string) => GUILD_TOP_MODES.findIndex(([mode]) => `${mode}` === key);
 
+function getRequestedPage(
+  interaction: Interaction,
+  pageCount: number
+): [modeIndex: number, page: number] {
+  if (!interaction.isMessageComponentInteraction()) return [0, 0];
+
+  const [, , key, target] = parseCustomId(interaction.getCustomId()).values;
+
+  if (interaction.isSelectMenuInteraction()) {
+    const page = Number(target);
+    return [findModeIndex(interaction.getData().values[0]), page < pageCount ? page : 0];
+  }
+
+  return [findModeIndex(key), getScrolledPage(target, pageCount)];
+}
+
 export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
   @SubCommand({ description: (t) => t("commands.guild-top"), args: GuildArgument })
   async top(context: CommandContext) {
@@ -75,7 +91,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     };
 
     const pageCount = Math.ceil(guild.members.length / GUILD_TOP_PAGE_SIZE);
-    const [modeIndex, page] = this.#getRequestedPage(interaction, pageCount);
+    const [modeIndex, page] = getRequestedPage(interaction, pageCount);
     const [key, title] = GUILD_TOP_MODES[modeIndex];
 
     const getCustomId = getGuildCustomId(context, guild.id);
@@ -127,22 +143,6 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     const type = context.option<GuildQuery>("type");
 
     return this.apiService.getGuild(query, type, user, context.getCacheLevel());
-  }
-
-  #getRequestedPage(
-    interaction: Interaction,
-    pageCount: number
-  ): [modeIndex: number, page: number] {
-    if (!interaction.isMessageComponentInteraction()) return [0, 0];
-
-    const [, , key, target] = parseCustomId(interaction.getCustomId()).values;
-
-    if (interaction.isSelectMenuInteraction()) {
-      const page = Number(target);
-      return [findModeIndex(interaction.getData().values[0]), page < pageCount ? page : 0];
-    }
-
-    return [findModeIndex(key), getScrolledPage(target, pageCount)];
   }
 
   async #generateGuildTopPage(

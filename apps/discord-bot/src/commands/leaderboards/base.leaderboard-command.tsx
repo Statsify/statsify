@@ -54,6 +54,27 @@ export interface CreateLeaderboardOptions {
   getLeaderboardDataIcon?: GetLeaderboardDataIcon;
 }
 
+function getLeaderboardParams(interaction: Interaction): LeaderboardParams {
+  if (interaction.isCommandInteraction()) return { input: 0, type: LeaderboardQuery.PAGE };
+
+  const [action] = parseCustomId(interaction.getCustomId()).values;
+
+  if (!interaction.isModalInteraction())
+    return { input: Number(action), type: LeaderboardQuery.PAGE };
+
+  const input = interaction.getData().components[0].components[0].value;
+
+  if (action === LeaderboardQuery.INPUT) return { input, type: LeaderboardQuery.INPUT };
+
+  const positionInput = input.trim();
+  const position = Number(positionInput);
+
+  if (!/^\d+$/.test(positionInput) || position < 1)
+    throw new ErrorMessage("errors.leaderboardInvalidPosition");
+
+  return { input: position, type: LeaderboardQuery.POSITION };
+}
+
 export class BaseLeaderboardCommand {
   protected async createLeaderboard({
     context,
@@ -67,7 +88,7 @@ export class BaseLeaderboardCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const params = this.#getLeaderboardParams(interaction);
+    const params = getLeaderboardParams(interaction);
     const logo = await getLogo(user);
 
     const props: BaseLeaderboardProps = {
@@ -118,27 +139,6 @@ export class BaseLeaderboardCommand {
     ]);
 
     return { ...message, components: [row], attachments: [] };
-  }
-
-  #getLeaderboardParams(interaction: Interaction): LeaderboardParams {
-    if (interaction.isCommandInteraction()) return { input: 0, type: LeaderboardQuery.PAGE };
-
-    const [action] = parseCustomId(interaction.getCustomId()).values;
-
-    if (!interaction.isModalInteraction())
-      return { input: Number(action), type: LeaderboardQuery.PAGE };
-
-    const input = interaction.getData().components[0].components[0].value;
-
-    if (action === LeaderboardQuery.INPUT) return { input, type: LeaderboardQuery.INPUT };
-
-    const positionInput = input.trim();
-    const position = Number(positionInput);
-
-    if (!/^\d+$/.test(positionInput) || position < 1)
-      throw new ErrorMessage("errors.leaderboardInvalidPosition");
-
-    return { input: position, type: LeaderboardQuery.POSITION };
   }
 
   async #renderLeaderboardMessage(
