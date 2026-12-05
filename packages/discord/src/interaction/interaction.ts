@@ -72,7 +72,7 @@ export class Interaction {
   isSelectMenuInteraction() {
     return (
       this.isMessageComponentInteraction() &&
-      this.getData().component_type === ComponentType.SelectMenu
+      this.getData().component_type === ComponentType.StringSelect
     );
   }
 

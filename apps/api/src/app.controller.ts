@@ -48,7 +48,7 @@ export class AppController {
   healthz() {
     return this.health.check([
       () =>
-        this.mongoose.pingCheck("mongo", { connection: this.connection, timeout: PING_TIMEOUT }),
+        this.mongoose.pingCheck("mongo", { connection: this.connection }).withTimeout(PING_TIMEOUT),
       () =>
         this.healthIndicator
           .check("redis")

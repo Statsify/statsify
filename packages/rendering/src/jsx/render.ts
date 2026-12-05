@@ -111,23 +111,23 @@ const renderRecursive = (
 };
 
 export function render(node: ElementNode, theme?: Theme): Canvas {
-  const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-  const instructionsTransaction = transaction?.startChild({
+  const instructionsTransaction = Sentry.startInactiveSpan({
     op: "jsx.createInstructions",
-    description: "Create instructions",
+    name: "Create instructions",
+    onlyIfParent: true,
   });
 
   const instructions = createInstructions(node);
 
-  instructionsTransaction?.finish();
+  instructionsTransaction?.end();
 
   const width = Math.round(getTotalSize(instructions.x));
   const height = Math.round(getTotalSize(instructions.y));
 
-  const renderTransaction = transaction?.startChild({
+  const renderTransaction = Sentry.startInactiveSpan({
     op: "jsx.render",
-    description: "Render JSX",
+    name: "Render JSX",
+    onlyIfParent: true,
   });
 
   const canvas = createCanvas(width, height);
@@ -143,7 +143,7 @@ export function render(node: ElementNode, theme?: Theme): Canvas {
 
   renderRecursive(ctx, context, { ...intrinsicRenders, ...theme?.elements }, instructions, 0, 0);
 
-  renderTransaction?.finish();
+  renderTransaction?.end();
 
   return canvas;
 }

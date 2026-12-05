@@ -36,15 +36,17 @@ export class SentryInterceptor implements NestInterceptor {
       headers: req.headers,
     });
 
-    let transaction: ReturnType<Sentry.Hub["startTransaction"]> | undefined;
+    let transaction: Sentry.Transaction | undefined;
 
     if (!url.pathname.includes("/skin") && !url.pathname.includes("/healthz")) {
+      // oxlint-disable-next-line no-deprecated -- moving to startSpan is a Sentry 8 rework
       transaction = Sentry.startTransaction({
         op: "request",
         name: `${req.method} ${url.pathname}`,
       });
 
-      Sentry.configureScope((scope) => scope.setSpan(transaction));
+      // oxlint-disable-next-line no-deprecated -- moving to startSpan is a Sentry 8 rework
+      Sentry.getCurrentScope().setSpan(transaction);
     }
 
     return next.handle().pipe(
@@ -53,17 +55,20 @@ export class SentryInterceptor implements NestInterceptor {
         const isInternalError = err instanceof InternalServerErrorException;
 
         if (isHttpException && !isInternalError) {
-          transaction?.finish();
+          transaction?.end();
           throw err;
         }
 
         Sentry.captureException(err);
-        transaction?.setHttpStatus(500);
-        transaction?.finish();
+
+        if (transaction) {
+          Sentry.setHttpStatus(transaction, 500);
+          transaction.end();
+        }
 
         throw err;
       }),
-      tap(() => transaction?.finish())
+      tap(() => transaction?.end())
     );
   }
 }

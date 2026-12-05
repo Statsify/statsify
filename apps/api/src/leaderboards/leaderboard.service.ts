@@ -39,11 +39,10 @@ export abstract class LeaderboardService {
     remove = false
   ) {
     const fields = getLeaderboardFields(constructor);
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
+    const child = Sentry.startInactiveSpan({
       op: "redis",
-      description: `add ${constructor.name} leaderboards`,
+      name: `add ${constructor.name} leaderboards`,
+      onlyIfParent: true,
     });
 
     const pipeline = this.redis.pipeline();
@@ -70,7 +69,7 @@ export abstract class LeaderboardService {
 
     await pipeline.exec();
 
-    child?.finish();
+    child?.end();
   }
 
   async getLeaderboard<T>(
@@ -196,11 +195,10 @@ export abstract class LeaderboardService {
   }
 
   async getLeaderboardRankings<T>(constructor: Constructor<T>, fields: string[], id: string) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
+    const child = Sentry.startInactiveSpan({
       op: "redis",
-      description: `get ${constructor.name} rankings`,
+      name: `get ${constructor.name} rankings`,
+      onlyIfParent: true,
     });
 
     const pipeline = this.redis.pipeline();
@@ -225,7 +223,7 @@ export abstract class LeaderboardService {
 
     const responses = await pipeline.exec();
 
-    child?.finish();
+    child?.end();
 
     if (!responses) throw new InternalServerErrorException();
 
@@ -271,11 +269,10 @@ export abstract class LeaderboardService {
     bottom: number,
     sort = "DESC"
   ) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
+    const child = Sentry.startInactiveSpan({
       op: "redis",
-      description: `get ${constructor.name} leaderboards`,
+      name: `get ${constructor.name} leaderboards`,
+      onlyIfParent: true,
     });
 
     const name = constructor.name.toLowerCase();
@@ -285,7 +282,7 @@ export abstract class LeaderboardService {
       ? this.redis.zrange(field, top, bottom, "WITHSCORES")
       : this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
 
-    child?.finish();
+    child?.end();
 
     return scores.map(([id, score], i) => ({ id, score, index: i + top }));
   }

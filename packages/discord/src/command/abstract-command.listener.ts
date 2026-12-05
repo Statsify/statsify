@@ -136,7 +136,7 @@ export abstract class AbstractCommandListener {
     preconditions = [],
     message,
   }: ExecuteCommandOptions) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
+    const transaction = Sentry.getActiveSpan();
 
     try {
       for (const precondition of preconditions) {
@@ -146,7 +146,7 @@ export abstract class AbstractCommandListener {
       const response = await command.execute(context);
 
       if (typeof response !== "object") return;
-      transaction?.finish();
+      transaction?.end();
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
@@ -157,13 +157,13 @@ export abstract class AbstractCommandListener {
       });
     } catch (err) {
       if (err instanceof Message) {
-        transaction?.finish();
+        transaction?.end();
         return context.reply(err);
       }
 
       this.logger.error(`An error occurred when running "${commandName}"`);
       this.logger.error(err);
-      transaction?.finish();
+      transaction?.end();
     }
   }
 

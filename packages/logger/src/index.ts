@@ -81,7 +81,7 @@ export class Logger implements LoggerService {
     let normalizedMessage = message;
 
     if (message instanceof Error) {
-      const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
+      const transaction = Sentry.getActiveSpan();
       transaction?.setStatus("internal_error");
 
       Sentry.captureException(message);
@@ -142,7 +142,7 @@ export class Logger implements LoggerService {
     let normalizedMessage = message;
 
     if (message instanceof Error) {
-      const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
+      const transaction = Sentry.getActiveSpan();
       transaction?.setStatus("internal_error");
 
       Sentry.captureException(message);

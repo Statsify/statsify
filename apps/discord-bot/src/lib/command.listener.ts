@@ -57,9 +57,11 @@ export class CommandListener extends AbstractCommandListener {
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
+    // oxlint-disable-next-line no-deprecated -- moving to startSpan is a Sentry 8 rework
     const transaction = Sentry.startTransaction({ name: commandName, op: "command" });
 
-    Sentry.configureScope((scope) => scope.setSpan(transaction));
+    // oxlint-disable-next-line no-deprecated -- moving to startSpan is a Sentry 8 rework
+    Sentry.getCurrentScope().setSpan(transaction);
 
     Sentry.setContext("command", {
       command: commandName,

@@ -292,11 +292,10 @@ export class ApiService {
     method: Method = "GET",
     { body, headers, responseType = "json" }: ExtraData = {}
   ): Promise<T> {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
+    const child = Sentry.startInactiveSpan({
       op: "http.client",
-      description: `${method} ${url}`,
+      name: `${method} ${url}`,
+      onlyIfParent: true,
     });
 
     const baseUrl = this.#apiRoute.endsWith("/") ? this.#apiRoute : `${this.#apiRoute}/`;
@@ -329,8 +328,10 @@ export class ApiService {
       throw toRequestError(error);
     });
 
-    child?.setHttpStatus(response.status);
-    child?.finish();
+    if (child) {
+      Sentry.setHttpStatus(child, response.status);
+      child.end();
+    }
 
     if (!response.ok) {
       const data = await response.json().catch(() => undefined);
