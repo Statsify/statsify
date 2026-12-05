@@ -3,7 +3,8 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["VITE_SENTRY_RELEASE"]
+      "env": ["VITE_SENTRY_RELEASE"],
+      "dependsOn": ["^build", "@statsify/skin-renderer#build:wasm"]
     }
   }
 }
