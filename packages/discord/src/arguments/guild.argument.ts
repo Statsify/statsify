@@ -43,8 +43,8 @@ class GuildQueryArgument extends AbstractArgument {
     const query = context.option<string>(this.name, "");
     const userId = context.getInteraction().getUserId();
 
-    return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, () =>
-      apiClient.getAutocomplete(AutocompleteType.GUILD, userId, query)
+    return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, (trimmed) =>
+      apiClient.getAutocomplete(AutocompleteType.GUILD, userId, trimmed)
     );
   }
 
