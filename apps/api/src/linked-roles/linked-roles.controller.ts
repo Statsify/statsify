@@ -35,18 +35,18 @@ const MESSAGES = {
 @Controller("/linked-roles")
 @ApiExcludeController()
 export class LinkedRolesController {
-  readonly #logger = new Logger("LinkedRolesController");
+  private readonly logger = new Logger("LinkedRolesController");
 
-  readonly #linkedRolesService: LinkedRolesService;
+  private readonly linkedRolesService: LinkedRolesService;
 
   constructor(linkedRolesService: LinkedRolesService) {
-    this.#linkedRolesService = linkedRolesService;
+    this.linkedRolesService = linkedRolesService;
   }
 
   @Get()
   @Redirect()
   authorize(@Res({ passthrough: true }) reply: FastifyReply) {
-    if (!this.#linkedRolesService.enabled) throw new NotFoundException();
+    if (!this.linkedRolesService.enabled) throw new NotFoundException();
 
     const state = randomBytes(16).toString("base64url");
     reply.header("set-cookie", stateCookie(state, 300));
@@ -62,7 +62,7 @@ export class LinkedRolesController {
     @Query("code") code?: string,
     @Query("state") state?: string
   ) {
-    if (!this.#linkedRolesService.enabled) throw new NotFoundException();
+    if (!this.linkedRolesService.enabled) throw new NotFoundException();
 
     const expectedState = readCookie(request, STATE_COOKIE);
     reply.header("set-cookie", stateCookie("", 0));
@@ -73,13 +73,13 @@ export class LinkedRolesController {
       const tokens = await exchangeCode(code);
       if (!tokens) return { message: MESSAGES.failed };
 
-      const connection = await this.#linkedRolesService.connect(tokens);
+      const connection = await this.linkedRolesService.connect(tokens);
       if (!connection) return { message: MESSAGES.unverified };
 
-      const pushed = await this.#linkedRolesService.pushLatest(connection);
+      const pushed = await this.linkedRolesService.pushLatest(connection);
       return { message: pushed ? MESSAGES.linked : MESSAGES.failed };
     } catch (error) {
-      this.#logger.error(error);
+      this.logger.error(error);
       return { message: MESSAGES.failed };
     }
   }

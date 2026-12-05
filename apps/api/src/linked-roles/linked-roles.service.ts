@@ -39,13 +39,13 @@ const roleConnectionPath = `/users/@me/applications/${applicationId}/role-connec
 
 @Injectable()
 export class LinkedRolesService {
-  readonly #logger = new Logger("LinkedRolesService");
+  private readonly logger = new Logger("LinkedRolesService");
 
   readonly enabled = !!(applicationId && clientSecret && redirectUri && key);
 
-  readonly #roleConnectionModel: ReturnModelType<typeof RoleConnection>;
-  readonly #userModel: ReturnModelType<typeof User>;
-  readonly #playerService: Circular<PlayerService>;
+  private readonly roleConnectionModel: ReturnModelType<typeof RoleConnection>;
+  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly playerService: Circular<PlayerService>;
 
   constructor(
     @InjectModel(RoleConnection)
@@ -54,22 +54,22 @@ export class LinkedRolesService {
     @Inject(forwardRef(() => PlayerService))
     playerService: Circular<PlayerService>
   ) {
-    this.#roleConnectionModel = roleConnectionModel;
-    this.#userModel = userModel;
-    this.#playerService = playerService;
+    this.roleConnectionModel = roleConnectionModel;
+    this.userModel = userModel;
+    this.playerService = playerService;
   }
 
   async connect(tokens: DiscordTokens): Promise<RoleConnection | null> {
     const response = await discordRequest("GET", "/users/@me", tokens.access_token);
     const { id }: { id: string } = await response.json();
-    const user = await this.#userModel.findOne({ id }).select({ uuid: true }).lean().exec();
+    const user = await this.userModel.findOne({ id }).select({ uuid: true }).lean().exec();
 
     if (!user?.uuid) {
       await revokeToken(tokens.access_token);
       return null;
     }
 
-    return this.#roleConnectionModel
+    return this.roleConnectionModel
       .findOneAndUpdate(
         { id },
         {
@@ -87,15 +87,15 @@ export class LinkedRolesService {
 
   async pushLatest(connection: RoleConnection) {
     try {
-      const player = await this.#playerService.get(connection.uuid, CacheLevel.CACHE);
+      const player = await this.playerService.get(connection.uuid, CacheLevel.CACHE);
 
-      if (player && (await this.#push(connection, getPushBody(player)))) return true;
+      if (player && (await this.push(connection, getPushBody(player)))) return true;
     } catch (error) {
-      this.#logger.error(error);
+      this.logger.error(error);
     }
 
     // Clearing pushedAt lets the next player save retry the push
-    await this.#roleConnectionModel
+    await this.roleConnectionModel
       .updateOne({ id: connection.id }, { $set: { pushedAt: 0 } })
       .exec();
 
@@ -110,7 +110,7 @@ export class LinkedRolesService {
       const body = getPushBody(player);
 
       // Claiming the push in this query stops concurrent saves pushing twice
-      const connection = await this.#roleConnectionModel
+      const connection = await this.roleConnectionModel
         .findOneAndUpdate(
           {
             uuid: player.uuid,
@@ -122,9 +122,9 @@ export class LinkedRolesService {
         .lean()
         .exec();
 
-      if (connection) await this.#push(connection, body);
+      if (connection) await this.push(connection, body);
     } catch (error) {
-      this.#logger.error(error);
+      this.logger.error(error);
     }
   }
 
@@ -132,14 +132,14 @@ export class LinkedRolesService {
     if (!this.enabled) return;
 
     try {
-      const others = await this.#roleConnectionModel
+      const others = await this.roleConnectionModel
         .find({ uuid, id: { $ne: id } })
         .lean()
         .exec();
 
-      await Promise.all(others.map((connection) => this.#disconnect(connection)));
+      await Promise.all(others.map((connection) => this.disconnect(connection)));
 
-      const connection = await this.#roleConnectionModel
+      const connection = await this.roleConnectionModel
         .findOneAndUpdate(
           { id },
           { $set: { uuid, pushedAt: Date.now() } },
@@ -150,7 +150,7 @@ export class LinkedRolesService {
 
       if (connection) await this.pushLatest(connection);
     } catch (error) {
-      this.#logger.error(error);
+      this.logger.error(error);
     }
   }
 
@@ -158,15 +158,15 @@ export class LinkedRolesService {
     if (!this.enabled) return;
 
     try {
-      const connection = await this.#roleConnectionModel.findOne({ id }).lean().exec();
-      if (connection) await this.#disconnect(connection);
+      const connection = await this.roleConnectionModel.findOne({ id }).lean().exec();
+      if (connection) await this.disconnect(connection);
     } catch (error) {
-      this.#logger.error(error);
+      this.logger.error(error);
     }
   }
 
-  async #push(connection: RoleConnection, body: string) {
-    const accessToken = await this.#getAccessToken(connection);
+  private async push(connection: RoleConnection, body: string) {
+    const accessToken = await this.getAccessToken(connection);
     if (!accessToken) return false;
 
     try {
@@ -174,23 +174,23 @@ export class LinkedRolesService {
     } catch (error) {
       // The user removed Statsify from their authorized apps
       if (error instanceof DiscordRequestError && error.status === 401) {
-        await this.#roleConnectionModel.deleteOne({ id: connection.id }).exec();
+        await this.roleConnectionModel.deleteOne({ id: connection.id }).exec();
         return false;
       }
 
       throw error;
     }
 
-    await this.#roleConnectionModel
+    await this.roleConnectionModel
       .updateOne({ id: connection.id }, { $set: { pushedBody: body } })
       .exec();
 
     return true;
   }
 
-  async #disconnect(connection: RoleConnection) {
+  private async disconnect(connection: RoleConnection) {
     try {
-      const accessToken = await this.#getAccessToken(connection);
+      const accessToken = await this.getAccessToken(connection);
 
       // Revoking invalidates the token, so it has to come after the delete
       if (accessToken) {
@@ -199,24 +199,24 @@ export class LinkedRolesService {
         );
       }
     } catch (error) {
-      this.#logger.error(error);
+      this.logger.error(error);
     } finally {
-      await this.#roleConnectionModel.deleteOne({ id: connection.id }).exec();
+      await this.roleConnectionModel.deleteOne({ id: connection.id }).exec();
     }
   }
 
-  async #getAccessToken(connection: RoleConnection) {
+  private async getAccessToken(connection: RoleConnection) {
     if (connection.expiresAt > Date.now() + EXPIRY_MARGIN_MS)
       return decrypt(connection.accessToken);
 
     const tokens = await refreshTokens(decrypt(connection.refreshToken));
 
     if (!tokens) {
-      await this.#roleConnectionModel.deleteOne({ id: connection.id }).exec();
+      await this.roleConnectionModel.deleteOne({ id: connection.id }).exec();
       return;
     }
 
-    await this.#roleConnectionModel
+    await this.roleConnectionModel
       .updateOne({ id: connection.id }, { $set: encryptTokens(tokens) })
       .exec();
 
