@@ -11,7 +11,7 @@ import { NotFoundException } from "./base.404.js";
 export class SkyBlockNotFoundException extends NotFoundException {
   itemName?: string;
 
-  constructor(message: "skyblock" | "profile" | "item" | "price", itemName?: string) {
+  constructor(message: "skyblock" | "profile" | "item" | "price" | "head", itemName?: string) {
     super({ message, itemName });
   }
 }
