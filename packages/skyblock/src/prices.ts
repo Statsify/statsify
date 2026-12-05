@@ -88,7 +88,7 @@ const bookKeys = (attributes: APIData) =>
     ([name, level]) => `ENCHANTMENT_${toUpperCase(name)}_${level}`
   );
 
-function runeKey(attributes: Attributes) {
+function runeKey(attributes: APIData) {
   const [rune] = Object.entries(attributes.runes ?? {});
   return rune && toUpperCase(`RUNE_${rune[0]}_${rune[1]}`);
 }

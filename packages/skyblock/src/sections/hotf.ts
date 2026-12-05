@@ -17,7 +17,7 @@ import type { APIData } from "@statsify/util";
 const TIER_TOKENS = [1, 2, 2, 2, 2, 2, 2, 2];
 const CENTER_TOKENS = [0, 1, 1, 1, 1, 2];
 
-export function getHotf(member: RawMember): HotfSection | null {
+export function getHotf(member: APIData): HotfSection | null {
   const tree = member.skill_tree;
   const xp = tree?.experience?.foraging;
   if (xp === undefined) return null;

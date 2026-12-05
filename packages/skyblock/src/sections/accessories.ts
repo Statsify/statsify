@@ -303,7 +303,7 @@ const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute ===
 
 // Nothing lists what Tuning Box I to IX give, so only 0 and X have a total.
 function getTuningTotal(
-  member: RawMember,
+  member: APIData,
   accessoryPower: number,
   enrichments: number,
   spent: number
@@ -354,7 +354,7 @@ export function getAccessories(
   );
 
   const storage = member.accessory_bag_storage;
-  const tuning = storage?.tuning?.slot_0 ?? {};
+  const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
   const tuningPoints = add(...Object.values(tuning));
   const enrichments = bag.active.filter((view) => view.enrichment).length;
   const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;

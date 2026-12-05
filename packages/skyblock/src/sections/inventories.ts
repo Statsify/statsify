@@ -6,11 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup, type APIData } from "@statsify/util";
 import { decodeSlots, toToolkitItemView } from "#items";
 import { resourceItem } from "#textures";
 import type { InventoriesSection, InventoryId, ItemView, ItemsResource, Slots } from "#types";
-import type { RawMember, RawNbt, RawToolkit } from "#raw";
 
 // The bags are paged at the size of an ender chest page.
 const PAGE_SIZE = 45;
@@ -25,7 +24,7 @@ const BAGS = {
 
 const toPages = (slots: Slots) => (slots.length > 0 ? arrayGroup(slots, PAGE_SIZE) : [[]]);
 
-export const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
+export const sortByKey = (blobs: Record<string, APIData> = {}) =>
   Object.entries(blobs)
     .toSorted(([a], [b]) => Number(a) - Number(b))
     .map(([, blob]) => blob);
@@ -34,12 +33,12 @@ export const sortByKey = (blobs: Record<string, RawNbt> = {}) =>
 const moveHotbarLast = (slots: Slots) => [...slots.slice(9), ...slots.slice(0, 9)];
 
 // The used-up Hunting Toolkit item sits beside the tools, so it's skipped.
-function getToolkitSlots(toolkit: RawToolkit, items: ItemsResource) {
+function getToolkitSlots(toolkit: APIData, items: ItemsResource) {
   const slots: ItemView[] = [];
   for (const [kind, tools] of Object.entries(toolkit)) {
     if (!Array.isArray(tools) || kind === "HUNTING_TOOLKIT") continue;
 
-    for (const blob of tools as (RawNbt | null)[]) {
+    for (const blob of tools) {
       const view = blob && toToolkitItemView(blob, items);
       if (view) slots.push(view);
     }
@@ -47,7 +46,7 @@ function getToolkitSlots(toolkit: RawToolkit, items: ItemsResource) {
   return slots;
 }
 
-export function getInventories(member: RawMember, items: ItemsResource): InventoriesSection | null {
+export function getInventories(member: APIData, items: ItemsResource): InventoriesSection | null {
   const inventory = member.inventory;
   if (!inventory?.inv_contents) return null;
 
@@ -76,7 +75,7 @@ export function getInventories(member: RawMember, items: ItemsResource): Invento
   if (rift?.ender_chest_contents)
     pages.riftEnderChest = toPages(decodeSlots(rift.ender_chest_contents));
 
-  const sacks = Object.entries(inventory.sacks_counts ?? {})
+  const sacks = Object.entries<number>(inventory.sacks_counts ?? {})
     .filter(([, count]) => count > 0)
     .map(([id, count]) => {
       const resource = items.items[id];

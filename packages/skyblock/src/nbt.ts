@@ -8,19 +8,17 @@
 
 import nbt from "prismarine-nbt";
 import { gunzipSync } from "node:zlib";
-import type { RawItem, RawItemAttributes } from "#raw";
+import type { APIData } from "@statsify/util";
 
-function decodeCompound(data: string | { data: string }) {
+function decodeCompound(data: string | APIData): APIData {
   const buffer = Buffer.from(typeof data === "string" ? data : data.data, "base64");
 
   // The async gunzip opens a zlib stream per blob, which tripled peak memory.
   return nbt.simplify(nbt.parseUncompressed(gunzipSync(buffer), "big"));
 }
 
-export function decodeInventory(data: string | { data: string }): (RawItem | null)[] {
-  const { i } = decodeCompound(data) as {
-    i?: (RawItem | Record<string, never>)[];
-  };
+export function decodeInventory(data: string | APIData): (APIData | null)[] {
+  const { i } = decodeCompound(data);
 
   // Garden and hunting toolkit blobs are one bare compound, not a slot list.
   if (!i) throw new TypeError("not an inventory blob: its NBT has no item list");
@@ -30,8 +28,7 @@ export function decodeInventory(data: string | { data: string }): (RawItem | nul
 }
 
 // A toolkit's tool is its bare ExtraAttributes, with no slot around it.
-export const decodeAttributes = (data: string | { data: string }) =>
-  decodeCompound(data) as RawItemAttributes;
+export const decodeAttributes = (data: string | APIData) => decodeCompound(data);
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;

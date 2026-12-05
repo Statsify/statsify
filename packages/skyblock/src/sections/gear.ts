@@ -10,7 +10,7 @@ import { decodeSlots, toItemView } from "#items";
 import { TUNING } from "./accessories.js";
 import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting, type APIData } from "@statsify/util";
 import { sortByKey } from "./inventories.js";
 import type { GearSection, ItemView, Loadout, Slots } from "#types";
 
@@ -31,7 +31,7 @@ const isWeaponLine = (line: string) => WEAPON_LINE.test(removeFormatting(line).t
 export const isWeapon = (item: ItemView) => isWeaponLine(item.lore.at(-1) ?? "");
 
 // A weapon's lore is read before its view is built, since most items aren't.
-function getWeapons({ inventory }: RawMember) {
+function getWeapons({ inventory }: APIData) {
   const blobs = [
     inventory?.inv_contents,
     inventory?.ender_chest_contents,

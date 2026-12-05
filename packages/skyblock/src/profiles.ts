@@ -19,8 +19,7 @@ import {
   type SkyBlockProfilesView,
   type StoredPlayerSkyBlock,
 } from "#types";
-import { minecraftColors } from "@statsify/util";
-import type { RawMember, RawProfile } from "#raw";
+import { minecraftColors, type APIData } from "@statsify/util";
 
 const GAME_MODES: Record<string, GameMode> = {
   normal: "normal",
@@ -80,7 +79,7 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     cuteName: profile.cute_name,
     gameMode,
     selected: profile.selected ?? false,
-    members: Object.entries(profile.members).map(([id, other]) => ({
+    members: Object.entries<APIData>(profile.members).map(([id, other]) => ({
       uuid: id,
       removed: other.profile?.deletion_notice !== undefined,
       invited: isPending(other),

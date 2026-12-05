@@ -18,7 +18,7 @@ import {
   type DungeonsSection,
   type Essence,
 } from "#types";
-import type { RawDungeonRun, RawDungeonType, RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 
@@ -39,7 +39,7 @@ function getGrade(score: number) {
 }
 
 // Of two runs with the same score, the faster one is best.
-function getBestRun(runs: RawDungeonRun[] = []): DungeonRun | undefined {
+function getBestRun(runs: APIData[] = []): DungeonRun | undefined {
   const scored = runs.map((run) => ({
     run,
     score: add(run.score_exploration, run.score_speed, run.score_skill, run.score_bonus),
@@ -62,7 +62,7 @@ function getBestRun(runs: RawDungeonRun[] = []): DungeonRun | undefined {
   };
 }
 
-function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloor[] {
+function getFloors(type: APIData | undefined, first: number): DungeonFloor[] {
   return Array.from({ length: 8 - first }, (_, i) => {
     const key = String(first + i);
     const completions = type?.tier_completions?.[key] ?? 0;

@@ -45,7 +45,7 @@ export interface SectionInput {
   garden?: APIData | null;
   prices?: PriceMap;
   items?: ItemsResource;
-  rawItems?: RawItemsResource;
+  rawItems?: APIData;
   // ranked is false only for a player known to have no rank.
   ranked?: boolean;
 }

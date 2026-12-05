@@ -8,7 +8,7 @@
 
 import { BESTIARY } from "#data";
 import { add } from "@statsify/math";
-import { prettify } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import { resourceTexture } from "#textures";
 import {
   AUCTION_KEYS,
@@ -18,7 +18,6 @@ import {
   type ItemsResource,
   type MiscSection,
 } from "#types";
-import type { RawHarp, RawMember, RawProfile } from "#raw";
 
 const TOP = 20;
 
@@ -59,7 +58,7 @@ function getTopCounts(bestiary: APIData | undefined, counts: Record<string, numb
 const CONSUMABLES: {
   id: string;
   max: number;
-  getUsed: (member: RawMember) => number | undefined;
+  getUsed: (member: APIData) => number | undefined;
 }[] = [
   {
     id: "METAPHYSICAL_SERUM",
@@ -107,7 +106,7 @@ export type JerryStat =
 // Every song played has a best, while a completions key can be a perfect one.
 const HARP_SONG = /^song_(.+)_best_completion$/;
 
-function getHarpSongs(harp: RawHarp = {}): MiscSection["harp"] {
+function getHarpSongs(harp: APIData = {}): MiscSection["harp"] {
   const count = (key: string) => {
     const value = harp[key];
     return typeof value === "number" ? value : 0;
@@ -128,7 +127,7 @@ function getHarpSongs(harp: RawHarp = {}): MiscSection["harp"] {
   return songs.toSorted((a, b) => a.song.localeCompare(b.song));
 }
 
-function getDragons(member: RawMember): Dragons {
+function getDragons(member: APIData): Dragons {
   const end = member.player_stats?.end_island;
   const fight = end?.dragon_fight;
   return {
@@ -143,7 +142,7 @@ function getDragons(member: RawMember): Dragons {
   };
 }
 
-function getConsumables(member: RawMember, items: ItemsResource): Consumable[] {
+function getConsumables(member: APIData, items: ItemsResource): Consumable[] {
   return CONSUMABLES.map(({ id, max, getUsed }) => {
     const resource = items.items[id];
     return {
@@ -157,7 +156,7 @@ function getConsumables(member: RawMember, items: ItemsResource): Consumable[] {
 }
 
 // The profile keeps an entry for each tier bought.
-function getCommunityUpgrades(profile: RawProfile): MiscSection["upgrades"] {
+function getCommunityUpgrades(profile: APIData): MiscSection["upgrades"] {
   const states = profile.community_upgrades?.upgrade_states ?? [];
   const tiers = new Map<string, number>();
   for (const { upgrade, tier } of states) {
@@ -175,7 +174,7 @@ const getTreeGifts = (gifts: Record<string, unknown> = {}) =>
     Object.entries(gifts).filter((entry): entry is [string, number] => typeof entry[1] === "number")
   );
 
-export function getMisc(profile: RawProfile, member: RawMember, items: ItemsResource): MiscSection {
+export function getMisc(profile: APIData, member: APIData, items: ItemsResource): MiscSection {
   const stats = member.player_stats ?? {};
   const auctions = stats.auctions ?? {};
   const winter = stats.winter ?? {};

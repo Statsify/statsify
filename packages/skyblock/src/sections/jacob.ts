@@ -9,7 +9,7 @@
 import { getDayStart } from "../calendar.js";
 import { resourceItem } from "#textures";
 import { type ItemsResource, JACOB_MEDALS, type JacobContest, type JacobSection } from "#types";
-import type { RawContest, RawMember } from "#raw";
+import type { APIData } from "@statsify/util";
 
 export const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 
@@ -22,7 +22,7 @@ const isBracket = (medal?: string): medal is JacobBracket =>
   JACOB_BRACKETS.includes(medal as JacobBracket);
 
 // A key is "<year>:<month>_<day>:<crop>", the year from 0 and the month from 1.
-function toContest(key: string, contest: RawContest): JacobContest {
+function toContest(key: string, contest: APIData): JacobContest {
   const [year, date, ...crop] = key.split(":");
   const [month, day] = date.split("_").map(Number);
   const position = contest.claimed_position;
@@ -37,7 +37,7 @@ function toContest(key: string, contest: RawContest): JacobContest {
   };
 }
 
-export function getJacob(member: RawMember, items?: ItemsResource): JacobSection | null {
+export function getJacob(member: APIData, items?: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;
   const brackets: Record<string, string[]> = jacob?.unique_brackets ?? {};
   const bests: Record<string, number> = jacob?.personal_bests ?? {};
@@ -47,7 +47,7 @@ export function getJacob(member: RawMember, items?: ItemsResource): JacobSection
   // Hypixel sends an empty record before the member's first contest.
   if (!jacob || (contests === 0 && crops.size === 0)) return null;
 
-  const history = Object.entries(jacob.contests ?? {}).map(([key, contest]) =>
+  const history = Object.entries<APIData>(jacob.contests ?? {}).map(([key, contest]) =>
     toContest(key, contest)
   );
   const medalsEarned = Object.fromEntries(
