@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIData } from "@statsify/util";
 import type { ItemStack } from "./item-stack.js";
 import { legacyMaterialId } from "./legacy-items.js";
 import { SLOTS, hypixelItem, inRange, kitKey } from "./kits.js";
@@ -37,7 +38,7 @@ export const BLITZ_KITS = withDefaults("blitz");
 export const MEGA_WALLS_KITS = withDefaults("megawalls");
 
 // Walls' InventoryLayout2 adds each item's name, or NONAME
-export function fromLegacyKit(layout: Readonly<Record<string, string>>): (ItemStack | undefined)[] {
+export function fromLegacyKit(layout: APIData): (ItemStack | undefined)[] {
   const slots: (ItemStack | undefined)[] = Array.from({ length: SLOTS });
 
   for (const [slot, value] of Object.entries(layout)) {
@@ -53,7 +54,7 @@ export function fromLegacyKit(layout: Readonly<Record<string, string>>): (ItemSt
 
 function fromDumpedKit(
   game: Game,
-  stored: Readonly<Record<string, string>> | null | undefined,
+  stored: APIData | null | undefined,
   name: string,
   level: number,
   renames: Readonly<Record<string, string>> = {}
@@ -103,14 +104,11 @@ export function megaWallsKitArmor(kit: string, level: number) {
 }
 
 export const fromBlitzKit = (
-  stored: Readonly<Record<string, string>> | null | undefined,
+  stored: APIData | null | undefined,
   kit: string,
   level: number,
   renames?: Readonly<Record<string, string>>
 ) => fromDumpedKit("blitz", stored, kit, level, renames);
 
-export const fromMegaWallsKit = (
-  stored: Readonly<Record<string, string>> | null | undefined,
-  kit: string,
-  level: number
-) => fromDumpedKit("megawalls", stored, kit, level);
+export const fromMegaWallsKit = (stored: APIData | null | undefined, kit: string, level: number) =>
+  fromDumpedKit("megawalls", stored, kit, level);

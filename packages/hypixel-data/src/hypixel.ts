@@ -7,40 +7,20 @@
  */
 
 import { ARMOR, HOTBAR, hypixelItem } from "./kits.js";
-import { type Compound, readNbt } from "./nbt.js";
+import { readNbt } from "./nbt.js";
 import { legacyBannerPattern, legacyDye, legacyEffect } from "./legacy-items.js";
 import { type ItemStack, namespaced } from "./item-stack.js";
+import type { APIData } from "@statsify/util";
 import { gunzipSync } from "fflate";
 
 const base64Bytes = (base64: string) =>
   Uint8Array.from(atob(base64), (char) => char.codePointAt(0)!);
 
-// Hypixel stores an empty slot as {}
-interface LegacyItem {
-  id?: number;
-  Count?: number;
-  Damage?: number;
-  tag?: {
-    display?: { Name?: string; Lore?: string[]; color?: number };
-    ench?: Compound[];
-    CustomPotionEffects?: { Id: number; Amplifier?: number }[];
-    Unbreakable?: number;
-    HideFlags?: number;
-    SkullOwner?: { Properties?: { textures?: { Value?: string }[] } };
-    BlockEntityTag?: {
-      Base?: number;
-      Patterns?: { Pattern: string; Color: number }[];
-    };
-  };
-}
-
 export const SKIN_HOST = "textures.minecraft.net";
 
 // A head's SkullOwner textures value is base64 JSON
 export function skinUrl(value: string) {
-  const profile = JSON.parse(new TextDecoder().decode(base64Bytes(value))) as {
-    textures?: { SKIN?: { url?: string } };
-  };
+  const profile = JSON.parse(new TextDecoder().decode(base64Bytes(value)));
 
   const url = profile.textures?.SKIN?.url;
   if (url === undefined) return undefined;
@@ -53,21 +33,21 @@ export function skinUrl(value: string) {
   return skin.href;
 }
 
-function itemStack({ id, Count, Damage, tag }: LegacyItem): ItemStack | undefined {
+function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
   if (id === undefined) return;
 
   const item = hypixelItem(id, Damage);
   if (!item) return;
 
   const texture = tag?.SkullOwner?.Properties?.textures?.[0]?.Value;
-  const effects = tag?.CustomPotionEffects?.map(({ Id, Amplifier = 0 }) => {
+  const effects = tag?.CustomPotionEffects?.map(({ Id, Amplifier = 0 }: APIData) => {
     const effect = legacyEffect(Id);
     if (!effect) throw new Error(`No 1.8 effect ${Id}`);
     return { id: effect, amplifier: Amplifier };
   });
 
   const banner = tag?.BlockEntityTag;
-  const patterns = banner?.Patterns?.map(({ Pattern, Color }) => ({
+  const patterns = banner?.Patterns?.map(({ Pattern, Color }: APIData) => ({
     pattern: legacyBannerPattern(Pattern),
     color: legacyDye(Color),
   }));
@@ -90,12 +70,12 @@ function itemStack({ id, Count, Damage, tag }: LegacyItem): ItemStack | undefine
   };
 }
 
-export function fromHypixelNBT({ data }: { data: number[] }): (ItemStack | undefined)[] {
-  const root = readNbt(gunzipSync(Uint8Array.from(data)));
+export function fromHypixelNBT(inventory: APIData): (ItemStack | undefined)[] {
+  const root = readNbt(gunzipSync(Uint8Array.from(inventory.data)));
   const items = root.i;
   if (!Array.isArray(items)) throw new TypeError("Hypixel's inventory NBT should have an i list");
 
-  return (items as LegacyItem[]).map(itemStack);
+  return (items as APIData[]).map(itemStack);
 }
 
 // The game shows the three main rows above the hotbar
