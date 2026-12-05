@@ -251,6 +251,6 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
       .color(message.includes("ADDING") ? STATUS_COLORS.success : STATUS_COLORS.error)
       .description(message);
 
-    this.#messageService.send(PREMIUM_LOG_CHANNEL, { embeds: [embed] });
+    void this.#messageService.send(PREMIUM_LOG_CHANNEL, { embeds: [embed] });
   }
 }

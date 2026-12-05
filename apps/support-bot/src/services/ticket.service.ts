@@ -261,6 +261,6 @@ export class TicketService {
 
     if (!ticket) return;
 
-    interaction.sendFollowup({ content: ticket.username, ephemeral: true });
+    await interaction.sendFollowup({ content: ticket.username, ephemeral: true });
   }
 }

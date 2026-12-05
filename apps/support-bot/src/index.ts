@@ -70,7 +70,7 @@ const websocket = new WebsocketShard({
 
 await loadEvents(websocket, join(directory, "./events"));
 const listener = CommandListener.create(websocket, rest, commands);
-Container.get(TicketService).init();
+await Container.get(TicketService).init();
 
 await listener.listen();
 
