@@ -1,8 +1,8 @@
 //! Item model definitions (`items/*.json`) resolved into the layers an item draws.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use statsify_minecraft_models::{bake_quads, ModelQuads, Version};
+use statsify_minecraft_models::{bake_quads, GuiLight, Version};
 
 use crate::raster::{compose, Transform, Transformation};
 use crate::snbt::{parse_compound, Snbt};
@@ -19,13 +19,38 @@ const LEGACY_TURN: Transform = Transform {
   scale: [0.625; 3],
 };
 
+/// A model as an item draws it, without the parents and display contexts it came from.
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Model {
-  pub quads: ModelQuads,
+  /// Whether the model draws `layers` flat instead of its quads.
+  pub generated: bool,
+  pub layers: Vec<String>,
+  pub quads: Vec<ModelQuad>,
   pub gui: Option<Transform>,
+  #[serde(with = "GuiLightName")]
+  pub gui_light: GuiLight,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ModelQuad {
+  pub texture: String,
+  pub corners: [[f64; 3]; 4],
+  pub uvs: [[f64; 2]; 4],
+  pub tint_index: Option<i64>,
+  pub shade: bool,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(remote = "GuiLight", rename_all = "lowercase")]
+enum GuiLightName {
+  Side,
+  Front,
 }
 
 /// A model 26.3 draws in code.
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Special {
   pub kind: String,
   /// A head's mob.
@@ -35,7 +60,7 @@ pub(crate) struct Special {
   pub transformation: Transformation,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Layer {
   pub model: Model,
   pub tints: Vec<TintSource>,
@@ -49,7 +74,7 @@ impl Layer {
       return Vec::new();
     }
 
-    let model = &self.model.quads;
+    let model = &self.model;
 
     if model.generated {
       return model.layers.iter().map(String::as_str).collect();
@@ -67,11 +92,26 @@ impl Layer {
   }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Branches {
   pub component: String,
   pub on_true: Vec<Layer>,
   pub on_false: Vec<Layer>,
+}
+
+impl Branches {
+  pub(crate) fn layers(&self, item: &ItemStack) -> &[Layer] {
+    if has_component(item, &self.component) {
+      &self.on_true
+    } else {
+      &self.on_false
+    }
+  }
+}
+
+/// Of the components a `has_component` condition can ask for, Hypixel's items only have a dye.
+fn has_component(item: &ItemStack, component: &str) -> bool {
+  component == "minecraft:dyed_color" && item.color.is_some()
 }
 
 /// The layers an item draws, bottom first.
@@ -285,8 +325,7 @@ impl Resolver<'_> {
 
     match id_field(model, "property").as_deref() {
       Some("minecraft:has_component") => {
-        let component = id_field(model, "component");
-        Ok(component.as_deref() == Some("minecraft:dyed_color") && item.color.is_some())
+        Ok(id_field(model, "component").is_some_and(|component| has_component(item, &component)))
       }
 
       Some("minecraft:component") => {
@@ -383,7 +422,21 @@ impl Resolver<'_> {
       gui = Some(compose(&LEGACY_TURN, &gui.unwrap_or_default()));
     }
 
-    Ok(Model { quads, gui })
+    let faces = quads.quads.into_iter().map(|quad| ModelQuad {
+      texture: quad.texture,
+      corners: quad.corners,
+      uvs: quad.uvs,
+      tint_index: quad.tint_index,
+      shade: quad.shade,
+    });
+
+    Ok(Model {
+      generated: quads.generated,
+      layers: quads.layers,
+      quads: faces.collect(),
+      gui,
+      gui_light: quads.gui_light,
+    })
   }
 
   /// 1.8.9 drew block items through their own item model and its gui transform.

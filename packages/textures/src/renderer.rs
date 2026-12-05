@@ -7,7 +7,7 @@ use crate::glint::{self, GLINT, LEGACY_GLINT};
 use crate::items::{resolve, Layer};
 use crate::raster::{rasterize, Quad};
 use crate::special::{self, Pass};
-use crate::textures::{frame, texture};
+use crate::textures::{frame, Source};
 use crate::{asset_path, ItemStack, PackStack, Result};
 
 /// Skin PNGs by the URL items give them under.
@@ -72,122 +72,124 @@ impl ItemRenderer {
     skins: &Skins,
   ) -> Result<RgbaImage> {
     let tick = f64::from(tick);
-    let mut icon = self.base(item, scale, tick, skins)?;
+    let layers = resolve(&self.stack, item)?;
+    let mut icon = draw(&self.stack, &layers, item, scale, tick, skins)?;
 
     if item.enchanted == Some(true) {
-      let id = if self.legacy_glint {
-        LEGACY_GLINT
-      } else {
-        GLINT
-      };
-      let texture = texture(&self.stack, id, 0.0)?;
-      glint::draw(&mut icon, &texture, self.legacy_glint, tick);
+      glint::draw(&mut icon, &self.stack, self.legacy_glint, tick)?;
     }
 
     Ok(icon)
   }
+}
 
-  fn base(&self, item: &ItemStack, scale: u32, tick: f64, skins: &Skins) -> Result<RgbaImage> {
-    let layers = resolve(&self.stack, item)?;
+/// Draws an item's layers, without its glint.
+pub(crate) fn draw(
+  source: &impl Source,
+  layers: &[Layer],
+  item: &ItemStack,
+  scale: u32,
+  tick: f64,
+  skins: &Skins,
+) -> Result<RgbaImage> {
+  let animated: Vec<_> = layers
+    .iter()
+    .flat_map(Layer::texture_ids)
+    .map(|id| source.frame(id, tick))
+    .collect::<Result<Vec<_>>>()?
+    .into_iter()
+    .flatten()
+    .collect();
 
-    let animated: Vec<_> = layers
+  // Fading between the same two ticks is a cross-fade of the icons on them
+  if let Some(first) = animated.first() {
+    let fades = animated
       .iter()
-      .flat_map(Layer::texture_ids)
-      .map(|id| frame(&self.stack, id, tick))
-      .collect::<Result<Vec<_>>>()?
-      .into_iter()
-      .flatten()
-      .collect();
+      .all(|frame| frame.blend > 0.0 && frame.start == first.start && frame.end == first.end);
 
-    // Fading between the same two ticks is a cross-fade of the icons on them
-    if let Some(first) = animated.first() {
-      let fades = animated
-        .iter()
-        .all(|frame| frame.blend > 0.0 && frame.start == first.start && frame.end == first.end);
-
-      if fades {
-        let mut icon = self.base(item, scale, first.start, skins)?;
-        mix(
-          &mut icon,
-          &self.base(item, scale, first.end, skins)?,
-          first.blend,
-        );
-        return Ok(icon);
-      }
+    if fades {
+      let mut icon = draw(source, layers, item, scale, first.start, skins)?;
+      let to = draw(source, layers, item, scale, first.end, skins)?;
+      mix(&mut icon, &to, first.blend);
+      return Ok(icon);
     }
+  }
 
-    let grass = layers
+  let grass = layers
+    .iter()
+    .any(|layer| layer.tints.iter().any(|tint| tint.is_grass()))
+    .then(|| source.texture("colormap/grass", 0.0))
+    .transpose()?;
+
+  let size = SIZE * scale;
+  let mut canvas = RgbaImage::new(size, size);
+
+  for layer in layers {
+    let colors = layer
+      .tints
       .iter()
-      .any(|layer| layer.tints.iter().any(|tint| tint.is_grass()))
-      .then(|| texture(&self.stack, "colormap/grass", 0.0))
-      .transpose()?;
+      .map(|tint| tint.color(item, grass.as_ref()))
+      .collect::<Result<Vec<_>>>()?;
 
-    let size = SIZE * scale;
-    let mut canvas = RgbaImage::new(size, size);
+    let model = &layer.model;
 
-    for layer in &layers {
-      let colors = layer
-        .tints
-        .iter()
-        .map(|tint| tint.color(item, grass.as_ref()))
-        .collect::<Result<Vec<_>>>()?;
+    if model.generated && layer.special.is_none() {
+      for (index, id) in model.layers.iter().enumerate() {
+        let pixels = source.texture(id, tick)?;
 
-      let model = &layer.model;
-
-      if model.quads.generated && layer.special.is_none() {
-        for (index, id) in model.quads.layers.iter().enumerate() {
-          let pixels = texture(&self.stack, id, tick)?;
-
-          match colors.get(index) {
-            Some(&color) => draw_over(&mut canvas, &tinted(&pixels, color)),
-            None => draw_over(&mut canvas, &pixels),
-          }
+        match colors.get(index) {
+          Some(&color) => draw_over(&mut canvas, &tinted(&pixels, color)),
+          None => draw_over(&mut canvas, &pixels),
         }
-
-        continue;
       }
 
-      let passes = match &layer.special {
-        Some(special) => special::passes(&self.stack, special, item, skins)?,
-        None => vec![self.elements(layer, &colors, tick)?],
-      };
-
-      for Pass { textures, quads } in passes {
-        let gui = model.gui.as_ref();
-        let pixels = rasterize(&quads, &textures, gui, model.quads.gui_light, scale);
-        draw_over(&mut canvas, &pixels);
-      }
+      continue;
     }
 
-    Ok(canvas)
+    let passes = match &layer.special {
+      Some(special) => special::passes(source, special, item, skins)?,
+      None => vec![elements(source, layer, &colors, tick)?],
+    };
+
+    for Pass { textures, quads } in passes {
+      let pixels = rasterize(
+        &quads,
+        &textures,
+        model.gui.as_ref(),
+        model.gui_light,
+        scale,
+      );
+      draw_over(&mut canvas, &pixels);
+    }
   }
 
-  fn elements(&self, layer: &Layer, colors: &[u32], tick: f64) -> Result<Pass> {
-    let ids = layer.texture_ids();
+  Ok(canvas)
+}
 
-    let quads = layer
-      .model
-      .quads
-      .quads
-      .iter()
-      .filter_map(|quad| {
-        Some(Quad {
-          corners: quad.corners,
-          uvs: quad.uvs,
-          texture: ids.iter().position(|id| *id == quad.texture)?,
-          tint: quad
-            .tint_index
-            .and_then(|index| colors.get(usize::try_from(index).ok()?).copied()),
-          shade: quad.shade,
-        })
+fn elements(source: &impl Source, layer: &Layer, colors: &[u32], tick: f64) -> Result<Pass> {
+  let ids = layer.texture_ids();
+
+  let quads = layer
+    .model
+    .quads
+    .iter()
+    .filter_map(|quad| {
+      Some(Quad {
+        corners: quad.corners,
+        uvs: quad.uvs,
+        texture: ids.iter().position(|id| *id == quad.texture)?,
+        tint: quad
+          .tint_index
+          .and_then(|index| colors.get(usize::try_from(index).ok()?).copied()),
+        shade: quad.shade,
       })
-      .collect();
+    })
+    .collect();
 
-    let textures = ids
-      .iter()
-      .map(|id| texture(&self.stack, id, tick))
-      .collect::<Result<_>>()?;
+  let textures = ids
+    .iter()
+    .map(|id| source.texture(id, tick))
+    .collect::<Result<_>>()?;
 
-    Ok(Pass { textures, quads })
-  }
+  Ok(Pass { textures, quads })
 }

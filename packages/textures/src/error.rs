@@ -45,6 +45,9 @@ pub enum Error {
   #[error("An atlas needs scales from 1 up, not {0:?}")]
   InvalidScales(Vec<u32>),
 
+  #[error("{0} isn't in the atlas")]
+  NotInAtlas(String),
+
   #[error(transparent)]
   Model(#[from] statsify_minecraft_models::Error),
 

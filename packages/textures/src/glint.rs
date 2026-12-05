@@ -6,11 +6,21 @@ use std::f64::consts::PI;
 use image::{Rgba, RgbaImage};
 
 use crate::canvas::channel;
+use crate::textures::Source;
+use crate::Result;
 
 pub(crate) const GLINT: &str = "misc/enchanted_glint_item";
 pub(crate) const LEGACY_GLINT: &str = "misc/enchanted_item_glint";
 
-const MS_PER_TICK: f64 = 50.0;
+pub(crate) const MS_PER_TICK: f64 = 50.0;
+
+pub(crate) fn texture_id(legacy_glint: bool) -> &'static str {
+  if legacy_glint {
+    LEGACY_GLINT
+  } else {
+    GLINT
+  }
+}
 
 struct Pass {
   angle: f64,
@@ -63,19 +73,24 @@ fn squared(texture: &RgbaImage, tint: [f64; 3]) -> RgbaImage {
 }
 
 /// Adds the glint to every pixel of the icon that isn't fully transparent.
-pub(crate) fn draw(icon: &mut RgbaImage, texture: &RgbaImage, legacy_glint: bool, tick: f64) {
+pub(crate) fn draw(
+  icon: &mut RgbaImage,
+  source: &impl Source,
+  legacy_glint: bool,
+  tick: f64,
+) -> Result<()> {
   let (passes, tint) = if legacy_glint {
     legacy(tick)
   } else {
     modern(tick)
   };
 
-  let glint = squared(texture, tint);
+  let glint = squared(&source.texture(texture_id(legacy_glint), 0.0)?, tint);
   let (width, height) = icon.dimensions();
   let (glint_width, glint_height) = glint.dimensions();
 
   if glint_width == 0 || glint_height == 0 {
-    return;
+    return Ok(());
   }
 
   let wrap = |coordinate: f64, size: u32| {
@@ -107,4 +122,6 @@ pub(crate) fn draw(icon: &mut RgbaImage, texture: &RgbaImage, legacy_glint: bool
       }
     }
   }
+
+  Ok(())
 }
