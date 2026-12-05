@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { FontRenderer, createInstructions, mcShadow, toDecimal } from "../src/index.js";
+import { FontRenderer, createInstructions, mcShadow, toDecimal } from "../src/index.ts";
 import { expect, it, suite } from "vitest";
 
 suite("createInstructions with no relative sizes", () => {
@@ -120,6 +120,17 @@ suite("createInstructions with remaining sizes", () => {
 
     expect(instructions.x.size).toBe(10);
     expect(instructions.children![1].x.size).toBe(6);
+  });
+
+  it("a remaining size next to a percentage", () => {
+    const instructions = createInstructions(
+      <div width={100} direction="row">
+        <div width="30%" />
+        <div width="remaining" />
+      </div>
+    );
+
+    expect(instructions.children![1].x.size).toBe(70);
   });
 
   it("a basic remaining size on the other axis", () => {

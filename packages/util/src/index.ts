@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./flatten.js";
-export * from "./unflatten.js";
-export * from "./minecraft-colors.js";
-export * from "./config.js";
-export * from "./util.js";
-export * from "./types.js";
+export * from "./flatten.ts";
+export * from "./unflatten.ts";
+export * from "./minecraft-colors.ts";
+export * from "./config.ts";
+export * from "./util.ts";
+export * from "./types.ts";
