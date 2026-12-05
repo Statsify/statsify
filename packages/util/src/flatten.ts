@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { isObject } from "./util.js";
-import type { APIData } from "./types.js";
+import { isObject } from "./util.ts";
+import type { APIData } from "./types.ts";
 
 export type Flatten<T> = Record<string | keyof T, any>;
 
@@ -20,10 +20,9 @@ export type DeepFlatten<T> =
             ? Pick<T, K>
             : DeepFlatten<V> extends infer FV
               ? {
-                  [P in keyof FV as `${Extract<K, string | number>}.${Extract<
-                    P,
-                    string | number
-                  >}`]: FV[P];
+                  [
+                    P in keyof FV as `${Extract<K, string | number>}.${Extract<P, string | number>}`
+                  ]: FV[P];
                 }
               : never
           : Pick<T, K>

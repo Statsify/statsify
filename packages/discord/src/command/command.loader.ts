@@ -12,6 +12,7 @@ import { readdir } from "node:fs/promises";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import type { CommandResolvable } from "./command.resolvable.js";
+import type { Constructor } from "@statsify/util";
 import { scanCommands } from "./command.builder.js";
 import { pathToFileURL } from "node:url";
 
@@ -29,19 +30,19 @@ export async function loadCommands(dir: string) {
   );
 }
 
+export function isCommandClass(value: unknown): value is Constructor<object> {
+  // try to filter out function exports since classes will not have a writeable prototype.
+  return (
+    typeof value === "function" && !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
+  );
+}
+
 async function importCommand(file: string) {
   const command = await import(file);
 
   return Object.keys(command)
     .filter((key) => key !== "default")
-    .filter((key) => {
-      const value = command[key];
-      // try to filter out function exports since classes will not have a writeable prototype.
-      return (
-        typeof value === "function" &&
-        !Object.getOwnPropertyDescriptor(value, "prototype")?.writable
-      );
-    })
+    .filter((key) => isCommandClass(command[key]))
     .map((key) => {
       try {
         const constructor = command[key];

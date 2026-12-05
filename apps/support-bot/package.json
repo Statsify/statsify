@@ -28,7 +28,7 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@sentry/node": "^7.120.4",
+    "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/discord": "workspace:^",
@@ -36,13 +36,13 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "^0.5.24",
-    "@typegoose/typegoose": "^13.5.0",
-    "discord-api-types": "^0.38.62",
-    "mongoose": "~9.9.5",
-    "reflect-metadata": "^0.2.2",
-    "skia-canvas": "4.0.2",
-    "tiny-discord": "https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776",
-    "typedi": "^0.10.0"
+    "@swc/helpers": "catalog:",
+    "@typegoose/typegoose": "catalog:",
+    "discord-api-types": "catalog:",
+    "mongoose": "catalog:",
+    "reflect-metadata": "catalog:",
+    "skia-canvas": "catalog:",
+    "tiny-discord": "catalog:",
+    "typedi": "catalog:"
   }
 }

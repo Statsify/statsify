@@ -24,13 +24,13 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class GuildService {
-  readonly #logger = new Logger("GuildService");
+  private readonly logger = new Logger("GuildService");
 
-  readonly #hypixelService: HypixelService;
-  readonly #playerService: PlayerService;
-  readonly #guildLeaderboardService: GuildLeaderboardService;
-  readonly #guildModel: ReturnModelType<typeof Guild>;
-  readonly #playerModel: ReturnModelType<typeof Player>;
+  private readonly hypixelService: HypixelService;
+  private readonly playerService: PlayerService;
+  private readonly guildLeaderboardService: GuildLeaderboardService;
+  private readonly guildModel: ReturnModelType<typeof Guild>;
+  private readonly playerModel: ReturnModelType<typeof Player>;
 
   constructor(
     hypixelService: HypixelService,
@@ -39,36 +39,36 @@ export class GuildService {
     @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
     @InjectModel(Player) playerModel: ReturnModelType<typeof Player>
   ) {
-    this.#hypixelService = hypixelService;
-    this.#playerService = playerService;
-    this.#guildLeaderboardService = guildLeaderboardService;
-    this.#guildModel = guildModel;
-    this.#playerModel = playerModel;
+    this.hypixelService = hypixelService;
+    this.playerService = playerService;
+    this.guildLeaderboardService = guildLeaderboardService;
+    this.guildModel = guildModel;
+    this.playerModel = playerModel;
   }
 
   async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
-    let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
+    let [cachedGuild, tag, displayName] = await this.getCachedGuild(inputtedTag, type);
 
-    if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
+    if (cachedGuild && this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
       return {
         ...deserialize(Guild, flatten(cachedGuild)),
         cached: true,
       };
     }
 
-    const guild = await this.#hypixelService.getGuild(
+    const guild = await this.hypixelService.getGuild(
       tag,
       type.toLowerCase() as Lowercase<GuildQuery>
     );
 
     if (!guild) {
-      await this.#handleGuildNotFound(cachedGuild, tag, type);
+      await this.handleGuildNotFound(cachedGuild, tag, type);
       throw new GuildNotFoundException(displayName);
     }
 
     // The cached guild isn't the one we got from the API, so merge with our saved copy of that guild instead
     if (guild.id !== cachedGuild?.id) {
-      [cachedGuild] = await this.#getCachedGuild(guild.id, GuildQuery.ID);
+      [cachedGuild] = await this.getCachedGuild(guild.id, GuildQuery.ID);
     }
 
     const memberMap = Object.fromEntries(
@@ -81,7 +81,7 @@ export class GuildService {
     const fetchMembers = guild.members.map(async (member) => {
       const cacheMember = memberMap[member.uuid];
 
-      await this.#getMemberName(member, cacheMember);
+      await this.getMemberName(member, cacheMember);
 
       // These members will need their player document updated with the correct guild id
       if (member.guildId !== guild.id) {
@@ -122,7 +122,7 @@ export class GuildService {
 
     guild.members = await Promise.all(fetchMembers);
 
-    await this.#playerModel
+    await this.playerModel
       .updateMany({ uuid: { $in: requireGuildId } }, { guildId: guild.id })
       .lean()
       .exec();
@@ -133,7 +133,7 @@ export class GuildService {
       .toReversed()
       .slice(0, 30)
       .entries()) {
-      const scaled = this.#scaleGexp(exp);
+      const scaled = this.scaleGexp(exp);
 
       guild.expHistory[index] = exp;
       guild.expHistoryDays[index] = day;
@@ -159,24 +159,24 @@ export class GuildService {
     const flatGuild = flatten(guild);
     const serializedGuild = serialize(Guild, flatGuild);
 
-    await this.#guildModel
+    await this.guildModel
       .replaceOne({ id: guild.id }, serializedGuild, { upsert: true })
       .lean()
       .exec();
 
-    await this.#guildLeaderboardService.addLeaderboards(Guild, serializedGuild, "id");
+    await this.guildLeaderboardService.addLeaderboards(Guild, serializedGuild, "id");
 
     return deserialize(Guild, flatGuild);
   }
 
-  async #getCachedGuild(
+  private async getCachedGuild(
     tag: string,
     type: GuildQuery
   ): Promise<[guild: Guild | null, tag: string, displayName?: string]> {
     tag = tag.toLowerCase();
 
     if (type === GuildQuery.PLAYER) {
-      const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
+      const player = await this.playerService.get(tag, CacheLevel.CACHE_ONLY, {
         uuid: true,
         displayName: true,
         guildId: true,
@@ -186,7 +186,7 @@ export class GuildService {
 
       if (!player.guildId) return [null, player.uuid, player.displayName];
 
-      const guild = (await this.#guildModel
+      const guild = (await this.guildModel
         .findOne()
         .where("id")
         .equals(player.guildId)
@@ -196,7 +196,7 @@ export class GuildService {
       return [guild, player.uuid, player.displayName];
     }
 
-    const guild = (await this.#guildModel
+    const guild = (await this.guildModel
       .findOne()
       .where(type === GuildQuery.ID ? "id" : "nameToLower")
       .equals(tag)
@@ -206,22 +206,22 @@ export class GuildService {
     return [guild, tag];
   }
 
-  async #handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
+  private async handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
     // There is nothing to delete so just escape
     if (!cachedGuild) return;
 
     if (type === GuildQuery.PLAYER) {
       // Remove this guild id from the player document, because the player is no longer in the guild
-      return await this.#playerModel
+      return await this.playerModel
         .updateOne({ uuid: tag }, { $unset: { guildId: "" } })
         .lean()
         .exec();
     }
 
-    return await this.#guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
+    return await this.guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
-  async #getMemberName(member: GuildMember, cachedMember?: GuildMember) {
+  private async getMemberName(member: GuildMember, cachedMember?: GuildMember) {
     if (cachedMember && Date.now() < cachedMember.expiresAt) {
       member.displayName = cachedMember.displayName;
       member.username = cachedMember.username;
@@ -230,7 +230,7 @@ export class GuildService {
       return;
     }
 
-    const player = await this.#playerService
+    const player = await this.playerService
       .get(member.uuid, CacheLevel.CACHE_ONLY, {
         username: true,
         displayName: true,
@@ -249,7 +249,7 @@ export class GuildService {
     }
 
     if (!member.username) {
-      this.#logger.error(`Could not get username data for: ${member.uuid}`);
+      this.logger.error(`Could not get username data for: ${member.uuid}`);
 
       member.username = `ERROR ${member.uuid}`;
       member.displayName = member.username;
@@ -259,7 +259,7 @@ export class GuildService {
     }
   }
 
-  #scaleGexp(exp: number) {
+  private scaleGexp(exp: number) {
     if (exp <= 200_000) return exp;
     if (exp <= 700_000) return (exp - 200_000) / 10 + 200_000;
     return Math.round((exp - 700_000) / 33 + 250_000);

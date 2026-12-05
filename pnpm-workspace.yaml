@@ -3,6 +3,27 @@ packages:
   - packages/**
   - '!packages/skin-renderer/pkg'
 
+catalog:
+  '@nestjs/common': ^12.6.3
+  '@nestjs/swagger': ^12.1.3
+  '@sentry/node': ^7.120.4
+  '@swc/helpers': ^0.5.24
+  '@typegoose/typegoose': ^13.5.0
+  '@types/node': ^25.9.12
+  chalk: ^6.0.1
+  date-fns: ^4.4.0
+  discord-api-types: ^0.38.62
+  ioredis: ^5.11.1
+  mongoose: ~9.9.5
+  reflect-metadata: ^0.2.2
+  skia-canvas: 4.0.2
+  tiny-discord: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
+  turbo: 2.11.13
+  typedi: ^0.10.0
+  typescript: ^7.0.2
+  undici: ^8.14.0
+  zod: ^4.6.7
+
 allowBuilds:
   '@nestjs/core': true
   '@scarf/scarf': true
@@ -11,14 +32,3 @@ allowBuilds:
   sharp: true
   skia-canvas: true
   unrs-resolver: true
-
-minimumReleaseAgeExclude:
-  - '@skia-canvas/darwin-arm64@4.0.2'
-  - '@skia-canvas/darwin-x64@4.0.2'
-  - '@skia-canvas/linux-arm64-glibc@4.0.2'
-  - '@skia-canvas/linux-arm64-musl@4.0.2'
-  - '@skia-canvas/linux-x64-glibc@4.0.2'
-  - '@skia-canvas/linux-x64-musl@4.0.2'
-  - '@skia-canvas/win32-arm64@4.0.2'
-  - '@skia-canvas/win32-x64@4.0.2'
-  - skia-canvas@4.0.2
