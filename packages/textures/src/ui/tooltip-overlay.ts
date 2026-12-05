@@ -9,6 +9,9 @@
 import type { McInventory } from "./mc-inventory.js";
 import { TOOLTIP_PADDING } from "../core/tooltip.js";
 
+// 1.8 draws tooltip text this many GUI pixels right of and above the cursor
+const CURSOR_OFFSET = 12;
+
 class TooltipOverlay {
   #canvas = document.createElement("canvas");
   #scale = 1;
@@ -49,11 +52,10 @@ class TooltipOverlay {
 
   move(event: PointerEvent) {
     const { width, height } = this.#canvas;
-    // 1.8 draws tooltip text 12 GUI pixels right of and above the cursor
-    let left = event.clientX + (12 - TOOLTIP_PADDING) * this.#scale;
-    let top = event.clientY - (12 + TOOLTIP_PADDING) * this.#scale;
+    let left = event.clientX + (CURSOR_OFFSET - TOOLTIP_PADDING) * this.#scale;
+    let top = event.clientY - (CURSOR_OFFSET + TOOLTIP_PADDING) * this.#scale;
 
-    if (left + width > innerWidth) left = event.clientX - width - 12 * this.#scale;
+    if (left + width > innerWidth) left = event.clientX - width - CURSOR_OFFSET * this.#scale;
     if (top + height > innerHeight) top = innerHeight - height - 2 * this.#scale;
 
     this.#canvas.style.left = `${Math.max(0, left)}px`;
