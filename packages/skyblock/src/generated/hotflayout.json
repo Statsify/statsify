@@ -1,0 +1,182 @@
+{
+  "250_gifts": {
+    "maxLevel": 40,
+    "x": 3,
+    "y": 4
+  },
+  "axe_toss": {
+    "maxLevel": 1,
+    "x": 5,
+    "y": 6
+  },
+  "beekeeper": {
+    "maxLevel": 1,
+    "x": 6,
+    "y": 0
+  },
+  "center_of_the_forest": {
+    "maxLevel": 5,
+    "x": 3,
+    "y": 3
+  },
+  "collector": {
+    "maxLevel": 50,
+    "x": 4,
+    "y": 6
+  },
+  "daily_wishes": {
+    "maxLevel": 100,
+    "x": 4,
+    "y": 4
+  },
+  "damage_boost": {
+    "maxLevel": 1,
+    "x": 1,
+    "y": 6
+  },
+  "deep_waters": {
+    "maxLevel": 50,
+    "x": 1,
+    "y": 5
+  },
+  "early_bird": {
+    "maxLevel": 1,
+    "x": 5,
+    "y": 4
+  },
+  "efficient_forager": {
+    "maxLevel": 100,
+    "x": 5,
+    "y": 2
+  },
+  "essence_fortune": {
+    "maxLevel": 50,
+    "x": 2,
+    "y": 0
+  },
+  "foraging_fortune": {
+    "maxLevel": 50,
+    "x": 3,
+    "y": 6
+  },
+  "foraging_madness": {
+    "maxLevel": 1,
+    "x": 1,
+    "y": 4
+  },
+  "forest_fisher": {
+    "maxLevel": 40,
+    "x": 1,
+    "y": 2
+  },
+  "forest_speed": {
+    "maxLevel": 50,
+    "x": 1,
+    "y": 0
+  },
+  "forest_strength": {
+    "maxLevel": 50,
+    "x": 5,
+    "y": 0
+  },
+  "free_trial": {
+    "maxLevel": 1,
+    "x": 5,
+    "y": 3
+  },
+  "galateas_might": {
+    "maxLevel": 50,
+    "x": 5,
+    "y": 5
+  },
+  "half_empty": {
+    "maxLevel": 25,
+    "x": 1,
+    "y": 1
+  },
+  "half_full": {
+    "maxLevel": 25,
+    "x": 5,
+    "y": 1
+  },
+  "homing_axe": {
+    "maxLevel": 1,
+    "x": 0,
+    "y": 2
+  },
+  "hunters_luck": {
+    "maxLevel": 50,
+    "x": 3,
+    "y": 5
+  },
+  "iron_lungs": {
+    "maxLevel": 50,
+    "x": 2,
+    "y": 4
+  },
+  "lottery": {
+    "maxLevel": 1,
+    "x": 0,
+    "y": 4
+  },
+  "luck_of_the_forest": {
+    "maxLevel": 40,
+    "x": 2,
+    "y": 6
+  },
+  "maniac_slicer": {
+    "maxLevel": 1,
+    "x": 6,
+    "y": 2
+  },
+  "monster_hunter": {
+    "maxLevel": 1,
+    "x": 0,
+    "y": 0
+  },
+  "precision_cutting": {
+    "maxLevel": 1,
+    "x": 6,
+    "y": 4
+  },
+  "ricochet": {
+    "maxLevel": 10,
+    "x": 3,
+    "y": 1
+  },
+  "speed_boost": {
+    "maxLevel": 50,
+    "x": 4,
+    "y": 2
+  },
+  "starlyn_supreme": {
+    "maxLevel": 100,
+    "x": 3,
+    "y": 2
+  },
+  "strength_boost": {
+    "maxLevel": 50,
+    "x": 2,
+    "y": 2
+  },
+  "sweep": {
+    "maxLevel": 50,
+    "x": 3,
+    "y": 7
+  },
+  "timber": {
+    "maxLevel": 10,
+    "x": 3,
+    "y": 0
+  },
+  "tree_whisperer": {
+    "maxLevel": 1,
+    "x": 1,
+    "y": 3
+  },
+  "two_for_one": {
+    "maxLevel": 100,
+    "x": 4,
+    "y": 0
+  }
+}

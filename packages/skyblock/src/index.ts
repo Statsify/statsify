@@ -19,9 +19,20 @@ export {
   type SectionInput,
   type SkyBlockSection,
 } from "./sections/index.ts";
+export { getChocolate } from "./sections/chocolate.ts";
+export { getCrimson, type Faction } from "./sections/crimson.ts";
 export { DUNGEON_CLASSES, type DungeonClass, type DungeonFloor } from "./sections/dungeons.ts";
 export type { InactiveAccessory } from "./sections/accessories.ts";
+export { TROPHY_TIERS, getFishing, type TrophyTier } from "./sections/fishing.ts";
+export { WHISPERS, getHotf, type Whisper } from "./sections/hotf.ts";
 export { POWDERS, type HotmSection, type Powder } from "./sections/hotm.ts";
+export {
+  JACOB_BRACKETS,
+  JACOB_MEDALS,
+  getJacob,
+  type JacobBracket,
+  type JacobMedal,
+} from "./sections/jacob.ts";
 export { SKILLS, type Skill } from "./sections/skills.ts";
 export { SLAYER_BOSSES, type SlayerBoss } from "./sections/slayers.ts";
 export type { NetworthSection } from "./networth/index.ts";
