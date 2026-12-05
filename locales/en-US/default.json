@@ -199,7 +199,7 @@
       "title": "Invalid Guild"
     },
     "invalidKit": {
-      "description": "That kit doesn't exist. Pick one from the suggestions instead.",
+      "description": "That kit doesn't exist.",
       "title": "Invalid Kit"
     },
     "invalidPlayer": {
