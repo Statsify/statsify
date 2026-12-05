@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * as Box from "./Box.js";
-export * as Div from "./Div.js";
-export * as Image from "./Image.js";
-export * as Text from "./Text.js";
+export * as Box from "./Box.ts";
+export * as Div from "./Div.ts";
+export * as Image from "./Image.ts";
+export * as Text from "./Text.ts";

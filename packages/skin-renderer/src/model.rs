@@ -406,8 +406,7 @@ impl Model {
     Ok(model)
   }
 
-  // Boots and a player head reach past the frame that fits a bare player, and every
-  // armored render pulls back with them so they share one scale
+  // Armor reaches past a bare player's frame, so every armored render shares one wider scale
   #[cfg(not(target_arch = "wasm32"))]
   pub fn camera_radius(&self) -> f32 {
     let radius = self.pose.camera_radius();
@@ -519,8 +518,7 @@ impl Model {
     let body = Part::Body.placement(ModelKind::Classic.arm_width(), Pose::Standing);
     let (body_position, _) = body.resolve();
 
-    // Over a chestplate the cape moves out and up so it doesn't cut through it, as
-    // newer versions of the game do
+    // Newer game versions move a cape out and up over a chestplate so it doesn't cut through
     let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
     let top = body_position.y + body.dimensions.y / 2.0 + lift;
     let back = body_position.z - body.dimensions.z / 2.0 - gap;

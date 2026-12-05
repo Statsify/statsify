@@ -1,6 +1,6 @@
 [workspace]
 members = ["packages/render-core", "packages/skin-renderer"]
-resolver = "2"
+resolver = "3"
 
 [profile.release]
 lto = true
