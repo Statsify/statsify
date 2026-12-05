@@ -13,16 +13,6 @@ import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsi
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { type APIData, config } from "@statsify/util";
-import type {
-  RawBazaar,
-  RawBingoResource,
-  RawElection,
-  RawGarden,
-  RawItemsResource,
-  RawMuseum,
-  RawPlayerBingo,
-  RawProfile,
-} from "@statsify/skyblock";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -188,7 +178,7 @@ export class HypixelService {
   }
 
   getSkyBlockGarden(profileId: string) {
-    const request = this.request<{ garden: RawGarden }>(
+    const request = this.request<{ garden: APIData }>(
       "/v2/skyblock/garden",
       { profile: profileId },
       { timeout: SKYBLOCK_TIMEOUT_MS }
@@ -198,13 +188,13 @@ export class HypixelService {
   }
 
   getSkyBlockBingo(uuid: string) {
-    const request = this.request<RawPlayerBingo>(
+    const request = this.request<APIData>(
       "/v2/skyblock/bingo",
       { uuid },
       { timeout: SKYBLOCK_TIMEOUT_MS }
     );
 
-    return catchNotFound(request.then(({ events }): RawPlayerBingo => ({ events })));
+    return catchNotFound(request.then(({ events }): APIData => ({ events })));
   }
 
   getSkyBlockBazaar() {
@@ -218,13 +208,13 @@ export class HypixelService {
   }
 
   getSkyBlockElection() {
-    return this.getSkyBlock<RawElection>("/v2/resources/skyblock/election", {
+    return this.getSkyBlock<APIData>("/v2/resources/skyblock/election", {
       keyless: true,
     });
   }
 
   getSkyBlockBingoResource() {
-    return this.getSkyBlock<RawBingoResource>("/v2/resources/skyblock/bingo", {
+    return this.getSkyBlock<APIData>("/v2/resources/skyblock/bingo", {
       keyless: true,
     });
   }

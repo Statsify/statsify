@@ -16,7 +16,7 @@ export const RIFT_TOTALS = {
   catsFound: 9,
 } as const satisfies Partial<Record<keyof RiftSection, number>>;
 
-export function getRift(member: RawMember): RiftSection | null {
+export function getRift(member: APIData): RiftSection | null {
   const stats = member.player_stats?.rift;
   const rift = member.rift;
   if (!stats?.visits) return null;
