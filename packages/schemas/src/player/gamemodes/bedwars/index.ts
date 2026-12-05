@@ -12,6 +12,7 @@ import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { BedWarsPractice } from "./practice.js";
 import { Slumber } from "./slumber.js";
+import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 import { deepSub } from "@statsify/math";
 import {
   BRACKET_MAP,
@@ -82,6 +83,7 @@ export class BedWars {
       fieldName: "Level",
       hidden: true,
       formatter: (exp: number) => getIntendedFormattedLevel(Math.floor(getLevel(exp))),
+      parser: createLevelParser(getLevel),
       additionalFields: ["this.overall.wins", "this.overall.finalKills", "this.overall.fkdr"],
     },
     historical: {

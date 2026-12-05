@@ -9,7 +9,7 @@
 import * as Sentry from "@sentry/node";
 import { Constructor, Flatten } from "@statsify/util";
 import { InjectRedis, type RedisClient } from "#redis";
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import { Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
 import {
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
@@ -104,17 +104,22 @@ export abstract class LeaderboardService {
       case LeaderboardQuery.INPUT: {
         const ranking = await this.searchLeaderboardInput(input as string, field);
         highlight = ranking - 1;
-        top = highlight - (highlight % 10);
+        top = highlight - (highlight % PAGE_SIZE);
         bottom = top + PAGE_SIZE;
         break;
       }
       case LeaderboardQuery.POSITION: {
         const position = (input as number) - 1;
         highlight = position;
-        top = position - (position % 10);
+        top = position - (position % PAGE_SIZE);
         bottom = top + PAGE_SIZE;
         break;
       }
+      case LeaderboardQuery.VALUE:
+        highlight = await this.searchLeaderboardValue(constructor, field, input as number, sort);
+        top = highlight - (highlight % PAGE_SIZE);
+        bottom = top + PAGE_SIZE;
+        break;
     }
 
     const leaderboard = await this.getLeaderboardFromRedis(
@@ -288,6 +293,26 @@ export abstract class LeaderboardService {
     child?.finish();
 
     return scores.map(([id, score], i) => ({ id, score, index: i + top }));
+  }
+
+  private async searchLeaderboardValue<T>(
+    constructor: Constructor<T>,
+    field: string,
+    value: number,
+    sort = "DESC"
+  ) {
+    const key = `${constructor.name.toLowerCase()}.${field}`;
+
+    const [position, size] = await Promise.all([
+      sort === "ASC"
+        ? this.redis.zcount(key, "-inf", `(${value}`)
+        : this.redis.zcount(key, `(${value}`, "+inf"),
+      this.redis.zcard(key),
+    ]);
+
+    if (position >= size) throw new NotFoundException("value");
+
+    return position;
   }
 
   private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {

@@ -23,7 +23,7 @@ export class PlayerLeaderboardsController {
 
   @Post()
   @Auth({ weight: 3 })
-  getPlayerLeaderboard(@Body() { field, page, player, position }: PlayerLeaderboardDto) {
+  getPlayerLeaderboard(@Body() { field, page, player, position, value }: PlayerLeaderboardDto) {
     let input: number | string;
     let type: LeaderboardQuery;
 
@@ -33,6 +33,9 @@ export class PlayerLeaderboardsController {
     } else if (position) {
       input = position;
       type = LeaderboardQuery.POSITION;
+    } else if (value !== undefined) {
+      input = value;
+      type = LeaderboardQuery.VALUE;
     } else {
       input = page;
       type = LeaderboardQuery.PAGE;

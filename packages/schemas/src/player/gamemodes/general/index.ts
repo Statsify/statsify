@@ -10,6 +10,7 @@ import { Bingo } from "./bingo.js";
 import { Events } from "./events.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
+import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 import { getNetworkLevel } from "./util.js";
 import type { APIData } from "@statsify/util";
 
@@ -32,6 +33,7 @@ export class General {
       hidden: true,
       limit: Number.POSITIVE_INFINITY,
       formatter: getNetworkLevel,
+      parser: createLevelParser(getNetworkLevel),
       additionalFields: ["this.networkLevel"],
     },
     historical: {

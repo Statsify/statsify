@@ -103,6 +103,11 @@ export interface LeaderboardEnabledMetadata extends BaseLeaderboardMetadata {
    * How many members to show in the leaderboard.
    */
   limit: number;
+
+  /**
+   * Reads a leaderboard search back into a score, the reverse of the formatter.
+   */
+  parser?: (input: string) => number;
 }
 
 export type LeaderboardMetadata = LeaderboardDisabledMetadata | LeaderboardEnabledMetadata;

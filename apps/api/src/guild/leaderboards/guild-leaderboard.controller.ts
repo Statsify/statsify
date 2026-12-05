@@ -23,7 +23,7 @@ export class GuildLeaderboardController {
 
   @Post()
   @Auth({ weight: 10 })
-  async getGuildLeaderboard(@Body() { field, page, guild, position }: GuildLeaderboardDto) {
+  async getGuildLeaderboard(@Body() { field, page, guild, position, value }: GuildLeaderboardDto) {
     let input: number | string;
     let type: LeaderboardQuery;
 
@@ -33,6 +33,9 @@ export class GuildLeaderboardController {
     } else if (position) {
       input = position;
       type = LeaderboardQuery.POSITION;
+    } else if (value !== undefined) {
+      input = value;
+      type = LeaderboardQuery.VALUE;
     } else {
       input = page;
       type = LeaderboardQuery.PAGE;

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatTime, parseTime } from "@statsify/util";
 import { CaptureTheWool } from "./capture-the-wool.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
@@ -14,6 +14,7 @@ import { Progression } from "#progression";
 import { SheepWars } from "./sheepwars.js";
 import { WoolWars } from "./woolwars.js";
 import { add } from "@statsify/math";
+import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 import { getExpReq, getFormattedLevel, getLevel } from "./util.js";
 
 export const WOOLGAMES_MODES = new GameModes([
@@ -50,6 +51,7 @@ export class WoolGames {
       fieldName: "Level",
       hidden: true,
       formatter: (exp: number) => getFormattedLevel(Math.floor(getLevel(exp))),
+      parser: createLevelParser(getLevel),
       additionalFields: ["this.wins", "this.playtime"],
     },
     historical: {
@@ -73,7 +75,7 @@ export class WoolGames {
   @Field()
   nextLevelFormatted: string;
 
-  @Field({ leaderboard: { formatter: formatTime, limit: 50_000 } })
+  @Field({ leaderboard: { formatter: formatTime, parser: parseTime, limit: 50_000 } })
   playtime: number;
 
   @Field()

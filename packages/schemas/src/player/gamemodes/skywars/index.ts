@@ -11,6 +11,7 @@ import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { add } from "@statsify/math";
+import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 import {
   getFormattedLevel,
   getIntendedLevelFormatted,
@@ -51,6 +52,7 @@ export class SkyWars {
       fieldName: "Level",
       hidden: true,
       formatter: (exp: number) => getLevel(exp),
+      parser: createLevelParser(getLevel),
       additionalFields: ["this.overall.wins", "this.overall.kills", "this.overall.kdr"],
     },
     historical: {
