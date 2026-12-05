@@ -22,7 +22,7 @@ pub fn sin_cos(angle: impl Into<Rad<f32>>) -> (f32, f32) {
   (sin as f32, cos as f32)
 }
 
-pub(crate) fn tan(angle: impl Into<Rad<f32>>) -> f32 {
+pub fn tan(angle: impl Into<Rad<f32>>) -> f32 {
   f64::from(angle.into().0).tan() as f32
 }
 
