@@ -12,7 +12,7 @@ import { fractionalLevel, getLevel } from "#leveling";
 import type { Level } from "#types";
 import type { APIData } from "@statsify/util";
 
-const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
+export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
 
 interface DungeonFloor {
   floor: number;

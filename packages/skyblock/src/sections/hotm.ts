@@ -14,7 +14,7 @@ import type { APIData } from "@statsify/util";
 
 export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
 
-type Powder = (typeof POWDERS)[number];
+export type Powder = (typeof POWDERS)[number];
 
 export interface HotmSection {
   level: Level;

@@ -17,6 +17,7 @@ import { add } from "@statsify/math";
 import { boostedRarity } from "#leveling";
 import { lookupKeys } from "#price-keys";
 import { getItemTexture, getPetTexture, resourceTexture } from "#textures";
+import { normalizeItemText } from "#lore";
 import type { APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, PriceMap } from "#types";
 import {
@@ -87,7 +88,7 @@ function getPricedTexture(
 
 const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => ({
   id: priced.id,
-  name: priced.name,
+  name: normalizeItemText(priced.name),
   count: priced.count ?? 1,
   price: priced.price,
   texture: getPricedTexture(priced, items),

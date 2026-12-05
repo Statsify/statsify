@@ -70,6 +70,7 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     purse: member.currencies?.coin_purse ?? 0,
     bank: profile.banking?.balance,
     personalBank: member.profile?.bank_account,
+    fairySouls: member.fairy_soul?.total_collected ?? 0,
   };
 }
 
