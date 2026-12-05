@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiExcludeController } from "@nestjs/swagger";
 import {
   Controller,
   Get,
@@ -33,7 +32,6 @@ const MESSAGES = {
 
 // The Developer Portal's Linked Roles Verification URL points here
 @Controller("/linked-roles")
-@ApiExcludeController()
 export class LinkedRolesController {
   private readonly logger = new Logger("LinkedRolesController");
 
