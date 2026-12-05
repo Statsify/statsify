@@ -94,6 +94,11 @@
       "view": "$t(emojis:config.view) Your current theme:"
     }
   },
+  "confirm": {
+    "cancel": "Cancel",
+    "canceled": "$t(emojis:cross) Canceled. Nothing was changed.",
+    "expired": "$t(emojis:cross) Timed out. Nothing was changed."
+  },
   "cooldown": {
     "description": "Please wait `{{time}}` before reusing `{{command}}`.\n\nLearn how to reduce cooldowns [here](https://statsify.net/premium)",
     "title": "Active Cooldown"
@@ -179,6 +184,10 @@
     }
   },
   "errors": {
+    "expiredButtons": {
+      "description": "These buttons have expired. Run the command again.",
+      "title": "Buttons Expired"
+    },
     "footerTooLong": {
       "description": "The message you provided is too long. It should be under 50 characters excluding color codes.",
       "title": "Message Too Long"
@@ -263,6 +272,10 @@
       "description": "**{{displayName}}**'s Hypixel status could not be found!",
       "title": "Status Not Found"
     },
+    "notCommandOwner": {
+      "description": "Only the person who ran this command can use these buttons.",
+      "title": "Not Your Command"
+    },
     "playerLeaderboardNotFound": {
       "description": "We couldn't find the `player` you were looking for!",
       "title": "Invalid Player"
@@ -306,7 +319,11 @@
   "historical": {
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "deleteSession": "Successfully deleted your session stats.",
+    "resetSessionWarning": "Are you sure you want to reset your session? Your session tracks **every game** from the same starting point, so resetting it starts your session stats over in all of them, not just one.",
+    "resetSessionButton": "Reset Session",
+    "deleteSessionWarning": "Are you sure you want to delete your session? Your session tracks **every game** from the same starting point, so deleting it removes your session stats for all of them, not just one. This cannot be undone.",
+    "deleteSessionButton": "Delete Session"
   },
   "leaderboard": {
     "guildInput": {
