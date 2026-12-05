@@ -90,7 +90,7 @@ export class SelectMenuBuilder {
   }
 
   getCustomId() {
-    return this.#custom_id as string;
+    return this.#custom_id;
   }
 
   build(locale: LocalizeFunction): APISelectMenuComponent {

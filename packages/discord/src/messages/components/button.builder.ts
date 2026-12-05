@@ -57,7 +57,7 @@ export class ButtonBuilder {
   }
 
   getCustomId() {
-    return this.#custom_id as string;
+    return this.#custom_id!;
   }
 
   build(

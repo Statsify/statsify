@@ -54,6 +54,8 @@ export const HistoricalHeader = ({
       start = startOfMonth(now);
       end = now;
       break;
+    case HistoricalTimes.SESSION:
+      break;
   }
 
   if (startTime) start = startTime;

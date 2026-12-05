@@ -140,7 +140,7 @@ export class FontRenderer {
         }
       }
 
-      const effect = token?.effect(part, matches as RegExpMatchArray, defaultState);
+      const effect = token?.effect(part, matches!, defaultState);
       let text = effect?.text ?? part;
 
       text = text.slice(matches ? matches[0].length : 1);

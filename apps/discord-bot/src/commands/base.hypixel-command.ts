@@ -109,11 +109,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       };
 
       const filteredSubmodes = this.filterSubmodes?.(player, mode) ?? mode.submodes;
-      const submodeEmojis =
-        this.getSubModeEmojis?.(
-          mode.api,
-          filteredSubmodes as SubModeForMode<T, (typeof mode)["api"]>[]
-        ) ?? [];
+      const submodeEmojis = this.getSubModeEmojis?.(mode.api, filteredSubmodes) ?? [];
 
       if (filteredSubmodes.length === 0) {
         const gameMode = { ...mode, submode: undefined } as unknown as GameMode<T>;

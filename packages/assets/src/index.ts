@@ -78,7 +78,7 @@ export function getLogo(
   userOrLogoOrPath: User | UserLogo | string | null,
   size?: number
 ): Promise<Image> {
-  return loadImage(getLogoPath(userOrLogoOrPath as User, size));
+  return loadImage(getLogoPath(userOrLogoOrPath, size));
 }
 
 export function getLogoPath(userOrLogoOrPath: User | UserLogo | string | null, size = 26): string {
@@ -94,7 +94,7 @@ export function getLogoPath(userOrLogoOrPath: User | UserLogo | string | null, s
       logo = User.getLogo(userOrLogoOrPath);
       break;
 
-    case "number":
+    default:
       logo = userOrLogoOrPath;
       break;
   }
@@ -142,6 +142,9 @@ export function getLogoPath(userOrLogoOrPath: User | UserLogo | string | null, s
 
     case UserLogo.DEFAULT:
       path = "";
+      break;
+
+    case undefined:
       break;
   }
 

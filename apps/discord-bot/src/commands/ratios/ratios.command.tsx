@@ -285,7 +285,7 @@ export class RatiosCommand {
 
   #getModeClass<T extends GamesWithBackgrounds>(
     mode: GameModeWithSubModes<T>,
-    gameClass: Constructor<any>
+    gameClass: Constructor
   ) {
     const apiType = Reflect.getMetadata("design:type", gameClass.prototype, mode.api);
     const modeType = mode.api === "overall" ? apiType || gameClass : apiType;

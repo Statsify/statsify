@@ -64,8 +64,12 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
   }
 
   useEffect(() => {
-    const interval = setInterval(() => paginate(1), 7500);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      paginate(1);
+    }, 7500);
+    return () => {
+      clearInterval(interval);
+    };
   }, []);
 
   return (
@@ -78,7 +82,9 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
             aria-label="Previous Card"
             type="button"
             className="absolute inset-0"
-            onClick={() => paginate(-1)}
+            onClick={() => {
+              paginate(-1);
+            }}
           />
         </Box>
         <div className={cn("relative flex overflow-visible", "cursor-pointer")}>
@@ -116,7 +122,7 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
                   className
                 )}
               >
-                {cards[cardIndex] as ReactNode}
+                {cards[cardIndex]}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -126,7 +132,9 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
             aria-label="Next Card"
             type="button"
             className="z-10 absolute inset-0"
-            onClick={() => paginate(1)}
+            onClick={() => {
+              paginate(1);
+            }}
           />
           <Chevron />
         </Box>
@@ -139,7 +147,9 @@ export function Carousel({ children, className }: { children: ReactNode; classNa
             aria-label={`Go to card ${index + 1}`}
             aria-selected={cardIndex === index}
             key={index}
-            onClick={() => setPage([index, index > cardIndex ? 1 : -1])}
+            onClick={() => {
+              setPage([index, index > cardIndex ? 1 : -1]);
+            }}
             className="bg-black/40 w-4 h-4 aria-selected:bg-black/70 aria-selected:scale-[1.5] transition-all"
           />
         ))}

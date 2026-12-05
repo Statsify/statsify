@@ -100,7 +100,7 @@ export class SessionService {
   async delete(discordId: string) {
     const user = await this.userModel.findOne().where("id").equals(discordId).lean().exec();
 
-    if (!user || !user.uuid) throw new UnauthorizedException();
+    if (!user?.uuid) throw new UnauthorizedException();
 
     await this.sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
   }

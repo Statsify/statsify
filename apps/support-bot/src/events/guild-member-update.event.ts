@@ -137,7 +137,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   #findTier(memberId: string) {
-    return PREMIUM_TIERS.find((tier) => this.#tiers[tier]!.has(memberId));
+    return PREMIUM_TIERS.find((tier) => this.#tiers[tier].has(memberId));
   }
 
   #findRoleTier(roles: string[]) {
@@ -222,11 +222,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     await this.#userService.addPremium(memberId, tier);
 
-    await this.#roleService.addRole(
-      GUILD_ID,
-      memberId,
-      TIER_ROLES[tier as keyof typeof TIER_ROLES]
-    );
+    await this.#roleService.addRole(GUILD_ID, memberId, TIER_ROLES[tier]);
 
     await this.#roleService.addRole(GUILD_ID, memberId, PREMIUM_ROLE);
 
