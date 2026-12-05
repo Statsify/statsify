@@ -102,8 +102,8 @@ class PlayerLeaderboardGuildArgument extends AbstractArgument {
     const query = context.option<string>(this.name);
     if (!query) return [];
 
-    return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, () =>
-      apiClient.getGuildAutocomplete(query)
+    return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, (trimmed) =>
+      apiClient.getGuildAutocomplete(trimmed)
     );
   }
 }
