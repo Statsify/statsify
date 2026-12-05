@@ -8,10 +8,7 @@
 
 export class PostLeaderboardRankingsResponse {
   field: string;
-
   name: string;
-
   value: number | string;
-
   rank: number;
 }

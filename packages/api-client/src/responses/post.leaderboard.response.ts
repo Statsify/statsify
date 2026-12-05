@@ -8,22 +8,15 @@
 
 export class LeaderboardItem {
   id: string;
-
   fields: number[];
-
   name: string;
-
   position: number;
-
   highlight?: boolean;
 }
 
 export class PostLeaderboardResponse {
   fields: string[];
-
   data: LeaderboardItem[];
-
   page: number;
-
   name: string;
 }

@@ -8,12 +8,8 @@
 
 export class Key {
   name: string;
-
   lifetimeRequests: number;
-
   recentRequests: number;
-
   resetTime: number;
-
   limit: number;
 }

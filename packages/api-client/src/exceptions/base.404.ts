@@ -10,9 +10,7 @@ import { NotFoundException as BaseNotFoundException } from "@nestjs/common";
 
 export class NotFoundException extends BaseNotFoundException {
   statusCode: number;
-
   message: string;
-
   error: string;
 
   constructor(objectOrError?: string | any) {

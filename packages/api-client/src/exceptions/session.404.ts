@@ -10,7 +10,6 @@ import { NotFoundException } from "./base.404.js";
 
 export class SessionNotFoundException extends NotFoundException {
   uuid: string;
-
   displayName: string;
 
   constructor(uuid: string, displayName: string) {

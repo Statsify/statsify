@@ -11,11 +11,8 @@ import { Player, PlayerStatus } from "@statsify/schemas";
 
 export class StatusNotFoundException extends NotFoundException {
   uuid: string;
-
   displayName: string;
-
   prefixName: string;
-
   actions: PlayerStatus;
 
   constructor(player: Player) {
