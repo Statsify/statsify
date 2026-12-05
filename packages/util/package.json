@@ -3,35 +3,18 @@
   "version": "0.0.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "src/index.ts",
+  "main": "src/index.ts",
   "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "default": "./dist/index.js"
-    },
-    "./minecraft-colors": {
-      "types": "./src/minecraft-colors.ts",
-      "default": "./dist/minecraft-colors.js"
-    },
-    "./format-codes": {
-      "types": "./src/format-codes.ts",
-      "default": "./dist/format-codes.js"
-    },
-    "./util": {
-      "types": "./src/util.ts",
-      "default": "./dist/util.js"
-    }
+    ".": "./src/index.ts",
+    "./minecraft-colors": "./src/minecraft-colors.ts",
+    "./format-codes": "./src/format-codes.ts",
+    "./util": "./src/util.ts"
   },
   "scripts": {
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check"
-  },
-  "dependencies": {
-    "@swc/helpers": "^0.5.23"
   }
 }

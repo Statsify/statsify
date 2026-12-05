@@ -13,7 +13,7 @@ import {
   type PropsWithChildren,
   intrinsicElements,
 } from "#jsx";
-import { elementToNode } from "./convert.js";
+import { elementToNode } from "./convert.ts";
 
 export const Fragment: FC = ({ children }) => children as unknown as null;
 
