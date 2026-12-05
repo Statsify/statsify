@@ -71,6 +71,8 @@ function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
     SKYBLOCK_XP.pet_score_xp;
 
   const owned = new Set<string>((member.pets_data?.pets ?? []).map(({ type }: APIData) => type));
+  const montezuma = member.rift?.dead_cats?.montezuma;
+  if (montezuma) owned.add(montezuma.type);
   const best = new Map<string, Source>();
 
   if (!market) {

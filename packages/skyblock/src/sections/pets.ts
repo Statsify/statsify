@@ -9,11 +9,12 @@
 import { boostedRarity, getPetLevel, getPetScore } from "#leveling";
 import { RARITIES, type ItemsResource, type PetView, type PetsSection } from "#types";
 import { getPetName } from "#data";
-import { getPetTexture } from "#textures";
+import { getPetTexture, resourceTexture } from "#textures";
 import type { APIData } from "@statsify/util";
 
 function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   const rarity = boostedRarity(pet);
+  const heldItem = pet.heldItem ? items?.items[pet.heldItem] : undefined;
 
   return {
     uuid: pet.uuid ?? undefined,
@@ -22,6 +23,7 @@ function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
     rarity,
     level: getPetLevel(pet, rarity),
     heldItem: pet.heldItem ?? undefined,
+    heldItemTexture: heldItem && resourceTexture(heldItem),
     skin: pet.skin ?? undefined,
     candyUsed: pet.candyUsed ?? 0,
     active: pet.active,
@@ -30,7 +32,11 @@ function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
 }
 
 export function getPets(member: APIData, items?: ItemsResource): PetsSection {
-  const raw: APIData[] = member.pets_data?.pets ?? [];
+  const raw = [...(member.pets_data?.pets ?? [])];
+  // The Rift keeps Montezuma apart, and its active means summoned there.
+  const montezuma = member.rift?.dead_cats?.montezuma;
+  if (montezuma) raw.push({ ...montezuma, active: false });
+
   const pets = raw
     .map((pet) => toPetView(pet, items))
     .toSorted(
@@ -44,5 +50,6 @@ export function getPets(member: APIData, items?: ItemsResource): PetsSection {
     score: getPetScore(member),
     active: pets.find((pet) => pet.active),
     pets,
+    totalXp: member.player_stats?.pets?.total_exp_gained ?? 0,
   };
 }

@@ -222,47 +222,49 @@ export class SkyBlockCommand {
       getView(summaries[0].id),
     ]);
 
-    const generator = (id: string, Profile: SkyBlockProfile) => async (t: LocalizeFunction) => {
-      const view = await getView(id);
-      const icons = await loadItemIcons(card.icons?.(view.member) ?? []);
-      const title = getSkyBlockTitle(t, view, name);
+    const generator =
+      (id: string, Profile: SkyBlockProfile, getIcons = card.icons) =>
+      async (t: LocalizeFunction) => {
+        const view = await getView(id);
+        const icons = await loadItemIcons(getIcons?.(view.member) ?? []);
+        const title = getSkyBlockTitle(t, view, name);
 
-      const canvas = render(
-        <Profile
-          profile={view}
-          title={title}
-          skin={skin}
-          badge={badge}
-          background={background}
-          logo={logo}
-          user={user}
-          t={t}
-          icons={icons}
-        />,
-        getTheme(user)
-      );
+        const canvas = render(
+          <Profile
+            profile={view}
+            title={title}
+            skin={skin}
+            badge={badge}
+            background={background}
+            logo={logo}
+            user={user}
+            t={t}
+            icons={icons}
+          />,
+          getTheme(user)
+        );
 
-      return new Message({
-        content: getNotes(t, view, card),
-        files: [
-          {
-            name: "skyblock.png",
-            data: await canvas.toBuffer("png"),
-            type: "image/png",
-          },
-        ],
-        attachments: [],
-        embeds: [],
-      });
-    };
+        return new Message({
+          content: getNotes(t, view, card),
+          files: [
+            {
+              name: "skyblock.png",
+              data: await canvas.toBuffer("png"),
+              type: "image/png",
+            },
+          ],
+          attachments: [],
+          embeds: [],
+        });
+      };
 
     const pages: Page[] = summaries.map(({ id, cuteName, gameMode }) => {
       const page = { label: cuteName, emoji: GAME_MODES[gameMode].emoji };
 
       if (Array.isArray(card.profile)) {
-        const subPages = card.profile.map(({ label, profile }) => ({
+        const subPages = card.profile.map(({ label, profile, icons }) => ({
           label,
-          generator: generator(id, profile),
+          generator: generator(id, profile, icons),
         }));
         return { ...page, subPages };
       }
