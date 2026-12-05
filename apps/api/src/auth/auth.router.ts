@@ -10,7 +10,7 @@ import { os } from "../orpc.js";
 
 export const authRouter = os.auth.router({
   createKey: os.auth.createKey.handler(({ input: { name }, context }) =>
-    context.authService.createKey(name)
+    context.authService.createKey({ name })
   ),
 
   getKey: os.auth.getKey.handler(async ({ input: { query, headers }, context }) => {
