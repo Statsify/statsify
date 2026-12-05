@@ -6,22 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ApiBadRequestResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-} from "@nestjs/swagger";
 import { Auth } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
 import {
   CacheLevel,
-  ErrorResponse,
   GUILD_ID_REGEX,
   GuildNotFoundException,
   GuildQuery,
-  PostLeaderboardRankingsResponse,
-  PostLeaderboardResponse,
 } from "@statsify/api-client";
 import { Guild } from "@statsify/schemas";
 import { GuildLeaderboardDto, GuildMemberLeaderboardDto, GuildRankingDto } from "#dtos";
@@ -47,9 +38,6 @@ export class GuildLeaderboardController {
   }
 
   @Post()
-  @ApiOperation({ summary: "Get a Guild Leaderboard", tags: ["Guild Leaderboards"] })
-  @ApiOkResponse({ type: PostLeaderboardResponse })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 10 })
   async getGuildLeaderboard(@Body() { field, page, guild, position }: GuildLeaderboardDto) {
     const { input, type } = toLeaderboardQuery(guild, position, page);
@@ -90,9 +78,6 @@ export class GuildLeaderboardController {
   }
 
   @Post("/rankings")
-  @ApiOperation({ summary: "Get a Guild Ranking", tags: ["Guild Leaderboards"] })
-  @ApiOkResponse({ type: [PostLeaderboardRankingsResponse] })
-  @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
   async getGuildRanking(@Body() { fields, id }: GuildRankingDto) {
     return this.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id);

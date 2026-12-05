@@ -6,10 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { SuccessResponse } from "./success.response.js";
 
 export class GetGuildSearchResponse extends SuccessResponse {
-  @ApiProperty({ type: [String] })
   guilds: string[];
 }
