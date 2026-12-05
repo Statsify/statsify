@@ -8,12 +8,12 @@
 
 import * as Sentry from "@sentry/node";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
-import { redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
+import { profilingOptions, redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
 
 // Init even without a DSN so withIsolationScope forks instead of sharing one
 Sentry.init({
-  ...(await sentryOptions("sentry.discordBotDsn")),
+  ...(await sentryOptions("discordBot")),
+  ...(await profilingOptions("discordBot")),
   ...redactInteractionTokens,
   integrations: [nodeProfilingIntegration()],
-  profileLifecycle: "trace",
 });
