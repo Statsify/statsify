@@ -10,10 +10,10 @@ import type { APIApplicationCommandOptionChoice } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
 import { ApiService } from "#services";
 import { ApplicationCommandOptionType } from "discord-api-types/v10";
+import { AutocompleteType, GuildQuery, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { ChoiceArgument } from "./choice.argument.js";
 import type { CommandContext } from "#command";
 import { Container } from "typedi";
-import { GuildQuery, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { LocalizationString } from "#messages";
 import { PlayerArgument } from "./player.argument.js";
 import { autocompleteNames } from "./autocomplete.js";
@@ -40,12 +40,18 @@ class GuildQueryArgument extends AbstractArgument {
     if (type === GuildQuery.PLAYER) return this.#playerArgument.autocompleteHandler(context);
     if (type === GuildQuery.ID) return [];
 
-    const query = context.option<string>(this.name);
-    if (!query) return [];
+    const query = context.option<string>(this.name, "");
+    const userId = context.getInteraction().getUserId();
 
     return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, (trimmed) =>
-      apiClient.getGuildAutocomplete(trimmed)
+      apiClient.getAutocomplete(AutocompleteType.GUILD, userId, trimmed)
     );
+  }
+
+  autocompleteType(context: CommandContext) {
+    const type = context.option<GuildQuery>("type");
+    if (type === GuildQuery.ID) return undefined;
+    return type === GuildQuery.PLAYER ? AutocompleteType.PLAYER : AutocompleteType.GUILD;
   }
 }
 
