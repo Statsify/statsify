@@ -39,21 +39,21 @@ function drawHead(skin: Image, size: number): Promise<Buffer> {
 
 @Injectable()
 export class SkinService {
-  readonly #playerService: PlayerService;
-  readonly #skinModel: ReturnModelType<typeof Skin>;
+  private readonly playerService: PlayerService;
+  private readonly skinModel: ReturnModelType<typeof Skin>;
 
   constructor(
     playerService: PlayerService,
     @InjectModel(Skin) skinModel: ReturnModelType<typeof Skin>
   ) {
-    this.#playerService = playerService;
-    this.#skinModel = skinModel;
+    this.playerService = playerService;
+    this.skinModel = skinModel;
   }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
-      .catch(() => this.#resolveSkin(undefined, false));
+      .then((skin) => this.resolveSkin(skin?.skinUrl, skin?.slim ?? false))
+      .catch(() => this.resolveSkin(undefined, false));
 
     return drawHead(skin, size);
   }
@@ -63,35 +63,35 @@ export class SkinService {
    * session server, so the site's traffic doesn't spend its rate limit.
    */
   async getStoredHead(uuid: string, size: number): Promise<Buffer> {
-    const stored = await this.#getStoredSkin(uuid);
-    const { skin } = await this.#resolveSkin(stored?.skinUrl, stored?.slim);
+    const stored = await this.getStoredSkin(uuid);
+    const { skin } = await this.resolveSkin(stored?.skinUrl, stored?.slim);
     return drawHead(skin, size);
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    return this.#render(await this.getSkin(uuid), extruded);
+    return this.render(await this.getSkin(uuid), extruded);
   }
 
   async getStoredRender(uuid: string): Promise<Buffer> {
-    return this.#render(await this.#getStoredSkin(uuid), false);
+    return this.render(await this.getStoredSkin(uuid), false);
   }
 
-  async #render(skin: Skin | null, extruded: boolean): Promise<Buffer> {
-    const { skin: image, slim } = await this.#resolveSkin(skin?.skinUrl, skin?.slim);
+  private async render(skin: Skin | null, extruded: boolean): Promise<Buffer> {
+    const { skin: image, slim } = await this.resolveSkin(skin?.skinUrl, skin?.slim);
     // This field is set by loadImage from `@statsify/rendering`
     const { _data: buffer } = image as unknown as { _data: Buffer };
     return renderSkin(buffer, slim, extruded);
   }
 
-  #getStoredSkin(uuid: string): Promise<Skin | null> {
-    return this.#skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
+  private getStoredSkin(uuid: string): Promise<Skin | null> {
+    return this.skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
   }
 
   async getSkin(tag: string): Promise<Skin> {
     const isUsername = !isUuid(tag);
     const key = isUsername ? tag.toLowerCase() : normalizeUuid(tag);
 
-    const cachedSkin = await this.#skinModel
+    const cachedSkin = await this.skinModel
       .findOne()
       .where(isUsername ? "usernameToLower" : "uuid")
       .equals(key)
@@ -102,9 +102,9 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.#playerService.getUuid(key) : key;
+    const uuid = isUsername ? await this.playerService.getUuid(key) : key;
 
-    const skin = await this.#requestSkin(uuid).catch((error) => {
+    const skin = await this.requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;
       throw error;
     });
@@ -112,12 +112,15 @@ export class SkinService {
     // Cache for 3 hours
     skin.expiresAt = Date.now() + 1000 * 60 * 60 * 3;
 
-    await this.#skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
+    await this.skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
 
     return skin;
   }
 
-  async #resolveSkin(skinUrl?: string, slim?: boolean): Promise<{ skin: Image; slim: boolean }> {
+  private async resolveSkin(
+    skinUrl?: string,
+    slim?: boolean
+  ): Promise<{ skin: Image; slim: boolean }> {
     if (!skinUrl) {
       return {
         skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
@@ -125,7 +128,7 @@ export class SkinService {
       };
     }
 
-    const skin = await loadImage(await this.#requestTexture(skinUrl));
+    const skin = await loadImage(await this.requestTexture(skinUrl));
 
     return {
       skin,
@@ -133,7 +136,7 @@ export class SkinService {
     };
   }
 
-  async #requestTexture(url: string) {
+  private async requestTexture(url: string) {
     const response = await fetch(url.replace(/^http:/, "https:"), {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
@@ -144,7 +147,7 @@ export class SkinService {
     return Buffer.from(await response.arrayBuffer());
   }
 
-  async #requestSkin(uuid: string) {
+  private async requestSkin(uuid: string) {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
       {

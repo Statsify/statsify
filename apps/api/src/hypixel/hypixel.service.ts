@@ -28,8 +28,8 @@ export class HypixelUnavailableError extends Error {
 
 @Injectable()
 export class HypixelService {
-  readonly #logger = new Logger("HypixelService");
-  #resources = new Map<string, APIData>();
+  private readonly logger = new Logger("HypixelService");
+  private resources = new Map<string, APIData>();
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
     return cache !== CacheLevel.LIVE && (cache === CacheLevel.CACHE_ONLY || Date.now() < expirey);
@@ -40,89 +40,89 @@ export class HypixelService {
    * rejects with `HypixelUnavailableError`, so the caller can tell the two apart.
    */
   getPlayer(tag: string, { throwOnError = false } = {}) {
-    return this.#request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
+    return this.request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
       .then((data) => {
         if (data.player) return new Player(data.player);
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        this.logger.error(err);
         if (throwOnError) throw new HypixelUnavailableError(err);
         return null;
       });
   }
 
   getGuild(tag: string, type: "name" | "id" | "player") {
-    return this.#request<APIData>("/guild", { [type]: tag })
+    return this.request<APIData>("/guild", { [type]: tag })
       .then((data) => {
         if (data.guild) return new Guild(data.guild);
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        this.logger.error(err);
         return null;
       });
   }
 
   getRecentGames(uuid: string): Promise<RecentGame[]> {
-    return this.#request<APIData>("/recentgames", { uuid })
+    return this.request<APIData>("/recentgames", { uuid })
       .then((data) => {
         if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
         return [];
       })
       .catch((err) => {
-        this.#logger.error(err);
+        this.logger.error(err);
         return [];
       });
   }
 
   getStatus(uuid: string) {
-    return this.#request<APIData>("/status", { uuid })
+    return this.request<APIData>("/status", { uuid })
       .then((data) => {
         if (data.session) return new Status(data.session);
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        this.logger.error(err);
         return null;
       });
   }
 
   getWatchdog() {
-    return this.#request<APIData>("/watchdogstats")
+    return this.request<APIData>("/watchdogstats")
       .then((data) => new Watchdog(data))
       .catch((err) => {
-        this.#logger.error(err);
+        this.logger.error(err);
         return null;
       });
   }
 
   getGameCounts() {
-    return this.#request<APIData>("/gamecounts")
+    return this.request<APIData>("/gamecounts")
       .then((data) => {
         if (data.games) return new GameCounts(data.games);
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        this.logger.error(err);
         return null;
       });
   }
 
   async getResources(resource: string, forceUpdate = false) {
-    if (this.#resources.has(resource) && !forceUpdate) return this.#resources.get(resource);
+    if (this.resources.has(resource) && !forceUpdate) return this.resources.get(resource);
 
-    const resourceData = await this.#request<APIData>(`/resources/${resource}`).catch((err) => {
-      this.#logger.error(err);
+    const resourceData = await this.request<APIData>(`/resources/${resource}`).catch((err) => {
+      this.logger.error(err);
       return null;
     });
 
-    if (resourceData) this.#resources.set(resource, resourceData);
+    if (resourceData) this.resources.set(resource, resourceData);
 
-    return this.#resources.get(resource);
+    return this.resources.get(resource);
   }
 
-  async #request<T>(url: string, params?: Record<string, string>): Promise<T> {
+  private async request<T>(url: string, params?: Record<string, string>): Promise<T> {
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
     const requestUrl = new URL(url, HYPIXEL_API_URL);
 
