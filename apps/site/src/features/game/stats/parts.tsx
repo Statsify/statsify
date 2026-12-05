@@ -18,12 +18,8 @@ import {
   useState,
 } from "react";
 import { FilterBox, wordMatcher } from "~/components/filter-box";
-import {
-  CompareSide,
-  CompareSides,
-  CompareStat,
-  PlayerRowName,
-} from "~/features/compare/compare-page";
+import { CompareSide, CompareSides, CompareStat } from "~/features/compare/compare-section";
+import { PlayerRowName } from "~/features/compare/compare-page";
 import type { GameContent, GameFrame, GameStatsPage, Heading } from "~/features/game/game-data";
 import { type LevelProgression, arrayGroup, formatRaceTime, toFinite } from "@statsify/util/util";
 import type { StatCell } from "@statsify/contract";
