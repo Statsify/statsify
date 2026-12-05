@@ -15,7 +15,7 @@ import type { LocalizeFunction } from "../types.js";
 // Relative to the app's working directory, like the bot's.
 const LOCALES = "../../locales";
 const LANGUAGE = "en-US";
-// The bot's namespaces: `number` and other shared strings live in untranslated.json.
+// Without untranslated.json every number on a card reads "number".
 const NAMESPACES = ["default", "untranslated"];
 
 let localizer: Promise<LocalizeFunction> | undefined;
