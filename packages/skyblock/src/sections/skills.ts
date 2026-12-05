@@ -13,12 +13,12 @@ import { SKILLS, type Skill, type SkillLevel, type SkillsSection } from "#types"
 import type { APIData } from "@statsify/util";
 
 // Runecrafting and Social are cosmetic, so the average leaves them out.
-const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== "social");
+export const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== "social");
 
 // Past 50 and the three log unlocks, the cap rests on the shop perks.
 const FORAGING_VERIFIED = 53;
 
-const getSkillXp = (member: APIData, skill: Skill) =>
+export const getSkillXp = (member: APIData, skill: Skill): number =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
 function getXpTable(skill: Skill) {

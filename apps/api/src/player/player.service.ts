@@ -14,6 +14,7 @@ import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
 import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
+import { SkyBlockService } from "#skyblock";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 type PlayerModel = ReturnModelType<typeof Player>;
@@ -25,13 +26,19 @@ export class PlayerService {
   private readonly playerSearchService: PlayerSearchService;
   private readonly playerModel: PlayerModel;
 
+  private readonly skyblockService: Circular<SkyBlockService>;
+
   constructor(
     hypixelService: HypixelService,
     @Inject(forwardRef(() => PlayerLeaderboardService))
     playerLeaderboardService: Circular<PlayerLeaderboardService>,
     playerSearchService: PlayerSearchService,
+    @Inject(forwardRef(() => SkyBlockService))
+    skyblockService: Circular<SkyBlockService>,
     @InjectModel(Player) playerModel: PlayerModel
   ) {
+    this.skyblockService = skyblockService;
+
     this.hypixelService = hypixelService;
     this.playerLeaderboardService = playerLeaderboardService;
     this.playerSearchService = playerSearchService;
@@ -152,6 +159,7 @@ export class PlayerService {
       this.playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.playerSearchService.delete(player.username),
       this.playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.skyblockService.deletePlayer(player.uuid),
     ]);
 
     return true;

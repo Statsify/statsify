@@ -14,24 +14,38 @@ import {
 } from "@statsify/api-client";
 import { HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis } from "#redis";
 import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { Redis } from "ioredis";
 import { SkyBlockGarden, SkyBlockMuseum, SkyBlockProfiles } from "./skyblock.model.js";
+import { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderboard.service.js";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
-import { findProfile, getApiSettings, toProfileSummary, toProfilesView } from "@statsify/skyblock";
+import {
+  MEMBER_STATS_SECTIONS,
+  findProfile,
+  getApiSettings,
+  getGameMode,
+  isMember,
+  toMemberStats,
+  toProfileSummary,
+  toProfilesView,
+} from "@statsify/skyblock";
+import { type SkyBlockStatsRow, skyblockStatsId } from "@statsify/schemas";
 import { gunzipJson, gzipJson } from "./zip.js";
+import { hasMuseum } from "@statsify/skyblock/display";
 import type {
   MemberView,
   PlayerRef,
+  PriceMap,
   SectionInput,
   SkyBlockProfileView,
   SkyBlockProfilesView,
   SkyBlockSection,
 } from "@statsify/skyblock";
+import type { Circular } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 import type { APIData } from "@statsify/util";
 
@@ -57,6 +71,21 @@ function toUnavailable(error: HypixelUnavailableError) {
   return new SkyBlockUnavailableException("hypixel");
 }
 
+function sortSections(sections: SkyBlockSection[], prices: PriceMap | undefined, items: unknown) {
+  const ready: SkyBlockSection[] = [];
+  const marketDown: SkyBlockSection[] = [];
+  for (const name of sections) {
+    const sectionNeeds = ALL_SECTIONS[name].needs;
+    const missesMarket =
+      (!prices && sectionNeeds.includes("prices")) || (!items && sectionNeeds.includes("items"));
+
+    if (missesMarket) marketDown.push(name);
+    else ready.push(name);
+  }
+
+  return { ready, marketDown };
+}
+
 const toIsoTime = (fetchedAt: number) => new Date(fetchedAt).toISOString();
 
 const readProfiles = async ({ data, fetchedAt }: SkyBlockProfiles, stale: boolean) => ({
@@ -68,6 +97,7 @@ const readProfiles = async ({ data, fetchedAt }: SkyBlockProfiles, stale: boolea
 const readMuseum = async ({ data, fetchedAt }: SkyBlockMuseum) => ({
   museum: { members: await gunzipJson<APIData>(data) },
   fetchedAt,
+  newlyStored: false,
 });
 
 const readGarden = async ({ data, fetchedAt }: SkyBlockGarden) => ({
@@ -81,18 +111,21 @@ const getFailureKey = (key: string) => `skyblock:failed:${key}`;
 export class SkyBlockService {
   private readonly logger = new Logger("SkyBlockService");
 
-  private readonly playerService: PlayerService;
+  private readonly playerService: Circular<PlayerService>;
   private readonly hypixelService: HypixelService;
   private readonly pricesService: SkyBlockPricesService;
+  private readonly leaderboardService: SkyBlockLeaderboardService;
   private readonly profilesModel: ReturnModelType<typeof SkyBlockProfiles>;
   private readonly museumModel: ReturnModelType<typeof SkyBlockMuseum>;
   private readonly gardenModel: ReturnModelType<typeof SkyBlockGarden>;
   private readonly redis: Redis;
 
   constructor(
-    playerService: PlayerService,
+    @Inject(forwardRef(() => PlayerService))
+    playerService: Circular<PlayerService>,
     hypixelService: HypixelService,
     pricesService: SkyBlockPricesService,
+    leaderboardService: SkyBlockLeaderboardService,
     @InjectModel(SkyBlockProfiles)
     profilesModel: ReturnModelType<typeof SkyBlockProfiles>,
     @InjectModel(SkyBlockMuseum)
@@ -106,9 +139,18 @@ export class SkyBlockService {
     this.playerService = playerService;
     this.hypixelService = hypixelService;
     this.pricesService = pricesService;
+    this.leaderboardService = leaderboardService;
     this.profilesModel = profilesModel;
     this.museumModel = museumModel;
     this.redis = redis;
+  }
+
+  // Museums and Gardens belong to the profile, so they stay.
+  async deletePlayer(uuid: string) {
+    await Promise.all([
+      this.profilesModel.deleteOne({ uuid }).exec(),
+      this.leaderboardService.removePlayer(uuid),
+    ]);
   }
 
   async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
@@ -153,23 +195,24 @@ export class SkyBlockService {
     if (!profile) throw new SkyBlockNotFoundException("profile");
     const member = profile.members[player.uuid];
 
-    const ready: SkyBlockSection[] = [];
-    const marketDown: SkyBlockSection[] = [];
-    for (const name of sections) {
-      const sectionNeeds = ALL_SECTIONS[name].needs;
-      const missesMarket =
-        (!prices && sectionNeeds.includes("prices")) || (!items && sectionNeeds.includes("items"));
-
-      if (missesMarket) marketDown.push(name);
-      else ready.push(name);
-    }
-
+    const { ready, marketDown } = sortSections(sections, prices, items);
     if (ready.length === 0 && marketDown.length > 0) {
       throw new SkyBlockUnavailableException("market");
     }
 
     const [museum, garden] = await Promise.all([
-      needs.has("museum") ? this.getMuseum(profile.profile_id, cache) : undefined,
+      needs.has("museum") && hasMuseum(getGameMode(profile))
+        ? this.getMuseum(profile.profile_id, cache).then((museum) => {
+            // A stale copy is older than rows a co-op member may have written.
+            if (museum?.newlyStored && !stale) {
+              void this.rankMembers(player.uuid, profiles, fetchedAt, profile.profile_id).catch(
+                (error) => this.logger.error(error)
+              );
+            }
+
+            return museum;
+          })
+        : undefined,
       needs.has("garden") ? this.getGarden(profile.profile_id, cache, requireGarden) : undefined,
     ]);
 
@@ -278,6 +321,9 @@ export class SkyBlockService {
       const data = await this.compress(profiles, uuid);
       if (data) {
         await this.profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
+        void this.rankMembers(uuid, profiles ?? [], fetchedAt).catch((error) =>
+          this.logger.error(error)
+        );
       }
 
       return { profiles, fetchedAt, stale: false };
@@ -288,6 +334,85 @@ export class SkyBlockService {
       if (!stored) throw toUnavailable(error);
       return readProfiles(stored, true);
     }
+  }
+
+  // Ranking never fetches, and with a profileId only the player's row ranks.
+  private async rankMembers(
+    uuid: string,
+    profiles: APIData[],
+    fetchedAt: number,
+    profileId?: string
+  ) {
+    const ranked = profileId
+      ? profiles.filter((profile) => profile.profile_id === profileId)
+      : profiles;
+
+    const items = this.pricesService.getItems();
+    const [players, prices, loaded, museums] = await Promise.all([
+      this.leaderboardService.getKnownPlayers(
+        ranked.flatMap((profile) => Object.keys(profile.members))
+      ),
+      this.pricesService.getPriceMap({ items }),
+      items,
+      Promise.all(
+        ranked.map((profile) => this.getMuseum(profile.profile_id, CacheLevel.CACHE_ONLY))
+      ),
+    ]);
+
+    const { ready } = sortSections(MEMBER_STATS_SECTIONS, prices, loaded);
+
+    const removed = ranked.flatMap((profile) =>
+      Object.keys(profile.members)
+        .filter((member) => !isMember(profile, member))
+        .map((member) => skyblockStatsId(member, profile.profile_id))
+    );
+
+    const rows = await Promise.all(
+      ranked.flatMap((profile, index) =>
+        Object.entries<APIData>(profile.members)
+          .filter(
+            ([member]) =>
+              isMember(profile, member) && players.has(member) && (!profileId || member === uuid)
+          )
+          .map(async ([member, raw]): Promise<SkyBlockStatsRow> => {
+            const input: SectionInput = {
+              uuid: member,
+              profile,
+              member: raw,
+              museum: museums[index]?.museum.members?.[member],
+              prices,
+              items: loaded?.parsed,
+              rawItems: loaded?.raw,
+            };
+
+            const computed = await Promise.all(
+              ready.map(async (name) => [name, await ALL_SECTIONS[name].compute(input)] as const)
+            );
+            const view: MemberView = {
+              apiSettings: getApiSettings(profile, raw),
+              ...Object.fromEntries(computed),
+            };
+
+            return {
+              uuid: member,
+              profileId: profile.profile_id,
+              cuteName: profile.cute_name,
+              gameMode: getGameMode(profile),
+              fetchedAt,
+              networthAsOf: view.networth?.pricesAsOf,
+              boards: toMemberStats(input, view),
+            };
+          })
+      )
+    );
+
+    // addMembers drops the player's rows on any profile it isn't given.
+    await this.leaderboardService.addMembers(
+      uuid,
+      profiles.map((profile) => profile.profile_id),
+      rows,
+      removed
+    );
   }
 
   // The museum is optional, so a lookup goes on without it when Hypixel fails.
@@ -315,7 +440,7 @@ export class SkyBlockService {
         );
       }
 
-      return { museum, fetchedAt };
+      return { museum, fetchedAt, newlyStored: data !== undefined };
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 

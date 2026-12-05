@@ -1,0 +1,43 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { Auth, AuthRole } from "#auth";
+import { Body, Controller, Post } from "@nestjs/common";
+import { LeaderboardQuery } from "@statsify/api-client";
+import { SkyBlockLeaderboardDto } from "#dtos";
+import { SkyBlockLeaderboardService } from "./skyblock-leaderboard.service.js";
+import { SkyBlockStats } from "@statsify/schemas";
+
+@Controller("/skyblock/leaderboards")
+export class SkyBlockLeaderboardController {
+  private readonly skyblockLeaderboardService: SkyBlockLeaderboardService;
+
+  constructor(skyblockLeaderboardService: SkyBlockLeaderboardService) {
+    this.skyblockLeaderboardService = skyblockLeaderboardService;
+  }
+
+  @Post()
+  @Auth({ role: AuthRole.WORKER, weight: 3 })
+  getSkyBlockLeaderboard(@Body() { field, page, player, position }: SkyBlockLeaderboardDto) {
+    let input: number | string;
+    let type: LeaderboardQuery;
+
+    if (player) {
+      input = player;
+      type = LeaderboardQuery.INPUT;
+    } else if (position) {
+      input = position;
+      type = LeaderboardQuery.POSITION;
+    } else {
+      input = page;
+      type = LeaderboardQuery.PAGE;
+    }
+
+    return this.skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
+  }
+}
