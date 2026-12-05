@@ -11,13 +11,13 @@ import { Auth } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
 import {
   ErrorResponse,
-  LeaderboardQuery,
   PostLeaderboardRankingsResponse,
   PostLeaderboardResponse,
 } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
 import { PlayerLeaderboardDto, PlayerRankingsDto } from "#dtos";
 import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
+import { toLeaderboardQuery } from "#leaderboards";
 
 @Controller("/player/leaderboards")
 @ApiTags("Player Leaderboards")
@@ -34,19 +34,7 @@ export class PlayerLeaderboardsController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @Auth({ weight: 3 })
   getPlayerLeaderboard(@Body() { field, page, player, position }: PlayerLeaderboardDto) {
-    let input: number | string;
-    let type: LeaderboardQuery;
-
-    if (player) {
-      input = player;
-      type = LeaderboardQuery.INPUT;
-    } else if (position) {
-      input = position;
-      type = LeaderboardQuery.POSITION;
-    } else {
-      input = page;
-      type = LeaderboardQuery.PAGE;
-    }
+    const { input, type } = toLeaderboardQuery(player, position, page);
 
     return this.playerLeaderboardService.getLeaderboard(Player, field, input, type);
   }

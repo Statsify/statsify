@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
 import { PlayerDto } from "./player.dto.js";
 import { createZodDto } from "nestjs-zod";
@@ -18,5 +19,11 @@ export class PlayerLeaderboardDto extends createZodDto(
     field: leaderboardField(Player),
     page: z.coerce.number().int().min(0).default(0),
     position: z.coerce.number().int().min(1).optional(),
+  })
+) {}
+
+export class GuildMemberLeaderboardDto extends createZodDto(
+  PlayerLeaderboardDto.schema.extend({
+    guild: z.string().min(3).max(MAX_GUILD_NAME_LENGTH),
   })
 ) {}
