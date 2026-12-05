@@ -233,7 +233,7 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
-    context.reply({ components: [] });
+    void context.reply({ components: [] });
     cache.clear();
   }
 

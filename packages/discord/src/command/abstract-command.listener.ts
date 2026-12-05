@@ -150,7 +150,7 @@ export abstract class AbstractCommandListener {
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
-      context.reply({
+      await context.reply({
         ...tip,
         ...response,
         content: response?.content ?? tip?.content,
@@ -282,7 +282,7 @@ export abstract class AbstractCommandListener {
 
   async #onInteraction(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
     if (interaction.isCommandInteraction()) {
-      this.onCommand(interaction);
+      void this.onCommand(interaction);
       return { type: InteractionResponseType.DeferredChannelMessageWithSource };
     }
 
@@ -344,7 +344,7 @@ export abstract class AbstractCommandListener {
           );
 
           const response = await this.#onInteraction(interaction);
-          interaction.reply(response);
+          await interaction.reply(response);
         })()
     );
   }
