@@ -11,9 +11,11 @@ import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-const DELAY_MS = 300;
+// A navigation quicker than this swaps the page without showing the bar.
+export const DELAY_MS = 300;
 
-// No route has a pending component, so this bar is the only loading sign.
+// The current page stays up until the next one's data is ready, so this bar
+// is the sign of a slow navigation.
 export function NavigationProgress() {
   const { t } = useTranslation();
   const pending = useRouterState({

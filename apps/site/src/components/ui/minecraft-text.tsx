@@ -44,6 +44,11 @@ export const leadingColorClass = (text: string): string => {
   return "text-mc-white";
 };
 
+export const nameColor = (displayName: string): string | undefined => {
+  const color = parseFormatting(displayName).findLast(({ code }) => code?.kind === "color")?.code;
+  return color?.kind === "color" ? `§${color.code}` : undefined;
+};
+
 const BASE_SIZE = 2;
 
 export function MinecraftText({
@@ -135,4 +140,17 @@ export function MinecraftText({
   }
 
   return <span>{elements}</span>;
+}
+
+if (import.meta.vitest) {
+  const { describe, expect, it } = import.meta.vitest;
+
+  describe("nameColor", () => {
+    it("takes the last color code, the one on the name", () => {
+      expect(nameColor("§b[MVP§c+§b] anrie")).toBe("§b");
+      expect(nameColor("§7AnnaBanana")).toBe("§7");
+      expect(nameColor("§B[MVP§C+§B] anrie")).toBe("§b");
+      expect(nameColor("anrie")).toBeUndefined();
+    });
+  });
 }

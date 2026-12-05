@@ -59,7 +59,19 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart({
       srcDirectory: "src",
-      router: { routeTreeFileHeader: LICENSE_HEADER },
+      router: {
+        routeTreeFileHeader: LICENSE_HEADER,
+        // The default keeps `pendingComponent` in the route file, which every
+        // page loads.
+        codeSplittingOptions: {
+          defaultBehavior: [
+            ["component"],
+            ["pendingComponent"],
+            ["errorComponent"],
+            ["notFoundComponent"],
+          ],
+        },
+      },
     }),
     viteReact(),
     nitro({
