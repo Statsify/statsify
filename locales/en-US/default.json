@@ -72,6 +72,7 @@
     "uuid": "Get someone's Minecraft UUID",
     "verify": "Link your Discord and Minecraft accounts",
     "watchdog": "View Hypixel Watchdog ban counts",
+    "reset-searches": "Clear the players and guilds you searched recently",
     "reset-session": "Reset your session stats"
   },
   "config": {
@@ -88,6 +89,9 @@
     },
     "language": {
       "description": "$t(emojis:config.success) Successfully updated your language to `{{locale}}`."
+    },
+    "searches": {
+      "reset": "$t(emojis:config.reset) Successfully cleared your recent searches."
     },
     "theme": {
       "profile": "This is how your theme will look on your profiles",

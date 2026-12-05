@@ -12,10 +12,10 @@ import {
 } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
 import { ApiService } from "#services";
+import { AutocompleteType, MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { CommandContext } from "#command";
 import { Container } from "typedi";
 import { LocalizationString } from "#messages";
-import { MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { autocompleteNames } from "./autocomplete.js";
 
 const apiClient = Container.get(ApiService);
@@ -38,8 +38,13 @@ export class PlayerArgument extends AbstractArgument {
 
   async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
     const query = context.option<string>(this.name).toLowerCase();
+    const userId = context.getInteraction().getUserId();
     return autocompleteNames(query, MAX_PLAYER_NAME_LENGTH, (trimmed) =>
-      apiClient.getPlayerAutocomplete(trimmed)
+      apiClient.getAutocomplete(AutocompleteType.PLAYER, userId, trimmed)
     );
+  }
+
+  autocompleteType() {
+    return AutocompleteType.PLAYER;
   }
 }
