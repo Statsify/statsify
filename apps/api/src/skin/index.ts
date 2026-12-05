@@ -6,6 +6,5 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./skin.controller.js";
-export * from "./skin.module.js";
+export * from "./skin.router.js";
 export * from "./skin.service.js";

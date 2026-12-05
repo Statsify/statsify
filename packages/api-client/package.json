@@ -23,7 +23,7 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@nestjs/common": "catalog:",
+    "@orpc/client": "catalog:",
     "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
     "@statsify/rendering": "workspace:^",

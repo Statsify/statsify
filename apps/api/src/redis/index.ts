@@ -6,12 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-/**
- * Adapted from: https://github.com/nest-modules/ioredis
- * because the module has not been updated for the latest version of NestJS and the repository is inactive
- */
+import { Redis } from "ioredis";
 
-export * from "./redis.module.js";
-export * from "./redis.decorators.js";
-export * from "./redis.interfaces.js";
-export * from "./redis.utils.js";
+export type RedisClient = Redis<"resp3">;
+
+export function createRedisConnection(url: string): RedisClient {
+  return new Redis(url, { protocol: 3, replyMapping: "resp3" });
+}

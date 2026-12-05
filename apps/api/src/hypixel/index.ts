@@ -6,5 +6,4 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./hypixel.module.js";
 export * from "./hypixel.service.js";

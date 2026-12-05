@@ -7,63 +7,51 @@
  */
 
 import * as Sentry from "@sentry/node";
-import {
-  CallHandler,
-  ExecutionContext,
-  HttpException,
-  Injectable,
-  InternalServerErrorException,
-  NestInterceptor,
-} from "@nestjs/common";
-import { Observable, catchError, tap } from "rxjs";
+import { Logger } from "@statsify/logger";
+import { ORPCError } from "@orpc/server";
 import { URL } from "node:url";
-import type { FastifyRequest } from "fastify";
+import type { Context } from "../orpc.js";
+import type { StandardHandlerInterceptor } from "@orpc/server/standard";
 
-@Injectable()
-export class SentryInterceptor implements NestInterceptor {
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler<any>
-  ): Observable<any> | Promise<Observable<any>> {
-    const req = context.switchToHttp().getRequest<FastifyRequest>();
+const logger = new Logger("SentryInterceptor");
 
-    const url = new URL(`https://statsify.net${req.url}`);
+export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
+  context: { request },
+  next,
+}) => {
+  const url = new URL(`https://statsify.net${request.url}`);
 
-    Sentry.setContext("request", {
-      url: url.pathname,
-      method: req.method,
-      params: req.params as Record<string, unknown>,
-      headers: req.headers,
+  Sentry.setContext("request", {
+    url: url.pathname,
+    method: request.method,
+    headers: request.headers,
+  });
+
+  let transaction: ReturnType<Sentry.Hub["startTransaction"]> | undefined;
+
+  if (!url.pathname.includes("/skin")) {
+    transaction = Sentry.startTransaction({
+      op: "request",
+      name: `${request.method} ${url.pathname}`,
     });
 
-    let transaction: ReturnType<Sentry.Hub["startTransaction"]> | undefined;
+    Sentry.configureScope((scope) => scope.setSpan(transaction));
+  }
 
-    if (!url.pathname.includes("/skin") && !url.pathname.includes("/healthz")) {
-      transaction = Sentry.startTransaction({
-        op: "request",
-        name: `${req.method} ${url.pathname}`,
-      });
-
-      Sentry.configureScope((scope) => scope.setSpan(transaction));
+  try {
+    const response = await next();
+    transaction?.finish();
+    return response;
+  } catch (err) {
+    if (err instanceof ORPCError && err.code !== "INTERNAL_SERVER_ERROR") {
+      transaction?.finish();
+      throw err;
     }
 
-    return next.handle().pipe(
-      catchError((err) => {
-        const isHttpException = err instanceof HttpException;
-        const isInternalError = err instanceof InternalServerErrorException;
+    logger.error(err);
+    transaction?.setHttpStatus(500);
+    transaction?.finish();
 
-        if (isHttpException && !isInternalError) {
-          transaction?.finish();
-          throw err;
-        }
-
-        Sentry.captureException(err);
-        transaction?.setHttpStatus(500);
-        transaction?.finish();
-
-        throw err;
-      }),
-      tap(() => transaction?.finish())
-    );
+    throw err;
   }
-}
+};

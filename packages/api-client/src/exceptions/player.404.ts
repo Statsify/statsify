@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { NotFoundException } from "./base.404.js";
+import { ORPCError } from "@orpc/client";
 
-export class PlayerNotFoundException extends NotFoundException {
+export class PlayerNotFoundException extends ORPCError<"NOT_FOUND", undefined> {
   constructor() {
-    super("player");
+    super("NOT_FOUND", { message: "player" });
   }
 }

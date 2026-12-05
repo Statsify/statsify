@@ -7,20 +7,10 @@
  */
 
 import { Commands } from "@statsify/schemas";
-import { InjectModel } from "@m8a/nestjs-typegoose";
-import { Injectable } from "@nestjs/common";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import { getModelForClass } from "@typegoose/typegoose";
 
-@Injectable()
 export class CommandsService {
-  private readonly commandsModel: ReturnModelType<typeof Commands>;
-
-  constructor(
-    @InjectModel(Commands)
-    commandsModel: ReturnModelType<typeof Commands>
-  ) {
-    this.commandsModel = commandsModel;
-  }
+  private readonly commandsModel = getModelForClass(Commands);
 
   async incrementCommandRun(command: string) {
     const commands = command.split(" ");

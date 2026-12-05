@@ -6,6 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./auth.decorator.js";
-export * from "./auth.module.js";
-export * from "./auth.role.js";
+export * from "./auth.middleware.js";
+export * from "./auth.router.js";
+export * from "./auth.service.js";
