@@ -81,7 +81,7 @@ export class SocialsCommand {
         `${t(`emojis:socials.${key}`)} **${name}**\n-# \`${handle}\``;
       const url = parseSocialLink(handle);
 
-      if (url && url.length <= MAX_BUTTON_URL_LENGTH) {
+      if (url) {
         const button = new ButtonBuilder()
           .label((t) => t("embeds.socials.open"))
           .style(ButtonStyle.Link)
@@ -109,13 +109,40 @@ function formatHandle(social?: string) {
 }
 
 /**
- * A player can input a social link without a scheme, so this returns the link with http(s)
+ * A player can input a social link without a scheme, so this returns the link with http(s),
+ * or nothing when Discord could reject it as a button and fail the whole reply
  */
 function parseSocialLink(social: string) {
   const hasScheme = /^[a-z][\d+.a-z-]*:\/\//i.test(social);
   const url = URL.parse(hasScheme ? social : `https://${social}`);
 
   if (!url || (url.protocol !== "http:" && url.protocol !== "https:")) return;
+  if (!url.hostname.includes(".") || url.href.length > MAX_BUTTON_URL_LENGTH) return;
 
   return url.href;
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("parseSocialLink", () => {
+    it("should return an https link with or without a scheme", () => {
+      expect(parseSocialLink("https://youtube.com/@notch")).toBe("https://youtube.com/@notch");
+      expect(parseSocialLink("twitch.tv/notch")).toBe("https://twitch.tv/notch");
+    });
+
+    it("should not return a bare username", () => {
+      expect(parseSocialLink("notch")).toBeUndefined();
+      expect(parseSocialLink("https://n/a")).toBeUndefined();
+    });
+
+    it("should not return a javascript link", () => {
+      expect(parseSocialLink("javascript://x.com/%0Aalert(1)")).toBeUndefined();
+    });
+
+    it("should not return a link over 512 characters", () => {
+      expect(parseSocialLink(`https://x.com/${"a".repeat(498)}`)).toHaveLength(512);
+      expect(parseSocialLink(`https://x.com/${"a".repeat(499)}`)).toBeUndefined();
+    });
+  });
 }
