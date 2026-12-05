@@ -23,7 +23,7 @@ export const LIST_LAYOUT: LayoutShape<string> = {
   layout: (slots) => slots.map((slot) => slot || "null").join(","),
 };
 
-export const SLOT_LAYOUT: LayoutShape<Record<string, string>> = {
+export const SLOT_LAYOUT: LayoutShape<APIData> = {
   slots(layout) {
     const slots: Slots = [];
     for (const [slot, token] of Object.entries(layout)) slots[Number(slot)] = String(token);
@@ -36,7 +36,7 @@ export const SLOT_LAYOUT: LayoutShape<Record<string, string>> = {
   },
 };
 
-export const LEGACY_LAYOUT: LayoutShape<Record<string, string>> = {
+export const LEGACY_LAYOUT: LayoutShape<APIData> = {
   slots: (layout) =>
     SLOT_LAYOUT.slots(layout).map((token) => token?.replace(/,0$/, "").replace(",", ":")),
   layout(slots) {
@@ -48,7 +48,7 @@ export const LEGACY_LAYOUT: LayoutShape<Record<string, string>> = {
 };
 
 // Stored with enchantment ids joined by `/`, since commas separate slots
-export const ITEM_LAYOUT: LayoutShape<Record<string, string | number[]>> = {
+export const ITEM_LAYOUT: LayoutShape<APIData> = {
   slots(layout) {
     const slots: Slots = [];
 
@@ -149,7 +149,7 @@ export function decodeLayouts<T>(layouts: string, shape: LayoutShape<T>) {
 }
 
 // Pit inventories arrive as `{ type: 0, data: [signed bytes] }` of gzipped NBT
-const encodeNbt = (nbt?: { data?: number[] }) =>
+const encodeNbt = (nbt?: APIData) =>
   Array.isArray(nbt?.data) ? Buffer.from(nbt.data).toString("base64") : "";
 
 export class PlayerLayouts {
