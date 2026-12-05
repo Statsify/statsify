@@ -25,9 +25,9 @@
   "dependencies": {
     "@nestjs/common": "catalog:",
     "@nestjs/swagger": "catalog:",
+    "@statsify/config": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
-    "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "undici": "catalog:"
   }

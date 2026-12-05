@@ -45,6 +45,7 @@
   "dependencies": {
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
+    "@statsify/config": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",

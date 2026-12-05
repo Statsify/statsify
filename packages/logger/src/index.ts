@@ -8,7 +8,7 @@
 
 import * as Sentry from "@sentry/node";
 import chalk from "chalk";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 import { format } from "date-fns";
 import type { ConsoleLoggerOptions, LogLevel, LoggerService } from "@nestjs/common";
 
