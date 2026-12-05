@@ -60,6 +60,12 @@ export declare class Textures {
   renderInventory(slots: Array<ItemStack | undefined | null>, size: InventorySize, tick?: number | undefined | null, skins?: Record<string, Uint8Array> | undefined | null): Promise<Buffer>
   /** Draws an item's tooltip as a PNG, `scale` pixels to a GUI pixel. */
   renderTooltip(item: ItemStack, scale: number, tick?: number | undefined | null): Promise<Buffer>
+  /**
+   * Draws the sprites 26.3 puts behind a tooltip as a PNG, `width` × `height` pixels, reaching 12
+   * pixels past the text on every side. They're a `tooltip_style`'s sprites, or the default ones
+   * when the packs don't have that style.
+   */
+  renderTooltipBackground(width: number, height: number, style?: string | undefined | null): Promise<Buffer>
   /** An item's tooltip as text components, its name first. */
   tooltipLines(item: ItemStack): TextComponent[]
   /** Whether the item looks different from tick to tick, from its glint or animated textures. */
@@ -128,3 +134,9 @@ export interface PotionEffect {
 
 /** A file in a zip or jar, or null when it has none at that path. */
 export declare function readZipFile(zip: Uint8Array, path: string): Buffer | null
+
+/**
+ * Draws 1.8's tooltip frame as a PNG, around the text that `Textures.renderTooltipBackground`
+ * would draw a background of this size behind.
+ */
+export declare function renderLegacyTooltipBackground(width: number, height: number): Promise<Buffer>

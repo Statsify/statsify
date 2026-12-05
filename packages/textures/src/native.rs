@@ -8,7 +8,10 @@ use image::{ExtendedColorType, ImageEncoder, ImageFormat, RgbaImage};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 
-use crate::{InventoryRenderer, InventorySize, ItemRenderer, ItemStack, Pack, PackStack, Skins};
+use crate::{
+  legacy_tooltip_background, InventoryRenderer, InventorySize, ItemRenderer, ItemStack, Pack,
+  PackStack, Skins,
+};
 
 /// Draws items, inventories and tooltips from a stack of resource packs.
 #[napi]
@@ -42,11 +45,16 @@ impl Task for LoadTask {
   }
 }
 
-type Draw = Box<dyn Fn(&InventoryRenderer) -> crate::Result<RgbaImage> + Send>;
+type Draw = Box<dyn Fn() -> crate::Result<RgbaImage> + Send>;
 
 pub struct DrawTask {
-  renderer: Arc<InventoryRenderer>,
   draw: Draw,
+}
+
+fn draw(draw: impl Fn() -> crate::Result<RgbaImage> + Send + 'static) -> AsyncTask<DrawTask> {
+  AsyncTask::new(DrawTask {
+    draw: Box::new(draw),
+  })
 }
 
 impl Task for DrawTask {
@@ -54,7 +62,7 @@ impl Task for DrawTask {
   type JsValue = Buffer;
 
   fn compute(&mut self) -> Result<Self::Output> {
-    let image = (self.draw)(&self.renderer)?;
+    let image = (self.draw)()?;
 
     let mut png = Vec::new();
     image
@@ -132,10 +140,8 @@ impl Textures {
     &self,
     draw: impl Fn(&InventoryRenderer) -> crate::Result<RgbaImage> + Send + 'static,
   ) -> AsyncTask<DrawTask> {
-    AsyncTask::new(DrawTask {
-      renderer: Arc::clone(&self.renderer),
-      draw: Box::new(draw),
-    })
+    let renderer = Arc::clone(&self.renderer);
+    self::draw(move || draw(&renderer))
   }
 
   /// Draws an item as a PNG, `16 * scale` pixels square, at a game tick (20 a second). A player
@@ -180,6 +186,19 @@ impl Textures {
     self.draw(move |renderer| renderer.render_tooltip(&item, scale, tick))
   }
 
+  /// Draws the sprites 26.3 puts behind a tooltip as a PNG, `width` × `height` pixels, reaching 12
+  /// pixels past the text on every side. They're a `tooltip_style`'s sprites, or the default ones
+  /// when the packs don't have that style.
+  #[napi(ts_return_type = "Promise<Buffer>")]
+  pub fn render_tooltip_background(
+    &self,
+    width: u32,
+    height: u32,
+    style: Option<String>,
+  ) -> AsyncTask<DrawTask> {
+    self.draw(move |renderer| renderer.render_tooltip_background(width, height, style.as_deref()))
+  }
+
   /// An item's tooltip as text components, its name first.
   #[napi(ts_return_type = "TextComponent[]")]
   pub fn tooltip_lines(&self, item: ItemStack) -> Result<Vec<serde_json::Value>> {
@@ -202,6 +221,13 @@ impl Textures {
       scales,
     })
   }
+}
+
+/// Draws 1.8's tooltip frame as a PNG, around the text that `Textures.renderTooltipBackground`
+/// would draw a background of this size behind.
+#[napi(ts_return_type = "Promise<Buffer>")]
+pub fn render_legacy_tooltip_background(width: u32, height: u32) -> AsyncTask<DrawTask> {
+  draw(move || Ok(legacy_tooltip_background(width, height)))
 }
 
 /// A file in a zip or jar, or null when it has none at that path.

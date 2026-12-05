@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use crate::canvas::{channel, decode_png, draw_image, fill_rect, rgb, Rect};
 use crate::text::{runs, DrawOptions, Font, WHITE};
-use crate::tooltip::{draw_tooltip, load_names, tooltip_lines, Names};
+use crate::tooltip::{draw_background, draw_tooltip, load_names, tooltip_lines, Names};
 use crate::{asset_path, max_damage, ItemRenderer, ItemStack, PackStack, Result, Skins};
 
 /// An inventory shape by the name `<mc-inventory>`'s `layout` attribute gives it.
@@ -182,6 +182,17 @@ impl InventoryRenderer {
   pub fn render_tooltip(&self, item: &ItemStack, scale: u32, tick: u32) -> Result<RgbaImage> {
     let lines = self.tooltip_lines(item)?;
     Ok(draw_tooltip(&self.gui()?.font, &lines, scale, tick))
+  }
+
+  /// Draws the sprites behind a tooltip as `width` × `height` pixels, from a tooltip style's
+  /// sprites, or the default ones when the packs don't have that style.
+  pub fn render_tooltip_background(
+    &self,
+    width: u32,
+    height: u32,
+    style: Option<&str>,
+  ) -> Result<RgbaImage> {
+    draw_background(self.items.stack(), style, width, height)
   }
 
   /// Draws slots row by row, leaving out those past the last row.

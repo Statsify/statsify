@@ -15,6 +15,16 @@ pub enum Error {
   #[error("The texture {0} isn't in the pack")]
   MissingTexture(String),
 
+  #[error("{0} isn't a nine-slice sprite")]
+  InvalidSprite(String),
+
+  #[error("{path}'s borders don't fit in {width} × {height}")]
+  SpriteTooLarge {
+    path: String,
+    width: u32,
+    height: u32,
+  },
+
   #[error("The animation of {path} is invalid: {reason}")]
   InvalidAnimation { path: String, reason: String },
 
