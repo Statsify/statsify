@@ -27,6 +27,8 @@ const RANK_TO_TIER = new Map<string, number>(
   RANK_TIERS.flatMap(([, ranks], tier) => ranks.map((rank) => [rank, tier] as const))
 );
 
+const YOUTUBE_TIER = RANK_TIERS.findIndex(([name]) => name === "YouTube");
+
 // Discord allows 5 records per app, shared by every server
 export const ROLE_CONNECTION_METADATA = [
   {
@@ -50,21 +52,13 @@ export const ROLE_CONNECTION_METADATA = [
     key: "hypixel_rank",
     name: "Hypixel Rank",
     description: `Rank by number: ${RANK_TIERS.map(([name], tier) => `${tier} ${name}`).join(", ")}`,
-    // Other ranks are one-off prefixes like PIG+++, which get no tier
-    value: (player: Player) => RANK_TO_TIER.get(player.rank),
+    // Other ranks are one-off prefixes like PIG+++, which count as YouTube
+    value: (player: Player) => RANK_TO_TIER.get(player.rank) ?? YOUTUBE_TIER,
   },
 ] as const;
 
-export const getRoleConnectionMetadata = (player: Player) => {
-  const metadata: Record<string, string> = {};
-
-  for (const { key, value } of ROLE_CONNECTION_METADATA) {
-    const result = value(player);
-    if (result !== undefined) metadata[key] = `${result}`;
-  }
-
-  return metadata;
-};
+export const getRoleConnectionMetadata = (player: Player): Record<string, string> =>
+  Object.fromEntries(ROLE_CONNECTION_METADATA.map(({ key, value }) => [key, `${value(player)}`]));
 
 export class RoleConnection {
   @Field({ mongo: { index: true, unique: true } })
@@ -127,9 +121,9 @@ if (import.meta.vitest) {
       expect(getRoleConnectionMetadata(player).hypixel_rank).toBe("5");
     });
 
-    it("should leave out a one-off prefix", () => {
+    it("should give a prefix rank the YouTube tier", () => {
       const player = { rank: "PIG+++", stats } as Player;
-      expect(getRoleConnectionMetadata(player)).not.toHaveProperty("hypixel_rank");
+      expect(getRoleConnectionMetadata(player).hypixel_rank).toBe("6");
     });
   });
 }
