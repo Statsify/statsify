@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { arrayGroup, prettify, type APIData } from "@statsify/util";
+import { arrayGroup, type APIData } from "@statsify/util";
 import { decodeSlots } from "#items";
-import { resourceTexture } from "#textures";
+import { resourceItem } from "#textures";
 import type { InventoriesSection, InventoryId, ItemsResource, Slots } from "#types";
 
 // The bags are paged at the size of an ender chest page.
@@ -56,11 +56,10 @@ export function getInventories(member: APIData, items: ItemsResource): Inventori
       const resource = items.items[id];
       return {
         id,
-        name: resource?.name ?? prettify(id),
+        ...resourceItem(items, id),
         count,
         rarity: resource?.tier,
         glint: resource?.glowing ?? false,
-        texture: resource && resourceTexture(resource),
       };
     })
     .toSorted((a, b) => b.count - a.count);

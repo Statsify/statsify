@@ -12,6 +12,7 @@ import { getCrimson } from "./crimson.js";
 import { getDungeons } from "./dungeons.js";
 import { getExperiments } from "./experiments.js";
 import { getFishing } from "./fishing.js";
+import { getGarden } from "./garden.js";
 import { getGear } from "./gear.js";
 import { getInventories } from "./inventories.js";
 import { getHotf } from "./hotf.js";
@@ -28,13 +29,15 @@ import { hasMarket } from "../profiles.js";
 import type { ApiSettings, ItemsResource, MemberView, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
 
-export type SectionNeed = "museum" | "prices" | "items";
+export type SectionNeed = "museum" | "garden" | "prices" | "items";
 
 export interface SectionInput {
   uuid: string;
   profile: APIData;
   member: APIData;
   museum?: APIData;
+  // The Garden is null when the profile has none.
+  garden?: APIData | null;
   prices?: PriceMap;
   items?: ItemsResource;
   rawItems?: APIData;
@@ -73,6 +76,13 @@ export const SECTIONS: {
     compute: async ({ member }) => getExperiments(member),
   },
   fishing: { needs: [], compute: async ({ member }) => getFishing(member) },
+  garden: {
+    needs: ["garden", "items"],
+    compute: async ({ member, garden, items }) => {
+      if (!items) throw new TypeError("garden needs items");
+      return getGarden(member, garden, items);
+    },
+  },
   gear: { needs: [], compute: async ({ member }) => getGear(member) },
   hotf: { needs: [], compute: async ({ member }) => getHotf(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },

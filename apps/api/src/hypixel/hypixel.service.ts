@@ -48,8 +48,12 @@ export class HypixelThrottledError extends HypixelUnavailableError {
   }
 }
 
+function getErrorResponse(error: Error) {
+  return error.cause instanceof HypixelResponseError ? error.cause : undefined;
+}
+
 function toSkyBlockError(error: Error) {
-  const response = error.cause instanceof HypixelResponseError ? error.cause : undefined;
+  const response = getErrorResponse(error);
   if (response?.status !== 429) {
     const message = `Hypixel did not answer (${String(error)})`;
     return new HypixelUnavailableError(message, { cause: error });
@@ -165,6 +169,22 @@ export class HypixelService {
     return this.getSkyBlock<APIData>("/v2/skyblock/museum", {
       params: { profile: profileId },
     });
+  }
+
+  // Hypixel answers a profile with no Garden with a 404.
+  async getSkyBlockGarden(profileId: string) {
+    try {
+      const { garden } = await this.request<{ garden: APIData }>(
+        "/v2/skyblock/garden",
+        { profile: profileId },
+        { timeout: SKYBLOCK_TIMEOUT_MS }
+      );
+
+      return garden;
+    } catch (error) {
+      if (getErrorResponse(error as Error)?.status === 404) return null;
+      throw toSkyBlockError(error as Error);
+    }
   }
 
   getSkyBlockBazaar() {
