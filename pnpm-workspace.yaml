@@ -3,6 +3,8 @@ packages:
   - packages/**
   - '!packages/skin-renderer/pkg'
   - '!**/.output/**'
+  - '!apps/site-legacy/.next'
+  - '!apps/site-legacy/.open-next'
 
 catalog:
   '@nestjs/common': ^11.1.6
@@ -33,3 +35,4 @@ allowBuilds:
   sharp: true
   skia-canvas: true
   unrs-resolver: true
+  workerd: false
