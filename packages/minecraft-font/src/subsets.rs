@@ -130,6 +130,14 @@ impl Selection {
   }
 
   pub fn contains(&self, codepoint: u32) -> bool {
-    self.symbols.contains(&codepoint) || self.ranges.iter().any(|range| range.contains(&codepoint))
+    is_text(codepoint)
+      && (self.symbols.contains(&codepoint)
+        || self.ranges.iter().any(|range| range.contains(&codepoint)))
   }
+}
+
+// Browsers reject a font whose cmap maps U+FFFF, and no text has noncharacters or controls.
+fn is_text(codepoint: u32) -> bool {
+  let is_noncharacter = codepoint & 0xFFFE == 0xFFFE || (0xFDD0..=0xFDEF).contains(&codepoint);
+  !is_noncharacter && char::from_u32(codepoint).is_some_and(|character| !character.is_control())
 }

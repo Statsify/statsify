@@ -115,7 +115,7 @@ fn add_font(
 }
 
 fn is_wanted(character: char, selection: &Selection, glyphs: &BTreeMap<char, Glyph>) -> bool {
-  character != '\0' && selection.contains(character as u32) && !glyphs.contains_key(&character)
+  selection.contains(character as u32) && !glyphs.contains_key(&character)
 }
 
 fn add_spaces(
