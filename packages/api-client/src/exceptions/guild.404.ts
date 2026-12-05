@@ -6,11 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { NotFoundException } from "./base.404.js";
 
 export class GuildNotFoundException extends NotFoundException {
-  @ApiProperty()
   displayName?: string;
 
   constructor(displayName?: string) {
