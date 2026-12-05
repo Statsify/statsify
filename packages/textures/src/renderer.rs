@@ -8,6 +8,7 @@ use crate::items::{resolve, Layer};
 use crate::raster::{rasterize, Quad};
 use crate::special::{self, Pass};
 use crate::textures::{frame, Source};
+use crate::tint::TintSource;
 use crate::{asset_path, ItemStack, PackStack, Result};
 
 /// Skin PNGs by the URL items give them under.
@@ -117,7 +118,7 @@ pub(crate) fn draw(
 
   let grass = layers
     .iter()
-    .any(|layer| layer.tints.iter().any(|tint| tint.is_grass()))
+    .any(|layer| layer.tints.iter().any(TintSource::is_grass))
     .then(|| source.texture("colormap/grass", 0.0))
     .transpose()?;
 

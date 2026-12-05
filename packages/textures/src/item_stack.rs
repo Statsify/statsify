@@ -26,7 +26,7 @@ pub struct ItemStack {
   pub id: String,
   /// The item model definition to draw instead of the id's.
   pub item_model: Option<String>,
-  /// Hypixel's 1.8.9 items carry this as ExtraAttributes.
+  /// Hypixel's 1.8.9 items carry this as `ExtraAttributes`.
   #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "Record<string, unknown>"))]
   pub custom_data: Option<Map<String, Value>>,
   pub count: Option<u32>,

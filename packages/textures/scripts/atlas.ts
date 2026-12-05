@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { Textures } from "@statsify/textures";
 import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
@@ -39,14 +39,17 @@ const image = `${name}.${hash}.png`;
 const data = { image, hash, ...JSON.parse(json) };
 
 await mkdir(OUT, { recursive: true });
+await writeFile(new URL(image, OUT), png);
+
+const map = new URL(`${name}.json`, OUT);
+const partialMap = new URL(`${name}.json.tmp`, OUT);
+await writeFile(partialMap, `${JSON.stringify(data)}\n`);
+await rename(partialMap, map);
 
 const stale = (await readdir(OUT)).filter(
   (file) => file.startsWith(`${name}.`) && HASH.test(file.slice(name.length + 1)) && file !== image
 );
 await Promise.all(stale.map((file) => unlink(new URL(file, OUT))));
-
-await writeFile(new URL(image, OUT), png);
-await writeFile(new URL(`${name}.json`, OUT), `${JSON.stringify(data)}\n`);
 
 const seconds = ((performance.now() - start) / 1000).toFixed(1);
 console.log(

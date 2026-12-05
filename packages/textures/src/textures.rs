@@ -90,14 +90,44 @@ fn frame_size(width: f64, height: f64, animation: &Animation) -> (f64, f64) {
 }
 
 fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option<Frame> {
-  let (frame_width, frame_height) = frame_size(width, height, animation);
-  let count = (width / frame_width).floor() * (height / frame_height).floor();
+  let shown = |index: f64, next: f64, time: f64, elapsed: f64| Frame {
+    index,
+    next,
+    blend: if animation.interpolate {
+      elapsed / time
+    } else {
+      0.0
+    },
+    start: tick - elapsed,
+    end: tick - elapsed + time,
+  };
 
-  let frames = match &animation.frames {
-    Some(frames) => frames.clone(),
-    None => (0..count as u32)
-      .map(|index| (f64::from(index), animation.frametime))
-      .collect(),
+  let still = |index: f64| Frame {
+    index,
+    next: index,
+    blend: 0.0,
+    start: tick,
+    end: tick,
+  };
+
+  let Some(frames) = &animation.frames else {
+    let (frame_width, frame_height) = frame_size(width, height, animation);
+    let count = ((width / frame_width).floor() * (height / frame_height).floor()) as u32;
+    if count == 0 {
+      return None;
+    }
+
+    let count = f64::from(count);
+    let time = animation.frametime;
+    let remaining = tick % (count * time);
+    let position = (remaining / time).floor();
+
+    return Some(if time > 0.0 && position < count {
+      let next = (position + 1.0) % count;
+      shown(position, next, time, remaining - position * time)
+    } else {
+      still(0.0)
+    });
   };
 
   let length: f64 = frames.iter().map(|(_, time)| time).sum();
@@ -105,31 +135,14 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
 
   for (position, &(index, time)) in frames.iter().enumerate() {
     if remaining < time {
-      return Some(Frame {
-        index,
-        next: frames[(position + 1) % frames.len()].0,
-        blend: if animation.interpolate {
-          remaining / time
-        } else {
-          0.0
-        },
-        start: tick - remaining,
-        end: tick - remaining + time,
-      });
+      let (next, _) = frames[(position + 1) % frames.len()];
+      return Some(shown(index, next, time, remaining));
     }
 
     remaining -= time;
   }
 
-  let (first, _) = *frames.first()?;
-
-  Some(Frame {
-    index: first,
-    next: first,
-    blend: 0.0,
-    start: tick,
-    end: tick,
-  })
+  frames.first().map(|&(index, _)| still(index))
 }
 
 pub(crate) fn frame(stack: &PackStack, id: &str, tick: f64) -> Result<Option<Frame>> {

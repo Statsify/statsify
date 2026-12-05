@@ -291,7 +291,7 @@ impl ItemRenderer {
     for ((id, icon), [x, y]) in icons.iter().zip(arrangement.icons) {
       imageops::replace(&mut image, icon, i64::from(x), i64::from(y));
       let rect = [x, y, icon.width(), icon.height()];
-      icon_rects.entry(id.to_string()).or_default().push(rect);
+      icon_rects.entry((*id).clone()).or_default().push(rect);
     }
 
     for ((id, texture), [x, y]) in textures.iter().zip(arrangement.textures) {
