@@ -2,8 +2,20 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use crate::display::{Display, Transform};
-use crate::{Error, Pack};
+use crate::display::{Display, GuiLight, Transform};
+use crate::{Error, ModelSource};
+
+/// Which game's rules read and bake a model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Version {
+  /// 1.8.
+  Legacy,
+  /// 26.3: rotations by any angle or by x, y and z, `builtin/generated` items, the `gui` display,
+  /// `gui_light`, `{ "sprite": … }` textures and its default uvs.
+  Modern,
+}
+
+const GENERATED: &str = "builtin/generated";
 
 /// Face directions in the order 1.8 bakes them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,11 +49,19 @@ pub(crate) enum Axis {
   Z,
 }
 
+pub(crate) enum Turn {
+  Axis {
+    axis: Axis,
+    angle: f32,
+    rescale: bool,
+  },
+  /// Degrees about x, y and z, applied as Rx · Ry · Rz.
+  Euler([f32; 3]),
+}
+
 pub(crate) struct ElementRotation {
   pub origin: [f32; 3],
-  pub axis: Axis,
-  pub angle: f32,
-  pub rescale: bool,
+  pub turn: Turn,
 }
 
 pub(crate) struct Face {
@@ -49,6 +69,7 @@ pub(crate) struct Face {
   pub uv: Option<[f32; 4]>,
   pub texture: String,
   pub quarter_turns: usize,
+  pub tint_index: Option<i64>,
 }
 
 pub(crate) struct Element {
@@ -56,30 +77,45 @@ pub(crate) struct Element {
   pub to: [f32; 3],
   pub rotation: Option<ElementRotation>,
   pub faces: Vec<Face>,
+  pub shade: bool,
 }
 
 struct ModelFile {
   parent: Option<String>,
   textures: HashMap<String, String>,
-  elements: Vec<Element>,
+  elements: Option<Vec<Element>>,
   display: Display,
+  gui_light: Option<GuiLight>,
 }
 
 /// A model and its supplied parents, child first.
 pub(crate) struct Model {
+  version: Version,
   chain: Vec<ModelFile>,
+  names: Vec<String>,
+  generated: bool,
 }
 
 impl Model {
-  pub(crate) fn load(pack: &Pack, name: &str) -> Result<Self, Error> {
+  pub(crate) fn load(
+    models: &impl ModelSource,
+    name: &str,
+    version: Version,
+  ) -> Result<Self, Error> {
     let mut names: Vec<String> = Vec::new();
     let mut chain = Vec::new();
+    let mut generated = false;
     let mut next = Some(name.to_string());
 
     while let Some(name) = next {
-      // A parent the pack doesn't supply (a vanilla or builtin model) ends the chain
-      let Some(text) = pack.models.get(&name) else {
-        if chain.is_empty() {
+      if version == Version::Modern && name == GENERATED {
+        generated = true;
+        break;
+      }
+
+      // In 1.8, a parent the pack doesn't supply (a vanilla or builtin model) ends the chain
+      let Some(bytes) = models.model(&name) else {
+        if chain.is_empty() || version == Version::Modern {
           return Err(Error::MissingModel(name));
         }
 
@@ -93,35 +129,74 @@ impl Model {
         });
       }
 
-      let file = parse_model(text).map_err(|reason| Error::InvalidModel {
-        name: name.clone(),
-        reason,
-      })?;
+      let file = std::str::from_utf8(bytes)
+        .map_err(|error| error.to_string())
+        .and_then(|text| parse_model(text, version))
+        .map_err(|reason| Error::InvalidModel {
+          name: name.clone(),
+          reason,
+        })?;
 
       next = file.parent.clone();
       names.push(name);
       chain.push(file);
     }
 
-    Ok(Self { chain })
+    Ok(Self {
+      version,
+      chain,
+      names,
+      generated,
+    })
   }
 
-  /// 1.8 takes the elements of the nearest model that has any.
+  pub(crate) fn names(&self) -> &[String] {
+    &self.names
+  }
+
+  pub(crate) fn generated(&self) -> bool {
+    self.generated
+  }
+
+  /// 1.8 takes the elements of the nearest model that has any, later versions those of the
+  /// nearest that lists them, even as an empty list.
   pub(crate) fn elements(&self) -> &[Element] {
     self
       .chain
       .iter()
-      .map(|file| file.elements.as_slice())
-      .find(|elements| !elements.is_empty())
+      .filter_map(|file| file.elements.as_deref())
+      .find(|elements| self.version == Version::Modern || !elements.is_empty())
       .unwrap_or_default()
   }
 
   pub(crate) fn display(&self) -> Display {
+    match self.version {
+      Version::Legacy => self
+        .chain
+        .iter()
+        .rev()
+        .fold(Display::default(), |parent, file| file.display.or(parent)),
+      Version::Modern => Display {
+        gui: self.chain.iter().find_map(|file| file.display.gui),
+        ..Display::default()
+      },
+    }
+  }
+
+  /// The index of the nearest model that sets the `gui` display.
+  pub(crate) fn gui_from(&self) -> Option<usize> {
     self
       .chain
       .iter()
-      .rev()
-      .fold(Display::default(), |parent, file| file.display.or(parent))
+      .position(|file| file.display.gui.is_some())
+  }
+
+  pub(crate) fn gui_light(&self) -> GuiLight {
+    self
+      .chain
+      .iter()
+      .find_map(|file| file.gui_light)
+      .unwrap_or_default()
   }
 
   /// Follows `#variable` references the way 1.8 does: each lookup starts again from the child, so a
@@ -154,7 +229,7 @@ fn strip_namespace(name: &str) -> &str {
   name.strip_prefix("minecraft:").unwrap_or(name)
 }
 
-fn parse_model(text: &str) -> Result<ModelFile, String> {
+fn parse_model(text: &str, version: Version) -> Result<ModelFile, String> {
   let root = crate::parse_json(text)?;
 
   // 1.8 reads an empty parent as none
@@ -169,7 +244,13 @@ fn parse_model(text: &str) -> Result<ModelFile, String> {
       .ok_or("textures is not an object")?
       .iter()
       .map(|(variable, value)| {
-        let path = value
+        let sprite = match version {
+          Version::Legacy => None,
+          Version::Modern => value.get("sprite"),
+        };
+
+        let path = sprite
+          .unwrap_or(value)
           .as_str()
           .ok_or_else(|| format!("texture {variable} is not a string"))?;
         Ok((variable.clone(), path.to_string()))
@@ -178,29 +259,47 @@ fn parse_model(text: &str) -> Result<ModelFile, String> {
   };
 
   let elements = match root.get("elements") {
-    None => Vec::new(),
-    Some(elements) => elements
-      .as_array()
-      .ok_or("elements is not an array")?
-      .iter()
-      .map(parse_element)
-      .collect::<Result<_, String>>()?,
+    None => None,
+    Some(elements) => Some(
+      elements
+        .as_array()
+        .ok_or("elements is not an array")?
+        .iter()
+        .map(|element| parse_element(element, version))
+        .collect::<Result<Vec<_>, String>>()?,
+    ),
   };
 
   // 1.8 counts an empty list as no elements
-  match (parent.is_some(), elements.is_empty()) {
-    (false, true) => return Err("it has neither a parent nor elements".to_string()),
-    (true, false) => return Err("it has both a parent and elements".to_string()),
-    _ => {}
+  if version == Version::Legacy {
+    match (
+      parent.is_some(),
+      elements.as_ref().is_none_or(Vec::is_empty),
+    ) {
+      (false, true) => return Err("it has neither a parent nor elements".to_string()),
+      (true, false) => return Err("it has both a parent and elements".to_string()),
+      _ => {}
+    }
   }
+
+  let gui_light = match version {
+    Version::Legacy => None,
+    Version::Modern => match optional(&root, "gui_light", Value::as_str)? {
+      None => None,
+      Some("side") => Some(GuiLight::Side),
+      Some("front") => Some(GuiLight::Front),
+      Some(light) => return Err(format!("unknown gui_light {light}")),
+    },
+  };
 
   let mut display = Display::default();
 
   if let Some(contexts) = root.get("display") {
     for (context, value) in contexts.as_object().ok_or("display is not an object")? {
-      let slot = match context.as_str() {
-        "thirdperson" => &mut display.thirdperson,
-        "head" => &mut display.head,
+      let slot = match (version, context.as_str()) {
+        (Version::Legacy, "thirdperson") => &mut display.thirdperson,
+        (Version::Legacy, "head") => &mut display.head,
+        (Version::Modern, "gui") => &mut display.gui,
         _ => continue,
       };
 
@@ -223,30 +322,58 @@ fn parse_model(text: &str) -> Result<ModelFile, String> {
     textures,
     elements,
     display,
+    gui_light,
   })
 }
 
-fn parse_element(element: &Value) -> Result<Element, String> {
+fn parse_rotation(rotation: &Value, version: Version) -> Result<ElementRotation, String> {
+  let origin = match version {
+    Version::Legacy => required(rotation, "origin", floats)?,
+    Version::Modern => optional(rotation, "origin", floats)?.unwrap_or([8.0; 3]),
+  };
+
+  // Later versions also turn by x, y and z, with no axis
+  if version == Version::Modern && rotation.get("axis").is_none() {
+    let [x, y, z] = ["x", "y", "z"].map(|axis| optional(rotation, axis, float));
+
+    return Ok(ElementRotation {
+      origin,
+      turn: Turn::Euler([x?, y?, z?].map(|angle| angle.unwrap_or(0.0))),
+    });
+  }
+
+  let axis = match required(rotation, "axis", Value::as_str)? {
+    "x" => Axis::X,
+    "y" => Axis::Y,
+    "z" => Axis::Z,
+    axis => return Err(format!("unknown rotation axis {axis}")),
+  };
+
+  let angle = match (version, required(rotation, "angle", float)?) {
+    (Version::Legacy, angle) if ![0.0, 22.5, 45.0].contains(&angle.abs()) => {
+      return Err(format!("angle {angle} is not -45, -22.5, 0, 22.5 or 45"));
+    }
+    (_, angle) => angle,
+  };
+
+  Ok(ElementRotation {
+    origin,
+    turn: Turn::Axis {
+      axis,
+      angle,
+      rescale: optional(rotation, "rescale", Value::as_bool)?.unwrap_or(false),
+    },
+  })
+}
+
+fn parse_element(element: &Value, version: Version) -> Result<Element, String> {
   let from = required(element, "from", floats)?;
   let to = required(element, "to", floats)?;
 
-  let rotation = match element.get("rotation") {
-    None => None,
-    Some(rotation) => Some(ElementRotation {
-      origin: required(rotation, "origin", floats)?,
-      axis: match required(rotation, "axis", Value::as_str)? {
-        "x" => Axis::X,
-        "y" => Axis::Y,
-        "z" => Axis::Z,
-        axis => return Err(format!("unknown rotation axis {axis}")),
-      },
-      angle: match required(rotation, "angle", float)? {
-        angle if [0.0, 22.5, 45.0].contains(&angle.abs()) => angle,
-        angle => return Err(format!("angle {angle} is not -45, -22.5, 0, 22.5 or 45")),
-      },
-      rescale: optional(rotation, "rescale", Value::as_bool)?.unwrap_or(false),
-    }),
-  };
+  let rotation = element
+    .get("rotation")
+    .map(|rotation| parse_rotation(rotation, version))
+    .transpose()?;
 
   let mut faces = Vec::new();
 
@@ -266,20 +393,19 @@ fn parse_element(element: &Value) -> Result<Element, String> {
       uv: optional(face, "uv", floats)?,
       texture: required(face, "texture", Value::as_str)?.to_string(),
       quarter_turns,
+      tint_index: face.get("tintindex").and_then(Value::as_i64),
     });
   }
 
   // 1.8 bakes faces in direction order, whatever order the file lists them in
   faces.sort_by_key(|face| face.direction as usize);
 
-  // Items ignore shade, but 1.8 still rejects a model whose shade isn't a boolean
-  optional(element, "shade", Value::as_bool)?;
-
   Ok(Element {
     from,
     to,
     rotation,
     faces,
+    shade: optional(element, "shade", Value::as_bool)?.unwrap_or(true),
   })
 }
 

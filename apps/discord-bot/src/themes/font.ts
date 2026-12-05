@@ -6,19 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Container } from "typedi";
-import { FontRenderer } from "@statsify/rendering";
+import { DEFAULT_FONT, type Font } from "@statsify/rendering";
 import { UserFont } from "@statsify/schemas";
 
-export function getFontRenderer(font: UserFont): FontRenderer {
+export function getFont(font: UserFont): Font {
   switch (font) {
     case UserFont.HD:
-      return Container.get("HDFontRenderer");
+      return { family: "Minecraft HD", gradient: false };
 
     case UserFont.FPACK:
-      return Container.get("FPackFontRenderer");
+      return { family: "Minecraft FPack", gradient: true };
 
     default:
-      return Container.get(FontRenderer);
+      return DEFAULT_FONT;
   }
 }

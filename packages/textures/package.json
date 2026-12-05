@@ -1,0 +1,69 @@
+{
+  "name": "@statsify/textures",
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.cjs"
+    },
+    "./wasm": {
+      "types": "./pkg/statsify_textures.d.ts",
+      "default": "./pkg/statsify_textures.js"
+    },
+    "./mc-inventory": {
+      "types": "./ui/mc-inventory.ts",
+      "default": "./dist/mc-inventory.js"
+    },
+    "./react": {
+      "types": "./ui/react.ts",
+      "default": "./dist/react.js"
+    }
+  },
+  "scripts": {
+    "build": "swc ui --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
+    "build:napi": "napi build --platform --release && mv index.js index.cjs",
+    "build:napi:debug": "napi build --platform && mv index.js index.cjs",
+    "build:wasm": "wasm-pack build --target web --release",
+    "build:wasm:debug": "wasm-pack build --target web --dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "cargo clippy --fix --allow-dirty && oxlint ui scripts",
+    "lint:ci": "cargo clippy -- -D warnings && oxlint --format=github ui scripts",
+    "fmt": "cargo fmt && oxfmt",
+    "fmt:ci": "cargo fmt --check && oxfmt --check",
+    "test": "cargo test",
+    "atlas": "node scripts/atlas.ts"
+  },
+  "devDependencies": {
+    "@statsify/minecraft-font": "workspace:^",
+    "@statsify/minecraft-models": "workspace:^",
+    "@types/react": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "napi": {
+    "binaryName": "textures",
+    "dtsHeaderFile": "header.d.ts",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-gnu",
+      "i686-pc-windows-msvc",
+      "armv7-unknown-linux-gnueabihf",
+      "aarch64-linux-android",
+      "x86_64-unknown-freebsd",
+      "aarch64-unknown-linux-musl",
+      "aarch64-pc-windows-msvc",
+      "armv7-linux-androideabi"
+    ]
+  }
+}
