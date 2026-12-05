@@ -9,7 +9,13 @@
 /// <reference types="vite/client" />
 
 import { Container } from "typedi";
-import { I18nLoaderService, isCommandClass, scanCommands } from "@statsify/discord";
+import { ApplicationCommandType } from "discord-api-types/v10";
+import {
+  I18nLoaderService,
+  isCommandClass,
+  scanCommands,
+  scanContextMenu,
+} from "@statsify/discord";
 import { RestClient } from "tiny-discord";
 import { expect, it, suite } from "vitest";
 import { join } from "node:path";
@@ -17,6 +23,7 @@ import { z } from "zod";
 
 const MAX_COMMAND_CHARACTERS = 4000;
 const MAX_OPTIONS = 25;
+const MAX_USER_COMMANDS = 15;
 const LOCALE_KEY = /^[\w-]+(\.[\w-]+)+$/;
 
 // importing the locales makes `vitest --changed` rerun this for translations.
@@ -31,17 +38,36 @@ Container.set(RestClient, {});
 process.chdir(join(import.meta.dirname, ".."));
 await Container.get(I18nLoaderService).init();
 
-const commands = Object.values(modules)
+const constructors = Object.values(modules)
   .flatMap((module) => Object.values(module))
-  .filter(isCommandClass)
-  .map((constructor) => scanCommands(Container.get(constructor), constructor).toJSON());
+  .filter(isCommandClass);
+
+const commands = constructors.map((constructor) =>
+  scanCommands(Container.get(constructor), constructor).toJSON()
+);
+
+const userCommands = constructors
+  .map((constructor) => scanContextMenu(Container.get(constructor), constructor))
+  .filter((command) => command !== undefined)
+  .map((command) => command.toJSON());
 
 const textSchema = z.string().min(1).max(100);
 
-const descriptionSchema = textSchema.refine(
-  (description) => !LOCALE_KEY.test(description),
-  "Locale key missing from en-US"
-);
+const translatedSchema = z
+  .string()
+  .min(1)
+  .refine((text) => !LOCALE_KEY.test(text), "Locale key missing from en-US");
+
+const descriptionSchema = translatedSchema.max(100);
+const userCommandNameSchema = translatedSchema.max(32);
+
+const userCommandSchema = z.object({
+  name: userCommandNameSchema,
+  name_localizations: z.record(z.string(), userCommandNameSchema),
+  type: z.literal(ApplicationCommandType.User),
+  description: z.undefined(),
+  options: z.undefined(),
+});
 
 const choiceSchema = z.object({
   name: textSchema,
@@ -83,5 +109,13 @@ suite("commands", () => {
 
   it.each(commands)("should fit Discord's limits in /$name", (command) => {
     expect(getCharacters(optionSchema.parse(command))).toBeLessThanOrEqual(MAX_COMMAND_CHARACTERS);
+  });
+
+  it("should fit Discord's user command limit", () => {
+    expect(userCommands.length).toBeLessThanOrEqual(MAX_USER_COMMANDS);
+  });
+
+  it.each(userCommands)("should fit Discord's user command rules in $name", (command) => {
+    userCommandSchema.parse(command);
   });
 });
