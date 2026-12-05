@@ -81,7 +81,6 @@ export default async function Home() {
             alt="servers"
             height={64}
             width={64}
-            quality={100}
             className="mb-3"
             style={{ imageRendering: "pixelated" }}
           />
@@ -96,7 +95,6 @@ export default async function Home() {
             alt="commands"
             height={64}
             width={64}
-            quality={100}
             style={{ imageRendering: "pixelated" }}
             className="mb-3"
           />
