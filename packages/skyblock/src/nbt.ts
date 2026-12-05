@@ -26,7 +26,7 @@ export function decodeInventory(data: string | { data: string }): (RawItem | nul
   if (!i) throw new TypeError("not an inventory blob: its NBT has no item list");
 
   // An empty slot simplifies to {}.
-  return i.map((slot) => ("id" in slot ? (slot as RawItem) : null));
+  return i.map((slot: APIData) => ("id" in slot ? slot : null));
 }
 
 // A toolkit's tool is its bare ExtraAttributes, with no slot around it.

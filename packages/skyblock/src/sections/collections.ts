@@ -71,8 +71,8 @@ function getUnlockedTiers(unlocked: string[]) {
 
 // The API still keeps retired collections, so only the resource's are listed.
 export function getCollections(
-  profile: RawProfile,
-  member: RawMember,
+  profile: APIData,
+  member: APIData,
   items?: ItemsResource
 ): CollectionsSection | null {
   if (!member.collection) return null;

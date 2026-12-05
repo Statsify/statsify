@@ -10,8 +10,8 @@ import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
 import { getCoopMembers } from "../profiles.js";
-import type { RawMember, RawProfile } from "#raw";
 import { SKILLS, type Skill, type SkillLevel, type SkillsSection } from "#types";
+import type { APIData } from "@statsify/util";
 
 // Runecrafting and Social are cosmetic, so the average leaves them out.
 export const AVERAGED = SKILLS.filter((skill) => skill !== "runecrafting" && skill !== "social");

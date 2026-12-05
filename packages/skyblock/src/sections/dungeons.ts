@@ -85,22 +85,24 @@ function getFloors(type: RawDungeonType | undefined, first: number): DungeonFloo
   });
 }
 
-function getMostDamage(type: RawDungeonType | undefined) {
+function getMostDamage(type: APIData | undefined) {
   return Object.fromEntries(
     DUNGEON_CLASSES.map((name) => [
       name,
-      Math.max(0, ...Object.values(type?.[`most_damage_${name}`] ?? {})),
+      Math.max(0, ...Object.values<number>(type?.[`most_damage_${name}`] ?? {})),
     ])
   ) as Record<DungeonClass, number>;
 }
 
-function getWatcherKills(type: RawDungeonType | undefined) {
+function getWatcherKills(type: APIData | undefined) {
   // Hypixel's "total" often falls short of the floors' sum.
-  const floors = Object.entries(type?.watcher_kills ?? {}).filter(([floor]) => floor !== "total");
+  const floors = Object.entries<number>(type?.watcher_kills ?? {}).filter(
+    ([floor]) => floor !== "total"
+  );
   return add(...floors.map(([, kills]) => kills));
 }
 
-function getEssenceAmount(member: RawMember, type: string) {
+function getEssenceAmount(member: APIData, type: string) {
   // Hypixel still sends Fossil Essence as the old, unrounded Fossil Dust.
   if (type === "FOSSIL") {
     return Math.floor(member.glacite_player_data?.fossil_dust ?? 0);
@@ -110,7 +112,7 @@ function getEssenceAmount(member: RawMember, type: string) {
   return member.currencies?.essence?.[type]?.current ?? 0;
 }
 
-function getEssence(member: RawMember): Essence[] {
+function getEssence(member: APIData): Essence[] {
   const perks = member.player_data?.perks;
 
   return Object.entries(ESSENCE_SHOPS).map(([type, shop]) => ({
@@ -121,7 +123,7 @@ function getEssence(member: RawMember): Essence[] {
   }));
 }
 
-export function getDungeons(member: RawMember): DungeonsSection {
+export function getDungeons(member: APIData): DungeonsSection {
   const dungeons = member.dungeons;
   const types = dungeons?.dungeon_types;
 

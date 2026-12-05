@@ -34,14 +34,14 @@ const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) =
   code: minecraftColors.find((color) => color.id === id)!.code,
 }));
 
-export const getGameMode = ({ game_mode }: RawProfile): GameMode =>
+export const getGameMode = ({ game_mode }: APIData): GameMode =>
   GAME_MODES[game_mode ?? "normal"] ?? "normal";
 
 // Ironman, stranded and bingo profiles can't use the Auction House or Bazaar.
-export const hasMarket = (profile: RawProfile) => getGameMode(profile) === "normal";
+export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
-function isNew(member: RawMember) {
-  const skillXp = Object.entries(member.player_data?.experience ?? {}).some(
+function isNew(member: APIData) {
+  const skillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
     ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0
   );
   // With the inventory API off, inventory can still hold the sacks bag.
@@ -51,14 +51,14 @@ function isNew(member: RawMember) {
   return member.leveling !== undefined && !member.leveling.experience && !skillXp && !inventoryOff;
 }
 
-const isPending = (member: RawMember) => member.profile?.coop_invitation?.confirmed === false;
+const isPending = (member: APIData) => member.profile?.coop_invitation?.confirmed === false;
 
 // Co-op sums count ex-members too, so this keeps everyone who accepted.
-export const getCoopMembers = (profile: RawProfile) =>
-  Object.entries(profile.members).filter(([, member]) => !isPending(member));
+export const getCoopMembers = (profile: APIData) =>
+  Object.entries<APIData>(profile.members).filter(([, member]) => !isPending(member));
 
 // A member who left keeps a deletion_notice.
-export function isMember(profile: RawProfile, uuid: string) {
+export function isMember(profile: APIData, uuid: string) {
   const member = profile.members[uuid];
   if (!member) return false;
   return member.profile?.deletion_notice === undefined && !isPending(member);
@@ -69,7 +69,7 @@ function getLevelColor(level: number) {
   return bracket.code;
 }
 
-export function toProfileSummary(profile: RawProfile, uuid: string): ProfileSummary {
+export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
   const { level } = toSkyBlockLevel(xp);
@@ -136,7 +136,7 @@ export function toPlayerExtras(stored: StoredPlayerSkyBlock): PlayerExtras {
 
 export function toProfilesView(
   player: PlayerRef,
-  profiles: RawProfile[],
+  profiles: APIData[],
   freshness: Freshness
 ): SkyBlockProfilesView {
   return {
@@ -149,12 +149,12 @@ export function toProfilesView(
 }
 
 export function findProfile(
-  profiles: RawProfile[],
+  profiles: APIData[],
   uuid: string,
   profile?: string
-): RawProfile | undefined {
+): APIData | undefined {
   const own = profiles.filter((candidate) => isMember(candidate, uuid));
-  const xp = ({ members }: RawProfile) => members[uuid].leveling?.experience ?? 0;
+  const xp = ({ members }: APIData) => members[uuid].leveling?.experience ?? 0;
 
   if (profile === undefined) {
     const selected = own.find(({ selected }) => selected);

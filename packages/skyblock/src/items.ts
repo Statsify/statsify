@@ -153,11 +153,11 @@ export function toToolkitItemView(blob: RawNbt, items: ItemsResource): ItemView 
   };
 }
 
-export function decodeSlots(blob: RawNbt): Slots {
+export function decodeSlots(blob: APIData): Slots {
   return decodeInventory(blob).map((item) => item && toItemView(item));
 }
 
-export function parseItemsResource(raw: RawItemsResource): ItemsResource {
+export function parseItemsResource(raw: APIData): ItemsResource {
   // The museum keeps an armor set under the set's key, which its pieces name.
   const museum: Record<string, string> = {};
   for (const { id, museum_data: data } of raw.items) {
@@ -187,7 +187,7 @@ export function parseItemsResource(raw: RawItemsResource): ItemsResource {
           glowing,
           generator,
           generator_tier,
-        }) => [
+        }: APIData) => [
           id,
           {
             name,

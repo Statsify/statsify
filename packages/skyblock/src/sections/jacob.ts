@@ -39,8 +39,8 @@ function toContest(key: string, contest: RawContest): JacobContest {
 
 export function getJacob(member: RawMember, items?: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;
-  const brackets = jacob?.unique_brackets ?? {};
-  const bests = jacob?.personal_bests ?? {};
+  const brackets: Record<string, string[]> = jacob?.unique_brackets ?? {};
+  const bests: Record<string, number> = jacob?.personal_bests ?? {};
   const crops = new Set([...Object.values(brackets).flat(), ...Object.keys(bests)]);
   const contests = Object.keys(jacob?.contests ?? {}).length;
 
