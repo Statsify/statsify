@@ -52,7 +52,7 @@ export class I18nLoaderService {
       },
     });
 
-    // i18next passes its options third, which formatNumber would read as `trim`.
+    // Passed directly, formatNumber would read i18next's options as `trim`.
     i18next.services.formatter!.add("number", (value, lng) => formatNumber(value, lng));
   }
 }
