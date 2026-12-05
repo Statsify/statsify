@@ -116,6 +116,6 @@ suite("commands", () => {
   });
 
   it.each(userCommands)("should fit Discord's user command rules in $name", (command) => {
-    userCommandSchema.parse(command);
+    expect(() => userCommandSchema.parse(command)).not.toThrow();
   });
 });
