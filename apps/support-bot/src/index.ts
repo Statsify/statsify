@@ -7,13 +7,20 @@
  */
 
 import * as Sentry from "@sentry/node";
+import { API } from "@discordjs/core/http-only";
 import { CommandListener } from "#lib";
-import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@statsify/discord";
+import {
+  CommandPoster,
+  I18nLoaderService,
+  createDiscordApi,
+  loadCommands,
+  loadEvents,
+} from "@statsify/discord";
 import { Container } from "typedi";
 import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
 import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
-import { RestClient, WebsocketShard } from "tiny-discord";
+import { WebSocketManager } from "@discordjs/ws";
 import { config } from "@statsify/config";
 import { join } from "node:path";
 import { setGlobalOptions } from "@typegoose/typegoose";
@@ -38,8 +45,9 @@ if (sentryDsn) {
   });
 }
 
-const rest = new RestClient({ token: await config("supportBot.token") });
-Container.set(RestClient, rest);
+const token = await config("supportBot.token");
+const api = createDiscordApi(token);
+Container.set(API, api);
 
 await Promise.all(
   [I18nLoaderService, FontLoaderService, MongoLoaderService].map((service) =>
@@ -62,14 +70,15 @@ await poster.post(
   await config("supportBot.guild")
 );
 
-const websocket = new WebsocketShard({
-  token: await config("supportBot.token"),
+const websocket = new WebSocketManager({
+  token,
   intents:
     GatewayIntentBits.Guilds | GatewayIntentBits.GuildMessages | GatewayIntentBits.GuildMembers,
+  rest: api.rest,
 });
 
 await loadEvents(websocket, join(directory, "./events"));
-const listener = CommandListener.create(websocket, rest, commands);
+const listener = CommandListener.create(websocket, api, commands);
 Container.get(TicketService).init();
 
 await listener.listen();

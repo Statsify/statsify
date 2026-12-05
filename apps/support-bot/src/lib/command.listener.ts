@@ -13,7 +13,8 @@ import {
   Interaction,
 } from "@statsify/discord";
 import { ApiService } from "@statsify/api-client";
-import { RestClient, WebsocketShard } from "tiny-discord";
+import type { API } from "@discordjs/core/http-only";
+import type { WebSocketManager } from "@discordjs/ws";
 import { config } from "@statsify/config";
 
 const applicationId = await config("supportBot.applicationId");
@@ -25,11 +26,11 @@ export class CommandListener extends AbstractCommandListener {
   static #instance: CommandListener;
 
   private constructor(
-    client: WebsocketShard,
-    rest: RestClient,
+    client: WebSocketManager,
+    api: API,
     commands: Map<string, CommandResolvable>
   ) {
-    super(client, rest, commands, applicationId);
+    super(client, api, commands, applicationId);
 
     this.#apiService = new ApiService(apiClientRoute, apiClientKey);
   }
@@ -68,12 +69,8 @@ export class CommandListener extends AbstractCommandListener {
     return this.executeCommand({ commandName, command, context, preconditions });
   }
 
-  static create(
-    client: WebsocketShard,
-    rest: RestClient,
-    commands: Map<string, CommandResolvable>
-  ) {
-    CommandListener.#instance = new CommandListener(client, rest, commands);
+  static create(client: WebSocketManager, api: API, commands: Map<string, CommandResolvable>) {
+    CommandListener.#instance = new CommandListener(client, api, commands);
     return CommandListener.#instance;
   }
 

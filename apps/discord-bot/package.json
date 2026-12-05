@@ -40,6 +40,8 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
+    "@discordjs/core": "catalog:",
+    "@discordjs/ws": "catalog:",
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
@@ -58,7 +60,6 @@
     "mongoose": "catalog:",
     "reflect-metadata": "catalog:",
     "skia-canvas": "catalog:",
-    "tiny-discord": "catalog:",
     "typedi": "catalog:"
   },
   "devDependencies": {
