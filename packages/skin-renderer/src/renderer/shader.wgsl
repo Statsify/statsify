@@ -84,7 +84,6 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     return shade(in, textureSample(t_diffuse, s_diffuse, in.texture_coordinates));
 }
 
-// Armor has see-through gaps, which must not hide what's drawn behind them later.
 // The skin keeps fs_main, since a discard turns off early depth testing on software renderers
 @fragment
 fn fs_attachment(in: VertexOutput) -> @location(0) vec4<f32> {
@@ -94,6 +93,7 @@ fn fs_attachment(in: VertexOutput) -> @location(0) vec4<f32> {
 fn attachment_color(in: VertexOutput) -> vec4<f32> {
     let object_color: vec4<f32> = textureSample(t_diffuse, s_diffuse, in.texture_coordinates);
 
+    // Armor's see-through gaps would otherwise hide what's drawn behind them later
     if object_color.a == 0.0 {
         discard;
     }
@@ -115,8 +115,7 @@ fn shade(in: VertexOutput, object_color: vec4<f32>) -> vec4<f32> {
     return vec4<f32>(result, object_color.a);
 }
 
-// The game adds the glint to the gamma-encoded color, which blending in linear space
-// would wash out. Gamma 2 stands in for sRGB, since pow is slow on software renderers
+// The game adds the glint to the gamma-encoded color, which linear blending would wash out
 @fragment
 fn fs_enchanted(in: VertexOutput) -> @location(0) vec4<f32> {
     let tint = vec3<f32>(0.38, 0.19, 0.608);
@@ -131,6 +130,7 @@ fn fs_enchanted(in: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     let armor = attachment_color(in);
+    // Gamma 2 stands in for sRGB, since pow is slow on software renderers
     let color = min(sqrt(armor.rgb) + glint, vec3<f32>(1.0));
 
     return vec4<f32>(color * color, armor.a);
