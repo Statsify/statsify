@@ -2293,6 +2293,7 @@ dependencies = [
  "cgmath",
  "image",
  "serde_json",
+ "statsify-render-core",
  "thiserror 2.0.21",
 ]
 
