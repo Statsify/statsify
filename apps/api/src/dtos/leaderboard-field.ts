@@ -14,6 +14,14 @@ export const leaderboardField = (constructor: Constructor<unknown>) =>
   z.enum(
     getLeaderboardFields(constructor).map(([key]) => key),
     {
-      error: "Invalid leaderboard field",
+      error: (issue) =>
+        issue.input === undefined
+          ? "Required"
+          : `unknown leaderboard field: ${JSON.stringify(issue.input)}`,
     }
   );
+
+export const leaderboardFields = (constructor: Constructor<unknown>) =>
+  z
+    .array(leaderboardField(constructor))
+    .refine((fields) => new Set(fields).size === fields.length, "duplicate leaderboard field");
