@@ -13,13 +13,13 @@ import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class CommandsService {
-  readonly #commandsModel: ReturnModelType<typeof Commands>;
+  private readonly commandsModel: ReturnModelType<typeof Commands>;
 
   constructor(
     @InjectModel(Commands)
     commandsModel: ReturnModelType<typeof Commands>
   ) {
-    this.#commandsModel = commandsModel;
+    this.commandsModel = commandsModel;
   }
 
   async incrementCommandRun(command: string) {
@@ -31,14 +31,14 @@ export class CommandsService {
 
     incrementedCommands["usage.commands"] = 1;
 
-    await this.#commandsModel
+    await this.commandsModel
       .updateOne({ name: "commands" }, { $inc: incrementedCommands }, { upsert: true })
       .lean()
       .exec();
   }
 
   async getCommandUsage() {
-    const commands = await this.#commandsModel.findOne({ name: "commands" }).lean().exec();
+    const commands = await this.commandsModel.findOne({ name: "commands" }).lean().exec();
 
     if (!commands) return { commands: 0 };
 
