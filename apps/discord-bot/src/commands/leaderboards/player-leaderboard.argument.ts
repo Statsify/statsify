@@ -20,7 +20,7 @@ import {
 } from "@statsify/discord";
 import { ClassMetadata, METADATA_KEY, PlayerStats, getLeaderboardFields } from "@statsify/schemas";
 import { Container } from "typedi";
-import { MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
+import { AutocompleteType, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { removeFormatting } from "@statsify/util";
 
 const apiClient = Container.get(ApiService);
@@ -99,12 +99,16 @@ class PlayerLeaderboardGuildArgument extends AbstractArgument {
   }
 
   async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
-    const query = context.option<string>(this.name);
-    if (!query) return [];
+    const query = context.option<string>(this.name, "");
+    const userId = context.getInteraction().getUserId();
 
     return autocompleteNames(query, MAX_GUILD_NAME_LENGTH, (trimmed) =>
-      apiClient.getGuildAutocomplete(trimmed)
+      apiClient.getAutocomplete(AutocompleteType.GUILD, userId, trimmed)
     );
+  }
+
+  autocompleteType() {
+    return AutocompleteType.GUILD;
   }
 }
 
