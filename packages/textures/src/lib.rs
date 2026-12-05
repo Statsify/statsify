@@ -7,10 +7,13 @@
 //!
 //! A [`PackStack`] layers packs as the game does, lowest priority first. It needs a 26.3 pack,
 //! which has the item model definitions; older packs load into 26.3's layout and retexture it.
+//!
+//! [`render_flat_icon`] draws 1.8's icons flat, straight from 1.8's textures, with no stack.
 
 mod atlas;
 mod canvas;
 mod error;
+mod flat;
 mod glint;
 mod inventory;
 mod item_stack;
@@ -30,6 +33,7 @@ mod tooltip;
 
 pub use atlas::Atlas;
 pub use error::{Error, Result};
+pub use flat::{render_flat_icon, Colormap, FlatIcon, FlatLayer, FlatTint};
 pub use inventory::{InventoryLayout, InventoryRenderer, InventorySize, LAYOUTS, TITLE_ORIGIN};
 pub use item_stack::{BannerLayer, ItemStack, PotionEffect};
 pub use legacy::{legacy_name, max_damage};

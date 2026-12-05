@@ -10,7 +10,12 @@ pub(crate) fn channel(value: f64) -> u8 {
 /// Decodes a PNG as a canvas holds it, premultiplied in 8 bits, so faint texels lose their color.
 pub(crate) fn decode_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
   let mut image = image::load_from_memory_with_format(file, ImageFormat::Png)?.into_rgba8();
+  premultiply(&mut image);
+  Ok(image)
+}
 
+/// Rounds colors as a canvas stores them, premultiplied in 8 bits.
+pub(crate) fn premultiply(image: &mut RgbaImage) {
   for pixel in image.pixels_mut() {
     let alpha = u32::from(pixel[3]);
 
@@ -23,8 +28,6 @@ pub(crate) fn decode_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
       }
     }
   }
-
-  Ok(image)
 }
 
 /// The part of an image inside a rectangle, transparent where the rectangle leaves the image.

@@ -32,3 +32,15 @@ export type TextComponent =
       obfuscated?: boolean;
       extra?: TextComponent[];
     };
+
+export interface FlatLayer {
+  /** A 1.8 texture by its path under `textures/`, like `blocks/stone`. */
+  path: string;
+  /** An RGB color, or the colormap whose inventory color multiplies the layer. */
+  tint?: number | "grass" | "foliage";
+}
+
+export type FlatIcon =
+  | { kind: "layers"; layers: FlatLayer[] }
+  | { kind: "chest" | "banner" | "face"; path: string }
+  | { kind: "head"; skin?: string };

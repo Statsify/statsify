@@ -33,6 +33,18 @@ export type TextComponent =
       extra?: TextComponent[];
     };
 
+export interface FlatLayer {
+  /** A 1.8 texture by its path under `textures/`, like `blocks/stone`. */
+  path: string;
+  /** An RGB color, or the colormap whose inventory color multiplies the layer. */
+  tint?: number | "grass" | "foliage";
+}
+
+export type FlatIcon =
+  | { kind: "layers"; layers: FlatLayer[] }
+  | { kind: "chest" | "banner" | "face"; path: string }
+  | { kind: "head"; skin?: string };
+
 /**
  * Which binding artifact the generated loader actually loaded: `'native'` for
  * a native addon, otherwise the `platformArchABI` of the WASI flavor. Every
@@ -40,6 +52,16 @@ export type TextComponent =
  * can point the loader at a WASI artifact this package does not build itself.
  */
 export declare const __napiBindingTarget: 'native' | 'wasm32-wasi' | 'wasm32-wasip1'
+
+/** Draws 1.8's item icons flat from a 1.8 pack folder's textures, which it reads as it draws. */
+export declare class FlatIcons {
+  constructor(pack: string)
+  /**
+   * Draws an icon as a PNG, `16 * scale` pixels square, with 1.8's glint on enchanted layers. A
+   * head's skin URL needs that skin's PNG in `skins`.
+   */
+  render(icon: FlatIcon, scale: number, enchanted?: boolean | undefined | null, skins?: Record<string, Uint8Array> | undefined | null): Promise<Buffer>
+}
 
 /** Draws items, inventories and tooltips from a stack of resource packs. */
 export declare class Textures {

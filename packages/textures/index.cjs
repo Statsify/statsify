@@ -835,6 +835,7 @@ function __napiStampBindingTarget(exportsObject, target) {
 // linked import resolves to `undefined`.
 module.exports.__napiBindingTarget = __napiStampBindingTarget(nativeBinding, __napiLoadedBindingTarget)
 module.exports = nativeBinding
+module.exports.FlatIcons = nativeBinding.FlatIcons
 module.exports.Textures = nativeBinding.Textures
 module.exports.readZipFile = nativeBinding.readZipFile
 module.exports.renderLegacyTooltipBackground = nativeBinding.renderLegacyTooltipBackground

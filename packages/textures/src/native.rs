@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
@@ -8,9 +8,10 @@ use image::{ExtendedColorType, ImageEncoder, ImageFormat, RgbaImage};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 
+use crate::canvas::decode_png;
 use crate::{
-  legacy_tooltip_background, InventoryRenderer, InventorySize, ItemRenderer, ItemStack, Pack,
-  PackStack, Skins,
+  legacy_tooltip_background, render_flat_icon, FlatIcon, InventoryRenderer, InventorySize,
+  ItemRenderer, ItemStack, Pack, PackStack, Skins,
 };
 
 /// Draws items, inventories and tooltips from a stack of resource packs.
@@ -228,6 +229,57 @@ impl Textures {
 #[napi(ts_return_type = "Promise<Buffer>")]
 pub fn render_legacy_tooltip_background(width: u32, height: u32) -> AsyncTask<DrawTask> {
   draw(move || Ok(legacy_tooltip_background(width, height)))
+}
+
+/// Draws 1.8's item icons flat from a 1.8 pack folder's textures, which it reads as it draws.
+#[napi]
+pub struct FlatIcons {
+  textures: Arc<PathBuf>,
+}
+
+#[napi]
+impl FlatIcons {
+  #[napi(constructor)]
+  pub fn new(pack: String) -> Self {
+    Self {
+      textures: Arc::new(Path::new(&pack).join("assets/minecraft/textures")),
+    }
+  }
+
+  /// Draws an icon as a PNG, `16 * scale` pixels square, with 1.8's glint on enchanted layers. A
+  /// head's skin URL needs that skin's PNG in `skins`.
+  #[napi(
+    ts_args_type = "icon: FlatIcon, scale: number, enchanted?: boolean | undefined | null, skins?: Record<string, Uint8Array> | undefined | null",
+    ts_return_type = "Promise<Buffer>"
+  )]
+  pub fn render(
+    &self,
+    icon: serde_json::Value,
+    scale: u32,
+    enchanted: Option<bool>,
+    skins: Option<HashMap<String, Uint8Array>>,
+  ) -> Result<AsyncTask<DrawTask>> {
+    let icon: FlatIcon = serde_json::from_value(icon)
+      .map_err(|error| Error::new(Status::InvalidArg, format!("Invalid flat icon: {error}")))?;
+    let textures = Arc::clone(&self.textures);
+    let skins = self::skins(skins);
+    let enchanted = enchanted == Some(true);
+
+    Ok(draw(move || {
+      let read = |path: &str| {
+        let file = textures.join(format!("{path}.png"));
+        let png = std::fs::read(&file).map_err(|error| match error.kind() {
+          std::io::ErrorKind::NotFound => {
+            crate::Error::MissingTexture(file.to_string_lossy().into_owned())
+          }
+          _ => error.into(),
+        })?;
+        Ok(decode_png(&png)?)
+      };
+
+      render_flat_icon(&icon, scale, enchanted, read, &skins)
+    }))
+  }
 }
 
 /// A file in a zip or jar, or null when it has none at that path.
