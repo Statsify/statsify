@@ -9,7 +9,13 @@
     "#leveling": "./src/leveling.ts",
     "#items": "./src/items.ts",
     "#nbt": "./src/nbt.ts",
+    "#prices": "./src/prices.ts",
+    "#price-keys": "./src/price-keys.ts",
     "#textures": "./src/textures.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./networth": "./src/networth/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -22,6 +28,7 @@
   "dependencies": {
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
-    "prismarine-nbt": "2.8.0"
+    "prismarine-nbt": "2.8.0",
+    "skyhelper-networth": "2.11.1"
   }
 }

@@ -8,9 +8,10 @@
 
 import { PETS } from "#data";
 import { type Level, RARITIES, type Rarity } from "#types";
+import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
-export const SKYBLOCK_XP_PER_LEVEL = 100;
+const SKYBLOCK_XP_PER_LEVEL = 100;
 
 export const PET_RARITIES = RARITIES.slice(0, 6);
 
@@ -89,6 +90,20 @@ export const fractionalLevel = ({ level, progress, xpForNext }: Level) =>
 export const toLevelCosts = (thresholds: number[]) =>
   thresholds.map((threshold, i) => threshold - (thresholds[i - 1] ?? 0));
 
+// SkyBlock levels have no cap, and maxLevel is the next one.
+export function toSkyBlockLevel(xp: number): Level {
+  const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
+  const xpCurrent = xp % SKYBLOCK_XP_PER_LEVEL;
+  return {
+    level,
+    maxLevel: level + 1,
+    xp,
+    xpCurrent,
+    xpForNext: SKYBLOCK_XP_PER_LEVEL,
+    progress: xpCurrent / SKYBLOCK_XP_PER_LEVEL,
+  };
+}
+
 export function boostedRarity(pet: APIData): Rarity {
   const rarity = pet.tier as Rarity;
   if (pet.heldItem !== "PET_ITEM_TIER_BOOST") return rarity;
@@ -98,17 +113,39 @@ export function boostedRarity(pet: APIData): Rarity {
   return index < RARITIES.indexOf(highest) ? PET_RARITIES[index + 1] : rarity;
 }
 
+export const getPetMaxLevel = (type: string) => PETS.custom_pet_leveling[type]?.max_level ?? 100;
+
 export function getPetLevel(pet: APIData, rarity = boostedRarity(pet)): Level {
   const custom = PETS.custom_pet_leveling[pet.type] ?? {};
   const offsets = custom.rarity_offset ?? {};
   const highest = PET_RARITIES.findLast((candidate) => candidate in offsets);
   const offset = offsets[rarity] ?? (highest ? offsets[highest] : PETS.pet_rarity_offset[rarity]);
-  const maxLevel = custom.max_level ?? 100;
+  const maxLevel = getPetMaxLevel(pet.type);
   const costs = (CUSTOM_PET_COSTS.get(pet.type) ?? PET_COSTS).get(offset);
   if (!costs) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);
 
   const level = getLevel(pet.exp, costs, maxLevel - 1);
   return { ...level, level: level.level + 1, maxLevel };
+}
+
+// Common scores 1 up to Mythic's 6, and every other tier 0.
+export const getPetScorePoints = (tier: string) => PET_RARITIES.indexOf(tier as Rarity) + 1;
+
+export function getPetScore(member: APIData) {
+  const best = new Map<string, { points: number; level: number; maxed: boolean }>();
+  for (const pet of member.pets_data?.pets ?? []) {
+    const rarity = boostedRarity(pet);
+    const points = getPetScorePoints(rarity);
+    if (points === 0) continue;
+
+    const { level, maxLevel } = getPetLevel(pet, rarity);
+    const seen = best.get(pet.type);
+    if (!seen || points > seen.points || (points === seen.points && level > seen.level)) {
+      best.set(pet.type, { points, level, maxed: level === maxLevel });
+    }
+  }
+
+  return add(...Array.from(best.values(), ({ points, maxed }) => points + Number(maxed)));
 }
 
 if (import.meta.vitest) {
