@@ -63,7 +63,6 @@ export function confirmAction(
   }
 
   const ownerOnly = (run: () => Promise<IMessage>) => (interaction: Interaction) => {
-    // Discord rejects follow-ups before the ack, so reply in the response
     if (interaction.getUserId() !== userId)
       return {
         type: InteractionResponseType.ChannelMessageWithSource,
