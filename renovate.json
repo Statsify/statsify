@@ -44,10 +44,6 @@
         "commitMessagePrefix": "chore(deps):"
       },
       {
-        "matchDepTypes": ["engines"],
-        "enabled": false
-      },
-      {
         "matchPackageNames": ["mongoose", "@typegoose/typegoose", "@m8a/nestjs-typegoose"],
         "matchUpdateTypes": ["major"],
         "groupName": "mongoose"
