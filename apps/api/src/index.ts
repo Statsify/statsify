@@ -56,7 +56,7 @@ const { connection: mongo } = await mongoose.connect(await config("database.mong
   maxPoolSize: 200,
   minPoolSize: 20,
 });
-const redis = createRedisConnection(await config("database.redisUrl"));
+const redis = await createRedisConnection(await config("database.redisUrl"));
 
 const hypixelService = new HypixelService();
 const playerSearchService = new PlayerSearchService(redis);

@@ -74,7 +74,7 @@ const getKeys = async (): Promise<Record<string, Record<string, string>>> => {
     ...keyValues.map((value, index) => ({
       [keys[index].replace("key:", "")]: value,
     }))
-  );  
+  );
 };
 
 const getKeyNames = async () => Object.values(await getKeys()).map((key) => key.name);

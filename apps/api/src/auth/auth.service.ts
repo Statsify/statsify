@@ -75,7 +75,7 @@ export class AuthService {
     limit?: number;
   }): Promise<string> {
     const hash = this.#hash(apiKey);
-    
+
     await this.#redis.hSet(`key:${hash}`, {
       name,
       role,
@@ -98,7 +98,7 @@ export class AuthService {
       .execAsPipelineTyped();
 
     const recentRequests = window.reduce((acc, { value }) => acc + Number(value.split(":")[1]), 0);
-    
+
     const time = Date.now();
 
     const resetTime = 60_000 - (time - Number(window[0]?.score));

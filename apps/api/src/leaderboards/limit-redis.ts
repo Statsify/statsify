@@ -61,4 +61,4 @@ const limit = async () => {
 };
 
 await limit();
-await redis.quit();
+await redis.close();

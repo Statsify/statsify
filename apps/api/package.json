@@ -46,7 +46,7 @@
     "date-fns": "catalog:",
     "inquirer": "^14.3.0",
     "mongoose": "catalog:",
-    "redis": "^6.4.0",
+    "redis": "catalog:",
     "skia-canvas": "catalog:",
     "undici": "catalog:",
     "zod": "catalog:"

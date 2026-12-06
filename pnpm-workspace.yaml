@@ -18,6 +18,7 @@ catalog:
   date-fns: ^4.1.0
   discord-api-types: ^0.38.22
   mongoose: ^8.18.0
+  redis: ^6.4.0
   reflect-metadata: ^0.2.2
   skia-canvas: 4.0.0
   tiny-discord: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776

@@ -6,12 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { Logger } from "@statsify/logger";
 import { createClient } from "redis";
+
+const logger = new Logger("Redis");
 
 export type RedisClient = Awaited<ReturnType<typeof createRedisConnection>>;
 
 export async function createRedisConnection(url: string) {
   const client = createClient({ url });
+  // Without a listener, node-redis throws on a dropped connection and crashes the process
+  client.on("error", (error) => logger.error(error));
   await client.connect();
   return client;
 }

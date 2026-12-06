@@ -219,6 +219,9 @@ catalogs:
     mongoose:
       specifier: ^8.18.0
       version: 8.24.12
+    redis:
+      specifier: ^6.4.0
+      version: 6.4.0
     reflect-metadata:
       specifier: ^0.2.2
       version: 0.2.2
@@ -345,7 +348,7 @@ importers:
         specifier: 'catalog:'
         version: 8.24.12(supports-color@10.2.2)
       redis:
-        specifier: ^6.4.0
+        specifier: 'catalog:'
         version: 6.4.0
       skia-canvas:
         specifier: 'catalog:'
