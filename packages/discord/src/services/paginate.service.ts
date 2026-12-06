@@ -72,6 +72,9 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
     return message;
   };
 
+  const getMessageOrError = (index: number, subIndex: number) =>
+    getMessage(index, subIndex).catch(errorToMessage);
+
   // If there is only one page with no sub pages, return the message immediately without pagination
   if (pages.length === 1 && "generator" in pages[0]) return getMessage(0, 0);
 
@@ -80,8 +83,9 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
   let currentIndex = 0;
   let currentSubIndex = 0;
+  const editor = new ReplyEditor(context);
 
-  const mainController = new PageController(pages, currentIndex);
+  const mainController = pages.length > 1 ? new PageController(pages, currentIndex) : undefined;
 
   const page = pages[currentIndex];
   let subController =
@@ -89,7 +93,12 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
       ? new PageController(page.subPages, currentSubIndex)
       : undefined;
 
-  mainController.register(listener, (interaction, index) => handler(interaction, index, 0));
+  const getActionRows = () =>
+    [mainController?.getActionRow(), subController?.getActionRow()].filter(
+      (row) => row !== undefined
+    );
+
+  mainController?.register(listener, (interaction, index) => handler(interaction, index, 0));
   subController?.register(listener, (interaction, subIndex) =>
     handler(interaction, currentIndex, subIndex)
   );
@@ -99,7 +108,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
     // Send an ephemeral preview if the user is not the one who initiated the interaction
     if (interaction.getUserId() !== userId) {
-      const message = await getMessage(index, subIndex);
+      const message = await getMessageOrError(index, subIndex);
       return interaction.sendFollowup({
         ...message,
         components: [],
@@ -109,7 +118,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
     if (index !== currentIndex) {
       subController?.unregister(listener);
-      mainController.switchPage(index);
+      mainController?.switchPage(index);
 
       currentIndex = index;
       currentSubIndex = 0;
@@ -127,28 +136,20 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
       currentSubIndex = subIndex;
     }
 
-    const message = await getMessage(index, subIndex);
-
-    message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
-      (row) => row !== undefined
-    );
-
-    return context.reply(message);
+    return editor.showPick(getMessageOrError(index, subIndex), getActionRows);
   }
 
   function onTimeout() {
-    mainController.unregister(listener);
+    mainController?.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
-    return context.reply({ components: [] });
+    return editor.timeOut();
   }
 
   setTimeout(onTimeout, timeout);
 
   const message = await getMessage(currentIndex, currentSubIndex);
-  message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
-    (row) => row !== undefined
-  );
+  message.components = getActionRows();
 
   return message;
 }
@@ -198,6 +199,7 @@ export async function scrollingPagination(
   if (invertButtons) controller.reverse();
 
   const listener = context.getListener();
+  const editor = new ReplyEditor(context);
 
   for (const [index, component] of controller.entries()) {
     listener.addHook(component.getCustomId(), async (interaction) => {
@@ -213,16 +215,15 @@ export async function scrollingPagination(
         page = currentIndex === pages.length - 1 ? 0 : currentIndex + 1;
       }
 
-      const message = await getMessage(page);
+      const message = getMessage(page).catch(errorToMessage);
 
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        message.components = [new ActionRowBuilder(controller)];
-        return context.reply(message);
+        return editor.showPick(message, () => [new ActionRowBuilder(controller)]);
       }
 
       return interaction.sendFollowup({
-        ...message,
+        ...(await message),
         components: [],
         ephemeral: true,
       });
@@ -233,7 +234,7 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
-    context.reply({ components: [] });
+    editor.timeOut();
     cache.clear();
   }
 
@@ -246,21 +247,77 @@ export async function scrollingPagination(
 }
 
 async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
-  if (content instanceof Message) return content;
   if (content instanceof EmbedBuilder) return new Message({ embeds: [content] });
-  if (content instanceof Canvas)
-    return new Message({
-      files: [
-        {
-          name: "image.png",
-          data: await content.toBuffer("png"),
-          type: "image/png",
-        },
-      ],
-      attachments: [],
-    });
 
-  return new Message(content);
+  const message =
+    content instanceof Canvas
+      ? new Message({
+          files: [
+            {
+              name: "image.png",
+              data: await content.toBuffer("png"),
+              type: "image/png",
+            },
+          ],
+          attachments: [],
+        })
+      : new Message(content);
+
+  // An edit keeps every field it leaves out, such as an error's embed
+  if (message.files) {
+    message.content ??= "";
+    message.embeds ??= [];
+  }
+
+  return message;
+}
+
+function errorToMessage(error: unknown) {
+  if (!(error instanceof Message)) throw error;
+  return new Message({
+    ...error,
+    content: error.content ?? "",
+    attachments: [],
+  });
+}
+
+class ReplyEditor {
+  #picks = 0;
+  #timedOut = false;
+  #lastEdit: Promise<unknown> = Promise.resolve();
+
+  readonly #context: CommandContext;
+
+  constructor(context: CommandContext) {
+    this.#context = context;
+  }
+
+  async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
+    const pick = ++this.#picks;
+    const picked = await message;
+
+    return this.#queueEdit(() => {
+      // A late edit for an earlier pick mustn't replace the newer pick's page
+      if (pick !== this.#picks) return;
+
+      // Buttons sent after the timeout would no longer respond
+      picked.components = this.#timedOut ? [] : getActionRows();
+
+      return this.#context.reply(picked);
+    });
+  }
+
+  timeOut() {
+    this.#timedOut = true;
+    return this.#queueEdit(() => this.#context.reply({ components: [] }));
+  }
+
+  // Discord keeps whichever edit lands last, even one that was sent first
+  #queueEdit(edit: () => Promise<void> | undefined) {
+    const sent = this.#lastEdit.then(edit);
+    this.#lastEdit = sent.catch(() => null);
+    return sent;
+  }
 }
 
 class PageController {
