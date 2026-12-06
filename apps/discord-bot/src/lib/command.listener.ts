@@ -65,18 +65,28 @@ export class CommandListener extends AbstractCommandListener {
           guild: interaction.getGuildId() ?? null,
         });
 
-        const user = await this.#apiService.getUser(id).catch(() => null);
+        const sentryUser = { id, locale };
+        const context = new CommandContext(this, interaction, data);
+
+        let user: User | null;
+
+        try {
+          user = await this.#apiService.getUser(id);
+        } catch (error) {
+          Sentry.setUser(sentryUser);
+          this.logger.error(error);
+          context.reply(this.#apiService.unknownError());
+          return;
+        }
 
         Sentry.setUser({
-          id,
-          locale,
+          ...sentryUser,
           uuid: user?.uuid ?? null,
           tier: user?.tier ?? UserTier.NONE,
           serverMember: user?.serverMember ?? false,
           theme: user?.theme ?? null,
         });
 
-        const context = new CommandContext(this, interaction, data);
         context.setUser(user);
 
         const preconditions = [
