@@ -26,9 +26,12 @@ const redisUrl = await config("database.redisUrl");
 
 @Module({
   imports: [
-    TypegooseModule.forRoot(mongoUri, {
-      maxPoolSize: 200,
-      minPoolSize: 20,
+    TypegooseModule.forRootAsync({
+      useFactory: () => ({
+        uri: mongoUri,
+        maxPoolSize: 200,
+        minPoolSize: 20,
+      }),
     }),
     RedisModule.forRoot({
       config: {

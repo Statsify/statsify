@@ -72,9 +72,9 @@
   "dependencies": {
     "@m8a/nestjs-typegoose": "^13.0.0",
     "@nestjs/common": "catalog:",
-    "@nestjs/core": "^12.6.3",
-    "@nestjs/mongoose": "^12.0.2",
-    "@nestjs/platform-fastify": "^12.6.3",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/mongoose": "^11.0.4",
+    "@nestjs/platform-fastify": "^11.1.6",
     "@nestjs/terminus": "^12.2.0",
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
@@ -89,18 +89,18 @@
     "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",
     "date-fns": "catalog:",
-    "fastify": "^5.12.8",
-    "inquirer": "^14.3.1",
+    "fastify": "^5.5.0",
+    "inquirer": "^14.3.0",
     "ioredis": "catalog:",
     "mongoose": "catalog:",
     "nestjs-zod": "^5.6.0",
     "reflect-metadata": "catalog:",
-    "rxjs": "^7.8.2",
+    "rxjs": "^7.8.1",
     "skia-canvas": "catalog:",
     "undici": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@nestjs/testing": "^12.6.3"
+    "@nestjs/testing": "^11.1.24"
   }
 }
