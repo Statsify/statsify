@@ -10,6 +10,7 @@ import {
   type APIApplicationCommandInteractionDataBasicOption,
   ApplicationCommandOptionType,
 } from "discord-api-types/v10";
+import { CacheLevel } from "@statsify/api-client";
 import { User } from "@statsify/schemas";
 import type { AbstractCommandListener } from "./abstract-command.listener.js";
 import type { IMessage, LocalizeFunction, Message } from "#messages";
@@ -34,6 +35,15 @@ export class CommandContext {
 
   getUser() {
     return this.#user;
+  }
+
+  getCommandName(): string {
+    return this.#data.name;
+  }
+
+  // A button re-runs its command, so a click reads the stats it just cached
+  getCacheLevel() {
+    return this.#interaction.isCommandInteraction() ? undefined : CacheLevel.CACHE_ONLY;
   }
 
   setUser(user: User | null) {

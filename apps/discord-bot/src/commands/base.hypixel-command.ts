@@ -21,6 +21,7 @@ import { Container } from "typedi";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
+import { getProfileCustomId } from "#commands/profile.route";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
 import type {
@@ -88,7 +89,11 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
   async run(context: CommandContext) {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user);
+    const player = await this.apiService.getPlayer(
+      context.option("player"),
+      user,
+      context.getCacheLevel()
+    );
 
     const [logo, skin, badge] = await Promise.all([
       getLogo(user),
@@ -184,7 +189,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       return { ...pageInput, subPages };
     });
 
-    return paginate(context, pages);
+    return paginate(context, pages, getProfileCustomId(context, player.uuid));
   }
 
   abstract getProfile(base: BaseProfileProps, extra: ProfileData<T, K>): JSX.Element;
