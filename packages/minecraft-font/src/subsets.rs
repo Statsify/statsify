@@ -34,6 +34,10 @@ pub enum Subset {
 }
 
 impl Subset {
+  #[allow(
+    clippy::single_range_in_vec_init,
+    reason = "a subset is a list of ranges, and some have only one"
+  )]
   fn ranges(self) -> &'static [RangeInclusive<u32>] {
     match self {
       Subset::All => &[0..=char::MAX as u32],
