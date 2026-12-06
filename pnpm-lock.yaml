@@ -270,7 +270,7 @@ importers:
         specifier: runtime:26.14.0
         version: runtime:26.14.0
       oxfmt:
-        specifier: ^0.53.0
+        specifier: 0.53.0
         version: 0.53.0
       oxlint:
         specifier: ^1.68.0
