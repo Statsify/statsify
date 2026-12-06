@@ -99,8 +99,5 @@
     "skia-canvas": "catalog:",
     "undici": "catalog:",
     "zod": "catalog:"
-  },
-  "devDependencies": {
-    "@nestjs/testing": "^11.1.24"
   }
 }
