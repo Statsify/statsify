@@ -8,7 +8,6 @@
 
 import type { PostLeaderboardResponse } from "@statsify/api-client";
 
-// Not PostLeaderboardResponse: leaderboard metadata types `fieldName` as optional
 export type LeaderboardResponse = Omit<PostLeaderboardResponse, "fields"> & {
   fields: (string | undefined)[];
 };
