@@ -12,8 +12,8 @@ A Hypixel and Minecraft focused Discord Bot
 -   [`Node.js`]: For running code (`26.14.0`, which pnpm downloads for you)
 -   [`Rust`]: For skin rendering (`1.99`)
 -   [`pnpm`]: Installing packages and running scripts (`12.16.1`)
--   [`MongoDB`]: For Persistent data ([`Atlas`], or locally with `compose.dev.yml`)
--   [`Redis`]: For Leaderboards and Autocomplete ([`Redis Cloud`], or locally with `compose.dev.yml`)
+-   [`MongoDB`]: For Persistent data (locally with `compose.dev.yml`)
+-   [`Redis`]: For Leaderboards and Autocomplete (locally with `compose.dev.yml`)
 -   [`Hypixel API Key`]: For requesting Hypixel data, create an API Key on [developer.hypixel.net](https://developer.hypixel.net/dashboard)
 
 
@@ -87,5 +87,3 @@ $ pnpm typecheck
 [`mongodb`]: https://www.mongodb.com/
 [`hypixel api key`]: https://api.hypixel.net
 [`pnpm`]: https://pnpm.io/
-[`atlas`]: https://www.mongodb.com/cloud/atlas/register
-[`redis cloud`]: https://redis.com/try-free/
