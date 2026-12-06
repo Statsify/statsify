@@ -68,7 +68,7 @@ import {
   WarlordsModes,
   WoolGamesModes,
 } from "@statsify/schemas";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 
 const getDefaultApiMode = <T extends Mode[]>(modes: GameModes<T>) => modes.getApiModes()[0];
 

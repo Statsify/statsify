@@ -24,7 +24,7 @@ import {
 import { User } from "@statsify/schemas";
 import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
-import { minecraftColors, removeFormatting } from "@statsify/util";
+import { minecraftColors, removeFormatting } from "@statsify/format";
 import { config } from "@statsify/config";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";

@@ -22,12 +22,12 @@ body:
         - "@statsify/assets"
         - "@statsify/config"
         - "@statsify/discord"
+        - "@statsify/format"
         - "@statsify/logger"
         - "@statsify/math"
         - "@statsify/rendering"
         - "@statsify/schemas"
         - "@statsify/skin-renderer"
-        - "@statsify/util"
     validations:
       required: true
   - type: textarea

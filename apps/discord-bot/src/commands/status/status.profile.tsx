@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, If, Multiline, Table } from "#components";
 import { FormattedGame, type GameId, type RecentGame, type Status } from "@statsify/schemas";
-import { arrayGroup, prettify, relativeTime } from "@statsify/util";
+import { arrayGroup, formatTime, prettify } from "@statsify/format";
 import { mapGame } from "#constants";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 import type { Image } from "skia-canvas";
@@ -18,6 +18,8 @@ interface StatusTableProps {
   status: Status;
   t: LocalizeFunction;
 }
+
+const relativeTime = (time: number) => `${formatTime(Date.now() - time)} ago`;
 
 const OnlineTable = ({ status, t }: StatusTableProps) => (
   <>

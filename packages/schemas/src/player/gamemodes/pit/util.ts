@@ -7,7 +7,7 @@
  */
 
 import renownUpgrades from "./renown-upgrades.json" with { type: "json" };
-import { romanNumeral } from "@statsify/util";
+import { romanNumeral } from "@statsify/format";
 
 const XP_MAP = [15, 30, 50, 75, 125, 300, 600, 800, 900, 1000, 1200, 1500];
 

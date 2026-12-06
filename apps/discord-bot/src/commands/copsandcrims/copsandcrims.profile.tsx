@@ -16,7 +16,7 @@ import {
   formatProgression,
 } from "#components";
 import { CopsAndCrimsModes, FormattedGame, type GameMode } from "@statsify/schemas";
-import { formatRecordTime } from "@statsify/util";
+import { formatRecordTime } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface CopsAndCrimsProfileProps extends BaseProfileProps {

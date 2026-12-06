@@ -9,6 +9,7 @@
 import { Box, DeferredGradient, useGradient } from "@statsify/rendering";
 import {
   ClassMetadata,
+  type Constructor,
   DailyQuests,
   FormattedGame,
   type GameId,
@@ -40,7 +41,6 @@ import { Palette, getColorPalette } from "../../themes/palette.js";
 import { addDays } from "date-fns";
 import { ratio } from "@statsify/math";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
-import type { Constructor } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import type { LocalizeFunction } from "@statsify/discord";
 

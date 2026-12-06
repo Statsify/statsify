@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, Table } from "#components";
 import { FormattedGame } from "@statsify/schemas";
-import { arrayGroup, prettify } from "@statsify/util";
+import { arrayGroup, prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export const SkyWarsChallengesProfile = ({
