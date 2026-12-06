@@ -20,9 +20,9 @@ import {
 import { Container } from "typedi";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
+import { renderWithAltText } from "#lib/alt-text";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
-import { render } from "@statsify/rendering";
 import type {
   ApiModeFromGameModes,
   ApiSubModeForMode,
@@ -139,7 +139,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
               { mode: gameMode, data }
             );
 
-            return render(profile, getTheme(user));
+            return renderWithAltText(profile, getTheme(user));
           },
         };
       }
@@ -178,7 +178,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
               { mode: gameMode, data }
             );
 
-            return render(profile, getTheme(user));
+            return renderWithAltText(profile, getTheme(user));
           },
         })
       );
