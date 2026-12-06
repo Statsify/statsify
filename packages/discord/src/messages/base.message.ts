@@ -11,7 +11,12 @@ import { ActionRowBuilder } from "./components/index.js";
 import { EmbedBuilder } from "./embed.js";
 import { InteractionAttachment, InteractionContent } from "#interaction";
 import { LocalizationString, LocalizeFunction, translateField } from "./localize.js";
-import type { RemoveMethods } from "@statsify/util";
+
+type RemoveMethods<T> = Pick<
+  T,
+  // oxlint-disable-next-line no-unsafe-function-type
+  { [Key in keyof T]: T[Key] extends Function ? never : Key }[keyof T]
+>;
 
 export type IMessage = RemoveMethods<Message>;
 

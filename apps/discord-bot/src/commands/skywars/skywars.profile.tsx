@@ -16,7 +16,7 @@ import {
   formatProgression,
 } from "#components";
 import { FormattedGame, type GameMode, SkyWarsModes } from "@statsify/schemas";
-import { formatTime, prettify } from "@statsify/util";
+import { formatTime, prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface SkyWarsProfileProps extends BaseProfileProps {

@@ -28,7 +28,7 @@ function formatNumber(value: number, language?: string) {
   return Intl.NumberFormat(language, formatOptions).format(value as number);
 }
 
-// Taken from @statsify/util
+// Taken from @statsify/format
 function abbreviationNumber(num: number): [num: number, suffix: string] {
   const abbreviation = ["", "K", "M", "B", "T"];
   const base = Math.floor(num === 0 ? 0 : Math.log(num) / Math.log(1000));

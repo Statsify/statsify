@@ -7,13 +7,13 @@
  */
 
 import {
+  type Constructor,
   type FieldMetadata,
   type LeaderboardEnabledMetadata,
   type LeaderboardMetadata,
   scanMetadata,
 } from "#metadata";
 import { parseAdditionalFields } from "./parse-fields.js";
-import type { Constructor } from "@statsify/util";
 
 const fieldMaps = new Map<Constructor, Map<string, FieldMetadata>>();
 

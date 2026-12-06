@@ -12,3 +12,4 @@ export * from "./serialize.js";
 export * from "./deserialize.js";
 export * from "./field.options.js";
 export * from "./metadata.interface.js";
+export * from "./flatten.js";

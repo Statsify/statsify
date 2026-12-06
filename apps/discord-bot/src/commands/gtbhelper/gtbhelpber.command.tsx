@@ -9,7 +9,7 @@
 import { Command, CommandContext, EmbedBuilder, ErrorMessage } from "@statsify/discord";
 import { GTBHelperArgument } from "./gtbhelper.argument.js";
 import { STATUS_COLORS } from "@statsify/logger";
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 import { findSolutions } from "./find-solutions.js";
 
 @Command({ description: (t) => t("commands.gtbhelper"), args: [GTBHelperArgument] })

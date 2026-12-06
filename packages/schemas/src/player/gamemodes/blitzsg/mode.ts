@@ -8,7 +8,7 @@
 
 import { Field } from "#metadata";
 import { add, ratio } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class BlitzSGMode {
   @Field()

@@ -7,7 +7,7 @@
  */
 
 import { Color, type ColorCode, type ColorId } from "#color";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const RANK_MAP: Record<string, (color: string) => string> = {
   "MVP+": (plusColor) => `§b[MVP${plusColor}+§b]`,

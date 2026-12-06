@@ -7,7 +7,7 @@
  */
 
 import { Progression } from "#progression";
-import { findScore } from "@statsify/util";
+import { findScore } from "#find-score";
 
 const XP_TO_NEXT_LEVEL = [
   0, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 4500,

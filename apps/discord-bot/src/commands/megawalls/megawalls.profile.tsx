@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, SidebarItem, Table } from "#components";
 import { FormattedGame, type GameMode, MegaWallsModes } from "@statsify/schemas";
-import { formatTime, prettify } from "@statsify/util";
+import { formatTime, prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface MegaWallsProfileProps extends BaseProfileProps {

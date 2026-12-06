@@ -12,7 +12,7 @@ import { GamePrefix, createPrefixProgression, defaultPrefix, getFormattedPrefix 
 import { Progression } from "#progression";
 import { QuakeMode } from "./mode.js";
 import { deepAdd } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const QUAKE_MODES = new GameModes([
   { api: "overall" },

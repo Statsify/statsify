@@ -6,10 +6,16 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, type Flatten, flatten } from "@statsify/util";
 import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
 import type { HypixelService } from "#hypixel";
-import { Player, deserialize, serialize } from "@statsify/schemas";
+import {
+  type APIData,
+  type Flatten,
+  Player,
+  deserialize,
+  flatten,
+  serialize,
+} from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
 import { getModelForClass } from "@typegoose/typegoose";

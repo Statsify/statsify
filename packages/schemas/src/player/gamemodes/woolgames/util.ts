@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { findScore } from "@statsify/util";
+import { findScore } from "#find-score";
 import { rainbow } from "#prefixes";
 
 export const getExpReq = (level: number) => {

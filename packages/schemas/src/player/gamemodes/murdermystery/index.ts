@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, abbreviationNumber } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { abbreviationNumber } from "@statsify/format";
 import {
   AssassinsMurderMysteryMode,
   ClassicMurderMysteryMode,

@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Constructor, type Flatten, unflatten } from "@statsify/util";
+import { type Flatten, unflatten } from "./flatten.js";
 import { scanMetadata } from "./metadata-scanner.js";
 import { roundTo } from "@statsify/math";
-import type { FieldMetadata } from "./metadata.interface.js";
+import type { Constructor, FieldMetadata } from "./metadata.interface.js";
 
 export const deserialize = <T>(constructor: Constructor<T>, instance: Flatten<T>): T => {
   const metadataEntries = scanMetadata(constructor) as [keyof Flatten<T>, FieldMetadata][];
@@ -41,7 +41,7 @@ export const deserialize = <T>(constructor: Constructor<T>, instance: Flatten<T>
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
-  const { flatten } = await import("@statsify/util");
+  const { flatten } = await import("./flatten.js");
   const { Field } = await import("./field/index.js");
 
   suite("deserialize", () => {

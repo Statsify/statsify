@@ -6,7 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { APIData, findScoreIndex, romanNumeral } from "@statsify/util";
+import { APIData } from "#api-data";
+import { findScoreIndex } from "#find-score";
+import { romanNumeral } from "@statsify/format";
 import { GamePrefix, createPrefixProgression, cycleColors } from "#prefixes";
 import type { ColorCode } from "#color";
 
