@@ -12,6 +12,7 @@ import { LeaderboardQuery } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
 import { PlayerLeaderboardDto, PlayerRankingsDto } from "#dtos";
 import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
+import { countLeaderboardDemand } from "#leaderboards";
 
 @Controller("/player/leaderboards")
 export class PlayerLeaderboardsController {
@@ -44,6 +45,18 @@ export class PlayerLeaderboardsController {
   @Post("/rankings")
   @Auth({ weight: 5 })
   async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
-    return this.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
+    const rankings = await this.playerLeaderboardService.getLeaderboardRankings(
+      Player,
+      fields,
+      uuid
+    );
+
+    countLeaderboardDemand(
+      Player,
+      "rankings",
+      rankings.map(({ field, rank }) => [field, rank])
+    );
+
+    return rankings;
   }
 }
