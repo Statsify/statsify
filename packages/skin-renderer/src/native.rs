@@ -81,6 +81,7 @@ fn draw_skin(
       glint: options.glint.as_deref(),
       cape: options.cape.as_deref(),
       pose: options.pose.unwrap_or_default(),
+      ..ModelOptions::default()
     },
   )?;
 
@@ -96,4 +97,10 @@ fn draw_skin(
     .map_err(crate::error::Error::from)?;
 
   Ok(buffer)
+}
+
+// Checked after narrowing, since a huge f64 becomes an f32 infinity
+pub(crate) fn narrow(value: f64) -> Option<f32> {
+  let value = value as f32;
+  value.is_finite().then_some(value)
 }
