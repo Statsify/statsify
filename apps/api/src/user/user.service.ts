@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { AccountService } from "#site";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { User, VerifyCode } from "@statsify/schemas";
@@ -21,14 +22,17 @@ const mediaRoute = await config("api.mediaRoot");
 export class UserService {
   private readonly userModel: ReturnModelType<typeof User>;
   private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>;
+  private readonly accountService: AccountService;
 
   constructor(
     @InjectModel(User) userModel: ReturnModelType<typeof User>,
     @InjectModel(VerifyCode)
-    verifyCodeModel: ReturnModelType<typeof VerifyCode>
+    verifyCodeModel: ReturnModelType<typeof VerifyCode>,
+    accountService: AccountService
   ) {
     this.userModel = userModel;
     this.verifyCodeModel = verifyCodeModel;
+    this.accountService = accountService;
   }
 
   get(idOrUuid: string): Promise<User | null> {
@@ -107,11 +111,16 @@ export class UserService {
       .lean()
       .exec();
 
+    await this.accountService.botVerified(id, uuid);
     return user;
   }
 
   async unverifyUser(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
+    const verified = await this.userModel
+      .findOne({ [type]: tag }, { id: true, uuid: true })
+      .lean()
+      .exec();
 
     const user = await this.userModel
       .findOneAndUpdate(
@@ -122,6 +131,7 @@ export class UserService {
       .lean()
       .exec();
 
+    if (verified?.uuid) await this.accountService.botUnverified(verified.id, verified.uuid);
     return user;
   }
 

@@ -52,9 +52,10 @@ const redirects = createMiddleware({ type: "request" }).server(({ request, next 
 
 const publicOrigin = createServerOnlyFn(async () => new URL((await siteConfig()).publicUrl).origin);
 
-// A proxy that ends TLS hands the app `http://` requests for `https://` pages.
+// `Origin` may also be `site.publicUrl`'s, since behind a proxy that ends TLS
+// the request reaches the app as `http://` while the page was `https://`.
 const csrf = createCsrfMiddleware({
-  filter: (ctx) => ctx.handlerType === "serverFn",
+  filter: (ctx) => ctx.handlerType === "serverFn" || ctx.request.method === "POST",
   origin: async (origin, { request }) =>
     origin === new URL(request.url).origin || origin === (await publicOrigin()),
 });

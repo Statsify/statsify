@@ -19,6 +19,8 @@ interface SiteConfig {
   sentryDsn?: string;
   turnstileSiteKey: string;
   turnstileSecretKey: string;
+  // An empty client ID turns login off.
+  discordClientId: string;
   tracesSampleRate: number;
   environment: string;
   renderWorkers: number;
@@ -32,6 +34,7 @@ const TEST_CONFIG: SiteConfig = {
   apiKey: "",
   turnstileSiteKey: "",
   turnstileSecretKey: "",
+  discordClientId: "",
   tracesSampleRate: 1,
   environment: "dev",
   renderWorkers: 2,
@@ -55,6 +58,7 @@ async function load(): Promise<SiteConfig> {
     apiKey,
     turnstileSiteKey,
     turnstileSecretKey,
+    discordClientId,
     sentryDsn,
     tracesSampleRate,
     environment,
@@ -67,6 +71,7 @@ async function load(): Promise<SiteConfig> {
     config("site.apiKey", { required: false }),
     config("site.turnstile.siteKey", { required: false }),
     config("site.turnstile.secretKey", { required: false }),
+    config("site.discordLogin.clientId", { required: false }),
     config("sentry.siteDsn", { required: false }),
     config("sentry.tracesSampleRate", { required: false }),
     config("environment", { default: "prod" }),
@@ -84,6 +89,7 @@ async function load(): Promise<SiteConfig> {
     apiKey: apiKey ?? "",
     turnstileSiteKey: turnstileSiteKey ?? "",
     turnstileSecretKey: turnstileSecretKey ?? "",
+    discordClientId: discordClientId ?? "",
     sentryDsn,
     tracesSampleRate: tracesSampleRate ?? 0.1,
     environment,
