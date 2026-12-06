@@ -12,6 +12,7 @@ import {
   ApplicationCommandOptionType,
 } from "discord-api-types/v10";
 import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/discord";
+import { FUSE_OPTIONS } from "#constants";
 import { Guild, getLeaderboardFields } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
@@ -20,14 +21,7 @@ const list = getLeaderboardFields(Guild).map(([key, { leaderboard }]) => ({
   name: removeFormatting(leaderboard.name),
 }));
 
-const fuse = new Fuse(list, {
-  keys: ["name", "key"],
-  includeScore: false,
-  shouldSort: true,
-  isCaseSensitive: false,
-  threshold: 0.3,
-  ignoreLocation: true,
-});
+const fuse = new Fuse(list, { ...FUSE_OPTIONS, keys: ["name", "value"] });
 
 export class GuildLeaderboardArgument extends AbstractArgument {
   name = "leaderboard";
