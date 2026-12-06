@@ -70,7 +70,7 @@
     "limit-redis": "node --enable-source-maps dist/leaderboards/limit-redis.js"
   },
   "dependencies": {
-    "@m8a/nestjs-typegoose": "^12.0.0",
+    "@m8a/nestjs-typegoose": "^13.0.0",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "^11.1.6",
     "@nestjs/mongoose": "^11.0.4",
