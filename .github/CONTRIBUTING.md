@@ -7,7 +7,7 @@
 
 ### General Concepts
 * Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat(scope): summary`)
-* Code should be formatted (`pnpm fmt`) and follow our linting rules as closely as possible (`pnpm lint`), which include the license header at the top of each file
+* Code should be formatted (`pnpm fmt`) and follow our linting rules as closely as possible (`pnpm lint`)
 * Code should pass `pnpm typecheck` and `pnpm test`
 * Code should attempt to be TypeScript type safe
 * Code should attempt to be consistent, fast, scalable, and efficient
