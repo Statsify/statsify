@@ -7,11 +7,11 @@
  */
 
 import { ORPCError } from "@orpc/server";
-import { os, png } from "../orpc.ts";
+import { authed, png } from "../orpc.ts";
 import type { User } from "@statsify/schemas";
 
-export const userRouter = os.user.router({
-  get: os.user.get.handler(async ({ input: { tag }, context }) => {
+export const userRouter = authed.user.router({
+  get: authed.user.get.handler(async ({ input: { tag }, context }) => {
     const user = await context.userService.get(tag);
 
     return {
@@ -20,7 +20,7 @@ export const userRouter = os.user.router({
     };
   }),
 
-  update: os.user.update.handler(async ({ input: { query, body }, context }) => {
+  update: authed.user.update.handler(async ({ input: { query, body }, context }) => {
     const user = await context.userService.update(query.tag, body as Partial<User>);
 
     return {
@@ -29,21 +29,21 @@ export const userRouter = os.user.router({
     };
   }),
 
-  badge: os.user.badge.handler(async ({ input: { tag }, context }) =>
+  badge: authed.user.badge.handler(async ({ input: { tag }, context }) =>
     png(await context.userService.getBadge(tag))
   ),
 
-  setBadge: os.user.setBadge.handler(async ({ input: { query, body }, context }) => {
+  setBadge: authed.user.setBadge.handler(async ({ input: { query, body }, context }) => {
     await context.userService.updateBadge(query.tag, Buffer.from(await body.arrayBuffer()));
     return { success: true };
   }),
 
-  deleteBadge: os.user.deleteBadge.handler(async ({ input: { query }, context }) => {
+  deleteBadge: authed.user.deleteBadge.handler(async ({ input: { query }, context }) => {
     await context.userService.deleteBadge(query.tag);
     return { success: true };
   }),
 
-  verify: os.user.verify.handler(async ({ input: { query }, context }) => {
+  verify: authed.user.verify.handler(async ({ input: { query }, context }) => {
     const { code, uuid, id } = query;
     let input: string;
 
@@ -63,7 +63,7 @@ export const userRouter = os.user.router({
     };
   }),
 
-  unverify: os.user.unverify.handler(async ({ input: { query }, context }) => {
+  unverify: authed.user.unverify.handler(async ({ input: { query }, context }) => {
     const user = await context.userService.unverifyUser(query.tag);
 
     return {

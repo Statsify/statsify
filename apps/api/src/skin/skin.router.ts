@@ -6,22 +6,22 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { os, png } from "../orpc.ts";
+import { authed, png } from "../orpc.ts";
 
-export const skinRouter = os.skin.router({
-  head: os.skin.head.handler(async ({ input: { uuid, size }, context }) =>
+export const skinRouter = authed.skin.router({
+  head: authed.skin.head.handler(async ({ input: { uuid, size }, context }) =>
     png(await context.skinService.getHead(uuid, size))
   ),
 
-  render: os.skin.render.handler(async ({ input: { uuid }, context }) =>
+  render: authed.skin.render.handler(async ({ input: { uuid }, context }) =>
     png(await context.skinService.getRender(uuid, false))
   ),
 
-  extrudedRender: os.skin.extrudedRender.handler(async ({ input: { uuid }, context }) =>
+  extrudedRender: authed.skin.extrudedRender.handler(async ({ input: { uuid }, context }) =>
     png(await context.skinService.getRender(uuid, true))
   ),
 
-  textures: os.skin.textures.handler(async ({ input: { player }, context }) => {
+  textures: authed.skin.textures.handler(async ({ input: { player }, context }) => {
     const skin = await context.skinService.getSkin(player);
     return { success: !!skin, skin };
   }),

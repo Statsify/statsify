@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { os } from "../orpc.ts";
+import { authed } from "../orpc.ts";
 
-export const hypixelResourcesRouter = os.hypixelResources.router({
-  watchdog: os.hypixelResources.watchdog.handler(async ({ context }) => {
+export const hypixelResourcesRouter = authed.hypixelResources.router({
+  watchdog: authed.hypixelResources.watchdog.handler(async ({ context }) => {
     const watchdog = await context.hypixelService.getWatchdog();
 
     return {
@@ -18,7 +18,7 @@ export const hypixelResourcesRouter = os.hypixelResources.router({
     };
   }),
 
-  gamecounts: os.hypixelResources.gamecounts.handler(async ({ context }) => {
+  gamecounts: authed.hypixelResources.gamecounts.handler(async ({ context }) => {
     const gamecounts = await context.hypixelService.getGameCounts();
 
     return {

@@ -6,14 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { os } from "../orpc.ts";
+import { authed } from "../orpc.ts";
 
-export const authRouter = os.auth.router({
-  createKey: os.auth.createKey.handler(({ input: { name }, context }) =>
+export const authRouter = authed.auth.router({
+  createKey: authed.auth.createKey.handler(({ input: { name }, context }) =>
     context.authService.createKey({ name })
   ),
 
-  getKey: os.auth.getKey.handler(async ({ input: { query, headers }, context }) => {
+  getKey: authed.auth.getKey.handler(async ({ input: { query, headers }, context }) => {
     const keyData = await context.authService.getKey((query.key ?? headers["x-api-key"])!);
 
     return {

@@ -10,7 +10,7 @@ import { COMMON_ERROR_STATUSES, DEFAULT_ERROR_STATUS, ValidationError } from "@o
 import { OpenAPIHandler } from "@orpc/openapi/node";
 import { RequestLimitHandlerPlugin } from "@orpc/server/plugins";
 import { STATUS_CODES, createServer } from "node:http";
-import { authMiddleware, authRouter } from "#auth";
+import { authRouter } from "#auth";
 import { commandsRouter } from "#commands";
 import { guildRouter } from "#guild";
 import { hypixelResourcesRouter } from "#hypixel-resources";
@@ -27,7 +27,7 @@ import type { Connections, Services } from "./orpc.ts";
 const BODY_LIMIT = 5_000_000;
 const KEEP_ALIVE_TIMEOUT = 72_000;
 
-const router = os.use(authMiddleware).router({
+const router = os.router({
   auth: authRouter,
   commands: commandsRouter,
   guild: guildRouter,

@@ -8,10 +8,10 @@
 
 import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
-import { os } from "../orpc.ts";
+import { authed } from "../orpc.ts";
 
-export const playerRouter = os.player.router({
-  get: os.player.get.handler(async ({ input: { player: tag, cache }, context }) => {
+export const playerRouter = authed.player.router({
+  get: authed.player.get.handler(async ({ input: { player: tag, cache }, context }) => {
     const player = await context.playerService.get(tag, cache);
 
     if (!player) throw new PlayerNotFoundException();
@@ -22,13 +22,13 @@ export const playerRouter = os.player.router({
     };
   }),
 
-  update: os.player.update.handler(({ input, context }) => context.playerService.update(input)),
+  update: authed.player.update.handler(({ input, context }) => context.playerService.update(input)),
 
-  group: os.player.group.handler(({ input: { start, end }, context }) =>
+  group: authed.player.group.handler(({ input: { start, end }, context }) =>
     context.playerService.getPlayers(start, end)
   ),
 
-  delete: os.player.delete.handler(async ({ input: { query }, context }) => {
+  delete: authed.player.delete.handler(async ({ input: { query }, context }) => {
     const deleted = await context.playerService.delete(query.player);
 
     return {
@@ -36,7 +36,7 @@ export const playerRouter = os.player.router({
     };
   }),
 
-  status: os.player.status.handler(async ({ input: { player: tag }, context }) => {
+  status: authed.player.status.handler(async ({ input: { player: tag }, context }) => {
     const status = await context.playerService.getStatus(tag);
 
     return {
@@ -45,7 +45,7 @@ export const playerRouter = os.player.router({
     };
   }),
 
-  search: os.player.search.handler(async ({ input: { query }, context }) => {
+  search: authed.player.search.handler(async ({ input: { query }, context }) => {
     const players = await context.playerSearchService.get(query);
 
     return {
@@ -54,7 +54,7 @@ export const playerRouter = os.player.router({
     };
   }),
 
-  leaderboard: os.player.leaderboard.handler(
+  leaderboard: authed.player.leaderboard.handler(
     ({ input: { field, page, player, position }, context }) => {
       let input: number | string;
       let type: LeaderboardQuery;
@@ -74,7 +74,7 @@ export const playerRouter = os.player.router({
     }
   ),
 
-  rankings: os.player.rankings.handler(({ input: { fields, uuid }, context }) =>
+  rankings: authed.player.rankings.handler(({ input: { fields, uuid }, context }) =>
     context.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid)
   ),
 });

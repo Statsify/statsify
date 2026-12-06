@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { os } from "../orpc.ts";
+import { authed } from "../orpc.ts";
 
-export const sessionRouter = os.session.router({
-  get: os.session.get.handler(async ({ input: { player: tag, userUuid }, context }) => {
+export const sessionRouter = authed.session.router({
+  get: authed.session.get.handler(async ({ input: { player: tag, userUuid }, context }) => {
     const player = await context.sessionService.get(tag, userUuid);
 
     return {
@@ -18,12 +18,12 @@ export const sessionRouter = os.session.router({
     };
   }),
 
-  reset: os.session.reset.handler(async ({ input: { query }, context }) => {
+  reset: authed.session.reset.handler(async ({ input: { query }, context }) => {
     const player = await context.sessionService.getAndReset(query.player);
     return { success: !!player, player };
   }),
 
-  delete: os.session.delete.handler(async ({ input: { query }, context }) => {
+  delete: authed.session.delete.handler(async ({ input: { query }, context }) => {
     await context.sessionService.delete(query.id);
     return { success: true };
   }),

@@ -8,10 +8,10 @@
 
 import { Guild } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
-import { os } from "../orpc.ts";
+import { authed } from "../orpc.ts";
 
-export const guildRouter = os.guild.router({
-  get: os.guild.get.handler(async ({ input: { guild: tag, type, cache }, context }) => {
+export const guildRouter = authed.guild.router({
+  get: authed.guild.get.handler(async ({ input: { guild: tag, type, cache }, context }) => {
     const guild = await context.guildService.get(tag, type, cache);
 
     return {
@@ -20,7 +20,7 @@ export const guildRouter = os.guild.router({
     };
   }),
 
-  leaderboard: os.guild.leaderboard.handler(
+  leaderboard: authed.guild.leaderboard.handler(
     ({ input: { field, page, guild, position }, context }) => {
       let input: number | string;
       let type: LeaderboardQuery;
@@ -40,7 +40,7 @@ export const guildRouter = os.guild.router({
     }
   ),
 
-  rankings: os.guild.rankings.handler(({ input: { fields, id }, context }) =>
+  rankings: authed.guild.rankings.handler(({ input: { fields, id }, context }) =>
     context.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id)
   ),
 });
