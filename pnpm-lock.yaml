@@ -273,7 +273,7 @@ importers:
         specifier: 0.53.0
         version: 0.53.0
       oxlint:
-        specifier: ^1.68.0
+        specifier: 1.95.0
         version: 1.95.0
       turbo:
         specifier: 'catalog:'
@@ -292,7 +292,7 @@ importers:
     dependencies:
       '@m8a/nestjs-typegoose':
         specifier: ^12.0.0
-        version: 12.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@typegoose/typegoose@12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2)))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+        version: 12.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@typegoose/typegoose@12.22.0(mongoose@8.24.11(supports-color@10.2.2)))(mongoose@8.24.11(supports-color@10.2.2))
       '@nestjs/common':
         specifier: 'catalog:'
         version: 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
@@ -301,13 +301,13 @@ importers:
         version: 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/mongoose':
         specifier: ^11.0.4
-        version: 11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))(rxjs@7.8.2)
+        version: 11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(supports-color@10.2.2))(rxjs@7.8.2)
       '@nestjs/platform-fastify':
         specifier: ^11.1.6
         version: 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))
       '@nestjs/terminus':
         specifier: ^12.2.0
-        version: 12.2.0(@nestjs/axios@4.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(axios@1.21.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(rxjs@7.8.2))(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/mongoose@11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))(rxjs@7.8.2))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        version: 12.2.0(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/mongoose@11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(supports-color@10.2.2))(rxjs@7.8.2))(mongoose@8.24.11(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@sentry/node':
         specifier: 'catalog:'
         version: 7.120.4
@@ -340,7 +340,7 @@ importers:
         version: 0.5.24
       '@typegoose/typegoose':
         specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+        version: 12.22.0(mongoose@8.24.11(supports-color@10.2.2))
       chalk:
         specifier: 'catalog:'
         version: 6.0.1
@@ -358,7 +358,7 @@ importers:
         version: 6.1.1(supports-color@10.2.2)
       mongoose:
         specifier: 'catalog:'
-        version: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+        version: 8.24.11(supports-color@10.2.2)
       nestjs-zod:
         specifier: ^5.6.0
         version: 5.6.0(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(rxjs@7.8.2)(zod@4.6.7)
@@ -498,7 +498,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       mongoose:
         specifier: 'catalog:'
-        version: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+        version: 8.24.11(supports-color@10.2.2)
       postcss:
         specifier: ^8.5.15
         version: 8.5.33
@@ -546,13 +546,13 @@ importers:
         version: 0.5.24
       '@typegoose/typegoose':
         specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+        version: 12.22.0(mongoose@8.24.11(supports-color@10.2.2))
       discord-api-types:
         specifier: 'catalog:'
         version: 0.38.60
       mongoose:
         specifier: 'catalog:'
-        version: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+        version: 8.24.11(supports-color@10.2.2)
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -588,13 +588,13 @@ importers:
         version: link:../../packages/util
       '@typegoose/typegoose':
         specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+        version: 12.22.0(mongoose@8.24.11(supports-color@10.2.2))
       minecraft-protocol:
         specifier: 1.68.0
         version: 1.68.0(supports-color@10.2.2)
       mongoose:
         specifier: 'catalog:'
-        version: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+        version: 8.24.11(supports-color@10.2.2)
 
   packages/api-client:
     dependencies:
@@ -739,7 +739,7 @@ importers:
         version: 0.5.24
       '@typegoose/typegoose':
         specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+        version: 12.22.0(mongoose@8.24.11(supports-color@10.2.2))
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
@@ -2204,13 +2204,6 @@ packages:
   '@napi-rs/wasm-tools@1.1.2':
     resolution: {integrity: sha512-VM6AVh5aYrUZtadC/ozmyx6lr1mE5RKqBXSrF6HkTrft9wFhHKD8hcKJ9v7QeA0H0QX5Og/7L21hILAICqFLww==}
     engines: {node: '>= 12.22.0'}
-
-  '@nestjs/axios@4.0.1':
-    resolution: {integrity: sha512-68pFJgu+/AZbWkGu65Z3r55bTsCPlgyKaV4BSG8yUAD72q1PPuyVRgUwFv6BxdnibTUHlyxm06FmYWNC+bjN7A==}
-    peerDependencies:
-      '@nestjs/common': ^10.0.0 || ^11.0.0
-      axios: ^1.3.1
-      rxjs: ^7.0.0
 
   '@nestjs/common@11.2.12':
     resolution: {integrity: sha512-MEhkx87c5yx4hXo1Hm+Mt5CMdY/unJ9cYrcyWss6QyzRDcpiZ6WTTEG35nGM6Ib//YZ487Rdcp5oVYzCbz9/CQ==}
@@ -3834,10 +3827,6 @@ packages:
   aes-js@3.1.2:
     resolution: {integrity: sha512-e5pEa2kBnBOgR4Y/p20pskXI74UEz7de8ZGVo58asOtvSVG5YAbJeELPZxOmt+Bnz3rX753YKhfIn4X4l1PPRQ==}
 
-  agent-base@6.0.2:
-    resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
-    engines: {node: '>= 6.0.0'}
-
   agent-base@9.0.0:
     resolution: {integrity: sha512-TQf59BsZnytt8GdJKLPfUZ54g/iaUL2OWDSFCCvMOhsHduDQxO8xC4PNeyIkVcA5KwL2phPSv0douC0fgWzmnA==}
     engines: {node: '>= 20'}
@@ -3908,9 +3897,6 @@ packages:
 
   aws4fetch@1.0.20:
     resolution: {integrity: sha512-/djoAN709iY65ETD6LKCtyyEI04XIBP5xVvfmNxsEP0uJB5tyaGBztSryRr4HqMStr9R06PisQE7m9zDTXKu6g==}
-
-  axios@1.21.1:
-    resolution: {integrity: sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==}
 
   b4a@1.9.0:
     resolution: {integrity: sha512-dpfcF9fDNR6++cthXR67iyhgqWy9CBouAvIWhIntzBG6cvK/cnIPiZQjBwi/ZqjjBEDGfoNDtmB0kTjroOJ3pQ==}
@@ -4613,10 +4599,6 @@ packages:
     resolution: {integrity: sha512-y5jx4isTOKEC5Hu1lswc+IxytGlqDmwF1qJtk9qIS8l1KVxuHO5g522UfmErt1H2pMcH/xq+KiFQUB8aVWIABA==}
     engines: {node: '>=10.19.0'}
 
-  https-proxy-agent@5.0.1:
-    resolution: {integrity: sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==}
-    engines: {node: '>= 6'}
-
   https-proxy-agent@9.1.0:
     resolution: {integrity: sha512-ag87y7cJJ9/3+GxFr8Oy4O5faDsGRGnBGsJj/YjOSsSx/5eadKLYTMPlzuR6obgoCDDm0abAAZitXXQkMOPSpA==}
     engines: {node: '>= 20'}
@@ -4676,10 +4658,6 @@ packages:
   ioredis@6.1.1:
     resolution: {integrity: sha512-aLLXoW/hhTysX3B2DFhVRZSaJ2J58xWDh7Z96Eyvph8sYQI7TBTzQ2emR7dqdHO+2+JpfVJut5zaXHYFJQRhVQ==}
     engines: {node: '>=20.0.0'}
-
-  ip-address@10.7.6:
-    resolution: {integrity: sha512-00LYkM6byILa9eQIx6qoaXCM40xTLd56AZ4vyaPW3YTyb49VZYPo5xsiAq4tuQ54GH4R7gVdYScJ1B7B77PuTg==}
-    engines: {node: '>= 12'}
 
   ipaddr.js@1.9.1:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
@@ -5572,10 +5550,6 @@ packages:
       kerberos:
         optional: true
 
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
-
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
@@ -5828,10 +5802,6 @@ packages:
   smart-buffer@4.2.0:
     resolution: {integrity: sha512-94hK0Hh8rPqQl2xXc3HsaBoOXKV20MToPkcXvwbISWLEs+64sBq5kFgn2kJDHb1Pry9yrP0dxrCI9RRci7RXKg==}
     engines: {node: '>= 6.0.0', npm: '>= 3.0.0'}
-
-  socks@2.8.11:
-    resolution: {integrity: sha512-2H/uQ7+SNP0hK16RorTak0mWrFoqo4AnAVGSUl2dT07obgWdWt9grml+VDl1LklgUOPWM4Abo0u86Cvp8vFjYw==}
-    engines: {node: '>= 10.0.0', npm: '>= 3.0.0'}
 
   sonic-boom@4.2.1:
     resolution: {integrity: sha512-w6AxtubXa2wTXAUsZMMWERrsIRAdrK0Sc+FUytWvYAhBJLyuI4llrMIC1DtlNSdI99EI86KZum2MMq3EAZlF9Q==}
@@ -7543,13 +7513,13 @@ snapshots:
 
   '@lukeed/csprng@1.1.0': {}
 
-  '@m8a/nestjs-typegoose@12.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@typegoose/typegoose@12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2)))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))':
+  '@m8a/nestjs-typegoose@12.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@typegoose/typegoose@12.22.0(mongoose@8.24.11(supports-color@10.2.2)))(mongoose@8.24.11(supports-color@10.2.2))':
     dependencies:
       '@nestjs/common': 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
       '@nestjs/core': 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@typegoose/typegoose': 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
+      '@typegoose/typegoose': 12.22.0(mongoose@8.24.11(supports-color@10.2.2))
       is-class: 0.0.9
-      mongoose: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+      mongoose: 8.24.11(supports-color@10.2.2)
 
   '@mongodb-js/saslprep@1.6.3':
     dependencies:
@@ -7885,13 +7855,6 @@ snapshots:
       '@napi-rs/wasm-tools-win32-ia32-msvc': 1.1.2
       '@napi-rs/wasm-tools-win32-x64-msvc': 1.1.2
 
-  '@nestjs/axios@4.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(axios@1.21.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(rxjs@7.8.2)':
-    dependencies:
-      '@nestjs/common': 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
-      axios: 1.21.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      rxjs: 7.8.2
-    optional: true
-
   '@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)':
     dependencies:
       file-type: 21.3.4(supports-color@10.2.2)
@@ -7915,11 +7878,11 @@ snapshots:
       tslib: 2.8.1
       uid: 2.0.2
 
-  '@nestjs/mongoose@11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))(rxjs@7.8.2)':
+  '@nestjs/mongoose@11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(supports-color@10.2.2))(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
       '@nestjs/core': 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      mongoose: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+      mongoose: 8.24.11(supports-color@10.2.2)
       rxjs: 7.8.2
 
   '@nestjs/platform-fastify@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))':
@@ -7936,16 +7899,15 @@ snapshots:
       path-to-regexp: 8.4.2
       tslib: 2.8.1
 
-  '@nestjs/terminus@12.2.0(@nestjs/axios@4.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(axios@1.21.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(rxjs@7.8.2))(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/mongoose@11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))(rxjs@7.8.2))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/terminus@12.2.0(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/mongoose@11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(supports-color@10.2.2))(rxjs@7.8.2))(mongoose@8.24.11(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
       '@nestjs/core': 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
     optionalDependencies:
-      '@nestjs/axios': 4.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(axios@1.21.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(rxjs@7.8.2)
-      '@nestjs/mongoose': 11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))(rxjs@7.8.2)
-      mongoose: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+      '@nestjs/mongoose': 11.0.4(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(mongoose@8.24.11(supports-color@10.2.2))(rxjs@7.8.2)
+      mongoose: 8.24.11(supports-color@10.2.2)
 
   '@next/env@16.4.6': {}
 
@@ -8938,11 +8900,11 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@typegoose/typegoose@12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))':
+  '@typegoose/typegoose@12.22.0(mongoose@8.24.11(supports-color@10.2.2))':
     dependencies:
       lodash: 4.18.1
       loglevel: 1.9.2
-      mongoose: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
+      mongoose: 8.24.11(supports-color@10.2.2)
       reflect-metadata: 0.2.2
       semver: 7.8.6
       tslib: 2.9.1
@@ -9226,13 +9188,6 @@ snapshots:
 
   aes-js@3.1.2: {}
 
-  agent-base@6.0.2(supports-color@10.2.2):
-    dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - supports-color
-    optional: true
-
   agent-base@9.0.0: {}
 
   agentkeepalive@4.6.0:
@@ -9293,17 +9248,6 @@ snapshots:
       fastq: 1.20.3
 
   aws4fetch@1.0.20: {}
-
-  axios@1.21.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2):
-    dependencies:
-      follow-redirects: 1.16.3(debug@4.4.3(supports-color@10.2.2))
-      form-data: 4.0.6
-      https-proxy-agent: 5.0.1(supports-color@10.2.2)
-      proxy-from-env: 2.1.0
-    transitivePeerDependencies:
-      - debug
-      - supports-color
-    optional: true
 
   b4a@1.9.0: {}
 
@@ -10059,14 +10003,6 @@ snapshots:
       quick-lru: 5.1.1
       resolve-alpn: 1.2.1
 
-  https-proxy-agent@5.0.1(supports-color@10.2.2):
-    dependencies:
-      agent-base: 6.0.2(supports-color@10.2.2)
-      debug: 4.4.3(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - supports-color
-    optional: true
-
   https-proxy-agent@9.1.0(supports-color@10.2.2):
     dependencies:
       agent-base: 9.0.0
@@ -10126,9 +10062,6 @@ snapshots:
       standard-as-callback: 2.1.0
     transitivePeerDependencies:
       - supports-color
-
-  ip-address@10.7.6:
-    optional: true
 
   ipaddr.js@1.9.1: {}
 
@@ -10489,19 +10422,17 @@ snapshots:
       '@types/whatwg-url': 11.0.5
       whatwg-url: 14.2.0
 
-  mongodb@6.20.0(socks@2.8.11):
+  mongodb@6.20.0:
     dependencies:
       '@mongodb-js/saslprep': 1.6.3
       bson: 6.10.4
       mongodb-connection-string-url: 3.0.2
-    optionalDependencies:
-      socks: 2.8.11
 
-  mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2):
+  mongoose@8.24.11(supports-color@10.2.2):
     dependencies:
       bson: 6.10.4
       kareem: 2.6.3
-      mongodb: 6.20.0(socks@2.8.11)
+      mongodb: 6.20.0
       mpath: 0.9.0
       mquery: 5.0.1(supports-color@10.2.2)
       ms: 2.1.3
@@ -10848,9 +10779,6 @@ snapshots:
 
   proxy-agent-negotiate@1.1.0: {}
 
-  proxy-from-env@2.1.0:
-    optional: true
-
   punycode@2.3.1: {}
 
   qified@0.10.1:
@@ -11150,12 +11078,6 @@ snapshots:
   slash@3.0.0: {}
 
   smart-buffer@4.2.0: {}
-
-  socks@2.8.11:
-    dependencies:
-      ip-address: 10.7.6
-      smart-buffer: 4.2.0
-    optional: true
 
   sonic-boom@4.2.1:
     dependencies:
