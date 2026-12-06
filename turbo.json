@@ -24,12 +24,24 @@
       "outputs": ["pkg/**"],
       "dependsOn": ["^build"]
     },
+    "@statsify/skin-renderer#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/minecraft-models#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
     "@statsify/textures#build:napi": {
       "outputs": ["*.node", "index.cjs", "index.d.ts"],
       "dependsOn": ["^build"]
     },
     "@statsify/textures#build:wasm": {
       "outputs": ["pkg/**"],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/textures#lint:ci": {
+      "outputs": [],
       "dependsOn": ["^build"]
     },
     "@statsify/textures#typecheck": {
