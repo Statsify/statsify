@@ -9,7 +9,7 @@
 import { FormattedGame, GameId } from "@statsify/schemas";
 import { Image } from "skia-canvas";
 import { Table } from "./Table/index.js";
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 import type { Box } from "@statsify/rendering";
 
 export type GameEntry = [GameId, string] | [GameId, string, Box.BoxProps | Box.BoxRenderProps];

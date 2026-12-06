@@ -8,13 +8,13 @@
 
 import {
   ClassMetadata,
+  type Constructor,
   METADATA_KEY,
   WarlordsClass,
   WarlordsSpecification,
 } from "@statsify/schemas";
 import { LocalizeFunction } from "@statsify/discord";
 import { Table } from "#components";
-import type { Constructor } from "@statsify/util";
 
 interface WarlordsClassColumnProps {
   title: string;

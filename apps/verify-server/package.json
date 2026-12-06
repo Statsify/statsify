@@ -16,9 +16,9 @@
     "@sentry/node": "catalog:",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",
+    "@statsify/format": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
-    "@statsify/util": "workspace:^",
     "@typegoose/typegoose": "catalog:",
     "minecraft-protocol": "1.68.0",
     "mongoose": "catalog:"

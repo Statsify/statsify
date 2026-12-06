@@ -7,12 +7,3 @@
  */
 
 export type APIData = Record<string, any>;
-
-export type RemoveMethods<T> = Pick<
-  T,
-  // oxlint-disable-next-line no-unsafe-function-type
-  { [Key in keyof T]: T[Key] extends Function ? never : Key }[keyof T]
->;
-
-export type Constructor<T = any> = new (...args: any[]) => T;
-export type Circular<T> = T;

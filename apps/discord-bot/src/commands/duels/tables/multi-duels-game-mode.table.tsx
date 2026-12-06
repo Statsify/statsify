@@ -9,7 +9,7 @@
 import { Historical, Table } from "#components";
 import { LocalizeFunction } from "@statsify/discord";
 import { MultiPVPDuelsGameMode, PVPBaseDuelsGameMode } from "@statsify/schemas";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 import type { ProfileTime } from "#commands/base.hypixel-command";
 
 interface MultiDuelsGameModeModeTableProps {

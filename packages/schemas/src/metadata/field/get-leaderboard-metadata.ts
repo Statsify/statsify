@@ -7,7 +7,7 @@
  */
 
 import { RATIOS, RATIO_STATS } from "#ratios";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 import type {
   HistoricalMetadata,
   LeaderboardMetadata,

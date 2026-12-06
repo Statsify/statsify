@@ -17,7 +17,7 @@ import {
   lineXpBar,
 } from "#components";
 import { EVENT_COLORS } from "./event-colors.js";
-import { arrayGroup, prettify } from "@statsify/util";
+import { arrayGroup, prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 import type { Event, EventPeriod, EventType } from "@statsify/schemas";
 import type { LocalizeFunction } from "@statsify/discord";

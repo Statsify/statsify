@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { formatTime } from "@statsify/format";
 import { CaptureTheWool } from "./capture-the-wool.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";

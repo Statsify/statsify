@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { APIData } from "@statsify/util";
+import { APIData } from "#api-data";
 import { Field } from "#metadata";
 
 export class Slumber {

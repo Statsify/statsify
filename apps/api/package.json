@@ -84,7 +84,6 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/skin-renderer": "workspace:^",
-    "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",

@@ -9,7 +9,7 @@
 import { ApiSubModeForMode, ArcadeModes, Zombies, ZombiesMapDifficulty } from "@statsify/schemas";
 import { Historical, Table } from "#components";
 import { LocalizeFunction } from "@statsify/discord";
-import { formatRecordTime } from "@statsify/util";
+import { formatRecordTime } from "@statsify/format";
 import type { ProfileTime } from "#commands/base.hypixel-command";
 
 interface ZombiesMapColumnProps {

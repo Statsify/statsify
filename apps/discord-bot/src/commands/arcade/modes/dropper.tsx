@@ -14,7 +14,7 @@ import {
   scanMetadata,
 } from "@statsify/schemas";
 import { Historical, If, Table } from "#components";
-import { arrayGroup, formatRaceTime, formatTime } from "@statsify/util";
+import { arrayGroup, formatRaceTime, formatTime } from "@statsify/format";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { ProfileTime } from "#commands/base.hypixel-command";
 

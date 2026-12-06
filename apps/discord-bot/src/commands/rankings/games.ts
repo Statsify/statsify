@@ -7,7 +7,7 @@
  */
 
 import { ClassMetadata, METADATA_KEY, PlayerStats } from "@statsify/schemas";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting } from "@statsify/format";
 
 export const removeGameDash = (game: string) => game.replace(" -", "");
 

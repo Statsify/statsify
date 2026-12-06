@@ -6,8 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { Constructor } from "@statsify/util";
-
 export type Getter<T> = (target: T) => any;
 
 type NonHistoricalMetadata = "resetEvery" | "extraDisplay";
@@ -24,6 +22,8 @@ export interface FieldMetadata {
   historical: HistoricalMetadata;
   store: StoreMetadata;
 }
+
+export type Constructor<T = any> = new (...args: any[]) => T;
 
 export interface TypeMetadata {
   type: Constructor;

@@ -10,7 +10,7 @@ import { Container, Footer, If, List } from "#components";
 import { LocalizeFunction } from "@statsify/discord";
 import { User } from "@statsify/schemas";
 import { formatPosition } from "#lib/format-position";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 import type { Image } from "skia-canvas";
 
 export type LeaderboardType = "player" | "guild";

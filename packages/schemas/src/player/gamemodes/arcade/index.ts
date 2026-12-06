@@ -31,7 +31,7 @@ import {
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { add } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const ARCADE_MODES = new GameModes([
   { api: "overall" },

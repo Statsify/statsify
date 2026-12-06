@@ -8,7 +8,7 @@
 
 import { Container, Footer, type GameEntry, GameList, Header } from "#components";
 import { FormattedGame, type GameId, Parkour, scanMetadata } from "@statsify/schemas";
-import { formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 import type { Image } from "skia-canvas";
 

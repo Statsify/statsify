@@ -17,7 +17,7 @@ import {
 } from "#prefixes";
 import { Progression } from "#progression";
 import { ratio } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const WALLS_MODES = new GameModes([{ api: "overall" }] as const);
 

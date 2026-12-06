@@ -9,7 +9,7 @@
 import { Field } from "#metadata";
 import { UserFooter, UserLogo } from "./footer.js";
 import { UserTheme } from "./theme.js";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 
 export const UserTier = {
   NONE: 0,

@@ -23,7 +23,7 @@
   "dependencies": {
     "@sentry/node": "catalog:",
     "@statsify/assets": "workspace:^",
-    "@statsify/util": "workspace:^",
+    "@statsify/format": "workspace:^",
     "skia-canvas": "catalog:",
     "typedi": "catalog:"
   }

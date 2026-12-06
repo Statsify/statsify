@@ -6,9 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { getLeaderboardFields } from "@statsify/schemas";
+import { type Constructor, getLeaderboardFields } from "@statsify/schemas";
 import { z } from "zod";
-import type { Constructor } from "@statsify/util";
 
 export const leaderboardField = (constructor: Constructor<unknown>) =>
   z.enum(

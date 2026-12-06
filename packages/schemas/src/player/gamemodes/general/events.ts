@@ -8,7 +8,7 @@
 
 import { Field } from "#metadata";
 import { Progression } from "#progression";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 const MAX_LEVEL = 100;
 
