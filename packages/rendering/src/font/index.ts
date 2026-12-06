@@ -6,5 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./font-renderer.ts";
+export * from "./emoji.ts";
+export * from "./text.ts";
 export * from "./tokens.ts";

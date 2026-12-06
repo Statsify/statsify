@@ -716,9 +716,6 @@ importers:
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      typedi:
-        specifier: 'catalog:'
-        version: 0.10.0
 
   packages/schemas:
     dependencies:

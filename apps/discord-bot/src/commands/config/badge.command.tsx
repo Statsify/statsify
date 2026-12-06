@@ -21,35 +21,22 @@ import {
 import { type Canvas, Image } from "skia-canvas";
 import { DemoProfile } from "./demo.profile.js";
 import { User, UserTier } from "@statsify/schemas";
-import { createCanvas, loadImage, render } from "@statsify/rendering";
-import { getAssetPath, getBackground, getLogo } from "@statsify/assets";
+import {
+  PIXEL_EMOJI_SIZE,
+  createCanvas,
+  getPixelEmoji,
+  loadImage,
+  render,
+} from "@statsify/rendering";
+import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
-import { readFile } from "node:fs/promises";
 
 const BADGE_SIZE = 32;
 const BADGE_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 const CUSTOM_EMOJI_REGEX = /^<a?:\w+:(\d+)>$/;
 
-const PIXEL_EMOJI_PATH = "pixel-twemoji";
-const PIXEL_EMOJI_SIZE = 18;
-
-// Keyboards send the same emoji with or without U+FE0F
-const withoutVariationSelector = (emoji: string) => emoji.replaceAll("\uFE0F", "");
-
-interface PixelEmoji {
-  atlas: Image;
-  x: number;
-  y: number;
-}
-
-interface MinecraftFont {
-  providers: { file: string; chars: string[] }[];
-}
-
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
-  #pixelEmojis?: Map<string, PixelEmoji>;
-
   readonly #apiService: ApiService;
 
   constructor(apiService: ApiService) {
@@ -112,7 +99,7 @@ export class BadgeCommand {
       return this.#setBadge(context, user, badge);
     }
 
-    const badge = await this.#getPixelEmojiBadge(emoji);
+    const badge = this.#getPixelEmojiBadge(emoji);
     return this.#setBadge(context, user, badge);
   }
 
@@ -183,9 +170,8 @@ export class BadgeCommand {
     return this.#fitBadge(image);
   }
 
-  async #getPixelEmojiBadge(input: string) {
-    this.#pixelEmojis ??= await this.#loadPixelEmojis();
-    const emoji = this.#pixelEmojis.get(withoutVariationSelector(input));
+  #getPixelEmojiBadge(input: string) {
+    const emoji = getPixelEmoji(input);
 
     if (!emoji) throw new ErrorMessage("errors.invalidBadgeEmoji");
 
@@ -207,44 +193,6 @@ export class BadgeCommand {
     );
 
     return canvas;
-  }
-
-  async #loadPixelEmojis() {
-    const [fontJson, remappingsJson, emojiAtlas, flagAtlas] = await Promise.all([
-      readFile(getAssetPath(`${PIXEL_EMOJI_PATH}/minecraft/font/default.json`), "utf8"),
-      readFile(getAssetPath(`${PIXEL_EMOJI_PATH}/emoji_remappings/lang/en_us.json`), "utf8"),
-      loadImage(getAssetPath(`${PIXEL_EMOJI_PATH}/twemoji/textures/font/emoji.png`)),
-      loadImage(getAssetPath(`${PIXEL_EMOJI_PATH}/twemoji/textures/font/flags.png`)),
-    ]);
-
-    const font: MinecraftFont = JSON.parse(fontJson);
-    const remappings: Record<string, string> = JSON.parse(remappingsJson);
-
-    const atlases = new Map([
-      ["twemoji:font/emoji.png", emojiAtlas],
-      ["twemoji:font/flags.png", flagAtlas],
-    ]);
-
-    const emojis = new Map<string, PixelEmoji>();
-
-    for (const { file, chars } of font.providers) {
-      const atlas = atlases.get(file);
-      if (!atlas) continue;
-
-      for (const [y, row] of chars.entries()) {
-        for (const [x, char] of [...row].entries()) {
-          emojis.set(char, { atlas, x: x * PIXEL_EMOJI_SIZE, y: y * PIXEL_EMOJI_SIZE });
-        }
-      }
-    }
-
-    // Multi-character emoji (skin tones, flags, ZWJ sequences) are drawn as one remapped character
-    for (const [sequence, char] of Object.entries(remappings)) {
-      const emoji = emojis.get(char);
-      if (emoji) emojis.set(withoutVariationSelector(sequence), emoji);
-    }
-
-    return emojis;
   }
 
   #fitBadge(image: Image) {
