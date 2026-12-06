@@ -6,13 +6,23 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CacheLevel, MAX_PLAYER_NAME_LENGTH, PlayerNotFoundException } from "@statsify/api-client";
+import {
+  CacheLevel,
+  LeaderboardQuery,
+  MAX_PLAYER_NAME_LENGTH,
+  PlayerNotFoundException,
+} from "@statsify/api-client";
 import { type Circular, flatten } from "@statsify/util";
+import { type Guild, Player, getLeaderboardField } from "@statsify/schemas";
 import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
-import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { Player } from "@statsify/schemas";
+import {
+  type LeaderboardAdditionalStats,
+  LeaderboardService,
+  PAGE_SIZE,
+  isRankedScore,
+} from "#leaderboards";
 import { PlayerService } from "#player";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
@@ -31,17 +41,67 @@ export class PlayerLeaderboardService extends LeaderboardService {
     this.playerModel = playerModel;
   }
 
-  protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    if (input.length <= MAX_PLAYER_NAME_LENGTH) {
-      const player = await this.playerService.get(input, CacheLevel.CACHE_ONLY, {
-        uuid: true,
-      });
+  async getMemberLeaderboard(
+    guild: Guild,
+    field: string,
+    input: number | string,
+    type: LeaderboardQuery
+  ) {
+    const { sort, resetEvery } = getLeaderboardField(Player, field);
 
-      if (!player) throw new PlayerNotFoundException();
-      input = player.uuid;
+    const memberIds = guild.members.map(({ uuid }) => uuid);
+
+    // Mongo keeps a resetting stat's old value until the player is fetched again,
+    // while Redis expires the whole board at the reset.
+    const [scores, playerId] = await Promise.all([
+      resetEvery ? this.getRedisScores(field, memberIds) : this.getMongoScores(field, memberIds),
+      type === LeaderboardQuery.INPUT ? this.getPlayerId(input as string) : undefined,
+    ]);
+
+    const members = scores
+      .sort((a, b) => (sort === "ASC" ? a.score - b.score : b.score - a.score))
+      .map((doc, index) => ({ ...doc, index }));
+
+    let top: number;
+    let highlight: number | undefined = undefined;
+
+    switch (type) {
+      case LeaderboardQuery.PAGE:
+        top = (input as number) * PAGE_SIZE;
+        break;
+
+      case LeaderboardQuery.INPUT: {
+        highlight = members.findIndex(({ id }) => id === playerId);
+
+        if (highlight === -1) throw new PlayerNotFoundException();
+
+        top = highlight - (highlight % PAGE_SIZE);
+        break;
+      }
+
+      case LeaderboardQuery.POSITION: {
+        const position = (input as number) - 1;
+        highlight = position;
+        top = position - (position % PAGE_SIZE);
+        break;
+      }
     }
 
-    const ranking = await this.getLeaderboardRankings(Player, [field], input);
+    const leaderboard = await this.formatLeaderboard(
+      Player,
+      field,
+      members.slice(top, top + PAGE_SIZE),
+      top / PAGE_SIZE,
+      highlight
+    );
+
+    return { ...leaderboard, name: `${leaderboard.name} - ${guild.nameFormatted}` };
+  }
+
+  protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
+    const uuid = await this.getPlayerId(input);
+
+    const ranking = await this.getLeaderboardRankings(Player, [field], uuid);
 
     if (!ranking || !ranking[0] || !ranking[0].rank) throw new PlayerNotFoundException();
 
@@ -77,5 +137,45 @@ export class PlayerLeaderboardService extends LeaderboardService {
         return [player.uuid, additionalStats];
       })
     );
+  }
+
+  private async getMongoScores(field: string, ids: string[]) {
+    const players = await this.playerModel
+      .find()
+      .where("uuid")
+      .in(ids)
+      .select({ uuid: true, [field]: true })
+      .lean()
+      .exec();
+
+    return players
+      .map((player) => ({
+        id: player.uuid,
+        score: (flatten(player) as LeaderboardAdditionalStats)[field],
+      }))
+      .filter(({ score }) => isRankedScore(score));
+  }
+
+  private async getRedisScores(field: string, ids: string[]) {
+    const scores = await this.redis.zmscore(`player.${field}`, ...ids);
+    const members: { id: string; score: number }[] = [];
+
+    for (const [index, score] of scores.entries()) {
+      if (score !== null) members.push({ id: ids[index], score: Number(score) });
+    }
+
+    return members;
+  }
+
+  private async getPlayerId(input: string) {
+    if (input.length > MAX_PLAYER_NAME_LENGTH) return input;
+
+    const player = await this.playerService.get(input, CacheLevel.CACHE_ONLY, {
+      uuid: true,
+    });
+
+    if (!player) throw new PlayerNotFoundException();
+
+    return player.uuid;
   }
 }
