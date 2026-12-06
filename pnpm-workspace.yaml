@@ -6,7 +6,7 @@ packages:
   - '!apps/site/.open-next'
 
 catalog:
-  '@nestjs/common': ^11.1.6
+  '@nestjs/common': ^12.6.3
   '@sentry/node': ^7.118.0
   '@swc/helpers': ^0.5.23
   '@typegoose/typegoose': ^12.6.0
