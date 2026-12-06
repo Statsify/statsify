@@ -55,7 +55,11 @@ export class CommandListener extends AbstractCommandListener {
     const { id, username, discriminator } = interaction.getUser();
     const locale = interaction.getLocale();
 
-    const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
+    const [command, data, commandName] = this.getCommandAndData(
+      parentCommand,
+      parentData,
+      parentCommand.slashCommandName
+    );
 
     const transaction = Sentry.startTransaction({ name: commandName, op: "command" });
 
@@ -101,7 +105,7 @@ export class CommandListener extends AbstractCommandListener {
   #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {
     if (isDevelopment) return true;
 
-    const cooldownForCommand = this.#cooldowns.get(command.name);
+    const cooldownForCommand = this.#cooldowns.get(command.slashCommandName);
 
     let reduction = 1;
 
@@ -116,7 +120,7 @@ export class CommandListener extends AbstractCommandListener {
 
     if (!cooldownForCommand) {
       const cooldownForCommand = new Map([[userId, newCooldown]]);
-      this.#cooldowns.set(command.name, cooldownForCommand);
+      this.#cooldowns.set(command.slashCommandName, cooldownForCommand);
 
       return;
     }
