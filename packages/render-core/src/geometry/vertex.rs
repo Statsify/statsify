@@ -3,6 +3,7 @@ use cgmath::{Rotation as _, Vector3};
 
 use super::Rotation;
 
+#[cfg(feature = "gpu")]
 pub(crate) trait VertexDescriptor: Sized {
   const ATTRIBUTES: &'static [wgpu::VertexAttribute];
   const STEP_MODE: wgpu::VertexStepMode;
@@ -55,6 +56,7 @@ impl Vertex {
   }
 }
 
+#[cfg(feature = "gpu")]
 impl VertexDescriptor for Vertex {
   const ATTRIBUTES: &'static [wgpu::VertexAttribute] = &wgpu::vertex_attr_array![
     // Position
