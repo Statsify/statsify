@@ -32,6 +32,20 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - name: Cache Rust builds
+        id: rust-cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # Turbo would replay the Rust builds from its remote cache and leave rust-cache nothing to save
+      - name: Skip the turbo cache on a Rust cache miss
+        if: ${{ github.ref == 'refs/heads/main' && steps.rust-cache.outputs.cache-hit != 'true' }}
+        run: echo "TURBO_FORCE=true" >> "$GITHUB_ENV"
+
       - name: Install dependencies
         id: install
         run: pnpm install --frozen-lockfile
