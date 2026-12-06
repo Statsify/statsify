@@ -1,7 +1,10 @@
+# renovate: datasource=docker depName=ghcr.io/pnpm/pnpm
 ARG PNPM_VERSION=12.16.1
+# renovate: datasource=docker depName=node
 ARG NODE_VERSION=26.14.0
 # renovate: datasource=npm depName=turbo
 ARG TURBO_VERSION=2.11.13
+# renovate: datasource=docker depName=rust
 ARG RUST_VERSION=1.99
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
 ARG SUPERCRONIC_AMD64_TAG=v0.2.52
