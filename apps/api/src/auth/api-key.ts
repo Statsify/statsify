@@ -8,13 +8,13 @@
 
 import chalk from "chalk";
 import inquirer from "inquirer";
-import { AuthRole } from "./auth.role.js";
-import { AuthService } from "./auth.service.js";
+import { AuthRole } from "@statsify/contract";
+import { AuthService } from "./auth.service.ts";
 import { config } from "@statsify/config";
 import { createRedisConnection } from "#redis";
 import { randomUUID } from "node:crypto";
 
-const redis = createRedisConnection({ config: { url: await config("database.redisUrl") } });
+const redis = createRedisConnection(await config("database.redisUrl"));
 const authService = new AuthService(redis);
 
 interface NewKey {

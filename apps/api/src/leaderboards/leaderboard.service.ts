@@ -7,9 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Constructor, Flatten } from "@statsify/util";
-import { InjectRedis, type RedisClient } from "#redis";
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import type { Constructor, Flatten } from "@statsify/util";
 import {
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
@@ -18,17 +16,18 @@ import {
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Logger } from "@statsify/logger";
+import { ORPCError } from "@orpc/server";
+import type { RedisClient } from "#redis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
-@Injectable()
 export abstract class LeaderboardService {
-  private readonly logger = new Logger("LeaderboardService");
+  readonly #logger = new Logger("LeaderboardService");
 
   protected readonly redis: RedisClient;
 
-  constructor(@InjectRedis() redis: RedisClient) {
+  constructor(redis: RedisClient) {
     this.redis = redis;
   }
 
@@ -63,7 +62,7 @@ export abstract class LeaderboardService {
       pipeline.zadd(key, value, id);
 
       if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
-        const time = this.getLeaderboardExpiryTime(metadata.leaderboard);
+        const time = this.#getLeaderboardExpiryTime(metadata.leaderboard);
         pipeline.expireat(key, time);
       }
     }
@@ -178,7 +177,7 @@ export abstract class LeaderboardService {
     const missing = leaderboard.length - data.length;
 
     if (missing > 0) {
-      this.logger.warn(
+      this.#logger.warn(
         `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
       );
     }
@@ -227,7 +226,7 @@ export abstract class LeaderboardService {
 
     child?.finish();
 
-    if (!responses) throw new InternalServerErrorException();
+    if (!responses) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const rankings = [];
 
@@ -290,7 +289,7 @@ export abstract class LeaderboardService {
     return scores.map(([id, score], i) => ({ id, score, index: i + top }));
   }
 
-  private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
+  #getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 

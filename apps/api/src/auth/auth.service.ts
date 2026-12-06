@@ -6,40 +6,33 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AuthRole } from "./auth.role.js";
-import {
-  ForbiddenException,
-  HttpException,
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  UnauthorizedException,
-} from "@nestjs/common";
-import { InjectRedis, type RedisClient } from "#redis";
+import { AuthRole } from "@statsify/contract";
 import { Key } from "@statsify/schemas";
+import { Logger } from "@statsify/logger";
+import { ORPCError } from "@orpc/server";
+import type { RedisClient } from "#redis";
 import { createHash, randomUUID } from "node:crypto";
 
-@Injectable()
 export class AuthService {
-  private readonly logger = new Logger("AuthGuard");
-  private readonly redis: RedisClient;
+  readonly #logger = new Logger("AuthGuard");
+  readonly #redis: RedisClient;
 
-  constructor(@InjectRedis() redis: RedisClient) {
-    this.redis = redis;
+  constructor(redis: RedisClient) {
+    this.#redis = redis;
   }
 
   async limited(apiKey: string, weight: number, role: AuthRole) {
-    const hash = this.hash(apiKey);
+    const hash = this.#hash(apiKey);
 
-    const [name, ...keyInfo] = await this.redis.hmget(`key:${hash}`, "name", "role", "limit");
+    const [name, ...keyInfo] = await this.#redis.hmget(`key:${hash}`, "name", "role", "limit");
 
-    if (name === null) throw new UnauthorizedException();
+    if (name === null) throw new ORPCError("UNAUTHORIZED");
 
     const [apiKeyRole, apiKeyLimit] = keyInfo.map(Number);
 
-    if (apiKeyRole < role) throw new ForbiddenException();
+    if (apiKeyRole < role) throw new ORPCError("FORBIDDEN");
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.#redis.pipeline();
 
     const time = Date.now();
     const expirey = 60_000;
@@ -54,11 +47,11 @@ export class AuthService {
 
     const pipelineResult = await pipeline.exec();
 
-    if (!pipelineResult) throw new InternalServerErrorException();
+    if (!pipelineResult) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const requests = pipelineResult[2];
 
-    if (requests[0]) throw new InternalServerErrorException();
+    if (requests[0]) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const window = requests[1] as [member: string, score: number][];
 
@@ -67,15 +60,14 @@ export class AuthService {
     const resetTime = 60_000 - (time - window[0][1]);
 
     if (weightedTotal > apiKeyLimit) {
-      this.logger.warn(
+      this.#logger.warn(
         `${name} has exceeded their request limit of ${apiKeyLimit} and has requested ${weightedTotal} times`
       );
 
-      throw new HttpException("Too Many Requests", 429);
+      throw new ORPCError("TOO_MANY_REQUESTS");
     }
 
     return {
-      canActivate: true,
       used: weightedTotal,
       limit: apiKeyLimit,
       resetTime,
@@ -93,9 +85,9 @@ export class AuthService {
     role?: AuthRole;
     limit?: number;
   }): Promise<string> {
-    const hash = this.hash(apiKey);
+    const hash = this.#hash(apiKey);
 
-    await this.redis.hmset(
+    await this.#redis.hmset(
       `key:${hash}`,
       "name",
       name,
@@ -113,16 +105,16 @@ export class AuthService {
   }
 
   async getKey(apiKey: string): Promise<Key> {
-    const hash = this.hash(apiKey);
+    const hash = this.#hash(apiKey);
     const key = `ratelimit:${hash}`;
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.#redis.pipeline();
     pipeline.hmget(`key:${hash}`, "name", "requests", "limit");
     pipeline.zrange(key, 0, -1, "WITHSCORES");
 
     const pipelineResult = await pipeline.exec();
 
-    if (!pipelineResult) throw new InternalServerErrorException();
+    if (!pipelineResult) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const [keydata, requests] = pipelineResult;
 
@@ -145,7 +137,7 @@ export class AuthService {
     };
   }
 
-  private hash(apiKey: string): string {
+  #hash(apiKey: string): string {
     return createHash("sha256").update(apiKey).digest("hex");
   }
 }

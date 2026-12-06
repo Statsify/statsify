@@ -6,7 +6,10 @@ packages:
   - '!apps/site/.open-next'
 
 catalog:
-  '@nestjs/common': ^11.1.6
+  '@orpc/client': 2.0.0-beta.54
+  '@orpc/contract': 2.0.0-beta.54
+  '@orpc/openapi': 2.0.0-beta.54
+  '@orpc/server': 2.0.0-beta.54
   '@sentry/node': ^7.118.0
   '@swc/helpers': ^0.5.23
   '@typegoose/typegoose': ^12.6.0
@@ -26,10 +29,8 @@ catalog:
   zod: ^4.1.5
 
 allowBuilds:
-  '@nestjs/core': true
-  '@swc/core': true
+  "@swc/core": true
   esbuild: true
   sharp: true
   skia-canvas: true
-  unrs-resolver: true
   workerd: false

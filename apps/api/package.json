@@ -3,99 +3,50 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "main": "dist/index.js",
+  "main": "src/index.ts",
   "imports": {
-    "#auth": {
-      "types": "./src/auth/index.ts",
-      "default": "./dist/auth/index.js"
-    },
-    "#commands": {
-      "types": "./src/commands/index.ts",
-      "default": "./dist/commands/index.js"
-    },
-    "#dtos": {
-      "types": "./src/dtos/index.ts",
-      "default": "./dist/dtos/index.js"
-    },
-    "#guild": {
-      "types": "./src/guild/index.ts",
-      "default": "./dist/guild/index.js"
-    },
-    "#player": {
-      "types": "./src/player/index.ts",
-      "default": "./dist/player/index.js"
-    },
-    "#session": {
-      "types": "./src/session/index.ts",
-      "default": "./dist/session/index.js"
-    },
-    "#hypixel": {
-      "types": "./src/hypixel/index.ts",
-      "default": "./dist/hypixel/index.js"
-    },
-    "#hypixel-resources": {
-      "types": "./src/hypixel-resources/index.ts",
-      "default": "./dist/hypixel-resources/index.js"
-    },
-    "#leaderboards": {
-      "types": "./src/leaderboards/index.ts",
-      "default": "./dist/leaderboards/index.js"
-    },
-    "#sentry": {
-      "types": "./src/sentry/index.ts",
-      "default": "./dist/sentry/index.js"
-    },
-    "#skin": {
-      "types": "./src/skin/index.ts",
-      "default": "./dist/skin/index.js"
-    },
-    "#user": {
-      "types": "./src/user/index.ts",
-      "default": "./dist/user/index.js"
-    },
-    "#redis": {
-      "types": "./src/redis/index.ts",
-      "default": "./dist/redis/index.js"
-    }
+    "#auth": "./src/auth/index.ts",
+    "#commands": "./src/commands/index.ts",
+    "#guild": "./src/guild/index.ts",
+    "#player": "./src/player/index.ts",
+    "#session": "./src/session/index.ts",
+    "#hypixel": "./src/hypixel/index.ts",
+    "#hypixel-resources": "./src/hypixel-resources/index.ts",
+    "#leaderboards": "./src/leaderboards/index.ts",
+    "#sentry": "./src/sentry/index.ts",
+    "#skin": "./src/skin/index.ts",
+    "#user": "./src/user/index.ts",
+    "#redis": "./src/redis/index.ts"
   },
   "scripts": {
-    "start": "node --enable-source-maps .",
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
+    "start": "node .",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
-    "api-key": "node --enable-source-maps dist/auth/api-key.js",
-    "limit-redis": "node --enable-source-maps dist/leaderboards/limit-redis.js"
+    "api-key": "node ./src/auth/api-key.ts",
+    "limit-redis": "node ./src/leaderboards/limit-redis.ts"
   },
   "dependencies": {
-    "@m8a/nestjs-typegoose": "^12.0.0",
-    "@nestjs/common": "catalog:",
-    "@nestjs/core": "^11.1.6",
-    "@nestjs/mongoose": "^11.0.4",
-    "@nestjs/platform-fastify": "^11.1.6",
-    "@nestjs/terminus": "^12.2.0",
+    "@orpc/openapi": "catalog:",
+    "@orpc/server": "catalog:",
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",
+    "@statsify/contract": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/skin-renderer": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "catalog:",
     "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",
     "date-fns": "catalog:",
-    "fastify": "^5.5.0",
     "inquirer": "^14.3.0",
     "ioredis": "catalog:",
     "mongoose": "catalog:",
-    "nestjs-zod": "^5.6.0",
-    "reflect-metadata": "catalog:",
-    "rxjs": "^7.8.1",
     "skia-canvas": "catalog:",
     "undici": "catalog:",
     "zod": "catalog:"
