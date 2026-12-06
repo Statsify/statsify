@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   redirects: async () => [
     {
+      source: "/:path*",
+      has: [{ type: "host", value: "www.statsify.net" }],
+      destination: "https://statsify.net/:path*",
+      permanent: true,
+    },
+    {
       source: "/invite",
       destination:
         "https://discord.com/oauth2/authorize?client_id=718827787422793820&scope=applications.commands%20bot&permissions=412384021568",
