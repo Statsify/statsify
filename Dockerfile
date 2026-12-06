@@ -5,7 +5,7 @@ ARG NODE_VERSION=26.14.0
 # renovate: datasource=npm depName=turbo
 ARG TURBO_VERSION=2.11.13
 # renovate: datasource=docker depName=rust
-ARG RUST_VERSION=1.99
+ARG RUST_VERSION=1.100
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
 ARG SUPERCRONIC_AMD64_TAG=v0.2.52
 ARG SUPERCRONIC_AMD64_SHA256=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f

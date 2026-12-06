@@ -53,14 +53,14 @@
     "@swc/helpers": "catalog:",
     "date-fns": "catalog:",
     "discord-api-types": "catalog:",
-    "fuse.js": "^7.0.0",
+    "fuse.js": "^7.5.0",
     "reflect-metadata": "catalog:",
     "skia-canvas": "catalog:",
     "tiny-discord": "catalog:",
     "typedi": "catalog:"
   },
   "devDependencies": {
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "zod": "catalog:"
   }
 }
