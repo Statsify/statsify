@@ -194,6 +194,24 @@ export class ApiService {
     });
   }
 
+  // The cosmetics are the player's stored Warlords values
+  getWarlordsRender(
+    uuid: string | undefined,
+    user: User | null,
+    cosmetics: {
+      class?: string;
+      helmet?: number;
+      armor?: number;
+      team?: "blue" | "red";
+      weapon?: string;
+    }
+  ) {
+    return this.#requestImage(
+      isProduction ? "https://api.statsify.net/skin/warlords" : "/skin/warlords",
+      { uuid, ...cosmetics, extruded: User.hasExtrudedSkins(user) }
+    );
+  }
+
   getPlayerSkinTextures(tag: string) {
     return this.#requestKey<GetSkinTexturesResponse, "skin">("/skin/textures", "skin", {
       player: tag,
