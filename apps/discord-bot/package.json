@@ -45,6 +45,7 @@
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",
     "@statsify/discord": "workspace:^",
+    "@statsify/hypixel-data": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/math": "workspace:^",
     "@statsify/rendering": "workspace:^",
