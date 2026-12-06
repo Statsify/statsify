@@ -6,23 +6,30 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+// Its own entry keeps @statsify/skyblock from loading the textures addon.
+import { type FlatIcon, FlatIcons, type FlatLayer, Textures } from "@statsify/textures";
+import { type ItemStack, legacyItem } from "@statsify/hypixel-data";
+import { getAssetPath, getResourcePackPath } from "@statsify/assets";
 import { LRUCache } from "lru-cache";
 import { TEXTURE_PATHS } from "#data";
-import { createCanvas, loadImage } from "@statsify/rendering";
-import { getMinecraftTexturePath } from "@statsify/assets";
-import type { Canvas, CanvasRenderingContext2D, Image } from "skia-canvas";
+import { iconKey } from "../icon-key.ts";
+import { downloadImage } from "@statsify/rendering";
+import { existsSync } from "node:fs";
 import type { ItemTexture } from "#types";
 
 interface IconOptions {
+  // A multiple of 16, the game's own size.
   size?: number;
 }
 
-type HeadSource = (hash: string) => Promise<Buffer | Image | undefined>;
+type HeadSource = (hash: string) => Promise<Buffer | undefined>;
 
 export const SKIN_URL = "https://textures.minecraft.net/texture/";
 
 const BASE_SIZE = 16;
 const CACHE_SIZE = 2000;
+
+const PACKS = [getAssetPath("minecraft-textures/latest"), getResourcePackPath("SkyBlock")];
 
 const GRASS = 2;
 const LEAVES = 18;
@@ -68,19 +75,7 @@ const POTION_EFFECTS = [
 ];
 const SPLASH = 0x40_00;
 
-type Tint = number | "grass" | "foliage";
-
-interface Layer {
-  path: string;
-  tint?: Tint;
-}
-
-type Plan =
-  | { kind: "layers"; layers: Layer[] }
-  | { kind: "chest" | "banner" | "face"; path: string }
-  | { kind: "head"; skin: string };
-
-const getBlockTint = (id: number, damage: number): Tint | undefined => {
+const getBlockTint = (id: number, damage: number): FlatLayer["tint"] => {
   if (id === LEAVES) return [undefined, PINE_COLOR, BIRCH_COLOR][damage & 3] ?? "foliage";
   if (id === LEAVES_2) return "foliage";
   if ((id === TALL_GRASS && damage > 0) || (id === DOUBLE_PLANT && (damage === 2 || damage === 3)))
@@ -90,8 +85,8 @@ const getBlockTint = (id: number, damage: number): Tint | undefined => {
   return undefined;
 };
 
-function getPlan(texture: ItemTexture): Plan | undefined {
-  if (texture.kind === "head") return { kind: "head", skin: texture.skin };
+function getPlan(texture: ItemTexture): FlatIcon | undefined {
+  if (texture.kind === "head") return { kind: "head", skin: `${SKIN_URL}${texture.skin}` };
 
   const { id, damage, color } = texture;
   const path = TEXTURE_PATHS[`${id}:${damage}`] ?? TEXTURE_PATHS[id];
@@ -145,145 +140,77 @@ function getPlan(texture: ItemTexture): Plan | undefined {
   };
 }
 
-const images = new Map<string, Promise<Image>>();
-const loadTexture = (path: string) => {
-  let image = images.get(path);
-  if (!image) {
-    image = loadImage(getMinecraftTexturePath(`textures/${path}.png`));
-    images.set(path, image);
-  }
-  return image;
-};
-
-const colormaps = new Map<string, Promise<number>>();
-
-// 1.8 colors inventory grass and leaves at temperature 0.5 and rainfall 1.0.
-const getColormapColor = (name: "grass" | "foliage") => {
-  let color = colormaps.get(name);
-  if (!color) {
-    color = loadTexture(`colormap/${name}`).then((image) => {
-      const canvas = createCanvas(image.width, image.height);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(image, 0, 0);
-      const [red, green, blue] = ctx.getImageData(127, 127, 1, 1).data;
-      return (red << 16) | (green << 8) | blue;
-    });
-    colormaps.set(name, color);
-  }
-  return color;
-};
-
-async function drawLayer({ path, tint }: Layer) {
-  const image = await loadTexture(path);
-  const layer = createCanvas(BASE_SIZE, BASE_SIZE);
-  const ctx = layer.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-  // An animated texture stacks its frames from the top down.
-  ctx.drawImage(image, 0, 0, image.width, image.width, 0, 0, BASE_SIZE, BASE_SIZE);
-
-  if (tint !== undefined) {
-    const color = typeof tint === "number" ? tint : await getColormapColor(tint);
-    ctx.globalCompositeOperation = "multiply";
-    ctx.fillStyle = `#${color.toString(16).padStart(6, "0")}`;
-    ctx.fillRect(0, 0, BASE_SIZE, BASE_SIZE);
-    ctx.globalCompositeOperation = "destination-in";
-    ctx.drawImage(image, 0, 0, image.width, image.width, 0, 0, BASE_SIZE, BASE_SIZE);
-  }
-
-  return layer;
-}
-
-const drawFace = (ctx: CanvasRenderingContext2D, skin: Image, hat = true) => {
-  ctx.drawImage(skin, 8, 8, 8, 8, 0, 0, BASE_SIZE, BASE_SIZE);
-  if (hat) ctx.drawImage(skin, 40, 8, 8, 8, 0, 0, BASE_SIZE, BASE_SIZE);
-};
-
-// 1.8 drops the hat when the skin's top-right corner has no transparency.
-const hasHat = (skin: Image) => {
-  const corner = createCanvas(32, 32);
-  const ctx = corner.getContext("2d");
-  ctx.drawImage(skin, 32, 0, 32, 32, 0, 0, 32, 32);
-  return ctx.getImageData(0, 0, 32, 32).data.some((value, index) => index % 4 === 3 && value < 128);
-};
-
-let headSource: HeadSource = (hash) => loadImage(`${SKIN_URL}${hash}`);
+let headSource: HeadSource = (hash) => downloadImage(`${SKIN_URL}${hash}`);
 
 export function setHeadSource(source: HeadSource) {
   headSource = source;
   icons.clear();
 }
 
-async function drawBase(plan: Plan, key: string) {
-  const canvas = createCanvas(BASE_SIZE, BASE_SIZE);
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
+const flatIcons = new FlatIcons(getAssetPath("minecraft-textures/default"));
 
-  switch (plan.kind) {
-    case "layers": {
-      for (const layer of await Promise.all(plan.layers.map(drawLayer))) ctx.drawImage(layer, 0, 0);
-      break;
-    }
+let textures: Promise<Textures | undefined> | undefined;
 
-    case "head": {
-      const skin = await headSource(plan.skin)
-        .then((data) => (Buffer.isBuffer(data) ? loadImage(data) : data))
-        .catch(() => undefined);
-      if (!skin) icons.delete(key);
-      const image = skin ?? (await loadTexture("entity/steve"));
-      drawFace(ctx, image, hasHat(image));
-      break;
-    }
+const getTextures = () =>
+  (textures ??= PACKS.every((pack) => existsSync(pack))
+    ? Textures.load(PACKS)
+    : Promise.resolve(undefined));
 
-    case "face": {
-      drawFace(ctx, await loadTexture(plan.path));
-      break;
-    }
-
-    // The chest's front is its base, lid and latch from the entity texture.
-    case "chest": {
-      const image = await loadTexture(plan.path);
-      ctx.drawImage(image, 14, 33, 14, 10, 1, 5, 14, 10);
-      ctx.drawImage(image, 14, 14, 14, 5, 1, 1, 14, 5);
-      ctx.drawImage(image, 1, 1, 2, 4, 7, 4, 2, 4);
-      break;
-    }
-
-    case "banner": {
-      ctx.drawImage(await loadTexture(plan.path), 1, 1, 20, 40, 4, 0, 8, 16);
-      break;
-    }
+function toItemStack(texture: ItemTexture) {
+  const { model: itemModel, customData } = texture;
+  if (texture.kind === "head") {
+    const head: ItemStack = {
+      id: "minecraft:player_head",
+      itemModel,
+      skin: `${SKIN_URL}${texture.skin}`,
+    };
+    return head;
   }
 
-  return canvas;
+  const item = legacyItem(texture.id, texture.damage);
+  if (!item) return undefined;
+
+  const stack: ItemStack = {
+    ...item,
+    itemModel,
+    customData,
+    color: texture.color,
+  };
+  return stack;
 }
-
-const icons = new LRUCache<string, Promise<Canvas | undefined>>({
-  max: CACHE_SIZE,
-});
-
-const getCacheKey = (texture: ItemTexture, size: number) => {
-  if (texture.kind === "head") return `${texture.skin}:${size}`;
-  return `${texture.id}:${texture.damage}:${texture.color ?? ""}:${size}`;
-};
 
 async function drawIcon(texture: ItemTexture, size: number, key: string) {
-  const plan = getPlan(texture);
+  const url = texture.kind === "head" ? `${SKIN_URL}${texture.skin}` : undefined;
+  const skin =
+    texture.kind === "head" ? await headSource(texture.skin).catch(() => undefined) : undefined;
+  const skins = url && skin ? { [url]: skin } : undefined;
+
+  const standIn = url !== undefined && !skin;
+  if (standIn) icons.delete(key);
+
+  const scale = size / BASE_SIZE;
+  const packs = await getTextures();
+  const item = toItemStack(texture);
+
+  // The 1.8 icon stands in for an item the packs can't draw.
+  const png = item && (await packs?.renderItem(item, scale, 0, skins).catch(() => undefined));
+  if (png) return png;
+
+  const plan = standIn ? { kind: "head" as const } : getPlan(texture);
   if (!plan) return undefined;
 
-  const base = await drawBase(plan, key);
-  const canvas = createCanvas(size, size);
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(base, 0, 0, size, size);
-
-  return canvas;
+  return flatIcons.render(plan, scale, undefined, skins);
 }
+
+const icons = new LRUCache<string, Promise<Buffer | undefined>>({
+  max: CACHE_SIZE,
+});
 
 export function getItemIcon(
   texture: ItemTexture,
   { size = BASE_SIZE }: IconOptions = {}
-): Promise<Canvas | undefined> {
-  const key = getCacheKey(texture, size);
+): Promise<Buffer | undefined> {
+  const key = `${iconKey(texture)}:${size}`;
   let icon = icons.get(key);
 
   if (!icon) {

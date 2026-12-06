@@ -483,9 +483,12 @@ export interface ItemView {
   counters?: Record<string, number>;
 }
 
-export type ItemTexture =
-  | { kind: "item"; id: number; damage: number; color?: number }
-  | { kind: "head"; skin: string };
+// model is the item_model a modern client draws in the item's place.
+export type ItemTexture = {
+  model?: string;
+  // customData holds the ExtraAttributes that pick its look.
+  customData?: Record<string, number>;
+} & ({ kind: "item"; id: number; damage: number; color?: number } | { kind: "head"; skin: string });
 
 export type ItemRequirement =
   | { type: "SLAYER"; boss: SlayerBoss; level: number }
@@ -503,6 +506,7 @@ export interface ItemsResource {
       durability?: number;
       skin?: string;
       color?: string;
+      model?: string;
       category?: string;
       requirements?: ItemRequirement[];
       riftOnly?: boolean;

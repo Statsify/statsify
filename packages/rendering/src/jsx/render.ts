@@ -8,8 +8,7 @@
 
 import * as Sentry from "@sentry/node";
 import type { Canvas, CanvasRenderingContext2D } from "skia-canvas";
-import { Container } from "typedi";
-import { FontRenderer } from "#font";
+import { DEFAULT_FONT } from "#font";
 import { type IntrinsicRenders, intrinsicRenders } from "./instrinsics.ts";
 import { createCanvas } from "../canvas.ts";
 import { createInstructions } from "./create-instructions.ts";
@@ -133,10 +132,11 @@ export function render(node: ElementNode, theme?: Theme): Canvas {
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
+  ctx.fontSmoothing = false;
 
   const context: ComputedThemeContext = {
     ...theme?.context,
-    renderer: theme?.context.renderer ?? Container.get(FontRenderer),
+    font: theme?.context.font ?? DEFAULT_FONT,
     canvasWidth: width,
     canvasHeight: height,
   };

@@ -10,12 +10,13 @@ import * as Sentry from "@sentry/node";
 import { CommandListener } from "#lib";
 import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@statsify/discord";
 import { Container } from "typedi";
-import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
+import { MongoLoaderService, TagService, TicketService } from "#services";
 import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/config";
 import { join } from "node:path";
+import { loadFonts } from "@statsify/rendering";
 import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
 
@@ -41,10 +42,10 @@ if (sentryDsn) {
 const rest = new RestClient({ token: await config("supportBot.token") });
 Container.set(RestClient, rest);
 
+loadFonts();
+
 await Promise.all(
-  [I18nLoaderService, FontLoaderService, MongoLoaderService].map((service) =>
-    Container.get(service).init()
-  )
+  [I18nLoaderService, MongoLoaderService].map((service) => Container.get(service).init())
 );
 
 const commands = await loadCommands(join(directory, "./commands"));

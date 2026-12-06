@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": ["tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock"],
+  "globalDependencies": ["tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock", "clippy.toml"],
   "ui": "tui",
   "futureFlags": {
     "pruneIncludesGlobalFiles": true
@@ -17,14 +17,36 @@
       "dependsOn": ["^build"]
     },
     "@statsify/skin-renderer#build:napi": {
-      "outputs": ["*.node", "index.cjs", "index.d.ts"]
+      "outputs": ["*.node", "index.cjs", "index.d.ts"],
+      "dependsOn": ["^build"]
     },
     "@statsify/skin-renderer#build:wasm": {
-      "outputs": ["pkg/**"]
+      "outputs": ["pkg/**"],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/skin-renderer#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/minecraft-models#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/textures#build:napi": {
+      "outputs": ["*.node", "index.cjs", "index.d.ts"],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/textures#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
     },
     "api#build": {
       "outputs": ["dist/**"],
-      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi", "@statsify/textures#build:napi"]
+    },
+    "discord-bot#build": {
+      "outputs": ["dist/**"],
+      "dependsOn": ["^build", "@statsify/textures#build:napi"]
     },
     "typecheck": {
       "outputs": [],

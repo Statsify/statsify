@@ -25,6 +25,9 @@
 "@statsify/discord":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/discord"
 
+"@statsify/hypixel-data":
+  - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/hypixel-data"
+
 "@statsify/rendering":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/rendering"
 
@@ -39,6 +42,9 @@
 
 "@statsify/skyblock":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/skyblock"
+
+"@statsify/textures":
+  - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/textures"
 
 "@statsify/util":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/util"
