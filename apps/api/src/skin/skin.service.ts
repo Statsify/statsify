@@ -10,18 +10,30 @@ import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
+import { RESP_TYPES } from "redis";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getModelForClass } from "@typegoose/typegoose";
-import { renderSkin } from "@statsify/skin-renderer";
+import { type Armor, type ArmorPiece, renderSkin } from "@statsify/skin-renderer";
+import type { ArmorInput, ArmorPieceInput, Skull, SkinRenderOptions } from "@statsify/contract";
+import type { RedisClient } from "#redis";
+import { readFile } from "node:fs/promises";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
+// The hash pins the image; this expiry only bounds how many heads Redis keeps
+const HEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
+
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
+  readonly #redis;
+
+  constructor(redis: RedisClient) {
+    this.#redis = redis.withTypeMapping({ [RESP_TYPES.BLOB_STRING]: Buffer });
+  }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
@@ -41,12 +53,28 @@ export class SkinService {
     return canvas.toBuffer("png");
   }
 
-  async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    const skin = await this.getSkin(uuid);
-    const { skin: image } = await this.#resolveSkin(skin.skinUrl, skin.slim);
-    // This field is set by loadImage from `@statsify/rendering`
-    const { _data: buffer } = image as unknown as { _data: Buffer };
-    return renderSkin(buffer, skin.slim ?? false, extruded);
+  async getRender(
+    uuid: string,
+    extruded: boolean,
+    { yaw, pose, cape, armor = {} }: SkinRenderOptions
+  ): Promise<Buffer> {
+    const [skin, resolvedArmor] = await Promise.all([
+      this.getSkin(uuid),
+      this.#resolveArmor(armor),
+    ]);
+
+    const [{ skin: image }, capeTexture] = await Promise.all([
+      this.#resolveSkin(skin.skinUrl, skin.slim),
+      cape && skin.capeUrl ? this.#requestTexture(skin.capeUrl) : undefined,
+    ]);
+
+    return renderSkin(imageData(image), skin.slim ?? false, extruded, {
+      yaw,
+      pose,
+      armor: resolvedArmor,
+      glint: GLINT,
+      cape: capeTexture,
+    });
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -95,12 +123,48 @@ export class SkinService {
     };
   }
 
+  async #resolveArmor(armor: ArmorInput): Promise<Armor> {
+    const [helmet, chestplate, leggings, boots] = await Promise.all([
+      this.#resolveHelmet(armor.helmet),
+      armor.chestplate && resolveArmorPiece(armor.chestplate, 1),
+      armor.leggings && resolveArmorPiece(armor.leggings, 2),
+      armor.boots && resolveArmorPiece(armor.boots, 1),
+    ]);
+
+    return { helmet, chestplate, leggings, boots };
+  }
+
+  async #resolveHelmet(helmet: ArmorInput["helmet"]): Promise<ArmorPiece | undefined> {
+    if (!helmet) return;
+    if (helmet.head !== undefined) return this.#resolveHead(helmet.head);
+
+    // 1.8 draws no glint on a worn skull or player head
+    if (helmet.skull !== undefined) {
+      return { texture: SKULL_TEXTURES[helmet.skull], enchanted: false, skull: true };
+    }
+
+    return resolveArmorPiece(helmet, 1);
+  }
+
+  async #resolveHead(hash: string): Promise<ArmorPiece> {
+    const key = `head:${hash}`;
+    let head = await this.#redis.get(key);
+
+    if (!head) {
+      head = await this.#requestTexture(`https://textures.minecraft.net/texture/${hash}`);
+      await this.#redis.set(key, head, { expiration: { type: "EX", value: HEAD_TTL_SECONDS } });
+    }
+
+    return { texture: head, enchanted: false, skull: true };
+  }
+
   async #requestTexture(url: string) {
     const response = await fetch(url.replace(/^http:/, "https:"), {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
     });
 
+    if (response.status === 404) throw new ORPCError("NOT_FOUND", { message: "texture" });
     if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
 
     return Buffer.from(await response.arrayBuffer());
@@ -135,6 +199,75 @@ export class SkinService {
 
     return new Skin(body);
   }
+}
+
+// This field is set by loadImage from `@statsify/rendering`
+const imageData = (image: Image) => {
+  const { _data: data } = image as unknown as { _data: Buffer };
+  return data;
+};
+
+const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
+
+const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
+  readTexture("misc/enchanted_item_glint"),
+  readTexture("entity/skeleton/skeleton"),
+  readTexture("entity/skeleton/wither_skeleton"),
+  readTexture("entity/zombie/zombie"),
+  readTexture("entity/creeper/creeper"),
+]);
+
+const SKULL_TEXTURES: Record<Skull, Buffer> = {
+  skeleton,
+  wither_skeleton: witherSkeleton,
+  zombie,
+  creeper,
+};
+
+const UNDYED_LEATHER = 0xa0_65_40;
+
+// 1.8 has no copper or netherite armor, and the latest client draws it in 1.8's layout
+const MODERN_ARMOR: ArmorPieceInput["material"][] = ["copper", "netherite"];
+
+const getArmorTexturePath = (material: ArmorPieceInput["material"], layer: 1 | 2) => {
+  if (!MODERN_ARMOR.includes(material)) {
+    return getMinecraftTexturePath(`textures/models/armor/${material}_layer_${layer}`);
+  }
+
+  const model = layer === 1 ? "humanoid" : "humanoid_leggings";
+  return getMinecraftTexturePath(`textures/entity/equipment/${model}/${material}`, "latest");
+};
+
+async function resolveArmorPiece(
+  { material, color = UNDYED_LEATHER, enchanted = false }: ArmorPieceInput,
+  layer: 1 | 2
+): Promise<ArmorPiece> {
+  const path = getArmorTexturePath(material, layer);
+  if (material !== "leather") return { texture: await readFile(`${path}.png`), enchanted };
+
+  // The dye tints the base, then the overlay adds the undyed details
+  const [base, overlay] = await Promise.all([
+    loadImage(`${path}.png`),
+    loadImage(`${path}_overlay.png`),
+  ]);
+  const canvas = createCanvas(base.width, base.height);
+  const ctx = canvas.getContext("2d");
+
+  ctx.drawImage(base, 0, 0);
+
+  const pixels = ctx.getImageData(0, 0, base.width, base.height);
+  const dye = [(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff];
+
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    for (let channel = 0; channel < 3; channel++) {
+      pixels.data[i + channel] = Math.floor((pixels.data[i + channel] * dye[channel]) / 255);
+    }
+  }
+
+  ctx.putImageData(pixels, 0, 0);
+  ctx.drawImage(overlay, 0, 0);
+
+  return { texture: await canvas.toBuffer("png"), enchanted };
 }
 
 interface MojangProfile {
