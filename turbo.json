@@ -36,9 +36,17 @@
       "outputs": ["*.node", "index.cjs", "index.d.ts"],
       "dependsOn": ["^build"]
     },
+    "@statsify/textures#build:wasm": {
+      "outputs": ["pkg/**"],
+      "dependsOn": ["^build"]
+    },
     "@statsify/textures#lint:ci": {
       "outputs": [],
       "dependsOn": ["^build"]
+    },
+    "@statsify/textures#typecheck": {
+      "outputs": [],
+      "dependsOn": ["^typecheck", "@statsify/textures#build:wasm"]
     },
     "api#build": {
       "outputs": ["dist/**"],

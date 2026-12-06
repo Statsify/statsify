@@ -1,5 +1,5 @@
 use image::RgbaImage;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{namespaced, Error, ItemStack, PotionEffect, Result};
@@ -60,7 +60,7 @@ pub(crate) fn dye_color(dye: &str) -> Result<u32> {
 }
 
 /// Where a layer of an item model takes its color from.
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum TintSource {
   Constant(u32),

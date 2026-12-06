@@ -20,7 +20,7 @@ const BACKGROUND: Rgba<u8> = Rgba([16, 0, 16, 240]);
 const BORDER_TOP: Rgba<u8> = Rgba([80, 0, 255, 80]);
 const BORDER_BOTTOM: Rgba<u8> = Rgba([40, 0, 127, 80]);
 
-const PADDING: f64 = 4.0;
+pub(crate) const PADDING: f64 = 4.0;
 const TEXT_HEIGHT: f64 = 8.0;
 const LINE_HEIGHT: f64 = 10.0;
 const TITLE_GAP: f64 = 2.0;

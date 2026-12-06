@@ -19,4 +19,5 @@ assets/*/out
 assets/*/resource-packs
 packages/skin-renderer/pkg
 packages/textures/atlas
+packages/textures/pkg
 **/*.node

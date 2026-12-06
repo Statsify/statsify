@@ -193,18 +193,43 @@ impl InventoryRenderer {
     skins: &Skins,
   ) -> Result<RgbaImage> {
     let gui = self.gui()?;
-    let mut canvas = background(gui, size);
-    let shown = (size.rows * size.cols) as usize;
-
-    for (slot, item) in (0..).zip(slots.iter().take(shown)) {
-      if let Some(item) = item {
-        let icon = self.items.render(item, size.scale, tick, skins)?;
-        draw_slot(&mut canvas, &gui.font, size, slot, item, &icon);
-      }
-    }
-
+    let mut canvas = background(Some(&gui.font), gui.chest_screen.as_ref(), size);
+    self.draw_slots(&mut canvas, slots, size, tick, skins)?;
     Ok(canvas)
   }
+
+  /// Draws slots over an inventory `render` drew, so a page can redraw only those that animate.
+  pub fn draw_slots(
+    &self,
+    canvas: &mut RgbaImage,
+    slots: &[Option<ItemStack>],
+    size: &InventorySize,
+    tick: u32,
+    skins: &Skins,
+  ) -> Result<()> {
+    let icon = |item: &ItemStack| self.items.render(item, size.scale, tick, skins);
+    draw_slots(canvas, Some(&self.gui()?.font), slots, size, icon)
+  }
+}
+
+/// Draws slots row by row, leaving out empty ones and those past the last row. Without a font,
+/// it leaves out counts.
+pub(crate) fn draw_slots(
+  canvas: &mut RgbaImage,
+  font: Option<&Font>,
+  slots: &[Option<ItemStack>],
+  size: &InventorySize,
+  icon: impl Fn(&ItemStack) -> Result<RgbaImage>,
+) -> Result<()> {
+  let shown = (size.rows * size.cols) as usize;
+
+  for (slot, item) in (0..).zip(slots.iter().take(shown)) {
+    if let Some(item) = item {
+      draw_slot(canvas, font, size, slot, item, &icon(item)?);
+    }
+  }
+
+  Ok(())
 }
 
 fn fill(
@@ -219,7 +244,7 @@ fn fill(
 
 fn draw_slot(
   canvas: &mut RgbaImage,
-  font: &Font,
+  font: Option<&Font>,
   size: &InventorySize,
   slot: u32,
   item: &ItemStack,
@@ -236,7 +261,9 @@ fn draw_slot(
   );
   draw_image(canvas, source, target, |x, y| *icon.get_pixel(x, y));
 
-  if let Some(count) = item.count.filter(|&count| count > 1) {
+  let count = item.count.filter(|&count| count > 1);
+
+  if let (Some(count), Some(font)) = (count, font) {
     let count = runs(&Value::from(count.to_string()), WHITE);
     let (right, top) = size.count_origin(slot);
     let options = DrawOptions {
@@ -273,7 +300,12 @@ fn draw_slot(
   }
 }
 
-fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
+/// Draws an inventory's frame and empty slots, and its title when there's a font.
+pub(crate) fn background(
+  font: Option<&Font>,
+  chest_screen: Option<&RgbaImage>,
+  size: &InventorySize,
+) -> RgbaImage {
   let InventorySize {
     rows, cols, scale, ..
   } = *size;
@@ -281,7 +313,7 @@ fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
   let (width, height) = size.dimensions();
   let mut canvas = RgbaImage::new(width * scale, height * scale);
 
-  match &gui.chest_screen {
+  match chest_screen {
     Some(panel) if cols == 9 && rows <= 6 => {
       let texel = f64::from(panel.width()) / CHEST_SCREEN_SIZE;
       let mut strip = |from: u32, high: u32, to: u32| {
@@ -325,7 +357,7 @@ fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
     }
   }
 
-  if let Some(title) = size.title() {
+  if let (Some(title), Some(font)) = (size.title(), font) {
     let (x, y) = TITLE_ORIGIN;
     let options = DrawOptions {
       scale,
@@ -333,9 +365,7 @@ fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
       tick: 0,
     };
     let title = runs(&Value::from(title), TITLE_COLOR);
-    gui
-      .font
-      .draw(&mut canvas, &title, (f64::from(x), f64::from(y)), &options);
+    font.draw(&mut canvas, &title, (f64::from(x), f64::from(y)), &options);
   }
 
   canvas

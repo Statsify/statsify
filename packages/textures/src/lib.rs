@@ -25,8 +25,10 @@ mod text;
 mod textures;
 mod tint;
 mod tooltip;
+#[cfg(target_arch = "wasm32")]
+mod wasm;
 
-pub use atlas::Atlas;
+pub use atlas::{Atlas, AtlasRenderer};
 pub use error::{Error, Result};
 pub use inventory::{InventoryLayout, InventoryRenderer, InventorySize, LAYOUTS, TITLE_ORIGIN};
 pub use item_stack::{BannerLayer, ItemStack, PotionEffect};
