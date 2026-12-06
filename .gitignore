@@ -4,11 +4,7 @@ config.ts
 dist
 node_modules
 .turbo
-'.turbo'
-package-lock.json
 out
-.yarn/install-state.gz
-.yarn/build-state.yml
 *.tsbuildinfo
 *.zip
 *.tar
@@ -20,7 +16,6 @@ out
 **/.DS_Store
 .swc
 .next
-.
 coverage
 apps/discord-bot/commands.json
 apps/support-bot/commands.json
