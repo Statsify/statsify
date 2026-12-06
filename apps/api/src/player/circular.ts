@@ -6,8 +6,4 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./flatten.ts";
-export * from "./unflatten.ts";
-export * from "./minecraft-colors.ts";
-export * from "./util.ts";
-export * from "./types.ts";
+export type Circular<T> = T;

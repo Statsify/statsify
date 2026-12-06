@@ -10,7 +10,7 @@ import * as Sentry from "@sentry/node";
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
 import { Logger } from "@statsify/logger";
 import { UserLogo, VerifyCode } from "@statsify/schemas";
-import { formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/format";
 import { config } from "@statsify/config";
 import { connect } from "mongoose";
 import { generateCode } from "./generate-code.ts";

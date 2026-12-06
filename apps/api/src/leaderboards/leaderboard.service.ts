@@ -7,10 +7,11 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Constructor, Flatten } from "@statsify/util";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import {
+  Constructor,
+  Flatten,
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
   getLeaderboardField,

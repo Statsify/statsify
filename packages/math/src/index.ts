@@ -6,8 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { isObject } from "@statsify/util";
-
 /**
  *
  * @param n The number to round
@@ -46,6 +44,14 @@ export const ratio = (n1 = 0, n2 = 0, multiply = 1) => roundTo(unroundedRatio(n1
 export const add = (...args: number[]): number => args.reduce((a, b) => (a ?? 0) + (b ?? 0), 0);
 
 export const sub = (...args: number[]): number => args.reduce((a, b) => (a ?? 0) - (b ?? 0));
+
+/**
+ *
+ * @param value any sort of value
+ * @returns Whether or not the value is an object, not null and is not an array
+ */
+export const isObject = (value: any): value is object =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
  *
@@ -133,6 +139,28 @@ if (import.meta.vitest) {
 
     it("should subtract numbers", () => {
       expect(deepSub(a, b)).toMatchObject(new TestClass(0, 0));
+    });
+  });
+
+  suite("isObject", () => {
+    it("returns true for objects", () => {
+      expect(isObject({})).toBe(true);
+      expect(isObject({ a: 1 })).toBe(true);
+    });
+
+    it("returns false for null", () => {
+      expect(isObject(null)).toBe(false);
+    });
+
+    it("returns false for arrays", () => {
+      expect(isObject([])).toBe(false);
+      expect(isObject([1, 2, 3])).toBe(false);
+    });
+
+    it("returns false for other types", () => {
+      expect(isObject(undefined)).toBe(false);
+      expect(isObject(1)).toBe(false);
+      expect(isObject("hello")).toBe(false);
     });
   });
 }

@@ -11,11 +11,17 @@ import {
   PlayerNotFoundException,
   SessionNotFoundException,
 } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
 import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
-import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
-import { PlayerService } from "#player";
+import {
+  Player,
+  User,
+  createHistoricalPlayer,
+  deserialize,
+  flatten,
+  serialize,
+} from "@statsify/schemas";
+import { type Circular, PlayerService } from "#player";
 import { Session } from "./session.model.js";
 import type { ReturnModelType } from "@typegoose/typegoose";
 

@@ -7,12 +7,11 @@
  */
 
 import { GUILD_ID_REGEX, GuildNotFoundException } from "@statsify/api-client";
-import { Guild } from "@statsify/schemas";
+import { Guild, flatten } from "@statsify/schemas";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable } from "@nestjs/common";
 import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { flatten } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()

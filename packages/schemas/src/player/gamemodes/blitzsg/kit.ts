@@ -6,7 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, findScoreIndex, formatTime } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { findScoreIndex } from "#find-score";
+import { formatTime } from "@statsify/format";
 import { Field } from "#metadata";
 import { add, ratio, sub } from "@statsify/math";
 

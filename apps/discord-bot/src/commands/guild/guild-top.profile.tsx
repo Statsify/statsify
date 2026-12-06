@@ -10,7 +10,7 @@ import { Container, Footer, List } from "#components";
 import { Guild, User } from "@statsify/schemas";
 import { Image } from "skia-canvas";
 import { LocalizeFunction } from "@statsify/discord";
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 
 export interface GuildTopMember {
   name: string;

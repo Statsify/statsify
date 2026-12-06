@@ -12,7 +12,7 @@ import { GamePrefix, createPrefixProgression, defaultPrefix, getFormattedPrefix 
 import { PaintballPerks } from "./perks.js";
 import { Progression } from "#progression";
 import { ratio } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const PAINTBALL_MODES = new GameModes([{ api: "overall" }] as const);
 

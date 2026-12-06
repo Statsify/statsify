@@ -15,7 +15,7 @@ import {
 } from "./tables/index.js";
 import { Container, Footer, Header, SidebarItem, formatProgression } from "#components";
 import { DuelsModes, FormattedGame, type GameMode } from "@statsify/schemas";
-import { formatRecordTime, prettify } from "@statsify/util";
+import { formatRecordTime, prettify } from "@statsify/format";
 import type { BaseProfileProps, ProfileTime } from "#commands/base.hypixel-command";
 import type { DuelsModeIcons } from "./duels.command.js";
 

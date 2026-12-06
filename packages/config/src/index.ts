@@ -8,7 +8,6 @@
 
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
-import type { DeepFlatten } from "@statsify/util";
 import { pathToFileURL } from "node:url";
 
 export interface Config {
@@ -227,6 +226,28 @@ export interface Config {
    */
   environment: "dev" | "beta" | "prod";
 }
+
+type DeepFlatten<T> =
+  {
+    [K in keyof T]-?: (
+      x: NonNullable<T[K]> extends infer V
+        ? V extends object
+          ? V extends readonly any[]
+            ? Pick<T, K>
+            : DeepFlatten<V> extends infer FV
+              ? {
+                  [P in keyof FV as `${Extract<K, string | number>}.${Extract<
+                    P,
+                    string | number
+                  >}`]: FV[P];
+                }
+              : never
+          : Pick<T, K>
+        : never
+    ) => void;
+  } extends Record<keyof T, (y: infer O) => void>
+    ? { [K in keyof O]: O[K] }
+    : never;
 
 type FlatConfig = DeepFlatten<Config>;
 

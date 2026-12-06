@@ -10,10 +10,10 @@ import { LEADERBOARD_RATIO_KEYS } from "#ratios";
 import { METADATA_KEY } from "./constants.js";
 import type {
   ClassMetadata,
+  Constructor,
   FieldMetadata,
   LeaderboardEnabledMetadata,
 } from "./metadata.interface.js";
-import type { Constructor } from "@statsify/util";
 
 export type MetadataEntry = [string, FieldMetadata];
 
@@ -112,7 +112,7 @@ if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
   const { Field } = await import("./field/index.js");
-  const { prettify } = await import("@statsify/util");
+  const { prettify } = await import("@statsify/format");
 
   const stringMetadata = (name: string): FieldMetadata => {
     const lastIndexOfDot = name.lastIndexOf(".");

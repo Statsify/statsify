@@ -7,12 +7,12 @@
  */
 
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
+import type { Circular } from "../circular.js";
 import { Inject, Injectable, forwardRef } from "@nestjs/common";
 import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
 import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { Player } from "@statsify/schemas";
+import { Player, flatten } from "@statsify/schemas";
 import { PlayerService } from "#player";
 import type { ReturnModelType } from "@typegoose/typegoose";
 

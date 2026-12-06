@@ -9,10 +9,17 @@
 import * as Sentry from "@sentry/node";
 import { Agent, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
-import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
+import {
+  type APIData,
+  GameCounts,
+  Guild,
+  Player,
+  RecentGame,
+  Status,
+  Watchdog,
+} from "@statsify/schemas";
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
-import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });

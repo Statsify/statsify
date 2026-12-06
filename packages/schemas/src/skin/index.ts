@@ -7,7 +7,7 @@
  */
 
 import { Field } from "#metadata";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class Skin {
   @Field({ mongo: { index: true, unique: true } })

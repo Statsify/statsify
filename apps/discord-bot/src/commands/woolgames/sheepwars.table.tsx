@@ -7,7 +7,7 @@
  */
 
 import { Table } from "#components";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { SheepWars } from "@statsify/schemas";
 

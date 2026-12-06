@@ -32,6 +32,14 @@
     "#prefixes": {
       "types": "./src/player/gamemodes/prefixes.ts",
       "default": "./dist/player/gamemodes/prefixes.js"
+    },
+    "#api-data": {
+      "types": "./src/api-data.ts",
+      "default": "./dist/api-data.js"
+    },
+    "#find-score": {
+      "types": "./src/util/find-score.ts",
+      "default": "./dist/util/find-score.js"
     }
   },
   "scripts": {
@@ -44,9 +52,9 @@
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
+    "@statsify/format": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/math": "workspace:^",
-    "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "@typegoose/typegoose": "catalog:",
     "date-fns": "catalog:"

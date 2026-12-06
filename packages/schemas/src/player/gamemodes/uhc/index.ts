@@ -13,7 +13,7 @@ import { Progression } from "#progression";
 import { UHCMode } from "./mode.js";
 import { deepAdd } from "@statsify/math";
 import { getLevelIndex, titleScores } from "./util.js";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 const formatLevel = (level: number | string) => `§6[${level}✫]`;
 

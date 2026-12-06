@@ -19,7 +19,7 @@ import {
 import { FormattedGame, type GameMode, WoolGamesModes } from "@statsify/schemas";
 import { SheepWarsTable } from "./sheepwars.table.js";
 import { WoolWarsTable } from "./woolwars.table.js";
-import { formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface WoolGamesProfileProps extends BaseProfileProps {

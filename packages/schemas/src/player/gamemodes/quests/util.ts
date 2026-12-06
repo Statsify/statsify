@@ -6,13 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  type APIData,
-  type Constructor,
-  type UnwrapConstructor,
-  removeFormatting,
-} from "@statsify/util";
-import { Field } from "#metadata";
+import type { APIData } from "#api-data";
+import { removeFormatting } from "@statsify/format";
+import { type Constructor, Field } from "#metadata";
 import { FormattedGame } from "#game";
 import { addDays, startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { tz } from "@date-fns/tz";
@@ -217,7 +213,7 @@ type IQuestInstance<
   GamesWithQuests extends BaseGamesWithQuestsRecord,
 > = Constructor<{
   [K in keyof GamesWithQuests]: GamesWithQuests[K] extends GameWithQuests<string, string, string>
-    ? UnwrapConstructor<GamesWithQuests[K][Time]>
+    ? InstanceType<GamesWithQuests[K][Time]>
     : never;
 }>;
 

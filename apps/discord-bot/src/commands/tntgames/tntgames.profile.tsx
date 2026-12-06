@@ -16,7 +16,7 @@ import {
   formatProgression,
 } from "#components";
 import { FormattedGame, type GameMode, type TNTGamesModes } from "@statsify/schemas";
-import { formatRecordTime, formatTime, prettify } from "@statsify/util";
+import { formatRecordTime, formatTime, prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface TNTGamesProfileProps extends BaseProfileProps {
