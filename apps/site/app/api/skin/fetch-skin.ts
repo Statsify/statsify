@@ -14,7 +14,6 @@ const SKIN_CACHE_CONTROL = "public, max-age=86400";
 export async function fetchSkin(request: Request, path: string) {
   // `next dev` runs on Node, which has no Cache API, so skins there skip the cache.
   const cache = typeof caches === "undefined" ? undefined : await caches.open("skins");
-  // Keying by `request` throws: Next passes a Proxy of it, which the Workers Cache API rejects.
   const key = request.url;
   const cached = await cache?.match(key);
   if (cached) return cached;
