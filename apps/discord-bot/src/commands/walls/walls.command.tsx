@@ -17,7 +17,7 @@ export class WallsCommand extends BaseHypixelCommand<WallsModes> {
     super(WALLS_MODES);
   }
 
-  getProfile(base: BaseProfileProps): JSX.Element {
+  override getProfile(base: BaseProfileProps): JSX.Element {
     return <WallsProfile {...base} />;
   }
 }

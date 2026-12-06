@@ -28,15 +28,15 @@ export class ChallengesCommand extends BaseHypixelCommand<ChallengeModes, PrePro
     super(CHALLENGE_MODES);
   }
 
-  async getPreProfileData(): Promise<PreProfileData> {
+  override async getPreProfileData(): Promise<PreProfileData> {
     return { gameIcons: await getAllGameIcons() };
   }
 
-  getModeEmojis(modes: GameModeWithSubModes<ChallengeModes>[]): ModeEmoji[] {
+  override getModeEmojis(modes: GameModeWithSubModes<ChallengeModes>[]): ModeEmoji[] {
     return modes.map((m) => m.api !== "overall" && ((t) => t(`emojis:games.${m.api}`)));
   }
 
-  getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { data, mode }: ProfileData<ChallengeModes, PreProfileData>
   ): JSX.Element {

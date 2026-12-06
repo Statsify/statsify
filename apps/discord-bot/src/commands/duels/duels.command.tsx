@@ -56,15 +56,15 @@ export class DuelsCommand extends BaseHypixelCommand<DuelsModes, PreProfileData>
     super(DUELS_MODES);
   }
 
-  async getPreProfileData(): Promise<PreProfileData> {
+  override async getPreProfileData(): Promise<PreProfileData> {
     return { modeIcons: await getModeIcons() };
   }
 
-  getModeEmojis(modes: GameModeWithSubModes<DuelsModes>[]): ModeEmoji[] {
+  override getModeEmojis(modes: GameModeWithSubModes<DuelsModes>[]): ModeEmoji[] {
     return getDuelsModeEmojis(modes);
   }
 
-  getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { mode, data }: ProfileData<DuelsModes, PreProfileData>
   ): JSX.Element {

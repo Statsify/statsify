@@ -55,20 +55,6 @@ export interface ProfileData<T extends GamesWithBackgrounds, K = never> {
 
 export type ModeEmoji = LocalizationString | false | undefined;
 
-export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
-  getPreProfileData?(player: Player): K | Promise<K>;
-  filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
-  filterSubmodes?(
-    player: Player,
-    mode: GameModeWithSubModes<T>
-  ): GameModeWithSubModes<T>["submodes"];
-  getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-  getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
-    mode: M,
-    submodes: SubModeForMode<T, M>[]
-  ): ModeEmoji[];
-}
-
 @Command({
   description: "",
   args: [PlayerArgument],
@@ -186,6 +172,18 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
 
     return paginate(context, pages);
   }
+
+  getPreProfileData?(player: Player): K | Promise<K>;
+  filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
+  filterSubmodes?(
+    player: Player,
+    mode: GameModeWithSubModes<T>
+  ): GameModeWithSubModes<T>["submodes"];
+  getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
+  getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
+    mode: M,
+    submodes: SubModeForMode<T, M>[]
+  ): ModeEmoji[];
 
   abstract getProfile(base: BaseProfileProps, extra: ProfileData<T, K>): JSX.Element;
 }

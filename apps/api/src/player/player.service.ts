@@ -60,7 +60,7 @@ export class PlayerService {
 
     const mongoPlayer = await this.findMongoDocument(tag, selector);
 
-    if (mongoPlayer && this.hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
+    if (mongoPlayer && HypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
       return deserialize(Player, mongoPlayer);
     }
 

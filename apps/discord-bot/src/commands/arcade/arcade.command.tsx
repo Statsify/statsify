@@ -28,18 +28,18 @@ export class ArcadeCommand extends BaseHypixelCommand<ArcadeModes> {
     super(ARCADE_MODES);
   }
 
-  getModeEmojis(modes: GameModeWithSubModes<ArcadeModes>[]): ModeEmoji[] {
+  override getModeEmojis(modes: GameModeWithSubModes<ArcadeModes>[]): ModeEmoji[] {
     return getArcadeModeEmojis(modes);
   }
 
-  getSubModeEmojis<M extends ApiModeFromGameModes<ArcadeModes>>(
+  override getSubModeEmojis<M extends ApiModeFromGameModes<ArcadeModes>>(
     mode: M,
     submodes: SubModeForMode<ArcadeModes, M>[]
   ): ModeEmoji[] {
     return getArcadeSubModeEmojis(mode, submodes);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<ArcadeModes>): JSX.Element {
+  override getProfile(base: BaseProfileProps, { mode }: ProfileData<ArcadeModes>): JSX.Element {
     return <ArcadeProfile {...base} mode={mode} />;
   }
 }

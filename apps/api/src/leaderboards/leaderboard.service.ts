@@ -63,7 +63,7 @@ export abstract class LeaderboardService {
       pipeline.zadd(key, value, id);
 
       if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
-        const time = this.getLeaderboardExpiryTime(metadata.leaderboard);
+        const time = getLeaderboardExpiryTime(metadata.leaderboard);
         pipeline.expireat(key, time);
       }
     }
@@ -279,27 +279,27 @@ export abstract class LeaderboardService {
     });
 
     const name = constructor.name.toLowerCase();
-    field = `${name}.${field}`;
+    const key = `${name}.${field}`;
 
     const scores = await (sort === "ASC"
-      ? this.redis.zrange(field, top, bottom, "WITHSCORES")
-      : this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
+      ? this.redis.zrange(key, top, bottom, "WITHSCORES")
+      : this.redis.zrevrange(key, top, bottom, "WITHSCORES"));
 
     child?.finish();
 
     return scores.map(([id, score], i) => ({ id, score, index: i + top }));
   }
+}
 
-  private getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
-    if (!leaderboard.resetEvery)
-      throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
+function getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
+  if (!leaderboard.resetEvery)
+    throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 
-    if (leaderboard.resetEvery === "day")
-      return getUnixTime(startOfTomorrow({ in: HYPIXEL_TIME_ZONE }));
+  if (leaderboard.resetEvery === "day")
+    return getUnixTime(startOfTomorrow({ in: HYPIXEL_TIME_ZONE }));
 
-    const now = new Date();
-    const reset = parse(leaderboard.resetEvery, "EEEE", now, { in: HYPIXEL_TIME_ZONE });
+  const now = new Date();
+  const reset = parse(leaderboard.resetEvery, "EEEE", now, { in: HYPIXEL_TIME_ZONE });
 
-    return getUnixTime(reset > now ? reset : addWeeks(reset, 1));
-  }
+  return getUnixTime(reset > now ? reset : addWeeks(reset, 1));
 }

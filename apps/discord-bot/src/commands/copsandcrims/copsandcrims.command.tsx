@@ -17,7 +17,10 @@ export class CopsAndCrimsCommand extends BaseHypixelCommand<CopsAndCrimsModes> {
     super(COPS_AND_CRIMS_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<CopsAndCrimsModes>): JSX.Element {
+  override getProfile(
+    base: BaseProfileProps,
+    { mode }: ProfileData<CopsAndCrimsModes>
+  ): JSX.Element {
     return <CopsAndCrimsProfile {...base} mode={mode} />;
   }
 }

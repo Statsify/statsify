@@ -17,7 +17,7 @@ export class MurderMysteryCommand extends BaseHypixelCommand<MurderMysteryModes>
     super(MURDER_MYSTERY_MODES);
   }
 
-  getProfile(
+  override getProfile(
     base: BaseProfileProps,
     { mode }: ProfileData<MurderMysteryModes, never>
   ): JSX.Element {

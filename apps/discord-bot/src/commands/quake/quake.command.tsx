@@ -17,7 +17,10 @@ export class QuakeCommand extends BaseHypixelCommand<QuakeModes> {
     super(QUAKE_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<QuakeModes, never>): JSX.Element {
+  override getProfile(
+    base: BaseProfileProps,
+    { mode }: ProfileData<QuakeModes, never>
+  ): JSX.Element {
     return <QuakeProfile {...base} mode={mode} />;
   }
 }

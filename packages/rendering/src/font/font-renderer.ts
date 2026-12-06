@@ -84,8 +84,9 @@ export class FontRenderer {
     return { width, height };
   }
 
-  fillText(ctx: CanvasRenderingContext2D, nodes: TextNode[], x: number, y: number) {
+  fillText(ctx: CanvasRenderingContext2D, nodes: TextNode[], startX: number, y: number) {
     const largestSize = Math.max(...nodes.map((node) => node.size));
+    let x = startX;
 
     for (const { text, color, bold, italic, underline, strikethrough, size } of nodes) {
       const adjustY = y + size + (largestSize - size) * 5;
@@ -107,7 +108,7 @@ export class FontRenderer {
     }
   }
 
-  lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
+  static lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
     const defaultState: Omit<TextNode, "text"> = {
       bold: false,
       italic: false,
@@ -160,50 +161,20 @@ export class FontRenderer {
     return nodes;
   }
 
-  #getUnicode(char: string) {
-    const hex = (char.codePointAt(0) ?? 0).toString(16);
-    return `${"0000".slice(0, Math.max(0, 4 - hex.length))}${hex}`;
-  }
-
-  #isAscii(unicode: string) {
-    return unicode.toUpperCase() in sizes.ascii;
-  }
-
-  #getTextureScale(canvas: Canvas) {
-    return canvas.width / 256;
-  }
-
   #getCharacterImage(unicode: string, isAscii: boolean) {
     return isAscii ? this.#images.get("ascii") : this.#images.get(`${unicode[0]}${unicode[1]}`);
   }
 
-  #getCharacterIndexLocation(unicode: string, isAscii: boolean) {
-    if (isAscii) {
-      const y = positions.findIndex((row) => row.includes(unicode));
-      const x = positions[y].indexOf(unicode);
-
-      return {
-        x,
-        y,
-      };
-    }
-
-    return {
-      x: Number.parseInt(unicode[3], 16),
-      y: Number.parseInt(unicode[2], 16),
-    };
-  }
-
   #getCharacterMetadata(char: string, size: number) {
-    const unicode = this.#getUnicode(char);
-    const isAscii = this.#isAscii(unicode);
+    const unicode = getUnicode(char);
+    const isAscii = isAsciiCharacter(unicode);
     const image = this.#getCharacterImage(unicode, isAscii);
 
     if (!image) return null;
 
-    const { x, y } = this.#getCharacterIndexLocation(unicode, isAscii);
+    const { x, y } = getCharacterIndexLocation(unicode, isAscii);
 
-    const scale = this.#getTextureScale(image);
+    const scale = getTextureScale(image);
 
     const characterSize = sizes[isAscii ? "ascii" : "unicode"][unicode.toUpperCase()];
 
@@ -224,34 +195,12 @@ export class FontRenderer {
     };
   }
 
-  #getCharacterSpacing(
-    char: string,
-    isAscii: boolean,
-    size: number,
-    scale: number,
-    width: number,
-    bold: boolean
-  ) {
-    // Minecraft has weird spacing for the space
-    let gap = size * (width + (char === " " ? -2 : 2) * scale);
-
-    if (bold) {
-      gap += scale * size;
-
-      if (isAscii) {
-        gap += scale * size;
-      }
-    }
-
-    return gap;
-  }
-
   #measureCharacter(char: string, textSize: number, bold: boolean): number {
     const metadata = this.#getCharacterMetadata(char, textSize);
 
     if (!metadata) return 0;
 
-    return this.#getCharacterSpacing(
+    return getCharacterSpacing(
       char,
       metadata.isAscii,
       metadata.size,
@@ -319,14 +268,14 @@ export class FontRenderer {
       false
     );
 
-    return this.#getCharacterSpacing(char, isAscii, size, scale, width, bold);
+    return getCharacterSpacing(char, isAscii, size, scale, width, bold);
   }
 
   #fillFormattedCharacter(
     ctx: CanvasRenderingContext2D,
     imageData: ImageData,
-    x: number,
-    y: number,
+    startX: number,
+    startY: number,
     width: number,
     scale: number,
     size: number,
@@ -338,6 +287,8 @@ export class FontRenderer {
     isAscii: boolean,
     isShadow: boolean
   ) {
+    let x = startX;
+    let y = startY;
     let characterX = x;
     let characterY = y;
 
@@ -363,7 +314,7 @@ export class FontRenderer {
     );
 
     if (underline) this.#fillUnderline(ctx, x, y, width, scale, size, color);
-    if (strikethrough) this.#fillStrikethrough(ctx, x, y, width, scale, size, color);
+    if (strikethrough) fillStrikethrough(ctx, x, y, width, scale, size, color);
 
     if (bold) {
       this.#fillPlainCharacter(
@@ -394,7 +345,7 @@ export class FontRenderer {
         );
 
       if (underline) this.#fillUnderline(ctx, x + boldOffset, y, width, scale, size, color);
-      if (strikethrough) this.#fillStrikethrough(ctx, x + boldOffset, y, width, scale, size, color);
+      if (strikethrough) fillStrikethrough(ctx, x + boldOffset, y, width, scale, size, color);
     }
   }
 
@@ -493,18 +444,70 @@ export class FontRenderer {
       ctx.globalCompositeOperation = "source-over";
     }
   }
+}
 
-  #fillStrikethrough(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    width: number,
-    scale: number,
-    size: number,
-    color: Fill
-  ) {
-    ctx.fillStyle = color;
+function getUnicode(char: string) {
+  const hex = (char.codePointAt(0) ?? 0).toString(16);
+  return `${"0000".slice(0, Math.max(0, 4 - hex.length))}${hex}`;
+}
 
-    ctx.fillRect(x, y + 6 * scale * size, width * size + 2 * scale * size, 2 * scale * size);
+function isAsciiCharacter(unicode: string) {
+  return unicode.toUpperCase() in sizes.ascii;
+}
+
+function getTextureScale(canvas: Canvas) {
+  return canvas.width / 256;
+}
+
+function getCharacterIndexLocation(unicode: string, isAscii: boolean) {
+  if (isAscii) {
+    const y = positions.findIndex((row) => row.includes(unicode));
+    const x = positions[y].indexOf(unicode);
+
+    return {
+      x,
+      y,
+    };
   }
+
+  return {
+    x: Number.parseInt(unicode[3], 16),
+    y: Number.parseInt(unicode[2], 16),
+  };
+}
+
+function getCharacterSpacing(
+  char: string,
+  isAscii: boolean,
+  size: number,
+  scale: number,
+  width: number,
+  bold: boolean
+) {
+  // Minecraft has weird spacing for the space
+  let gap = size * (width + (char === " " ? -2 : 2) * scale);
+
+  if (bold) {
+    gap += scale * size;
+
+    if (isAscii) {
+      gap += scale * size;
+    }
+  }
+
+  return gap;
+}
+
+function fillStrikethrough(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  scale: number,
+  size: number,
+  color: Fill
+) {
+  ctx.fillStyle = color;
+
+  ctx.fillRect(x, y + 6 * scale * size, width * size + 2 * scale * size, 2 * scale * size);
 }
