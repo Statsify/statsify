@@ -622,6 +622,12 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
+      '@statsify/textures':
+        specifier: workspace:^
+        version: link:../textures
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)

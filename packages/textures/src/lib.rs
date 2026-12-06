@@ -6,6 +6,7 @@
 //! A [`PackStack`] layers packs as the game does, lowest priority first. It needs a 26.3 pack,
 //! which has the item model definitions; older packs load into 26.3's layout and retexture it.
 
+mod atlas;
 mod canvas;
 mod error;
 mod glint;
@@ -25,9 +26,12 @@ mod textures;
 mod tint;
 mod tooltip;
 
+pub use atlas::Atlas;
 pub use error::{Error, Result};
 pub use inventory::{InventoryLayout, InventoryRenderer, InventorySize, LAYOUTS, TITLE_ORIGIN};
 pub use item_stack::{BannerLayer, ItemStack, PotionEffect};
 pub use legacy::{legacy_name, max_damage};
+#[cfg(not(target_arch = "wasm32"))]
+pub use native::read_zip_file;
 pub use pack::{asset_path, namespaced, without_namespace, Layout, Pack, PackStack};
 pub use renderer::{ItemRenderer, Skins};
