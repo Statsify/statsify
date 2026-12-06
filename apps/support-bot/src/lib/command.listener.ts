@@ -62,14 +62,13 @@ export class CommandListener extends AbstractCommandListener {
 
     const context = new CommandContext(this, interaction, data);
 
-    let user: User | null;
+    let user: User | null = null;
 
     try {
       user = await this.#apiService.getUser(id);
     } catch (error) {
       this.logger.error(error);
-      context.reply(new ErrorMessage("errors.unknown"));
-      return;
+      if (command.tier) return context.reply(new ErrorMessage("errors.unknown"));
     }
 
     context.setUser(user);

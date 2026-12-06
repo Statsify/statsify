@@ -68,15 +68,15 @@ export class CommandListener extends AbstractCommandListener {
         const sentryUser = { id, locale };
         const context = new CommandContext(this, interaction, data);
 
-        let user: User | null;
+        let user: User | null = null;
 
         try {
           user = await this.#apiService.getUser(id);
         } catch (error) {
           Sentry.setUser(sentryUser);
           this.logger.error(error);
-          context.reply(this.#apiService.unknownError());
-          return;
+
+          if (command.tier) return context.reply(this.#apiService.unknownError());
         }
 
         Sentry.setUser({
