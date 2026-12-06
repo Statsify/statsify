@@ -31,6 +31,7 @@ import {
   getWarlordsWeaponModel,
 } from "./warlords-cosmetics.js";
 import { join } from "node:path";
+import { type SmashHero, getSmashHero } from "./smash-cosmetics.js";
 import {
   type Armor,
   type ArmorPiece,
@@ -44,8 +45,10 @@ import {
   type ArmorPieceDto,
   KART_CAMERA,
   type KartRenderDto,
+  SMASH_CAMERA,
   type SKULLS,
   type SkinRenderDto,
+  type SmashRenderDto,
   WARLORDS_CAMERA,
   type WarlordsRenderDto,
 } from "#dtos";
@@ -143,6 +146,20 @@ export class SkinService {
       ...options,
       player: player && { ...player, armor },
     });
+  }
+
+  async getSmashRender({ hero, master, ...options }: SmashRenderDto): Promise<Buffer> {
+    const smash = resolveSmash(hero, master);
+
+    const library = this.getLibrary(SMASH_PACK);
+    const [loaded, skin, armor] = await Promise.all([
+      library,
+      drawHeroSkin(smash.skinColor),
+      // The armor waits on the library so a missing pack answers 503, not ENOENT
+      library.then(() => resolvePackArmor(SMASH_PACK, smash)),
+    ]);
+
+    return renderSmash(loaded, smash, { ...options, skin, armor });
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -383,6 +400,7 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
 
 const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
 const WARLORDS_PACK = resourcePack("Warlords", "warlords");
+const SMASH_PACK = resourcePack("Smash Heroes", "smash");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
 // (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
@@ -570,6 +588,57 @@ function renderWarlords(
     { player: { ...player, extruded, pose: "standing" }, models },
     output
   );
+}
+
+interface SmashScene extends Pick<SmashHero, "skinColor" | "chestplate" | "leggings" | "boots"> {
+  models: ModelInstance[];
+}
+
+function resolveSmash(hero: string, master = false): SmashScene {
+  const { head, held, framesHeld, ...worn } = getSmashHero(hero, master);
+
+  return {
+    ...worn,
+    models: [
+      { model: head, bone: "head", display: "head" },
+      { model: held, bone: "rightHand", display: "thirdperson", framed: framesHeld },
+    ],
+  };
+}
+
+function drawHeroSkin(color: number) {
+  const canvas = createCanvas(64, 64);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = `#${color.toString(16).padStart(6, "0")}`;
+  ctx.fillRect(0, 0, 64, 64);
+  return canvas.toBuffer("png");
+}
+
+type SmashRenderOptions = Pick<SmashRenderDto, "width" | "height" | "yaw" | "pitch"> &
+  Pick<ArmoredPlayer, "skin" | "armor">;
+
+function renderSmash(
+  library: ModelLibrary,
+  { models }: SmashScene,
+  {
+    skin,
+    armor,
+    width = SMASH_CAMERA.width,
+    height = SMASH_CAMERA.height,
+    yaw = SMASH_CAMERA.yaw,
+    pitch = SMASH_CAMERA.pitch,
+  }: SmashRenderOptions
+): Promise<Buffer> {
+  const player = {
+    skin,
+    // Every lobby stand's skin uses the classic arms
+    slim: false,
+    extruded: false,
+    armor,
+    pose: "standing",
+  } as const;
+
+  return renderScene(library, { player, models }, { width, height, yaw, pitch });
 }
 
 interface MojangProfile {
