@@ -1,12 +1,14 @@
 # Contributing
 * If you wish to contribute to the Statsify project, simply fork the repository and submit a pull request
 * If you wish to report a bug/suggestion simply create an issue
-* If you are unsure of anything join our [`Discord`] and then message, `jacob#5432` OR create a ticket in the `#create-ticket` channel
+* If you are unsure of anything join our [`Discord`](https://statsify.net/discord) and then message, `@jacobkoshy` OR create a ticket in the `#create-ticket` channel
 
 ## Guidelines
 
 ### General Concepts
-* Code should follow our linting rules as closely as possible (`pnpm lint`)
+* Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat(scope): summary`)
+* Code should be formatted (`pnpm fmt`) and follow our linting rules as closely as possible (`pnpm lint`), which include the license header at the top of each file
+* Code should pass `pnpm typecheck` and `pnpm test`
 * Code should attempt to be TypeScript type safe
 * Code should attempt to be consistent, fast, scalable, and efficient
 
