@@ -19,7 +19,11 @@ import { getModelForClass } from "@typegoose/typegoose";
 
 export class SessionService {
   readonly #playerService: PlayerService;
-  readonly #sessionModel = getModelForClass(Player, { schemaOptions: { collection: "session" } });
+  // Typegoose caches models by name, so without customName this returns the players model.
+  readonly #sessionModel = getModelForClass(Player, {
+    schemaOptions: { collection: "session" },
+    options: { customName: "Session" },
+  });
   readonly #userModel = getModelForClass(User);
 
   constructor(playerService: PlayerService) {
