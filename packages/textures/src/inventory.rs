@@ -13,12 +13,42 @@ use crate::text::{runs, DrawOptions, Font, WHITE};
 use crate::tooltip::{draw_tooltip, load_names, tooltip_lines, Names};
 use crate::{asset_path, max_damage, ItemRenderer, ItemStack, PackStack, Result, Skins};
 
+/// An inventory shape by the name `<mc-inventory>`'s `layout` attribute gives it.
+pub struct InventoryLayout {
+  pub name: &'static str,
+  pub rows: u32,
+  pub cols: u32,
+}
+
+pub const LAYOUTS: [InventoryLayout; 4] = [
+  InventoryLayout {
+    name: "chest",
+    rows: 3,
+    cols: 9,
+  },
+  InventoryLayout {
+    name: "large-chest",
+    rows: 6,
+    cols: 9,
+  },
+  InventoryLayout {
+    name: "shop",
+    rows: 6,
+    cols: 9,
+  },
+  InventoryLayout {
+    name: "hotbar",
+    rows: 1,
+    cols: 9,
+  },
+];
+
 // Container geometry in GUI pixels, from the vanilla chest screen
 const SLOT: u32 = 18;
 const EDGE: u32 = 7;
 const TITLE_HEIGHT: u32 = 17;
 
-const TITLE_ORIGIN: (u32, u32) = (8, 6);
+pub const TITLE_ORIGIN: (u32, u32) = (8, 6);
 
 pub(crate) const CHEST_SCREEN: &str = "minecraft:gui/container/generic_54";
 
@@ -76,6 +106,14 @@ impl InventorySize {
   pub fn count_origin(&self, slot: u32) -> (u32, u32) {
     let (x, y) = self.slot_origin(slot);
     (x + SLOT, y + COUNT_TOP)
+  }
+
+  pub fn slot_at(&self, x: f64, y: f64) -> Option<u32> {
+    let col = ((x - f64::from(EDGE)) / f64::from(SLOT)).floor();
+    let row = ((y - f64::from(self.slots_top())) / f64::from(SLOT)).floor();
+    let inside =
+      (0.0..f64::from(self.cols)).contains(&col) && (0.0..f64::from(self.rows)).contains(&row);
+    inside.then(|| row as u32 * self.cols + col as u32)
   }
 }
 
@@ -155,18 +193,43 @@ impl InventoryRenderer {
     skins: &Skins,
   ) -> Result<RgbaImage> {
     let gui = self.gui()?;
-    let mut canvas = background(gui, size);
-    let shown = (size.rows * size.cols) as usize;
-
-    for (slot, item) in (0..).zip(slots.iter().take(shown)) {
-      if let Some(item) = item {
-        let icon = self.items.render(item, size.scale, tick, skins)?;
-        draw_slot(&mut canvas, &gui.font, size, slot, item, &icon);
-      }
-    }
-
+    let mut canvas = background(Some(&gui.font), gui.chest_screen.as_ref(), size);
+    self.draw_slots(&mut canvas, slots, size, tick, skins)?;
     Ok(canvas)
   }
+
+  /// Draws slots over an inventory `render` drew, so a page can redraw only those that animate.
+  pub fn draw_slots(
+    &self,
+    canvas: &mut RgbaImage,
+    slots: &[Option<ItemStack>],
+    size: &InventorySize,
+    tick: u32,
+    skins: &Skins,
+  ) -> Result<()> {
+    let icon = |item: &ItemStack| self.items.render(item, size.scale, tick, skins);
+    draw_slots(canvas, Some(&self.gui()?.font), slots, size, icon)
+  }
+}
+
+/// Draws slots row by row, leaving out empty ones and those past the last row. Without a font,
+/// it leaves out counts.
+pub(crate) fn draw_slots(
+  canvas: &mut RgbaImage,
+  font: Option<&Font>,
+  slots: &[Option<ItemStack>],
+  size: &InventorySize,
+  icon: impl Fn(&ItemStack) -> Result<RgbaImage>,
+) -> Result<()> {
+  let shown = (size.rows * size.cols) as usize;
+
+  for (slot, item) in (0..).zip(slots.iter().take(shown)) {
+    if let Some(item) = item {
+      draw_slot(canvas, font, size, slot, item, &icon(item)?);
+    }
+  }
+
+  Ok(())
 }
 
 fn fill(
@@ -181,7 +244,7 @@ fn fill(
 
 fn draw_slot(
   canvas: &mut RgbaImage,
-  font: &Font,
+  font: Option<&Font>,
   size: &InventorySize,
   slot: u32,
   item: &ItemStack,
@@ -198,7 +261,9 @@ fn draw_slot(
   );
   draw_image(canvas, source, target, |x, y| *icon.get_pixel(x, y));
 
-  if let Some(count) = item.count.filter(|&count| count > 1) {
+  let count = item.count.filter(|&count| count > 1);
+
+  if let (Some(count), Some(font)) = (count, font) {
     let count = runs(&Value::from(count.to_string()), WHITE);
     let (right, top) = size.count_origin(slot);
     let options = DrawOptions {
@@ -237,7 +302,12 @@ fn draw_slot(
   }
 }
 
-fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
+/// Draws an inventory's frame and empty slots, and its title when there's a font.
+pub(crate) fn background(
+  font: Option<&Font>,
+  chest_screen: Option<&RgbaImage>,
+  size: &InventorySize,
+) -> RgbaImage {
   let InventorySize {
     rows, cols, scale, ..
   } = *size;
@@ -245,7 +315,7 @@ fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
   let (width, height) = size.dimensions();
   let mut canvas = RgbaImage::new(width * scale, height * scale);
 
-  match &gui.chest_screen {
+  match chest_screen {
     Some(panel) if cols == 9 && rows <= 6 => {
       let texel = f64::from(panel.width()) / CHEST_SCREEN_SIZE;
       let mut strip = |from: u32, high: u32, to: u32| {
@@ -289,7 +359,7 @@ fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
     }
   }
 
-  if let Some(title) = size.title() {
+  if let (Some(title), Some(font)) = (size.title(), font) {
     let (x, y) = TITLE_ORIGIN;
     let options = DrawOptions {
       scale,
@@ -297,9 +367,7 @@ fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
       tick: 0,
     };
     let title = runs(&Value::from(title), TITLE_COLOR);
-    gui
-      .font
-      .draw(&mut canvas, &title, (f64::from(x), f64::from(y)), &options);
+    font.draw(&mut canvas, &title, (f64::from(x), f64::from(y)), &options);
   }
 
   canvas
@@ -310,7 +378,7 @@ mod tests {
   use super::*;
 
   #[test]
-  fn lays_out_titled_and_untitled_inventories() {
+  fn finds_slots_under_titled_and_untitled_inventories() {
     let titled = InventorySize {
       rows: 3,
       cols: 9,
@@ -326,5 +394,12 @@ mod tests {
     assert_eq!(untitled.dimensions(), (176, 68));
     assert_eq!(titled.slot_origin(10), (25, 35));
     assert_eq!(titled.count_origin(10), (43, 45));
+
+    assert_eq!(titled.slot_at(25.0, 35.0), Some(10));
+    assert_eq!(titled.slot_at(168.9, 70.9), Some(26));
+    assert_eq!(untitled.slot_at(7.0, 7.0), Some(0));
+    assert_eq!(titled.slot_at(7.0, 16.9), None);
+    assert_eq!(titled.slot_at(169.0, 20.0), None);
+    assert_eq!(titled.slot_at(6.9, 20.0), None);
   }
 }

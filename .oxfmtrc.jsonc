@@ -2,5 +2,9 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 100,
   "trailingComma": "es5",
-  "ignorePatterns": ["packages/skin-renderer/index.d.ts", "packages/textures/index.d.ts"]
+  "ignorePatterns": [
+    "packages/skin-renderer/index.d.ts",
+    "packages/textures/index.d.ts",
+    "packages/textures/index.cjs",
+  ],
 }
