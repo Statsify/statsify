@@ -702,6 +702,12 @@ importers:
         specifier: workspace:^
         version: link:../util
 
+  packages/minecraft-models:
+    devDependencies:
+      '@statsify/render-core':
+        specifier: workspace:^
+        version: link:../render-core
+
   packages/render-core: {}
 
   packages/rendering:
