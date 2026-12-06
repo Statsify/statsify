@@ -1,11 +1,10 @@
-use std::mem::size_of;
-
 use bytemuck::{Pod, Zeroable};
 use cgmath::{Rotation as _, Vector3};
 
 use super::Rotation;
 
-pub trait VertexDescriptor: Sized {
+#[cfg(feature = "gpu")]
+pub(crate) trait VertexDescriptor: Sized {
   const ATTRIBUTES: &'static [wgpu::VertexAttribute];
   const STEP_MODE: wgpu::VertexStepMode;
 
@@ -57,6 +56,7 @@ impl Vertex {
   }
 }
 
+#[cfg(feature = "gpu")]
 impl VertexDescriptor for Vertex {
   const ATTRIBUTES: &'static [wgpu::VertexAttribute] = &wgpu::vertex_attr_array![
     // Position
