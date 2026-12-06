@@ -17,13 +17,11 @@ import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
+class Session extends Player {}
+
 export class SessionService {
   readonly #playerService: PlayerService;
-  // Typegoose caches models by name, so without customName this returns the players model.
-  readonly #sessionModel = getModelForClass(Player, {
-    schemaOptions: { collection: "session" },
-    options: { customName: "Session" },
-  });
+  readonly #sessionModel = getModelForClass(Session, { schemaOptions: { collection: "session" } });
   readonly #userModel = getModelForClass(User);
 
   constructor(playerService: PlayerService) {

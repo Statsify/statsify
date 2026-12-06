@@ -23,9 +23,13 @@ export class PlayerLeaderboardService extends LeaderboardService {
     this.#getPlayerService = getPlayerService;
   }
 
+  get #playerService() {
+    return this.#getPlayerService();
+  }
+
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (input.length <= 16) {
-      const player = await this.#getPlayerService().get(input, CacheLevel.CACHE_ONLY, {
+      const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
         uuid: true,
       });
 

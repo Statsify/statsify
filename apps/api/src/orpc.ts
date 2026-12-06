@@ -17,6 +17,8 @@ import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } fro
 import type { SessionService } from "#session";
 import type { SkinService } from "#skin";
 import type { UserService } from "#user";
+import type { RedisClient } from "#redis";
+import type { Connection as MongoConnection } from "mongoose";
 
 export interface Services {
   authService: AuthService;
@@ -32,7 +34,12 @@ export interface Services {
   userService: UserService;
 }
 
-export interface Context extends Services {
+export interface Connections {
+  redis: RedisClient;
+  mongo: MongoConnection;
+}
+
+export interface Context extends Services, Connections {
   request: IncomingMessage;
   response: ServerResponse;
 }

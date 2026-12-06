@@ -52,8 +52,10 @@ setGlobalOptions({
   schemaOptions: { _id: false },
 });
 
-await mongoose.connect(await config("database.mongoUri"), { maxPoolSize: 200, minPoolSize: 20 });
-
+const { connection: mongo } = await mongoose.connect(await config("database.mongoUri"), {
+  maxPoolSize: 200,
+  minPoolSize: 20,
+});
 const redis = createRedisConnection(await config("database.redisUrl"));
 
 const hypixelService = new HypixelService();
@@ -80,7 +82,7 @@ const app = createApp(
     skinService: new SkinService(),
     userService: new UserService(),
   },
-  redis
+  { mongo, redis }
 );
 
 const host = "127.0.0.1";
