@@ -6,10 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Redis } from "ioredis";
+import { createClient } from "redis";
 
-export type RedisClient = Redis<"resp3">;
+export type RedisClient = Awaited<ReturnType<typeof createRedisConnection>>;
 
-export function createRedisConnection(url: string): RedisClient {
-  return new Redis(url, { protocol: 3, replyMapping: "resp3" });
+export async function createRedisConnection(url: string) {
+  const client = createClient({ url });
+  await client.connect();
+  return client;
 }

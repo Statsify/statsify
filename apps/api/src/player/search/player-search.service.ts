@@ -6,11 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Logger } from "@statsify/logger";
 import type { RedisClient } from "#redis";
-
-const REDI_SEARCH_NOT_INSTALLED =
-  "This error was most likely caused because RediSearch is not installed.";
 
 export interface RedisPlayer {
   username: string;
@@ -18,7 +14,6 @@ export interface RedisPlayer {
 }
 
 export class PlayerSearchService {
-  #logger = new Logger("PlayerSearchService");
   readonly #redis: RedisClient;
 
   constructor(redis: RedisClient) {
@@ -26,38 +21,23 @@ export class PlayerSearchService {
   }
 
   async get(query: string): Promise<string[]> {
-    try {
-      return (await this.#redis.call(
-        "FT.SUGGET",
-        "player:autocomplete",
-        query,
-        ...(query.length > 2 ? ["FUZZY"] : []),
-        "MAX",
-        "25"
-      )) as string[];
-    } catch (e) {
-      this.#logger.error(e);
-      this.#logger.error(REDI_SEARCH_NOT_INSTALLED);
+    const results = await this.#redis.ft.sugGet("player:autocomplete", query, {
+      FUZZY: query.length > 2,
+      MAX: 25,
+    });
 
-      return [];
-    }
+    return results ?? [];
   }
 
   async add(player: RedisPlayer) {
     if (player.username.length < 3 || player.username.length > 16) return;
 
-    try {
-      await this.#redis.call("FT.SUGADD", "player:autocomplete", player.username, "1", "INCR");
-    } catch (e) {
-      this.#logger.error(e);
-      this.#logger.error(REDI_SEARCH_NOT_INSTALLED);
-    }
+    await this.#redis.ft.sugAdd("player:autocomplete", player.username, 1, {
+      INCR: true,
+    });
   }
 
   delete(name: string) {
-    return this.#redis.call("FT.SUGDEL", "player:autocomplete", name).catch((e) => {
-      this.#logger.error(e);
-      this.#logger.error(REDI_SEARCH_NOT_INSTALLED);
-    });
+    return this.#redis.ft.sugDel("player:autocomplete", name);
   }
 }

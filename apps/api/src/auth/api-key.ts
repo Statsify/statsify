@@ -14,7 +14,7 @@ import { config } from "@statsify/config";
 import { createRedisConnection } from "#redis";
 import { randomUUID } from "node:crypto";
 
-const redis = createRedisConnection(await config("database.redisUrl"));
+const redis = await createRedisConnection(await config("database.redisUrl"));
 const authService = new AuthService(redis);
 
 interface NewKey {
@@ -61,20 +61,20 @@ const createKey = async ({ name, key, role, limit }: NewKey) => {
 const getKeys = async (): Promise<Record<string, Record<string, string>>> => {
   const keys = await redis.keys("key:*");
 
-  const pipeline = redis.pipeline();
+  const pipeline = redis.multi();
 
   for (const key of keys) {
-    pipeline.hgetall(key);
+    pipeline.hGetAll(key);
   }
 
   const keyValues = await pipeline.exec();
 
   return Object.assign(
     {},
-    ...keyValues!.map((key, index) => ({
-      [keys[index].replace("key:", "")]: key[1],
+    ...keyValues.map((value, index) => ({
+      [keys[index].replace("key:", "")]: value,
     }))
-  );
+  );  
 };
 
 const getKeyNames = async () => Object.values(await getKeys()).map((key) => key.name);
@@ -266,7 +266,7 @@ const editKey = async () => {
     },
   ]);
 
-  await redis.hset(`key:${currentHash}`, field, Object.values(newValue)[0]);
+  await redis.hSet(`key:${currentHash}`, field, newValue.newValue);
 };
 
 await keyManager();

@@ -47,6 +47,7 @@
     "inquirer": "^14.3.0",
     "ioredis": "catalog:",
     "mongoose": "catalog:",
+    "redis": "^6.4.0",
     "skia-canvas": "catalog:",
     "undici": "catalog:",
     "zod": "catalog:"

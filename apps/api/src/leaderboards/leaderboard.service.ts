@@ -45,7 +45,7 @@ export abstract class LeaderboardService {
       description: `add ${constructor.name} leaderboards`,
     });
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.redis.multi();
     const name = constructor.name.toLowerCase();
 
     const id = instance[idField] as unknown as string;
@@ -55,19 +55,19 @@ export abstract class LeaderboardService {
       const key = `${name}.${String(field)}`;
 
       if (remove || value === 0 || Number.isNaN(value) || typeof value !== "number") {
-        pipeline.zrem(key, id);
+        pipeline.zRem(key, id);
         continue;
       }
 
-      pipeline.zadd(key, value, id);
+      pipeline.zAdd(key, { score: value, value: id });
 
       if (metadata.leaderboard.enabled && metadata.leaderboard.resetEvery) {
         const time = this.#getLeaderboardExpiryTime(metadata.leaderboard);
-        pipeline.expireat(key, time);
+        pipeline.expireAt(key, time);
       }
     }
 
-    await pipeline.exec();
+    await pipeline.execAsPipeline();
 
     child?.finish();
   }
@@ -202,7 +202,7 @@ export abstract class LeaderboardService {
       description: `get ${constructor.name} rankings`,
     });
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.redis.multi();
     const constructorName = constructor.name.toLowerCase();
 
     const leaderboardFields: LeaderboardEnabledMetadata[] = [];
@@ -213,16 +213,16 @@ export abstract class LeaderboardService {
 
       const key = `${constructorName}.${field}`;
 
-      pipeline.zscore(key, id);
+      pipeline.zScore(key, id);
 
       if (metadata.sort === "ASC") {
-        pipeline.zrank(key, id);
+        pipeline.zRank(key, id);
       } else {
-        pipeline.zrevrank(key, id);
+        pipeline.zRevRank(key, id);
       }
     }
 
-    const responses = await pipeline.exec();
+    const responses = await pipeline.execAsPipeline();
 
     child?.finish();
 
@@ -231,8 +231,8 @@ export abstract class LeaderboardService {
     const rankings = [];
 
     for (let i = 0; i < responses.length; i += 2) {
-      const rank = responses[i + 1][1];
-      const value = responses[i][1];
+      const value = responses[i];
+      const rank = responses[i + 1];
 
       if (rank === undefined || rank === null || value === undefined || value === null) continue;
 
@@ -280,13 +280,16 @@ export abstract class LeaderboardService {
     const name = constructor.name.toLowerCase();
     field = `${name}.${field}`;
 
-    const scores = await (sort === "ASC"
-      ? this.redis.zrange(field, top, bottom, "WITHSCORES")
-      : this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
+    const scores = await this.redis.zRangeWithScores(
+      field,
+      top,
+      bottom,
+      sort === "ASC" ? undefined : { REV: true }
+    );
 
     child?.finish();
 
-    return scores.map(([id, score], i) => ({ id, score, index: i + top }));
+    return scores.map(({ value, score }, i) => ({ id: value, score, index: i + top }));
   }
 
   #getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): number {
