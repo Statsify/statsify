@@ -3,16 +3,16 @@ use std::io::Cursor;
 use std::path::Path;
 use std::sync::Arc;
 
-use image::ImageFormat;
+use image::{ImageFormat, RgbaImage};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 
-use crate::{ItemRenderer, ItemStack, Pack, PackStack, Skins};
+use crate::{InventoryRenderer, InventorySize, ItemRenderer, ItemStack, Pack, PackStack, Skins};
 
-/// Draws items from a stack of resource packs.
+/// Draws items, inventories and tooltips from a stack of resource packs.
 #[napi]
 pub struct Textures {
-  renderer: Arc<ItemRenderer>,
+  renderer: Arc<InventoryRenderer>,
 }
 
 pub struct LoadTask {
@@ -20,7 +20,7 @@ pub struct LoadTask {
 }
 
 impl Task for LoadTask {
-  type Output = ItemRenderer;
+  type Output = InventoryRenderer;
   type JsValue = Textures;
 
   fn compute(&mut self) -> Result<Self::Output> {
@@ -30,7 +30,8 @@ impl Task for LoadTask {
       .map(|path| Pack::open(Path::new(path)))
       .collect::<crate::Result<Vec<_>>>()?;
 
-    Ok(ItemRenderer::new(PackStack::new(packs)?))
+    let items = ItemRenderer::new(PackStack::new(packs)?);
+    Ok(InventoryRenderer::new(items))
   }
 
   fn resolve(&mut self, _: Env, renderer: Self::Output) -> Result<Self::JsValue> {
@@ -40,25 +41,22 @@ impl Task for LoadTask {
   }
 }
 
-pub struct RenderTask {
-  renderer: Arc<ItemRenderer>,
-  item: ItemStack,
-  scale: u32,
-  tick: u32,
-  skins: Skins,
+type Draw = Box<dyn Fn(&InventoryRenderer) -> crate::Result<RgbaImage> + Send>;
+
+pub struct DrawTask {
+  renderer: Arc<InventoryRenderer>,
+  draw: Draw,
 }
 
-impl Task for RenderTask {
+impl Task for DrawTask {
   type Output = Vec<u8>;
   type JsValue = Buffer;
 
   fn compute(&mut self) -> Result<Self::Output> {
-    let icon = self
-      .renderer
-      .render(&self.item, self.scale, self.tick, &self.skins)?;
+    let image = (self.draw)(&self.renderer)?;
 
     let mut png = Vec::new();
-    icon
+    image
       .write_to(&mut Cursor::new(&mut png), ImageFormat::Png)
       .map_err(crate::Error::from)?;
 
@@ -70,6 +68,14 @@ impl Task for RenderTask {
   }
 }
 
+fn skins(skins: Option<HashMap<String, Uint8Array>>) -> Skins {
+  skins
+    .into_iter()
+    .flatten()
+    .map(|(url, png)| (url, png.to_vec()))
+    .collect()
+}
+
 #[napi]
 impl Textures {
   /// Loads packs from folders or zip and jar files, lowest priority first. One must be a 26.3
@@ -77,6 +83,16 @@ impl Textures {
   #[napi(ts_return_type = "Promise<Textures>")]
   pub fn load(packs: Vec<String>) -> AsyncTask<LoadTask> {
     AsyncTask::new(LoadTask { packs })
+  }
+
+  fn draw(
+    &self,
+    draw: impl Fn(&InventoryRenderer) -> crate::Result<RgbaImage> + Send + 'static,
+  ) -> AsyncTask<DrawTask> {
+    AsyncTask::new(DrawTask {
+      renderer: Arc::clone(&self.renderer),
+      draw: Box::new(draw),
+    })
   }
 
   /// Draws an item as a PNG, `16 * scale` pixels square, at a game tick (20 a second). A player
@@ -88,25 +104,48 @@ impl Textures {
     scale: u32,
     tick: Option<u32>,
     skins: Option<HashMap<String, Uint8Array>>,
-  ) -> AsyncTask<RenderTask> {
-    let skins = skins
-      .into_iter()
-      .flatten()
-      .map(|(url, png)| (url, png.to_vec()))
-      .collect();
+  ) -> AsyncTask<DrawTask> {
+    let skins = self::skins(skins);
+    let tick = tick.unwrap_or(0);
+    self.draw(move |renderer| renderer.items().render(&item, scale, tick, &skins))
+  }
 
-    AsyncTask::new(RenderTask {
-      renderer: Arc::clone(&self.renderer),
-      item,
-      scale,
-      tick: tick.unwrap_or(0),
-      skins,
-    })
+  /// Draws slots in a chest screen as a PNG, row by row, leaving out those past the last row.
+  /// `size.scale` pixels make a GUI pixel. Player heads take their skins as `renderItem`'s do.
+  #[napi(ts_return_type = "Promise<Buffer>")]
+  pub fn render_inventory(
+    &self,
+    slots: Vec<Option<ItemStack>>,
+    size: InventorySize,
+    tick: Option<u32>,
+    skins: Option<HashMap<String, Uint8Array>>,
+  ) -> AsyncTask<DrawTask> {
+    let skins = self::skins(skins);
+    let tick = tick.unwrap_or(0);
+    self.draw(move |renderer| renderer.render(&slots, &size, tick, &skins))
+  }
+
+  /// Draws an item's tooltip as a PNG, `scale` pixels to a GUI pixel.
+  #[napi(ts_return_type = "Promise<Buffer>")]
+  pub fn render_tooltip(
+    &self,
+    item: ItemStack,
+    scale: u32,
+    tick: Option<u32>,
+  ) -> AsyncTask<DrawTask> {
+    let tick = tick.unwrap_or(0);
+    self.draw(move |renderer| renderer.render_tooltip(&item, scale, tick))
+  }
+
+  /// An item's tooltip as text components, its name first.
+  #[napi(ts_return_type = "TextComponent[]")]
+  pub fn tooltip_lines(&self, item: ItemStack) -> Result<Vec<serde_json::Value>> {
+    Ok(self.renderer.tooltip_lines(&item)?)
   }
 
   /// Whether the item looks different from tick to tick, from its glint or animated textures.
   #[napi]
   pub fn animates(&self, item: ItemStack) -> Result<bool> {
-    Ok(self.renderer.animates(&item)?)
+    Ok(self.renderer.items().animates(&item)?)
   }
 }

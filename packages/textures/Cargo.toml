@@ -10,6 +10,7 @@ crate-type = ["cdylib", "rlib"]
 image = { workspace = true, default-features = false, features = ["png"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { workspace = true }
+statsify-minecraft-font = { path = "../minecraft-font", default-features = false }
 statsify-minecraft-models = { path = "../minecraft-models" }
 thiserror = { workspace = true }
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }

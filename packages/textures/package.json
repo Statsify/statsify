@@ -18,6 +18,7 @@
     "test": "cargo test"
   },
   "devDependencies": {
+    "@statsify/minecraft-font": "workspace:^",
     "@statsify/minecraft-models": "workspace:^"
   },
   "napi": {
