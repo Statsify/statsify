@@ -37,7 +37,6 @@ export const player = {
   update: oc
     .meta(openapi({ method: "POST", path: "/player", successStatus: 201 }))
     .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))
-    // The rest of the Hypixel player passes through to `new Player()`
     .input(z.looseObject({ uuid: z.string(), playername: z.string(), displayname: z.string() }))
     .output(type<Flatten<Player>>()),
 
