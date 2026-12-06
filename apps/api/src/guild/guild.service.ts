@@ -16,11 +16,15 @@ import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/sc
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.js";
 import { HypixelService } from "#hypixel";
 import { InjectModel } from "@m8a/nestjs-typegoose";
+import { InjectRedis, type RedisClient } from "#redis";
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import type { ReturnModelType } from "@typegoose/typegoose";
+
+const GUILD_CACHE_TIME_MS = 600_000;
+const guildlessKey = (uuid: string) => `guildless:${uuid}`;
 
 @Injectable()
 export class GuildService {
@@ -31,26 +35,46 @@ export class GuildService {
   private readonly guildLeaderboardService: GuildLeaderboardService;
   private readonly guildModel: ReturnModelType<typeof Guild>;
   private readonly playerModel: ReturnModelType<typeof Player>;
+  private readonly redis: RedisClient;
 
   constructor(
     hypixelService: HypixelService,
     playerService: PlayerService,
     guildLeaderboardService: GuildLeaderboardService,
     @InjectModel(Guild) guildModel: ReturnModelType<typeof Guild>,
-    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>
+    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
+    @InjectRedis() redis: RedisClient
   ) {
     this.hypixelService = hypixelService;
     this.playerService = playerService;
     this.guildLeaderboardService = guildLeaderboardService;
     this.guildModel = guildModel;
     this.playerModel = playerModel;
+    this.redis = redis;
   }
 
   async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
     let [cachedGuild, tag, displayName] = await this.getCachedGuild(inputtedTag, type);
 
-    if (cachedGuild && this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
+    // A player's saved guild id isn't cleared when they leave
+    const listsPlayer =
+      type !== GuildQuery.PLAYER || cachedGuild?.members.some((member) => member.uuid === tag);
+
+    if (
+      cachedGuild &&
+      listsPlayer &&
+      this.hypixelService.shouldCache(cachedGuild.expiresAt, cache)
+    ) {
       return this.fromCache(cachedGuild);
+    }
+
+    if (
+      type === GuildQuery.PLAYER &&
+      !cachedGuild &&
+      cache !== CacheLevel.LIVE &&
+      (await this.redis.exists(guildlessKey(tag))) > 0
+    ) {
+      throw new GuildNotFoundException(displayName);
     }
 
     // When we find a cachedGuild by name, query Hypixel by its id instead.
@@ -66,11 +90,14 @@ export class GuildService {
         queryType.toLowerCase() as Lowercase<GuildQuery>
       );
     } catch {
-      if (cachedGuild) return this.fromCache(cachedGuild);
+      if (cachedGuild && listsPlayer) return this.fromCache(cachedGuild);
       throw new ServiceUnavailableException();
     }
 
     if (!guild) {
+      if (type === GuildQuery.PLAYER) {
+        await this.redis.set(guildlessKey(tag), 1, "PX", GUILD_CACHE_TIME_MS);
+      }
       await this.handleGuildNotFound(cachedGuild, tag, type);
       throw new GuildNotFoundException(displayName);
     }
@@ -162,8 +189,7 @@ export class GuildService {
       guild.scaledMonthly += scaled;
     }
 
-    // Cache guilds responses for 10 minutes
-    guild.expiresAt = Date.now() + 600_000;
+    guild.expiresAt = Date.now() + GUILD_CACHE_TIME_MS;
 
     const flatGuild = flatten(guild);
     const serializedGuild = serialize(Guild, flatGuild);
