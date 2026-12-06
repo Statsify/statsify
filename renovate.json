@@ -43,6 +43,10 @@
         "commitMessagePrefix": "chore(deps):"
       },
       {
+        "matchPackageNames": ["oxfmt", "oxlint"],
+        "groupName": "oxc"
+      },
+      {
         "matchPackageNames": ["mongoose", "@typegoose/typegoose", "@m8a/nestjs-typegoose"],
         "matchUpdateTypes": ["major"],
         "groupName": "mongoose"
