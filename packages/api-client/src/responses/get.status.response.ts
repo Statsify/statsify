@@ -7,7 +7,7 @@
  */
 
 import { Status } from "@statsify/schemas";
-import { SuccessResponse } from "./success.response.js";
+import { SuccessResponse } from "./success.response.ts";
 
 export class GetStatusResponse extends SuccessResponse {
   status: Status;

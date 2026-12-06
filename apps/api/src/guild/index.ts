@@ -6,6 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./guild.controller.js";
-export * from "./guild.module.js";
-export * from "./guild.service.js";
+export * from "./guild.router.ts";
+export * from "./guild.service.ts";
+export * from "./leaderboards/guild-leaderboard.service.ts";

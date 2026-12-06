@@ -7,33 +7,25 @@
  */
 
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
-import { Inject, Injectable, forwardRef } from "@nestjs/common";
-import { InjectModel } from "@m8a/nestjs-typegoose";
-import { InjectRedis, type RedisClient } from "#redis";
-import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
+import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { Player } from "@statsify/schemas";
-import { PlayerService } from "#player";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import { flatten } from "@statsify/util";
+import { getModelForClass } from "@typegoose/typegoose";
+import type { PlayerService } from "#player";
+import type { RedisClient } from "#redis";
 
-@Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
-  private readonly playerService: Circular<PlayerService>;
-  private readonly playerModel: ReturnModelType<typeof Player>;
+  readonly #getPlayerService: () => PlayerService;
+  readonly #playerModel = getModelForClass(Player);
 
-  constructor(
-    @Inject(forwardRef(() => PlayerService)) playerService: Circular<PlayerService>,
-    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
-    @InjectRedis() redis: RedisClient
-  ) {
+  constructor(getPlayerService: () => PlayerService, redis: RedisClient) {
     super(redis);
-    this.playerService = playerService;
-    this.playerModel = playerModel;
+    this.#getPlayerService = getPlayerService;
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (input.length <= 16) {
-      const player = await this.playerService.get(input, CacheLevel.CACHE_ONLY, {
+      const player = await this.#getPlayerService().get(input, CacheLevel.CACHE_ONLY, {
         uuid: true,
       });
 
@@ -63,7 +55,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.displayName = true;
     selector.uuid = true;
 
-    const players = await this.playerModel
+    const players = await this.#playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
       .lean()

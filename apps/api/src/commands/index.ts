@@ -6,4 +6,5 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./commands.module.js";
+export * from "./commands.router.ts";
+export * from "./commands.service.ts";
