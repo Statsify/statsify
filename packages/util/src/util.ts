@@ -138,11 +138,14 @@ export const formatTime = (
     .join(", ");
 };
 
+export const formatPreciseTime = (timeMs: number) => formatTime(timeMs, { entries: 3 });
+
 export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} ago`;
 
 export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}s`;
 
-export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
+export const formatRecordTime = (timeMs: number, format = formatTime) =>
+  timeMs ? format(timeMs) : "N/A";
 
 export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
   const abbreviation = ["", "K", "M", "B", "T"];
