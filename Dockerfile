@@ -1,5 +1,5 @@
 # renovate: datasource=docker depName=ghcr.io/pnpm/pnpm
-ARG PNPM_VERSION=12.16.1
+ARG PNPM_VERSION=12.26.0
 # renovate: datasource=docker depName=node
 ARG NODE_VERSION=26.14.0
 # renovate: datasource=npm depName=turbo
