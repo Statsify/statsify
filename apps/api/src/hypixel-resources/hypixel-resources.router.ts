@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { os } from "../orpc.js";
+import { os } from "../orpc.ts";
 
 export const hypixelResourcesRouter = os.hypixelResources.router({
   watchdog: os.hypixelResources.watchdog.handler(async ({ context }) => {

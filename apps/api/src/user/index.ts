@@ -6,5 +6,5 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./user.router.js";
-export * from "./user.service.js";
+export * from "./user.router.ts";
+export * from "./user.service.ts";

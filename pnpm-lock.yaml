@@ -335,9 +335,6 @@ importers:
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
-      '@swc/helpers':
-        specifier: 'catalog:'
-        version: 0.5.24
       '@typegoose/typegoose':
         specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))

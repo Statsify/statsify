@@ -6,4 +6,4 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./hypixel-resources.router.js";
+export * from "./hypixel-resources.router.ts";

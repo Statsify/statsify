@@ -14,13 +14,12 @@ import {
 import { ORPCError } from "@orpc/server";
 import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
 import { PlayerService } from "#player";
-import { Session } from "./session.model.js";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class SessionService {
   readonly #playerService: PlayerService;
-  readonly #sessionModel = getModelForClass(Session);
+  readonly #sessionModel = getModelForClass(Player, { schemaOptions: { collection: "session" } });
   readonly #userModel = getModelForClass(User);
 
   constructor(playerService: PlayerService) {

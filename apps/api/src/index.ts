@@ -19,7 +19,7 @@ import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
 import { UserService } from "#user";
 import { config } from "@statsify/config";
-import { createApp } from "./app.js";
+import { createApp } from "./app.ts";
 import { createRedisConnection } from "#redis";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
@@ -46,7 +46,7 @@ const mediaRoot = await config("api.mediaRoot");
 
 await mkdir(join(mediaRoot, "badges"), { recursive: true });
 
-// Removes the `_id` fields created from sub classes of documents
+// Removes the _id fields created from sub classes of documents
 setGlobalOptions({
   options: { allowMixed: Severity.ALLOW },
   schemaOptions: { _id: false },
@@ -83,8 +83,12 @@ const app = createApp(
   redis
 );
 
-// Without a host, Node listens on every interface, not just loopback
-app.listen(await config("api.port"), "127.0.0.1");
+const host = "127.0.0.1";
+const port = await config("api.port");
+
+app.listen({ host, port }, () => {
+  logger.log(`Listening on http://${host}:${port}`);
+});
 
 process.on("uncaughtException", handleError);
 process.on("unhandledRejection", handleError);

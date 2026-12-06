@@ -10,8 +10,8 @@ import { type APIData, type Flatten, flatten } from "@statsify/util";
 import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
 import { HypixelService } from "#hypixel";
 import { Player, deserialize, serialize } from "@statsify/schemas";
-import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
-import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
+import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
+import { PlayerSearchService, type RedisPlayer } from "./search/player-search.service.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class PlayerService {

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { os } from "../orpc.js";
+import { os } from "../orpc.ts";
 
 export const sessionRouter = os.session.router({
   get: os.session.get.handler(async ({ input: { player: tag, userUuid }, context }) => {

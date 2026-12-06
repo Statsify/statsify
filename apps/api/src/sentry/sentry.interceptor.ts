@@ -10,7 +10,7 @@ import * as Sentry from "@sentry/node";
 import { Logger } from "@statsify/logger";
 import { ORPCError } from "@orpc/server";
 import { URL } from "node:url";
-import type { Context } from "../orpc.js";
+import type { Context } from "../orpc.ts";
 import type { StandardHandlerInterceptor } from "@orpc/server/standard";
 
 const logger = new Logger("SentryInterceptor");

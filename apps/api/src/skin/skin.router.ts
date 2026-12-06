@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { os, png } from "../orpc.js";
+import { os, png } from "../orpc.ts";
 
 export const skinRouter = os.skin.router({
   head: os.skin.head.handler(async ({ input: { uuid, size }, context }) =>

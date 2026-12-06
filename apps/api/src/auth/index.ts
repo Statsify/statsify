@@ -6,6 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./auth.middleware.js";
-export * from "./auth.router.js";
-export * from "./auth.service.js";
+export * from "./auth.middleware.ts";
+export * from "./auth.router.ts";
+export * from "./auth.service.ts";

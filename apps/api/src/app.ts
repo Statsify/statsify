@@ -20,7 +20,7 @@ import { authMiddleware, authRouter } from "#auth";
 import { commandsRouter } from "#commands";
 import { guildRouter } from "#guild";
 import { hypixelResourcesRouter } from "#hypixel-resources";
-import { os } from "./orpc.js";
+import { os } from "./orpc.ts";
 import { playerRouter } from "#player";
 import { sentryInterceptor } from "#sentry";
 import { sessionRouter } from "#session";
@@ -29,7 +29,7 @@ import { skinRouter } from "#skin";
 import { userRouter } from "#user";
 import type { ErrorResponse } from "@statsify/api-client";
 import type { RedisClient } from "#redis";
-import type { Services } from "./orpc.js";
+import type { Services } from "./orpc.ts";
 
 const PING_TIMEOUT = 2000;
 const BODY_LIMIT = 5e6;

@@ -9,7 +9,7 @@
 import chalk from "chalk";
 import inquirer from "inquirer";
 import { AuthRole } from "@statsify/contract";
-import { AuthService } from "./auth.service.js";
+import { AuthService } from "./auth.service.ts";
 import { config } from "@statsify/config";
 import { createRedisConnection } from "#redis";
 import { randomUUID } from "node:crypto";

@@ -7,7 +7,7 @@
  */
 
 import { ORPCError } from "@orpc/server";
-import { os, png } from "../orpc.js";
+import { os, png } from "../orpc.ts";
 import type { User } from "@statsify/schemas";
 
 export const userRouter = os.user.router({

@@ -8,7 +8,7 @@
 
 import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
-import { os } from "../orpc.js";
+import { os } from "../orpc.ts";
 
 export const playerRouter = os.player.router({
   get: os.player.get.handler(async ({ input: { player: tag, cache }, context }) => {

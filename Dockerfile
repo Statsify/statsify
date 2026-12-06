@@ -44,7 +44,6 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm fetch
 
-# export a folder with only the apps' packages and dependencies
 FROM base AS pruner
 RUN --mount=type=bind,target=/src,rw \
     cd /src && \
@@ -66,7 +65,7 @@ RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
     --mount=type=cache,id=cargo-target,target=/app/target \
     --mount=type=cache,id=turbo,target=/app/.turbo/cache \
-    turbo run build --filter=api --filter=discord-bot --filter=support-bot
+    turbo run build --filter=api --filter=discord-bot --filter=support-bot --filter=verify-server
 
 # pnpm stamps these files with the time
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
@@ -108,33 +107,36 @@ COPY --from=backgrounds /app/assets assets
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
-CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS api
 RUN mkdir -p /media && chown statsify:statsify /media
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
 USER statsify
+CMD ["node", "."]
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
 RUN chown statsify:statsify .
 USER statsify
+CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
 WORKDIR /app/apps/support-bot
 RUN chown statsify:statsify .
 USER statsify
+CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
 USER statsify
+CMD ["node", "."]
 
 FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 COPY <<EOF crontab
-*/10 * * * * node --enable-source-maps dist/leaderboards/limit-redis.js
+*/10 * * * * node src/leaderboards/limit-redis.ts
 EOF

@@ -7,7 +7,7 @@
  */
 
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
-import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
+import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { Player } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";

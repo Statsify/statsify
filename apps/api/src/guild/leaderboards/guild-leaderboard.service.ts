@@ -8,7 +8,7 @@
 
 import { GUILD_ID_REGEX, GuildNotFoundException } from "@statsify/api-client";
 import { Guild } from "@statsify/schemas";
-import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
+import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 

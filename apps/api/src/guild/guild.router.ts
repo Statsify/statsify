@@ -8,7 +8,7 @@
 
 import { Guild } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
-import { os } from "../orpc.js";
+import { os } from "../orpc.ts";
 
 export const guildRouter = os.guild.router({
   get: os.guild.get.handler(async ({ input: { guild: tag, type, cache }, context }) => {
