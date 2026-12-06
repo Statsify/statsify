@@ -32,7 +32,7 @@ import {
 import { convertColorCodes } from "#lib/convert-color-codes";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting } from "@statsify/format";
 import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.theme") })

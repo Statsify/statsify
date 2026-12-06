@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 import type { Duels } from "@statsify/schemas";
 import type { DuelsModeIcons } from "../duels.command.js";
 import type { Image } from "skia-canvas";

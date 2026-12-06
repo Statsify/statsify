@@ -7,9 +7,8 @@
  */
 
 import { LocalizationString } from "#messages";
-import { UserTier } from "@statsify/schemas";
+import { type Constructor, UserTier } from "@statsify/schemas";
 import type { AbstractArgument } from "#arguments";
-import type { Constructor } from "@statsify/util";
 
 export interface CommandOptions {
   name?: string;

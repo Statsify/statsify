@@ -16,7 +16,7 @@ import {
   Table,
   formatProgression,
 } from "#components";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface ArenaBrawlProfileProps extends BaseProfileProps {

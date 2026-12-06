@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ordinal } from "@statsify/util";
+import { ordinal } from "@statsify/format";
 import type { Image } from "skia-canvas";
 
 export interface WelcomeProfileProps {

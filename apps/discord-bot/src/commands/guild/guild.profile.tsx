@@ -20,7 +20,7 @@ import { GameId, Guild, GuildMember, Progression, User } from "@statsify/schemas
 import { GexpTable } from "./gexp.table.js";
 import { LocalizeFunction } from "@statsify/discord";
 import { StyleLocation } from "@statsify/rendering";
-import { arrayGroup, wordGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 import { formatDateTime } from "#lib/format-date-time";
 import { ratio } from "@statsify/math";
 import type { Image } from "skia-canvas";
@@ -134,6 +134,30 @@ interface GuildOverallPageProps {
   t: LocalizeFunction;
   ranking?: number;
 }
+
+const wordGroup = (input: string, wordCount: number, list: string[] = []): string[] => {
+  const size = wordCount * 5;
+
+  if (input.length <= size) {
+    list.push(input);
+    return list;
+  }
+
+  let line = input.slice(0, Math.max(0, size));
+
+  const lastSpaceRgx = /\s(?!.*\s)/;
+  const index = line.search(lastSpaceRgx) + 1;
+  let nextIndex = size;
+
+  if (index > 0) {
+    line = line.slice(0, Math.max(0, index));
+    nextIndex = index;
+  }
+
+  list.push(line);
+
+  return wordGroup(input.slice(Math.max(0, nextIndex)), wordCount, list);
+};
 
 const GuildOverallPage = ({
   guild,

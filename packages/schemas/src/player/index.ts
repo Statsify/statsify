@@ -13,7 +13,7 @@ import { PlayerSocials } from "./socials.js";
 import { PlayerStats } from "./stats.js";
 import { PlayerStatus } from "./status.js";
 import { getDisplayName, getPlayerRank, getPlusColor, getRankColor } from "./util.js";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 @ModelOptions({ options: { allowMixed: Severity.ALLOW } })
 export class Player {

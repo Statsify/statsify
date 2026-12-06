@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatRaceTime } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { formatRaceTime } from "@statsify/format";
 import { Field } from "#metadata";
 import { add, deepAdd, ratio } from "@statsify/math";
 

@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, removeFormatting } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { removeFormatting } from "@statsify/format";
 import { Field } from "#metadata";
 import { FormattedGame } from "#game";
 import { add } from "@statsify/math";
