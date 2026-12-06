@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AuthRole, getAuthMeta } from "@statsify/contract";
+import { getAuthMeta } from "@statsify/contract";
 import { ORPCError } from "@orpc/server";
 import { config } from "@statsify/config";
 import { os } from "../orpc.ts";
@@ -16,7 +16,11 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
     return next();
   }
 
-  const { weight = 1, role = AuthRole.MEMBER } = getAuthMeta(procedure) ?? {};
+  const meta = getAuthMeta(procedure);
+  if (meta?.weight === undefined || meta?.role === undefined) {
+    return next();
+  }
+
   const { request, response, authService } = context;
 
   const apiKey =
@@ -25,7 +29,7 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
 
   if (!apiKey) throw new ORPCError("UNAUTHORIZED");
 
-  const keyInfo = await authService.limited(apiKey, weight, role);
+  const keyInfo = await authService.limited(apiKey, meta.weight, meta.role);
 
   response.setHeader("x-ratelimit-used", keyInfo.used);
   response.setHeader("x-ratelimit-total", keyInfo.limit);
