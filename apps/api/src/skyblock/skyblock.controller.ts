@@ -23,10 +23,15 @@ import {
   SkyBlockIconDto,
   SkyBlockPriceDto,
   SkyBlockProfileDto,
+  SkyBlockTooltipDto,
 } from "#dtos";
-import { FAILED_HEAD_SECONDS, SkyBlockHeadsService } from "./skyblock-heads.service.js";
+import {
+  SkyBlockIconsService,
+  iconCacheControl,
+  packCacheControl,
+} from "./skyblock-icons.service.js";
 import { SkyBlockNotFoundException, SkyBlockUnavailableException } from "@statsify/api-client";
-import { SkyBlockIconsService } from "./skyblock-icons.service.js";
+import { SkyBlockHeadsService } from "./skyblock-heads.service.js";
 import { SkyBlockPricesService } from "./skyblock-prices.service.js";
 import { SkyBlockResourcesService } from "./skyblock-resources.service.js";
 import { SkyBlockService } from "./skyblock.service.js";
@@ -102,19 +107,26 @@ export class SkyBlockController {
     @Query() { texture: key, size, glint }: SkyBlockIconDto,
     @Res({ passthrough: true }) reply: FastifyReply
   ) {
-    const texture = parseIconKey(key);
-    if (!texture) throw new BadRequestException("texture must be an icon key");
+    const parsed = parseIconKey(key);
+    if (!parsed) throw new BadRequestException("texture must be an icon key");
 
-    const icon = await this.iconsService.getIcon(texture, size, glint === 1);
+    const { texture, legacy } = parsed;
+    const icon = await this.iconsService.getIcon(texture, size, glint === 1, legacy);
     if (!icon) throw new NotFoundException("no texture");
 
-    reply.header(
-      "Cache-Control",
-      icon.standIn
-        ? `public, max-age=${FAILED_HEAD_SECONDS}`
-        : "public, max-age=31536000, immutable"
-    );
+    reply.header("Cache-Control", iconCacheControl(icon, legacy));
     return new StreamableFile(icon.png, { type: "image/png" });
+  }
+
+  @Get("/tooltip")
+  @Auth({ role: AuthRole.WORKER, weight: 0 })
+  async getTooltip(
+    @Query() { rarity }: SkyBlockTooltipDto,
+    @Res({ passthrough: true }) reply: FastifyReply
+  ) {
+    const { png, packs } = await this.iconsService.getTooltip(rarity);
+    reply.header("Cache-Control", packCacheControl(packs));
+    return new StreamableFile(png, { type: "image/png" });
   }
 
   @Auth({ role: AuthRole.WORKER, weight: 1 })

@@ -1,0 +1,26 @@
+{
+  "name": "@statsify/hypixel-data",
+  "version": "0.0.0",
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "swc src --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
+    "generate": "pnpm build && node scripts/generate-minecraft-data.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
+  },
+  "dependencies": {
+    "@statsify/util": "workspace:^",
+    "@swc/helpers": "catalog:",
+    "fflate": "^0.8.3"
+  }
+}

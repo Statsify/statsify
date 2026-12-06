@@ -7,9 +7,9 @@
  */
 
 import { CachedPlayerDto } from "./cached-player.dto.js";
-import { ICON_SIZES } from "@statsify/skyblock/icon-key";
+import { ICON_SIZES, MAX_ICON_KEY_LENGTH } from "@statsify/skyblock/icon-key";
 import { PlayerDto } from "./player.dto.js";
-import { SKYBLOCK_SECTIONS } from "@statsify/skyblock";
+import { RARITIES, SKYBLOCK_SECTIONS } from "@statsify/skyblock";
 import { SkyBlockStats } from "@statsify/schemas";
 import { createZodDto } from "nestjs-zod";
 import { leaderboardField } from "./leaderboard-field.js";
@@ -43,15 +43,21 @@ export class SkyBlockPriceDto extends createZodDto(
 
 export class SkyBlockIconDto extends createZodDto(
   z.object({
-    texture: z.string().max(70).meta({
-      example: "item-276-0",
-      description: "item-<id>-<damage>[-<color hex>] or head-<skin hash>",
+    texture: z.string().max(MAX_ICON_KEY_LENGTH).meta({
+      example: "v2~item-276-0",
+      description: "v2~<1.8 key>[~<base64url item_model>[~<model state>]], or a 1.8 key",
     }),
     size: z.coerce.number().pipe(z.literal(ICON_SIZES)),
     glint: z.coerce
       .number()
       .pipe(z.literal([0, 1]))
       .default(0),
+  })
+) {}
+
+export class SkyBlockTooltipDto extends createZodDto(
+  z.object({
+    rarity: z.enum(RARITIES).optional().meta({ description: "The plain tooltip when left out" }),
   })
 ) {}
 

@@ -11,7 +11,7 @@ import { Empty } from "./components/Empty.js";
 import { ItemSlot } from "./components/ItemSlot.js";
 import { RARITY_COLORS } from "@statsify/skyblock/display";
 import { formatPriceAge } from "./components/ItemGrid.js";
-import type { Canvas, Image } from "skia-canvas";
+import type { Image } from "skia-canvas";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { PriceView } from "@statsify/skyblock";
 import type { User } from "@statsify/schemas";
@@ -20,7 +20,7 @@ export const PRICE_ICON_SIZE = 64;
 
 export interface SkyBlockPriceProfileProps {
   price: PriceView;
-  icon?: Canvas;
+  icon?: Image;
   background: Image;
   logo: Image;
   user: User | null;

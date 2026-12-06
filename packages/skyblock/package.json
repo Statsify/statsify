@@ -69,13 +69,14 @@
   },
   "dependencies": {
     "@statsify/assets": "workspace:^",
+    "@statsify/hypixel-data": "workspace:^",
     "@statsify/math": "workspace:^",
     "@statsify/rendering": "workspace:^",
+    "@statsify/textures": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "lru-cache": "^11.5.3",
     "prismarine-nbt": "2.8.0",
-    "skia-canvas": "catalog:",
     "skyhelper-networth": "2.11.1"
   }
 }
