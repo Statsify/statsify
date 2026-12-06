@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": ["tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock"],
+  "globalDependencies": ["tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock", "clippy.toml"],
   "ui": "tui",
   "futureFlags": {
     "pruneIncludesGlobalFiles": true
@@ -17,10 +17,16 @@
       "dependsOn": ["^build"]
     },
     "@statsify/skin-renderer#build:napi": {
-      "outputs": ["*.node", "index.cjs", "index.d.ts"]
+      "outputs": ["*.node", "index.cjs", "index.d.ts"],
+      "dependsOn": ["^build"]
     },
     "@statsify/skin-renderer#build:wasm": {
-      "outputs": ["pkg/**"]
+      "outputs": ["pkg/**"],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/skin-renderer#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
     },
     "api#build": {
       "outputs": ["dist/**"],
