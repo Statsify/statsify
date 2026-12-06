@@ -44,6 +44,9 @@ export class SkyWarsMini implements SkyWarsMode {
   @Field({ store: { default: "default" } })
   kit: string;
 
+  @Field({ store: { required: false } })
+  kitId?: string;
+
   constructor(data: APIData) {
     this.wins = data.wins_mini;
     this.kills = data.kills_mini;
@@ -99,6 +102,10 @@ export class SkyWarsMode {
   // Kit gets applied in the main class
   @Field({ store: { default: "default" } })
   kit: string;
+
+  // kit doesn't say whether it's a Normal or Insane kit, and both have a Scout
+  @Field({ store: { required: false } })
+  kitId?: string;
 
   constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
