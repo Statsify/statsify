@@ -2,7 +2,7 @@ ARG PNPM_VERSION=12.16.1
 ARG NODE_VERSION=26.14.0
 # renovate: datasource=npm depName=turbo
 ARG TURBO_VERSION=2.11.13
-ARG RUST_VERSION=1.99
+ARG RUST_VERSION=1.99.1
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
 ARG SUPERCRONIC_AMD64_TAG=v0.2.52
 ARG SUPERCRONIC_AMD64_SHA256=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f
@@ -21,6 +21,8 @@ ARG TURBO_VERSION
 ENV RUSTUP_HOME="/usr/local/rustup"
 ENV CARGO_HOME="/usr/local/cargo"
 ENV CARGO_TARGET_DIR="/app/target"
+# rust-toolchain.toml lists these, and rustup downloads missing ones on every build
+RUN rustup component add clippy rustfmt
 
 # set pnpm env
 ENV PNPM_HOME="/pnpm"
