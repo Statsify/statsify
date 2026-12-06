@@ -98,6 +98,10 @@ export class User {
     return User.#isTier(user, UserTier.GOLD) && (user?.extrudedSkins ?? false);
   }
 
+  static hasCustomBadge(user: User | null): boolean {
+    return User.#isTier(user, UserTier.GOLD) && (user?.hasBadge ?? false);
+  }
+
   static getLogo(user: User | null) {
     if (!user) return this.tierToLogo(UserTier.NONE);
     if (user.footer?.icon && (user.tier ?? 0) >= user.footer.icon) return user.footer.icon;
