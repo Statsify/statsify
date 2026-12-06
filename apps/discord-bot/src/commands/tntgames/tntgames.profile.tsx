@@ -16,7 +16,8 @@ import {
   formatProgression,
 } from "#components";
 import { FormattedGame, type GameMode, type TNTGamesModes } from "@statsify/schemas";
-import { formatRecordTime, formatTime, prettify } from "@statsify/util";
+import { formatTime, prettify } from "@statsify/util";
+import { formatRecordTime } from "#lib/format-record-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface TNTGamesProfileProps extends BaseProfileProps {
@@ -54,7 +55,7 @@ export const TNTGamesProfile = ({
                 ? [
                     [t("stats.wins"), t(tntgames.tntRun.wins)],
                     [t("stats.wlr"), t(tntgames.tntRun.wlr)],
-                    [t("stats.bestTime"), formatRecordTime(tntgames.tntRun.record)],
+                    [t("stats.bestTime"), formatRecordTime(t, tntgames.tntRun.record)],
                   ]
                 : [
                     [t("stats.wins"), t(tntgames.tntRun.wins)],
@@ -121,7 +122,7 @@ export const TNTGamesProfile = ({
             <Historical.exclude time={time}>
               <Table.td
                 title={t("stats.bestTime")}
-                value={formatRecordTime(tntgames.tntRun.record)}
+                value={formatRecordTime(t, tntgames.tntRun.record)}
                 color="§e"
               />
             </Historical.exclude>
@@ -145,7 +146,7 @@ export const TNTGamesProfile = ({
               <Table.td title={t("stats.wins")} value={t(tntgames.pvpRun.wins)} color="§a" />
               <Table.td
                 title={t("stats.bestTime")}
-                value={formatRecordTime(tntgames.pvpRun.record)}
+                value={formatRecordTime(t, tntgames.pvpRun.record)}
                 color="§e"
               />
             </Table.tr>

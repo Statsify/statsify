@@ -142,8 +142,6 @@ export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} 
 
 export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}s`;
 
-export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
-
 export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
   const abbreviation = ["", "K", "M", "B", "T"];
   const base = Math.floor(num === 0 ? 0 : Math.log(num) / Math.log(1000));
