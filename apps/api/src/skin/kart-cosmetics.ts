@@ -152,7 +152,7 @@ const SUIT_MATERIALS = {
 
 type SuitPiece = "JACKET" | "PANTS" | "SHOES";
 
-function lookup<T extends object>(registry: T, key: string, error: string): T[keyof T] {
+export function lookup<T extends object>(registry: T, key: string, error: string): T[keyof T] {
   if (!Object.hasOwn(registry, key)) throw new ORPCError("BAD_REQUEST", { message: error });
   return registry[key as keyof T];
 }
