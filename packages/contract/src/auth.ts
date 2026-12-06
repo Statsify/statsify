@@ -20,7 +20,6 @@ export const AuthRole = {
 export type AuthRole = (typeof AuthRole)[keyof typeof AuthRole];
 
 export interface AuthMeta {
-  // How many requests the route counts as against the key's limit
   weight?: number;
   role?: AuthRole;
 }
