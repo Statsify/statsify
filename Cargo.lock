@@ -2353,6 +2353,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
+ "statsify-minecraft-models",
  "statsify-render-core",
  "strum",
  "thiserror 2.0.21",
