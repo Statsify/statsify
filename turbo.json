@@ -24,6 +24,10 @@
       "outputs": ["pkg/**"],
       "dependsOn": ["^build"]
     },
+    "@statsify/skin-renderer#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
     "api#build": {
       "outputs": ["dist/**"],
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
