@@ -164,6 +164,16 @@ const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
   extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
 });
 
+export const SMASH_CAMERA = WARLORDS_CAMERA.player;
+
+const SmashRenderInput = sceneCamera(SMASH_CAMERA).extend({
+  hero: z.string().describe("The player's stored active_class, such as GENERAL_CLUCK"),
+  master: z
+    .stringbool()
+    .prefault("false")
+    .describe("Draw the hero's Master Skin, the player's stored masterArmor_<hero>"),
+});
+
 const SkinRenderInput = UuidInput.extend({
   yaw: queryAngle(Math.PI * 2).describe(
     "Camera angle around the player in radians: 0 faces the front, π the back"
@@ -198,6 +208,7 @@ export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
 export type KartRenderInput = z.output<typeof KartRenderInput>;
 export type WarlordsRenderInput = z.output<typeof WarlordsRenderInput>;
+export type SmashRenderInput = z.output<typeof SmashRenderInput>;
 
 export const skin = {
   head: oc
@@ -227,6 +238,11 @@ export const skin = {
   warlords: oc
     .meta(openapi({ method: "GET", path: "/skin/warlords" }))
     .input(WarlordsRenderInput)
+    .output(type<Blob>()),
+
+  smash: oc
+    .meta(openapi({ method: "GET", path: "/skin/smash" }))
+    .input(SmashRenderInput)
     .output(type<Blob>()),
 
   textures: oc
