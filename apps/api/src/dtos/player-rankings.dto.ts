@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Player } from "@statsify/schemas";
+import { PlayerSchema } from "@statsify/schemas";
 import { UuidDto } from "./uuid.dto.js";
 import { createZodDto } from "nestjs-zod";
 import { leaderboardFields } from "./leaderboard-field.js";
 
 export class PlayerRankingsDto extends createZodDto(
-  UuidDto.schema.extend({ fields: leaderboardFields(Player) })
+  UuidDto.schema.extend({ fields: leaderboardFields(PlayerSchema) })
 ) {}

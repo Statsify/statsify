@@ -9,7 +9,7 @@
 import { Auth } from "#auth";
 import { Body, Controller, Post } from "@nestjs/common";
 import { LeaderboardQuery } from "@statsify/api-client";
-import { Player } from "@statsify/schemas";
+import { PlayerSchema } from "@statsify/schemas";
 import { PlayerLeaderboardDto, PlayerRankingsDto } from "#dtos";
 import { PlayerLeaderboardService } from "./player-leaderboard.service.js";
 
@@ -38,12 +38,12 @@ export class PlayerLeaderboardsController {
       type = LeaderboardQuery.PAGE;
     }
 
-    return this.playerLeaderboardService.getLeaderboard(Player, field, input, type);
+    return this.playerLeaderboardService.getLeaderboard(PlayerSchema, field, input, type);
   }
 
   @Post("/rankings")
   @Auth({ weight: 5 })
   async getPlayerRankings(@Body() { fields, uuid }: PlayerRankingsDto) {
-    return this.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
+    return this.playerLeaderboardService.getLeaderboardRankings(PlayerSchema, fields, uuid);
   }
 }

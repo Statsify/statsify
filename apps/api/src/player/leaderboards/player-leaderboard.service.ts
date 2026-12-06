@@ -6,24 +6,24 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { InjectModel, type MongoModel } from "#mongo";
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
 import { type Circular, flatten } from "@statsify/util";
 import { Inject, Injectable, forwardRef } from "@nestjs/common";
-import { InjectModel } from "@m8a/nestjs-typegoose";
 import { InjectRedis, type RedisClient } from "#redis";
 import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { Player } from "@statsify/schemas";
+import { PlayerSchema } from "@statsify/schemas";
 import { PlayerService } from "#player";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
   private readonly playerService: Circular<PlayerService>;
-  private readonly playerModel: ReturnModelType<typeof Player>;
+  private readonly playerModel: MongoModel<typeof PlayerSchema>;
 
   constructor(
-    @Inject(forwardRef(() => PlayerService)) playerService: Circular<PlayerService>,
-    @InjectModel(Player) playerModel: ReturnModelType<typeof Player>,
+    @Inject(forwardRef(() => PlayerService))
+    playerService: Circular<PlayerService>,
+    @InjectModel(PlayerSchema) playerModel: MongoModel<typeof PlayerSchema>,
     @InjectRedis() redis: RedisClient
   ) {
     super(redis);
@@ -41,7 +41,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
       input = player.uuid;
     }
 
-    const ranking = await this.getLeaderboardRankings(Player, [field], input);
+    const ranking = await this.getLeaderboardRankings(PlayerSchema, [field], input);
 
     if (!ranking || !ranking[0] || !ranking[0].rank) throw new PlayerNotFoundException();
 

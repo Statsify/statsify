@@ -6,26 +6,25 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { InjectModel } from "@m8a/nestjs-typegoose";
+import { InjectModel, type MongoModel } from "#mongo";
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { User, VerifyCode } from "@statsify/schemas";
+import { User, UserTier, hasTier, UserSchema, VerifyCodeSchema } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
 import { readFile, rm, writeFile } from "node:fs/promises";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
 const mediaRoute = await config("api.mediaRoot");
 
 @Injectable()
 export class UserService {
-  private readonly userModel: ReturnModelType<typeof User>;
-  private readonly verifyCodeModel: ReturnModelType<typeof VerifyCode>;
+  private readonly userModel: MongoModel<typeof UserSchema>;
+  private readonly verifyCodeModel: MongoModel<typeof VerifyCodeSchema>;
 
   constructor(
-    @InjectModel(User) userModel: ReturnModelType<typeof User>,
-    @InjectModel(VerifyCode)
-    verifyCodeModel: ReturnModelType<typeof VerifyCode>
+    @InjectModel(UserSchema) userModel: MongoModel<typeof UserSchema>,
+    @InjectModel(VerifyCodeSchema)
+    verifyCodeModel: MongoModel<typeof VerifyCodeSchema>
   ) {
     this.userModel = userModel;
     this.verifyCodeModel = verifyCodeModel;
@@ -53,7 +52,7 @@ export class UserService {
 
     let badgePath: string | undefined = undefined;
 
-    if (user.hasBadge && User.isGold(user)) {
+    if (user.hasBadge && hasTier(user, UserTier.GOLD)) {
       badgePath = getBadgePath(user.id);
     } else if (user.tier) {
       badgePath = getLogoPath(user);

@@ -38,7 +38,6 @@
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
-    "@typegoose/typegoose": "catalog:",
     "discord-api-types": "catalog:",
     "mongoose": "catalog:",
     "reflect-metadata": "catalog:",

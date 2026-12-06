@@ -6,17 +6,24 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { InjectModel, type MongoModel } from "#mongo";
 import { type APIData, type Circular, type Flatten, flatten } from "@statsify/util";
 import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
 import { HypixelService } from "#hypixel";
 import { Inject, Injectable, NotFoundException, forwardRef } from "@nestjs/common";
-import { InjectModel } from "@m8a/nestjs-typegoose";
-import { Player, deserialize, serialize } from "@statsify/schemas";
+import {
+  type Player,
+  PlayerSchema,
+  compute,
+  deserialize,
+  player as parsePlayer,
+  serialize,
+  withDependencies,
+} from "@statsify/schemas";
 import { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.js";
 import { PlayerSearchService, RedisPlayer } from "./search/player-search.service.js";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
-type PlayerModel = ReturnModelType<typeof Player>;
+type PlayerModel = MongoModel<typeof PlayerSchema>;
 
 @Injectable()
 export class PlayerService {
@@ -30,7 +37,7 @@ export class PlayerService {
     @Inject(forwardRef(() => PlayerLeaderboardService))
     playerLeaderboardService: Circular<PlayerLeaderboardService>,
     playerSearchService: PlayerSearchService,
-    @InjectModel(Player) playerModel: PlayerModel
+    @InjectModel(PlayerSchema) playerModel: PlayerModel
   ) {
     this.hypixelService = hypixelService;
     this.playerLeaderboardService = playerLeaderboardService;
@@ -56,12 +63,17 @@ export class PlayerService {
       selector.guildId = true;
       selector.sessionReset = true;
       selector.expiresAt = true;
+
+      // Reading builds computed fields again, like displayName from rank, so it needs their inputs
+      selector = Object.fromEntries(
+        withDependencies(PlayerSchema, Object.keys(selector)).map((path) => [path, true])
+      );
     }
 
     const mongoPlayer = await this.findMongoDocument(tag, selector);
 
     if (mongoPlayer && this.hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
-      return deserialize(Player, mongoPlayer);
+      return deserialize(PlayerSchema, mongoPlayer);
     }
 
     const player = await this.hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
@@ -78,16 +90,16 @@ export class PlayerService {
 
       flatPlayer.isNew = !mongoPlayer;
 
-      return deserialize(Player, flatPlayer);
+      return deserialize(PlayerSchema, flatPlayer);
     } else if (mongoPlayer) {
-      return deserialize(Player, mongoPlayer);
+      return deserialize(PlayerSchema, mongoPlayer);
     }
 
     return null;
   }
 
   async update(data: APIData) {
-    const player = new Player(data);
+    const player = compute(PlayerSchema, parsePlayer(data));
 
     const mongoPlayer = await this.findMongoDocument(player.uuid, {
       username: true,
@@ -105,7 +117,7 @@ export class PlayerService {
 
   getPlayers(start: number, end: number) {
     return this.playerLeaderboardService["getLeaderboardFromRedis"](
-      Player,
+      PlayerSchema,
       "stats.general.networkExp",
       start,
       end
@@ -151,7 +163,7 @@ export class PlayerService {
     await Promise.all([
       this.playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.playerSearchService.delete(player.username),
-      this.playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.playerLeaderboardService.addLeaderboards(PlayerSchema, player, "uuid", true),
     ]);
 
     return true;
@@ -160,11 +172,11 @@ export class PlayerService {
   async saveOne(player: Player, registerAutocomplete: boolean) {
     // Serialize and flatten the player
     const flatPlayer = flatten(player);
-    const serializedPlayer = serialize<Player>(Player, flatPlayer);
+    const serializedPlayer = serialize(PlayerSchema, flatPlayer);
 
     const promises = [
       this.playerModel.replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true }).exec(),
-      this.playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
+      this.playerLeaderboardService.addLeaderboards(PlayerSchema, flatPlayer, "uuid", false),
     ];
 
     if (registerAutocomplete)

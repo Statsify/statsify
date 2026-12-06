@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Guild } from "@statsify/schemas";
+import type { Guild } from "@statsify/schemas";
 import { SuccessResponse } from "./success.response.js";
 
 export class GetGuildResponse extends SuccessResponse {

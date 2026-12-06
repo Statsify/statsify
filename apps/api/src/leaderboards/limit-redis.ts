@@ -7,7 +7,7 @@
  */
 
 import { Redis } from "ioredis";
-import { Guild, scanMetadata, Player } from "@statsify/schemas";
+import { GuildSchema, PlayerSchema, getFields } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
 import { config } from "@statsify/config";
 
@@ -15,29 +15,29 @@ const logger = new Logger("Redis Limiter");
 const redis = new Redis(await config("database.redisUrl"));
 
 const limit = async () => {
-  for (const constructor of [Player, Guild]) {
+  for (const schema of [PlayerSchema, GuildSchema]) {
     const oldLeaderboardPipeline = redis.pipeline();
     const limitLeaderboardPipeline = redis.pipeline();
 
-    const name = constructor.name.toLowerCase();
-    const fields = scanMetadata(constructor);
+    const name = schema.name.toLowerCase();
+    const fields = getFields(schema);
 
-    for (const [key, value] of fields) {
-      if (!value.leaderboard.enabled) oldLeaderboardPipeline.unlink(`${name}.${key}`);
+    for (const { path, leaderboard } of fields) {
+      if (!leaderboard.enabled) oldLeaderboardPipeline.unlink(`${name}.${path}`);
     }
 
     // oxlint-disable-next-line no-await-in-loop
     await oldLeaderboardPipeline.exec();
 
-    const leaderboards = fields.filter(([, value]) => value.leaderboard.enabled);
+    const leaderboards = fields.filter(({ leaderboard }) => leaderboard.enabled);
 
     let memberCount = 0;
 
-    for (const [key, value] of leaderboards) {
-      if (!value.leaderboard.enabled) continue;
+    for (const { path: field, leaderboard } of leaderboards) {
+      if (!leaderboard.enabled) continue;
 
-      const path = `${name}.${key}`;
-      const { sort, limit } = value.leaderboard;
+      const path = `${name}.${field}`;
+      const { sort, limit } = leaderboard;
       if (limit === Number.POSITIVE_INFINITY) continue;
 
       memberCount += limit;

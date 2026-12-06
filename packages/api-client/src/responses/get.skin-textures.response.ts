@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Skin } from "@statsify/schemas";
+import type { Skin } from "@statsify/schemas";
 import { SuccessResponse } from "./success.response.js";
 
 export class GetSkinTexturesResponse extends SuccessResponse {

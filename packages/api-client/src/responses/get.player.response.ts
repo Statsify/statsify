@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Player } from "@statsify/schemas";
+import type { Player } from "@statsify/schemas";
 import { SuccessResponse } from "./success.response.js";
 
 export class GetPlayerResponse extends SuccessResponse {

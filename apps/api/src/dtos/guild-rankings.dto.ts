@@ -6,14 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Guild } from "@statsify/schemas";
+import { GuildSchema } from "@statsify/schemas";
 import { createZodDto } from "nestjs-zod";
 import { leaderboardFields } from "./leaderboard-field.js";
 import { z } from "zod";
 
 export class GuildRankingDto extends createZodDto(
   z.object({
-    fields: leaderboardFields(Guild),
+    fields: leaderboardFields(GuildSchema),
     id: z.string().length(24),
   })
 ) {}

@@ -173,9 +173,6 @@ catalogs:
     '@swc/helpers':
       specifier: ^0.5.23
       version: 0.5.24
-    '@typegoose/typegoose':
-      specifier: ^12.6.0
-      version: 12.22.0
     '@types/node':
       specifier: ^26.6.11
       version: 26.6.11
@@ -271,9 +268,6 @@ importers:
 
   apps/api:
     dependencies:
-      '@m8a/nestjs-typegoose':
-        specifier: ^12.0.0
-        version: 12.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@typegoose/typegoose@12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2)))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
       '@nestjs/common':
         specifier: 'catalog:'
         version: 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
@@ -319,9 +313,6 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
       chalk:
         specifier: 'catalog:'
         version: 6.0.1
@@ -398,9 +389,6 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
@@ -535,9 +523,6 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
       discord-api-types:
         specifier: 'catalog:'
         version: 0.38.60
@@ -577,9 +562,6 @@ importers:
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
       minecraft-protocol:
         specifier: 1.68.0
         version: 1.68.0(supports-color@10.2.2)
@@ -725,9 +707,6 @@ importers:
       '@date-fns/tz':
         specifier: ^1.5.0
         version: 1.5.0
-      '@statsify/logger':
-        specifier: workspace:^
-        version: link:../logger
       '@statsify/math':
         specifier: workspace:^
         version: link:../math
@@ -737,12 +716,12 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
+      mongoose:
+        specifier: 'catalog:'
+        version: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
 
   packages/skin-renderer: {}
 
@@ -1712,15 +1691,6 @@ packages:
   '@lukeed/csprng@1.1.0':
     resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
     engines: {node: '>=8'}
-
-  '@m8a/nestjs-typegoose@12.0.1':
-    resolution: {integrity: sha512-l8F0IbcGFBSN5xacgYPFfjZlvXzGF/HH4IC+H1GQU81gcr0etW2xP8dqKSuOWoF5H2njaOoNMyhAvt6oqpSL3Q==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@nestjs/common': ^10.0.0 || ^11.0.0
-      '@nestjs/core': ^10.0.0 || ^11.0.0
-      '@typegoose/typegoose': ^12.0.0
-      mongoose: ^8.0.1
 
   '@mongodb-js/saslprep@1.6.3':
     resolution: {integrity: sha512-aHGFvT95c82CoQ7hb6qXpz8Hcc5PJb3ZtQ+P01QDBbyQday0mjcrJPeNJOHCgWe0pGX0zKmKP+1mWi/I/BCX9Q==}
@@ -3558,12 +3528,6 @@ packages:
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
-  '@typegoose/typegoose@12.22.0':
-    resolution: {integrity: sha512-ZTjDVF3bt1B3bCRY+gpG3D1mYPTmrg8vPa8RgX14Z5Dlgm13Cnmdj/+Rmg7FJU2qVZ9eu6kb8lTD1maPgluJcw==}
-    engines: {node: '>=16.20.1'}
-    peerDependencies:
-      mongoose: ~8.24.11
-
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
@@ -4702,9 +4666,6 @@ packages:
     resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
     engines: {node: '>= 10'}
 
-  is-class@0.0.9:
-    resolution: {integrity: sha512-kUfRnejcRC9YLgblxoJ76dp9gZ3vMKTrDS5I6z2UVMOsHHSImNKCJocjQTkZr38PwiSZ9LVklaHEENaVYeFTXg==}
-
   is-extglob@2.1.1:
     resolution: {integrity: sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==}
     engines: {node: '>=0.10.0'}
@@ -4992,13 +4953,6 @@ packages:
 
   lodash.reduce@4.6.0:
     resolution: {integrity: sha512-6raRe2vxCYBhpBu+B+TtNGUzah+hQjVdu3E17wfusjyrXBka2nBS8OH/gjVZ5PvHOhWmIZTYri09Z6n/QfnNMw==}
-
-  lodash@4.18.1:
-    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
-
-  loglevel@1.9.2:
-    resolution: {integrity: sha512-HgMmCqIJSAKqo68l0rS2AanEWfkxaZ5wNiEFb5ggm08lDs9Xl2KxBlX3PTcaD2chBM1gXAYf491/M2Rv8Jwayg==}
-    engines: {node: '>= 0.6.0'}
 
   lowercase-keys@3.0.0:
     resolution: {integrity: sha512-ozCC6gdQ+glXOQsveKD0YsDy8DSQFjDTz4zyzEHNV5+JP5D62LmfDZ6o1cycFx9ouG940M5dE8C8CTewdj2YWQ==}
@@ -7556,14 +7510,6 @@ snapshots:
 
   '@lukeed/csprng@1.1.0': {}
 
-  '@m8a/nestjs-typegoose@12.0.1(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@typegoose/typegoose@12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2)))(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))':
-    dependencies:
-      '@nestjs/common': 11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
-      '@nestjs/core': 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@typegoose/typegoose': 12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))
-      is-class: 0.0.9
-      mongoose: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
-
   '@mongodb-js/saslprep@1.6.3':
     dependencies:
       sparse-bitfield: 3.0.3
@@ -8957,15 +8903,6 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@typegoose/typegoose@12.22.0(mongoose@8.24.11(socks@2.8.11)(supports-color@10.2.2))':
-    dependencies:
-      lodash: 4.18.1
-      loglevel: 1.9.2
-      mongoose: 8.24.11(socks@2.8.11)(supports-color@10.2.2)
-      reflect-metadata: 0.2.2
-      semver: 7.8.6
-      tslib: 2.9.1
-
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -10153,8 +10090,6 @@ snapshots:
 
   ipaddr.js@2.5.0: {}
 
-  is-class@0.0.9: {}
-
   is-extglob@2.1.1: {}
 
   is-glob@4.0.3:
@@ -10378,10 +10313,6 @@ snapshots:
   lodash.once@4.1.1: {}
 
   lodash.reduce@4.6.0: {}
-
-  lodash@4.18.1: {}
-
-  loglevel@1.9.2: {}
 
   lowercase-keys@3.0.0: {}
 

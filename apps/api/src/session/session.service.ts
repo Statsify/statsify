@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { InjectModel, type MongoModel } from "#mongo";
 import {
   CacheLevel,
   PlayerNotFoundException,
@@ -13,25 +14,30 @@ import {
 } from "@statsify/api-client";
 import { type Circular, flatten } from "@statsify/util";
 import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
-import { InjectModel } from "@m8a/nestjs-typegoose";
-import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
+import {
+  type Player,
+  PlayerSchema,
+  UserSchema,
+  deserialize,
+  diff,
+  serialize,
+} from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { Session } from "./session.model.js";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
-type PlayerModel = ReturnModelType<typeof Player>;
+type PlayerModel = MongoModel<typeof PlayerSchema>;
 
 @Injectable()
 export class SessionService {
   private readonly playerService: Circular<PlayerService>;
   private readonly sessionModel: PlayerModel;
-  private readonly userModel: ReturnModelType<typeof User>;
+  private readonly userModel: MongoModel<typeof UserSchema>;
 
   constructor(
     @Inject(forwardRef(() => PlayerService))
     playerService: Circular<PlayerService>,
     @InjectModel(Session) sessionModel: PlayerModel,
-    @InjectModel(User) userModel: ReturnModelType<typeof User>
+    @InjectModel(UserSchema) userModel: MongoModel<typeof UserSchema>
   ) {
     this.playerService = playerService;
     this.sessionModel = sessionModel;
@@ -53,11 +59,11 @@ export class SessionService {
     const flatPlayer = flatten(player);
     flatPlayer.sessionReset = Math.round(Date.now() / 1000);
 
-    const doc = serialize(Player, flatPlayer);
+    const doc = serialize(PlayerSchema, flatPlayer);
 
     await this.sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
 
-    return deserialize(Player, flatPlayer);
+    return deserialize(PlayerSchema, flatPlayer);
   }
 
   async get(tag: string, userUuid?: string): Promise<Player | null> {
@@ -83,13 +89,13 @@ export class SessionService {
     if (!newPlayer) throw new PlayerNotFoundException();
 
     if (oldPlayer) {
-      oldPlayer = deserialize(Player, flatten(oldPlayer));
+      oldPlayer = deserialize(PlayerSchema, flatten(oldPlayer));
     } else {
       oldPlayer = await this.resetPlayer(newPlayer);
       isNew = true;
     }
 
-    const merged = createHistoricalPlayer(oldPlayer, newPlayer);
+    const merged = diff(PlayerSchema, oldPlayer, newPlayer);
 
     merged.sessionReset = oldPlayer.sessionReset;
     merged.isNew = isNew;
