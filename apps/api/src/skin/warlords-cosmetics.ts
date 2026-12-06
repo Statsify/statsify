@@ -8,6 +8,7 @@
 
 import type { ArmorPieceInput, WarlordsTeam } from "@statsify/contract";
 import type { WARLORDS_CLASSES } from "@statsify/schemas";
+import type { SceneMount } from "@statsify/skin-renderer";
 import { SUIT_DYES, lookup } from "./kart-cosmetics.ts";
 
 const WARLORDS_HELMETS = {
@@ -97,8 +98,36 @@ const WARLORDS_ARMOR = [
   { blue: { material: "gold" }, red: { material: "diamond" } },
 ] satisfies Record<WarlordsTeam, ArmorPieceInput>[];
 
+export interface WarlordsMount extends Pick<SceneMount, "entity"> {
+  // Layers under textures/entity/horse, in the order the game draws them
+  textures: string[];
+}
+
+// Unconfirmed: each mount's look is guessed from its menu icon, name and lore
+const WARLORDS_MOUNTS = {
+  noble_steed: { entity: "horse", textures: ["horse_brown"] },
+  undying_mare: { entity: "horse", textures: ["horse_skeleton"] },
+  corpse_mare: { entity: "horse", textures: ["horse_zombie"] },
+  war_horse: {
+    entity: "horse",
+    textures: ["horse_white", "armor/horse_armor_diamond"],
+  },
+  battle_beast: {
+    entity: "horse",
+    textures: ["horse_darkbrown", "armor/horse_armor_iron"],
+  },
+  raging_stallion: {
+    entity: "horse",
+    textures: ["horse_black", "armor/horse_armor_gold"],
+  },
+  molly_the_donkey: { entity: "donkey", textures: ["donkey"] },
+} satisfies Record<string, WarlordsMount>;
+
 export const getWarlordsWeaponModel = (weapon: string) =>
   lookup(WARLORDS_WEAPONS, weapon, `Unknown weapon ${weapon}`);
+
+export const getWarlordsMount = (mount: string): WarlordsMount =>
+  lookup(WARLORDS_MOUNTS, mount, `Unknown mount ${mount}`);
 
 export const getWarlordsHelmetModel = (
   playerClass: (typeof WARLORDS_CLASSES)[number],
