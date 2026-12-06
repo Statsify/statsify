@@ -12,9 +12,10 @@ import { env } from "~/app/env";
 const SKIN_CACHE_CONTROL = "public, max-age=86400";
 
 export async function fetchSkin(request: Request, path: string) {
-  // `next dev` runs on Node, which has no Cache API, so skins there skip the cache.
+  // `next dev` runs on node, which has no cache api.
   const cache = typeof caches === "undefined" ? undefined : await caches.open("skins");
-  const cached = await cache?.match(request);
+  const key = request.url;
+  const cached = await cache?.match(key);
   if (cached) return cached;
 
   const skin = await fetch(`${env.API_URL}${path}`, { headers: { "X-API-KEY": env.API_KEY } });
@@ -25,7 +26,7 @@ export async function fetchSkin(request: Request, path: string) {
 
   if (cache) {
     const copy = response.clone();
-    after(() => cache.put(request, copy));
+    after(() => cache.put(key, copy));
   }
 
   return response;
