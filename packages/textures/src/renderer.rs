@@ -43,6 +43,10 @@ impl ItemRenderer {
     &self.stack
   }
 
+  pub fn legacy_glint(&self) -> bool {
+    self.legacy_glint
+  }
+
   pub fn animates(&self, item: &ItemStack) -> Result<bool> {
     if item.enchanted == Some(true) {
       return Ok(true);

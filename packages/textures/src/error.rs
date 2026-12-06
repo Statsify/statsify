@@ -42,6 +42,9 @@ pub enum Error {
   #[error("The packs' default font is invalid: {0}")]
   Font(String),
 
+  #[error("An atlas needs scales from 1 up, not {0:?}")]
+  InvalidScales(Vec<u32>),
+
   #[error(transparent)]
   Model(#[from] statsify_minecraft_models::Error),
 
