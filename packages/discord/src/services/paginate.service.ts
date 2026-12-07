@@ -400,3 +400,22 @@ class PageController {
     }
   }
 }
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getScrolledPage", () => {
+    it("should wrap forward from the last page to the first", () => {
+      expect(getScrolledPage("next.4", 5)).toBe(0);
+    });
+
+    it("should wrap backward from the first page to the last", () => {
+      expect(getScrolledPage("prev.0", 5)).toBe(4);
+    });
+
+    it("should move one page from the middle", () => {
+      expect(getScrolledPage("next.2", 5)).toBe(3);
+      expect(getScrolledPage("prev.2", 5)).toBe(1);
+    });
+  });
+}
