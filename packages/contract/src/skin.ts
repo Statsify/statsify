@@ -7,19 +7,32 @@
  */
 
 import { PlayerInput, UuidInput } from "./inputs.ts";
+import { SITE_ONLY } from "./auth.ts";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type { GetSkinTexturesResponse } from "@statsify/api-client";
 
+const HeadInput = UuidInput.extend({
+  size: z.coerce.number().int().min(8).max(800).default(160).describe("The size of the head"),
+});
+
 export const skin = {
   head: oc
     .meta(openapi({ method: "GET", path: "/skin/head" }))
-    .input(
-      UuidInput.extend({
-        size: z.coerce.number().int().min(8).max(800).default(160).describe("The size of the head"),
-      })
-    )
+    .input(HeadInput)
+    .output(type<Blob>()),
+
+  storedHead: oc
+    .meta(openapi({ method: "GET", path: "/skin/head/stored" }))
+    .meta(SITE_ONLY)
+    .input(HeadInput)
+    .output(type<Blob>()),
+
+  storedRender: oc
+    .meta(openapi({ method: "GET", path: "/skin/stored" }))
+    .meta(SITE_ONLY)
+    .input(UuidInput)
     .output(type<Blob>()),
 
   render: oc

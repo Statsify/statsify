@@ -4,7 +4,17 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./site": "./src/site/index.ts",
+    "./site/errors": "./src/site/errors.ts",
+    "./minified": {
+      "types": "./minified.d.ts",
+      "default": "./dist/site.min.json"
+    }
+  },
   "scripts": {
+    "build": "node scripts/minify-contract.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -12,6 +22,7 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
+    "@orpc/client": "catalog:",
     "@orpc/contract": "catalog:",
     "@orpc/openapi": "catalog:",
     "@statsify/api-client": "workspace:^",

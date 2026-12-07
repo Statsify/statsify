@@ -8,7 +8,7 @@
 
 import { ORPCError } from "@orpc/server";
 import { User, VerifyCode } from "@statsify/schemas";
-import { flatten } from "@statsify/util";
+import { flatten, isUuid, normalizeUuid } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
 import { getModelForClass } from "@typegoose/typegoose";
@@ -80,10 +80,9 @@ export class UserService {
   }
 
   async verifyUser(uuidOrCode: string, id: string): Promise<User | null> {
-    const uuid =
-      uuidOrCode.length >= 32
-        ? uuidOrCode.replaceAll("-", "")
-        : await this.#getUuidFromCode(uuidOrCode);
+    const uuid = isUuid(uuidOrCode)
+      ? normalizeUuid(uuidOrCode)
+      : await this.#getUuidFromCode(uuidOrCode);
 
     // Unverify anyone previously linked to this UUID
     await this.#userModel
@@ -129,11 +128,7 @@ export class UserService {
   }
 }
 
-const parseTag = (tag: string): [tag: string, type: string] => {
-  const normalizedTag = tag.replaceAll("-", "");
-  const type = normalizedTag.length >= 32 ? "uuid" : "id";
-
-  return [normalizedTag, type];
-};
+const parseTag = (tag: string): [tag: string, type: string] =>
+  isUuid(tag) ? [normalizeUuid(tag), "uuid"] : [tag, "id"];
 
 const getBadgePath = (id: string) => `${mediaRoute}/badges/${id}.png`;

@@ -7,6 +7,7 @@
  */
 
 import { Box } from "./box";
+import { cn } from "~/lib/util";
 import type { ComponentProps } from "react";
 
 export function Skin({
@@ -52,5 +53,19 @@ export function SkinHead({
       style={{ imageRendering: "pixelated" }}
       className={className}
     />
+  );
+}
+
+export function SkinBust({ uuid, className }: { uuid: string; className?: string }) {
+  return (
+    <div className={cn("relative overflow-hidden", className)}>
+      <img
+        src={`/api/skin/render?uuid=${uuid}`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-x-0 top-0 w-full object-top pointer-events-none"
+      />
+    </div>
   );
 }

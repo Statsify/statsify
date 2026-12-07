@@ -15,6 +15,7 @@ import type { HypixelService } from "#hypixel";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import type { SessionService } from "#session";
+import type { SiteService } from "#site";
 import type { SkinService } from "#skin";
 import type { UserService } from "#user";
 import type { RedisClient } from "#redis";
@@ -31,6 +32,7 @@ export interface Services {
   playerLeaderboardService: PlayerLeaderboardService;
   playerSearchService: PlayerSearchService;
   sessionService: SessionService;
+  siteService: SiteService;
   skinService: SkinService;
   userService: UserService;
 }
@@ -52,7 +54,11 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
     return next();
   }
 
-  const { weight = 1, role = AuthRole.MEMBER } = getAuthMeta(procedure) ?? {};
+  const {
+    weight = 1,
+    role = AuthRole.MEMBER,
+    siteUnlimited = false,
+  } = getAuthMeta(procedure) ?? {};
   const { request, response, authService } = context;
 
   const apiKey =
@@ -61,7 +67,7 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
 
   if (!apiKey) throw new ORPCError("UNAUTHORIZED");
 
-  const keyInfo = await authService.limited(apiKey, weight, role);
+  const keyInfo = await authService.limited(apiKey, weight, role, siteUnlimited);
 
   response.setHeader("x-ratelimit-used", keyInfo.used);
   response.setHeader("x-ratelimit-total", keyInfo.limit);

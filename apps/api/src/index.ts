@@ -15,6 +15,7 @@ import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SessionService } from "#session";
+import { SiteService } from "#site";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
 import { UserService } from "#user";
@@ -67,19 +68,31 @@ const playerService = new PlayerService(
   playerSearchService
 );
 const guildLeaderboardService = new GuildLeaderboardService(redis);
+const guildService = new GuildService(hypixelService, playerService, guildLeaderboardService);
+const sessionService = new SessionService(playerService);
+const skinService = new SkinService(playerService);
+const siteService = new SiteService(
+  playerService,
+  playerLeaderboardService,
+  playerSearchService,
+  guildService,
+  skinService,
+  redis
+);
 
 const app = createApp(
   {
     authService: new AuthService(redis),
     commandsService: new CommandsService(),
-    guildService: new GuildService(hypixelService, playerService, guildLeaderboardService),
+    guildService,
     guildLeaderboardService,
     hypixelService,
     playerService,
     playerLeaderboardService,
     playerSearchService,
-    sessionService: new SessionService(playerService),
-    skinService: new SkinService(),
+    sessionService,
+    siteService,
+    skinService,
     userService: new UserService(),
   },
   { mongo, redis }
@@ -90,6 +103,7 @@ const port = await config("api.port");
 
 app.listen({ host, port }, () => {
   logger.log(`Listening on http://${host}:${port}`);
+  siteService.homePreviews().catch(handleError);
 });
 
 process.on("uncaughtException", handleError);

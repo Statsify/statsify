@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./minecraft-colors": "./src/minecraft-colors.ts",
+    "./format-codes": "./src/format-codes.ts",
     "./util": "./src/util.ts"
   },
   "scripts": {

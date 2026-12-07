@@ -1,0 +1,53 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { authed } from "../orpc.ts";
+
+export const siteRouter = authed.site.router({
+  player: {
+    resolve: authed.site.player.resolve.handler(({ input, context }) =>
+      context.siteService.resolve(input)
+    ),
+    page: authed.site.player.page.handler(({ input, context }) =>
+      context.siteService.page(input.uuid)
+    ),
+    bingo: authed.site.player.bingo.handler(({ input, context }) =>
+      context.siteService.bingo(input.uuid)
+    ),
+    full: authed.site.player.full.handler(({ input, context }) =>
+      context.siteService.full(input.uuid)
+    ),
+    refresh: authed.site.player.refresh.handler(({ input, context }) =>
+      context.siteService.refresh(input.uuid, input.clientIp)
+    ),
+    lookup: authed.site.player.lookup.handler(({ input, context }) =>
+      context.siteService.lookup(input.name, input.clientIp)
+    ),
+  },
+  search: {
+    suggest: authed.site.search.suggest.handler(({ input, context }) =>
+      context.siteService.suggest(input.query)
+    ),
+    cards: authed.site.search.cards.handler(({ input, context }) =>
+      context.siteService.cards(input.names)
+    ),
+  },
+  leaderboard: {
+    list: authed.site.leaderboard.list.handler(({ context }) =>
+      context.siteService.leaderboardList()
+    ),
+    page: authed.site.leaderboard.page.handler(({ input, context }) =>
+      context.siteService.leaderboardPage(input)
+    ),
+  },
+  home: {
+    previews: authed.site.home.previews.handler(({ context }) =>
+      context.siteService.homePreviews()
+    ),
+  },
+});

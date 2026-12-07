@@ -15,6 +15,7 @@ import { session } from "./session.ts";
 import { skin } from "./skin.ts";
 import { user } from "./user.ts";
 import { home } from "./home.ts";
+import { site } from "./site/index.ts";
 
 export const contract = {
   auth,
@@ -26,6 +27,8 @@ export const contract = {
   skin,
   user,
   home,
+  site,
 };
 
 export { AuthRole, type AuthMeta, getAuthMeta } from "./auth.ts";
+export type * from "./site/index.ts";

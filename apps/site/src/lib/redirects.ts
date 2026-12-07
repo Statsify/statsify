@@ -29,6 +29,8 @@ const REDIRECTS: Readonly<Record<string, string>> = {
 // Next matched its Bingo URLs in any case, so these still do.
 const LEGACY_PLAYERS = /^\/players(?:\/([^/]+)(?:\/general(?:\/bingo)?)?)?$/i;
 
+const SHORT_PLAYER = /^\/p\/([^/]+)$/;
+
 export function redirectFor(pathname: string): string | undefined {
   // A plain `/\/+$/` is quadratic on a path of thousands of slashes.
   const path = pathname.length > 1 ? pathname.replace(/(?<!\/)\/+$/, "") : pathname;
@@ -45,6 +47,9 @@ export function redirectFor(pathname: string): string | undefined {
 
   const players = LEGACY_PLAYERS.exec(path);
   if (players) return players[1] ? `/player/${players[1]}/bingo` : "/bingo";
+
+  const short = SHORT_PLAYER.exec(path);
+  if (short) return `/player/${short[1]}`;
 
   // Any other trailing slash too: a 301 with the other redirects' cache headers
   // rather than the router's 307.
@@ -69,6 +74,13 @@ if (import.meta.vitest) {
       expect(redirectFor("/players/j4cobi/general/bingo")).toBe("/player/j4cobi/bingo");
       expect(redirectFor("/Players/J4cobi")).toBe("/player/J4cobi/bingo");
       expect(redirectFor("/players/j4cobi/other")).toBeUndefined();
+    });
+
+    it("should shorten /p/:name to the player page", () => {
+      expect(redirectFor("/p/j4cobi")).toBe("/player/j4cobi");
+      expect(redirectFor("/p/j4cobi/")).toBe("/player/j4cobi");
+      expect(redirectFor("/p")).toBeUndefined();
+      expect(redirectFor("/p/j4cobi/bingo")).toBeUndefined();
     });
 
     it("should answer the vanity links and nothing else", () => {

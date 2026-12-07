@@ -9,7 +9,7 @@
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
 import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { Player } from "@statsify/schemas";
-import { flatten } from "@statsify/util";
+import { flatten, isUuid, normalizeUuid } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 import type { PlayerService } from "#player";
 import type { RedisClient } from "#redis";
@@ -28,16 +28,13 @@ export class PlayerLeaderboardService extends LeaderboardService {
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    if (input.length <= 16) {
-      const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
-        uuid: true,
-      });
+    const uuid = isUuid(input)
+      ? normalizeUuid(input)
+      : (await this.#playerService.get(input, CacheLevel.CACHE_ONLY, { uuid: true }))?.uuid;
 
-      if (!player) throw new PlayerNotFoundException();
-      input = player.uuid;
-    }
+    if (!uuid) throw new PlayerNotFoundException();
 
-    const ranking = await this.getLeaderboardRankings(Player, [field], input);
+    const ranking = await this.getLeaderboardRankings(Player, [field], uuid);
 
     if (!ranking || !ranking[0] || !ranking[0].rank) throw new PlayerNotFoundException();
 
@@ -57,6 +54,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     );
 
     selector.displayName = true;
+    selector.username = true;
     selector.uuid = true;
 
     const players = await this.#playerModel

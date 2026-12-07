@@ -13,6 +13,7 @@ import type { GetKeyResponse } from "@statsify/api-client";
 
 export const AuthRole = {
   MEMBER: 0,
+  SITE: 100,
   WORKER: 300,
   ADMIN: 999,
 } as const;
@@ -22,12 +23,15 @@ export type AuthRole = (typeof AuthRole)[keyof typeof AuthRole];
 export interface AuthMeta {
   weight?: number;
   role?: AuthRole;
+  siteUnlimited?: boolean;
 }
 
 export const [authMeta, getAuthMeta] = defineMeta(
   "auth",
   (incoming: AuthMeta, current: AuthMeta | undefined) => ({ ...current, ...incoming })
 );
+
+export const SITE_ONLY = authMeta({ role: AuthRole.SITE, siteUnlimited: true });
 
 export const auth = {
   createKey: oc

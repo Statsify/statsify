@@ -6,13 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, type Flatten, flatten } from "@statsify/util";
+import { type APIData, type Flatten, flatten, isUuid, normalizeUuid } from "@statsify/util";
 import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
-import type { HypixelService } from "#hypixel";
+import { type HypixelService, keepAliveAgent } from "#hypixel";
+import { ORPCError } from "@orpc/server";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
+import { fetch } from "undici";
 import { getModelForClass } from "@typegoose/typegoose";
+
+const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 export class PlayerService {
   readonly #hypixelService: HypixelService;
@@ -35,11 +39,15 @@ export class PlayerService {
    * @param tag UUID or username
    * @param cacheLevel What type of data to return (cached/live)
    * @param selector (optional) A mongo selector to select specific fields
+   * @param options.throwOnHypixelError (optional) For a player that isn't stored, reject with
+   * `HypixelUnavailableError` when Hypixel doesn't answer, instead of returning `null` as for an
+   * unknown player
    */
   async get(
     tag: string,
     cacheLevel: CacheLevel,
-    selector?: Record<string, boolean>
+    selector?: Record<string, boolean>,
+    { throwOnHypixelError = false }: { throwOnHypixelError?: boolean } = {}
   ): Promise<Player | null> {
     // ensure we have all the necessary data to replace the player document if we don't do a cache only request
     if (selector && Object.keys(selector).length > 0) {
@@ -56,7 +64,10 @@ export class PlayerService {
       return deserialize(Player, mongoPlayer);
     }
 
-    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
+    // Stored players still fall back to Mongo when Hypixel fails.
+    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag, {
+      throwOnError: throwOnHypixelError && !mongoPlayer,
+    });
 
     if (player) {
       player.expiresAt = Date.now() + 120_000;
@@ -76,6 +87,12 @@ export class PlayerService {
     }
 
     return null;
+  }
+
+  // CacheLevel.CACHE_ONLY can still fetch a player who has never been stored.
+  async getStored(tag: string, selector?: Record<string, boolean>): Promise<Player | null> {
+    const player = await this.#findMongoDocument(tag, selector);
+    return player && deserialize(Player, player);
   }
 
   async update(data: APIData) {
@@ -168,16 +185,29 @@ export class PlayerService {
     return flatPlayer;
   }
 
+  async getUuid(username: string): Promise<string> {
+    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
+    });
+
+    if (response.status === 404) throw new PlayerNotFoundException();
+    if (!response.ok) throw new ORPCError("INTERNAL_SERVER_ERROR");
+
+    const body = (await response.json()) as AccountProfile;
+    return body.id;
+  }
+
   async #findMongoDocument(
     tag: string,
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {
-    const type = tag.length > 16 ? "uuid" : "usernameToLower";
+    const byUuid = isUuid(tag);
 
     const mongoPlayer: Player | null = await this.#playerModel
       .findOne()
-      .where(type)
-      .equals(tag.replaceAll("-", "").toLowerCase())
+      .where(byUuid ? "uuid" : "usernameToLower")
+      .equals(byUuid ? normalizeUuid(tag) : tag.toLowerCase())
       .select(selector)
       .lean()
       .exec();
@@ -188,4 +218,11 @@ export class PlayerService {
 
     return flatten(mongoPlayer);
   }
+}
+
+interface AccountProfile {
+  id: string;
+  name: string;
+  legacy?: true;
+  demo?: true;
 }

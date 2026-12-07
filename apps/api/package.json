@@ -17,7 +17,8 @@
     "#sentry": "./src/sentry/index.ts",
     "#skin": "./src/skin/index.ts",
     "#user": "./src/user/index.ts",
-    "#redis": "./src/redis/index.ts"
+    "#redis": "./src/redis/index.ts",
+    "#site": "./src/site/index.ts"
   },
   "scripts": {
     "start": "node .",
