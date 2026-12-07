@@ -60,4 +60,5 @@ export const UHC_PAGE: StatsGame<UHC, Mode> = {
     progression: uhc.progression,
     progress: "stats.progression.score",
   }),
+  record: (mode) => mode,
 };

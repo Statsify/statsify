@@ -104,4 +104,5 @@ export const COPS_AND_CRIMS_PAGE: StatsGame<CopsAndCrims, Mode> = {
     progression: copsandcrims.progression,
     progress: "stats.progression.score",
   }),
+  record: (mode) => mode,
 };

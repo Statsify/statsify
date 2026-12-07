@@ -15,6 +15,7 @@ import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rende
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { getModelForClass } from "@typegoose/typegoose";
+import { isAlex } from "./default-skin.ts";
 import { isUuid, normalizeUuid } from "@statsify/util";
 import { keepAliveAgent } from "#hypixel";
 import { renderSkin } from "@statsify/skin-renderer";
@@ -36,6 +37,33 @@ function drawHead(skin: Image, size: number): Promise<Buffer> {
   return canvas.toBuffer("png");
 }
 
+async function requestTexture(url: string) {
+  const response = await fetch(url.replace(/^http:/, "https:"), {
+    dispatcher: keepAliveAgent,
+    signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+  });
+
+  if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+
+  return Buffer.from(await response.arrayBuffer());
+}
+
+async function resolveSkin(
+  uuid: string,
+  skinUrl?: string,
+  slim = false
+): Promise<{ skin: Image; slim: boolean }> {
+  if (skinUrl) return { skin: await loadImage(await requestTexture(skinUrl)), slim };
+
+  const alex = isAlex(normalizeUuid(uuid));
+  return {
+    skin: await loadImage(
+      getMinecraftTexturePath(`textures/entity/${alex ? "alex" : "steve"}.png`)
+    ),
+    slim: alex,
+  };
+}
+
 export class SkinService {
   readonly #playerService: PlayerService;
   readonly #skinModel = getModelForClass(Skin);
@@ -46,48 +74,32 @@ export class SkinService {
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
-      .catch(() => this.#resolveSkin(undefined, false));
+      .then((skin) => resolveSkin(uuid, skin?.skinUrl, skin?.slim))
+      .catch(() => resolveSkin(uuid));
 
     return drawHead(skin, size);
   }
 
   /**
-   * The face of the skin stored for a player however old it is, or Steve's: never asks Minecraft's
-   * session server, so the site's traffic doesn't spend its rate limit.
+   * The face of the skin stored for a player however old it is, or Steve's or Alex's: never asks
+   * Minecraft's session server, so the site's traffic doesn't spend its rate limit.
    */
   async getStoredHead(uuid: string, size: number): Promise<Buffer> {
     const stored = await this.#getStoredSkin(uuid);
-    const { skin } = await this.#resolveSkin(stored?.skinUrl, stored?.slim);
+    const { skin } = await resolveSkin(uuid, stored?.skinUrl, stored?.slim);
     return drawHead(skin, size);
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    return this.#render(await this.getSkin(uuid), extruded);
+    return this.#renderSkinTexture(uuid, await this.getSkin(uuid), extruded);
   }
 
   async getStoredRender(uuid: string): Promise<Buffer> {
-    return this.#render(await this.#getStoredSkin(uuid), false);
+    return this.#renderSkinTexture(uuid, await this.#getStoredSkin(uuid), false);
   }
 
   async getStoredTexture(uuid: string): Promise<{ texture: Buffer; slim: boolean }> {
-    return this.#resolveTexture(await this.#getStoredSkin(uuid));
-  }
-
-  async #render(skin: Skin | null, extruded: boolean): Promise<Buffer> {
-    const { texture, slim } = await this.#resolveTexture(skin);
-    return renderSkin(texture, slim, extruded);
-  }
-
-  async #resolveTexture(skin: Skin | null): Promise<{ texture: Buffer; slim: boolean }> {
-    const { skin: image, slim } = await this.#resolveSkin(skin?.skinUrl, skin?.slim);
-    // This field is set by loadImage from `@statsify/rendering`
-    const { _data: texture } = image as unknown as { _data: Buffer };
-    return { texture, slim };
-  }
-
-  #getStoredSkin(uuid: string): Promise<Skin | null> {
-    return this.#skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
+    return this.#getSkinTexture(uuid, await this.#getStoredSkin(uuid));
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -120,31 +132,23 @@ export class SkinService {
     return skin;
   }
 
-  async #resolveSkin(skinUrl?: string, slim?: boolean): Promise<{ skin: Image; slim: boolean }> {
-    if (!skinUrl) {
-      return {
-        skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
-        slim: false,
-      };
-    }
-
-    const skin = await loadImage(await this.#requestTexture(skinUrl));
-
-    return {
-      skin,
-      slim: slim ?? false,
-    };
+  async #getSkinTexture(
+    uuid: string,
+    skin: Skin | null
+  ): Promise<{ texture: Buffer; slim: boolean }> {
+    const { skin: image, slim } = await resolveSkin(uuid, skin?.skinUrl, skin?.slim);
+    // This field is set by loadImage from `@statsify/rendering`
+    const { _data: texture } = image as unknown as { _data: Buffer };
+    return { texture, slim };
   }
 
-  async #requestTexture(url: string) {
-    const response = await fetch(url.replace(/^http:/, "https:"), {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
-    });
+  async #renderSkinTexture(uuid: string, skin: Skin | null, extruded: boolean): Promise<Buffer> {
+    const { texture, slim } = await this.#getSkinTexture(uuid, skin);
+    return renderSkin(texture, slim, extruded);
+  }
 
-    if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
-
-    return Buffer.from(await response.arrayBuffer());
+  #getStoredSkin(uuid: string): Promise<Skin | null> {
+    return this.#skinModel.findOne().where("uuid").equals(normalizeUuid(uuid)).lean().exec();
   }
 
   async #requestSkin(uuid: string) {

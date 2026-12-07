@@ -33,12 +33,13 @@ export function Skin({
 }
 
 // Every size scales the one 8×8 face, so a head is one cached image.
+// By `name` it's a search suggestion's head, from the skin the API has stored
+// for that name.
 export function SkinHead({
-  uuid,
   size = 32,
   className,
-}: {
-  uuid: string;
+  ...player
+}: ({ uuid: string } | { name: string }) & {
   size?: number;
   className?: string;
 }) {
@@ -49,7 +50,11 @@ export function SkinHead({
       alt=""
       loading="lazy"
       decoding="async"
-      src={`/api/skin/head?uuid=${uuid}`}
+      src={
+        "uuid" in player
+          ? `/api/skin/head?uuid=${player.uuid}`
+          : `/api/skin/head?name=${encodeURIComponent(player.name)}`
+      }
       style={{ imageRendering: "pixelated" }}
       className={className}
     />

@@ -15,8 +15,8 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/{-$locale}/about")({
   head: ({ matches }) =>
     textPageHead({
-      title: "About Statsify",
-      description: "Who runs Statsify, how to reach us, and where its stats come from.",
+      key: "about",
+      trail: "footer.about",
       path: "/about",
       matches,
     }),

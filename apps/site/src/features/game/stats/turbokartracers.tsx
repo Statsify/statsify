@@ -56,4 +56,5 @@ export const TURBO_KART_RACERS_PAGE: StatsGame<TurboKartRacers, Mode> = {
     progression: turbokartracers.progression,
     progress: "stats.progression.goldTrophy",
   }),
+  record: () => null,
 };

@@ -76,4 +76,5 @@ export const ARENA_BRAWL_PAGE: StatsGame<ArenaBrawl, Mode> = {
     progression: arenabrawl.progression,
     progress: "stats.progression.win",
   }),
+  record: (mode) => mode,
 };

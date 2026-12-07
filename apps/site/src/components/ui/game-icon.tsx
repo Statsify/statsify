@@ -14,6 +14,7 @@ export const GAME_ICONS = [
   "BEDWARS",
   "BLITZSG",
   "BUILD_BATTLE",
+  "CHALLENGES",
   "CLASSIC",
   "COPS_AND_CRIMS",
   "CRAZY_WALLS",
@@ -28,6 +29,7 @@ export const GAME_ICONS = [
   "PIT",
   "PROTOTYPE",
   "QUAKE",
+  "QUESTS",
   "REPLAY",
   "SKYBLOCK",
   "SKYCLASH",
@@ -43,13 +45,23 @@ export const GAME_ICONS = [
   "WALLS",
   "WARLORDS",
   "WOOLGAMES",
-] as const satisfies GameId[];
+] as const satisfies (GameId | "CHALLENGES" | "QUESTS")[];
 
 type GameIconCode = (typeof GAME_ICONS)[number];
 
 const GAME_ICON_SET = new Set<string>(GAME_ICONS);
 
 export const hasGameIcon = (game: string): game is GameIconCode => GAME_ICON_SET.has(game);
+
+const PAGE_ICONS = new Map<string, GameIconCode>([
+  ["challenges", "CHALLENGES"],
+  ["quests", "QUESTS"],
+]);
+
+export function pageIcon(game: string | null, key: string): GameIconCode | undefined {
+  const icon = game ?? PAGE_ICONS.get(key);
+  return icon && hasGameIcon(icon) ? icon : undefined;
+}
 
 export function GameIcon({ game, alt = "" }: { game: GameIconCode; alt?: string }) {
   return (

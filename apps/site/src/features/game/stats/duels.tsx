@@ -281,4 +281,5 @@ export const DUELS_PAGE: StatsGame<Duels, Mode> = {
       progress: "stats.progression.win",
     };
   },
+  record: (mode, submode) => (isBoxed(mode) ? `${mode}.overall` : getPlace(mode, submode)),
 };

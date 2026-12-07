@@ -7,7 +7,7 @@
  */
 
 import { ARCADE, cardColors } from "@statsify/catalog";
-import { LocalizeFunction } from "../../../types.js";
+import type { LocalizeFunction } from "../../../types.js";
 import { PixelPainters } from "@statsify/schemas";
 import { Table } from "../../../components/index.js";
 
@@ -21,7 +21,11 @@ interface PixelPaintersTableProps {
 export const PixelPaintersTable = ({ stats, t }: PixelPaintersTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
+      <Table.td
+        title={t("stats.wins")}
+        value={t(stats.wins)}
+        color={color("wins")}
+      />
     </Table.tr>
   </Table.table>
 );

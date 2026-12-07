@@ -11,7 +11,7 @@ import { Link } from "@tanstack/react-router";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { Nametag } from "~/components/ui/nametag";
 import { Sidebar, SidebarItem } from "~/components/ui/sidebar";
-import { Skin } from "~/components/ui/skin";
+import { Skin, SkinHead } from "~/components/ui/skin";
 import { TableData } from "~/components/ui/table";
 import { arrayGroup } from "@statsify/util/util";
 import { cn } from "~/lib/util";
@@ -63,7 +63,10 @@ export function ArcadePreview({
           params={{ name: arcade.uuid }}
           className="row-start-1 xl:col-start-2 hover:underline"
         >
-          <Nametag prefixName={arcade.prefixName} />
+          <Nametag
+            prefixName={arcade.prefixName}
+            head={<SkinHead uuid={arcade.uuid} className="shrink-0 lg:size-10 xl:hidden" />}
+          />
         </Link>
         <Box className="row-start-3 xl:row-start-2 xl:row-span-2 xl:col-start-2">
           <Link
