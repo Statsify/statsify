@@ -13,6 +13,7 @@ import type {
   ResultCard,
   StatCell,
   StatSection,
+  Suggestion,
 } from "@statsify/contract";
 import type { Level } from "~/features/game/game-page";
 
@@ -28,13 +29,13 @@ export const OJAKEY_UUID = "41825ee5f46b406b9bb74aea7eb2742b";
 
 const LONG_NAME = "WWWWWWWWWWWWWWWW";
 
-export const SUGGESTIONS = [
-  "anrie",
-  "anrieTheSecond",
-  "Andromeda",
-  "AnnaBanana",
-  "annoyingorange",
-  "Antlers",
+export const SUGGESTIONS: Suggestion[] = [
+  { name: "anrie", displayName: "§b[MVP§c+§b] anrie" },
+  { name: "anrieTheSecond", displayName: "§a[VIP] anrieTheSecond" },
+  { name: "Andromeda", displayName: "§6[MVP§2++§6] Andromeda" },
+  { name: "AnnaBanana", displayName: "§7AnnaBanana" },
+  { name: "annoyingorange", displayName: null },
+  { name: "Antlers", displayName: "§b[MVP] Antlers" },
 ];
 
 export const RESULT_CARDS: ResultCard[] = [

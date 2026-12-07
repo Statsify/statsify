@@ -9,20 +9,61 @@
 /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/prefer-tag-over-role --
  * the input is an APG combobox, and <datalist> can't hold styled links. */
 
-import { Link, linkOptions, useNavigate } from "@tanstack/react-router";
+import {
+  Link,
+  linkOptions,
+  useHydrated,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
 import { SearchIcon } from "~/components/icons/search";
 import { SkinHead } from "~/components/ui/skin";
 import { cn } from "~/lib/util";
+import { colorClass, nameColor } from "~/components/ui/minecraft-text";
 import { orpc } from "~/lib/orpc";
 import { useDebounce } from "~/hooks/use-debounce";
 import { useRecentPlayers } from "~/features/player/recent";
 import { useOutsideClick } from "~/hooks/use-outside-click";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { EntryState } from "~/features/leaderboards/leaderboard-data";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_CACHE_TIME_MS = 5 * 60 * 1000;
+// Safari ignores `replaceState` past 100 calls in 30 seconds.
+const DRAFT_DEBOUNCE_MS = 500;
+
+// TanStack's patched `replaceState` would run a navigation.
+function saveDraft(draft: string | undefined) {
+  History.prototype.replaceState.call(history, { ...history.state, searchDraft: draft }, "");
+}
+
+const entryState = () => history.state as EntryState | null;
+
+const savedDraft = () => entryState()?.searchDraft;
+
+/* eslint-disable-next-line no-underscore-dangle --
+ * the history entry's key, under TanStack's name */
+const entryKey = () => entryState()?.__TSR_key;
+
+// It runs before React hydrates: `__searchDraft(form)` restores a reloaded
+// draft, and the first tap on a touch screen moves the box to the top.
+export const SEARCH_SCRIPT = `{
+  window.__searchDraft = (form) => {
+    const draft = history.state?.searchDraft;
+    if (draft !== undefined) form.querySelector("input").value = draft;
+  };
+  // Again once the keyboard is up: a short page can only scroll that far
+  // with it open.
+  document.addEventListener("focusin", ({ target }) => {
+    if (!target.matches("[data-draft]") || !matchMedia("(pointer: coarse)").matches) return;
+    const toTop = () => target.form.scrollIntoView({ block: "start" });
+    requestAnimationFrame(toTop);
+    visualViewport?.addEventListener("resize", toTop, { once: true });
+    target.addEventListener("focusout", () => visualViewport?.removeEventListener("resize", toTop), { once: true });
+  });
+}`;
 
 type SearchTarget = "player" | "bingo" | "results" | GameTarget;
 
@@ -58,6 +99,8 @@ const SIZES = {
     sheet: "max-h-64 sm:max-h-75",
   },
 } as const;
+
+type SearchedPlayer = { name: string; color?: string };
 
 /**
  * The history state of a page the search opens: its player updates as for a bot
@@ -108,6 +151,10 @@ const isTyping = (event: KeyboardEvent) =>
 
 type SearchProps = {
   className?: string;
+  /**
+   * The page's own text for the box (`?q=`, a board's player), which it shows
+   * again on another page without a draft.
+   */
   defaultValue?: string;
   disabled?: boolean;
   compact?: boolean;
@@ -123,7 +170,7 @@ type SearchProps = {
 
 export function Search({
   className,
-  defaultValue = "",
+  defaultValue,
   disabled,
   target = "player",
   compact = false,
@@ -138,13 +185,32 @@ export function Search({
   // by it, apart from the site's search.
   const label = placeholder ?? t("search.label");
   const inputRef = useRef<HTMLInputElement>(null);
-  const [input, setInput] = useState(defaultValue);
-  const [query, setQuery] = useState(defaultValue);
-  const [focused, setFocused] = useState(false);
+  const listId = useId();
+  const inputId = `${listId}-input`;
+  // A box with its own handler (a leaderboard's) keeps no draft.
+  const drafts = !onSearch;
+  const hydrated = useHydrated();
+  // While hydrating, the box as it is: text typed before React took over, or a
+  // reloaded draft (`SEARCH_SCRIPT`).
+  const [initial] = useState(() => {
+    if (typeof document === "undefined") return { value: defaultValue ?? "", focused: false };
+    const element = hydrated
+      ? null
+      : document.querySelector<HTMLInputElement>(`#${CSS.escape(inputId)}`);
+    if (element)
+      return {
+        value: element.value,
+        focused: element === document.activeElement,
+      };
+    return {
+      value: (drafts ? savedDraft() : undefined) ?? defaultValue ?? "",
+      focused: false,
+    };
+  });
+  const [query, setQuery] = useState(initial.value);
+  const [focused, setFocused] = useState(initial.focused);
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
   const queryLength = debouncedQuery.trim().length;
-  // The API answers suggestions from RediSearch alone, behind the edge-cached
-  // proxy.
   const suggestions = useQuery(
     orpc.search.suggest.queryOptions({
       input: { query: debouncedQuery },
@@ -155,36 +221,99 @@ export function Search({
     })
   );
   const recentPlayers = useRecentPlayers();
-  const recentNames = recent ? recentPlayers?.map((player) => player.name) : undefined;
-  // The arrows put a row's name in the box without leaving the recent players.
-  const names = query.trim() === "" ? recentNames : suggestions.data;
-  const [selected, setSelected] = useState<number | undefined>(undefined);
+  // Arrow-key selection leaves the typed query empty, so the recent players
+  // stay visible.
+  let players: SearchedPlayer[] | undefined;
+  if (query.trim() !== "") {
+    players = suggestions.data?.map(({ name, displayName }) => ({
+      name,
+      color: displayName === null ? undefined : nameColor(displayName),
+    }));
+  } else if (recent) {
+    players = recentPlayers ?? undefined;
+  }
+  // The name the arrows put in the box, until the query changes.
+  const [selection, setSelection] = useState<{ query: string; name: string }>();
+  const selected = selection?.query === query ? selection.name : undefined;
+  // Typing at the end fills in the rest of the first matching suggestion.
+  const [completing, setCompleting] = useState(false);
+  const typed = query.toLowerCase();
+  const match =
+    completing &&
+    query.trim() &&
+    !suggestions.data?.some(({ name }) => name.toLowerCase() === typed)
+      ? suggestions.data?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name
+      : undefined;
+  const completion = match === undefined ? undefined : query + match.slice(query.length);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
-  const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
-  const count = names?.length ?? 0;
+  const count = players?.length ?? 0;
   const open = focused && count > 0;
+  const active =
+    open && selected !== undefined
+      ? (players?.findIndex(({ name }) => name === selected) ?? -1)
+      : -1;
   // Heads load for the rows in view, not all 25: each one is a request, and the
   // edge allows a visitor 60 in 10 seconds.
   const [firstRow, setFirstRow] = useState(0);
 
+  // The entry once its page has rendered, so `defaultValue` is that page's.
+  const entry = useRouterState({
+    /* eslint-disable-next-line no-underscore-dangle --
+     * the history entry's key, under TanStack's name */
+    select: ({ resolvedLocation }) => resolvedLocation?.state.__TSR_key,
+  });
+  const shownEntry = useRef(entry);
+  const restore = useEffectEvent(() => {
+    const saved = savedDraft() ?? defaultValue;
+    if (shownEntry.current === entry) {
+      // Text typed before hydration, while the router had no entry to save it
+      // in yet.
+      if (query !== (saved ?? "")) saveDraft(query);
+      return;
+    }
+    shownEntry.current = entry;
+    if (saved !== undefined) setQuery(saved);
+  });
+
+  useEffect(() => {
+    if (drafts) restore();
+  }, [drafts, entry]);
+
+  const draftTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(draftTimer.current), []);
+
   // A hidden sheet loses its scroll position without a scroll event.
   if (!open && firstRow !== 0) setFirstRow(0);
 
+  useLayoutEffect(() => {
+    if (completion) inputRef.current?.setSelectionRange(query.length, completion.length);
+  }, [completion, query]);
+
   const close = () => {
     setFocused(false);
-    setSelected(undefined);
+    setCompleting(false);
+  };
+  const save = (value: string) => {
+    clearTimeout(draftTimer.current);
+    if (!drafts) return;
+    const key = entryKey();
+    draftTimer.current = setTimeout(() => {
+      if (entryKey() === key) saveDraft(value);
+    }, DRAFT_DEBOUNCE_MS);
   };
   // The result cards' box keeps a submitted name, since the cards below are for
   // it.
   const done = (keep = false) => {
     close();
-    if (!keep) {
-      setInput("");
-      setQuery("");
-    }
+    // Back to this page shows its own text again (the cards' name, a board's
+    // player), not what was typed over it.
+    clearTimeout(draftTimer.current);
+    if (drafts) saveDraft(undefined);
+    setSelection(undefined);
+    if (!keep) setQuery("");
     inputRef.current?.blur();
   };
 
@@ -205,8 +334,8 @@ export function Search({
   }, [shortcut]);
 
   function onSelectionChange(selected: number) {
-    setSelected(selected);
-    if (names) setInput(names[selected]);
+    if (players) setSelection({ query, name: players[selected].name });
+    setCompleting(false);
 
     const visible = containerRef.current?.clientHeight ?? 0;
     const maxScroll = count * size.itemHeight - visible;
@@ -231,6 +360,8 @@ export function Search({
         const formData = new FormData(event.currentTarget);
         const query = String(formData.get("search") ?? "").trim();
         if (!query) return;
+        // A taken completion stays in the result cards' box.
+        setQuery(query);
         done(target === "results" && !onSearch);
         void go(query);
       }}
@@ -250,18 +381,40 @@ export function Search({
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
         <input
           ref={inputRef}
+          id={inputId}
           name="search"
+          data-draft={drafts || undefined}
+          // A draft or early typing the server's HTML doesn't have (`initial`).
+          suppressHydrationWarning
           aria-keyshortcuts={shortcut ? "/" : undefined}
           placeholder={placeholder ?? t("search.placeholder")}
           className={cn(
             "placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
             size.text
           )}
-          value={input}
+          value={selected ?? completion ?? query}
           onChange={(event) => {
-            setQuery(event.target.value);
-            setInput(event.target.value);
+            const { value, selectionEnd } = event.target;
+            setQuery(value);
+            setSelection(undefined);
             setFocused(true);
+            setCompleting(
+              (event.nativeEvent as InputEvent).inputType === "insertText" &&
+                selectionEnd === value.length &&
+                matchMedia("(pointer: fine)").matches
+            );
+            save(value);
+          }}
+          onSelect={(event) => {
+            const { selectionStart, selectionEnd } = event.currentTarget;
+            if (
+              !completion ||
+              (selectionStart === query.length && selectionEnd === completion.length)
+            )
+              return;
+            setQuery(completion);
+            setCompleting(false);
+            save(completion);
           }}
           // Enter isn't handled here, since it submits the form natively.
           onKeyDown={(event) => {
@@ -274,17 +427,17 @@ export function Search({
 
             if (event.key === "ArrowDown") {
               event.preventDefault();
-              onSelectionChange(((selected ?? -1) + 1) % count);
+              onSelectionChange((active + 1) % count);
             } else if (event.key === "ArrowUp") {
               event.preventDefault();
-              onSelectionChange(selected ? selected - 1 : count - 1);
+              onSelectionChange(active > 0 ? active - 1 : count - 1);
             }
           }}
           role="combobox"
-          aria-autocomplete="list"
+          aria-autocomplete="both"
           aria-expanded={open}
           aria-controls={listId}
-          aria-activedescendant={selected === undefined ? undefined : optionId(selected)}
+          aria-activedescendant={active === -1 ? undefined : optionId(active)}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -292,6 +445,9 @@ export function Search({
           enterKeyHint="search"
           disabled={disabled}
           onFocus={() => setFocused(true)}
+          // Leaving the box drops the completion, also when focus goes where
+          // the form's blur can't see, as Safari's Tab can leave the page.
+          onBlur={() => setCompleting(false)}
           aria-label={label}
         />
       </div>
@@ -309,13 +465,13 @@ export function Search({
           size.sheet
         )}
       >
-        {names?.map((name, index) => (
+        {players?.map((player, index) => (
           <SearchPlayer
-            key={name}
+            key={player.name}
             id={optionId(index)}
-            player={name}
+            player={player}
             head={index >= firstRow && index < firstRow + size.rows}
-            selected={selected === index}
+            selected={active === index}
             target={target}
             compact={compact}
             onSearch={onSearch}
@@ -323,6 +479,14 @@ export function Search({
           />
         ))}
       </div>
+      {drafts && !hydrated && (
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: "__searchDraft(document.currentScript.parentElement)",
+          }}
+        />
+      )}
     </form>
   );
 }
@@ -338,7 +502,7 @@ function SearchPlayer({
   onPick,
 }: {
   id: string;
-  player: string;
+  player: SearchedPlayer;
   // A row out of view keeps its head's slot but loads no head.
   head: boolean;
   selected?: boolean;
@@ -355,9 +519,17 @@ function SearchPlayer({
   const content = (
     <>
       <span className={cn("shrink-0", size.headSlot)}>
-        {head && <SkinHead name={player} size={size.head} />}
+        {head && <SkinHead name={player.name} size={size.head} />}
       </span>
-      <p className={cn("text-white selection:bg-white/50", size.text)}>{player}</p>
+      <p
+        className={cn(
+          player.color ? colorClass(player.color) : "text-white",
+          "selection:bg-white/50",
+          size.text
+        )}
+      >
+        {player.name}
+      </p>
     </>
   );
 
@@ -372,7 +544,7 @@ function SearchPlayer({
         tabIndex={-1}
         onClick={() => {
           onPick();
-          void onSearch(player);
+          void onSearch(player.name);
         }}
         aria-selected={selected}
         className={className}
@@ -385,7 +557,7 @@ function SearchPlayer({
   // A suggestion opens the page it names, never the result cards.
   return (
     <Link
-      {...getSearchLink(player, target === "results" ? "player" : target)}
+      {...getSearchLink(player.name, target === "results" ? "player" : target)}
       id={id}
       role="option"
       tabIndex={-1}

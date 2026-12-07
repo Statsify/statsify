@@ -17,6 +17,7 @@ export interface RecentPlayer {
   uuid: string;
   // The name when last seen, so a rename or a reused name can be caught.
   name: string;
+  color?: string;
 }
 
 const NONE: RecentPlayer[] = [];
@@ -92,7 +93,7 @@ export function updatePlayer(uuid: string, name: string | null) {
 
   for (const player of read()) {
     if (player.uuid !== uuid) recent.push(player);
-    else if (name !== null) recent.push({ uuid, name });
+    else if (name !== null) recent.push({ ...player, name });
   }
 
   write(recent);
