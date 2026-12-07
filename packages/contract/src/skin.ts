@@ -35,6 +35,12 @@ export const skin = {
     .input(UuidInput)
     .output(type<Blob>()),
 
+  texture: oc
+    .meta(openapi({ method: "GET", path: "/skin/texture", outputStructure: "detailed" }))
+    .meta(SITE_ONLY)
+    .input(UuidInput)
+    .output(type<{ headers: { "x-skin-model": "slim" | "classic" }; body: Blob }>()),
+
   render: oc
     .meta(openapi({ method: "GET", path: "/skin" }))
     .input(UuidInput)

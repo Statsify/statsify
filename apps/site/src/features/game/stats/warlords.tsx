@@ -161,7 +161,7 @@ function SpecTable({
         <Stat path={`${at}.damage`} color="§c" />
         <Stat path={`${at}.healing`} color="§a" />
         <Stat path={`${at}.prevent`} color="§b" />
-        <Stat path={`${at}.total`} color="§6" />
+        <Stat path={`${at}.total`} color="§6" glossary="warlordsTotal" />
       </StatRow>
     </StatTable>
   );
@@ -187,7 +187,7 @@ function ClassPage({ mode }: { mode: Class }) {
         <Stat path={`${mode}.damage`} color="§c" />
         <Stat path={`${mode}.healing`} color="§a" />
         <Stat path={`${mode}.prevent`} color="§b" />
-        <Stat path={`${mode}.total`} color="§6" />
+        <Stat path={`${mode}.total`} color="§6" glossary="warlordsTotal" />
       </StatRow>
     </MainTable>
   );

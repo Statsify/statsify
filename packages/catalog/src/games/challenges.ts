@@ -19,7 +19,7 @@ export const CHALLENGES: Game<ChallengeModes> = {
   key: "challenges",
   id: null,
   modes: CHALLENGE_MODES,
-  game: { total: { color: "§b" } },
+  game: { total: { color: "§b", glossary: "challengesTotal" } },
   shapes: childClasses(Challenges).map(
     ([game, type]): Shape => ({
       modes: [game],
@@ -27,7 +27,7 @@ export const CHALLENGES: Game<ChallengeModes> = {
         scanMetadata(type).map(([key, { leaderboard }]) => [
           key,
           key === "total"
-            ? { color: "§a" }
+            ? { color: "§a", glossary: "challengesTotal" }
             : { color: "§a", name: leaderboard.name ?? prettify(key) },
         ]),
       ),

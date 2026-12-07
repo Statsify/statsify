@@ -32,7 +32,6 @@
     "@tanstack/react-router": "1.170.45",
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.169.3",
-    "date-fns": "catalog:",
     "i18next": "26.5.3",
     "motion": "^12.23.25",
     "react": "^19.2.1",

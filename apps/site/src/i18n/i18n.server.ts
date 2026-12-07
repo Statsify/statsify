@@ -46,7 +46,14 @@ async function parseNamespace(key: string): Promise<Namespace | undefined> {
   }
 }
 
-// The browser only needs the bot's `stats` labels, not its whole namespace.
+// A stat's full name where its label shortens one, and what it is, by its
+// `glossary.*` key.
+export type GlossaryWords = Record<string, { name?: string; text?: string }>;
+
+const getGlossaryWords = (defaults?: Namespace) => (defaults?.glossary ?? {}) as GlossaryWords;
+
+// The browser only needs the bot's `stats` labels and the glossary's full
+// names, not its whole namespace.
 export async function loadResources(locale: string): Promise<Resource> {
   const locales = locale === DEFAULT_LOCALE ? [locale] : [locale, DEFAULT_LOCALE];
 
@@ -56,18 +63,38 @@ export async function loadResources(locale: string): Promise<Resource> {
         readNamespace(lng, "site"),
         readNamespace(lng, "default"),
       ]);
+      const names = Object.entries(getGlossaryWords(defaults))
+        .filter(([, { name }]) => name)
+        .map(([key, { name }]) => [key, { name }]);
 
       return [
         lng,
         {
           site: site ?? {},
-          default: { stats: defaults?.stats ?? {} },
+          default: {
+            stats: defaults?.stats ?? {},
+            glossary: Object.fromEntries(names),
+          },
         },
       ] as const;
     })
   );
 
   return Object.fromEntries(entries);
+}
+
+export async function readGlossary(locale: string): Promise<GlossaryWords> {
+  const [defaults, localized] = await Promise.all([
+    readNamespace(DEFAULT_LOCALE, "default"),
+    locale === DEFAULT_LOCALE ? undefined : readNamespace(locale, "default"),
+  ]);
+  const english = getGlossaryWords(defaults);
+  if (locale === DEFAULT_LOCALE) return english;
+
+  const own = getGlossaryWords(localized);
+  return Object.fromEntries(
+    Object.entries(english).map(([key, words]) => [key, { ...words, ...own[key] }])
+  );
 }
 
 function* leaves(value: unknown, path: string[] = []): Generator<[key: string, value: string]> {

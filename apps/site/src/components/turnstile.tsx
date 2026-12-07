@@ -15,9 +15,11 @@ interface TurnstileApi {
       sitekey: string;
       theme?: "light" | "dark" | "auto";
       size?: "normal" | "flexible" | "compact";
+      appearance?: "always" | "execute" | "interaction-only";
       callback: (token: string) => void;
       "expired-callback"?: () => void;
       "error-callback"?: () => void;
+      "before-interactive-callback"?: () => void;
     }
   ): string;
   remove(widgetId: string): void;
@@ -58,18 +60,24 @@ function loadTurnstile(): Promise<TurnstileApi> {
 export function Turnstile({
   siteKey,
   onToken,
+  onLoadError,
+  invisible = false,
   className,
 }: {
   siteKey: string;
   onToken: (token: string | undefined) => void;
+  onLoadError?: () => void;
+  invisible?: boolean;
   className?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
+  const loadError = useRef(onLoadError);
 
   useEffect(() => {
     callback.current = onToken;
-  }, [onToken]);
+    loadError.current = onLoadError;
+  }, [onToken, onLoadError]);
 
   useEffect(() => {
     const element = container.current;
@@ -87,12 +95,17 @@ export function Turnstile({
           sitekey: siteKey,
           theme: "dark",
           size: "flexible",
+          ...(invisible && {
+            appearance: "interaction-only",
+            "before-interactive-callback": () => callback.current(undefined),
+          }),
           callback: (token) => callback.current(token),
           "expired-callback": () => callback.current(undefined),
           "error-callback": () => callback.current(undefined),
         });
       } catch {
         callback.current(undefined);
+        if (!canceled) loadError.current?.();
       }
     }
 
@@ -102,7 +115,7 @@ export function Turnstile({
       canceled = true;
       if (widgetId) window.turnstile?.remove(widgetId);
     };
-  }, [siteKey]);
+  }, [siteKey, invisible]);
 
   return <div ref={container} className={className} />;
 }

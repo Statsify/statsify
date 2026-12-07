@@ -14,9 +14,13 @@ import { Skin } from "~/components/ui/skin";
 import { Turnstile } from "~/components/turnstile";
 import { formatCountdown } from "~/i18n/format";
 import { getRouteApi, useNavigate, useParams } from "@tanstack/react-router";
-import { lookupPlayer } from "./player-actions";
-import { useEffect, useState } from "react";
+import { type ActionResult, BROWSER_TIMEOUT_MS, lookupPlayer } from "./player-actions";
+import { useState } from "react";
+import { rememberPlayer } from "./resolve";
+import { useNow } from "./refresh-bar";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import type { PlayerIdentity } from "@statsify/contract";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
@@ -33,8 +37,28 @@ export function UnknownPlayer({ name }: { name: string }) {
   );
 }
 
+type Lookup = (
+  name: string,
+  token: string | undefined,
+  deadline: AbortSignal
+) => Promise<ActionResult<PlayerIdentity>>;
+
 export function PlayerNotFound() {
   const { name = "" } = useParams({ strict: false });
+  return <PlayerNotFoundView name={name} />;
+}
+
+// On phones the skin is 160 px, so the button lands mid-screen even when the
+// copy takes three lines.
+export function PlayerNotFoundView({
+  name,
+  lookup,
+  turnstileSiteKey,
+}: {
+  name: string;
+  lookup?: Lookup;
+  turnstileSiteKey?: string;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -44,10 +68,10 @@ export function PlayerNotFound() {
         <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
           {t("player.notFound.title")}
         </h1>
-        <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">
+        <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
           {t("player.notFound.description", { name })}
         </p>
-        {name && <LookupButton name={name} />}
+        {name && <LookupButton name={name} lookup={lookup} turnstileSiteKey={turnstileSiteKey} />}
       </div>
     </Error>
   );
@@ -62,53 +86,59 @@ type LookupState =
   | { status: "error" }
   | { status: "limited"; until: number };
 
-function LookupButton({ name }: { name: string }) {
-  const { turnstileSiteKey } = localeRoute.useLoaderData();
+export function LookupButton({
+  name,
+  lookup,
+  turnstileSiteKey: siteKey,
+}: {
+  name: string;
+  lookup?: Lookup;
+  turnstileSiteKey?: string;
+}) {
+  const configured = localeRoute.useLoaderData().turnstileSiteKey;
+  const turnstileSiteKey = siteKey ?? configured;
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [token, setToken] = useState<string>();
   const [widgetKey, setWidgetKey] = useState(0);
+  const [widgetFailed, setWidgetFailed] = useState(false);
+  // The widget's script loads on the first touch, hover or focus of the
+  // button, so a visitor who only reads the page doesn't fetch it.
+  const [wanted, setWanted] = useState(false);
+  const want = () => setWanted(true);
   const [state, setState] = useState<LookupState>({ status: "idle" });
-  const [now, setNow] = useState<number>();
-
-  useEffect(() => {
-    if (state.status !== "limited") return;
-    const { until } = state;
-    // Once a second until the wait is over, then no more renders while the page
-    // stays open.
-    const tick = () => {
-      const time = Date.now();
-      setNow(time);
-      if (time >= until) clearInterval(id);
-    };
-    const id = setInterval(tick, 1000);
-    tick();
-    return () => clearInterval(id);
-  }, [state]);
-
-  const remaining =
-    state.status === "limited" && now !== undefined
-      ? Math.max(0, Math.ceil((state.until - now) / 1000))
-      : 0;
+  const until = state.status === "limited" ? state.until : 0;
+  const now = useNow(until);
+  const remaining = now === undefined ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
   const needsToken = turnstileSiteKey !== "" && token === undefined;
-  const disabled = state.status === "pending" || needsToken || remaining > 0;
+  // Until the widget is wanted the button takes focus and presses, which load
+  // it.
+  const disabled = state.status === "pending" || (wanted && needsToken) || remaining > 0;
 
-  async function lookup() {
+  async function run() {
     setState({ status: "pending" });
 
-    const result = await lookupPlayer({ data: { name, token } }).catch(() => undefined);
+    const deadline = AbortSignal.timeout(BROWSER_TIMEOUT_MS);
+    const request = lookup
+      ? lookup(name, token, deadline)
+      : lookupPlayer({ data: { name, token }, signal: deadline });
+    const result = await request.catch(() => undefined);
 
     // Turnstile tokens are single-use: a fresh widget for the next attempt.
     setToken(undefined);
     setWidgetKey((key) => key + 1);
 
-    // A 500, a Cloudflare 429 or a dropped connection.
+    // A hung request reads as Hypixel not answering.
     if (!result) {
-      setState({ status: "error" });
+      setState({ status: deadline.aborted ? "unavailable" : "error" });
       return;
     }
 
     if (result.ok) {
+      // The page it opens would otherwise find the "not found" it remembers for
+      // the name.
+      rememberPlayer(queryClient, result.data);
       // The page that was asked for (a game page keeps its game and mode) under
       // the name Hypixel gave.
       await navigate({
@@ -133,7 +163,10 @@ function LookupButton({ name }: { name: string }) {
   }
 
   let message: string | undefined;
-  if (state.status === "unknown") message = t("player.notFound.unknown", { name });
+  // Without Cloudflare's script there's no token, so the button can't be
+  // pressed at all.
+  if (widgetFailed) message = t("player.notFound.verifyFailed");
+  else if (state.status === "unknown") message = t("player.notFound.unknown", { name });
   else if (state.status === "unavailable") message = t("player.notFound.unavailable");
   else if (state.status === "verification") message = t("player.notFound.verify");
   else if (state.status === "error") message = t("player.notFound.error");
@@ -144,16 +177,27 @@ function LookupButton({ name }: { name: string }) {
 
   return (
     <div className="flex w-full max-w-100 flex-col items-center gap-3 self-center">
-      {turnstileSiteKey && (
+      {turnstileSiteKey && wanted && (
         <Turnstile
           key={widgetKey}
           siteKey={turnstileSiteKey}
           onToken={setToken}
+          onLoadError={() => setWidgetFailed(true)}
           className="w-full"
         />
       )}
       <Button asChild variant="primary" className="w-full">
-        <button type="button" disabled={disabled} onClick={() => void lookup()}>
+        <button
+          type="button"
+          disabled={disabled}
+          onPointerEnter={want}
+          onPointerDown={want}
+          onFocus={want}
+          onClick={() => {
+            if (needsToken) want();
+            else void run();
+          }}
+        >
           {state.status === "pending"
             ? t("player.notFound.lookingUp")
             : t("player.notFound.lookup")}
