@@ -19,7 +19,7 @@ function Overview() {
   return (
     <Sidebar selections={<Selection path="kit" label="stats.class" color="§d" format={prettify} />}>
       <Stat path="coins" color="§6" />
-      <Stat path="levelFormatted" label="stats.level" color="§b" />
+      <Stat path="levelFormatted" label="stats.level" color="§b" session={false} />
     </Sidebar>
   );
 }

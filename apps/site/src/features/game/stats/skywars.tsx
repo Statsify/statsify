@@ -16,6 +16,8 @@ import {
   StatTable,
   doneColor,
   partsFor,
+  useMovedPaths,
+  usePage,
   useStatList,
 } from "./parts";
 import { formatTime, prettify } from "@statsify/util/util";
@@ -51,6 +53,8 @@ function Games({ mode }: { mode: TableMode }) {
 }
 
 function Headline({ mode }: { mode: TableMode }) {
+  const { session } = usePage();
+
   return (
     <MainTable aside={<Games mode={mode} />}>
       <StatRow>
@@ -66,16 +70,25 @@ function Headline({ mode }: { mode: TableMode }) {
       <StatRow>
         <Stat path={`${mode}.assists`} color="§a" />
         <Stat path={`${mode}.playtime`} color="§c" format={formatTime} />
+        {session && <Stat path={`${mode}.kit`} color="§6" format={prettify} />}
       </StatRow>
-      <Selections>
-        <Selection path={`${mode}.kit`} color="§6" format={prettify} />
-      </Selections>
+      {!session && (
+        <Selections>
+          <Selection path={`${mode}.kit`} color="§6" format={prettify} />
+        </Selections>
+      )}
+      {session && (
+        <StatRow>
+          <Stat path="level" label="stats.levelsGained" color="§b" />
+          <Stat path="exp" label="stats.expGained" color="§b" />
+        </StatRow>
+      )}
     </MainTable>
   );
 }
 
 function Challenges() {
-  const challenges = useStatList<SkyWars>("challenges");
+  const challenges = useMovedPaths(useStatList<SkyWars>("challenges"));
 
   return (
     <StatList>
@@ -93,6 +106,7 @@ function Page({ mode }: { mode: Mode }) {
 export const SKYWARS_PAGE: StatsGame<SkyWars, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   heading: ({ mode }) => (mode === "challenges" ? { word: "game.challenges", mode: null } : {}),
   level: (skywars, mode) =>
     mode === "challenges"

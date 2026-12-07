@@ -28,6 +28,13 @@ import { createI18n } from "~/i18n/i18n";
 import { canonicalLink, oembedLink, socialMeta } from "~/lib/social-meta";
 import { startClientSentry } from "~/lib/sentry";
 
+// A game page's search is also its loader's deps: its mode, submode and period.
+const GAME_ROUTES = new Set([
+  "/{-$locale}/player/$name/$game",
+  "/{-$locale}/player/$name/session/$game",
+  "/{-$locale}/compare/$a/$b/$game",
+]);
+
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: async ({ params, location }): Promise<{ locale: Locale }> => {
     const { locale } = params;
@@ -74,9 +81,9 @@ export const Route = createFileRoute("/{-$locale}")({
     // An index route's pathname ends in a slash its URL doesn't have.
     const leaf: AnyRouteMatch | undefined = matches.at(-1);
     const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
-    // Game pages include the loader's canonical search in their URLs.
+    // Only game routes put their search parameters in the canonical URL.
     const deps: Record<string, string | undefined> =
-      leaf?.routeId === "/{-$locale}/player/$name/$game" ? leaf.loaderDeps : {};
+      leaf && GAME_ROUTES.has(leaf.routeId) ? leaf.loaderDeps : {};
     const query = new URLSearchParams(
       Object.entries(deps).filter((entry): entry is [string, string] => entry[1] !== undefined)
     );

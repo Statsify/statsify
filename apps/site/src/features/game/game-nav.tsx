@@ -12,9 +12,9 @@ import { Link } from "@tanstack/react-router";
 import { Menu } from "~/components/icons/menu";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { cn } from "~/lib/util";
+import { type GameFrame, type GameScope, gameLink } from "./game-data";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { GameFrame } from "./game-data";
 
 type NavGame = GameFrame["games"][number];
 
@@ -42,14 +42,14 @@ function GameName({ game }: { game: NavGame }) {
 // The button is a `<details>`, so it opens before the page hydrates.
 export function GameNav({
   games,
-  username,
+  scope,
   current,
   open,
   wide = false,
   className,
 }: {
   games: NavGame[];
-  username: string;
+  scope: GameScope;
   current?: string;
   open?: boolean;
   /**
@@ -128,8 +128,7 @@ export function GameNav({
             {games.map((game) => (
               <li key={game.key}>
                 <Link
-                  to="/{-$locale}/player/$name/$game"
-                  params={{ name: username, game: game.key }}
+                  {...gameLink(scope, game.key)}
                   aria-current={ariaCurrent(game)}
                   onClick={close}
                   className={cn(
