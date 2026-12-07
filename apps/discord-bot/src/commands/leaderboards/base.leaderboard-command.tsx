@@ -13,11 +13,10 @@ import {
   ErrorMessage,
   IMessage,
   Interaction,
-  createCustomId,
   parseCustomId,
 } from "@statsify/discord";
 import { ButtonStyle } from "discord-api-types/v10";
-import { LEADERBOARD_ROUTE } from "./leaderboard.route.js";
+import { getLeaderboardCustomId } from "./leaderboard.route.js";
 import {
   LeaderboardProfile,
   LeaderboardProfileProps,
@@ -111,12 +110,7 @@ export class BaseLeaderboardCommand {
 
     if (page === null) return message;
 
-    // /guild leaderboard re-runs as /leaderboard guild
-    const subcommand = type === "guild" ? "guild" : context.getCommandName();
-    const leaderboard = context.option<string>("leaderboard");
-
-    const getCustomId = (action: string | number) =>
-      createCustomId(LEADERBOARD_ROUTE, interaction.getUserId(), action, subcommand, leaderboard);
+    const getCustomId = getLeaderboardCustomId(context, type);
 
     const row = new ActionRowBuilder([
       new ButtonBuilder()

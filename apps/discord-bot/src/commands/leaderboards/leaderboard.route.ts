@@ -9,9 +9,11 @@
 import {
   type AbstractCommandListener,
   ActionRowBuilder,
+  type CommandContext,
   type ComponentRoute,
   ModalBuilder,
   TextInputBuilder,
+  createCustomId,
 } from "@statsify/discord";
 import { LeaderboardQuery } from "@statsify/api-client";
 import type { LeaderboardType } from "./leaderboard.profile.js";
@@ -38,6 +40,21 @@ export function leaderboardRoute(listener: AbstractCommandListener): ComponentRo
       leaderboard,
     });
   };
+}
+
+export function getLeaderboardCustomId(context: CommandContext, type: LeaderboardType) {
+  // /guild leaderboard re-runs as /leaderboard guild
+  const subcommand = type === "guild" ? "guild" : context.getCommandName();
+  const leaderboard = context.option<string>("leaderboard");
+
+  return (action: string | number) =>
+    createCustomId(
+      LEADERBOARD_ROUTE,
+      context.getInteraction().getUserId(),
+      action,
+      subcommand,
+      leaderboard
+    );
 }
 
 function getSearchModal(
