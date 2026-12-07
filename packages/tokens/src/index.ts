@@ -69,25 +69,27 @@ export const panel = {
   shadowOpacity: BOX_SHADOW_OPACITY,
 } as const;
 
+const SANS = [
+  // "Mona" is an OFL Reserved Font Name, so the subset font is renamed.
+  '"Statsify Sans"',
+  '"Noto Sans"',
+  '"Noto Sans Thai"',
+  "system-ui",
+  '"Hiragino Sans"',
+  '"PingFang SC"',
+  '"PingFang TC"',
+  '"Microsoft YaHei"',
+  '"Apple SD Gothic Neo"',
+  '"Malgun Gothic"',
+  "sans-serif",
+];
+
 export const type = {
   families: {
-    // Monospace until the TTF arrives: closer to the pixel font's width than
-    // the browser's serif.
-    minecraft: '"Minecraft", ui-monospace, monospace',
-    sans: [
-      // "Mona" is an OFL Reserved Font Name, so the subset font is renamed.
-      '"Statsify Sans"',
-      '"Noto Sans"',
-      '"Noto Sans Thai"',
-      "system-ui",
-      '"Hiragino Sans"',
-      '"PingFang SC"',
-      '"PingFang TC"',
-      '"Microsoft YaHei"',
-      '"Apple SD Gothic Neo"',
-      '"Malgun Gothic"',
-      "sans-serif",
-    ].join(", "),
+    // A glyph neither the pixel font nor its Unifont slices have comes from the
+    // sans stack.
+    minecraft: ['"Minecraft"', ...SANS].join(", "),
+    sans: SANS.join(", "),
   },
   // Sizes are in px.
   scale: [16, 20, 24, 32, 48, 64, 112],

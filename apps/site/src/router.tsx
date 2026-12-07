@@ -18,6 +18,11 @@ export interface RouterContext {
   queryClient: QueryClient;
 }
 
+// A production build drops this branch, and `scripts/check-public-output.ts`
+// fails the build if any gallery code ships.
+if (import.meta.env.DEV)
+  await import("./gallery/route").then((gallery) => gallery.addGalleryRoute());
+
 export function getRouter() {
   const queryClient = new QueryClient();
 

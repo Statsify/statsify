@@ -7,31 +7,9 @@
  */
 
 import { z } from "zod";
-import type { Category, Difficulty } from "./boards";
 
 export const CATEGORIES = ["casual", "pvp", "classic"] as const;
 export const DIFFICULTIES = ["easy", "hard"] as const;
-
-// The eager route chunk imports this file, so it takes only types from boards.
-export const FormattedCategories: Record<Category, string> = {
-  casual: "Casual",
-  classic: "Classic",
-  pvp: "PvP",
-};
-
-export const CATEGORY_ICONS: Record<Category, string> = {
-  casual: "/icons/slime-ball.png",
-  pvp: "/icons/ender-eye.png",
-  classic: "/icons/snowball.png",
-};
-
-export const DIFFICULTY_COLORS: Record<Difficulty, { text: string; tab: string }> = {
-  easy: {
-    text: "text-mc-green",
-    tab: "text-mc-green/50 aria-pressed:text-mc-green",
-  },
-  hard: { text: "text-mc-red", tab: "text-mc-red/50 aria-pressed:text-mc-red" },
-};
 
 /* eslint-disable-next-line unicorn/prefer-top-level-await --
  * zod's fallback value, not a promise */

@@ -10,24 +10,49 @@ import styles from "./button.module.css";
 import { Slot, type SlotProps, Slottable } from "@radix-ui/react-slot";
 import { cn } from "~/lib/util";
 
+// `primary` is for a screen's one primary action.
+const VARIANTS = {
+  primary: "content:bg-green-500",
+  secondary: "content:bg-mc-dark-gray",
+} as const;
+
+const SIZES = {
+  regular: { root: styles.root, text: "text-mc-2" },
+  small: { root: cn(styles.root, styles.small), text: "text-mc-1.5" },
+} as const;
+
 export function Button({
   children,
   className,
   asChild = false,
+  variant = "secondary",
+  size = "regular",
   ...props
-}: SlotProps & { asChild?: boolean }) {
+}: SlotProps & {
+  asChild?: boolean;
+  variant?: keyof typeof VARIANTS;
+  size?: keyof typeof SIZES;
+}) {
   const Component = asChild ? Slot : "button";
+  const { root, text } = SIZES[size];
 
   return (
+    // The wrapper holds the focus ring, which the bevel clip would cut.
     <div
-      className={cn("text-mc-white", className)}
-      style={{ filter: `drop-shadow(8px 8px rgb(0 0 0 / 0.5))` }}
+      className={cn(
+        "relative text-mc-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mc-white",
+        root,
+        VARIANTS[variant],
+        className
+      )}
     >
+      <div aria-hidden className={`absolute inset-0 ${styles.shadow}`} />
       <Component
         {...props}
         data-slot="content"
         className={cn(
-          "w-full relative flex justify-center items-center gap-1 text-mc-2 select-none",
+          "w-full min-h-11 relative flex justify-center items-center gap-1 whitespace-nowrap select-none outline-none",
+          text,
           styles.button
         )}
       >

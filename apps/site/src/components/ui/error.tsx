@@ -28,7 +28,7 @@ export function Error({ children, className }: { className?: string; children: R
       />
       <div
         className={cn(
-          "w-container h-full min-h-150 flex flex-col items-center justify-center z-10",
+          "w-container h-full min-h-150 flex flex-col items-center justify-center gap-6 px-4 py-8 text-center z-10 md:px-8",
           className
         )}
       >
