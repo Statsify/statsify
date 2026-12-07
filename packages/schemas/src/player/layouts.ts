@@ -9,8 +9,6 @@
 import type { APIData } from "@statsify/util";
 import { Field } from "#metadata";
 
-// A game's layouts are one string, `name=slot0,slot1,,slot3;name=…`
-// with `*N` for four or more empty slots and `+` between a slot's tokens
 type Slots = (string | undefined)[];
 
 interface LayoutShape<T> {
@@ -49,7 +47,6 @@ export const LEGACY_LAYOUT: LayoutShape<APIData> = {
   },
 };
 
-// Stored with enchantment ids joined by `/`, since commas separate slots
 export const ITEM_LAYOUT: LayoutShape<APIData> = {
   slots(layout) {
     const slots: Slots = [];
@@ -74,8 +71,7 @@ export const ITEM_LAYOUT: LayoutShape<APIData> = {
     );
     const layout: Record<string, number[]> = {};
 
-    // A shared slot keeps Hypixel's key order, which picks the item it shows,
-    // so an item goes in once it's first in every slot it shares
+    // When items share a slot, the game shows the one whose key comes first
     for (;;) {
       const item = stacks
         .map((stack) => stack[0])
@@ -117,7 +113,6 @@ function packSlots(slots: Slots) {
   return packed.join(",");
 }
 
-// An emptied layout is kept as `name=`, since a missing one means the default
 function encodeLayouts(layouts: [name: string, slots: Slots][]) {
   return layouts.map(([name, slots]) => `${name}=${packSlots(slots)}`).join(";");
 }
@@ -150,7 +145,6 @@ export function decodeLayouts<T>(layouts: string, shape: LayoutShape<T>) {
   );
 }
 
-// Pit inventories arrive as `{ type: 0, data: [signed bytes] }` of gzipped NBT
 const encodeNbt = (nbt?: APIData) =>
   Array.isArray(nbt?.data) ? Buffer.from(nbt.data).toString("base64") : "";
 
