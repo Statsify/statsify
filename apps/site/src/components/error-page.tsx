@@ -34,8 +34,8 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
         <h1 className="text-mc-2 sm:text-mc-3 font-bold text-mc-red">
           {t("error.title", "Something Went Wrong")}
         </h1>
-        <p className="text-mc-1 sm:text-mc-1.5 text-mc-gray text-center">
-          {t("error.description", "Try again in a moment.")}
+        <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+          {t("error.description", "Statsify couldn't load this page. Try again in a moment.")}
         </p>
         {/* One primary action; home is a plain link. */}
         <div className="flex flex-col items-center gap-2 pt-2">

@@ -180,5 +180,30 @@ if (import.meta.vitest) {
         ).toEqual([]);
       });
     }
+
+    // A stat shown under its card's name (a map, a challenge) needs no entry.
+    it("explains every stat it shows under a label", async () => {
+      const { readFile } = await import("node:fs/promises");
+      const english = JSON.parse(
+        await readFile(
+          new URL("../../../../locales/en-US/default.json", import.meta.url),
+          "utf8",
+        ),
+      );
+      const unexplained = Object.values(GAMES)
+        .flatMap((game) => [
+          ...gameStats(game),
+          ...game.shapes.flatMap(({ modes }) =>
+            modes.flatMap((at) => modeStats(game, at)),
+          ),
+        ])
+        .filter(
+          (stat) =>
+            stat.name === undefined && !english.glossary?.[stat.glossary]?.text,
+        )
+        .map(({ path, glossary }) => `${path}: glossary.${glossary}`);
+
+      expect(unexplained).toEqual([]);
+    });
   });
 }

@@ -6,57 +6,62 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Box } from "~/components/ui/box";
 import { Button } from "~/components/ui/button";
-import { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
+import { Hint } from "~/components/ui/hint";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { MinecraftText } from "~/components/ui/minecraft-text";
+import { MinecraftText, getColorStyle } from "~/components/ui/minecraft-text";
 import { Search } from "~/components/search";
-import { SkinHead } from "~/components/ui/skin";
-import { cn } from "~/lib/util";
 import { formatPosition } from "@statsify/profiles/format-position";
-import { parseFormatting } from "@statsify/util/format-codes";
-import { useNumberFormat } from "~/i18n/use-number-format";
+import { StatNumber, useStatName } from "~/components/ui/stat";
+import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 import type { AroundMiss } from "./leaderboard-data";
-import type { CSSProperties } from "react";
-import type { LeaderboardPage } from "@statsify/contract";
+import type { ReactNode } from "react";
+import type { LeaderboardColumn, LeaderboardPage } from "@statsify/contract";
 
-const HEADER =
-  "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray";
-const PLAYER = "sticky start-0 col-span-3 grid grid-cols-subgrid border-black/30 max-md:border-e-2";
-const VALUES = "col-span-(--columns) grid grid-cols-subgrid";
-// Phone rows scroll under the frozen cells, so both need an opaque base.
-const BASE = "max-md:bg-blackify-800";
-const CELL = "flex h-12 items-center px-2";
-// Gradients, not colors, so they layer over the opaque base.
-const STRIPE = "bg-linear-to-r from-black/15 to-black/15";
-const HIGHLIGHT = "bg-linear-to-r from-white/35 to-white/35";
+// From `md` up (`LeaderboardCards`) a row's position, head and name share one
+// element across three columns, and its values another.
+export const HEADER =
+  "flex h-10 items-center border-b-2 border-black/30 bg-blackify-800 px-2 text-mc-1 text-mc-gray md:text-mc-1.5";
+export const PLAYER = "sticky col-span-3 grid grid-cols-subgrid";
+export const VALUES = "col-span-(--columns) grid grid-cols-subgrid";
+// Layers (gradients) over the panel.
+export const STRIPE = "bg-linear-to-r from-black/15 to-black/15";
+// Forced colors drop backgrounds, so there the highlighted row is a border.
+export const HIGHLIGHT =
+  "bg-linear-to-r from-white/35 to-white/35 forced-colors:border-y-2 forced-colors:border-[color:Highlight]";
 
-// From 33rem the widest position, the head, a full name and a value column fit.
-const NARROW_ONLY = "@min-[33rem]:hidden";
-const WIDE_ONLY = "@max-[33rem]:hidden";
-const FULL_NAME_COLUMN = "@min-[33rem]:[--name:18.25rem]";
+export function PlayerLink({
+  page,
+  name,
+  className,
+  children,
+}: {
+  page: LeaderboardPage;
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const target = page.gamePage;
+  if (!target)
+    return (
+      <Link to="/{-$locale}/player/$name" params={{ name }} className={className}>
+        {children}
+      </Link>
+    );
 
-function getNameColor(name: string): string {
-  let color = "";
-
-  for (const { code } of parseFormatting(name)) {
-    if (code?.kind === "color") color = `§${code.code}`;
-    else if (code?.kind === "hex") color = `§${code.hex}`;
-    else if (code?.kind === "reset") color = "";
-  }
-
-  return color;
+  return (
+    <Link
+      to="/{-$locale}/player/$name/$game"
+      params={{ name, game: target.game }}
+      search={{ mode: target.mode, submode: target.submode }}
+      className={className}
+    >
+      {children}
+    </Link>
+  );
 }
-
-const PHONE = "(width < 48rem)";
-
-const subscribePhone = (onChange: () => void) => {
-  const query = matchMedia(PHONE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
 
 export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage) {
   const ref = useRef<T>(null);
@@ -79,117 +84,43 @@ export function useHighlightScroll<T extends HTMLElement>(page: LeaderboardPage)
   return ref;
 }
 
-// From `md` up the header sticks to the page, so no ancestor may set overflow.
-export function LeaderboardTable({ page }: { page: LeaderboardPage }) {
+const LABEL_NAMESPACES = ["default", "site"];
+
+export function useColumnLabel(): (column: LeaderboardColumn) => string {
   const { t } = useTranslation();
-  const n = useNumberFormat();
-  // Only phones scroll the table, so the server renders their tab stop.
-  const phone = useSyncExternalStore(
-    subscribePhone,
-    () => matchMedia(PHONE).matches,
-    () => true
+
+  return (column) => {
+    const label = column.label
+      ? t(column.label, { ns: LABEL_NAMESPACES, defaultValue: column.name })
+      : column.name;
+    // A word that needs a value, like The Pit's "Tier {{tier}}", gives way to
+    // the column's name.
+    return label.includes("{{") ? column.name : label;
+  };
+}
+
+export function ColumnLabel({ column }: { column: LeaderboardColumn }) {
+  const text = useColumnLabel()(column);
+  const statName = useStatName();
+  return (
+    <Hint full={column.label ? statName(column.label) : undefined}>
+      {column.color ? <span {...getColorStyle(column.color)}>{text}</span> : text}
+    </Hint>
   );
+}
 
-  const highlightRef = useHighlightScroll<HTMLDivElement>(page);
+export function Value({ value }: { value: string | number }) {
+  return typeof value === "number" ? <StatNumber value={value} /> : value;
+}
 
-  if (page.rows.length === 0) {
-    return <p className="text-mc-1.5 text-mc-gray text-center">{t("leaderboards.empty")}</p>;
-  }
-
-  const format = (value: string | number) => (typeof value === "number" ? n(value) : value);
-
-  // The phone name column cedes room to a long position for a value column.
-  const positionLength = `#${n(page.rows[page.rows.length - 1].position)}`.length;
-  const cap = Math.min(90, Math.max(40, 108 - 6 * positionLength)) / 10 + 2.5;
-  const shortName = `clamp(4rem, ${cap}rem + 100cqw - 307px, ${cap}rem)`;
+export function Position({ position, className }: { position: number; className: string }) {
+  const n = useNumberFormat();
+  const exact = useExactNumber()(position);
 
   return (
-    <Box>
-      <section
-        aria-label={page.name}
-        /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex --
-         * a scrolling region, so keyboards can scroll it */
-        tabIndex={phone ? 0 : undefined}
-        className="@container max-h-svh overflow-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-white/60 md:max-h-none md:overflow-visible"
-      >
-        <div
-          className={cn(
-            "grid w-max min-w-full grid-cols-[max-content_max-content_minmax(var(--name),1fr)_repeat(var(--columns),max-content)] [--name:var(--short-name)] md:w-auto md:min-w-0 md:grid-cols-[max-content_max-content_minmax(0,1fr)_repeat(var(--columns),max-content)]",
-            FULL_NAME_COLUMN
-          )}
-          style={
-            {
-              "--columns": page.fields.length,
-              "--short-name": shortName,
-            } as CSSProperties
-          }
-        >
-          {/* The corner is frozen both ways, above the header row and the
-              player columns. */}
-          <div className={cn(PLAYER, "top-0 z-20 bg-blackify-800")}>
-            <div className={cn(HEADER, "justify-end")}>{t("leaderboards.position")}</div>
-            <div className={cn(HEADER, "col-span-2")}>{t("leaderboards.player")}</div>
-          </div>
-          {page.fields.map((field) => (
-            <div key={field} className={cn(HEADER, "sticky top-0 z-10 justify-end")}>
-              {field}
-            </div>
-          ))}
-          {page.rows.map((row, index) => {
-            const tone = row.highlight ? HIGHLIGHT : index % 2 === 1 && STRIPE;
-
-            return (
-              <Fragment key={row.uuid}>
-                <div className={cn(PLAYER, BASE, tone, "z-10")}>
-                  {/* `scroll-mt-10` keeps a `#<uuid>` row clear of the frozen
-                      header. */}
-                  <div
-                    id={row.uuid}
-                    ref={row.highlight ? highlightRef : undefined}
-                    className={cn(CELL, "scroll-mt-10 justify-end")}
-                  >
-                    <MinecraftText className="text-mc-1.5 md:text-mc-2">
-                      {formatPosition(n, row.position)}
-                    </MinecraftText>
-                  </div>
-                  <div className={cn(CELL, "justify-center", WIDE_ONLY)}>
-                    <SkinHead uuid={row.uuid} size={24} />
-                  </div>
-                  <div className={cn(CELL, "col-start-3 min-w-0 contain-inline-size")}>
-                    {/* `MinecraftText` puts its class on every segment, so a
-                        wrapper truncates. */}
-                    <Link
-                      to="/{-$locale}/player/$name"
-                      params={{ name: row.username }}
-                      className="flex min-h-11 min-w-0 items-center hover:underline"
-                    >
-                      <span className={cn("min-w-0 truncate", WIDE_ONLY)}>
-                        <MinecraftText className="text-mc-1.5 md:text-mc-2">
-                          {row.name}
-                        </MinecraftText>
-                      </span>
-                      <span className={cn("min-w-0 truncate", NARROW_ONLY)}>
-                        <MinecraftText className="text-mc-1.5">{`${getNameColor(row.name)}${row.username}`}</MinecraftText>
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-                <div className={cn(VALUES, BASE, tone)}>
-                  {row.values.map((value, column) => (
-                    <div
-                      key={page.fields[column]}
-                      className={cn(CELL, "justify-end text-mc-1.5 md:text-mc-2")}
-                    >
-                      {format(value)}
-                    </div>
-                  ))}
-                </div>
-              </Fragment>
-            );
-          })}
-        </div>
-      </section>
-    </Box>
+    <Hint full={exact && `#${exact}`}>
+      <MinecraftText className={className}>{formatPosition(n, position)}</MinecraftText>
+    </Hint>
   );
 }
 
@@ -202,7 +133,7 @@ export function PageNav({ field, page, pages }: { field: string; page: number; p
     // overflows.
     <nav
       className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
-      aria-label={t("leaderboards.title")}
+      aria-label={t("leaderboards.pages")}
     >
       <PageLink
         field={field}

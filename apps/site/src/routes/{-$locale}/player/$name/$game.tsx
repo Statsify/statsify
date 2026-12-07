@@ -7,13 +7,14 @@
  */
 
 import { DEFAULT_LOCALE } from "~/i18n/locales";
+import { backgroundFor, preloadBackground } from "~/components/ui/background";
 import { imageSize } from "@statsify/profiles/protocol";
 import { NotFound } from "~/components/not-found";
 import { ORPCError } from "@orpc/client";
 import { SANS_PRELOAD } from "~/lib/fonts";
 import { REDIRECT_HEADERS, possessive } from "~/lib/player-route";
 import { cacheHeaders } from "~/lib/cache";
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import {
   gamePageQuery,
@@ -27,25 +28,29 @@ import {
 import { StatsView } from "~/features/game/stats";
 import { localeData, socialMeta } from "~/lib/social-meta";
 import { removeFormatting } from "@statsify/util/util";
+import { playerTabIcon } from "~/lib/tab-icon";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { z } from "zod";
+import { useTranslation } from "react-i18next";
 
 const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
 
-// The router parses a numeric mode such as `?mode=123` as a number.
-const param = z
-  .unknown()
-  .transform((raw) =>
-    typeof raw === "string" || typeof raw === "number"
-      ? String(raw).slice(0, 32) || undefined
-      : undefined
-  )
-  .optional();
+// The router reads `?mode=123` as a number, and the API checks the value.
+const searchParam = (raw: unknown) =>
+  typeof raw === "string" || typeof raw === "number"
+    ? String(raw).slice(0, 32) || undefined
+    : undefined;
 
-const SearchSchema = z.object({ mode: param, submode: param, period: param });
+// Not a zod schema, since every first load carries the routes' search parsing.
+const validateSearch = (
+  search: Record<string, unknown>
+): { mode?: string; submode?: string; period?: string } => ({
+  mode: searchParam(search.mode),
+  submode: searchParam(search.submode),
+  period: searchParam(search.period),
+});
 
 export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
-  validateSearch: SearchSchema,
+  validateSearch,
   loaderDeps: ({ search }) => ({
     mode: search.mode,
     submode: search.submode,
@@ -64,6 +69,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
       });
     }
 
+    preloadBackground(backgroundFor(game));
     prefetchStatsGame(queryClient, game);
     const page = await queryClient
       .ensureQueryData(gamePageQuery(identity.uuid, game, deps.mode, deps.submode, deps.period))
@@ -110,6 +116,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     };
   },
   staleTime: 60_000,
+  staticData: { tabIcon: playerTabIcon },
   head: ({ loaderData, matches }) => {
     if (!loaderData) {
       return {
@@ -179,13 +186,27 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
             })
           : []),
       ],
-      links: [{ rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` }],
     };
   },
   headers: () => cacheHeaders(EDGE_CACHE),
-  notFoundComponent: () => <NotFound />,
+  notFoundComponent: GameNotFound,
   component: GamePage,
 });
+
+// The name in the URL is canonical by now.
+function GameNotFound() {
+  const { t } = useTranslation();
+  const { name } = Route.useParams();
+  return (
+    <NotFound
+      back={
+        <Link to="/{-$locale}/player/$name" params={{ name }}>
+          {t("notFound.backProfile", { name })}
+        </Link>
+      }
+    />
+  );
+}
 
 function GamePage() {
   const { uuid, game } = Route.useLoaderData();

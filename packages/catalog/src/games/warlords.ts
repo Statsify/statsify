@@ -24,7 +24,7 @@ const COLUMN: Record<string, StatEntry> = {
   damage: { color: "§c" },
   healing: { color: "§a" },
   prevent: { color: "§b" },
-  total: { color: "§6" },
+  total: { color: "§6", glossary: "warlordsTotal" },
 };
 
 export const WARLORDS: Game<WarlordsModes> = {

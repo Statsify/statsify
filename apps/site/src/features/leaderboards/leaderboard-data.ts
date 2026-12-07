@@ -6,13 +6,67 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import {
+  type GroupSummary,
+  type ListGroup,
+  fetchLeaderboardList,
+  filterGroups,
+} from "./leaderboard-list";
 import { ORPCError } from "@orpc/client";
+import { createServerFn } from "@tanstack/react-start";
+import { leaderboardList } from "~/server/leaderboard-list.server";
 import { notFound, redirect } from "@tanstack/react-router";
-import { resolvePlayer } from "~/features/player/resolve";
+import { ensurePlayer } from "~/features/player/resolve";
 import { rpc } from "~/lib/orpc";
-import type { LeaderboardGroup, LeaderboardPage } from "@statsify/contract";
+import { z } from "zod";
+import type { LeaderboardGame, LeaderboardPage } from "@statsify/contract";
+import type { QueryClient } from "@tanstack/react-query";
 
 const PAGE_SIZE = 25;
+
+export const MAX_QUERY_LENGTH = 64;
+
+export interface IndexData {
+  groups: GroupSummary[];
+  hash: string;
+  matches?: GroupSummary[];
+}
+
+const summaries = (groups: ListGroup[]): GroupSummary[] =>
+  groups.map(({ key, game, name, leaderboards }) => ({
+    key,
+    game,
+    name,
+    count: leaderboards.length,
+  }));
+
+export const getLeaderboardIndex = createServerFn({ method: "GET" })
+  .validator(z.object({ q: z.string().max(MAX_QUERY_LENGTH).optional() }))
+  .handler(async ({ data }): Promise<IndexData> => {
+    const list = await leaderboardList();
+    const matches = data.q?.trim() ? { matches: summaries(filterGroups(list.groups, data.q)) } : {};
+    return { groups: summaries(list.groups), hash: list.hash, ...matches };
+  });
+
+// The server's render has its own copy, so it leaves the list out of the page's
+// data.
+export const listForClient = (hash: string): Promise<ListGroup[] | undefined> =>
+  import.meta.env.SSR
+    ? Promise.resolve(undefined)
+    : fetchLeaderboardList(hash).catch(() => undefined);
+
+// Every leaderboard's field has a dot, so a key without one is a game's index.
+export const isGameKey = (field: string): boolean => !field.includes(".");
+
+export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame> {
+  try {
+    if (key.length <= 32) return await rpc.leaderboard.game({ key });
+  } catch (error) {
+    if (!(error instanceof ORPCError && error.code === "NOT_FOUND")) throw error;
+  }
+
+  throw notFound();
+}
 
 interface PageQuery {
   field: string;
@@ -32,6 +86,7 @@ export interface LeaderboardView {
 }
 
 export async function loadLeaderboardPage(
+  queryClient: QueryClient,
   field: string,
   { page, around }: { page: number; around?: string }
 ): Promise<LeaderboardView> {
@@ -56,7 +111,7 @@ export async function loadLeaderboardPage(
     return { page: shown, noindex: page > 0 };
   }
 
-  const identity = await resolvePlayer(around);
+  const identity = await ensurePlayer(queryClient, around);
   if (!identity)
     return {
       page: await requirePage({ field, page }),
@@ -84,19 +139,6 @@ export async function loadLeaderboardPage(
     miss: { kind: "unranked", name: identity.username },
     noindex: true,
   };
-}
-
-// "BedWars - Wins" and "BedWars Wins" read "Wins" under their BedWars heading.
-export function shortenLeaderboardNames(groups: LeaderboardGroup[]): LeaderboardGroup[] {
-  return groups.map((group) => ({
-    ...group,
-    leaderboards: group.leaderboards.map((leaderboard) => {
-      const short = /^ ?-? (.+)$/.exec(leaderboard.name.slice(group.name.length));
-      return leaderboard.name.startsWith(group.name) && short
-        ? { ...leaderboard, name: short[1] }
-        : leaderboard;
-    }),
-  }));
 }
 
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {

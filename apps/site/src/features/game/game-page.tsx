@@ -15,6 +15,7 @@ import { Cross } from "~/components/icons/cross";
 import {
   Children,
   type ReactNode,
+  type Ref,
   createContext,
   use,
   useEffect,
@@ -23,17 +24,29 @@ import {
   useState,
 } from "react";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
-import { Hidden, InlineStat, LeaderboardLink, StatCell } from "~/components/ui/stat";
+import { GameNav } from "./game-nav";
+import { Hint, Spoken } from "~/components/ui/hint";
+import {
+  Hidden,
+  InlineStat,
+  LeaderboardLink,
+  StatCell,
+  StatNumber,
+  glossaryKey,
+  useStatName,
+} from "~/components/ui/stat";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { Menu } from "~/components/icons/menu";
 import {
   MinecraftText,
   colorClass,
   getColorStyle,
   leadingColorClass,
 } from "~/components/ui/minecraft-text";
+import { MiniHeader } from "~/features/player/mini-header";
+import { PanelToggle, SharePanel } from "~/features/player/share-panel";
 import { RefreshBar } from "~/features/player/refresh-bar";
 import { SkinBust } from "~/components/ui/skin";
+import { StatInfo } from "./stat-info";
 import { cn } from "~/lib/util";
 import {
   type GameFrame,
@@ -43,12 +56,15 @@ import {
   modeSearch,
   periodSearch,
   submodeSearch,
+  unfurlCard,
 } from "./game-data";
+import { imageSize } from "@statsify/profiles/protocol";
 import { minigameXpBar } from "~/components/ui/progression";
 import { orpc } from "~/lib/orpc";
 import { refreshGame } from "~/features/player/player-actions";
+import { addRecentPlayer } from "~/features/player/recent";
 import { removeFormatting } from "@statsify/util/util";
-import { useNumberFormat } from "~/i18n/use-number-format";
+import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { StatCell as Stat, StatSection } from "@statsify/contract";
@@ -73,17 +89,17 @@ const ODD_LAST = "max-sm:[&>:last-child:nth-child(odd)]:col-span-2";
 const COLUMNS = [
   "grid-cols-1",
   "grid-cols-1",
-  "grid-cols-2",
-  `grid-cols-2 sm:grid-cols-3 ${ODD_LAST}`,
-  `grid-cols-2 sm:grid-cols-4 ${ODD_LAST}`,
-  `grid-cols-2 sm:grid-cols-5 ${ODD_LAST}`,
+  "grid-cols-snap-2",
+  `grid-cols-snap-2 sm:grid-cols-snap-3 ${ODD_LAST}`,
+  `grid-cols-snap-2 sm:grid-cols-snap-4 ${ODD_LAST}`,
+  `grid-cols-snap-2 sm:grid-cols-snap-5 ${ODD_LAST}`,
 ];
 
 const MOST_COLUMNS = COLUMNS.length - 1;
 
 const getGridColumns = (count: number, headline: boolean) =>
   headline && count === 3
-    ? "grid-cols-3"
+    ? "grid-cols-snap-3"
     : COLUMNS[count <= MOST_COLUMNS ? count : Math.ceil(count / Math.ceil(count / MOST_COLUMNS))];
 
 const sectionColumns = (rows: Stat[][]) =>
@@ -93,7 +109,7 @@ const sectionColumns = (rows: Stat[][]) =>
 const PHONE_TABS = 4;
 const DESKTOP_TABS = 10;
 
-const BOX_COLUMNS = ["", "", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-2"];
+const BOX_COLUMNS = ["", "", "lg:grid-cols-snap-2", "lg:grid-cols-snap-3", "lg:grid-cols-snap-2"];
 
 export function BoxPanels({ children }: { children: ReactNode }) {
   const count = Children.toArray(children).length;
@@ -110,7 +126,7 @@ const HeadlineAlone = createContext(false);
 
 export function HeadlinePanels({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
+    <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_round(down,40%,8px)]">
       <HeadlineAlone value={!aside}>{children}</HeadlineAlone>
       {aside && <div className="flex flex-col gap-2">{aside}</div>}
     </div>
@@ -134,11 +150,29 @@ export function GameShell({
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const nametag = useRef<HTMLDivElement>(null);
+  const shareId = useId();
+  const [sharing, setSharing] = useState(false);
+
+  useEffect(
+    () => addRecentPlayer({ uuid: page.uuid, name: page.username }),
+    [page.uuid, page.username]
+  );
+
   const mode = modeSearch(page, page.mode);
   const submode = submodeSearch(page, page.submode);
   const period = periodSearch(page, page.period);
+  // The card the page unfurls with, as its route's head picks it.
+  const card = new URLSearchParams({
+    game: page.game.key,
+    ...(mode && { mode }),
+    ...(submode && { submode }),
+    ...(period && { period }),
+    v: String(page.updatedAt),
+  });
+  const cardSize = imageSize(unfurlCard(page), "og");
 
-  const refresh = async (token: string | undefined) => {
+  const refresh = async (deadline: AbortSignal, auto: boolean, token: string | undefined) => {
     const result = await refreshGame({
       data: {
         uuid: page.uuid,
@@ -146,8 +180,10 @@ export function GameShell({
         mode,
         submode,
         period,
+        auto,
         token,
       },
+      signal: deadline,
     });
 
     if (result.ok) {
@@ -164,48 +200,101 @@ export function GameShell({
     return result;
   };
 
+  const shareToggle = (
+    <PanelToggle open={sharing} controls={shareId} onToggle={() => setSharing(!sharing)}>
+      {t("player.share.open")}
+    </PanelToggle>
+  );
+
   return (
     <div className="relative grow">
       <Background
         background={backgroundFor(page.game.key)}
         priority
+        viewport
         className="h-full"
         mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
       />
       <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
+      <MiniHeader
+        watch={nametag}
+        uuid={page.uuid}
+        name={page.displayName}
+        game={`${page.game.name}${heading.mode ? ` §r(${heading.mode}§r)` : ""}`}
+      />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[3fr_2fr]">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]">
           <GameHeader
+            ref={nametag}
             page={page}
             heading={heading}
-            className={level || overview ? "lg:row-span-2" : "lg:col-span-2"}
+            actions={shareToggle}
+            refresh={
+              <RefreshBar
+                updatedAt={page.updatedAt}
+                expiresAt={page.expiresAt}
+                refresh={refresh}
+                auto
+                beside={shareToggle}
+              />
+            }
+            className={cn(
+              level && overview && "lg:row-span-2",
+              !level && !overview && "md:col-span-2 md:w-fit"
+            )}
           />
           {level && <LevelPanel level={level} username={page.username} />}
-          <OverviewPlace
-            value={
-              level
-                ? undefined
-                : "lg:row-span-2 content:flex content:flex-col content:justify-center"
-            }
-          >
+          <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>
             {overview}
           </OverviewPlace>
           <RefreshBar
             updatedAt={page.updatedAt}
             expiresAt={page.expiresAt}
             refresh={refresh}
+            auto
             row
-            className="mb-2 lg:col-span-2 lg:mt-2 lg:mb-0"
+            className="max-md:hidden md:col-span-2 md:mt-2"
           />
         </div>
+        {sharing && (
+          <SharePanel
+            id={shareId}
+            name={page.username}
+            card={{ src: `/og/${page.uuid}.png?${card}`, ...cardSize }}
+            file={`${[page.username, page.game.key, mode, submode, period].filter(Boolean).join("-")}.png`}
+          />
+        )}
         <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
-          {page.games.length > 1 && <GameNav page={page} className="shrink-0" />}
+          {page.games.length > 1 && (
+            <GameNav
+              games={page.games}
+              username={page.username}
+              current={page.game.key}
+              className="shrink-0"
+            />
+          )}
           {page.modes.length > 1 && <ModeSwitcher page={page} />}
         </div>
         {page.submodes.length > 1 && <ModeSwitcher page={page} kind="submode" />}
         {(page.periods?.length ?? 0) > 1 && <ModeSwitcher page={page} kind="period" />}
         {page.window && <PeriodDates {...page.window} />}
-        <p className="text-mc-1 text-mc-gray">{t("game.hint", { name: page.username })}</p>
+        {page.games.find(({ key }) => key === page.game.key)?.played === false && (
+          <NeverPlayed name={page.username} game={removeFormatting(page.game.name)} />
+        )}
+        <p className="text-mc-1 text-mc-gray">
+          {t("game.hint", { name: page.username })}{" "}
+          <Link
+            to="/{-$locale}/leaderboards/$field"
+            params={{ field: page.game.key }}
+            search={{ mode: page.mode }}
+            hash={page.mode}
+            className="text-mc-yellow underline underline-offset-2"
+          >
+            {t("leaderboards.gameTitle", {
+              game: removeFormatting(page.game.name),
+            })}
+          </Link>
+        </p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
           {t("game.discord")}
           <Command command={botCommand(page)} />
@@ -230,34 +319,69 @@ function botCommand({ game, period, username }: GameFrame) {
   return `/${game.key}${period === undefined ? "" : ` ${period}`} player:${username}`;
 }
 
+export function NeverPlayed({ name, game }: { name: string; game: string }) {
+  const { t } = useTranslation();
+  return <p className="text-mc-1 text-mc-yellow">{t("game.neverPlayed", { name, game })}</p>;
+}
+
+export function NoStatMatches({ query }: { query: string }) {
+  const { t } = useTranslation();
+  return (
+    <p className="text-mc-1.5 text-mc-gray text-center">
+      {t("game.noMatches", { query: query.trim() })}
+    </p>
+  );
+}
+
 export function GameHeader({
   page,
   heading,
+  actions,
+  refresh,
   className,
+  ref,
 }: {
   page: GameFrame;
   heading: Heading;
+  actions?: ReactNode;
+  /**
+   * The refresh bar, in place of `actions` on phones (it carries them), so the
+   * tables start higher.
+   */
+  refresh?: ReactNode;
   className?: string;
+  ref?: Ref<HTMLDivElement>;
 }) {
   const { t } = useTranslation();
 
   return (
     <Box
+      ref={ref}
       className={cn("content:flex content:h-full content:items-center content:gap-4", className)}
     >
       <SkinBust uuid={page.uuid} className="h-24 w-16 shrink-0 sm:h-40 sm:w-28" />
-      <h1 className="flex min-w-0 grow flex-col gap-2">
-        <Link
-          to="/{-$locale}/player/$name"
-          params={{ name: page.username }}
-          className="wrap-break-word text-mc-2 hover:underline"
-        >
-          <MinecraftText>{page.displayName}</MinecraftText>
-        </Link>
-        <MinecraftText className="text-mc-1.5">
-          {headingText({ game: page.game, heading }, (key) => t(key))}
-        </MinecraftText>
-      </h1>
+      <div className="flex min-w-0 grow flex-col">
+        <h1 className="flex flex-col gap-2">
+          <Link
+            to="/{-$locale}/player/$name"
+            params={{ name: page.username }}
+            className="wrap-break-word text-mc-2 hover:underline"
+          >
+            <MinecraftText>{page.displayName}</MinecraftText>
+          </Link>
+          {/* Screen readers need a separator between the name and game. */}
+          <span className="sr-only"> · </span>
+          <MinecraftText className="text-mc-1.5">
+            {headingText({ game: page.game, heading }, (key) => t(key))}
+          </MinecraftText>
+        </h1>
+        {actions && (
+          <div className={cn("flex flex-wrap gap-x-4", refresh !== undefined && "max-md:hidden")}>
+            {actions}
+          </div>
+        )}
+        {refresh !== undefined && <div className="mt-2 md:hidden">{refresh}</div>}
+      </div>
     </Box>
   );
 }
@@ -272,10 +396,11 @@ export function LevelPanel({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const n = useNumberFormat();
+  const statName = useStatName();
   const { current, max, percent } = level.progression;
   const { colors } = level;
   const label = t(`default:${level.label}`);
+  const full = statName(level.label);
   const value = <MinecraftText>{level.current}</MinecraftText>;
 
   return (
@@ -287,10 +412,21 @@ export function LevelPanel({
     >
       <dl className="max-w-full">
         <StatCell
-          label={label}
+          label={
+            level.leaderboard ? (
+              <Spoken full={full}>{label}</Spoken>
+            ) : (
+              <Hint full={full}>{label}</Hint>
+            )
+          }
           value={
             level.leaderboard ? (
-              <LeaderboardLink field={level.leaderboard} username={username} stat={label}>
+              <LeaderboardLink
+                field={level.leaderboard}
+                username={username}
+                stat={label}
+                full={full}
+              >
                 {value}
               </LeaderboardLink>
             ) : (
@@ -315,7 +451,7 @@ export function LevelPanel({
       )}
       <dl>
         <InlineStat
-          label={t(`default:${level.progress}`)}
+          label={<Hint full={statName(level.progress)}>{t(`default:${level.progress}`)}</Hint>}
           value={
             max === undefined ? (
               <span className={cn("font-bold", colorClass(colors?.maxed ?? "§b"))}>
@@ -323,9 +459,13 @@ export function LevelPanel({
               </span>
             ) : (
               <>
-                <span className={colorClass(colors?.current ?? "§b")}>{n(current)}</span>
+                <span className={colorClass(colors?.current ?? "§b")}>
+                  <StatNumber value={current} />
+                </span>
                 {colors ? <span className={colorClass(colors.slash)}>/</span> : "/"}
-                <span className={colorClass(colors?.max ?? "§a")}>{n(max)}</span>
+                <span className={colorClass(colors?.max ?? "§a")}>
+                  <StatNumber value={max} />
+                </span>
               </>
             )
           }
@@ -365,6 +505,10 @@ const ROW_HEADING =
 
 const TableColumns = createContext("");
 
+// A row's heading sits under the panel's, or takes its level where the panel
+// has none (the headline table).
+const UnderHeading = createContext(false);
+
 export function StatGrid({
   heading,
   widest,
@@ -381,14 +525,17 @@ export function StatGrid({
   const alone = use(HeadlineAlone);
   const place = use(OverviewPlace);
   const columns = getGridColumns(widest, headline);
+  const titled = hasHeading(heading);
 
   return (
     <Box
       className={cn(headline && alone && "lg:col-span-2", overview && place)}
-      title={hasHeading(heading) ? <PanelTitle section={heading} /> : undefined}
+      title={titled ? <PanelTitle section={heading} /> : undefined}
     >
       <div className="flex flex-col gap-4">
-        <TableColumns value={columns}>{children}</TableColumns>
+        <UnderHeading value={titled}>
+          <TableColumns value={columns}>{children}</TableColumns>
+        </UnderHeading>
       </div>
     </Box>
   );
@@ -405,6 +552,7 @@ export function StatGridRow({
 }) {
   const { t } = useTranslation();
   const columns = use(TableColumns);
+  const RowHeading = use(UnderHeading) ? "h3" : "h2";
   const cells = selections ? (
     <dl className="flex flex-col gap-2">{children}</dl>
   ) : (
@@ -415,7 +563,7 @@ export function StatGridRow({
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className={ROW_HEADING}>{t(title)}</h3>
+      <RowHeading className={ROW_HEADING}>{t(title)}</RowHeading>
       {cells}
     </div>
   );
@@ -469,7 +617,7 @@ export function FoldedList({
   return (
     <Box>
       <details open={filtering} className="group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 outline-none focus-visible:outline-2 focus-visible:outline-white/60 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
           <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
           <h2 className="text-mc-1.5 font-bold">
             <SectionTitle section={heading} />
@@ -513,13 +661,19 @@ export function StatPanel({
   );
 }
 
-function useStatLabel(cell: Stat): { text: string; node: ReactNode } {
+function useStatLabel(cell: Stat): { text: string; full?: string } {
   const text = useLabelText()(cell);
-  return {
-    text,
-    node:
-      cell.name === undefined ? text : <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>,
-  };
+  const full = useStatName()(cell.label);
+  return { text, full: cell.name === undefined ? full : undefined };
+}
+
+function StatLabel({ cell }: { cell: Stat }) {
+  const text = useLabelText()(cell);
+  return cell.name === undefined ? (
+    text
+  ) : (
+    <MinecraftText>{`${cell.color}${cell.name}`}</MinecraftText>
+  );
 }
 
 export function useLabelText(): (cell: Stat) => string {
@@ -530,12 +684,14 @@ export function useLabelText(): (cell: Stat) => string {
       : removeFormatting(cell.name);
 }
 
-function StatValue({ cell }: { cell: Stat }) {
-  const n = useNumberFormat(cell.trim);
+function StatValue({ cell, linked = false }: { cell: Stat; linked?: boolean }) {
   if (cell.hidden) return <Hidden />;
   const value =
     typeof cell.value === "number" ? (
-      `${n(cell.value)}${cell.suffix ?? ""}`
+      <>
+        <StatNumber value={cell.value} trim={cell.trim} linked={linked} />
+        {cell.suffix ?? ""}
+      </>
     ) : (
       <MinecraftText>{`${cell.color}${cell.value}`}</MinecraftText>
     );
@@ -545,23 +701,42 @@ function StatValue({ cell }: { cell: Stat }) {
   return (
     <>
       {value}
-      <span className="text-mc-1 text-mc-gray">/{n(cell.of)}</span>
+      <span className="text-mc-1 text-mc-gray">
+        /<StatNumber value={cell.of} trim={cell.trim} linked={linked} />
+      </span>
     </>
   );
 }
 
 export function GameStat({ cell, username }: { cell: Stat; username: string }) {
   const { t } = useTranslation();
+  const exact = useExactNumber();
   const label = useStatLabel(cell);
-  const value = <StatValue cell={cell} />;
+  const value = <StatValue cell={cell} linked={cell.leaderboard !== null} />;
   const { className, style } = getColorStyle(cell.color);
+  const shown = cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : <StatLabel cell={cell} />;
+  const glossary =
+    cell.glossary ?? (label.full === undefined ? undefined : glossaryKey(cell.label));
 
   return (
     <StatCell
-      label={cell.short ? t(cell.short, { ns: LABEL_NAMESPACES }) : label.node}
+      label={
+        cell.leaderboard ? (
+          <Spoken full={label.full}>{shown}</Spoken>
+        ) : (
+          <Hint full={label.full}>{shown}</Hint>
+        )
+      }
+      info={glossary && <StatInfo glossary={glossary} label={label.text} />}
       value={
         cell.leaderboard ? (
-          <LeaderboardLink field={cell.leaderboard} username={username} stat={label.text}>
+          <LeaderboardLink
+            field={cell.leaderboard}
+            username={username}
+            stat={label.text}
+            full={label.full}
+            exact={typeof cell.value === "number" ? exact(cell.value) : undefined}
+          >
             {value}
           </LeaderboardLink>
         ) : (
@@ -586,8 +761,13 @@ export function ListStat({
   plain?: boolean;
   ticks?: boolean;
 }) {
+  const exact = useExactNumber();
   const label = useStatLabel(cell);
-  const value = ticks ? <Tick done={Number(cell.value) > 0} /> : <StatValue cell={cell} />;
+  const value = ticks ? (
+    <Tick done={Number(cell.value) > 0} />
+  ) : (
+    <StatValue cell={cell} linked={cell.leaderboard !== null} />
+  );
   const { className, style } = getColorStyle(cell.color);
 
   return (
@@ -600,10 +780,26 @@ export function ListStat({
           <GameIcon game={cell.icon} />
         </span>
       )}
-      <dt className={cn("min-w-0 grow truncate", !plain && "font-bold")}>{label.node}</dt>
+      <dt className={cn("min-w-0 grow truncate", !plain && "font-bold")}>
+        {cell.leaderboard ? (
+          <Spoken full={label.full}>
+            <StatLabel cell={cell} />
+          </Spoken>
+        ) : (
+          <Hint full={label.full}>
+            <StatLabel cell={cell} />
+          </Hint>
+        )}
+      </dt>
       <dd className="shrink-0">
         {cell.leaderboard ? (
-          <LeaderboardLink field={cell.leaderboard} username={username} stat={label.text}>
+          <LeaderboardLink
+            field={cell.leaderboard}
+            username={username}
+            stat={label.text}
+            full={label.full}
+            exact={!ticks && typeof cell.value === "number" ? exact(cell.value) : undefined}
+          >
             {value}
           </LeaderboardLink>
         ) : (
@@ -631,7 +827,7 @@ export function SelectionStat({ cell }: { cell: Stat }) {
   const { className, style } = getColorStyle(cell.color);
   return (
     <InlineStat
-      label={label.text}
+      label={<Hint full={label.full}>{label.text}</Hint>}
       value={<StatValue cell={cell} />}
       color={className}
       style={style}
@@ -742,7 +938,7 @@ export function ModeSwitcher({
                   resetScroll: false,
                 });
               }}
-              className="h-11 w-full min-w-0 appearance-none truncate bg-blackify-800 ps-3 pe-10 text-mc-1.5 text-white -outline-offset-2 focus-visible:outline-2 focus-visible:outline-white/60"
+              className="h-11 w-full min-w-0 appearance-none truncate bg-blackify-800 ps-3 pe-10 text-mc-1.5 text-white focus-visible:focus-ring-inset"
             >
               {options.map((option) => (
                 <option key={option.key} value={option.key}>
@@ -760,7 +956,7 @@ export function ModeSwitcher({
           <noscript>
             <button
               type="submit"
-              className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white -outline-offset-2 hover:bg-blackify-700 focus-visible:outline-2 focus-visible:outline-white/60"
+              className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset"
             >
               {t("game.go")}
             </button>
@@ -783,7 +979,7 @@ export function ModeSwitcher({
                 title={
                   option.mostPlayed && t(`${markWords(option.mostPlayed)}.${option.mostPlayed}`)
                 }
-                className="group flex h-full flex-col outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
+                className="group flex h-full flex-col"
               >
                 <Box className="grow text-mc-white/60 group-hover:text-mc-white group-aria-[current=page]:font-bold group-aria-[current=page]:text-mc-white content:flex content:min-h-11 content:items-center content:justify-center content:gap-2 content:px-2 content:py-1 content:text-center content:text-mc-1 content:text-balance md:content:justify-start md:content:px-3 md:content:py-0 md:content:text-start">
                   {option.mostPlayed && (
@@ -834,132 +1030,5 @@ function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
         end: format.format(end),
       })}
     </p>
-  );
-}
-
-const DESKTOP_GAMES = 10;
-
-type NavGame = GameFrame["games"][number];
-
-function GameName({ game }: { game: NavGame }) {
-  const { t } = useTranslation();
-
-  return (
-    <>
-      {game.id && hasGameIcon(game.id) && (
-        <span aria-hidden className="size-6 shrink-0">
-          <GameIcon game={game.id} />
-        </span>
-      )}
-      <MinecraftText className="min-w-0">{game.name}</MinecraftText>
-      {!game.played && <span className="sr-only"> {t("game.unplayed")}</span>}
-    </>
-  );
-}
-
-// The grid fills the positioned row shared with the mode switcher.
-export function GameNav({
-  page,
-  open,
-  className,
-}: {
-  page: GameFrame;
-  open?: boolean;
-  className?: string;
-}) {
-  const { t } = useTranslation();
-  const details = useRef<HTMLDetailsElement>(null);
-  const links = page.games.length <= DESKTOP_GAMES;
-  const close = () => {
-    if (details.current) details.current.open = false;
-  };
-
-  useEffect(() => {
-    const element = details.current;
-    if (!element) return;
-
-    const outside = (event: PointerEvent) => {
-      if (element.open && !element.contains(event.target as Node)) element.open = false;
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (!element.open || event.key !== "Escape") return;
-      element.open = false;
-      element.querySelector("summary")?.focus();
-    };
-    // Let pointerdown handle a click on the grid's padding.
-    const blur = (event: FocusEvent) => {
-      if (
-        element.open &&
-        event.relatedTarget instanceof Node &&
-        !element.contains(event.relatedTarget)
-      )
-        element.open = false;
-    };
-
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    element.addEventListener("focusout", blur);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-      element.removeEventListener("focusout", blur);
-    };
-  }, []);
-
-  const current = (game: NavGame) => (game.key === page.game.key ? "page" : undefined);
-
-  return (
-    <nav aria-label={t("game.games")} className={cn(links && "md:basis-full", className)}>
-      <details ref={details} open={open} className={cn("group/games w-fit", links && "md:hidden")}>
-        <summary className="flex h-11 cursor-pointer list-none items-center gap-2 bg-blackify-800 ps-3 pe-2 text-mc-1.5 text-white -outline-offset-2 select-none focus-visible:outline-2 focus-visible:outline-white/60 [&::-webkit-details-marker]:hidden">
-          <span className="max-md:sr-only">{t("game.games")}</span>
-          <Menu className="size-6 text-mc-gray md:hidden" />
-          <Chevron className="size-6 rotate-90 text-mc-gray group-open/games:-rotate-90 max-md:hidden" />
-        </summary>
-        <div className="absolute inset-x-0 top-full z-10 mt-2 bg-blackify-800 p-2 shadow-[4px_4px_0_rgb(0_0_0/0.84)]">
-          <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {page.games.map((game) => (
-              <li key={game.key}>
-                <Link
-                  to="/{-$locale}/player/$name/$game"
-                  params={{ name: page.username, game: game.key }}
-                  aria-current={current(game)}
-                  onClick={close}
-                  className={cn(
-                    "flex min-h-11 items-center gap-2 px-2 text-mc-1 outline-none hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/60 aria-[current=page]:bg-white/15 aria-[current=page]:font-bold",
-                    !game.played && "opacity-50"
-                  )}
-                >
-                  <GameName game={game} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </details>
-      {links && (
-        <ul className="hidden flex-wrap gap-x-1 gap-y-2 md:flex">
-          {page.games.map((game) => (
-            <li key={game.key}>
-              <Link
-                to="/{-$locale}/player/$name/$game"
-                params={{ name: page.username, game: game.key }}
-                aria-current={current(game)}
-                className="group block outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
-              >
-                <Box
-                  className={cn(
-                    "group-hover:brightness-125 content:flex content:min-h-11 content:items-center content:gap-2 content:px-3 content:py-0 content:text-mc-1 group-aria-[current=page]:font-bold",
-                    !game.played && "opacity-50"
-                  )}
-                >
-                  <GameName game={game} />
-                </Box>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </nav>
   );
 }

@@ -21,6 +21,12 @@ export const skinRouter = authed.skin.router({
     png(await context.skinService.getStoredRender(uuid))
   ),
 
+  texture: authed.skin.texture.handler(async ({ input: { uuid }, context }) => {
+    const { texture, slim } = await context.skinService.getStoredTexture(uuid);
+    // The texture doesn't carry its arm width.
+    return { headers: { "x-skin-model": slim ? "slim" : "classic" }, body: png(texture) };
+  }),
+
   render: authed.skin.render.handler(async ({ input: { uuid }, context }) =>
     png(await context.skinService.getRender(uuid, false))
   ),

@@ -20,6 +20,7 @@ export interface Heading {
   mode: string | null;
 }
 
+// The route's head uses this without loading the game view.
 export function headingText(
   page: Pick<GameFrame, "game"> & { heading: Heading },
   word: (key: string) => string

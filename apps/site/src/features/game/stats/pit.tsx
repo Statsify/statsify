@@ -18,7 +18,7 @@ const { Stat } = partsFor<Pit>();
 function Overview() {
   return (
     <Sidebar>
-      <Stat path="gold" color="§6" />
+      <Stat path="gold" color="§6" glossary="pitGold" />
       <Stat path="goldEarned" color="§6" />
       <Stat path="contractsCompleted" label="stats.contracts" color="§a" />
       <Stat path="renown" color="§e" />
@@ -47,7 +47,12 @@ function Aside() {
             params={{ tier: "III" }}
             color="§c"
           />
-          <Stat path="totalMysticsEnchanted" label="stats.total" color="§6" />
+          <Stat
+            path="totalMysticsEnchanted"
+            label="stats.total"
+            color="§6"
+            glossary="mysticsEnchanted"
+          />
         </StatRow>
       </StatTable>
       <StatTable title="game.sections.more">

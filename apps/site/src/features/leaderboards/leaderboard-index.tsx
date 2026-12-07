@@ -7,40 +7,104 @@
  */
 
 import { Box } from "~/components/ui/box";
+import { Chevron } from "~/components/icons/chevron";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
-import { FilterBox, wordMatcher } from "~/components/filter-box";
+import { FilterBox } from "~/components/filter-box";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
-import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { type MouseEvent, type SyntheticEvent, useRef, useState } from "react";
+import {
+  type GroupSummary,
+  type ListGroup,
+  boardLinksHtml,
+  fetchLeaderboardList,
+  filterGroups,
+} from "./leaderboard-list";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { builtLeaderboardList } from "~/server/leaderboard-list.server";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRouteApi, useHydrated, useRouter } from "@tanstack/react-router";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
-import type { LeaderboardGroup } from "@statsify/contract";
+import type { IndexData } from "./leaderboard-data";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-const boardCount = (groups: LeaderboardGroup[]) =>
+// One class on each list instead of one per link: there are thousands of them.
+const LIST =
+  "grid grid-cols-1 pt-2 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1.5 [&_a:hover]:bg-white/10 [&_a:hover]:underline [&_a:active]:bg-white/10";
+
+const boardHref = (prefix: string, field: string) =>
+  `${prefix}/leaderboards/${encodeURIComponent(field)}`;
+
+function useBoardLinks() {
+  const { locale } = localeRoute.useRouteContext();
+  const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
+  return {
+    prefix,
+    delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale),
+  };
+}
+
+// With `icons`, every summary keeps an icon slot so the names line up.
+function IndexPanel({
+  group,
+  open,
+  icons,
+  children,
+}: {
+  group: Omit<GroupSummary, "count">;
+  open: boolean;
+  icons?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Box className="content:py-2">
+      <details open={open} id={group.key || undefined} className="group scroll-mt-4">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
+          {icons && (
+            <span aria-hidden className="size-8 shrink-0">
+              {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
+            </span>
+          )}
+          <span className="grow">{group.name}</span>
+          <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
+        </summary>
+        {children}
+      </details>
+    </Box>
+  );
+}
+
+export function ListFailed() {
+  const { t } = useTranslation();
+  return <p className="text-mc-1 text-mc-yellow text-center">{t("leaderboards.listFailed")}</p>;
+}
+
+export function NoMatches({ query }: { query: string }) {
+  const { t } = useTranslation();
+  return (
+    <p className="text-mc-1.5 text-mc-gray text-center">
+      {t("leaderboards.noMatches", { query: query.trim() })}
+    </p>
+  );
+}
+
+const boardCount = (groups: ListGroup[]) =>
   groups.reduce((sum, group) => sum + group.leaderboards.length, 0);
 
-// Each group is a closed `<details>`, so its links cost no layout until opened.
-export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
+export function LeaderboardIndex({ groups, open }: { groups: ListGroup[]; open?: string }) {
   const { t } = useTranslation();
   const n = useNumberFormat();
-  const { locale } = localeRoute.useRouteContext();
-
-  // Plain anchors, since a router Link each hydrates measurably slower here.
-  const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-  const href = (field: string) => `${prefix}/leaderboards/${encodeURIComponent(field)}`;
-  const delegation = useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale);
+  const { prefix, delegation } = useBoardLinks();
   const [filter, setFilter] = useState("");
-  const matches = wordMatcher(filter);
   const filtering = filter.trim() !== "";
-
-  const visible = groups
-    .map((group) => ({
-      ...group,
-      leaderboards: group.leaderboards.filter(({ name }) => matches(`${group.name} ${name}`)),
-    }))
-    .filter((group) => group.leaderboards.length > 0);
+  const visible = filtering ? filterGroups(groups, filter) : groups;
 
   return (
     <div className="flex flex-col gap-4">
@@ -54,54 +118,163 @@ export function LeaderboardIndex({ groups }: { groups: LeaderboardGroup[] }) {
         })}
         className="max-w-200 self-center"
       />
-      {visible.length === 0 && (
-        <p className="text-mc-1.5 text-mc-gray text-center">
-          {t("leaderboards.noMatches", { query: filter.trim() })}
-        </p>
-      )}
-      {visible.map((group) => (
-        <Box key={group.name} className="content:py-2">
-          <details open={filtering} className="group">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
-              {group.game && hasGameIcon(group.game) && <GameIcon game={group.game} />}
-              <span className="grow">{group.name}</span>
-              <span className="text-mc-gray group-open:rotate-90">{">"}</span>
-            </summary>
-            {/* One class on the list instead of one per link: there are
-                thousands of them. */}
-            <ul
-              {...delegation}
-              className="grid grid-cols-1 pt-2 pb-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:px-3 [&_a]:text-mc-1 [&_a:hover]:bg-white/10 [&_a:hover]:underline"
-            >
+      {filtering && visible.length === 0 && <NoMatches query={filter} />}
+      <div className="flex flex-col gap-2">
+        {visible.map((group) => (
+          <IndexPanel key={group.key} group={group} open={filtering || group.key === open}>
+            <ul {...delegation} className={LIST}>
               {group.leaderboards.map(({ field, name }) => (
                 <li key={field}>
-                  <a href={href(field)}>{name}</a>
+                  <a href={boardHref(prefix, field)}>{name}</a>
                 </li>
               ))}
             </ul>
-          </details>
-        </Box>
-      ))}
+          </IndexPanel>
+        ))}
+      </div>
     </div>
   );
+}
+
+const serverList = createIsomorphicFn()
+  .server(() => builtLeaderboardList())
+  .client((): ListGroup[] | undefined => undefined);
+
+// The 2,700 links come in the server's HTML, not the page's data.
+export function AllLeaderboards({
+  data,
+  list: loaded,
+  query = "",
+}: {
+  data: IndexData;
+  list?: ListGroup[];
+  query?: string;
+}) {
+  const { t } = useTranslation();
+  const n = useNumberFormat();
+  const { prefix, delegation } = useBoardLinks();
+  const [list, setList] = useState(() => loaded ?? serverList());
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState(query);
+
+  const loadList = () => {
+    if (list) return;
+    setFailed(false);
+    fetchLeaderboardList(data.hash).then(setList, () => setFailed(true));
+  };
+
+  // Until the list is here, the server's render stands, for the query it
+  // rendered.
+  const rendered = list ? filter : query;
+  const filtering = rendered.trim() !== "";
+
+  const shown = useMemo(() => {
+    if (!list)
+      return (data.matches ?? data.groups).map((group) => ({
+        group,
+        html: undefined,
+      }));
+
+    return (filtering ? filterGroups(list, rendered) : list).map(({ leaderboards, ...group }) => ({
+      group: { ...group, count: leaderboards.length },
+      html: boardLinksHtml(leaderboards, (field) => boardHref(prefix, field)),
+    }));
+  }, [list, rendered, filtering, data, prefix]);
+
+  const total = data.groups.reduce((sum, { count }) => sum + count, 0);
+  const matched = shown.reduce((sum, { group }) => sum + group.count, 0);
+  const waiting = !list && filter.trim() !== query.trim();
+  const status = waiting
+    ? t("leaderboards.loading")
+    : t("filter.count", { shown: n(matched), total: n(total) });
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* With scripts the box filters as you type; without, it submits `?q=`
+          with the Go button. */}
+      <form
+        method="get"
+        action={`${prefix}/leaderboards`}
+        onSubmit={(event) => event.preventDefault()}
+        className="flex w-full max-w-200 gap-2 self-center"
+      >
+        <FilterBox
+          value={filter}
+          onChange={(value) => {
+            setFilter(value);
+            loadList();
+          }}
+          onIntent={loadList}
+          name="q"
+          label={t("leaderboards.filter")}
+          // A failed load says so under the box, where it doesn't crowd out
+          // what was typed.
+          count={failed ? undefined : status}
+        />
+        <noscript>
+          <button
+            type="submit"
+            className="h-11 shrink-0 bg-blackify-800 px-3 text-mc-1.5 text-white hover:bg-blackify-700 focus-visible:focus-ring-inset"
+          >
+            {t("game.go")}
+          </button>
+        </noscript>
+      </form>
+      {failed && <ListFailed />}
+      {filtering && shown.length === 0 && <NoMatches query={rendered} />}
+      <div className="flex flex-col gap-2">
+        {shown.map(({ group, html }) => (
+          <IndexPanel key={group.key} group={group} open={filtering} icons>
+            <div {...delegation}>
+              {!filtering && (
+                <a
+                  href={boardHref(prefix, group.key)}
+                  className="flex min-h-11 items-center px-3 pt-2 text-mc-1.5 text-mc-yellow hover:bg-white/10 hover:underline active:bg-white/10"
+                >
+                  {t("leaderboards.gameTitle", { game: group.name })}
+                </a>
+              )}
+              <BoardLinks id={`boards-${group.key}`} html={html} />
+            </div>
+          </IndexPanel>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Hydrating without the list reads the server's markup back, so it matches.
+function BoardLinks({ id, html }: { id: string; html?: string }) {
+  const hydrated = useHydrated();
+  const [server] = useState(() =>
+    html === undefined && !hydrated && typeof document !== "undefined"
+      ? (document.querySelector(`#${id}`)?.innerHTML ?? "")
+      : ""
+  );
+
+  return <ul id={id} className={LIST} dangerouslySetInnerHTML={{ __html: html ?? server }} />;
 }
 
 // A router Link's intent delay, so a sweep doesn't preload every row.
 const PRELOAD_DELAY_MS = 50;
 
-// Gives the plain anchors a router Link's preload and navigation.
+// A link's field is its last path segment, so the thousands of links carry no
+// attribute for it.
 function useLinkDelegation(locale: string | undefined) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const options = (event: SyntheticEvent) => {
-    const anchor = event.target instanceof Element ? event.target.closest("a") : null;
-    if (!anchor) return;
-    const field = decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
-    return {
-      to: "/{-$locale}/leaderboards/$field",
-      params: { locale, field },
-    } as const;
+    const anchor =
+      event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+    const field =
+      anchor && decodeURIComponent(anchor.pathname.slice(anchor.pathname.lastIndexOf("/") + 1));
+    return field
+      ? ({
+          to: "/{-$locale}/leaderboards/$field",
+          params: { locale, field },
+        } as const)
+      : undefined;
   };
 
   const preload = (event: SyntheticEvent) => {

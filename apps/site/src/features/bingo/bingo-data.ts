@@ -6,11 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { resolvePlayer } from "~/features/player/resolve";
+import { ensurePlayer } from "~/features/player/resolve";
 import { rpc } from "~/lib/orpc";
 import type { BingoPlayer } from "@statsify/contract";
+import type { QueryClient } from "@tanstack/react-query";
 
-export async function loadBingoPlayer(name: string): Promise<BingoPlayer | null> {
-  const identity = await resolvePlayer(name);
+export async function loadBingoPlayer(
+  queryClient: QueryClient,
+  name: string
+): Promise<BingoPlayer | null> {
+  const identity = await ensurePlayer(queryClient, name);
   return identity && (await rpc.player.bingo({ uuid: identity.uuid }));
 }

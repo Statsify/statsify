@@ -24,7 +24,7 @@ export const SKYWARS: Game<SkyWarsModes> = {
   modes: SKYWARS_MODES,
   game: {
     // The level's leaderboard ranks EXP instead of the formatted level.
-    exp: { color: "§b" },
+    exp: { color: "§b", glossary: "level" },
     coins: { color: "§6" },
     tokens: { color: "§2" },
     souls: { color: "§b" },

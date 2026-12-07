@@ -17,6 +17,7 @@ import {
   ListRowLines,
   ListRows,
   ListStat,
+  NoStatMatches,
   SelectionStat,
   StatGrid,
   StatGridRow,
@@ -70,6 +71,7 @@ interface StatRead<G, P extends string = StatPath<G>> {
   // A 0 means never set, which ranks on no leaderboard.
   unset?: boolean;
   hidden?(stats: G): boolean;
+  glossary?: string;
   trim?: boolean;
 }
 
@@ -98,6 +100,7 @@ interface AnyRead {
   text?(stats: object): string;
   unset?: boolean;
   hidden?(stats: object): boolean;
+  glossary?: string;
   trim?: boolean;
 }
 
@@ -187,6 +190,7 @@ function getStatValue(
     ...(stat.suffix && !hidden && { suffix: stat.suffix }),
     ...(of !== undefined && { of }),
     leaderboard: ranked ? `stats.${page.game.key}.${stat.path}` : null,
+    ...(stat.glossary && { glossary: stat.glossary }),
     ...(stat.trim && { trim: true }),
   };
 }
@@ -559,6 +563,7 @@ export function StatSearch({ children }: { children: ReactNode }) {
         label={t("game.filter")}
         count={t("filter.count", { shown: n(shown), total: n(lines.length) })}
       />
+      {shown === 0 && <NoStatMatches query={filter} />}
       <ListFilter value={filter}>{children}</ListFilter>
     </>
   );

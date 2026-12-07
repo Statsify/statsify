@@ -305,7 +305,12 @@ function EnderSpleef() {
           <StatRow>
             <Stat path="enderSpleef.bigShot" color="§a" />
             <Stat path="enderSpleef.tripleShot" color="§c" />
-            <Stat path="enderSpleef.powerupActivations" label="stats.total" color="§6" />
+            <Stat
+              path="enderSpleef.powerupActivations"
+              label="stats.total"
+              glossary="powerupActivations"
+              color="§6"
+            />
           </StatRow>
         </StatTable>
       }

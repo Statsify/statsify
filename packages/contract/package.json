@@ -6,6 +6,7 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./refresh": "./src/refresh.ts",
     "./site": "./src/site/index.ts",
     "./site/errors": "./src/site/errors.ts",
     "./minified": {

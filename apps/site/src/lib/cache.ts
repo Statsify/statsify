@@ -15,3 +15,8 @@ export function cacheHeaders(edge: string): Record<string, string> {
     "CDN-Cache-Control": edge,
   };
 }
+
+export const IMMUTABLE_HEADERS = {
+  "Cache-Control": "public, max-age=31536000, immutable",
+  "CDN-Cache-Control": "max-age=31536000",
+};

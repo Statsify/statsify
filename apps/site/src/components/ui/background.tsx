@@ -6,9 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { cn } from "~/lib/util";
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 
 // These are blurred already, so nothing needs a backdrop filter over them.
 const BACKGROUNDS = [
@@ -30,6 +29,13 @@ export const backgroundFor = (name: string): BackgroundName =>
 
 const getBackgroundSrc = (background: BackgroundName) => `/backgrounds/${background}.webp`;
 
+export function preloadBackground(background: BackgroundName) {
+  // The server's HTML already asks for the image early.
+  if (typeof Image === "undefined") return;
+  const image = new Image();
+  image.src = getBackgroundSrc(background);
+}
+
 export function Background({
   background,
   className,
@@ -45,18 +51,12 @@ export function Background({
   // on pages whose content changes height in place.
   viewport?: boolean;
 }) {
-  const oldBackground = useRef<BackgroundName | undefined>(undefined);
-  const opacity = useMotionValue(0);
-  const reduceMotion = useReducedMotion();
-
-  // With reduced motion the new background replaces the old one without the
-  // crossfade.
-  useEffect(() => {
-    opacity.jump(1);
-    oldBackground.current = background;
-    const controls = animate(opacity, 0, { duration: reduceMotion ? 0 : 0.4 });
-    return () => controls.stop();
-  }, [background, opacity, reduceMotion]);
+  // CSS fades the old background out, so every page doesn't load Motion for it.
+  const [shown, setShown] = useState<{
+    background: BackgroundName;
+    old?: BackgroundName;
+  }>({ background });
+  if (shown.background !== background) setShown({ background, old: shown.background });
 
   const image = viewport
     ? "absolute inset-x-0 top-0 h-svh w-full object-cover object-top"
@@ -79,15 +79,15 @@ export function Background({
         className={image}
         style={{ mask }}
       />
-      {oldBackground.current && oldBackground.current !== background && (
-        <motion.div style={{ opacity }}>
-          <img
-            src={getBackgroundSrc(oldBackground.current)}
-            alt=""
-            className={image}
-            style={{ mask }}
-          />
-        </motion.div>
+      {shown.old && (
+        <img
+          key={`${shown.old}:${background}`}
+          src={getBackgroundSrc(shown.old)}
+          alt=""
+          className={cn(image, "animate-fade-out")}
+          style={{ mask }}
+          onAnimationEnd={() => setShown({ background })}
+        />
       )}
     </div>
   );
