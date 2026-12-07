@@ -20,6 +20,7 @@ import {
   modeName,
   partsFor,
   rankPaths,
+  useMovedPaths,
   usePage,
   useStatList,
   useStats,
@@ -38,7 +39,7 @@ type Period = {
 
 const { Stat, ComputedStat, StatLine } = partsFor<Quests>();
 
-// The API checks the period.
+// The API checks the period, and a session shows all time.
 const toPeriod = (period = "overall") => period as Period;
 
 const getGame = (path: Path) => path.split(".")[1];
@@ -64,9 +65,9 @@ function Overview({ mode, period }: { mode: Mode; period?: string }) {
   return (
     <Sidebar>
       <Stat path="total" color="§b" glossary="questsTotal" />
-      <ComputedStat label="stats.monthlyTotal" color="§b" value={monthlyTotal} />
-      <Stat path="weeklyTotal" color="§b" />
-      <Stat path="dailyTotal" color="§b" />
+      <ComputedStat label="stats.monthlyTotal" color="§b" value={monthlyTotal} session={false} />
+      <Stat path="weeklyTotal" color="§b" session={false} />
+      <Stat path="dailyTotal" color="§b" session={false} />
       {mode !== "overall" && (
         <Stat
           path={`${at}.${mode}.total`}
@@ -84,7 +85,7 @@ function Overview({ mode, period }: { mode: Mode; period?: string }) {
 function Games({ period }: { period: Period }) {
   const quests = useStats<Quests>();
   const page = usePage();
-  const totals = useStatList<Quests>(period);
+  const totals = useMovedPaths(useStatList<Quests>(period));
 
   if (period === "overall") {
     return (
@@ -128,7 +129,7 @@ function Games({ period }: { period: Period }) {
 function GameQuests({ mode, period }: { mode: Game; period: Period }) {
   const quests = useStats<Quests>();
   const { names } = usePage();
-  const paths = rankPaths(quests, useStatList<Quests>(`${period}.${mode}`));
+  const paths = rankPaths(quests, useMovedPaths(useStatList<Quests>(`${period}.${mode}`)));
 
   if (period !== "overall") {
     return (

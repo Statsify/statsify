@@ -26,7 +26,7 @@ function Overview() {
       <Stat path="tokens" color="§e" />
       <Stat path="overallWins" color="§a" />
       <Stat path="zombieKills" color="§2" />
-      <Stat path="mostVampireKills" color="§c" />
+      <Stat path="mostVampireKills" color="§c" session={false} />
     </Sidebar>
   );
 }

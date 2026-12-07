@@ -11,6 +11,7 @@ import { BOX_GAP, Box, CELL, HEADING_BOX, StatBox } from "~/components/ui/box";
 import { ClockScript } from "~/lib/clock";
 import { Discord } from "~/components/icons/discord";
 import { GameNav } from "~/features/game/game-nav";
+import { type GameScope, gameLink } from "~/features/game/game-data";
 import { Hint, Spoken } from "~/components/ui/hint";
 import { IMAGE_VARIANTS } from "@statsify/profiles/protocol";
 import {
@@ -27,6 +28,7 @@ import { Link } from "@tanstack/react-router";
 import { MinecraftText, getColorStyle, nameColor } from "~/components/ui/minecraft-text";
 import { MiniHeader } from "./mini-header";
 import { PanelToggle, SharePanel, useRevealOnOpen } from "./share-panel";
+import { LoginDate } from "./login-date";
 import { RefreshBar, savedDate, useNow } from "./refresh-bar";
 import { SignaturePanel } from "./signature-panel";
 import { SkinBust, SkinHead } from "~/components/ui/skin";
@@ -37,7 +39,7 @@ import { minigameXpBar } from "~/components/ui/progression";
 import { orpc } from "~/lib/orpc";
 import { playerPageQuery } from "./resolve";
 import { refreshPlayer } from "./player-actions";
-import { relativeTime, shortDate } from "~/i18n/format";
+import { relativeTime } from "~/i18n/format";
 import { addRecentPlayer } from "./recent";
 import { useExactNumber, useNumberFormat } from "~/i18n/use-number-format";
 import { useQueryClient } from "@tanstack/react-query";
@@ -120,7 +122,7 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div
           className={cn(
-            "grid grid-cols-1 md:grid-cols-[auto_1fr] xl:grid-cols-[fit-content(50%)_auto_1fr]",
+            "grid grid-cols-1 md:grid-cols-[auto_1fr] xl:grid-cols-[fit-content(50%)_1fr]",
             BOX_GAP
           )}
         >
@@ -160,7 +162,7 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
             <PlayerFacts
               page={page}
               fetchedAt={fetchedAt}
-              className="md:col-start-2 md:row-start-2 xl:col-span-full xl:col-start-1 xl:grid-cols-3"
+              className="md:col-start-2 md:row-start-2 xl:col-span-full xl:col-start-1 xl:row-start-3 xl:grid-cols-3 xl:[&>:last-child:nth-child(3n+1)]:col-span-3 xl:[&>:last-child:nth-child(3n+2)]:col-span-2"
             />
           </div>
           <RefreshBar
@@ -168,17 +170,17 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
             expiresAt={page.expiresAt}
             refresh={refresh}
             auto
-            className="mb-2 md:col-span-full md:row-start-3 md:mt-2 md:mb-0 xl:row-start-3"
+            className="mb-2 md:col-span-full md:row-start-3 md:mt-2 md:mb-0 xl:row-start-4"
           />
           <NetworkLevelPanel
             level={page.level}
             username={page.username}
-            className="md:col-start-1 md:row-start-2 xl:col-start-2 xl:row-start-1"
+            className="md:col-start-1 md:row-start-2"
           />
           <OverviewPanel
             overview={page.overview}
             username={page.username}
-            className="md:col-start-2 md:row-start-2 xl:col-start-3 xl:row-start-1"
+            className="md:col-start-2 md:row-start-2 xl:row-span-2 xl:row-start-1"
           />
         </div>
         {sharing && (
@@ -200,10 +202,10 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
         )}
         {page.games.length > 0 && (
           <div className="relative md:hidden">
-            <GameNav games={navGames} username={page.username} wide />
+            <GameNav games={navGames} scope={{ kind: "player", name: page.username }} wide />
           </div>
         )}
-        <GameGrid games={page.games} username={page.username} />
+        <GameGrid games={page.games} scope={{ kind: "player", name: page.username }} />
         <SignaturePanel page={page} />
       </div>
     </div>
@@ -275,7 +277,13 @@ function NametagPanel({ page, actions }: { page: PlayerPage; actions: ReactNode 
           {page.guild?.tagFormatted && (
             <>
               {" "}
-              <MinecraftText>{page.guild.tagFormatted}</MinecraftText>
+              <Link
+                to="/{-$locale}/guild/$name"
+                params={{ name: page.guild.name }}
+                className="hover:underline"
+              >
+                <MinecraftText>{page.guild.tagFormatted}</MinecraftText>
+              </Link>
             </>
           )}
         </h1>
@@ -523,16 +531,12 @@ function OverviewPanel({
     );
   }
 
-  // Two wide beside the level from `xl`, unless the guild row's three cells
-  // need the four columns. Columns never get
-  // narrower than their values, so the row takes its room from the nametag
-  // rather than run values together.
+  // The columns keep their space when the nametag gets wider.
   return (
     <div
       className={cn(
         "grid grid-cols-snap-2 sm:grid-cols-snap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:[&>:last-child:nth-child(4n+3)]:col-span-2",
         BOX_GAP,
-        !overview.guildMember && "xl:grid-cols-snap-2",
         className
       )}
     >
@@ -554,7 +558,7 @@ function OverviewPanel({
 }
 
 function PlayerFacts({
-  page: { guild, status, games, username, updatedAt, expiresAt },
+  page: { guild, status, games, username, updatedAt, expiresAt, session },
   fetchedAt,
   className,
 }: {
@@ -569,7 +573,7 @@ function PlayerFacts({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2",
+        "grid grid-cols-1 sm:grid-cols-2 sm:max-xl:[&>:last-child:nth-child(odd)]:col-span-2",
         BOX_GAP,
         className
       )}
@@ -578,7 +582,15 @@ function PlayerFacts({
         <Fact>
           <InlineStat
             label={t("default:stats.guild.guild")}
-            value={guild.name}
+            value={
+              <Link
+                to="/{-$locale}/guild/$name"
+                params={{ name: guild.name }}
+                className={cn(STAT_LINK, "after:inset-0")}
+              >
+                {guild.name}
+              </Link>
+            }
             color="text-mc-dark-green"
             large
           />
@@ -652,6 +664,24 @@ function PlayerFacts({
           large
         />
       </Fact>
+      {session && (
+        <Fact>
+          <InlineStat
+            label={t("session.title")}
+            value={
+              <Link
+                to="/{-$locale}/player/$name/session"
+                params={{ name: username }}
+                className={cn(STAT_LINK, "after:inset-0")}
+              >
+                <LoginDate ms={session.start} linked />
+              </Link>
+            }
+            color="text-mc-dark-aqua"
+            large
+          />
+        </Fact>
+      )}
     </div>
   );
 }
@@ -713,72 +743,54 @@ function HiddenStatus() {
   );
 }
 
-const twoDigits = (value: number) => String(value).padStart(2, "0");
+// Each column needs room for two 32 px cells side by side.
+const GAME_COLUMNS = "md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4";
 
-// Not `Intl`, whose ICU versions differ in the space before AM/PM and break
-// hydration.
-function loginText(ms: number): string {
-  const date = new Date(ms);
-  const hours = date.getUTCHours();
-  const day = `${twoDigits(date.getUTCMonth() + 1)}/${twoDigits(date.getUTCDate())}/${twoDigits(date.getUTCFullYear() % 100)}`;
-  return `${day}, ${twoDigits(hours % 12 || 12)}:${twoDigits(date.getUTCMinutes())} ${hours < 12 ? "AM" : "PM"}`;
-}
+// A lone session game still takes half the row.
+const SESSION_COLUMNS = [
+  "",
+  "md:grid-cols-snap-2",
+  "md:grid-cols-snap-2",
+  "md:grid-cols-snap-2 lg:grid-cols-snap-3",
+  GAME_COLUMNS,
+];
 
-// The HTML has UTC, as the server can't know the zone, until `ClockScript`
-// replaces it.
-function LoginDate({ ms }: { ms: number }) {
-  const { t, i18n } = useTranslation();
-  const now = useNow();
-  const id = useId();
-  if (ms <= 0) return t("player.na");
+type PlayerGameScope = Extract<GameScope, { name: string }>;
 
-  const utc = `${loginText(ms)} UTC`;
-  // `now` is undefined while hydrating, so the server's HTML and the first
-  // render carry no clock value.
-  const text = now === undefined ? utc : shortDate(ms, i18n.language);
-  const ago = now === undefined ? undefined : relativeTime(ms, now, i18n.language);
-
-  return (
-    <>
-      <Hint full={ago && `${ago} · ${utc}`} spoken={ago && `${text}, ${ago}`}>
-        <time id={id} dateTime={new Date(ms).toISOString()} suppressHydrationWarning>
-          {text}
-        </time>
-      </Hint>
-      <ClockScript run="login" args={{ id, at: ms, locale: i18n.language }} />
-    </>
-  );
-}
-
-export function GameGrid({ games, username }: { games: GameSummary[]; username: string }) {
+export function GameGrid({ games, scope }: { games: GameSummary[]; scope: PlayerGameScope }) {
   const { t } = useTranslation();
+  const session = scope.kind === "session";
 
-  if (games.length === 0)
+  if (games.length === 0) {
     return (
       <p className="text-mc-1.5 text-mc-gray text-center">
-        {t("player.noGames", { name: username })}
+        {t(session ? "session.noGames" : "player.noGames", {
+          name: scope.name,
+        })}
       </p>
     );
+  }
 
-  // Two 32 px cells side by side need about 300 px, so columns are added only
-  // when every panel keeps that width.
   return (
     <ul
       className={cn(
-        "grid grid-cols-1 md:grid-cols-snap-2 lg:grid-cols-snap-3 xl:grid-cols-snap-4",
+        "grid grid-cols-1",
+        session
+          ? SESSION_COLUMNS[Math.min(games.length, SESSION_COLUMNS.length - 1)]
+          : GAME_COLUMNS,
         BOX_GAP
       )}
     >
       {games.map((game) => (
         <li key={game.id}>
-          <GamePanel game={game} username={username} />
+          <GamePanel game={game} scope={scope} />
         </li>
       ))}
     </ul>
   );
 }
 
-function GamePanel({ game, username }: { game: GameSummary; username: string }) {
+function GamePanel({ game, scope }: { game: GameSummary; scope: PlayerGameScope }) {
   const { t } = useTranslation();
   const exact = useExactNumber();
   const statName = useStatName();
@@ -791,11 +803,7 @@ function GamePanel({ game, username }: { game: GameSummary; username: string }) 
       <Box className={HEADING_BOX}>
         <h2>
           {/* The box clips the focus ring past its edge. */}
-          <Link
-            to="/{-$locale}/player/$name/$game"
-            params={{ name: username, game: game.page }}
-            className={cn(STAT_LINK, "after:inset-0")}
-          >
+          <Link {...gameLink(scope, game.page)} className={cn(STAT_LINK, "after:inset-0")}>
             {title}
             <span aria-hidden className="text-mc-1.5 text-mc-gray">
               {" "}
@@ -832,7 +840,7 @@ function GamePanel({ game, username }: { game: GameSummary; username: string }) 
                 row.leaderboard ? (
                   <LeaderboardLink
                     field={row.leaderboard}
-                    username={username}
+                    username={scope.name}
                     stat={label}
                     full={full}
                     exact={exactValue}

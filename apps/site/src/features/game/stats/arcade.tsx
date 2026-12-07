@@ -246,7 +246,7 @@ function DropperMaps() {
 
   return (
     <StatSearch>
-      <StatList title="game.sections.bestTimes" pairs collapsed>
+      <StatList title="game.sections.bestTimes" pairs collapsed session={false}>
         {DROPPER_DIFFICULTIES.map(([difficulty, name]) => (
           <ListRow key={difficulty} name={name}>
             {bestTimes[difficulty].map((path) => (
@@ -287,6 +287,7 @@ function Dropper() {
             color="§d"
             format={formatRecordTime}
             unset
+            session={false}
             shown={hasBestTime}
           />
           <Stat path="dropper.flawlessGames" color="§5" shown={hasBestTime} />
@@ -431,8 +432,8 @@ function HoleInTheWall() {
         <Stat path="holeInTheWall.wallsFaced" color="§c" />
       </StatRow>
       <StatRow>
-        <Stat path="holeInTheWall.highestScoreQualifications" color="§b" />
-        <Stat path="holeInTheWall.highestScoreFinals" color="§6" />
+        <Stat path="holeInTheWall.highestScoreQualifications" color="§b" session={false} />
+        <Stat path="holeInTheWall.highestScoreFinals" color="§6" session={false} />
       </StatRow>
     </MainTable>
   );
@@ -509,12 +510,12 @@ function PartyGames() {
           <Stat path="partyGames.starsEarned" color="§6" />
         </StatRow>
       </MainTable>
-      <StatList title="game.sections.bestTimes">
+      <StatList title="game.sections.bestTimes" session={false}>
         {bestTimes.map((path) => (
           <StatLine key={path} path={path} color="§a" format={raceTime} unset />
         ))}
       </StatList>
-      <StatList title="game.sections.bestScores" pairs>
+      <StatList title="game.sections.bestScores" pairs session={false}>
         {bestScores.map((path) => (
           <StatLine key={path} path={path} color="§a" />
         ))}
@@ -630,23 +631,26 @@ function ZombiesTable({
   headline?: boolean;
 }) {
   const Table = headline ? MainTable : StatTable;
-  const showBestRound = countAt(useStats<Arcade>(), `${place}.wins`) === 0;
+  const { session } = usePage();
 
   return (
     <Table name={name}>
       <StatRow>
-        {showBestRound ? (
-          <Stat path={`${place}.bestRound`} color="§a" />
-        ) : (
-          <Stat path={`${place}.wins`} color="§a" />
-        )}
+        <Stat path={`${place}.wins`} color="§a" shown={session ? undefined : zombiesWon(place)} />
+        <Stat path={`${place}.bestRound`} color="§a" session={false} shown={zombiesUnwon(place)} />
         <Stat path={`${place}.kills`} color="§e" />
         <Stat path={`${place}.deaths`} color="§c" />
       </StatRow>
       <StatRow>
-        <Stat path={`${place}.fastestWin`} color="§b" format={formatRecordTime} unset />
-        <Stat path={`${place}.totalRounds`} color="§d" />
-        <Stat path={`${place}.doorsOpened`} color="§9" />
+        <Stat
+          path={`${place}.fastestWin`}
+          color="§b"
+          format={formatRecordTime}
+          unset
+          session={false}
+        />
+        <Stat path={`${place}.totalRounds`} color="§d" session={false} />
+        <Stat path={`${place}.doorsOpened`} color="§9" session={false} />
       </StatRow>
     </Table>
   );
@@ -665,9 +669,10 @@ function ZombiesMapTable({ map, name }: { map: (typeof ZOMBIES_MAPS)[number][0];
           color="§e"
           format={formatRecordTime}
           unset
+          session={false}
           shown={zombiesWon(place)}
         />
-        <Stat path={`${place}.bestRound`} color="§e" shown={zombiesUnwon(place)} />
+        <Stat path={`${place}.bestRound`} color="§e" session={false} shown={zombiesUnwon(place)} />
       </StatRow>
     </StatTable>
   );
@@ -695,8 +700,15 @@ function Zombies({ submode }: { submode: string | null }) {
           <Stat path="zombies.overall.deaths" color="§c" />
         </StatRow>
         <StatRow>
-          <Stat path="zombies.overall.fastestWin" color="§b" format={formatRecordTime} unset />
-          <Stat path="zombies.overall.totalRounds" color="§d" />
+          <Stat
+            path="zombies.overall.fastestWin"
+            color="§b"
+            format={formatRecordTime}
+            unset
+            session={false}
+          />
+          <Stat path="zombies.overall.totalRounds" color="§d" session={false} />
+
           <Stat path="zombies.overall.doorsOpened" color="§9" />
         </StatRow>
       </MainTable>

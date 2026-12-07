@@ -19,11 +19,10 @@ import { getAliasedGameKey } from "~/features/leaderboards/leaderboard-list";
 import {
   gameContentQuery,
   gamePageQuery,
+  gameSearch,
   headingText,
-  modeSearch,
-  periodSearch,
+  pageSearch,
   prefetchStatsGame,
-  submodeSearch,
 } from "~/features/game/game-data";
 import { StatsView } from "~/features/game/stats";
 import {
@@ -38,23 +37,8 @@ import { formatNumber, removeFormatting } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-// The router reads `?mode=123` as a number, and the API checks the value.
-const searchParam = (raw: unknown) =>
-  typeof raw === "string" || typeof raw === "number"
-    ? String(raw).slice(0, 32) || undefined
-    : undefined;
-
-// Not a zod schema, since every first load carries the routes' search parsing.
-const validateSearch = (
-  search: Record<string, unknown>
-): { mode?: string; submode?: string; period?: string } => ({
-  mode: searchParam(search.mode),
-  submode: searchParam(search.submode),
-  period: searchParam(search.period),
-});
-
 export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
-  validateSearch,
+  validateSearch: gameSearch,
   loaderDeps: ({ search }) => ({
     mode: search.mode,
     submode: search.submode,
@@ -123,9 +107,7 @@ export const Route = createFileRoute("/{-$locale}/player/$name/$game")({
     }
 
     // The API resolves the canonical mode, submode and period.
-    const mode = modeSearch(page, page.mode);
-    const submode = submodeSearch(page, page.submode);
-    const period = periodSearch(page, page.period);
+    const { mode, submode, period } = pageSearch(page);
 
     if (deps.mode !== mode || deps.submode !== submode || deps.period !== period) {
       throw redirect({

@@ -113,7 +113,7 @@ function Overview({ mode }: { mode: Mode }) {
   return (
     <Sidebar>
       <Stat path="tokens" color="§2" />
-      <Stat path="pingRange" color="§a" suffix="ms" />
+      <Stat path="pingRange" color="§a" suffix="ms" session={false} />
       <Stat path="overall.blocksPlaced" color="§9" />
       {shotsFired && <Stat path={shotsFired} color="§6" />}
       {mode === "quake" && <Stat path="quake.headshots" color="§3" />}
@@ -123,7 +123,13 @@ function Overview({ mode }: { mode: Mode }) {
       {mode === "bedwars" && <Stat path="bedwars.overall.itemsPurchased" color="§d" />}
       {mode === "parkour" && (
         <>
-          <Stat path="parkour.bestTime" color="§d" format={formatRecordTime} unset />
+          <Stat
+            path="parkour.bestTime"
+            color="§d"
+            format={formatRecordTime}
+            unset
+            session={false}
+          />
           <Stat path="parkour.checkpoints" color="§5" />
         </>
       )}
@@ -151,8 +157,8 @@ function Headline({ mode, submode }: { mode: Exclude<Mode, BoxedMode>; submode: 
   return (
     <MainTable aside={more}>
       <StatRow>
-        <Stat path={`${place}.winstreak`} color="§e" hidden={streaksHidden} />
-        <Stat path={`${place}.bestWinstreak`} color="§e" hidden={streaksHidden} />
+        <Stat path={`${place}.winstreak`} color="§e" hidden={streaksHidden} session={false} />
+        <Stat path={`${place}.bestWinstreak`} color="§e" hidden={streaksHidden} session={false} />
       </StatRow>
       <StatRow>
         <Stat path={`${place}.wins`} color="§a" />
@@ -199,8 +205,8 @@ function BoxTable({
   return (
     <StatTable name={name}>
       <StatRow>
-        <Stat path={`${at}.winstreak`} color="§e" hidden={streaksHidden} />
-        <Stat path={`${at}.bestWinstreak`} color="§e" hidden={streaksHidden} />
+        <Stat path={`${at}.winstreak`} color="§e" hidden={streaksHidden} session={false} />
+        <Stat path={`${at}.bestWinstreak`} color="§e" hidden={streaksHidden} session={false} />
       </StatRow>
       <StatRow>
         <Stat path={`${at}.wins`} color="§a" />
@@ -240,7 +246,7 @@ function Titles() {
   const modes = ["overall", ...sorted] as const;
 
   return (
-    <StatList title="game.sections.titles" plain>
+    <StatList title="game.sections.titles" plain session={false}>
       {modes.map((mode) => (
         <StatLine key={mode} path={WINS[mode]} name={duels[mode].titleFormatted} color="§f" />
       ))}

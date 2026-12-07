@@ -8,7 +8,7 @@
 
 import { BOX_GAP, BOX_RING, Box, CELL } from "~/components/ui/box";
 import { Chevron } from "~/components/icons/chevron";
-import { DEFAULT_LOCALE } from "~/i18n/locales";
+import { DEFAULT_LOCALE, localePrefix } from "~/i18n/locales";
 import { FilterBox } from "~/components/filter-box";
 import { GameIcon, pageIcon } from "~/components/ui/game-icon";
 import {
@@ -49,9 +49,8 @@ const boardHref = (prefix: string, field: string) =>
 
 function useBoardLinks() {
   const { locale } = localeRoute.useRouteContext();
-  const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
   return {
-    prefix,
+    prefix: localePrefix(locale),
     delegation: useLinkDelegation(locale === DEFAULT_LOCALE ? undefined : locale),
   };
 }

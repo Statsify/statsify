@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { MainTable, Sidebar, StatRow, type StatsGame, StatTable, partsFor } from "./parts";
+import { MainTable, Sidebar, StatRow, type StatsGame, StatTable, partsFor, usePage } from "./parts";
 import type { ApiModeFromGameModes, PitModes, PlayerStats } from "@statsify/schemas";
 import { formatTime } from "@statsify/util/util";
 
@@ -68,6 +68,8 @@ function Aside() {
 }
 
 function Page() {
+  const { session } = usePage();
+
   return (
     <MainTable aside={<Aside />}>
       <StatRow>
@@ -76,10 +78,16 @@ function Page() {
         <Stat path="kdr" color="§6" />
       </StatRow>
       <StatRow>
-        <Stat path="highestStreak" color="§d" />
+        <Stat path="highestStreak" color="§d" session={false} />
         <Stat path="playtime" color="§b" format={formatTime} />
         <Stat path="assists" color="§e" />
       </StatRow>
+      {session && (
+        <StatRow>
+          <Stat path="trueLevel" label="stats.levelsGained" color="§b" />
+          <Stat path="exp" label="stats.expGained" color="§b" />
+        </StatRow>
+      )}
     </MainTable>
   );
 }
@@ -87,6 +95,7 @@ function Page() {
 export const PIT_PAGE: StatsGame<Pit, Mode> = {
   Overview,
   Page,
+  sessionProgression: true,
   level: (pit) => ({
     key: "exp",
     current: pit.levelFormatted,

@@ -14,3 +14,5 @@ export const AUTO_UPDATE_AGE_MS = 15 * 60_000;
 export const AUTO_UPDATES = ["stale", "searched"] as const;
 
 export type AutoUpdate = (typeof AUTO_UPDATES)[number];
+
+export const GUILD_NAME_MAX_LENGTH = 32;

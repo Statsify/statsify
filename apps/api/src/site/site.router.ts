@@ -20,6 +20,12 @@ export const siteRouter = authed.site.router({
       context.siteService.bingo(input.uuid)
     ),
     game: authed.site.player.game.handler(({ input, context }) => context.siteService.game(input)),
+    session: authed.site.player.session.handler(({ input, context }) =>
+      context.siteService.session(input.uuid)
+    ),
+    sessionGame: authed.site.player.sessionGame.handler(({ input, context }) =>
+      context.siteService.sessionGame(input)
+    ),
     full: authed.site.player.full.handler(({ input, context }) =>
       context.siteService.full(input.uuid)
     ),
@@ -30,9 +36,20 @@ export const siteRouter = authed.site.router({
       context.siteService.lookup(input.name, input.clientIp)
     ),
   },
+  guild: {
+    page: authed.site.guild.page.handler(({ input, context }) =>
+      context.siteService.guild(input.name)
+    ),
+    lookup: authed.site.guild.lookup.handler(({ input, context }) =>
+      context.siteService.lookupGuild(input.name, input.clientIp)
+    ),
+  },
   search: {
     suggest: authed.site.search.suggest.handler(({ input, context }) =>
       context.siteService.suggest(input.query)
+    ),
+    guilds: authed.site.search.guilds.handler(({ input, context }) =>
+      context.siteService.suggestGuilds(input.query)
     ),
     cards: authed.site.search.cards.handler(({ input, context }) =>
       context.siteService.cards(input.names)

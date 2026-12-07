@@ -10,7 +10,16 @@ import { Box, CELL } from "~/components/ui/box";
 import { Chevron } from "~/components/icons/chevron";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { cn } from "~/lib/util";
-import { type GameFrame, modeSearch, periodSearch, submodeSearch } from "./game-data";
+import { GameNav } from "./game-nav";
+import {
+  type GameFrame,
+  type GameScope,
+  gameLink,
+  modeSearch,
+  pageSearch,
+  periodSearch,
+  submodeSearch,
+} from "./game-data";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -30,9 +39,11 @@ const SWITCHER_WORDS = {
 
 export function ModeSwitcher({
   page,
+  scope,
   kind = "mode",
 }: {
   page: GameFrame;
+  scope: GameScope;
   kind?: keyof typeof SWITCHER_WORDS;
 }) {
   const { t } = useTranslation();
@@ -53,9 +64,7 @@ export function ModeSwitcher({
     submode: page.submode,
     period: page.period ?? null,
   }[kind];
-  const mode = modeSearch(page, page.mode);
-  const submode = submodeSearch(page, page.submode);
-  const period = periodSearch(page, page.period);
+  const { mode, submode, period } = pageSearch(page);
   // A new mode starts on its first submode, in the period shown.
   const search = (key: string) => {
     if (kind === "mode") return { mode: modeSearch(page, key), submode: undefined, period };
@@ -76,8 +85,7 @@ export function ModeSwitcher({
     setPick(current);
   }
   const to = (key: string) => ({
-    to: "/{-$locale}/player/$name/$game" as const,
-    params: { name: page.username, game: page.game.key },
+    ...gameLink(scope, page.game.key),
     search: search(key),
   });
   // The picker stays open a moment, so the likely picks load meanwhile: the
@@ -207,5 +215,20 @@ export function ModeSwitcher({
         </p>
       )}
     </nav>
+  );
+}
+
+export function GameSwitchers({ page, scope }: { page: GameFrame; scope: GameScope }) {
+  return (
+    <>
+      <div className="relative flex flex-wrap items-start gap-x-2 gap-y-4 empty:hidden">
+        {page.games.length > 1 && (
+          <GameNav games={page.games} scope={scope} current={page.game.key} className="shrink-0" />
+        )}
+        {page.modes.length > 1 && <ModeSwitcher page={page} scope={scope} />}
+      </div>
+      {page.submodes.length > 1 && <ModeSwitcher page={page} scope={scope} kind="submode" />}
+      {(page.periods?.length ?? 0) > 1 && <ModeSwitcher page={page} scope={scope} kind="period" />}
+    </>
   );
 }

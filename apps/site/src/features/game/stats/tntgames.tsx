@@ -49,18 +49,22 @@ function Overview({ mode }: { mode: Mode }) {
 }
 
 function Overall() {
+  const { session } = usePage();
+
   return (
     <SubTables>
       <StatTable name="§6TNT Run">
         <StatRow>
           <Stat path="tntRun.wins" color="§a" />
-          <Stat path="tntRun.wlr" color="§c" />
+          {session && <Stat path="tntRun.losses" color="§c" />}
+          <Stat path="tntRun.wlr" color={session ? "§6" : "§c"} />
           <Stat
             path="tntRun.record"
             label="stats.bestTime"
             color="§6"
             format={formatRecordTime}
             unset
+            session={false}
           />
         </StatRow>
       </StatTable>
@@ -113,6 +117,7 @@ function TNTRun() {
           color="§e"
           format={formatRecordTime}
           unset
+          session={false}
         />
       </StatRow>
     </MainTable>
@@ -120,23 +125,28 @@ function TNTRun() {
 }
 
 function PVPRun() {
+  const { session } = usePage();
+
   return (
     <MainTable>
       <StatRow>
         <Stat path="pvpRun.kills" color="§a" />
         <Stat path="pvpRun.deaths" color="§c" />
         <Stat path="pvpRun.kdr" color="§6" />
+        {session && <Stat path="pvpRun.wins" color="§e" />}
       </StatRow>
-      <StatRow>
-        <Stat path="pvpRun.wins" color="§a" />
-        <Stat
-          path="pvpRun.record"
-          label="stats.bestTime"
-          color="§e"
-          format={formatRecordTime}
-          unset
-        />
-      </StatRow>
+      {!session && (
+        <StatRow>
+          <Stat path="pvpRun.wins" color="§a" />
+          <Stat
+            path="pvpRun.record"
+            label="stats.bestTime"
+            color="§e"
+            format={formatRecordTime}
+            unset
+          />
+        </StatRow>
+      )}
     </MainTable>
   );
 }

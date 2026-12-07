@@ -14,10 +14,14 @@ import {
 import { ORPCError } from "@orpc/server";
 import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
 import { PlayerService } from "#player";
-import { flatten } from "@statsify/util";
+import { flatten, normalizeUuid } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
 class Session extends Player {}
+
+export function getSessionStart(sessionReset: number | undefined): number | undefined {
+  return sessionReset === undefined ? undefined : sessionReset * 1000;
+}
 
 export class SessionService {
   readonly #playerService: PlayerService;
@@ -58,10 +62,7 @@ export class SessionService {
 
     if (!player) throw new PlayerNotFoundException();
 
-    let oldPlayer = (await this.#sessionModel
-      .findOne({ uuid: player.uuid })
-      .lean()
-      .exec()) as Player;
+    let oldPlayer = await this.getStored(player.uuid);
 
     let isNew = false;
 
@@ -72,9 +73,7 @@ export class SessionService {
 
     if (!newPlayer) throw new PlayerNotFoundException();
 
-    if (oldPlayer) {
-      oldPlayer = deserialize(Player, flatten(oldPlayer));
-    } else {
+    if (!oldPlayer) {
       oldPlayer = await this.resetPlayer(newPlayer);
       isNew = true;
     }
@@ -85,6 +84,25 @@ export class SessionService {
     merged.isNew = isNew;
 
     return merged;
+  }
+
+  async getStored(uuid: string): Promise<Player | null> {
+    const session = await this.#sessionModel
+      .findOne({ uuid: normalizeUuid(uuid) })
+      .lean()
+      .exec();
+
+    return session && deserialize(Player, flatten(session));
+  }
+
+  async getStoredStart(uuid: string): Promise<number | undefined> {
+    const session = await this.#sessionModel
+      .findOne({ uuid: normalizeUuid(uuid) })
+      .select({ sessionReset: true })
+      .lean()
+      .exec();
+
+    return getSessionStart(session?.sessionReset);
   }
 
   async delete(discordId: string) {
