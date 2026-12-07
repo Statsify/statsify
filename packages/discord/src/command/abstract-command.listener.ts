@@ -63,7 +63,7 @@ export interface ExecuteCommandOptions {
 
 export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
-  protected routes = new Map<string, ComponentRoute>();
+  #routes = new Map<string, ComponentRoute>();
   #rerunCache = new LRUCache<string, { message: IMessage | Message; locale: string }>({
     max: 50,
     ttl: COMPONENT_LIFETIME,
@@ -119,13 +119,12 @@ export abstract class AbstractCommandListener {
   }
 
   addRoute(route: string, handler: ComponentRoute) {
-    this.routes.set(route, handler);
+    this.#routes.set(route, handler);
   }
 
-  // A modal can't follow a defer, so the click waits for the owner's language
   showModal(interaction: Interaction, ownerId: string, modal: ModalBuilder) {
+    // Discord can't open a modal after a defer and drops a click unanswered for 3 seconds
     return new PendingReply(
-      // Discord drops a click that goes unanswered for 3 seconds
       Promise.race([
         this.getUser(ownerId).catch(() => null),
         setTimeout(MODAL_LOCALE_TIMEOUT, null),
@@ -144,7 +143,7 @@ export abstract class AbstractCommandListener {
   ) {
     const isOwner = interaction.getUserId() === ownerId;
 
-    // Modal input isn't part of the key, so only button and select replies are cached
+    // A modal's search text isn't part of the key
     const cacheKey = interaction.isMessageComponentInteraction()
       ? [
           interaction.getMessageId(),
@@ -185,7 +184,7 @@ export abstract class AbstractCommandListener {
 
         message = await command.execute(context);
 
-        // A preview's buttons are made with the clicker's id, so only the owner's reply is kept
+        // A preview's buttons carry the clicker's id instead of the owner's
         if (cacheKey && isOwner && !message.ephemeral)
           this.#rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
       }
@@ -354,11 +353,15 @@ export abstract class AbstractCommandListener {
   ): InteractionServer.InteractionReply | Promise<InteractionServer.InteractionReply> {
     const customId = interaction.getCustomId();
     const hook = this.hooks.get(customId);
-    const parsed = parseCustomId(customId);
 
-    const response = hook
-      ? hook(interaction)
-      : this.routes.get(parsed.route)?.(interaction, parsed);
+    let response: ReturnType<ComponentRoute>;
+
+    if (hook) {
+      response = hook(interaction);
+    } else {
+      const parsed = parseCustomId(customId);
+      response = this.#routes.get(parsed.route)?.(interaction, parsed);
+    }
 
     if (response instanceof PendingReply) return response.reply;
     if (response && !(response instanceof Promise)) return response;
@@ -404,7 +407,7 @@ export abstract class AbstractCommandListener {
     };
   }
 
-  // Subcommand names are unique within a command, so groups stay out of the path
+  // Subcommand names are unique across a command's groups
   #findCommand([name, ...subcommands]: string[]) {
     let command = this.commands.get(name);
 
