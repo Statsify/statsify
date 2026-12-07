@@ -196,6 +196,13 @@ export interface Config {
     hostIp: string;
   };
 
+  site?: {
+    /**
+     * The Statsify API key the site uses, separate from the bot's key
+     */
+    apiKey?: string;
+  };
+
   sentry?: {
     /**
      * The Sentry Dsn used by the Discord Bot
@@ -214,6 +221,16 @@ export interface Config {
      * The Sentry Dsn used by the Support Bot
      */
     supportBotDsn?: string;
+    /**
+     * The Sentry Dsn used by the site
+     */
+    siteDsn?: string;
+
+    /**
+     * The share of site requests traced in Sentry
+     * @default 0.1
+     */
+    siteTracesSampleRate?: number;
 
     /**
      * The percentage of transactions to send to Sentry

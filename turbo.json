@@ -12,8 +12,7 @@
   ],
   "tasks": {
     "build": {
-      "env": ["API_URL", "API_KEY"],
-      "outputs": ["dist/**", ".next/**"],
+      "outputs": ["dist/**", ".output/**"],
       "dependsOn": ["^build"]
     },
     "@statsify/skin-renderer#build:napi": {
