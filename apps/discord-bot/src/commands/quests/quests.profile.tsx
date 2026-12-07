@@ -154,13 +154,13 @@ const GameTable = ({ quests, t, game, time, logos: [cross, check] }: GameTablePr
     .sort((a, b) => b[1] - a[1])
     .map(([quest, completions]) => {
       const name = questMetadata[time][game][quest].leaderboard.name;
-      const progress = quests.progress?.[quest];
+      const progress = quests.progress?.[quest] ?? 0;
 
       let status: JSX.Element;
 
       if (isOverall) {
         status = <text>{t(completions)}</text>;
-      } else if (completions === 0 && progress) {
+      } else if (completions === 0 && progress > 0) {
         status = (
           <text>
             §6{t(progress)}/{t(targets[quest])}
