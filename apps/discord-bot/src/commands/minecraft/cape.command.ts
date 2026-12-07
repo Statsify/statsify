@@ -24,6 +24,13 @@ function getCapeFront(cape: Image) {
   return { x: scale, y: scale, width: 10 * scale, height: 16 * scale };
 }
 
+function getNoCapeError(username: string) {
+  return new ErrorMessage(
+    (t) => t("errors.noCape.title"),
+    (t) => t("errors.noCape.description", { username })
+  );
+}
+
 @Command({ description: (t) => t("commands.cape"), args: [MojangPlayerArgument] })
 export class CapeCommand {
   readonly #apiService: ApiService;
@@ -45,18 +52,20 @@ export class CapeCommand {
       this.#getMojangCape(player),
     ]);
 
-    const pages = capes
-      .filter((c) => !!c.image)
-      .map((c) => ({
-        label: c.label,
-        generator: () => this.#renderCape(c.image as Image),
-      }));
+    // A click's page index counts both capes, which its first run found
+    const shown = context.getInteraction().isMessageComponentInteraction()
+      ? capes
+      : capes.filter((c) => !!c.image);
 
-    if (pages.length === 0)
-      return new ErrorMessage(
-        (t) => t("errors.noCape.title"),
-        (t) => t("errors.noCape.description", { username: player.username })
-      );
+    if (shown.length === 0) return getNoCapeError(player.username);
+
+    const pages = shown.map(({ label, image }) => ({
+      label,
+      generator: () => {
+        if (!image) throw getNoCapeError(player.username);
+        return this.#renderCape(image);
+      },
+    }));
 
     return paginate(context, pages, getProfileCustomId(context, player.uuid));
   }
