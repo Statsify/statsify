@@ -63,11 +63,9 @@ export const ITEM_LAYOUT: LayoutShape<APIData> = {
   },
   fromSlots(slots) {
     const stacks = slots.map((tokens) =>
-      tokens
-        ? tokens
-            .split("+")
-            .map((token) => (token.includes(":") ? token : `${token}:0`).replaceAll("/", ","))
-        : []
+      (tokens ? tokens.split("+") : []).map((token) =>
+        (token.includes(":") ? token : `${token}:0`).replaceAll("/", ",")
+      )
     );
     const layout: Record<string, number[]> = {};
 
