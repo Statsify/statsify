@@ -31,8 +31,9 @@ const LINKS = [
   { key: "bot", href: "/invite" },
 ] as const;
 
+// The 44 px tap width is an overlay, so a short name still ends on its text.
 const NAV_LINK =
-  "flex min-h-11 min-w-11 items-center justify-center opacity-80 transition-opacity hover:opacity-100 hover:underline";
+  "relative flex min-h-11 items-center text-mc-1.5 max-[22.5rem]:text-mc-1 opacity-80 transition-opacity hover:opacity-100 hover:underline after:absolute after:inset-y-0 after:left-1/2 after:w-full after:min-w-11 after:-translate-x-1/2";
 
 // Pages with their own search hide the header search.
 const OWN_SEARCH = /^\/player\/?$|^\/guild\/?$|^\/bingo\/?$|^\/player\/[^/]+\/bingo\/?$/;
@@ -83,7 +84,7 @@ export function Header() {
   };
 
   return (
-    <header className="text-mc-white flex justify-center px-4 py-4 md:px-8">
+    <header className="text-mc-white flex justify-center bg-blackify-950 px-4 py-4 md:px-8">
       <div className="w-container flex flex-wrap items-center gap-x-4 gap-y-2 lg:gap-x-8">
         <Link
           to="/{-$locale}"
@@ -99,7 +100,7 @@ export function Header() {
           aria-label={t("nav.label")}
           className="order-last basis-full md:order-none md:basis-auto"
         >
-          <ul className="flex items-center gap-4 text-mc-1.5 sm:gap-6">
+          <ul className="flex items-center gap-4 sm:gap-6">
             {PAGES.map(({ key, to }) => {
               const bingoActive = key === "bingo" && bingoBoard;
 
@@ -117,7 +118,7 @@ export function Header() {
                   >
                     {/* Each name holds its bold width, so the links after it
                         don't move when it becomes the page's. */}
-                    <span className="grid justify-items-center">
+                    <span className="grid justify-items-start">
                       <span className="col-start-1 row-start-1">{t(`nav.${key}`)}</span>
                       <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">
                         {t(`nav.${key}`)}
@@ -142,7 +143,7 @@ export function Header() {
           </div>
         )}
         <nav aria-label={t("nav.external")} className="ms-auto">
-          <ul className="flex items-center gap-4 text-mc-1.5 sm:gap-6">
+          <ul className="flex items-center gap-4 sm:gap-6">
             {LINKS.map(({ key, href }) => (
               <li key={key}>
                 <a href={href} target="_blank" rel="noreferrer" className={NAV_LINK}>

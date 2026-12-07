@@ -3,6 +3,21 @@
 @import "./fonts.css";
 
 @theme {
+  /* All text is Minecraft, also text with no `text-mc-*` size. */
+  --default-font-family: var(--font-minecraft);
+
+  /* The crisp filter for each Minecraft size (`CrispTextFilters`): its shadow is one font pixel down and right. */
+  --mc-crisp-1: url(#mc-crisp-1);
+  --mc-crisp-1\.5: url(#mc-crisp-1-5);
+  --mc-crisp-2: url(#mc-crisp-2);
+  --mc-crisp-3: url(#mc-crisp-3);
+  --mc-crisp-4: url(#mc-crisp-4);
+  --mc-crisp-7: url(#mc-crisp-7);
+  --mc-snap-crisp-1\.25: url(#mc-crisp-snap);
+
+  /* A 1× screen's font pixel, until `CrispTextFilters`' script sets the screen's. */
+  --mc-snap-1\.25: 1px;
+
   --drop-shadow-mc-1: 1px 1px color-mix(in srgb, currentColor 25%, #000 75%);
   --drop-shadow-mc-4: 4px 4px color-mix(in srgb, currentColor 25%, #000 75%);
 
@@ -33,14 +48,67 @@
   --animate-fade-out: fade-out 400ms ease-out forwards;
 }
 
-/* Minecraft text: 16px × N with an N px hard shadow. Use only N ∈ {1, 1.5, 2, 3, 4, 7}: 16, 24, 32, 48, 64 and 112 px,
-   the sizes on the Minecraft pixel grid. 24 lands on half pixels at DPR 1 and 3, so it is for headings and inline
-   values only. */
+/* Use sizes on the Minecraft pixel grid: 16, 24, 32, 48, 64 or 112 px. */
 @utility text-mc-* {
+  --mc-text-shadow: calc(--value(number) * 1px) calc(--value(number) * 1px)
+    color-mix(in srgb, currentColor 25%, #000 75%);
+  --mc-crisp: --value(--mc-crisp-*);
   font-family: var(--font-minecraft);
   font-size: calc(16px * --value(number));
-  text-shadow: calc(--value(number) * 1px) calc(--value(number) * 1px)
-    color-mix(in srgb, currentColor 25%, #000 75%);
+  text-shadow: var(--mc-text-shadow);
+}
+
+/* Minecraft text as near 16px × N as the screen allows while staying sharp, its font pixel a whole number of screen
+   pixels (`snappedPixel`). `text-mc-snap-1.25` is the 20 between 16 and 24. */
+@utility text-mc-snap-* {
+  --mc-px: --value(--mc-snap-*);
+  --mc-text-shadow: var(--mc-px) var(--mc-px) color-mix(in srgb, currentColor 25%, #000 75%);
+  --mc-crisp: --value(--mc-snap-crisp-*);
+  font-family: var(--font-minecraft);
+  font-size: calc(16 * var(--mc-px));
+  text-shadow: var(--mc-text-shadow);
+}
+
+@utility mc-shadow {
+  text-shadow: var(--mc-text-shadow);
+}
+
+/* The filter forces pixels opaque and can clip focus rings. */
+@utility mc-crisp {
+  @apply mc-shadow;
+
+  &:not(:focus-visible, :has(:focus-visible)) {
+    text-shadow: none;
+    filter: var(--mc-crisp);
+  }
+}
+
+@utility mc-submit {
+  @apply h-11 shrink-0 px-3 text-mc-1.5 text-white focus-visible:focus-ring-inset;
+  --submit-background: var(--color-blackify-800);
+  background-color: var(--submit-background);
+
+  @variant hover {
+    --submit-background: var(--color-blackify-700);
+  }
+
+  &:not(:focus-visible) {
+    position: relative;
+    isolation: isolate;
+    background-color: transparent;
+    text-shadow: none;
+  }
+
+  /* Filter the fill separately to keep its shadow off the text and focus ring. */
+  &:not(:focus-visible)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--submit-background);
+    filter: var(--mc-crisp);
+  }
 }
 
 /* The keyboard focus, drawn like the panels: a white ring on the pixel grid 2 px out from the control, with a hard
@@ -128,41 +196,39 @@
 }
 
 /* A list item drawn as a card Box with CSS alone, for lists too long for the `Box` component (the leaderboard index's
-   thousands of links, set as HTML), in the card's shape (`box-shape`) and colors (tokens.css): its link takes the
-   fill and the bevel, the item the shadow (`::before`, the parts outside the box, as `Box` clips it) and the overlay (`::after`,
-   blended with everything behind it, as `Box`'s is). The bevel clips the link's own ring, so the ring goes inside. */
+   thousands of links, set as HTML), in the card's shape (`box-shape`) and colors (tokens.css): the item draws the
+   shadow (`::before`, the parts outside the box, as `Box` clips it) and the fill (`::after`) under its link, so the
+   link's crisp filter takes only its text. The bevel clips the link's own ring, so the ring goes inside. */
 @utility box-item {
   position: relative;
-  margin: 0 4px 4px 0;
+  isolation: isolate;
+  margin: 0 var(--box-s) var(--box-s) 0;
+
+  @apply box-shape;
 
   &::before,
   &::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: -1;
     pointer-events: none;
   }
 
-  @apply box-shape;
-
   &::before {
-    translate: 4px 4px;
+    translate: var(--box-s) var(--box-s);
     background: var(--panel-shadow);
     clip-path: var(--box-shadow-path);
   }
 
-  &::after,
+  &::after {
+    clip-path: var(--box-path);
+    background: var(--panel-overlay), var(--panel-background);
+    background-blend-mode: overlay, normal;
+  }
+
   & > a {
     clip-path: var(--box-path);
-  }
-
-  &::after {
-    background: var(--panel-overlay);
-    mix-blend-mode: overlay;
-  }
-
-  & > a {
-    background: var(--panel-background);
   }
 
   & > a:focus-visible {
@@ -173,12 +239,12 @@
 /*
  * The space the recently viewed section takes (`/player`, a player not found), from `--recent` (how many players: set
  * on the root before first paint, then on the section by React): the heading row, then the result cards, one a row on
- * phones and two from md, 124 px tall below sm and 156 from it, 4 px apart. None for none. So the page stays put when the
- * cards arrive.
+ * phones and two from md, 128 px tall below sm and 160 from it (with their shadow's 8 px), 4 px apart.
+ * None for none. So the page stays put when the cards arrive.
  */
 @utility recent-hold {
   --recent-rows: var(--recent, 0);
-  --recent-card: 124px;
+  --recent-card: 128px;
   min-height: calc(
     min(var(--recent, 0), 1) *
       (52px + var(--recent-rows) * var(--recent-card) + (var(--recent-rows) - 1) * 4px)
@@ -187,7 +253,7 @@
   margin-top: calc((min(var(--recent, 0), 1) - 1) * 32px);
 
   @variant sm {
-    --recent-card: 156px;
+    --recent-card: 160px;
   }
 
   @variant md {
@@ -202,9 +268,9 @@
 }
 
 /* The card's shape, for the `box` and `box-item` utilities: each corner's bevel and the shadow's offset come from
-   `--box-tl`, `--box-tr`, `--box-bl`, `--box-br` and `--box-s` (the card's 4 px unless a Box sets them), giving the
-   panel's outline (`--box-path`) and the shadow's (`--box-shadow-path`): shaded in the bottom-right notch and along the
-   right and the foot, for a layer moved out by the offset. */
+   `--box-tl`, `--box-tr`, `--box-bl`, `--box-br` (the panel's bevel, tokens.css) and `--box-s` (8 px), unless a Box
+   sets them, giving the panel's outline (`--box-path`) and the shadow's (`--box-shadow-path`): shaded in the
+   bottom-right notch and along the right and the foot, for a layer moved out by the offset. */
 @utility box-shape {
   --box-tl: var(--panel-bevel);
   --box-tr: var(--panel-bevel);
@@ -246,10 +312,10 @@
   );
 }
 
-/* The overlay sits beside the content so it blends with whatever is behind the Box. */
+/* The card Box (`box.tsx`), drawn here so a Box's markup carries no polygons. */
 @utility box {
   @apply box-shape;
-  --box-fill: var(--panel-background);
+  --box-fill: var(--panel-overlay), var(--panel-background);
   --box-shadow: var(--panel-shadow);
 
   &::before {
@@ -279,26 +345,12 @@
     );
   }
 
-  & > [data-slot="fill"],
-  & > [data-slot="fill"]::before,
-  & > [data-slot="fill"]::after {
+  & > [data-slot="fill"] {
     position: absolute;
     inset: 0;
-  }
-
-  & > [data-slot="fill"]::before,
-  & > [data-slot="fill"][data-overlay]::after {
-    content: "";
     clip-path: var(--box-path);
-  }
-
-  & > [data-slot="fill"]::before {
     background: var(--box-fill);
-  }
-
-  & > [data-slot="fill"]::after {
-    background: var(--panel-overlay);
-    mix-blend-mode: overlay;
+    background-blend-mode: overlay, normal;
   }
 
   & > [data-slot="content"] {
@@ -316,10 +368,8 @@
     @apply focus-ring;
   }
 
-  /* Mona Sans numbers line up in tables; stat values are Minecraft anyway. */
   /* The scrollbar's room stays on short pages, so a page that grows past the fold doesn't shift sideways. */
   html {
-    font-variant-numeric: tabular-nums;
     scrollbar-gutter: stable;
   }
 }

@@ -33,12 +33,12 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
       <div className="flex w-full flex-col items-center gap-4">
         <ErrorText
           heading={
-            <h1 className="text-mc-2 sm:text-mc-3 font-bold text-mc-red">
+            <h1 className="mc-crisp text-mc-2 sm:text-mc-3 font-bold text-mc-red">
               {t("error.title", "Something Went Wrong")}
             </h1>
           }
         >
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
             {t("error.description", "Statsify couldn't load this page. Try again in a moment.")}
           </p>
         </ErrorText>
@@ -49,7 +49,10 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
               {t("error.tryAgain", "Try Again")}
             </button>
           </Button>
-          <a href="/" className="flex min-h-11 items-center text-mc-1 text-mc-white underline">
+          <a
+            href="/"
+            className="mc-crisp flex min-h-11 items-center text-mc-1 text-mc-white underline"
+          >
             {t("error.home", "Home")}
           </a>
         </div>

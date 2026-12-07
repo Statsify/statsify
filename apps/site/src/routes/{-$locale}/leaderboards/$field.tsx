@@ -15,6 +15,7 @@ import { cacheHeaders } from "~/lib/cache";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { createI18n } from "~/i18n/i18n";
 import { loadGlossaryWords } from "~/features/content/content-data";
+import { READING_SIZE } from "~/features/content/text-page";
 import { hasGameIcon } from "~/components/ui/game-icon";
 import {
   isGameKey,
@@ -278,19 +279,15 @@ function GameIndexPage({ game }: { game: LeaderboardGame }) {
 
   return (
     <div className="relative grow">
-      <PageBackground
-        background={backgroundFor(game.key)}
-        viewport
-        mask="linear-gradient(rgb(255 255 255) 20%, rgb(0 0 0 / 0) 95%)"
-      />
+      <PageBackground background={backgroundFor(game.key)} />
       <div className="w-container flex flex-col gap-6 px-4 py-12 text-mc-white md:px-8">
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          <h1 className="mc-crisp text-center text-mc-2 lg:text-mc-3 font-bold">
             <MinecraftText>{t("leaderboards.gameTitle", { game: game.formatted })}</MinecraftText>
           </h1>
           <Link
             to="/{-$locale}/leaderboards"
-            className="inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
+            className="mc-crisp inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
           >
             {t("leaderboards.all")}
           </Link>
@@ -313,14 +310,10 @@ function LeaderboardPage({
 
   return (
     <div className="relative grow">
-      <PageBackground
-        background="general"
-        viewport
-        mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
-      />
+      <PageBackground background="general" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-center text-mc-2 lg:text-mc-3 font-bold">
+          <h1 className="mc-crisp text-center text-mc-2 lg:text-mc-3 font-bold">
             <MinecraftText>{page.formatted}</MinecraftText>
           </h1>
           {page.index && (
@@ -329,13 +322,13 @@ function LeaderboardPage({
               params={{ field: page.index.key }}
               search={{ mode: page.index.mode || undefined }}
               hash={page.index.mode || undefined}
-              className="inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
+              className="mc-crisp inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2"
             >
               {t("leaderboards.gameTitle", { game: page.index.name })}
             </Link>
           )}
           {explanation && (
-            <p className="max-w-200 text-mc-1 text-mc-gray lg:text-mc-1.5">
+            <p className={`mc-crisp max-w-200 text-mc-gray ${READING_SIZE}`}>
               {explanation.text}{" "}
               <Link
                 to="/{-$locale}/glossary"

@@ -7,14 +7,17 @@
  */
 
 import { AUTO_UPDATE_AGE_MS, type AutoUpdate } from "@statsify/contract/refresh";
-import { Button } from "~/components/ui/button";
 import { ClockScript, TIME_SLOT } from "~/lib/clock";
-import { Hint } from "~/components/ui/hint";
+import { FLAT_BUTTON } from "~/components/ui/button";
+import { Hint, useHint } from "~/components/ui/hint";
+import { RefreshIcon } from "~/components/icons/refresh";
 import { Turnstile } from "~/components/turnstile";
 import { cn } from "~/lib/util";
 import { formatCountdown, fullDate, relativeTime } from "~/i18n/format";
 import {
-  type ReactNode,
+  type ComponentProps,
+  type Ref,
+  type RefObject,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -24,12 +27,13 @@ import {
   useSyncExternalStore,
 } from "react";
 import { type ActionResult, BROWSER_TIMEOUT_MS } from "./player-actions";
+import { useRevealOnOpen } from "./share-panel";
 import { getRouteApi, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
-const META = "text-mc-1 text-mc-gray";
+const META = "mc-crisp text-mc-1 text-mc-gray";
 
 // Crawlers that run scripts would spend the Hypixel budget just by loading
 // pages.
@@ -103,17 +107,7 @@ export function useNow(countdownUntil = 0): number | undefined {
   );
 }
 
-// Each refresh spends the site's shared Hypixel budget, so a click asks
-// Turnstile first.
-export function RefreshBar({
-  updatedAt,
-  expiresAt,
-  refresh,
-  auto = false,
-  row = false,
-  beside,
-  className,
-}: {
+interface RefreshOptions {
   updatedAt: number;
   expiresAt: number;
   refresh: (
@@ -128,18 +122,17 @@ export function RefreshBar({
    * anything else leaves the button as it was.
    */
   auto?: boolean;
-  row?: boolean;
-  beside?: ReactNode;
-  className?: string;
-}) {
-  const { t, i18n } = useTranslation();
+}
+
+type Refresh = ReturnType<typeof useRefresh>;
+
+// A refresh spends the shared Hypixel budget, so a click asks Turnstile first.
+export function useRefresh({ updatedAt, expiresAt, refresh, auto = false }: RefreshOptions) {
   const { turnstileSiteKey } = localeRoute.useLoaderData();
   const [state, setState] = useState<RefreshState>({ status: "idle" });
   const [verifying, setVerifying] = useState(false);
   const [autoVerifying, setAutoVerifying] = useState<AutoUpdate>();
   const [widgetFailed, setWidgetFailed] = useState(false);
-  const bar = useRef<HTMLDivElement>(null);
-  const clockId = useId();
   // The location once its page has rendered: during a navigation `location` is
   // already the next page's.
   const view = useRouterState({
@@ -152,17 +145,9 @@ export function RefreshBar({
   });
 
   const lockedUntil = state.status === "limited" ? state.until : expiresAt;
-  const now = useNow(lockedUntil);
-  const remaining =
-    now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   // A widget whose script didn't load stays broken until the page reloads, so
   // the button does too.
-  const disabled =
-    verifying ||
-    widgetFailed ||
-    state.status === "pending" ||
-    remaining === undefined ||
-    remaining > 0;
+  const busy = verifying || widgetFailed || state.status === "pending";
 
   async function run(update: AutoUpdate | undefined, token?: string) {
     const auto = update !== undefined;
@@ -217,17 +202,71 @@ export function RefreshBar({
     setAutoVerifying(update);
   });
 
-  // Boxes, not `checkVisibility` (Safari 17.4), pick the layout's bar on
-  // screen.
   useEffect(() => {
-    if (!auto || !view || autoViews.has(view) || !bar.current?.getClientRects().length) return;
+    if (!auto || !view || autoViews.has(view)) return;
     autoViews.add(view);
+    /* eslint-disable-next-line react/set-state-in-effect --
+     * starting the update is the effect's outside work */
     autoUpdate();
   }, [auto, view]);
 
-  let label = t("player.refresh");
-  if (state.status === "pending") label = t("player.refreshing");
-  else if (remaining) label = t("player.refreshIn", { time: formatCountdown(remaining) });
+  return {
+    updatedAt,
+    lockedUntil,
+    state,
+    busy,
+    widgetFailed,
+    verification: verifying
+      ? {
+          siteKey: turnstileSiteKey,
+          onToken: (token: string | undefined) => {
+            if (token) return void run(undefined, token);
+            // The widget failed or its token expired: the button comes back for
+            // another try.
+            setVerifying(false);
+            setState({ status: "error" });
+          },
+          onLoadError: () => setWidgetFailed(true),
+        }
+      : undefined,
+    autoVerification: autoVerifying
+      ? {
+          siteKey: turnstileSiteKey,
+          onToken: (token: string | undefined) => {
+            setAutoVerifying(undefined);
+            if (token) void run(autoVerifying, token);
+            else setState({ status: "idle" });
+          },
+        }
+      : undefined,
+    start() {
+      if (busy || Date.now() < lockedUntil) return;
+      if (turnstileSiteKey) setVerifying(true);
+      else void run(undefined);
+    },
+  };
+}
+
+// Each component reads the clock, so its tick doesn't re-render the page.
+function useCountdown(lockedUntil: number) {
+  const now = useNow(lockedUntil);
+  const remaining =
+    now === undefined ? undefined : Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+  return { now, remaining };
+}
+
+// Its parent must wrap, as a failure and the widget each take a line.
+export function RefreshBar({ className, ...options }: RefreshOptions & { className?: string }) {
+  const refresh = useRefresh(options);
+  return <SharedRefreshBar refresh={refresh} className={className} />;
+}
+
+export function SharedRefreshBar({ refresh, className }: { refresh: Refresh; className?: string }) {
+  const { t, i18n } = useTranslation();
+  const { updatedAt, lockedUntil, state, widgetFailed, verification, autoVerification } = refresh;
+  const { now, remaining } = useCountdown(lockedUntil);
+  const button = useRef<HTMLButtonElement>(null);
+  const clockId = useId();
 
   let message: string | undefined;
   if (widgetFailed) message = t("player.notFound.verifyFailed");
@@ -236,95 +275,28 @@ export function RefreshBar({
   else if (state.status === "unavailable") message = t("player.refreshUnavailable");
   else if (state.status === "error") message = t("player.refreshError");
 
-  // `aria-disabled`, not `disabled`, so the button keeps focus while it
-  // refreshes and counts down.
-  const button = (
-    <Button
-      asChild
-      variant="primary"
-      size="small"
-      className={cn(
-        "w-full sm:w-auto sm:min-w-48",
-        row && "w-auto min-w-36 shrink-0",
-        beside !== undefined && "w-auto shrink-0 sm:min-w-0"
-      )}
-    >
-      <button
-        type="button"
-        id={`${clockId}-button`}
-        aria-disabled={disabled}
-        suppressHydrationWarning
-        onClick={() => {
-          if (disabled) return;
-          if (turnstileSiteKey) setVerifying(true);
-          else void run(undefined);
-        }}
-      >
-        {label}
-      </button>
-    </Button>
-  );
-
   return (
-    <div ref={bar} className={cn("flex flex-col gap-2", className)}>
-      <div
-        className={cn(
-          "flex flex-col gap-2",
-          beside === undefined && "sm:flex-row sm:items-center sm:justify-between sm:gap-4",
-          row && "flex-row items-center justify-between gap-4"
-        )}
-      >
+    <>
+      <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-3", className)}>
         <p id={`${clockId}-updated`} className={cn(META, "min-w-0")} suppressHydrationWarning>
           {now === undefined ? " " : <UpdatedAt updatedAt={updatedAt} now={now} />}
         </p>
-        {beside === undefined ? (
-          button
-        ) : (
-          <div className="flex items-center justify-between gap-3">
-            {beside}
-            {button}
-          </div>
-        )}
+        <RefreshButton ref={button} refresh={refresh} />
       </div>
+      {verification && <Verification {...verification} button={button} />}
+      {autoVerification && <Turnstile {...autoVerification} invisible className="absolute" />}
       <ClockScript
-        run="refresh"
+        run="updated"
         args={{
           id: clockId,
           updatedAt,
-          lockedUntil,
           locale: i18n.language,
           updated: t("player.updated", { time: TIME_SLOT }),
-          refresh: t("player.refresh"),
-          refreshIn: t("player.refreshIn", { time: TIME_SLOT }),
         }}
       />
-      {verifying && (
-        <Turnstile
-          siteKey={turnstileSiteKey}
-          onToken={(token) => {
-            if (token) return void run(undefined, token);
-            // The widget failed or its token expired: the button comes back for
-            // another try.
-            setVerifying(false);
-            setState({ status: "error" });
-          }}
-          onLoadError={() => setWidgetFailed(true)}
-          className="w-full"
-        />
-      )}
-      {autoVerifying && (
-        <Turnstile
-          siteKey={turnstileSiteKey}
-          invisible
-          onToken={(token) => {
-            setAutoVerifying(undefined);
-            if (token) void run(autoVerifying, token);
-            else setState({ status: "idle" });
-          }}
-          className="absolute"
-        />
-      )}
-      <output className="block text-mc-1 text-mc-red empty:hidden">{message}</output>
+      <output className="mc-crisp block basis-full text-mc-1 text-mc-red empty:hidden">
+        {message}
+      </output>
       <output className="sr-only">
         {state.status === "pending" && !state.auto && t("player.refreshing")}
         {state.status === "done" &&
@@ -332,6 +304,88 @@ export function RefreshBar({
             time: relativeTime(updatedAt, updatedAt, i18n.language),
           })}
       </output>
+    </>
+  );
+}
+
+// `aria-disabled`, not `disabled`, keeps its focus while it counts down.
+export function RefreshButton({
+  refresh,
+  className,
+  ref,
+}: {
+  refresh: Refresh;
+  className?: string;
+  ref?: Ref<HTMLButtonElement>;
+}) {
+  const { t } = useTranslation();
+  const clockId = useId();
+  const { remaining } = useCountdown(refresh.lockedUntil);
+  const disabled = refresh.busy || remaining === undefined || remaining > 0;
+
+  let label = t("player.refresh");
+  let countdown: string | undefined;
+  if (refresh.state.status === "pending") label = t("player.refreshing");
+  else if (remaining) {
+    countdown = formatCountdown(remaining);
+    label = t("player.refreshIn", { time: countdown });
+  }
+
+  const { props: hint, tooltip } = useHint(countdown === undefined ? undefined : label);
+
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        id={`${clockId}-button`}
+        aria-label={label}
+        aria-disabled={disabled}
+        suppressHydrationWarning
+        {...hint}
+        onClick={refresh.start}
+        className={cn(
+          FLAT_BUTTON,
+          "gap-2 px-2 text-mc-green aria-disabled:text-mc-gray aria-disabled:hover:bg-blackify-800",
+          className
+        )}
+      >
+        <RefreshIcon className="size-4 shrink-0" />
+        <span data-clock="countdown" suppressHydrationWarning>
+          {countdown ?? label}
+        </span>
+      </button>
+      <ClockScript
+        run="refresh"
+        args={{
+          id: clockId,
+          lockedUntil: refresh.lockedUntil,
+          refresh: t("player.refresh"),
+          refreshIn: t("player.refreshIn", { time: TIME_SLOT }),
+        }}
+      />
+      {tooltip}
+    </>
+  );
+}
+
+// The mini header hides as the nametag shows, so focus moves to the bar.
+function Verification({
+  button,
+  ...props
+}: ComponentProps<typeof Turnstile> & {
+  button: RefObject<HTMLButtonElement | null>;
+}) {
+  const id = useId();
+  useEffect(() => {
+    button.current?.focus({ preventScroll: true });
+  }, [button]);
+  useRevealOnOpen(id);
+
+  // The profile card is narrower than the flexible widget's 300 px.
+  return (
+    <div id={id} className="flex basis-full justify-center">
+      <Turnstile {...props} size="compact" />
     </div>
   );
 }

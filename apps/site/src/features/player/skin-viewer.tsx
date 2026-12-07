@@ -207,11 +207,11 @@ export function SkinPanel({ id, uuid, name }: { id: string; uuid: string; name: 
   return (
     <Box
       id={id}
-      title={<h2 className="text-mc-1.5">{t("player.skin.title")}</h2>}
+      title={<h2 className="mc-crisp text-mc-1.5">{t("player.skin.title")}</h2>}
       className="content:flex content:flex-col content:gap-4"
     >
       {texture === "error" ? (
-        <p className="self-center text-mc-1 text-mc-red">{t("player.skin.error")}</p>
+        <p className="mc-crisp self-center text-mc-1 text-mc-red">{t("player.skin.error")}</p>
       ) : (
         <div className="flex flex-col items-center gap-6 self-center sm:flex-row sm:items-end">
           {/* The slider is the side-to-side turn, which a keyboard or screen
