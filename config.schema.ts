@@ -63,7 +63,12 @@ export default {
     apiDsn: "",
     verifyServerDsn: "",
     supportBotDsn: "",
-    tracesSampleRate: 1,
+    apiTracesSampleRate: 0.25,
+    discordBotTracesSampleRate: 0.25,
+    supportBotTracesSampleRate: 0.25,
+    verifyServerTracesSampleRate: 0.25,
+    apiProfileSessionSampleRate: 1,
+    discordBotProfileSessionSampleRate: 1,
   },
   environment: "dev",
 } satisfies Config;

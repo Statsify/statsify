@@ -216,9 +216,40 @@ export interface Config {
     supportBotDsn?: string;
 
     /**
-     * The percentage of transactions to send to Sentry
+     * The share of Statsify API requests traced in Sentry
+     * @default 0.25
      */
-    tracesSampleRate?: number;
+    apiTracesSampleRate?: number;
+
+    /**
+     * The share of Discord Bot interactions traced in Sentry
+     * @default 0.25
+     */
+    discordBotTracesSampleRate?: number;
+
+    /**
+     * The share of Support Bot interactions and events traced in Sentry
+     * @default 0.25
+     */
+    supportBotTracesSampleRate?: number;
+
+    /**
+     * The share of Verify Server logins traced in Sentry
+     * @default 0.25
+     */
+    verifyServerTracesSampleRate?: number;
+
+    /**
+     * The share of Statsify API processes that profile their traced requests
+     * @default 1
+     */
+    apiProfileSessionSampleRate?: number;
+
+    /**
+     * The share of Discord Bot processes that profile their traced interactions
+     * @default 1
+     */
+    discordBotProfileSessionSampleRate?: number;
   };
 
   /**

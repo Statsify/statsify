@@ -19,7 +19,7 @@
     "#redis": "./src/redis/index.ts"
   },
   "scripts": {
-    "start": "node .",
+    "start": "node --import ./src/instrument.ts .",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -32,6 +32,7 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@sentry/node": "catalog:",
+    "@sentry/profiling-node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",

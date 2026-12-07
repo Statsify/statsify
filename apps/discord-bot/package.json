@@ -31,7 +31,7 @@
     }
   },
   "scripts": {
-    "start": "node --enable-source-maps .",
+    "start": "node --enable-source-maps --import ./dist/instrument.js .",
     "build": "swc src --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@sentry/node": "catalog:",
+    "@sentry/profiling-node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",

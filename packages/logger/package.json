@@ -2,7 +2,10 @@
   "name": "@statsify/logger",
   "version": "0.0.0",
   "type": "module",
-  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sentry": "./src/sentry.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",

@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@orpc/client": "catalog:",
-    "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
