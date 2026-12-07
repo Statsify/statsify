@@ -15,7 +15,7 @@ export async function verifyTurnstile(
   token: string | undefined,
   clientIp: string
 ): Promise<boolean> {
-  const { turnstileSecretKey, environment } = await siteConfig();
+  const { turnstileSecretKey, environment, publicUrl } = await siteConfig();
 
   if (!turnstileSecretKey) {
     if (environment === "dev") return true;
@@ -41,6 +41,11 @@ export async function verifyTurnstile(
   if (!response) return false;
   if (!response.ok) return false;
 
-  const result = (await response.json()) as { success?: boolean };
-  return result.success === true;
+  const result = (await response.json()) as {
+    success?: boolean;
+    hostname?: string;
+  };
+  if (result.success !== true) return false;
+  // Development skips the hostname check since test keys report localhost.
+  return environment === "dev" || result.hostname === new URL(publicUrl).hostname;
 }

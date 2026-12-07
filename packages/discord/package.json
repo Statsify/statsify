@@ -49,6 +49,7 @@
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",
     "@statsify/logger": "workspace:^",
+    "@statsify/profiles": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
