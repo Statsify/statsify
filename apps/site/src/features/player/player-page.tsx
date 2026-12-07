@@ -157,7 +157,6 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
                     open={sharing}
                     controls={shareId}
                     onToggle={() => setSharing(!sharing)}
-                    size="text-mc-1.5"
                   >
                     {t("player.share.open")}
                   </PanelToggle>
@@ -165,7 +164,6 @@ export function PlayerView({ page, fetchedAt }: { page: PlayerPage; fetchedAt: n
                     open={skin}
                     controls={skinId}
                     onToggle={() => setSkin(!skin)}
-                    size="text-mc-1.5"
                     // A chunk that fails here fails again when the panel
                     // opens, which shows the error.
                     onIntent={() => loadSkinPanel().catch(() => undefined)}

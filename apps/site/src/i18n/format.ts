@@ -32,6 +32,15 @@ export function shortDate(ms: number, locale?: string): string {
   }).format(ms);
 }
 
+export function getUtcDateFormat(locale: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export function formatCountdown(seconds: number): string {
   const total = Math.max(0, Math.ceil(seconds));
   const hours = Math.floor(total / 3600);
