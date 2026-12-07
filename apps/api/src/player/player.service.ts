@@ -144,7 +144,7 @@ export class PlayerService {
     await Promise.all([
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
-      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", { remove: true }),
     ]);
 
     return true;
@@ -159,7 +159,7 @@ export class PlayerService {
       this.#playerModel
         .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
         .exec(),
-      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false, previous),
+      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", { previous }),
     ];
 
     if (registerAutocomplete)

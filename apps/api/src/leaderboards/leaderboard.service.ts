@@ -24,6 +24,11 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 const logger = rootLogger.child({ context: "LeaderboardService" });
 
+interface AddLeaderboardsOptions<T> {
+  remove?: boolean;
+  previous?: Flatten<T> | null;
+}
+
 const isScore = (value: unknown): value is number =>
   typeof value === "number" && value !== 0 && !Number.isNaN(value);
 
@@ -38,8 +43,7 @@ export abstract class LeaderboardService {
     constructor: Constructor<T>,
     instance: Flatten<T>,
     idField: keyof T,
-    remove = false,
-    previous?: Flatten<T> | null
+    { remove = false, previous }: AddLeaderboardsOptions<T> = {}
   ) {
     const fields = getLeaderboardFields(constructor);
     const pipeline = this.redis.multi();
