@@ -183,6 +183,7 @@ export abstract class AbstractCommandListener {
         context.setUser(user);
 
         message = await command.execute(context);
+        if (message instanceof ErrorMessage) throw message;
 
         // A preview's buttons carry the clicker's id instead of the owner's
         if (cacheKey && isOwner && !message.ephemeral)
