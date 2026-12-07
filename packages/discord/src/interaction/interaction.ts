@@ -120,6 +120,10 @@ export class Interaction {
     return this.getData().custom_id;
   }
 
+  getMessageId() {
+    return this.#data.message?.id;
+  }
+
   async reply(data: InteractionServer.InteractionReply) {
     try {
       if (this.#respond !== undefined) {

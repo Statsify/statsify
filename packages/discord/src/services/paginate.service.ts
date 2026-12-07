@@ -20,7 +20,7 @@ import {
   SelectMenuBuilder,
   SelectMenuOptionBuilder,
 } from "#messages";
-import { Interaction } from "#interaction";
+import { COMPONENT_LIFETIME, type Interaction, parseCustomId } from "#interaction";
 import type { AbstractCommandListener, CommandContext, InteractionHook } from "#command";
 
 type PaginateInteractionContent = IMessage | Message | EmbedBuilder | Canvas;
@@ -46,9 +46,14 @@ type PageId = `${number}|${number}`;
  *
  * @param context The context of the command
  * @param pages The array of pages to paginate against
- * @param timeout When to stop the pagination (ms), defaults to 300000
+ * @param getCustomId Returns a custom id ending with `page`, whose route re-runs the command.
+ * Without it, the buttons stop after 5 minutes
  */
-export async function paginate(context: CommandContext, pages: Page[], timeout = 300_000) {
+export async function paginate(
+  context: CommandContext,
+  pages: Page[],
+  getCustomId?: (page: string) => string
+) {
   const cache = new Map<PageId, Message>();
   const t = context.t();
 
@@ -74,6 +79,25 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
   // If there is only one page with no sub pages, return the message immediately without pagination
   if (pages.length === 1 && "generator" in pages[0]) return getMessage(0, 0);
+
+  if (getCustomId) {
+    let [index, subIndex] = getRequestedPage(context.getInteraction());
+    if (index >= pages.length) [index, subIndex] = [0, 0];
+
+    const page = pages[index];
+    if ("subPages" in page && subIndex >= page.subPages.length) subIndex = 0;
+
+    const message = await getMessage(index, subIndex);
+
+    message.components = [
+      new PageController(pages, index, getCustomId).getActionRow(),
+      "subPages" in page && page.subPages.length > 1
+        ? new PageController(page.subPages, subIndex, getCustomId, index).getActionRow()
+        : undefined,
+    ].filter((row) => row !== undefined);
+
+    return message;
+  }
 
   const userId = context.getInteraction().getUserId();
   const listener = context.getListener();
@@ -143,7 +167,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
     return context.reply({ components: [] });
   }
 
-  setTimeout(onTimeout, timeout);
+  setTimeout(onTimeout, COMPONENT_LIFETIME);
 
   const message = await getMessage(currentIndex, currentSubIndex);
   message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
@@ -157,22 +181,21 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
  *
  * @param context The context of the command
  * @param pages The array of pages to paginate against
+ * @param getCustomId Returns a custom id ending with `page`, whose route re-runs the command.
+ * Without it, the buttons stop after 5 minutes
  * @param forwardButton The button to use for forward pagination
  * @param backwardButton The button to use for back pagination
  * @param invertButtons Whether to invert the buttons (backward becomes forward, forward becomes backward)
- * @param startingIndex  The starting page
- * @param timeout When to stop the pagination (ms), defaults to 300000
  */
 export async function scrollingPagination(
   context: CommandContext,
   pages: PaginateInteractionContentGenerator[],
+  getCustomId?: (page: string) => string,
   forwardButton?: ButtonBuilder,
   backwardButton?: ButtonBuilder,
-  invertButtons = false,
-  startingIndex = 0,
-  timeout = 300_000
+  invertButtons = false
 ) {
-  let currentIndex = startingIndex;
+  let currentIndex = 0;
   const cache = new Map<number, Message>();
   const t = context.t();
 
@@ -188,8 +211,6 @@ export async function scrollingPagination(
 
   if (pages.length === 1) return getMessage(currentIndex);
 
-  const userId = context.getInteraction().getUserId();
-
   const controller = [
     backwardButton ?? new ButtonBuilder().emoji(t("emojis:backward")),
     forwardButton ?? new ButtonBuilder().emoji(t("emojis:forward")),
@@ -197,6 +218,24 @@ export async function scrollingPagination(
 
   if (invertButtons) controller.reverse();
 
+  if (getCustomId) {
+    const interaction = context.getInteraction();
+
+    const index = interaction.isMessageComponentInteraction()
+      ? getScrolledPage(parseCustomId(interaction.getCustomId()).values.at(-1)!, pages.length)
+      : 0;
+
+    const [prevTarget, nextTarget] = getScrollTargets(index);
+    controller[0].customId(getCustomId(prevTarget));
+    controller[1].customId(getCustomId(nextTarget));
+
+    const message = await getMessage(index);
+    message.components = [new ActionRowBuilder(controller)];
+
+    return message;
+  }
+
+  const userId = context.getInteraction().getUserId();
   const listener = context.getListener();
 
   for (const [index, component] of controller.entries()) {
@@ -237,12 +276,33 @@ export async function scrollingPagination(
     cache.clear();
   }
 
-  setTimeout(onTimeout, timeout);
+  setTimeout(onTimeout, COMPONENT_LIFETIME);
 
   const message = await getMessage(currentIndex);
   message.components = [new ActionRowBuilder(controller)];
 
   return message;
+}
+
+// Ids hold the current page, since with two pages both buttons would target the same one
+export function getScrollTargets(page: number) {
+  return [`prev.${page}`, `next.${page}`] as const;
+}
+
+export function getScrolledPage(target: string, pageCount: number) {
+  const [direction, page] = target.split(".");
+  return (Number(page) + (direction === "prev" ? pageCount - 1 : 1)) % pageCount;
+}
+
+function getRequestedPage(interaction: Interaction): [index: number, subIndex: number] {
+  if (!interaction.isMessageComponentInteraction()) return [0, 0];
+
+  const target = interaction.isSelectMenuInteraction()
+    ? interaction.getData().values[0]
+    : parseCustomId(interaction.getCustomId()).values.at(-1)!;
+
+  const [index, subIndex = 0] = target.split(".").map(Number);
+  return [index, subIndex];
 }
 
 async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
@@ -266,12 +326,21 @@ async function contentToMessage(content: PaginateInteractionContent): Promise<Me
 class PageController {
   #menu: SelectMenuBuilder | ButtonBuilder[];
 
-  constructor(pages: PageInput[], selected: number) {
+  constructor(
+    pages: PageInput[],
+    selected: number,
+    getCustomId?: (page: string) => string,
+    parentIndex?: number
+  ) {
+    const target = (index: number) =>
+      parentIndex === undefined ? `${index}` : `${parentIndex}.${index}`;
+
     if (pages.length > 5) {
       const menu = new SelectMenuBuilder();
+      if (getCustomId) menu.customId(getCustomId(parentIndex === undefined ? "menu" : "submenu"));
 
       for (const [index, page] of pages.entries()) {
-        const option = new SelectMenuOptionBuilder().label(page.label).value(`${index}`);
+        const option = new SelectMenuOptionBuilder().label(page.label).value(target(index));
         if (page.emoji) option.emoji(page.emoji);
         menu.option(option);
       }
@@ -281,6 +350,7 @@ class PageController {
     } else {
       this.#menu = pages.map((page, index) => {
         const button = new ButtonBuilder().label(page.label).style(ButtonStyle.Secondary);
+        if (getCustomId) button.customId(getCustomId(target(index)));
         if (page.emoji) button.emoji(page.emoji);
         if (index === selected) button.style(ButtonStyle.Primary);
         return button;
