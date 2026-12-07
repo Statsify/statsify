@@ -13,7 +13,7 @@ import type {
   GuildPreview,
   PreviewIdentity,
   SkyWarsPreview,
-} from "@statsify/contract";
+} from "@statsify/contract/site";
 import {
   FormattedGame,
   type GameId,
