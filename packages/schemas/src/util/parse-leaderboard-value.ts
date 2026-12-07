@@ -31,7 +31,10 @@ if (import.meta.vitest) {
     expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "1e5")).toBeNaN();
     expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "10abc")).toBeNaN();
     expect(parseLeaderboardValue(Player, "stats.parkour.BEDWARS", "1:23.45")).toBe(83_450);
+    expect(parseLeaderboardValue(Player, "stats.parkour.BEDWARS", "1:23s")).toBeNaN();
     expect(parseLeaderboardValue(Player, "stats.pit.playtime", "5d, 3h")).toBe(442_800_000);
+    expect(parseLeaderboardValue(Player, "stats.pit.playtime", "1h30")).toBeNaN();
+    expect(parseLeaderboardValue(Player, "stats.pit.playtime", " ")).toBeNaN();
     expect(parseLeaderboardValue(Player, "stats.bedwars.exp", "500✫")).toBe(2_435_000);
     expect(parseLeaderboardValue(Player, "stats.skywars.exp", "20000")).toBeNaN();
   });
@@ -56,6 +59,10 @@ if (import.meta.vitest) {
     const parkour = "stats.parkour.BEDWARS";
 
     expect(parseLeaderboardValue(Player, parkour, "1:23,45")).toBe(83_450);
-    expect(parseLeaderboardValue(Player, parkour, "83,450s")).toBe(83_450);
+    expect(parseLeaderboardValue(Player, parkour, "1:23,450")).toBe(83_450);
+    expect(parseLeaderboardValue(Player, parkour, "83.450s")).toBe(83_450);
+    expect(parseLeaderboardValue(Player, parkour, "83,450s")).toBe(83_450_000);
+    expect(parseLeaderboardValue(Player, parkour, "0,125s")).toBe(125);
+    expect(parseLeaderboardValue(Player, "stats.pit.playtime", "1,500h")).toBe(5_400_000_000);
   });
 }

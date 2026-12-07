@@ -142,30 +142,6 @@ export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} 
 
 export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}s`;
 
-const TIME_UNITS: Record<string, number> = {
-  ms: 1,
-  s: MS,
-  m: MS * SECONDS,
-  h: MS * SECONDS * MINUTES,
-  d: MS * SECONDS * MINUTES * HOURS,
-  mo: MS * SECONDS * MINUTES * HOURS * MONTHS,
-  y: MS * SECONDS * MINUTES * HOURS * MONTHS * YEARS,
-};
-
-const DECIMAL_COMMA_REGEX = /(?<=\d),(?=\d)/g;
-
-export const parseTime = (input: string) => {
-  const normalized = input.replaceAll(DECIMAL_COMMA_REGEX, ".").replaceAll(",", "");
-  const units = [...normalized.matchAll(/(\d*\.?\d+)\s*(mo|ms|[ydhms])/g)];
-
-  const time =
-    units.length > 0
-      ? units.reduce((total, [, number, unit]) => total + Number(number) * TIME_UNITS[unit], 0)
-      : normalized.split(":").reduce((total, part) => total * 60 + Number(part), 0) * MS;
-
-  return Math.round(time);
-};
-
 const NUMBER_SUFFIX_EXPONENTS: Record<string, number> = { k: 3, m: 6, b: 9 };
 
 const normalizeNumber = (input: string) => {
@@ -192,6 +168,43 @@ export const parseNumber = (input: string) => {
 
   const [, number, suffix] = match;
   return Number(`${number}e${suffix ? NUMBER_SUFFIX_EXPONENTS[suffix] : 0}`);
+};
+
+const TIME_UNITS: Record<string, number> = {
+  ms: 1,
+  s: MS,
+  m: MS * SECONDS,
+  h: MS * SECONDS * MINUTES,
+  d: MS * SECONDS * MINUTES * HOURS,
+  mo: MS * SECONDS * MINUTES * HOURS * MONTHS,
+  y: MS * SECONDS * MINUTES * HOURS * MONTHS * YEARS,
+};
+
+const CLOCK_TIME_REGEX = /^(?:\d+:)*\d*[.,]?\d+$/;
+const TIME_PART_REGEX = /(\.?(?:\d+[.,])*\d+)\s*(mo|ms|[ydhms])/g;
+const TIME_PART_SEPARATOR_REGEX = /^[\s,]*$/;
+const DOT_DECIMAL_REGEX = /^\d*\.\d+$/;
+
+export const parseTime = (input: string) => {
+  if (CLOCK_TIME_REGEX.test(input)) {
+    const seconds = input
+      .replace(",", ".")
+      .split(":")
+      .reduce((total, part) => total * 60 + Number(part), 0);
+
+    return Math.round(seconds * MS);
+  }
+
+  const parts = [...input.matchAll(TIME_PART_REGEX)];
+  const rest = input.replaceAll(TIME_PART_REGEX, "");
+  if (parts.length === 0 || !TIME_PART_SEPARATOR_REGEX.test(rest)) return Number.NaN;
+
+  const time = parts.reduce((total, [, number, unit]) => {
+    const decimal = DOT_DECIMAL_REGEX.test(number) ? number : normalizeNumber(number);
+    return total + Number(decimal) * TIME_UNITS[unit];
+  }, 0);
+
+  return Math.round(time);
 };
 
 const LEVEL_SYMBOL_REGEX = /\p{S}+$/u;
