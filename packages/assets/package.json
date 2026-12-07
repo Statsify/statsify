@@ -12,7 +12,6 @@
     "blur-backgrounds": "node src/blur-backgrounds.ts"
   },
   "dependencies": {
-    "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "skia-canvas": "catalog:"
   }

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./guild.404.js";
-export * from "./player.404.js";
-export * from "./status.404.js";
-export * from "./session.404.js";
+export * from "./guild.404.ts";
+export * from "./player.404.ts";
+export * from "./status.404.ts";
+export * from "./session.404.ts";
