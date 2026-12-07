@@ -142,42 +142,44 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
         };
       }
 
-      const subPages = filteredSubmodes.map((submode, index): SubPage => ({
-        label: submode.formatted,
-        emoji: submodeEmojis[index],
-        generator: async (t) => {
-          const background = await getBackground(
-            ...mapBackground(
-              this.modes,
-              mode.api,
-              submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>
-            )
-          );
+      const subPages = filteredSubmodes.map(
+        (submode, index): SubPage => ({
+          label: submode.formatted,
+          emoji: submodeEmojis[index],
+          generator: async (t) => {
+            const background = await getBackground(
+              ...mapBackground(
+                this.modes,
+                mode.api,
+                submode.api as ApiSubModeForMode<T, (typeof mode)["api"]>
+              )
+            );
 
-          const gameMode = {
-            api: mode.api,
-            formatted: mode.formatted,
-            hypixel: mode.hypixel,
-            submode,
-          } as GameMode<T>;
+            const gameMode = {
+              api: mode.api,
+              formatted: mode.formatted,
+              hypixel: mode.hypixel,
+              submode,
+            } as GameMode<T>;
 
-          const profile = this.getProfile(
-            {
-              player,
-              skin,
-              background,
-              logo,
-              t,
-              user,
-              badge,
-              time: "LIVE",
-            },
-            { mode: gameMode, data }
-          );
+            const profile = this.getProfile(
+              {
+                player,
+                skin,
+                background,
+                logo,
+                t,
+                user,
+                badge,
+                time: "LIVE",
+              },
+              { mode: gameMode, data }
+            );
 
-          return render(profile, getTheme(user));
-        },
-      }));
+            return render(profile, getTheme(user));
+          },
+        })
+      );
 
       return { ...pageInput, subPages };
     });
