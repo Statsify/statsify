@@ -318,18 +318,19 @@ export class RankingsCommand {
       : fields;
 
     const apiService = this.#apiService;
-    const selfUuid = apiService.selfUuid(tag, user);
-
     const { player, rankings, skin, badge, logo, background } = await all({
       player: () => apiService.getPlayer(tag, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
       async rankings() {
         return apiService.getPlayerRankings(filteredFields, (await this.$.player).uuid);
       },
       async skin() {
-        return apiService.getPlayerSkin(selfUuid ?? (await this.$.player).uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user);
       },
       async badge() {
-        return apiService.getUserBadge(selfUuid ?? (await this.$.player).uuid);
+        return apiService.getUserBadge(await this.$.uuid);
       },
       logo: () => getLogo(user),
       background: () => getBackground(...mapBackground(modes, modes.getApiModes()[0])),

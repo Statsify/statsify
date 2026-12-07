@@ -398,16 +398,17 @@ export class SessionCommand {
     const tag = context.option<string>("player");
 
     const apiService = this.#apiService;
-    const selfUuid = apiService.selfUuid(tag, user);
-
     const { player, logo, skin, badge } = await all({
       player: () => apiService.getPlayerSession(tag, user?.uuid, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
       logo: () => getLogo(user),
       async skin() {
-        return apiService.getPlayerSkin(selfUuid ?? (await this.$.player).uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user);
       },
       async badge() {
-        return apiService.getUserBadge(selfUuid ?? (await this.$.player).uuid);
+        return apiService.getUserBadge(await this.$.uuid);
       },
     });
 

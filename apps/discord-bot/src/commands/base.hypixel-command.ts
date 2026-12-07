@@ -91,20 +91,22 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     const tag = context.option<string>("player");
 
     const { apiService } = this;
-    const selfUuid = apiService.selfUuid(tag, user);
     const getPreProfileData = this.getPreProfileData?.bind(this);
 
     const { player, logo, skin, badge, data } = await all({
       player: () => apiService.getPlayer(tag, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
       logo: () => getLogo(user),
       async skin() {
-        return apiService.getPlayerSkin(selfUuid ?? (await this.$.player).uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user);
       },
       async badge() {
-        return apiService.getUserBadge(selfUuid ?? (await this.$.player).uuid);
+        return apiService.getUserBadge(await this.$.uuid);
       },
       async data() {
-        return (await getPreProfileData?.(selfUuid ?? (await this.$.player).uuid)) as K;
+        return (await getPreProfileData?.(await this.$.uuid)) as K;
       },
     });
 

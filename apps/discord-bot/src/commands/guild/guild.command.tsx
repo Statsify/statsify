@@ -40,7 +40,6 @@ export class GuildCommand extends GuildTopSubCommand {
     const t = context.t();
 
     const { apiService } = this;
-
     const { guild, guildMaster, gameIcons, guildRanking, skin, logo, background } = await all({
       guild: () => this.getGuild(context),
       async guildMaster() {
@@ -130,19 +129,20 @@ export class GuildCommand extends GuildTopSubCommand {
     const tag = context.option<string>("player");
 
     const { apiService } = this;
-    const selfUuid = apiService.selfUuid(tag, user);
-
     const { player, guild, skin, badge, logo, background } = await all({
       player: () => apiService.getPlayer(tag, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
       async guild() {
         const { guildId, uuid } = await this.$.player;
         return apiService.getGuild(guildId || uuid, guildId ? GuildQuery.ID : GuildQuery.PLAYER);
       },
       async skin() {
-        return apiService.getPlayerSkin(selfUuid ?? (await this.$.player).uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user);
       },
       async badge() {
-        return apiService.getUserBadge(selfUuid ?? (await this.$.player).uuid);
+        return apiService.getUserBadge(await this.$.uuid);
       },
       logo: () => getLogo(user),
       background: () => getBackground("hypixel", "overall"),

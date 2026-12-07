@@ -32,16 +32,17 @@ export class StatusCommand {
     const tag = context.option<string>("player");
 
     const apiService = this.#apiService;
-    const selfUuid = apiService.selfUuid(tag, user);
-
     const { status, logo, skin, badge, background, gameIcons } = await all({
       status: () => apiService.getStatus(tag, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.status).uuid;
+      },
       logo: () => getLogo(user),
       async skin() {
-        return apiService.getPlayerSkin(selfUuid ?? (await this.$.status).uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user);
       },
       async badge() {
-        return apiService.getUserBadge(selfUuid ?? (await this.$.status).uuid);
+        return apiService.getUserBadge(await this.$.uuid);
       },
       async background() {
         return getBackground(...mapGameIdToBackground((await this.$.status).game.id ?? "LIMBO"));
