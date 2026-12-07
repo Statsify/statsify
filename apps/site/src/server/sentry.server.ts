@@ -22,12 +22,13 @@ export function captureServerError(error: unknown): void {
 }
 
 async function init() {
-  const { sentryDsn, environment, tracesSampleRate } = await siteConfig();
+  const { sentryDsn, environment, tracesSampleRate, apiRoute } = await siteConfig();
   if (!sentryDsn) return;
   Sentry.init({
     dsn: sentryDsn,
     environment,
     tracesSampleRate,
+    tracePropagationTargets: [apiRoute],
     release: import.meta.env.VITE_SENTRY_RELEASE,
   });
 }
