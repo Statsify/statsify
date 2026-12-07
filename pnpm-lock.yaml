@@ -386,6 +386,9 @@ importers:
       '@statsify/math':
         specifier: workspace:^
         version: link:../../packages/math
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../../packages/profiles
       '@statsify/rendering':
         specifier: workspace:^
         version: link:../../packages/rendering
@@ -456,6 +459,9 @@ importers:
       '@statsify/contract':
         specifier: workspace:^
         version: link:../../packages/contract
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../../packages/profiles
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
@@ -495,6 +501,9 @@ importers:
       react-i18next:
         specifier: 17.1.0
         version: 17.1.0(i18next@26.5.3(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
+      redis:
+        specifier: 'catalog:'
+        version: 6.4.0(@opentelemetry/api@1.9.1)
       tailwind-merge:
         specifier: ^3.6.0
         version: 3.7.3
@@ -767,6 +776,9 @@ importers:
       '@statsify/logger':
         specifier: workspace:^
         version: link:../logger
+      '@statsify/profiles':
+        specifier: workspace:^
+        version: link:../profiles
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
@@ -818,6 +830,48 @@ importers:
       '@statsify/util':
         specifier: workspace:^
         version: link:../util
+
+  packages/profiles:
+    dependencies:
+      '@date-fns/tz':
+        specifier: ^1.5.0
+        version: 1.5.0
+      '@statsify/api-client':
+        specifier: workspace:^
+        version: link:../api-client
+      '@statsify/assets':
+        specifier: workspace:^
+        version: link:../assets
+      '@statsify/math':
+        specifier: workspace:^
+        version: link:../math
+      '@statsify/rendering':
+        specifier: workspace:^
+        version: link:../rendering
+      '@statsify/schemas':
+        specifier: workspace:^
+        version: link:../schemas
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
+      '@swc/helpers':
+        specifier: 'catalog:'
+        version: 0.5.24
+      date-fns:
+        specifier: ^4.1.0
+        version: 4.4.0
+      i18next:
+        specifier: ^27.2.1
+        version: 27.2.11(typescript@7.0.2)
+      piscina:
+        specifier: 4.9.4
+        version: 4.9.4
+      skia-canvas:
+        specifier: 4.0.0
+        version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      typedi:
+        specifier: ^0.10.0
+        version: 0.10.0
 
   packages/rendering:
     dependencies:

@@ -10,6 +10,7 @@ import {
   createCsrfMiddleware,
   createIsomorphicFn,
   createMiddleware,
+  createServerOnlyFn,
   createStart,
 } from "@tanstack/react-start";
 import { captureServerError, ensureServerSentry } from "~/server/sentry.server";
@@ -18,6 +19,7 @@ import {
   sentryGlobalFunctionMiddleware,
   sentryGlobalRequestMiddleware,
 } from "@sentry/tanstackstart-react";
+import { siteConfig } from "~/server/config.server";
 
 // The server-only branch keeps this import out of the browser entry.
 const sentryMiddleware = createIsomorphicFn()
@@ -49,8 +51,20 @@ const redirects = createMiddleware({ type: "request" }).server(({ request, next 
   });
 });
 
+// Static files skip this, so the proxy in front adds the header for them.
+const robotsTag = createMiddleware({ type: "request" }).server(async ({ next }) => {
+  const [{ indexable }, result] = await Promise.all([siteConfig(), next()]);
+  if (!indexable) result.response.headers.set("X-Robots-Tag", "noindex");
+  return result;
+});
+
+const publicOrigin = createServerOnlyFn(async () => new URL((await siteConfig()).publicUrl).origin);
+
+// A proxy that ends TLS hands the app `http://` requests for `https://` pages.
 const csrf = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
+  origin: async (origin, { request }) =>
+    origin === new URL(request.url).origin || origin === (await publicOrigin()),
 });
 
 const SECURITY_HEADERS = {
@@ -96,11 +110,32 @@ const responseHeaders = createMiddleware({ type: "request" }).server(
   }
 );
 
+// The router would hand `/player/<name>.png` to the player page's `$name`.
+const PLAYER_IMAGE = /^\/player\/([\w-]+)\.png$/;
+
+const unfurlImages = createMiddleware({ type: "request" }).server(async ({ request, next }) => {
+  const match = PLAYER_IMAGE.exec(new URL(request.url).pathname);
+  if (!match) return next();
+
+  const { playerImageByName } = await import("~/server/images.server");
+  return playerImageByName(match[1]);
+});
+
 export const startInstance = createStart(() => {
   const sentry = sentryMiddleware();
 
   return {
-    requestMiddleware: [sentryInit, ...sentry.request, responseHeaders, redirects, csrf],
+    // robotsTag sits outside responseHeaders, which hands it a response with
+    // mutable headers.
+    requestMiddleware: [
+      sentryInit,
+      ...sentry.request,
+      robotsTag,
+      responseHeaders,
+      redirects,
+      csrf,
+      unfurlImages,
+    ],
     functionMiddleware: sentry.function,
   };
 });

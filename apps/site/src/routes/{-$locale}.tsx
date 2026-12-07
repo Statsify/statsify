@@ -11,9 +11,17 @@ import { Footer } from "~/components/ui/footer";
 import { Header } from "~/components/header";
 import { I18nextProvider } from "react-i18next";
 import { NotFound } from "~/components/not-found";
-import { Outlet, createFileRoute, notFound, redirect, useRouter } from "@tanstack/react-router";
+import {
+  type AnyRouteMatch,
+  Outlet,
+  createFileRoute,
+  notFound,
+  redirect,
+  useRouter,
+} from "@tanstack/react-router";
 import { createI18n } from "~/i18n/i18n";
 import { getLocaleData } from "~/i18n/locale-data";
+import { canonicalLink, oembedLink, socialMeta } from "~/lib/social-meta";
 import { startClientSentry } from "~/lib/sentry";
 import { useEffect, useMemo } from "react";
 
@@ -37,6 +45,35 @@ export const Route = createFileRoute("/{-$locale}")({
   },
   loader: ({ context }) => getLocaleData({ data: { locale: context.locale } }),
   staleTime: Infinity,
+  // Pages with their own image (player, Bingo) override these Open Graph
+  // defaults.
+  head: ({ loaderData, matches }) => {
+    if (!loaderData) return {};
+    // In English like every page's head, from the server's `site.json`.
+    const description = createI18n(DEFAULT_LOCALE, loaderData.resources).t("meta.description");
+    // An index route's pathname ends in a slash its URL doesn't have.
+    const leaf: AnyRouteMatch | undefined = matches.at(-1);
+    const path = (leaf?.pathname ?? "/").replace(/(.)\/$/, "$1");
+    // A leaderboard that loaded adds its own canonical link, with the page it
+    // shows.
+    const hasOwnCanonical =
+      leaf?.routeId === "/{-$locale}/leaderboards/$field" && leaf.loaderData !== undefined;
+    return {
+      meta: [
+        { name: "description", content: description },
+        ...socialMeta({
+          origin: loaderData.origin,
+          path,
+          description,
+          image: "/images/og-home.png",
+        }),
+      ],
+      links: [
+        oembedLink(loaderData.origin, path),
+        ...(hasOwnCanonical ? [] : [canonicalLink(loaderData.origin, path)]),
+      ],
+    };
+  },
   notFoundComponent: NotFound,
   component: LocaleLayout,
 });
