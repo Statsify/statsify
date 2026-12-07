@@ -12,12 +12,12 @@ catalog:
   '@orpc/server': 2.0.0-beta.54
   '@sentry/node': ^7.118.0
   '@swc/helpers': ^0.5.23
-  '@typegoose/typegoose': ^12.6.0
+  '@typegoose/typegoose': ^13.5.0
   '@types/node': ^26.6.11
   chalk: ^6.0.1
   date-fns: ^4.1.0
   discord-api-types: ^0.38.22
-  mongoose: ^8.18.0
+  mongoose: ~9.9.5
   redis: ^6.4.0
   reflect-metadata: ^0.2.2
   skia-canvas: 4.0.0
