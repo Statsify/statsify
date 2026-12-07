@@ -41,7 +41,7 @@ export class CommandContext {
     return this.#data.name;
   }
 
-  // A button re-runs its command, so a click reads the stats it just cached
+  // A click re-runs its command on the stats the first run cached
   getCacheLevel() {
     return this.#interaction.isCommandInteraction() ? undefined : CacheLevel.CACHE_ONLY;
   }

@@ -111,7 +111,7 @@ export class BaseLeaderboardCommand {
 
     if (page === null) return message;
 
-    // /guild leaderboard re-runs as /leaderboard guild, since the route only re-runs /leaderboard
+    // /guild leaderboard re-runs as /leaderboard guild
     const subcommand = type === "guild" ? "guild" : context.getCommandName();
     const leaderboard = context.option<string>("leaderboard");
 
