@@ -9,7 +9,7 @@
 import { format, formatDistanceToNowStrict, previousSunday, startOfMonth, subDays } from "date-fns";
 import { ElementNode } from "@statsify/rendering";
 import { HistoricalTimes, HistoricalType } from "@statsify/api-client";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 
 interface HistoricalHeaderProps {
   skin: JSX.Element;

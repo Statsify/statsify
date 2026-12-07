@@ -9,7 +9,7 @@
 import { LocalizeFunction } from "@statsify/discord";
 import { MiniWalls } from "@statsify/schemas";
 import { Table } from "#components";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 
 interface MiniWallsTableProps {
   stats: MiniWalls;

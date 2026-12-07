@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, SidebarItem, Table, formatProgression } from "#components";
 import { FormattedGame, type GameMode, UHCModes } from "@statsify/schemas";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface UHCProfileProps extends BaseProfileProps {

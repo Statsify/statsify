@@ -16,7 +16,7 @@ import {
   formatProgression,
 } from "#components";
 import { FormattedGame } from "@statsify/schemas";
-import { formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export const PitProfile = ({

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { minecraftColors } from "@statsify/util";
+import { minecraftColors } from "@statsify/format";
 import type { Fill } from "#jsx";
 
 export interface TextNode {

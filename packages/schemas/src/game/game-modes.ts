@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 
 export type GameMode<Modes extends Mode[]> = {
   [Key in ApiModeFromGameModes<Modes>]: {

@@ -10,7 +10,7 @@ import { Field } from "#metadata";
 import { Game } from "#game";
 import { PlayerStatus } from "#player";
 import { RecentGame } from "./recent-game.js";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class Status {
   @Field()

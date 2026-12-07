@@ -7,7 +7,7 @@
  */
 
 import { Field } from "#metadata";
-import { minecraftColors as colors } from "@statsify/util";
+import { minecraftColors as colors } from "@statsify/format";
 
 export type ColorCode = (typeof colors)[number]["code"];
 
@@ -29,11 +29,12 @@ export class Color {
   id: ColorId;
 
   constructor(code: ColorCode | ColorHex | ColorId) {
-    const color = colors.find((c) => c.code === code || c.hex === code || c.id === code)!;
+    const color = colors.find((c) => c.code === code || c.hex === code || c.id === code);
+    if (!color) return;
 
-    this.code = color?.code;
-    this.hex = color?.hex;
-    this.id = color?.id;
+    this.code = color.code;
+    this.hex = color.hex;
+    this.id = color.id;
   }
 
   toString() {

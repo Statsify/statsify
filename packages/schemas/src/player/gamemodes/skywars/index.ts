@@ -18,7 +18,7 @@ import {
   getLevelProgress,
   parseKit,
 } from "./util.js";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const SKYWARS_MODES = new GameModes([
   { api: "overall" },

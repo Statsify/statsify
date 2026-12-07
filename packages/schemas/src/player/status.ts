@@ -8,7 +8,7 @@
 
 import { Field } from "#metadata";
 import { Game } from "#game";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 function lastHeadTime(heads: { timestamp: number }[]) {
   return Math.max(0, ...heads.map((head) => head.timestamp));

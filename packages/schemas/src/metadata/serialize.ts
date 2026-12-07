@@ -7,8 +7,8 @@
  */
 
 import { scanMetadata } from "./metadata-scanner.js";
-import type { Constructor, Flatten } from "@statsify/util";
-import type { FieldMetadata } from "./metadata.interface.js";
+import type { Flatten } from "./flatten.js";
+import type { Constructor, FieldMetadata } from "./metadata.interface.js";
 
 export const serialize = <T>(constructor: Constructor<T>, instance: Flatten<T>): Flatten<T> => {
   const metadataEntries = scanMetadata(constructor) as [keyof Flatten<T>, FieldMetadata][];
@@ -40,7 +40,7 @@ export const serialize = <T>(constructor: Constructor<T>, instance: Flatten<T>):
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
-  const { flatten } = await import("@statsify/util");
+  const { flatten } = await import("./flatten.js");
   const { Field } = await import("./field/index.js");
 
   suite("serialize", () => {

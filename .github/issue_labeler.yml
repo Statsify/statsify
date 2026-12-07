@@ -25,6 +25,9 @@
 "@statsify/discord":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/discord"
 
+"@statsify/format":
+  - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/format"
+
 "@statsify/rendering":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/rendering"
 
@@ -36,6 +39,3 @@
 
 "@statsify/schemas":
   - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/schemas"
-
-"@statsify/util":
-  - "### Which package is the feature request for\\?\\n\\n.*@statsify\\/util"

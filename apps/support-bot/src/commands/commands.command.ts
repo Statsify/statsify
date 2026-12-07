@@ -17,7 +17,7 @@ import {
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
 import { UserTier } from "@statsify/schemas";
-import { arrayGroup, prettify } from "@statsify/util";
+import { arrayGroup, prettify } from "@statsify/format";
 
 const COMMANDS_PER_PAGE = 25;
 

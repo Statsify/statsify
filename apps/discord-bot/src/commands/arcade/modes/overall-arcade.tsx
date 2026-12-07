@@ -9,7 +9,7 @@
 import { Arcade } from "@statsify/schemas";
 import { LocalizeFunction } from "@statsify/discord";
 import { Table } from "#components";
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 
 interface OverallArcadeTableProps {
   stats: Arcade;

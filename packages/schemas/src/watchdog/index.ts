@@ -9,7 +9,7 @@
 import { Field } from "#metadata";
 import { WatchdogMode } from "./mode.js";
 import { deepAdd } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class Watchdog {
   @Field()

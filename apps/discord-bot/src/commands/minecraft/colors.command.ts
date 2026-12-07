@@ -9,7 +9,7 @@
 import { Command, EmbedBuilder } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
 import { mcShadow } from "@statsify/rendering";
-import { minecraftColors } from "@statsify/util";
+import { minecraftColors } from "@statsify/format";
 
 @Command({ description: (t) => t("commands.colors") })
 export class ColorsCommand {

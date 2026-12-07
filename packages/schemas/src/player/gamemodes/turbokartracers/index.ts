@@ -11,7 +11,7 @@ import { Field } from "#metadata";
 import { GamePrefix, createPrefixProgression, defaultPrefix, getFormattedPrefix } from "#prefixes";
 import { Progression } from "#progression";
 import { add, ratio } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const TURBO_KART_RACERS_MODES = new GameModes([{ api: "overall" }] as const);
 

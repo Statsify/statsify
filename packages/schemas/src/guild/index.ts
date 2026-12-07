@@ -15,7 +15,7 @@ import { GuildMember } from "./member.js";
 import { GuildRank } from "./rank.js";
 import { Progression } from "#progression";
 import { getLevel } from "./util.js";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 const limit = 100_000;
 
