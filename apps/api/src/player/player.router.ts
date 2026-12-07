@@ -9,6 +9,7 @@
 import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
 import { authed } from "../orpc.ts";
+import { countLeaderboardDemand } from "#leaderboards";
 import { setRequestAttributes } from "@statsify/logger";
 
 export const playerRouter = authed.player.router({
@@ -79,7 +80,19 @@ export const playerRouter = authed.player.router({
     }
   ),
 
-  rankings: authed.player.rankings.handler(({ input: { fields, uuid }, context }) =>
-    context.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid)
-  ),
+  rankings: authed.player.rankings.handler(async ({ input: { fields, uuid }, context }) => {
+    const rankings = await context.playerLeaderboardService.getLeaderboardRankings(
+      Player,
+      fields,
+      uuid
+    );
+
+    countLeaderboardDemand(
+      Player,
+      "rankings",
+      rankings.map(({ field, rank }) => [field, rank])
+    );
+
+    return rankings;
+  }),
 });
