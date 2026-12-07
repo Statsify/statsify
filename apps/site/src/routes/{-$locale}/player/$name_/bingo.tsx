@@ -10,7 +10,6 @@ import { Bingo } from "~/features/bingo/bingo";
 import { BoardSearchSchema } from "~/features/bingo/board-search";
 import { loadBingoPlayer } from "~/features/bingo/bingo-data";
 import { BingoLayout } from "~/features/bingo/bingo-layout";
-import { BingoSkeleton } from "~/features/bingo/bingo-skeleton";
 import { PlayerNotFound } from "~/features/bingo/player-not-found";
 import { RefreshBar } from "~/features/player/refresh-bar";
 import { SANS_PRELOAD } from "~/lib/fonts";
@@ -77,12 +76,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name_/bingo")({
             })
           : []),
       ],
-      links: [SANS_PRELOAD, { rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` }],
+      links: [{ rel: "icon", href: `/api/skin/head?uuid=${uuid}&size=32` }],
     };
   },
   headers: () => cacheHeaders(`max-age=${EDGE_TTL_SECONDS}, stale-while-revalidate=3600`),
   notFoundComponent: PlayerNotFound,
-  pendingComponent: BingoPending,
   component: BingoPage,
 });
 
@@ -102,20 +100,10 @@ function BingoBoards({ initial }: { initial: BingoPlayer }) {
 
   return (
     <BingoLayout name={player.username}>
-      <div className="w-[80%]">
+      <div className="w-full lg:w-[80%]">
         <RefreshBar updatedAt={player.updatedAt} expiresAt={player.expiresAt} refresh={refresh} />
       </div>
       <Bingo player={player} />
-    </BingoLayout>
-  );
-}
-
-function BingoPending() {
-  const { name } = Route.useParams();
-
-  return (
-    <BingoLayout name={name}>
-      <BingoSkeleton />
     </BingoLayout>
   );
 }

@@ -6,9 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LocalizeFunction } from "@statsify/discord";
-
-export const formatPosition = (t: LocalizeFunction, position: number): string => {
+export const formatPosition = (format: (value: number) => string, position: number): string => {
   let color = "§f";
 
   switch (position) {
@@ -25,5 +23,5 @@ export const formatPosition = (t: LocalizeFunction, position: number): string =>
       break;
   }
 
-  return `${color}#§l${t(position)}`;
+  return `${color}#§l${format(position)}`;
 };
