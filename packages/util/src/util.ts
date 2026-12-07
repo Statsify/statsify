@@ -71,7 +71,8 @@ export const prettify = (s: string): string => {
     .replaceAll(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
 };
 
-export const removeFormatting = (s: string): string => s.replaceAll(/§#([A-Fa-f0-9]{6})|§./gm, "");
+export const removeFormatting = (s: string): string =>
+  s.replaceAll(/§#([A-Fa-f0-9]{6})|§\^\d+(?:\.\d+)?\^|§./gm, "");
 
 export const UUID_PATTERN = /^[\da-f]{32}$|^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
@@ -150,6 +151,42 @@ export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}
 
 export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
 
+// The contract rejects NaN, so a value the schema couldn't work out reads as 0.
+export const toFinite = (value: number) => (Number.isFinite(value) ? value : 0);
+
+export interface LevelProgression {
+  current: number;
+  max?: number;
+  percent: number;
+}
+
+// MAXED, as on the card, at the last level and past a max, which Hypixel keeps
+// counting beyond (a Murder Mystery knife at 942 of 500).
+export const levelProgression = ({
+  current,
+  max = 0,
+  percent,
+}: LevelProgression): LevelProgression => {
+  if (!toFinite(max) || toFinite(current) >= max) {
+    return { current: toFinite(current), percent: 1 };
+  }
+
+  return {
+    current: toFinite(current),
+    max,
+    percent: Math.min(1, Math.max(0, toFinite(percent))),
+  };
+};
+
+// A hidden winstreak reads back as 0, and one win is already a streak of one.
+export const winstreaksHidden = ({
+  wins,
+  bestWinstreak,
+}: {
+  wins: number;
+  bestWinstreak: number;
+}) => wins > 0 && !bestWinstreak;
+
 export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
   const abbreviation = ["", "K", "M", "B", "T"];
   const base = Math.floor(num === 0 ? 0 : Math.log(num) / Math.log(1000));
@@ -162,14 +199,14 @@ export const abbreviationNumber = (num: number, decimals = 2): [num: number, suf
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
-const getNumberFormat = (locale: string | undefined, digits: number) => {
-  const key = `${locale}|${digits}`;
+const getNumberFormat = (locale: string | undefined, digits: number, minimumDigits = digits) => {
+  const key = `${locale}|${digits}|${minimumDigits}`;
   let numberFormat = numberFormats.get(key);
 
   if (!numberFormat) {
     numberFormat = Intl.NumberFormat(locale, {
       maximumFractionDigits: digits,
-      minimumFractionDigits: digits,
+      minimumFractionDigits: minimumDigits,
     });
 
     numberFormats.set(key, numberFormat);
@@ -180,11 +217,13 @@ const getNumberFormat = (locale: string | undefined, digits: number) => {
 
 /**
  * The bot's number format: thousands separators for the locale, two decimals for fractions,
- * and an abbreviated form (`1.23M`) from a million up.
+ * and an abbreviated form (`1.23M`) from a million up. `trim` prints only the decimals a
+ * number has, as the bot does for Quake's Trigger.
  */
-export const formatNumber = (value: number, locale?: string): string => {
+export const formatNumber = (value: number, locale?: string, trim = false): string => {
   const hasDecimals = value >= 1_000_000 || !Number.isInteger(+value);
-  const numberFormat = getNumberFormat(locale, hasDecimals ? 2 : 0);
+  const digits = hasDecimals ? 2 : 0;
+  const numberFormat = getNumberFormat(locale, digits, trim ? 0 : digits);
 
   if (value >= 1_000_000) {
     const [number, suffix] = abbreviationNumber(value);
@@ -296,6 +335,7 @@ if (import.meta.vitest) {
     it("should remove formatting", () => {
       expect(removeFormatting("§ahello§r world")).toBe("hello world");
       expect(removeFormatting("hello world")).toBe("hello world");
+      expect(removeFormatting("§#FF55aa§^3^Big§r §ltext§^1.5^!")).toBe("Big text!");
     });
   });
 
@@ -319,6 +359,23 @@ if (import.meta.vitest) {
       expect(formatNumber(1_234_567, "en-US")).toBe("1.23M");
       expect(formatNumber(2_500_000_000, "en-US")).toBe("2.50B");
       expect(formatNumber(1234, "de")).toBe("1.234");
+      expect(formatNumber(1.3, "en-US", true)).toBe("1.3");
+      expect(formatNumber(0.85, "en-US", true)).toBe("0.85");
+    });
+  });
+
+  suite("levelProgression", () => {
+    it("should show a level past its max, or with no max, as maxed", () => {
+      const knife = { current: 942, max: 500, percent: 1.88 };
+      expect(levelProgression(knife)).toEqual({ current: 942, percent: 1 });
+      const maxed = { current: 5, percent: 1 };
+      expect(levelProgression({ current: 5, max: 0, percent: 0 })).toEqual(maxed);
+      expect(levelProgression({ current: 5, percent: 0.5 })).toEqual(maxed);
+    });
+
+    it("should read a NaN as 0 and keep the bar within 0 to 1", () => {
+      const progression = { current: Number.NaN, max: 10, percent: Number.NaN };
+      expect(levelProgression(progression)).toEqual({ current: 0, max: 10, percent: 0 });
     });
   });
 

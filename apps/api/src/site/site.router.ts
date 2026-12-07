@@ -19,6 +19,7 @@ export const siteRouter = authed.site.router({
     bingo: authed.site.player.bingo.handler(({ input, context }) =>
       context.siteService.bingo(input.uuid)
     ),
+    game: authed.site.player.game.handler(({ input, context }) => context.siteService.game(input)),
     full: authed.site.player.full.handler(({ input, context }) =>
       context.siteService.full(input.uuid)
     ),
@@ -48,6 +49,11 @@ export const siteRouter = authed.site.router({
   home: {
     previews: authed.site.home.previews.handler(({ context }) =>
       context.siteService.homePreviews()
+    ),
+  },
+  content: {
+    game: authed.site.content.game.handler(({ input, context }) =>
+      context.siteService.gameContent(input)
     ),
   },
 });
