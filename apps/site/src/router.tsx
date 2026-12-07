@@ -10,6 +10,7 @@ import { ErrorPage } from "~/components/error-page";
 import { NotFound } from "~/components/not-found";
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { preloadStatsGame } from "~/features/game/game-data";
 import { reportRouteError } from "~/lib/sentry";
 import { routeTree } from "./routeTree.gen";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
@@ -35,6 +36,14 @@ export function getRouter() {
     // On the server, the error page reports a failed loader itself.
     defaultOnCatch: reportRouteError,
     scrollRestoration: true,
+    // Hydration doesn't wait for loaders, so a stats page's game loads first.
+    dehydrate: (): { game?: string } => {
+      const params = router.state.matches.at(-1)?.params;
+      return params && "game" in params ? { game: params.game } : {};
+    },
+    hydrate: async ({ game }) => {
+      if (game) await preloadStatsGame(game);
+    },
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });

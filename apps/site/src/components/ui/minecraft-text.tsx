@@ -30,6 +30,20 @@ const COLOR_CLASSES: Record<string, string> = {
   f: "text-mc-white",
 };
 
+export const colorClass = (code: string): string =>
+  COLOR_CLASSES[code.replace(/^§/, "")] ?? "text-mc-white";
+
+export const getColorStyle = (code: string): { className?: string; style?: CSSProperties } => {
+  const hex = /^§(#[\dA-Fa-f]{6})$/.exec(code)?.[1];
+  return hex ? { style: { color: hex } } : { className: colorClass(code) };
+};
+
+export const leadingColorClass = (text: string): string => {
+  for (const { code } of parseFormatting(text))
+    if (code?.kind === "color") return COLOR_CLASSES[code.code];
+  return "text-mc-white";
+};
+
 const BASE_SIZE = 2;
 
 export function MinecraftText({

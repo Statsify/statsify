@@ -13,7 +13,7 @@ import {
   GameModeWithSubModes,
   SubModeForMode,
 } from "@statsify/schemas";
-import { ArcadeProfile } from "./arcade.profile.js";
+import { ArcadeProfile } from "@statsify/profiles";
 import {
   BaseHypixelCommand,
   BaseProfileProps,

@@ -6,13 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { playerImageResponse } from "~/server/images.server";
+import { parseGameImage, playerImageResponse } from "~/server/images.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/og/{$uuid}.png")({
   server: {
     handlers: {
-      GET: ({ params, request }) => playerImageResponse(request, params.uuid, "og"),
+      GET: ({ params, request }) => {
+        const game = parseGameImage(new URL(request.url).searchParams);
+        if (game === null) return new Response(null, { status: 404 });
+        return playerImageResponse(request, params.uuid, "og", game);
+      },
     },
   },
 });
