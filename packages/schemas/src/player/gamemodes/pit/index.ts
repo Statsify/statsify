@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime, parseTime } from "@statsify/util";
+import { type APIData, createLevelParser, formatTime, parseTime } from "@statsify/util";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
@@ -21,7 +21,6 @@ import {
   getRenownShopCost,
 } from "./util.js";
 import { add, ratio } from "@statsify/math";
-import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 
 export const PIT_MODES = new GameModes([
   { api: "overall" },

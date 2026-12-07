@@ -166,6 +166,55 @@ export const parseTime = (input: string) => {
   return Math.round(time);
 };
 
+const NUMBER_SUFFIXES: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9 };
+
+const normalizeNumber = (input: string) => {
+  const number = input.replaceAll(/[\s'’]/g, "");
+  const lastSeparatorIndex = Math.max(number.lastIndexOf("."), number.lastIndexOf(","));
+  if (lastSeparatorIndex === -1) return number;
+
+  const separator = number[lastSeparatorIndex];
+  const isOnlySeparatorKind = !number.includes(separator === "." ? "," : ".");
+  const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
+
+  // Only times show three decimals, so here three digits means thousands
+  const isThousands = /^\d{3}(?!\d)/.test(number.slice(lastSeparatorIndex + 1));
+
+  if (isOnlySeparatorKind && (isRepeated || isThousands)) return number.replaceAll(separator, "");
+
+  const integer = number.slice(0, lastSeparatorIndex).replaceAll(/[.,]/g, "");
+  return `${integer}.${number.slice(lastSeparatorIndex + 1)}`;
+};
+
+export const parseNumber = (input: string) => {
+  const match = /^(\d*\.?\d+)([kmb])?/.exec(normalizeNumber(input));
+  if (!match) return Number.NaN;
+
+  const [, number, suffix] = match;
+  return Number(number) * (suffix ? NUMBER_SUFFIXES[suffix] : 1);
+};
+
+/**
+ * @param getLevel Must never drop as the exp rises
+ * @returns A parser that reads a level like `500✫` into the lowest exp at that level
+ */
+export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
+  const level = parseNumber(input);
+  let low = 0;
+  let high = Number.MAX_SAFE_INTEGER;
+
+  if (Number.isNaN(level) || getLevel(high) < level) return Number.NaN;
+
+  while (low < high) {
+    const mid = low + Math.floor((high - low) / 2);
+
+    if (getLevel(mid) < level) low = mid + 1;
+    else high = mid;
+  }
+
+  return low;
+};
+
 export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
 
 export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
@@ -331,6 +380,21 @@ if (import.meta.vitest) {
           entries: 2,
         })
       ).toBe("2d, 2h");
+    });
+  });
+
+  suite("createLevelParser", () => {
+    const parseLevel = createLevelParser((exp) => Math.min(exp / 100, 50));
+
+    it("should return the lowest exp at a level", () => {
+      expect(parseLevel("5")).toBe(500);
+      expect(parseLevel("2.5")).toBe(250);
+      expect(parseLevel("50✫")).toBe(5000);
+    });
+
+    it("should return NaN past the max level or for unreadable input", () => {
+      expect(parseLevel("51")).toBeNaN();
+      expect(parseLevel("level")).toBeNaN();
     });
   });
 }

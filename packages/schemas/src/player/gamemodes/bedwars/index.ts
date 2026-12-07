@@ -12,7 +12,6 @@ import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { BedWarsPractice } from "./practice.js";
 import { Slumber } from "./slumber.js";
-import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 import { deepSub } from "@statsify/math";
 import {
   BRACKET_MAP,
@@ -25,7 +24,7 @@ import {
   SCHEME_MAP,
   STAR_MAP,
 } from "./util.js";
-import { findScore, type APIData } from "@statsify/util";
+import { createLevelParser, findScore, type APIData } from "@statsify/util";
 
 export const BEDWARS_MODES = new GameModes([
   { api: "overall" },

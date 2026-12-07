@@ -11,7 +11,6 @@ import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { add } from "@statsify/math";
-import { createLevelParser } from "../../../util/parse-leaderboard-value.js";
 import {
   getFormattedLevel,
   getIntendedLevelFormatted,
@@ -19,7 +18,7 @@ import {
   getLevelProgress,
   parseKit,
 } from "./util.js";
-import type { APIData } from "@statsify/util";
+import { type APIData, createLevelParser } from "@statsify/util";
 
 export const SKYWARS_MODES = new GameModes([
   { api: "overall" },
