@@ -22,6 +22,11 @@ import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
+interface AddLeaderboardsOptions<T> {
+  remove?: boolean;
+  previous?: Flatten<T> | null;
+}
+
 const isScore = (value: unknown): value is number =>
   typeof value === "number" && value !== 0 && !Number.isNaN(value);
 
@@ -38,8 +43,7 @@ export abstract class LeaderboardService {
     constructor: Constructor<T>,
     instance: Flatten<T>,
     idField: keyof T,
-    remove = false,
-    previous?: Flatten<T> | null
+    { remove = false, previous }: AddLeaderboardsOptions<T> = {}
   ) {
     const fields = getLeaderboardFields(constructor);
     const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
