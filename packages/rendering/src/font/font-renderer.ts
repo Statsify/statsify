@@ -45,7 +45,7 @@ const CHARACTERS_BY_PAGE = Map.groupBy(Object.keys(sizes.unicode), (unicode) =>
 );
 
 const getGlyphRuns = (
-  page: ImageData,
+  imageData: ImageData,
   left: number,
   top: number,
   width: number,
@@ -53,7 +53,7 @@ const getGlyphRuns = (
 ) => {
   const runs: number[] = [];
   const isOpaque = (x: number, y: number) =>
-    page.data[((top + y) * page.width + left + x) * 4 + 3] !== 0;
+    imageData.data[((top + y) * imageData.width + left + x) * 4 + 3] !== 0;
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -201,8 +201,8 @@ export class FontRenderer {
   }
 
   #loadPage(id: string, characters: string[], image: Image) {
-    const page = new ImageData(image);
-    const scale = page.width / 256;
+    const imageData = new ImageData(image);
+    const scale = imageData.width / 256;
     const isAscii = id === "ascii";
     const runs: number[] = [];
     const bounds = new Uint32Array(GLYPHS_PER_PAGE * 2);
@@ -213,11 +213,11 @@ export class FontRenderer {
 
       const { x, y } = this.#getCharacterIndexLocation(upperUnicode.toLowerCase(), isAscii);
       const slot = (y * 16 + x) * 2;
+      const left = (start + x * 16) * scale;
+      const top = y * 16 * scale;
 
       bounds[slot] = runs.length;
-      runs.push(
-        ...getGlyphRuns(page, (start + x * 16) * scale, y * 16 * scale, width * scale, 16 * scale)
-      );
+      runs.push(...getGlyphRuns(imageData, left, top, width * scale, 16 * scale));
       bounds[slot + 1] = runs.length;
     }
 
