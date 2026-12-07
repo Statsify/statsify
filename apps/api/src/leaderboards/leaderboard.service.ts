@@ -24,6 +24,9 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 const logger = rootLogger.child({ context: "LeaderboardService" });
 
+const isScore = (value: unknown): value is number =>
+  typeof value === "number" && value !== 0 && !Number.isNaN(value);
+
 export abstract class LeaderboardService {
   protected readonly redis: RedisClient;
 
@@ -35,7 +38,8 @@ export abstract class LeaderboardService {
     constructor: Constructor<T>,
     instance: Flatten<T>,
     idField: keyof T,
-    remove = false
+    remove = false,
+    previous?: Flatten<T> | null
   ) {
     const fields = getLeaderboardFields(constructor);
     const pipeline = this.redis.multi();
@@ -44,10 +48,12 @@ export abstract class LeaderboardService {
     const id = instance[idField] as unknown as string;
 
     for (const [field, metadata] of fields) {
-      const value = instance[field] as unknown as number;
+      const value = instance[field];
       const key = `${name}.${String(field)}`;
 
-      if (remove || value === 0 || Number.isNaN(value) || typeof value !== "number") {
+      if (remove || !isScore(value)) {
+        if (previous && !isScore(previous[field] ?? metadata.store.default)) continue;
+
         pipeline.zRem(key, id);
         continue;
       }
