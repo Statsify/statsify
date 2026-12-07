@@ -20,7 +20,6 @@ import objectiveTargets from "./objective-targets.json" with { type: "json" };
 import type { QuestTarget } from "./quest-targets.js";
 
 interface Quest {
-  active?: { objectives?: Record<string, number> };
   completions?: { time: number }[];
 }
 
@@ -130,8 +129,7 @@ const createQuestProgress = (
     constructor(quests: APIData) {
       for (const quest of tracked) {
         const field = getQuestField(quest, fieldPrefix);
-        const active: Quest["active"] = quests[field]?.active;
-        const progress = active?.objectives?.[OBJECTIVE_TARGETS[field].objective];
+        const progress = quests[field]?.active?.objectives?.[OBJECTIVE_TARGETS[field].objective];
 
         if (progress !== undefined) this[quest.propertyKey] = progress;
       }
