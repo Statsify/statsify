@@ -10,6 +10,7 @@ import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { nitro } from "nitro/vite";
+import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 // The router generator puts a blank line between entries, so the license
@@ -64,6 +65,11 @@ export default defineConfig({
         },
       },
       compressPublicAssets: { brotli: true, gzip: true },
+    }),
+    sentryVitePlugin({
+      release: { name: process.env.VITE_SENTRY_RELEASE },
+      sourcemaps: { filesToDeleteAfterUpload: [".output/public/**/*.map"] },
+      telemetry: false,
     }),
   ],
 });

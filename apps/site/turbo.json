@@ -3,7 +3,8 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["VITE_SENTRY_RELEASE"]
+      "env": ["VITE_SENTRY_RELEASE"],
+      "passThroughEnv": ["SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT"]
     }
   }
 }

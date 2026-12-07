@@ -36,6 +36,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@sentry/bundler-plugins": "11.8.0",
     "@statsify/api-client": "workspace:^",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "catalog:",
