@@ -33,28 +33,31 @@ export function parseCustomId(customId: string): CustomId {
 }
 
 if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
   await import("reflect-metadata");
   const { METADATA_KEY, PlayerStats, getLeaderboardFields } = await import("@statsify/schemas");
 
-  it("fits the longest leaderboard field and rejects ids over 100 characters", () => {
-    const fields = Object.entries(Reflect.getMetadata(METADATA_KEY, PlayerStats.prototype)).flatMap(
-      ([game, { type }]: [string, any]) =>
+  suite("createCustomId", () => {
+    it("should fit the longest leaderboard field and reject ids over 100 characters", () => {
+      const fields = Object.entries(
+        Reflect.getMetadata(METADATA_KEY, PlayerStats.prototype)
+      ).flatMap(([game, { type }]: [string, any]) =>
         getLeaderboardFields(type.type).map(([key]) => `${game}.${key}`)
-    );
+      );
 
-    const longest = fields.reduce((longest, field) =>
-      field.length > longest.length ? field : longest
-    );
-    const ownerId = "1".repeat(20);
+      const longest = fields.reduce((longest, field) =>
+        field.length > longest.length ? field : longest
+      );
+      const ownerId = "1".repeat(20);
 
-    expect(parseCustomId(createCustomId("lb", ownerId, "position", longest))).toEqual({
-      route: "lb",
-      ownerId,
-      values: ["position", longest],
+      expect(parseCustomId(createCustomId("lb", ownerId, "position", longest))).toEqual({
+        route: "lb",
+        ownerId,
+        values: ["position", longest],
+      });
+
+      expect(() => createCustomId("lb", ownerId, "x".repeat(80))).toThrow();
     });
-
-    expect(() => createCustomId("lb", ownerId, "x".repeat(80))).toThrow();
   });
 }
