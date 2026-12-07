@@ -28,6 +28,8 @@ catalog:
   undici: ^8.14.0
   zod: ^4.1.5
 
+strictPeerDependencies: true
+
 allowBuilds:
   "@swc/core": true
   esbuild: true
