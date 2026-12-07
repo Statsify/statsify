@@ -128,6 +128,11 @@ const PlayerFullSchema = z.object({
   guild: GuildDocumentSchema.nullable(),
 });
 
+const SuggestionSchema = z.object({
+  name: z.string(),
+  displayName: z.string().nullable(),
+});
+
 const ResultCardSchema = z.object({
   ...PlayerName,
   rank: z.string(),
@@ -614,7 +619,7 @@ export const site = {
       )
       .meta(edgeMeta(30))
       .input(SuggestInputSchema)
-      .output(z.array(z.string()).max(25)),
+      .output(z.array(SuggestionSchema).max(25)),
     cards: base
       .meta(
         openapi({
@@ -715,6 +720,7 @@ export type PlayerPage = z.infer<typeof PlayerPageSchema>;
 export type PlayerFull = z.infer<typeof PlayerFullSchema>;
 export type GameSummary = z.infer<typeof GameSummarySchema>;
 export type StatRow = z.infer<typeof StatRowSchema>;
+export type Suggestion = z.infer<typeof SuggestionSchema>;
 export type ResultCard = z.infer<typeof ResultCardSchema>;
 export type LeaderboardGroup = z.infer<typeof LeaderboardGroupSchema>;
 export type LeaderboardGame = z.infer<typeof LeaderboardGameSchema>;

@@ -27,7 +27,6 @@ export function BingoPlayerNotFound({ name: given }: { name?: string }) {
       name={name}
       search={
         <Search
-          key={name}
           className="w-full max-w-200 self-center"
           defaultValue={name}
           target="bingo"
