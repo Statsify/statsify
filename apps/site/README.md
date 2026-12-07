@@ -1,6 +1,6 @@
 # site
 
-statsify.net: a [TanStack Start](https://tanstack.com/start) app served by Nitro's Node preset behind nginx and Cloudflare.
+statsify.net: a [TanStack Start](https://tanstack.com/start) app served by Nitro's Node preset in the `site` Docker service, behind a Cloudflare Tunnel.
 
 ```sh
 pnpm site dev        # http://localhost:7828

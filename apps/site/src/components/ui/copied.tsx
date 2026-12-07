@@ -38,7 +38,7 @@ export function Copied({ anchor, children }: { anchor: DOMRect; children: string
   return (
     <Floating
       anchor={anchor}
-      className="pointer-events-none px-2 py-1 text-mc-1 whitespace-nowrap text-mc-white"
+      className="mc-crisp pointer-events-none py-1.5 text-mc-1 whitespace-nowrap text-mc-white"
     >
       {children}
     </Floating>

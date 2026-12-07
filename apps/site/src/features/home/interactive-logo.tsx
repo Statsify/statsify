@@ -47,8 +47,8 @@ function StatBox({
     <Box
       className={`content:px-8 content:py-6 content:flex content:flex-col content:items-center content:gap-2 ${className}`}
     >
-      <p className="text-mc-1.5 md:text-mc-2 mx-3">{title}</p>
-      <p className="text-mc-3 md:text-mc-4 mx-5">
+      <p className="mc-crisp text-mc-1.5 md:text-mc-2 mx-3">{title}</p>
+      <p className="mc-crisp text-mc-3 md:text-mc-4 mx-5">
         <AnimatedNumber value={value} />
       </p>
     </Box>
