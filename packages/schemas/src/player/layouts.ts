@@ -31,7 +31,9 @@ export const SLOT_LAYOUT: LayoutShape<APIData> = {
   },
   layout(slots) {
     const layout: Record<string, string> = {};
-    for (const [slot, token] of slots.entries()) if (token) layout[slot] = token;
+    for (const [slot, token] of slots.entries()) {
+      if (token) layout[slot] = token;
+    }
     return layout;
   },
 };
