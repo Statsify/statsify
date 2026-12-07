@@ -65,7 +65,7 @@ export function PrestigePage({ sheet }: { sheet: PrestigeSheet }) {
       contents={contents}
       background="bedwars"
     >
-      <Article short>
+      <Article>
         <Paragraph>{t("prestiges.intro", { top: n(top), exp: n(prestiges[1].exp) })}</Paragraph>
       </Article>
       {sections.map(({ id, heading, group }) => (
@@ -113,7 +113,7 @@ function Panel({
       className={cn("grid scroll-mt-6 grid-cols-2", BOX_GAP, className)}
     >
       <Box className={HEADING_BOX}>
-        <h2 id={`${id}-heading`} className="text-mc-1.5 lg:text-mc-2 font-bold">
+        <h2 id={`${id}-heading`} className="mc-crisp text-mc-1.5 lg:text-mc-2 font-bold">
           {heading}{" "}
           {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
         </h2>
@@ -137,9 +137,11 @@ function Cell({ name, level, exp }: { name: string; level: string; exp?: string 
         "content:flex-col content:gap-1 content:px-2 content:py-3 content:text-center"
       )}
     >
-      <span className="text-mc-1">{name}</span>
-      <MinecraftText className="text-mc-1.5 whitespace-nowrap lg:text-mc-2">{level}</MinecraftText>
-      {exp && <span className="text-mc-1 text-mc-gray">{exp}</span>}
+      <span className="mc-crisp text-mc-1">{name}</span>
+      <MinecraftText className="mc-crisp text-mc-1.5 whitespace-nowrap lg:text-mc-2">
+        {level}
+      </MinecraftText>
+      {exp && <span className="mc-crisp text-mc-1 text-mc-gray">{exp}</span>}
     </Box>
   );
 }

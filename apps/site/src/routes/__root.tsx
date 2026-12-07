@@ -8,6 +8,7 @@
 
 import appCss from "~/styles/app.css?url";
 import { CLOCK_SCRIPT } from "~/lib/clock";
+import { CrispTextFilters } from "~/components/ui/crisp-text";
 import { FONT_HOLD } from "~/lib/fonts";
 import {
   HeadContent,
@@ -39,7 +40,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       tabIcon(matches),
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      // Only the routes that use Mona Sans preload it.
       {
         rel: "preload",
         href: "/fonts/Minecraft.ttf",
@@ -82,13 +82,13 @@ function RootDocument({ children }: { children: ReactNode }) {
   });
 
   return (
-    // `/player`'s head script sets `--recent` on the root before React hydrates
-    // it.
+    // Scripts set the root's `--mc-snap-1.25` and `--recent` before hydration.
     <html lang={lang} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body className="antialiased leading-[normal] min-h-screen flex flex-col bg-blackify-950 font-medium">
+      <body className="antialiased leading-[normal] min-h-dvh flex flex-col bg-blackify-950">
+        <CrispTextFilters />
         {children}
         <Scripts />
       </body>

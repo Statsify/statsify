@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BOX_BACKGROUND, BOX_SHADOW_OPACITY } from "@statsify/rendering/colors";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 
 const getColorHex = (code: string) => minecraftColors.find((color) => color.code === code)!.hex;
@@ -57,16 +56,17 @@ export const colors = {
   },
 } as const;
 
+// The gradient blends with `overlay` inside the box only, not the page behind.
 // Lengths are in px.
 export const panel = {
-  background: BOX_BACKGROUND,
+  background: "rgb(0 0 0 / 0.5)",
   overlay: {
-    from: "rgba(255, 255, 255, 0.3)",
-    to: "rgba(0, 0, 0, 0.3)",
+    from: "rgb(255 255 255 / 0.06)",
+    to: "rgb(0 0 0 / 0.5)",
   },
   bevel: 4,
-  shadow: 4,
-  shadowOpacity: BOX_SHADOW_OPACITY,
+  shadow: 8,
+  shadowOpacity: 0.42,
 } as const;
 
 const SANS = [

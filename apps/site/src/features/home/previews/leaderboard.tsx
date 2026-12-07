@@ -49,7 +49,7 @@ export function LeaderboardPreview({
             params={{ field: leaderboard.field }}
             className="hover:underline"
           >
-            <MinecraftText className="font-bold text-mc-3 md:text-mc-4">
+            <MinecraftText className="mc-crisp font-bold text-mc-3 md:text-mc-4">
               {removeFormatting(leaderboard.formatted)}
             </MinecraftText>
           </Link>
@@ -58,16 +58,16 @@ export function LeaderboardPreview({
       <div className="col-span-full md:hidden whitespace-normal">
         <PhoneRows page={leaderboard} />
       </div>
-      <Box className={`max-md:hidden ${HEADER}`}>Pos</Box>
-      <Box className={`max-md:hidden col-span-2 ${HEADER}`}>Player</Box>
+      <Box className={`max-md:hidden content:mc-crisp ${HEADER}`}>Pos</Box>
+      <Box className={`max-md:hidden col-span-2 content:mc-crisp ${HEADER}`}>Player</Box>
       {leaderboard.columns.map((column) => (
-        <Box key={column.field} className={`max-md:hidden ${HEADER}`}>
+        <Box key={column.field} className={`max-md:hidden content:mc-crisp ${HEADER}`}>
           {label(column)}
         </Box>
       ))}
       {leaderboard.rows.slice(0, 3).map((row) => (
         <Fragment key={row.uuid}>
-          <Box className="max-md:hidden content:font-bold content:flex content:items-center content:justify-center">
+          <Box className="max-md:hidden content:mc-crisp content:font-bold content:flex content:items-center content:justify-center">
             #{row.position}
           </Box>
           <Box className="max-md:hidden content:py-3 content:px-5">
@@ -82,7 +82,9 @@ export function LeaderboardPreview({
                 params={{ name: row.username }}
                 className="hover:underline"
               >
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{row.name}</MinecraftText>
+                <MinecraftText className="mc-crisp text-mc-1.5 lg:text-mc-2">
+                  {row.name}
+                </MinecraftText>
               </Link>
             </span>
           </Box>
@@ -92,9 +94,9 @@ export function LeaderboardPreview({
               className="max-md:hidden content:flex content:justify-center content:items-center"
             >
               {typeof value === "number" ? (
-                <span className="text-mc-1.5 lg:text-mc-2">{n(value)}</span>
+                <span className="mc-crisp text-mc-1.5 lg:text-mc-2">{n(value)}</span>
               ) : (
-                <MinecraftText className="text-mc-1.5 lg:text-mc-2">{value}</MinecraftText>
+                <MinecraftText className="mc-crisp text-mc-1.5 lg:text-mc-2">{value}</MinecraftText>
               )}
             </Box>
           ))}
