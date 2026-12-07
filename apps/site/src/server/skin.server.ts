@@ -6,20 +6,26 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { API_TIMEOUT_MS } from "./api.server";
+import { PLACEHOLDER_UUID } from "~/lib/uuid";
+import { isUuid } from "@statsify/util/util";
+import { resolvePlayer } from "~/features/player/resolve";
+import { API_TIMEOUT_MS } from "./rpc.server";
 import { siteConfig } from "./config.server";
 
-const UUID = /^[\da-f]{32}$|^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-
-// Only the UUID is forwarded, so a visitor can't set the API's other
-// parameters.
 export async function proxySkin(
-  path: "/skin" | "/skin/head",
+  path: "/skin/stored" | "/skin/head/stored",
   search: URLSearchParams,
   fixed: Record<string, string> = {}
 ): Promise<Response> {
   const uuid = search.get("uuid");
-  if (!uuid || !UUID.test(uuid)) return new Response("uuid is required", { status: 400 });
+  if (!uuid || !isUuid(uuid)) return new Response("uuid is required", { status: 400 });
+  // Only a stored player's UUID, or the not-found pages' one fixed stand-in,
+  // gets an image drawn for it.
+  if (uuid !== PLACEHOLDER_UUID && !(await resolvePlayer(uuid)))
+    return new Response(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
 
   const { apiRoute, apiKey } = await siteConfig();
   if (!apiKey) return new Response("site.apiKey is not configured", { status: 503 });
@@ -31,9 +37,20 @@ export async function proxySkin(
   const upstream = await fetch(url, {
     headers: { "x-api-key": apiKey },
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
-  });
+  }).catch(() => null);
+
+  // These answer 503 with `Retry-After`, so the edge never caches them and
+  // browsers back off.
+  if (!upstream || upstream.status === 429 || upstream.status >= 500) {
+    await upstream?.body?.cancel();
+    return new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "30" },
+    });
+  }
 
   if (!upstream.ok) {
+    await upstream.body?.cancel();
     return new Response(null, {
       status: upstream.status === 404 ? 404 : 502,
       headers: { "Cache-Control": "no-store" },

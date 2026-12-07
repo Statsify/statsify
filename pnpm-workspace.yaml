@@ -11,6 +11,7 @@ catalog:
   '@orpc/contract': 2.0.0-beta.54
   '@orpc/openapi': 2.0.0-beta.54
   '@orpc/server': 2.0.0-beta.54
+  '@orpc/tanstack-query': 2.0.0-beta.54
   '@sentry/node': ^7.118.0
   '@swc/helpers': ^0.5.23
   '@typegoose/typegoose': ^12.6.0

@@ -6,10 +6,31 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { minecraftColors } from "@statsify/util/minecraft-colors";
+import { cn } from "~/lib/util";
+import { parseFormatting } from "@statsify/util/format-codes";
+import type { CSSProperties, ReactNode } from "react";
 
-const COLORS = new Map(minecraftColors.map(({ code, hex }) => [code.slice(1), hex]));
-const WHITE = COLORS.get("f")!;
+// Tailwind needs the color classes written out in source.
+const COLOR_CLASSES: Record<string, string> = {
+  0: "text-mc-black",
+  1: "text-mc-dark-blue",
+  2: "text-mc-dark-green",
+  3: "text-mc-dark-aqua",
+  4: "text-mc-dark-red",
+  5: "text-mc-dark-purple",
+  6: "text-mc-gold",
+  7: "text-mc-gray",
+  8: "text-mc-dark-gray",
+  9: "text-mc-blue",
+  a: "text-mc-green",
+  b: "text-mc-aqua",
+  c: "text-mc-red",
+  d: "text-mc-pink",
+  e: "text-mc-yellow",
+  f: "text-mc-white",
+};
+
+const BASE_SIZE = 2;
 
 export function MinecraftText({
   children,
@@ -18,57 +39,86 @@ export function MinecraftText({
   children: string | string[];
   className?: string;
 }) {
-  const input = typeof children === "string" ? children : children.join("");
-  const [prefix, ...runs] = input.split("§");
+  const input = Array.isArray(children) ? children.join("") : children;
 
   let bold = false;
   let italic = false;
-  let color = WHITE;
+  let underline = false;
+  let strike = false;
+  let colorClass = "text-mc-white";
+  let hex: string | undefined;
+  let size: number | undefined;
 
-  const parts = [{ text: prefix, bold, italic, color }];
+  const elements: ReactNode[] = [];
 
-  for (const run of runs) {
-    const modifier = run[0];
-    let text = run.slice(1);
+  const push = (text: string, key: number) => {
+    if (text.length === 0) return;
 
-    switch (modifier) {
-      case "l":
+    const style: CSSProperties = {};
+    if (hex) style.color = hex;
+    if (size !== undefined) style.fontSize = `${size / BASE_SIZE}em`;
+
+    elements.push(
+      <span
+        key={key}
+        className={cn(
+          bold && "font-bold",
+          italic ? "italic" : "not-italic",
+          underline && "underline",
+          strike && "line-through",
+          hex ? undefined : colorClass,
+          className
+        )}
+        style={style}
+      >
+        {text}
+      </span>
+    );
+  };
+
+  for (const [index, { code, text }] of parseFormatting(input).entries()) {
+    switch (code?.kind) {
+      case "hex":
+        hex = code.hex;
+        break;
+
+      case "size":
+        size = code.size;
+        break;
+
+      case "color":
+        colorClass = COLOR_CLASSES[code.code];
+        hex = undefined;
+        break;
+
+      case "bold":
         bold = true;
         break;
 
-      case "o":
+      case "italic":
         italic = true;
         break;
 
-      case "r":
-        bold = false;
-        italic = false;
-        color = WHITE;
+      case "underline":
+        underline = true;
         break;
 
-      default: {
-        const hex = COLORS.get(modifier);
-        if (hex) color = hex;
-        else text = `§${run}`;
-      }
+      case "strikethrough":
+        strike = true;
+        break;
+
+      case "reset":
+        bold = false;
+        italic = false;
+        underline = false;
+        strike = false;
+        hex = undefined;
+        colorClass = "text-mc-white";
+        break;
     }
 
-    parts.push({ text, bold, italic, color });
+    push(text, index);
   }
 
-  return (
-    <span>
-      {parts
-        .filter((part) => part.text.length > 0)
-        .map((part, index) => (
-          <span
-            key={index}
-            className={`${part.bold ? "font-bold" : ""} ${part.italic ? "italic" : "not-italic"} ${className ?? ""}`}
-            style={{ color: part.color }}
-          >
-            {part.text}
-          </span>
-        ))}
-    </span>
-  );
+  return <span>{elements}</span>;
 }

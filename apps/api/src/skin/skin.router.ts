@@ -13,6 +13,14 @@ export const skinRouter = authed.skin.router({
     png(await context.skinService.getHead(uuid, size))
   ),
 
+  storedHead: authed.skin.storedHead.handler(async ({ input: { uuid, size }, context }) =>
+    png(await context.skinService.getStoredHead(uuid, size))
+  ),
+
+  storedRender: authed.skin.storedRender.handler(async ({ input: { uuid }, context }) =>
+    png(await context.skinService.getStoredRender(uuid))
+  ),
+
   render: authed.skin.render.handler(async ({ input: { uuid }, context }) =>
     png(await context.skinService.getRender(uuid, false))
   ),

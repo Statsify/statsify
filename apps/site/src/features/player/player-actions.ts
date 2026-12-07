@@ -1,0 +1,117 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { ORPCError } from "@orpc/client";
+import { UUID_PATTERN } from "@statsify/util/util";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest, getRequestIP } from "@tanstack/react-start/server";
+import { rpcServerClient } from "~/server/rpc.server";
+import { verifyTurnstile } from "~/server/turnstile.server";
+import { z } from "zod";
+import type { BingoPlayer, PlayerIdentity, PlayerPage } from "@statsify/contract";
+
+export type ActionResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; code: "NOT_FOUND" }
+  | { ok: false; code: "TOO_MANY_REQUESTS"; retryAfter: number }
+  | { ok: false; code: "UNAVAILABLE" }
+  | { ok: false; code: "VERIFICATION" };
+
+// The API keeps its budget slot even if the site times out.
+const ACTION_TIMEOUT_MS = 10_000;
+
+// Served anywhere but 127.0.0.1 behind the tunnel, a client could forge this header.
+function clientIp(): string {
+  return getRequest().headers.get("cf-connecting-ip") ?? getRequestIP() ?? "unknown";
+}
+
+function failure(error: unknown, deadline: AbortSignal): ActionResult<never> {
+  if (deadline.aborted) return { ok: false, code: "UNAVAILABLE" };
+
+  if (error instanceof ORPCError && error.defined) {
+    if (error.code === "NOT_FOUND") return { ok: false, code: "NOT_FOUND" };
+    if (error.code === "SERVICE_UNAVAILABLE") return { ok: false, code: "UNAVAILABLE" };
+
+    if (error.code === "TOO_MANY_REQUESTS") {
+      const { retryAfter } = error.data as { retryAfter: number };
+      return { ok: false, code: "TOO_MANY_REQUESTS", retryAfter };
+    }
+  }
+
+  throw error;
+}
+
+export const refreshPlayer = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      uuid: z.string().regex(UUID_PATTERN),
+      token: z.string().max(4096).optional(),
+    })
+  )
+  .handler(async ({ data }): Promise<ActionResult<PlayerPage>> => {
+    const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
+    const ip = clientIp();
+
+    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
+
+    try {
+      return {
+        ok: true,
+        data: await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal }),
+      };
+    } catch (error) {
+      return failure(error, signal);
+    }
+  });
+
+export const refreshBingo = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      uuid: z.string().regex(UUID_PATTERN),
+      token: z.string().max(4096).optional(),
+    })
+  )
+  .handler(async ({ data }): Promise<ActionResult<BingoPlayer>> => {
+    const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
+    const ip = clientIp();
+
+    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
+
+    try {
+      await rpcServerClient.player.refresh({ uuid: data.uuid, clientIp: ip }, { signal });
+      return {
+        ok: true,
+        data: await rpcServerClient.player.bingo({ uuid: data.uuid }, { signal }),
+      };
+    } catch (error) {
+      return failure(error, signal);
+    }
+  });
+
+export const lookupPlayer = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      name: z.union([z.string().trim().min(1).max(16), z.string().regex(UUID_PATTERN)]),
+      token: z.string().max(4096).optional(),
+    })
+  )
+  .handler(async ({ data }): Promise<ActionResult<PlayerIdentity>> => {
+    const signal = AbortSignal.timeout(ACTION_TIMEOUT_MS);
+    const ip = clientIp();
+
+    if (!(await verifyTurnstile(data.token, ip))) return { ok: false, code: "VERIFICATION" };
+
+    try {
+      return {
+        ok: true,
+        data: await rpcServerClient.player.lookup({ name: data.name, clientIp: ip }, { signal }),
+      };
+    } catch (error) {
+      return failure(error, signal);
+    }
+  });

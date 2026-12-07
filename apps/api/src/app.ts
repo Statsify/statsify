@@ -18,6 +18,7 @@ import { os } from "./orpc.ts";
 import { playerRouter } from "#player";
 import { sentryInterceptor } from "#sentry";
 import { sessionRouter } from "#session";
+import { siteRouter } from "#site";
 import { skinRouter } from "#skin";
 import { userRouter } from "#user";
 import { homeRouter } from "./home/home.router.ts";
@@ -34,6 +35,7 @@ const router = os.router({
   hypixelResources: hypixelResourcesRouter,
   player: playerRouter,
   session: sessionRouter,
+  site: siteRouter,
   skin: skinRouter,
   user: userRouter,
   home: homeRouter,

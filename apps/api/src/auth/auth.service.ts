@@ -21,7 +21,7 @@ export class AuthService {
     this.#redis = redis;
   }
 
-  async limited(apiKey: string, weight: number, role: AuthRole) {
+  async limited(apiKey: string, weight: number, role: AuthRole, siteUnlimited: boolean) {
     const hash = this.#hash(apiKey);
 
     const [name, ...keyInfo] = await this.#redis.hmGet(`key:${hash}`, ["name", "role", "limit"]);
@@ -31,6 +31,11 @@ export class AuthService {
     const [apiKeyRole, apiKeyLimit] = keyInfo.map(Number);
 
     if (apiKeyRole < role) throw new ORPCError("FORBIDDEN");
+
+    if (siteUnlimited && apiKeyRole === AuthRole.SITE) {
+      await this.#redis.hIncrBy(`key:${hash}`, "requests", weight);
+      return { used: 0, limit: apiKeyLimit, resetTime: 0 };
+    }
 
     const time = Date.now();
     const expirey = 60_000;
