@@ -6,16 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Button } from "~/components/ui/button";
 import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { EDGE_CACHE, REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
-import { Error, ErrorText } from "~/components/ui/error";
-import { GUILD_NAME_MAX_LENGTH } from "@statsify/contract/refresh";
-import { GuildView } from "~/features/guild/guild-page";
+import { GuildNotFoundView, GuildView } from "~/features/guild/guild-page";
 import { guildPageQuery } from "~/features/guild/guild-data";
-import { HypixelLookup } from "~/components/hypixel-lookup";
 import { cacheHeaders } from "~/lib/cache";
-import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { LABEL_NAMESPACES, createI18n } from "~/i18n/i18n";
 import {
   SEARCH_DESCRIPTION_MAX,
@@ -24,13 +20,11 @@ import {
   statText,
   statsDescription,
 } from "~/lib/social-meta";
-import { lookupGuild } from "~/features/player/player-actions";
 import { orNull } from "~/lib/orpc";
 import { preloadBackground } from "~/components/ui/background";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
 
-export const Route = createFileRoute("/{-$locale}/guild/$name")({
+export const Route = createFileRoute("/{-$locale}/guild/$name/")({
   loader: async ({ params, context }) => {
     const guild = await orNull(context.queryClient.ensureQueryData(guildPageQuery(params.name)), [
       "NOT_FOUND",
@@ -107,40 +101,20 @@ export const Route = createFileRoute("/{-$locale}/guild/$name")({
 });
 
 function GuildNotFound() {
-  const { t } = useTranslation();
   const { name } = Route.useParams();
   const navigate = Route.useNavigate();
-  const trimmed = name.trim();
-  const valid = trimmed !== "" && trimmed.length <= GUILD_NAME_MAX_LENGTH;
 
   return (
-    <Error>
-      <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
-        <ErrorText
-          heading={
-            <h1 className="mc-crisp text-mc-3 lg:text-mc-4 text-mc-red font-bold">
-              {t("guild.notFound.title")}
-            </h1>
-          }
-        >
-          <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
-            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
-          </p>
-        </ErrorText>
-        {valid ? (
-          <HypixelLookup
-            name={name}
-            lookup={lookupGuild}
-            onFound={(guild) => navigate({ to: ".", params: { name: guild.name }, search: true })}
-            unknown={t("guild.notFound.unknown", { name })}
-          />
-        ) : (
-          <Button asChild variant="primary" className="mt-2 min-w-48">
-            <Link to="/{-$locale}/guild">{t("guild.search.heading")}</Link>
-          </Button>
-        )}
-      </div>
-    </Error>
+    <GuildNotFoundView
+      name={name}
+      onFound={({ name }) =>
+        navigate({
+          to: "/{-$locale}/guild/$name",
+          params: { name },
+          search: true,
+        })
+      }
+    />
   );
 }
 
