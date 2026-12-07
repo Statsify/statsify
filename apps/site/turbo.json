@@ -4,7 +4,8 @@
   "tasks": {
     "build": {
       "env": ["VITE_SENTRY_RELEASE"],
-      "passThroughEnv": ["SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT"]
+      "passThroughEnv": ["SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT"],
+      "dependsOn": ["^build", "@statsify/skin-renderer#build:wasm"]
     }
   }
 }
