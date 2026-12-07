@@ -54,14 +54,27 @@ const SERVER_MAPPINGS_CDN_URL = "https://servermappings.lunarclientcdn.com";
 
 export const SERVER_REQUEST_TIMEOUT = 10_000;
 
-export async function getServerMappings() {
-  const servers: ServerMappingsServer[] = await fetch(`${SERVER_MAPPINGS_CDN_URL}/servers.json`, {
+let serverMappings: Promise<ServerMappingsServer[]> | undefined;
+
+export function getServerMappings() {
+  serverMappings ??= fetch(`${SERVER_MAPPINGS_CDN_URL}/servers.json`, {
     signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT),
   })
-    .then((response) => (response.ok ? response.json() : []))
-    .catch(() => []);
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(`Fetching server mappings failed with status code ${response.status}`);
+      }
 
-  return servers.filter((s) => !s.inactive && s.enriched);
+      const servers: ServerMappingsServer[] = await response.json();
+      return servers.filter((s) => !s.inactive && s.enriched);
+    })
+    .catch((error) => {
+      // Don't keep a failure as an empty list: the next caller starts a new request
+      serverMappings = undefined;
+      throw error;
+    });
+
+  return serverMappings;
 }
 
 export async function getServerBackground(server?: ServerMappingsServer) {
