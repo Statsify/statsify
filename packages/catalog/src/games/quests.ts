@@ -20,8 +20,8 @@ import {
   type Game,
   type Shape,
   type StatEntry,
-  childClasses,
   doneColor,
+  getChildClasses,
 } from "../catalog.js";
 
 export const QUEST_PERIODS = ["overall", "daily", "weekly", "monthly"] as const;
@@ -41,9 +41,6 @@ const PERIOD_CLASSES = {
   monthly: MonthlyQuests,
 };
 
-const gameClasses = (period: QuestPeriod) =>
-  childClasses(PERIOD_CLASSES[period]);
-
 const questTotal = (count: number): StatEntry => ({
   color: (value) => {
     const completed = Number(value);
@@ -62,8 +59,10 @@ export const QUESTS: Game<QuestModes> = {
     dailyTotal: { color: "§b" },
     weeklyTotal: { color: "§b" },
   },
+  // Each game's class for a period, whose own metadata holds the quest names
+  // the card shows (the player's are prefixed).
   shapes: QUEST_PERIODS.flatMap((period) =>
-    gameClasses(period).map(([game, type]): Shape => {
+    getChildClasses(PERIOD_CLASSES[period]).map(([game, type]): Shape => {
       const quests = scanMetadata(type).filter(([key]) => key !== "total");
 
       return {

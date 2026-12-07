@@ -56,4 +56,5 @@ export const VAMPIREZ_PAGE: StatsGame<VampireZ, Mode> = {
     progression: vampirez[mode].progression,
     progress: mode === "human" ? "stats.progression.win" : "stats.progression.kill",
   }),
+  record: (mode) => mode,
 };

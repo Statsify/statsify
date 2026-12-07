@@ -11,9 +11,9 @@ import {
   type AnyContractRouter,
   ProcedureContract,
 } from "@orpc/contract";
-import { API_TIMEOUT_MS, apiUrl, rpcHeaders } from "./rpc.server";
+import { NO_STORE, cacheHeaders } from "~/lib/cache";
+import { apiUrl, fetchApi, unavailable } from "./rpc.server";
 import { getEdgeMeta, site } from "@statsify/contract/site";
-import { cacheHeaders } from "~/lib/cache";
 import { getOpenAPIMeta } from "@orpc/openapi";
 import { z } from "zod";
 
@@ -39,17 +39,11 @@ for (const procedure of procedures(site)) {
   });
 }
 
-const RETRY_AFTER_SECONDS = 30;
-
 const json = (
   status: number,
   body: Record<string, unknown>,
   headers: Record<string, string> = {}
-) =>
-  Response.json(
-    { status, ...body },
-    { status, headers: { "Cache-Control": "no-store", ...headers } }
-  );
+) => Response.json({ status, ...body }, { status, headers: { ...NO_STORE, ...headers } });
 
 // Extra parameters could bypass the edge cache for the same API request.
 function upstreamSearch(search: string, params: string[]): string | null {
@@ -78,25 +72,16 @@ export async function proxyRpc(procedure: string, search: string): Promise<Respo
       message: "Unknown query parameter",
     });
 
-  const upstream = await fetch(`${await apiUrl()}${entry.upstream}${query}`, {
-    headers: await rpcHeaders(),
-    signal: AbortSignal.timeout(API_TIMEOUT_MS),
-  }).catch(() => null);
-
-  if (!upstream || upstream.status === 429 || upstream.status >= 500) {
-    await upstream?.body?.cancel();
-    return json(
-      503,
-      {
-        code: "SERVICE_UNAVAILABLE",
-        message: "Statsify is busy, try again shortly",
-      },
-      { "Retry-After": String(RETRY_AFTER_SECONDS) }
-    );
-  }
+  const upstream = await fetchApi(`${await apiUrl()}${entry.upstream}${query}`);
+  if (!upstream)
+    return unavailable({
+      status: 503,
+      code: "SERVICE_UNAVAILABLE",
+      message: "Statsify is busy, try again shortly",
+    });
 
   const headers = new Headers(
-    upstream.status === 200 ? cacheHeaders(`max-age=${entry.ttl}`) : { "Cache-Control": "no-store" }
+    upstream.status === 200 ? cacheHeaders(`max-age=${entry.ttl}`) : NO_STORE
   );
   headers.set("content-type", upstream.headers.get("content-type") ?? "application/json");
 

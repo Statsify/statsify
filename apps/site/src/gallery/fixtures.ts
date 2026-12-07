@@ -122,7 +122,8 @@ const rows = [
 
 export const LEADERBOARD_PAGE: LeaderboardPage = {
   field: "stats.bedwars.overall.wins",
-  name: "BedWars Overall Wins",
+  formatted: "§cBed§fWars§f Overall Wins",
+  game: "BEDWARS",
   glossary: "wins",
   columns: [
     {
@@ -138,7 +139,6 @@ export const LEADERBOARD_PAGE: LeaderboardPage = {
       color: "§6",
     },
   ],
-  sort: "DESC",
   page: 0,
   pages: 40_000,
   rows: rows.map(([uuid, name, wins, fkdr], index) => ({

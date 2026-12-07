@@ -7,7 +7,7 @@
  */
 
 import { cn } from "~/lib/util";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 
 // These are blurred already, so nothing needs a backdrop filter over them.
 const BACKGROUNDS = [
@@ -90,5 +90,17 @@ export function Background({
         />
       )}
     </div>
+  );
+}
+
+export function PageBackground({
+  className = "h-full",
+  ...props
+}: Omit<ComponentProps<typeof Background>, "priority">) {
+  return (
+    <>
+      <Background {...props} priority className={className} />
+      <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
+    </>
   );
 }

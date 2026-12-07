@@ -12,6 +12,7 @@ import {
   type PointerEvent,
   type ReactNode,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -84,6 +85,33 @@ function Tooltip({
   );
 }
 
+export function useDismiss(open: unknown, inside: (target: Node) => boolean, close: () => void) {
+  const onClose = useEffectEvent(close);
+  const onPress = useEffectEvent((event: globalThis.PointerEvent) => {
+    if (!inside(event.target as Node)) close();
+  });
+
+  useEffect(() => {
+    if (!open) return;
+
+    const dismiss = () => onClose();
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    addEventListener("scroll", dismiss, { capture: true, passive: true });
+    addEventListener("resize", dismiss);
+    document.addEventListener("pointerdown", onPress);
+    document.addEventListener("keydown", escape);
+    return () => {
+      removeEventListener("scroll", dismiss, { capture: true });
+      removeEventListener("resize", dismiss);
+      document.removeEventListener("pointerdown", onPress);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+}
+
 // Long enough for the mouse to cross the gap onto the tooltip.
 const LEAVE_MS = 150;
 
@@ -112,28 +140,11 @@ export function useHint(
 
   useEffect(() => () => clearTimeout(leaving.current), []);
 
-  useEffect(() => {
-    if (!shown) return;
-
-    const close = () => setShown(null);
-    const outside = (event: globalThis.PointerEvent) => {
-      if (!shown.element.contains(event.target as Node)) close();
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-
-    addEventListener("scroll", close, { capture: true, passive: true });
-    addEventListener("resize", close);
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      removeEventListener("scroll", close, { capture: true });
-      removeEventListener("resize", close);
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [shown]);
+  useDismiss(
+    shown,
+    (target) => !!shown?.element.contains(target),
+    () => setShown(null)
+  );
 
   return {
     props:
@@ -158,6 +169,16 @@ export function useHint(
     ),
     toggle: (element: HTMLElement) => (shown ? hide() : show(element)),
   };
+}
+
+// Both wordings are in the HTML, so the server's render agrees.
+export function PointerText({ mouse, touch }: { mouse: ReactNode; touch: ReactNode }) {
+  return (
+    <>
+      <span className="pointer-coarse:hidden">{mouse}</span>
+      <span className="hidden pointer-coarse:inline">{touch}</span>
+    </>
+  );
 }
 
 export function Spoken({ full, children }: { full?: string; children: ReactNode }) {
@@ -191,9 +212,9 @@ export function Hint({
     <>
       <button
         type="button"
-        // Browsers drop a button's text shadow, so it inherits the text's
-        // around it.
-        className="relative cursor-help [text-shadow:inherit] after:absolute after:-inset-x-2 after:-inset-y-4"
+        // The tap area's offsets keep 44 px of it inside a box that clips 16 or
+        // 17 px from the line.
+        className="relative cursor-help [text-shadow:inherit] after:absolute after:-inset-x-2 after:-top-4.5 after:-bottom-4.25 after:min-h-11 after:min-w-11"
         {...props}
         onPointerDown={(event) => (pointer.current = event.pointerType)}
         onClick={(event) => {

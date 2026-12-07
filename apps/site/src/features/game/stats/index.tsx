@@ -8,13 +8,21 @@
 
 import { GameShell, type Level } from "~/features/game/game-page";
 import {
+  type GameContent,
   type GameFrame,
   type GameStatsPage,
   type Heading,
   STATS_GAMES,
   gameContentQuery,
 } from "~/features/game/game-data";
-import { type StatsGame, StatsContext, type StatsPage, shareContent } from "./parts";
+import {
+  type StatsGame,
+  StatsContext,
+  type StatsPage,
+  getStatValue,
+  readStat,
+  shareContent,
+} from "./parts";
 import { use, useMemo } from "react";
 import { levelProgression } from "@statsify/util/util";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -86,6 +94,16 @@ function useSharedContent(game: string) {
   return useMemo(() => shareContent(data), [data]);
 }
 
+const RECORD = ["wins", "losses", "wlr"] as const;
+
+function getRecord(game: AnyStatsGame, page: GameStatsPage) {
+  const place = game.record(page.mode, page.submode);
+  if (place === null) return [];
+  return RECORD.map((stat) => ({
+    path: place ? `${place}.${stat}` : stat,
+  })).filter(({ path }) => readStat(page.stats, path) !== undefined);
+}
+
 function getHeading(game: AnyStatsGame, page: GameFrame): Heading {
   const mode = page.modes.find(({ key }) => key === page.mode)?.name;
   const submode = page.submodes.find(({ key }) => key === page.submode)?.name;
@@ -135,5 +153,14 @@ export function StatsView({ page }: { page: GameStatsPage }) {
   );
 }
 
-export const statsHeading = async (page: GameStatsPage): Promise<Heading> =>
-  getHeading(await loadStatsGame(page.game.key), page);
+export async function statsHeadline(player: GameStatsPage, content: GameContent) {
+  const game = await loadStatsGame(player.game.key);
+  const page = { ...player, ...shareContent(content) };
+  const level = getLevel(game, page);
+  const cells = getRecord(game, page).map((stat) => getStatValue(stat, page));
+  return {
+    heading: getHeading(game, page),
+    level: level && { label: level.label, value: level.current },
+    cells,
+  };
+}

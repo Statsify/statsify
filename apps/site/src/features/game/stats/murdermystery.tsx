@@ -134,4 +134,5 @@ export const MURDER_MYSTERY_PAGE: StatsGame<MurderMystery, Mode> = {
     maxedWord: "prestiged",
     colors: { current: "§e", slash: "§7", max: "§d", maxed: "§d" },
   }),
+  record: (mode) => mode,
 };

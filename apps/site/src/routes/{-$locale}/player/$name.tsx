@@ -6,11 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { DEFAULT_LOCALE } from "~/i18n/locales";
 import { PlayerNotFound } from "~/features/player/player-not-found";
-import { REDIRECT_HEADERS } from "~/lib/player-route";
-import { SANS_PRELOAD } from "~/lib/fonts";
+import { REDIRECT_HEADERS, notFoundHead } from "~/lib/player-route";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { createI18n } from "~/i18n/i18n";
 import { ensurePlayer } from "~/features/player/resolve";
+import { localeData } from "~/lib/social-meta";
 
 export const Route = createFileRoute("/{-$locale}/player/$name")({
   beforeLoad: async ({ params, context }) => {
@@ -28,6 +30,9 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
           ...(game && { game: game.toLowerCase() }),
         }),
         search: true,
+        // A search's history state goes along, so a typed name in another
+        // casing still updates as a bot command would.
+        state: true,
         statusCode: 301,
         headers: REDIRECT_HEADERS,
       });
@@ -35,12 +40,11 @@ export const Route = createFileRoute("/{-$locale}/player/$name")({
 
     return { player };
   },
-  head: ({ match }) =>
+  head: ({ match, matches }) =>
     match.status === "notFound"
-      ? {
-          meta: [{ title: "Player Not Found | Statsify" }],
-          links: [SANS_PRELOAD],
-        }
+      ? notFoundHead(
+          createI18n(DEFAULT_LOCALE, localeData(matches)?.resources ?? {}).t("meta.notFound.player")
+        )
       : {},
   notFoundComponent: PlayerNotFound,
 });

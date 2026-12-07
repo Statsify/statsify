@@ -214,4 +214,5 @@ export const WOOL_GAMES_PAGE: StatsGame<WoolGames, Mode> = {
     next: woolgames.nextLevelFormatted,
     progression: woolgames.progression,
   }),
+  record: (mode) => (mode === "woolwars" ? "woolwars.overall" : mode),
 };

@@ -8,7 +8,7 @@
 
 import { ARCADE, cardColors } from "@statsify/catalog";
 import { DragonWars } from "@statsify/schemas";
-import { LocalizeFunction } from "../../../types.js";
+import type { LocalizeFunction } from "../../../types.js";
 import { Table } from "../../../components/index.js";
 
 const color = cardColors(ARCADE, "dragonWars");
@@ -21,9 +21,21 @@ interface DragonWarsTableProps {
 export const DragonWarsTable = ({ stats, t }: DragonWarsTableProps) => (
   <Table.table>
     <Table.tr>
-      <Table.td title={t("stats.wins")} value={t(stats.wins)} color={color("wins")} />
-      <Table.td title={t("stats.kills")} value={t(stats.kills)} color={color("kills")} />
-      <Table.td title={t("stats.mounts")} value={t(stats.mounts)} color={color("mounts")} />
+      <Table.td
+        title={t("stats.wins")}
+        value={t(stats.wins)}
+        color={color("wins")}
+      />
+      <Table.td
+        title={t("stats.kills")}
+        value={t(stats.kills)}
+        color={color("kills")}
+      />
+      <Table.td
+        title={t("stats.mounts")}
+        value={t(stats.mounts)}
+        color={color("mounts")}
+      />
     </Table.tr>
   </Table.table>
 );

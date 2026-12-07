@@ -94,4 +94,5 @@ export const PIT_PAGE: StatsGame<Pit, Mode> = {
     next: pit.nextLevelFormatted,
     progression: pit.progression,
   }),
+  record: () => null,
 };

@@ -20,6 +20,7 @@ export const textPageHead = ({
 }: {
   matches: { routeId: string; loaderData?: unknown }[];
   path: string;
+  trail?: string;
 } & PageText) => ({
   meta: pageMeta(matches, { ...page, image: "/images/og-home.png" }),
   links: [SANS_PRELOAD],

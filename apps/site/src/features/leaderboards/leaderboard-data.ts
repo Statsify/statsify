@@ -9,20 +9,22 @@
 import {
   type GroupSummary,
   type ListGroup,
-  fetchLeaderboardList,
   filterGroups,
+  getAliasedGameKey,
+  leaderboardListQuery,
 } from "./leaderboard-list";
-import { ORPCError } from "@orpc/client";
+import { REDIRECT_HEADERS } from "~/lib/player-route";
 import { createServerFn } from "@tanstack/react-start";
 import { leaderboardList } from "~/server/leaderboard-list.server";
 import { notFound, redirect } from "@tanstack/react-router";
 import { ensurePlayer } from "~/features/player/resolve";
-import { rpc } from "~/lib/orpc";
+import { orNull, rpc } from "~/lib/orpc";
 import { z } from "zod";
 import type { LeaderboardGame, LeaderboardPage } from "@statsify/contract";
-import type { QueryClient } from "@tanstack/react-query";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import type { HistoryState } from "@tanstack/react-router";
 
-const PAGE_SIZE = 25;
+export const PAGE_SIZE = 25;
 
 export const MAX_QUERY_LENGTH = 64;
 
@@ -33,10 +35,11 @@ export interface IndexData {
 }
 
 const summaries = (groups: ListGroup[]): GroupSummary[] =>
-  groups.map(({ key, game, name, leaderboards }) => ({
+  groups.map(({ key, game, name, formatted, leaderboards }) => ({
     key,
     game,
     name,
+    formatted,
     count: leaderboards.length,
   }));
 
@@ -50,20 +53,39 @@ export const getLeaderboardIndex = createServerFn({ method: "GET" })
 
 // The server's render has its own copy, so it leaves the list out of the page's
 // data.
-export const listForClient = (hash: string): Promise<ListGroup[] | undefined> =>
+export const listForClient = (
+  queryClient: QueryClient,
+  hash: string
+): Promise<ListGroup[] | undefined> =>
   import.meta.env.SSR
     ? Promise.resolve(undefined)
-    : fetchLeaderboardList(hash).catch(() => undefined);
+    : queryClient.fetchQuery(leaderboardListQuery(hash)).catch(() => undefined);
 
 // Every leaderboard's field has a dot, so a key without one is a game's index.
 export const isGameKey = (field: string): boolean => !field.includes(".");
 
 export async function loadLeaderboardGame(key: string): Promise<LeaderboardGame> {
-  try {
-    if (key.length <= 32) return await rpc.leaderboard.game({ key });
-  } catch (error) {
-    if (!(error instanceof ORPCError && error.code === "NOT_FOUND")) throw error;
-  }
+  const game = key.length <= 32 ? await orNull(rpc.leaderboard.game({ key })) : null;
+  if (game) return game;
+
+  // Another case, or a short name the player URLs take too (`bw`, `tnt`), lands
+  // on the game's own key.
+  const lower = key.toLowerCase();
+  const aliases = [...new Set([lower, getAliasedGameKey(lower) ?? lower])].filter(
+    (alias) => alias !== key && alias.length <= 32
+  );
+  const found = await Promise.all(
+    aliases.map((alias) => orNull(rpc.leaderboard.game({ key: alias })))
+  );
+  const alias = aliases.find((_, index) => found[index]);
+  if (alias)
+    throw redirect({
+      to: "/{-$locale}/leaderboards/$field",
+      params: { field: alias },
+      search: true,
+      statusCode: 301,
+      headers: REDIRECT_HEADERS,
+    });
 
   throw notFound();
 }
@@ -85,36 +107,79 @@ export interface LeaderboardView {
   noindex: boolean;
 }
 
+export interface StreamState {
+  key: string;
+  field: string;
+}
+
+export interface StreamChunk {
+  page: LeaderboardPage;
+  shownRows: LeaderboardPage["rows"];
+  miss?: AroundMiss;
+  openingPage?: boolean;
+}
+
+export const streamKey = (field: string, key: string) =>
+  ["leaderboard-stream", field, key] as const;
+
+// An entry the stream hasn't replaced yet is still on its opening page.
+export const leaderboardVisitKey = (
+  state: HistoryState & { __TSR_key?: string },
+  field: string
+): string | undefined =>
+  state.leaderboardStream?.field === field
+    ? state.leaderboardStream.key
+    : // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
+      state.__TSR_key;
+
+// One input shape and order, so the edge caches one copy of each page.
+export const fetchStreamPage = (field: string, page: number, signal?: AbortSignal) =>
+  rpc.leaderboard.page({ field, page, size: PAGE_SIZE }, { signal });
+
+// A page the visit's stream already holds costs no request.
+export function streamView(
+  queryClient: QueryClient,
+  field: string,
+  visitKey: string | undefined,
+  { page, around, position }: { page: number; around?: string; position?: number }
+): LeaderboardView | undefined {
+  if (visitKey === undefined || around !== undefined || position !== undefined) return;
+
+  const chunks = queryClient.getQueryData<InfiniteData<StreamChunk, number>>(
+    streamKey(field, visitKey)
+  )?.pages;
+  const chunk = chunks?.find((chunk) => chunk.page.page === page);
+  // The router's cached result can serve another visit to the same URL.
+  if (!chunk?.page.rows.length || chunk.miss || chunk.page.rows.some((row) => row.highlight))
+    return;
+  return { page: chunk.page, noindex: page > 0 };
+}
+
 export async function loadLeaderboardPage(
   queryClient: QueryClient,
   field: string,
-  { page, around }: { page: number; around?: string }
+  { page, around, position }: { page: number; around?: string; position?: number }
 ): Promise<LeaderboardView> {
-  if (!around) {
-    const shown = await requirePage({ field, page });
-    // The redirect to the last page is cached a minute only, since the board
-    // can grow.
-    if (shown.rows.length === 0 && shown.pages > 0 && page >= shown.pages) {
-      throw redirect({
-        to: ".",
-        search: (prev) => ({
-          ...prev,
-          page: shown.pages > 1 ? shown.pages : undefined,
-        }),
-        statusCode: 301,
-        headers: {
-          "Cache-Control": "public, max-age=60",
-          "CDN-Cache-Control": "max-age=60",
-        },
-      });
-    }
-    return { page: shown, noindex: page > 0 };
+  if (!around && position) {
+    const held = await requireShownPage(field, Math.floor((position - 1) / PAGE_SIZE));
+    return {
+      page: {
+        ...held,
+        rows: held.rows.map((row) => ({
+          ...row,
+          highlight: row.position === position,
+        })),
+      },
+      noindex: true,
+    };
   }
+
+  if (!around) return { page: await requireShownPage(field, page), noindex: page > 0 };
 
   const identity = await ensurePlayer(queryClient, around);
   if (!identity)
     return {
-      page: await requirePage({ field, page }),
+      page: await requireShownPage(field, page),
       miss: { kind: "unknown", name: around },
       noindex: true,
     };
@@ -135,10 +200,36 @@ export async function loadLeaderboardPage(
   }
 
   return {
-    page: await requirePage({ field, page }),
+    page: await requireShownPage(field, page),
     miss: { kind: "unranked", name: identity.username },
     noindex: true,
   };
+}
+
+/**
+ * The page, but past the last page goes to the last page, cached for a minute
+ * only, since the board can grow. The
+ * redirect drops `around` and `position`, which led past the end too.
+ */
+async function requireShownPage(field: string, page: number): Promise<LeaderboardPage> {
+  const shown = await requirePage({ field, page });
+  if (shown.rows.length === 0 && shown.pages > 0 && page >= shown.pages) {
+    throw redirect({
+      to: ".",
+      search: (prev) => ({
+        ...prev,
+        page: shown.pages > 1 ? shown.pages : undefined,
+        around: undefined,
+        position: undefined,
+      }),
+      statusCode: 301,
+      headers: {
+        "Cache-Control": "public, max-age=60",
+        "CDN-Cache-Control": "max-age=60",
+      },
+    });
+  }
+  return shown;
 }
 
 async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
@@ -149,11 +240,5 @@ async function requirePage(input: PageQuery): Promise<LeaderboardPage> {
 
 // The API answers BAD_REQUEST for a page number past 2^53.
 async function fetchPage(input: PageQuery): Promise<LeaderboardPage | null> {
-  try {
-    return await rpc.leaderboard.page({ ...input, size: PAGE_SIZE });
-  } catch (error) {
-    if (error instanceof ORPCError && (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST"))
-      return null;
-    throw error;
-  }
+  return orNull(rpc.leaderboard.page({ ...input, size: PAGE_SIZE }), ["NOT_FOUND", "BAD_REQUEST"]);
 }

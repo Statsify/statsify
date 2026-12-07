@@ -17,17 +17,18 @@ import {
   List,
   Paragraph,
   Subheading,
+  TextEmail,
   TextLink,
 } from "./text-page";
+import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
 
 const UPDATED = "2026-10-22";
 
-const EMAIL = "contact@statsify.net";
-const mail = <TextLink href={`mailto:${EMAIL}`}>{EMAIL}</TextLink>;
 const discord = <TextLink href="/discord">Statsify Discord</TextLink>;
 
 // One policy for the bot and the site.
-const SECTIONS: LegalSection[] = [
+const sections = (mail: ReactNode): LegalSection[] => [
   {
     id: "who",
     title: "Who's Responsible",
@@ -238,6 +239,8 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export function PrivacyPage() {
+  const { t } = useTranslation();
+
   return (
     <LegalPage
       title="Privacy Policy"
@@ -250,7 +253,7 @@ export function PrivacyPage() {
           <TextLink to="/{-$locale}/terms">Terms of Service</TextLink>.
         </Paragraph>
       }
-      sections={SECTIONS}
+      sections={sections(<TextEmail email={t("footer.email")} />)}
     />
   );
 }

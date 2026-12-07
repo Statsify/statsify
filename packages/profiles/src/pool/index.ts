@@ -9,9 +9,8 @@
 import { Piscina } from "piscina";
 import type { RenderRequest } from "./protocol.js";
 
-export { IMAGE_VARIANTS } from "./protocol.js";
-export type { CardChoice, ImageVariant, RenderRequest } from "./protocol.js";
-
+// A full queue or another request's lock on the image, so answer 503 with
+// `Retry-After`.
 export class PoolBusyError extends Error {
   readonly retryAfter = 2;
 

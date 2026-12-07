@@ -17,6 +17,7 @@ import {
 import type { GameStatsPage, GameSummary, PlayerPage, StatRow } from "@statsify/contract/site";
 import { findScore, formatTime, winstreaksHidden } from "@statsify/util";
 import { freshness } from "./cooldown.ts";
+import { gameName } from "./names.ts";
 import { GAME_PAGES, getGamePageKey, pageName } from "./game-pages/index.ts";
 import { read } from "./game-pages/layout.ts";
 
@@ -382,7 +383,7 @@ function summarize(stats: PlayerStats, summary: Summary): GameSummary | undefine
 
   return {
     id: summary.id,
-    name: FormattedGame[summary.id],
+    name: gameName(summary.id),
     level: summary.level?.(stats),
     rows,
     page: getGamePageKey(summary.id),
@@ -462,7 +463,7 @@ export function buildPlayerPage(player: Player, guild: PlayerGuild | null): Play
       firstLogin: status.firstLogin,
       lastLogin: status.lastLogin,
       lastLogout: status.lastLogout,
-      lastGame: lastGame ? { id: lastGame, name: FormattedGame[lastGame] } : null,
+      lastGame: lastGame ? { id: lastGame, name: gameName(lastGame) } : null,
     },
     socials: {
       discord: socials.discord,

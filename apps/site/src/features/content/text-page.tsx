@@ -6,9 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Background, type BackgroundName } from "~/components/ui/background";
+import { type BackgroundName, PageBackground } from "~/components/ui/background";
 import { Chevron } from "~/components/icons/chevron";
-import { Box } from "~/components/ui/box";
+import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
+import { EmailLink } from "~/components/ui/email-link";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { cn } from "~/lib/util";
@@ -20,40 +21,50 @@ interface ContentsItem {
   count?: number;
 }
 
+const NO_CONTENTS: ContentsItem[] = [];
+
+/**
+ * The layout of the site's text pages: the title and a meta line over one
+ * reading column, with the page's contents in a
+ * rail beside it from `lg` and folded into a panel above it on phones.
+ */
 export function TextPage({
   title,
   meta,
-  contents,
+  contents = NO_CONTENTS,
   background = "general",
   children,
 }: {
   title: ReactNode;
   meta?: ReactNode;
-  contents: ContentsItem[];
+  // None for a short page (about), which then has no rail or folded panel.
+  contents?: ContentsItem[];
   background?: BackgroundName;
   children: ReactNode;
 }) {
-  const current = useCurrentSection(contents.map(({ id }) => id));
+  const listed = contents.length > 0;
 
   return (
     <div className="relative grow">
-      <Background
+      <PageBackground
         background={background}
-        priority
         viewport
-        className="h-full"
         mask="linear-gradient(rgb(255 255 255) 20%, rgb(0 0 0 / 0) 95%)"
       />
-      <div className="absolute h-full w-full bg-[rgb(17_17_17_/0.7)] -z-10" />
       <div className="w-container px-4 pt-8 pb-12 text-mc-white md:px-8 md:pt-12 md:pb-16">
-        <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,768px)] lg:justify-center lg:gap-8">
-          <Rail contents={contents} current={current} />
+        <div
+          className={cn(
+            "grid items-start gap-6 lg:justify-center lg:gap-8",
+            listed ? "lg:grid-cols-[280px_minmax(0,768px)]" : "lg:grid-cols-[minmax(0,768px)]"
+          )}
+        >
+          {listed && <Rail contents={contents} />}
           <div className="flex min-w-0 flex-col gap-6">
             <header className="flex flex-col items-center gap-2 text-center">
               <h1 className="text-mc-2 lg:text-mc-3 font-bold">{title}</h1>
               {meta && <p className="text-mc-1 text-mc-gray">{meta}</p>}
             </header>
-            <FoldedContents contents={contents} />
+            {listed && <FoldedContents contents={contents} />}
             {children}
           </div>
         </div>
@@ -62,8 +73,9 @@ export function TextPage({
   );
 }
 
-function Rail({ contents, current }: { contents: ContentsItem[]; current?: string }) {
+function Rail({ contents }: { contents: ContentsItem[] }) {
   const { t } = useTranslation();
+  const current = useCurrentSection(contents);
 
   return (
     // A long list (the glossary's games) scrolls inside the rail, so its end is
@@ -117,22 +129,20 @@ function ContentsList({ contents, current }: { contents: ContentsItem[]; current
   );
 }
 
-function useCurrentSection(ids: string[]): string | undefined {
-  const [current, setCurrent] = useState(ids[0]);
-  const key = ids.join(" ");
+function useCurrentSection(contents: ContentsItem[]): string | undefined {
+  const [current, setCurrent] = useState(contents[0]?.id);
 
   useEffect(() => {
-    const sections = key.split(" ");
+    const headings = contents
+      .map(({ id }) => document.querySelector(`#${CSS.escape(id)}`))
+      .filter((heading) => heading !== null);
     let frame = 0;
 
     const update = () => {
       frame = 0;
       const line = window.innerHeight / 4;
-      const passed = sections.filter((id) => {
-        const heading = document.querySelector(`#${CSS.escape(id)}`);
-        return heading !== null && heading.getBoundingClientRect().top <= line;
-      });
-      setCurrent(passed.at(-1) ?? sections[0]);
+      const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
+      setCurrent(passed.at(-1)?.id ?? contents[0]?.id);
     };
 
     const schedule = () => {
@@ -146,7 +156,7 @@ function useCurrentSection(ids: string[]): string | undefined {
       window.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [key]);
+  }, [contents]);
 
   return current;
 }
@@ -188,15 +198,13 @@ export function LegalPage({
       }))}
     >
       <Article lang="en">
-        {/* The sections after it keep their space above, as each section does
-            after the one before. */}
         <div className="flex flex-col gap-4">{intro}</div>
-        {sections.map(({ id, title, body }) => (
-          <Section key={id} id={id} title={title}>
-            {body}
-          </Section>
-        ))}
       </Article>
+      {sections.map(({ id, title, body }) => (
+        <Section key={id} id={id} title={title} lang="en">
+          {body}
+        </Section>
+      ))}
     </TextPage>
   );
 }
@@ -204,17 +212,26 @@ export function LegalPage({
 export function Article({
   children,
   lang,
+  short = false,
   className,
 }: {
   children: ReactNode;
   lang?: string;
+  short?: boolean;
   className?: string;
 }) {
   return (
     <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
       <div
         lang={lang}
-        className="font-sans text-16 leading-[1.6] font-medium text-mc-gray lg:text-20"
+        // Lines of about 68 characters: 68ch in Minecraft, 33em in Mona Sans,
+        // whose letters are narrower than its zero
+        // (68ch let its lines run to 90).
+        className={
+          short
+            ? "text-mc-1 text-mc-gray lg:text-mc-1.5 [--measure:68ch]"
+            : "font-sans text-16 leading-[1.6] font-medium text-mc-gray lg:text-20 [--measure:33em]"
+        }
       >
         {children}
       </div>
@@ -225,18 +242,26 @@ export function Article({
 export function Section({
   id,
   title,
+  short,
+  lang,
   children,
 }: {
   id: string;
   title: ReactNode;
+  short?: boolean;
+  lang?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4 not-first:mt-10 lg:not-first:mt-14">
-      <h2 id={id} className="-mb-2 scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
-        {title}
-      </h2>
-      {children}
+    <section lang={lang} className={cn("flex flex-col", BOX_GAP)}>
+      <Box className={HEADING_BOX}>
+        <h2 id={id} className="scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
+          {title}
+        </h2>
+      </Box>
+      <Article short={short}>
+        <div className="flex flex-col gap-4">{children}</div>
+      </Article>
     </section>
   );
 }
@@ -246,21 +271,15 @@ export function Subheading({ children }: { children: ReactNode }) {
 }
 
 export function Paragraph({ children }: { children: ReactNode }) {
-  return <p className="max-w-[68ch]">{children}</p>;
+  return <p className="max-w-(--measure)">{children}</p>;
 }
 
 export function List({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex max-w-[68ch] flex-col gap-2 [&>li]:relative [&>li]:pl-6 [&>li]:before:absolute [&>li]:before:top-[0.7em] [&>li]:before:left-1 [&>li]:before:size-1.5 [&>li]:before:bg-mc-dark-gray">
+    <ul className="flex max-w-(--measure) flex-col gap-2 [&>li]:relative [&>li]:pl-6 [&>li]:before:absolute [&>li]:before:top-[0.7em] [&>li]:before:left-1 [&>li]:before:size-1.5 [&>li]:before:bg-mc-dark-gray">
       {children}
     </ul>
   );
-}
-
-// `children` is optional on the inline pieces so translated text can place them
-// (`<Trans components={…}>`).
-export function Strong({ children }: { children?: ReactNode }) {
-  return <strong className="font-semibold text-white">{children}</strong>;
 }
 
 export const TAP_AREA =
@@ -269,21 +288,34 @@ export const TAP_AREA =
 const TEXT_LINK =
   "font-semibold text-white underline decoration-2 underline-offset-3 hover:text-mc-aqua";
 
+export const TextEmail = ({ email, className }: { email: string; className?: string }) => (
+  <EmailLink email={email} className={cn(TEXT_LINK, className)} />
+);
+
+/**
+ * A link in reading text: to a page of the site, or anywhere by `href` (vanity
+ * links the server redirects). `children`
+ * is optional so translated text can place it (`<Trans components={…}>`).
+ */
 export function TextLink({
   children,
   href,
+  className,
   ...link
-}: { children?: ReactNode } & ({ href: string } | (LinkProps & { href?: never }))) {
+}: { children?: ReactNode; className?: string } & (
+  | { href: string }
+  | (LinkProps & { href?: never })
+)) {
   if (href !== undefined) {
     return (
-      <a href={href} className={TEXT_LINK}>
+      <a href={href} className={cn(TEXT_LINK, className)}>
         {children}
       </a>
     );
   }
 
   return (
-    <Link {...link} className={TEXT_LINK}>
+    <Link {...link} className={cn(TEXT_LINK, className)}>
       {children}
     </Link>
   );
@@ -306,7 +338,7 @@ export function Callout({
   const { rule, label: labelColor } = CALLOUT_TONES[tone];
 
   return (
-    <div className={cn("flex max-w-[68ch] flex-col gap-2 border-l-4 bg-black/35 p-4", rule)}>
+    <div className={cn("flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4", rule)}>
       <span className={cn("text-mc-1 font-bold", labelColor)}>{label}</span>
       {children}
     </div>

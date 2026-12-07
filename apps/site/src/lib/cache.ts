@@ -16,6 +16,16 @@ export function cacheHeaders(edge: string): Record<string, string> {
   };
 }
 
+export const NO_STORE = { "Cache-Control": "no-store" };
+
+// For a response whose route would otherwise set an edge TTL.
+export const NO_STORE_EDGE = {
+  "Cache-Control": "no-store",
+  "CDN-Cache-Control": "no-store",
+};
+
+export const RETRY_AFTER_SECONDS = 30;
+
 export const IMMUTABLE_HEADERS = {
   "Cache-Control": "public, max-age=31536000, immutable",
   "CDN-Cache-Control": "max-age=31536000",

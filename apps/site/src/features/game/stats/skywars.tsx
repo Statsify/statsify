@@ -104,4 +104,5 @@ export const SKYWARS_PAGE: StatsGame<SkyWars, Mode> = {
           next: skywars.nextLevelFormatted,
           progression: skywars.progression,
         },
+  record: (mode) => (mode === "challenges" ? "overall" : mode),
 };

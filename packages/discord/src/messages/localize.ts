@@ -8,8 +8,7 @@
 
 import i18next from "i18next";
 // Not the package index, which registers font renderers that would race the support bot's own.
-import { createLocalizeFunction } from "@statsify/profiles/localize";
-import type { LocalizeFunction } from "@statsify/profiles";
+import { type LocalizeFunction, createLocalizeFunction } from "@statsify/profiles/localize";
 
 export type { LocalizeFunction };
 

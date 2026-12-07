@@ -54,7 +54,11 @@ function hash(text: string) {
 
 // A `seed` always picks the same background, so a player's card renders the same.
 export function getBackground(pathOrGame: string, mode?: string, seed?: string): Promise<Image> {
-  if (!HAS_PRIVATE_ASSETS) return getImage("out/backgrounds/background.webp");
+  return loadImage(getBackgroundPath(pathOrGame, mode, seed));
+}
+
+export function getBackgroundPath(pathOrGame: string, mode?: string, seed?: string): string {
+  if (!HAS_PRIVATE_ASSETS) return getAssetPath("out/backgrounds/background.webp");
 
   if (typeof mode === "string") {
     const path = `${pathOrGame}_${mode}_`;
@@ -68,10 +72,10 @@ export function getBackground(pathOrGame: string, mode?: string, seed?: string):
 
     if (!background) throw new Error(`No background found for ${pathOrGame}_${mode}`);
 
-    return getImage(`out/backgrounds/${background}`);
+    return getAssetPath(`out/backgrounds/${background}`);
   }
 
-  return getImage(`out/backgrounds/${pathOrGame}.webp`);
+  return getAssetPath(`out/backgrounds/${pathOrGame}.webp`);
 }
 
 export function getLogo(

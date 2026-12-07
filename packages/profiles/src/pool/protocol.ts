@@ -75,6 +75,23 @@ export type CardChoice =
       window?: { start: number; end: number };
     };
 
+export const pageCard = (page: {
+  game: { key: string };
+  mode: string;
+  submode: string | null;
+  period?: string;
+  window?: { start: number; end: number };
+}): CardChoice =>
+  isGameCard(page.game.key, page.mode, page.period)
+    ? {
+        card: page.game.key,
+        mode: page.mode,
+        ...(page.submode !== null && { submode: page.submode }),
+        ...(page.period !== undefined && { period: page.period }),
+        ...(page.window && { window: page.window }),
+      }
+    : { card: "general" };
+
 // The route advertises these dimensions in its Open Graph metadata.
 export const imageSize = (choice: CardChoice, variant: ImageVariant) =>
   variant === "og" && choice.card !== "general"

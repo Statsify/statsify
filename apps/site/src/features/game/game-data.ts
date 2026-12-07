@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type CardChoice, isGameCard } from "@statsify/profiles/protocol";
+import { PAGE_STALE_MS } from "~/lib/player-route";
 import { orpc } from "~/lib/orpc";
 import type { GameContent, GameStatsPage } from "@statsify/contract";
 import type { QueryClient } from "@tanstack/react-query";
@@ -29,9 +29,6 @@ export function headingText(
   const { word: key, mode } = page.heading;
   return `§l${name}${key ? ` §f${word(key)}` : ""}${mode ? ` §r(${mode}§r)` : ""}`;
 }
-
-// Match the game page's edge TTL.
-const PAGE_STALE_MS = 60_000;
 
 export const gamePageQuery = (
   uuid: string,
@@ -105,14 +102,3 @@ export const periodSearch = (
   period: string | undefined
 ): string | undefined =>
   period === undefined || period === page.periods?.[0] ? undefined : period;
-
-export const unfurlCard = (page: GameFrame): CardChoice =>
-  isGameCard(page.game.key, page.mode, page.period)
-    ? {
-        card: page.game.key,
-        mode: page.mode,
-        ...(page.submode !== null && { submode: page.submode }),
-        ...(page.period !== undefined && { period: page.period }),
-        ...(page.window && { window: page.window }),
-      }
-    : { card: "general" };
