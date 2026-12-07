@@ -1,7 +1,10 @@
-ARG PNPM_VERSION=12.16.1
+# renovate: datasource=docker depName=ghcr.io/pnpm/pnpm
+ARG PNPM_VERSION=12.26.0
+# renovate: datasource=docker depName=node
 ARG NODE_VERSION=26.14.0
 # renovate: datasource=npm depName=turbo
 ARG TURBO_VERSION=2.11.13
+# renovate: datasource=docker depName=rust
 ARG RUST_VERSION=1.99
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
 ARG SUPERCRONIC_AMD64_TAG=v0.2.52
@@ -41,36 +44,38 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm fetch
 
-# export a folder with only the apps' packages and dependencies
 FROM base AS pruner
 RUN --mount=type=bind,target=/src,rw \
     cd /src && \
-    turbo prune api discord-bot support-bot verify-server scripts --docker --out-dir /pruned
+    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
 
-# build every app
-FROM base AS builder
+FROM base AS deps
 WORKDIR /app
-# forces pnpm-fetcher to run before builder, not needed otherwise
+# forces pnpm-fetcher to run before deps, not needed otherwise
 COPY --from=pnpm-fetcher /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY --from=pruner /pruned/json/ .
 COPY --from=pruner /pruned/pnpm-lock.yaml ./pnpm-lock.yaml
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm install --prefer-offline --frozen-lockfile
 
+# build every app
+FROM deps AS builder
 COPY --from=pruner /pruned/full/ .
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
     --mount=type=cache,id=cargo-target,target=/app/target \
     --mount=type=cache,id=turbo,target=/app/.turbo/cache \
-    turbo run build --filter=api --filter=discord-bot --filter=support-bot
+    turbo run build --filter=api --filter=discord-bot --filter=support-bot --filter=verify-server
 
+# pnpm stamps these files with the time
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
-    pnpm prune --prod
+    pnpm prune --prod && \
+    rm node_modules/.modules.yaml node_modules/.pnpm-workspace-state-v1.json
 
-FROM builder AS backgrounds
-COPY assets /app/assets
-WORKDIR /app/apps/scripts
-RUN node src/blur-backgrounds.ts && rm -rf /app/assets/*/backgrounds
+FROM deps AS backgrounds
+COPY --from=pruner /pruned/full/packages/assets packages/assets
+COPY assets assets
+RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
@@ -91,6 +96,9 @@ ENV NODE_ENV=production
 ENV FORCE_COLOR=3
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    fontconfig \
+    libvulkan1 \
+    mesa-vulkan-drivers \
     && rm -rf /var/lib/apt/lists/* && \
     groupadd --system --gid 10001 statsify && \
     useradd --system --uid 10001 --gid statsify --no-create-home statsify
@@ -99,41 +107,36 @@ COPY --from=backgrounds /app/assets assets
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
-CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS api
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    fontconfig \
-    libvulkan1 \
-    mesa-vulkan-drivers \
-    && rm -rf /var/lib/apt/lists/* && \
-    mkdir -p /media && chown statsify:statsify /media
+RUN mkdir -p /media && chown statsify:statsify /media
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
 USER statsify
+CMD ["node", "."]
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
 RUN chown statsify:statsify .
 USER statsify
+CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
 WORKDIR /app/apps/support-bot
 RUN chown statsify:statsify .
 USER statsify
+CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
 USER statsify
+CMD ["node", "."]
 
-FROM runtime AS scripts
+FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
-COPY --from=builder /app/apps/scripts apps/scripts
-WORKDIR /app/apps/scripts
 COPY <<EOF crontab
-*/10 * * * * node --enable-source-maps src/limit-redis.ts
+*/10 * * * * node src/leaderboards/limit-redis.ts
 EOF
-USER statsify

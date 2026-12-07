@@ -6,8 +6,10 @@ packages:
   - '!apps/site/.open-next'
 
 catalog:
-  '@nestjs/common': ^11.1.6
-  '@nestjs/swagger': ^11.2.0
+  '@orpc/client': 2.0.0-beta.54
+  '@orpc/contract': 2.0.0-beta.54
+  '@orpc/openapi': 2.0.0-beta.54
+  '@orpc/server': 2.0.0-beta.54
   '@sentry/node': ^7.118.0
   '@swc/helpers': ^0.5.23
   '@typegoose/typegoose': ^12.6.0
@@ -15,8 +17,8 @@ catalog:
   chalk: ^6.0.1
   date-fns: ^4.1.0
   discord-api-types: ^0.38.22
-  ioredis: ^6.1.1
   mongoose: ^8.18.0
+  redis: ^6.4.0
   reflect-metadata: ^0.2.2
   skia-canvas: 4.0.0
   tiny-discord: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
@@ -27,11 +29,8 @@ catalog:
   zod: ^4.1.5
 
 allowBuilds:
-  '@nestjs/core': true
-  '@scarf/scarf': true
-  '@swc/core': true
+  "@swc/core": true
   esbuild: true
   sharp: true
   skia-canvas: true
-  unrs-resolver: true
   workerd: false
