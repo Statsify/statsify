@@ -7,51 +7,59 @@
  */
 
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
+import { Button } from "~/components/ui/button";
 import { Chevron } from "~/components/icons/chevron";
+import { CompareForm } from "~/features/compare/compare-form";
+import { Error, ErrorText } from "~/components/ui/error";
+import { GUILD_GEXP_SECTIONS } from "./guild-data";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
+import { GUILD_NAME_MAX_LENGTH } from "@statsify/contract/refresh";
 import { Hint } from "~/components/ui/hint";
-import { Link } from "@tanstack/react-router";
+import { HypixelLookup } from "~/components/hypixel-lookup";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { MinecraftText } from "~/components/ui/minecraft-text";
 import { PageBackground } from "~/components/ui/background";
+import { PanelToggle } from "~/features/player/share-panel";
 import { SkinHead } from "~/components/ui/skin";
 import { TableData } from "~/components/ui/table";
 import { UpdatedAt, useNow } from "~/features/player/refresh-bar";
 import { cn } from "~/lib/util";
+import { getUtcDateFormat } from "~/i18n/format";
+import { lookupGuild } from "~/features/player/player-actions";
 import { Progression, guildXpBar } from "~/components/ui/progression";
 import { useNumberFormat } from "~/i18n/use-number-format";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GuildMemberRow, GuildPage } from "@statsify/contract";
-
-// UTC keeps the server and browser dates on the same day.
-const dateFormat = (locale: string) =>
-  new Intl.DateTimeFormat(locale, {
-    timeZone: "UTC",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 
 export function GuildView({ guild }: { guild: GuildPage }) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
-  const date = dateFormat(i18n.language);
+  const date = getUtcDateFormat(i18n.language);
   const color = guild.tagColor;
   const level = Math.floor(guild.level);
+  const compareId = useId();
+  const [comparing, setComparing] = useState(false);
 
   return (
     <div className="relative grow">
       <PageBackground background="guilds" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className={cn("grid grid-cols-1 lg:grid-cols-2", BOX_GAP)}>
-          <Box
-            as="h1"
-            className={cn(HEADING_BOX, "content:mc-crisp content:text-mc-3 md:content:text-mc-4")}
-          >
-            <span className="min-w-0 wrap-anywhere text-center">
+          <Box className={cn(HEADING_BOX, "content:flex-col content:gap-1")}>
+            <h1 className="mc-crisp min-w-0 wrap-anywhere text-center text-mc-3 md:text-mc-4">
               <MinecraftText>{guild.nameFormatted}</MinecraftText>
-            </span>
+            </h1>
+            <PanelToggle
+              open={comparing}
+              controls={compareId}
+              onToggle={() => setComparing(!comparing)}
+            >
+              {t("compare.open")}
+            </PanelToggle>
+            <Updated updatedAt={guild.updatedAt} />
           </Box>
+          {comparing && <GuildComparePanel id={compareId} name={guild.name} />}
           <Box
             title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>}
             className="content:leading-[24px]"
@@ -77,7 +85,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             </p>
           </Box>
           <Progression
-            className="content:flex content:flex-col content:items-center content:justify-center content:text-center content:leading-[24px]"
+            className="content:flex content:flex-col content:justify-center content:leading-[24px]"
             label={t("default:stats.guild.level")}
             progressLabel={t("default:stats.progression.gexp")}
             currentLevel={`${color}${n(guild.level)}`}
@@ -118,43 +126,21 @@ export function GuildView({ guild }: { guild: GuildPage }) {
             </Box>
           )}
         </div>
-        {[
-          {
-            id: "guild-exp",
-            title: t("guild.exp"),
-            daily: guild.daily,
-            weekly: guild.weekly,
-            monthly: guild.monthly,
-          },
-          {
-            id: "guild-scaled-exp",
-            title: t("default:stats.guild.scaledGexp"),
-            daily: guild.scaledDaily,
-            weekly: guild.scaledWeekly,
-            monthly: guild.scaledMonthly,
-          },
-        ].map(({ id, title, daily, weekly, monthly }) => (
+        {GUILD_GEXP_SECTIONS.map(({ id, title, periods }) => (
           <section key={id} aria-labelledby={id} className={cn("grid grid-cols-3", BOX_GAP)}>
             <Box className={cn(HEADING_BOX, "content:text-mc-gray")}>
               <h2 id={id} className="mc-crisp text-mc-1.5">
-                {title}
+                {t(title)}
               </h2>
             </Box>
-            <TableData
-              title={t("default:stats.guild.daily")}
-              value={n(daily)}
-              color="text-mc-dark-green"
-            />
-            <TableData
-              title={t("default:stats.guild.weekly")}
-              value={n(weekly)}
-              color="text-mc-dark-green"
-            />
-            <TableData
-              title={t("default:stats.guild.monthly")}
-              value={n(monthly)}
-              color="text-mc-dark-green"
-            />
+            {periods.map(({ key, label }) => (
+              <TableData
+                key={key}
+                title={t(label, { ns: "default" })}
+                value={n(guild[key])}
+                color="text-mc-dark-green"
+              />
+            ))}
           </section>
         ))}
         <div
@@ -183,16 +169,83 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           )}
         </div>
         <MemberTable members={guild.members} total={guild.memberCount} />
-        <Updated updatedAt={guild.updatedAt} />
       </div>
     </div>
+  );
+}
+
+function GuildComparePanel({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  return (
+    <Box
+      id={id}
+      title={<h2 className="mc-crisp text-mc-1.5">{t("compare.guildTitle")}</h2>}
+      className="lg:col-span-2"
+    >
+      <div className="mx-auto max-w-160">
+        <CompareForm
+          panelId={id}
+          label={t("compare.guild")}
+          onCompare={(b) =>
+            navigate({
+              to: "/{-$locale}/guild/$name/compare/$b",
+              params: { name, b },
+            })
+          }
+        />
+      </div>
+    </Box>
+  );
+}
+
+export function GuildNotFoundView({
+  name,
+  onFound,
+}: {
+  name: string;
+  onFound: (guild: { name: string }) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const trimmed = name.trim();
+  const valid = trimmed !== "" && trimmed.length <= GUILD_NAME_MAX_LENGTH;
+
+  return (
+    <Error>
+      <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
+        <ErrorText
+          heading={
+            <h1 className="mc-crisp text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+              {t("guild.notFound.title")}
+            </h1>
+          }
+        >
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+            {t(valid ? "guild.notFound.description" : "guild.notFound.invalid", { name })}
+          </p>
+        </ErrorText>
+        {valid ? (
+          <HypixelLookup
+            name={name}
+            lookup={lookupGuild}
+            onFound={onFound}
+            unknown={t("guild.notFound.unknown", { name })}
+          />
+        ) : (
+          <Button asChild variant="primary" className="mt-2 min-w-48">
+            <Link to="/{-$locale}/guild">{t("guild.search.heading")}</Link>
+          </Button>
+        )}
+      </div>
+    </Error>
   );
 }
 
 function Updated({ updatedAt }: { updatedAt: number }) {
   const now = useNow();
   return (
-    <p className="mc-crisp text-mc-1.5 text-mc-gray empty:hidden">
+    <p className="mc-crisp min-h-lh text-mc-1 text-mc-gray">
       {now !== undefined && <UpdatedAt updatedAt={updatedAt} now={now} />}
     </p>
   );
@@ -266,7 +319,7 @@ type SortKey = keyof typeof SORTS | (typeof NUMERIC_COLUMNS)[number]["key"];
 function MemberTable({ members, total }: { members: GuildMemberRow[]; total: number }) {
   const { t, i18n } = useTranslation();
   const n = useNumberFormat();
-  const date = dateFormat(i18n.language);
+  const date = getUtcDateFormat(i18n.language);
   const unlisted = total - members.length;
   const [sort, setSort] = useState<{ key: SortKey; reversed: boolean }>({
     key: "rank",
