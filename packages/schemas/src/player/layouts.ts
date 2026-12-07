@@ -12,22 +12,22 @@ import { Field } from "#metadata";
 type Slots = (string | undefined)[];
 
 interface LayoutShape<T> {
-  slots(layout: T): Slots;
-  layout(slots: string[]): T;
+  toSlots(layout: T): Slots;
+  fromSlots(slots: string[]): T;
 }
 
 export const LIST_LAYOUT: LayoutShape<string> = {
-  slots: (list) => list.split(",").map((slot) => (slot === "null" ? undefined : slot)),
-  layout: (slots) => slots.map((slot) => slot || "null").join(","),
+  toSlots: (list) => list.split(",").map((slot) => (slot === "null" ? undefined : slot)),
+  fromSlots: (slots) => slots.map((slot) => slot || "null").join(","),
 };
 
 export const SLOT_LAYOUT: LayoutShape<APIData> = {
-  slots(layout) {
+  toSlots(layout) {
     const slots: Slots = [];
     for (const [slot, token] of Object.entries(layout)) slots[Number(slot)] = String(token);
     return slots;
   },
-  layout(slots) {
+  fromSlots(slots) {
     const layout: Record<string, string> = {};
     for (const [slot, token] of slots.entries()) {
       if (token) layout[slot] = token;
@@ -37,18 +37,18 @@ export const SLOT_LAYOUT: LayoutShape<APIData> = {
 };
 
 export const LEGACY_LAYOUT: LayoutShape<APIData> = {
-  slots: (layout) =>
-    SLOT_LAYOUT.slots(layout).map((token) => token?.replace(/,0$/, "").replace(",", ":")),
-  layout(slots) {
+  toSlots: (layout) =>
+    SLOT_LAYOUT.toSlots(layout).map((token) => token?.replace(/,0$/, "").replace(",", ":")),
+  fromSlots(slots) {
     const legacy = slots.map(
       (token) => token && (token.includes(":") ? token.replace(":", ",") : `${token},0`)
     );
-    return SLOT_LAYOUT.layout(legacy);
+    return SLOT_LAYOUT.fromSlots(legacy);
   },
 };
 
 export const ITEM_LAYOUT: LayoutShape<APIData> = {
-  slots(layout) {
+  toSlots(layout) {
     const slots: Slots = [];
 
     for (const [item, value] of Object.entries(layout)) {
@@ -61,7 +61,7 @@ export const ITEM_LAYOUT: LayoutShape<APIData> = {
 
     return slots;
   },
-  layout(slots) {
+  fromSlots(slots) {
     const stacks = slots.map((tokens) =>
       tokens
         ? tokens
@@ -90,7 +90,7 @@ export const ITEM_LAYOUT: LayoutShape<APIData> = {
   },
 };
 
-const MIN_SKIP = 4;
+const MIN_EMPTY_RUN = 4;
 
 function packSlots(slots: Slots) {
   const tokens = Array.from(slots, (slot) => slot ?? "");
@@ -102,7 +102,7 @@ function packSlots(slots: Slots) {
     let end = slot;
     while (!tokens[end]) end++;
 
-    if (end - slot >= MIN_SKIP) {
+    if (end - slot >= MIN_EMPTY_RUN) {
       packed.push(`*${end - slot}`);
       slot = end - 1;
     } else {
@@ -123,7 +123,7 @@ function collectLayouts<T>(data: APIData, pattern: RegExp, shape: LayoutShape<T>
   for (const [key, layout] of Object.entries(data)) {
     const match = pattern.exec(key);
     if (match && typeof layout === "object" && layout !== null)
-      layouts.push([match[1], shape.slots(layout)]);
+      layouts.push([match[1], shape.toSlots(layout)]);
   }
 
   return encodeLayouts(layouts);
@@ -140,7 +140,7 @@ export function decodeLayouts<T>(layouts: string, shape: LayoutShape<T>) {
           slot.startsWith("*") ? Array.from({ length: Number(slot.slice(1)) }, () => "") : [slot]
         );
 
-      return [name, shape.layout(slots)];
+      return [name, shape.fromSlots(slots)];
     })
   );
 }
@@ -174,7 +174,7 @@ export class PlayerLayouts {
     const { favourites_2: quickBuy, favorite_slots: hotbar } = stats.Bedwars ?? {};
     const lists: [string, Slots][] = [];
     for (const [name, list] of Object.entries({ quickBuy, hotbar }))
-      if (typeof list === "string") lists.push([name, LIST_LAYOUT.slots(list)]);
+      if (typeof list === "string") lists.push([name, LIST_LAYOUT.toSlots(list)]);
     this.bedwars = encodeLayouts(lists);
 
     this.duels = collectLayouts(stats.Duels ?? {}, /^layout_(.+)$/, SLOT_LAYOUT);
