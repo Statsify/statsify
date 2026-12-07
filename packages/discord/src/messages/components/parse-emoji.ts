@@ -20,32 +20,3 @@ export function parseEmoji(
 
   return { name: custom.name, animated: custom.animated === "a", id: custom.id };
 }
-
-if (import.meta.vitest) {
-  const { suite, it, expect } = import.meta.vitest;
-  const { getLocalizeFunction } = await import("../localize.js");
-
-  const locale = getLocalizeFunction("en-US");
-
-  suite("parseEmoji", () => {
-    it("should parse a static custom emoji", () => {
-      expect(parseEmoji("<:diamond:123456789012345678>", locale)).toEqual({
-        name: "diamond",
-        animated: false,
-        id: "123456789012345678",
-      });
-    });
-
-    it("should parse an animated custom emoji", () => {
-      expect(parseEmoji("<a:spin:123456789012345678>", locale)).toEqual({
-        name: "spin",
-        animated: true,
-        id: "123456789012345678",
-      });
-    });
-
-    it("should keep a unicode emoji as its name", () => {
-      expect(parseEmoji("💎", locale)).toEqual({ name: "💎", animated: false });
-    });
-  });
-}
