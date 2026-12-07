@@ -152,10 +152,10 @@ const TIME_UNITS: Record<string, number> = {
   y: MS * SECONDS * MINUTES * HOURS * MONTHS * YEARS,
 };
 
-// Reads formatTime or formatRaceTime output, or a time like 1:23.45, back into milliseconds
+const DECIMAL_COMMA_REGEX = /(?<=\d),(?=\d)/g;
+
 export const parseTime = (input: string) => {
-  // A comma between digits is a decimal comma, like 1:23,45
-  const normalized = input.replaceAll(/(?<=\d),(?=\d)/g, ".").replaceAll(",", "");
+  const normalized = input.replaceAll(DECIMAL_COMMA_REGEX, ".").replaceAll(",", "");
   const units = [...normalized.matchAll(/(\d*\.?\d+)\s*(mo|ms|[ydhms])/g)];
 
   const time =
@@ -177,7 +177,7 @@ const normalizeNumber = (input: string) => {
   const isOnlySeparatorKind = !number.includes(separator === "." ? "," : ".");
   const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
 
-  // Only times show three decimals, so here three digits means thousands
+  // Only times show three decimals
   const isThousands = /^\d{3}(?!\d)/.test(number.slice(lastSeparatorIndex + 1));
 
   if (isOnlySeparatorKind && (isRepeated || isThousands)) return number.replaceAll(separator, "");
