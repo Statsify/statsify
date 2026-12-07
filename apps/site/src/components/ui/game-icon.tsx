@@ -8,7 +8,7 @@
 
 import type { GameId } from "@statsify/schemas";
 
-const GAME_ICONS = new Set<string>([
+export const GAME_ICONS = [
   "ARCADE",
   "ARENA_BRAWL",
   "BEDWARS",
@@ -43,13 +43,15 @@ const GAME_ICONS = new Set<string>([
   "WALLS",
   "WARLORDS",
   "WOOLGAMES",
-] as const satisfies GameId[]);
+] as const satisfies GameId[];
 
-export const hasGameIcon = (game: string): game is GameId => GAME_ICONS.has(game);
+type GameIconCode = (typeof GAME_ICONS)[number];
 
-export function GameIcon({ game, alt = "" }: { game: GameId; alt?: string }) {
-  if (!hasGameIcon(game)) throw new Error(`Unsupported GameIcon ${game}`);
+const GAME_ICON_SET = new Set<string>(GAME_ICONS);
 
+export const hasGameIcon = (game: string): game is GameIconCode => GAME_ICON_SET.has(game);
+
+export function GameIcon({ game, alt = "" }: { game: GameIconCode; alt?: string }) {
   return (
     <img
       src={`/games/${game}.png`}

@@ -21,7 +21,7 @@ export function BaseSection({
   // `minmax(0, 1fr)`: the column never grows past the viewport for no-wrap
   // content.
   return (
-    <section className="w-full relative grid grid-cols-[minmax(0,1fr)] grid-rows-[50px_8fr_50px]">
+    <section className="w-full relative grid grid-cols-[minmax(0,1fr)]">
       <Background className="w-full h-full" background={background} />
       <div
         className="absolute w-full h-full -z-10"
@@ -30,11 +30,9 @@ export function BaseSection({
             "linear-gradient(0deg, var(--color-blackify-950) 50px, transparent 50%, var(--color-blackify-950) calc(100% - 50px))",
         }}
       />
-      <div className="min-h-1" />
-      <div className="flex justify-center w-container">
-        <div className={cn("w-full flex gap-8 py-24", className)}>{children}</div>
+      <div className="flex justify-center w-container px-4 md:px-8">
+        <div className={cn("w-full flex gap-8 py-8 lg:py-16", className)}>{children}</div>
       </div>
-      <div className="min-h-1" />
     </section>
   );
 }

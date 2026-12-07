@@ -8,7 +8,7 @@
 
 import { Background } from "~/components/ui/background";
 import { FindPlayer, LeaderboardTable, PageNav } from "~/features/leaderboards/leaderboard-table";
-import { LeaderboardSkeleton } from "~/features/leaderboards/leaderboard-skeleton";
+import { NotFound } from "~/components/not-found";
 import { cacheHeaders } from "~/lib/cache";
 import { canonicalLink, localeData } from "~/lib/social-meta";
 import { createFileRoute } from "@tanstack/react-router";
@@ -60,7 +60,9 @@ export const Route = createFileRoute("/{-$locale}/leaderboards/$field")({
     };
   },
   headers: () => cacheHeaders("max-age=60, stale-while-revalidate=600"),
-  pendingComponent: LeaderboardSkeleton,
+  // Its own boundary, so an unknown field 404s inside the layout rather than
+  // replacing it.
+  notFoundComponent: NotFound,
   component: LeaderboardPage,
 });
 
