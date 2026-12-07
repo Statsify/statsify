@@ -226,6 +226,16 @@ export interface Config {
        */
       secretKey?: string;
     };
+    discordLogin?: {
+      /**
+       * The OAuth2 client ID of the Discord application the site logs in with, empty for no login
+       */
+      clientId?: string;
+      /**
+       * The application's OAuth2 client secret, which only the API reads, to exchange login codes
+       */
+      clientSecret?: string;
+    };
     /**
      * Threads in the site's unfurl render pool, 1 to 3. Defaults to 2
      * @example 2
