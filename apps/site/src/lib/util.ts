@@ -1,0 +1,19 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU AGPL v3 or later license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { extendTailwindMerge, validators } from "tailwind-merge";
+
+export const cn = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      // Without the plain `text-<n>` entry, tailwind-merge reads `text-16` as a
+      // color and drops it next to `text-mc-gray`.
+      "font-size": [{ "text-mc": [validators.isNumber] }, { text: [validators.isNumber] }],
+    },
+  },
+});

@@ -58,11 +58,16 @@ export default {
   verifyServer: {
     hostIp: "localhost",
   },
+  site: {
+    apiKey: "",
+  },
   sentry: {
     discordBotDsn: "",
     apiDsn: "",
     verifyServerDsn: "",
     supportBotDsn: "",
+    siteDsn: "",
+    siteTracesSampleRate: 0.1,
     tracesSampleRate: 1,
   },
   environment: "dev",
