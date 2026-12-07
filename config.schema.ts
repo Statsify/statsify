@@ -67,6 +67,7 @@ export default {
     verifyServerDsn: "",
     supportBotDsn: "",
     siteDsn: "",
+    siteTracesSampleRate: 0.1,
     tracesSampleRate: 1,
   },
   environment: "dev",

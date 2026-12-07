@@ -38,7 +38,7 @@ async function load(): Promise<SiteConfig> {
     config("apiClient.route", { default: "http://localhost:3000" }),
     config("site.apiKey", { required: false }),
     config("sentry.siteDsn", { required: false }),
-    config("sentry.tracesSampleRate", { required: false }),
+    config("sentry.siteTracesSampleRate", { required: false }),
     config("environment", { default: "prod" }),
   ]);
 

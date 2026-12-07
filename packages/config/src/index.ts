@@ -227,6 +227,12 @@ export interface Config {
     siteDsn?: string;
 
     /**
+     * The share of site requests traced in Sentry
+     * @default 0.1
+     */
+    siteTracesSampleRate?: number;
+
+    /**
      * The percentage of transactions to send to Sentry
      */
     tracesSampleRate?: number;
