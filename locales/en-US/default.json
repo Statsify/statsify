@@ -232,7 +232,7 @@
       "title": "Invalid Position"
     },
     "leaderboardInvalidValue": {
-      "description": "The leaderboard value you entered is invalid. Enter a number like `10k`, a level like `500` or a time like `1:23.45` or `5d 3h`.",
+      "description": "The leaderboard value you entered is invalid.",
       "title": "Invalid Value"
     },
     "leaderboardNotFound": {
