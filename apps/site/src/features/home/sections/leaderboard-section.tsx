@@ -21,12 +21,12 @@ export function LeaderboardSection({ leaderboard }: { leaderboard: LeaderboardPa
         <LeaderboardPreview leaderboard={leaderboard} />
       </div>
       <div className="flex flex-col gap-4 max-w-100 xl:max-w-150 text-mc-white">
-        <h2 className="text-mc-4 lg:text-mc-7 break-words font-bold text-mc-yellow">
+        <h2 className="mc-crisp text-mc-4 lg:text-mc-7 break-words font-bold text-mc-yellow">
           Leader
           <wbr />
           boards
         </h2>
-        <p className="text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
+        <p className="mc-crisp text-mc-1.5 lg:text-mc-2 leading-[1.35] max-w-[60ch]">
           Explore more than 2,000 Hypixel game leaderboards with Statsify! Leaderboards can be
           viewed by using the <Command command="/leaderboard" /> command followed by the desired
           game and stat. Try <Command command="/leaderboard uhc leaderboard: score" /> for an

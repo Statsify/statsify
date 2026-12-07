@@ -25,7 +25,7 @@ import { useDebounce } from "~/hooks/use-debounce";
 import { useRecentPlayers } from "~/features/player/recent";
 import { useOutsideClick } from "~/hooks/use-outside-click";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryState } from "~/features/leaderboards/leaderboard-data";
 import type { GuildSuggestion } from "@statsify/contract";
@@ -245,14 +245,15 @@ export function Search({
   // The name the arrows put in the box, until the query changes.
   const [selection, setSelection] = useState<{ query: string; name: string }>();
   const selected = selection?.query === query ? selection.name : undefined;
-  // Typing at the end fills in the rest of the first matching suggestion.
+  // Tab or → takes the gray rest, and Enter searches only what was typed.
   const [completing, setCompleting] = useState(false);
   const typed = query.toLowerCase();
-  const match =
+  const rest =
     completing && query.trim() && !suggested?.some(({ name }) => name.toLowerCase() === typed)
-      ? suggested?.find(({ name }) => name.toLowerCase().startsWith(typed))?.name
+      ? suggested
+          ?.find(({ name }) => name.toLowerCase().startsWith(typed))
+          ?.name.slice(query.length)
       : undefined;
-  const completion = match === undefined ? undefined : query + match.slice(query.length);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const go = onSearch ?? ((name: string) => navigate(getSearchLink(name, target)));
@@ -293,10 +294,6 @@ export function Search({
 
   // A hidden sheet loses its scroll position without a scroll event.
   if (!open && firstRow !== 0) setFirstRow(0);
-
-  useLayoutEffect(() => {
-    if (completion) inputRef.current?.setSelectionRange(query.length, completion.length);
-  }, [completion, query]);
 
   const close = () => {
     setFocused(false);
@@ -385,77 +382,100 @@ export function Search({
         className={cn("flex items-center bg-blackify-800 focus-within:focus-ring-inset", size.bar)}
       >
         <SearchIcon className={cn("shrink-0 text-mc-gray", size.icon)} />
-        <input
-          ref={inputRef}
-          id={inputId}
-          name="search"
-          data-draft={drafts || undefined}
-          // A draft or early typing the server's HTML doesn't have (`initial`).
-          suppressHydrationWarning
-          aria-keyshortcuts={shortcut ? "/" : undefined}
-          placeholder={placeholder ?? t("search.placeholder")}
-          className={cn(
-            "placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
-            size.text
+        <div className="relative h-full min-w-0 flex-1">
+          <input
+            ref={inputRef}
+            id={inputId}
+            name="search"
+            data-draft={drafts || undefined}
+            // A draft or early typing the server's HTML doesn't have
+            // (`initial`).
+            suppressHydrationWarning
+            aria-keyshortcuts={shortcut ? "/" : undefined}
+            placeholder={placeholder ?? t("search.placeholder")}
+            className={cn(
+              "placeholder:text-mc-gray text-white focus-ring-none h-full w-full min-w-0 text-ellipsis selection:bg-white/50",
+              size.text
+            )}
+            value={selected ?? query}
+            onChange={(event) => {
+              const { value, selectionEnd } = event.target;
+              setQuery(value);
+              setSelection(undefined);
+              setFocused(true);
+              setCompleting(
+                (event.nativeEvent as InputEvent).inputType === "insertText" &&
+                  selectionEnd === value.length &&
+                  matchMedia("(pointer: fine)").matches
+              );
+              save(value);
+            }}
+            onSelect={(event) => {
+              const { value, selectionStart, selectionEnd } = event.currentTarget;
+              if (selectionStart !== value.length || selectionEnd !== value.length)
+                setCompleting(false);
+            }}
+            // Enter submits the form natively.
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                close();
+                return;
+              }
+
+              if (
+                rest !== undefined &&
+                ((event.key === "Tab" && !event.shiftKey) || event.key === "ArrowRight")
+              ) {
+                event.preventDefault();
+                const completed = query + rest;
+                setQuery(completed);
+                setCompleting(false);
+                save(completed);
+                return;
+              }
+
+              if (count === 0) return;
+
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                onSelectionChange((active + 1) % count);
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                onSelectionChange(active > 0 ? active - 1 : count - 1);
+              }
+            }}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-activedescendant={active === -1 ? undefined : optionId(active)}
+            spellCheck={false}
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            enterKeyHint="search"
+            disabled={disabled}
+            onFocus={() => setFocused(true)}
+            // Leaving the box drops the completion, also when focus goes where
+            // the form's blur can't see, as Safari's Tab can leave the page.
+            onBlur={() => setCompleting(false)}
+            aria-label={label}
+          />
+          {/* A hidden copy of the typed text puts the gray rest at the caret.
+           */}
+          {rest !== undefined && (
+            <div
+              aria-hidden
+              className={cn(
+                "mc-crisp pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre",
+                size.text
+              )}
+            >
+              <span className="invisible">{query}</span>
+              <span className="text-mc-gray">{rest}</span>
+            </div>
           )}
-          value={selected ?? completion ?? query}
-          onChange={(event) => {
-            const { value, selectionEnd } = event.target;
-            setQuery(value);
-            setSelection(undefined);
-            setFocused(true);
-            setCompleting(
-              (event.nativeEvent as InputEvent).inputType === "insertText" &&
-                selectionEnd === value.length &&
-                matchMedia("(pointer: fine)").matches
-            );
-            save(value);
-          }}
-          onSelect={(event) => {
-            const { selectionStart, selectionEnd } = event.currentTarget;
-            if (
-              !completion ||
-              (selectionStart === query.length && selectionEnd === completion.length)
-            )
-              return;
-            setQuery(completion);
-            setCompleting(false);
-            save(completion);
-          }}
-          // Enter isn't handled here, since it submits the form natively.
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              close();
-              return;
-            }
-
-            if (count === 0) return;
-
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              onSelectionChange((active + 1) % count);
-            } else if (event.key === "ArrowUp") {
-              event.preventDefault();
-              onSelectionChange(active > 0 ? active - 1 : count - 1);
-            }
-          }}
-          role="combobox"
-          aria-autocomplete="both"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-activedescendant={active === -1 ? undefined : optionId(active)}
-          spellCheck={false}
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          enterKeyHint="search"
-          disabled={disabled}
-          onFocus={() => setFocused(true)}
-          // Leaving the box drops the completion, also when focus goes where
-          // the form's blur can't see, as Safari's Tab can leave the page.
-          onBlur={() => setCompleting(false)}
-          aria-label={label}
-        />
+        </div>
       </div>
       <div
         ref={containerRef}

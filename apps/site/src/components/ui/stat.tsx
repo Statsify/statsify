@@ -36,7 +36,13 @@ export function Difference({
   const n = useNumberFormat(true);
 
   return (
-    <span className={cn("ms-2 text-mc-1", value > 0 ? "text-mc-green" : "text-mc-red", className)}>
+    <span
+      className={cn(
+        "mc-crisp ms-2 text-mc-1",
+        value > 0 ? "text-mc-green" : "text-mc-red",
+        className
+      )}
+    >
       {value > 0 ? "+" : "-"}
       {n(Math.abs(value))}
       {suffix}
@@ -86,6 +92,7 @@ export function StatCell({
   label,
   value,
   info,
+  crispValue = true,
   color = "text-mc-white",
   style,
   large = false,
@@ -94,6 +101,7 @@ export function StatCell({
   label: ReactNode;
   value: ReactNode;
   info?: ReactNode;
+  crispValue?: boolean;
   color?: string;
   style?: CSSProperties;
   large?: boolean;
@@ -110,7 +118,7 @@ export function StatCell({
     >
       <dt
         className={cn(
-          "line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word",
+          "mc-crisp line-clamp-2 max-w-full text-mc-1 text-balance wrap-break-word",
           large && "lg:w-[calc-size(fit-content,round(up,size,2px))] lg:text-mc-1.5"
         )}
       >
@@ -119,7 +127,7 @@ export function StatCell({
       {/* A `<dl>` holds only terms and details, so the control goes in the
           `<dd>`. */}
       <dd className={cn("max-w-full text-mc-2", large && cn("lg:text-mc-3", SNAP_LARGE))}>
-        {value}
+        <span className={crispValue ? "mc-crisp" : undefined}>{value}</span>
         {info}
       </dd>
     </div>
@@ -129,6 +137,7 @@ export function StatCell({
 export function InlineStat({
   label,
   value,
+  crispValue = true,
   color = "text-mc-white",
   style,
   large = false,
@@ -136,6 +145,7 @@ export function InlineStat({
 }: {
   label: ReactNode;
   value: ReactNode;
+  crispValue?: boolean;
   color?: string;
   style?: CSSProperties;
   large?: boolean;
@@ -153,12 +163,17 @@ export function InlineStat({
         className
       )}
     >
-      <dt className={cn("shrink-0 text-mc-gray after:content-[':']", snap)}>{label}</dt>
+      <dt className={cn("mc-crisp shrink-0 text-mc-gray after:content-[':']", snap)}>{label}</dt>
       {/* Room inside the clip for a Hint's focus ring, its hard shadow and its
           44 px tap area: 10 px past a short value
           and 18 px over and under a 10 px line. */}
       <dd
-        className={cn("-mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5", snap, color)}
+        className={cn(
+          "-mx-2.5 -my-4.5 min-w-0 truncate px-2.5 py-4.5",
+          crispValue ? "mc-crisp" : "mc-shadow",
+          snap,
+          color
+        )}
         style={style}
       >
         {value}
@@ -173,6 +188,7 @@ export function LeaderboardLink({
   stat,
   full,
   exact,
+  crispValue = true,
   children,
 }: {
   field: string;
@@ -180,6 +196,7 @@ export function LeaderboardLink({
   stat: string;
   full?: string;
   exact?: string;
+  crispValue?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -198,7 +215,7 @@ export function LeaderboardLink({
         className={STAT_LINK}
         {...props}
       >
-        {children}
+        <span className={crispValue ? "mc-crisp" : "mc-shadow"}>{children}</span>
         <span className="sr-only"> {t("game.leaderboard", { stat: full ?? stat })}</span>
       </Link>
       {tooltip}

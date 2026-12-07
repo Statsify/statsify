@@ -85,7 +85,7 @@ export function Logo({ className }: { className?: string }) {
 
 export function Wordmark({ className, as: Tag = "p" }: { className?: string; as?: "p" | "h1" }) {
   return (
-    <Tag className={cn("text-mc-4 font-bold", className)}>
+    <Tag className={cn("mc-crisp text-mc-4 font-bold", className)}>
       <span className="text-blueify-100">S</span>
       <span className="text-blueify-200">t</span>
       <span className="text-blueify-300">a</span>
@@ -100,9 +100,9 @@ export function Wordmark({ className, as: Tag = "p" }: { className?: string; as?
 
 export function Brand({ className }: { className?: string }) {
   return (
-    <div className={cn("flex items-center gap-4", className)}>
-      <Logo className="size-16" />
-      <Wordmark />
+    <div className={cn("flex items-center gap-2", className)}>
+      <Logo className="size-8" />
+      <Wordmark className="text-mc-2" />
     </div>
   );
 }

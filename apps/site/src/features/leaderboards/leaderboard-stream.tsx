@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import type { LeaderboardView } from "./leaderboard-data";
 
 const TEXT_BUTTON =
-  "inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2";
+  "mc-crisp inline-flex min-h-11 items-center text-mc-1.5 text-mc-yellow underline underline-offset-2";
 
 const pageLink = (field: string, page: number) => ({
   to: "/{-$locale}/leaderboards/$field" as const,
@@ -53,7 +53,7 @@ function PageControl({ field, direction, page, capped, error, loading, onLoad }:
   if (error) {
     return (
       <>
-        <p className="text-mc-1.5 text-mc-yellow text-center">
+        <p className="mc-crisp text-mc-1.5 text-mc-yellow text-center">
           {t(`leaderboards.stream.${error}`, { page: n(page + 1) })}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -166,7 +166,7 @@ export function LeaderboardStream({ view, visitKey }: { view: LeaderboardView; v
                 />
               )}
               {hydrated && browsing && (
-                <p className="text-mc-1 text-mc-gray text-center">
+                <p className="mc-crisp text-mc-1 text-mc-gray text-center">
                   {t("leaderboards.stream.notice")}
                 </p>
               )}

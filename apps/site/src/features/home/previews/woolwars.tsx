@@ -61,7 +61,7 @@ export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolW
           head={<SkinHead uuid={uuid} className="shrink-0 lg:hidden" />}
           className="col-span-2 col-start-1 lg:col-start-2"
         />
-        <Box className="col-span-2 content:text-mc-1.5 content:lg:text-mc-2">
+        <Box className="col-span-2 content:mc-crisp content:text-mc-1.5 content:lg:text-mc-2">
           {/* Hydration keeps the cached HTML's "today", so the span remounts
               once the visitor's clock can be read. */}
           Started{" "}
@@ -70,10 +70,10 @@ export function WoolWarsPreview({ className, uuid, prefixName, daysBack }: WoolW
           </span>{" "}
           (<motion.span>{daysBackFormatted}</motion.span> days ago)
         </Box>
-        <Box className="font-bold content:flex content:items-center content:justify-center content:text-mc-1.5 content:lg:text-mc-2">
+        <Box className="font-bold content:mc-crisp content:flex content:items-center content:justify-center content:text-mc-1.5 content:lg:text-mc-2">
           Session
         </Box>
-        <Box className="content:text-mc-1.5 content:lg:text-mc-2">
+        <Box className="content:mc-crisp content:text-mc-1.5 content:lg:text-mc-2">
           <span className="font-bold">
             <span className="text-mc-red">Wool</span>
             <span className="text-mc-blue">Games</span> {t("home.stats")}

@@ -51,7 +51,10 @@ export function Floating({
         if (typeof outer === "function") outer(element);
         else if (outer) outer.current = element;
       }}
-      className={cn("fixed z-100 bg-blackify-800 shadow-[4px_4px_0_rgb(0_0_0/0.84)]", className)}
+      className={cn(
+        "fixed z-100 px-3 bg-[rgb(16_0_16/0.94)] shadow-[inset_0_0_0_2px_rgb(16_0_16),inset_0_0_0_4px_rgb(80_0_255/0.5)]",
+        className
+      )}
       style={{
         ...style,
         left: place?.left,
@@ -78,7 +81,7 @@ function Tooltip({
       anchor={anchor}
       aria-hidden
       {...props}
-      className="px-2 py-1 text-mc-1 whitespace-nowrap text-mc-white"
+      className="mc-crisp py-1.5 text-mc-1 whitespace-nowrap text-mc-white"
     >
       {text}
     </Floating>
@@ -115,6 +118,9 @@ export function useDismiss(open: unknown, inside: (target: Node) => boolean, clo
 // Long enough for the mouse to cross the gap onto the tooltip.
 const LEAVE_MS = 150;
 
+// The open tooltip's close, so the next replaces it without its leave delay.
+let closeCurrent: (() => void) | undefined;
+
 export function useHint(
   text: string | undefined,
   anchor: (element: HTMLElement) => Element = (element) => element
@@ -124,27 +130,29 @@ export function useHint(
     anchor: DOMRect;
   } | null>(null);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [close] = useState(
+    () =>
+      function close() {
+        clearTimeout(leaving.current);
+        if (closeCurrent === close) closeCurrent = undefined;
+        setShown(null);
+      }
+  );
   const show = (target: HTMLElement) => {
     clearTimeout(leaving.current);
+    if (closeCurrent !== close) closeCurrent?.();
+    closeCurrent = close;
     const element = anchor(target);
     setShown({ element, anchor: element.getBoundingClientRect() });
   };
-  const hide = () => {
-    clearTimeout(leaving.current);
-    setShown(null);
-  };
   const leave = () => {
     clearTimeout(leaving.current);
-    leaving.current = setTimeout(() => setShown(null), LEAVE_MS);
+    leaving.current = setTimeout(close, LEAVE_MS);
   };
 
-  useEffect(() => () => clearTimeout(leaving.current), []);
+  useEffect(() => close, [close]);
 
-  useDismiss(
-    shown,
-    (target) => !!shown?.element.contains(target),
-    () => setShown(null)
-  );
+  useDismiss(shown, (target) => !!shown?.element.contains(target), close);
 
   return {
     props:
@@ -157,7 +165,7 @@ export function useHint(
               event.pointerType === "mouse" && leave(),
             onFocus: (event: FocusEvent<HTMLElement>) =>
               event.currentTarget.matches(":focus-visible") && show(event.currentTarget),
-            onBlur: hide,
+            onBlur: close,
           },
     tooltip: text !== undefined && shown && (
       <Tooltip
@@ -167,7 +175,7 @@ export function useHint(
         onPointerLeave={leave}
       />
     ),
-    toggle: (element: HTMLElement) => (shown ? hide() : show(element)),
+    toggle: (element: HTMLElement) => (shown ? close() : show(element)),
   };
 }
 

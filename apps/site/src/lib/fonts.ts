@@ -6,14 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export const SANS_PRELOAD = {
-  rel: "preload",
-  href: "/fonts/StatsifySans-latin.woff2",
-  as: "font",
-  type: "font/woff2",
-  crossOrigin: "anonymous",
-} as const;
-
 // The script must run after the stylesheets, which declare the faces.
 export const FONT_HOLD = {
   style: ".fonts-wait body{opacity:0}",

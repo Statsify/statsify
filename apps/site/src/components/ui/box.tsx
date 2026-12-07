@@ -66,6 +66,7 @@ function toBorderRadius(borderRadius: BoxBorderRadius): {
 }
 
 // The default look is the `box` utility in app.css.
+// Each fill's first layer blends onto the rest with `overlay`.
 const boxVariants = {
   red: {
     background: `radial-gradient(circle at 50% -10%, rgb(0 0 0 / 0.06) 40%, hsl(0 100% 30% / 0.5) 110%), ${panel.background}`,
@@ -82,7 +83,7 @@ const boxVariants = {
   // The bot's highlighted leaderboard row (`leaderboard.profile.tsx`): a white
   // panel with a lighter shadow.
   highlight: {
-    background: "rgb(255 255 255 / 0.35)",
+    background: "var(--panel-overlay), rgb(255 255 255 / 0.35)",
     shadow: "rgb(0 0 0 / 0.3)",
   },
 };
@@ -164,17 +165,14 @@ export function Box<T extends keyof JSX.IntrinsicElements = "div">({
   return (
     <Component
       className={cn(
-        "box relative text-mc-white me-1 mb-1 content:p-4 content:text-mc-2 content:h-full",
+        "box relative text-mc-white me-2 mb-2 content:p-4 content:text-mc-2 content:h-full",
         className
       )}
       data-square-corner={borderRadius.bottomRight === 0 || undefined}
       style={vars as CSSProperties}
       {...(props as object)}
     >
-      <div
-        data-slot="fill"
-        data-overlay={variant === "default" || variant === "highlight" || undefined}
-      />
+      <div data-slot="fill" />
       <div data-slot="content" className="relative" style={style}>
         {title !== undefined && (
           <div

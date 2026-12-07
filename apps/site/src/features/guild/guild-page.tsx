@@ -7,6 +7,7 @@
  */
 
 import { BOX_GAP, Box, HEADING_BOX } from "~/components/ui/box";
+import { Chevron } from "~/components/icons/chevron";
 import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
 import { Hint } from "~/components/ui/hint";
 import { Link } from "@tanstack/react-router";
@@ -40,20 +41,19 @@ export function GuildView({ guild }: { guild: GuildPage }) {
 
   return (
     <div className="relative grow">
-      <PageBackground
-        background="guilds"
-        viewport
-        mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
-      />
+      <PageBackground background="guilds" />
       <div className="w-container flex flex-col gap-4 px-4 py-6 text-mc-white md:px-8">
         <div className={cn("grid grid-cols-1 lg:grid-cols-2", BOX_GAP)}>
-          <Box as="h1" className={cn(HEADING_BOX, "content:text-mc-3 md:content:text-mc-4")}>
+          <Box
+            as="h1"
+            className={cn(HEADING_BOX, "content:mc-crisp content:text-mc-3 md:content:text-mc-4")}
+          >
             <span className="min-w-0 wrap-anywhere text-center">
               <MinecraftText>{guild.nameFormatted}</MinecraftText>
             </span>
           </Box>
           <Box
-            title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>}
+            title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("guild.info")}</h2>}
             className="content:leading-[24px]"
           >
             {guild.master && (
@@ -90,7 +90,9 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           />
           {guild.description && (
             <Box
-              title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.description")}</h2>}
+              title={
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("guild.description")}</h2>
+              }
               className="lg:col-span-2 content:break-words"
             >
               {guild.description}
@@ -98,7 +100,9 @@ export function GuildView({ guild }: { guild: GuildPage }) {
           )}
           {guild.preferredGames.some(({ id }) => hasGameIcon(id)) && (
             <Box
-              title={<h2 className="text-mc-1.5 text-mc-gray">{t("guild.preferredGames")}</h2>}
+              title={
+                <h2 className="mc-crisp text-mc-1.5 text-mc-gray">{t("guild.preferredGames")}</h2>
+              }
               className="lg:col-span-2"
             >
               <div className="flex flex-wrap items-center justify-center gap-2">
@@ -132,7 +136,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
         ].map(({ id, title, daily, weekly, monthly }) => (
           <section key={id} aria-labelledby={id} className={cn("grid grid-cols-3", BOX_GAP)}>
             <Box className={cn(HEADING_BOX, "content:text-mc-gray")}>
-              <h2 id={id} className="text-mc-1.5">
+              <h2 id={id} className="mc-crisp text-mc-1.5">
                 {title}
               </h2>
             </Box>
@@ -188,7 +192,7 @@ export function GuildView({ guild }: { guild: GuildPage }) {
 function Updated({ updatedAt }: { updatedAt: number }) {
   const now = useNow();
   return (
-    <p className="text-mc-1.5 text-mc-gray empty:hidden">
+    <p className="mc-crisp text-mc-1.5 text-mc-gray empty:hidden">
       {now !== undefined && <UpdatedAt updatedAt={updatedAt} now={now} />}
     </p>
   );
@@ -201,7 +205,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
   const max = Math.max(...rows.map(({ value }) => value));
 
   return (
-    <Box title={<h2 className="text-mc-1.5 text-mc-gray">{title}</h2>}>
+    <Box title={<h2 className="mc-crisp text-mc-1.5 text-mc-gray">{title}</h2>}>
       <ul className="flex flex-col gap-1.5 text-mc-1.5">
         {rows.map(({ key, label, value, icon }) => (
           <li key={key} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3">
@@ -211,7 +215,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
                   <GameIcon game={icon} />
                 </span>
               )}
-              <span className="min-w-0 wrap-anywhere">{label}</span>
+              <span className="mc-crisp min-w-0 wrap-anywhere">{label}</span>
             </span>
             <span className="h-2 bg-black/30" aria-hidden>
               <span
@@ -219,7 +223,7 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
                 style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }}
               />
             </span>
-            <span className="text-end text-mc-dark-green">{n(value)}</span>
+            <span className="mc-crisp text-end text-mc-dark-green">{n(value)}</span>
           </li>
         ))}
       </ul>
@@ -296,7 +300,7 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
   return (
     <Box
       title={
-        <h2 className="text-mc-1.5 text-mc-gray">
+        <h2 className="mc-crisp text-mc-1.5 text-mc-gray">
           {t("guild.members")} ({t("guild.memberCount", { count: total })})
         </h2>
       }
@@ -331,13 +335,17 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
                       <button
                         type="button"
                         className={cn(
-                          "min-h-11 cursor-pointer hover:text-mc-white focus-visible:focus-ring-inset",
+                          "inline-flex min-h-11 cursor-pointer items-center hover:text-mc-white focus-visible:focus-ring-inset",
                           active && "text-mc-yellow"
                         )}
                         onClick={() => setSort({ key, reversed: active && !sort.reversed })}
                       >
-                        {label}
-                        {active && <span aria-hidden> {ascending ? "↑" : "↓"}</span>}
+                        <span className="mc-crisp">{label}</span>
+                        {active && (
+                          <Chevron
+                            className={cn("size-6", ascending ? "-rotate-90" : "rotate-90")}
+                          />
+                        )}
                       </button>
                     </th>
                   );
@@ -346,7 +354,7 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
             </thead>
             <tbody>
               {sorted.map((member) => (
-                <tr key={member.uuid} className="border-t-2 border-black/20">
+                <tr key={member.uuid} className="border-t-2 border-black/20 [&>td]:mc-crisp">
                   <th scope="row" className="px-2 py-1 text-start font-normal">
                     <Link
                       to="/{-$locale}/player/$name"
@@ -354,7 +362,7 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
                       className="flex items-center gap-2 whitespace-nowrap hover:underline"
                     >
                       <SkinHead uuid={member.uuid} size={20} className="shrink-0" />
-                      <MinecraftText>{member.displayName}</MinecraftText>
+                      <MinecraftText className="mc-crisp">{member.displayName}</MinecraftText>
                     </Link>
                   </th>
                   <td className="px-2 py-1 whitespace-nowrap text-mc-yellow">{member.rank}</td>
@@ -373,7 +381,7 @@ function MemberTable({ members, total }: { members: GuildMemberRow[]; total: num
         </section>
       )}
       {unlisted > 0 && (
-        <p className={cn("text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>
+        <p className={cn("mc-crisp text-mc-1.5 text-mc-gray", members.length > 0 && "mt-2")}>
           {t(unlisted === 1 ? "guild.unlistedMember" : "guild.unlistedMembers", {
             count: unlisted,
           })}

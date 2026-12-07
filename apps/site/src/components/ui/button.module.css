@@ -10,11 +10,11 @@
   initial-value: 2;
 }
 
-/* The bevel and shadow size; the small button (44 px tall) uses the panels' 4 px. */
 .root {
   --border: 8px;
 }
 
+/* The small button is 44 px tall, so 4 px leaves its label room. */
 .small {
   --border: 4px;
 }

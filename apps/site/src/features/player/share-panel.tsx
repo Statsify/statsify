@@ -89,7 +89,7 @@ export function SharePanel({
   return (
     <Box
       id={id}
-      title={<h2 className="text-mc-1.5">{t("player.share.title")}</h2>}
+      title={<h2 className="mc-crisp text-mc-1.5">{t("player.share.title")}</h2>}
       className="content:flex content:flex-col content:gap-4"
     >
       <dl className="flex flex-col gap-3">
@@ -159,7 +159,7 @@ export function Snippet({ label, text }: { label: string; text: string }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <dt className={LABEL}>{label}</dt>
+      <dt className={`mc-crisp ${LABEL}`}>{label}</dt>
       <dd className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input
           readOnly

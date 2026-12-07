@@ -48,7 +48,7 @@ const DIAGONALS = [
   POSITIONS.map((row) => row * BOARD_SIZE + BOARD_SIZE - 1 - row),
 ];
 
-export function Bingo({ player }: { player: BingoPlayer }) {
+export function Bingo({ player, refresh }: { player: BingoPlayer; refresh?: ReactNode }) {
   const { t } = useTranslation();
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -66,9 +66,14 @@ export function Bingo({ player }: { player: BingoPlayer }) {
     <>
       <div className="w-full lg:w-[80%] flex items-stretch flex-col gap-4">
         <div className={cn("flex flex-col", BOX_GAP)}>
-          <Box className="content:text-center content:text-mc-3 content:flex content:items-center content:justify-center content:gap-4">
-            <SkinHead uuid={player.uuid} className="drop-shadow-mc-4 text-mc-black " />
-            <MinecraftText>{player.displayName}</MinecraftText>
+          <Box className="content:flex content:flex-col content:items-center content:gap-1">
+            <div className="flex items-center justify-center gap-4 text-center text-mc-3">
+              <SkinHead uuid={player.uuid} className="drop-shadow-mc-4 text-mc-black " />
+              <MinecraftText>{player.displayName}</MinecraftText>
+            </div>
+            {refresh !== undefined && (
+              <div className="flex flex-wrap items-center justify-center gap-x-4">{refresh}</div>
+            )}
           </Box>
           <div className={cn("grid grid-cols-1 lg:grid-cols-3", BOX_GAP)}>
             {CATEGORIES.map((category) => (
@@ -77,7 +82,7 @@ export function Bingo({ player }: { player: BingoPlayer }) {
           </div>
         </div>
         <Divider variant="black" />
-        <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4 **:text-mc-1.5 **:lg:text-mc-2">
+        <div className="grid grid-cols-1 lg:grid-cols-[3fr_2px_2fr] items-center gap-4">
           <Tabs tab={category} onTabChange={(category) => select({ category })}>
             {CATEGORIES.map((category) => (
               <Tab key={category} tab={category}>
@@ -199,7 +204,7 @@ function BingoBoard({
     <>
       {/* Below `xl` the 6×6 board doesn't fit, so the tasks are a list instead
           of a grid scrolling sideways. */}
-      <ol className={cn("grid grid-cols-1 md:grid-cols-2 xl:hidden **:text-mc-1.5", BOX_GAP)}>
+      <ol className={cn("grid grid-cols-1 md:grid-cols-2 xl:hidden", BOX_GAP)}>
         {board.tasks.map((task, index) => (
           <li key={`${keyPrefix}-${String(task.field)}`} className="grid">
             <TaskCard task={task} finished={bingo[task.field]} complete={completed[index]} />
@@ -223,10 +228,7 @@ function BingoBoard({
         </li>
       </ol>
       <div
-        className={cn(
-          "hidden xl:grid grid-cols-[repeat(6,minmax(0,1fr))] grid-rows-6 **:text-mc-1.5",
-          BOX_GAP
-        )}
+        className={cn("hidden xl:grid grid-cols-[repeat(6,minmax(0,1fr))] grid-rows-6", BOX_GAP)}
       >
         <RewardCard
           key={`${keyPrefix}-diagonal-0`}
@@ -291,7 +293,7 @@ function RewardCard({
   return (
     <Box
       {...props}
-      className={`min-w-0 grow content:flex content:flex-col content:gap-2 content:text-center ${className}`}
+      className={`min-w-0 grow content:mc-crisp content:flex content:flex-col content:gap-2 content:text-center content:text-mc-1.5 ${className}`}
       variant={completed ? "pink" : "default"}
     >
       <p className={cn("font-bold text-mc-pink", variant === "blackout" && "text-mc-dark-purple")}>
@@ -323,7 +325,7 @@ function TaskCard({
 
   return (
     <Box
-      className="grow min-w-0 content:flex content:flex-col content:justify-between content:gap-2 content:text-center"
+      className="grow min-w-0 content:mc-crisp content:flex content:flex-col content:justify-between content:gap-2 content:text-center content:text-mc-1.5"
       variant={complete ? "green" : "red"}
     >
       <div className="flex flex-col gap-2">

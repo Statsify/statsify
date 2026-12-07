@@ -21,15 +21,21 @@ const SIZES = {
   small: { root: cn(styles.root, styles.small), text: "text-mc-1.5" },
 } as const;
 
+// Above the text beside it, so a Hint's taller tap area never takes its taps.
+export const FLAT_BUTTON =
+  "relative z-1 flex h-8 min-w-8 shrink-0 items-center justify-center bg-blackify-800 text-mc-1 after:absolute after:-inset-1.5 hover:bg-blackify-700 focus-visible:focus-ring-inset";
+
 export function Button({
   children,
   className,
   asChild = false,
+  crispLabel = true,
   variant = "secondary",
   size = "regular",
   ...props
 }: SlotProps & {
   asChild?: boolean;
+  crispLabel?: boolean;
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
 }) {
@@ -58,7 +64,11 @@ export function Button({
       >
         <div className={`absolute top-0 left-0 w-full ${styles.topShadow}`} />
         <div className={`absolute inset-0 ${styles.buttonOverlay}`} />
-        <Slottable>{children}</Slottable>
+        <Slottable child={children}>
+          {(label) => (
+            <span className={cn("flex items-center gap-1", crispLabel && "mc-crisp")}>{label}</span>
+          )}
+        </Slottable>
         <div className={`absolute bottom-0 left-0 w-full ${styles.bottomShadow}`} />
       </Component>
     </div>

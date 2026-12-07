@@ -7,7 +7,6 @@
  */
 
 import { type PageText, pageMeta } from "~/lib/social-meta";
-import { SANS_PRELOAD } from "~/lib/fonts";
 
 // Kept apart from text-page.tsx, since every first load carries what `head()`
 // imports.
@@ -23,5 +22,4 @@ export const textPageHead = ({
   trail?: string;
 } & PageText) => ({
   meta: pageMeta(matches, { ...page, image: "/images/og-home.png" }),
-  links: [SANS_PRELOAD],
 });

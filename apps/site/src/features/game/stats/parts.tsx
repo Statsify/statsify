@@ -449,7 +449,7 @@ export function SessionLevelBar({ level }: { level: Level }) {
   const { current, next, progression } = level;
 
   return (
-    <Box className="text-center">
+    <Box className="text-center content:mc-crisp">
       {progression.max === undefined ? (
         <span className="font-bold text-mc-aqua">{t("game.maxed")}</span>
       ) : (

@@ -73,7 +73,7 @@ export function SectionTitle({ section }: { section: Heading }) {
 
 function PanelHeading({ section }: { section: Heading }) {
   return (
-    <h2 className="text-mc-1.5 font-bold">
+    <h2 className="mc-crisp text-mc-1.5 font-bold">
       <SectionTitle section={section} />
     </h2>
   );
@@ -157,7 +157,7 @@ export function StatGridRow({
           says. */}
       {title && (
         <Box className={ROW_HEADING_BOX}>
-          <RowHeading className="text-mc-2">{t(title)}</RowHeading>
+          <RowHeading className="mc-crisp text-mc-2">{t(title)}</RowHeading>
         </Box>
       )}
       {selections ? (
@@ -210,7 +210,7 @@ export function ListPanel({ heading, children }: { heading?: Heading; children: 
 export function ListRowName({ name }: { name: string }) {
   return (
     <Box className={ROW_HEADING_BOX}>
-      <h3 className="text-mc-2">
+      <h3 className="mc-crisp text-mc-2">
         <MinecraftText>{name}</MinecraftText>
       </h3>
     </Box>
@@ -245,7 +245,7 @@ export function FoldedList({
       >
         <Chevron className="size-6 shrink-0 text-mc-gray transition-transform group-open:rotate-90" />
         <PanelHeading section={heading} />
-        <span className="text-mc-1.5 text-mc-gray">
+        <span className="mc-crisp text-mc-1.5 text-mc-gray">
           ({filtering ? t("filter.count", { shown: n(shown), total: n(total) }) : n(total)})
         </span>
       </Box>
@@ -330,7 +330,7 @@ export function StatValue({ cell, linked = false }: { cell: Stat; linked?: boole
   return (
     <>
       {value}
-      <span className="text-mc-1 text-mc-gray">
+      <span className="mc-crisp text-mc-1 text-mc-gray">
         /<StatNumber value={cell.of} trim={cell.trim} linked={linked} />
       </span>
     </>
@@ -363,6 +363,7 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
           )
         }
         info={glossary && <StatInfo glossary={glossary} label={label.text} />}
+        crispValue={!cell.leaderboard && (cell.hidden || cell.of === undefined)}
         value={
           cell.leaderboard ? (
             <LeaderboardLink
@@ -370,6 +371,7 @@ export function GameStat({ cell, username }: { cell: Stat; username: string }) {
               username={username}
               stat={label.text}
               full={label.full}
+              crispValue={cell.hidden || cell.of === undefined}
               exact={typeof cell.value === "number" ? exact(cell.value) : undefined}
             >
               {value}
@@ -421,7 +423,7 @@ export function ListStat({
             <GameIcon game={cell.icon} />
           </span>
         )}
-        <span className="min-w-0 truncate">
+        <span className="mc-crisp min-w-0 truncate">
           {cell.leaderboard ? (
             <Spoken full={label.full}>{label.node}</Spoken>
           ) : (
@@ -429,13 +431,19 @@ export function ListStat({
           )}
         </span>
       </dt>
-      <dd className="shrink-0">
+      <dd
+        className={cn(
+          "shrink-0",
+          !ticks && !cell.leaderboard && (cell.hidden || cell.of === undefined) && "mc-crisp"
+        )}
+      >
         {cell.leaderboard ? (
           <LeaderboardLink
             field={cell.leaderboard}
             username={username}
             stat={label.text}
             full={label.full}
+            crispValue={!ticks && (cell.hidden || cell.of === undefined)}
             exact={!ticks && typeof cell.value === "number" ? exact(cell.value) : undefined}
           >
             {value}
@@ -467,6 +475,7 @@ export function SelectionStat({ cell }: { cell: Stat }) {
     <InlineStat
       label={<Hint full={label.full}>{label.text}</Hint>}
       value={<StatValue cell={cell} />}
+      crispValue={cell.hidden || cell.of === undefined}
       color={className}
       style={style}
     />

@@ -46,11 +46,7 @@ export function TextPage({
 
   return (
     <div className="relative grow">
-      <PageBackground
-        background={background}
-        viewport
-        mask="linear-gradient(rgb(255 255 255) 20%, rgb(0 0 0 / 0) 95%)"
-      />
+      <PageBackground background={background} />
       <div className="w-container px-4 pt-8 pb-12 text-mc-white md:px-8 md:pt-12 md:pb-16">
         <div
           className={cn(
@@ -61,8 +57,8 @@ export function TextPage({
           {listed && <Rail contents={contents} />}
           <div className="flex min-w-0 flex-col gap-6">
             <header className="flex flex-col items-center gap-2 text-center">
-              <h1 className="text-mc-2 lg:text-mc-3 font-bold">{title}</h1>
-              {meta && <p className="text-mc-1 text-mc-gray">{meta}</p>}
+              <h1 className="mc-crisp text-mc-2 lg:text-mc-3 font-bold">{title}</h1>
+              {meta && <p className="mc-crisp text-mc-1 text-mc-gray">{meta}</p>}
             </header>
             {listed && <FoldedContents contents={contents} />}
             {children}
@@ -85,7 +81,7 @@ function Rail({ contents }: { contents: ContentsItem[] }) {
       aria-label={t("content.contents")}
       className="sticky top-6 hidden lg:block content:max-h-[calc(100dvh-3rem)] content:overflow-y-auto content:py-3"
     >
-      <p className="mb-1 px-2 text-mc-1 text-mc-gray">{t("content.contents")}</p>
+      <p className="mc-crisp mb-1 px-2 text-mc-1 text-mc-gray">{t("content.contents")}</p>
       <ContentsList contents={contents} current={current} />
     </Box>
   );
@@ -98,7 +94,7 @@ function FoldedContents({ contents }: { contents: ContentsItem[] }) {
     <Box as="nav" aria-label={t("content.contents")} className="lg:hidden content:py-2">
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-mc-1.5 font-bold select-none [&::-webkit-details-marker]:hidden">
-          <span className="grow">
+          <span className="mc-crisp grow">
             {t("content.contents")}{" "}
             <span className="font-normal text-mc-gray">({contents.length})</span>
           </span>
@@ -118,10 +114,12 @@ function ContentsList({ contents, current }: { contents: ContentsItem[]; current
           <a
             href={`#${id}`}
             aria-current={id === current ? "location" : undefined}
-            className="flex min-h-11 items-center justify-between gap-2 px-2 text-mc-1.5 text-white/60 hover:bg-white/10 hover:text-white aria-[current=location]:bg-white/10 aria-[current=location]:font-bold aria-[current=location]:text-white"
+            className="flex min-h-11 items-center justify-between gap-2 px-2 text-mc-1.5 text-mc-gray hover:bg-white/10 hover:text-white aria-[current=location]:bg-white/10 aria-[current=location]:font-bold aria-[current=location]:text-white"
           >
-            <span>{label}</span>
-            {count !== undefined && <span className="font-normal text-mc-gray">{count}</span>}
+            <span className="mc-crisp">{label}</span>
+            {count !== undefined && (
+              <span className="mc-crisp font-normal text-mc-gray">{count}</span>
+            )}
           </a>
         </li>
       ))}
@@ -209,29 +207,26 @@ export function LegalPage({
   );
 }
 
+// The font's own line spacing is the game's chat, too tight for a page of text.
+export const READING_LEADING = "leading-[0.875]";
+
+export const READING_SIZE = "text-mc-snap-1.25 lg:text-mc-1.5";
+
+// `lang` marks text in one language whatever the locale (the legal pages).
 export function Article({
   children,
   lang,
-  short = false,
   className,
 }: {
   children: ReactNode;
   lang?: string;
-  short?: boolean;
   className?: string;
 }) {
   return (
     <Box className={cn("content:p-4 lg:content:px-10 lg:content:pt-8 lg:content:pb-10", className)}>
       <div
         lang={lang}
-        // Lines of about 68 characters: 68ch in Minecraft, 33em in Mona Sans,
-        // whose letters are narrower than its zero
-        // (68ch let its lines run to 90).
-        className={
-          short
-            ? "text-mc-1 text-mc-gray lg:text-mc-1.5 [--measure:68ch]"
-            : "font-sans text-16 leading-[1.6] font-medium text-mc-gray lg:text-20 [--measure:33em]"
-        }
+        className={cn(READING_SIZE, "text-mc-gray [--measure:68ch]", READING_LEADING)}
       >
         {children}
       </div>
@@ -242,24 +237,22 @@ export function Article({
 export function Section({
   id,
   title,
-  short,
   lang,
   children,
 }: {
   id: string;
   title: ReactNode;
-  short?: boolean;
   lang?: string;
   children: ReactNode;
 }) {
   return (
     <section lang={lang} className={cn("flex flex-col", BOX_GAP)}>
       <Box className={HEADING_BOX}>
-        <h2 id={id} className="scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
+        <h2 id={id} className="mc-crisp scroll-mt-6 text-mc-1.5 lg:text-mc-2 font-bold text-white">
           {title}
         </h2>
       </Box>
-      <Article short={short}>
+      <Article>
         <div className="flex flex-col gap-4">{children}</div>
       </Article>
     </section>
@@ -267,16 +260,19 @@ export function Section({
 }
 
 export function Subheading({ children }: { children: ReactNode }) {
-  return <h3 className="mt-4 -mb-2 text-mc-1 lg:text-mc-1.5 font-bold text-white">{children}</h3>;
+  return (
+    <h3 className={cn("mc-crisp mt-4 -mb-2 font-bold text-white", READING_SIZE)}>{children}</h3>
+  );
 }
 
 export function Paragraph({ children }: { children: ReactNode }) {
-  return <p className="max-w-(--measure)">{children}</p>;
+  return <p className="mc-crisp max-w-(--measure)">{children}</p>;
 }
 
+// Each bullet is centered on its first line's lowercase letters, 7/16 em down.
 export function List({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex max-w-(--measure) flex-col gap-2 [&>li]:relative [&>li]:pl-6 [&>li]:before:absolute [&>li]:before:top-[0.7em] [&>li]:before:left-1 [&>li]:before:size-1.5 [&>li]:before:bg-mc-dark-gray">
+    <ul className="flex max-w-(--measure) flex-col gap-2 [&>li]:relative [&>li]:mc-crisp [&>li]:pl-6 [&>li]:before:absolute [&>li]:before:top-[calc(0.4375em-3px)] [&>li]:before:left-1 [&>li]:before:size-1.5 [&>li]:before:bg-mc-dark-gray">
       {children}
     </ul>
   );
@@ -339,7 +335,7 @@ export function Callout({
 
   return (
     <div className={cn("flex max-w-(--measure) flex-col gap-2 border-l-4 bg-black/35 p-4", rule)}>
-      <span className={cn("text-mc-1 font-bold", labelColor)}>{label}</span>
+      <span className={cn("mc-crisp text-mc-1 font-bold", labelColor)}>{label}</span>
       {children}
     </div>
   );
@@ -354,7 +350,7 @@ export function KeyTable({
 }) {
   return (
     <div className="overflow-x-auto bg-black/20">
-      <table className="w-full border-collapse text-16 leading-normal">
+      <table className="w-full border-collapse text-mc-1 leading-normal">
         <thead className="max-sm:hidden">
           <tr>
             {head.map((cell, index) => (
@@ -362,7 +358,7 @@ export function KeyTable({
                 key={index}
                 className="border-b-2 border-black/30 bg-black/20 px-4 py-3 text-start text-mc-1 font-normal text-mc-gray whitespace-nowrap"
               >
-                {cell}
+                <span className="mc-crisp">{cell}</span>
               </th>
             ))}
           </tr>
@@ -370,10 +366,12 @@ export function KeyTable({
         <tbody>
           {rows.map(([label, value], index) => (
             <tr key={index} className="max-sm:block not-first:border-t-2 border-black/20">
-              <td className="px-4 py-3 align-top text-mc-1 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
+              <td className="mc-crisp px-4 py-3 align-top text-mc-1 lg:text-mc-1.5 text-white whitespace-nowrap max-sm:block max-sm:pb-0">
                 {label}
               </td>
-              <td className="px-4 py-3 align-top max-sm:block max-sm:pt-1">{value}</td>
+              <td className="mc-crisp px-4 py-3 align-top max-sm:block max-sm:pt-1 lg:text-mc-1.5">
+                {value}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -382,5 +380,6 @@ export function KeyTable({
   );
 }
 
+// Solid, not black at 45%, as the crisp filter makes see-through colors solid.
 export const CHIP =
-  "inline-flex items-baseline gap-1.5 bg-black/45 px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";
+  "inline-flex items-baseline gap-1.5 bg-[#090909] px-2 py-0.5 whitespace-nowrap [clip-path:polygon(2px_0,calc(100%-2px)_0,100%_2px,100%_calc(100%-2px),calc(100%-2px)_100%,2px_100%,0_calc(100%-2px),0_2px)]";

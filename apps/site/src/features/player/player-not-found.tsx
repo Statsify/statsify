@@ -26,7 +26,7 @@ export function UnknownPlayer({ name }: { name: string }) {
   return (
     <div className="flex max-w-full flex-col items-center gap-4">
       <Skin uuid={PLACEHOLDER_UUID} className="h-40 sm:h-64" />
-      <Box className="max-w-full content:truncate">
+      <Box className="max-w-full content:truncate content:mc-crisp">
         <span className="text-mc-dark-red">[</span>
         <span className="text-mc-red">???</span>
         <span className="text-mc-dark-red">]</span> {name}
@@ -76,12 +76,12 @@ export function PlayerNotFoundView({
         <UnknownPlayer name={name} />
         <ErrorText
           heading={
-            <h1 className="text-mc-3 lg:text-mc-4 text-mc-red font-bold">
+            <h1 className="mc-crisp text-mc-3 lg:text-mc-4 text-mc-red font-bold">
               {t("player.notFound.title")}
             </h1>
           }
         >
-          <p className="text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
+          <p className="mc-crisp text-mc-1.5 sm:text-mc-2 text-mc-gray text-center">
             {t(valid ? "player.notFound.description" : "player.notFound.invalid", { name })}
           </p>
         </ErrorText>

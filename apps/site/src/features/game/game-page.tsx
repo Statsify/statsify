@@ -188,11 +188,7 @@ export function GameShell({
 
   return (
     <div className="relative grow">
-      <PageBackground
-        background={backgroundFor(page.game.key)}
-        viewport
-        mask="linear-gradient(rgb(255 255 255) 30%, rgb(0 0 0 / 0) 95%)"
-      />
+      <PageBackground background={backgroundFor(page.game.key)} />
       <MiniHeader
         watch={nametag}
         uuid={page.uuid}
@@ -207,21 +203,22 @@ export function GameShell({
         <div
           className={cn("grid grid-cols-1 md:grid-cols-[fit-content(50%)_minmax(0,1fr)]", BOX_GAP)}
         >
-          {/* A session's page has nothing to share or compare, and Update would
-              refresh the totals, not the session. */}
+          {/* Update would refresh the totals, not the session, so a session's
+              row shows when the session started instead. */}
           <GameHeader
             ref={nametag}
             page={page}
             heading={heading}
             actions={session ? undefined : toggles}
             refresh={
-              session ? undefined : (
+              session ? (
+                <SessionLine start={session.start} updatedAt={page.updatedAt} />
+              ) : (
                 <RefreshBar
                   updatedAt={page.updatedAt}
                   expiresAt={page.expiresAt}
                   refresh={refresh}
                   auto
-                  beside={<div className="flex flex-wrap gap-x-4">{toggles}</div>}
                 />
               )
             }
@@ -234,22 +231,6 @@ export function GameShell({
           <OverviewPlace value={level ? "md:col-span-2 lg:col-span-1" : "md:self-center"}>
             {overview}
           </OverviewPlace>
-          {session ? (
-            <SessionLine
-              start={session.start}
-              updatedAt={page.updatedAt}
-              className="md:col-span-2 md:mt-2"
-            />
-          ) : (
-            <RefreshBar
-              updatedAt={page.updatedAt}
-              expiresAt={page.expiresAt}
-              refresh={refresh}
-              auto
-              row
-              className="max-md:hidden md:col-span-2 md:mt-2"
-            />
-          )}
         </div>
         {sharing && (
           <SharePanel
@@ -273,7 +254,7 @@ export function GameShell({
             games under a group. */}
         {!session && (
           <>
-            <p className="text-mc-1 text-mc-gray">
+            <p className="mc-crisp text-mc-1 text-mc-gray">
               <PointerText
                 mouse={t("game.hint", { name: page.username })}
                 touch={t("game.hintTouch", { name: page.username })}
@@ -292,7 +273,7 @@ export function GameShell({
                 })}
               </Link>
             </p>
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
+            <p className="mc-crisp flex flex-wrap items-center gap-x-2 gap-y-1 text-mc-1 text-mc-gray">
               {t("game.discord")}
               <Command command={botCommand(page)} />
               <a
@@ -329,7 +310,7 @@ export function NeverPlayed({
 }) {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1 text-mc-yellow">
+    <p className="mc-crisp text-mc-1 text-mc-yellow">
       {t(session ? "session.unplayed" : "game.neverPlayed", { name, game })}
     </p>
   );
@@ -338,7 +319,7 @@ export function NeverPlayed({
 export function NoStatMatches({ query }: { query: string }) {
   const { t } = useTranslation();
   return (
-    <p className="text-mc-1.5 text-mc-gray text-center">
+    <p className="mc-crisp text-mc-1.5 text-mc-gray text-center">
       {t("game.noMatches", { query: query.trim() })}
     </p>
   );
@@ -355,10 +336,6 @@ export function GameHeader({
   page: GameFrame;
   heading: Heading;
   actions?: ReactNode;
-  /**
-   * The refresh bar, in place of `actions` on phones (it carries them), so the
-   * tables start higher.
-   */
   refresh?: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -376,22 +353,22 @@ export function GameHeader({
           <Link
             to="/{-$locale}/player/$name"
             params={{ name: page.username }}
-            className="wrap-break-word text-mc-2 hover:underline"
+            className="mc-crisp wrap-break-word text-mc-2 hover:underline"
           >
             <MinecraftText>{page.displayName}</MinecraftText>
           </Link>
           {/* Screen readers need a separator between the name and game. */}
           <span className="sr-only"> · </span>
-          <MinecraftText className="text-mc-1.5">
+          <MinecraftText className="mc-crisp text-mc-1.5">
             {headingText({ game: page.game, heading }, (key) => t(key))}
           </MinecraftText>
         </h1>
-        {actions && (
-          <div className={cn("flex flex-wrap gap-x-4", refresh !== undefined && "max-md:hidden")}>
+        {(actions || refresh) && (
+          <div className="flex flex-wrap items-center gap-x-4">
             {actions}
+            {refresh}
           </div>
         )}
-        {refresh !== undefined && <div className="mt-2 md:hidden">{refresh}</div>}
       </div>
     </Box>
   );
@@ -410,6 +387,7 @@ export function LevelPanel({ level, username }: { level: Level; username: string
     <Box className="content:flex content:h-full content:flex-col content:items-center content:justify-center content:gap-3 content:text-center">
       <dl className="max-w-full">
         <StatCell
+          crispValue={!level.leaderboard}
           label={
             level.leaderboard ? (
               <Spoken full={full}>{label}</Spoken>
@@ -438,7 +416,7 @@ export function LevelPanel({ level, username }: { level: Level; username: string
       {max !== undefined && (
         <>
           <div aria-hidden>
-            <MinecraftText className="text-mc-1.5">{`${level.natural} ${minigameXpBar(percent)} ${level.next}`}</MinecraftText>
+            <MinecraftText className="mc-crisp text-mc-1.5">{`${level.natural} ${minigameXpBar(percent)} ${level.next}`}</MinecraftText>
           </div>
           <span className="sr-only">
             <MinecraftText>
@@ -483,7 +461,7 @@ function PeriodDates({ start, end }: NonNullable<GameFrame["window"]>) {
     timeZone: "America/New_York",
   });
   return (
-    <p className="text-mc-1 text-mc-gray">
+    <p className="mc-crisp text-mc-1 text-mc-gray">
       {t("game.window", {
         start: format.format(start),
         end: format.format(end),
