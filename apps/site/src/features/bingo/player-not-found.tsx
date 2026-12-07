@@ -15,13 +15,14 @@ import { useTranslation } from "react-i18next";
 
 const route = getRouteApi("/{-$locale}/player/$name_/bingo");
 
-/**
- * Bingo reads stored players only, so an unknown name is sent to its player
- * page, which can look it up on Hypixel.
- */
 export function PlayerNotFound() {
-  const { t } = useTranslation();
   const { name } = route.useParams();
+  return <BingoPlayerNotFound name={name} />;
+}
+
+// Bingo reads stored players only, so an unknown name goes to its player page.
+export function BingoPlayerNotFound({ name }: { name: string }) {
+  const { t } = useTranslation();
 
   return (
     // The header has no search on Bingo pages.
@@ -31,6 +32,7 @@ export function PlayerNotFound() {
         className="w-full max-w-200 self-center"
         defaultValue={name}
         target="bingo"
+        shortcut
       />
       <div className="flex w-full max-w-160 flex-col items-center gap-4 self-center">
         <UnknownPlayer name={name} />

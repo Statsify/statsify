@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { formatNumber } from "@statsify/util/util";
+import { exactNumber, formatNumber } from "@statsify/util/util";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,4 +16,9 @@ export function useNumberFormat(trim = false) {
     (value: number) => formatNumber(value, i18n.language, trim),
     [i18n.language, trim]
   );
+}
+
+export function useExactNumber() {
+  const { i18n } = useTranslation();
+  return useCallback((value: number) => exactNumber(value, i18n.language), [i18n.language]);
 }

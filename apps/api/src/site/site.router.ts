@@ -24,7 +24,7 @@ export const siteRouter = authed.site.router({
       context.siteService.full(input.uuid)
     ),
     refresh: authed.site.player.refresh.handler(({ input, context }) =>
-      context.siteService.refresh(input.uuid, input.clientIp)
+      context.siteService.refresh(input.uuid, input.clientIp, input.auto)
     ),
     lookup: authed.site.player.lookup.handler(({ input, context }) =>
       context.siteService.lookup(input.name, input.clientIp)
@@ -42,6 +42,9 @@ export const siteRouter = authed.site.router({
     list: authed.site.leaderboard.list.handler(({ context }) =>
       context.siteService.leaderboardList()
     ),
+    game: authed.site.leaderboard.game.handler(({ input, context }) =>
+      context.siteService.leaderboardGame(input)
+    ),
     page: authed.site.leaderboard.page.handler(({ input, context }) =>
       context.siteService.leaderboardPage(input)
     ),
@@ -52,6 +55,10 @@ export const siteRouter = authed.site.router({
     ),
   },
   content: {
+    glossary: authed.site.content.glossary.handler(({ context }) => context.siteService.glossary()),
+    prestiges: authed.site.content.prestiges.handler(({ context }) =>
+      context.siteService.prestiges()
+    ),
     game: authed.site.content.game.handler(({ input, context }) =>
       context.siteService.gameContent(input)
     ),

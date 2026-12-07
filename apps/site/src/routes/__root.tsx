@@ -7,6 +7,7 @@
  */
 
 import appCss from "~/styles/app.css?url";
+import { FONT_HOLD } from "~/lib/fonts";
 import {
   HeadContent,
   Outlet,
@@ -14,13 +15,15 @@ import {
   createRootRouteWithContext,
   useRouterState,
 } from "@tanstack/react-router";
+import { LOGO_ICON } from "~/lib/tab-icon";
 import { colors } from "@statsify/tokens";
 import { localeFromPath } from "~/i18n/locales";
 import type { ReactNode } from "react";
 import type { RouterContext } from "~/router";
+import type { StaticDataRouteOption } from "@tanstack/react-router";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -30,7 +33,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/logos/logo_64.png" },
+      tabIcon(matches),
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       // Only the routes that use Mona Sans preload it.
       {
         rel: "preload",
@@ -47,10 +52,21 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         crossOrigin: "anonymous",
       },
     ],
+    styles: [{ children: FONT_HOLD.style }],
+    scripts: [{ children: FONT_HOLD.script }],
   }),
   shellComponent: RootDocument,
   component: Outlet,
 });
+
+// Only the root adds an icon link, since browsers disagree on which of two
+// icons they show and don't drop one when its link is removed.
+function tabIcon(matches: { staticData: StaticDataRouteOption; loaderData?: unknown }[]) {
+  const href = matches
+    .map((match) => match.staticData.tabIcon?.(match.loaderData))
+    .findLast(Boolean);
+  return href ? { rel: "icon", href } : LOGO_ICON;
+}
 
 function RootDocument({ children }: { children: ReactNode }) {
   const lang = useRouterState({
@@ -58,7 +74,9 @@ function RootDocument({ children }: { children: ReactNode }) {
   });
 
   return (
-    <html lang={lang}>
+    // `/player`'s head script sets `--recent` on the root before React hydrates
+    // it.
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

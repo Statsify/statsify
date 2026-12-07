@@ -23,17 +23,21 @@ export function FilterBox({
   label,
   count,
   className,
+  name,
+  onIntent,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   count?: string;
   className?: string;
+  name?: string;
+  onIntent?: () => void;
 }) {
   return (
     <label
       className={cn(
-        "flex h-11 w-full items-center gap-3 bg-blackify-800 px-3 -outline-offset-2 focus-within:outline-2 focus-within:outline-white/60",
+        "flex h-11 w-full items-center gap-3 bg-blackify-800 px-3 focus-within:focus-ring-inset",
         className
       )}
     >
@@ -42,9 +46,12 @@ export function FilterBox({
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onPointerDown={onIntent}
+        onFocus={onIntent}
+        name={name}
         placeholder={label}
         aria-label={label}
-        className="h-full w-full min-w-0 bg-transparent text-mc-1.5 text-white text-ellipsis outline-none placeholder:text-mc-gray selection:bg-white/50"
+        className="h-full w-full min-w-0 bg-transparent text-mc-1.5 text-white text-ellipsis focus-ring-none placeholder:text-mc-gray selection:bg-white/50"
       />
       <span aria-live="polite" className="shrink-0 text-mc-1 text-mc-gray">
         {value.trim() ? count : undefined}

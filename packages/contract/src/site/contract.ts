@@ -133,10 +133,32 @@ const ResultCardSchema = z.object({
   karma: Count,
 });
 
+const LeaderboardLinkSchema = z.object({ field: z.string(), name: z.string() });
+
+const LeaderboardListEntrySchema = LeaderboardLinkSchema.extend({
+  label: z.string().optional(),
+  aliases: z.array(z.string()).optional(),
+});
+
 const LeaderboardGroupSchema = z.object({
+  key: z.string(),
   game: z.string().nullable(),
   name: z.string(),
-  leaderboards: z.array(z.object({ field: z.string(), name: z.string() })),
+  leaderboards: z.array(LeaderboardListEntrySchema),
+});
+
+// Names leave out the game and mode a leaderboard is listed under.
+const LeaderboardGameSchema = LeaderboardGroupSchema.omit({
+  leaderboards: true,
+}).extend({
+  // The game's own leaderboards are the mode with key "" and a null name.
+  modes: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string().nullable(),
+      leaderboards: z.array(LeaderboardLinkSchema),
+    })
+  ),
 });
 
 const LeaderboardRowSchema = z.object({
@@ -149,14 +171,33 @@ const LeaderboardRowSchema = z.object({
   values: z.array(z.union([z.string(), z.number()])),
 });
 
+const LeaderboardColumnSchema = z.object({
+  field: z.string(),
+  name: z.string(),
+  label: z.string().nullable(),
+  // A color that depends on the value is null.
+  color: z.string().nullable(),
+});
+
 const LeaderboardPageSchema = z.object({
   field: z.string(),
   name: z.string(),
-  // Each header matches the same index in `rows[].values`.
-  fields: z.array(z.string()),
+  glossary: z.string().nullable(),
+  // The columns match `rows[].values`.
+  columns: z.array(LeaderboardColumnSchema),
+  sort: z.enum(["ASC", "DESC"]),
   page: z.number(),
   pages: z.number(),
   rows: z.array(LeaderboardRowSchema),
+  // Rows open the profile when the game has no page.
+  gamePage: z
+    .object({
+      game: z.string(),
+      mode: z.string().optional(),
+      submode: z.string().optional(),
+    })
+    .optional(),
+  index: z.object({ key: z.string(), name: z.string(), mode: z.string() }).optional(),
 });
 
 const BingoCounters = z.record(z.string(), z.number());
@@ -195,6 +236,9 @@ const StatCellSchema = z.object({
   leaderboard: z.string().nullable(),
   icon: z.string().optional(),
   inline: z.boolean().optional(),
+  // A `glossary.*` key, set where the label's own entry doesn't explain the
+  // stat, as for one that means something else in this game (Quests' Total).
+  glossary: z.string().optional(),
 });
 
 export const StatSectionSchema = z.object({
@@ -359,6 +403,63 @@ const HomePreviewsSchema = z.object({
   leaderboard: LeaderboardPageSchema.nullable(),
 });
 
+const GlossaryGameSchema = z.object({
+  key: z.string(),
+  boards: z.number(),
+});
+
+const GlossaryEntrySchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  params: z.record(z.string(), z.string()).optional(),
+  // A color that depends on the value is null.
+  color: z.string().nullable(),
+  games: z.array(GlossaryGameSchema),
+  // Set only when exactly one leaderboard ranks the stat.
+  board: z.string().nullable(),
+  formula: z
+    .object({
+      numerator: z.string(),
+      denominator: z.string(),
+      multiplier: z.number(),
+    })
+    .nullable(),
+});
+
+const GlossarySchema = z.object({
+  games: z.record(z.string(), z.string()),
+  groups: z.array(
+    z.object({
+      // Either "ratios", "shared" or the one game's `PlayerStats` key.
+      key: z.string(),
+      entries: z.array(GlossaryEntrySchema),
+    })
+  ),
+});
+
+const PrestigeSheetSchema = z.object({
+  prestiges: z.array(
+    z.object({
+      level: z.number(),
+      name: z.string(),
+      formatted: z.string(),
+      star: z.string(),
+      exp: z.number(),
+    })
+  ),
+  // Every level after the last one listed takes as much EXP as it.
+  levelExp: z.array(z.number()),
+  stars: z.array(z.object({ key: z.string(), name: z.string(), glyph: z.string() })),
+  brackets: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      open: z.string(),
+      close: z.string(),
+    })
+  ),
+});
+
 const ResolveInputSchema = z.union([
   z.object({ name: UsernameSchema }),
   z.object({ uuid: UuidSchema }),
@@ -378,6 +479,7 @@ const GameContentInputSchema = z.object({
 const RefreshInputSchema = z.object({
   uuid: UuidSchema,
   clientIp: ClientIpSchema,
+  auto: z.boolean().optional(),
 });
 const LookupInputSchema = z.object({
   name: z.union([UsernameSchema, UuidSchema]),
@@ -398,6 +500,8 @@ const LeaderboardPageInputSchema = z.object({
   size: PageNumber.pipe(z.number().min(1).max(50)).default(25),
   around: UuidSchema.optional(),
 });
+
+const LeaderboardGameInputSchema = z.object({ key: z.string().min(1).max(32) });
 
 // Only GET procedures with an edge TTL are exposed to browsers.
 export const [edgeMeta, getEdgeMeta] = defineMeta("edge", (ttl: number) => ttl);
@@ -534,6 +638,17 @@ export const site = {
       )
       .meta(edgeMeta(3600))
       .output(z.array(LeaderboardGroupSchema)),
+    game: errors
+      .meta(
+        openapi({
+          method: "GET",
+          path: "/leaderboard/game",
+          summary: "One game's player leaderboards, grouped by mode",
+        })
+      )
+      .meta(edgeMeta(3600))
+      .input(LeaderboardGameInputSchema)
+      .output(LeaderboardGameSchema),
     page: errors
       .meta(
         openapi({
@@ -559,6 +674,25 @@ export const site = {
       .output(HomePreviewsSchema),
   },
   content: {
+    glossary: base
+      .meta(
+        openapi({
+          method: "GET",
+          path: "/content/glossary",
+          summary: "Every stat the site shows under a label, grouped for the glossary",
+        })
+      )
+      .output(GlossarySchema),
+    prestiges: base
+      .meta(
+        openapi({
+          method: "GET",
+          path: "/content/prestiges",
+          summary: "Every BedWars prestige, star and bracket",
+        })
+      )
+      .meta(edgeMeta(3600))
+      .output(PrestigeSheetSchema),
     game: errors
       .meta(
         openapi({
@@ -583,10 +717,13 @@ export type GameSummary = z.infer<typeof GameSummarySchema>;
 export type StatRow = z.infer<typeof StatRowSchema>;
 export type ResultCard = z.infer<typeof ResultCardSchema>;
 export type LeaderboardGroup = z.infer<typeof LeaderboardGroupSchema>;
+export type LeaderboardGame = z.infer<typeof LeaderboardGameSchema>;
+export type LeaderboardColumn = z.infer<typeof LeaderboardColumnSchema>;
 export type LeaderboardPage = z.infer<typeof LeaderboardPageSchema>;
 
 export type ResolveInput = z.infer<typeof ResolveInputSchema>;
 export type LeaderboardPageInput = z.infer<typeof LeaderboardPageInputSchema>;
+export type LeaderboardGameInput = z.infer<typeof LeaderboardGameInputSchema>;
 export type GameInput = z.infer<typeof GameInputSchema>;
 export type GameContentInput = z.infer<typeof GameContentInputSchema>;
 
@@ -596,6 +733,9 @@ export type GameContent = z.infer<typeof GameContentSchema>;
 export type StatSection = z.infer<typeof StatSectionSchema>;
 export type StatCell = z.infer<typeof StatCellSchema>;
 export type HomePreviews = z.infer<typeof HomePreviewsSchema>;
+export type Glossary = z.infer<typeof GlossarySchema>;
+export type GlossaryEntry = z.infer<typeof GlossaryEntrySchema>;
+export type PrestigeSheet = z.infer<typeof PrestigeSheetSchema>;
 export type PreviewIdentity = z.infer<typeof PreviewIdentitySchema>;
 export type BedWarsPreview = z.infer<typeof BedWarsPreviewSchema>;
 export type SkyWarsPreview = z.infer<typeof SkyWarsPreviewSchema>;
