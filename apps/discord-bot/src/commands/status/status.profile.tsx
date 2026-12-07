@@ -103,6 +103,7 @@ interface RecentGamesTableProps {
 
 const RecentGamesTable = ({ recentGames, t, gameIcons }: RecentGamesTableProps) => {
   const groups = arrayGroup(recentGames, 3);
+  const notAvailable = t("stats.notAvailable");
 
   return (
     <>
@@ -116,10 +117,10 @@ const RecentGamesTable = ({ recentGames, t, gameIcons }: RecentGamesTableProps) 
                 </text>
                 <Multiline align="left" margin={2}>
                   {[
-                    `§7${t("stats.mode")}: §f${mode ? mapGame(game.id, mode) : "N/A"}`,
-                    `§7${t("stats.map")}: §f${map ?? "N/A"}`,
+                    `§7${t("stats.mode")}: §f${mode ? mapGame(game.id, mode) : notAvailable}`,
+                    `§7${t("stats.map")}: §f${map ?? notAvailable}`,
                     `§7${t("stats.started")}: §f${relativeTime(startedAt)}`,
-                    `§7${t("stats.ended")}: §f${endedAt ? relativeTime(endedAt) : "N/A"}`,
+                    `§7${t("stats.ended")}: §f${endedAt ? relativeTime(endedAt) : notAvailable}`,
                   ].join("\n")}
                 </Multiline>
               </div>
