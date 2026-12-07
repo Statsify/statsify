@@ -7,6 +7,7 @@
  */
 
 import * as Sentry from "@sentry/tanstackstart-react";
+import { onShutdown } from "./shutdown.server";
 import { siteConfig } from "./config.server";
 
 let ready: Promise<void> | undefined;
@@ -31,4 +32,5 @@ async function init() {
     tracePropagationTargets: [apiRoute],
     release: import.meta.env.VITE_SENTRY_RELEASE,
   });
+  onShutdown(() => Sentry.close(1000));
 }

@@ -9,7 +9,7 @@
 import { Container, Footer, Header, Table } from "#components";
 import { GexpTable } from "./gexp.table.js";
 import { Guild } from "@statsify/schemas";
-import { formatDateTime } from "#lib/format-date-time";
+import { formatDateTime } from "@statsify/profiles";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface GuildMemberProfileProps extends Omit<BaseProfileProps, "time"> {

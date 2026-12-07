@@ -42,7 +42,8 @@ import type {
   LeaderboardGroup,
   LeaderboardPage,
   LeaderboardPageInput,
-  PlayerDocument,
+  GuildDocument,
+  PlayerFull,
   PlayerIdentity,
   PlayerPage,
   ResolveInput,
@@ -72,7 +73,7 @@ const BUDGET_KEY = "site:hypixel:budget";
 const IP_LIMIT = 10;
 const IP_WINDOW_SECONDS = BUDGET_WINDOW_SECONDS;
 
-const IDENTITY_FIELDS = { uuid: true, username: true };
+const IDENTITY_FIELDS = { uuid: true, username: true, expiresAt: true };
 const GUILD_FIELDS = {
   id: true,
   name: true,
@@ -223,10 +224,14 @@ export class SiteService {
     return this.#toPage(player);
   }
 
-  async full(uuid: string): Promise<PlayerDocument> {
+  async full(uuid: string): Promise<PlayerFull> {
     const player = await this.#playerService.getStored(uuid);
     if (!player) throw notFound();
-    return { ...player };
+
+    const document = player.guildId ? await this.#findGuild(player.guildId) : null;
+    const guild: GuildDocument | null = document && { ...document };
+
+    return { player: { ...player }, guild };
   }
 
   async refresh(uuid: string, clientIp: string): Promise<PlayerPage> {
@@ -293,7 +298,11 @@ export class SiteService {
 
     await this.#redis.del(missKey(key));
 
-    return { uuid: player.uuid, username: player.username };
+    return {
+      uuid: player.uuid,
+      username: player.username,
+      updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
+    };
   }
 
   // Hypixel's username lookup is deprecated.
@@ -491,7 +500,7 @@ export class SiteService {
     field: "uuid" | "usernameToLower",
     value: string
   ): Promise<PlayerIdentity | null> {
-    const player: PlayerIdentity | null = await this.#playerModel
+    const player: Pick<Player, "uuid" | "username" | "expiresAt"> | null = await this.#playerModel
       .findOne()
       .where(field)
       .equals(value)
@@ -499,7 +508,13 @@ export class SiteService {
       .lean()
       .exec();
 
-    return player && { uuid: player.uuid, username: player.username };
+    return (
+      player && {
+        uuid: player.uuid,
+        username: player.username,
+        updatedAt: player.expiresAt - PLAYER_COOLDOWN_MS,
+      }
+    );
   }
 
   async #toPage(player: Player): Promise<PlayerPage> {

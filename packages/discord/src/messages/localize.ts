@@ -6,32 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import i18next, { type TFunction, type TOptions } from "i18next";
+import i18next from "i18next";
+// Not the package index, which registers font renderers that would race the support bot's own.
+import { createLocalizeFunction } from "@statsify/profiles/localize";
+import type { LocalizeFunction } from "@statsify/profiles";
 
-interface ILocalizeFunction {
-  (key: string | string[]): string;
-  (
-    key: string | string[],
-    options?: (TOptions & { returnDetails?: true; returnObjects?: true }) | string
-  ): string;
-  (key: string | string[], defaultValue?: string, options?: TOptions | string): string;
-  (key: number): string;
-}
+export type { LocalizeFunction };
 
-export type LocalizeFunction = ILocalizeFunction & { locale: string };
-
-export const getLocalizeFunction = (locale: string): LocalizeFunction => {
-  const fixedT = i18next.getFixedT(locale);
-
-  const t = (...args: Parameters<LocalizeFunction>) => {
-    if (typeof args[0] === "number") return fixedT("number", { value: args[0] });
-    return fixedT(...(args as unknown as Parameters<TFunction>));
-  };
-
-  Object.defineProperty(t, "locale", { value: locale });
-
-  return t as LocalizeFunction;
-};
+export const getLocalizeFunction = (locale: string): LocalizeFunction =>
+  createLocalizeFunction(i18next.getFixedT(locale), locale);
 
 export type LocalizationString = string | number | ((t: LocalizeFunction) => string);
 
