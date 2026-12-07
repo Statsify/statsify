@@ -25,7 +25,11 @@ if (import.meta.vitest) {
   it("parses numbers, times and levels", () => {
     expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "1.5k")).toBe(1500);
     expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "10 k")).toBe(10_000);
+    expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "2.01k")).toBe(2010);
+    expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "4.02k")).toBe(4020);
     expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "wins")).toBeNaN();
+    expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "1e5")).toBeNaN();
+    expect(parseLeaderboardValue(Player, "stats.bedwars.overall.wins", "10abc")).toBeNaN();
     expect(parseLeaderboardValue(Player, "stats.parkour.BEDWARS", "1:23.45")).toBe(83_450);
     expect(parseLeaderboardValue(Player, "stats.pit.playtime", "5d, 3h")).toBe(442_800_000);
     expect(parseLeaderboardValue(Player, "stats.bedwars.exp", "500✫")).toBe(2_435_000);
@@ -41,7 +45,11 @@ if (import.meta.vitest) {
     expect(parseLeaderboardValue(Player, wins, "10 000")).toBe(10_000);
     expect(parseLeaderboardValue(Player, wins, "1.234.567")).toBe(1_234_567);
     expect(parseLeaderboardValue(Player, wins, "1,50M")).toBe(1_500_000);
+    expect(parseLeaderboardValue(Player, wins, "1.234m")).toBe(1_234_000);
+    expect(parseLeaderboardValue(Player, wins, "1,500k")).toBe(1500);
     expect(parseLeaderboardValue(Player, fkdr, "2,50")).toBe(2.5);
+    expect(parseLeaderboardValue(Player, fkdr, "0.125")).toBe(0.125);
+    expect(parseLeaderboardValue(Player, fkdr, "0,125")).toBe(0.125);
     expect(parseLeaderboardValue(Player, fkdr, "1.234,5")).toBe(1234.5);
     expect(parseLeaderboardValue(Player, fkdr, "1,234.5")).toBe(1234.5);
 

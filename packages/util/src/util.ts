@@ -166,7 +166,7 @@ export const parseTime = (input: string) => {
   return Math.round(time);
 };
 
-const NUMBER_SUFFIXES: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9 };
+const NUMBER_SUFFIX_EXPONENTS: Record<string, number> = { k: 3, m: 6, b: 9 };
 
 const normalizeNumber = (input: string) => {
   const number = input.replaceAll(/[\s'’]/g, "");
@@ -178,7 +178,7 @@ const normalizeNumber = (input: string) => {
   const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
 
   // Only times show three decimals
-  const isThousands = /^\d{3}(?!\d)/.test(number.slice(lastSeparatorIndex + 1));
+  const isThousands = /^[1-9]\d{0,2}[.,]\d{3}$/.test(number);
 
   if (isOnlySeparatorKind && (isRepeated || isThousands)) return number.replaceAll(separator, "");
 
@@ -187,19 +187,21 @@ const normalizeNumber = (input: string) => {
 };
 
 export const parseNumber = (input: string) => {
-  const match = /^(\d*\.?\d+)([kmb])?/.exec(normalizeNumber(input));
+  const match = /^(\d*\.?\d+)([kmb])?$/.exec(normalizeNumber(input));
   if (!match) return Number.NaN;
 
   const [, number, suffix] = match;
-  return Number(number) * (suffix ? NUMBER_SUFFIXES[suffix] : 1);
+  return Number(`${number}e${suffix ? NUMBER_SUFFIX_EXPONENTS[suffix] : 0}`);
 };
+
+const LEVEL_SYMBOL_REGEX = /\p{S}+$/u;
 
 /**
  * @param getLevel Must never drop as the exp rises
  * @returns A parser that reads a level like `500✫` into the lowest exp at that level
  */
 export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
-  const level = parseNumber(input);
+  const level = parseNumber(input.replace(LEVEL_SYMBOL_REGEX, ""));
   let low = 0;
   let high = Number.MAX_SAFE_INTEGER;
 
