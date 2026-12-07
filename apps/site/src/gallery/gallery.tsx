@@ -73,6 +73,7 @@ import { YouTube } from "~/components/icons/youtube";
 import { minecraftColors } from "@statsify/util/minecraft-colors";
 import { orpc } from "~/lib/orpc";
 import { removeFormatting } from "@statsify/util/util";
+import { useHydrated } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { ActionResult } from "~/features/player/player-actions";
 import type { PlayerIdentity, StatCell as Stat } from "@statsify/contract";
@@ -644,6 +645,11 @@ const failing = async (): Promise<ActionResult<unknown>> => {
 function RefreshSection() {
   // Built once, so the countdowns run against the clock the page loaded with.
   const [now] = useState(() => Date.now());
+  // After hydration, so the clock script doesn't fill in the server's `now`.
+  const hydrated = useHydrated();
+
+  if (!hydrated) return null;
+
   const expired = {
     updatedAt: now - 17 * 60_000,
     expiresAt: now - 15 * 60_000,

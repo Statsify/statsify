@@ -122,11 +122,10 @@ export interface StreamChunk {
 export const streamKey = (field: string, key: string) =>
   ["leaderboard-stream", field, key] as const;
 
+export type EntryState = HistoryState & { __TSR_key?: string };
+
 // An entry the stream hasn't replaced yet is still on its opening page.
-export const leaderboardVisitKey = (
-  state: HistoryState & { __TSR_key?: string },
-  field: string
-): string | undefined =>
+export const leaderboardVisitKey = (state: EntryState, field: string): string | undefined =>
   state.leaderboardStream?.field === field
     ? state.leaderboardStream.key
     : // eslint-disable-next-line no-underscore-dangle -- the history entry's key, under TanStack's name
