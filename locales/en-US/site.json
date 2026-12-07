@@ -188,6 +188,7 @@
     "members": "Members",
     "member": "Member",
     "memberCount": "{{count}}/125",
+    "scrollHint": "Scroll sideways to see every column.",
     "unlistedMember": "Statsify is missing a name for {{count}} member.",
     "unlistedMembers": "Statsify is missing names for {{count}} members.",
     "search": {
